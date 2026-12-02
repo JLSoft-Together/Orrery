@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe: Kết nối điện thoại, nút "Đã cài app rồi" ở bước QR</title>
+<style>
+  :root { --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7; --accent:#0071e3; --ok:#1a7f37; --warn:#b25000; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; overflow-x:hidden; }
+  main { max-width:1120px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 28px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:20px; }
+  .col h2 { font-size:15px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .pill { font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px; }
+  .pill.old { background:#fde7e7; color:#b42318; }
+  .pill.new { background:#e3f4e8; color:var(--ok); }
+  .win { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .bar { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); }
+  .back { border:1px solid var(--line); border-radius:7px; padding:3px 10px; font-size:12px; background:#fafafa; }
+  .bar b { font-size:13px; }
+  .steps { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line); font-size:12px; color:var(--muted); }
+  .steps .n { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; border:1px solid var(--line); font-size:11px; margin-right:4px; }
+  .steps .on { color:var(--ink); font-weight:600; }
+  .steps .on .n { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .steps .sep { flex:1; height:1px; background:var(--line); }
+  .body { display:flex; gap:16px; padding:14px; flex-wrap:wrap; }
+  .qr { width:132px; height:132px; flex-shrink:0; border-radius:8px; background:repeating-conic-gradient(#222 0 25%, #fff 0 50%) 0 0/16px 16px; border:6px solid #fff; outline:1px solid var(--line); }
+  .qr.dim { opacity:.25; }
+  .info { flex:1; min-width:180px; display:flex; flex-direction:column; gap:6px; }
+  .info .t { font-weight:600; }
+  .info .d { color:var(--muted); font-size:12px; }
+  .meta { font-size:12px; color:var(--muted); font-family:ui-monospace, Consolas, monospace; word-break:break-all; }
+  .actions { margin-top:auto; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:6px; }
+  .btn { border:1px solid var(--line); border-radius:7px; padding:5px 12px; font-size:12px; background:#fff; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.hl { outline:3px solid rgba(0,113,227,.35); outline-offset:2px; }
+  .ok { color:var(--ok); font-weight:600; }
+  .warn { color:var(--warn); font-weight:600; }
+  .note { margin-top:10px; font-size:12px; color:var(--muted); }
+  .note.bad { color:#b42318; }
+  section { margin-top:36px; }
+  section h3 { font-size:16px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#fafafa; font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  code { font-family:ui-monospace, Consolas, monospace; font-size:12px; background:#f0f0f2; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kết nối điện thoại: bước 1 "Cài app" có lối sang Ghép đôi</h1>
+  <p class="lead">Điện thoại đã cài Orrery Remote thì bấm "Đã cài app rồi ›" ở màn QR để sang thẳng bước 2, không bị kẹt ở bước 1.</p>
+
+  <div class="grid">
+    <div class="col">
+      <h2><span class="pill old">Trước</span> Màn QR chỉ có "Ẩn QR"</h2>
+      <div class="win">
+        <div class="bar"><span class="back">← Quay lại</span><b>Kết nối điện thoại</b></div>
+        <div class="steps"><span class="on"><span class="n">1</span>Cài app</span><span class="sep"></span><span><span class="n">2</span>Ghép đôi</span><span class="sep"></span><span><span class="n">3</span>Kiểm tra</span></div>
+        <div class="body">
+          <div class="qr"></div>
+          <div class="info">
+            <span class="t">Quét bằng camera điện thoại</span>
+            <span class="d">Mở trang, bấm "Tải APK". Cài xong bấm "Mở và ghép đôi" trên cùng trang.</span>
+            <span class="meta">9:50, Wi-Fi 10.10.5.15</span>
+            <div class="actions"><span class="btn">Ẩn QR</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note bad">Đã có app: không có nút nào để sang bước 2. "Ẩn QR" quay về màn chọn cách cài, phải tìm link nhỏ "Đã cài app rồi" ở đó.</p>
+    </div>
+
+    <div class="col">
+      <h2><span class="pill new">Sau</span> Thêm "Đã cài app rồi ›"</h2>
+      <div class="win">
+        <div class="bar"><span class="back">← Quay lại</span><b>Kết nối điện thoại</b></div>
+        <div class="steps"><span class="on"><span class="n">1</span>Cài app</span><span class="sep"></span><span><span class="n">2</span>Ghép đôi</span><span class="sep"></span><span><span class="n">3</span>Kiểm tra</span></div>
+        <div class="body">
+          <div class="qr"></div>
+          <div class="info">
+            <span class="t">Quét bằng camera điện thoại</span>
+            <span class="d">Mở trang, bấm "Tải APK". Cài xong bấm "Mở và ghép đôi" trên cùng trang.</span>
+            <span class="meta">9:50, Wi-Fi 10.10.5.15</span>
+            <div class="actions"><span class="btn">Ẩn QR</span><span class="btn primary hl">Đã cài app rồi ›</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Bấm là sang bước 2: hiện QR ghép đôi, mở app trên điện thoại, chọn "Thêm máy tính" rồi quét.</p>
+    </div>
+  </div>
+
+  <section>
+    <h3>Các trạng thái của màn QR</h3>
+    <div class="grid">
+      <div class="col">
+        <h2>Điện thoại đã tải APK</h2>
+        <div class="win"><div class="body">
+          <div class="qr dim"></div>
+          <div class="info">
+            <span class="ok">✓ Điện thoại đã tải APK</span>
+            <span class="d">Chờ cài xong và bạn bấm "Mở và ghép đôi" trên điện thoại.</span>
+            <div class="actions"><span class="btn primary">Đã cài app rồi ›</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="col">
+        <h2>Link hết hạn</h2>
+        <div class="win"><div class="body">
+          <div class="qr dim"></div>
+          <div class="info">
+            <span class="warn">⏱ Link đã hết hạn</span>
+            <span class="d">Link tải chỉ còn hạn 10 phút.</span>
+            <div class="actions"><span class="btn primary">↻ Tạo link mới</span><span class="btn">Đã cài app rồi ›</span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <p class="note">Link hết hạn hoặc lỗi: "Tạo link mới" là nút chính, "Đã cài app rồi" thành nút phụ.</p>
+  </section>
+
+  <section>
+    <h3>Thay đổi trong code</h3>
+    <table>
+      <tr><th>File</th><th>Thay đổi</th></tr>
+      <tr><td><code>apps/web/src/features/remote/components/connect/ConnectQrStep.vue</code></td><td>Thêm nút gửi event <code>alreadyInstalled</code>; chuỗi dùng lại <code>v113Connect.install.installed</code> (en / vi)</td></tr>
+      <tr><td><code>lib/connectFlow.ts</code></td><td>Không đổi: <code>qrInstall</code>, <code>qrInstalled</code>, <code>qrExpired</code> nhận <code>alreadyInstalled</code> → <code>pairWait</code> (đã có test)</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>

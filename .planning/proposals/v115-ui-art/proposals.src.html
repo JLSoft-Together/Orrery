@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery v115 - đề xuất update UI</title>
+<style>
+/*@FONT@*/
+:root{
+  --bg:#F3F6F7;--surface:#FFFFFF;--ink:#1D1D1F;--ink-2:#5E6266;--ink-3:#66696E;
+  --hair:#D2D7DA;--hair-soft:#E4E9EC;--accent:#1F6E8C;
+  --c1:#B25000;--c1-bg:#FFF1E0;
+  --c2:#1F7A35;--c2-bg:#E9F7EC;
+  --c5:#1F6E8C;--c5-bg:#E3F1F6;
+  --c3:#5856D6;--c3-bg:#EEEEFC;
+  --font:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-lg:18px;--r-md:12px;
+  --pp-accent:#1F6E8C;--pp-ok:#0E7A34;--pp-radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid rgba(31,110,140,.45);outline-offset:2px;border-radius:6px}
+code{font:500 .86em/1.4 var(--mono);color:var(--ink);background:var(--hair-soft);padding:.18em .42em;border-radius:6px;overflow-wrap:break-word}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:10;background:rgba(243,246,247,.94);border-bottom:1px solid var(--hair-soft)}
+.nav .wrap{min-width:0;display:flex;align-items:center;gap:16px;min-height:52px;padding-top:6px;padding-bottom:6px}
+.nav b{font-size:15px;font-weight:600;white-space:nowrap}
+.seg{min-width:0;display:flex;gap:2px;background:#E1E7EA;padding:2px;border-radius:9px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.seg a{font-size:14px;font-weight:500;color:var(--ink);padding:5px 11px;border-radius:7px;white-space:nowrap;text-decoration:none;transition:background .2s,box-shadow .2s}
+.seg a.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+header.hero{padding:60px 0 24px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--ink-2);letter-spacing:.02em;margin:0 0 10px}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 0 14px}
+.lede{font-size:20px;line-height:1.5;color:var(--ink-2);max-width:860px;margin:0}
+.src{margin-top:18px;font-size:14px;color:var(--ink-3)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.stat{background:var(--surface);border-radius:var(--r-md);padding:14px 16px}
+.stat b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-2)}
+section{padding:44px 0 8px}
+h2{font-size:30px;letter-spacing:-.02em;line-height:1.15;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sub{color:var(--ink-2);margin:0 0 20px;max-width:880px}
+h3{font-size:22px;font-weight:700;color:var(--ink);margin:30px 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#chot h3{font-size:14px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 8px}
+.tag{display:inline-block;font:700 13px/1 var(--mono);color:#fff;background:var(--accent);padding:6px 9px;border-radius:8px}
+.card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden}
+.item{background:var(--surface);border-radius:var(--r-lg);padding:6px 22px 22px;margin-bottom:18px}
+.item h3{margin-top:18px}
+.item p{margin:0 0 12px;max-width:900px}
+.prob{color:var(--ink-2)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;margin-top:14px}
+.solo{margin-top:14px}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--hair-soft);background:var(--bg)}
+.solo img{max-width:760px}
+.solo img.sq{max-width:460px}
+figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.p-c1{color:var(--c1);background:var(--c1-bg)}
+.p-c2{color:var(--c2);background:var(--c2-bg)}
+.p-c5{color:var(--c5);background:var(--c5-bg)}
+.p-c3{color:var(--c3);background:var(--c3-bg)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:12px 16px;background:#FAFBFC;border-bottom:1px solid var(--hair-soft)}
+td{padding:12px 16px;border-top:1px solid var(--hair-soft);vertical-align:top;overflow-wrap:break-word}
+tr:first-child td{border-top:0}
+.tw{overflow:hidden}
+.callout{background:#E3F1F6;border-radius:var(--r-md);padding:14px 18px;font-size:16px;margin-top:14px}
+footer{padding:48px 22px 56px;margin-top:40px;color:var(--ink-3);font-size:14px;border-top:1px solid var(--hair-soft)}
+footer p{margin:0 0 6px}
+footer .copy{color:var(--ink-2);font-weight:500}
+@media (max-width:760px){
+  .nav b{display:none}
+  .seg{margin-left:0;justify-content:flex-start}
+  header.hero{padding:40px 0 18px}
+  .lede{font-size:18px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .item{padding:4px 16px 18px}
+  .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}
+  .tw thead{display:none}
+  .tw tr{padding:12px 16px;border-top:1px solid var(--hair-soft)}
+  .tw tr:first-child{border-top:0}
+  .tw td{border:0;padding:4px 0 4px 40%;position:relative;min-height:28px}
+  .tw td::before{content:attr(data-label);position:absolute;left:0;top:6px;width:36%;color:var(--ink-3);font-size:12px;font-weight:600;line-height:1.3;text-transform:uppercase;letter-spacing:.03em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Mục lục">
+  <div class="wrap">
+    <b>Orrery v115, đề xuất UI</b>
+    <div class="seg" id="seg">
+      <a href="#tong-quan">Tổng quan</a>
+      <a href="#monitor">Monitor</a>
+      <a href="#workspace">Workspace</a>
+      <a href="#he-thong">Hệ thống</a>
+      <a href="#chot">Chốt</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+<header class="hero" id="tong-quan">
+  <p class="eyebrow">Orrery, giao diện Mist</p>
+  <h1>5 đề xuất update UI, có ảnh mockup</h1>
+  <p class="lede">Monitor còn 1 màn Bảng sau khi bỏ Quỹ đạo, nên thẻ phải gọn hơn và cần đường vào cây agent. Thêm tổng quan pane, icon tray theo trạng thái, minh hoạ cho màn trống.</p>
+  <div class="stats">
+    <div class="stat"><b>725 MB</b><span>RAM WebView khi app ẩn ở tray</span></div>
+    <div class="stat"><b>~38%</b><span>1 nhân CPU trung bình, 6,5 giờ</span></div>
+    <div class="stat"><b>5</b><span>Nút "Mở trong Workspace" lặp trên 5 thẻ Bảng</span></div>
+    <div class="stat"><b>1</b><span>Dòng chữ xám ở màn trống, không có nút</span></div>
+  </div>
+  <p class="src">Nguồn: screenshot thật <code>docs/qa/v114</code>, <code>docs/qa/v113</code>, <code>docs/screenshots/monitor.png</code>; số đo RAM/CPU máy chủ nhân 02/12. Ảnh "Sau" là mockup Codex, chưa phải art cuối.</p>
+</header>
+
+<section id="monitor" aria-labelledby="h-mo">
+  <h2 id="h-mo"><span class="dot" style="background:var(--c5)"></span>Monitor</h2>
+  <p class="sub">Bảng là màn duy nhất của Monitor sau khi bỏ Quỹ đạo. Hai mục này làm cùng đợt gỡ Quỹ đạo.</p>
+
+  <div class="item">
+    <h3><span class="tag">U1</span>Bảng gọn kiểu Mist</h3>
+    <p class="prob">Mỗi thẻ có nút "Mở trong Workspace" riêng (5 thẻ là 5 nút giống nhau), trạng thái nằm 2 dòng, cột "Cần chủ nhân" tô vàng cả nền nên nặng mắt.</p>
+    <p>Bấm cả thẻ là mở Workspace. Mỗi thẻ 1 chip trạng thái (icon + chữ + màu), 1 thanh context mảnh. Pill "3 subagent" bấm để mở cây agent (U2). Cột chờ chỉ có viền amber.</p>
+    <div class="pair">
+      <figure><img src="img/shot_board-old.webp" alt="Bảng hiện tại, theme Galaxy" loading="lazy"><figcaption>Trước: Bảng hiện tại</figcaption></figure>
+      <figure><img src="img/ux_u1.webp" alt="Mockup Bảng gọn kiểu Mist" loading="lazy"><figcaption>Sau: mockup Codex, chưa phải art cuối</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="item">
+    <h3><span class="tag">U2</span>Cây agent mở từ Bảng</h3>
+    <p class="prob">Bỏ Quỹ đạo thì cây main-agent đến sub-agent chỉ còn vào được bằng phím số. Người mới không biết có màn này.</p>
+    <p>Bấm pill sub-agent trên thẻ, hoặc menu chuột phải "Xem cây agent". Màn có breadcrumb "← Bảng / tên session", panel Session bên trái, Agent Map bên phải; Esc để quay lại.</p>
+    <div class="solo"><figure><img src="img/ux_u2.webp" alt="Mockup cây agent với breadcrumb về Bảng" loading="lazy"><figcaption>Mockup Codex, chưa phải art cuối</figcaption></figure></div>
+  </div>
+</section>
+
+<section id="workspace" aria-labelledby="h-ws">
+  <h2 id="h-ws"><span class="dot" style="background:var(--c3)"></span>Workspace</h2>
+  <p class="sub">Đi lại giữa nhiều pane nhanh hơn.</p>
+
+  <div class="item">
+    <h3><span class="tag">U3</span>Tổng quan pane khi giữ Ctrl+Tab</h3>
+    <p class="prob">Mở 5 đến 10 pane thì phải bấm từng tab mới biết pane nào chờ mình, pane nào đã xong.</p>
+    <p>Giữ <code>Ctrl+Tab</code> hiện lưới ô pane: mấy dòng cuối của terminal, tên, chip trạng thái. Gõ để lọc, mũi tên để chọn, thả Ctrl để nhảy. Thứ tự: chờ bạn, đang chạy, xong chưa xem, rảnh.</p>
+    <div class="pair">
+      <figure><img src="img/shot_workspace.webp" alt="Workspace hiện tại, giao diện Mist" loading="lazy"><figcaption>Trước: Workspace Mist hiện tại</figcaption></figure>
+      <figure><img src="img/ux_u3.webp" alt="Mockup lưới tổng quan pane" loading="lazy"><figcaption>Sau: mockup Codex. Thanh bên trái (Panes, Runs, Library) do Codex tự vẽ, không làm.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="he-thong" aria-labelledby="h-ht">
+  <h2 id="h-ht"><span class="dot" style="background:var(--c1)"></span>Hệ thống</h2>
+  <p class="sub">Những chỗ người dùng nhìn khi chưa mở cửa sổ, hoặc khi chưa có gì để xem.</p>
+
+  <div class="item">
+    <h3><span class="tag">U4</span>Icon tray theo trạng thái</h3>
+    <p class="prob">Icon tray luôn giống nhau. Khi bật "Ngủ khi ẩn", cửa sổ không còn chạy, tray là chỗ duy nhất báo agent đang chờ mình.</p>
+    <p>5 biến thể từ vòng quỹ đạo của logo: Rảnh, Đang chạy, Cần bạn (chấm amber), Lỗi (chấm đỏ có dấu !), Đang ngủ (trăng khuyết). Phân biệt bằng hình chứ không chỉ bằng màu, đọc rõ ở 16 px trên taskbar sáng và tối.</p>
+    <div class="solo"><figure><img class="sq" src="img/ux_u4.webp" alt="Bộ 5 icon tray theo trạng thái" loading="lazy"><figcaption>Mockup Codex, chưa phải art cuối; bản thật vẽ SVG 16, 20, 24, 32 px</figcaption></figure></div>
+  </div>
+
+  <div class="item">
+    <h3><span class="tag">U5</span>Minh hoạ cho màn trống</h3>
+    <p class="prob">Màn trống chỉ có 1 dòng chữ xám ("Chưa có session nào."), không nói bước tiếp theo.</p>
+    <p>3 minh hoạ line-art teal, cao tối đa 120 px, mỗi màn 1 nút hành động: Bảng trống (Mở Workspace), Workspace chưa có pane (Terminal mới), chưa ghép điện thoại (Kết nối điện thoại).</p>
+    <div class="pair">
+      <figure><img src="img/shot_settings.webp" alt="Màn hiện tại, cột trái ghi Chưa có session nào" loading="lazy"><figcaption>Trước: cột trái chỉ ghi "Chưa có session nào."</figcaption></figure>
+      <figure><img src="img/ux_u5.webp" alt="Mockup 3 minh hoạ màn trống" loading="lazy"><figcaption>Sau: mockup Codex, chưa phải art cuối</figcaption></figure>
+    </div>
+  </div>
+</section>
+<script>
+window.PROP = {
+  key: 'orrery-v115-ui-v1',
+  file: 'orrery-v115-ui',
+  title: 'Orrery v115 UI: việc đã chốt',
+  context: ['Bối cảnh: Orrery (Tauri + Vue), giao diện Mist. Chủ nhân đã chốt bỏ tab Quỹ đạo, giữ Agent Map, làm "Ngủ khi ẩn".', '', 'Yêu cầu khi làm:', '- Không comment trong code; chuỗi UI qua vue-i18n (en, vi); màu qua theme token; trạng thái = icon + chữ + màu.', '- Mọi thêm / bớt / đổi trạng thái có animation; không vẽ khi màn không hiện.', '- Wireframe HTML trước khi làm UI mới; không tự commit.'],
+  groups: [['Monitor', ['U1', 'U2']], ['Workspace', ['U3']], ['Hệ thống', ['U4', 'U5']]],
+  items: {
+    U1: {t: 'Bảng gọn kiểu Mist', d: 'Bấm cả thẻ mở Workspace, bỏ nút lặp trên từng thẻ; 1 chip trạng thái + thanh context mảnh; pill sub-agent mở cây agent; cột chờ chỉ viền amber.', f: ['Bấm thẻ: mở pane trong Workspace (như nút cũ)', 'Bấm pill "N subagent": mở cây agent (U2)', 'Chuột phải: menu session như cũ'], n: ['Chip trạng thái cắt 40 ký tự [tự chốt]', 'Thanh context cao 3 px [tự chốt]'], a: [['Thẻ, chip, thanh context', 'code', 'dùng token Mist sẵn có']], ads: '-'},
+    U2: {t: 'Cây agent mở từ Bảng', d: 'Thay đường vào cũ qua Quỹ đạo: breadcrumb "← Bảng / tên session", panel Session trái, Agent Map phải, Esc quay lại.', f: ['Bảng: bấm pill sub-agent hoặc chọn menu "Xem cây agent"', 'Màn cây agent: breadcrumb về Bảng', 'Esc hoặc bấm "Bảng": về Bảng, focus lại đúng thẻ'], a: [['Breadcrumb, panel Session', 'code', 'dùng lại SessionCard, AgentMap']], ads: '-'},
+    U3: {t: 'Tổng quan pane khi giữ Ctrl+Tab', d: 'Lưới ô pane có chữ cuối terminal, tên, chip trạng thái; gõ để lọc, thả Ctrl để nhảy.', f: ['Giữ Ctrl, bấm Tab: hiện lưới, chọn pane kế', 'Gõ chữ: lọc theo tên project / pane', 'Thả Ctrl hoặc Enter: nhảy tới pane; Esc: huỷ'], n: ['Tối đa 12 ô, còn lại cuộn [tự chốt]', 'Mỗi ô 3 dòng cuối của buffer, không chụp ảnh [tự chốt]'], a: [['Ô pane, chip, lưới', 'code', 'không cần ảnh']], ads: '-'},
+    U4: {t: 'Icon tray theo trạng thái', d: '5 biến thể icon tray từ vòng quỹ đạo của logo, phân biệt bằng hình chứ không chỉ màu; đi cùng "Ngủ khi ẩn".', f: ['Ưu tiên: Lỗi > Cần bạn > Đang chạy > Đang ngủ > Rảnh', 'Tooltip tray: "2 chờ bạn, 3 đang chạy"'], n: ['Kích thước 16, 20, 24, 32 px, có bản cho taskbar sáng và tối [tự chốt]', 'Đổi icon tối đa 1 lần mỗi giây [tự chốt]'], a: [['5 icon tray, 4 cỡ, 2 nền', 'mới', 'SVG, vẽ tay theo mockup']], ads: '-'},
+    U5: {t: 'Minh hoạ cho màn trống', d: '3 minh hoạ line-art teal kèm 1 nút hành động cho Bảng trống, Workspace chưa có pane, chưa ghép điện thoại.', f: ['Bảng trống: nút "Mở Workspace"', 'Workspace trống: nút "Terminal mới"', 'Remote chưa ghép: nút "Kết nối điện thoại" mở wizard'], n: ['Minh hoạ cao tối đa 120 px, SVG dùng currentColor theo theme [tự chốt]'], a: [['3 minh hoạ màn trống', 'mới', 'SVG line-art, 1 màu + 1 màu nền nhạt']], ads: '-'},
+  },
+};
+</script>
+
+<style>
+:root{--pp-surface:var(--surface,#fff);--pp-ink:var(--ink,#1D1D1F);--pp-ink-2:var(--ink-2,#6E6E73);--pp-line:var(--hair-soft,#E8E8ED);--pp-soft:var(--bg,#F5F5F7);--pp-accent:var(--accent,#0066CC);--pp-accent-ink:#fff;--pp-ok:#0E7A34;--pp-ok-ink:#fff;--pp-scrim:rgba(0,0,0,.45);--pp-radius:22px;--pp-font:inherit}
+.dt-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 16px;border-radius:999px;border:2px solid var(--pp-accent);background:var(--pp-surface);color:var(--pp-accent);font:700 14px/1.2 var(--pp-font);cursor:pointer}
+.dt-btn:active{transform:translateY(1px) scale(.98)}
+.dt-btn.on{background:var(--pp-ok);color:var(--pp-ok-ink);border-color:var(--pp-ok)}
+.dt-btn:focus-visible,.dt-x:focus-visible,.ck input:focus-visible,#dt textarea:focus-visible,#chot textarea:focus-visible,.chot-act button:focus-visible,.dt-nav button:focus-visible{outline:3px solid var(--pp-accent);outline-offset:2px}
+#dt{border:none;padding:0;border-radius:var(--pp-radius);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--pp-surface);color:var(--pp-ink);box-shadow:0 24px 60px rgba(0,0,0,.25);display:none}
+#dt[open]{display:flex;flex-direction:column;animation:dtIn .2s ease-out}
+#dt::backdrop{background:var(--pp-scrim)}
+@keyframes dtIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.dt-in{flex:1;min-height:0;padding:22px 24px 26px;overflow:auto}
+.dt-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;position:sticky;top:-22px;background:var(--pp-surface);padding:4px 0 10px;margin-top:-4px;z-index:1}
+#dt-h{margin:0;font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dt-x{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--pp-line);background:var(--pp-soft);color:var(--pp-ink);cursor:pointer;display:grid;place-items:center}
+.dt-x svg{width:20px;height:20px}
+.dt-d{margin:6px 0 0;font-size:16px;line-height:1.55}
+.dt-s{margin:20px 0 8px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--pp-ink-2)}
+.dt-f,.dt-l{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
+.dt-f li,.dt-l li{margin:3px 0}
+.dt-a{width:100%;border-collapse:collapse;font-size:15px}
+.dt-a th{text-align:left;font-size:13px;color:var(--pp-ink-2);padding:6px 8px;border-bottom:2px solid var(--pp-line)}
+.dt-a td{padding:8px;border-bottom:1px solid var(--pp-line);vertical-align:top}
+.dt-k{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--pp-soft);color:var(--pp-ink)}
+.dt-k.new{background:var(--pp-accent);color:var(--pp-accent-ink)}
+.dt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:4px 0 14px}
+.dt-g.one{grid-template-columns:minmax(0,1fr);justify-items:center}
+.dt-g figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.dt-g img{display:block;width:100%;max-width:420px;max-height:62vh;object-fit:contain;border-radius:16px;border:2px solid var(--pp-line);background:var(--pp-soft)}
+.dt-g figcaption{font-size:14px;color:var(--pp-ink-2)}
+.dt-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 24px;border-top:2px solid var(--pp-line);background:var(--pp-surface)}
+.dt-nav button{display:inline-flex;align-items:center;gap:6px;font:700 15px/1.2 var(--pp-font);padding:9px 16px;border-radius:999px;border:2px solid var(--pp-accent);background:var(--pp-accent);color:var(--pp-accent-ink);cursor:pointer}
+.dt-nav button svg{width:18px;height:18px}
+.dt-nav button:disabled{opacity:.45;cursor:default}
+#dt-pos{font-size:15px;color:var(--pp-ink-2);text-align:center}
+#dt-pos b{color:var(--pp-ink)}
+.dt-pick{margin-top:22px;padding:16px;border-radius:18px;background:var(--pp-soft);display:flex;flex-direction:column;gap:8px}
+.dt-nl{font-size:14px;font-weight:700;color:var(--pp-ink-2)}
+#dt textarea,#chot textarea{width:100%;box-sizing:border-box;font:15px/1.45 var(--pp-font);color:var(--pp-ink);border:2px solid var(--pp-line);border-radius:12px;padding:8px 10px;background:var(--pp-surface);resize:vertical}
+.ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;cursor:pointer;min-width:0}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--pp-ok);cursor:pointer}
+.ck > span{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:wrap}
+.ck-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ck-row{background:var(--pp-surface);border:2px solid var(--pp-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.chot-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.chot-act button{font:700 15px/1.2 var(--pp-font);padding:11px 20px;border-radius:999px;border:2px solid var(--pp-accent);cursor:pointer;background:var(--pp-surface);color:var(--pp-accent)}
+.chot-act .go{background:var(--pp-ok);color:var(--pp-ok-ink);border-color:var(--pp-ok)}
+.chot-act button:active,.dt-nav button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+#chot-msg{font-size:15px;color:var(--pp-ink-2)}
+@media (max-width:640px){.ck-list{grid-template-columns:minmax(0,1fr)}.dt-in{padding:18px 16px 20px}#dt-h{font-size:19px}.dt-a th:nth-child(3),.dt-a td:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){#dt[open]{animation:none}}
+</style>
+
+<section id="chot" aria-labelledby="h-ch">
+  <h2 id="h-ch">Chốt việc cần update</h2>
+  <p class="sub">Tick mục muốn làm, thêm ghi chú (sửa được cả trong popup Chi tiết), rồi xuất 1 file .md làm prompt giao việc. Đã chọn: <b id="chot-n">0</b> mục. Lựa chọn lưu trong trình duyệt này.</p>
+  <div id="chot-list"></div>
+  <h3>Ghi chú chung</h3>
+  <textarea id="chot-note" rows="4" placeholder="Ưu tiên, deadline, thứ tự làm..."></textarea>
+  <div class="chot-act"><button type="button" class="go" id="chot-export">Xuất file .md</button><button type="button" id="chot-copy">Copy nội dung</button><button type="button" id="chot-clear">Bỏ chọn hết</button><span id="chot-msg" aria-live="polite"></span></div>
+</section>
+
+<dialog id="dt" aria-labelledby="dt-h">
+  <div class="dt-in">
+    <div class="dt-top"><h3 id="dt-h"></h3><button type="button" class="dt-x" id="dt-x" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div id="dt-b"></div>
+  </div>
+  <div class="dt-nav"><button type="button" id="dt-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Trước</button><span id="dt-pos" aria-live="polite"></span><button type="button" id="dt-next">Sau<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</dialog>
+
+<script>
+(() => {
+  const P = window.PROP || {};
+  const D = P.items || {};
+  const FIX = P.fixed || {};
+  const FIXED = Object.keys(FIX);
+  const GROUPS = P.groups || [['Mục', Object.keys(D).filter(id => !FIXED.includes(id))]];
+  const LB = P.labels || {};
+  const KEY = P.key || 'proposal-v1';
+  const ART = {'mới': 'Cần gen', 'có sẵn': 'Có sẵn', 'code': 'Code vẽ'};
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const st = id => S[id] || (S[id] = {sel: false, note: ''});
+  const label = id => LB[id] || id;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const arr = v => Array.isArray(v) ? v : [];
+  const dlg = document.getElementById('dt');
+  const body = document.getElementById('dt-b');
+  const btns = {};
+  let opener = null, cur = null, ORDER = [];
+  const sec = (h, inner) => inner ? `<h4 class="dt-s">${h}</h4>${inner}` : '';
+  const count = () => {
+    const el = document.getElementById('chot-n');
+    if (el) el.textContent = Object.keys(D).filter(id => !FIXED.includes(id) && st(id).sel).length;
+  };
+  const refresh = id => {
+    if (FIXED.includes(id)) return;
+    (btns[id] || []).forEach(b => { b.classList.toggle('on', st(id).sel); b.textContent = st(id).sel ? 'Chi tiết (đã chọn)' : 'Chi tiết'; });
+    const row = document.querySelector(`#chot-list [data-id="${id}"]`);
+    if (row) {
+      row.querySelector('input[type=checkbox]').checked = st(id).sel;
+      const ta = row.querySelector('textarea'); if (document.activeElement !== ta) ta.value = st(id).note;
+    }
+    count();
+  };
+  const open = (id, btn) => {
+    const x = D[id]; if (!x) return;
+    opener = btn; cur = id;
+    document.getElementById('dt-h').innerHTML = `<span class="tag">${esc(label(id))}</span>${esc(x.t)}`;
+    const box = btn && btn.closest('.fc, .gp, .item, .mt, section');
+    const pics = box ? [...box.querySelectorAll('img')].filter(im => im.getAttribute('src')) : [];
+    const cap = im => { const f = im.closest('figure'); const c = f && f.querySelector('figcaption'); return c ? c.textContent.trim() : ''; };
+    const gal = pics.length ? `<div class="dt-g${pics.length === 1 ? ' one' : ''}">${pics.map(im => `<figure><img src="${im.getAttribute('src')}" alt="${esc(im.alt)}">${cap(im) ? `<figcaption>${esc(cap(im))}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
+    body.innerHTML = gal + `<p class="dt-d">${esc(x.d)}</p>`
+      + sec('Flow', arr(x.f).length ? `<ol class="dt-f">${x.f.map(v => `<li>${esc(v)}</li>`).join('')}</ol>` : '')
+      + sec('Số đề xuất', arr(x.n).length ? `<ul class="dt-l">${x.n.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : '')
+      + sec('Event cần log', arr(x.e).length ? `<ul class="dt-l">${x.e.map(v => `<li><code>${esc(v)}</code></li>`).join('')}</ul>` : '')
+      + sec('Art', arr(x.a).length ? `<table class="dt-a"><thead><tr><th>Thứ</th><th>Loại</th><th>Ghi chú</th></tr></thead><tbody>${x.a.map(([w, k, g]) => `<tr><td>${esc(w)}</td><td><span class="dt-k${k === 'mới' ? ' new' : ''}">${ART[k] || esc(k)}</span></td><td>${esc(g || '-')}</td></tr>`).join('')}</tbody></table>` : '')
+      + sec('Ads', x.ads && x.ads !== '-' ? `<p class="dt-d">${esc(x.ads)}</p>` : '')
+      + (FIXED.includes(id) ? `<div class="dt-pick"><b>Chắc chắn làm</b><span>Không cần chọn, đã nằm trong plan.</span></div>` : `<div class="dt-pick"><label class="ck"><input type="checkbox" id="dt-sel"${st(id).sel ? ' checked' : ''}><span>Chọn update mục này</span></label><label class="dt-nl" for="dt-note">Ghi chú</label><textarea id="dt-note" rows="3" placeholder="Sửa số, đổi ý, ưu tiên...">${esc(st(id).note)}</textarea></div>`);
+    if (!FIXED.includes(id)) {
+      document.getElementById('dt-sel').addEventListener('change', ev => { st(id).sel = ev.target.checked; save(); refresh(id); });
+      document.getElementById('dt-note').addEventListener('input', ev => { st(id).note = ev.target.value; if (ev.target.value.trim()) st(id).sel = true; document.getElementById('dt-sel').checked = st(id).sel; save(); refresh(id); });
+    }
+    const i = ORDER.indexOf(id);
+    document.getElementById('dt-pos').innerHTML = `<b>${esc(label(id))}</b> - step ${i + 1} / ${ORDER.length}`;
+    document.getElementById('dt-prev').disabled = i <= 0;
+    document.getElementById('dt-next').disabled = i >= ORDER.length - 1;
+    document.querySelector('#dt .dt-in').scrollTop = 0;
+    if (!dlg.open) dlg.showModal();
+  };
+  const go = step => { const i = ORDER.indexOf(cur) + step; if (i < 0 || i >= ORDER.length) return; const nid = ORDER[i]; const keep = opener; open(nid, btns[nid][0]); opener = keep; };
+  dlg.addEventListener('close', () => { if (opener) opener.focus(); cur = null; });
+  document.getElementById('dt-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+  const mk = id => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dt-btn'; b.textContent = 'Chi tiết';
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => open(id, b));
+    (btns[id] = btns[id] || []).push(b);
+    return b;
+  };
+  document.querySelectorAll('h3 .tag, h4 .tag').forEach(tag => {
+    const id = tag.textContent.trim();
+    if (!D[id]) return;
+    const h = tag.closest('h3, h4');
+    if (h.closest('#chot') || h.closest('#dt')) return;
+    h.insertAdjacentElement('afterend', mk(id));
+  });
+  FIXED.forEach(id => { const h = document.getElementById(FIX[id]); if (h && D[id]) h.insertAdjacentElement('afterend', mk(id)); });
+  ORDER = Object.keys(btns).sort((a, b) => btns[a][0].compareDocumentPosition(btns[b][0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  document.getElementById('dt-prev').addEventListener('click', () => go(-1));
+  document.getElementById('dt-next').addEventListener('click', () => go(1));
+  dlg.addEventListener('keydown', ev => { if (ev.target.closest('textarea')) return; if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } });
+
+  const list = document.getElementById('chot-list');
+  if (list) {
+    list.innerHTML = GROUPS.map(([g, ids]) => `<h3>${esc(g)}</h3><div class="ck-list">${ids.filter(id => D[id] && !FIXED.includes(id)).map(id => `<div class="ck-row" data-id="${id}"><label class="ck"><input type="checkbox"><span><span class="tag">${esc(label(id))}</span>${esc(D[id].t)}</span></label><textarea rows="1" aria-label="Ghi chú ${esc(label(id))}" placeholder="Ghi chú"></textarea></div>`).join('')}</div>`).join('');
+    list.querySelectorAll('.ck-row').forEach(row => {
+      const id = row.dataset.id;
+      row.querySelector('input').addEventListener('change', ev => { st(id).sel = ev.target.checked; save(); refresh(id); });
+      row.querySelector('textarea').addEventListener('input', ev => { st(id).note = ev.target.value; if (ev.target.value.trim()) st(id).sel = true; save(); refresh(id); });
+    });
+  }
+  const gen = document.getElementById('chot-note');
+  if (gen) { gen.value = (S._general && S._general.note) || ''; gen.addEventListener('input', () => { S._general = {note: gen.value}; save(); }); }
+  Object.keys(D).forEach(refresh);
+
+  const md = () => {
+    const ids = GROUPS.flatMap(([, ids]) => ids).filter(id => D[id] && !FIXED.includes(id) && st(id).sel);
+    const L = [`# ${P.title || 'Việc đã chốt'} (${localDay()})`, '', ...arr(P.context), '', `## Việc cần làm (${ids.length})`, ''];
+    ids.forEach(id => {
+      const x = D[id];
+      L.push(`### ${label(id)}. ${x.t}`, '', x.d || '', '');
+      if (arr(x.f).length) { L.push('Flow:'); x.f.forEach((v, i) => L.push(`${i + 1}. ${v}`)); L.push(''); }
+      if (arr(x.n).length) { L.push('Số đề xuất:'); x.n.forEach(v => L.push(`- ${v}`)); L.push(''); }
+      if (arr(x.e).length) { L.push('Event cần log:'); x.e.forEach(v => L.push(`- \`${v}\``)); L.push(''); }
+      if (arr(x.a).length) { L.push('Art:'); x.a.forEach(([w, k, g]) => L.push(`- [${ART[k] || k}] ${w}${g ? `: ${g}` : ''}`)); L.push(''); }
+      if (x.ads && x.ads !== '-') L.push(`Ads: ${x.ads}`, '');
+      if (st(id).note.trim()) L.push('**Ghi chú chủ nhân:**', '', st(id).note.trim(), '');
+    });
+    const need = ids.flatMap(id => arr(D[id].a).filter(([, k]) => k === 'mới').map(([w, , g]) => `- ${label(id)}: ${w}${g ? ` (${g})` : ''}`));
+    if (need.length) L.push('## Art cần gen', '', ...need, '');
+    if (gen && gen.value.trim()) L.push('## Ghi chú chung', '', gen.value.trim(), '');
+    return L.join('\n');
+  };
+  const msg = t => { const m = document.getElementById('chot-msg'); if (m) m.textContent = t; };
+  const any = () => Object.keys(D).some(id => !FIXED.includes(id) && st(id).sel);
+  const ex = document.getElementById('chot-export');
+  if (ex) ex.addEventListener('click', () => {
+    if (!any()) { msg('Chưa chọn mục nào.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md()], {type: 'text/markdown;charset=utf-8'}));
+    a.download = `${P.file || 'update'}-${localDay()}.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg('Đã xuất file .md.');
+  });
+  const cp = document.getElementById('chot-copy');
+  if (cp) cp.addEventListener('click', async () => {
+    if (!any()) { msg('Chưa chọn mục nào.'); return; }
+    try { await navigator.clipboard.writeText(md()); msg('Đã copy nội dung .md.'); } catch (e) { msg('Trình duyệt chặn copy, dùng nút Xuất file .md.'); }
+  });
+  const clr = document.getElementById('chot-clear');
+  if (clr) clr.addEventListener('click', () => { Object.keys(D).forEach(id => { st(id).sel = false; }); save(); Object.keys(D).forEach(refresh); msg('Đã bỏ chọn hết, ghi chú vẫn giữ.'); });
+})();
+</script>
+
+</main>
+
+<footer class="wrap"><p>Tổng hợp từ screenshot QA Orrery v113, v114, <code>docs/screenshots</code> và số đo RAM/CPU ngày 02/12. Ảnh mockup gen bằng Codex.</p><p class="copy">© <span id="yr">2026</span> Jin Vũ. All rights reserved.</p></footer>
+
+
+<script>
+(() => {
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const nav = document.querySelector('.nav');
+  const pad = () => document.documentElement.style.scrollPaddingTop = (nav.offsetHeight + 16) + 'px';
+  pad(); addEventListener('resize', pad);
+  document.querySelectorAll('.tw table').forEach(t => {
+    const hs = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => td.setAttribute('data-label', hs[i] || '')));
+  });
+  const seg = document.getElementById('seg');
+  const links = [...seg.querySelectorAll('a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const a = map.get(e.target.id);
+      if (!a) return;
+      links.forEach(x => x.classList.toggle('on', x === a));
+    });
+  }, {rootMargin: '-45% 0px -50% 0px'});
+  map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>

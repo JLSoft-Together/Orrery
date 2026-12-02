@@ -65,6 +65,14 @@ const fileIconStyles = computed(() => [
         data-setting="dev-preview-auto-open"
         data-setting-row="devPreviewAutoOpen"
       />
+      <ToggleSwitch
+        v-model="settings.freqCommands"
+        :label="t('freqCmd.setting')"
+        :info="t('freqCmd.settingHint')"
+        class="px-3"
+        data-setting="freq-commands"
+        data-setting-row="freqCommands"
+      />
       <ToggleSwitch v-model="settings.dustEffect" :label="t('settings.dust')" :info="t('settings.dustHint')" class="px-3" data-setting-row="dust" />
       <ToggleSwitch
         v-model="settings.secretGuard"

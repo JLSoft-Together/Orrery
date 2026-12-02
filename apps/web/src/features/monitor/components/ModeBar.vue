@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, Hand, LayoutGrid, Orbit, SlidersHorizontal } from 'lucide-vue-next'
+import { Building2, Check, Hand, LayoutGrid, SlidersHorizontal } from 'lucide-vue-next'
 import type { ProjectGroup } from '../../rail/lib/projectGroups'
 import { countOf } from '../lib/monitorRows'
 import type { SessionGroup } from '../../../core/lib/sessionGroups'
+import { useSettingsStore } from '../../../core/stores/settings'
 import { useUiStore, type MonitorMode } from '../../../core/stores/ui'
 import { BOARD_GROUP_BY, type BoardGroupBy } from '../../map/lib/boardV95'
 import StatusIcon from '../../../core/components/StatusIcon.vue'
@@ -12,11 +13,15 @@ import StatusIcon from '../../../core/components/StatusIcon.vue'
 const props = defineProps<{ projects: readonly ProjectGroup[]; groups: readonly SessionGroup[] }>()
 const { t } = useI18n()
 const ui = useUiStore()
+const settings = useSettingsStore()
 
 const MODES: { id: MonitorMode; icon: typeof LayoutGrid; n: number }[] = [
   { id: 'board', icon: LayoutGrid, n: 1 },
-  { id: 'sky', icon: Orbit, n: 2 },
+  { id: 'office', icon: Building2, n: 2 },
 ]
+const mode = computed<MonitorMode>(() => (settings.officeEnabled ? ui.monitorMode : 'board'))
+const boardOnly = computed(() => mode.value === 'board' && !ui.sessionTab)
+const label = (id: MonitorMode): string => (id === 'office' ? t('monitorV88.office') : t('monitorV88.board'))
 const groupOptions = computed(() => BOARD_GROUP_BY.map((value) => ({ value, label: t(`boardV95.groupBy.${value}`) })))
 const open = ref(false)
 const menu = ref<HTMLElement | null>(null)
@@ -53,11 +58,16 @@ const needs = computed(() => countOf(props.groups, 'needs'))
 const running = computed(() => countOf(props.groups, 'running'))
 const tabs = ref<HTMLElement | null>(null)
 
+function pick(id: MonitorMode): void {
+  ui.monitorMode = id
+  ui.openSessionTab(null)
+}
+
 function onKey(e: KeyboardEvent): void {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
   e.preventDefault()
-  const next = ui.monitorMode === 'board' ? 'sky' : 'board'
-  ui.monitorMode = next
+  const next: MonitorMode = mode.value === 'board' ? 'office' : 'board'
+  pick(next)
   requestAnimationFrame(() => tabs.value?.querySelector<HTMLElement>(`[data-monitor-mode="${next}"]`)?.focus())
 }
 </script>
@@ -68,27 +78,27 @@ function onKey(e: KeyboardEvent): void {
       <StatusIcon status="working" :size="14" />
       <span class="tabular-nums">{{ t('boardV95.summary.running', { n: running }, running) }},{{ ' ' }}<span :class="needs ? 'text-warning' : 'text-ink-muted'"><Hand v-if="needs" :size="14" aria-hidden="true" class="mr-1 inline align-[-2px]" />{{ needs ? t('boardV95.summary.waiting', { n: needs }) : t('boardV95.summary.noneWaiting') }}</span></span>
     </h2>
-    <div ref="tabs" role="tablist" :aria-label="t('monitorV88.modes')" class="mist-seg inline-flex items-center gap-0.5 rounded-control bg-raised p-0.5" @keydown="onKey">
+    <div v-if="settings.officeEnabled" ref="tabs" role="tablist" :aria-label="t('monitorV88.modes')" class="mist-seg inline-flex items-center gap-0.5 rounded-control bg-raised p-0.5" @keydown="onKey">
       <button
         v-for="m in MODES"
         :key="m.id"
         type="button"
         role="tab"
-        :aria-selected="ui.monitorMode === m.id"
-        :tabindex="ui.monitorMode === m.id ? 0 : -1"
+        :aria-selected="mode === m.id"
+        :tabindex="mode === m.id ? 0 : -1"
         :id="`monitor-tab-${m.id}`"
         :aria-controls="`monitor-panel-${m.id}`"
         :data-monitor-mode="m.id"
         :aria-keyshortcuts="`Alt+${m.n}`"
         :title="t('monitorV88.modeHint', { n: m.n })"
         class="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-inner px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus"
-        :class="ui.monitorMode === m.id ? 'mist-seg-on bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink'"
-        @click="ui.monitorMode = m.id"
+        :class="mode === m.id ? 'mist-seg-on bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink'"
+        @click="pick(m.id)"
       >
-        <component :is="m.icon" :size="14" aria-hidden="true" />{{ t(`monitorV88.${m.id}`) }}
+        <component :is="m.icon" :size="14" aria-hidden="true" />{{ label(m.id) }}
       </button>
     </div>
-    <div v-if="ui.monitorMode === 'board'" ref="menu" class="relative ms-auto" @keydown="onMenuKey">
+    <div v-if="boardOnly" ref="menu" class="relative ms-auto" @keydown="onMenuKey">
       <button
         type="button"
         class="ccm-btn h-7 gap-1.5 px-2.5 text-xs"

@@ -18,6 +18,9 @@ import { addCmdHistory, hasCmdHistory, loadCmdHistory, pickMode, removeCmdHistor
 import { historyKey, markKeyAction } from '../lib/workspaceKeys'
 import { useTermBookmarks } from '../composables/useTermBookmarks'
 import CmdHistoryPicker from './CmdHistoryPicker.vue'
+import FreqCommands from './FreqCommands.vue'
+import FileHoverPreview from './FileHoverPreview.vue'
+import { useFileHoverPreview } from '../composables/useFileHoverPreview'
 import { createFileLinkProvider, inLinks, joinWrappedLinks, oscLinkUri, selectionText, type LinkOpenOptions, type LinkTarget } from '../../files/lib/fileLinks'
 import { fontEntry, termFontStack } from '../../../core/lib/fonts'
 import { duration, now, shortPath } from '../../../core/lib/format'
@@ -99,6 +102,8 @@ import { shouldAutoFill } from '../../agent-tools/lib/promptQueue'
 import { usePromptQueueStore } from '../../agent-tools/stores/promptQueue'
 import { useResumeScheduleStore } from '../../agent-tools/stores/resumeSchedule'
 import { useShellMarks, type FinishedCommand } from '../composables/useShellMarks'
+import { useFreqCommands } from '../composables/useFreqCommands'
+import { stripVisible } from '../lib/freqCommands'
 import { useShellDone } from '../../shellDone/useShellDone'
 import ContextMenu from '../../../core/components/ui/ContextMenu.vue'
 
@@ -221,6 +226,16 @@ function rememberLink(uri: string | null): void {
   oscLinks.push(uri)
   if (oscLinks.length > OSC_LINKS_MAX) oscLinks.shift()
 }
+
+const fileHover = useFileHoverPreview({
+  isMac,
+  onOpen: (target) => emit('openLink', target, {}),
+  onDiff: (root, path) => workspace.openChanges(root, { select: path, split: { key: props.pane.key, dir: 'row' } }),
+})
+watch(
+  () => props.focused,
+  (on) => on || fileHover.close(),
+)
 
 function hoverLink(text: string): void {
   hoveredLink = text
@@ -635,7 +650,17 @@ function onCommandFinished(done: FinishedCommand): void {
   if (devBindTimer !== null || devGate.endedBy(done.id)) resetDev()
   if (done.exitCode !== 0 && marksOn.value && done.line >= 0) bookmarks.addError(done.line, done.exitCode)
   if (!done.trusted || !hasCmdHistory() || !histProject.value) return
-  void addCmdHistory(histProject.value, { cmd: done.command, code: done.exitCode, ms: done.elapsedMs, at: done.endedAt })
+  void addCmdHistory(histProject.value, { cmd: done.command, code: done.exitCode, ms: done.elapsedMs, at: done.endedAt }).then(freq.refresh)
+}
+
+const freq = useFreqCommands({ project: () => histProject.value, active: () => settings.freqCommands && canHistory.value && props.visible })
+const freqShown = computed(() => props.visible && settings.freqCommands && canHistory.value && stripVisible(freq.chips.value.length, freq.hiddenCount.value) && !chatOn.value)
+
+function fillFreq(cmd: string): void {
+  if (!marks.atPrompt() || props.pane.state !== 'running') return showNotice(t('shellMarks.runAgainBusy'))
+  claimInput()
+  term?.paste(term.modes.bracketedPasteMode ? cmd : cmd.split(/\s*[\r\n]+\s*/).join(' '))
+  term?.focus()
 }
 
 async function openHistory(): Promise<void> {
@@ -1336,8 +1361,8 @@ onMounted(() => {
       cwd: () => cwd.value,
       isMac,
       onOpen: (target, opts) => emit('openLink', target, opts),
-      onHover: (target) => hoverLink(target.kind === 'url' ? target.url : target.path),
-      onLeave: leaveLink,
+      onHover: (target, event) => (hoverLink(target.kind === 'url' ? target.url : target.path), fileHover.hover(target, event)),
+      onLeave: () => (leaveLink(), fileHover.leave()),
     }),
   )
   term.onData((data) => {
@@ -1566,6 +1591,9 @@ onBeforeUnmount(() => {
         </span>
       </Transition>
       <Teleport to="body">
+        <Transition name="ccm-menu" @before-leave="retireOverlay">
+          <FileHoverPreview v-if="fileHover.preview.value" :preview="fileHover.preview.value" @open="fileHover.open" @diff="fileHover.diff" @copy="fileHover.copy" @enter="fileHover.keep" @leave="fileHover.leave" />
+        </Transition>
         <Transition name="ccm-menu" @before-leave="retireOverlay">
           <WorktreeMenu v-if="wtAnchor && cwd" :cwd="cwd" :anchor="wtAnchor" :trigger="wtButton ?? more?.button" @close="closeWorktrees" />
         </Transition>
@@ -1873,6 +1901,9 @@ onBeforeUnmount(() => {
         <div ref="host" class="size-full" data-code-zoom :title="linkHint" />
         <div v-if="menuMouse.hover.value" class="pointer-events-none absolute rounded-inner bg-accent/20" :style="{ left: menuMouse.hover.value.left + 'px', top: menuMouse.hover.value.top + 'px', width: menuMouse.hover.value.width + 'px', height: menuMouse.hover.value.height + 'px' }" data-term-menu-hover />
       </div>
+      <Transition name="ccm-fade">
+        <FreqCommands v-if="freqShown" :chips="freq.chips.value" :hidden-count="freq.hiddenCount.value" @fill="fillFreq" @pin="freq.pin" @hide="freq.hide" @show-hidden="freq.showHidden" />
+      </Transition>
       <TermMenuBar v-if="termMenu.menu.value" :class="chatOn && canChat ? 'relative z-12 rounded-b-card bg-well' : ''" :menu="termMenu.menu.value" :busy="termMenu.busy.value" @pick="termMenu.pick" />
       <Transition name="ccm-fade">
         <div v-if="chatOn && canChat" class="absolute inset-0 z-11 overflow-hidden rounded-card bg-well" :class="termMenu.menu.value ? 'rounded-b-none' : ''" data-pane-chat>

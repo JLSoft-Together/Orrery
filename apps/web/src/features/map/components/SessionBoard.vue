@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronsLeft, Hand, LayoutGrid } from 'lucide-vue-next'
+import { ChevronsLeft, Hand } from 'lucide-vue-next'
 import { useSessionMenu } from '../../monitor/composables/useSessionMenu'
 import { columnTemplate, isStrip, laneSessions } from '../lib/boardV95'
 import { MONITOR_COLUMNS } from '../../monitor/lib/monitorRows'
@@ -12,6 +12,7 @@ import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore } from '../../../core/stores/ui'
 import ContextMenu from '../../../core/components/ui/ContextMenu.vue'
 import EmptyState from '../../../core/components/EmptyState.vue'
+import EmptyBoardArt from '../../../core/components/illustrations/EmptyBoardArt.vue'
 import BoardCard from './BoardCard.vue'
 import BoardDone from './BoardDone.vue'
 
@@ -53,15 +54,18 @@ const empty = computed(() => connection.hasData && terminals.list.length === 0)
     data-monitor-board
     v-bind="freezeBind"
   >
-    <div v-if="empty" class="grid min-h-full place-items-center rounded-card border border-dashed border-line-strong">
-      <EmptyState :title="t('sessions.empty')" :icon="LayoutGrid">
+    <Transition name="ccm-fade" mode="out-in">
+    <div v-if="empty" key="empty" class="grid min-h-full place-items-center rounded-card border border-dashed border-line-strong">
+      <EmptyState :title="t('v115empty.board.title')">
+        <template #art><EmptyBoardArt /></template>
         <template #actions>
-          <button type="button" class="ccm-btn ccm-btn-primary" data-board-empty-open @click="ui.setView('workspace')">{{ t('v111empty.openProject') }}</button>
+          <button type="button" class="ccm-btn ccm-btn-primary" data-board-empty-open @click="ui.setView('workspace')">{{ t('v115empty.board.action') }}</button>
         </template>
       </EmptyState>
     </div>
     <div
       v-else-if="ui.monitorGroupBy !== 'status'"
+      key="lanes"
       class="grid min-h-full content-start gap-3"
       :class="ui.narrow ? 'grid-cols-1' : '[grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))]'"
       :data-board-group-by="ui.monitorGroupBy"
@@ -72,7 +76,7 @@ const empty = computed(() => connection.hasData && terminals.list.length === 0)
         :aria-labelledby="`board-lane-${lane.key}`"
         :data-board-lane="lane.key"
         class="mist-lane flex min-w-0 flex-col gap-2 self-start rounded-card p-2"
-        :class="lane.needs > 0 ? 'ccm-board-needs' : 'bg-raised'"
+        :class="lane.needs > 0 ? 'ccm-board-needs border border-warning bg-raised' : 'border border-transparent bg-raised'"
       >
         <h3 :id="`board-lane-${lane.key}`" class="ccm-label flex items-center gap-1.5 px-0.5 text-xs font-semibold" :class="lane.needs > 0 ? 'text-warning' : 'text-ink-muted'">
           <span v-if="lane.provider" class="size-2 shrink-0 rounded-full" :class="DOT[lane.provider]" aria-hidden="true" data-lane-dot />
@@ -80,15 +84,15 @@ const empty = computed(() => connection.hasData && terminals.list.length === 0)
           <span class="truncate">{{ laneLabel(lane) }}</span>
           <span class="font-normal tabular-nums" data-group-count>{{ lane.active.length + lane.ended.length }}</span>
         </h3>
-        <ul v-if="lane.active.length" class="grid content-start gap-2">
+        <TransitionGroup v-if="lane.active.length" tag="ul" name="ccm-list" class="ccm-list-inflow grid content-start gap-2">
           <li v-for="id in lane.active" :key="id" class="ccm-board-item">
             <BoardCard v-if="terminals.byId[id]" :terminal="terminals.byId[id]!" @menu="menu.onContextMenu($event, id)" @key="menu.onKeyMenu($event, id)" />
           </li>
-        </ul>
+        </TransitionGroup>
         <BoardDone v-if="lane.ended.length" :ids="lane.ended" />
       </section>
     </div>
-    <div v-else class="grid min-h-full gap-3" :class="ui.narrow ? 'grid-cols-1 content-start' : ''" :style="ui.narrow ? undefined : { gridTemplateColumns: template }">
+    <div v-else key="cols" class="grid min-h-full gap-3" :class="ui.narrow ? 'grid-cols-1 content-start' : ''" :style="ui.narrow ? undefined : { gridTemplateColumns: template }">
       <template v-for="c in columns" :key="c.key">
         <button
           v-if="c.strip"
@@ -109,7 +113,7 @@ const empty = computed(() => connection.hasData && terminals.list.length === 0)
           :aria-labelledby="`board-col-${c.key}`"
           :data-board-column="c.key"
           class="mist-lane flex min-w-0 flex-col gap-2 rounded-card p-2"
-          :class="c.key === 'needs' && c.ids.length > 0 ? 'ccm-board-needs' : 'bg-raised'"
+          :class="c.key === 'needs' && c.ids.length > 0 ? 'ccm-board-needs border border-warning bg-raised' : 'border border-transparent bg-raised'"
         >
           <h3 :id="`board-col-${c.key}`" class="ccm-label flex items-center gap-1.5 px-0.5 text-xs font-semibold" :class="c.key === 'needs' && c.ids.length > 0 ? 'text-warning' : 'text-ink-muted'">
             <Hand v-if="c.key === 'needs'" :size="14" aria-hidden="true" />{{ labelOf(c.key) }}
@@ -126,15 +130,16 @@ const empty = computed(() => connection.hasData && terminals.list.length === 0)
             </button>
           </h3>
           <BoardDone v-if="c.key === 'ended'" :ids="c.ids" />
-          <ul v-else class="grid content-start gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
+          <TransitionGroup v-else tag="ul" name="ccm-list" class="ccm-list-inflow grid content-start gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
             <li v-for="id in c.ids" :key="id" class="ccm-board-item">
               <BoardCard v-if="terminals.byId[id]" :terminal="terminals.byId[id]!" @menu="menu.onContextMenu($event, id)" @key="menu.onKeyMenu($event, id)" />
             </li>
-          </ul>
+          </TransitionGroup>
           <p v-if="c.ids.length === 0" class="px-1 py-2 text-xs text-ink-faint">{{ t('monitorV88.columnEmpty') }}</p>
         </section>
       </template>
     </div>
+    </Transition>
     <ContextMenu
       v-if="menu.state.value"
       :at="menu.state.value.at"
@@ -153,10 +158,6 @@ const empty = computed(() => connection.hasData && terminals.list.length === 0)
 </template>
 
 <style scoped>
-.ccm-board-needs {
-  background-color: var(--ccm-raised);
-  background-image: linear-gradient(var(--ccm-warning-soft), var(--ccm-warning-soft));
-}
 .ccm-board-item {
   content-visibility: auto;
   contain-intrinsic-size: auto 190px;

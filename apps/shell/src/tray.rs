@@ -1,4 +1,6 @@
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::Instant;
 
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -6,7 +8,10 @@ use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
-use crate::state::Shell;
+use crate::state::{lock, Shell};
+use crate::tray_icons;
+use crate::tray_state::{resolve, tooltip, Gate, Look, Step, Tips};
+use crate::tray_theme;
 use crate::tray_waiting;
 use crate::window::{open_compact, show_main};
 
@@ -53,16 +58,56 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(app, &all)
 }
 
+static GATE: Mutex<Gate> = Mutex::new(Gate::new());
+
+#[cfg(windows)]
+fn icon_size(app: &AppHandle) -> u32 {
+    crate::tray_state::size_for(app.get_window(crate::state::MAIN).and_then(|win| win.scale_factor().ok()).unwrap_or(1.0))
+}
+
+#[cfg(not(windows))]
+fn icon_size(_app: &AppHandle) -> u32 {
+    32
+}
+
+fn want_look(app: &AppHandle, w: &tray_waiting::Waiting) -> Look {
+    Look { state: resolve(w.total, w.running, w.errors), variant: tray_theme::variant(), size: icon_size(app) }
+}
+
+fn apply_icon(app: &AppHandle) {
+    let Some(tray) = app.tray_by_id(TRAY) else { return };
+    let want = want_look(app, &tray_waiting::current());
+    let step = lock(&GATE).step(want, Instant::now());
+    match step {
+        Step::Skip => {}
+        Step::Set(look) => {
+            if let Some(icon) = tray_icons::image(look) {
+                let _ = tray.set_icon(Some(icon));
+            }
+        }
+        Step::Wait(delay) => {
+            let handle = app.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(delay);
+                lock(&GATE).release();
+                apply_icon(&handle);
+            });
+        }
+    }
+}
+
 pub fn refresh(app: &AppHandle) {
     let Some(tray) = app.tray_by_id(TRAY) else { return };
     if let Ok(m) = menu(app) {
         let _ = tray.set_menu(Some(m));
     }
-    let total = tray_waiting::current().total;
+    let w = tray_waiting::current();
     let t = app.state::<Shell>().t();
-    let _ = tray.set_tooltip(Some(tray_waiting::tooltip(t.tray_tooltip, total)));
+    let tips = Tips { waiting: t.tray_tooltip, running: t.tray_tip_running, error: t.tray_tip_error };
+    let _ = tray.set_tooltip(Some(tooltip(&tips, w.total, w.running, w.errors)));
     #[cfg(target_os = "macos")]
-    let _ = tray.set_title((total > 0).then(|| total.to_string()));
+    let _ = tray.set_title((w.total > 0).then(|| w.total.to_string()));
+    apply_icon(app);
 }
 
 static CONFIRMING: AtomicBool = AtomicBool::new(false);
@@ -137,5 +182,6 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         }
     })
     .build(app)?;
+    apply_icon(app);
     Ok(())
 }

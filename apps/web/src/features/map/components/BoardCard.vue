@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { Eye, FileDiff, GitBranch, Pencil } from 'lucide-vue-next'
 import type { Provider, TerminalSession } from '@ccm/shared'
 import { useBoardLastTurn } from '../composables/useBoardLastTurn'
-import { fileAction } from '../lib/boardV95'
+import { clipStatus, fileAction } from '../lib/boardV95'
 import { hasTerminals } from '../../../core/lib/desktop'
 import { compactNumber, duration, fullNumber, now } from '../../../core/lib/format'
 import { liveSubagents, meterState, type MeterTone } from '../../workspace/lib/paneV93'
@@ -91,6 +91,11 @@ function openDiff(): void {
   ui.setView('workspace')
 }
 
+function openTree(): void {
+  ui.mapView = 'map'
+  ui.openSessionTab(props.terminal.id)
+}
+
 function onKey(e: KeyboardEvent): void {
   if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault()
@@ -115,6 +120,8 @@ const line = computed(() => {
   }
   return t(meta.value.labelKey)
 })
+const statusText = computed(() => fileText.value || line.value)
+const statusTitle = computed(() => [statusText.value, elapsed.value ? t('boardV95.elapsed', { time: elapsed.value }) : ''].filter(Boolean).join(', '))
 </script>
 
 <template>
@@ -141,31 +148,31 @@ const line = computed(() => {
         </span>
       </span>
       <span v-if="subCount > 0" class="shrink-0" data-board-subs @click.stop @keydown.stop>
-        <SubagentOrbit :agents="subAgents" />
+        <SubagentOrbit :agents="subAgents" action @open="openTree" />
       </span>
     </div>
-    <Chip v-if="uiGen.isNext" :status="terminal.status" :tone="needs ? 'waiting' : undefined" class="self-start" :title="[fileText || line, elapsed ? t('boardV95.elapsed', { time: elapsed }) : ''].filter(Boolean).join(', ')" data-board-line>
+    <Chip v-if="uiGen.isNext" :status="terminal.status" :tone="needs ? 'waiting' : undefined" class="self-start" :title="statusTitle" data-board-line>
       <template #icon>
         <component :is="file.access === 'edit' ? Pencil : Eye" v-if="file" :size="12" aria-hidden="true" />
         <StatusIcon v-else :status="terminal.status" :size="12" />
       </template>
-      {{ fileText || line }}
+      {{ clipStatus(statusText) }}
     </Chip>
     <p
       v-else
       class="flex min-w-0 items-center gap-1.5 rounded-inner px-1.5 py-0.5 text-xs tabular-nums"
       :class="needs ? 'ccm-chip ccm-chip-warning font-medium text-warning' : meta.text"
-      :title="[fileText || line, elapsed ? t('boardV95.elapsed', { time: elapsed }) : ''].filter(Boolean).join(', ')"
+      :title="statusTitle"
       data-board-line
     >
       <component :is="file.access === 'edit' ? Pencil : Eye" v-if="file" :size="13" class="shrink-0" aria-hidden="true" />
       <StatusIcon v-else :status="terminal.status" :size="13" />
-      <span class="truncate">{{ fileText || line }}</span>
+      <span class="truncate">{{ clipStatus(statusText) }}</span>
     </p>
-    <div v-if="meter && meter.tone !== 'ok'" class="flex min-w-0 flex-col gap-1" :data-board-context="meter.tone">
-      <p class="text-xs font-medium tabular-nums" :class="meter.tone === 'warn' ? 'text-warning' : 'text-st-error'">{{ contextText }}</p>
+    <div v-if="meter" class="flex min-w-0 flex-col gap-1" :data-board-context="meter.tone">
+      <p v-if="meter.tone !== 'ok'" class="text-xs font-medium tabular-nums" :class="meter.tone === 'warn' ? 'text-warning' : 'text-st-error'">{{ contextText }}</p>
       <div
-        class="h-1 w-full overflow-hidden rounded-full bg-fill"
+        class="h-[3px] w-full overflow-hidden rounded-full bg-fill"
         role="meter"
         :aria-label="t('boardV95.contextAria')"
         aria-valuemin="0"
@@ -173,7 +180,7 @@ const line = computed(() => {
         :aria-valuenow="Math.min(meter.now, meter.max)"
         :aria-valuetext="contextText"
       >
-        <div class="h-full w-full origin-left rounded-full" :class="METER_FILL[meter.tone]" :style="{ transform: `scaleX(${meter.fill})` }" />
+        <div class="h-full w-full origin-left rounded-full transition-transform duration-(--ccm-dur-slow) ease-out-quint" :class="METER_FILL[meter.tone]" :style="{ transform: `scaleX(${meter.fill})` }" />
       </div>
     </div>
     <div v-if="hasMore" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-150 group-focus-within:grid-rows-[1fr] group-hover:grid-rows-[1fr]" data-board-more>
@@ -182,7 +189,7 @@ const line = computed(() => {
           <GitBranch :size="12" class="shrink-0" aria-hidden="true" />
           <span class="truncate">{{ branch }}</span>
         </div>
-        <p v-if="meter && meter.tone === 'ok'" class="text-xs tabular-nums text-ink-muted" :data-board-context="meter.tone">{{ contextText }}</p>
+        <p v-if="meter && meter.tone === 'ok'" class="text-xs tabular-nums text-ink-muted" data-board-context-text>{{ contextText }}</p>
         <p v-if="lastTurnStat" class="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-ink-muted" data-board-last-turn>
           <span>{{ lastTurnStat.text }}</span>
           <span v-if="lastTurnStat.added" class="font-mono font-medium text-diff-add tabular-nums">+{{ fullNumber(lastTurnStat.added, locale) }}</span>

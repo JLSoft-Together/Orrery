@@ -291,3 +291,24 @@ fn nvm_bins_newest_version_first() {
     assert_eq!(names, ["v22.3.0", "v20.11.0", "v18.20.1"]);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn npx_cache_heal_removes_half_installed_dir() {
+    use crate::remote::relay_setup::wrangler::npx_cache::{broken_dir, heal};
+    let base = std::env::temp_dir().join(format!("orrery-npx-{}", std::process::id()));
+    let dir = base.join("_npx").join("3ff0d5ec0aa752e6");
+    std::fs::create_dir_all(dir.join("node_modules")).unwrap();
+    let path = dir.join("package.json");
+    let msg = format!("npm error path {}\nnpm error errno -4058\nnpm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '{}'\n", path.display(), path.display());
+    assert_eq!(broken_dir(&msg), Some(dir.clone()));
+    assert!(broken_dir(&msg.replace("ENOENT", "EPERM")).is_none());
+    assert!(broken_dir("ENOENT: open '/tmp/other/3ff0d5ec0aa752e6/package.json'").is_none());
+    if cfg!(windows) {
+        let spaced = "npm error path C:\\Users\\An Ng\\AppData\\Local\\npm-cache\\_npx\\3ff0d5ec0aa752e6\\package.json\nENOENT";
+        assert_eq!(broken_dir(spaced), Some(PathBuf::from("C:\\Users\\An Ng\\AppData\\Local\\npm-cache\\_npx\\3ff0d5ec0aa752e6")));
+    }
+    assert!(heal(&msg));
+    assert!(!dir.exists());
+    assert!(!heal(&msg));
+    let _ = std::fs::remove_dir_all(&base);
+}

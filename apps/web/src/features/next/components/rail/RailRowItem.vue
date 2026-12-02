@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { CheckCircle2, CircleDashed, CircleHelp, FileWarning, Lock, LoaderCircle, Moon, X, XCircle, type LucideIcon } from 'lucide-vue-next'
 import { now } from '../../../../core/lib/format'
 import { isSignalEdge, SIGNAL_MS, type LiveRow } from '../../lib/railLive'
-import { elapsedParts, rowStatusOf, rowToolLine } from '../../lib/rowText'
+import { chipHead, elapsedParts, rowStatusOf, rowToolLine } from '../../lib/rowText'
 import { isToolRow, toolDetail } from '../../lib/railTools'
 import PaneIcon from '../../../workspace/components/PaneIcon.vue'
 import { statusMeta } from '../../../../core/lib/status'
@@ -50,7 +50,8 @@ const time = computed(() => {
   const p = elapsedParts(now.value - props.row.since)
   return p ? t(`v105u1.unit.${p.unit}`, { n: p.n }) : ''
 })
-const chipText = computed(() => (time.value ? t('v107gon.rail.chip', { word: statusWord.value, t: time.value }) : statusWord.value))
+const chipWord = computed(() => chipHead(props.row, statusWord.value))
+const chipText = computed(() => (time.value ? t('v107gon.rail.chip', { word: chipWord.value, t: time.value }) : chipWord.value))
 const detail = computed(() => rowToolLine(props.row))
 const label = computed(() => t('mist.rail.row', { name: props.row.title, state: word.value || props.row.agent }))
 const tool = computed(() => isToolRow(props.row))

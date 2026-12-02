@@ -119,6 +119,7 @@ function focusPane(key: string | null): void {
     return
   }
   ui.monitorMode = 'board'
+  ui.openSessionTab(null)
   requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-board-card="${CSS.escape(key)}"]`)?.focus())
 }
 

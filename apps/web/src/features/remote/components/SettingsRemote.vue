@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Smartphone } from 'lucide-vue-next'
 import { SettingEmbed, SettingSection } from '@features/settings'
+import EmptyState from '../../../core/components/EmptyState.vue'
+import EmptyPhoneArt from '../../../core/components/illustrations/EmptyPhoneArt.vue'
 import { isWizardOpen } from '../lib/connectFlow'
 import { activeDevices } from '../lib/remote'
 import { useRemoteStore } from '../stores/remote'
@@ -75,10 +76,16 @@ onMounted(() => {
         <TransitionGroup v-if="devices.length" tag="div" name="ccm-list" class="ccm-list-inflow relative divide-y divide-line" data-remote-devices>
           <RemoteDeviceRow v-for="d in devices" :key="d.deviceId" :device="d" @revoke="revoke" @rename="renameDevice" />
         </TransitionGroup>
-        <div v-else class="flex items-center gap-3 px-3 py-4 text-sm text-ink-muted" role="status" data-remote-empty>
-          <Smartphone :size="18" class="shrink-0" aria-hidden="true" />
-          <span>{{ t('remoteV97.devices.empty') }}</span>
+        <Transition v-else name="ccm-fade" appear>
+        <div class="grid place-items-center" data-remote-empty role="status">
+          <EmptyState :title="t('remoteV97.devices.empty')">
+            <template #art><EmptyPhoneArt /></template>
+            <template #actions>
+              <button type="button" class="ccm-btn ccm-btn-primary" data-remote-empty-connect @click="wizard.start()">{{ t('v115empty.phone.action') }}</button>
+            </template>
+          </EmptyState>
         </div>
+        </Transition>
         <template #after>
           <RemotePushBell v-if="devices.length" :devices="devices" @toggle="(id, on) => void remote.setDevicePush(id, on)" />
           <Transition name="ccm-fade" mode="out-in">

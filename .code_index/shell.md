@@ -10,6 +10,7 @@ Cargo workspace riêng (`apps/shell/Cargo.toml`, target `apps/shell/target`), li
 4. `apps/shell/src/window.rs::create_main` mở `http://127.0.0.1:<port>/?k=<key>` (core-http đổi sang cookie), `init_script` nạp shim + `header.js` + `webview.js`.
 5. Close cửa sổ chính = ẩn vào tray (`tray.rs`); thoát thật qua `tray::quit` -> `lifecycle::clean`.
 6. Tray chờ bạn: web gửi `ccm:tray-waiting` -> `tray_waiting.rs::set` (max 8 dòng, 60 ký tự) -> `tray::refresh` dựng lại menu + tooltip; bấm dòng `wait:<terminal>` -> `tray_waiting::open` (ask `ccm:focus`).
+7. Icon tray theo trạng thái (v115 U4): payload thêm `running` + `errors` (`trayWaiting.ts::trayCounts`); `tray_state.rs` (resolve Lỗi > Cần bạn > Đang chạy > Rảnh, `Gate` đổi icon tối đa 1 lần/giây, tooltip), `tray_icons.rs` (include_bytes PNG), `tray_theme.rs` (taskbar sáng/tối từ registry, mac = Mid); asset `apps/shell/icons/tray/`, sinh bằng `scripts/gen-tray-icons.py`.
 
 ## File chính
 

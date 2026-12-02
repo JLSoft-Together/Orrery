@@ -1,4 +1,4 @@
-// README screenshots (docs/screenshots/*.png): monitor, orbit, workspace, changes, run-pane, whats-new. Not part of run.cjs.
+// README screenshots (docs/screenshots/*.png): monitor, workspace, changes, run-pane, whats-new. Not part of run.cjs.
 // Everything lives under DEMO (default F:\orrery-demo) so no user name shows; fixture sessions + git demo repos + run-fakes, vi / dark / 1440x900.
 const { execFileSync, spawn } = require('node:child_process')
 const fs = require('node:fs')
@@ -252,12 +252,6 @@ async function main() {
     await waitFor(`${TM}.list.length >= 5`, 30000, 'fixture sessions').catch(() => {})
     await sleep(2000)
     await shoot('monitor')
-    await evaluate(`${UI}.monitorMode = 'sky'`)
-    await sleep(2500)
-    await evaluate(`document.querySelector('[data-orbit-legend] button[aria-expanded="true"]')?.click()`)
-    await sleep(400)
-    await shoot('orbit')
-    await evaluate(`${UI}.monitorMode = 'board'`)
 
     // What's new (3.0.0 is the current release)
     await evaluate(`${UI}.whatsNewOpen = true`)

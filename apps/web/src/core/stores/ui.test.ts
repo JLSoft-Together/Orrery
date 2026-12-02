@@ -45,19 +45,21 @@ describe('monitor mode and command panel', () => {
 
   it('persists the mode and the panel state', async () => {
     const ui = useUiStore()
-    ui.monitorMode = 'sky'
+    ui.monitorMode = 'office'
     ui.cmdPanelOpen = true
     await nextTick()
-    expect(localStorage.getItem('ccm.monitorMode')).toBe('sky')
+    expect(localStorage.getItem('ccm.monitorMode')).toBe('office')
     expect(localStorage.getItem('ccm.cmdPanelOpen')).toBe('1')
     setActivePinia(createPinia())
     const again = useUiStore()
-    expect(again.monitorMode).toBe('sky')
+    expect(again.monitorMode).toBe('office')
     expect(again.cmdPanelOpen).toBe(true)
   })
 
   it('ignores an unknown stored mode', () => {
     localStorage.setItem('ccm.monitorMode', 'radar')
+    expect(useUiStore().monitorMode).toBe('board')
+    localStorage.setItem('ccm.monitorMode', 'sky')
     expect(useUiStore().monitorMode).toBe('board')
   })
 })

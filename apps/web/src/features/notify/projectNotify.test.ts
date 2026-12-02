@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { levelAllows, levelFor, parseLevels, withLevel } from './projectLevel'
 import { useProjectNotifyStore } from './stores/projectNotify'
-import { cleanQuestion, clip, trayPayload, TRAY_MAX_ROWS } from './trayWaiting'
+import { cleanQuestion, clip, trayCounts, trayPayload, TRAY_MAX_ROWS } from './trayWaiting'
 
 describe('project notification level', () => {
   it('all lets every kind through, off none, waiting only the waiting kinds', () => {
@@ -85,5 +85,20 @@ describe('tray waiting rows', () => {
     expect(q).not.toContain('\n')
     expect([...q].length).toBeLessThanOrEqual(60)
     expect(cleanQuestion(undefined)).toBe('')
+  })
+})
+
+describe('tray counts', () => {
+  it('counts working and error terminals of projects that are not muted', () => {
+    const list = [
+      { status: 'working', cwd: 'C:/w/a' },
+      { status: 'working', cwd: 'C:/w/b' },
+      { status: 'working', cwd: 'C:/w/muted' },
+      { status: 'error', cwd: 'C:/w/a' },
+      { status: 'idle', cwd: 'C:/w/a' },
+      { status: 'waiting', cwd: 'C:/w/a' },
+    ]
+    expect(trayCounts(list, (cwd) => !cwd?.endsWith('muted'))).toEqual({ running: 2, errors: 1 })
+    expect(trayCounts([], () => true)).toEqual({ running: 0, errors: 0 })
   })
 })

@@ -21,11 +21,12 @@
 | Spawn pane terminal | `apps/shell/src/pty.rs`, `apps/shell/src/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
 | Viewer / owner input, claim | `apps/core/crates/core-pty/src/hub/viewers.rs` |
 | Lệnh shell xong / lỗi (OSC 633) | `apps/core/crates/core-pty/src/marks.rs::OscScanner`, `apps/web/src/features/shellDone/useShellDone.ts` |
+| Tổng quan pane Ctrl+Tab (cards, lọc, chọn) | `apps/web/src/features/workspace/composables/usePaneOverview.ts`, `lib/paneOverview.ts`, `components/PaneOverview.vue` |
 | Dev server URL -> preview, chip header | `apps/web/src/features/workspace/lib/devServerUrl.ts`, `lib/devChipGate.ts` |
 | Lịch sử lệnh (Ctrl+R), mốc terminal | `apps/core/crates/core-desk/src/cmdhist.rs`, `apps/web/src/features/workspace/lib/cmdHistory.ts`, `lib/termBookmarks.ts` |
 | Nhận diện session, transcript, usage | `apps/core/crates/core-monitor/src/monitor/reconcile.rs`, `core-transcript/src/tracker/mod.rs`, `core-monitor/src/usage.rs` |
 | Quy tắc toast (waiting, done, stuck) | `apps/core/crates/core-toast/src/toaster/observe.rs::observe` |
-| Tray: danh sách chờ bạn | `apps/shell/src/tray_waiting.rs`, `apps/web/src/features/notify/trayWaiting.ts` |
+| Tray: danh sách chờ bạn, icon theo trạng thái | `apps/shell/src/tray_waiting.rs`, `tray_state.rs`, `apps/web/src/features/notify/trayWaiting.ts` |
 | Thông báo theo mức từng project | `apps/web/src/features/notify/projectLevel.ts`, `stores/projectNotify.ts` |
 | Mask secret, process table | `apps/core/crates/core-transcript/src/mask.rs`, `apps/core/crates/core-procs/src/lib.rs` |
 

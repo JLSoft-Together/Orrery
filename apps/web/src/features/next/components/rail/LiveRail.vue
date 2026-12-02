@@ -20,6 +20,7 @@ import type { MenuEntry } from '../../../../core/lib/menu'
 import { othersOf, relPath, summarize } from '../../../agent-tools/lib/clash'
 import { RAIL_FILTER_MS, buildLiveRows, collapsedProjects, filterRows, freezeLayout, layoutOf, type LayoutSection, type LiveExtras, type LiveRow, type RowClash } from '../../lib/railLive'
 import { forgetSnoozed, isSnoozed } from '../../lib/railSnooze'
+import { toolLine } from '../../lib/rowText'
 import { isToolRow, readToolsOpen, splitTools, toggleOpen, writeToolsOpen } from '../../lib/railTools'
 import { NEXT_SHELL_KEY } from '../../lib/shellContext'
 import { leftRail, workspaceBridge, type DragHandoff } from '../../lib/workspaceBridge'
@@ -87,7 +88,7 @@ function extrasOf(row: RailRow): LiveExtras {
   return {
     model: isTerm(pane) ? info.modelOf(id) : null,
     ctxPct: pct ?? null,
-    tool: session?.status === 'working' ? (agent?.currentTool ?? null) : null,
+    tool: session?.status === 'working' ? toolLine(agent?.currentTool, agent?.currentToolSummary) : null,
     waitReason: session?.status === 'waiting' ? waitReason(session.waitingFor) : null,
     waitText: display?.text ?? null,
     stateText: isTerm(pane) ? info.stateText(pane) : null,

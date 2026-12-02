@@ -1438,7 +1438,7 @@ const regionLabel = computed(() => t(ui.mapView === 'office' ? 'officeV60.view' 
 
         <div class="ccm-material pointer-events-auto flex flex-wrap items-center justify-center gap-0.5 rounded-control p-0.5 shadow-pop" role="toolbar" :aria-label="t('map.title')">
           <Transition name="ccm-fade">
-            <SegmentedControl v-if="settings.officeEnabled" v-model="ui.mapView" :options="views" :label="t('tools.view.label')" />
+            <SegmentedControl v-if="settings.officeEnabled && (ui.sessionTab || ui.monitorMode !== 'office')" v-model="ui.mapView" :options="views" :label="t('tools.view.label')" />
           </Transition>
           <OfficeToolbar v-if="ui.mapView === 'office'" :canvas="canvas" @update:fullscreen="officeFullscreen = $event" />
           <template v-else>

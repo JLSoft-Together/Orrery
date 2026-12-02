@@ -26,8 +26,8 @@ import type { MenuEntry } from '../../../core/lib/menu'
 import { isMac } from '../../../core/lib/platform'
 import { boxes, clampRatio, dividers, foldedKeys, foldLayout, GROUP_CHROME, GROUP_TONES, groupBoxes, groupsOf, leaves, MIN_PANE, type Box, type Divider, type Edge, type GroupMeta, type SplitDir } from '../lib/splitLayout'
 import { DROP_TERM_KEYS, workspaceAction } from '../lib/workspaceKeys'
-import MruSwitcher from '../../shortcuts/MruSwitcher.vue'
-import { mruStart, mruStep } from '../../shortcuts/mru'
+import PaneOverview from './PaneOverview.vue'
+import { usePaneOverview } from '../composables/usePaneOverview'
 import { editorKeepsKey, inEditor, onSaveAllRequest, reportDirty } from '../../files/lib/fileEditor'
 import { isTyping, keyCombo, shortcutText } from '../../shortcuts/lib/shortcuts'
 import { moveTargetOf, tabMenu } from '../lib/tabMenu'
@@ -54,6 +54,7 @@ import { isTerm, paneProjectOf, presetOf, primaryPaneKey, tabProject, useWorkspa
 import type { ResumeItem } from '../lib/launcher'
 import StatusIcon from '../../../core/components/StatusIcon.vue'
 import { statusMeta } from '../../../core/lib/status'
+import EmptyPanesArt from '../../../core/components/illustrations/EmptyPanesArt.vue'
 import LaunchPicker from './LaunchPicker.vue'
 import BrowserPane from './BrowserPane.vue'
 import ChangesPane from '../../git/components/ChangesPane.vue'
@@ -1098,42 +1099,23 @@ function resumeInto(item: ResumeItem): void {
   if (splitTarget.value) splitInto(item.cwd, item.id)
 }
 
-const mru = ref<{ keys: string[]; index: number } | null>(null)
-const mruItems = computed(() => (mru.value?.keys ?? []).map((key) => ({ key, name: mruName(key) })))
+const overviewCols = ref(3)
+const overview = usePaneOverview(() => visibleTabKeys.value, () => overviewCols.value)
+watch(
+  () => props.visible,
+  (v) => !v && overview.close(),
+)
 
-function mruName(key: string): string {
-  const tab = workspace.tabs.find((x) => x.key === key)
-  return tab ? tabName(tab) : key
-}
-
-function mruMove(step: 1 | -1): void {
-  const cur = mru.value
-  if (cur) {
-    cur.index = mruStep(cur.index, step, cur.keys.length)
-    return
-  }
-  const keys = workspace.recentTabs(visibleTabKeys.value)
-  if (keys.length > 1) mru.value = { keys, index: mruStart(keys.length, step) }
-}
-
-function mruCommit(): void {
-  const cur = mru.value
-  mru.value = null
-  const key = cur?.keys[cur.index]
-  if (cur && key && key !== cur.keys[0]) workspace.activateTab(key)
+function overviewCommit(): void {
+  overview.commit()
 }
 
 function onGlobalKeyUp(e: KeyboardEvent): void {
-  if (mru.value && (e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) mruCommit()
+  if (overview.isOpen.value && (e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) overview.commit()
 }
 
 function onGlobalKey(e: KeyboardEvent): void {
-  if (mru.value && e.key === 'Escape') {
-    e.preventDefault()
-    e.stopPropagation()
-    mru.value = null
-    return
-  }
+  if (overview.onKey(e)) return
   if (!props.visible || e.defaultPrevented) return
   // Alt+↑/↓ on a rail project header reorders projects (WorkspaceSidebar), not pane focus.
   if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && (e.target as Element | null)?.closest?.('[data-side-head]')) return
@@ -1163,7 +1145,7 @@ function onGlobalKey(e: KeyboardEvent): void {
       workspace.cycleTab(action.step, visibleTabKeys.value)
       break
     case 'mru':
-      mruMove(action.step)
+      overview.open(action.step)
       break
     case 'tab': {
       const tab = visibleTabs.value[action.index]
@@ -1820,7 +1802,7 @@ onMounted(() => {
   // Capture: runs before xterm's own handler sees the key.
   window.addEventListener('keydown', onGlobalKey, true)
   window.addEventListener('keyup', onGlobalKeyUp, true)
-  window.addEventListener('blur', mruCommit)
+  window.addEventListener('blur', overviewCommit)
   window.addEventListener('focus', clearSeenAttention)
   window.addEventListener('resize', onViewportResize)
   canvasObserver = new ResizeObserver(([entry]) => {
@@ -1833,7 +1815,7 @@ onBeforeUnmount(() => {
   unregisterBridge?.()
   window.removeEventListener('keydown', onGlobalKey, true)
   window.removeEventListener('keyup', onGlobalKeyUp, true)
-  window.removeEventListener('blur', mruCommit)
+  window.removeEventListener('blur', overviewCommit)
   window.removeEventListener('focus', clearSeenAttention)
   window.removeEventListener('resize', onViewportResize)
   document.removeEventListener('pointerdown', onOutside, true)
@@ -2078,11 +2060,14 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
+    <Transition name="ccm-fade">
     <div v-if="!workspace.tabs.length" class="ccm-scroll flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-6">
       <div class="my-auto flex w-full max-w-[400px] flex-col gap-3">
-        <div class="px-1 text-center">
-          <h2 v-if="!isNext" class="text-base font-semibold text-ink">{{ t('workspace.empty.title') }}</h2>
+        <div class="flex flex-col items-center gap-1 px-1 text-center" data-ws-empty>
+          <div class="hidden text-accent-ink [@media(min-height:520px)]:block"><EmptyPanesArt /></div>
+          <h2 class="text-base font-semibold text-ink">{{ t('v115empty.panes.title') }}</h2>
           <p class="text-sm text-ink-muted" :class="isNext ? '' : 'mt-1'">{{ isNext ? t('v107gon.tabs.empty') : t('workspace.empty.body') }}</p>
+          <button type="button" class="ccm-btn ccm-btn-primary mt-2" data-ws-empty-new @click="launch(undefined)">{{ t('v115empty.panes.action') }}</button>
         </div>
         <RestorePicker
           v-if="lastSummary && restoreMode !== 'off'"
@@ -2099,6 +2084,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+    </Transition>
 
     <SplitHint v-if="isNext && splitHint && workspace.tabs.length" :total="splitHint.total" :count="splitHint.keys.length" @split="nextLayout.splitHinted" @skip="nextLayout.skipHint" />
     <!-- Every pane lives here flat, placed by its box: splitting or switching tabs never remounts a terminal. -->
@@ -2402,7 +2388,19 @@ onBeforeUnmount(() => {
     <LibUpdatesDialog v-if="ui.libUpdates && visible" :path="ui.libUpdates.path" :root="ui.libUpdates.root" @close="ui.libUpdates = null" />
     <TelegramLinkDialog v-if="ui.telegramLink && visible" :cwd="ui.telegramLink.cwd" :session="ui.telegramLink.session" :name="ui.telegramLink.name" @close="ui.telegramLink = null" />
     <ContextSourcesDialog v-if="ui.contextSources && visible" :cwd="ctxTarget.cwd" :terminal-id="ctxTarget.terminalId" @close="ui.contextSources = null" />
-    <MruSwitcher v-if="mru && visible" :items="mruItems" :index="mru.index" />
+    <Teleport to="body">
+      <Transition name="ccm-dialog">
+        <PaneOverview
+          v-if="overview.isOpen.value && visible"
+          :cards="overview.cards.value"
+          :index="overview.index.value"
+          :query="overview.query.value"
+          :matches="overview.matches.value"
+          @pick="overview.commit"
+          @columns="overviewCols = $event"
+        />
+      </Transition>
+    </Teleport>
     <ProjectSwitcher :open="ui.projectSwitcher && visible" :step="projectStep" @close="ui.projectSwitcher = false" />
     <TermSearchPanel />
     <QuickOpen :open="quickOpen" :root="quickRoot" @close="quickOpen = false" @open="onQuickPick" @scripts="scriptsFromQuick" />

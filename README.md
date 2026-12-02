@@ -15,7 +15,7 @@ Từ 4.0 app chạy bằng Tauri + Rust (`orrery-core`), RAM khoảng một nử
 - Bảng **MCP & plugin** trong menu session: bật / tắt theo project, số lần gọi trong session, một nút Áp dụng.
 
 **Giám sát**
-- Bảng session theo Cần chủ nhân / Đang chạy / Rảnh, Quỹ đạo (subagent quanh agent chính), Usage và History.
+- Bảng session theo Cần chủ nhân / Đang chạy / Rảnh, cây agent cho từng session, Usage và History.
 
 **Explorer, Git, Run**
 - Explorer icon Atom Material, editor có tự lưu, Changes (diff, stage từng đoạn), Git Log và nhánh, push / pull bằng nhiều tài khoản GitHub.

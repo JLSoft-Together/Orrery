@@ -35,6 +35,9 @@ import monitorV53 from '../features/monitor/i18n/monitor-v53'
 import sessionV53 from '../features/monitor/i18n/session-v53'
 import paneV92 from '../features/workspace/i18n/pane-v92'
 import splitV97 from '../features/workspace/i18n/split-v97'
+import paneOverviewV115 from '../features/workspace/i18n/pane-overview-v115'
+import fileHoverV115 from '../features/workspace/i18n/file-hover-v115'
+import freqCommandsV115 from '../features/workspace/i18n/freq-commands-v115'
 import railSelectV98 from '../features/next/i18n/rail-select-v98'
 import groupsV99 from '../features/rail/i18n/groups-v99'
 import explorerV93 from '../features/files/i18n/explorer-v93'
@@ -47,6 +50,7 @@ import peerWsV54 from '../features/map/i18n/peer-ws-v54'
 import githubV58 from '../features/settings/i18n/github-v58'
 import prV111 from '../features/git/i18n/pr-v111'
 import v111Empty from './v111-empty'
+import v115Empty from './v115-empty'
 import stashV112 from '../features/git/i18n/stash-v112'
 import devicesV61 from '../features/devices/i18n/devices-v61'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
@@ -72,7 +76,6 @@ import railV92 from '../features/rail/i18n/rail-v92'
 import uiV79Settings from '../features/settings/i18n/ui-v79-settings'
 import uiV79Monitor from '../features/monitor/i18n/ui-v79-monitor'
 import uiV88Monitor from '../features/monitor/i18n/ui-v88-monitor'
-import orbitV95 from '../features/map/i18n/orbit-v95'
 import * as uiV79Header from './ui-v79-header'
 import uiV79Pages from './ui-v79-pages'
 import uiV80Limits from '../features/usage/i18n/ui-v80-limits'
@@ -173,6 +176,9 @@ const vi: typeof en = {
   ...sessionV53.vi,
   ...paneV92.vi,
   ...splitV97.vi,
+  ...paneOverviewV115.vi,
+  ...fileHoverV115.vi,
+  ...freqCommandsV115.vi,
   ...railSelectV98.vi,
   ...groupsV99.vi,
   ...explorerV93.vi,
@@ -185,6 +191,7 @@ const vi: typeof en = {
   ...githubV58.vi,
   ...prV111.vi,
   ...v111Empty.vi,
+  ...v115Empty.vi,
   ...stashV112.vi,
   ...devicesV61.vi,
   ...whatsNewV71.vi,
@@ -219,7 +226,6 @@ const vi: typeof en = {
   ...uiV79Settings.vi,
   ...uiV79Monitor.vi,
   ...uiV88Monitor.vi,
-  ...orbitV95.vi,
   ...uiV79Header.vi,
   ...uiV79Pages.vi,
   ...uiV80Limits.vi,
@@ -852,7 +858,7 @@ const vi: typeof en = {
       ...v48.vi.keys,
       sessions: 'Hiện/ẩn Sessions',
       sessionsPin: 'Ghim Sessions thành cột hoặc cho nổi',
-      monitorMode: 'Chuyển Monitor giữa Bảng và Quỹ đạo',
+      monitorMode: 'Chuyển Monitor giữa Bảng và Văn phòng',
       cmdPanel: 'Mở hoặc đóng lệnh đang chạy',
       activity: 'Hiện/ẩn Hoạt động',
       activityPin: 'Ghim Hoạt động thành cột hoặc cho nổi',
@@ -872,7 +878,7 @@ const vi: typeof en = {
       wsZoom: 'Phóng to pane đang chọn cho đầy tab, hoặc hiện lại mọi pane',
       wsAttention: 'Mở hoặc đóng Inbox',
       wsAsked: 'Tới mục kế trong Inbox',
-      wsMru: 'Chuyển về tab vừa dùng (giữ để chọn, thả để chuyển; thêm Shift để lùi)',
+      wsMru: 'Tổng quan pane: giữ Ctrl và nhấn Tab để chọn pane (Shift để lùi, gõ để lọc, thả để chuyển, nhấn nhanh để về tab vừa dùng)',
       wsCycle: 'Tab kế tiếp theo thứ tự tab (Shift để lùi)',
       wsMoveTab: 'Chuyển tab sang trái / phải',
       wsTab: 'Tab 1-9 của dự án này',

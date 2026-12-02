@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import type { OpenApp } from '@ccm/shared'
 import { cardActionOf, cardMenu } from '../lib/cardMenu'
 import { now } from '../../../core/lib/format'
+import { liveSubagents } from '../../workspace/lib/paneV93'
 import { nodeMenu, type NodeAction } from '../../map/lib/mapMenu'
 import { isMac } from '../../../core/lib/platform'
 import { isCodex, isDeepseek } from '../../../core/lib/provider'
@@ -49,6 +50,7 @@ export function useSessionMenu() {
         starred: favorites.has(s.cwd),
         hasCwd: !!s.cwd,
         tools: tools.available(s),
+        tree: !ended && liveSubagents(agents.byTerminal[s.id]).length > 0,
         hasNote: !!s.note,
         hasAlias: !!s.alias,
         waiting: s.status === 'waiting',
@@ -99,6 +101,10 @@ export function useSessionMenu() {
       else if (own === 'dismiss') connection.dismissEnded(s.id)
       else if (own === 'unsnooze') snooze.clear(s.id)
       else if (own === 'tools') tools.open(s)
+      else if (own === 'tree') {
+        ui.mapView = 'map'
+        ui.openSessionTab(s.id)
+      }
       else if (own.startsWith('open:')) {
         const app = own.slice(5) as OpenApp
         if (!connection.openFolder(s.id, app)) ui.reportOpenResult(s.id, app, 'offline')

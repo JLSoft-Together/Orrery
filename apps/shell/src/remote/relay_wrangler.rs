@@ -14,8 +14,11 @@ use super::super::Remote;
 use super::{bundle_meta, Failure, VIA_WRANGLER, WORKER_JS};
 use crate::state::lock;
 
+#[path = "relay_npx_cache.rs"]
+pub mod npx_cache;
+
 pub const WRANGLER: &str = "wrangler@4.160.1";
-pub const WHOAMI_WAIT: Duration = Duration::from_secs(180);
+pub const WHOAMI_WAIT: Duration = Duration::from_secs(600);
 pub const LOGIN_WAIT: Duration = Duration::from_secs(300);
 pub const DEPLOY_WAIT: Duration = Duration::from_secs(300);
 pub const DELETE_WAIT: Duration = Duration::from_secs(120);
@@ -123,8 +126,16 @@ impl Wrangler for Npx {
         let resolved = Resolved { file: core_desk::util::path_str(&npx), args, verbatim: false };
         let cwd = core_desk::util::path_str(call.cwd);
         let opts = RunOpts { cwd: &cwd, timeout: call.timeout, stdin: None, on_line: None, cancel: Some(cancel.clone()) };
-        let r = default_runner(env)(&resolved, &[], &opts);
-        Run { code: r.code, out: r.stdout, err: r.stderr, timed_out: r.timed_out, cancelled: r.cancelled, missing: r.spawn_error }
+        let runner = default_runner(env);
+        let once = || {
+            let r = runner(&resolved, &[], &opts);
+            Run { code: r.code, out: r.stdout, err: r.stderr, timed_out: r.timed_out, cancelled: r.cancelled, missing: r.spawn_error }
+        };
+        let run = once();
+        if !run.ok() && !run.missing && !run.timed_out && !run.cancelled && npx_cache::heal(&run.text()) {
+            return once();
+        }
+        run
     }
 }
 

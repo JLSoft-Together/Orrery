@@ -122,3 +122,15 @@ export function laneSessions(rows: readonly LaneSource[], by: 'project' | 'agent
     (a, b) => Number(b.needs > 0) - Number(a.needs > 0) || b.latest - a.latest || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
   )
 }
+
+export const STATUS_CLIP = 40
+
+export function clipStatus(text: string, max = STATUS_CLIP): string {
+  const chars = Array.from(text)
+  return chars.length <= max ? text : `${chars.slice(0, max - 1).join('')}…`
+}
+
+export function boardFocusTarget(ids: readonly string[], prev: string | null): string | null {
+  if (prev && ids.includes(prev)) return prev
+  return ids[0] ?? null
+}

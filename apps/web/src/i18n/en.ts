@@ -34,6 +34,9 @@ import monitorV53 from '../features/monitor/i18n/monitor-v53'
 import sessionV53 from '../features/monitor/i18n/session-v53'
 import paneV92 from '../features/workspace/i18n/pane-v92'
 import splitV97 from '../features/workspace/i18n/split-v97'
+import paneOverviewV115 from '../features/workspace/i18n/pane-overview-v115'
+import fileHoverV115 from '../features/workspace/i18n/file-hover-v115'
+import freqCommandsV115 from '../features/workspace/i18n/freq-commands-v115'
 import railSelectV98 from '../features/next/i18n/rail-select-v98'
 import groupsV99 from '../features/rail/i18n/groups-v99'
 import explorerV93 from '../features/files/i18n/explorer-v93'
@@ -46,6 +49,7 @@ import peerWsV54 from '../features/map/i18n/peer-ws-v54'
 import githubV58 from '../features/settings/i18n/github-v58'
 import prV111 from '../features/git/i18n/pr-v111'
 import v111Empty from './v111-empty'
+import v115Empty from './v115-empty'
 import stashV112 from '../features/git/i18n/stash-v112'
 import devicesV61 from '../features/devices/i18n/devices-v61'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
@@ -71,7 +75,6 @@ import railV92 from '../features/rail/i18n/rail-v92'
 import uiV79Settings from '../features/settings/i18n/ui-v79-settings'
 import uiV79Monitor from '../features/monitor/i18n/ui-v79-monitor'
 import uiV88Monitor from '../features/monitor/i18n/ui-v88-monitor'
-import orbitV95 from '../features/map/i18n/orbit-v95'
 import * as uiV79Header from './ui-v79-header'
 import uiV79Pages from './ui-v79-pages'
 import uiV80Limits from '../features/usage/i18n/ui-v80-limits'
@@ -172,6 +175,9 @@ export default {
   ...sessionV53.en,
   ...paneV92.en,
   ...splitV97.en,
+  ...paneOverviewV115.en,
+  ...fileHoverV115.en,
+  ...freqCommandsV115.en,
   ...railSelectV98.en,
   ...groupsV99.en,
   ...explorerV93.en,
@@ -184,6 +190,7 @@ export default {
   ...githubV58.en,
   ...prV111.en,
   ...v111Empty.en,
+  ...v115Empty.en,
   ...stashV112.en,
   ...devicesV61.en,
   ...whatsNewV71.en,
@@ -218,7 +225,6 @@ export default {
   ...uiV79Settings.en,
   ...uiV79Monitor.en,
   ...uiV88Monitor.en,
-  ...orbitV95.en,
   ...uiV79Header.en,
   ...uiV79Pages.en,
   ...uiV80Limits.en,
@@ -851,7 +857,7 @@ export default {
       ...v48.en.keys,
       sessions: 'Show or hide Sessions',
       sessionsPin: 'Pin Sessions as a column, or float it',
-      monitorMode: 'Switch Monitor between Board and Orbit',
+      monitorMode: 'Switch Monitor between Board and Office',
       cmdPanel: 'Show or hide running commands',
       activity: 'Show or hide Activity',
       activityPin: 'Pin Activity as a column, or float it',
@@ -871,7 +877,7 @@ export default {
       wsZoom: 'Zoom the focused pane to fill the tab, or show all panes again',
       wsAttention: 'Open or close the Inbox',
       wsAsked: 'Jump to the next item in the Inbox',
-      wsMru: 'Switch to the recent tab (hold to pick, release to go; add Shift to go back)',
+      wsMru: 'Pane overview: hold Ctrl and press Tab to pick a pane (Shift: back, type to filter, release to go, a quick tap goes to the recent tab)',
       wsCycle: 'Next tab of this project in tab order (Shift: back)',
       wsMoveTab: 'Move the tab left / right',
       wsTab: 'Tab 1-9 of this project',

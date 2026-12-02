@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ArrowLeft } from 'lucide-vue-next'
+import { useBoardFocusReturn } from '../composables/useBoardFocusReturn'
 import { useMonitorKeys } from '../composables/useMonitorKeys'
 import { useMonitorSessions } from '../composables/useMonitorSessions'
 import { useShortcuts } from '../../shortcuts/useShortcuts'
 import { useConnectionStore } from '../../../app/stores/connection'
+import { useSettingsStore } from '../../../core/stores/settings'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore, type Panel } from '../../../core/stores/ui'
 import { AwaySummary } from '@features/history'
@@ -12,19 +15,19 @@ import { PortConflictBar } from '@features/resources'
 import AgentMap from '../../map/components/AgentMap.vue'
 import CommandPanel from './CommandPanel.vue'
 import ModeBar from './ModeBar.vue'
-import OrbitView from '../../map/components/OrbitView.vue'
 import SessionBoard from '../../map/components/SessionBoard.vue'
 import PanelHeader from '../../../core/components/PanelHeader.vue'
 import PanelSplitter from '../../../core/components/PanelSplitter.vue'
 import SessionCard from './SessionCard.vue'
-import WaitingStrip from './WaitingStrip.vue'
 
 const { t } = useI18n()
 const connection = useConnectionStore()
 const terminals = useTerminalsStore()
 const ui = useUiStore()
+const settings = useSettingsStore()
 useShortcuts()
 useMonitorKeys()
+useBoardFocusReturn()
 const monitor = useMonitorSessions()
 
 const MAP_MIN = 360
@@ -55,7 +58,16 @@ const PANEL_BASE = 'flex min-h-0 flex-col bg-canvas p-3'
 const PANEL_FLOAT = 'absolute inset-y-2 z-20 rounded-card shadow-pop'
 const SHEET = 'absolute inset-x-0 bottom-0 z-30 h-[min(70%,560px)] rounded-t-card border-t border-line shadow-pop'
 const sheet = computed(() => ui.narrow)
-const orbit = computed(() => !ui.sessionTab && ui.mapView === 'map')
+const mode = computed(() => (settings.officeEnabled ? ui.monitorMode : 'board'))
+const stageOn = computed(() => !!ui.sessionTab || mode.value === 'office')
+const backLabel = computed(() => (mode.value === 'office' ? t('monitorV88.office') : t('monitorV88.board')))
+watch(
+  () => [mode.value, ui.sessionTab],
+  () => {
+    if (mode.value === 'office' && !ui.sessionTab) ui.mapView = 'office'
+  },
+  { immediate: true },
+)
 function panelClass(p: Panel): string {
   if (sheet.value) return `${PANEL_BASE} ${SHEET} pt-1`
   const { pinned } = ui.panels[p]
@@ -78,16 +90,21 @@ function panelTransition(p: Panel): string {
     <div class="flex shrink-0 flex-col gap-2 px-3 pt-2 empty:hidden">
       <AwaySummary />
       <PortConflictBar />
-      <WaitingStrip v-if="ui.monitorMode === 'sky' && !ui.sessionTab && !orbit" data-tour="waiting" />
     </div>
 
     <ModeBar :projects="monitor.groups.value" :groups="monitor.sessionGroups.value" />
 
-    <SessionBoard v-if="ui.monitorMode === 'board'" :groups="monitor.sessionGroups.value" :freeze-bind="monitor.freezeBind" data-tour="sessions" />
+    <Transition name="ccm-fade">
+      <div v-if="ui.sessionTab" class="flex shrink-0 items-center px-3 pt-2" data-monitor-back-bar>
+        <button type="button" class="ccm-btn h-7 gap-1.5 px-2.5 text-xs" :aria-label="t('monitorV88.backTo', { view: backLabel })" :title="t('monitorV88.backTo', { view: backLabel })" aria-keyshortcuts="Escape" data-monitor-back @click="ui.openSessionTab(null)">
+          <ArrowLeft :size="14" aria-hidden="true" />{{ backLabel }}
+        </button>
+      </div>
+    </Transition>
 
-    <div v-else id="monitor-panel-sky" ref="stage" role="tabpanel" aria-labelledby="monitor-tab-sky" class="relative flex min-h-0 flex-1" :class="dragging ? 'select-none' : ''">
-      <OrbitView v-if="orbit" :groups="monitor.sessionGroups.value" data-tour="map" />
-      <template v-else>
+    <SessionBoard v-if="!stageOn" :groups="monitor.sessionGroups.value" :freeze-bind="monitor.freezeBind" data-tour="sessions" />
+
+    <div v-else :id="`monitor-panel-${mode}`" ref="stage" role="tabpanel" :aria-labelledby="`monitor-tab-${mode}`" class="relative flex min-h-0 flex-1" :class="dragging ? 'select-none' : ''">
       <Transition name="ccm-fade">
         <div
           v-if="sheet && ui.sessionTab && ui.panels.sessions.open"
@@ -136,7 +153,6 @@ function panelTransition(p: Panel): string {
       </Transition>
 
       <AgentMap :key="ui.sessionTab ?? 'all'" :terminal-id="ui.sessionTab" data-tour="map" class="min-w-0 flex-1" />
-      </template>
     </div>
 
     <CommandPanel />

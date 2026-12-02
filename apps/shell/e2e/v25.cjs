@@ -89,7 +89,7 @@ async function main() {
     check('claude pane linked', !!terminalId, String(terminalId))
 
     if (terminalId) {
-      await evaluate(`${S}.get('ui').monitorMode = 'sky'; ${S}.get('ui').setView('monitor')`)
+      await evaluate(`${S}.get('ui').monitorMode = 'board'; ${S}.get('ui').setView('monitor')`)
       await sleep(1500)
       // Zoom to this session: fitting the whole map with other big live sessions leaves its node tiny / under the toolbar.
       await evaluate(`${S}.get('ui').openSessionTab(${JSON.stringify(terminalId)}); ${S}.get('ui').focusTerminal(${JSON.stringify(terminalId)})`)

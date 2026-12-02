@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToolSpan } from '@ccm/shared'
-import { clockLabel, columnTemplate, doneRow, fileAction, isStrip, laneSessions, parseGroupBy, sortDone, splitDone } from './boardV95'
+import { boardFocusTarget, clipStatus, clockLabel, columnTemplate, doneRow, fileAction, isStrip, laneSessions, parseGroupBy, sortDone, splitDone } from './boardV95'
 
 const span = (o: Partial<ToolSpan>): ToolSpan => ({ id: 's', terminalId: 't', agentId: 'a', tool: 'Edit', start: '2026-11-11T10:00:00Z', ...o })
 
@@ -98,5 +98,23 @@ describe('laneSessions', () => {
     const lanes = laneSessions([{ id: 'x', status: 'idle' }], 'project')
     expect(lanes).toHaveLength(1)
     expect(lanes[0]!.name).toBe('')
+  })
+})
+
+describe('clipStatus', () => {
+  it('keeps short text and clips long text to 40 chars with an ellipsis', () => {
+    expect(clipStatus('Editing a.ts')).toBe('Editing a.ts')
+    const out = clipStatus('x'.repeat(60))
+    expect(Array.from(out)).toHaveLength(40)
+    expect(out.endsWith('…')).toBe(true)
+  })
+})
+
+describe('boardFocusTarget', () => {
+  it('prefers the previous card, else the first, else null', () => {
+    expect(boardFocusTarget(['a', 'b'], 'b')).toBe('b')
+    expect(boardFocusTarget(['a', 'b'], 'z')).toBe('a')
+    expect(boardFocusTarget(['a'], null)).toBe('a')
+    expect(boardFocusTarget([], 'a')).toBeNull()
   })
 })

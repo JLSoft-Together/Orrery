@@ -57,7 +57,7 @@ async function main() {
     await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
 
     // Ctrl+K: groups and prefixes
-    await evaluate(`${UI}.monitorMode = 'sky'; ${UI}.setView('monitor'); ${UI}.openSessionTab(null)`)
+    await evaluate(`${UI}.monitorMode = 'board'; ${UI}.setView('monitor'); ${UI}.openSessionTab(null)`)
     await waitFor(`${TM}.list.length >= 4`, 30000, 'fixture sessions').catch(() => {})
     await sleep(1500)
     await key('k', 'KeyK', 75, 2)
@@ -82,12 +82,12 @@ async function main() {
     const sub = await evaluate(`(() => { const a = ${AG}.list?.find?.((x) => x.role === 'subagent') ?? Object.values(${AG}.byId ?? {}).find((x) => x.role === 'subagent'); return a ? a.id : null })()`)
     check('fixture has a sub-agent', !!sub, String(sub))
     if (sub) {
-      await evaluate(`${UI}.panels.sessions.open = false; ${UI}.selectAgent(${JSON.stringify(sub)})`)
+      await evaluate(`${UI}.panels.sessions.open = false; ${UI}.openSessionTab(${AG}.byId[${JSON.stringify(sub)}]?.terminalId ?? null); ${UI}.selectAgent(${JSON.stringify(sub)})`)
       await sleep(2500)
       const rows = await evaluate(`document.querySelectorAll('[data-tool-row], [data-agent-tools] li').length`)
       await shoot('05-agent-map-tool-timeline')
       soft('sub-agent panel shows tool rows', rows > 0, String(rows))
-      await evaluate(`${UI}.selectAgent(null)`)
+      await evaluate(`${UI}.selectAgent(null); ${UI}.openSessionTab(null)`)
     }
 
     // Changes: unseen group
@@ -141,7 +141,7 @@ async function main() {
     soft('History rows have a Continue button', cont > 0, String(cont))
 
     // Limits popover
-    await evaluate(`${UI}.monitorMode = 'sky'; ${UI}.setView('monitor')`)
+    await evaluate(`${UI}.monitorMode = 'board'; ${UI}.setView('monitor')`)
     await sleep(600)
     await evaluate(`document.querySelector('[data-status-button]')?.click()`)
     await sleep(600)

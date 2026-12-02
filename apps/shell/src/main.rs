@@ -51,6 +51,7 @@ mod lifecycle;
 mod links;
 mod log;
 mod mac_env;
+mod mem_log;
 mod mac_menu;
 mod mac_move;
 mod mac_note;
@@ -79,6 +80,9 @@ mod stdio;
 mod strings;
 mod toast;
 mod tray;
+mod tray_icons;
+mod tray_state;
+mod tray_theme;
 mod tray_waiting;
 mod update_host;
 mod vault;
@@ -147,6 +151,7 @@ fn main() {
     let t = strings::strings(appearance.locale());
     let _ = std::fs::create_dir_all(&cfg.data_dir);
     log::install(&cfg.data_dir, config::APP_VERSION);
+    mem_log::spawn();
     let desk = desk::boot(&desk::env_for(&cfg.data_dir, config::APP_VERSION));
     let serve = match Serve::start(cfg.serve.clone()) {
         Ok(s) => s,

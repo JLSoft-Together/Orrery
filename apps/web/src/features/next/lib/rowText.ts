@@ -30,6 +30,25 @@ export function elapsedParts(ms: number): { unit: ElapsedUnit; n: number } | nul
   return { unit: 'd', n: Math.floor(h / 24) }
 }
 
+export const CHIP_CLIP = 40
+
+export function toolLine(name: string | null | undefined, summary: string | null | undefined): string | null {
+  const head = name?.trim() ?? ''
+  const tail = summary?.replace(/\s+/g, ' ').trim() ?? ''
+  if (!head) return tail || null
+  if (!tail || tail === head) return head
+  return `${head} ${tail}`
+}
+
+export function clipText(text: string, max = CHIP_CLIP): string {
+  const chars = [...text]
+  return chars.length <= max ? text : `${chars.slice(0, max - 1).join('').trimEnd()}…`
+}
+
+export function chipHead(r: Pick<LiveRow, 'state' | 'tool'>, word: string): string {
+  return r.state === 'working' && r.tool ? clipText(r.tool) : word
+}
+
 export function rowToolLine(r: Pick<LiveRow, 'state' | 'tool' | 'waitText' | 'stateText'>): string | null {
   if (r.state === 'working') return r.tool
   if (r.state === 'asked') return r.waitText ?? r.stateText

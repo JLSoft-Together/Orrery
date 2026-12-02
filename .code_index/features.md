@@ -4,7 +4,7 @@ Rà trước khi đề xuất ý tưởng mới; cập nhật khi thêm / bỏ t
 
 ## Quan sát (Monitor)
 - Session Claude Code / Codex realtime, card, nhóm theo việc cần làm, waiting strip, done tray (v1, v79) -> `web-monitor.md`, `core-monitor.md`
-- Agent Map, Quỹ đạo (Orbit), Board (v47, v95) -> `web-monitor.md`
+- Agent Map, Board (v47, v95) -> `web-monitor.md`
 - History (heatmap, timeline, tool stats, tìm prompt), Away summary, Recap (v73, v75) -> `web-monitor.md`
 - Usage: chi phí / token / limit plan, forecast 5 giờ (v53) -> `web-monitor.md`
 - Sensitive (deny / settings), Resources (CPU / RAM / port), DevTools, Diagnostics (v76) -> `web-small.md`

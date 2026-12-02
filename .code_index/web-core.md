@@ -25,7 +25,8 @@
 | `apps/web/src/core/lib/fonts.ts` | font code / giao diện (bundled, không tải mạng) |
 | `apps/web/src/core/lib/shareMode.ts`, `mask.ts` | chế độ chia sẻ màn hình + che nội dung |
 | `apps/web/src/core/components/ui/` | `ContextMenu`, `SegmentedControl`, `ThemePicker`, `FontPicker` |
-| `apps/web/src/core/components/EmptyState.vue` | empty state chung: `title`, `hint?`, `icon?`, `compact?`, slot `actions` (dùng ở InboxPanel, SessionBoard) |
+| `apps/web/src/core/components/EmptyState.vue` | empty state chung: `title`, `hint?`, `icon?`, `compact?`, slots `art` (ẩn khi cao < 520px), `actions` (InboxPanel, SessionBoard, SettingsRemote) |
+| `apps/web/src/core/components/illustrations/Empty{Board,Panes,Phone}Art.vue` | v115 U5: SVG line-art `currentColor` + `--ccm-accent-soft`, dùng ở SessionBoard / WorkspaceView (không có tab) / SettingsRemote (chưa ghép điện thoại); key `v115empty.*` trong `i18n/v115-empty.ts` |
 | `apps/web/src/app/components/AppHeader.vue` | header, tab chính |
 | `apps/web/src/app/composables/useNotifications.ts`, `useAppToasts.ts`, `useMcpCalls.ts` | thông báo, toast, lệnh MCP đa feature |
 | `apps/web/src/i18n/index.ts` | vue-i18n; `en.ts` / `vi.ts` gộp i18n các feature, `keys.snapshot.test.ts` khoá danh sách key |

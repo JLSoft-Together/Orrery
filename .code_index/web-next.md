@@ -20,6 +20,7 @@
 
 - Blur chỉ dưới `:root[data-ui='next']` và chỉ trên chrome / lớp nổi (`.glass`, `.glass-pop`, `.glass-side`); pane terminal, list dài, nội dung không blur; không animate blur / layout. Từ 23/11 luôn panel đặc: `uiGen` đặt `data-glass='reduced'` cố định, `startNext` / `pickNext` (index.html) trả `glass: 'reduced'`; bỏ công tắc Giảm trong suốt + key `ccm.next.reduceGlass` (resize nhiều lần làm cửa sổ phủ mờ, đứng). Bỏ luôn slider Độ trong kính (`clarity`) ở theme tự tạo; field `clarity` vẫn giữ trong `CustomThemeConfig` để đọc dữ liệu cũ.
 - 5 palette + Ngẫu nhiên + Tự chọn, light / dark, motion full / reduced / off.
+- Chip dòng rail (`components/rail/RailRowItem.vue`): đang chạy thì hiện tool + tóm tắt (`lib/rowText.ts::chipHead`, `toolLine`, `clipText` 40 ký tự) thay chữ trạng thái; `LiveRail.vue::extrasOf` ghép `currentTool` + `currentToolSummary` (v115 G2).
 - Phụ thuộc vòng: next -> workspace, next -> rail; workspace / rail import ngược `lib/next/*`.
 - Test đọc file ngoài feature bằng đường tương đối (`apps/web/src/features/next/palettes.test.ts`, `apps/web/src/features/next/lib/mau.test.ts`): dời cây thì đếm lại `../`.
 

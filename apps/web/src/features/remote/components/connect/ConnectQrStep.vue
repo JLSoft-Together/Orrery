@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CircleAlert, CircleCheck, Clock, LoaderCircle, RotateCcw, Wifi } from 'lucide-vue-next'
+import { ChevronRight, CircleAlert, CircleCheck, Clock, LoaderCircle, RotateCcw, Wifi } from 'lucide-vue-next'
 import { clock } from '../../lib/remote'
 import type { ConnectWizard } from './useConnectWizard'
 
@@ -67,6 +67,10 @@ const errorKey = computed(() => (error.value === 'address' ? 'noAddress' : 'fail
         <button v-if="name === 'qrExpired' || error" type="button" class="ccm-btn ccm-btn-primary" data-connect-qr-renew @click="wizard.retryQr()">
           <RotateCcw :size="14" aria-hidden="true" />
           {{ t('v113Connect.qr.renew') }}
+        </button>
+        <button type="button" class="ccm-btn" :class="name === 'qrExpired' || error ? '' : 'ccm-btn-primary'" data-connect-qr-installed @click="wizard.dispatch({ type: 'alreadyInstalled' })">
+          {{ t('v113Connect.install.installed') }}
+          <ChevronRight :size="14" aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -25,6 +25,8 @@ pub struct Row {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Waiting {
     pub total: usize,
+    pub running: usize,
+    pub errors: usize,
     pub rows: Vec<Row>,
 }
 
@@ -52,7 +54,8 @@ pub fn parse(raw: &Value) -> Waiting {
     }
     let total = raw.get("total").and_then(Value::as_u64).map_or(rows.len(), |n| n as usize).max(rows.len());
     rows.truncate(MAX_ROWS);
-    Waiting { total, rows }
+    let count = |k: &str| raw.get(k).and_then(Value::as_u64).map_or(0, |n| n.min(9999) as usize);
+    Waiting { total, running: count("running"), errors: count("errors"), rows }
 }
 
 pub fn row_label(row: &Row) -> String {
@@ -79,14 +82,6 @@ pub fn terminal_of(menu_id: &str) -> Option<&str> {
 
 pub fn header(template: &str, total: usize) -> String {
     template.replace("{n}", &total.to_string())
-}
-
-pub fn tooltip(template: &str, total: usize) -> String {
-    if total == 0 {
-        "Orrery".to_owned()
-    } else {
-        format!("Orrery - {}", template.replace("{n}", &total.to_string()))
-    }
 }
 
 pub const HEAD_ID: &str = "wait-head";
@@ -196,10 +191,17 @@ mod tests {
     }
 
     #[test]
-    fn header_and_tooltip_carry_the_count() {
+    fn header_carries_the_count() {
         assert_eq!(header("Waiting for you ({n})", 3), "Waiting for you (3)");
-        assert_eq!(tooltip("{n} waiting", 2), "Orrery - 2 waiting");
-        assert_eq!(tooltip("{n} waiting", 0), "Orrery");
+    }
+
+    #[test]
+    fn running_and_error_counts_are_read_and_capped() {
+        let w = parse(&json!({ "rows": [], "running": 3, "errors": 1 }));
+        assert_eq!((w.running, w.errors), (3, 1));
+        let big = parse(&json!({ "running": 1_000_000, "errors": -2 }));
+        assert_eq!((big.running, big.errors), (9999, 0));
+        assert_eq!((parse(&Value::Null).running, parse(&Value::Null).errors), (0, 0));
     }
 
     #[test]

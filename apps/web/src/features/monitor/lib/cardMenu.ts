@@ -1,4 +1,4 @@
-import { BellOff, BellRing, Blocks, Code, Cpu, FolderOpen, Pencil, Pin, PinOff, RotateCcw, Snowflake, StickyNote, Star, Trash2 } from 'lucide-vue-next'
+import { BellOff, BellRing, Blocks, Code, Cpu, FolderOpen, Network, Pencil, Pin, PinOff, RotateCcw, Snowflake, StickyNote, Star, Trash2 } from 'lucide-vue-next'
 import type { OpenApp } from '@ccm/shared'
 import { openAppKey } from '../../../core/lib/platform'
 import type { MenuEntry } from '../../../core/lib/menu'
@@ -14,6 +14,7 @@ export type CardAction =
   | 'dismiss'
   | 'unsnooze'
   | 'tools'
+  | 'tree'
   | `open:${OpenApp}`
   | `snooze:${number}`
 
@@ -24,6 +25,7 @@ export interface CardMenuState {
   starred: boolean
   hasCwd: boolean
   tools?: boolean
+  tree?: boolean
   hasNote: boolean
   hasAlias: boolean
   /** Waiting sessions can be snoozed; `snoozed` swaps the choices for "Remind now". */
@@ -53,6 +55,7 @@ export function cardMenu(s: CardMenuState, t: T, openApps: readonly OpenApp[]): 
     head.push({ id: act('note'), label: t(s.hasNote ? 'terminal.noteEdit' : 'terminal.noteAdd'), icon: StickyNote })
   }
   if (!s.ended) head.push({ id: act('pin'), label: t(s.pinned ? 'terminal.unpin' : 'terminal.pin'), icon: s.pinned ? PinOff : Pin })
+  if (s.tree) head.push({ id: act('tree'), label: t('monitorV88.viewTree'), icon: Network })
   if (s.hasCwd && !s.codex) head.push({ id: act('star'), label: t(s.starred ? 'favorites.unstar' : 'favorites.star'), icon: Star })
   if (s.hasCwd) for (const app of openApps) head.push({ id: act(`open:${app}`), label: t('open.title', { app: t(`open.app.${openAppKey(app)}`) }), icon: app === 'vscode' ? Code : FolderOpen })
   if (s.tools && s.hasCwd && !s.codex && !s.ended) head.push({ id: act('tools'), label: t('sessionTools.menu'), icon: Blocks })

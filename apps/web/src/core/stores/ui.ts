@@ -27,11 +27,11 @@ function initialView(): View {
 }
 
 export type MapView = 'map' | 'office'
-export type MonitorMode = 'board' | 'sky'
+export type MonitorMode = 'board' | 'office'
 
 function initialMonitorMode(): MonitorMode {
   try {
-    return localStorage.getItem('ccm.monitorMode') === 'sky' ? 'sky' : 'board'
+    return localStorage.getItem('ccm.monitorMode') === 'office' ? 'office' : 'board'
   } catch {
     return 'board'
   }

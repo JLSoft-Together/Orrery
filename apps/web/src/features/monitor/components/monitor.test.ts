@@ -7,6 +7,7 @@ import { i18n } from '../../../i18n'
 import { now } from '../../../core/lib/format'
 import { useAgentsStore } from '../../../core/stores/agents'
 import { useTerminalsStore } from '../../../core/stores/terminals'
+import { useSettingsStore } from '../../../core/stores/settings'
 import { useUiStore } from '../../../core/stores/ui'
 import type { SessionGroup } from '../../../core/lib/sessionGroups'
 import CommandPanel from './CommandPanel.vue'
@@ -41,15 +42,24 @@ function seed(): void {
 }
 
 describe('ModeBar', () => {
+  it('has no tabs while Office is off', () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useSettingsStore().officeEnabled = false
+    w = mount(ModeBar, { props: { projects: [], groups: [] }, global: { plugins: [i18n, pinia] } })
+    expect(w.findAll('[role=tab]')).toHaveLength(0)
+  })
+
   it('renders the two tabs and switches mode', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)
+    useSettingsStore().officeEnabled = true
     w = mount(ModeBar, { props: { projects: [], groups: [{ key: 'needs', ids: ['a', 'b'] }] }, global: { plugins: [i18n, pinia] } })
     const tabs = w.findAll('[role=tab]')
-    expect(tabs.map((t) => t.text())).toEqual(['Board', 'Orbit'])
+    expect(tabs.map((t) => t.text())).toEqual(['Board', 'Office'])
     expect(tabs[0]!.attributes('aria-selected')).toBe('true')
     await tabs[1]!.trigger('click')
-    expect(useUiStore().monitorMode).toBe('sky')
+    expect(useUiStore().monitorMode).toBe('office')
     expect(w.find('[data-monitor-summary]').text()).toBe('0 agents running, 2 waiting for you')
   })
 })
@@ -94,7 +104,8 @@ describe('SessionBoard grouping', () => {
     expect(w.findAll('[data-group-by] [role=radio]').map((r) => r.text())).toEqual(['Status', 'Project', 'Agent'])
     await w.findAll('[data-group-by] [role=radio]')[1]!.trigger('click')
     expect(ui.monitorGroupBy).toBe('project')
-    ui.monitorMode = 'sky'
+    useSettingsStore().officeEnabled = true
+    ui.monitorMode = 'office'
     await nextTick()
     expect(w.find('[data-view-toggle]').exists()).toBe(false)
   })
@@ -223,7 +234,7 @@ describe('useMonitorSessions', () => {
       { id: 'C', title: 'C', status: 'idle', lastActivityAt: at(40) },
     ])
     expect(api.sessionGroups.value[0]!.ids).toEqual(['B', 'A', 'C'])
-    useUiStore().monitorMode = 'sky'
+    useUiStore().monitorMode = 'office'
     await nextTick()
     expect(api.sessionGroups.value[0]!.ids).toEqual(['C', 'A', 'B'])
   })
@@ -262,7 +273,7 @@ describe('useMonitorSessions', () => {
     ])
     ui.monitorProject = api.groups.value[0]!.key
     expect(api.sessionGroups.value[0]!.ids).toHaveLength(1)
-    ui.monitorMode = 'sky'
+    ui.monitorMode = 'office'
     expect(api.sessionGroups.value[0]!.ids).toHaveLength(1)
   })
 })

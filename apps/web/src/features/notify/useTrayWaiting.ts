@@ -4,7 +4,7 @@ import { useConnectionStore } from '../../app/stores/connection'
 import { useInboxStore } from '@features/click-menu'
 import { useTerminalsStore } from '../../core/stores/terminals'
 import { useProjectNotifyStore } from './stores/projectNotify'
-import { trayPayload } from './trayWaiting'
+import { trayCounts, trayPayload } from './trayWaiting'
 
 type TrayBridge = { trayWaiting?: (payload: unknown) => Promise<unknown> }
 
@@ -20,7 +20,8 @@ export function useTrayWaiting(): void {
   watch(
     () => {
       if (!connection.hasData) return null
-      return JSON.stringify(trayPayload(inbox.items, terminals.byId, (cwd) => projects.levelOf(cwd) !== 'off'))
+      const allows = (cwd: string | undefined) => projects.levelOf(cwd) !== 'off'
+      return JSON.stringify({ ...trayPayload(inbox.items, terminals.byId, allows), ...trayCounts(terminals.live, allows) })
     },
     (json) => {
       if (json === null || json === sent) return

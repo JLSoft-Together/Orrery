@@ -77,3 +77,22 @@ export function trayPayload(items: readonly TrayItem[], byId: Readonly<Record<st
   }
   return { total: rows.length, rows: rows.slice(0, TRAY_MAX_ROWS) }
 }
+
+export interface TrayCounts {
+  running: number
+  errors: number
+}
+
+export function trayCounts(
+  terminals: readonly { status?: string; cwd?: string }[],
+  allows: (cwd: string | undefined) => boolean,
+): TrayCounts {
+  let running = 0
+  let errors = 0
+  for (const t of terminals) {
+    if (!allows(t.cwd)) continue
+    if (t.status === 'working') running += 1
+    else if (t.status === 'error') errors += 1
+  }
+  return { running, errors }
+}

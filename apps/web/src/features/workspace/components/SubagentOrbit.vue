@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ListTree } from 'lucide-vue-next'
 import { duration, now } from '../../../core/lib/format'
 import { orbitDots, orbitEntries, orbitTone, ORBIT_MAX_DOTS } from '../lib/paneV93'
 import { statusMeta } from '../../../core/lib/status'
 import type { Agent } from '@ccm/shared'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ agents: readonly Agent[] | undefined; flat?: boolean }>()
+const props = defineProps<{ agents: readonly Agent[] | undefined; flat?: boolean; action?: boolean }>()
+const emit = defineEmits<{ open: [] }>()
 const { t } = useI18n()
 
 const entries = computed(() => orbitEntries(props.agents))
@@ -42,6 +44,11 @@ function onKey(e: KeyboardEvent): void {
   button.value?.focus()
 }
 
+function onClick(): void {
+  if (props.action) emit('open')
+  else toggle()
+}
+
 function toggle(): void {
   if (at.value) return close()
   const r = button.value?.getBoundingClientRect()
@@ -63,16 +70,17 @@ const since = (iso: string | undefined): string | null => duration(iso, now.valu
     ref="button"
     v-bind="$attrs"
     type="button"
-    class="inline-flex h-5 shrink-[8] cursor-pointer items-center gap-1.5 rounded-inner px-1.5 text-2xs font-medium whitespace-nowrap transition-colors duration-(--ccm-dur-fast) ease-out-quint hover:text-ink aria-expanded:text-ink @max-[360px]:hidden"
-    :class="[flat ? 'px-0.5' : meta.chip, meta.text]"
+    class="inline-flex h-5 shrink-[8] cursor-pointer items-center gap-1.5 px-1.5 text-2xs font-medium whitespace-nowrap transition-colors duration-(--ccm-dur-fast) ease-out-quint hover:text-ink aria-expanded:text-ink @max-[360px]:hidden"
+    :class="[action ? 'rounded-full' : 'rounded-inner', flat ? 'px-0.5' : meta.chip, meta.text]"
     :aria-label="t('paneV93.orbit.aria', { n: entries.length })"
-    aria-haspopup="dialog"
-    :aria-expanded="!!at"
-    :title="t('paneV93.orbit.title')"
+    :aria-haspopup="action ? undefined : 'dialog'"
+    :aria-expanded="action ? undefined : !!at"
+    :title="action ? t('monitorV88.openTree') : t('paneV93.orbit.title')"
     :data-pane-orbit="entries.length"
-    @click="toggle"
+    @click="onClick"
   >
-    <span class="ccm-orbit relative inline-block size-4 shrink-0 rounded-full border border-current/40" aria-hidden="true">
+    <ListTree v-if="action" :size="12" class="shrink-0" aria-hidden="true" />
+    <span v-else class="ccm-orbit relative inline-block size-4 shrink-0 rounded-full border border-current/40" aria-hidden="true">
       <span class="ccm-orbit-spin absolute inset-0">
         <span v-for="d in dots" :key="d.id" class="absolute top-1/2 left-1/2 block size-0" :style="{ transform: `rotate(${d.angle}deg) translateY(-6.5px)` }">
           <span class="absolute -top-[2px] -left-[2px] block size-1 rounded-full" :class="statusMeta(d.status).bar" />

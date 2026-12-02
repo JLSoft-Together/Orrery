@@ -98,3 +98,10 @@ Chủ nhân 2026-11-19: mọi phần cần test trên Mac ghi hết vào file n�
 - [ ] Keep awake: agent chạy -> badge `[data-awake]` "working", `pmset -g assertions` có `caffeinate`; hết việc -> grace 2 phút rồi nhả; rút sạc với chế độ "Chỉ khi cắm sạc" -> nhả sau max 30 s.
 - [ ] Thoát app khi đang giữ máy thức -> không còn process `caffeinate` của Orrery.
 - [ ] Không có (đừng báo lỗi): toast OS khi Orrery ở nền, toast menu có nút, dock badge.
+
+### v115 (02/12/2026, chi tiết ở `.planning/QA-v115.md`)
+- [ ] Icon tray menu bar đổi theo trạng thái (Rảnh, Đang chạy, Cần bạn, Lỗi), đọc được trên menu bar sáng và tối (bản "mid").
+- [ ] Giữ Ctrl + Tab trong Workspace -> lưới tổng quan pane; bấm nhanh rồi nhả -> về tab trước.
+- [ ] Rê chuột hoặc giữ ⌘ lên link file trong terminal -> popover 8 dòng; `.env` không đọc.
+- [ ] Dải chip lệnh hay dùng dưới pane shell (zsh có shell integration), bấm chip chỉ điền, không chạy.
+- [ ] `shell.log` có dòng `[mem]` sau 5 phút, có số RAM máy.

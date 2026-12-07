@@ -177,6 +177,8 @@ const rawEntries = (mac: boolean): RawEntry[] => [
   { page: 'devices', id: 'devicesList', labelKey: 'v113Devices.title', hintKey: 'v113Devices.subtitle' },
   { page: 'devices', id: 'devicesAdb', labelKey: 'v113Devices.adbRow', hintKey: 'v113Devices.adbRowHint', needs: 'devices' },
 
+  { page: 'accounts', id: 'accountsList', labelKey: 'accounts.title', hintKey: 'accounts.intro' },
+
   { page: 'notify', id: 'break', labelKey: 'settings.breakReminder', hintKey: 'settings.breakHint' },
   { page: 'notify', id: 'stuck', labelKey: 'settings.stuck', hintKey: 'settings.stuckHint' },
   { page: 'notify', id: 'contextWarn', labelKey: 'settings.contextWarn', hintKey: 'settings.contextWarnHint' },

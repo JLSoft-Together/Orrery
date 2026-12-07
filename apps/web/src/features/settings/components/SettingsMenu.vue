@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Bell, BellOff, ChevronRight, Database, MonitorSmartphone, Smartphone, Info, LayoutPanelLeft, MoveDiagonal2, Palette, Plug, Search, Settings2, SlidersHorizontal, X } from 'lucide-vue-next'
+import { Bell, BellOff, ChevronRight, Database, MonitorSmartphone, Smartphone, Info, LayoutPanelLeft, MoveDiagonal2, Palette, Plug, Search, Settings2, SlidersHorizontal, UserRound, X } from 'lucide-vue-next'
 import { clampDialogSize, readDialogSize, saveDialogSize, type DialogSize } from '../../../core/lib/dialogSize'
 import { retireOverlay } from '../../../core/lib/motion'
 import { isMac } from '../../../core/lib/platform'
@@ -14,6 +14,7 @@ import { desktop, hasDeepSeek, hasRemote, hasRun, hasTerminals } from '../../../
 import { hasGitHub } from '../lib/github'
 import { hasPhone } from '@features/remote'
 import { SettingsDevices, hasDevices } from '@features/devices'
+import { PageAccounts } from '@features/accounts'
 import { hasTelegram } from '@features/telegram'
 import { hasGrants } from '../../../core/lib/preview'
 import { hasUpdater } from '@features/update'
@@ -119,6 +120,7 @@ const pageIcons: Record<SettingsPage, Component> = {
   notify: Bell,
   remote: Smartphone,
   devices: MonitorSmartphone,
+  accounts: UserRound,
   integrations: Plug,
   data: Database,
   about: Info,
@@ -395,6 +397,7 @@ onBeforeUnmount(() => window.clearTimeout(ringTimer))
                   <PageNotify v-else-if="page === 'notify'" />
                   <SettingsRemote v-else-if="page === 'remote'" />
                   <SettingsDevices v-else-if="page === 'devices'" />
+                  <PageAccounts v-else-if="page === 'accounts'" />
                   <PageIntegrations v-else-if="page === 'integrations'" />
                   <PageData v-else-if="page === 'data'" />
                   <SettingsAbout v-else-if="page === 'about'" />

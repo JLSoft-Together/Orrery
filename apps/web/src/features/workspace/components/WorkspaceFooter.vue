@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CircleDot, Ellipsis, Focus, GitBranch, Hand, ListChecks, Network, X } from 'lucide-vue-next'
+import { CircleDot, Ellipsis, Focus, GitBranch, Hand, ListChecks, Network, UserRound, X } from 'lucide-vue-next'
+import { FooterAccountChip, useAccountsStore } from '@features/accounts'
 import { useFocusMode } from '../composables/useFocusMode'
 import FooterSysChip from '../../footerSys/FooterSysChip.vue'
 import ShareModeChip from '../../shareMode/ShareModeChip.vue'
@@ -32,6 +33,8 @@ const terminals = useTerminalsStore()
 const ui = useUiStore()
 const onBoard = computed(() => ui.view === 'monitor')
 const usage = useUsageStore()
+const accounts = useAccountsStore()
+accounts.startWatching()
 const setup = useSetupChecklistStore()
 setup.ensureLoaded()
 const tokensToday = computed(() => (onBoard.value && usage.received && usage.todayTokens > 0 ? compactNumber(usage.todayTokens) : null))
@@ -90,6 +93,8 @@ const plan = computed(() =>
     focusOn: focusMode.on.value,
     setupPending: setup.pending.length,
     setupHidden: setup.hidden,
+    accountSwitcher: accounts.anySwitcher,
+    accountAttention: accounts.attention,
   }),
 )
 const has = (id: FooterChipId): boolean => plan.value.visible.includes(id)
@@ -128,6 +133,11 @@ function openChanges(): void {
   if (dir) workspace.openChanges(dir)
 }
 
+function openAccounts(): void {
+  ui.settingsPage = 'accounts'
+  ui.settingsOpen = true
+}
+
 function openSetup(): void {
   ui.settingsPage = 'general'
   ui.settingsOpen = true
@@ -154,6 +164,7 @@ const moreRows = computed<MoreRow[]>(() => {
     else if (id === 'branch') rows.push({ id, icon: GitBranch, text: branchText.value, aria: branchAria.value, run: openChanges })
     else if (id === 'context') rows.push({ id, icon: null, text: contextText.value, aria: contextAria.value, run: () => focusPane(focused.value?.key ?? null) })
     else if (id === 'tokens' && tokensToday.value) rows.push({ id, icon: null, text: t('wsFooter.tokensToday', { n: tokensToday.value }), aria: t('wsFooter.tokensTodayAria', { n: tokensToday.value }), run: () => ui.setView('usage') })
+    else if (id === 'account') rows.push({ id, icon: UserRound, text: t('accounts.title'), aria: t('accounts.title'), run: openAccounts })
     else if (id === 'focus') rows.push({ id, icon: Focus, text: t('tabsV93.focus'), aria: t('tabsV93.focusAria'), run: focusMode.toggle })
   }
   return rows
@@ -222,7 +233,7 @@ const btn =
 </script>
 
 <template>
-  <footer class="ccm-footer flex shrink-0 items-stretch justify-between gap-3 overflow-hidden px-3" role="contentinfo" :aria-label="t('wsFooter.label')" data-ws-footer>
+  <footer class="ccm-footer @container flex shrink-0 items-stretch justify-between gap-3 overflow-hidden px-3" role="contentinfo" :aria-label="t('wsFooter.label')" data-ws-footer>
     <div class="flex min-w-0 items-stretch gap-1">
       <button
         v-if="has('running')"
@@ -270,6 +281,7 @@ const btn =
       </button>
     </div>
     <div class="flex min-w-0 items-stretch gap-1">
+      <FooterAccountChip v-if="has('account')" />
       <button v-if="has('branch')" type="button" :class="btn" :aria-label="branchAria" data-ws-footer-branch @click="openChanges">
         <GitBranch :size="12" class="shrink-0" aria-hidden="true" />
         <span class="truncate">{{ branchText }}</span>

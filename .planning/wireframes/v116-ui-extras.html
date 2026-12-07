@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v116 UI bổ sung</title>
+<style>
+:root{--canvas:#f3f3f6;--surface:#fff;--raised:#ececf1;--line:rgba(23,23,28,.09);--line2:rgba(23,23,28,.18);--ink:#17171c;--mute:#55555f;--faint:#61616c;--accent:#bd5128;--accent-ink:#b04a24;--on-accent:#fff;--warn:#b02f00;--wait:#7f5500;--done:#1b6f30;--err:#c4001a;--claude:#c15f3c;--codex:#6a4fc9;--well:#18181c;--well-ink:#e5e5ea;--soft:color-mix(in srgb,var(--accent) 13%,transparent);--warn-soft:color-mix(in srgb,var(--warn) 12%,transparent);--ok-soft:color-mix(in srgb,var(--done) 12%,transparent);--ava:#0b5cad;--avb:#6a4fc9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--canvas:#000;--surface:#08080a;--raised:#0d0d10;--line:#1c1c21;--line2:#2a2a30;--ink:#ececf1;--mute:#a6a6b0;--faint:#85858f;--accent:#e8835d;--accent-ink:#f0946f;--on-accent:#1a110d;--warn:#f5a524;--wait:#f7d046;--done:#4cc38a;--err:#ff6b6b;--claude:#d97757;--codex:#9d8cf8;--well:#030304;--well-ink:#e5e5ea;--ava:#6ea8fe;--avb:#9d8cf8}}
+:root[data-theme="dark"]{--canvas:#000;--surface:#08080a;--raised:#0d0d10;--line:#1c1c21;--line2:#2a2a30;--ink:#ececf1;--mute:#a6a6b0;--faint:#85858f;--accent:#e8835d;--accent-ink:#f0946f;--on-accent:#1a110d;--warn:#f5a524;--wait:#f7d046;--done:#4cc38a;--err:#ff6b6b;--claude:#d97757;--codex:#9d8cf8;--well:#030304;--well-ink:#e5e5ea;--ava:#6ea8fe;--avb:#9d8cf8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--canvas);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line2);padding:8px 16px}
+.top .r1{display:flex;align-items:center;gap:10px}
+.top h1{font-size:15px;margin:0;flex:1;min-width:0}
+.top nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.top nav a{font-size:12px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:1px 8px;background:var(--canvas)}
+.top nav a:hover,.top nav a:focus-visible{color:var(--ink);border-color:var(--accent);outline:none}
+.btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:7px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section.blk{margin:0 0 28px}
+section.blk>h2{font-size:15px;margin:0 0 2px}
+section.blk>p.sub{margin:0 0 10px;color:var(--mute);font-size:12px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.ba{grid-template-columns:1fr}}
+.cell{min-width:0;background:var(--surface);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.cell>.lbl{display:flex;align-items:center;gap:6px;padding:5px 12px;font-size:12px;font-weight:600;border-bottom:1px solid var(--line);background:var(--raised);color:var(--mute)}
+.cell.after>.lbl{color:var(--accent-ink)}
+.cell>.in{padding:12px;min-width:0}
+.note{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.note b{color:var(--ink)}
+.cap{font-size:11px;color:var(--faint);margin:10px 0 4px}
+.cap:first-child{margin-top:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;min-width:20px;max-width:100%;border-radius:6px;padding:0 6px;font-size:11px;font-weight:500;white-space:nowrap;background:var(--raised);color:var(--mute)}
+.chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chip.acc{background:var(--soft);color:var(--accent-ink)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.ok{background:var(--ok-soft);color:var(--done)}
+.chip .sep{border-left:1px solid var(--line2);padding-left:4px}
+.av{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;font-size:9px;font-weight:700;color:var(--on-accent);flex:none}
+.av.a{background:var(--ava)}
+.av.b{background:var(--avb)}
+.strip{display:flex;gap:2px;align-items:center;padding:4px 6px;background:var(--raised);border-radius:8px;min-width:0;overflow:hidden}
+.tab{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 8px;border-radius:6px;font-size:12px;color:var(--mute);min-width:0;flex:0 1 auto;position:relative}
+.tab.on{background:var(--surface);color:var(--ink)}
+.tab .mono{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;background:var(--raised);font-size:10px;font-weight:700;flex:none}
+.tab .mono i{position:absolute;right:-2px;bottom:-2px;width:6px;height:6px;border-radius:50%;border:1px solid var(--surface)}
+.tab .nm{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .x{color:var(--faint);font-size:11px;flex:none}
+.tab .chip{flex:0 1 auto}
+.tip{position:absolute;top:32px;left:0;z-index:2;background:var(--ink);color:var(--surface);font-size:11px;border-radius:6px;padding:3px 7px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.wrapx{position:relative;padding-bottom:30px}
+.phead{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+.phead .ttl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;min-width:0;flex:1 1 auto;overflow:hidden}
+.phead .ttl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phead .ttl em{font-style:normal;color:var(--faint);font-weight:400}
+.phead .more{width:24px;height:20px;display:inline-grid;place-items:center;border-radius:6px;color:var(--mute);background:var(--raised);flex:none}
+.phead .chip{flex:0 1 auto}
+.w300{width:min(300px,100%)}
+.w320{width:min(320px,100%)}
+.menu{background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;width:min(270px,100%)}
+.it{display:flex;align-items:center;gap:8px;min-height:28px;padding:3px 8px;border-radius:6px;font-size:12px}
+.it .ic{width:14px;text-align:center;color:var(--mute);flex:none}
+.it .k{margin-left:auto;font-size:11px;color:var(--faint);white-space:nowrap}
+.it.cur{background:var(--soft)}
+.it.cur .ic{color:var(--accent-ink);font-weight:700}
+.it.dis{color:var(--faint)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.gh{font-size:11px;font-weight:600;color:var(--faint);padding:4px 8px 2px}
+.pop{background:var(--surface);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;width:min(340px,100%)}
+.pop h4{margin:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.pop p{margin:0}
+.field{display:block;width:100%;height:28px;border:1px solid var(--line2);border-radius:6px;background:var(--canvas);color:var(--ink);font:12px ui-monospace,Consolas,monospace;padding:0 8px;line-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fl{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--faint)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;border-radius:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:12px;padding:0 10px;white-space:nowrap}
+.b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.b.full{width:100%}
+.b.off{opacity:.5}
+.b.sm{height:24px;font-size:11px;padding:0 8px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.divx{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:11px}
+.divx:before,.divx:after{content:"";flex:1;border-top:1px solid var(--line)}
+.picker{border:1px solid var(--line2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface);font-size:12px}
+.ag{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:8px;padding:6px 3px;text-align:center;min-width:0;background:transparent}
+.ag b{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag small{font-size:10px;color:var(--faint);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag .gl{font-size:15px;line-height:1}
+.ag.sel{border-color:var(--claude);background:color-mix(in srgb,var(--claude) 14%,transparent);box-shadow:0 0 0 2px var(--claude)}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gfit{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+.tpl{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pill{display:inline-flex;align-items:center;height:20px;border:1px solid var(--line2);border-radius:99px;padding:0 8px;font-size:11px;color:var(--mute);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pill.on{border-color:var(--claude);background:color-mix(in srgb,var(--claude) 14%,transparent);color:var(--ink)}
+.formbox{border:1px solid var(--line2);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.accrow{display:flex;flex-direction:column;gap:4px}
+.accrow .opts{display:flex;flex-wrap:wrap;gap:4px}
+.card{border-radius:10px;background:var(--surface);border:1px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.14);padding:10px 12px 10px 14px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;outline:1px solid var(--line)}
+.card:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--claude)}
+.card .hd{display:flex;align-items:center;gap:10px;min-width:0}
+.card .mo{width:28px;height:28px;border-radius:8px;background:var(--raised);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.card .tt{min-width:0;display:flex;flex-direction:column;flex:1}
+.card .tt b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sl{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:5px;min-width:0}
+.card .sl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.card .sl .gl{color:var(--claude);flex:none}
+.card .sl .em{color:var(--ink)}
+.card .more{font-size:11px;color:var(--faint);border-top:1px dashed var(--line2);padding-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.foot{display:flex;align-items:center;gap:12px;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-size:11px;color:var(--mute);min-width:0;overflow:hidden}
+.foot .q{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:2px 4px;border-radius:5px;flex:none;font-variant-numeric:tabular-nums}
+.foot .q .tk{width:40px;height:4px;border-radius:2px;background:var(--line2);overflow:hidden;display:inline-block}
+.foot .q .tk i{display:block;height:100%;background:var(--done)}
+.foot .q .tk.h{display:none}
+.foot.after .q .tk{height:2px}
+.foot .q b{color:var(--ink)}
+.foot .q.w b{color:var(--warn)}
+.foot .q.c b{color:var(--err)}
+.foot .q.w .tk i{background:var(--warn)}
+.foot .q.c .tk i{background:var(--err)}
+.foot .q .lv{font-weight:600}
+.foot .q.w .lv{color:var(--warn)}
+.foot .q.c .lv{color:var(--err)}
+.foot .sp{margin-left:auto}
+.qp{background:var(--surface);border:1px solid var(--line2);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px;font-size:11px;width:min(300px,100%)}
+.qp h5{margin:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.qr .em{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:flex;align-items:center;gap:5px}
+.qr .nums{display:flex;gap:8px;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.qr .nums b{color:var(--ink)}
+.qr .nums .w{color:var(--warn)}
+.qr .nums .c{color:var(--err)}
+.qr .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line2);overflow:hidden}
+.qr .bar i{display:block;height:100%;background:var(--done)}
+.qr .bar.c i{background:var(--err)}
+.qr .bar.w i{background:var(--warn)}
+.qr .nd{grid-column:1/-1;color:var(--faint);font-size:11px}
+.qr.cur .em{font-weight:600}
+.qs{border-bottom:1px solid var(--line);padding-bottom:6px;display:flex;flex-direction:column;gap:6px}
+.qs:last-child{border:0;padding-bottom:0}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--faint);font-weight:600;font-size:11px}
+.tw{overflow:hidden}
+code{font:11px ui-monospace,Consolas,monospace;background:var(--raised);padding:1px 4px;border-radius:4px}
+.dec{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--mute)}
+.dec b{color:var(--ink)}
+.dec ul{margin:4px 0 0;padding-left:18px}
+.stat{display:inline-flex;align-items:center;gap:4px}
+.t-warn{color:var(--warn)}
+.t-err{color:var(--err)}
+.t-ok{color:var(--done)}
+.t-acc{color:var(--accent-ink)}
+.sw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top .r2{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--mute)}
+.top .r2 b{color:var(--ink)}
+.top nav a{display:inline-flex;align-items:center;gap:4px}
+.dot{display:inline-grid;place-items:center;min-width:14px;height:14px;border-radius:7px;font-size:10px;font-weight:700;line-height:1;color:var(--faint);padding:0 2px}
+.dot.ok{color:var(--done)}
+.dot.fix{color:var(--warn)}
+.dot.no{color:var(--err)}
+.rv,.dr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rv{margin-top:12px;background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.dr{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)}
+.rvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.rvh b{font-size:12px}
+.rvh .st{color:var(--faint)}
+.rvh .st.ok{color:var(--done)}
+.rvh .st.fix{color:var(--warn)}
+.rvh .st.no{color:var(--err)}
+.seg{display:flex;max-width:380px;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;border-right:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;min-height:30px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--raised)}
+.seg button:focus-visible,.btn:focus-visible,.cf button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seg button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 -3px 0 currentColor}
+.seg button.ok[aria-pressed="true"]{background:var(--ok-soft);color:var(--done)}
+.seg button.fix[aria-pressed="true"]{background:var(--warn-soft);color:var(--warn)}
+.seg button.no[aria-pressed="true"]{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+.nt{display:block;width:100%;min-height:34px;resize:none;overflow:hidden;border:1px solid var(--line2);border-radius:6px;background:var(--canvas);color:var(--ink);font:inherit;font-size:12px;padding:6px 8px}
+.nt:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.nt.need{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hint{display:none;font-size:11px;color:var(--warn)}
+.need+.hint{display:block}
+.chot{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.chot .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.chot details{border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.chot summary{cursor:pointer;padding:6px 10px;font-size:12px;color:var(--mute)}
+.chot pre{margin:0;padding:8px 10px;max-height:280px;overflow:auto;font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.msg{font-size:12px;color:var(--mute);min-height:18px}
+.cf{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.cf[hidden]{display:none}
+.cf .bx{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:16px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cf p{margin:0;font-size:13px}
+.cf button{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.cf button.dg{background:var(--err);border-color:var(--err);color:var(--on-accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="r1">
+    <h1>v116 UI bổ sung: Trước / Sau</h1>
+    <button class="btn" id="theme" type="button">Sáng / Tối</button>
+  </div>
+  <div class="r2" aria-live="polite"><span id="cnt">Đã duyệt 0/8, cần sửa 0</span></div>
+  <nav aria-label="Mục lục">
+    <a href="#m1">1 Tab pane</a>
+    <a href="#m2">2 Header pane</a>
+    <a href="#m3">3 Menu pane</a>
+    <a href="#m4">4 Hết quota</a>
+    <a href="#m5">5 LaunchPicker</a>
+    <a href="#m6">6 Board card</a>
+    <a href="#m7">7 Thanh quota</a>
+    <a href="#m8">8 Chip footer</a>
+    <a href="#m9">Điểm tự quyết</a>
+    <a href="#m10">Chốt</a>
+  </nav>
+</div>
+<main>
+
+<section class="blk" id="m1">
+  <h2>1. Tab pane (K7, K8)</h2>
+  <p class="sub">Account luôn hiện trên tab, email đầy đủ. Tab hẹp ẩn chữ email, giữ ký hiệu chữ cái, đầy đủ ở tooltip.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in">
+      <div class="strip">
+        <span class="tab on"><span class="mono">o<i style="background:var(--done)"></i></span><span class="nm">orrery</span><span class="x">✕</span></span>
+        <span class="tab"><span class="mono">l<i style="background:var(--wait)"></i></span><span class="nm">launcher</span></span>
+        <span class="tab"><span class="mono">a<i style="background:var(--warn)"></i></span><span class="nm">api-gateway</span></span>
+      </div>
+      <p class="note">Tab chỉ có ký hiệu project, trạng thái, tên. Không biết pane chạy account nào.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in">
+      <div class="cap">Tab rộng</div>
+      <div class="strip">
+        <span class="tab on"><span class="mono">o<i style="background:var(--done)"></i></span><span class="nm">orrery</span><span class="chip acc"><span class="av a">A</span><span>a.dev@gmail.com</span></span><span class="x">✕</span></span>
+        <span class="tab"><span class="mono">l<i style="background:var(--wait)"></i></span><span class="nm">launcher</span><span class="chip"><span class="av b">B</span><span>b.work@company.vn</span></span></span>
+      </div>
+      <div class="cap">Tab hẹp (chỉ ký hiệu chữ cái, hover có tooltip)</div>
+      <div class="wrapx">
+        <div class="strip" style="width:min(250px,100%)">
+          <span class="tab on"><span class="mono">o<i style="background:var(--done)"></i></span><span class="nm">orrery</span><span class="av a" title="a.dev@gmail.com">A</span><span class="x">✕</span></span>
+          <span class="tab"><span class="mono">l<i style="background:var(--wait)"></i></span><span class="nm">launcher</span><span class="av b">B</span></span>
+          <span class="tab"><span class="mono">a<i style="background:var(--warn)"></i></span><span class="nm">api-gateway</span><span class="av b">B</span>
+            <span class="tip" style="left:auto;right:0">api-gateway, Claude, b.work@company.vn</span></span>
+        </div>
+      </div>
+      <p class="note">Chữ cái A / B cho từng account, không chỉ dựa vào màu. Chỉ 1 account vẫn hiện (K8). <code>aria-label</code> của tab thêm email.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m2">
+  <h2>2. Header pane với PaneChip dùng chung (U1)</h2>
+  <p class="sub">Dev chip, trạng thái agent, chip chờ reset và chip account cùng 1 component: icon + chữ, tone neutral / accent / warn / ok.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước (mỗi chip viết class riêng)</div><div class="in">
+      <div class="cap">Rộng</div>
+      <div class="phead">
+        <span class="ttl"><span class="t-ok">●</span><span>orrery <em>claude</em></span></span>
+        <span class="chip acc">🌐<span>localhost:5173</span>↗</span>
+        <span class="chip ok">▶<span>Đang chạy</span></span>
+        <span class="chip warn">⌛<span>Chờ reset 14:30</span><span class="sep">Schedule</span></span>
+        <span class="more">⋯</span>
+      </div>
+      <div class="cap">Hẹp</div>
+      <div class="phead w300">
+        <span class="ttl"><span class="t-ok">●</span><span>orrery</span></span>
+        <span class="chip acc">🌐</span>
+        <span class="chip warn">⌛</span>
+        <span class="more">⋯</span>
+      </div>
+      <p class="note">Ba nơi lặp chuỗi class dài (<code>TermPane.vue</code>, <code>LimitResumeChip.vue</code>).</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau (PaneChip)</div><div class="in">
+      <div class="cap">Rộng</div>
+      <div class="phead">
+        <span class="ttl"><span class="t-ok">●</span><span>orrery <em>claude</em></span></span>
+        <span class="chip acc">🌐<span>localhost:5173</span>↗</span>
+        <span class="chip ok">▶<span>Đang chạy</span></span>
+        <span class="chip warn">⌛<span>Chờ reset 14:30</span></span>
+        <span class="chip"><span class="av a">A</span><span>a.dev@gmail.com</span></span>
+        <span class="more">⋯</span>
+      </div>
+      <div class="cap">Hẹp (chip account ẩn, email ở tab và menu)</div>
+      <div class="phead w300">
+        <span class="ttl"><span class="t-ok">●</span><span>orrery</span></span>
+        <span class="chip acc">🌐</span>
+        <span class="chip warn">⌛</span>
+        <span class="more">⋯</span>
+      </div>
+      <p class="note"><b>Tự quyết:</b> ở bản hẹp chip account ẩn hẳn (không cắt email), nút "Schedule" dời vào popover.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m3">
+  <h2>3. Menu pane (U11)</h2>
+  <p class="sub">"Tiếp tục bằng" là nhóm riêng có vạch ngăn, dấu ✓ ở account hiện tại, mục mờ khi agent đang chạy.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in">
+      <div class="menu">
+        <div class="it"><span class="ic">🌐</span>Mở localhost:5173</div>
+        <hr>
+        <div class="it"><span class="ic">📎</span>Đính kèm file</div>
+        <div class="it"><span class="ic">▣</span>Chat</div>
+        <div class="it"><span class="ic">⎇</span>Worktree</div>
+        <div class="it"><span class="ic">▥</span>Tách pane</div>
+        <hr>
+        <div class="it"><span class="ic">☰</span>Hàng đợi prompt</div>
+        <div class="it"><span class="ic">↻</span>Khởi động lại</div>
+      </div>
+      <p class="note">Danh sách phẳng, chưa có chỗ cho account.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in">
+      <div class="sw">
+        <div>
+          <div class="cap">Agent rảnh</div>
+          <div class="menu">
+            <div class="it"><span class="ic">🌐</span>Mở localhost:5173</div>
+            <hr>
+            <div class="it"><span class="ic">☰</span>Hàng đợi prompt</div>
+            <div class="it"><span class="ic">↻</span>Khởi động lại</div>
+            <hr>
+            <div class="gh">Tiếp tục bằng</div>
+            <div class="it cur"><span class="ic">✓</span><span class="av a">A</span>a.dev@gmail.com<span class="k">đang dùng</span></div>
+            <div class="it"><span class="ic"></span><span class="av b">B</span>b.work@company.vn<span class="k">5h 12%</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="cap">Agent đang chạy</div>
+          <div class="menu">
+            <div class="it"><span class="ic">↻</span>Khởi động lại</div>
+            <hr>
+            <div class="gh">Tiếp tục bằng</div>
+            <div class="it dis"><span class="ic">✓</span><span class="av a">A</span>a.dev@gmail.com<span class="k">đang dùng</span></div>
+            <div class="it dis"><span class="ic"></span><span class="av b">B</span>b.work@company.vn<span class="k">chờ agent xong</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Bấm 1 account = đóng Claude trong pane, mở lại cùng session bằng account đó (<code>--resume</code>). Mục mờ có chữ lý do, không chỉ làm mờ.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m4">
+  <h2>4. Popover hết quota (U2 + C1)</h2>
+  <p class="sub">Nút chính nằm trong popover chip chờ reset. Có focus trap, Esc đóng, đóng khi resize hoặc focus ra ngoài.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in">
+      <div class="pop">
+        <h4><span class="t-warn">⌛</span>Tiếp tục sau khi reset</h4>
+        <p class="t-mute" style="color:var(--mute)">Hết quota, reset lúc 14:30.</p>
+        <span class="fl">Nội dung điền sẵn<span class="field">tiếp tục</span></span>
+        <p style="color:var(--faint);font-size:11px">Chỉ điền chữ, không tự Enter.</p>
+        <div class="row end"><span class="b">Đóng</span><span class="b pri">Hẹn giờ</span></div>
+      </div>
+      <p class="note">Chỉ có Schedule. Không focus trap, không đóng khi resize.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in">
+      <div class="pop">
+        <h4><span class="t-warn">⌛</span>Hết quota</h4>
+        <p><b>Chờ reset 14:30</b> <span style="color:var(--mute)">(còn 2 giờ 10 phút)</span></p>
+        <span class="b pri full">Tiếp tục bằng b.work@company.vn</span>
+        <p style="color:var(--faint);font-size:11px">Mở lại pane cùng session, điền sẵn chữ, không tự Enter.</p>
+        <div class="divx">hoặc</div>
+        <span class="fl">Schedule continue, nội dung điền sẵn<span class="field">tiếp tục</span></span>
+        <div class="row end"><span class="b">Đóng</span><span class="b">Hẹn lúc 14:30</span></div>
+      </div>
+      <div class="cap">Khi không còn account nào còn quota</div>
+      <div class="pop">
+        <span class="b pri full off" aria-disabled="true">Tiếp tục bằng account khác</span>
+        <p class="t-warn">▲ Không còn account nào còn quota</p>
+      </div>
+      <p class="note">Focus vào nút chính khi mở, Tab xoay vòng trong popover, <code>Esc</code> đóng và trả focus về chip, đóng khi resize hoặc click ra ngoài.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m5">
+  <h2>5. LaunchPicker (U7)</h2>
+  <p class="sub">Lưới agent co giãn, chọn account là 1 hàng gọn dưới agent, form template tách thành component riêng và thu gọn. Cả hai ở 320px.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước (320px)</div><div class="in">
+      <div class="picker w320">
+        <div class="g4">
+          <span class="ag sel"><span class="gl t-acc">✺</span><b>Claude</b><small>Claude Code</small></span>
+          <span class="ag"><span class="gl">◇</span><b>Codex</b><small>Codex CLI</small></span>
+          <span class="ag"><span class="gl">◈</span><b>DeepSeek</b><small>qua Claude</small></span>
+          <span class="ag"><span class="gl">▸</span><b>Shell</b><small>Terminal</small></span>
+        </div>
+        <div class="tpl"><span style="font-size:11px;font-weight:600;color:var(--faint)">Template</span><span class="pill on">Mặc định</span><span class="pill">Opus max</span><span class="pill">+ Mới</span></div>
+        <div class="formbox">
+          <span class="fl">Tên<span class="field">Opus max</span></span>
+          <span class="fl">Model<span class="field">opus</span></span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><span class="fl">Quyền<span class="field">giữ nguyên</span></span><span class="fl">Effort<span class="field">max</span></span></div>
+          <span class="fl">Prompt<span class="field" style="height:44px">đọc PLAN rồi làm tiếp</span></span>
+          <div class="row"><span class="b pri sm">Lưu</span><span class="b sm">Huỷ</span></div>
+        </div>
+      </div>
+      <p class="note">Cột cố định theo số agent nên chữ bị cắt. Form template viết liền trong picker.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau (320px)</div><div class="in">
+      <div class="picker w320">
+        <div class="gfit">
+          <span class="ag sel"><span class="gl t-acc">✺</span><b>Claude</b><small>Claude Code</small></span>
+          <span class="ag"><span class="gl">◇</span><b>Codex</b><small>Codex CLI</small></span>
+          <span class="ag"><span class="gl">◈</span><b>DeepSeek</b><small>qua Claude</small></span>
+          <span class="ag"><span class="gl">▸</span><b>Shell</b><small>Terminal</small></span>
+        </div>
+        <div class="accrow" role="radiogroup" aria-label="Account">
+          <span style="font-size:11px;font-weight:600;color:var(--faint)">Account cho pane mới</span>
+          <div class="opts">
+            <span class="pill on">✦ Tự chọn</span>
+            <span class="pill"><span class="av a" style="margin-right:4px">A</span>a.dev@gmail.com</span>
+            <span class="pill"><span class="av b" style="margin-right:4px">B</span>b.work@company.vn</span>
+          </div>
+        </div>
+        <div class="tpl"><span style="font-size:11px;font-weight:600;color:var(--faint)">Template</span><span class="pill on">Mặc định</span><span class="pill">Opus max</span><span class="pill">Sửa ▸</span></div>
+        <div style="font-size:11px;color:var(--faint)">Form tạo / sửa template mở dạng gập (<code>LaunchTemplateForm</code>), mặc định đóng.</div>
+      </div>
+      <p class="note">Hàng account chỉ hiện khi có từ 2 account và agent là Claude / Codex. Mặc định theo lựa chọn ở Cài đặt, phím mũi tên đổi như radio.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m6">
+  <h2>6. Board card (U6, bỏ nhánh legacy)</h2>
+  <p class="sub">Chỉ giữ giao diện Next. Account là 1 mục chữ + icon trong dòng phụ, luôn thấy, không cần hover.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước (2 nhánh Next / legacy)</div><div class="in">
+      <div class="cards">
+        <div class="card">
+          <div class="hd"><span class="mo">o</span><span class="tt"><b>Sửa bug tab pane</b><span class="sl"><span class="gl">✺</span><span>Claude Code</span></span></span></div>
+          <span class="chip warn" style="align-self:flex-start">✋<span>Cần bạn trả lời</span></span>
+          <div class="more">hover: nhánh, ngữ cảnh, lượt trước</div>
+        </div>
+        <div class="card">
+          <div class="hd"><span class="mo">o</span><span class="tt"><b>Sửa bug tab pane</b><span class="sl"><span class="gl">✺</span><span>Claude Code</span></span></span></div>
+          <div class="t-warn" style="font-size:12px;border-radius:6px;padding:2px 6px;background:var(--warn-soft)">✋ Cần bạn trả lời</div>
+          <div class="more">hover: nhánh, ngữ cảnh, lượt trước</div>
+        </div>
+      </div>
+      <p class="note">Hai nhánh render dòng trạng thái khác nhau, gấp đôi mã.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau (chỉ Next)</div><div class="in">
+      <div class="cards">
+        <div class="card">
+          <div class="hd"><span class="mo">o</span><span class="tt"><b>Sửa bug tab pane</b>
+            <span class="sl"><span class="gl">✺</span><span>Claude Code</span></span>
+            <span class="sl" title="a.dev@gmail.com"><span class="gl" style="color:var(--mute)">◉</span><span class="em">a.dev@gmail.com</span></span></span></div>
+          <span class="chip warn" style="align-self:flex-start">✋<span>Cần bạn trả lời</span></span>
+          <div class="more">hover: nhánh, ngữ cảnh, lượt trước</div>
+        </div>
+        <div class="card" style="max-width:190px">
+          <div class="hd"><span class="mo">l</span><span class="tt"><b>Launcher</b>
+            <span class="sl"><span class="gl">◇</span><span>Codex</span></span>
+            <span class="sl" title="b.work@company.vn"><span class="gl" style="color:var(--mute)">◉</span><span class="em">b.work@company.vn</span></span></span></div>
+          <span class="chip ok" style="align-self:flex-start">▶<span>Đang chạy</span></span>
+        </div>
+      </div>
+      <p class="note"><b>Tự quyết:</b> card hẹp cắt email bằng dấu ba chấm, đầy đủ ở tooltip (card không có chip nên không ẩn được). Chỉ hiện khi từ 2 account.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m7">
+  <h2>7. Thanh quota footer (U4, U5)</h2>
+  <p class="sub">Track 2px luôn hiện, trạng thái warn có chữ + icon, popover có dòng từng account. Nhãn quota cập nhật theo phút, không phải theo giây.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in">
+      <div class="cap">Ổn, cảnh báo, gần hết</div>
+      <div class="foot">
+        <span class="q"><span class="t-acc">✺</span><b>5h 24%</b></span>
+        <span class="q w"><span class="t-acc">✺</span><span class="tk"><i style="width:78%"></i></span><b>78%</b></span>
+        <span class="q c"><span class="t-acc">◇</span><span class="tk"><i style="width:96%"></i></span><b>96%</b><span class="lv">Gần hết</span></span>
+      </div>
+      <p class="note" style="margin-top:4px">Ổn: track ẩn tới khi hover. Cảnh báo: chỉ đổi màu số.</p>
+      <div class="cap">Popover</div>
+      <div class="qp">
+        <div class="qs"><h5><span class="t-acc">✺</span>Claude</h5>
+          <div class="qr"><span class="em">5h</span><span class="nums"><b>24%</b></span><span class="bar"><i style="width:24%"></i></span><span class="nd">reset sau 3 giờ 12 phút, 14:30</span></div>
+          <div class="qr"><span class="em">7 ngày</span><span class="nums"><b>41%</b></span><span class="bar"><i style="width:41%"></i></span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in">
+      <div class="cap">Ổn, cảnh báo, gần hết</div>
+      <div class="foot after">
+        <span class="q"><span class="t-acc">✺</span><span class="tk"><i style="width:24%"></i></span><b>24%</b></span>
+        <span class="q w"><span class="t-acc">✺</span><span class="tk"><i style="width:78%"></i></span><b>78%</b><span class="lv">▲ Sắp hết</span></span>
+        <span class="q c"><span class="t-acc">◇</span><span class="tk"><i style="width:96%"></i></span><b>96%</b><span class="lv">⛔ Gần hết</span></span>
+      </div>
+      <p class="note" style="margin-top:4px">Track 2px luôn hiện. Cảnh báo có icon + chữ.</p>
+      <div class="cap">Popover, theo account</div>
+      <div class="qp">
+        <div class="qs"><h5><span class="t-acc">✺</span>Claude</h5>
+          <div class="qr cur"><span class="em"><span class="av a">A</span>a.dev@gmail.com</span><span class="nums">5h <b>24%</b> 7d <b>41%</b></span><span class="bar"><i style="width:24%"></i></span></div>
+          <div class="qr"><span class="em"><span class="av b">B</span>b.work@company.vn</span><span class="nums">5h <b class="c">100%</b> 7d <b class="w">82%</b></span><span class="bar c"><i style="width:100%"></i></span><span class="nd t-err">⛔ Hết quota, reset 14:30</span></div>
+        </div>
+        <div class="qs"><h5><span class="t-acc">◇</span>Codex</h5>
+          <div class="qr cur"><span class="em"><span class="av a">A</span>a.dev@gmail.com</span><span class="nums">5h <b>8%</b> 7d <b>19%</b></span><span class="bar"><i style="width:8%"></i></span></div>
+          <div class="qr"><span class="em"><span class="av b">B</span>b.work@company.vn</span><span class="nd">chưa có số liệu</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="m8">
+  <h2>8. Chip account ở footer (U3)</h2>
+  <p class="sub">Mặc định chip nằm trong "more". Chỉ nổi lên hàng chính khi có việc cần chú ý.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in">
+      <div class="foot">
+        <span class="q"><span class="t-ok">●</span><b>2 đang chạy</b></span>
+        <span class="q t-warn"><span>✋</span><b style="color:var(--warn)">1 chờ bạn</b></span>
+        <span class="q sp"><span class="chip">⋯ more</span></span>
+      </div>
+      <p class="note">Chưa có chip account. Danh sách chip đóng (<code>FooterChipId</code>), mỗi chip viết tay.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in">
+      <div class="cap">Bình thường: chip trong more</div>
+      <div class="foot">
+        <span class="q"><span class="t-ok">●</span><b>2 đang chạy</b></span>
+        <span class="q sp"><span class="chip">⋯ more</span></span>
+      </div>
+      <div class="menu" style="margin:4px 0 0 auto;width:min(230px,100%)">
+        <div class="it"><span class="ic">✺</span>Claude<span class="k"><span class="av a">A</span> a.dev@gmail.com</span></div>
+      </div>
+      <div class="cap">Tự chọn vừa đổi account: nổi lên hàng chính</div>
+      <div class="foot">
+        <span class="q"><span class="t-ok">●</span><b>2 đang chạy</b></span>
+        <span class="q sp"><span class="chip acc">✦ Đã đổi sang <span class="av b">B</span>b.work@company.vn</span></span>
+      </div>
+      <div class="cap">Account hiện tại gần hết quota</div>
+      <div class="foot">
+        <span class="q"><span class="t-ok">●</span><b>2 đang chạy</b></span>
+        <span class="q sp"><span class="chip warn">▲ <span class="av a">A</span>a.dev@gmail.com, 5h 96%</span></span>
+      </div>
+    </div></div>
+  </div>
+  <table class="tbl" style="margin-top:10px;background:var(--surface);border:1px solid var(--line2);border-radius:10px">
+    <thead><tr><th>Tình huống</th><th>Vị trí</th></tr></thead>
+    <tbody>
+      <tr><td>Chỉ có 1 account</td><td>Không hiện chip (giữ hành vi cũ)</td></tr>
+      <tr><td>Từ 2 account, không có gì bất thường</td><td>Trong menu "more"</td></tr>
+      <tr><td>"Tự chọn" vừa đổi account</td><td>Hàng chính, tới khi bấm hoặc sau 10 phút</td></tr>
+      <tr><td>Account của pane đang focus gần hết quota</td><td>Hàng chính, cùng ngưỡng warn của thanh quota</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="blk" id="m9">
+  <h2>Điểm tự quyết cần chủ nhân để ý</h2>
+  <div class="dec"><ul>
+    <li><b>Tab hẹp:</b> dùng ký hiệu chữ cái A / B (không dùng màu đơn thuần) + tooltip. Ngưỡng chuyển rộng sang hẹp chưa chốt, đề xuất khi tab dưới 150px.</li>
+    <li><b>Header hẹp:</b> chip account ẩn hẳn, nút "Schedule" chuyển vào popover chờ reset.</li>
+    <li><b>Board card hẹp:</b> email cắt bằng dấu ba chấm + tooltip (khác K7 "không cắt"), vì card không có chip để ẩn.</li>
+    <li><b>Popover hết quota:</b> nút "Tiếp tục bằng" ở trên cùng làm nút chính, Schedule đẩy xuống dưới.</li>
+    <li><b>Chip footer:</b> mốc "10 phút sau khi Tự chọn đổi account" và ngưỡng gần hết là đề xuất, chưa có trong plan.</li>
+    <li><b>Thanh quota:</b> nhãn cảnh báo "Sắp hết" / "Gần hết" là chữ tạm, sẽ khớp key i18n <code>v105.quota.level.*</code> hiện có.</li>
+  </ul></div>
+</section>
+
+<section class="blk" id="m10">
+  <h2>Chốt</h2>
+  <p class="sub">Lựa chọn và ghi chú tự lưu trong trình duyệt này. Xuất file .md để giao việc.</p>
+  <div class="chot">
+    <div class="rv" style="margin:0;border:0;padding:0">
+      <label class="rvh" for="gen"><b>Góp ý chung</b></label>
+      <textarea class="nt" id="gen" placeholder="Góp ý chung cho cả trang…" rows="1"></textarea>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="all">Duyệt tất cả còn lại</button>
+      <button class="btn pri" type="button" id="exp">Xuất .md</button>
+      <button class="btn" type="button" id="cpy">Copy</button>
+      <button class="btn" type="button" id="clr">Xoá lựa chọn</button>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <details id="prev"><summary>Xem trước nội dung .md</summary><pre id="mdpre"></pre></details>
+  </div>
+</section>
+
+</main>
+<div class="cf" id="cf" hidden>
+  <div class="bx" role="alertdialog" aria-modal="true" aria-labelledby="cft">
+    <p id="cft">Xoá toàn bộ lựa chọn và ghi chú đã lưu? Không hoàn tác được.</p>
+    <div class="row end"><button type="button" id="cfno">Giữ lại</button><button type="button" class="dg" id="cfyes">Xoá hết</button></div>
+  </div>
+</div>
+<script>
+document.getElementById('theme').addEventListener('click',function(){var r=document.documentElement;var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'});
+(function(){
+var KEY='v116-ui-extras-review';
+var S={i:{},d:{},g:''};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.i=p.i||{};S.d=p.d||{};S.g=typeof p.g==='string'?p.g:''}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var IO=[{k:'ok',t:'✓ Duyệt',s:'Đã duyệt'},{k:'fix',t:'✎ Cần sửa',s:'Cần sửa'},{k:'no',t:'✕ Bỏ',s:'Bỏ'}];
+var DO=[{k:'ok',t:'✓ Đồng ý',s:'Đồng ý'},{k:'fix',t:'✎ Đổi',s:'Đổi'},{k:'no',t:'✕ Bỏ',s:'Bỏ'}];
+var MD={ok:'Duyệt',fix:'Cần sửa',no:'Bỏ'},DD={ok:'Đồng ý',fix:'Đổi',no:'Bỏ'};
+var GLY={ok:'✓',fix:'✎',no:'✕'};
+var items=[],decs=[];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function grow(t){t.style.height='auto';t.style.height=Math.max(34,t.scrollHeight+2)+'px'}
+function bar(store,id,title,opts,cls,ph){
+  var box=el('div',cls);
+  var h=el('div','rvh');
+  var lab=el('b','',cls==='rv'?'Duyệt mục này':'Chốt điểm này');
+  var st=el('span','st','Chưa xem');
+  h.appendChild(lab);h.appendChild(st);
+  var seg=el('div','seg');seg.setAttribute('role','group');seg.setAttribute('aria-label',title);
+  var btns={};
+  opts.forEach(function(o){
+    var b=el('button',o.k,o.t);b.type='button';b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){
+      var cur=store[id]||(store[id]={d:'',n:''});
+      cur.d=cur.d===o.k?'':o.k;
+      refresh();
+    });
+    btns[o.k]=b;seg.appendChild(b);
+  });
+  var ta=el('textarea','nt');ta.rows=1;ta.placeholder=ph;ta.setAttribute('aria-label','Ghi chú: '+title);
+  ta.addEventListener('input',function(){
+    var cur=store[id]||(store[id]={d:'',n:''});
+    cur.n=ta.value;grow(ta);refresh();
+  });
+  var hint=el('span','hint','▲ Nên ghi rõ cần sửa gì');
+  box.appendChild(h);box.appendChild(seg);box.appendChild(ta);box.appendChild(hint);
+  return {id:id,title:title,store:store,opts:opts,st:st,btns:btns,ta:ta,box:box};
+}
+for(var n=1;n<=8;n++){
+  var sec=document.getElementById('m'+n);
+  var ttl=sec.querySelector('h2').textContent;
+  var o=bar(S.i,'m'+n,ttl,IO,'rv','Góp ý cho mục này…');
+  sec.appendChild(o.box);items.push(o);
+}
+var lis=document.querySelectorAll('#m9 li');
+for(var j=0;j<lis.length;j++){
+  var bt=lis[j].querySelector('b').textContent.replace(/:\s*$/,'');
+  var dd=bar(S.d,'d'+(j+1),bt,DO,'dr','Góp ý cho điểm này…');
+  lis[j].appendChild(dd.box);decs.push(dd);
+}
+var navs={};
+document.querySelectorAll('.top nav a').forEach(function(a){
+  var id=a.getAttribute('href').slice(1);
+  if(id==='m10')return;
+  var d=el('span','dot','○');d.setAttribute('aria-hidden','true');
+  a.insertBefore(d,a.firstChild);
+  navs[id]={a:a,d:d,t:a.textContent.replace(/^[^\s]*\s?/,'')};
+  navs[id].t=a.textContent;
+});
+var gen=document.getElementById('gen');
+var navBase={};
+Object.keys(navs).forEach(function(k){navBase[k]=navs[k].a.lastChild.textContent.trim()});
+function val(store,id){return store[id]||{d:'',n:''}}
+function esc(s){return String(s).replace(/\|/g,'\\|').replace(/\r?\n/g,'<br>')}
+function buildMd(){
+  var L=[];
+  L.push('# Chốt v116 UI bổ sung');
+  L.push('');
+  L.push('Ngày giờ: '+new Date().toLocaleString('vi-VN'));
+  L.push('');
+  L.push('## Các mục');
+  L.push('');
+  L.push('| Mục | Quyết định | Ghi chú |');
+  L.push('|---|---|---|');
+  items.forEach(function(o){var v=val(S.i,o.id);L.push('| '+esc(o.title)+' | '+(MD[v.d]||'Chưa xem')+' | '+esc(v.n.trim())+' |')});
+  L.push('');
+  L.push('## Điểm tự quyết');
+  L.push('');
+  L.push('| Điểm | Quyết định | Ghi chú |');
+  L.push('|---|---|---|');
+  decs.forEach(function(o){var v=val(S.d,o.id);L.push('| '+esc(o.title)+' | '+(DD[v.d]||'Chưa xem')+' | '+esc(v.n.trim())+' |')});
+  L.push('');
+  L.push('## Góp ý chung');
+  L.push('');
+  L.push(S.g.trim()||'(không có)');
+  L.push('');
+  return L.join('\n');
+}
+function paint(o,map){
+  var v=val(o.store,o.id);
+  o.opts.forEach(function(x){o.btns[x.k].setAttribute('aria-pressed',v.d===x.k?'true':'false')});
+  var s=map[v.d];
+  o.st.textContent=s?(GLY[v.d]+' '+s):'○ Chưa xem';
+  o.st.className='st'+(v.d?' '+v.d:'');
+  o.ta.classList.toggle('need',v.d==='fix'&&!v.n.trim());
+}
+function refresh(){
+  var okc=0,fixc=0;
+  items.forEach(function(o){
+    paint(o,{ok:'Đã duyệt',fix:'Cần sửa',no:'Bỏ'});
+    var d=val(S.i,o.id).d;
+    if(d==='ok')okc++;
+    if(d==='fix')fixc++;
+    var nv=navs[o.id];
+    nv.d.textContent=d?GLY[d]:'○';
+    nv.d.className='dot'+(d?' '+d:'');
+    nv.a.setAttribute('aria-label',navBase[o.id]+', '+(d?MD[d]:'chưa xem'));
+  });
+  var dc=0;
+  decs.forEach(function(o){paint(o,{ok:'Đồng ý',fix:'Đổi',no:'Bỏ'});if(val(S.d,o.id).d)dc++});
+  var n9=navs.m9;
+  n9.d.textContent=dc+'/'+decs.length;
+  n9.d.className='dot'+(dc===decs.length?' ok':'');
+  document.getElementById('cnt').innerHTML='Đã duyệt <b>'+okc+'/8</b>, cần sửa <b>'+fixc+'</b>';
+  document.getElementById('mdpre').textContent=buildMd();
+  save();
+}
+function render(){
+  items.concat(decs).forEach(function(o){o.ta.value=val(o.store,o.id).n;grow(o.ta)});
+  gen.value=S.g;grow(gen);
+  refresh();
+}
+gen.addEventListener('input',function(){S.g=gen.value;grow(gen);refresh()});
+var msg=document.getElementById('msg');
+function say(t){msg.textContent=t}
+document.getElementById('all').addEventListener('click',function(){
+  var c=0;
+  items.forEach(function(o){var v=S.i[o.id]||(S.i[o.id]={d:'',n:''});if(!v.d){v.d='ok';c++}});
+  decs.forEach(function(o){var v=S.d[o.id]||(S.d[o.id]={d:'',n:''});if(!v.d){v.d='ok';c++}});
+  refresh();say('Đã duyệt thêm '+c+' mục còn lại.');
+});
+document.getElementById('exp').addEventListener('click',function(){
+  try{
+    var b=new Blob([buildMd()],{type:'text/markdown;charset=utf-8'});
+    var u=URL.createObjectURL(b);
+    var a=document.createElement('a');a.href=u;a.download='v116-ui-extras-chot.md';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},1000);
+    say('Đã xuất v116-ui-extras-chot.md.');
+  }catch(e){say('Không xuất được file, hãy dùng nút Copy.')}
+});
+function fallback(){
+  var d=document.getElementById('prev');d.open=true;
+  var pre=document.getElementById('mdpre');
+  try{
+    var r=document.createRange();r.selectNodeContents(pre);
+    var s=getSelection();s.removeAllRanges();s.addRange(r);
+  }catch(e){}
+  say('Chưa copy tự động được. Nội dung đã được chọn sẵn, bấm Ctrl+C để copy.');
+}
+document.getElementById('cpy').addEventListener('click',function(){
+  var t=buildMd();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){say('Đã copy vào clipboard.')},fallback);
+  }else fallback();
+});
+var cf=document.getElementById('cf'),lastF=null;
+function openCf(){lastF=document.activeElement;cf.hidden=false;document.getElementById('cfno').focus()}
+function closeCf(){cf.hidden=true;if(lastF&&lastF.focus)lastF.focus()}
+document.getElementById('clr').addEventListener('click',openCf);
+document.getElementById('cfno').addEventListener('click',closeCf);
+document.getElementById('cfyes').addEventListener('click',function(){
+  S.i={};S.d={};S.g='';
+  items.forEach(function(o){o.store=S.i});
+  decs.forEach(function(o){o.store=S.d});
+  try{localStorage.removeItem(KEY)}catch(e){}
+  render();closeCf();say('Đã xoá toàn bộ lựa chọn.');
+});
+cf.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeCf();return}
+  if(e.key==='Tab'){
+    var f=[document.getElementById('cfno'),document.getElementById('cfyes')];
+    var i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[1].focus()}
+    else if(!e.shiftKey&&i===1){e.preventDefault();f[0].focus()}
+  }
+});
+render();
+})();
+</script>
+</body>
+</html>

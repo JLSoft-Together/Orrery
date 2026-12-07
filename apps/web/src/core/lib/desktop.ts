@@ -299,6 +299,38 @@ interface DesktopBridge {
   fwpStop?: () => Promise<FwpResult>
   fwpGet?: () => Promise<FwpSnapshot | null>
   onFwpState?: (handler: (snapshot: FwpSnapshot) => void) => () => void
+  accountsList?: () => Promise<AccountsList | null>
+  accountsAdd?: (provider: AccountProvider) => Promise<{ id: string } | null>
+  accountsRelogin?: (provider: AccountProvider, id: string) => Promise<unknown>
+  accountsCancel?: (provider: AccountProvider, id: string) => Promise<unknown>
+  accountsPick?: (provider: AccountProvider, pick: string) => Promise<unknown>
+  accountsRemove?: (provider: AccountProvider, id: string, inUse: string[]) => Promise<unknown>
+  onAccountsLogin?: (handler: (event: AccountLoginEvent) => void) => () => void
+  onAccountsChanged?: (handler: () => void) => () => void
+}
+
+export type AccountProvider = 'claude' | 'codex'
+
+export interface AccountInfo {
+  id: string
+  email: string | null
+  plan: string | null
+  loggedIn: boolean
+  homeKey: string
+}
+
+export interface AccountGroup {
+  pick: string
+  list: AccountInfo[]
+}
+
+export type AccountsList = Record<AccountProvider, AccountGroup>
+
+export interface AccountLoginEvent {
+  provider: AccountProvider
+  id: string
+  state: 'waiting' | 'done' | 'failed' | 'duplicate' | 'cancelled'
+  reason?: string
 }
 
 /** Set by the Electron preload; absent in a plain browser, where terminals stay unavailable. */

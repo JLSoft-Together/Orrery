@@ -49,6 +49,12 @@ describe('planFooterChips', () => {
     expect(planFooterChips({ ...base, setupPending: 3, setupHidden: true }).visible).toEqual([])
     expect(planFooterChips({ ...base, setupPending: 0 }).visible).toEqual([])
   })
+
+  it('keeps the account chip hidden with one account, in more when quiet, visible on attention', () => {
+    expect(planFooterChips({ ...base, canFocus: false, accountSwitcher: false, accountAttention: true })).toEqual({ visible: [], more: [] })
+    expect(planFooterChips({ ...base, canFocus: false, accountSwitcher: true, accountAttention: false })).toEqual({ visible: [], more: ['account'] })
+    expect(planFooterChips({ ...base, canFocus: false, accountSwitcher: true, accountAttention: true })).toEqual({ visible: ['account'], more: [] })
+  })
 })
 
 describe('thresholds', () => {

@@ -1,4 +1,4 @@
-export type FooterChipId = 'running' | 'waiting' | 'ports' | 'branch' | 'context' | 'tokens' | 'focus' | 'setup'
+export type FooterChipId = 'running' | 'waiting' | 'ports' | 'branch' | 'context' | 'tokens' | 'focus' | 'setup' | 'account'
 
 export const CHANGED_ATTENTION = 30
 
@@ -15,6 +15,8 @@ export interface FooterChipInput {
   focusOn: boolean
   setupPending: number
   setupHidden: boolean
+  accountSwitcher?: boolean
+  accountAttention?: boolean
 }
 
 export interface FooterChipPlan {
@@ -44,6 +46,7 @@ export function planFooterChips(i: FooterChipInput): FooterChipPlan {
   put('setup', i.setupPending > 0 && !i.setupHidden, true)
   put('context', finite(i.contextTokens) && i.contextTokens > 0, contextOver(i.contextTokens, i.contextWarn))
   put('branch', i.hasBranch, branchBusy(i.changed))
+  put('account', i.accountSwitcher === true, i.accountAttention === true)
   put('ports', i.ports > 0, false)
   put('tokens', i.tokensToday, false)
   put('focus', i.canFocus, i.focusOn)

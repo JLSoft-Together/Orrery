@@ -12,8 +12,10 @@ Mỗi scene là 1 file `<id>.scene.ts` trong thư mục này, `export default de
 
 Thời gian bị đóng băng ở 2026-12-07T10:00:00Z. Email mẫu chỉ dùng `a.dev@gmail.com`, `b.work@company.vn`, `c.old@gmail.com`.
 
-## TODO cho các gói khác (chỉ thêm scene, không sửa component của gói khác)
+## Scene v116 (WP-7a, 7b, 11)
 
-- WP-7a: `launch-picker` (LaunchPicker có hàng chọn account).
-- WP-7b: `pane-account-menu` (menu pane đổi account), `limit-resume-chip`.
-- WP-11: `quota-exhausted-popover` (popover hết quota, đếm ngược reset).
+- `launch-picker`, `launch-picker-single`: mount thẳng `LaunchPicker.vue` thật, `workspace.preset = 'claude'`; 3 account thì hàng chọn account hiện (có "Tự chọn"), 1 account thì ẩn.
+- `pane-menu-continue`, `pane-menu-busy`, `limit-popover`, `limit-popover-none`: không mount `TermPane` (quá nặng). `paneSeed.ts` seed 1 pane claude vào `workspace.panes` + 1 terminal vào `terminals` store (idle hoặc working, có hoặc không `limitHit`) + limit theo account.
+- Menu "…": mount `PaneMore` thật với `entries` từ `usePaneAccount`, nên chỉ có nhóm "Tiếp tục bằng" (không có mục khác của TermPane).
+- Popover hết quota: mount `LimitResumeChip` thật; `limit-popover-none` cho cả 2 account 100% để không còn account nào.
+- `quota-bar` (WP-11) đã có sẵn, popover có dòng theo account.

@@ -29,10 +29,10 @@ export async function mountWorkspace12(pinia: Pinia, generation: 'next' | 'class
   workspace.panes.splice(
     0,
     workspace.panes.length,
-    ...keys.map((key, i) => ({ key, preset: PRESETS[i % 3]!, state: 'parked' as const, cwd: 'F:\work\orrery', project: 'F:\work\orrery' })),
+    ...keys.map((key, i) => ({ key, preset: PRESETS[i % 3]!, state: 'parked' as const, cwd: 'F:/work/orrery', project: 'F:/work/orrery' })),
   )
   const rows = [0, 1, 2].map((r) => even(keys.slice(r * 4, r * 4 + 4).map((pane) => ({ pane })), 'row'))
-  workspace.tabs.splice(0, workspace.tabs.length, { key: 'tab-1', root: even(rows, 'col'), focus: 'pane-1', project: 'F:\work\orrery' })
+  workspace.tabs.splice(0, workspace.tabs.length, { key: 'tab-1', root: even(rows, 'col'), focus: 'pane-1', project: 'F:/work/orrery' })
   workspace.activate('pane-1')
   return defineComponent({ setup: () => () => h(WorkspaceView, { visible: true }) })
 }

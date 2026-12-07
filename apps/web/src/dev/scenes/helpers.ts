@@ -29,7 +29,7 @@ export function seedTerminals(n: number): TerminalSession[] {
     id: `term-${i + 1}`,
     title: `session ${i + 1}`,
     status: i % 2 ? 'idle' : 'busy',
-    cwd: `F:\work\demo${i + 1}`,
+    cwd: `F:/work/demo${i + 1}`,
     provider: i % 3 === 2 ? 'codex' : 'claude',
     startedAt: new Date(NOW - (n - i) * 60_000).toISOString(),
   })) as TerminalSession[]

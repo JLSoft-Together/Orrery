@@ -161,7 +161,8 @@ async function main() {
       console.log('không có scene nào khớp')
       return 0
     }
-    if (existsSync(dirs.shots)) for (const f of readdirSync(dirs.shots)) if (f.endsWith('.png')) rmSync(path.join(dirs.shots, f))
+    const picked = new Set(scenes.map((s) => s.id))
+    if (existsSync(dirs.shots)) for (const f of readdirSync(dirs.shots)) if (f.endsWith('.png') && picked.has(f.split('--')[0])) rmSync(path.join(dirs.shots, f))
     mkdirSync(dirs.shots, { recursive: true })
     const jobs = scenes.flatMap((s) => opts.themes.flatMap((theme) => opts.widths.map((width) => ({ scene: s.id, theme, width }))))
     const results = await pool(jobs, opts.jobs, async (job) => (server.state.dead ? { ...job, status: 'same', overflow: false, console: [], error: 'Vite đã dừng giữa chừng', diffFile: null } : shoot(browser, server.url, job, dirs, opts)))

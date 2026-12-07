@@ -105,55 +105,12 @@ pub fn plain_target(t: &Path) -> PathBuf {
 
 #[cfg(windows)]
 pub fn junction(target: &Path, link: &Path) -> io::Result<()> {
-    use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
-    use windows_sys::Win32::Storage::FileSystem::CreateFileW;
-    use windows_sys::Win32::System::IO::DeviceIoControl;
-    const GENERIC_WRITE: u32 = 0x4000_0000;
-    const OPEN_EXISTING: u32 = 3;
-    const FLAGS: u32 = 0x0020_0000 | 0x0200_0000;
-    const FSCTL_SET_REPARSE_POINT: u32 = 0x0009_00A4;
-    const TAG_MOUNT_POINT: u32 = 0xA000_0003;
     let plain = plain_target(target);
     let t = plain.to_string_lossy().into_owned();
     if !guard::is_absolute(&t, Plat::Win) || t.starts_with("\\\\") {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "junction target"));
     }
-    let sub: Vec<u16> = format!("\\??\\{t}").encode_utf16().collect();
-    let print: Vec<u16> = t.encode_utf16().collect();
-    let (sub_bytes, print_bytes) = (sub.len() * 2, print.len() * 2);
-    let data_len = 8 + sub_bytes + 2 + print_bytes + 2;
-    if data_len > 16 * 1024 - 8 {
-        return Err(io::Error::new(io::ErrorKind::InvalidInput, "junction target"));
-    }
-    let mut buf: Vec<u8> = Vec::with_capacity(8 + data_len);
-    buf.extend(TAG_MOUNT_POINT.to_le_bytes());
-    buf.extend((data_len as u16).to_le_bytes());
-    buf.extend(0u16.to_le_bytes());
-    buf.extend(0u16.to_le_bytes());
-    buf.extend((sub_bytes as u16).to_le_bytes());
-    buf.extend(((sub_bytes + 2) as u16).to_le_bytes());
-    buf.extend((print_bytes as u16).to_le_bytes());
-    for u in sub.iter().chain(std::iter::once(&0u16)).chain(print.iter()).chain(std::iter::once(&0u16)) {
-        buf.extend(u.to_le_bytes());
-    }
-    fs::create_dir(link)?;
-    let wide: Vec<u16> = link.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
-    let h = unsafe { CreateFileW(wide.as_ptr(), GENERIC_WRITE, 0, std::ptr::null(), OPEN_EXISTING, FLAGS, std::ptr::null_mut()) };
-    if h == INVALID_HANDLE_VALUE {
-        let e = io::Error::last_os_error();
-        let _ = fs::remove_dir(link);
-        return Err(e);
-    }
-    let mut ret = 0u32;
-    let ok = unsafe { DeviceIoControl(h, FSCTL_SET_REPARSE_POINT, buf.as_ptr().cast(), buf.len() as u32, std::ptr::null_mut(), 0, &mut ret, std::ptr::null_mut()) };
-    let e = io::Error::last_os_error();
-    unsafe { CloseHandle(h) };
-    if ok == 0 {
-        let _ = fs::remove_dir(link);
-        return Err(e);
-    }
-    Ok(())
+    core_desk::accounts::link::junction(&plain, link)
 }
 
 pub fn make_dir_link(target: &Path, link: &Path) -> io::Result<()> {

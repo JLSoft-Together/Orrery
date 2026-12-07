@@ -1,3 +1,4 @@
+pub mod accounts;
 pub mod agent_data;
 pub mod agent_status;
 pub mod apk;

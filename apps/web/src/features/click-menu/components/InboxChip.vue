@@ -5,11 +5,9 @@ import { Inbox } from 'lucide-vue-next'
 import { isMac } from '../../../core/lib/platform'
 import { askedShortcutText, shortcutText } from '../../shortcuts/lib/shortcuts'
 import { useInboxStore } from '../stores/inbox'
-import { useUiGenStore } from '../../next/stores/uiGen'
 
 const { t } = useI18n()
 const inbox = useInboxStore()
-const uiGen = useUiGenStore()
 const chip = ref<HTMLButtonElement | null>(null)
 
 const TONE = { waiting: 'text-st-waiting!', error: 'text-st-error!', warning: 'text-warning!', muted: 'text-ink-muted!' } as const
@@ -36,6 +34,6 @@ function onClick(): void {
   >
     <Inbox :size="14" aria-hidden="true" />
     <span class="tabular">{{ t('v104.inbox.chip', { n: inbox.count }) }}</span>
-    <kbd v-if="uiGen.isNext" class="ccm-next-kbd" aria-hidden="true">{{ shortcutText('wsAsked', isMac) }}</kbd>
+    <kbd class="ccm-next-kbd ml-0.5 hidden rounded-sm border border-current px-1 text-2xs font-normal opacity-80 sm:inline-flex" aria-hidden="true" data-inbox-kbd>{{ shortcutText('wsAsked', isMac) }}</kbd>
   </button>
 </template>

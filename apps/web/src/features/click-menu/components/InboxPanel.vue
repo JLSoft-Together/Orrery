@@ -13,6 +13,7 @@ import { useInboxStore } from '../stores/inbox'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useToastsStore } from '../../../core/stores/toasts'
 import { useWorkspaceStore, workCwd } from '../../workspace/stores/workspace'
+import InboxAnswer from './InboxAnswer.vue'
 import StatusIcon from '../../../core/components/StatusIcon.vue'
 import EmptyState from '../../../core/components/EmptyState.vue'
 import { useUiStore } from '../../../core/stores/ui'
@@ -184,6 +185,7 @@ onMounted(() => {
                 <span v-if="r.project" class="shrink-0 truncate text-2xs text-ink-faint" :title="r.cwd">{{ r.project }}</span>
               </span>
               <span class="truncate text-2xs text-ink-muted" :title="r.reason || undefined"><span v-if="!r.reason" class="sr-only">{{ t(`v104.inbox.reason.${r.item.reason}`) }}</span>{{ r.reason }}<template v-if="r.since"><template v-if="r.reason">, </template>{{ r.since }}</template></span>
+              <InboxAnswer :item="r.item" :name="r.title" />
             </span>
             <button
               v-if="r.item.reason === 'done' && r.cwd"

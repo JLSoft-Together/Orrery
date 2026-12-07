@@ -6592,6 +6592,14 @@ v115empty.board.title
 v115empty.panes.action
 v115empty.panes.title
 v115empty.phone.action
+v117.inboxAnswer.busy
+v117.inboxAnswer.changed
+v117.inboxAnswer.field
+v117.inboxAnswer.gone
+v117.inboxAnswer.group
+v117.inboxAnswer.placeholder
+v117.inboxAnswer.send
+v117.inboxAnswer.sent
 wait.permission
 wait.permissionTool
 wait.plan

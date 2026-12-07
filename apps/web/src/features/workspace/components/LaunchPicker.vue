@@ -8,6 +8,9 @@ import { launchOptionsOf, rememberChoice, saveDefaults, templateArgsPreview, TEM
 import LaunchTemplateForm from './LaunchTemplateForm.vue'
 import { useLaunchTemplates } from '../lib/useLaunchTemplates'
 import LaunchAccountRow from './LaunchAccountRow.vue'
+import LaunchNameField from './LaunchNameField.vue'
+import LaunchRecentRow from './LaunchRecentRow.vue'
+import { cleanSessionName } from '../lib/sessionName'
 import { accountProviderOf, launchAccountId } from '../lib/paneAccount'
 import { useAccountsStore } from '@features/accounts'
 import { devUrlLabel, lastDevUrl } from '@features/resources'
@@ -31,6 +34,7 @@ const terminals = useTerminalsStore()
 const extras = useExtrasStore()
 const accounts = useAccountsStore()
 const accountChoice = ref<string | null>(null)
+const sessionName = ref('')
 const accountProvider = computed(() => accountProviderOf(workspace.preset))
 const dsAttention = computed(() => {
   const s = deepseekStore()
@@ -70,6 +74,7 @@ function launchDir(dir: string | undefined): void {
   }
   const provider = accountProvider.value
   workspace.pendingAccount = provider ? { agent: workspace.preset, account: launchAccountId(accounts.groups[provider], accounts.limitsByHome[provider], accountChoice.value) } : null
+  workspace.pendingName = workspace.preset === 'claude' ? (cleanSessionName(sessionName.value) ?? null) : null
   workspace.pendingLaunch = tpl ? { agent: tpl.agent, options: launchOptionsOf(tpl), prompt: tpl.prompt } : null
   emit('launch', dir)
 }
@@ -133,8 +138,10 @@ const sections = computed(() => {
         return last ? { ...row, agent: last.agent, at: last.at } : row
       })
   const recentRows = [...workspace.recentDirs, ...terminals.live.filter((s) => s.cwd).map((s) => s.cwd!)].map((dir) => ({ dir, label: baseName(dir) }))
+  const recent = take(recentRows)
   return [
-    { id: 'recent', icon: Folder, rows: take(recentRows) },
+    { id: 'last', icon: Folder, rows: recent.slice(0, 1) },
+    { id: 'recent', icon: Folder, rows: recent.slice(1) },
     { id: 'favorites', icon: Star, rows: take(favorites.list.map((f) => ({ dir: f.dir, label: f.label || baseName(f.dir) }))) },
   ].filter((s) => s.rows.length)
 })
@@ -251,6 +258,8 @@ defineExpose({ focusFirst })
 
     <LaunchAccountRow v-if="accountProvider" v-model="accountChoice" :provider="accountProvider" />
 
+    <LaunchNameField v-if="workspace.preset === 'claude' && !pickOnly" v-model="sessionName" @submit="selectedDir && launchDir(selectedDir)" />
+
     <div v-if="templateAgent" class="flex flex-col gap-1.5 px-1" data-launch-templates>
       <div class="flex min-w-0 flex-wrap items-center gap-1" role="group" :aria-label="t('launchTpl.title')">
         <span class="text-2xs font-semibold text-ink-faint">{{ t('launchTpl.title') }}</span>
@@ -305,36 +314,20 @@ defineExpose({ focusFirst })
 
     <div class="ccm-scroll -mx-1 max-h-[min(52vh,420px)] min-h-0 overflow-y-auto px-1">
       <section v-for="s in sections" :key="s.id" class="pt-1.5" :aria-labelledby="`launch-${s.id}`">
-        <h3 :id="`launch-${s.id}`" class="px-2 pb-1 text-2xs font-semibold text-ink-faint">{{ s.id === 'recent' ? t('launcherV93.recent') : t(`workspace.launch.${s.id}`) }}</h3>
+        <h3 :id="`launch-${s.id}`" class="px-2 pb-1 text-2xs font-semibold text-ink-faint">{{ s.id === 'recent' ? t('launcherV93.recent') : s.id === 'last' ? t('launcherV117.lastUsed') : t(`workspace.launch.${s.id}`) }}</h3>
         <ul class="flex flex-col">
-          <li v-for="r in s.rows" :key="r.dir" class="group relative">
-            <button
-              type="button"
-              data-launch-row
-              :data-launch-recent="s.id === 'recent' ? '' : undefined"
-              :data-dir="r.dir"
-              class="group/row flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-inner px-2 text-left text-sm text-ink hover:bg-fill focus-visible:bg-accent focus-visible:text-on-accent focus-visible:outline-none"
-              :title="r.dir"
-              @click="launchDir(r.dir)"
-              @keydown.delete="s.id === 'recent' && workspace.forget(r.dir)"
-            >
-              <component :is="s.icon" :size="14" class="shrink-0 text-ink-muted group-focus-visible/row:text-on-accent" aria-hidden="true" />
-              <span class="shrink-0 truncate font-medium">{{ r.label }}</span>
-              <span class="min-w-0 truncate text-xs text-ink-faint group-focus-visible/row:text-on-accent">{{ shortPath(r.dir) }}</span>
-              <span v-if="r.agent && r.at" class="ml-auto shrink-0 text-2xs text-ink-faint group-focus-visible/row:text-on-accent" :class="s.id === 'recent' ? 'group-hover:invisible' : ''" data-launch-meta>{{ r.agent }}, {{ ago(r.at) }}</span>
-            </button>
-            <button
-              v-if="s.id === 'recent'"
-              type="button"
-              class="absolute top-1.5 right-1.5 hidden size-5 cursor-pointer items-center justify-center rounded-[5px] text-ink-faint group-hover:inline-flex hover:bg-fill-strong hover:text-ink"
-              :title="t('workspace.launch.forget')"
-              :aria-label="`${t('workspace.launch.forget')}: ${r.label}`"
-              tabindex="-1"
-              @click="workspace.forget(r.dir)"
-            >
-              <X :size="12" aria-hidden="true" />
-            </button>
-          </li>
+          <LaunchRecentRow
+            v-for="r in s.rows"
+            :key="r.dir"
+            :dir="r.dir"
+            :label="r.label"
+            :icon="s.icon"
+            :recent="s.id !== 'favorites'"
+            :last="s.id === 'last'"
+            :meta="r.agent && r.at ? `${r.agent}, ${ago(r.at)}` : undefined"
+            @launch="launchDir(r.dir)"
+            @forget="workspace.forget(r.dir)"
+          />
         </ul>
       </section>
       <p v-if="!sections.length" class="px-2 py-3 text-xs text-ink-faint">{{ t('workspace.launch.noFolders') }}</p>

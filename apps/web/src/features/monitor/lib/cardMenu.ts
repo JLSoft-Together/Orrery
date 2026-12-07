@@ -1,4 +1,4 @@
-import { BellOff, BellRing, Blocks, Code, Cpu, FolderOpen, Network, Pencil, Pin, PinOff, RotateCcw, Snowflake, StickyNote, Star, Trash2 } from 'lucide-vue-next'
+import { BellOff, BellRing, Blocks, Code, Cpu, FolderOpen, GitFork, Network, Pencil, Pin, PinOff, RotateCcw, Snowflake, StickyNote, Star, Trash2 } from 'lucide-vue-next'
 import type { OpenApp } from '@ccm/shared'
 import { openAppKey } from '../../../core/lib/platform'
 import type { MenuEntry } from '../../../core/lib/menu'
@@ -15,6 +15,7 @@ export type CardAction =
   | 'unsnooze'
   | 'tools'
   | 'tree'
+  | 'fork'
   | `open:${OpenApp}`
   | `snooze:${number}`
 
@@ -26,6 +27,7 @@ export interface CardMenuState {
   hasCwd: boolean
   tools?: boolean
   tree?: boolean
+  fork?: boolean
   hasNote: boolean
   hasAlias: boolean
   /** Waiting sessions can be snoozed; `snoozed` swaps the choices for "Remind now". */
@@ -55,6 +57,7 @@ export function cardMenu(s: CardMenuState, t: T, openApps: readonly OpenApp[]): 
     head.push({ id: act('note'), label: t(s.hasNote ? 'terminal.noteEdit' : 'terminal.noteAdd'), icon: StickyNote })
   }
   if (!s.ended) head.push({ id: act('pin'), label: t(s.pinned ? 'terminal.unpin' : 'terminal.pin'), icon: s.pinned ? PinOff : Pin })
+  if (s.fork !== undefined) head.push({ id: act('fork'), label: t('forkV117.menu'), icon: GitFork, disabled: !s.fork, hint: s.fork ? undefined : t('forkV117.unavailable') })
   if (s.tree) head.push({ id: act('tree'), label: t('monitorV88.viewTree'), icon: Network })
   if (s.hasCwd && !s.codex) head.push({ id: act('star'), label: t(s.starred ? 'favorites.unstar' : 'favorites.star'), icon: Star })
   if (s.hasCwd) for (const app of openApps) head.push({ id: act(`open:${app}`), label: t('open.title', { app: t(`open.app.${openAppKey(app)}`) }), icon: app === 'vscode' ? Code : FolderOpen })

@@ -59,6 +59,7 @@ import { DevOpenGuard } from '../lib/devServerUrl'
 import { hasDeepSeek, presetEnabled } from '../../../core/lib/desktop'
 import type { LaunchOptions } from '../lib/launchTemplates'
 import { useAccountsStore } from '@features/accounts/stores/accounts'
+import { canFork, forkName } from '../lib/forkSession'
 import { accountProviderOf, launchAccountId, sanitizeAccount } from '../lib/paneAccount'
 import { gateDeepSeek } from '../../deepseek'
 import { dirKey } from '../../../core/stores/favorites'
@@ -136,6 +137,8 @@ export interface Pane {
   pendingTypeOnly?: boolean
   openTicket?: string
   launch?: LaunchOptions
+  fork?: boolean
+  sessionName?: string
   account?: string
   prefill?: string
   prefillSubmit?: boolean
@@ -897,15 +900,19 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   /** `open` for a pane the owner picked: null when the agent is not set up (Settings › DeepSeek opens instead). */
   const pendingLaunch = ref<{ agent: PtyPreset; options?: LaunchOptions; prompt?: string } | null>(null)
   const pendingAccount = ref<{ agent: PtyPreset; account?: string } | null>(null)
+  const pendingName = ref<string | null>(null)
 
   function launch(preset: PtyPreset, cwd?: string, resume?: string, opts: { tab?: boolean } = {}): Pane | null {
     const plan = pendingLaunch.value
     const acct = pendingAccount.value
     pendingLaunch.value = null
     pendingAccount.value = null
+    const name = pendingName.value
+    pendingName.value = null
     const res = openSession({ preset, cwd, resume, tab: opts.tab }, { source: 'menu' })
     if (!res.ok) return null
     const pane = paneOf(res.paneKey)!
+    if (name && preset === 'claude' && !resume) pane.sessionName = name
     if (acct && acct.agent === preset && !resume && accountProviderOf(preset)) pane.account = acct.account
     if (plan && plan.agent === preset && !resume && preset !== 'shell') {
       if (plan.options) pane.launch = plan.options
@@ -1199,6 +1206,19 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       return open_
     }
     return open(preset, cwd, sessionId)
+  }
+
+  function forkSession(preset: PtyPreset, cwd: string, sourceId: string, title?: string | null): Pane | null {
+    if (!canFork(preset, sourceId) || !presetEnabled(preset, hasDeepSeek)) return null
+    const added = joinProject(addPane(preset, cwd, sourceId), {})
+    const pane = panes.value.find((p) => p.key === added.key) ?? added
+    const minted = preset === 'claude' ? crypto.randomUUID() : undefined
+    const name = forkName(title)
+    pane.fork = true
+    pane.agentSessionId = minted
+    pane.mintedSession = minted
+    if (name && preset === 'claude') pane.sessionName = name
+    return pane
   }
 
   /** New shell in `dir` that types `run` + Enter once its prompt is up: only ever from the user picking a script. */
@@ -1980,6 +2000,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     launch,
     pendingLaunch,
     pendingAccount,
+    pendingName,
     openFromAgent,
     openSession,
     sessionLive,
@@ -2022,6 +2043,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     dirtyPanes,
     saveFiles,
     resumeSession,
+    forkSession,
     restoreLast,
     lastMovedDirs,
     lastProjects,

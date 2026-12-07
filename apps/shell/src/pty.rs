@@ -98,6 +98,10 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
     if msg.get("resume").is_some() && (preset == "shell" || !resume.is_some_and(is_session_id)) {
         return fail("preset");
     }
+    let fork = msg.get("fork").and_then(Value::as_bool) == Some(true);
+    if fork && (resume.is_none() || !matches!(preset, "claude" | "codex")) {
+        return fail("preset");
+    }
     let wanted = msg.get("account").and_then(Value::as_str).filter(|a| !a.is_empty() && *a != "system");
     let provider = Provider::parse(preset).filter(|_| wanted.is_some());
     let mut account_home: Option<PathBuf> = None;
@@ -109,7 +113,7 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
             Err(_) => return fail("account"),
         }
     }
-    let minted = (preset == "claude" && resume.is_none() && msg.get("open").is_none()).then(|| msg.get("session").and_then(Value::as_str)).flatten().filter(|s| is_session_id(s));
+    let minted = (preset == "claude" && (resume.is_none() || fork) && msg.get("open").is_none()).then(|| msg.get("session").and_then(Value::as_str)).flatten().filter(|s| is_session_id(s));
     let open = msg.get("open").and_then(Value::as_str);
     let ticket = open.and_then(|o| mcp.and_then(|m| m.reg.take_ticket(o, preset)));
     let (ticket_session, ticket_name) = ticket.clone().unwrap_or((None, None));
@@ -123,13 +127,14 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
     let launch_str = |k: &str| launch.and_then(|l| l.get(k)).and_then(Value::as_str).map(str::to_owned);
     let opts = AgentOpts {
         mcp: config.is_some(),
-        name: ticket_name,
+        name: ticket_name.or_else(|| msg.get("name").and_then(Value::as_str).map(str::to_owned)),
         shim: shim_dir.is_some(),
         zsh_init: zsh_init.map(|d| d.to_string_lossy().into_owned()),
         nonce: nonce.clone(),
         model: launch_str("model"),
         permission: launch_str("permission"),
         effort: launch_str("effort"),
+        fork,
     };
     let get = |k: &str| std::env::var(k).ok();
     let spec = preset_command_with(preset, cfg!(windows), &get, resume, session, &opts);
@@ -146,7 +151,7 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
         apply_accounts_env(&mut env, &accounts.to_string_lossy());
     }
     let id = uuid();
-    let agent = resume.or(session);
+    let agent = if fork { session } else { resume.or(session) };
     if let Some(m) = mcp {
         let cwd_text = cwd.to_string_lossy().into_owned();
         let token = m.reg.add(&id, preset, &cwd_text, agent, open.filter(|_| ticket.is_some()));
@@ -428,6 +433,21 @@ mod tests {
         assert_eq!(resolve("r", &json!({ "preset": "shell" }), MAX_LIVE, &home, None).0["message"], "limit");
         let resumed = resolve("r", &json!({ "preset": "claude", "resume": "0f8fad5b-d9cb-469f-a165-70867728950e" }), 0, &home, None).0;
         assert_eq!(resumed["agentSession"], "0f8fad5b-d9cb-469f-a165-70867728950e");
+    }
+
+    #[test]
+    fn fork_needs_a_resume_id_and_an_agent_preset() {
+        let home = std::env::temp_dir();
+        let id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+        let msg = |m: Value| resolve("r", &m, 0, &home, None).0;
+        assert_eq!(msg(json!({ "preset": "claude", "fork": true }))["message"], "preset");
+        assert_eq!(msg(json!({ "preset": "shell", "resume": id, "fork": true }))["message"], "preset");
+        assert_eq!(msg(json!({ "preset": "deepseek", "resume": id, "fork": true }))["message"], "preset");
+        let session = "1a2b3c4d-d9cb-469f-a165-70867728950e";
+        let forked = msg(json!({ "preset": "claude", "resume": id, "fork": true, "session": session, "name": "x (fork)" }));
+        assert_eq!(forked["agentSession"], session);
+        let codex = msg(json!({ "preset": "codex", "resume": id, "fork": true }));
+        assert!(codex.get("agentSession").is_none());
     }
 
     #[test]

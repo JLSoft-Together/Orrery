@@ -60,6 +60,7 @@ import prV117 from '../features/git/i18n/pr-v117'
 import agentToolsV117 from '../features/agent-tools/i18n/agent-tools-v117'
 import nextV117 from '../features/next/i18n/next-v117'
 import accountsV117 from '../features/accounts/i18n/accounts-v117'
+import launcherV117 from '../features/workspace/i18n/launcher-v117'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
 import runV72 from '../features/run/i18n/run-v72'
@@ -209,6 +210,7 @@ export default {
   ...agentToolsV117.en,
   ...nextV117.en,
   ...accountsV117.en,
+  ...launcherV117.en,
   ...whatsNewV71.en,
   ...devicesV72.en,
   ...runV72.en,

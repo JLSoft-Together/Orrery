@@ -16,6 +16,9 @@ import { SNOOZE_CHOICES, useSnoozeStore } from '../stores/snooze'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore } from '../../../core/stores/ui'
 import { useAgentActions } from './useAgentActions'
+import { sessionIdOf } from '../../map/lib/mapText'
+import { forkReady } from '../../workspace/composables/useForkMenu'
+import { useWorkspaceStore } from '../../workspace/stores/workspace'
 import { useSessionTools } from '../../agent-tools/composables/useSessionTools'
 
 const OPEN_APPS: OpenApp[] = ['explorer', 'vscode']
@@ -30,6 +33,7 @@ export function useSessionMenu() {
   const favorites = useFavoritesStore()
   const snooze = useSnoozeStore()
   const ui = useUiStore()
+  const workspace = useWorkspaceStore()
   const actions = useAgentActions((id) => agents.byTerminal[id] ?? [])
   const tools = useSessionTools()
 
@@ -50,6 +54,7 @@ export function useSessionMenu() {
         starred: favorites.has(s.cwd),
         hasCwd: !!s.cwd,
         tools: tools.available(s),
+        fork: s.provider === 'deepseek' || !s.cwd ? undefined : forkReady({ preset: isCodex(s) ? 'codex' : 'claude', cwd: s.cwd, sessionId: sessionIdOf(s) }),
         tree: !ended && liveSubagents(agents.byTerminal[s.id]).length > 0,
         hasNote: !!s.note,
         hasAlias: !!s.alias,
@@ -101,7 +106,10 @@ export function useSessionMenu() {
       else if (own === 'dismiss') connection.dismissEnded(s.id)
       else if (own === 'unsnooze') snooze.clear(s.id)
       else if (own === 'tools') tools.open(s)
-      else if (own === 'tree') {
+      else if (own === 'fork') {
+        const fork = { preset: isCodex(s) ? ('codex' as const) : ('claude' as const), cwd: s.cwd, sessionId: sessionIdOf(s), title: title.value }
+        if (forkReady(fork) && workspace.forkSession(fork.preset, fork.cwd!, fork.sessionId!, fork.title)) ui.setView('workspace')
+      } else if (own === 'tree') {
         ui.mapView = 'map'
         ui.openSessionTab(s.id)
       }

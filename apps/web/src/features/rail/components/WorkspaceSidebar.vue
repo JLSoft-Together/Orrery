@@ -30,7 +30,8 @@ import { useRunStore } from '../../run/stores/run'
 import { useProjectNotifyStore } from '../../notify/stores/projectNotify'
 import { isNotifyLevel } from '../../notify/projectLevel'
 import { useUiStore } from '../../../core/stores/ui'
-import { isTerm, presetOf, useWorkspaceStore, workCwd, type SplitChoice } from '../../workspace/stores/workspace'
+import { forkReady } from '../../workspace/composables/useForkMenu'
+import { isTerm, presetOf, resumeIdOf, useWorkspaceStore, workCwd, type SplitChoice } from '../../workspace/stores/workspace'
 import ContextMenu from '../../../core/components/ui/ContextMenu.vue'
 import ProjectMenu from '../../workspace/components/ProjectMenu.vue'
 import RailClusterView from './RailClusterView.vue'
@@ -617,10 +618,18 @@ function showRowMenu(row: RailRow, at: DOMRect, trigger: HTMLElement | null): vo
       deepseek: hasDeepSeek,
       telegram: paneActions.telegramOf(row.pane),
       telegramOpen: paneActions.telegramOpenOf(row.pane),
+      fork: forkOf(row),
     },
     t,
   )
   ctxMenu.value = { at, trigger, label: t('workspace.rail.menu.label', { name: rowName(row) }), entries, pick: (id) => pickRow(id, row, cwd) }
+}
+
+function forkOf(row: RailRow): boolean | undefined {
+  if (!isTerm(row.pane) || row.kind !== 'agent') return undefined
+  const preset = presetOf(row.pane)
+  if (preset !== 'claude' && preset !== 'codex') return undefined
+  return forkReady({ preset, cwd: workCwd(row.pane) ?? undefined, sessionId: resumeIdOf(row.pane) })
 }
 
 const rowName = (row: RailRow): string => rowLines(row, '').first
@@ -659,6 +668,12 @@ function pickRow(id: string, row: RailRow, cwd: string | null): void {
     case 'explorer':
       emit('explorer', row.paneKey)
       break
+    case 'fork': {
+      const preset = presetOf(row.pane)
+      const id = resumeIdOf(row.pane)
+      if ((preset === 'claude' || preset === 'codex') && cwd && id) workspace.forkSession(preset, cwd, id, rowName(row))
+      break
+    }
     case 'context':
       if (cwd) ui.contextSources = { cwd, terminalId: row.pane.terminalId ?? null }
       break

@@ -15,6 +15,8 @@ import { filterSessions, resumeState } from '../lib/resumeAction'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore } from '../../../core/stores/ui'
 import { useWorkspaceStore } from '../../workspace/stores/workspace'
+import { useForkMenu } from '../../workspace/composables/useForkMenu'
+import ContextMenu from '../../../core/components/ui/ContextMenu.vue'
 import ArtImage from '../../../core/components/ArtImage.vue'
 import Pager from '../../../core/components/Pager.vue'
 import HistoryStats from './HistoryStats.vue'
@@ -29,6 +31,7 @@ const extras = useExtrasStore()
 const ui = useUiStore()
 const terminals = useTerminalsStore()
 const workspace = useWorkspaceStore()
+const forkMenu = useForkMenu()
 
 const PAGE_SIZE = 20
 
@@ -213,7 +216,7 @@ const rangeLabel = computed(() => {
             </tr>
           </thead>
           <TransitionGroup tag="tbody" name="ccm-list" class="ccm-list-inflow relative divide-y divide-line">
-            <tr v-for="r in rows" :key="r.id" class="group/row align-top">
+            <tr v-for="r in rows" :key="r.id" class="group/row align-top" @contextmenu="forkMenu.open($event, { preset: 'claude', cwd: r.cwd, sessionId: r.sessionId, title: r.title })">
               <td class="min-w-0 px-4 py-2.5 sm:px-5">
                 <p class="truncate font-medium" :title="r.title">{{ r.title }}</p>
                 <p class="truncate font-mono text-2xs text-ink-faint" :title="r.cwd">
@@ -262,6 +265,16 @@ const rangeLabel = computed(() => {
         <Pager v-model="page" :pages="pages" />
       </div>
     </section>
+
+    <ContextMenu
+      v-if="forkMenu.state.value"
+      :at="forkMenu.state.value.at"
+      :entries="forkMenu.entries()"
+      :label="t('forkV117.menu')"
+      :trigger="forkMenu.state.value.trigger"
+      @pick="forkMenu.pick"
+      @close="forkMenu.close"
+    />
 
     <HistoryStats />
   </main>

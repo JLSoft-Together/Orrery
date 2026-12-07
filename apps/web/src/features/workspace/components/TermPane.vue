@@ -1285,12 +1285,21 @@ async function spawn(): Promise<void> {
   const ok = await mine.started
   if (ticket !== mine) return
   queued.value = false
-  if (ok) void connect(spawnStart())
+  if (!ok) return
+  const start = spawnStart()
+  settleFork()
+  void connect(start)
+}
+
+function settleFork(): void {
+  if (!props.pane.fork) return
+  const minted = props.pane.mintedSession
+  workspace.update(props.pane.key, { fork: undefined, sessionName: undefined, resume: undefined, agentSessionId: minted })
 }
 
 function spawnStart(): PtyStart {
   const shell = props.pane.preset === 'shell'
-  return { spawn: { preset: props.pane.preset, cwd: props.pane.cwd, resume: props.pane.resume, open: props.pane.openTicket, session: props.pane.mintedSession, integrate: shell && settings.shellIntegration, shim: shell && settings.agentShim, launch: props.pane.launch, ...(!shell && props.pane.account ? { account: props.pane.account } : {}) } }
+  return { spawn: { preset: props.pane.preset, cwd: props.pane.cwd, resume: props.pane.resume, open: props.pane.openTicket, session: props.pane.mintedSession, integrate: shell && settings.shellIntegration, shim: shell && settings.agentShim, launch: props.pane.launch, ...(!shell && props.pane.fork ? { fork: true } : {}), ...(!shell && props.pane.sessionName ? { name: props.pane.sessionName } : {}), ...(!shell && props.pane.account ? { account: props.pane.account } : {}) } }
 }
 
 function wake(): void {

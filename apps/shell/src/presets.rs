@@ -63,6 +63,7 @@ pub struct AgentOpts {
     pub model: Option<String>,
     pub permission: Option<String>,
     pub effort: Option<String>,
+    pub fork: bool,
 }
 
 pub fn is_model_id(v: &str) -> bool {
@@ -98,7 +99,7 @@ fn launch_flags(preset: &str, opts: &AgentOpts) -> String {
 pub fn is_pane_name(v: &str) -> bool {
     let mut chars = v.chars();
     let Some(first) = chars.next() else { return false };
-    v.trim() == v && first.is_alphanumeric() && v.chars().count() <= 40 && chars.all(|c| c.is_alphanumeric() || matches!(c, ' ' | '.' | '_' | '-'))
+    v.trim() == v && first.is_alphanumeric() && v.chars().count() <= 40 && chars.all(|c| c.is_alphanumeric() || matches!(c, ' ' | '.' | '_' | '-' | '(' | ')'))
 }
 
 fn agent_command(preset: &str, windows: bool, resume: Option<&str>, session: Option<&str>, opts: &AgentOpts) -> String {
@@ -112,11 +113,17 @@ fn agent_command(preset: &str, windows: bool, resume: Option<&str>, session: Opt
             " -c \"mcp_servers.orrery.url=$ORRERY_API/mcp\" -c mcp_servers.orrery.bearer_token_env_var=ORRERY_TOKEN".to_owned()
         };
         return match resume {
+            Some(r) if opts.fork => format!("codex{mcp} fork {r}"),
             Some(r) => format!("codex{mcp} resume {r}"),
             None => format!("codex{mcp}{}", launch_flags(preset, opts)),
         };
     }
     let base = match resume {
+        Some(r) if opts.fork => {
+            let id = session.filter(|s| is_session_id(s)).map(|s| format!(" --session-id {s}")).unwrap_or_default();
+            let name = opts.name.as_deref().filter(|n| is_pane_name(n)).map(|n| format!(" -n '{n}'")).unwrap_or_default();
+            format!("claude --resume {r} --fork-session{id}{name}")
+        }
         Some(r) => format!("claude --resume {r}"),
         None => {
             let id = session.filter(|s| is_session_id(s)).map(|s| format!(" --session-id {s}")).unwrap_or_default();
@@ -274,6 +281,27 @@ mod tests {
         let win = preset_command_with("claude", true, &|_| None, None, None, &AgentOpts { mcp: true, name: Some("x'; calc".into()), ..Default::default() });
         assert_eq!(win.args[3], encode_powershell(&format!("{PS_CWD_HOOK}; claude --mcp-config $env:ORRERY_MCP_CONFIG")));
         assert!(!is_pane_name(" a") && !is_pane_name("-a") && is_pane_name("Đức 1"));
+    }
+
+    #[test]
+    fn fork_builds_the_per_cli_command_and_needs_a_valid_resume() {
+        let env = |k: &str| (k == "SHELL").then(|| "/bin/zsh".to_owned());
+        let id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+        let new = "1a2b3c4d-d9cb-469f-a165-70867728950e";
+        let fork = AgentOpts { fork: true, name: Some("orrery (fork)".into()), ..Default::default() };
+        let c = preset_command_with("claude", false, &env, Some(id), Some(new), &fork);
+        assert_eq!(c.args[3], format!("claude --resume {id} --fork-session --session-id {new} -n 'orrery (fork)'; exec /bin/zsh -l"));
+        let x = preset_command_with("codex", false, &env, Some(id), None, &fork);
+        assert_eq!(x.args[3], format!("codex fork {id}; exec /bin/zsh -l"));
+        let nofork = preset_command_with("claude", false, &env, None, None, &fork);
+        assert_eq!(nofork.args[3], "claude -n 'orrery (fork)'; exec /bin/zsh -l");
+        let bad = preset_command_with("claude", false, &env, Some("nope"), None, &fork);
+        assert_eq!(bad.args[3], "claude -n 'orrery (fork)'; exec /bin/zsh -l");
+        let named = preset_command_with("claude", false, &env, None, None, &AgentOpts { name: Some("quota-fix".into()), ..Default::default() });
+        assert_eq!(named.args[3], "claude -n 'quota-fix'; exec /bin/zsh -l");
+        let codex_named = preset_command_with("codex", false, &env, None, None, &AgentOpts { name: Some("quota-fix".into()), ..Default::default() });
+        assert_eq!(codex_named.args[3], "codex; exec /bin/zsh -l");
+        assert!(!is_pane_name("a'b") && !is_pane_name("a;b") && is_pane_name("a (fork)"));
     }
 
     #[test]

@@ -19,3 +19,7 @@ Thời gian bị đóng băng ở 2026-12-07T10:00:00Z. Email mẫu chỉ dùng 
 - Menu "…": mount `PaneMore` thật với `entries` từ `usePaneAccount`, nên chỉ có nhóm "Tiếp tục bằng" (không có mục khác của TermPane).
 - Popover hết quota: mount `LimitResumeChip` thật; `limit-popover-none` cho cả 2 account 100% để không còn account nào.
 - `quota-bar` (WP-11) đã có sẵn, popover có dòng theo account.
+
+## Scene v117 (WP-4)
+
+- `launch-picker-recent`: `LaunchPicker.vue` thật với 3 thư mục recent: dòng Last used có chip Enter, nút "..." luôn thấy (menu Open / Forget mở ở dòng 2), ô Name (chỉ Claude). Tự nạp `launcher-v117.ts` bằng `mergeLocaleMessage`.

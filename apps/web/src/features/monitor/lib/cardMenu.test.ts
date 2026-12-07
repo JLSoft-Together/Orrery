@@ -20,6 +20,17 @@ const base: CardMenuState = {
 }
 const ids = (es: MenuEntry[]) => es.filter((e) => !isSeparator(e)).map((e) => (e as { id: string }).id)
 
+describe('cardMenu fork', () => {
+  it('lists Fork session only when the card knows whether it can fork', () => {
+    expect(ids(cardMenu(base, t, []).head)).not.toContain('card:fork')
+    const on = cardMenu({ ...base, fork: true }, t, []).head.find((e) => !isSeparator(e) && e.id === 'card:fork')
+    const off = cardMenu({ ...base, fork: false }, t, []).head.find((e) => !isSeparator(e) && e.id === 'card:fork')
+    expect(on && !isSeparator(on) && on.disabled).toBe(false)
+    expect(off && !isSeparator(off) && off.disabled).toBe(true)
+    expect(cardActionOf('card:fork')).toBe('fork')
+  })
+})
+
 describe('cardMenu', () => {
   it('offers every action the hover buttons had', () => {
     const { head, tail } = cardMenu(base, t, ['explorer', 'vscode'])

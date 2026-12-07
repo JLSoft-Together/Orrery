@@ -126,6 +126,8 @@ export interface RowMenuCtx {
   /** The linked topic has a t.me link. */
   telegramOpen?: boolean
   turnChanges?: number
+  /** Agent pane: true when its session can be forked, false to show the entry disabled. */
+  fork?: boolean
 }
 
 const splitKids = (dir: 'row' | 'col', deepseek: boolean, t: T): MenuEntry[] => [
@@ -157,6 +159,7 @@ export function rowMenu(ctx: RowMenuCtx, t: T): MenuEntry[] {
   if (ctx.agent && ctx.turnChanges !== undefined)
     entries.push({ id: 'changesOfTurn', label: t('v104.turnChanges.menu'), disabled: !ctx.turnChanges || !ctx.cwd, hint: ctx.turnChanges ? String(ctx.turnChanges) : t('v104.turnChanges.menuNone') })
   if (ctx.agent) entries.push({ id: 'monitor', label: t(`${M}showInMonitor`), disabled: !ctx.linked, hint: ctx.linked ? undefined : t(`${M}notLinked`) })
+  if (ctx.agent && ctx.fork !== undefined) entries.push({ id: 'fork', label: t('forkV117.menu'), disabled: !ctx.fork, hint: ctx.fork ? undefined : t('forkV117.unavailable') })
   if (ctx.context && ctx.cwd) entries.push({ id: 'context', label: t('ctxSources.open') })
   if (ctx.telegram) entries.push({ id: 'telegram-link', label: t(ctx.telegram === 'linked' ? 'telegram.connect.menuLinked' : 'telegram.connect.menu') })
   if (ctx.telegramOpen) entries.push({ id: 'telegram-open', label: t('telegram.connect.menuOpen') })

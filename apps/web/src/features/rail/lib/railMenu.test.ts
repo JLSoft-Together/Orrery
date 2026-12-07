@@ -15,6 +15,16 @@ const row = (p: Partial<RowMenuCtx> = {}): RowMenuCtx => ({
   tabRow: false, cwd: 'C:\\r\\alpha', explorer: true, agent: true, linked: true, others: 1, targets: [{ key: 't2', title: 'Review' }], deepseek: true, ...p,
 })
 
+describe('rowMenu fork', () => {
+  it('shows Fork session only on agent rows, disabled when the session cannot fork', () => {
+    expect(ids(rowMenu(row({ fork: true }), t))).toContain('fork')
+    expect(findAction(rowMenu(row({ fork: true }), t), 'fork')?.disabled).toBe(false)
+    expect(findAction(rowMenu(row({ fork: false }), t), 'fork')?.disabled).toBe(true)
+    expect(ids(rowMenu(row(), t))).not.toContain('fork')
+    expect(ids(rowMenu(row({ agent: false, fork: true }), t))).not.toContain('fork')
+  })
+})
+
 describe('projectMenu', () => {
   it('lists the project actions in order', () => {
     expect(ids(projectMenu(project(), t))).toEqual([

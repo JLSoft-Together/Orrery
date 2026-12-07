@@ -2169,6 +2169,8 @@ footerSys.ram
 footerSys.ramTip
 footerSys.setting
 footerSys.settingHint
+forkV117.menu
+forkV117.unavailable
 freqCmd.chipLabel
 freqCmd.chipTitle
 freqCmd.hide
@@ -2549,6 +2551,15 @@ launchTpl.sandbox
 launchTpl.save
 launchTpl.title
 launcherV116.account
+launcherV117.enter
+launcherV117.forget
+launcherV117.lastUsed
+launcherV117.more
+launcherV117.nameClaudeOnly
+launcherV117.nameInvalid
+launcherV117.nameLabel
+launcherV117.namePlaceholder
+launcherV117.open
 launcherV93.agents
 launcherV93.hint.claude
 launcherV93.hint.codex

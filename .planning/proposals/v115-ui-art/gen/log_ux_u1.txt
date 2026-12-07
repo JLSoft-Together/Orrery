@@ -1,0 +1,565 @@
+Reading prompt from stdin...
+OpenAI Codex v0.167.0
+--------
+workdir: D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a236fe-3b80-7e73-b85d-282d657164ce
+--------
+user
+Desktop app UI mockup, landscape 16:10, 1440x900, for "Orrery", a desktop app that monitors AI coding agent sessions. Match EXACTLY the art style of the attached reference screenshots: light "mist" developer tool, very soft pastel mint-to-peach background wash behind floating white rounded panels (14px radius), hairline light-gray borders, very soft shadows, deep teal accent #2B7A99, small clean sans-serif text, thin line icons, calm and dense, no gradients inside panels. Show the Monitor screen as a status board with 3 columns titled "Needs you 2", "Running 3", "Idle 1". Each column holds compact white session cards: a small colored letter tile, project name in bold (poker-trainer, ios-launcher, android-ads, memory-garden), one gray subline "Claude Code, main", one status chip with icon ("Waiting approval, 7s" in amber, "Editing cart.ts, 42s" in teal, "Idle" in gray), a thin context bar, and on the right a small pill "3 subagents" with a tiny tree icon. No per-card buttons. Top bar left: segmented tabs "Workspace" and "Monitor" (Monitor selected). Top of the board: summary "3 running, 2 waiting" and a small "Group by: Status" button. Amber is only used for the waiting column border. No real brand logos. Clean, readable, high quality.
+
+Save the final PNG to this exact path: /d/work/web/claude-code-monitor/.planning/proposals/v115-ui-art/gen/out/ux_u1.png
+
+warning: Ignoring malformed agent role definition: agent role `subagent` must define a description
+warning: Ignoring malformed agent role definition: agent role `subagent` must define a description
+2026-12-02T13:42:44.570950Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.postman.com/.well-known/oauth-protected-resource/mcp\"" })
+2026-12-02T13:42:44.628348Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"GitLab\", scope=\"mcp\", resource_metadata=\"https://gitlab.com/.well-known/oauth-protected-resource/api/v4/mcp\"" })
+2026-12-02T13:42:45.826919Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.figma.com/.well-known/oauth-protected-resource\",scope=\"mcp:connect\",authorization_uri=\"https://api.figma.com/.well-known/oauth-authorization-server\"" })
+codex
+Con đang đọc skill `jin` để áp dụng đúng workflow cho yêu cầu tạo ảnh, rồi sẽ xuất PNG vào đúng đường dẫn chủ nhân chỉ định.
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-Content 'C:\\Users\\dauph\\.agents\\skills\\jin\\SKILL.md'" in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ succeeded in 1463ms:
+---
+name: jin
+description: Bộ điều phối quy trình làm việc của chủ nhân (Jin Vũ) — đọc TRƯỚC mọi task code / thiết kế / fix bug / làm game / làm web / clone app / viết tài liệu trên bất kỳ project nào. Nhận loại project (Flutter, Android, web, Python, Unity…) + loại task, rồi chỉ ra chuỗi skill phải gọi theo thứ tự, model cho subagent, khi nào grill trước, khi nào hand-off, và các rule không được vi phạm (git, build, comment, ads). Trigger khi chủ nhân gõ "/jin" hoặc giao bất kỳ việc gì: "làm", "thêm", "sửa", "fix", "lỗi", "crash", "màn mới", "gắn ads", "làm game", "làm web", "clone app", "refactor", "review", "làm tiếp", "đọc handoff". Không cần gọi tên skill — chủ động áp dụng.
+---
+
+# jin — điều phối quy trình
+
+Đọc file này xong mới chọn skill khác. Rule cá nhân (xưng hô, git, build, comment, Figma) nằm
+trong `~/.claude/CLAUDE.md` (Codex: `~/.codex/AGENTS.md`) và luôn thắng.
+
+Đang chạy trong **Codex**: bỏ qua phần Agent tool / model / hook / plugin của Claude Code (§4),
+tự làm tuần tự; skill nào gọi MCP không có thì làm phần còn lại và báo chủ nhân.
+
+## 1. Nhận diện project
+
+| Dấu hiệu | Loại |
+|---|---|
+| `pubspec.yaml` | Flutter |
+| `settings.gradle(.kts)` | Android |
+| `package.json` / `index.html` không framework | Web |
+| `ProjectSettings/` + `Assets/` | Unity |
+| `pyproject.toml` / `requirements.txt` | Python |
+| `project.yml` (XcodeGen) / `*.xcodeproj` | iOS (SwiftUI) |
+| `Cargo.toml` (kể cả khi có thêm `package.json`, vd Tauri) | Rust |
+
+Project chưa có `.planning/` lẫn `.code_index/` → gợi ý chủ nhân `/jin-init` (1 dòng, không tự
+chạy) rồi vẫn làm task bình thường.
+
+Có `.jin/config.json` → đọc trước khi làm (format ads, capping, timeout, key remote config, màn không
+show ad, IAP, rule riêng). Giá trị trong đó thắng giá trị mặc định của skill; đừng hỏi lại chủ nhân
+điều đã ghi. Chủ nhân chốt thêm điều gì về ads/IAP/rule của project → cập nhật file này.
+
+Có `scripts/jin-scripts.json` → đọc trước; việc nằm trong `covers` của script nào thì chạy script đó
+(1 lệnh, tóm tắt ≤ 20 dòng, log ở `.jin/logs/`) thay vì chạy từng lệnh rời. Chỉ mở log khi FAIL.
+
+Có `.planning/HANDOFF*.md` hoặc `.planning/PROGRESS*.md` mới → đọc trước (skill `hand-off`
+chế độ resume), làm tiếp đúng bước ghi trong đó. Có `.planning/pipeline.json` còn dở → hook
+`resume-pipeline` đã báo pha kế: làm tiếp theo `node ~/.claude/jin/scripts/pipeline.mjs prompt`.
+
+Việc dài nhiều pha (clone, migrate, chuỗi màn) → ghi pha bằng `pipeline.mjs` (init/start/done) để session
+sau, job nền hoặc Codex (khi Claude hết quota) làm tiếp được mà không hỏi lại.
+
+## 2. Task mơ hồ → grill trước
+
+Mơ hồ khi **một** điều sau đúng: thiếu phạm vi / tiêu chí xong / hành vi UI-flow; có ≥ 2 cách
+hiểu dẫn tới code khác nhau; yêu cầu lớn kiểu "làm hết", "thêm tính năng X" chưa rõ chi tiết.
+→ gọi `grilling`, hỏi theo vòng tới khi chốt, lưu `.planning/PLAN-*.md`, chủ nhân xác nhận mới
+code. Bỏ qua khi task rõ / nhỏ hoặc chủ nhân nói "làm luôn", "khỏi hỏi". Dữ kiện tra được trong
+code thì tự tra, không hỏi.
+
+## 3. Chuỗi skill theo task
+
+Hook `jin-route` đã chèn chuỗi skill gợi ý vào mỗi prompt (dòng `jin-route (...)`) theo bảng dưới. Làm theo
+chuỗi đó; bảng dưới là nguồn gốc khi gợi ý thiếu hoặc lệch. Sửa bảng này thì sửa `RULES` trong
+`claude/hooks/jin-route.js` + thêm case vào `scripts/eval/routing.jsonl`.
+
+| Task | Flutter | Android | Khác |
+|---|---|---|---|
+| Mọi task code | `flutter-code-indexer` (đọc trước, update sau) → `flutter-tips-tricks` | `android-code-indexer` (đọc trước, update sau) | iOS: `ios-swiftui-conventions` TRƯỚC khi code + `.code_index/` của project; tính năng phổ biến `lib.mjs find <từ> --platform ios`; bug → `bug-feedback-memory` |
+| Màn mới, inset, nav, text UI / đa ngữ | `flutter-tips-tricks` | `android-compose-conventions` | — |
+| Code Rust (crate, cargo, tokio, Tauri command, FFI / uniffi, axum, MCP rmcp, gọi binary ngoài, test tokio flaky) | `rust-conventions` | như trái | `rust-conventions` TRƯỚC khi code; helper `lib.mjs find <từ> --platform rust`; bug → thêm `bug-feedback-memory` |
+| Ads, UMP, IAP, premium, paywall, nhạc quanh ad (kể cả task nhỏ) | `flutter-monetization` TRƯỚC khi code | `android-ads-hardening` TRƯỚC khi code | — |
+| Splash có ads, UMP / consent, ATT, init SDK ads, AOA cold start (Flutter, Android, iOS) | `ads-splash-flow` + `flutter-monetization` | `ads-splash-flow` + `android-ads-hardening` | `ads-splash-flow` (iOS) |
+| Bản dev xem log ads, soát kịch bản ads trên máy | `ads-log-debug-ui` (module `flutter/ads-flow-log`) | `ads-log-debug-ui` (làm theo khuôn, chưa có module) | — |
+| Fix bug / crash / build fail / stacktrace | `flutter-bug-pool` | `android-bug-pool` | `bug-feedback-memory` (cùng `bug_pool/` + `signatures.tsv`) |
+| Làm game / màn game / UI-feedback game | `frontend-design` → `ui-ux-pro-max` → `game-feel` | như trái | như trái |
+| Nhân vật 2D từ Mixamo/3D, sprite 8 hướng, survival io / horde | `game-feel` (`references/character_motion.md`) + module `flutter/game-character-2d`, `tools/character-bake-pipeline` | như trái | như trái |
+| Level design (wave, độ khó, nhịp, màn dạy cơ chế) | `game-feel` (`references/level_design.md`, `scripts/wave_curve.py`) → `.planning/LEVEL_DESIGN.md` | như trái | như trái |
+| Art bible (chốt style, palette, thang size, soát asset) | `game-feel` (`references/art_bible.md`, `scripts/art_check.py`) → `.planning/ART_BIBLE.md` | như trái | như trái |
+| Cân bằng chỉ số, tinh chỉnh độ khó, kinh tế game | `game-feel` (`references/balance.md`, `scripts/stat_curve.py`) → `.planning/BALANCE.md` | như trái | như trái |
+| Game: FPS, dung lượng, RAM ảnh, tương thích máy | `game-feel` (`references/device_compat.md`, `scripts/asset_budget.py`, module `flutter/perf-fps`) → `.planning/PERF_BUDGET.md` | như trái | như trái |
+| GDD / thiết kế game | `gdd-game` | `gdd-game` | `gdd-game` |
+| Web 1 file / báo cáo HTML | — | — | `web-design` (mặc định); `web-frontend-defaults` khi web app nhiều trang có framework |
+| Trang đề xuất update app (HTML + Codex gen ảnh demo + popup Chi tiết + Chốt xuất .md) | `app-update-proposal` (chồng lên `web-design`, theme theo từng app) | như trái | như trái |
+| Figma → code | `figma:figma-design-to-code` | như trái | như trái |
+| App Flutter mới (chưa có project) | `/jin-new-app` → `/jin-init` | — | — |
+| Clone từ app mẫu (gửi APK / link CH Play / video) | chạy quy trình `/jin-clone` một mạch tới MVP: `clone-app-re` + tool `gdd-game` + `manager-work-agent` + `/jin-new-app` | như trái | như trái |
+| Mô tả app / landing / marketing | `project-describer` | như trái | như trái |
+| Build APK/AAB/IPA script | `app-build-scripts` | như trái | — |
+| Lên store / release / TestFlight / internal testing | `release-check` (trước khi build) → `/jin-release` (bump, release notes, build, gửi file) | như trái | — |
+| QA trên máy / so ảnh với app gốc / soát ads bằng log | `jin-qa` (`qa-log.mjs`, `ui-compare.py`, `ads-audit.mjs`) | như trái | — |
+| Điểm lại mọi project | `/jin-digest` (chỉ khi chủ nhân gọi) | như trái | như trái |
+| Hồ sơ store (listing, ảnh store, Data safety, App Privacy, privacy policy) | `/jin-store` | như trái | — |
+| Tính năng phổ biến (ads, consent, IAP, remote config, logger, UI kit, tool Python…) / code generic vừa viết xong | `/jin-lib`: `lib.mjs find <từ> --platform <p>` TRƯỚC khi code → `add`; xong thì đề xuất `lib.mjs save` | như trái | như trái |
+| Agent chạy lặp nhiều lệnh / tốn token / gom thành script / báo cáo jin-learn | `jin-learn` (`scan.mjs` → bảng đề xuất → chủ nhân duyệt → script + `jin-scripts.json`) | như trái | như trái |
+| RE APK (tổng quan, tìm class, nơi gọi) | `node ~/.claude/jin/scripts/rea/apk-overview.mjs <apk>` · `apk-find.mjs <apk> <tên> [--refs]` TRƯỚC khi gọi từng tool REA MCP | như trái | như trái |
+| Việc lớn, nhiều gói (xem tiêu chí dưới) | `manager-work-agent` | như trái | như trái |
+
+**Khi nào tự bật `manager-work-agent`** (không cần chủ nhân gõ) — chỉ cần **một** điều đúng:
+- plan có ≥ 3 bước làm độc lập được (giao song song hoặc nối tiếp cho subagent);
+- chạm ≥ 2 module / feature, hoặc ước tính sửa > ~15 file;
+- chủ nhân nói "làm hết", "làm cả", "chạy liên tục", "để con chạy", "chia việc";
+- clone app / port cả màn từ app mẫu.
+
+Ngược lại (fix 1 bug, thêm 1 màn nhỏ, sửa vài file) → tự làm, không mở subagent cho tốn token.
+Bật thì báo 1 dòng "Chế độ manager: N gói" rồi lập Bảng WP. Ép tay: `/jin ! <việc>` luôn bật,
+`/jin - <việc>` không bật.
+
+**Thứ tự task code (không lan man, không sửa nhầm):** `index-check` → `lookup.md` (task →
+`path::Symbol`) → verify-before-edit (`git grep` symbol) → reuse-before-write (lookup + `core/` +
+`lib.mjs find`) → code → script check (bước `arch`: tầng, file > 400 dòng) → update slice + dòng lookup.
+Lookup đã có entry thì không grep mò cả repo. Chi tiết: §0 + §7 của skill indexer, mục "Cấu trúc code"
+trong CLAUDE.md.
+
+**Thứ tự fix bug:** index-check + lookup → bug-pool ASSESS → SEARCH (`rg -i` trong `bug_pool/signatures.tsv`
+trước mọi INDEX; không thấy → `/jin-bugs <lỗi>` tra bug_pool của mọi project khác) → (skill chuyên mảng, vd ads) → FIX → indexer update → MAP + 1 dòng
+signatures.tsv (chỉ sau khi chủ nhân confirm OK).
+
+**Ads mọi platform:** await-then-act (ad đóng/skip rồi mới làm action); không show ad ở system
+back / gesture back, không show ở mọi đường vào màn Premium.
+
+**Review sau khi code:** Flutter → agent `flutter-reviewer`; TS/JS → `typescript-reviewer`;
+Python → `python-reviewer`; Kotlin → `code-reviewer` hoặc `/code-review`; Rust → `/code-review` + mục Review
+của `rust-conventions`.
+
+## 4. Subagent — luôn set `model`
+
+| Loại việc | `model` |
+|---|---|
+| Đọc/quét nhiều file, tìm chỗ dùng, tóm tắt, sửa cơ học (rename, đổi string, xoá comment) | `haiku` |
+| Viết/sửa code theo spec rõ, gói việc thường, test, review diff nhỏ–vừa | `sonnet` |
+| Kiến trúc, bug khó nhiều tầng, review sâu (ads/IAP, concurrency), spec mơ hồ | `opus` |
+
+- Không chắc → `sonnet`; subagent kẹt/sai → nâng `opus` giao lại.
+- **Song song ≤ `JIN_MAX_SUBAGENTS`** (90% CPU/RAM của máy, xem CLAUDE.md "Tài nguyên máy"); dư gói thì
+  chia lượt. Prompt subagent chạy tool nặng phải ghi cờ giới hạn luồng (`-j $JIN_MAX_THREADS`…).
+- Hook `require-subagent-model` chặn lệnh Agent thiếu `model` (trừ `fork`).
+- Prompt subagent đọc file: trả tóm tắt kèm `file:line`, không dán nguyên file. Ghi rõ rule
+  comment trong CLAUDE.md khi giao việc code.
+- Subagent không thấy CLAUDE.md của main → prompt luôn dặn: tìm kiếm bằng `rg` / tool Grep (không
+  `grep -r`), và các cặp từ cấm trong GLOSSARY (`trần` → `max`, `watchdog` → `deadline chờ …`).
+- Đọc 1–2 file đã biết đường dẫn → tự đọc. Nghiệm thu + trả lời chủ nhân do main agent làm.
+
+## 5. Lưu vết
+
+- Plan → `.planning/PLAN-*.md` của project.
+- Việc dài: mở `.planning/PROGRESS.md`, append sau mỗi bước (≤ ~150 dòng, phiên cũ chuyển sang
+  `.planning/progress/PROGRESS-<ngày>.md`).
+- **HANDOFF chỉ viết đúng mốc:** sắp `/clear` / compact, hết đợt việc, chủ nhân đi ngủ / hết
+  quota. Không viết sau mỗi bước lẻ.
+- Hook `handoff-snapshot` tự ghi snapshot cơ học lúc compact / `/clear` (`~/.jin/handoff/<project>/`) và nhắc ở
+  phiên sau → việc 1 phiên không có quyết định mới thì không cần `/hand-off` tay.
+
+## 5b. Từ ngữ (GLOSSARY)
+
+- Chủ nhân sửa cách gọi ("đừng viết X, viết Y") → ghi ngay:
+  `node ~/.claude/jin/scripts/glossary.mjs add <lĩnh vực> "X" "Y" "<lý do>"` (thêm `--strict` khi
+  chủ nhân nhấn mạnh / đã nhắc lần 2 → hook Stop sẽ chặn câu trả lời dùng X). Rồi commit repo.
+- Trước khi giao plan / HTML / báo cáo dài: `glossary.mjs check <file> --all`.
+- Không chắc một từ đã chốt chưa: `glossary.mjs find <từ>`.
+
+## 6. Kết thúc task
+
+1. Báo ngắn: đã sửa file nào, còn gì treo.
+2. Không tự build verify, không tự commit/push (trừ khi chủ nhân cho phép trong phiên đó).
+3. Bug đã fix và chủ nhân confirm OK → ghi `bug_pool/` + `signatures.tsv` (`.bug_feedback/` cũ → `bugs.mjs migrate`).
+4. Hook `notify-long-task` tự báo Telegram khi lượt làm việc dài (≥ N phút, cấu hình `/jin-tele`) —
+   nên câu kết phải tự đọc hiểu được khi chỉ xem trên điện thoại: xong gì, còn gì, cần chủ nhân làm gì.
+5. **Chạy trong Orrery** (env `ORRERY_API`, MCP `orrery`): việc dài xong → gọi `telegram_send` 1 lần (xong gì, kết
+   quả, cần chủ nhân gì; kèm file APK / báo cáo nếu có) — Orrery bỏ tin "xong" của nó cho lượt đó. Cần chủ nhân
+   quyết giữa chừng → có pipeline thì `pipeline.mjs wait <gate> "<câu hỏi>"` (tự gửi Telegram kèm nút OK / Sửa, chủ nhân bấm là
+   tin gõ thẳng vào pane), không có thì `notify_owner` level `attention`; rồi kết thúc lượt; chủ nhân reply tin báo trên Telegram
+   là tin vào thẳng session. Mở session phụ thì dùng `open_session` (không mở terminal ngoài). Gói việc dài →
+   pane riêng qua `wp-pane.mjs` (worktree nhánh `wp/*`, xem `manager-work-agent`). Hook Stop tự mở diff file vừa sửa
+   (`open-diff`) và nhắc port bỏ quên (`ports-check`); hook `edit-guard` hỏi lại khi pane khác đang sửa cùng file.
+6. Việc giao từ bot Telegram riêng của jin chạy `claude -p` không có người ngồi máy: không `AskUserQuestion`; cần chủ
+   nhân chốt → `pipeline.mjs wait <gate> "<câu hỏi>"` rồi kết thúc lượt (bot gửi nút OK / Sửa); chưa có pipeline
+   thì `pipeline.mjs init jin --phases work --args "<việc gốc>"` trước.
+7. Viết code generic dùng lại được (không id / key / text riêng của app) → đề xuất 1 dòng lưu vào jin-library
+   (`lib.mjs save … --id <platform>/<tên>`). Project có `.jin/lib.json` → `lib.mjs status` báo module có bản mới.
+
+**Định kỳ:** đầu tuần chủ nhân gõ `/jin-retro` (bug lặp → rule cho skill); Task Scheduler
+`jin-learn-weekly` tự ghi báo cáo `~/.jin/learn/` (thứ 2, 9:00), hook nhắc ở phiên đầu tiên sau đó. Chưa chạy trên 7 ngày mà
+chủ nhân đang hỏi về quy trình → nhắc 1 dòng.
+
+codex
+Đây là tác vụ tạo asset hình ảnh, nên con áp dụng skill `imagegen` sau khi đọc `jin`. Giữ bố cục tham chiếu, dùng chữ tiếng Anh đúng như spec, rồi lưu ảnh vào `gen/out/ux_u1.png`.
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-Content 'C:\\Users\\dauph\\.codex\\skills\\.system\\imagegen\\SKILL.md'" in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ succeeded in 2309ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-ChildItem -Force | Select-Object -First 30 Name,Mode; Get-ChildItem -LiteralPath 'D:\\work\\web\\claude-code-monitor\\.planning\\proposals\\v115-ui-art\\shots' | Select-Object Name,FullName" in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ succeeded in 1588ms:
+
+Name          Mode
+----          ----
+out           d----
+batch1.txt    -a---
+gen.sh        -a---
+log_ux_u1.txt -a---
+p_ux_u1.txt   -a---
+run1.log      -a---
+board-old.png 
+settings.png  
+workspace.png 
+
+
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-Item -LiteralPath 'D:\\work\\web\\claude-code-monitor\\.planning\\proposals\\v115-ui-art\\gen\\out\\ux_u1.png' -ErrorAction SilentlyContinue | Select-Object FullName,Length" in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ exited 1 in 1170ms:
+codex
+Ảnh đã tạo xong. Bố cục và màu khớp tham chiếu; con đang đưa ảnh vào thư mục đích và kiểm tra kích thước để đảm bảo đúng khung 1440×900.
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command 'Get-Command magick -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source; Get-Command python -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source' in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ succeeded in 902ms:
+C:\Users\dauph\AppData\Local\Microsoft\WindowsApps\python.exe
+
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '$src='"'C:\\Users\\dauph\\.codex\\generated_images\\01a236fe-3b80-7e73-b85d-282d657164ce\\exec-e15aa78d-eb16-4250-a39b-588fa46a84cb.png'; "'$dst='"'D:\\work\\web\\claude-code-monitor\\.planning\\proposals\\v115-ui-art\\gen\\out\\ux_u1.png'; Copy-Item -LiteralPath "'$src -Destination $dst; python -c "from PIL import Image; p=r'"'D:\\work\\web\\claude-code-monitor\\.planning\\proposals\\v115-ui-art\\gen\\out\\ux_u1.png'; im=Image.open(p); print(im.size)\"" in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ exited 1 in 934ms:
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+
+exec
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command 'Add-Type -AssemblyName System.Drawing; $p='"'D:\\work\\web\\claude-code-monitor\\.planning\\proposals\\v115-ui-art\\gen\\out\\ux_u1.png'; "'$src=[System.Drawing.Bitmap]::FromFile($p); $cropH=[int]($src.Width*900/1440); $y=[int](($src.Height-$cropH)/2); $out=[System.Drawing.Bitmap]::new(1440,900); $g=[System.Drawing.Graphics]::FromImage($out); $g.DrawImage($src,[System.Drawing.Rectangle]::new(0,0,1440,900),[System.Drawing.Rectangle]::new(0,$y,$src.Width,$cropH),[System.Drawing.GraphicsUnit]::Pixel); $g.Dispose(); $src.Dispose(); $out.Save($p,[System.Drawing.Imaging.ImageFormat]::Png); $out.Dispose(); $check=[System.Drawing.Image]::FromFile($p); Write-Output ($check.Width.ToString()+'"'x'+"'$check.Height.ToString()); $check.Dispose()' in D:\work\web\claude-code-monitor\.planning\proposals\v115-ui-art\gen
+ succeeded in 1099ms:
+1440x900
+
+codex
+Đã lưu ảnh PNG **1440×900** tại [ux_u1.png](/d/work/web/claude-code-monitor/.planning/proposals/v115-ui-art/gen/out/ux_u1.png).
+tokens used
+69,360
+Đã lưu ảnh PNG **1440×900** tại [ux_u1.png](/d/work/web/claude-code-monitor/.planning/proposals/v115-ui-art/gen/out/ux_u1.png).

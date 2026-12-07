@@ -40,7 +40,7 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 
 ## Trong pane terminal
 
-`ORRERY_API`, `ORRERY_TOKEN`, `ORRERY_MCP_CONFIG` (MCP `orrery`, token riêng mỗi pane), `ORRERY_SI_NONCE` (shell integration OSC 633). Process `orrery-core` pty chỉ nhận env trong `CORE_ENV_KEYS` (`apps/shell/src/pty.rs`); env của từng pane do `apps/shell/src/presets.rs` dựng (bỏ `CLAUDE_CODE_*` / `CODEX_*` của phiên cha).
+`ORRERY_API`, `ORRERY_TOKEN`, `ORRERY_MCP_CONFIG` (MCP `orrery`, token riêng mỗi pane), `ORRERY_SI_NONCE` (shell integration OSC 633), `ORRERY_ACCOUNTS_DIR` (`<data dir>/accounts`, chỉ pane shell có shim: wrapper `claude` / `codex` đọc `claude.active` / `codex.active` trong đó để đặt `CLAUDE_CONFIG_DIR` / `CODEX_HOME`; `apps/shell/src/shim.rs:258`). Process `orrery-core` pty chỉ nhận env trong `CORE_ENV_KEYS` (`apps/shell/src/pty.rs`); env của từng pane do `apps/shell/src/presets.rs` dựng (bỏ `CLAUDE_CODE_*` / `CODEX_*` của phiên cha).
 
 ## Khác
 

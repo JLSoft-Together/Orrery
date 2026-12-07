@@ -223,6 +223,7 @@ impl Desk {
         agent_data::register(&mut desk, env);
         resources::register(&mut desk, env);
         update::register(&mut desk, env);
+        accounts::channels::register(&mut desk, env);
         deepseek::register(&mut desk, env);
         telegram::register(&mut desk, env);
         apk::register(&mut desk, env);

@@ -54,6 +54,75 @@ fn shims_are_written_once_and_the_zsh_wrappers_hand_zdotdir_back() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+#[test]
+fn wrappers_read_the_active_pointer_and_respect_a_user_chosen_dir() {
+    let sh = shim_files(false);
+    assert!(sh[0].1.contains("IFS= read -r acc < \"$ORRERY_ACCOUNTS_DIR/claude.active\""));
+    assert!(sh[0].1.contains("[ \"${CLAUDE_CONFIG_DIR-}\" = \"${ORRERY_INJECTED_CLAUDE_DIR-}\" ]"));
+    assert!(sh[1].1.contains("codex.active") && sh[1].1.contains("export CODEX_HOME") && !sh[1].1.contains("CLAUDE_CONFIG_DIR"));
+    let win = shim_files(true);
+    assert!(win[0].1.contains("set /p __orr_acc=<\"%ORRERY_ACCOUNTS_DIR%\\claude.active\""));
+    assert!(win[0].1.contains("if /i not \"%CLAUDE_CONFIG_DIR%\"==\"%ORRERY_INJECTED_CLAUDE_DIR%\" goto acc_done"));
+    assert!(win[1].1.contains("codex.active") && win[1].1.contains("set \"CODEX_HOME=%__orr_acc%\""));
+    let mut env = Map::new();
+    apply_accounts_env(&mut env, "/d/accounts");
+    assert_eq!(env["ORRERY_ACCOUNTS_DIR"], "/d/accounts");
+}
+
+#[cfg(windows)]
+mod run_win {
+    use std::process::Command;
+
+    use super::*;
+
+    fn rig(tag: &str) -> (PathBuf, PathBuf, PathBuf) {
+        let base = PathBuf::from(temp(tag).to_string_lossy().trim_start_matches("\\\\?\\"));
+        let real = base.join("real");
+        std::fs::create_dir_all(&real).unwrap();
+        for (agent, var) in [("claude", "CLAUDE_CONFIG_DIR"), ("codex", "CODEX_HOME")] {
+            std::fs::write(real.join(format!("{agent}.cmd")), format!("@echo off\r\necho HOME=%{var}%\r\n")).unwrap();
+        }
+        let shim = base.join("shell-shim");
+        assert!(write_shims(&shim, true));
+        let accounts = base.join("accounts");
+        std::fs::create_dir_all(&accounts).unwrap();
+        (base, shim, accounts)
+    }
+
+    fn run(shim: &Path, real: &Path, agent: &str, envs: &[(&str, &str)]) -> String {
+        let path = format!("{};{};C:\\Windows\\System32", shim.display(), real.display());
+        let file = shim.join(format!("{agent}.cmd"));
+        let out = Command::new("cmd").arg("/c").arg(&file).arg("--version").env_clear().env("SystemRoot", "C:\\Windows").env("PATH", path).envs(envs.iter().copied()).output().unwrap();
+        String::from_utf8_lossy(&out.stdout).lines().find(|l| l.starts_with("HOME=")).unwrap_or("").to_owned()
+    }
+
+    #[test]
+    fn the_active_pointer_sets_the_home_and_a_user_value_wins() {
+        let (base, shim, accounts) = rig("acc-win");
+        let real = base.join("real");
+        let home = base.join("acc home").join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        let dir = accounts.to_string_lossy().into_owned();
+        let envs = [("ORRERY_ACCOUNTS_DIR", dir.as_str())];
+        assert_eq!(run(&shim, &real, "claude", &envs), "HOME=");
+        std::fs::write(accounts.join("claude.active"), "\r\n").unwrap();
+        assert_eq!(run(&shim, &real, "claude", &envs), "HOME=");
+        std::fs::write(accounts.join("claude.active"), format!("{}\n", home.display())).unwrap();
+        assert_eq!(run(&shim, &real, "claude", &envs), format!("HOME={}", home.display()));
+        assert_eq!(run(&shim, &real, "codex", &envs), "HOME=");
+        std::fs::write(accounts.join("codex.active"), format!("{}\n", home.display())).unwrap();
+        assert_eq!(run(&shim, &real, "codex", &envs), format!("HOME={}", home.display()));
+        let mine = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("CLAUDE_CONFIG_DIR", "C:\\mine")];
+        assert_eq!(run(&shim, &real, "claude", &mine), "HOME=C:\\mine");
+        let injected = home.to_string_lossy().into_owned();
+        let stale = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("CLAUDE_CONFIG_DIR", injected.as_str()), ("ORRERY_INJECTED_CLAUDE_DIR", injected.as_str())];
+        assert_eq!(run(&shim, &real, "claude", &stale), format!("HOME={injected}"));
+        std::fs::write(accounts.join("claude.active"), "C:\\does\\not\\exist\n").unwrap();
+        assert_eq!(run(&shim, &real, "claude", &envs), "HOME=");
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
 #[cfg(unix)]
 mod run {
     use std::process::Command;
@@ -128,6 +197,29 @@ mod run {
         let (code, out) = run(&shim, None, "claude", &["x"], &[]);
         assert_eq!(code, 127);
         assert!(out.is_empty());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn the_active_pointer_sets_the_home_and_a_user_value_wins() {
+        let (base, shim) = rig("acc");
+        let real = base.join("real");
+        for agent in ["claude", "codex"] {
+            std::fs::write(real.join(agent), "#!/bin/sh\nprintf 'HOME=%s\\n' \"${CLAUDE_CONFIG_DIR-}${CODEX_HOME-}\"\n").unwrap();
+        }
+        let accounts = base.join("accounts");
+        let home = base.join("acc home").join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        std::fs::create_dir_all(&accounts).unwrap();
+        let dir = accounts.to_string_lossy().into_owned();
+        let h = home.to_string_lossy().into_owned();
+        let envs = [("ORRERY_ACCOUNTS_DIR", dir.as_str())];
+        let home_line = |out: Vec<String>| out.into_iter().find(|l| l.starts_with("HOME=")).unwrap_or_default();
+        assert_eq!(home_line(run(&shim, Some(&real), "claude", &["--version"], &envs).1), "HOME=");
+        std::fs::write(accounts.join("claude.active"), format!("{h}\n")).unwrap();
+        assert_eq!(home_line(run(&shim, Some(&real), "claude", &["--version"], &envs).1), format!("HOME={h}"));
+        let mine = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("CLAUDE_CONFIG_DIR", "/mine")];
+        assert_eq!(home_line(run(&shim, Some(&real), "claude", &["--version"], &mine).1), "HOME=/mine");
         let _ = std::fs::remove_dir_all(&base);
     }
 }

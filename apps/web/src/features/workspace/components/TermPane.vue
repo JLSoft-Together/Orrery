@@ -1287,7 +1287,7 @@ async function spawn(): Promise<void> {
 
 function spawnStart(): PtyStart {
   const shell = props.pane.preset === 'shell'
-  return { spawn: { preset: props.pane.preset, cwd: props.pane.cwd, resume: props.pane.resume, open: props.pane.openTicket, session: props.pane.mintedSession, integrate: shell && settings.shellIntegration, shim: shell && settings.agentShim, launch: props.pane.launch } }
+  return { spawn: { preset: props.pane.preset, cwd: props.pane.cwd, resume: props.pane.resume, open: props.pane.openTicket, session: props.pane.mintedSession, integrate: shell && settings.shellIntegration, shim: shell && settings.agentShim, launch: props.pane.launch, ...(!shell && props.pane.account ? { account: props.pane.account } : {}) } }
 }
 
 function wake(): void {

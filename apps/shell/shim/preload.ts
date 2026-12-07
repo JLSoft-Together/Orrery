@@ -550,6 +550,14 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   fwpStop: (): Promise<unknown> => ipcRenderer.invoke('ccm:fwp-stop'),
   fwpGet: (): Promise<unknown> => ipcRenderer.invoke('ccm:fwp-get'),
   onFwpState: (handler: (snapshot: unknown) => void): (() => void) => subscribe('ccm:fwp-state', handler),
+  accountsList: (): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-list'),
+  accountsAdd: (provider: string): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-add', provider),
+  accountsRelogin: (provider: string, id: string): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-relogin', provider, id),
+  accountsCancel: (provider: string, id: string): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-cancel', provider, id),
+  accountsPick: (provider: string, pick: string): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-pick', provider, pick),
+  accountsRemove: (provider: string, id: string, inUse: string[]): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-remove', provider, id, inUse),
+  onAccountsLogin: (handler: (event: unknown) => void): (() => void) => subscribe('ccm:accounts-login', handler),
+  onAccountsChanged: (handler: () => void): (() => void) => subscribe('ccm:accounts-changed', () => handler()),
   /** Workspace chords pressed while a <webview> guest has focus; the page re-dispatches them. */
   onForwardKey: (handler: (key: unknown) => void): (() => void) => subscribe('ccm:forward-key', handler),
 })

@@ -23,7 +23,29 @@ fn posix_find(agent: &str) -> Vec<String> {
     v.push(format!("  if [ -f \"$d/{agent}\" ] && [ -x \"$d/{agent}\" ]; then real=$d/{agent}; break; fi"));
     v.extend(["done", "set +f", "IFS=$old_ifs"].map(String::from));
     v.push(format!("if [ -z \"$real\" ]; then printf '%s\\n' '{}' >&2; exit 127; fi", not_found(agent)));
+    v.extend(posix_account(agent));
     v
+}
+
+fn home_var(agent: &str) -> (&'static str, &'static str) {
+    if agent == "codex" {
+        ("CODEX_HOME", "ORRERY_INJECTED_CODEX_HOME")
+    } else {
+        ("CLAUDE_CONFIG_DIR", "ORRERY_INJECTED_CLAUDE_DIR")
+    }
+}
+
+fn posix_account(agent: &str) -> Vec<String> {
+    let (var, injected) = home_var(agent);
+    let file = format!("\"$ORRERY_ACCOUNTS_DIR/{agent}.active\"");
+    vec![
+        "acc=".to_owned(),
+        format!("if [ -n \"${{ORRERY_ACCOUNTS_DIR-}}\" ] && [ -f {file} ]; then IFS= read -r acc < {file} || :; fi"),
+        "acc=${acc%\"$(printf '\\r')\"}".to_owned(),
+        format!("if [ -n \"$acc\" ] && [ -d \"$acc\" ] && {{ [ -z \"${{{var}-}}\" ] || [ \"${{{var}-}}\" = \"${{{injected}-}}\" ]; }}; then"),
+        format!("  {var}=$acc; export {var}; {injected}=$acc; export {injected}"),
+        "fi".to_owned(),
+    ]
 }
 
 fn posix_shim(agent: &str) -> String {
@@ -66,7 +88,27 @@ fn windows_head(agent: &str) -> Vec<String> {
     v.push(format!("for /f \"delims=\" %%P in ('where \"$PATH:{agent}\" 2^>nul') do if not defined __orr_real if /i not \"%%~dpP\"==\"%~dp0\" ("));
     v.extend(["  if /i \"%%~xP\"==\".exe\" set \"__orr_real=%%P\"", "  if /i \"%%~xP\"==\".cmd\" set \"__orr_real=%%P\"", "  if /i \"%%~xP\"==\".bat\" set \"__orr_real=%%P\"", ")"].map(String::from));
     v.push(format!("if not defined __orr_real (echo {}>&2& exit /b 9009)", not_found(agent)));
+    v.extend(windows_account(agent));
     v
+}
+
+fn windows_account(agent: &str) -> Vec<String> {
+    let (var, injected) = home_var(agent);
+    let file = format!("\"%ORRERY_ACCOUNTS_DIR%\\{agent}.active\"");
+    vec![
+        "set \"__orr_acc=\"".to_owned(),
+        "if not defined ORRERY_ACCOUNTS_DIR goto acc_done".to_owned(),
+        format!("if not exist {file} goto acc_done"),
+        format!("set /p __orr_acc=<{file}"),
+        "if not defined __orr_acc goto acc_done".to_owned(),
+        "if not exist \"%__orr_acc%\\\" goto acc_done".to_owned(),
+        format!("if not defined {var} goto acc_set"),
+        format!("if /i not \"%{var}%\"==\"%{injected}%\" goto acc_done"),
+        ":acc_set".to_owned(),
+        format!("set \"{var}=%__orr_acc%\""),
+        format!("set \"{injected}=%__orr_acc%\""),
+        ":acc_done".to_owned(),
+    ]
 }
 
 fn windows_shim(agent: &str) -> String {
@@ -180,6 +222,10 @@ pub fn apply_shim_env(env: &mut Map<String, Value>, windows: bool, dir: &str) {
     let joined = std::iter::once(dir).chain(rest).collect::<Vec<_>>().join(&sep.to_string());
     env.insert(key, Value::String(joined));
     env.insert("ORRERY_SHIM_DIR".into(), Value::String(dir.to_owned()));
+}
+
+pub fn apply_accounts_env(env: &mut Map<String, Value>, dir: &str) {
+    env.insert("ORRERY_ACCOUNTS_DIR".into(), Value::String(dir.to_owned()));
 }
 
 #[cfg(test)]

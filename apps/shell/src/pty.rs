@@ -7,13 +7,18 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
+use core_desk::accounts::{accounts_dir, data_dir_from_env, prepare::prepare_for_spawn, Provider};
+
 use crate::config::{random_hex, uuid};
 use crate::mcp::McpLink;
 use crate::pty_branch::Branches;
 use crate::presets::{child_env, is_session_id, preset_command_with, resolve_cwd, AgentOpts, PRESETS};
 use crate::shell_init::write_bash_init;
-use crate::shim::{apply_shim_env, init_dir_for, shim_dir_for, write_shims, write_zsh_init};
+use crate::shim::{apply_accounts_env, apply_shim_env, init_dir_for, shim_dir_for, write_shims, write_zsh_init};
 use crate::worktree::{self, PaneDir};
+
+#[path = "account_env.rs"]
+mod account_env;
 
 pub const PROTOCOL_PREFIX: &str = "ccm.pty.";
 const START_TIMEOUT: Duration = Duration::from_secs(10);
@@ -72,7 +77,14 @@ fn home() -> PathBuf {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map_or_else(std::env::temp_dir, PathBuf::from)
 }
 
+type Prepare<'a> = &'a dyn Fn(Provider, &str) -> std::io::Result<Option<PathBuf>>;
+
 pub fn resolve(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Option<&McpLink>) -> (Value, Option<String>) {
+    let dir = mcp.and_then(|m| m.config.as_deref()).and_then(Path::parent).map_or_else(|| accounts_dir(&data_dir_from_env()), |p| p.join("accounts"));
+    resolve_with(rid, msg, live, home, mcp, &dir, &|p, id| prepare_for_spawn(&dir, p, id))
+}
+
+pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Option<&McpLink>, accounts: &Path, prepare: Prepare) -> (Value, Option<String>) {
     let fail = |m: &str| (json!({ "t": "resolved", "rid": rid, "ok": false, "message": m }), None);
     let preset = msg.get("preset").and_then(Value::as_str).unwrap_or("");
     if !PRESETS.contains(&preset) {
@@ -85,6 +97,17 @@ pub fn resolve(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Option<&Mc
     let resume = msg.get("resume").and_then(Value::as_str);
     if msg.get("resume").is_some() && (preset == "shell" || !resume.is_some_and(is_session_id)) {
         return fail("preset");
+    }
+    let wanted = msg.get("account").and_then(Value::as_str).filter(|a| !a.is_empty() && *a != "system");
+    let provider = Provider::parse(preset).filter(|_| wanted.is_some());
+    let mut account_home: Option<PathBuf> = None;
+    let mut account_missing = false;
+    if let (Some(provider), Some(id)) = (provider, wanted) {
+        match prepare(provider, id) {
+            Ok(Some(h)) => account_home = Some(h),
+            Ok(None) => account_missing = true,
+            Err(_) => return fail("account"),
+        }
     }
     let minted = (preset == "claude" && resume.is_none() && msg.get("open").is_none()).then(|| msg.get("session").and_then(Value::as_str)).flatten().filter(|s| is_session_id(s));
     let open = msg.get("open").and_then(Value::as_str);
@@ -111,11 +134,16 @@ pub fn resolve(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Option<&Mc
     let get = |k: &str| std::env::var(k).ok();
     let spec = preset_command_with(preset, cfg!(windows), &get, resume, session, &opts);
     let mut env: serde_json::Map<String, Value> = serde_json::Map::new();
-    for (k, v) in child_env(std::env::vars()).into_iter().chain(spec.env) {
+    let base_env = match &account_home {
+        Some(h) => account_env::with_account_home(preset, child_env(std::env::vars()), h),
+        None => child_env(std::env::vars()),
+    };
+    for (k, v) in base_env.into_iter().chain(spec.env) {
         env.insert(k, Value::String(v));
     }
     if let Some(dir) = &shim_dir {
         apply_shim_env(&mut env, cfg!(windows), &dir.to_string_lossy());
+        apply_accounts_env(&mut env, &accounts.to_string_lossy());
     }
     let id = uuid();
     let agent = resume.or(session);
@@ -131,6 +159,9 @@ pub fn resolve(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Option<&Mc
     let mut reply = json!({ "t": "resolved", "rid": rid, "ok": true, "id": id, "file": spec.file, "args": spec.args, "env": env, "cwd": cwd.to_string_lossy() });
     if let Some(agent) = agent {
         reply["agentSession"] = json!(agent);
+    }
+    if account_missing {
+        reply["accountMissing"] = json!(true);
     }
     if let Some(n) = nonce.filter(|_| spec.integrated) {
         reply["si"] = json!(n);
@@ -433,5 +464,114 @@ mod tests {
         assert!(off.get("si").is_none() && off["env"].get("ORRERY_SI_NONCE").is_none());
         let agent = resolve("r", &json!({ "preset": "claude", "integrate": true }), 0, &home, None).0;
         assert!(agent.get("si").is_none());
+    }
+
+    struct AccFx {
+        root: PathBuf,
+        accounts: PathBuf,
+        shared: PathBuf,
+        json: PathBuf,
+    }
+
+    impl AccFx {
+        fn new(tag: &str) -> AccFx {
+            let root = std::env::temp_dir().join(format!("orrery-pty-acc-{tag}-{}-{}", std::process::id(), uuid()));
+            let shared = root.join("shared");
+            std::fs::create_dir_all(&shared).unwrap();
+            std::fs::write(shared.join("settings.json"), "{}").unwrap();
+            let json = root.join("user.claude.json");
+            std::fs::write(&json, "{}").unwrap();
+            AccFx { accounts: root.join("data").join("accounts"), root, shared, json }
+        }
+
+        fn add(&self, p: Provider) -> String {
+            core_desk::accounts::store::Store::new(&self.accounts).add_entry(p, "a@b", None, 1.0).unwrap().id
+        }
+
+        fn resolve(&self, msg: Value) -> Value {
+            let home = std::env::temp_dir();
+            let prep = |p: Provider, id: &str| core_desk::accounts::prepare::prepare_in(&self.accounts, p, id, &self.shared, &self.json);
+            resolve_with("r", &msg, 0, &home, None, &self.accounts, &prep).0
+        }
+    }
+
+    impl Drop for AccFx {
+        fn drop(&mut self) {
+            for p in Provider::ALL {
+                if let Ok(rd) = std::fs::read_dir(self.accounts.join(p.as_str())) {
+                    for e in rd.filter_map(Result::ok) {
+                        let _ = core_desk::accounts::remove::remove_home(&e.path().join("home"));
+                    }
+                }
+            }
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+
+    #[test]
+    fn a_claude_pane_with_an_account_gets_its_home_and_no_api_key() {
+        let fx = AccFx::new("claude");
+        let id = fx.add(Provider::Claude);
+        let r = fx.resolve(json!({ "preset": "claude", "account": id }));
+        assert_eq!(r["ok"], true, "{r}");
+        let home = fx.accounts.join("claude").join(&id).join("home");
+        assert_eq!(r["env"]["CLAUDE_CONFIG_DIR"], home.to_string_lossy().as_ref());
+        for k in ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AWS_BEARER_TOKEN_BEDROCK"] {
+            assert!(r["env"].get(k).is_none(), "{k}");
+        }
+        assert!(r.get("accountMissing").is_none());
+        assert!(home.is_dir());
+    }
+
+    #[test]
+    fn a_codex_pane_with_an_account_gets_codex_home_and_other_presets_ignore_the_field() {
+        let fx = AccFx::new("codex");
+        let id = fx.add(Provider::Codex);
+        let r = fx.resolve(json!({ "preset": "codex", "account": id }));
+        assert_eq!(r["env"]["CODEX_HOME"], fx.accounts.join("codex").join(&id).join("home").to_string_lossy().as_ref());
+        assert!(r["env"].get("OPENAI_API_KEY").is_none() && r["env"].get("CODEX_API_KEY").is_none());
+        let shell = fx.resolve(json!({ "preset": "shell", "account": id }));
+        assert_eq!(shell["ok"], true);
+        assert!(shell["env"].get("CODEX_HOME").is_none() && shell["env"].get("CLAUDE_CONFIG_DIR").is_none());
+    }
+
+    #[test]
+    fn no_account_or_system_leaves_the_env_exactly_as_before() {
+        let fx = AccFx::new("system");
+        let strip = |mut r: Value| {
+            r["id"] = Value::Null;
+            r
+        };
+        let plain = strip(fx.resolve(json!({ "preset": "claude" })));
+        assert_eq!(strip(fx.resolve(json!({ "preset": "claude", "account": "system" }))), plain);
+        assert_eq!(strip(fx.resolve(json!({ "preset": "claude", "account": "" }))), plain);
+        assert!(plain.get("accountMissing").is_none());
+        assert!(!fx.accounts.exists());
+    }
+
+    #[test]
+    fn a_removed_account_opens_with_the_system_login_and_says_so() {
+        let fx = AccFx::new("missing");
+        let plain = fx.resolve(json!({ "preset": "claude" }));
+        let r = fx.resolve(json!({ "preset": "claude", "account": "zz99zz99" }));
+        assert_eq!(r["ok"], true);
+        assert_eq!(r["accountMissing"], true);
+        assert_eq!(r["env"], plain["env"]);
+        let shell = fx.resolve(json!({ "preset": "shell", "account": "zz99zz99" }));
+        assert!(shell.get("accountMissing").is_none());
+    }
+
+    #[test]
+    fn an_account_whose_home_cannot_be_prepared_fails_with_account() {
+        let fx = AccFx::new("broken");
+        let id = fx.add(Provider::Claude);
+        let home = fx.accounts.join("claude").join(&id).join("home");
+        let elsewhere = fx.root.join("elsewhere");
+        std::fs::create_dir_all(&elsewhere).unwrap();
+        std::fs::create_dir_all(home.parent().unwrap()).unwrap();
+        core_desk::accounts::link::dir_link(&elsewhere, &home).unwrap();
+        let r = fx.resolve(json!({ "preset": "claude", "account": id }));
+        assert_eq!((r["ok"].clone(), r["message"].clone()), (json!(false), json!("account")));
+        let _ = core_desk::accounts::link::remove_link_dir(&home);
     }
 }

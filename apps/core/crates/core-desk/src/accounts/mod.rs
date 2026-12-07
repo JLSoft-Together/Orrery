@@ -1,9 +1,14 @@
+pub mod channels;
 pub mod heal;
 pub mod layout;
 pub mod link;
+pub mod login;
+pub mod pick;
 pub mod plugins;
+pub mod prepare;
 pub mod provision;
 pub mod remove;
+pub mod status;
 pub mod store;
 pub mod sync;
 

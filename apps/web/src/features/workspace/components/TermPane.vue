@@ -28,6 +28,7 @@ import { folderName } from '../../rail/lib/sidebarRows'
 import type { MenuEntry } from '../../../core/lib/menu'
 import { PANE_LAYOUT_MENU } from '../lib/layoutPaneMenu'
 import { newlineFor } from '../lib/termKeys'
+import { isTermPaletteChord } from '../../shortcuts/paletteChord'
 import { installReplacementIme } from '../lib/termIme'
 import { progressPct } from '../../monitor/lib/agentStatus'
 import { meterState } from '../lib/paneV93'
@@ -754,8 +755,9 @@ function sendPending(): void {
   pendingTimer = null
   const cmd = props.pane.pendingCommand
   if (!cmd || !conn?.isOpen || props.pane.state !== 'running') return
-  workspace.update(props.pane.key, { pendingCommand: undefined, ranCommand: true })
-  conn.write(`${cmd}\r`)
+  const typeOnly = props.pane.pendingTypeOnly === true
+  workspace.update(props.pane.key, { pendingCommand: undefined, pendingTypeOnly: undefined, ...(typeOnly ? {} : { ranCommand: true }) })
+  conn.write(typeOnly ? cmd : `${cmd}\r`)
 }
 
 const PREFILL_FALLBACK_MS = 20_000
@@ -1106,6 +1108,7 @@ function onKey(e: KeyboardEvent): boolean {
     if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) wake()
     return false
   }
+  if (isTermPaletteChord(e, isMac)) return false
   if (!MODIFIER_KEYS.has(e.key)) claimInput()
   if (isShell.value && marksOn.value) {
     const markKey = markKeyAction(e, isMac)

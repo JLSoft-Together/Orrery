@@ -94,5 +94,6 @@ export function defaultWorkspaceShortcuts(mac: boolean): ShortcutDef[] {
 
 export const GLOBAL_DEFAULTS: Record<string, string[]> = {
   palette: ['Mod', 'K'],
+  paletteTerm: ['Mod', 'Shift', 'K'],
   settings: ['Mod', ','],
 }

@@ -15,6 +15,7 @@ import { PtyConnection } from '../lib/ptyClient'
 import { TERM_SCROLLBACK } from '../lib/termBuffer'
 import { viewportFits } from '../lib/splitLayout'
 import { installReplacementIme } from '../lib/termIme'
+import { isTermPaletteChord } from '../../shortcuts/paletteChord'
 import { useSettingsStore } from '../../../core/stores/settings'
 
 /**
@@ -131,6 +132,7 @@ function copyText(text: string): void {
 
 function onKey(e: KeyboardEvent): boolean {
   if (e.type !== 'keydown') return true
+  if (isTermPaletteChord(e, isMac)) return false
   if (state.value === 'exited' && e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
     restart()
     return false

@@ -252,6 +252,14 @@ describe('tab project', () => {
     expect(ws.tabs.at(-1)!.project).toBe('C:/work/web')
   })
 
+  it('a type-only script pane keeps the command for typing without Enter', () => {
+    const ws = useWorkspaceStore()
+    const typed = ws.runScript(undefined, 'claude update', { typeOnly: true })
+    expect(typed.pendingCommand).toBe('claude update')
+    expect(typed.pendingTypeOnly).toBe(true)
+    expect(ws.runScript(undefined, 'npm test').pendingTypeOnly).toBeUndefined()
+  })
+
   it('falls back to the primary pane folder for tabs saved before v38', () => {
     const ws = useWorkspaceStore()
     const p = ws.open('shell', 'D:/notes')

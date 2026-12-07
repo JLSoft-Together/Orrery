@@ -1,4 +1,4 @@
-import { effectiveKeys, overrides } from '../bindings'
+import { effectiveKeys, isOverridden, overrides } from '../bindings'
 import { defaultWorkspaceShortcuts } from '../defaults'
 
 /**
@@ -102,6 +102,10 @@ export const ASKED_KEYS: readonly string[] = ['Ctrl', 'Alt', 'Q']
 
 export function askedShortcutText(mac: boolean): string {
   return keyCombo(effectiveKeys('wsAsked', mac), mac)
+}
+
+export function paletteShortcutText(mac: boolean): string {
+  return keyCombo(effectiveKeys(isOverridden('palette') ? 'palette' : 'paletteTerm', mac), mac)
 }
 
 export const detachKeys = (mac: boolean): readonly string[] => (mac ? ['Alt', 'Mod', 'T'] : ['Ctrl', 'Alt', 'T'])

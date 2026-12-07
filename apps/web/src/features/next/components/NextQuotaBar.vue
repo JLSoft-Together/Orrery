@@ -3,9 +3,15 @@ import { computed, ref, watch } from 'vue'
 import { Code, OctagonAlert, TriangleAlert, TrendingUp } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useDismiss } from '../../../core/composables/useDismiss'
-import { now } from '../../../core/lib/format'
+import { formatCost, now } from '../../../core/lib/format'
+import { useUiStore } from '../../../core/stores/ui'
 import { LIMIT_ALERT_LEFT, LIMIT_WARN_LEFT } from '../../../core/lib/headerStatus'
-import { accountQuotaRows, hasQuotaData, showAccountRows, toLimitsByHome } from '../lib/accountQuota'
+import { accountQuotaRows, hasQuotaData, showAccountRows, toLimitsByHome, type AccountWindow } from '../lib/accountQuota'
+import type { EtaInput } from '../lib/quotaEta'
+import { useAccountSamplesStore } from '../stores/accountSamples'
+import QuotaEtaLines from './QuotaEtaLines.vue'
+import CliVersionChip from './CliVersionChip.vue'
+import PaletteHint from './PaletteHint.vue'
 import { QUOTA_TONE_CLASS, quotaAgents, resetLabel, resetRelative, type QuotaAgent, type QuotaAgentId } from '../lib/quotaBar'
 import { useQuotaForecastStore } from '../../quota/quotaForecast'
 import FooterSysChip from '../../footerSys/FooterSysChip.vue'
@@ -13,6 +19,7 @@ import ShareModeChip from '../../shareMode/ShareModeChip.vue'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { BRAND_ICONS } from '@features/extensions'
 import { useAccountsStore } from '@features/accounts'
+import { useUsageStore } from '@features/usage'
 
 const ICONS = { claude: { is: BRAND_ICONS.anthropic, cls: 'text-agent-claude' }, codex: { is: Code, cls: 'text-agent-codex' } } as const
 const WARN_AT = 100 - LIMIT_WARN_LEFT
@@ -21,6 +28,9 @@ const CRITICAL_AT = 100 - LIMIT_ALERT_LEFT
 const { t, locale } = useI18n()
 const extras = useExtrasStore()
 const forecast = useQuotaForecastStore()
+const samples = useAccountSamplesStore()
+const usage = useUsageStore()
+const ui = useUiStore()
 
 const accounts = useAccountsStore()
 const minuteNow = computed(() => Math.floor(now.value / 60_000) * 60_000)
@@ -67,6 +77,20 @@ function resetText(resetsAt: number | null): string {
   })
   if (!rel) return t('v105.quota.resetUnknown')
   return t('v105.quota.resetIn', { rel, abs: resetLabel(resetsAt, minuteNow.value, locale.value) })
+}
+
+function accountEta(agent: QuotaAgentId, homeKey: string, key: '5h' | '7d', w: AccountWindow | null): EtaInput | null {
+  return w ? { samples: samples.of(agent, homeKey, key), resetsAt: w.resetsAt } : null
+}
+
+function agentEta(a: QuotaAgent, key: '5h' | '7d'): EtaInput | null {
+  const w = a.windows.find((x) => x.key === key)
+  return w ? { samples: forecast.samples[`${a.id}:${key}`] ?? [], resetsAt: w.resetsAt } : null
+}
+
+function openUsage(): void {
+  open.value = false
+  ui.setView('usage')
 }
 
 const openFor = ref<QuotaAgentId | null>(null)
@@ -136,6 +160,7 @@ function pick(id: QuotaAgentId): void {
                 <span class="relative h-1 w-full overflow-hidden rounded-sm bg-line-strong" aria-hidden="true">
                   <span class="block h-full" :class="QUOTA_TONE_CLASS[r.tone]" :style="{ width: `${Math.max(r.five?.used ?? 0, r.seven?.used ?? 0)}%` }" />
                 </span>
+                <QuotaEtaLines :five="accountEta(a.id, r.homeKey, '5h', r.five)" :seven="accountEta(a.id, r.homeKey, '7d', r.seven)" :now-ms="minuteNow" />
                 <span v-if="r.exhaustedUntil !== null" class="inline-flex items-center gap-1 text-2xs font-semibold text-st-error" data-quota-account-exhausted><OctagonAlert :size="11" aria-hidden="true" />{{ t('v105.quota.exhausted', { at: resetLabel(r.exhaustedUntil, minuteNow, locale) }) }}</span>
               </template>
             </div>
@@ -154,9 +179,17 @@ function pick(id: QuotaAgentId): void {
             <span class="text-2xs text-ink-muted" data-quota-reset>{{ resetText(w.resetsAt) }}</span>
             <span v-if="w.fullAt !== null" class="text-2xs font-semibold text-warning" data-quota-forecast>{{ fullText(w.fullAt) }}</span>
           </div>
+          <QuotaEtaLines v-if="!accountRows[a.id]" :five="agentEta(a, '5h')" :seven="agentEta(a, '7d')" :now-ms="minuteNow" />
         </section>
+        <div v-if="usage.hasData" class="flex items-baseline justify-between gap-2 tabular-nums" data-quota-cost>
+          <span class="text-ink-muted">{{ t('v117.quota.costToday') }}</span>
+          <b class="font-semibold">{{ formatCost(usage.todayCost, locale) }}</b>
+        </div>
+        <button type="button" class="ccm-btn self-start text-2xs" data-quota-open-usage @click="openUsage">{{ t('v117.quota.openUsage') }}</button>
       </div>
     </Transition>
+    <CliVersionChip />
+    <PaletteHint />
     <ShareModeChip />
     <FooterSysChip />
   </footer>

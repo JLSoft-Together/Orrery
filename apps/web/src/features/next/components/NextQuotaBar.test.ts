@@ -5,7 +5,13 @@ import { i18n } from '../../../i18n'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { useAccountsStore } from '@features/accounts'
 import { useQuotaForecastStore } from '../../quota/quotaForecast'
+import { useAccountSamplesStore } from '../stores/accountSamples'
+import { useUsageStore } from '@features/usage'
+import v117 from '../i18n/next-v117'
 import NextQuotaBar from './NextQuotaBar.vue'
+
+i18n.global.mergeLocaleMessage('en', v117.en)
+i18n.global.mergeLocaleMessage('vi', v117.vi)
 
 const fresh = (): string => new Date(Date.now() - 60_000).toISOString()
 
@@ -25,7 +31,9 @@ describe('NextQuotaBar', () => {
     expect(w.find('[data-next-footer]').exists()).toBe(true)
     expect(w.findAll('[data-quota-agent]')).toHaveLength(0)
     expect(w.find('[data-quota-empty]').exists()).toBe(false)
-    expect(w.find('[data-next-footer]').text().replace(/Share/, '').trim()).toBe('')
+    expect(w.find('[data-palette-hint]').exists()).toBe(true)
+    expect(w.find('[data-cli-version]').exists()).toBe(false)
+    expect(w.find('[data-next-footer]').text().replace(/Share|Palette|Ctrl\+Shift\+K/g, '').trim()).toBe('')
     expect(w.find('[data-share-chip]').exists()).toBe(true)
   })
 
@@ -146,6 +154,54 @@ describe('NextQuotaBar', () => {
     expect(rows[2]!.find('[data-quota-account-nodata]').text()).toBe('no data yet')
     expect(w.find('[data-quota-window]').exists()).toBe(false)
     expect(accounts.limitsByHome.claude.b1!.usedPct).toBe(100)
+  })
+
+  it('shows burn rate and ETA per account from the last 60 minutes, and hides them without data', async () => {
+    const { w, extras } = make()
+    const accounts = useAccountsStore()
+    accounts.groups = {
+      ...accounts.groups,
+      claude: {
+        pick: 'auto',
+        list: [
+          { id: 'system', email: 'a.dev@gmail.com', plan: null, loggedIn: true, homeKey: 'system' },
+          { id: 'b1', email: 'b.work@company.vn', plan: null, loggedIn: true, homeKey: 'b1' },
+        ],
+      },
+    }
+    const reset = new Date(Date.now() + 5 * 3_600_000).toISOString()
+    extras.limits = {
+      updatedAt: fresh(),
+      fiveHour: { usedPct: 70, resetsAt: reset },
+      byHome: {
+        system: { updatedAt: fresh(), fiveHour: { usedPct: 70, resetsAt: reset } },
+        b1: { updatedAt: fresh(), fiveHour: { usedPct: 31, resetsAt: reset } },
+      },
+    }
+    useAccountSamplesStore().samples = { 'claude:system:5h': [{ at: Date.now() - 50 * 60_000, pct: 40 }, { at: Date.now() - 1000, pct: 70 }] }
+    await w.vm.$nextTick()
+    await w.find('[data-quota-agent="claude"]').trigger('click')
+    const rows = w.findAll('[data-quota-account]')
+    expect(rows[0]!.find('[data-quota-burn]').text()).toContain('36%/h')
+    expect(rows[0]!.find('[data-quota-eta]').text()).toMatch(/~\s*\d+ min|~\s*\d+ h/)
+    expect(rows[1]!.find('[data-quota-burn]').exists()).toBe(false)
+    expect(rows[1]!.find('[data-quota-eta]').exists()).toBe(false)
+    expect(rows[1]!.find('[data-quota-eta-nodata]').text()).toContain('15 min')
+  })
+
+  it('shows cost today only when the usage scan has data, and Open Usage switches view', async () => {
+    const { w, extras } = make()
+    extras.limits = { updatedAt: fresh(), fiveHour: { usedPct: 24 } }
+    await w.vm.$nextTick()
+    await w.find('[data-quota-agent="claude"]').trigger('click')
+    expect(w.find('[data-quota-cost]').exists()).toBe(false)
+    const usage = useUsageStore()
+    usage.update([{ key: 'k', day: usage.today, model: 'claude-sonnet-4-5', project: 'F:/work/x', input: 1_000_000, output: 0, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0, messages: 1 }] as never)
+    await w.vm.$nextTick()
+    expect(w.find('[data-quota-cost]').exists()).toBe(true)
+    expect(w.find('[data-quota-cost]').text()).toMatch(/\$/)
+    await w.find('[data-quota-open-usage]').trigger('click')
+    expect(w.find('[data-quota-popover]').exists()).toBe(false)
   })
 
   it('keeps the plain windows when only one account has numbers', async () => {

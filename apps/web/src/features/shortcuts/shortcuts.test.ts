@@ -139,7 +139,7 @@ describe('rebinding', () => {
 
   it('reset one and reset all restore the defaults', () => {
     setBinding('wsNew', ['Ctrl', 'Shift', 'J'], false)
-    setBinding('wsZoom', ['Ctrl', 'Shift', 'K'], false)
+    setBinding('wsZoom', ['Ctrl', 'Shift', 'L'], false)
     resetBinding('wsNew')
     expect(workspaceAction(key('KeyT', { ctrlKey: true, shiftKey: true }), false, false)).toEqual({ t: 'newTab' })
     expect(isOverridden('wsZoom')).toBe(true)

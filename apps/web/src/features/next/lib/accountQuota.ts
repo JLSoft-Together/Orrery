@@ -9,6 +9,7 @@ export interface AccountWindow {
 
 export interface AccountQuotaRow {
   id: string
+  homeKey: string
   email: string | null
   plan: string | null
   five: AccountWindow | null
@@ -47,6 +48,7 @@ export function accountQuotaRows(byHome: Record<string, PlanLimits> | undefined,
     const full = [five, seven].find((w) => w && w.used >= 100 && w.resetsAt !== null && w.resetsAt > nowMs)
     rows.push({
       id: a.id,
+      homeKey: a.homeKey,
       email: a.email,
       plan: a.plan,
       five,

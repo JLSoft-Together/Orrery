@@ -558,6 +558,7 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   accountsRemove: (provider: string, id: string, inUse: string[]): Promise<unknown> => ipcRenderer.invoke('ccm:accounts-remove', provider, id, inUse),
   onAccountsLogin: (handler: (event: unknown) => void): (() => void) => subscribe('ccm:accounts-login', handler),
   onAccountsChanged: (handler: () => void): (() => void) => subscribe('ccm:accounts-changed', () => handler()),
+  cliVersions: (): Promise<unknown> => ipcRenderer.invoke('ccm:cli-versions'),
   /** Workspace chords pressed while a <webview> guest has focus; the page re-dispatches them. */
   onForwardKey: (handler: (key: unknown) => void): (() => void) => subscribe('ccm:forward-key', handler),
 })

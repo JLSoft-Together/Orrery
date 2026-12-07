@@ -59,6 +59,7 @@ import clickMenuV117 from '../features/click-menu/i18n/click-menu-v117'
 import settingsV117 from '../features/settings/i18n/settings-v117'
 import prV117 from '../features/git/i18n/pr-v117'
 import agentToolsV117 from '../features/agent-tools/i18n/agent-tools-v117'
+import nextV117 from '../features/next/i18n/next-v117'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
 import runV72 from '../features/run/i18n/run-v72'
@@ -206,6 +207,7 @@ const vi: typeof en = {
   ...settingsV117.vi,
   ...prV117.vi,
   ...agentToolsV117.vi,
+  ...nextV117.vi,
   ...whatsNewV71.vi,
   ...devicesV72.vi,
   ...runV72.vi,

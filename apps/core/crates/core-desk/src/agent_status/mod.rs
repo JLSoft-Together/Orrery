@@ -1,3 +1,4 @@
+pub mod cli_version;
 pub mod status;
 pub mod watch;
 
@@ -15,4 +16,5 @@ pub fn register(desk: &mut Desk, _env: &DeskEnv) {
         watch.set(key, arg(args, 1).as_str().map(str::to_string));
         Ok(Value::Bool(true))
     });
+    desk.on(MODULE, "ccm:cli-versions", |_, _| Ok(cli_version::probe_system()));
 }

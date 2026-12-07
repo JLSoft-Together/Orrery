@@ -50,6 +50,7 @@ import { displayTitle } from '../../../core/lib/title'
 import { useUiStore } from '../../../core/stores/ui'
 import { useSettingsStore } from '../../../core/stores/settings'
 import { useUiGenStore } from '../../next/stores/uiGen'
+import PaletteHint from '../../next/components/PaletteHint.vue'
 import { useExplorerDrawer } from '../../next/components/explorer/useExplorerDrawer'
 import { isTerm, paneProjectOf, presetOf, primaryPaneKey, tabProject, useWorkspaceStore, workCwd, type Pane, type PaneSpec, type SplitChoice, type Tab } from '../stores/workspace'
 import type { ResumeItem } from '../lib/launcher'
@@ -2073,6 +2074,7 @@ onBeforeUnmount(() => {
           <h2 class="text-base font-semibold text-ink">{{ t('v115empty.panes.title') }}</h2>
           <p class="text-sm text-ink-muted" :class="isNext ? '' : 'mt-1'">{{ isNext ? t('v107gon.tabs.empty') : t('workspace.empty.body') }}</p>
           <button type="button" class="ccm-btn ccm-btn-primary mt-2" data-ws-empty-new @click="launch(undefined)">{{ t('v115empty.panes.action') }}</button>
+          <PaletteHint variant="line" class="mt-1" data-ws-empty-palette />
         </div>
         <RestorePicker
           v-if="lastSummary && restoreMode !== 'off'"

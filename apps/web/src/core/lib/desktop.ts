@@ -307,6 +307,7 @@ interface DesktopBridge {
   accountsRemove?: (provider: AccountProvider, id: string, inUse: string[]) => Promise<unknown>
   onAccountsLogin?: (handler: (event: AccountLoginEvent) => void) => () => void
   onAccountsChanged?: (handler: () => void) => () => void
+  cliVersions?: () => Promise<{ claude: string | null; codex: string | null } | null>
 }
 
 export type AccountProvider = 'claude' | 'codex'
@@ -317,6 +318,7 @@ export interface AccountInfo {
   plan: string | null
   loggedIn: boolean
   homeKey: string
+  loginExpiresAt?: number | null
 }
 
 export interface AccountGroup {

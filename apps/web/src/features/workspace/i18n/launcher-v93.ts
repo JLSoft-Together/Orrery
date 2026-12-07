@@ -15,6 +15,9 @@ const en = {
     keys: '← → agent, ↑ ↓ list, Enter open, Esc close',
     more: 'More',
   },
+  launcherV116: {
+    account: 'Account for the new pane',
+  },
   launchTpl: {
     title: 'Template',
     new: 'New',
@@ -52,6 +55,9 @@ const vi: typeof en = {
     resumeNone: 'Không có session đã kết thúc để resume ở đây.',
     keys: '← → agent, ↑ ↓ danh sách, Enter mở, Esc đóng',
     more: 'Khác',
+  },
+  launcherV116: {
+    account: 'Account cho pane mới',
   },
   launchTpl: {
     title: 'Mẫu',

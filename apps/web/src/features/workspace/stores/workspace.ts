@@ -58,6 +58,8 @@ import type { SavedLayout } from '../lib/projects'
 import { DevOpenGuard } from '../lib/devServerUrl'
 import { hasDeepSeek, presetEnabled } from '../../../core/lib/desktop'
 import type { LaunchOptions } from '../lib/launchTemplates'
+import { useAccountsStore } from '@features/accounts/stores/accounts'
+import { accountProviderOf, launchAccountId, sanitizeAccount } from '../lib/paneAccount'
 import { gateDeepSeek } from '../../deepseek'
 import { dirKey } from '../../../core/stores/favorites'
 import { openedLinkId, usePeersStore } from '../../../core/stores/peers'
@@ -133,6 +135,7 @@ export interface Pane {
   pendingCommand?: string
   openTicket?: string
   launch?: LaunchOptions
+  account?: string
   prefill?: string
   prefillSubmit?: boolean
   prefillNow?: boolean
@@ -184,6 +187,7 @@ export interface ClosedPane {
   line?: number
   name: string
   openedBy?: string
+  account?: string
 }
 
 export interface ClosedAnchor {
@@ -287,6 +291,7 @@ interface LastPane extends ViewFields {
   home?: string
   project?: string
   resume?: string
+  account?: string
 }
 
 export const isTerm = (p: Pick<Pane, 'kind'>): boolean => !p.kind || p.kind === 'term'
@@ -480,6 +485,7 @@ interface SavedPane extends ViewFields {
   ranCommand?: boolean
   command?: string
   openedBy?: string
+  account?: string
   parked?: boolean
 }
 
@@ -509,6 +515,7 @@ function loadSaved(): Saved {
         ranCommand: p.ranCommand === true || undefined,
         command: typeof p.command === 'string' ? p.command.slice(0, 300) : undefined,
         openedBy: typeof p.openedBy === 'string' && p.openedBy && p.openedBy !== p.key ? p.openedBy.slice(0, 64) : undefined,
+        account: isTerm(p) && p.preset !== 'shell' ? sanitizeAccount(p.account) : undefined,
         parked: isTerm(p) && !p.sessionId && p.parked === true ? true : undefined,
       }))
     const known = new Set(panes.map((p) => p.key))
@@ -583,7 +590,7 @@ export function reopenAs(p: Pick<Pane, 'kind' | 'preset' | 'agent' | 'agentSessi
 
 function closedPane(p: Pane, name: string): ClosedPane {
   const { preset, cwd, resume } = reopenAs(p)
-  return { key: p.key, ...viewOf(p), preset, cwd, resume, name, ...(p.openedBy ? { openedBy: p.openedBy } : {}), ...(p.project ? { project: p.project } : {}) }
+  return { key: p.key, ...viewOf(p), preset, cwd, resume, name, ...(p.openedBy ? { openedBy: p.openedBy } : {}), ...(p.project ? { project: p.project } : {}), ...(p.account ? { account: p.account } : {}) }
 }
 
 export type InsertRequest = { id: number; paneKey: string; text: string; image?: undefined } | { id: number; paneKey: string; image: true; text?: undefined }
@@ -642,6 +649,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         ranCommand: p.ranCommand,
         command: p.command,
         openedBy: p.openedBy,
+        account: p.account,
         parked: p.state === 'parked' || undefined,
         ...viewOf(p),
       })),
@@ -660,7 +668,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       panes: panes.value.map((p) => {
         // As closedPane: a resumed agent must start where its session lives; a shell comes back where it was.
         const { preset: kind, cwd, resume } = reopenAs(p)
-        return { key: p.key, preset: kind, cwd, home: cwd !== p.cwd ? p.cwd : undefined, project: p.project, resume, ...viewOf(p) }
+        return { key: p.key, preset: kind, cwd, home: cwd !== p.cwd ? p.cwd : undefined, project: p.project, resume, account: p.account, ...viewOf(p) }
       }),
       tabs: tabs.value,
     }
@@ -678,13 +686,22 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   window.addEventListener('pagehide', persistNow)
   window.addEventListener('beforeunload', persistNow)
 
-  type AgentOpen = Pick<Pane, 'openTicket' | 'prefill' | 'prefillSubmit' | 'openedBy'>
+  type AgentOpen = Pick<Pane, 'openTicket' | 'prefill' | 'prefillSubmit' | 'openedBy' | 'account'>
+
+  function defaultAccount(preset: PtyPreset): string | undefined {
+    const provider = accountProviderOf(preset)
+    if (!provider) return undefined
+    const accounts = useAccountsStore()
+    return launchAccountId(accounts.groups[provider], accounts.limitsByHome[provider], null)
+  }
 
   function addPane(preset: PtyPreset, cwd?: string, resume?: string, extra: AgentOpen = {}): Pane {
     const id = resume && preset !== 'shell' && isAgentSessionId(resume) ? resume : undefined
     // Known before the first output, so Telegram links and ✈ work at once; a ticket's id is minted by the host instead.
     const minted = preset === 'claude' && !id && !extra.openTicket ? crypto.randomUUID() : undefined
-    const pane: Pane = { key: newKey('p'), preset, cwd, resume: id, agentSessionId: id ?? minted, ...(minted ? { mintedSession: minted } : {}), state: 'starting', ...extra }
+    const account = 'account' in extra ? extra.account : defaultAccount(preset)
+    const pane: Pane = { key: newKey('p'), preset, cwd, resume: id, agentSessionId: id ?? minted, ...(minted ? { mintedSession: minted } : {}), state: 'starting', ...extra, ...(account ? { account } : {}) }
+    if (!account) delete pane.account
     panes.value.push(pane)
     return pane
   }
@@ -878,13 +895,17 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   /** `open` for a pane the owner picked: null when the agent is not set up (Settings › DeepSeek opens instead). */
   const pendingLaunch = ref<{ agent: PtyPreset; options?: LaunchOptions; prompt?: string } | null>(null)
+  const pendingAccount = ref<{ agent: PtyPreset; account?: string } | null>(null)
 
   function launch(preset: PtyPreset, cwd?: string, resume?: string, opts: { tab?: boolean } = {}): Pane | null {
     const plan = pendingLaunch.value
+    const acct = pendingAccount.value
     pendingLaunch.value = null
+    pendingAccount.value = null
     const res = openSession({ preset, cwd, resume, tab: opts.tab }, { source: 'menu' })
     if (!res.ok) return null
     const pane = paneOf(res.paneKey)!
+    if (acct && acct.agent === preset && !resume && accountProviderOf(preset)) pane.account = acct.account
     if (plan && plan.agent === preset && !resume && preset !== 'shell') {
       if (plan.options) pane.launch = plan.options
       if (plan.prompt && !pane.prefill) pane.prefill = cleanPanePrompt(plan.prompt)
@@ -1272,7 +1293,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         keys.set(p.key, view.key)
         continue
       }
-      const pane = addPane(p.preset, p.home && p.cwd && gone?.has(p.cwd) ? p.home : p.cwd, p.resume)
+      const pane = addPane(p.preset, p.home && p.cwd && gone?.has(p.cwd) ? p.home : p.cwd, p.resume, { account: sanitizeAccount(p.account) })
       if (p.project) pane.project = p.project
       if (sleeping.has(p.key)) update(pane.key, { state: 'parked' })
       keys.set(p.key, pane.key)
@@ -1455,7 +1476,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const from: string[] = []
     const make = (c: ClosedPane): Pane | null => {
       if (c.resume && panes.value.some((p) => p.agentSessionId === c.resume && (p.state === 'running' || p.state === 'starting'))) return null
-      const pane = isTerm(c) ? addPane(c.preset, c.cwd, c.resume, c.openedBy ? { openedBy: c.openedBy } : {}) : addView(viewOf(c), c.cwd)
+      const pane = isTerm(c) ? addPane(c.preset, c.cwd, c.resume, { account: sanitizeAccount(c.account), ...(c.openedBy ? { openedBy: c.openedBy } : {}) }) : addView(viewOf(c), c.cwd)
       if (c.project) pane.project = c.project
       map.set(c.key, pane.key)
       from.push(c.key)
@@ -1956,6 +1977,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     open,
     launch,
     pendingLaunch,
+    pendingAccount,
     openFromAgent,
     openSession,
     sessionLive,

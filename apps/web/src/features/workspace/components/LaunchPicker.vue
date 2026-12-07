@@ -1,29 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Asterisk, CircleAlert, FileText, Fish, Folder, FolderOpen, GitCompare, GitGraph, Globe, Hexagon, History, House, Pencil, Plus, SquareTerminal, Star, TrendingUp, X } from 'lucide-vue-next'
 import type { PtyPreset } from '@ccm/shared'
 import { desktop, hasDeepSeek, presetEnabled } from '../../../core/lib/desktop'
-import {
-  chooseFor,
-  EFFORTS,
-  isModelId,
-  isTemplateAgent,
-  launchOptionsOf,
-  loadDefaults,
-  loadTemplates,
-  newTemplateId,
-  NAME_MAX,
-  PERMISSIONS,
-  PROMPT_MAX,
-  rememberChoice,
-  saveDefaults,
-  saveTemplates,
-  templateArgsPreview,
-  TEMPLATE_MAX,
-  type LaunchTemplate,
-  type TemplateAgent,
-} from '../lib/launchTemplates'
+import { launchOptionsOf, rememberChoice, saveDefaults, templateArgsPreview, TEMPLATE_MAX } from '../lib/launchTemplates'
+import LaunchTemplateForm from './LaunchTemplateForm.vue'
+import { useLaunchTemplates } from '../lib/useLaunchTemplates'
+import LaunchAccountRow from './LaunchAccountRow.vue'
+import { accountProviderOf, launchAccountId } from '../lib/paneAccount'
+import { useAccountsStore } from '@features/accounts'
 import { devUrlLabel, lastDevUrl } from '@features/resources'
 import { now, relativeTime, shortPath } from '../../../core/lib/format'
 import { limitRisk } from '../../../core/lib/headerStatus'
@@ -43,6 +29,9 @@ const workspace = useWorkspaceStore()
 const favorites = useFavoritesStore()
 const terminals = useTerminalsStore()
 const extras = useExtrasStore()
+const accounts = useAccountsStore()
+const accountChoice = ref<string | null>(null)
+const accountProvider = computed(() => accountProviderOf(workspace.preset))
 const dsAttention = computed(() => {
   const s = deepseekStore()
   return s ? (s.blocker ?? (s.stale ? 'stale' : null)) : null
@@ -70,73 +59,8 @@ const agents = computed(() =>
   }),
 )
 
-const templates = ref<LaunchTemplate[]>(loadTemplates())
-const defaults = ref(loadDefaults())
-const templateId = ref<string | null>(null)
-const editing = ref<'new' | string | null>(null)
-const form = reactive({ name: '', model: '', permissionMode: '', effort: '', prompt: '' })
-const formAgent = ref<TemplateAgent>('claude')
-
-const templateAgent = computed<TemplateAgent | null>(() => (isTemplateAgent(workspace.preset) ? workspace.preset : null))
-const agentTemplates = computed(() => templates.value.filter((x) => x.agent === templateAgent.value))
-const activeTemplate = computed(() => agentTemplates.value.find((x) => x.id === templateId.value) ?? null)
-const formModelBad = computed(() => !!form.model.trim() && !isModelId(form.model.trim()))
-const formValid = computed(() => !!form.name.trim() && !formModelBad.value)
-
-function applyChoice(dir: string | undefined): void {
-  const c = chooseFor(dir, defaults.value, templates.value, workspace.preset, (p) => presetEnabled(p, hasDeepSeek))
-  workspace.preset = c.agent
-  templateId.value = c.template?.id ?? null
-}
-
-function openEditor(target: 'new' | LaunchTemplate): void {
-  const agent = templateAgent.value
-  if (!agent) return
-  formAgent.value = agent
-  if (target === 'new') {
-    Object.assign(form, { name: '', model: '', permissionMode: '', effort: '', prompt: '' })
-    editing.value = 'new'
-  } else {
-    Object.assign(form, { name: target.name, model: target.model ?? '', permissionMode: target.permissionMode ?? '', effort: target.effort ?? '', prompt: target.prompt ?? '' })
-    editing.value = target.id
-  }
-  void nextTick(() => root.value?.querySelector<HTMLElement>('[data-launch-tpl-name]')?.focus())
-}
-
-function saveEditor(): void {
-  if (!formValid.value || !editing.value) return
-  const id = editing.value === 'new' ? newTemplateId() : editing.value
-  const next: LaunchTemplate = {
-    id,
-    name: form.name.trim().slice(0, NAME_MAX),
-    agent: formAgent.value,
-    ...(form.model.trim() ? { model: form.model.trim() } : {}),
-    ...(form.permissionMode ? { permissionMode: form.permissionMode } : {}),
-    ...(form.effort ? { effort: form.effort } : {}),
-    ...(form.prompt.trim() ? { prompt: form.prompt.slice(0, PROMPT_MAX) } : {}),
-  }
-  const at = templates.value.findIndex((x) => x.id === id)
-  if (at >= 0) templates.value.splice(at, 1, next)
-  else if (templates.value.length < TEMPLATE_MAX) templates.value.push(next)
-  saveTemplates(templates.value)
-  templateId.value = id
-  editing.value = null
-}
-
-function deleteTemplate(): void {
-  const id = editing.value
-  if (!id || id === 'new') return
-  templates.value = templates.value.filter((x) => x.id !== id)
-  saveTemplates(templates.value)
-  if (templateId.value === id) templateId.value = null
-  defaults.value = Object.fromEntries(Object.entries(defaults.value).map(([k, v]) => [k, v.template === id ? { agent: v.agent } : v]))
-  saveDefaults(defaults.value)
-  editing.value = null
-}
-
-function pickTemplate(id: string | null): void {
-  templateId.value = templateId.value === id ? null : id
-}
+const preset = computed({ get: () => workspace.preset, set: (v: PtyPreset) => (workspace.preset = v) })
+const { defaults, templateId, editing, templateAgent, agentTemplates, activeTemplate, applyChoice, openEditor, saveEditor, deleteTemplate, pickTemplate } = useLaunchTemplates(preset, (p) => presetEnabled(p, hasDeepSeek))
 
 function launchDir(dir: string | undefined): void {
   const tpl = activeTemplate.value
@@ -144,6 +68,8 @@ function launchDir(dir: string | undefined): void {
     defaults.value = rememberChoice(defaults.value, dir, { agent: workspace.preset, template: tpl })
     saveDefaults(defaults.value)
   }
+  const provider = accountProvider.value
+  workspace.pendingAccount = provider ? { agent: workspace.preset, account: launchAccountId(accounts.groups[provider], accounts.limitsByHome[provider], accountChoice.value) } : null
   workspace.pendingLaunch = tpl ? { agent: tpl.agent, options: launchOptionsOf(tpl), prompt: tpl.prompt } : null
   emit('launch', dir)
 }
@@ -288,7 +214,7 @@ defineExpose({ focusFirst })
 
 <template>
   <div ref="root" class="flex min-h-0 flex-col gap-2" @keydown="onKey" @focusin="onFocusIn">
-    <div role="radiogroup" :aria-label="t('workspace.launch.agent')" class="grid gap-1.5" :style="{ gridTemplateColumns: `repeat(${agents.length}, minmax(0, 1fr))` }">
+    <div role="radiogroup" :aria-label="t('workspace.launch.agent')" class="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-1.5">
       <button
         v-for="a in agents"
         :key="a.value"
@@ -322,6 +248,8 @@ defineExpose({ focusFirst })
     <p v-if="soon" class="flex items-start gap-1.5 px-1 text-2xs text-warning" role="status" data-launch-limit-warn>
       <TrendingUp :size="12" class="mt-0.5 shrink-0" aria-hidden="true" />{{ t('limitsV80.launchWarn', soon) }}
     </p>
+
+    <LaunchAccountRow v-if="accountProvider" v-model="accountChoice" :provider="accountProvider" />
 
     <div v-if="templateAgent" class="flex flex-col gap-1.5 px-1" data-launch-templates>
       <div class="flex min-w-0 flex-wrap items-center gap-1" role="group" :aria-label="t('launchTpl.title')">
@@ -364,43 +292,15 @@ defineExpose({ focusFirst })
       <p v-if="activeTemplate && editing === null" class="truncate px-0.5 text-2xs text-ink-faint" data-launch-tpl-args>
         {{ templateArgsPreview(activeTemplate) }}<template v-if="activeTemplate.prompt">, {{ t('launchTpl.hasPrompt') }}</template>
       </p>
-      <form v-if="editing !== null" class="flex flex-col gap-1.5 rounded-card border border-line p-2" data-launch-tpl-form @submit.prevent="saveEditor" @keydown.enter.stop>
-        <label class="flex flex-col gap-0.5 text-2xs text-ink-faint">
-          {{ t('launchTpl.name') }}
-          <input v-model="form.name" data-launch-tpl-name type="text" :maxlength="NAME_MAX" class="ccm-field h-7 text-xs" />
-        </label>
-        <label class="flex flex-col gap-0.5 text-2xs text-ink-faint">
-          {{ t('launchTpl.model') }}
-          <input v-model="form.model" data-launch-tpl-model type="text" maxlength="64" :placeholder="t('launchTpl.modelHint')" class="ccm-field h-7 text-xs" :aria-invalid="formModelBad" />
-          <span v-if="formModelBad" class="text-warning" role="status">{{ t('launchTpl.modelBad') }}</span>
-        </label>
-        <div class="grid grid-cols-2 gap-1.5">
-          <label class="flex min-w-0 flex-col gap-0.5 text-2xs text-ink-faint">
-            {{ t(formAgent === 'codex' ? 'launchTpl.sandbox' : 'launchTpl.permission') }}
-            <select v-model="form.permissionMode" data-launch-tpl-permission class="ccm-field h-7 text-xs">
-              <option value="">{{ t('launchTpl.keep') }}</option>
-              <option v-for="p in PERMISSIONS[formAgent]" :key="p" :value="p">{{ p }}</option>
-            </select>
-          </label>
-          <label v-if="EFFORTS[formAgent].length" class="flex min-w-0 flex-col gap-0.5 text-2xs text-ink-faint">
-            {{ t('launchTpl.effort') }}
-            <select v-model="form.effort" data-launch-tpl-effort class="ccm-field h-7 text-xs">
-              <option value="">{{ t('launchTpl.keep') }}</option>
-              <option v-for="p in EFFORTS[formAgent]" :key="p" :value="p">{{ p }}</option>
-            </select>
-          </label>
-        </div>
-        <label class="flex flex-col gap-0.5 text-2xs text-ink-faint">
-          {{ t('launchTpl.prompt') }}
-          <textarea v-model="form.prompt" data-launch-tpl-prompt rows="2" :maxlength="PROMPT_MAX" class="ccm-field min-h-12 resize-none py-1 text-xs"></textarea>
-          <span>{{ t('launchTpl.promptNote') }}</span>
-        </label>
-        <div class="flex items-center gap-1.5">
-          <button type="submit" class="ccm-btn-primary h-7 text-xs" data-launch-tpl-save :disabled="!formValid">{{ t('launchTpl.save') }}</button>
-          <button type="button" class="ccm-btn-plain h-7 text-xs" @click="editing = null">{{ t('launchTpl.cancel') }}</button>
-          <button v-if="editing !== 'new'" type="button" class="ccm-btn-plain ml-auto h-7 text-xs text-danger" data-launch-tpl-delete @click="deleteTemplate">{{ t('launchTpl.delete') }}</button>
-        </div>
-      </form>
+      <LaunchTemplateForm
+        v-if="editing !== null && templateAgent"
+        :key="editing"
+        :agent="templateAgent"
+        :initial="editing === 'new' ? null : activeTemplate"
+        @save="saveEditor"
+        @cancel="editing = null"
+        @remove="deleteTemplate"
+      />
     </div>
 
     <div class="ccm-scroll -mx-1 max-h-[min(52vh,420px)] min-h-0 overflow-y-auto px-1">

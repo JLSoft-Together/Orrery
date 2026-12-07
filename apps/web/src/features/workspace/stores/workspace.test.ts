@@ -1617,3 +1617,53 @@ describe('workspace launch template', () => {
     expect(ws.launch('claude', 'C:/work/app', '0f8fad5b-d9cb-469f-a165-70867728950e')!.launch).toBeUndefined()
   })
 })
+
+describe('workspace pane account', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('a pane has no account by default and shells never get one', () => {
+    const ws = useWorkspaceStore()
+    expect(ws.launch('claude', 'C:/work/app')!.account).toBeUndefined()
+    expect(ws.launch('shell', 'C:/work/app')!.account).toBeUndefined()
+  })
+
+  it('the picker choice lands on the next claude / codex launch, once', () => {
+    const ws = useWorkspaceStore()
+    ws.pendingAccount = { agent: 'claude', account: 'acc2' }
+    expect(ws.launch('claude', 'C:/work/app')!.account).toBe('acc2')
+    expect(ws.pendingAccount).toBeNull()
+    expect(ws.launch('claude', 'C:/work/app')!.account).toBeUndefined()
+  })
+
+  it('ignores the choice for another agent, for shell and for resume', () => {
+    const ws = useWorkspaceStore()
+    ws.pendingAccount = { agent: 'claude', account: 'acc2' }
+    expect(ws.launch('codex', 'C:/work/app')!.account).toBeUndefined()
+    ws.pendingAccount = { agent: 'claude', account: 'acc2' }
+    expect(ws.launch('claude', 'C:/work/app', '0f8fad5b-d9cb-469f-a165-70867728950e')!.account).toBeUndefined()
+  })
+
+  it('is saved with the layout and cleaned on load', async () => {
+    const ws = useWorkspaceStore()
+    ws.pendingAccount = { agent: 'claude', account: 'acc2' }
+    const pane = ws.launch('claude', 'C:/work/app')!
+    ws.update(pane.key, { sessionId: 'host-a', state: 'running' })
+    await nextTick()
+    ws.persistNow()
+    expect(sessionStorage.getItem('ccm.workspace.panes')).toContain('"account":"acc2"')
+    setActivePinia(createPinia())
+    const again = useWorkspaceStore()
+    expect(again.panes.find((p) => p.sessionId === 'host-a')?.account).toBe('acc2')
+  })
+
+  it('an old saved layout without account still loads', () => {
+    sessionStorage.setItem('ccm.workspace.panes', JSON.stringify({ panes: [{ key: 'p1', preset: 'claude', cwd: 'C:/work/app', sessionId: 's1' }], tabs: [{ key: 't1', root: { pane: 'p1' }, focus: 'p1' }], active: 'p1' }))
+    const ws = useWorkspaceStore()
+    expect(ws.panes).toHaveLength(1)
+    expect(ws.panes[0]!.account).toBeUndefined()
+  })
+})

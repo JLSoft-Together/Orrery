@@ -78,8 +78,25 @@ describe('nearLimit', () => {
 
 describe('rowTags', () => {
   it('marks this machine, pane count, limit and relogin', () => {
-    expect(rowTags(acc('system', 'a'), 3, {})).toEqual({ system: true, relogin: false, panes: 3, limit: null })
-    expect(rowTags(acc('b1', 'b', false), 2, { b1: { usedPct: 5, resetsAt: null } })).toEqual({ system: false, relogin: true, panes: 2, limit: null })
+    expect(rowTags(acc('system', 'a'), 3, {})).toEqual({ system: true, relogin: false, panes: 3, limit: null, expiry: null })
+    expect(rowTags(acc('b1', 'b', false), 2, { b1: { usedPct: 5, resetsAt: null } })).toEqual({ system: false, relogin: true, panes: 2, limit: null, expiry: null })
     expect(rowTags(acc('b1', 'b'), -1, { b1: { usedPct: 5, resetsAt: null } }).limit).toEqual({ usedPct: 5, resetsAt: null })
+  })
+})
+
+describe('login expiry on rows', () => {
+  const NOW = 1_790_000_000_000
+  it('keeps loginExpiresAt only when parseable', () => {
+    const g = normalizeGroup({ pick: 'system', list: [{ id: 'system', loginExpiresAt: String(NOW) }, { id: 'b1', loginExpiresAt: 'x' }] })
+    expect(g.list[0]!.loginExpiresAt).toBe(NOW)
+    expect('loginExpiresAt' in g.list[1]!).toBe(false)
+  })
+
+  it('shows expiry only for signed-in accounts within 24h', () => {
+    const soon = { ...acc('system', 'a@x.io'), loginExpiresAt: NOW + 5 * 3_600_000 }
+    expect(rowTags(soon, 0, {}, NOW).expiry).toEqual({ unit: 'h', value: 5 })
+    expect(rowTags({ ...soon, loggedIn: false }, 0, {}, NOW).expiry).toBeNull()
+    expect(rowTags({ ...soon, loginExpiresAt: NOW - 1 }, 0, {}, NOW).expiry).toBeNull()
+    expect(rowTags(acc('system', 'a@x.io'), 0, {}, NOW).expiry).toBeNull()
   })
 })

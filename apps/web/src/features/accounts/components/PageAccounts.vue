@@ -8,6 +8,7 @@ import { useExtrasStore } from '../../../core/stores/extras'
 import { useUiStore } from '../../../core/stores/ui'
 import { AUTO_PICK, PROVIDERS, autoTarget, canAuto, rowTags, selectedId } from '../lib/accountView'
 import type { AccountProvider } from '../lib/bridge'
+import { useMinuteClock } from '../composables/useMinuteClock'
 import { useAccountsStore } from '../stores/accounts'
 import AccountMenu from './AccountMenu.vue'
 import AccountRow from './AccountRow.vue'
@@ -16,6 +17,7 @@ const { t } = useI18n()
 const store = useAccountsStore()
 const extras = useExtrasStore()
 const ui = useUiStore()
+const clock = useMinuteClock()
 
 const menu = ref<{ provider: AccountProvider; id: string; at: Rect; trigger: HTMLElement | null } | null>(null)
 const confirming = ref<{ provider: AccountProvider; id: string } | null>(null)
@@ -111,9 +113,10 @@ const failedText = (reason: string | null): string => (reason === 'listener' ? t
               v-for="a in store.groups[provider].list"
               :key="a.id"
               :email="a.email"
-              :tags="rowTags(a, store.paneCountByAccount[provider][a.id] ?? 0, store.limitsByHome[provider])"
+              :tags="rowTags(a, store.paneCountByAccount[provider][a.id] ?? 0, store.limitsByHome[provider], clock)"
               :selected="selectedId(store.groups[provider]) === a.id"
               @pick="store.pick(provider, a.id)"
+              @relogin="store.relogin(provider, a.id)"
               @menu="(at, trigger) => openMenu(provider, a.id, at, trigger)"
             />
           </div>

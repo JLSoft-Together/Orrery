@@ -3,8 +3,11 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, CircleCheck, Plus, Sparkles, TriangleAlert } from 'lucide-vue-next'
 import { AUTO_PICK, PROVIDERS, canAuto, chipLabel, limitPct, selectedId } from '../lib/accountView'
-import type { AccountProvider } from '../lib/bridge'
+import type { AccountInfo, AccountProvider } from '../lib/bridge'
+import { loginExpiry, type LoginExpiry } from '../lib/loginExpiry'
+import { useMinuteClock } from '../composables/useMinuteClock'
 import { useAccountsStore } from '../stores/accounts'
+import ExpiryChip from './ExpiryChip.vue'
 
 const { t } = useI18n()
 const store = useAccountsStore()
@@ -16,7 +19,9 @@ let trigger: HTMLElement | null = null
 
 onMounted(() => store.startWatching())
 
-const providerName = (p: AccountProvider): string => t(`accounts.group.${p}`)
+const clock = useMinuteClock()
+const expiryOf = (a: AccountInfo): LoginExpiry | null => (a.loggedIn ? loginExpiry(a.loginExpiresAt, clock.value) : null)
+const providerName =(p: AccountProvider): string => t(`accounts.group.${p}`)
 const labelOf = (p: AccountProvider): string => {
   const l = chipLabel(store.groups[p], store.limitsByHome[p])
   const email = l.email ?? t('accounts.footer.noEmail')
@@ -57,6 +62,11 @@ function toggle(p: AccountProvider, e: MouseEvent): void {
 function choose(p: AccountProvider, id: string): void {
   close(true)
   void store.pick(p, id)
+}
+
+function signAgain(p: AccountProvider, id: string): void {
+  close(true)
+  void store.relogin(p, id)
 }
 
 function addAccount(p: AccountProvider): void {
@@ -120,14 +130,21 @@ const item =
         <Check v-if="selectedId(store.groups[open]) === AUTO_PICK" :size="13" class="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
       </button>
       <div v-if="canAuto(store.groups[open])" class="mx-2 my-0.5 border-t border-line" role="separator" />
-      <button v-for="a in store.groups[open].list" :key="a.id" type="button" role="menuitemradio" :aria-checked="selectedId(store.groups[open]) === a.id" :class="item" :data-account-switch="a.id" @click="choose(open, a.id)">
+      <template v-for="a in store.groups[open].list" :key="a.id">
+      <button type="button" role="menuitemradio" :aria-checked="selectedId(store.groups[open]) === a.id" :class="item" :data-account-switch="a.id" @click="choose(open, a.id)">
         <TriangleAlert v-if="!a.loggedIn" :size="13" class="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
         <CircleCheck v-else :size="13" class="mt-0.5 shrink-0 text-success" aria-hidden="true" />
         <span class="min-w-0 flex-1 break-all">{{ a.email ?? t('accounts.thisMachine') }}</span>
         <span v-if="!a.loggedIn" class="mt-0.5 shrink-0 text-2xs font-medium text-warning">{{ t('accounts.relogin') }}</span>
+        <ExpiryChip v-else-if="expiryOf(a)" :expiry="expiryOf(a)!" />
         <span v-else-if="limitOf(open, a.homeKey)" class="mt-0.5 shrink-0 text-2xs text-ink-muted tabular-nums">{{ limitOf(open, a.homeKey) }}</span>
         <Check v-if="selectedId(store.groups[open]) === a.id" :size="13" class="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
       </button>
+      <button v-if="expiryOf(a)" type="button" role="menuitem" :class="item" :data-account-expiry-relogin="a.id" @click="signAgain(open, a.id)">
+        <span class="w-[13px] shrink-0" aria-hidden="true" />
+        <span class="min-w-0 flex-1 font-medium text-accent-ink">{{ t('accountsExpiry.signAgainFor', { email: a.email ?? t('accounts.thisMachine') }) }}</span>
+      </button>
+      </template>
       <div class="mx-2 my-0.5 border-t border-line" role="separator" />
       <button type="button" role="menuitem" :class="item" data-account-switch-add @click="addAccount(open)">
         <Plus :size="13" class="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />

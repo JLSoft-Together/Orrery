@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { Check, CircleCheck, Ellipsis, Sparkles, TriangleAlert } from 'lucide-vue-next'
 import type { Rect } from '../../../core/lib/menu'
 import { limitPct, type RowTags } from '../lib/accountView'
+import ExpiryChip from './ExpiryChip.vue'
 
 const props = defineProps<{
   email: string | null
@@ -12,7 +13,7 @@ const props = defineProps<{
   auto?: boolean
   autoEmail?: string | null
 }>()
-const emit = defineEmits<{ pick: []; menu: [at: Rect, trigger: HTMLElement | null] }>()
+const emit = defineEmits<{ pick: []; relogin: []; menu: [at: Rect, trigger: HTMLElement | null] }>()
 
 const { t } = useI18n()
 const more = ref<HTMLElement | null>(null)
@@ -66,14 +67,25 @@ function onMore(): void {
           {{ title }}
           <span v-if="auto" class="block text-2xs text-ink-muted break-normal">{{ autoEmail ? t('accounts.autoLabel', { email: autoEmail }) : t('accounts.autoHint') }}</span>
         </span>
-        <span v-if="tags" class="flex shrink-0 flex-wrap items-center gap-x-2 text-2xs text-ink-muted">
+        <span v-if="tags" class="flex min-w-0 flex-wrap items-center gap-x-2 text-2xs text-ink-muted">
           <span v-if="showSystemTag">{{ t('accounts.thisMachine') }}</span>
           <span v-if="tags.panes > 0" class="tabular-nums" data-account-panes>{{ t('accounts.panes', { n: tags.panes }, tags.panes) }}</span>
           <span v-if="limitText" class="tabular-nums" data-account-limit>{{ limitText }}</span>
+          <ExpiryChip v-if="tags.expiry" :expiry="tags.expiry" />
           <span v-if="tags.relogin" class="font-medium text-warning" :title="t('accounts.expired')" data-account-relogin>{{ t('accounts.relogin') }}</span>
         </span>
       </span>
       <span v-if="selected" class="sr-only">{{ t('accounts.selected') }}</span>
+    </button>
+    <button
+      v-if="tags?.expiry"
+      type="button"
+      class="ccm-btn shrink-0"
+      :aria-label="t('accountsExpiry.signAgainFor', { email: email ?? t('accounts.thisMachine') })"
+      data-account-expiry-relogin
+      @click="emit('relogin')"
+    >
+      {{ t('accountsExpiry.signAgain') }}
     </button>
     <button
       v-if="!auto"

@@ -63,6 +63,10 @@ accounts.systemNoRemove
 accounts.thisMachine
 accounts.title
 accounts.waiting
+accountsExpiry.inHours
+accountsExpiry.inMinutes
+accountsExpiry.signAgain
+accountsExpiry.signAgainFor
 activity.agent_cancelled
 activity.agent_completed
 activity.agent_failed

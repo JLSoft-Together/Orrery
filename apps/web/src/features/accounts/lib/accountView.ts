@@ -1,4 +1,5 @@
 import type { AccountGroup, AccountInfo, AccountProvider } from './bridge'
+import { loginExpiry, parseExpiresAt, type LoginExpiry } from './loginExpiry'
 
 export const SYSTEM_ID = 'system'
 export const AUTO_PICK = 'auto'
@@ -23,12 +24,14 @@ export function normalizeGroup(raw: unknown): AccountGroup {
     const a = item as Partial<AccountInfo>
     if (typeof a.id !== 'string' || !a.id || seen.has(a.id)) continue
     seen.add(a.id)
+    const expiresAt = parseExpiresAt(a.loginExpiresAt)
     list.push({
       id: a.id,
       email: typeof a.email === 'string' && a.email ? a.email : null,
       plan: typeof a.plan === 'string' && a.plan ? a.plan : null,
       loggedIn: a.loggedIn !== false,
       homeKey: typeof a.homeKey === 'string' && a.homeKey ? a.homeKey : a.id,
+      ...(expiresAt === null ? {} : { loginExpiresAt: expiresAt }),
     })
   }
   if (!seen.has(SYSTEM_ID)) list.unshift(emptyGroup().list[0]!)
@@ -88,10 +91,17 @@ export interface RowTags {
   relogin: boolean
   panes: number
   limit: AccountLimit | null
+  expiry: LoginExpiry | null
 }
 
-export function rowTags(a: AccountInfo, panes: number, limits: LimitsByHome): RowTags {
-  return { system: a.id === SYSTEM_ID, relogin: !a.loggedIn, panes: Math.max(0, panes | 0), limit: a.loggedIn ? (limits[a.homeKey] ?? null) : null }
+export function rowTags(a: AccountInfo, panes: number, limits: LimitsByHome, now = Date.now()): RowTags {
+  return {
+    system: a.id === SYSTEM_ID,
+    relogin: !a.loggedIn,
+    panes: Math.max(0, panes | 0),
+    limit: a.loggedIn ? (limits[a.homeKey] ?? null) : null,
+    expiry: a.loggedIn ? loginExpiry(a.loginExpiresAt, now) : null,
+  }
 }
 
 export function limitPct(l: AccountLimit): number {

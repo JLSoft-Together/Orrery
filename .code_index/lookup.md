@@ -35,7 +35,7 @@
 | Việc | Bắt đầu ở |
 |---|---|
 | State pane / tab / split | `apps/web/src/features/workspace/stores/workspace.ts::useWorkspaceStore` |
-| Terminal pane (xterm) | `apps/web/src/features/workspace/components/TermPane.vue`, `lib/ptyClient.ts` |
+| Terminal pane (xterm) | `apps/web/src/features/workspace/components/TermPane.vue`, `composables/term/usePtySession.ts`, `lib/ptyClient.ts` |
 | Footer chip, checklist cài đặt | `features/workspace/lib/footerChips.ts::planFooterChips`, `features/settings/lib/setupChecklist.ts` |
 | Header pane, tín hiệu tab | `features/workspace/lib/paneHeadActions.ts`, `lib/tabSignals.ts` |
 | Launcher, mẫu khởi chạy | `features/workspace/lib/launchTemplates.ts`, `components/LaunchPicker.vue` |

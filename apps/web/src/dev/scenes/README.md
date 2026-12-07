@@ -23,3 +23,7 @@ Thời gian bị đóng băng ở 2026-12-07T10:00:00Z. Email mẫu chỉ dùng 
 ## Scene v117 (WP-4)
 
 - `launch-picker-recent`: `LaunchPicker.vue` thật với 3 thư mục recent: dòng Last used có chip Enter, nút "..." luôn thấy (menu Open / Forget mở ở dòng 2), ô Name (chỉ Claude). Tự nạp `launcher-v117.ts` bằng `mergeLocaleMessage`.
+
+## Scene v118 (WP-0)
+
+- `workspace-12` (next), `workspace-12-classic`, `workspace-12-menu` (classic, menu + mở), `workspace-empty`: mount `WorkspaceView` thật, 12 pane parked (không mở PTY) từ `workspaceSeed.ts`. Đo mount: `node scripts/perf/workspace-mount.mjs [--scene=workspace-12-classic] [--runs=5]`. Ảnh light của bản classic hay lệch vài pixel góc pane (khử răng cưa), code gốc cũng vậy.

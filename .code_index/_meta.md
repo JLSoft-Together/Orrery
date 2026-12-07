@@ -1,7 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-11-23 WP-111z: `lookup.md` gọn còn ~7.3 KB, thêm việc Git / PR / worktree / chat, tray, dev server, lịch sử lệnh; `features.md` thêm các tính năng v111-v112.
-- 2026-11-23 v112c: `EmptyState.vue` (core/components) + nút việc tiếp theo ở Inbox trống, Board trống; i18n `v111empty`.
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ).
 
 - 2026-11-23 WP-112a: header pane agent còn 4 nút thường trực, tab 1 tín hiệu (`workspace/lib/paneHeadActions.ts`, `lib/tabSignals.ts`, `lib/browserHandoff.ts`, `components/TermPane.vue`, `WorkspaceView.vue`).
@@ -37,3 +35,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-02 v115: màn trống có minh hoạ (`core/components/illustrations/*`, `EmptyState` slot `art`); chip thanh bên hiện tool đang chạy (`next/lib/rowText.ts::chipHead`); xem trước file khi rê link terminal (`files/lib/hoverPreview.ts`, `workspace/components/FileHoverPreview.vue`).
 - v117-WP-4: LaunchPicker Last used + menu ... (LaunchRecentRow), ô tên (LaunchNameField, lib/sessionName, pendingName), Fork session (spawn `fork`/`name` -> presets.rs agent_command; lib/forkSession, store forkSession, composable useForkMenu; menu Board/rail/History).
 - 2026-12-07 v117-WP-10: N3 issue -> worktree + pane (github/issues.rs, IssueOpenDialog), N5 dọn worktree (preview/wt_sweep.rs, WorktreeSweepDialog).
+- 2026-12-08 v118-WP-0: tách WorkspaceView / TermPane (composables/view, composables/term, components/view, components/term, PaneControls); scene workspace-12*, perf/workspace-mount.mjs.

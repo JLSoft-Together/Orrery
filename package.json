@@ -14,6 +14,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "qa": "node scripts/qa-fast.mjs",
+    "shots": "node scripts/ui-shots.mjs",
     "shell:dev": "npm run build -w @ccm/web && node scripts/gen-desk-shim.mjs && cargo run -j 4 --manifest-path apps/shell/Cargo.toml",
     "dist": "node scripts/dist.mjs",
     "dist:win": "node scripts/dist-tauri.mjs --win",

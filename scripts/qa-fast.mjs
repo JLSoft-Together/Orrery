@@ -14,6 +14,7 @@ const HELP = `node scripts/qa-fast.mjs [options]
   --e2e=a,b         chạy thêm các E2E này (tên file trong apps/shell/e2e, bỏ .cjs)
   --no-e2e          bỏ E2E
   --no-cargo        bỏ cargo test
+  --shots           chụp scene UI liên quan file đổi (scripts/ui-shots.mjs --changed --tag qa)
   --all-e2e-map     in bảng map file → E2E rồi thoát
   --jobs=<n>        số E2E chạy song song (mặc định 3)
   --dry             chỉ in kế hoạch`
@@ -177,6 +178,8 @@ if (e2e.size && !buildFailed) {
   })
   await pool(tasks, jobs)
 } else if (e2e.size) console.log('bỏ E2E: build lỗi')
+
+if (flag('shots') && webChanged) await run('ui-shots', process.execPath, ['scripts/ui-shots.mjs', '--changed', '--tag', 'qa', ...(base ? ['--base=' + base] : [])])
 
 const fails = results.filter((r) => !r.ok)
 for (const r of fails) {

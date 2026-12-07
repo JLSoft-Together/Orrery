@@ -80,3 +80,6 @@ apps/shell/resources/apk/*.apk
 apps/shell/resources/apk/version.txt
 /apps/desktop/
 /.vitest/
+
+# ui-shots diff images
+docs/qa/*/shots/*--diff.png

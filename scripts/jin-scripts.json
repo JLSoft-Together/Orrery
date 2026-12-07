@@ -57,6 +57,20 @@
       ],
       "created": "2026-11-22",
       "estSaveTokens": 6000
+    },
+    {
+      "name": "ui-shots",
+      "file": "scripts/ui-shots.mjs",
+      "run": "node scripts/ui-shots.mjs --tag adhoc",
+      "desc": "Chụp UI web theo scene bằng dữ liệu giả (Vite dev tự mở, Playwright, không cần core Rust / shell): mỗi scene x theme x width ra PNG, đo cuộn ngang + lỗi console, so với docs/qa/baseline, sinh docs/qa/<tag>/index.html + contact.png; output ≤ 20 dòng, exit 1 khi OVERFLOW / CONSOLE / ERROR",
+      "when": "Sau khi sửa UI Vue (accounts, quota bar, footer...) để nhìn kết quả thật; thêm scene mới trong apps/web/src/dev/scenes/",
+      "flags": "--scene a,b · --changed · --tag <t> · --update-baseline · --themes dark,light · --widths 1280,375 · --jobs <n> · --url <u> · --keep-server",
+      "covers": [
+        "mở app shell chụp màn hình thủ công",
+        "npm run dev + chụp tay"
+      ],
+      "created": "2026-12-07",
+      "estSaveTokens": 8000
     }
   ]
 }

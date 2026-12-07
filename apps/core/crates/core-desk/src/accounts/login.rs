@@ -145,16 +145,17 @@ fn norm_email(s: &str) -> String {
 }
 
 fn upsert(store: &Store, provider: Provider, id: &str, email: &str, plan: Option<&str>, now_ms: f64) -> std::io::Result<()> {
-    let mut a = store.load().accounts;
-    let g = a.group_mut(provider);
-    match g.list.iter_mut().find(|e| e.id == id) {
-        Some(e) => {
-            e.email = email.to_string();
-            e.plan = plan.map(str::to_string);
+    store.update(|a| {
+        let g = a.group_mut(provider);
+        match g.list.iter_mut().find(|e| e.id == id) {
+            Some(e) => {
+                e.email = email.to_string();
+                e.plan = plan.map(str::to_string);
+            }
+            None => g.list.push(Entry { id: id.to_string(), email: email.to_string(), added_at: now_ms, plan: plan.map(str::to_string), extra: Map::new() }),
         }
-        None => g.list.push(Entry { id: id.to_string(), email: email.to_string(), added_at: now_ms, plan: plan.map(str::to_string), extra: Map::new() }),
-    }
-    store.save(&a)
+        ((), true)
+    })
 }
 
 fn duplicate_of(deps: &Deps, provider: Provider, id: &str, email: &str) -> bool {
@@ -258,6 +259,24 @@ impl Login {
         let job_id = id.clone();
         std::thread::spawn(move || me.run_job(provider, &job_id, &home, &account_dir, fresh, child, &out, &cancel));
         Ok(id)
+    }
+
+    pub fn shutdown(&self, wait: Duration) -> bool {
+        let Ok(jobs) = self.jobs.lock() else { return false };
+        for j in jobs.values() {
+            j.cancel.store(true, Ordering::SeqCst);
+        }
+        drop(jobs);
+        let started = Instant::now();
+        loop {
+            if self.jobs.lock().map(|j| j.is_empty()).unwrap_or(true) {
+                return true;
+            }
+            if started.elapsed() >= wait {
+                return false;
+            }
+            std::thread::sleep(SLICE);
+        }
     }
 
     pub fn cancel(&self, provider: Provider, id: &str) -> bool {

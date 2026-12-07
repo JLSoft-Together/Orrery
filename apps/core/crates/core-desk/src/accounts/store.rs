@@ -1,6 +1,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use serde_json::{json, Map, Value};
 
@@ -12,6 +13,8 @@ pub const BROKEN_SUFFIX: &str = ".broken";
 pub const ID_LEN: usize = 8;
 pub const PICK_AUTO: &str = "auto";
 pub const PICK_SYSTEM: &str = "system";
+
+static STORE_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
@@ -213,63 +216,72 @@ impl Store {
         write_atomic(&path, &format!("{line}\n"))
     }
 
-    pub fn add_entry(&self, p: Provider, email: &str, plan: Option<&str>, now_ms: f64) -> io::Result<Entry> {
+    pub fn update<R>(&self, f: impl FnOnce(&mut Accounts) -> (R, bool)) -> io::Result<R> {
+        let _guard = STORE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
         let mut a = self.load().accounts;
-        let g = a.group_mut(p);
-        let mut id = new_id();
-        while g.has(&id) {
-            id = new_id();
+        let (out, changed) = f(&mut a);
+        if changed {
+            self.save(&a)?;
         }
-        let e = Entry { id, email: email.to_string(), added_at: now_ms, plan: plan.map(str::to_string), extra: Map::new() };
-        g.list.push(e.clone());
-        self.save(&a)?;
-        Ok(e)
+        Ok(out)
+    }
+
+    pub fn add_entry(&self, p: Provider, email: &str, plan: Option<&str>, now_ms: f64) -> io::Result<Entry> {
+        self.update(|a| {
+            let g = a.group_mut(p);
+            let mut id = new_id();
+            while g.has(&id) {
+                id = new_id();
+            }
+            let e = Entry { id, email: email.to_string(), added_at: now_ms, plan: plan.map(str::to_string), extra: Map::new() };
+            g.list.push(e.clone());
+            (e, true)
+        })
     }
 
     pub fn remove_entry(&self, p: Provider, id: &str) -> io::Result<bool> {
-        let mut a = self.load().accounts;
-        let g = a.group_mut(p);
-        let before = g.list.len();
-        g.list.retain(|e| e.id != id);
-        if g.list.len() == before {
-            return Ok(false);
-        }
-        if g.pick == id {
-            g.pick = PICK_SYSTEM.into();
-        }
-        if g.last_picked == id {
-            g.last_picked = PICK_SYSTEM.into();
-        }
-        self.save(&a)?;
-        Ok(true)
+        self.update(|a| {
+            let g = a.group_mut(p);
+            let before = g.list.len();
+            g.list.retain(|e| e.id != id);
+            if g.list.len() == before {
+                return (false, false);
+            }
+            if g.pick == id {
+                g.pick = PICK_SYSTEM.into();
+            }
+            if g.last_picked == id {
+                g.last_picked = PICK_SYSTEM.into();
+            }
+            (true, true)
+        })
     }
 
     pub fn set_pick(&self, p: Provider, pick: &str) -> io::Result<bool> {
-        let mut a = self.load().accounts;
-        let g = a.group_mut(p);
-        let ok = pick == PICK_AUTO || pick == PICK_SYSTEM || g.has(pick);
-        if !ok {
-            return Ok(false);
-        }
-        g.pick = pick.to_string();
-        if pick != PICK_AUTO {
-            g.last_picked = pick.to_string();
-        }
-        self.save(&a)?;
-        Ok(true)
+        self.update(|a| {
+            let g = a.group_mut(p);
+            if !(pick == PICK_AUTO || pick == PICK_SYSTEM || g.has(pick)) {
+                return (false, false);
+            }
+            g.pick = pick.to_string();
+            if pick != PICK_AUTO {
+                g.last_picked = pick.to_string();
+            }
+            (true, true)
+        })
     }
 
     pub fn set_last_picked(&self, p: Provider, id: &str) -> io::Result<bool> {
-        let mut a = self.load().accounts;
-        let g = a.group_mut(p);
-        if id != PICK_SYSTEM && !g.has(id) {
-            return Ok(false);
-        }
-        if g.last_picked == id {
-            return Ok(true);
-        }
-        g.last_picked = id.to_string();
-        self.save(&a)?;
-        Ok(true)
+        self.update(|a| {
+            let g = a.group_mut(p);
+            if id != PICK_SYSTEM && !g.has(id) {
+                return (false, false);
+            }
+            if g.last_picked == id {
+                return (true, false);
+            }
+            g.last_picked = id.to_string();
+            (true, true)
+        })
     }
 }

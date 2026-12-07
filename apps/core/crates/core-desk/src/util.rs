@@ -90,18 +90,45 @@ pub fn uuid() -> String {
     format!("{}-{}-{}-{}-{}", &h[..8], &h[8..12], &h[12..16], &h[16..20], &h[20..])
 }
 
-pub fn write_atomic(file: &Path, text: &str) -> std::io::Result<()> {
+static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+pub fn unique_tmp(file: &Path) -> PathBuf {
+    let mut r = [0u8; 4];
+    let _ = getrandom::fill(&mut r);
+    let seq = TMP_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let mut tmp = file.as_os_str().to_owned();
+    tmp.push(format!(".{}.{seq}.{:08x}.tmp", std::process::id(), u32::from_le_bytes(r)));
+    PathBuf::from(tmp)
+}
+
+pub fn write_atomic_if(file: &Path, bytes: &[u8], ready: impl FnOnce() -> bool) -> std::io::Result<bool> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let mut tmp = file.as_os_str().to_owned();
-    tmp.push(format!(".{}.tmp", std::process::id()));
-    let tmp = PathBuf::from(tmp);
-    let mut out = std::fs::File::create(&tmp)?;
-    out.write_all(text.as_bytes())?;
-    out.sync_all()?;
-    drop(out);
-    std::fs::rename(&tmp, file)
+    let tmp = unique_tmp(file);
+    let res = (|| -> std::io::Result<bool> {
+        let mut out = std::fs::File::create(&tmp)?;
+        out.write_all(bytes)?;
+        out.sync_all()?;
+        drop(out);
+        #[cfg(unix)]
+        if let Ok(meta) = std::fs::metadata(file) {
+            std::fs::set_permissions(&tmp, meta.permissions())?;
+        }
+        if !ready() {
+            return Ok(false);
+        }
+        std::fs::rename(&tmp, file)?;
+        Ok(true)
+    })();
+    if !matches!(res, Ok(true)) {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    res
+}
+
+pub fn write_atomic(file: &Path, text: &str) -> std::io::Result<()> {
+    write_atomic_if(file, text.as_bytes(), || true).map(|_| ())
 }
 
 pub fn resolve(p: &str) -> PathBuf {
@@ -205,6 +232,42 @@ mod tests {
         let u = uuid();
         assert_eq!(u.len(), 36);
         assert_eq!(&u[14..15], "4");
+    }
+
+    #[test]
+    fn atomic_writes_use_a_fresh_tmp_each_time_and_never_publish_a_torn_file() {
+        let dir = std::env::temp_dir().join(format!("core-desk-util-atomic-{}", uuid()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("settings.json");
+        let (a, b) = (unique_tmp(&file), unique_tmp(&file));
+        assert_ne!(a, b);
+        assert_eq!(a.parent(), file.parent());
+        let bodies: Vec<String> = (0..8u8).map(|i| format!("{{\"k\":\"{}\"}}", char::from(b'a' + i).to_string().repeat(256 * 1024))).collect();
+        let all = &bodies;
+        std::thread::scope(|s| {
+            for (i, body) in all.iter().enumerate() {
+                let file = file.clone();
+                s.spawn(move || {
+                    for _ in 0..12 {
+                        if i % 2 == 0 {
+                            let _ = write_atomic(&file, body);
+                        } else {
+                            let _ = crate::claude::write_atomic(&file, body, false);
+                        }
+                        if let Ok(t) = std::fs::read_to_string(&file) {
+                            assert!(all.contains(&t), "torn file, {} bytes", t.len());
+                        }
+                    }
+                });
+            }
+        });
+        assert!(bodies.contains(&std::fs::read_to_string(&file).unwrap()));
+        let left: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(Result::ok).map(|e| e.file_name()).filter(|n| n != "settings.json").collect();
+        assert!(left.is_empty(), "{left:?}");
+        assert!(!write_atomic_if(&file, b"{}", || false).unwrap());
+        assert!(bodies.contains(&std::fs::read_to_string(&file).unwrap()));
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

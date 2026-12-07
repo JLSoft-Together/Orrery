@@ -1,29 +1,9 @@
 use std::path::Path;
 
-const CLAUDE_AUTH_VARS: [&str; 4] = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AWS_BEARER_TOKEN_BEDROCK"];
-const CODEX_AUTH_VARS: [&str; 2] = ["OPENAI_API_KEY", "CODEX_API_KEY"];
-const HEADERS_VAR: &str = "ANTHROPIC_CUSTOM_HEADERS";
-const AUTH_HEADER_MARKS: [&str; 3] = ["authorization", "x-api-key", "bearer"];
+use core_desk::accounts::{env as auth_env, Provider};
 
 pub fn account_home_var(preset: &str) -> Option<&'static str> {
-    match preset {
-        "claude" => Some("CLAUDE_CONFIG_DIR"),
-        "codex" => Some("CODEX_HOME"),
-        _ => None,
-    }
-}
-
-fn is_auth_var(preset: &str, key: &str, value: &str) -> bool {
-    let list: &[&str] = match preset {
-        "claude" => &CLAUDE_AUTH_VARS,
-        "codex" => &CODEX_AUTH_VARS,
-        _ => return false,
-    };
-    if list.iter().any(|v| key.eq_ignore_ascii_case(v)) {
-        return true;
-    }
-    let lower = value.to_ascii_lowercase();
-    preset == "claude" && key.eq_ignore_ascii_case(HEADERS_VAR) && AUTH_HEADER_MARKS.iter().any(|m| lower.contains(m))
+    Provider::parse(preset).map(Provider::env_var)
 }
 
 pub fn with_account_home(preset: &str, vars: Vec<(String, String)>, home: &Path) -> Vec<(String, String)> {
@@ -34,7 +14,10 @@ pub fn with_account_home(preset: &str, vars: Vec<(String, String)>, home: &Path)
 }
 
 pub fn drop_auth_env(preset: &str, vars: Vec<(String, String)>) -> Vec<(String, String)> {
-    vars.into_iter().filter(|(k, v)| !is_auth_var(preset, k, v)).collect()
+    match Provider::parse(preset) {
+        Some(p) => auth_env::drop_auth(p, vars),
+        None => vars,
+    }
 }
 
 #[cfg(test)]
@@ -50,6 +33,7 @@ mod tests {
             ("anthropic_api_key", "sk"),
             ("ANTHROPIC_AUTH_TOKEN", "t"),
             ("CLAUDE_CODE_OAUTH_TOKEN", "o"),
+            ("CLAUDE_CODE_OAUTH_REFRESH_TOKEN", "r"),
             ("AWS_BEARER_TOKEN_BEDROCK", "b"),
             ("ANTHROPIC_CUSTOM_HEADERS", "X-Trace: 1"),
             ("OPENAI_API_KEY", "oa"),
@@ -57,7 +41,7 @@ mod tests {
             ("ANTHROPIC_BASE_URL", "http://x"),
         ]);
         assert_eq!(keys(drop_auth_env("claude", input.clone())), ["PATH", "ANTHROPIC_CUSTOM_HEADERS", "OPENAI_API_KEY", "CODEX_API_KEY", "ANTHROPIC_BASE_URL"]);
-        assert_eq!(keys(drop_auth_env("codex", input.clone())), ["PATH", "anthropic_api_key", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AWS_BEARER_TOKEN_BEDROCK", "ANTHROPIC_CUSTOM_HEADERS", "ANTHROPIC_BASE_URL"]);
+        assert_eq!(keys(drop_auth_env("codex", input.clone())), ["PATH", "anthropic_api_key", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_OAUTH_REFRESH_TOKEN", "AWS_BEARER_TOKEN_BEDROCK", "ANTHROPIC_CUSTOM_HEADERS", "ANTHROPIC_BASE_URL"]);
         assert_eq!(drop_auth_env("shell", input.clone()), input);
         for bad in ["Authorization: Bearer x", "X-API-Key: k", "foo: BEARER y"] {
             assert!(drop_auth_env("claude", vars(&[("ANTHROPIC_CUSTOM_HEADERS", bad)])).is_empty(), "{bad}");

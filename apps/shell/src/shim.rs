@@ -1,5 +1,7 @@
 use std::path::{Path, PathBuf};
 
+use core_desk::accounts::env::{auth_vars, AUTH_HEADER_MARKS, HEADERS_VAR};
+use core_desk::accounts::Provider;
 use serde_json::{Map, Value};
 
 const AGENTS: [&str; 2] = ["claude", "codex"];
@@ -38,14 +40,16 @@ fn home_var(agent: &str) -> (&'static str, &'static str) {
 fn posix_account(agent: &str) -> Vec<String> {
     let (var, injected) = home_var(agent);
     let file = format!("\"$ORRERY_ACCOUNTS_DIR/{agent}.active\"");
-    vec![
+    let mut v = vec![
         "acc=".to_owned(),
         format!("if [ -n \"${{ORRERY_ACCOUNTS_DIR-}}\" ] && [ -f {file} ]; then IFS= read -r acc < {file} || :; fi"),
         "acc=${acc%\"$(printf '\\r')\"}".to_owned(),
         format!("if [ -n \"$acc\" ] && [ -d \"$acc\" ] && {{ [ -z \"${{{var}-}}\" ] || [ \"${{{var}-}}\" = \"${{{injected}-}}\" ]; }}; then"),
         format!("  {var}=$acc; export {var}; {injected}=$acc; export {injected}"),
-        "fi".to_owned(),
-    ]
+    ];
+    v.extend(posix_drop_auth(agent));
+    v.push("fi".to_owned());
+    v
 }
 
 fn posix_shim(agent: &str) -> String {
@@ -95,7 +99,7 @@ fn windows_head(agent: &str) -> Vec<String> {
 fn windows_account(agent: &str) -> Vec<String> {
     let (var, injected) = home_var(agent);
     let file = format!("\"%ORRERY_ACCOUNTS_DIR%\\{agent}.active\"");
-    vec![
+    let mut v = vec![
         "set \"__orr_acc=\"".to_owned(),
         "if not defined ORRERY_ACCOUNTS_DIR goto acc_done".to_owned(),
         format!("if not exist {file} goto acc_done"),
@@ -107,8 +111,34 @@ fn windows_account(agent: &str) -> Vec<String> {
         ":acc_set".to_owned(),
         format!("set \"{var}=%__orr_acc%\""),
         format!("set \"{injected}=%__orr_acc%\""),
-        ":acc_done".to_owned(),
-    ]
+    ];
+    v.extend(windows_drop_auth(agent));
+    v.push(":acc_done".to_owned());
+    v
+}
+
+fn agent_auth_vars(agent: &str) -> &'static [&'static str] {
+    Provider::parse(agent).map_or(&[], auth_vars)
+}
+
+fn posix_drop_auth(agent: &str) -> Vec<String> {
+    let mut v = vec![format!("  unset {}", agent_auth_vars(agent).join(" "))];
+    if agent == "claude" {
+        let marks: Vec<String> = AUTH_HEADER_MARKS.iter().map(|m| format!("*{m}*")).collect();
+        v.push(format!("  case $(printf '%s' \"${{{HEADERS_VAR}-}}\" | tr '[:upper:]' '[:lower:]') in {}) unset {HEADERS_VAR} ;; esac", marks.join("|")));
+    }
+    v
+}
+
+fn windows_drop_auth(agent: &str) -> Vec<String> {
+    let mut v: Vec<String> = agent_auth_vars(agent).iter().map(|k| format!("set \"{k}=\"")).collect();
+    if agent == "claude" {
+        v.extend([format!("if not defined {HEADERS_VAR} goto acc_done"), "set \"__orr_drop=\"".to_owned(), "setlocal EnableDelayedExpansion".to_owned(), format!("set \"__orr_h=!{HEADERS_VAR}!\"")]);
+        v.extend(AUTH_HEADER_MARKS.iter().map(|m| format!("set \"__orr_h=!__orr_h:{m}=!\"")));
+        v.push(format!("if not \"!__orr_h!\"==\"!{HEADERS_VAR}!\" set \"__orr_drop=1\""));
+        v.extend(["endlocal & set \"__orr_drop=%__orr_drop%\"".to_owned(), format!("if defined __orr_drop set \"{HEADERS_VAR}=\""), "set \"__orr_drop=\"".to_owned()]);
+    }
+    v
 }
 
 fn windows_shim(agent: &str) -> String {

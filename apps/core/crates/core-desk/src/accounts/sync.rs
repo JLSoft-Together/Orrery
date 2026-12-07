@@ -15,7 +15,7 @@ mod sync_tests;
 mod sync_toml;
 
 use sync_json::JsonDoc;
-use sync_merge::{first_sync, merge, Op, Plan, Snapshot};
+use sync_merge::{first_sync, guard_mass_delete, merge, Op, Plan, Snapshot};
 use sync_toml::TomlDoc;
 
 pub const CLAUDE_JSON_EXCLUDE_KEYS: &[&str] = &[
@@ -36,6 +36,14 @@ pub const CLAUDE_JSON_EXCLUDE_KEYS: &[&str] = &[
 pub const CLAUDE_JSON_EXCLUDE_PATTERN: &str = r"(?i)cache|statsig|growthbook|subscription|eligib|grove|overage|passes|clientdata|modelaccess|orgmodeldefault|additionalmodel|autocompactwindows";
 pub const CLAUDE_JSON_NESTED: &[&str] = &["projects", "mcpServers"];
 pub const CODEX_TOML_NESTED: &[&str] = &["projects"];
+pub const CLAUDE_SETTINGS_EXCLUDE_KEYS: &[&str] = &["apiKeyHelper"];
+pub const CLAUDE_SETTINGS_NESTED: &[&str] = &["env"];
+
+pub type SubExcluded = fn(&str, &str, &serde_json::Value) -> bool;
+
+fn settings_env_secret(key: &str, sub: &str, value: &serde_json::Value) -> bool {
+    key == "env" && super::env::is_auth_var(super::Provider::Claude, sub, value.as_str().unwrap_or(""))
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SyncKind {
@@ -48,6 +56,7 @@ pub struct SyncRules {
     pub exclude_keys: Vec<String>,
     pub exclude_patterns: Vec<Regex>,
     pub nested_maps: Vec<String>,
+    pub sub_excluded: Option<SubExcluded>,
 }
 
 fn owned(list: &[&str]) -> Vec<String> {
@@ -62,6 +71,16 @@ impl SyncRules {
                 .into_iter()
                 .collect(),
             nested_maps: owned(CLAUDE_JSON_NESTED),
+            sub_excluded: None,
+        }
+    }
+
+    pub fn claude_settings() -> Self {
+        SyncRules {
+            exclude_keys: owned(CLAUDE_SETTINGS_EXCLUDE_KEYS),
+            nested_maps: owned(CLAUDE_SETTINGS_NESTED),
+            sub_excluded: Some(settings_env_secret),
+            ..SyncRules::default()
         }
     }
 
@@ -80,6 +99,10 @@ impl SyncRules {
     pub fn is_nested(&self, key: &str) -> bool {
         self.nested_maps.iter().any(|k| k == key)
     }
+
+    pub fn is_sub_excluded(&self, key: &str, sub: &str, value: &serde_json::Value) -> bool {
+        self.sub_excluded.is_some_and(|f| f(key, sub, value))
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -89,6 +112,7 @@ pub struct SyncOutcome {
     pub wrote_base: bool,
     pub base_reset: bool,
     pub conflicts: Vec<String>,
+    pub guarded: Vec<String>,
     pub skipped_reason: Option<String>,
 }
 
@@ -108,7 +132,7 @@ pub(crate) trait SyncDoc: Clone + Sized {
         false
     }
     fn snapshot(&self, rules: &SyncRules) -> Snapshot;
-    fn apply(&mut self, ops: &[Op], src: &Self);
+    fn apply(&mut self, ops: &[Op], src: &Self, rules: &SyncRules);
     fn strip_excluded(&mut self, rules: &SyncRules);
     fn render(&self, indent: &str) -> String;
 }
@@ -160,29 +184,38 @@ impl Format {
     }
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Stat {
+    mtime: Option<SystemTime>,
+    len: Option<u64>,
+}
+
+fn stat_of(path: &Path) -> Stat {
+    match std::fs::metadata(path) {
+        Ok(m) => Stat { mtime: m.modified().ok(), len: Some(m.len()) },
+        Err(_) => Stat::default(),
+    }
+}
+
 struct SideFile {
     text: Option<String>,
-    mtime: Option<SystemTime>,
+    stat: Stat,
     format: Format,
 }
 
-fn mtime_of(path: &Path) -> Option<SystemTime> {
-    std::fs::metadata(path).and_then(|m| m.modified()).ok()
-}
-
 fn read_side(path: &Path) -> io::Result<Result<SideFile, ()>> {
+    let stat = stat_of(path);
     let bytes = match std::fs::read(path) {
         Ok(b) => b,
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
             return Ok(Ok(SideFile {
                 text: None,
-                mtime: None,
+                stat: Stat::default(),
                 format: Format::default(),
             }))
         }
         Err(e) => return Err(e),
     };
-    let mtime = mtime_of(path);
     let Ok(raw) = String::from_utf8(bytes) else {
         return Ok(Err(()));
     };
@@ -197,7 +230,7 @@ fn read_side(path: &Path) -> io::Result<Result<SideFile, ()>> {
     let text = (!text.trim().is_empty()).then_some(text);
     Ok(Ok(SideFile {
         text,
-        mtime,
+        stat,
         format,
     }))
 }
@@ -292,16 +325,21 @@ fn run<T: SyncDoc>(
     let h_src = h_doc.clone().unwrap_or_else(fallback);
     let (ds, hs) = (d_src.snapshot(rules), h_src.snapshot(rules));
     let plan: Plan = match &base_doc {
-        Some(b) => merge(&b.snapshot(rules), &ds, &hs, d.mtime >= h.mtime),
+        Some(b) => {
+            let bs = b.snapshot(rules);
+            let mut plan = merge(&bs, &ds, &hs, d.stat.mtime >= h.stat.mtime);
+            out.guarded = guard_mass_delete(&mut plan, &bs, &ds, &hs);
+            plan
+        }
         None if d_doc.is_some() => first_sync(&ds, &hs),
         None => first_sync(&hs, &ds).swapped(),
     };
     out.conflicts = plan.conflicts.clone();
 
     let mut new_d = d_src.clone();
-    new_d.apply(&plan.to_d, &h_src);
+    new_d.apply(&plan.to_d, &h_src, rules);
     let mut new_h = h_src.clone();
-    new_h.apply(&plan.to_h, &d_src);
+    new_h.apply(&plan.to_h, &d_src, rules);
     let write_d = !plan.to_d.is_empty();
     let write_h = !plan.to_h.is_empty();
 
@@ -325,25 +363,43 @@ fn run<T: SyncDoc>(
     base_new.strip_excluded(rules);
     let base_text = base_new.render("  ");
 
-    before_write();
-    if mtime_of(p.d) != d.mtime || mtime_of(p.h) != h.mtime {
-        return Ok(SyncOutcome::skipped("changed_during_sync"));
-    }
-    for (go, path, text, side) in [(write_d, p.d, &d_text, "d"), (write_h, p.h, &h_text, "h")] {
+    let mut expect = [d.stat.clone(), h.stat.clone()];
+    let mut hook = Some(before_write);
+    let mut still = |expect: &[Stat; 2]| {
+        if let Some(f) = hook.take() {
+            f();
+        }
+        stat_of(p.d) == expect[0] && stat_of(p.h) == expect[1]
+    };
+    for (go, idx, path, text) in [(write_d, 0, p.d, &d_text), (write_h, 1, p.h, &h_text)] {
         if !go {
             continue;
         }
-        if !write_verified::<T>(path, text) {
-            out.skipped_reason = Some(format!("write_failed:{side}"));
-            return Ok(out);
+        match write_verified::<T>(path, text, || still(&expect)) {
+            Wrote::Yes => {}
+            Wrote::Changed if !out.wrote_d => return Ok(SyncOutcome::skipped(CHANGED)),
+            Wrote::Changed => {
+                out.skipped_reason = Some(CHANGED.into());
+                return Ok(out);
+            }
+            Wrote::Failed => {
+                out.skipped_reason = Some(format!("write_failed:{}", if idx == 0 { "d" } else { "h" }));
+                return Ok(out);
+            }
         }
-        match side {
-            "d" => out.wrote_d = true,
-            _ => out.wrote_h = true,
+        expect[idx] = stat_of(path);
+        if idx == 0 {
+            out.wrote_d = true;
+        } else {
+            out.wrote_h = true;
         }
     }
+    if !still(&expect) {
+        out.skipped_reason = Some(CHANGED.into());
+        return Ok(out);
+    }
     if base_raw.as_deref() != Some(base_text.as_bytes()) {
-        if !write_verified::<T>(p.base, &base_text) {
+        if !matches!(write_verified::<T>(p.base, &base_text, || true), Wrote::Yes) {
             out.skipped_reason = Some("write_failed:base".into());
             return Ok(out);
         }
@@ -352,11 +408,26 @@ fn run<T: SyncDoc>(
     Ok(out)
 }
 
-fn write_verified<T: SyncDoc>(path: &Path, text: &str) -> bool {
-    if !crate::claude::write_atomic(path, text, false) {
-        return false;
+const CHANGED: &str = "changed_during_sync";
+
+enum Wrote {
+    Yes,
+    Changed,
+    Failed,
+}
+
+fn write_verified<T: SyncDoc>(path: &Path, text: &str, ready: impl FnOnce() -> bool) -> Wrote {
+    match crate::util::write_atomic_if(path, text.as_bytes(), ready) {
+        Ok(true) => {}
+        Ok(false) => return Wrote::Changed,
+        Err(_) => return Wrote::Failed,
     }
-    std::fs::read_to_string(path)
+    let ok = std::fs::read_to_string(path)
         .ok()
-        .is_some_and(|t| T::parse(t.trim_start_matches('\u{feff}')).is_ok())
+        .is_some_and(|t| T::parse(t.trim_start_matches('\u{feff}')).is_ok());
+    if ok {
+        Wrote::Yes
+    } else {
+        Wrote::Failed
+    }
 }

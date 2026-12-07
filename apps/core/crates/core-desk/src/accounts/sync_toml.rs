@@ -85,7 +85,7 @@ impl SyncDoc for TomlDoc {
             .collect()
     }
 
-    fn apply(&mut self, ops: &[Op], src: &Self) {
+    fn apply(&mut self, ops: &[Op], src: &Self, _rules: &SyncRules) {
         for op in ops {
             match op {
                 Op::Copy(KeyPath::Top(k)) => {

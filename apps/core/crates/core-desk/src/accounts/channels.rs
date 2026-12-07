@@ -16,6 +16,7 @@ use crate::{arg, Desk, DeskEnv, DeskError};
 pub const MODULE: &str = "accounts";
 const STATUS_TTL: Duration = Duration::from_secs(60);
 const LOGOUT_TIMEOUT: Duration = Duration::from_secs(15);
+const SHUTDOWN_WAIT: Duration = Duration::from_secs(6);
 const SYSTEM: &str = PICK_SYSTEM;
 
 type CacheMap = HashMap<(Provider, String), (Instant, Status)>;
@@ -78,6 +79,14 @@ fn ok() -> Value {
     json!({"ok": true})
 }
 
+pub fn expires_ms(raw: Option<&str>) -> Option<Value> {
+    let t = raw?.trim();
+    if let Ok(n) = t.parse::<u64>() {
+        return Some(json!(n));
+    }
+    t.parse::<f64>().ok().filter(|f| f.is_finite() && *f >= 0.0).map(|f| json!(f))
+}
+
 fn clean(s: Option<String>) -> Value {
     s.filter(|v| !v.is_empty()).map_or(Value::Null, Value::String)
 }
@@ -126,7 +135,11 @@ impl Service {
             let logged_in = status.as_ref().is_some_and(|s| s.logged_in);
             let email = status.as_ref().and_then(|s| s.email.clone()).or_else(|| entry.map(|e| e.email.clone()));
             let plan = status.as_ref().and_then(|s| s.plan.clone()).or_else(|| entry.and_then(|e| e.plan.clone()));
-            list.push(json!({"id": id, "email": clean(email), "plan": clean(plan), "loggedIn": logged_in, "homeKey": self.home_key_of(provider, id)}));
+            let mut row = json!({"id": id, "email": clean(email), "plan": clean(plan), "loggedIn": logged_in, "homeKey": self.home_key_of(provider, id)});
+            if let (Some(ms), Some(o)) = (status.as_ref().and_then(|s| expires_ms(s.expires_at.as_deref())), row.as_object_mut()) {
+                o.insert("loginExpiresAt".into(), ms);
+            }
+            list.push(row);
         }
         json!({"pick": g.pick, "list": list})
     }
@@ -150,6 +163,10 @@ impl Service {
             Ok(_) => ok(),
             Err(e) => fail(e.code()),
         }
+    }
+
+    pub fn shutdown(&self) -> bool {
+        self.login.shutdown(SHUTDOWN_WAIT)
     }
 
     pub fn cancel(&self, provider: Provider, id: &str) -> Value {
@@ -221,6 +238,10 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     let emitter = desk.emitter();
     let emit: Emit = Arc::new(move |event, payload| emitter.emit(event, payload));
     let svc = Service::new(Store::new(accounts_dir(&env.data_dir)), Bins::system(), emit, Timing::default(), true, Arc::new(default_root));
+    let s = svc.clone();
+    desk.on_close(Arc::new(move || {
+        s.shutdown();
+    }));
     let s = svc.clone();
     desk.on(MODULE, "ccm:accounts-list", move |_ctx, _args| Ok(s.list()));
     let s = svc.clone();

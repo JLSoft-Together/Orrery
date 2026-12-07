@@ -64,11 +64,7 @@ pub fn resolve_program(name: &str) -> String {
 }
 
 pub fn env_for(provider: Provider, home: Option<&Path>) -> BTreeMap<String, String> {
-    let mut env = process_env();
-    if let Some(h) = home {
-        env.insert(provider.env_var().to_string(), h.to_string_lossy().into_owned());
-    }
-    env
+    super::env::account_env(provider, process_env(), home)
 }
 
 fn run_cli(bin: &str, args: &[&str], env: &BTreeMap<String, String>, timeout: Duration) -> Result<(Option<i32>, String), StatusError> {

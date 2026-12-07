@@ -182,29 +182,14 @@ pub fn parse_text(text: &str) -> Option<Value> {
 }
 
 pub fn write_atomic(file: &Path, text: &str, backup: bool) -> bool {
-    let mut tmp = file.as_os_str().to_owned();
-    tmp.push(".ccm-tmp");
-    let tmp = PathBuf::from(tmp);
-    let res = (|| -> std::io::Result<()> {
-        if let Some(dir) = file.parent() {
-            std::fs::create_dir_all(dir)?;
+    if backup {
+        let mut b = file.as_os_str().to_owned();
+        b.push(BACKUP_SUFFIX);
+        if std::fs::copy(file, PathBuf::from(b)).is_err() {
+            return false;
         }
-        if backup {
-            let mut b = file.as_os_str().to_owned();
-            b.push(BACKUP_SUFFIX);
-            std::fs::copy(file, PathBuf::from(b))?;
-        }
-        std::fs::write(&tmp, text)?;
-        #[cfg(unix)]
-        if let Ok(meta) = std::fs::metadata(file) {
-            std::fs::set_permissions(&tmp, meta.permissions())?;
-        }
-        std::fs::rename(&tmp, file)
-    })();
-    if res.is_err() {
-        let _ = std::fs::remove_file(&tmp);
     }
-    res.is_ok()
+    crate::util::write_atomic(file, text).is_ok()
 }
 
 pub fn write_with_backup(file: &Path, text: &str) -> bool {

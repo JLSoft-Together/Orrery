@@ -223,3 +223,82 @@ mod run {
         let _ = std::fs::remove_dir_all(&base);
     }
 }
+
+#[cfg(windows)]
+mod run_win_auth {
+    use std::process::Command;
+
+    use super::*;
+
+    fn out(shim: &Path, real: &Path, agent: &str, envs: &[(&str, &str)]) -> String {
+        let path = format!("{};{};C:\\Windows\\System32", shim.display(), real.display());
+        let o = Command::new("cmd").arg("/c").arg(shim.join(format!("{agent}.cmd"))).arg("--version").env_clear().env("SystemRoot", "C:\\Windows").env("PATH", path).envs(envs.iter().copied()).output().unwrap();
+        String::from_utf8_lossy(&o.stdout).lines().find(|l| l.starts_with("AUTH=")).unwrap_or("").to_owned()
+    }
+
+    #[test]
+    fn an_applied_account_drops_inherited_auth_and_keeps_plain_headers() {
+        let base = PathBuf::from(temp("auth-win").to_string_lossy().trim_start_matches("\\\\?\\"));
+        let real = base.join("real");
+        std::fs::create_dir_all(&real).unwrap();
+        std::fs::write(real.join("claude.cmd"), "@echo off\r\necho AUTH=[%ANTHROPIC_API_KEY%][%CLAUDE_CODE_OAUTH_REFRESH_TOKEN%][%ANTHROPIC_CUSTOM_HEADERS%][%OPENAI_API_KEY%]\r\n").unwrap();
+        std::fs::write(real.join("codex.cmd"), "@echo off\r\necho AUTH=[%OPENAI_API_KEY%][%CODEX_API_KEY%][%ANTHROPIC_API_KEY%]\r\n").unwrap();
+        let shim = base.join("shell-shim");
+        assert!(write_shims(&shim, true));
+        let accounts = base.join("accounts");
+        let home = base.join("acc").join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        std::fs::create_dir_all(&accounts).unwrap();
+        let dir = accounts.to_string_lossy().into_owned();
+        let auth = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("ANTHROPIC_API_KEY", "sk"), ("CLAUDE_CODE_OAUTH_REFRESH_TOKEN", "rt"), ("ANTHROPIC_CUSTOM_HEADERS", "X-Api-Key: k!x"), ("OPENAI_API_KEY", "oa"), ("CODEX_API_KEY", "ck")];
+        assert_eq!(out(&shim, &real, "claude", &auth), "AUTH=[sk][rt][X-Api-Key: k!x][oa]");
+        std::fs::write(accounts.join("claude.active"), format!("{}\n", home.display())).unwrap();
+        std::fs::write(accounts.join("codex.active"), format!("{}\n", home.display())).unwrap();
+        assert_eq!(out(&shim, &real, "claude", &auth), "AUTH=[][][][oa]");
+        assert_eq!(out(&shim, &real, "codex", &auth), "AUTH=[][][sk]");
+        let plain = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("ANTHROPIC_CUSTOM_HEADERS", "X-Trace: 1")];
+        assert_eq!(out(&shim, &real, "claude", &plain), "AUTH=[][][X-Trace: 1][]");
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
+#[cfg(unix)]
+mod run_auth {
+    use std::process::Command;
+
+    use super::*;
+
+    #[test]
+    fn an_applied_account_drops_inherited_auth_and_keeps_plain_headers() {
+        let base = temp("auth");
+        let real = base.join("real");
+        std::fs::create_dir_all(&real).unwrap();
+        for agent in ["claude", "codex"] {
+            let f = real.join(agent);
+            std::fs::write(&f, "#!/bin/sh\nprintf 'AUTH=[%s][%s][%s][%s]\\n'\"${ANTHROPIC_API_KEY-}\" \"${CLAUDE_CODE_OAUTH_REFRESH_TOKEN-}\" \"${ANTHROPIC_CUSTOM_HEADERS-}\" \"${OPENAI_API_KEY-}\"\n").unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let shim = base.join("shell-shim");
+        assert!(write_shims(&shim, false));
+        let accounts = base.join("accounts");
+        let home = base.join("acc").join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        std::fs::create_dir_all(&accounts).unwrap();
+        let dir = accounts.to_string_lossy().into_owned();
+        let path = format!("{}:{}:/usr/bin:/bin", shim.display(), real.display());
+        let out = |agent: &str, envs: &[(&str, &str)]| {
+            let o = Command::new(shim.join(agent)).arg("--version").env_clear().env("PATH", &path).envs(envs.iter().copied()).output().unwrap();
+            String::from_utf8_lossy(&o.stdout).lines().find(|l| l.starts_with("AUTH=")).unwrap_or("").to_owned()
+        };
+        let auth = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("ANTHROPIC_API_KEY", "sk"), ("CLAUDE_CODE_OAUTH_REFRESH_TOKEN", "rt"), ("ANTHROPIC_CUSTOM_HEADERS", "X-Api-Key: k"), ("OPENAI_API_KEY", "oa")];
+        assert_eq!(out("claude", &auth), "AUTH=[sk][rt][X-Api-Key: k][oa]");
+        std::fs::write(accounts.join("claude.active"), format!("{}\n", home.display())).unwrap();
+        std::fs::write(accounts.join("codex.active"), format!("{}\n", home.display())).unwrap();
+        assert_eq!(out("claude", &auth), "AUTH=[][][][oa]");
+        assert_eq!(out("codex", &auth), "AUTH=[sk][rt][X-Api-Key: k][]");
+        let plain = [("ORRERY_ACCOUNTS_DIR", dir.as_str()), ("ANTHROPIC_CUSTOM_HEADERS", "X-Trace: 1")];
+        assert_eq!(out("claude", &plain), "AUTH=[][][X-Trace: 1][]");
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}

@@ -16,8 +16,8 @@ struct Item {
 }
 
 const CLAUDE_ITEMS: [Item; 4] = [
-    Item { name: "settings.json", kind: SyncKind::Json, rules: SyncRules::default },
-    Item { name: "settings.local.json", kind: SyncKind::Json, rules: SyncRules::default },
+    Item { name: "settings.json", kind: SyncKind::Json, rules: SyncRules::claude_settings },
+    Item { name: "settings.local.json", kind: SyncKind::Json, rules: SyncRules::claude_settings },
     Item { name: "keybindings.json", kind: SyncKind::Json, rules: SyncRules::default },
     Item { name: ".claude.json", kind: SyncKind::Json, rules: SyncRules::claude_json },
 ];
@@ -59,6 +59,9 @@ fn sync_items(accounts_dir: &Path, provider: Provider, id: &str, shared_root: &P
         let d = if provider == Provider::Claude && item.name == ".claude.json" { claude_json_src.to_path_buf() } else { shared_root.join(item.name) };
         match sync_file(item.kind, &d, &home.join(item.name), &base_dir.join(item.name), &(item.rules)()) {
             Ok(out) => {
+                for why in &out.guarded {
+                    log_skip(provider, id, item.name, why);
+                }
                 if let Some(why) = out.skipped_reason {
                     log_skip(provider, id, item.name, &why);
                 }

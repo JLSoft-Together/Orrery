@@ -190,3 +190,26 @@ fn accounts_plugins_rewrite_keeps_key_order() {
     assert_eq!(out.matches("root").count(), 2);
     assert!(rewrite_text(&out, h, d).is_none());
 }
+
+#[test]
+fn accounts_store_concurrent_updates_keep_every_entry() {
+    let root = tmp("store-race");
+    let s = Store::new(root.join("accounts"));
+    std::thread::scope(|sc| {
+        for t in 0..8 {
+            let s = s.clone();
+            sc.spawn(move || {
+                for i in 0..6 {
+                    s.add_entry(Provider::Claude, &format!("u{t}-{i}@x.io"), None, 1.0).unwrap();
+                    let _ = s.set_pick(Provider::Codex, PICK_AUTO);
+                }
+            });
+        }
+    });
+    let loaded = s.load();
+    assert!(!loaded.broken);
+    assert_eq!(loaded.accounts.claude.list.len(), 48);
+    let left: Vec<_> = fs::read_dir(s.dir()).unwrap().filter_map(Result::ok).map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".tmp")).collect();
+    assert!(left.is_empty(), "{left:?}");
+    let _ = fs::remove_dir_all(&root);
+}

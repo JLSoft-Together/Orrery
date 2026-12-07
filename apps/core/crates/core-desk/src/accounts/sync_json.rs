@@ -37,9 +37,12 @@ impl SyncDoc for JsonDoc {
             .filter(|(k, _)| !rules.is_excluded(k))
             .map(|(k, v)| {
                 let node = match v {
-                    Value::Object(m) if rules.is_nested(k) => {
-                        Node::Map(m.iter().map(|(sk, sv)| (sk.clone(), fp(sv))).collect())
-                    }
+                    Value::Object(m) if rules.is_nested(k) => Node::Map(
+                        m.iter()
+                            .filter(|(sk, sv)| !rules.is_sub_excluded(k, sk, sv))
+                            .map(|(sk, sv)| (sk.clone(), fp(sv)))
+                            .collect(),
+                    ),
                     _ => Node::Leaf(fp(v)),
                 };
                 (k.clone(), node)
@@ -47,16 +50,24 @@ impl SyncDoc for JsonDoc {
             .collect()
     }
 
-    fn apply(&mut self, ops: &[Op], src: &Self) {
+    fn apply(&mut self, ops: &[Op], src: &Self, rules: &SyncRules) {
         for op in ops {
             match op {
                 Op::Copy(KeyPath::Top(k)) => {
                     if let Some(v) = src.map.get(k) {
-                        self.map.insert(k.clone(), v.clone());
+                        let next = with_own_private(k, v, self.map.get(k), rules);
+                        self.map.insert(k.clone(), next);
                     }
                 }
                 Op::Remove(KeyPath::Top(k)) => {
-                    self.map.shift_remove(k);
+                    match self.map.get(k).map(|cur| private_of(k, cur, rules)) {
+                        Some(own) if !own.is_empty() => {
+                            self.map.insert(k.clone(), Value::Object(own));
+                        }
+                        _ => {
+                            self.map.shift_remove(k);
+                        }
+                    }
                 }
                 Op::Copy(KeyPath::Sub(k, sk)) => {
                     let Some(v) = src
@@ -89,6 +100,11 @@ impl SyncDoc for JsonDoc {
 
     fn strip_excluded(&mut self, rules: &SyncRules) {
         self.map.retain(|k, _| !rules.is_excluded(k));
+        for (k, v) in self.map.iter_mut() {
+            if let Some(m) = v.as_object_mut().filter(|_| rules.is_nested(k)) {
+                m.retain(|sk, sv| !rules.is_sub_excluded(k, sk, sv));
+            }
+        }
     }
 
     fn render(&self, indent: &str) -> String {
@@ -106,6 +122,35 @@ impl SyncDoc for JsonDoc {
             .collect::<Vec<_>>()
             .join("\n")
     }
+}
+
+fn private_of(key: &str, v: &Value, rules: &SyncRules) -> Map<String, Value> {
+    match v {
+        Value::Object(m) if rules.is_nested(key) => m
+            .iter()
+            .filter(|(sk, sv)| rules.is_sub_excluded(key, sk, sv))
+            .map(|(sk, sv)| (sk.clone(), sv.clone()))
+            .collect(),
+        _ => Map::new(),
+    }
+}
+
+fn with_own_private(key: &str, incoming: &Value, current: Option<&Value>, rules: &SyncRules) -> Value {
+    let Value::Object(inc) = incoming else {
+        return incoming.clone();
+    };
+    if !rules.is_nested(key) || rules.sub_excluded.is_none() {
+        return incoming.clone();
+    }
+    let mut out: Map<String, Value> = inc
+        .iter()
+        .filter(|(sk, sv)| !rules.is_sub_excluded(key, sk, sv))
+        .map(|(sk, sv)| (sk.clone(), sv.clone()))
+        .collect();
+    if let Some(cur) = current {
+        out.extend(private_of(key, cur, rules));
+    }
+    Value::Object(out)
 }
 
 struct Frame {

@@ -168,3 +168,53 @@ fn merge_sub(
         }
     }
 }
+
+const MASS_MIN: usize = 3;
+
+fn mass(removed: usize, total: usize) -> bool {
+    removed >= MASS_MIN && removed * 2 > total
+}
+
+fn lost_too_much(ops: &[Op], base: &Snapshot, side: &Snapshot) -> bool {
+    if side.is_empty() && !base.is_empty() {
+        return true;
+    }
+    let bi = index(base);
+    let mut top = 0;
+    let mut sub: HashMap<&str, usize> = HashMap::new();
+    for op in ops {
+        match op {
+            Op::Remove(KeyPath::Top(k)) => {
+                top += 1;
+                if let Some(Node::Map(m)) = bi.get(k.as_str()) {
+                    *sub.entry(k.as_str()).or_default() += m.len();
+                }
+            }
+            Op::Remove(KeyPath::Sub(k, _)) => *sub.entry(k.as_str()).or_default() += 1,
+            Op::Copy(_) => {}
+        }
+    }
+    let nested_mass = sub.iter().any(|(k, n)| matches!(bi.get(k), Some(Node::Map(m)) if mass(*n, m.len())));
+    mass(top, base.len()) || nested_mass
+}
+
+fn restore(from: &mut Vec<Op>, to: &mut Vec<Op>) {
+    let (removes, keep): (Vec<Op>, Vec<Op>) = std::mem::take(from).into_iter().partition(|op| matches!(op, Op::Remove(_)));
+    *from = keep;
+    to.extend(removes.into_iter().map(|op| match op {
+        Op::Remove(p) => Op::Copy(p),
+        other => other,
+    }));
+}
+
+pub(crate) fn guard_mass_delete(plan: &mut Plan, base: &Snapshot, d: &Snapshot, h: &Snapshot) -> Vec<String> {
+    let mut out = Vec::new();
+    if lost_too_much(&plan.to_d, base, h) {
+        restore(&mut plan.to_d, &mut plan.to_h);
+        out.push("mass_delete:h".to_string());
+    } else if lost_too_much(&plan.to_h, base, d) {
+        restore(&mut plan.to_h, &mut plan.to_d);
+        out.push("mass_delete:d".to_string());
+    }
+    out
+}

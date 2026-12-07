@@ -352,3 +352,105 @@ fn broken_toml_writes_nothing() {
     assert_eq!(out.skipped_reason.as_deref(), Some("parse_error:h"));
     assert!(!env.base.exists());
 }
+
+#[test]
+fn an_account_reset_to_defaults_does_not_wipe_the_machine_config() {
+    for reset in [json!({"oauthAccount": {"id": "B"}, "numStartups": 1}), json!({})] {
+        let env = seeded("massdel");
+        put_json(&env.h, &reset, 10);
+        let out = env.json();
+        assert_eq!(out.guarded, vec!["mass_delete:h".to_string()], "{out:?}");
+        let d = read_json(&env.d);
+        assert_eq!(d["theme"], "dark");
+        assert_eq!(d["mcpServers"]["x"]["cmd"], "a");
+        assert_eq!(d["projects"]["b"]["n"], 2);
+        let h = read_json(&env.h);
+        assert_eq!(h["theme"], "dark");
+        assert_eq!(h["projects"]["a"]["n"], 1);
+        let again = env.json();
+        assert!(again.guarded.is_empty() && !again.wrote_d && !again.wrote_h, "{again:?}");
+    }
+}
+
+#[test]
+fn losing_a_whole_nested_map_is_guarded_but_small_deletes_flow() {
+    let env = seeded("massnested");
+    let mut d = read_json(&env.d);
+    d["projects"] = json!({"a": {"n": 1}, "b": {"n": 2}, "c": {"n": 3}, "e": {"n": 4}});
+    put_json(&env.d, &d, 50);
+    assert!(env.json().wrote_h);
+    let mut h = read_json(&env.h);
+    h.as_object_mut().expect("obj").shift_remove("projects");
+    put_json(&env.h, &h, 10);
+    let out = env.json();
+    assert_eq!(out.guarded, vec!["mass_delete:h".to_string()], "{out:?}");
+    assert_eq!(read_json(&env.d)["projects"]["e"]["n"], 4);
+    assert_eq!(read_json(&env.h)["projects"]["c"]["n"], 3);
+    let mut d = read_json(&env.d);
+    d["mcpServers"].as_object_mut().expect("obj").shift_remove("y");
+    put_json(&env.d, &d, 5);
+    let out = env.json();
+    assert!(out.guarded.is_empty() && out.wrote_h, "{out:?}");
+    assert!(read_json(&env.h)["mcpServers"].get("y").is_none());
+}
+
+#[test]
+fn a_change_that_keeps_the_mtime_but_not_the_size_is_not_overwritten() {
+    let env = seeded("samemtime");
+    let mut d = read_json(&env.d);
+    d["theme"] = json!("new");
+    put_json(&env.d, &d, 20);
+    let h_path = env.h.clone();
+    let out = sync_file_with(
+        SyncKind::Json,
+        &env.d,
+        &env.h,
+        &env.base,
+        &SyncRules::claude_json(),
+        &mut || {
+            let before = mtime(&h_path);
+            let mut h = read_json(&h_path);
+            h["mine"] = json!("claude wrote this");
+            fs::write(&h_path, serde_json::to_string_pretty(&h).expect("ser")).expect("write");
+            fs::File::options().write(true).open(&h_path).expect("open").set_modified(before).expect("mtime");
+        },
+    )
+    .expect("sync");
+    assert_eq!(out.skipped_reason.as_deref(), Some("changed_during_sync"), "{out:?}");
+    assert_eq!(read_json(&env.h)["mine"], "claude wrote this");
+}
+
+#[test]
+fn settings_auth_never_crosses_between_machine_and_account() {
+    let env = Env::new("settings", "settings.json");
+    let rules = SyncRules::claude_settings();
+    put_json(
+        &env.d,
+        &json!({"model": "opus", "apiKeyHelper": "/bin/key", "env": {"ANTHROPIC_API_KEY": "sk-d", "ANTHROPIC_CUSTOM_HEADERS": "Authorization: Bearer d", "FOO": "1"}}),
+        100,
+    );
+    let out = env.run(SyncKind::Json, &rules);
+    assert!(out.wrote_h, "{out:?}");
+    let h = read_json(&env.h);
+    assert_eq!(h["model"], "opus");
+    assert_eq!(h["env"], json!({"FOO": "1"}));
+    assert!(h.get("apiKeyHelper").is_none());
+    let base = fs::read_to_string(&env.base).expect("read");
+    assert!(!base.contains("sk-d") && !base.contains("Bearer") && !base.contains("/bin/key"), "{base}");
+    let mut h = read_json(&env.h);
+    h["env"]["CLAUDE_CODE_OAUTH_TOKEN"] = json!("tok-h");
+    h["env"]["BAR"] = json!("2");
+    put_json(&env.h, &h, 10);
+    env.run(SyncKind::Json, &rules);
+    let d = read_json(&env.d);
+    assert_eq!(d["env"]["BAR"], "2");
+    assert_eq!(d["env"]["ANTHROPIC_API_KEY"], "sk-d");
+    assert!(d["env"].get("CLAUDE_CODE_OAUTH_TOKEN").is_none());
+    assert_eq!(d["apiKeyHelper"], "/bin/key");
+    let mut h = read_json(&env.h);
+    h.as_object_mut().expect("obj").shift_remove("env");
+    put_json(&env.h, &h, 5);
+    env.run(SyncKind::Json, &rules);
+    let d = read_json(&env.d);
+    assert_eq!(d["env"], json!({"ANTHROPIC_API_KEY": "sk-d", "ANTHROPIC_CUSTOM_HEADERS": "Authorization: Bearer d"}));
+}

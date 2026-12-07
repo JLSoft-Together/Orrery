@@ -26,7 +26,7 @@ fn body(provider: Provider, email: &str, login: Login) -> String {
     let claude = provider == Provider::Claude;
     if cfg!(windows) {
         let verb = if claude { "set V=%~2".to_string() } else { "set V=%~1\r\nif \"%~2\"==\"status\" set V=status".to_string() };
-        let st_yes = if claude { format!("echo {{\"loggedIn\":true,\"email\":\"{email}\",\"subscriptionType\":\"max\"}}") } else { "echo Logged in using ChatGPT".to_string() };
+        let st_yes = if claude { format!("echo {{\"loggedIn\":true,\"email\":\"{email}\",\"subscriptionType\":\"max\",\"loginExpiresAt\":1790000000000}}") } else { "echo Logged in using ChatGPT".to_string() };
         let st_no = if claude { "echo {\"loggedIn\":false,\"authMethod\":\"none\"}" } else { "echo Not logged in" };
         let act = match login {
             Login::Ok => format!("ping -n 2 127.0.0.1 >nul\r\necho x>\"%{var}%\\.logged\"\r\necho Login successful.\r\nexit /b 0"),
@@ -36,7 +36,7 @@ fn body(provider: Provider, email: &str, login: Login) -> String {
         format!("@echo off\r\n{verb}\r\nif \"%V%\"==\"status\" goto status\r\nif \"%V%\"==\"login\" goto login\r\nif \"%V%\"==\"logout\" goto logout\r\nexit /b 2\r\n:status\r\nif exist \"%{var}%\\.logged\" (\r\n{st_yes}\r\nexit /b 0\r\n)\r\n{st_no}\r\nexit /b 1\r\n:login\r\n{act}\r\n:logout\r\ndel \"%{var}%\\.logged\" >nul 2>nul\r\nexit /b 0\r\n")
     } else {
         let verb = if claude { "V=$2".to_string() } else { "V=$1; [ \"$2\" = status ] && V=status".to_string() };
-        let st_yes = if claude { format!("echo '{{\"loggedIn\":true,\"email\":\"{email}\",\"subscriptionType\":\"max\"}}'") } else { "echo Logged in using ChatGPT".to_string() };
+        let st_yes = if claude { format!("echo '{{\"loggedIn\":true,\"email\":\"{email}\",\"subscriptionType\":\"max\",\"loginExpiresAt\":1790000000000}}'") } else { "echo Logged in using ChatGPT".to_string() };
         let st_no = if claude { "echo '{\"loggedIn\":false}'" } else { "echo Not logged in" };
         let act = match login {
             Login::Ok => format!("sleep 1; echo x > \"${var}/.logged\"; echo Login successful.; exit 0"),
@@ -153,6 +153,9 @@ fn login_done_adds_entry_and_lists_email() {
     assert_eq!(item["loggedIn"], true);
     assert_eq!(item["plan"], "max");
     assert_eq!(item["homeKey"].as_str().unwrap().len(), 12);
+    assert_eq!(item["loginExpiresAt"], 1_790_000_000_000u64);
+    assert!(item["loginExpiresAt"].is_u64());
+    assert!(list["claude"]["list"][0].get("loginExpiresAt").is_none());
     assert_eq!(list["claude"]["list"][0]["id"], "system");
     assert_eq!(list["codex"]["list"][0]["id"], "system");
     assert_eq!(list["claude"]["pick"], "system");
@@ -359,4 +362,29 @@ fn status_codex_reads_email_from_auth_json_without_cli() {
     assert!(s.logged_in);
     assert_eq!(s.email.as_deref(), Some("c@x.io"));
     assert_eq!(s.plan.as_deref(), Some("plus"));
+}
+
+#[test]
+fn shutdown_kills_a_pending_login_and_cleans_its_new_home() {
+    let r = claude_rig("lg-shutdown", "s@x.io", Login::Hang, 60_000);
+    let id = add_id(&r);
+    wait_waiting(&r);
+    assert!(home_of(&r, &id).exists());
+    let t = Instant::now();
+    assert!(r.svc.shutdown());
+    assert!(t.elapsed() < Duration::from_secs(6));
+    assert!(!home_of(&r, &id).exists());
+    assert_eq!(wait_terminal(&r), ("cancelled".to_string(), None));
+    assert!(r.svc.shutdown());
+}
+
+#[test]
+fn login_expiry_is_a_number_or_left_out() {
+    use super::expires_ms;
+    assert_eq!(expires_ms(Some("1790000000000")), Some(serde_json::json!(1_790_000_000_000u64)));
+    assert_eq!(expires_ms(Some(" 1.5e3 ")), Some(serde_json::json!(1500.0)));
+    assert_eq!(expires_ms(Some("2026-12-07T00:00:00Z")), None);
+    assert_eq!(expires_ms(Some("")), None);
+    assert_eq!(expires_ms(Some("-5")), None);
+    assert_eq!(expires_ms(None), None);
 }

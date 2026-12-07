@@ -19,6 +19,8 @@ import { usePaneOverview } from '../usePaneOverview'
 export interface WorkspaceKeysDeps {
   visible: () => boolean
   isNext: ComputedRef<boolean>
+  stageOn: ComputedRef<boolean>
+  stageShown: ComputedRef<string[]>
   multiPane: ComputedRef<boolean>
   visibleTabKeys: ComputedRef<string[]>
   visibleTabs: ComputedRef<Tab[]>
@@ -44,6 +46,15 @@ export interface WorkspaceKeysDeps {
 }
 
 const KEY_TIP: Partial<Record<string, TipAction>> = { newTab: 'newTab', split: 'split', closePane: 'closePane', attention: 'attention', cycleTab: 'tab', mru: 'tab', tab: 'tab', focus: 'focus' }
+
+export function stageNeighbour(shown: readonly string[], active: string | null, dir: string): string | null {
+  if (shown.length < 2 || !active) return null
+  const at = shown.indexOf(active)
+  if (at < 0) return null
+  if (dir === 'left') return at > 0 ? shown[at - 1]! : null
+  if (dir === 'right') return at < shown.length - 1 ? shown[at + 1]! : null
+  return null
+}
 
 export function useWorkspaceKeys(o: WorkspaceKeysDeps) {
   const { t } = useI18n()
@@ -75,7 +86,7 @@ export function useWorkspaceKeys(o: WorkspaceKeysDeps) {
     // Alt+↑/↓ on a rail project header reorders projects (WorkspaceSidebar), not pane focus.
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && (e.target as Element | null)?.closest?.('[data-side-head]')) return
     if (inEditor(e.target) && editorKeepsKey(e, isMac)) return
-    const action = workspaceAction(e, isMac, o.multiPane.value, !!workspace.activeTab && groupsOf(workspace.activeTab.root).length > 1, o.isNext.value)
+    const action = workspaceAction(e, isMac, o.multiPane.value || (o.stageOn.value && o.stageShown.value.length > 1), !!workspace.activeTab && groupsOf(workspace.activeTab.root).length > 1, o.isNext.value)
     if (!action || action.t === 'attention' || action.t === 'asked' || action.t === 'shareMode') return
     // The drop-down terminal floats over the active pane: chords aimed at that pane stay with the shell.
     if (!DROP_TERM_KEYS.has(action.t) && (e.target as Element | null)?.closest?.('[data-drop-term]')) return
@@ -108,10 +119,13 @@ export function useWorkspaceKeys(o: WorkspaceKeysDeps) {
         break
       }
       case 'focus':
-        workspace.moveFocus(action.dir)
+        if (o.stageOn.value) {
+          const next = stageNeighbour(o.stageShown.value, workspace.activeKey, action.dir)
+          if (next) workspace.activate(next)
+        } else workspace.moveFocus(action.dir)
         break
       case 'swap':
-        withViewTransition(() => workspace.swapWith(action.dir))
+        if (!o.stageOn.value) withViewTransition(() => workspace.swapWith(action.dir))
         break
       case 'quickOpen':
         if (o.quickOpen.value) o.quickOpen.value = false
@@ -134,7 +148,7 @@ export function useWorkspaceKeys(o: WorkspaceKeysDeps) {
         o.moveActiveTab(action.step)
         break
       case 'zoom':
-        o.toggleZoom()
+        if (!o.stageOn.value) o.toggleZoom()
         break
       case 'reopen':
         void o.reopenLast()

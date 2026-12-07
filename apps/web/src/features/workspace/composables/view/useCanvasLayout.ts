@@ -50,7 +50,7 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
   const stageOn = computed(() => stage.mode === 'stage')
   const stageSingle = computed(() => canvasSize.value.w > 0 && canvasSize.value.w < MIN_PANE_PX * 2)
   const stageShown = computed(() =>
-    stageOn.value ? stageKeys({ pair: stage.pair, count: stage.count, active: workspace.activeKey, keys: workspace.panes.map((p) => p.key), single: stageSingle.value }) : [],
+    stageOn.value ? stageKeys({ pair: stage.pair, count: stage.count, active: workspace.activeKey, keys: workspace.panes.map((p) => p.key), single: stageSingle.value, recent: (k) => workspace.panes.find((p) => p.key === k)?.focusedAt ?? 0 }) : [],
   )
   const zoomedKey = computed(() => (stageOn.value ? null : tabZoom(workspace.activeTab)))
   const folding = computed(() => (workspace.activeTab ? foldLayout(workspace.activeTab.root, canvasSize.value, FOLD_STRIP) : null))

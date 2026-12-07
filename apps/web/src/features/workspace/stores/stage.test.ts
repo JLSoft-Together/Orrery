@@ -85,4 +85,17 @@ describe('stage store', () => {
     stage.openSide('nope')
     expect(stage.count).toBe(1)
   })
+
+  it('prunes a closed pane from the pair', async () => {
+    const [a, b] = seed()
+    const stage = useStageStore()
+    const ws = useWorkspaceStore()
+    ws.activate(a!)
+    stage.openSide(b!)
+    await nextTick()
+    expect(stage.pair.right).toBe(b)
+    ws.closeTab(ws.tabOf(b!)!.key)
+    await nextTick()
+    expect(stage.pair.right).toBeNull()
+  })
 })

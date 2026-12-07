@@ -39,6 +39,16 @@ export const useStageStore = defineStore('workspaceStage', () => {
     { immediate: true, flush: 'sync' },
   )
 
+  watch(
+    () => workspace.panes.map((p) => p.key).join(','),
+    () => {
+      const { left, right } = pair.value
+      const nl = left && !live(left) ? null : left
+      const nr = right && !live(right) ? null : right
+      if (nl !== left || nr !== right) pair.value = { left: nl, right: nr }
+    },
+  )
+
   const recent = (key: string): number => workspace.panes.find((p) => p.key === key)?.focusedAt ?? 0
   const live = (key: string | null): boolean => !!key && workspace.panes.some((p) => p.key === key)
 

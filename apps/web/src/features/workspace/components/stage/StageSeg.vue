@@ -24,7 +24,8 @@ const options = computed<NextSegment<StageSeg>[]>(() => [
 const current = computed<StageSeg>({
   get: () => segOf(stage.mode, props.shown),
   set: (id) => {
-    if (id === current.value) return
+    const same = id === 'grid' ? stage.mode === 'grid' : stage.mode === 'stage' && stage.count === (id === '2' ? 2 : 1) && id === current.value
+    if (same) return
     if (id === 'grid') stage.setMode('grid')
     else stage.setCount(id === '2' ? 2 : 1)
     emit('said', t(id === 'grid' ? 'stageV118.said.grid' : id === '2' ? 'stageV118.seg.twoHint' : 'stageV118.said.one'))

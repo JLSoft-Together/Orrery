@@ -38,11 +38,15 @@ function focusPane(): void {
   void nextTick(() => ctx.focusActivePane())
 }
 
+function activate(key: string): void {
+  workspace.activate(key)
+  focusPane()
+}
+
 function pick(key: string, side: boolean): void {
   if (side && beside.value) return openSide(key)
   if (workspace.activeKey === key) return focusPane()
-  withViewTransition(() => workspace.activate(key))
-  focusPane()
+  withViewTransition(() => activate(key))
 }
 
 function openSide(key: string): void {
@@ -52,7 +56,7 @@ function openSide(key: string): void {
   if (pane) speak(t('stageV118.said.two', { name: info.titleOf(pane) }))
 }
 
-const { start: grab } = useStageDrag({ canvas: () => ctx.canvas.value, drop: openSide })
+const { start: grab, cancel: cancelDrag } = useStageDrag({ canvas: () => ctx.canvas.value, drop: openSide })
 function onGrab(e: PointerEvent, key: string, name: string): void {
   if (beside.value) grab(e, key, name)
 }
@@ -94,7 +98,10 @@ watch(addOpen, (open) => {
   if (open) document.addEventListener('pointerdown', onOutside, true)
   else document.removeEventListener('pointerdown', onOutside, true)
 })
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside, true))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onOutside, true)
+  cancelDrag()
+})
 
 function launchFrom(cwd: string | undefined): void {
   closeAdd(false)
@@ -172,7 +179,7 @@ function run(fn: () => void): void {
           <span class="flex-1" />
           <button
             type="button"
-            class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink-muted hover:bg-fill-strong hover:text-ink"
+            class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-inner text-ink-muted hover:bg-fill-strong hover:text-ink"
             :title="t('stageV118.newAgent', { name: p.name })"
             :aria-label="t('stageV118.newAgent', { name: p.name })"
             data-stage-new
@@ -197,7 +204,7 @@ function run(fn: () => void): void {
             <button
               v-if="paneOf(k)"
               type="button"
-              class="inline-flex h-6 max-w-[10rem] min-w-0 cursor-pointer items-center gap-1 rounded-[6px] border px-1.5 text-[11px]"
+              class="inline-flex h-6 max-w-[10rem] min-w-0 cursor-pointer items-center gap-1 rounded-inner border px-1.5 text-2xs"
               :class="shown.has(k) ? 'border-accent bg-accent-soft text-ink' : 'border-line text-ink-muted hover:bg-fill hover:text-ink'"
               :aria-pressed="shown.has(k)"
               :title="info.titleOf(paneOf(k)!)"

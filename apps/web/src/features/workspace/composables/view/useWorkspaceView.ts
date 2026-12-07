@@ -212,6 +212,8 @@ export function useWorkspaceView(props: { visible: boolean }) {
   const keys = useWorkspaceKeys({
     visible,
     isNext,
+    stageOn: layout.stageOn,
+    stageShown: layout.stageShown,
     multiPane: layout.gridMulti,
     visibleTabKeys: tabs.visibleTabKeys,
     visibleTabs: tabs.visibleTabs,
@@ -301,6 +303,7 @@ export function useWorkspaceView(props: { visible: boolean }) {
     onExplorerToggle,
     focusOn,
     dragAnnounce,
+    announce,
     paneOf,
     ...layout,
     ...tabs,

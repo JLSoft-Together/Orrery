@@ -151,7 +151,7 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
           :is="pane.terminalId ? 'button' : 'span'"
           v-if="vm.diff"
           :type="pane.terminalId ? 'button' : undefined"
-          class="inline-flex min-w-0 shrink-0 items-center gap-1 rounded-inner text-2xs font-medium tabular-nums @max-[300px]:gap-0.5"
+          class="inline-flex min-w-0 shrink items-center gap-1 rounded-inner text-2xs font-medium tabular-nums @max-[300px]:gap-0.5 @max-[220px]:hidden"
           :class="pane.terminalId ? 'cursor-pointer px-1 hover:bg-fill' : ''"
           :title="diffTitle"
           :aria-label="pane.terminalId ? diffTitle : undefined"

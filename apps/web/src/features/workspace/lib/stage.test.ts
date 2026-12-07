@@ -28,10 +28,10 @@ describe('stageKeys', () => {
     expect(stageKeys({ ...base, count: 2, pair, active: 'b' })).toEqual(['a', 'b'])
   })
 
-  it('falls back to one pane when the right pane is gone, narrow, or the same', () => {
+  it('falls back to one pane when the right pane is gone or narrow', () => {
     expect(stageKeys({ ...base, count: 2, pair: { left: 'a', right: 'x' } })).toEqual(['a'])
     expect(stageKeys({ ...base, count: 2, pair: { left: 'a', right: 'b' }, single: true })).toEqual(['a'])
-    expect(stageKeys({ ...base, count: 2, pair: { left: 'b', right: 'b' }, active: 'b' })).toEqual(['b'])
+    expect(stageKeys({ ...base, count: 2, pair: { left: 'b', right: 'b' }, active: 'b' })).toEqual(['a', 'b'])
   })
 
   it('shows nothing with no panes and survives a missing active key', () => {
@@ -72,5 +72,23 @@ describe('stage boxes and seg', () => {
     expect(segOf('stage', 2)).toBe('2')
     expect(segOf('stage', 1)).toBe('1')
     expect(segOf('stage', 0)).toBe('1')
+  })
+})
+
+describe('stage keys after the left pane closes', () => {
+  it('falls back to another live pane when the left one is gone', () => {
+    const keys = ['b', 'c']
+    const r = stageKeys({ pair: { left: 'a', right: 'b' }, count: 2, active: 'b', keys, single: false })
+    expect(r).toEqual(['c', 'b'])
+  })
+
+  it('prefers the most recent pane for the fallback', () => {
+    const recent = (k: string): number => (k === 'd' ? 9 : 1)
+    const r = stageKeys({ pair: { left: 'a', right: 'b' }, count: 2, active: 'b', keys: ['b', 'c', 'd'], single: false, recent })
+    expect(r).toEqual(['d', 'b'])
+  })
+
+  it('stays single when no other pane exists', () => {
+    expect(stageKeys({ pair: { left: 'a', right: 'b' }, count: 2, active: 'b', keys: ['b'], single: false })).toEqual(['b'])
   })
 })

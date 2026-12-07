@@ -13,6 +13,8 @@ const MOVE_PX = 6
 const state = ref<StageDragState | null>(null)
 
 export function useStageDrag(o: { canvas: () => HTMLElement | null; drop: (key: string) => void }) {
+  let abort: (() => void) | null = null
+
   function overRight(x: number, y: number): boolean {
     const r = o.canvas()?.getBoundingClientRect()
     return !!r && r.width > 0 && x >= r.left + r.width / 2 && x <= r.right && y >= r.top && y <= r.bottom
@@ -27,6 +29,7 @@ export function useStageDrag(o: { canvas: () => HTMLElement | null; drop: (key: 
       state.value = { key, name, x: ev.clientX, y: ev.clientY, over: overRight(ev.clientX, ev.clientY) }
     }
     const stop = (): void => {
+      abort = null
       window.removeEventListener('pointermove', move, true)
       window.removeEventListener('pointerup', up, true)
       window.removeEventListener('pointercancel', cancel, true)
@@ -56,13 +59,16 @@ export function useStageDrag(o: { canvas: () => HTMLElement | null; drop: (key: 
       state.value = null
       stop()
     }
+    abort = cancel
     window.addEventListener('pointermove', move, true)
     window.addEventListener('pointerup', up, true)
     window.addEventListener('pointercancel', cancel, true)
     window.addEventListener('keydown', esc, true)
   }
 
-  return { drag: state, start }
+  const cancel = (): void => abort?.()
+
+  return { drag: state, start, cancel }
 }
 
 export const stageDrag = state

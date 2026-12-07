@@ -95,6 +95,7 @@ const {
   stageOn,
   stageShown,
   stageSingle,
+  announce,
 } = inject(WS_VIEW)!
 const { presetDisabled, currentPreset } = nextLayout
 </script>
@@ -312,7 +313,7 @@ const { presetDisabled, currentPreset } = nextLayout
   </div>
   <div ref="paneBar" class="flex min-w-0 shrink-0 items-center empty:hidden" data-pane-bar />
   <InboxChip />
-  <StageSeg :shown="stageShown.length" :single="stageSingle" />
+  <StageSeg :shown="stageShown.length" :single="stageSingle" @said="announce" />
   <span v-if="!focusOn" class="mx-0.5 hidden h-4 w-px shrink-0 bg-line md:block" aria-hidden="true" data-explorer-divider />
   <button
     v-if="!focusOn"

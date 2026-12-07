@@ -42,6 +42,7 @@ export interface StageInput {
   active: string | null
   keys: readonly string[]
   single: boolean
+  recent?: (key: string) => number
 }
 
 export function stageKeys(o: StageInput): string[] {
@@ -51,7 +52,7 @@ export function stageKeys(o: StageInput): string[] {
   if (!first) return []
   const right = o.pair.right
   if (o.count !== 2 || o.single || !ok(right)) return [first]
-  const left = first !== right ? first : ok(o.pair.left) && o.pair.left !== right ? o.pair.left : null
+  const left = first !== right ? first : ok(o.pair.left) && o.pair.left !== right ? o.pair.left : sidePick(o.keys, right, o.recent ?? (() => 0))
   return left ? [left, right] : [first]
 }
 

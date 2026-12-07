@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import PaneHeader from '../../next/components/ui/PaneHeader.vue'
 import { useUiGenStore } from '../../next/stores/uiGen'
 import EmptyState from '../../../core/components/EmptyState.vue'
-import { Archive, Check, CheckCheck, ChevronRight, FileWarning, GitMerge, Folder, GitBranch, GitCompare, GitGraph, ListTree, RotateCw, SlidersHorizontal, SquareArrowOutUpRight, SquareCheck, SquareMinus, SquarePlus, Undo2 } from 'lucide-vue-next'
+import { Archive, Check, ScanSearch, CheckCheck, ChevronRight, FileWarning, GitMerge, Folder, GitBranch, GitCompare, GitGraph, ListTree, RotateCw, SlidersHorizontal, SquareArrowOutUpRight, SquareCheck, SquareMinus, SquarePlus, Undo2 } from 'lucide-vue-next'
 import { absoluteIn, dirOfRel, fileStepKey, groupChanges, type ChangeGroupKey, KIND_CLASS, KIND_LETTER, samePath, scrollSideways, stageState } from '../lib/changesView'
 import { changesTree, type ChangesTreeRow } from '../lib/changesTree'
 import { markAllSeen, markSeen, readSeen, setUnseenCount, splitUnseen } from '@features/agent-tools'
@@ -46,6 +46,7 @@ import DiscardConfirm from './DiscardConfirm.vue'
 import StashDialog from './StashDialog.vue'
 import { defaultStashName, stashErrorKey } from '../lib/stash'
 import PaneMore from '../../workspace/components/PaneMore.vue'
+import { useCodexReview } from '../composables/useCodexReview'
 import { SessionFilterBar } from '@features/agent-tools'
 import { filterEntries, splitBySession, UNKNOWN_FILTER, validFilter } from '@features/agent-tools'
 import { useTurnEditsStore } from '@features/agent-tools'
@@ -741,6 +742,7 @@ const headMore = computed<MenuEntry[]>(() => {
   if (unseenCount.value) out.push({ id: 'seen', label: t('linksV80.markSeen'), icon: CheckCheck })
   if (hasLog && repoRoot.value) out.push({ id: 'log', label: t('workspace.log.open'), icon: GitGraph })
   if (canStash.value) out.push({ id: 'stash', label: t('v112stash.menu'), icon: Archive })
+  if (repoRoot.value && entries.value.length > 0) out.push({ id: 'codexReview', label: t('v117pr.review'), icon: ScanSearch })
   out.push({ id: 'refresh', label: t('workspace.changes.refresh'), icon: RotateCw })
   const layout = (isNext.value && props.paneKey ? layoutMenu?.entries(props.paneKey) : null) ?? []
   if (layout.length) out.push({ separator: true }, ...layout)
@@ -765,6 +767,11 @@ async function doStash(name: string, untracked: boolean): Promise<void> {
   notice.value = res.ok ? t('v112stash.stashed') : t(stashErrorKey(res.error), { detail: res.ok ? '' : (res.detail ?? '') })
   await loadStatus()
 }
+const codexReview = useCodexReview()
+function startCodexReview(root: string): void {
+  if (!codexReview.start(root)) notice.value = t('v117pr.reviewFailed')
+}
+
 function pickHead(id: string): void {
   if (props.paneKey && layoutMenu?.pick(props.paneKey, id)) return
   if (id === 'tree') treeMode.value = !treeMode.value
@@ -773,6 +780,7 @@ function pickHead(id: string): void {
   else if (id === 'log' && repoRoot.value) emit('log', repoRoot.value)
   else if (id === 'seen') markAllReviewed()
   else if (id === 'stash') askStash()
+  else if (id === 'codexReview' && repoRoot.value) startCodexReview(repoRoot.value)
   else if (id === 'refresh') void loadStatus()
 }
 </script>

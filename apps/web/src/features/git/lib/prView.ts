@@ -124,7 +124,7 @@ export function writeMethod(root: string, method: GhMergeMethod, storage: Pick<S
   }
 }
 
-const KNOWN_ERRORS = new Set([
+export const KNOWN_ERROR_CODES = new Set([
   'denied',
   'invalid',
   'cancelled',
@@ -148,7 +148,7 @@ const KNOWN_ERRORS = new Set([
   'gh.forkHead',
 ])
 
-export const errorKey = (code: string | undefined): string => (code && KNOWN_ERRORS.has(code) ? `v111pr.error.${code}` : 'v111pr.error.unknown')
+export const errorKey = (code: string | undefined): string => (code && KNOWN_ERROR_CODES.has(code) ? `v111pr.error.${code}` : 'v111pr.error.unknown')
 
 export const CHIP_HOLD_MS = 10 * 60_000
 

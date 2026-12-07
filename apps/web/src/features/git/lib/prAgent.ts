@@ -38,3 +38,18 @@ export function errorPrompt(head: string, job: string, branch: string, lines: re
   const f = fence(body)
   return `${head} ${job} (${branch})\n${f}\n${body}\n${f}\n`
 }
+
+export const FIX_LOG_LINES = 80
+
+export function tailLines(lines: readonly string[], max = FIX_LOG_LINES): string[] {
+  const flat = lines.flatMap((l) => l.replace(/\r\n|\r/g, '\n').split('\n'))
+  let end = flat.length
+  while (end > 0 && !flat[end - 1]!.trim()) end--
+  return flat.slice(Math.max(0, end - max), end)
+}
+
+export function fixPrompt(head: string, lines: readonly string[]): string {
+  const body = lines.join('\n')
+  const f = fence(body)
+  return `${head}\n${f}\n${body}\n${f}\n`
+}

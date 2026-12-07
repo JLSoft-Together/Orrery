@@ -56,6 +56,7 @@ import accountsV116 from '../features/accounts/i18n/accounts-v116'
 import historyV117 from '../features/history/i18n/history-v117'
 import clickMenuV117 from '../features/click-menu/i18n/click-menu-v117'
 import settingsV117 from '../features/settings/i18n/settings-v117'
+import prV117 from '../features/git/i18n/pr-v117'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
 import runV72 from '../features/run/i18n/run-v72'
@@ -201,6 +202,7 @@ export default {
   ...historyV117.en,
   ...clickMenuV117.en,
   ...settingsV117.en,
+  ...prV117.en,
   ...whatsNewV71.en,
   ...devicesV72.en,
   ...runV72.en,

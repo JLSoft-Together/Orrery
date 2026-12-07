@@ -6602,6 +6602,12 @@ v117.inboxAnswer.send
 v117.inboxAnswer.sent
 v117empty.prompts.add
 v117empty.run.redetect
+v117pr.prompt
+v117pr.review
+v117pr.reviewFailed
+v117pr.send
+v117pr.sendTitle
+v117pr.sending
 v117set.lock.devices.reason
 v117set.lock.navReason
 v117set.lock.openGeneral

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { ChevronDown } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import InfoHint from '../../../core/components/InfoHint.vue'
 import type { LaneStatus } from '@ccm/shared'
 import { duration, now } from '../../../core/lib/format'
 import { displayTitle } from '../../../core/lib/title'
@@ -116,10 +117,9 @@ const range = (s: Seg) => `${clock.value.format(s.from)} - ${s.open ? t('history
 <template>
   <div>
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h3 id="timeline-title" class="font-semibold">{{ t('history.timeline') }}</h3>
+      <h3 id="timeline-title" class="inline-flex items-center gap-1 font-semibold">{{ t('history.timeline') }}<InfoHint :text="t('history.timelineHint')" :what="t('history.timeline')" /></h3>
       <p v-if="summary" class="text-sm text-ink-muted tabular" data-history-summary>{{ summary }}</p>
     </div>
-    <p class="mb-3 text-xs text-ink-muted">{{ t('history.timelineHint') }}</p>
     <p v-if="!lanes.length" class="py-6 text-center text-sm text-ink-muted">{{ t('history.timelineEmpty') }}</p>
     <template v-else-if="span">
       <ul class="divide-y divide-line">
@@ -175,7 +175,7 @@ const range = (s: Seg) => `${clock.value.format(s.from)} - ${s.open ? t('history
       </button>
 
       <div v-if="showHours" class="mt-4">
-      <p class="mb-3 text-xs text-ink-muted">{{ t('history.hoursHint') }}</p>
+      <p class="mb-3 flex items-center gap-1 text-xs font-medium text-ink-muted">{{ t('history.showHours') }}<InfoHint :text="t('history.hoursHint')" :what="t('history.showHours')" /></p>
       <div class="relative mb-1 h-5 text-2xs text-ink-faint tabular" aria-hidden="true">
         <span
           v-for="(tk, i) in span.ticks"

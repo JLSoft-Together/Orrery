@@ -136,7 +136,11 @@ async function importFile(): Promise<void> {
     <p v-else-if="!store.loaded && store.error" class="border-t border-line px-3 py-3 text-sm text-warning" role="alert" data-saved-prompts-failed>{{ errorText(store.error) }}</p>
     <p v-else-if="!store.loaded" class="border-t border-line px-3 py-3 text-sm text-ink-muted" role="status">{{ t('savedPrompts.loading') }}</p>
     <div v-else-if="!store.items.length && !editing" class="flex justify-center border-t border-line" data-saved-prompts-empty>
-      <EmptyState :title="t('savedPrompts.empty')" :hint="t('savedPrompts.emptyHint')" :icon="BookText" />
+      <EmptyState :title="t('savedPrompts.empty')" :hint="t('savedPrompts.emptyHint')" :icon="BookText">
+        <template #actions>
+          <button type="button" class="ccm-btn ccm-btn-primary" :disabled="!store.supported || store.full" data-saved-prompts-empty-add @click="startNew()">{{ t('v117empty.prompts.add') }}</button>
+        </template>
+      </EmptyState>
     </div>
 
     <TransitionGroup v-else tag="ul" name="ccm-list" class="ccm-list-inflow relative divide-y divide-line border-t border-line" :aria-label="t('savedPrompts.list')" data-saved-prompts-list>

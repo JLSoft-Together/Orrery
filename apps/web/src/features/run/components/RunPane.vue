@@ -40,6 +40,16 @@ const ui = useUiStore()
 const openReleaseCheck = (): void => void (ui.releaseCheck = { dir: props.root })
 
 const loaded = ref(false)
+const redetecting = ref(false)
+async function redetect(): Promise<void> {
+  if (redetecting.value) return
+  redetecting.value = true
+  try {
+    await run.detect(props.root)
+  } finally {
+    redetecting.value = false
+  }
+}
 watch(
   () => [props.active, props.root] as const,
   async ([active]) => {
@@ -241,6 +251,9 @@ function sessionLabel(s: RunSession): string {
       <CircleSlash :size="22" class="text-ink-faint" aria-hidden="true" />
       <p class="text-sm font-medium text-ink">{{ t('run.empty.notRunnable') }}</p>
       <p class="max-w-sm text-xs text-ink-muted">{{ t('run.empty.notRunnableHint') }}</p>
+      <button type="button" class="ccm-btn mt-1" :disabled="redetecting" data-run-empty-redetect @click="redetect">
+        <LoaderCircle v-if="redetecting" :size="13" class="ccm-spin" aria-hidden="true" />{{ t('v117empty.run.redetect') }}
+      </button>
       <div v-if="detectedProjects.length" class="mt-2 flex w-full max-w-sm min-w-0 flex-col gap-1 text-left" data-run-found>
         <p class="text-2xs font-semibold text-ink-faint">{{ t('run.empty.found') }}</p>
         <div v-for="p in detectedProjects" :key="p.dir" class="flex min-w-0 items-start gap-2 rounded-inner bg-fill px-2 py-1.5 text-xs" :title="p.dir" data-run-found-project>

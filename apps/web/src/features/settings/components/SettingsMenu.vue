@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Bell, BellOff, ChevronRight, Database, MonitorSmartphone, Smartphone, Info, LayoutPanelLeft, MoveDiagonal2, Palette, Plug, Search, Settings2, SlidersHorizontal, UserRound, X } from 'lucide-vue-next'
+import { Bell, BellOff, ChevronRight, Database, Lock, MonitorSmartphone, Smartphone, Info, LayoutPanelLeft, MoveDiagonal2, Palette, Plug, Search, Settings2, SlidersHorizontal, UserRound, X } from 'lucide-vue-next'
 import { clampDialogSize, readDialogSize, saveDialogSize, type DialogSize } from '../../../core/lib/dialogSize'
 import { retireOverlay } from '../../../core/lib/motion'
 import { isMac } from '../../../core/lib/platform'
@@ -33,6 +33,8 @@ import PageIntegrations from './PageIntegrations.vue'
 import PageNotify from './PageNotify.vue'
 import { SettingsRemote } from '@features/remote'
 import PageWorkspace from './PageWorkspace.vue'
+import SettingsLocked from './SettingsLocked.vue'
+import { pageLock } from '../lib/pageLock'
 import { SETTINGS_PAGES, entries, resolvePage, loadPage, pageAvailable, nextEntries, savePage, searchSettings, takeLegacyReminders, type SettingsEnv, type SettingsPage } from './'
 
 
@@ -152,7 +154,13 @@ const env = computed<SettingsEnv>(() => ({
   bugReport: Boolean(desktop?.bugReportSave),
   desktop: Boolean(desktop),
 }))
-const pages = computed(() => SETTINGS_PAGES.filter((p) => pageAvailable(p, env.value, uiGen.isNext)))
+const lockOf = (p: SettingsPage) => pageLock(p, env.value)
+const listed = (p: SettingsPage): boolean => pageAvailable(p, env.value, uiGen.isNext) || lockOf(p) !== null
+const pages = computed(() => SETTINGS_PAGES.filter(listed))
+const lockReason = (p: SettingsPage): string => {
+  const lock = lockOf(p)
+  return lock ? t(lock.reasonKey) : ''
+}
 const allEntries = computed(() => (uiGen.isNext ? nextEntries(isMac) : entries(isMac)))
 const hits = computed(() => searchSettings(query.value, allEntries.value, env.value, (k) => t(k)))
 const searching = computed(() => query.value.trim() !== '')
@@ -167,8 +175,8 @@ function close(): void {
 }
 
 function show(next: SettingsPage): void {
-  page.value = pageAvailable(next, env.value, uiGen.isNext) ? next : 'general'
-  savePage(page.value)
+  page.value = listed(next) ? next : 'general'
+  if (!lockOf(page.value)) savePage(page.value)
   query.value = ''
   if (content.value) content.value.scrollTop = 0
 }
@@ -352,13 +360,18 @@ onBeforeUnmount(() => window.clearTimeout(ringTimer))
                   :key="p"
                   type="button"
                   class="flex cursor-pointer items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-sm transition-colors focus-visible:-outline-offset-2 @[720px]:w-full"
-                  :class="p === page && !searching ? 'bg-accent-soft font-medium text-accent-ink' : 'text-ink-muted hover:bg-fill-strong hover:text-ink'"
+                  :class="[p === page && !searching ? 'bg-accent-soft font-medium text-accent-ink' : 'text-ink-muted hover:bg-fill-strong hover:text-ink', lockOf(p) ? 'opacity-60' : '']"
                   :aria-current="p === page && !searching ? 'page' : undefined"
+                  :title="lockOf(p) ? lockReason(p) : undefined"
                   :data-settings-page="p"
+                  :data-settings-page-locked="lockOf(p) ? '' : undefined"
                   @click="show(p)"
                 >
-                  <component :is="pageIcons[p]" :size="15" class="shrink-0" aria-hidden="true" />
-                  <span class="min-w-0 truncate">{{ pageLabel(p) }}</span>
+                  <component :is="lockOf(p) ? Lock : pageIcons[p]" :size="15" class="shrink-0" aria-hidden="true" />
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate">{{ pageLabel(p) }}</span>
+                    <span v-if="lockOf(p)" class="hidden truncate text-2xs font-normal text-ink-faint @[720px]:block" data-settings-page-reason>{{ lockReason(p) }}</span>
+                  </span>
                 </button>
               </nav>
               <p class="hidden px-1 text-2xs text-ink-faint @[720px]:block">{{ t('settings.subtitle') }}</p>
@@ -391,7 +404,8 @@ onBeforeUnmount(() => window.clearTimeout(ringTimer))
                   <p v-else class="px-3 py-6 text-center text-sm text-ink-muted" role="status">{{ t('settingsV79.noResults', { q: query.trim() }) }}</p>
                 </template>
                 <template v-else>
-                  <SettingsGeneral v-if="page === 'general'" />
+                  <SettingsLocked v-if="lockOf(page)" :lock="lockOf(page)!" @go="show(lockOf(page)!.target)" />
+                  <SettingsGeneral v-else-if="page === 'general'" />
                   <SettingsAppearance v-else-if="page === 'appearance'" />
                   <PageWorkspace v-else-if="page === 'workspace'" />
                   <PageNotify v-else-if="page === 'notify'" />

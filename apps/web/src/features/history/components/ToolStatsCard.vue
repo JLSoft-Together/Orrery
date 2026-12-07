@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import InfoHint from '../../../core/components/InfoHint.vue'
 import { LoaderCircle, Puzzle, SearchCheck, TriangleAlert } from 'lucide-vue-next'
 import type { ExtStatus, ToolStatDays, ToolStatEntry } from '@ccm/shared'
 import { desktop, hasExtensions } from '../../../core/lib/desktop'
@@ -134,8 +135,7 @@ function openExtensions(): void {
     <section v-if="hasExtensions && stats" aria-labelledby="ts-unused" class="border-t border-line pt-4" data-tool-stats-unused>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
-          <h4 id="ts-unused" class="text-xs font-semibold text-ink">{{ t('toolStats.unused.title') }}</h4>
-          <p class="max-w-[80ch] text-2xs text-ink-muted">{{ t('toolStats.unused.hint') }}</p>
+          <h4 id="ts-unused" class="inline-flex items-center gap-1 text-xs font-semibold text-ink">{{ t('toolStats.unused.title') }}<InfoHint :text="t('toolStats.unused.hint')" :what="t('toolStats.unused.title')" /></h4>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" class="ccm-btn h-7 gap-1 text-xs" :disabled="unusedState === 'loading'" data-tool-stats-find @click="findUnused">

@@ -6600,6 +6600,13 @@ v117.inboxAnswer.group
 v117.inboxAnswer.placeholder
 v117.inboxAnswer.send
 v117.inboxAnswer.sent
+v117empty.prompts.add
+v117empty.run.redetect
+v117set.lock.devices.reason
+v117set.lock.navReason
+v117set.lock.openGeneral
+v117set.lock.remote.reason
+v117set.lock.title
 wait.permission
 wait.permissionTool
 wait.plan

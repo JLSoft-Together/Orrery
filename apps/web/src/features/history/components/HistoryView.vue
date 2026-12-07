@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import InfoHint from '../../../core/components/InfoHint.vue'
 import { FileDown, Play } from 'lucide-vue-next'
 import { useActiveInterval } from '../../../core/composables/usePageActive'
 import { desktop, hasTerminals } from '../../../core/lib/desktop'
@@ -177,8 +178,7 @@ const rangeLabel = computed(() => {
     <section aria-labelledby="ended-title" class="mist-card mt-6 rounded-card bg-surface shadow-card">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
         <div class="min-w-0">
-          <h3 id="ended-title" class="font-semibold">{{ t('history.ended') }}</h3>
-          <p class="text-xs text-ink-muted">{{ t('history.endedHint') }}</p>
+          <h3 id="ended-title" class="inline-flex items-center gap-1 font-semibold">{{ t('history.ended') }}<InfoHint :text="t('history.endedHint')" :what="t('history.ended')" /></h3>
         </div>
       </div>
       <p v-if="!history.loaded" class="px-5 py-8 text-center text-sm text-ink-muted">{{ t('history.loading') }}</p>

@@ -56,6 +56,7 @@ import devicesV61 from '../features/devices/i18n/devices-v61'
 import accountsV116 from '../features/accounts/i18n/accounts-v116'
 import historyV117 from '../features/history/i18n/history-v117'
 import clickMenuV117 from '../features/click-menu/i18n/click-menu-v117'
+import settingsV117 from '../features/settings/i18n/settings-v117'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
 import runV72 from '../features/run/i18n/run-v72'
@@ -200,6 +201,7 @@ const vi: typeof en = {
   ...accountsV116.vi,
   ...historyV117.vi,
   ...clickMenuV117.vi,
+  ...settingsV117.vi,
   ...whatsNewV71.vi,
   ...devicesV72.vi,
   ...runV72.vi,

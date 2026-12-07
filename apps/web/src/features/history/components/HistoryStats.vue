@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
+import InfoHint from '../../../core/components/InfoHint.vue'
 import TimelineChart from './TimelineChart.vue'
 import HeatmapChart from './HeatmapChart.vue'
 import ToolStatsCard from './ToolStatsCard.vue'
@@ -46,8 +47,7 @@ watch(open, (v) => {
         <TimelineChart />
       </section>
       <section aria-labelledby="heatmap-title" class="mist-section mt-6 border-t border-line pt-5">
-        <h3 id="heatmap-title" class="font-semibold">{{ t('history.heatmap.title') }}</h3>
-        <p class="mb-3 text-xs text-ink-muted">{{ t('history.heatmap.hint') }}</p>
+        <h3 id="heatmap-title" class="mb-3 inline-flex items-center gap-1 font-semibold">{{ t('history.heatmap.title') }}<InfoHint :text="t('history.heatmap.hint')" :what="t('history.heatmap.title')" /></h3>
         <HeatmapChart />
       </section>
       <section aria-labelledby="toolstats-title" class="mist-section mt-6 border-t border-line pt-5">

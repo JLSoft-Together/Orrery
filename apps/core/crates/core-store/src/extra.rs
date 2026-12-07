@@ -79,7 +79,7 @@ record! {
 record! {
     pub struct PlanLimits {
         req { updated_at: String }
-        opt { five_hour: LimitWindow, seven_day: LimitWindow, plan: String }
+        opt { five_hour: LimitWindow, seven_day: LimitWindow, plan: String, by_home: Dict<PlanLimits> }
     }
 }
 

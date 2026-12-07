@@ -12,7 +12,7 @@ use super::{Done, Monitor};
 use crate::catalog::{read_model_catalog, read_settings_model};
 use crate::hints::SessionContext;
 use crate::job_stop::{is_daemon_running, JobStopResult};
-use crate::sidefiles::{latest_limits, read_hooks, read_status_lines, HookRecord, COMPACT_STALE_MS};
+use crate::sidefiles::{latest_limits, read_hooks, read_status_lines, system_key, HookRecord, COMPACT_STALE_MS};
 
 fn newest(values: impl Iterator<Item = String>) -> Option<String> {
     let mut best: Option<String> = None;
@@ -50,7 +50,7 @@ impl Monitor {
         let mut changed: HashSet<String> = self.poll_hooks(now);
         let records = read_status_lines(&self.config.data_dir.join("statusline"), now);
         self.status_reports = (records.len() as u64, newest(records.iter().map(|r| r.at.clone())).or_else(|| self.status_reports.1.clone()));
-        let limits = latest_limits(&records);
+        let limits = latest_limits(&records, system_key());
         store.set_limits(self.stores.limit_history.apply(limits.as_ref()));
         let mut live: HashSet<String> = HashSet::new();
         for r in &records {

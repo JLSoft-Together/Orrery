@@ -83,7 +83,7 @@ impl MonitorStores {
             notes: AliasStore::new(Some(data_dir.join("notes.json")), MAX_NOTE_LENGTH),
             favorites: FavoriteStore::new(Some(data_dir.join("favorites.json")), Platform::HOST),
             response: ResponseTracker::new(Some(data_dir.join("response-stats.json"))),
-            limit_history: LimitHistory::new(Some(data_dir.join("limit-history.json"))),
+            limit_history: LimitHistory::new(Some(data_dir.join("limit-history.json"))).with_system_key(crate::sidefiles::system_key()),
             history: SessionHistory::new(Some(data_dir.join("history.json"))),
             timeline: StatusTimeline::new(Some(data_dir.join("timeline.json"))),
             dismissed_jobs: Some(JsonFile::new(data_dir.join("dismissed-jobs.json"), 500)),

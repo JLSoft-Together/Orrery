@@ -38,7 +38,7 @@ fn put(m: &mut Map<String, Value>, k: &str, v: Option<f64>) {
     }
 }
 
-pub fn record(input: &Value, now_ms: f64, auto_window: Option<&str>) -> Option<Value> {
+pub fn record(input: &Value, now_ms: f64, auto_window: Option<&str>, home_key: Option<&str>) -> Option<Value> {
     let id = input.get("session_id").and_then(Value::as_str).filter(|s| crate::is_session_id(s))?;
     let cw = input.get("context_window");
     let limits = input.get("rate_limits");
@@ -58,12 +58,16 @@ pub fn record(input: &Value, now_ms: f64, auto_window: Option<&str>) -> Option<V
     if seven.and_then(|w| num(w.get("used_percentage"))).is_some() {
         m.insert("sevenDay".into(), window(seven)?);
     }
+    if let Some(k) = home_key {
+        m.insert("homeKey".into(), Value::String(k.to_string()));
+    }
     Some(Value::Object(m))
 }
 
 pub fn save(input: &Value, data_dir: &Path) {
     let auto = std::env::var("CLAUDE_CODE_AUTO_COMPACT_WINDOW").ok();
-    let Some(rec) = record(input, jsfmt::now_ms(), auto.as_deref().filter(|s| !s.is_empty())) else { return };
+    let key = crate::homekey::current_key();
+    let Some(rec) = record(input, jsfmt::now_ms(), auto.as_deref().filter(|s| !s.is_empty()), Some(&key)) else { return };
     let Some(id) = input.get("session_id").and_then(Value::as_str) else { return };
     let dir = data_dir.join("statusline");
     if std::fs::create_dir_all(&dir).is_err() {
@@ -174,11 +178,39 @@ mod tests {
             "context_window": {"context_window_size": 200000, "remaining_percentage": 30, "total_tokens": 0},
             "rate_limits": {"five_hour": {"used_percentage": 120, "resets_at": 1700000000}, "seven_day": {"used_percentage": 5}},
             "model": {"display_name": "Opus"}});
-        let rec = record(&input, 0.0, Some("200000")).unwrap();
+        let rec = record(&input, 0.0, Some("200000"), None).unwrap();
         assert_eq!(jsfmt::stringify(&rec), r#"{"v":1,"sessionId":"0123abcd-0000-4000-8000-abcdef012345","at":"1970-01-01T00:00:00.000Z","costUsd":1.5,"contextWindow":200000,"contextPct":70,"bufferPct":20,"fiveHour":{"usedPct":100,"resetsAt":"2023-11-14T22:13:20.000Z"},"sevenDay":{"usedPct":5}}"#);
-        assert!(record(&json!({"session_id": "x"}), 0.0, None).is_none());
+        assert!(record(&json!({"session_id": "x"}), 0.0, None, None).is_none());
         assert_eq!(default_line(Some(&json!({"model": {"display_name": "Opus"}, "context_window": {"used_percentage": 12.5}, "cost": {"total_cost_usd": 0.125}}))), "Opus | ctx 13% | $0.13");
         assert_eq!(default_line(None), "Claude");
+    }
+
+    #[test]
+    fn record_carries_home_key_when_given() {
+        let input = json!({"session_id": "0123abcd-0000-4000-8000-abcdef012345", "rate_limits": {"five_hour": {"used_percentage": 5}}});
+        let with = record(&input, 0.0, None, Some("0123456789ab")).unwrap();
+        assert_eq!(with["homeKey"], "0123456789ab");
+        assert!(record(&input, 0.0, None, None).unwrap().get("homeKey").is_none());
+    }
+
+    #[test]
+    fn current_key_follows_config_dir_env() {
+        let key = |v: Option<&str>| {
+            match v {
+                Some(v) => unsafe { std::env::set_var("CLAUDE_CONFIG_DIR", v) },
+                None => unsafe { std::env::remove_var("CLAUDE_CONFIG_DIR") },
+            }
+            crate::homekey::current_key()
+        };
+        let none = key(None);
+        let empty = key(Some(""));
+        let other = key(Some("/somewhere/else"));
+        let system = key(Some(&crate::homekey::system_config_dir().to_string_lossy()));
+        unsafe { std::env::remove_var("CLAUDE_CONFIG_DIR") };
+        assert_eq!(none, crate::homekey::system_key());
+        assert_eq!(empty, none);
+        assert_eq!(system, none);
+        assert_ne!(other, none);
     }
 
     #[test]

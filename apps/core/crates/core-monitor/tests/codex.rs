@@ -214,7 +214,7 @@ fn a_new_thread_waits_for_one_process_scan_before_it_is_shown() {
     let mut rig = Rig::new("scan");
     let mut codex = rig.monitor();
     rig.start(&mut codex);
-    rig.write(TID, &[meta(TID, json!({})), started(), context()]);
+    rig.write(TID, &[meta(TID, json!({})), started(), context(), tokens(41)]);
     let file = rig.file(TID);
     codex.sync(&mut rig.store, TID, &file);
     assert!(rig.store.get_terminal(&format!("codex:{TID}")).is_none());
@@ -223,6 +223,7 @@ fn a_new_thread_waits_for_one_process_scan_before_it_is_shown() {
     codex.scan_now(&mut rig.store, &move |_| targets.lock().map(|t| t.clone()).unwrap_or_default());
     let t = rig.store.get_terminal(&format!("codex:{TID}")).expect("shown after the scan").clone();
     assert_eq!(t.process_id, Some(500));
+    assert_eq!(t.codex_limits.as_ref().and_then(|l| l.five_hour.as_ref()).map(|w| w.used_pct.0), Some(41.0));
     let snap = rig.snapshot();
     let kinds: Vec<&str> = payload(&snap)["activity"].as_array().unwrap().iter().filter_map(|a| a["kind"].as_str()).collect();
     assert!(kinds.contains(&"terminal.started"));

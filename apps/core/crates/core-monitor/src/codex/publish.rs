@@ -3,6 +3,7 @@ use core_store::store::NewActivity;
 use core_store::time::iso_of_ms;
 use core_store::{JsNum, Store};
 
+use super::threads::plan_limits_of;
 use super::monitor::{CodexMonitor, Published, Thread, IDLE_END_MS};
 use crate::shared::js_round1;
 use crate::view::{blank_agent, blank_terminal};
@@ -222,6 +223,7 @@ fn terminal_of(t: &Thread, id: &str, status: TerminalStatus, title: &str) -> Ter
         _ => None,
     };
     term.compactions = (s.compactions > 0).then_some(s.compactions);
+    term.codex_limits = s.limits.as_ref().map(|l| std::sync::Arc::new(plan_limits_of(l)));
     term.started_at = Some(iso_of_ms(t.meta.created_at));
     term.last_activity_at.clone_from(&s.last_at);
     term.ended_at.clone_from(&t.ended_at);

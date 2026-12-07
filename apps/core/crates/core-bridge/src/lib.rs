@@ -1,3 +1,4 @@
+pub mod homekey;
 pub mod hook;
 pub mod jsfmt;
 pub mod statusline;

@@ -187,3 +187,18 @@ fn outbox_starts_near_the_end_drops_long_lines_and_restarts_after_truncation() {
     assert_eq!(call("sidefiles.outbox", json!({"file": gone})).unwrap()["missing"], json!(true));
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn statusline_keeps_only_a_well_formed_home_key() {
+    let dir = temp();
+    let file = dir.join(format!("{ID}.json"));
+    let write = |key: serde_json::Value| fs::write(&file, json!({"sessionId":"x","at":"2026-11-10T10:00:00Z","homeKey":key}).to_string()).unwrap();
+    let read = || call("sidefiles.statusline", json!({"dir": dir, "now": now_ms()})).unwrap()["records"][0].clone();
+    write(json!("0123456789ab"));
+    assert_eq!(read()["homeKey"], json!("0123456789ab"));
+    for bad in [json!("0123456789AB"), json!("short"), json!(5), json!("/c/users/me/.claude")] {
+        write(bad);
+        assert!(read().get("homeKey").is_none());
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

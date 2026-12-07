@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::extra::GitDiffStat;
+use crate::extra::{GitDiffStat, PlanLimits};
 use crate::num::JsNum;
 
 string_enum! {
@@ -105,6 +105,7 @@ entity! {
             denied_tools: Arc<Vec<String>>,
             diff: Arc<GitDiffStat>,
             limit_hit: Arc<LimitHit>,
+            codex_limits: Arc<PlanLimits>,
             started_at: String,
             last_activity_at: String,
             ended_at: String,

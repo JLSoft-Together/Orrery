@@ -6,6 +6,7 @@ pub mod favorites;
 pub mod forecast;
 pub mod history;
 pub mod json_file;
+pub mod limit_history;
 pub mod jsstr;
 pub mod localtime;
 pub mod notify_file;

@@ -2,6 +2,10 @@ use super::common::{date, num, pct};
 use crate::jsstr::num as json_num;
 use serde_json::{json, Value};
 
+fn is_home_key(s: &str) -> bool {
+    s.len() == 12 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
 fn window(v: Option<&Value>) -> Option<Value> {
     let o = v?.as_object()?;
     let used = num(o.get("usedPct"))?;
@@ -29,6 +33,9 @@ pub fn status(v: &Value) -> Option<Value> {
         if let Some(n) = pct(o.get(key)) {
             r[key] = json_num(n);
         }
+    }
+    if let Some(k) = o.get("homeKey").and_then(Value::as_str).filter(|k| is_home_key(k)) {
+        r["homeKey"] = Value::String(k.to_owned());
     }
     for key in ["fiveHour", "sevenDay"] {
         if let Some(w) = window(o.get(key)) {

@@ -63,6 +63,7 @@ export interface TerminalSession {
   diff?: GitDiffStat
   /** The latest reply is Claude Code's usage-limit error; cleared by the next real reply (docs §11ac). */
   limitHit?: LimitHit
+  codexLimits?: PlanLimits
 
   startedAt?: string
   lastActivityAt?: string
@@ -311,6 +312,7 @@ export interface PlanLimits {
   updatedAt: string
   /** Codex only: plan name reported with the limits (`plus`, `pro`, …). */
   plan?: string
+  byHome?: Record<string, PlanLimits>
 }
 
 /** Today's wait → reply times, measured from registry status changes (waiting → busy). */

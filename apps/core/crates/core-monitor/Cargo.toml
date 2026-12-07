@@ -9,6 +9,7 @@ name = "monitor-script"
 path = "src/bin/monitor-script.rs"
 
 [dependencies]
+core-bridge = { path = "../core-bridge" }
 core-procs = { path = "../core-procs" }
 core-store = { path = "../core-store" }
 core-transcript = { path = "../core-transcript" }

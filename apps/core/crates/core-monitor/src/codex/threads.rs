@@ -37,6 +37,10 @@ fn day_dir(sessions: &Path, ms: i64) -> PathBuf {
     sessions.join(y.to_string()).join(format!("{m:02}")).join(format!("{d:02}"))
 }
 
+pub(super) fn plan_limits_of(l: &Limits) -> PlanLimits {
+    PlanLimits { updated_at: l.at.clone(), five_hour: window_of(&l.five_hour), seven_day: window_of(&l.seven_day), plan: l.plan.clone(), by_home: None }
+}
+
 fn window_of(w: &Option<Window>) -> Option<LimitWindow> {
     w.as_ref().map(|w| LimitWindow { used_pct: JsNum(w.used_pct), resets_at: w.resets_at.clone(), forecast: None })
 }
@@ -224,7 +228,7 @@ impl CodexMonitor {
             return;
         }
         self.limits = Some(limits.clone());
-        let plan = PlanLimits { updated_at: limits.at.clone(), five_hour: window_of(&limits.five_hour), seven_day: window_of(&limits.seven_day), plan: limits.plan.clone() };
+        let plan = plan_limits_of(limits);
         let out = match self.limit_history.as_mut() {
             Some(h) => h.apply(Some(&plan)),
             None => Some(plan),

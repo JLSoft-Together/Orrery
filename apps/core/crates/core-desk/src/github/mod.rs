@@ -3,6 +3,7 @@ pub mod ci;
 pub mod ci_watch;
 pub mod err;
 pub mod ipc;
+pub mod issues;
 pub mod pulls;
 pub mod store;
 #[cfg(test)]
@@ -335,6 +336,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     let g = gi.clone();
     desk.on(MODULE, "ccm:gh-ci", move |ctx, args| Ok(g.ci(ctx, arg(args, 0))));
     desk.on(MODULE, "desk:gh-ci-push", move |ctx, args| Ok(gi.after_push(ctx, arg(args, 0))));
+    desk.on(MODULE, "ccm:gh-issues", |ctx, args| Ok(issues::handle(ctx, arg(args, 0))));
     let g = gh.clone();
     desk.on(MODULE, "ccm:gh-accounts", move |_, _| Ok(GitHub::listed(&g.store())));
     let g = gh.clone();

@@ -14,6 +14,7 @@ import { useRail } from '../../../rail/composables/useRail'
 import { useRailDrag, type RailDrop } from '../../../rail/composables/useRailDrag'
 import { useTurnChanges } from '../../../git/composables/useTurnChanges'
 import { hasBuildClean } from '@features/disk'
+import { hasGhIssues, hasWtSweep, useGitToolsStore } from '@features/git'
 import { hasCtxSources } from '../../../agent-tools/lib/ctxSources'
 import { hasDeepSeek } from '../../../../core/lib/desktop'
 import type { MenuEntry } from '../../../../core/lib/menu'
@@ -531,6 +532,8 @@ async function showProjectMenu(c: RailCluster, at: DOMRect, trigger: HTMLElement
         i18n: hasI18nScan,
         perms: hasPermAdvisor,
         buildClean: hasBuildClean,
+        ghIssue: hasGhIssues,
+        wtSweep: hasWtSweep,
         reveal: hasReveal,
         canUp: index > 0,
         canDown: index >= 0 && index < shownProjects.value.length - 1,
@@ -589,6 +592,12 @@ async function pickProject(id: string, c: RailCluster, dir: string | null, ancho
       break
     case 'perms':
       if (dir) ui.permAdvisor = { dir }
+      break
+    case 'gh-issue':
+      if (dir) useGitToolsStore().openIssue(dir)
+      break
+    case 'wt-sweep':
+      useGitToolsStore().openSweep()
       break
     case 'build-clean':
       if (dir) ui.buildClean = { dir }

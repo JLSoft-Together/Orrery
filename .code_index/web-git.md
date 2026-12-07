@@ -36,3 +36,4 @@ Phía desktop: kênh `ccm:git-*`, `ccm:changes-*` -> `apps/core/crates/core-desk
 
 - i18n: `apps/web/src/features/git/i18n/`. Plan: `.planning/PLAN-v30-git-log.md`, `PLAN-v36-log-branches-toolbar.md`, `PLAN-v58-github-accounts.md`. E2E: `log`, `split-diff`, `diff`, `v103-log-diff`, `github-accounts`.
 - Phụ thuộc: `features/files`, `features/agent-tools` (turn changes).
+- v117-WP-10: N3 `IssueOpenDialog` (gh issue list/view qua `ccm:gh-issues`, body che secret, prompt điền sẵn không submit, wt.add + launch) và N5 `WorktreeSweepDialog` (knownProjects + history sessions -> `ccm:wt-sweep` scan / remove, chỉ dòng eligible; remove kiểm lại, confirm native, `git worktree remove` + `git branch -d`, không --force / -D, bỏ qua junction). Mở từ palette (`c:gh-issue`, `c:wt-sweep`) và menu project Tools (`gh-issue`, `wt-sweep`), host `GitToolsHost` trong App.vue.

@@ -1,7 +1,7 @@
 use super::checkpoints::CheckpointStore;
 use super::gate::{self, denied, Busy, Latest};
 use super::ipc_git::MODULE;
-use super::{checklist, worktrees, wtconfig};
+use super::{checklist, worktrees, wt_sweep, wtconfig};
 use crate::{arg, Ctx, Desk, DeskEnv};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -234,5 +234,23 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
         let res = cps.restore(&repo, field(req, "id"), field(req, "paths"), &|p| gate::trash(ctx, p));
         gate::invalidate(ctx, &repo);
         Ok(res)
+    });
+    let sweeping = Arc::new(Busy::default());
+    desk.on(MODULE, "ccm:wt-sweep", move |ctx, args| {
+        let req = arg(args, 0);
+        if !gate::has_cap(&gate::caps(ctx), "confirmRun") {
+            return Ok(denied());
+        }
+        let strs = |k: &str| field(req, k).as_array().map(|a| a.iter().filter_map(Value::as_str).map(String::from).collect::<Vec<_>>()).unwrap_or_default();
+        let act = wt_sweep::Activity::from_req(req);
+        let now = crate::util::now_ms();
+        Ok(match field(req, "op").as_str() {
+            Some("scan") => wt_sweep::scan(&strs("roots"), &act, now),
+            Some("remove") => {
+                let Some(_g) = sweeping.enter() else { return Ok(json!({"ok": false, "error": "busy"})) };
+                wt_sweep::remove(&strs("paths"), &act, now, &|ask| gate::confirm(ctx, "run", ask.clone()))
+            }
+            _ => json!({"ok": false, "error": "invalid"}),
+        })
     });
 }

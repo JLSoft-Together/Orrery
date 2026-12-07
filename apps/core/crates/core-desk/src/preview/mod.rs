@@ -33,6 +33,7 @@ pub mod secrets;
 pub mod spawn;
 pub mod stash;
 pub mod worktrees;
+pub mod wt_sweep;
 pub mod wtconfig;
 
 use crate::{Desk, DeskEnv};

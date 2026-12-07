@@ -1,7 +1,7 @@
 export { default as DiskBadge } from './components/DiskBadge.vue'
 export { default as SettingsDisk } from './components/SettingsDisk.vue'
 export { default as SettingsDiskMap } from './components/SettingsDiskMap.vue'
-export { hasBuildClean, hasDisk } from './lib/buildClean'
+export { hasBuildClean, hasDisk, knownProjects } from './lib/buildClean'
 export { formatSize, hasDiskMap, hasDiskSizes } from './lib/diskMap'
 export { hasDiskClean } from './lib/diskClean'
 export { hasDiskMove } from './lib/diskMove'

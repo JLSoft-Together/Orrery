@@ -35,3 +35,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-02 v115 U1/U2: Board gọn (chip 40 ký tự, meter 3px, pill cây agent, cột Cần bạn chỉ viền), focus về thẻ khi thoát cây (`useBoardFocusReturn`).
 - 2026-12-02 v115 U3: Ctrl+Tab = tổng quan pane (cards 3 dòng cuối terminal, chip trạng thái, lọc, Tab/mũi tên/Enter/Esc); `wsMru` giữ nguyên phím, thay MruSwitcher.
 - 2026-12-02 v115: màn trống có minh hoạ (`core/components/illustrations/*`, `EmptyState` slot `art`); chip thanh bên hiện tool đang chạy (`next/lib/rowText.ts::chipHead`); xem trước file khi rê link terminal (`files/lib/hoverPreview.ts`, `workspace/components/FileHoverPreview.vue`).
+- v117-WP-4: LaunchPicker Last used + menu ... (LaunchRecentRow), ô tên (LaunchNameField, lib/sessionName, pendingName), Fork session (spawn `fork`/`name` -> presets.rs agent_command; lib/forkSession, store forkSession, composable useForkMenu; menu Board/rail/History).
+- 2026-12-07 v117-WP-10: N3 issue -> worktree + pane (github/issues.rs, IssueOpenDialog), N5 dọn worktree (preview/wt_sweep.rs, WorktreeSweepDialog).

@@ -88,7 +88,8 @@ import { useSettingsEnv } from '@features/settings'
 import { isMac } from '../../../core/lib/platform'
 import { isPaletteKey } from '../lib/paletteKey'
 import { keyCombo, shortcutText } from '../../shortcuts/lib/shortcuts'
-import { Rows3, TextSearch } from 'lucide-vue-next'
+import { CircleDot, FolderGit2, Rows3, TextSearch } from 'lucide-vue-next'
+import { hasGhIssues, hasWtSweep, useGitToolsStore } from '@features/git'
 import { DENSITIES } from '../../../core/lib/density'
 import { openTermSearch } from '../../termSearch/registry'
 import { statusMeta } from '../../../core/lib/status'
@@ -171,6 +172,7 @@ interface MoreRow {
 const { t, locale } = useI18n()
 const ui = useUiStore()
 const workspace = useWorkspaceStore()
+const gitTools = useGitToolsStore()
 const turnEdits = useTurnEditsStore()
 const turnChanges = useTurnChanges()
 const accountCommands = useAccountCommands()
@@ -396,6 +398,25 @@ const items = computed<Item[]>(() => {
             },
           },
         ]
+      : []),
+    ...(hasTerminals && hasGhIssues
+      ? [
+          {
+            id: 'c:gh-issue',
+            group: 'actions' as const,
+            label: t('v117git.issue.palette'),
+            sub: t('v117git.issue.paletteSub'),
+            icon: CircleDot,
+            run: () => {
+              const pane = workspace.active
+              const cwd = pane ? (pane.kind === 'changes' || pane.kind === 'log' ? (pane.root ?? pane.cwd) : workCwd(pane)) : workspace.recentDirs[0]
+              if (cwd) gitTools.openIssue(cwd)
+            },
+          },
+        ]
+      : []),
+    ...(hasTerminals && hasWtSweep
+      ? [{ id: 'c:wt-sweep', group: 'actions' as const, label: t('v117git.sweep.palette'), sub: t('v117git.sweep.paletteSub'), icon: FolderGit2, run: () => gitTools.openSweep() }]
       : []),
     ...(hasTerminals
       ? [

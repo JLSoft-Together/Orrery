@@ -46,6 +46,7 @@ fn run_title(vi: bool, kind: &str, a: &str, b: &str) -> String {
         (false, "wtsetup") => "Run the worktree setup commands?".into(),
         (false, "wtcleanup") => "Run the worktree cleanup commands?".into(),
         (false, "wtconfig") => "Overwrite .orrery/worktree.json?".into(),
+        (false, "wtsweep") => format!("Remove {a} merged worktree(s)?"),
         (false, _) => format!("Restore {a} from the checkpoint?"),
         (true, "amend") => "Sửa commit cuối?".into(),
         (true, "ff") => format!("Fast-forward {b} lên {a}?"),
@@ -56,6 +57,7 @@ fn run_title(vi: bool, kind: &str, a: &str, b: &str) -> String {
         (true, "wtsetup") => "Chạy các lệnh setup của worktree?".into(),
         (true, "wtcleanup") => "Chạy các lệnh dọn của worktree?".into(),
         (true, "wtconfig") => "Ghi đè .orrery/worktree.json?".into(),
+        (true, "wtsweep") => format!("Xoá {a} worktree đã merge?"),
         (true, _) => format!("Khôi phục {a} từ checkpoint?"),
     }
 }
@@ -70,6 +72,7 @@ fn run_detail(vi: bool, kind: &str, lines: &[String]) -> String {
         (false, "wtsetup") => format!("This repo's .orrery/worktree.json asks to run these in each new worktree. You see them in a terminal and can stop them. Asked again only when they change:\n\n{list}"),
         (false, "wtcleanup") => format!("This repo's .orrery/worktree.json asks to run these in the worktree before it is removed (max 2 minutes). Asked again only when they change:\n\n{list}"),
         (false, "wtconfig") => format!("The file already exists and is replaced with:\n\n{list}"),
+        (false, "wtsweep") => format!("Orrery will run, one worktree at a time:\n\n{list}\n\nNo --force and no -D: git stops on a worktree with changes, and a branch that is not fully merged is kept."),
         (false, _) => format!("Orrery will run:\n\n{list}"),
         (true, "restore") => format!("Các file này trở về như lúc checkpoint; file chưa có lúc đó sẽ vào thùng rác:\n\n{list}"),
         (true, "abort") => format!("Orrery sẽ chạy:\n\n{list}\n\nPhần giải xung đột chưa commit sẽ mất."),
@@ -78,6 +81,7 @@ fn run_detail(vi: bool, kind: &str, lines: &[String]) -> String {
         (true, "wtsetup") => format!(".orrery/worktree.json của repo muốn chạy các lệnh này trong mỗi worktree mới. Các lệnh chạy trong terminal, bạn thấy và dừng được. Chỉ hỏi lại khi nội dung đổi:\n\n{list}"),
         (true, "wtcleanup") => format!(".orrery/worktree.json của repo muốn chạy các lệnh này trong worktree trước khi xoá (max 2 phút). Chỉ hỏi lại khi nội dung đổi:\n\n{list}"),
         (true, "wtconfig") => format!("File đã có và sẽ bị thay bằng:\n\n{list}"),
+        (true, "wtsweep") => format!("Orrery sẽ chạy lần lượt từng worktree:\n\n{list}\n\nKhông dùng --force, không dùng -D: git dừng ở worktree có thay đổi, nhánh chưa merge hết được giữ lại."),
         (true, _) => format!("Orrery sẽ chạy:\n\n{list}"),
     }
 }
@@ -292,6 +296,9 @@ mod tests {
         assert_eq!(r.message, "Fast-forward dev to main?");
         assert_eq!(r.ok, "Continue");
         assert_eq!(confirm_spec("en", "run", &json!({"kind": "amend", "lines": ["git commit --amend"]})).unwrap().message, "Amend the last commit?");
+        let w = confirm_spec("vi", "run", &json!({"kind": "wtsweep", "a": "2", "lines": ["git -C \"F:/r\" worktree remove -- \"F:/r-wt/a\""]})).unwrap();
+        assert_eq!(w.message, "Xoá 2 worktree đã merge?");
+        assert!(w.detail.contains("worktree remove") && w.detail.contains("-D"));
         let d = confirm_spec("vi", "run", &json!({"kind": "stashdrop", "a": "stash@{0}: x", "lines": ["git stash drop"]})).unwrap();
         assert_eq!(d.message, "Xoá stash@{0}: x?");
     }

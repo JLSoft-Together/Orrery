@@ -41,3 +41,4 @@ Phía vỏ: `apps/shell/src/preview_host.rs` (callback `preview.*`), `preview_gr
 ## Liên kết
 
 - Web: `web-git.md`, `web-files.md`. Plan: `.planning/PLAN-v30-git-log.md`, `PLAN-v109-*.md` (secret guard). E2E: `log`, `split-diff`, `explorer`, `v109-secret-guard`.
+- v117-WP-10: `wt_sweep.rs` phân loại worktree (merged vào base local hoặc origin/base, sạch, không reparse point / symlink trong cây max 200k entry, không pane mở, idle >= 14 ngày theo max(session, commit cuối)); remove quét lại + confirm `run/wtsweep` + `still_safe` ngay trước `git worktree remove` (không --force), nhánh `git branch -d` (không -D).

@@ -68,6 +68,8 @@ describe('projectMenu', () => {
     expect(kids(m, 'tools')).toEqual(['scripts', 'plan', 'env', 'i18n', 'perms', 'build-clean'])
     expect(ids(m)).not.toContain('scripts')
     expect(ids(m).filter((x) => x !== '-').length).toBeLessThanOrEqual(11)
+    expect(kids(projectMenu(project({ ghIssue: true, wtSweep: true }), t), 'tools').slice(-2)).toEqual(['gh-issue', 'wt-sweep'])
+    expect(kids(projectMenu(project({ ghIssue: true, wtSweep: true, home: true, dir: null }), t), 'tools') ?? []).not.toContain('gh-issue')
   })
   it('Android permissions only for Android / Flutter or an unknown type', () => {
     const has = (kind: ProjectMenuCtx['kind']) => kids(projectMenu(project({ perms: true, kind }), t), 'tools').includes('perms')

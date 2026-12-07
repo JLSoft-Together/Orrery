@@ -207,6 +207,8 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   ghRepoAccountSet: (root: string, choice: string): Promise<unknown> => ipcRenderer.invoke('ccm:gh-repo-account-set', { root, choice }),
   ghPr: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:gh-pr', req),
   ghCi: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:gh-ci', req),
+  ghIssues: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:gh-issues', req),
+  wtSweep: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:wt-sweep', req),
   onGhEvent: (handler: (event: unknown) => void): (() => void) => subscribe('ccm:gh-event', handler),
   ghAccounts: (): Promise<unknown> => ipcRenderer.invoke('ccm:gh-accounts'),
   ghAccountAdd: (token: string): Promise<unknown> => ipcRenderer.invoke('ccm:gh-account-add', token),

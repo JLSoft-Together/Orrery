@@ -17,6 +17,7 @@ import { isMac } from '../../../core/lib/platform'
 import { hasChanges, hasEnvCheck, hasExplorer, hasI18nScan, hasLog, hasPreview, hasReveal, pickFile, revealPath } from '../../../core/lib/preview'
 import { hasPermAdvisor } from '../../agent-tools/lib/permAdvisor'
 import { hasBuildClean } from '@features/disk'
+import { hasGhIssues, hasWtSweep, useGitToolsStore } from '@features/git'
 import { hasCtxSources } from '../../agent-tools/lib/ctxSources'
 import { hasLayouts, hasScripts, listLayouts, type SavedLayout } from '../../workspace/lib/projects'
 import type { RailDragSource } from '../lib/railDrag'
@@ -501,6 +502,8 @@ async function showProjectMenu(shownCluster: RailCluster, k: RailCheckout | unde
       i18n: hasI18nScan,
       perms: hasPermAdvisor,
       buildClean: hasBuildClean,
+      ghIssue: hasGhIssues,
+      wtSweep: hasWtSweep,
       reveal: hasReveal,
       canUp: at_ > 0,
       canDown: at_ >= 0 && at_ < all.length - 1,
@@ -559,6 +562,12 @@ async function pickProject(id: string, c: RailCluster, dir: string | null, ancho
       break
     case 'perms':
       if (dir) ui.permAdvisor = { dir }
+      break
+    case 'gh-issue':
+      if (dir) useGitToolsStore().openIssue(dir)
+      break
+    case 'wt-sweep':
+      useGitToolsStore().openSweep()
       break
     case 'build-clean':
       if (dir) ui.buildClean = { dir }

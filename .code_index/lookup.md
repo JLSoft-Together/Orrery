@@ -60,6 +60,7 @@
 | CI xong gửi Telegram | `apps/core/crates/core-desk/src/telegram/ci.rs` |
 | Stash, hoàn tác commit cuối | `core-desk/src/preview/stash.rs`, `features/git/lib/stash.ts`, `components/StashDialog.vue`, `log/StashMenu.vue` |
 | Worktree setup / dọn sau merge | `core-desk/src/preview/wtconfig.rs`, `features/git/lib/worktreeFlow.ts::cleanupWorktree`, `lib/askCleanup.ts` |
+| Mở việc từ GitHub issue (N3), dọn worktree hàng loạt (N5) | `core-desk/src/github/issues.rs` (`gh` CLI, `ccm:gh-issues`), `preview/wt_sweep.rs` (`ccm:wt-sweep`, confirm `run/wtsweep`); `features/git/components/IssueOpenDialog.vue`, `WorktreeSweepDialog.vue`, `GitToolsHost.vue`, `stores/gitTools.ts` |
 | Checklist trước merge, todo MCP | `core-desk/src/preview/checklist.rs`, `mcp/t_todo.rs`, `features/git/components/WorktreeChecklist.vue`, `lib/checklist.ts::runCheck` |
 | Commit -> session (chip Git Log) | `features/chat/commitSessions.ts`, `features/chat/CommitChips.vue`, `core-transcript/src/chat/edits.rs` |
 | Xuất session ra Markdown | `core-transcript/src/chat/export.rs::export`, `features/chat/export.ts::runExport`, `ChatExportMenu.vue` |

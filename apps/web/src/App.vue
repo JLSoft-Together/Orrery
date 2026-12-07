@@ -13,7 +13,7 @@ import { useUiStore } from './core/stores/ui'
 import { useWorkspaceStore } from './features/workspace/stores/workspace'
 import { useTaskbarBadge } from './features/notify/useTaskbarBadge'
 import { useTrayWaiting } from './features/notify/useTrayWaiting'
-import { installChecklistRun, useCiEvents } from '@features/git'
+import { GitToolsHost, installChecklistRun, useCiEvents } from '@features/git'
 import { gateDeepSeekAgent, warmDeepSeek } from './features/deepseek'
 import AppHeader from './app/components/AppHeader.vue'
 import NextShell from './features/next/components/NextShell.vue'
@@ -260,6 +260,7 @@ onBeforeUnmount(() => {
     <component :is="resourcesDialog.Comp" v-if="resourcesDialog.mounted.value" />
     <BuildCleanDialog v-if="ui.buildClean && hasBuildClean && !diskCleanOn":dir="ui.buildClean.dir" @close="ui.buildClean = null" />
     <SessionToolsSheet v-if="ui.sessionTools" :key="`${ui.sessionTools.dir}|${ui.sessionTools.paneKey ?? ''}`" :dir="ui.sessionTools.dir" :pane-key="ui.sessionTools.paneKey" :session-id="ui.sessionTools.sessionId" @close="ui.sessionTools = null" />
+    <GitToolsHost />
     <OnboardingTour />
     <WhatsNewDialog />
     <NextInvite />

@@ -33,6 +33,8 @@ export interface ProjectMenuCtx {
   perms?: boolean
   /** Desktop `ccm:build-scan` exists (v77 R8). */
   buildClean?: boolean
+  ghIssue?: boolean
+  wtSweep?: boolean
   /** Desktop `ccm:reveal` exists (OS file manager). */
   reveal: boolean
   canUp: boolean
@@ -75,6 +77,8 @@ export function projectMenu(ctx: ProjectMenuCtx, t: T): MenuEntry[] {
     if (ctx.i18n) tools.push({ id: 'i18n', label: t('workspace.i18nScan.open') })
     if (ctx.perms && mobile) tools.push({ id: 'perms', label: t('permAdvisor.open') })
     if (ctx.buildClean && !ctx.home) tools.push({ id: 'build-clean', label: t('buildClean.open') })
+    if (ctx.ghIssue && !ctx.home) tools.push({ id: 'gh-issue', label: t('v117git.issue.menu') })
+    if (ctx.wtSweep && !ctx.home) tools.push({ id: 'wt-sweep', label: t('v117git.sweep.menu') })
   }
   if (tools.length) entries.push({ id: 'tools', label: t(`${M}tools`), children: tools })
   if (ctx.layouts && ctx.dir) {

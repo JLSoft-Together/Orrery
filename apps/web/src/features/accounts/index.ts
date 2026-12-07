@@ -5,3 +5,7 @@ export type { AccountGroup, AccountInfo, AccountLoginEvent, AccountProvider, Acc
 export { AUTO_PICK, SYSTEM_ID, autoTarget, canAuto, chipLabel, nearLimit, showSwitcher } from './lib/accountView'
 export type { AccountLimit, LimitsByHome } from './lib/accountView'
 export { useAccountsStore } from './stores/accounts'
+export { useSwitchAccount } from './composables/useSwitchAccount'
+export { usePaneAccount } from './composables/usePaneAccount'
+export { useAccountCommands } from './composables/useAccountCommands'
+export { pickAccount } from './lib/pickAccount'

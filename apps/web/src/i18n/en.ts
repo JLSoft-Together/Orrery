@@ -878,6 +878,7 @@ export default {
       wsReopen: 'Reopen the last closed pane or tab',
       wsZoom: 'Zoom the focused pane to fill the tab, or show all panes again',
       wsAttention: 'Open or close the Inbox',
+      wsAccountNext: 'Continue this pane with the next account',
       wsAsked: 'Jump to the next item in the Inbox',
       wsMru: 'Pane overview: hold Ctrl and press Tab to pick a pane (Shift: back, type to filter, release to go, a quick tap goes to the recent tab)',
       wsCycle: 'Next tab of this project in tab order (Shift: back)',

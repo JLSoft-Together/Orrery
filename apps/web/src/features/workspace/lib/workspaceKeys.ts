@@ -44,6 +44,7 @@ export type WorkspaceAction =
   | { t: 'groupFocus'; dir: 'left' | 'right' }
   | { t: 'groupMove'; dir: 'left' | 'right' }
   | { t: 'addGroup' }
+  | { t: 'accountNext' }
   | { t: 'detachTab' }
 
 /** Chords that still work while focus is in the drop-down terminal: they open global UI, never touch the pane behind it. */
@@ -77,6 +78,7 @@ function defaultAction(e: KeyboardEvent, mac: boolean, multiPane: boolean, group
     if (code === 'KeyQ' && !shift) return { t: 'asked' }
     if (code === 'KeyF' && !shift) return { t: 'termSearch' }
     if (code === 'KeyH' && !shift) return { t: 'shareMode' }
+    if (code === 'KeyA' && !shift && !mac) return { t: 'accountNext' }
     if (side && groups) return shift ? { t: 'groupMove', dir: side } : { t: 'groupFocus', dir: side }
   }
   const digit = /^Digit([1-9])$/.exec(code)
@@ -95,6 +97,7 @@ function defaultAction(e: KeyboardEvent, mac: boolean, multiPane: boolean, group
     if (code === 'KeyT' && shift && !alt) return { t: 'reopen' }
     if (code === 'Enter' && shift && !alt) return { t: 'zoom' }
     if (code === 'KeyA' && shift && !alt) return { t: 'attention' }
+    if (code === 'KeyA' && alt && !shift) return { t: 'accountNext' }
     if (code === 'KeyD' && !alt) return { t: 'split', dir: shift ? 'col' : 'row' }
     if (code === 'KeyW' && !shift && !alt) return { t: 'closePane' }
     if (code === 'KeyP' && !shift && !alt) return { t: 'quickOpen' }

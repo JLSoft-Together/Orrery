@@ -879,6 +879,7 @@ const vi: typeof en = {
       wsReopen: 'Mở lại pane hoặc tab vừa đóng',
       wsZoom: 'Phóng to pane đang chọn cho đầy tab, hoặc hiện lại mọi pane',
       wsAttention: 'Mở hoặc đóng Inbox',
+      wsAccountNext: 'Tiếp tục pane này bằng account kế tiếp',
       wsAsked: 'Tới mục kế trong Inbox',
       wsMru: 'Tổng quan pane: giữ Ctrl và nhấn Tab để chọn pane (Shift để lùi, gõ để lọc, thả để chuyển, nhấn nhanh để về tab vừa dùng)',
       wsCycle: 'Tab kế tiếp theo thứ tự tab (Shift để lùi)',

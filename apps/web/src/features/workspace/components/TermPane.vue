@@ -98,6 +98,7 @@ import TurnCard from '../../agent-tools/components/TurnCard.vue'
 import { useAgentStatusStore } from '../../monitor/stores/agentStatus'
 import PromptQueueButton from '../../agent-tools/components/PromptQueueButton.vue'
 import LimitResumeChip from '../../agent-tools/components/LimitResumeChip.vue'
+import { usePaneAccount } from '@features/accounts'
 import { shouldAutoFill } from '../../agent-tools/lib/promptQueue'
 import { usePromptQueueStore } from '../../agent-tools/stores/promptQueue'
 import { useResumeScheduleStore } from '../../agent-tools/stores/resumeSchedule'
@@ -464,6 +465,7 @@ const layoutMenu = inject(PANE_LAYOUT_MENU, null)
 const reconnectable = computed(() => props.pane.state === 'error' && !!props.pane.sessionId)
 const devChipUrl = computed(() => (ended.value || parked.value ? undefined : devUrls.value[devUrls.value.length - 1]))
 const promptsMenu = usePromptsMenu()
+const paneAccount = usePaneAccount(() => props.pane)
 const moreEntries = computed<MenuEntry[]>(() => {
   const out: MenuEntry[] = []
   const url = devUrls.value[devUrls.value.length - 1]
@@ -495,6 +497,7 @@ const moreEntries = computed<MenuEntry[]>(() => {
     out.push({ id: 'queue', label: n ? t('workspace.promptQueue.count', { n }, n) : t('workspace.promptQueue.title'), icon: ListOrdered })
   }
   out.push({ id: 'restart', label: t(reconnectable.value ? 'workspace.reconnect' : 'workspace.restart'), icon: RotateCw })
+  out.push(...paneAccount.entries.value)
   const layout = layoutMenu?.entries(props.pane.key) ?? []
   if (layout.length) out.push({ separator: true }, ...layout)
   return out
@@ -526,6 +529,7 @@ function openTools(): void {
 
 function pickMore(id: string, anchor?: HTMLElement): void {
   if (promptsMenu.pick(id)) return
+  if (paneAccount.pick(id)) return
   if (layoutMenu?.pick(props.pane.key, id)) return
   if (bookmarks.pick(id)) return
   if (id === 'history') return void openHistory()

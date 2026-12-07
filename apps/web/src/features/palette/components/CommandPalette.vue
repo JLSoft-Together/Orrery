@@ -71,6 +71,7 @@ import { visibleFonts } from '../../../core/lib/fonts'
 import { stepCodeSize } from '../../workspace/composables/useWheelZoom'
 import { useFocusMode } from '../../workspace/composables/useFocusMode'
 import { shareOn, toggleShareMode } from '../../../core/lib/shareMode'
+import { useAccountCommands } from '@features/accounts'
 import { useTipsStore } from '@features/update'
 import { now, relativeTime, shortPath } from '../../../core/lib/format'
 import { highlightRuns } from '../../../core/lib/fuzzy'
@@ -172,6 +173,7 @@ const ui = useUiStore()
 const workspace = useWorkspaceStore()
 const turnEdits = useTurnEditsStore()
 const turnChanges = useTurnChanges()
+const accountCommands = useAccountCommands()
 const turnPaneId = computed(() => {
   const id = workspace.active?.terminalId
   return id && turnEdits.countOf(id) ? id : null
@@ -631,6 +633,7 @@ const items = computed<Item[]>(() => {
     { id: 'c:lang', group: 'prefs', label: t('palette.language'), sub: settings.locale === 'vi' ? 'Tiếng Việt → English' : 'English → Tiếng Việt', icon: Languages, run: () => settings.toggleLocale() },
     { id: 'c:settings', group: 'help', label: t('palette.openSettings'), icon: Settings2, run: () => (ui.settingsOpen = true) },
     { id: 'c:shareMode', group: 'actions' as const, label: t(shareOn.value ? 'shareMode.paletteOn' : 'shareMode.palette'), sub: isMac ? '⌃⌥H' : 'Ctrl+Alt+H', icon: EyeOff, run: toggleShareMode },
+    ...accountCommands.value,
     { id: 'c:whatsNew', group: 'help', label: t('whatsNew.open'), sub: APP_VERSION, icon: Sparkles, run: () => (ui.whatsNewOpen = true) },
     { id: 'c:keys', group: 'help', label: t('keys.title'), sub: '?', icon: Keyboard, run: () => (ui.shortcutsOpen = true) },
     { id: 'c:tour', group: 'help', label: t('tour.open'), icon: GraduationCap, run: () => (ui.tourOpen = 'monitor') },

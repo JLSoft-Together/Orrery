@@ -30,6 +30,7 @@ import PaneOverview from './PaneOverview.vue'
 import { usePaneOverview } from '../composables/usePaneOverview'
 import { editorKeepsKey, inEditor, onSaveAllRequest, reportDirty } from '../../files/lib/fileEditor'
 import { isTyping, keyCombo, shortcutText } from '../../shortcuts/lib/shortcuts'
+import { useSwitchAccount } from '@features/accounts'
 import { moveTargetOf, tabMenu } from '../lib/tabMenu'
 import { fitTabs, groupKeys, groupStarts, withinGroup } from '../lib/tabGroups'
 import { monogram, projectTone } from '../../rail/lib/projectRow'
@@ -135,6 +136,7 @@ installMcpCalls()
 installTelegramInbound()
 useAgentStatusStore().start()
 const info = usePaneInfo()
+const accountSwitch = useSwitchAccount()
 const { describe, isBusy, viewDetail } = info
 const settings = useSettingsStore()
 const uiGen = useUiGenStore()
@@ -1213,6 +1215,9 @@ function onGlobalKey(e: KeyboardEvent): void {
       break
     case 'addGroup':
       addGroupNow()
+      break
+    case 'accountNext':
+      if (workspace.activeKey) accountSwitch.next(workspace.activeKey)
       break
     case 'detachTab':
       nextLayout.detach(workspace.activeKey)

@@ -30,6 +30,7 @@ export const COMMANDS: Record<string, CommandAction> = {
   wsShareMode: { t: 'shareMode' },
   wsDropTerm: { t: 'dropTerm' },
   wsGroupAdd: { t: 'addGroup' },
+  wsAccountNext: { t: 'accountNext' },
   wsNavBack: { t: 'navBack' },
   wsNavForward: { t: 'navForward' },
 }

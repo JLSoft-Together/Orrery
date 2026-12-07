@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forecastFullAt, pushSample, type QuotaSample } from './forecast'
+import { createForecastMemo, forecastFullAt, pushSample, type QuotaSample } from './forecast'
 
 const MIN = 60_000
 const T0 = new Date(2026, 10, 22, 10, 0, 0).getTime()
@@ -51,5 +51,37 @@ describe('pushSample', () => {
     s = pushSample(s, T0 + 30 * MIN, 2)
     expect(s).toEqual([{ at: T0 + 30 * MIN, pct: 2 }])
     expect(forecastFullAt(s, T0 + 30 * MIN, T0 + 5 * 3_600_000)).toBeNull()
+  })
+})
+
+describe('createForecastMemo', () => {
+  const counting = () => {
+    const state = { calls: 0 }
+    const memo = createForecastMemo((s, n, r) => {
+      state.calls += 1
+      return forecastFullAt(s, n, r)
+    })
+    return { state, memo }
+  }
+
+  it('computes at most once while now advances 30 times inside one minute', () => {
+    const { state, memo } = counting()
+    const samples = series([[0, 10], [20, 30]])
+    const resetsAt = T0 + 600 * MIN
+    const base = T0 + 21 * MIN
+    for (let i = 0; i < 30; i++) memo('claude:5h', samples, base + i * 1000, resetsAt)
+    expect(state.calls).toBe(1)
+    memo('claude:5h', samples, base + 61_000, resetsAt)
+    expect(state.calls).toBe(2)
+  })
+
+  it('recomputes when samples or resetsAt change', () => {
+    const { state, memo } = counting()
+    const now = T0 + 21 * MIN
+    const resetsAt = T0 + 600 * MIN
+    memo('k', series([[0, 10], [20, 30]]), now, resetsAt)
+    memo('k', series([[0, 10], [20, 30], [21, 32]]), now, resetsAt)
+    memo('k', series([[0, 10], [20, 30], [21, 32]]), now, resetsAt + MIN)
+    expect(state.calls).toBe(3)
   })
 })

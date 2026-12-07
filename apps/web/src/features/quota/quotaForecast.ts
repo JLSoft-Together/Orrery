@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { PlanLimits } from '@ccm/shared'
 import { useExtrasStore } from '../../core/stores/extras'
-import { forecastFullAt, pushSample, type QuotaSample } from './forecast'
+import { createForecastMemo, pushSample, type QuotaSample } from './forecast'
 import type { QuotaAgentId, QuotaKey } from '../next/lib/quotaBar'
 
 const id = (agent: QuotaAgentId, key: QuotaKey): string => `${agent}:${key}`
@@ -23,11 +23,15 @@ export const useQuotaForecastStore = defineStore('quotaForecast', () => {
     }
   }
 
+  const memo = createForecastMemo()
+
   watch(() => extras.limits, (l) => take('claude', l), { immediate: true })
   watch(() => extras.codexLimits, (l) => take('codex', l), { immediate: true })
 
   function fullAt(agent: QuotaAgentId, key: QuotaKey, nowMs: number, resetsAt: number | null): number | null {
-    return forecastFullAt(samples.value[id(agent, key)] ?? [], nowMs, resetsAt)
+    const list = samples.value[id(agent, key)] ?? []
+    const at = Math.max(nowMs, list[list.length - 1]?.at ?? 0)
+    return memo(id(agent, key), list, at, resetsAt)
   }
 
   return { samples, fullAt }

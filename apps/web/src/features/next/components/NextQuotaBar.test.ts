@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n } from '../../../i18n'
 import { useExtrasStore } from '../../../core/stores/extras'
+import { useAccountsStore } from '@features/accounts'
+import { useQuotaForecastStore } from '../../quota/quotaForecast'
 import NextQuotaBar from './NextQuotaBar.vue'
 
 const fresh = (): string => new Date(Date.now() - 60_000).toISOString()
@@ -88,12 +90,70 @@ describe('NextQuotaBar', () => {
     expect(w.find('[data-quota="7d"] [data-quota-level]').exists()).toBe(true)
   })
 
-  it('hides the bar track of an ok window until hover and keeps it for warn and critical', async () => {
+  it('always shows the 2px track and a word for warn', async () => {
     const { w, extras } = make()
-    extras.limits = { updatedAt: fresh(), fiveHour: { usedPct: 30 }, sevenDay: { usedPct: 95 } }
+    extras.limits = { updatedAt: fresh(), fiveHour: { usedPct: 30 }, sevenDay: { usedPct: 85 } }
     await w.vm.$nextTick()
-    expect(w.find('[data-quota="5h"] [data-quota-track]').classes()).toContain('hidden')
-    expect(w.find('[data-quota="7d"] [data-quota-track]').classes()).not.toContain('hidden')
+    expect(w.find('[data-quota="5h"] [data-quota-track]').classes()).not.toContain('hidden')
+    expect(w.find('[data-quota="5h"] [data-quota-track]').classes()).toContain('h-0.5')
+    expect(w.find('[data-quota="5h"] [data-quota-level]').exists()).toBe(false)
+    expect(w.find('[data-quota="7d"] [data-quota-level]').text()).toBe('Running low')
     expect(w.find('[data-quota="5h"]').text()).toContain('30%')
+  })
+
+  it('gives the forecast icon a title', async () => {
+    const { w, extras } = make()
+    const q = useQuotaForecastStore()
+    q.samples = { 'claude:5h': [{ at: Date.now() - 25 * 60_000, pct: 10 }, { at: Date.now() - 1000, pct: 50 }] }
+    extras.limits = { updatedAt: fresh(), fiveHour: { usedPct: 50, resetsAt: new Date(Date.now() + 4 * 3_600_000).toISOString() } }
+    await w.vm.$nextTick()
+    const icon = w.find('[data-quota-forecast-icon]')
+    expect(icon.exists()).toBe(true)
+    expect(icon.attributes('title')).toContain('Runs out')
+  })
+
+  it('lists one row per account when two accounts have numbers, and says so when one has none', async () => {
+    const { w, extras } = make()
+    const accounts = useAccountsStore()
+    accounts.groups = {
+      ...accounts.groups,
+      claude: {
+        pick: 'auto',
+        list: [
+          { id: 'system', email: 'a.dev@gmail.com', plan: null, loggedIn: true, homeKey: 'system' },
+          { id: 'b1', email: 'b.work@company.vn', plan: null, loggedIn: true, homeKey: 'b1' },
+          { id: 'c1', email: 'c.none@company.vn', plan: null, loggedIn: true, homeKey: 'c1' },
+        ],
+      },
+    }
+    const reset = new Date(Date.now() + 3_600_000).toISOString()
+    extras.limits = {
+      updatedAt: fresh(),
+      fiveHour: { usedPct: 24 },
+      byHome: {
+        system: { updatedAt: fresh(), fiveHour: { usedPct: 24 }, sevenDay: { usedPct: 41 } },
+        b1: { updatedAt: fresh(), fiveHour: { usedPct: 100, resetsAt: reset }, sevenDay: { usedPct: 82 } },
+      },
+    }
+    await w.vm.$nextTick()
+    await w.find('[data-quota-agent="claude"]').trigger('click')
+    const rows = w.findAll('[data-quota-account]')
+    expect(rows.map((r) => r.attributes('data-quota-account'))).toEqual(['system', 'b1', 'c1'])
+    expect(rows[0]!.find('[data-quota-account-email]').text()).toBe('a.dev@gmail.com')
+    expect(rows[0]!.find('[data-quota-account-5h]').text()).toBe('5h 24%')
+    expect(rows[0]!.find('[data-quota-account-7d]').text()).toBe('7d 41%')
+    expect(rows[1]!.find('[data-quota-account-exhausted]').text()).toContain('Out of quota')
+    expect(rows[2]!.find('[data-quota-account-nodata]').text()).toBe('no data yet')
+    expect(w.find('[data-quota-window]').exists()).toBe(false)
+    expect(accounts.limitsByHome.claude.b1!.usedPct).toBe(100)
+  })
+
+  it('keeps the plain windows when only one account has numbers', async () => {
+    const { w, extras } = make()
+    extras.limits = { updatedAt: fresh(), fiveHour: { usedPct: 24 }, byHome: { system: { updatedAt: fresh(), fiveHour: { usedPct: 24 } } } }
+    await w.vm.$nextTick()
+    await w.find('[data-quota-agent="claude"]').trigger('click')
+    expect(w.find('[data-quota-account]').exists()).toBe(false)
+    expect(w.find('[data-quota-window]').exists()).toBe(true)
   })
 })

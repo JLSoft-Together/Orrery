@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { Code, TrendingUp } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { Code, OctagonAlert, TriangleAlert, TrendingUp } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useDismiss } from '../../../core/composables/useDismiss'
 import { now } from '../../../core/lib/format'
 import { LIMIT_ALERT_LEFT, LIMIT_WARN_LEFT } from '../../../core/lib/headerStatus'
+import { accountQuotaRows, hasQuotaData, showAccountRows, toLimitsByHome } from '../lib/accountQuota'
 import { QUOTA_TONE_CLASS, quotaAgents, resetLabel, resetRelative, type QuotaAgent, type QuotaAgentId } from '../lib/quotaBar'
 import { useQuotaForecastStore } from '../../quota/quotaForecast'
 import FooterSysChip from '../../footerSys/FooterSysChip.vue'
 import ShareModeChip from '../../shareMode/ShareModeChip.vue'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { BRAND_ICONS } from '@features/extensions'
+import { useAccountsStore } from '@features/accounts'
 
 const ICONS = { claude: { is: BRAND_ICONS.anthropic, cls: 'text-agent-claude' }, codex: { is: Code, cls: 'text-agent-codex' } } as const
 const WARN_AT = 100 - LIMIT_WARN_LEFT
@@ -20,7 +22,22 @@ const { t, locale } = useI18n()
 const extras = useExtrasStore()
 const forecast = useQuotaForecastStore()
 
-const agents = computed(() => quotaAgents(extras.limits, extras.codexLimits, now.value, (agent, key, resetsAt) => forecast.fullAt(agent, key, now.value, resetsAt)))
+const accounts = useAccountsStore()
+const minuteNow = computed(() => Math.floor(now.value / 60_000) * 60_000)
+
+const agents = computed(() => quotaAgents(extras.limits, extras.codexLimits, minuteNow.value, (agent, key, resetsAt) => forecast.fullAt(agent, key, minuteNow.value, resetsAt)))
+
+watch(() => extras.limits?.byHome, (v) => accounts.setLimits('claude', toLimitsByHome(v)), { immediate: true })
+watch(() => extras.codexLimits?.byHome, (v) => accounts.setLimits('codex', toLimitsByHome(v)), { immediate: true })
+
+const accountRows = computed(() => {
+  const out: Partial<Record<QuotaAgentId, ReturnType<typeof accountQuotaRows>>> = {}
+  for (const [id, limits] of [['claude', extras.limits], ['codex', extras.codexLimits]] as const) {
+    const rows = accountQuotaRows(limits?.byHome, accounts.groups[id].list, minuteNow.value)
+    if (showAccountRows(rows)) out[id] = rows
+  }
+  return out
+})
 const open = ref(false)
 const popover = ref<HTMLElement | null>(null)
 
@@ -30,7 +47,7 @@ const keyLabel = (key: '5h' | '7d'): string => t(key === '5h' ? 'mist.shell.quot
 
 function tip(agent: QuotaAgent): string {
   const parts = agent.windows.map((w) => {
-    const reset = resetLabel(w.resetsAt, now.value, locale.value)
+    const reset = resetLabel(w.resetsAt, minuteNow.value, locale.value)
     const base = reset ? t('mist.shell.quotaTip', { key: keyLabel(w.key), pct: w.used, at: reset }) : `${keyLabel(w.key)} ${w.used}%`
     return w.fullAt === null ? base : `${base}, ${fullText(w.fullAt)}`
   })
@@ -38,18 +55,18 @@ function tip(agent: QuotaAgent): string {
 }
 
 function fullText(fullAt: number): string {
-  return t('v105.quota.forecast', { at: resetLabel(fullAt, now.value, locale.value) })
+  return t('v105.quota.forecast', { at: resetLabel(fullAt, minuteNow.value, locale.value) })
 }
 
 function resetText(resetsAt: number | null): string {
-  const rel = resetRelative(resetsAt, now.value, {
+  const rel = resetRelative(resetsAt, minuteNow.value, {
     d: t('v105.quota.unitD'),
     h: t('v105.quota.unitH'),
     min: t('v105.quota.unitMin'),
     lessThanMin: t('v105.quota.lessThanMin'),
   })
   if (!rel) return t('v105.quota.resetUnknown')
-  return t('v105.quota.resetIn', { rel, abs: resetLabel(resetsAt, now.value, locale.value) })
+  return t('v105.quota.resetIn', { rel, abs: resetLabel(resetsAt, minuteNow.value, locale.value) })
 }
 
 const openFor = ref<QuotaAgentId | null>(null)
@@ -82,17 +99,13 @@ function pick(id: QuotaAgentId): void {
       >
         <component :is="ICONS[a.id].is" :size="12" class="shrink-0" :class="ICONS[a.id].cls" aria-hidden="true" />
         <span v-for="w in a.windows" :key="w.key" class="inline-flex items-center gap-1.5" :data-quota="w.key" :data-tone="w.tone">
-          <span
-            class="h-1 w-10 shrink-0 overflow-hidden rounded-sm bg-line-strong"
-            :class="w.tone === 'ok' ? 'hidden group-hover/quota:block group-focus-visible/quota:block' : ''"
-            aria-hidden="true"
-            data-quota-track
-          >
+          <span class="h-0.5 w-10 shrink-0 overflow-hidden rounded-sm bg-line-strong" aria-hidden="true" data-quota-track>
             <span class="ccm-next-quota-fill block h-full" :class="QUOTA_TONE_CLASS[w.tone]" :style="{ width: `${w.used}%` }" />
           </span>
           <span class="font-semibold" :class="w.tone === 'critical' ? 'text-st-error' : w.tone === 'warn' ? 'text-warning' : 'text-ink'">{{ w.used }}%</span>
-          <span v-if="w.tone === 'critical'" class="font-semibold text-st-error" data-quota-level>{{ t('v105.quota.critical') }}</span>
-          <TrendingUp v-if="w.fullAt !== null && w.tone !== 'critical'" :size="11" class="shrink-0 text-warning" :aria-label="t('v105.quota.forecastShort')" data-quota-forecast-icon />
+          <span v-if="w.tone === 'critical'" class="inline-flex items-center gap-0.5 font-semibold text-st-error" data-quota-level><OctagonAlert :size="11" aria-hidden="true" />{{ t('v105.quota.critical') }}</span>
+          <span v-else-if="w.tone === 'warn'" class="inline-flex items-center gap-0.5 font-semibold text-warning" data-quota-level><TriangleAlert :size="11" aria-hidden="true" />{{ t('v105.quota.level.warn') }}</span>
+          <TrendingUp v-if="w.fullAt !== null && w.tone !== 'critical'" :size="11" class="shrink-0 text-warning" role="img" :title="fullText(w.fullAt)" :aria-label="t('v105.quota.forecastShort')" data-quota-forecast-icon />
         </span>
       </button>
     </TransitionGroup>
@@ -111,7 +124,23 @@ function pick(id: QuotaAgentId): void {
             {{ a.name }}
           </h3>
           <p v-if="a.stale" class="text-2xs text-ink-faint" data-quota-detail-stale>{{ t('v105.quota.stale') }}</p>
-          <div v-for="w in a.windows" :key="w.key" class="flex flex-col gap-1" :data-quota-window="w.key" :data-tone="w.tone">
+          <div v-if="accountRows[a.id]" class="flex flex-col gap-2" :aria-label="t('v105.quota.accountsLabel')" data-quota-accounts>
+            <div v-for="r in accountRows[a.id]" :key="r.id" class="flex flex-col gap-1" :data-quota-account="r.id" :data-tone="r.tone">
+              <span class="break-all font-medium" data-quota-account-email>{{ r.email ?? t('accounts.footer.noEmail') }}</span>
+              <span v-if="!hasQuotaData(r)" class="text-2xs text-ink-muted" data-quota-account-nodata>{{ t('v105.quota.noData') }}</span>
+              <template v-else>
+                <span class="flex items-baseline gap-3 tabular-nums">
+                  <span v-if="r.five" data-quota-account-5h>{{ t('v105.quota.short5h') }} <b class="font-semibold" :class="r.five.used >= 100 ? 'text-st-error' : ''">{{ r.five.used }}%</b></span>
+                  <span v-if="r.seven" data-quota-account-7d>{{ t('v105.quota.short7d') }} <b class="font-semibold" :class="r.seven.used >= 100 ? 'text-st-error' : ''">{{ r.seven.used }}%</b></span>
+                </span>
+                <span class="relative h-1 w-full overflow-hidden rounded-sm bg-line-strong" aria-hidden="true">
+                  <span class="block h-full" :class="QUOTA_TONE_CLASS[r.tone]" :style="{ width: `${Math.max(r.five?.used ?? 0, r.seven?.used ?? 0)}%` }" />
+                </span>
+                <span v-if="r.exhaustedUntil !== null" class="inline-flex items-center gap-1 text-2xs font-semibold text-st-error" data-quota-account-exhausted><OctagonAlert :size="11" aria-hidden="true" />{{ t('v105.quota.exhausted', { at: resetLabel(r.exhaustedUntil, minuteNow, locale) }) }}</span>
+              </template>
+            </div>
+          </div>
+          <div v-for="w in accountRows[a.id] ? [] : a.windows" :key="w.key" class="flex flex-col gap-1" :data-quota-window="w.key" :data-tone="w.tone">
             <div class="flex items-baseline gap-2">
               <span class="font-medium">{{ keyLabel(w.key) }}</span>
               <span class="font-semibold tabular-nums" :class="w.tone === 'critical' ? 'text-st-error' : w.tone === 'warn' ? 'text-warning' : 'text-ink'">{{ w.used }}%</span>

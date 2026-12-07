@@ -14,6 +14,11 @@ const en = {
       lessThanMin: 'under 1 min',
       forecast: 'Runs out around {at}',
       forecastShort: 'May run out before reset',
+      noData: 'no data yet',
+      exhausted: 'Out of quota, resets {at}',
+      short5h: '5h',
+      short7d: '7d',
+      accountsLabel: 'Quota per account',
     },
   },
 }
@@ -34,6 +39,11 @@ const vi = {
       lessThanMin: 'dưới 1 phút',
       forecast: 'Hết khoảng {at}',
       forecastShort: 'Có thể hết trước giờ reset',
+      noData: 'chưa có số liệu',
+      exhausted: 'Hết quota, reset {at}',
+      short5h: '5h',
+      short7d: '7d',
+      accountsLabel: 'Quota từng account',
     },
   },
 }

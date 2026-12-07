@@ -39,3 +39,24 @@ export function forecastFullAt(samples: readonly QuotaSample[], nowMs: number, r
   if (fullAt <= nowMs || fullAt >= resetsAt) return null
   return fullAt
 }
+
+export interface ForecastMemoEntry {
+  resetsAt: number | null
+  count: number
+  lastAt: number
+  minute: number
+  value: number | null
+}
+
+export function createForecastMemo(compute: typeof forecastFullAt = forecastFullAt) {
+  const cache = new Map<string, ForecastMemoEntry>()
+  return (key: string, samples: readonly QuotaSample[], nowMs: number, resetsAt: number | null): number | null => {
+    const minute = Math.floor(nowMs / 60_000)
+    const last = samples[samples.length - 1]
+    const hit = cache.get(key)
+    if (hit && hit.minute === minute && hit.resetsAt === resetsAt && hit.count === samples.length && hit.lastAt === (last?.at ?? 0)) return hit.value
+    const value = compute(samples, nowMs, resetsAt)
+    cache.set(key, { resetsAt, count: samples.length, lastAt: last?.at ?? 0, minute, value })
+    return value
+  }
+}

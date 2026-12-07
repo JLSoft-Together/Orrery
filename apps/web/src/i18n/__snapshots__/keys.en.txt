@@ -2350,6 +2350,12 @@ history.title
 history.waited
 history.workShare
 history.worked
+historyV117.chooseFolder
+historyV117.goToPane
+historyV117.resuming
+historyV117.searchPlaceholder
+historyV117.statsCollapsed
+historyV117.statsOpen
 hooksMgr.anyMatcher
 hooksMgr.async
 hooksMgr.col.actions

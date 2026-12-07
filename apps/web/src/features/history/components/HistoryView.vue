@@ -1,27 +1,28 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FileDown, Play, Search } from 'lucide-vue-next'
-import { isAgentSessionId } from '@ccm/shared'
+import { FileDown, Play } from 'lucide-vue-next'
 import { useActiveInterval } from '../../../core/composables/usePageActive'
-import { hasTerminals } from '../../../core/lib/desktop'
+import { desktop, hasTerminals } from '../../../core/lib/desktop'
 import { compactNumber, duration, formatCost, relativeTime, shortPath, now } from '../../../core/lib/format'
 import { modelLabel } from '../../../core/lib/model'
 import { useConnectionStore } from '../../../app/stores/connection'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { useHistoryStore } from '../stores/history'
+import { usePromptSearchStore } from '../stores/promptSearch'
+import { filterSessions, resumeState } from '../lib/resumeAction'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore } from '../../../core/stores/ui'
 import { useWorkspaceStore } from '../../workspace/stores/workspace'
 import ArtImage from '../../../core/components/ArtImage.vue'
 import Pager from '../../../core/components/Pager.vue'
-import TimelineChart from './TimelineChart.vue'
-import HeatmapChart from './HeatmapChart.vue'
-import ToolStatsCard from './ToolStatsCard.vue'
+import HistoryStats from './HistoryStats.vue'
+import ResumeNote from './ResumeNote.vue'
 import PromptSearchCard from './PromptSearchCard.vue'
 
 const { t, locale } = useI18n()
 const history = useHistoryStore()
+const promptSearch = usePromptSearchStore()
 const connection = useConnectionStore()
 const extras = useExtrasStore()
 const ui = useUiStore()
@@ -30,17 +31,21 @@ const workspace = useWorkspaceStore()
 
 const PAGE_SIZE = 20
 
+const promptSearchCard = ref<InstanceType<typeof PromptSearchCard> | null>(null)
+
 function refresh(): void {
   connection.loadTimeline()
   connection.loadHistory()
   connection.loadHeatmap()
 }
 
-onMounted(refresh)
+onMounted(() => {
+  refresh()
+  void nextTick(() => promptSearchCard.value?.focus())
+})
 // Open segments grow with the clock locally; the poll only picks up new lanes and closed segments.
 useActiveInterval(() => connection.loadTimeline(), 30_000)
 
-const promptSearchCard = ref<InstanceType<typeof PromptSearchCard> | null>(null)
 // The palette can fire before this view mounts (view switch) or while it is already open.
 watch(
   () => ui.promptSearchFocus,
@@ -57,19 +62,14 @@ watch(
   (s) => s === 'connected' && refresh(),
 )
 
-const query = ref('')
+const query = computed({
+  get: () => promptSearch.query,
+  set: (v: string) => (promptSearch.query = v),
+})
 const page = ref(0)
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }))
 
-const filtered = computed(() => {
-  const tokens = fold(query.value).split(/\s+/).filter(Boolean)
-  if (!tokens.length) return history.sessions
-  return history.sessions.filter((r) => {
-    const hay = fold(`${r.title} ${r.cwd ?? ''} ${r.gitBranch ?? ''} ${r.model ?? ''}`)
-    return tokens.every((tk) => hay.includes(tk))
-  })
-})
+const filtered = computed(() => filterSessions(history.sessions, query.value))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)))
 watch(query, () => (page.value = 0))
 watch(pages, (n) => page.value > n - 1 && (page.value = n - 1))
@@ -88,20 +88,62 @@ const rows = computed(() =>
   })),
 )
 const openPane = (id: string) => workspace.panes.find((p) => p.agentSessionId === id && (p.state === 'running' || p.state === 'starting'))
-const runningElsewhere = (id: string): boolean => terminals.list.some((tm) => tm.claudeSessionId === id && !tm.endedAt && tm.status !== 'stale')
 
-function resumeBlock(r: { sessionId?: string; cwd?: string }): string | null {
-  if (!hasTerminals) return t('promptSearch.noTerminals')
-  if (!r.sessionId || !isAgentSessionId(r.sessionId)) return t('linksV80.resumeNoId')
-  if (!r.cwd) return t('linksV80.resumeNoFolder')
-  if (runningElsewhere(r.sessionId) && !openPane(r.sessionId)) return t('linksV80.resumeRunning')
-  return null
+const liveTerminal = (id: string) => terminals.list.find((tm) => tm.claudeSessionId === id && !tm.endedAt && tm.status !== 'stale')
+
+function stateOf(r: { sessionId?: string; cwd?: string }) {
+  const term = r.sessionId ? liveTerminal(r.sessionId) : undefined
+  const pane = term ? workspace.panes.find((p) => p.terminalId === term.id) : undefined
+  return resumeState({
+    hasTerminals,
+    sessionId: r.sessionId,
+    cwd: r.cwd,
+    runningElsewhere: !!term,
+    hasOpenPane: !!(r.sessionId && openPane(r.sessionId)),
+    paneKey: pane?.key ?? null,
+  })
 }
 
-function resume(r: { sessionId?: string; cwd?: string }): void {
-  if (resumeBlock(r) || !r.sessionId || !r.cwd) return
-  workspace.resumeSession('claude', r.cwd, r.sessionId)
+function reasonText(r: { sessionId?: string; cwd?: string }): string | null {
+  switch (stateOf(r).reason) {
+    case 'noTerminals':
+      return t('promptSearch.noTerminals')
+    case 'noId':
+      return t('linksV80.resumeNoId')
+    case 'noFolder':
+      return t('linksV80.resumeNoFolder')
+    case 'running':
+      return t('linksV80.resumeRunning')
+    default:
+      return null
+  }
+}
+
+function resume(r: { sessionId?: string; cwd?: string }, cwd = r.cwd): void {
+  if (!r.sessionId || !cwd || (cwd === r.cwd && stateOf(r).reason)) return
+  workspace.resumeSession('claude', cwd, r.sessionId)
   ui.setView('workspace')
+}
+
+const choosing = ref<string | null>(null)
+async function runAction(r: { id: string; sessionId?: string; cwd?: string }): Promise<void> {
+  const action = stateOf(r).action
+  if (action === 'goToPane') {
+    const term = r.sessionId ? liveTerminal(r.sessionId) : undefined
+    const pane = term ? workspace.panes.find((p) => p.terminalId === term.id) : undefined
+    if (!pane) return
+    workspace.activate(pane.key)
+    ui.setView('workspace')
+    return
+  }
+  if (action !== 'chooseFolder' || !desktop?.pickFolder || choosing.value) return
+  choosing.value = r.id
+  try {
+    const dir = await desktop.pickFolder(workspace.recentDirs[0])
+    if (dir) resume(r, dir)
+  } finally {
+    choosing.value = null
+  }
 }
 
 const rangeLabel = computed(() => {
@@ -127,25 +169,9 @@ const rangeLabel = computed(() => {
       </button>
     </div>
 
-    <section id="prompt-search" aria-labelledby="prompt-search-title" class="mt-5">
+    <section id="prompt-search" aria-labelledby="prompt-search-title" class="mt-4">
       <h3 id="prompt-search-title" class="sr-only">{{ t('promptSearch.title') }}</h3>
       <PromptSearchCard ref="promptSearchCard" />
-    </section>
-
-    <section aria-labelledby="timeline-title" class="mist-section mt-6 border-t border-line pt-5">
-      <TimelineChart />
-    </section>
-
-    <section aria-labelledby="heatmap-title" class="mist-section mt-6 border-t border-line pt-5">
-      <h3 id="heatmap-title" class="font-semibold">{{ t('history.heatmap.title') }}</h3>
-      <p class="mb-3 text-xs text-ink-muted">{{ t('history.heatmap.hint') }}</p>
-      <HeatmapChart />
-    </section>
-
-    <section aria-labelledby="toolstats-title" class="mist-section mt-6 border-t border-line pt-5">
-      <h3 id="toolstats-title" class="font-semibold">{{ t('toolStats.title') }}</h3>
-      <p class="mb-3 text-xs text-ink-muted">{{ t('toolStats.hint') }}</p>
-      <ToolStatsCard />
     </section>
 
     <section aria-labelledby="ended-title" class="mist-card mt-6 rounded-card bg-surface shadow-card">
@@ -154,22 +180,12 @@ const rangeLabel = computed(() => {
           <h3 id="ended-title" class="font-semibold">{{ t('history.ended') }}</h3>
           <p class="text-xs text-ink-muted">{{ t('history.endedHint') }}</p>
         </div>
-        <label class="relative flex w-full items-center sm:w-72">
-          <span class="sr-only">{{ t('history.search') }}</span>
-          <Search :size="14" class="pointer-events-none absolute left-2.5 text-ink-faint" aria-hidden="true" />
-          <input
-            v-model="query"
-            type="search"
-            :placeholder="t('history.searchPlaceholder')"
-            class="ccm-field w-full pl-8!"
-          />
-        </label>
       </div>
       <p v-if="!history.loaded" class="px-5 py-8 text-center text-sm text-ink-muted">{{ t('history.loading') }}</p>
       <div v-else-if="!rows.length" class="flex flex-col items-center gap-3 px-5 py-8 text-center">
         <ArtImage :name="query ? 'empty-project-search' : 'empty-history'" class="w-40 max-w-full" />
         <p class="text-sm text-ink-muted">{{ query ? t('history.noMatch') : t('history.empty') }}</p>
-        <button v-if="query" type="button" class="ccm-btn" data-history-empty-action @click="query = ''">{{ t('pagesV79.history.clearSearch') }}</button>
+        <button v-if="query" type="button" class="ccm-btn" data-history-empty-action @click="query = ''; promptSearch.query = ''">{{ t('pagesV79.history.clearSearch') }}</button>
         <button v-else type="button" class="ccm-btn" data-history-empty-action @click="ui.setView('workspace')">{{ t('pagesV79.history.openWorkspace') }}</button>
       </div>
       <div v-else class="overflow-x-auto">
@@ -197,12 +213,19 @@ const rangeLabel = computed(() => {
             </tr>
           </thead>
           <TransitionGroup tag="tbody" name="ccm-list" class="ccm-list-inflow relative divide-y divide-line">
-            <tr v-for="r in rows" :key="r.id" class="align-top">
+            <tr v-for="r in rows" :key="r.id" class="group/row align-top">
               <td class="min-w-0 px-4 py-2.5 sm:px-5">
                 <p class="truncate font-medium" :title="r.title">{{ r.title }}</p>
                 <p class="truncate font-mono text-2xs text-ink-faint" :title="r.cwd">
                   {{ shortPath(r.cwd) }}<template v-if="r.gitBranch">, {{ r.gitBranch }}</template>
                 </p>
+                <ResumeNote
+                  v-if="reasonText(r) && stateOf(r).action"
+                  :reason="reasonText(r)!"
+                  :action="stateOf(r).action"
+                  :busy="choosing === r.id"
+                  @run="runAction(r)"
+                />
               </td>
               <td class="px-3 py-2.5 tabular">
                 <p class="truncate">{{ r.ended }}</p>
@@ -220,9 +243,10 @@ const rangeLabel = computed(() => {
               <td class="px-3 py-2 text-right">
                 <button
                   type="button"
-                  class="ccm-btn h-7 gap-1 text-xs"
-                  :disabled="!!resumeBlock(r)"
-                  :title="resumeBlock(r) ?? t('linksV80.resumeHint')"
+                  class="ccm-btn h-7 gap-1 text-xs transition-opacity duration-(--ccm-dur-fast)"
+                  :class="reasonText(r) ? '' : 'opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100'"
+                  :disabled="!!reasonText(r)"
+                  :title="reasonText(r) ?? t('linksV80.resumeHint')"
                   data-history-resume
                   @click="resume(r)"
                 >
@@ -238,5 +262,7 @@ const rangeLabel = computed(() => {
         <Pager v-model="page" :pages="pages" />
       </div>
     </section>
+
+    <HistoryStats />
   </main>
 </template>

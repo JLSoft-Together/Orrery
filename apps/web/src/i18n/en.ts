@@ -53,6 +53,7 @@ import v115Empty from './v115-empty'
 import stashV112 from '../features/git/i18n/stash-v112'
 import devicesV61 from '../features/devices/i18n/devices-v61'
 import accountsV116 from '../features/accounts/i18n/accounts-v116'
+import historyV117 from '../features/history/i18n/history-v117'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
 import runV72 from '../features/run/i18n/run-v72'
@@ -195,6 +196,7 @@ export default {
   ...stashV112.en,
   ...devicesV61.en,
   ...accountsV116.en,
+  ...historyV117.en,
   ...whatsNewV71.en,
   ...devicesV72.en,
   ...runV72.en,

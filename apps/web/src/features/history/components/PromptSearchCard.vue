@@ -117,7 +117,7 @@ const statusText = computed(() => {
           v-model="search.query"
           type="search"
           maxlength="200"
-          :placeholder="t('promptSearch.placeholder')"
+          :placeholder="t('historyV117.searchPlaceholder')"
           class="ccm-field w-full pl-8!"
           data-prompt-search-input
           @keydown.esc="connection.cancelPromptSearch()"

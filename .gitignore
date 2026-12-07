@@ -78,3 +78,5 @@ apps/shell/release/
 
 apps/shell/resources/apk/*.apk
 apps/shell/resources/apk/version.txt
+/apps/desktop/
+/.vitest/

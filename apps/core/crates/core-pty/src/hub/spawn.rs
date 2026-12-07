@@ -72,6 +72,7 @@ impl<C: Control> Hub<C> {
                 exit_code: None,
                 branch: None,
                 si: r.si.clone(),
+                account_missing: r.account_missing,
                 marks: r.si.as_deref().map(crate::marks::Marks::new),
                 started: Instant::now(),
                 exited_at: None,
@@ -104,6 +105,9 @@ impl<C: Control> Hub<C> {
         ready.insert("replay".into(), json!(replay));
         if let Some(si) = &s.si {
             ready.insert("si".into(), json!(si));
+        }
+        if s.account_missing {
+            ready.insert("accountMissing".into(), json!(true));
         }
         let mut outs = vec![text(Value::Object(ready))];
         if mode == Mode::View {

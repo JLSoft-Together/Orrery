@@ -5,7 +5,8 @@ import { GitPullRequest, LoaderCircle, X } from 'lucide-vue-next'
 import type { GhFail, GhPr } from '@ccm/shared'
 import AppSelect from '../../../core/components/AppSelect.vue'
 import { ghPr } from '../../../core/lib/preview'
-import { errorKey, permissionLabel } from '../lib/prView'
+import { useGhErrorText } from '../composables/usePrSendLog'
+import { permissionLabel } from '../lib/prView'
 
 const props = defineProps<{
   root: string
@@ -17,6 +18,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ created: [pr: GhPr]; close: [] }>()
 const { t } = useI18n()
+const ghErrorText = useGhErrorText()
 
 const base = ref(props.defaultBase)
 const title = ref(props.subject)
@@ -38,7 +40,7 @@ const can = computed(() => !busy.value && !sameBranch.value && title.value.trim(
 const errorText = computed(() => {
   const f = failure.value
   if (!f) return ''
-  const main = f.error === 'gh.scope' && f.permission ? t('v111pr.scope', { permission: permissionLabel(f.permission) }) : t(errorKey(f.error))
+  const main = f.error === 'gh.scope' && f.permission ? t('v111pr.scope', { permission: permissionLabel(f.permission) }) : ghErrorText(f.error)
   return f.detail && f.error !== 'gh.scope' ? `${main} ${f.detail}` : main
 })
 

@@ -41,7 +41,7 @@ pub(super) fn spawn_long(hub: &mut Hub<Log>, log: &Log, conn: u64, id: &str) -> 
     let (file, args) = long_lived();
     let cwd = std::env::temp_dir().to_string_lossy().into_owned();
     let env: Vec<(String, String)> = std::env::vars().collect();
-    hub.handle(Event::Control(Some(MainToCore::Resolved(Resolved { rid, id: id.into(), file, args, env, cwd, agent_session: None, si: None }))));
+    hub.handle(Event::Control(Some(MainToCore::Resolved(Resolved { rid, id: id.into(), file, args, env, cwd, agent_session: None, si: None, account_missing: false }))));
     *hub.ids.get(id).expect("spawned")
 }
 
@@ -118,7 +118,7 @@ async fn spawn_and_wait_exit(hub: &mut Hub<Log>, log: &Log, rx: &mut UnboundedRe
     let (file, args) = quick_exit();
     let cwd = std::env::temp_dir().to_string_lossy().into_owned();
     let env: Vec<(String, String)> = std::env::vars().collect();
-    hub.handle(Event::Control(Some(MainToCore::Resolved(Resolved { rid, id: id.into(), file, args, env, cwd, agent_session: None, si: None }))));
+    hub.handle(Event::Control(Some(MainToCore::Resolved(Resolved { rid, id: id.into(), file, args, env, cwd, agent_session: None, si: None, account_missing: false }))));
     loop {
         let ev = tokio::time::timeout(Duration::from_secs(10), rx.recv()).await.expect("exit within 10 s").expect("channel open");
         let exit = matches!(&ev, Event::Pty { ev: PtyEvent::Exit { .. }, .. });

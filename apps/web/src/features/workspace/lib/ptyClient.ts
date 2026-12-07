@@ -1,5 +1,6 @@
 import type { PtyClientMessage, PtyEndpoint, PtyPreset, PtyServerMessage } from '@ccm/shared'
 import { desktop } from '../../../core/lib/desktop'
+import { notifyAccountMissing } from './accountMissingToast'
 
 export interface PtyHandlers {
   onOutput: (bytes: Uint8Array) => void
@@ -106,7 +107,10 @@ export class PtyConnection {
       if (typeof ev.data !== 'string') return this.handlers.onOutput(new Uint8Array(ev.data))
       try {
         const msg = JSON.parse(ev.data) as PtyServerMessage
-        if (msg.t === 'ready') this.sessionId = msg.id
+        if (msg.t === 'ready') {
+          this.sessionId = msg.id
+          if (msg.accountMissing) notifyAccountMissing(msg.id, 'spawn' in start ? start.spawn.account : undefined)
+        }
         if (msg.t === 'resized') this.resizedByOther = true
         this.handlers.onMessage(msg)
       } catch {

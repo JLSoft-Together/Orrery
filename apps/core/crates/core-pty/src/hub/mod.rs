@@ -71,6 +71,7 @@ struct Session {
     exit_code: Option<i64>,
     branch: Option<String>,
     si: Option<String>,
+    account_missing: bool,
     marks: Option<crate::marks::Marks>,
     started: Instant,
     exited_at: Option<Instant>,

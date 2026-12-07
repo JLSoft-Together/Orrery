@@ -14,6 +14,7 @@ pub struct Resolved {
     pub cwd: String,
     pub agent_session: Option<String>,
     pub si: Option<String>,
+    pub account_missing: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -118,6 +119,7 @@ fn parse_resolved(o: &Map<String, Value>) -> Option<MainToCore> {
             cwd: str_of(o.get("cwd"))?,
             agent_session: opt_str(o.get("agentSession"))?,
             si: opt_str(o.get("si"))?,
+            account_missing: o.get("accountMissing").and_then(Value::as_bool).unwrap_or(false),
         })),
         _ => None,
     }
@@ -239,6 +241,15 @@ mod tests {
         let r = resolved.unwrap();
         assert_eq!(r.env, vec![("ORRERY_SI_NONCE".to_owned(), "00112233445566778899aabbccddeeff".to_owned())]);
         assert_eq!(r.agent_session, None);
+    }
+
+    #[test]
+    fn account_missing_flag_is_parsed_and_defaults_false() {
+        let line = |extra: &str| format!(r#"{{"t":"resolved","rid":"r","ok":true,"id":"x","file":"f","args":[],"env":{{}},"cwd":"/"{extra}}}"#);
+        let Some(MainToCore::Resolved(on)) = parse_line(&line(r#","accountMissing":true"#)) else { panic!() };
+        let Some(MainToCore::Resolved(off)) = parse_line(&line("")) else { panic!() };
+        assert!(on.account_missing);
+        assert!(!off.account_missing);
     }
 
     #[test]

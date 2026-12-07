@@ -4,11 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { GitMerge, LoaderCircle, X } from 'lucide-vue-next'
 import type { GhFail, GhMergeMethod, GhPr } from '@ccm/shared'
 import { ghPr } from '../../../core/lib/preview'
-import { MERGE_METHODS, errorKey, permissionLabel, readMethod, writeMethod, type MergeOutcome } from '../lib/prView'
+import { useGhErrorText } from '../composables/usePrSendLog'
+import { MERGE_METHODS, permissionLabel, readMethod, writeMethod, type MergeOutcome } from '../lib/prView'
 
 const props = defineProps<{ root: string; pr: GhPr }>()
 const emit = defineEmits<{ merged: [outcome: MergeOutcome]; close: [] }>()
 const { t } = useI18n()
+const ghErrorText = useGhErrorText()
 
 const method = ref<GhMergeMethod>(readMethod(props.root))
 const deleteBranch = ref(true)
@@ -20,7 +22,7 @@ const submitBtn = ref<HTMLButtonElement | null>(null)
 const errorText = computed(() => {
   const f = failure.value
   if (!f) return ''
-  const main = f.error === 'gh.scope' && f.permission ? t('v111pr.scope', { permission: permissionLabel(f.permission) }) : t(errorKey(f.error))
+  const main = f.error === 'gh.scope' && f.permission ? t('v111pr.scope', { permission: permissionLabel(f.permission) }) : ghErrorText(f.error)
   return f.detail && f.error !== 'gh.scope' ? `${main} ${f.detail}` : main
 })
 

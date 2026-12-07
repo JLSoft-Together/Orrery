@@ -63,6 +63,7 @@ import nextV117 from '../features/next/i18n/next-v117'
 import accountsV117 from '../features/accounts/i18n/accounts-v117'
 import launcherV117 from '../features/workspace/i18n/launcher-v117'
 import gitV117 from '../features/git/i18n/git-v117'
+import workspaceV117b from '../features/workspace/i18n/workspace-v117b'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
 import runV72 from '../features/run/i18n/run-v72'
@@ -214,6 +215,7 @@ const vi: typeof en = {
   ...accountsV117.vi,
   ...launcherV117.vi,
   ...gitV117.vi,
+  ...workspaceV117b.vi,
   ...whatsNewV71.vi,
   ...devicesV72.vi,
   ...runV72.vi,

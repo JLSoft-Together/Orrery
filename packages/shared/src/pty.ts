@@ -38,7 +38,7 @@ export type PtyClientMessage =
 /** Text frames host → client. Terminal output goes as binary frames. */
 export type PtyServerMessage =
   /** `si`: nonce of the shell's command marks; an OSC 633;E without it was printed by a program, not the shell. */
-  | { t: 'ready'; id: string; preset: PtyPreset; pid: number; cwd: string; replay: boolean; si?: string }
+  | { t: 'ready'; id: string; preset: PtyPreset; pid: number; cwd: string; replay: boolean; si?: string; accountMissing?: boolean }
   | { t: 'pid'; pid: number }
   | { t: 'exit'; code: number }
   | { t: 'gone' }

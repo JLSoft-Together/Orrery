@@ -503,6 +503,14 @@ body::after {
   }
 }
 
+:root.ccm-sky-paused::after,
+:root.ccm-sky-paused body::before,
+:root.ccm-sky-paused body::after,
+:root.ccm-sky-paused .ccm-panel,
+:root.ccm-sky-paused .ccm-sky-well {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root::after,
   body::before,
@@ -757,7 +765,6 @@ body {
     background-size: 240px 80px, var(--ccm-sky-size);
     background-repeat: no-repeat, var(--ccm-sky-rep);
     background-position: -9999px -9999px, var(--ccm-sky-pos);
-    background-attachment: fixed;
     box-shadow: var(--ccm-panel-edge);
   }
 
@@ -766,7 +773,6 @@ body {
     background-size: 240px 80px, var(--ccm-sky-size);
     background-repeat: no-repeat, var(--ccm-sky-rep);
     background-position: -9999px -9999px, var(--ccm-sky-pos);
-    background-attachment: fixed;
   }
 
   :root[data-stars-fx='meteors'] :is(.ccm-panel, .ccm-sky-well) {
@@ -788,21 +794,10 @@ body {
     pointer-events: none;
     background-image: var(--ccm-sky-twinkle-pane);
     background-size: var(--ccm-sky-twinkle-size);
-    background-attachment: fixed;
   }
 
   .ccm-panel::before {
     z-index: -1;
-  }
-
-  :root:not([data-stars-fx='off']) .ccm-panel::before {
-    animation: ccm-twinkle 4.1s ease-in-out -1.3s infinite;
-    will-change: opacity;
-  }
-
-  :root:not([data-stars-fx='off']) .ccm-sky-well::before {
-    animation: ccm-twinkle 4.7s ease-in-out -2.6s infinite;
-    will-change: opacity;
   }
 
   .ccm-chrome-edge {

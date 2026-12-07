@@ -118,7 +118,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const officeEnabled = ref(read('ccm.office') === '1')
   const stars = ref(read('ccm.stars') !== '0')
   const starsPanels = ref(read('ccm.starsPanels') !== '0')
-  const starsFx = ref<StarsFx>(isStarsFx(read('ccm.starsFx')) ? (read('ccm.starsFx') as StarsFx) : 'twinkle')
+  const starsFx = ref<StarsFx>(isStarsFx(read('ccm.starsFx')) ? (read('ccm.starsFx') as StarsFx) : 'off')
   const fileIcons = ref<FileIconStyle>(isFileIconStyle(read('ccm.fileIcons')) ? (read('ccm.fileIcons') as FileIconStyle) : 'atom')
   const density = ref<Density>(densityOf(read(DENSITY_KEY)))
   const worktreeCopy = ref<string[]>(readWorktreeCopy())

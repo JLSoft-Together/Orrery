@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, Clock, FileDiff, Inbox } from 'lucide-vue-next'
+import { Check, Clock, FileDiff, GitCommitHorizontal, Inbox } from 'lucide-vue-next'
 import { useDismiss } from '../../../core/composables/useDismiss'
 import { usePaneInfo } from '../../workspace/composables/usePaneInfo'
 import { useTurnChanges } from '@features/git'
+import { useTurnReviewHostStore } from '@features/agent-tools'
 import { inboxGroupOf, type InboxItem, type InboxReason } from '../lib/inbox'
 import { duration, now } from '../../../core/lib/format'
 import { folderName } from '../../rail/lib/sidebarRows'
@@ -28,6 +29,7 @@ const toasts = useToastsStore()
 const ui = useUiStore()
 const info = usePaneInfo()
 const turnChanges = useTurnChanges()
+const turnReviewHost = useTurnReviewHostStore()
 
 const STATUS: Record<InboxReason, string> = { menu: 'waiting', permission: 'waiting', question: 'waiting', clash: 'waiting', failed: 'error', loop: 'error', checks: 'error', stuck: 'working', note: 'idle', done: 'completed' }
 const NOTE_STATUS = { info: 'idle', attention: 'waiting', done: 'completed' } as const
@@ -99,6 +101,11 @@ function viewChanges(r: Row): void {
   if (!r.cwd) return
   if (r.item.terminalId) turnChanges.open(r.item.terminalId, r.cwd)
   else workspace.openChanges(r.cwd)
+  emit('close')
+}
+
+function reviewCommit(r: Row): void {
+  if (!r.item.terminalId || !turnReviewHost.open(r.item.terminalId, r.cwd)) return viewChanges(r)
   emit('close')
 }
 
@@ -186,6 +193,11 @@ onMounted(() => {
               </span>
               <span class="truncate text-2xs text-ink-muted" :title="r.reason || undefined"><span v-if="!r.reason" class="sr-only">{{ t(`v104.inbox.reason.${r.item.reason}`) }}</span>{{ r.reason }}<template v-if="r.since"><template v-if="r.reason">, </template>{{ r.since }}</template></span>
               <InboxAnswer :item="r.item" :name="r.title" />
+              <span v-if="r.item.reason === 'done' && r.item.terminalId && r.cwd" class="mt-1 flex">
+                <button type="button" class="ccm-btn ccm-btn-primary h-6 gap-1 px-2 text-2xs" :title="t('v117commit.reviewTitle')" tabindex="-1" data-inbox-review @click.stop="reviewCommit(r)">
+                  <GitCommitHorizontal :size="12" aria-hidden="true" />{{ t('v117commit.review') }}
+                </button>
+              </span>
             </span>
             <button
               v-if="r.item.reason === 'done' && r.cwd"

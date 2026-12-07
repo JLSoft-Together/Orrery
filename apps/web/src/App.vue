@@ -22,6 +22,7 @@ import { useUiGenStore } from './features/next/stores/uiGen'
 import { CommandPalette } from '@features/palette'
 import OnboardingTour from './features/settings/components/OnboardingTour.vue'
 import ToastHost from './core/components/ToastHost.vue'
+import { useTurnReviewHostStore } from './features/agent-tools/stores/turnReviewHost'
 import { hasBuildClean } from '@features/disk'
 import { WhatsNewDialog, useUpdateStore } from '@features/update'
 import NextInvite from './features/next/components/NextInvite.vue'
@@ -56,12 +57,14 @@ const WorkspaceView = defineAsyncComponent(() => import('./features/workspace/co
 const DevicesView = defineAsyncComponent(() => import('./features/devices/components/DevicesView.vue'))
 const DiskView = defineAsyncComponent(() => import('./features/disk/components/DiskView.vue'))
 const DevToolsDialog = defineAsyncComponent(() => import('./features/resources/components/DevToolsDialog.vue'))
+const TurnReviewHost = defineAsyncComponent(() => import('./features/agent-tools/components/TurnReviewHost.vue'))
 const SessionToolsSheet = defineAsyncComponent(() => import('./features/agent-tools/components/SessionToolsSheet.vue'))
 const BuildCleanDialog = defineAsyncComponent(() => import('./features/disk/components/BuildCleanDialog.vue'))
 
 const { t } = useI18n()
 const connection = useConnectionStore()
 const ui = useUiStore()
+const turnReviewHost = useTurnReviewHostStore()
 useSettingsStore()
 const uiGen = useUiGenStore()
 useTurnCheckpoints()
@@ -262,6 +265,7 @@ onBeforeUnmount(() => {
     <NextInvite />
     <component :is="updateDialog.Comp" v-if="updateDialog.mounted.value" />
     <ToastHost />
+    <TurnReviewHost v-if="turnReviewHost.request" />
     <ShareBar />
     <component :is="shortcuts.Comp" v-if="shortcuts.mounted.value" />
     <ZoomHud />

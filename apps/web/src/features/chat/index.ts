@@ -1,4 +1,5 @@
 export { hasChatView } from './feed'
+export { fetchLastReply } from './lastReply'
 export { exportChat, paneChatTarget, runExport } from './export'
 export type { ExportForm, ExportHow, ExportOutcome, ExportedChat } from './export'
 export { useCommitSessions, chipTarget, parseCommitSessions } from './commitSessions'

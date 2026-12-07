@@ -30,6 +30,7 @@ import { clashToastId, useClashActions } from '../../features/agent-tools/compos
 import { useCompact } from '../../features/agent-tools/composables/useCompact'
 import { useRevealInWorkspace } from '../../features/workspace/composables/useRevealInWorkspace'
 import { useTurnChanges } from '../../features/git/composables/useTurnChanges'
+import { useTurnReviewHostStore } from '../../features/agent-tools/stores/turnReviewHost'
 
 export type NotifyKind = 'waiting' | 'done' | 'reminder' | 'context' | 'stuck' | 'job' | 'limit' | 'loop' | 'clash'
 
@@ -68,6 +69,7 @@ export function useNotifications(): void {
   const clashActions = useClashActions()
   const turnEdits = useTurnEditsStore()
   const turnChanges = useTurnChanges()
+  const turnReviewHost = useTurnReviewHostStore()
   const projectNotify = useProjectNotifyStore()
   const baseTitle = document.title
 
@@ -217,8 +219,16 @@ export function useNotifications(): void {
       attrs: { 'data-turn-toast': x.id },
       actions: [
         {
-          label: t('v104.turnChanges.view'),
+          label: t('v117commit.review'),
           primary: true,
+          attrs: { 'data-turn-toast-review': '' },
+          run: () => {
+            toasts.remove(id)
+            if (!turnReviewHost.open(x.id, turnChanges.cwdOf(x.id))) turnChanges.open(x.id)
+          },
+        },
+        {
+          label: t('v104.turnChanges.view'),
           attrs: { 'data-turn-toast-view': '' },
           run: () => {
             toasts.remove(id)

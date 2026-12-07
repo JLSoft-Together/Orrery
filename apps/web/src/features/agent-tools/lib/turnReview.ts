@@ -39,3 +39,11 @@ export function turnPair(list: readonly Checkpoint[], id: string): { before: Che
   }
   return null
 }
+
+export function latestTurnPair(list: readonly Checkpoint[], terminalId: string): { before: Checkpoint; after: Checkpoint; title: string } | null {
+  const after = list.find((c) => {
+    const p = parseCpLabel(c.label)
+    return p.kind === 'after' && p.terminalId === terminalId
+  })
+  return after ? turnPair(list, after.id) : null
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { turnPair } from './turnReview'
+import { latestTurnPair, turnPair } from './turnReview'
 
 const cp = (id: string, label: string) => ({ id, at: 0, label })
 
@@ -16,5 +16,17 @@ describe('turnPair', () => {
     expect(turnPair(list, 'b0')).toBeNull()
     expect(turnPair(list, 'm')).toBeNull()
     expect(turnPair(list, 'nope')).toBeNull()
+  })
+})
+
+describe('latestTurnPair', () => {
+  const list = [cp('a3', 'after@t2:other'), cp('a2', 'after@t1:fix'), cp('b2', 'before@t1:fix'), cp('b1', 'before@t2:other')]
+
+  it('finds the newest turn of one terminal', () => {
+    expect(latestTurnPair(list, 't1')).toMatchObject({ before: { id: 'b2' }, after: { id: 'a2' }, title: 'fix' })
+  })
+
+  it('is null for a terminal without a finished turn', () => {
+    expect(latestTurnPair(list, 't9')).toBeNull()
   })
 })

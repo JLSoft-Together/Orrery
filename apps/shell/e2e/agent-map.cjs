@@ -181,13 +181,13 @@ async function main() {
 
     // 6. Session card (dashboard): same menu without the map-only entries, Copy ▸ Session ID, Shift+F10, Ctrl+C.
     await press('Escape', 'Escape', 27)
-    await evaluate(`${UI}.panels.sessions.open = true`)
+    await evaluate(`${UI}.openSessionTab(${JSON.stringify(terminalId)}); ${UI}.panels.sessions.open = true`)
     const cardSel = `[data-session-card="${terminalId}"]`
     await waitFor(`!!document.querySelector('${cardSel}')`, 5000, 'session card').catch(() => {})
     await evaluate(`document.querySelector('${cardSel}')?.scrollIntoView({ block: 'center' })`)
     await sleep(500)
     const cardPt = await waitFor(hitPoint(cardSel), 5000, 'card on screen').catch(() => null)
-    check('session card hit-testable', !!cardPt)
+    check('session card hit-testable', !!cardPt, cardPt ? '' : await evaluate(`(() => { const n = document.querySelector('${cardSel}'); if (!n) return 'no card view=' + (${UI}.view) + ' tab=' + (${UI}.sessionTab) + ' mode=' + (${UI}.monitorMode); const r = n.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, Math.min(r.top + r.height / 2, innerHeight - 2)); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], iw: innerWidth, ih: innerHeight, over: e?.outerHTML.slice(0, 120) }) })()`))
     if (cardPt) {
       await resetClip()
       await mouse('mousePressed', cardPt[0], cardPt[1], 'right', 2)

@@ -157,6 +157,14 @@ async function launch(opts = {}) {
     await appUp()
     await evaluate(`localStorage.getItem('ccm.next.invite') || localStorage.setItem('ccm.next.invite', 'closed')`).catch(() => null)
   }
+  if (!opts.invite) {
+    const wsMode = opts.wsMode ?? process.env.CCM_E2E_WS_MODE ?? 'grid'
+    const curMode = await evaluate(`localStorage.getItem('ccm.ws.layoutMode')`).catch(() => null)
+    if (wsMode !== 'none' && curMode !== wsMode) {
+      await evaluate(`localStorage.setItem('ccm.ws.layoutMode', ${JSON.stringify(wsMode)})`).catch(() => null)
+      await cmd('Page.reload')
+    }
+  }
   if (ui === 'next') {
     await appUp()
     const cur = await evaluate(`localStorage.getItem('ccm.uiGeneration')`).catch(() => null)

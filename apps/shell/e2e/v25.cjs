@@ -29,6 +29,8 @@ async function main() {
     await waitFor(`!!${S}.get('ui')`, 30000, 'reloaded')
 
     // Workspace guide opens by itself the first time the view is shown.
+    await evaluate(`${W}.open('shell', ${JSON.stringify(REPO)})`)
+    await waitFor(`${W}.panes[0]?.state === 'running'`, 20000, 'shell running')
     await evaluate(`${S}.get('ui').view = 'workspace'`)
     const tour = await waitFor(`${S}.get('ui').tourOpen === 'workspace' && document.querySelector('#tour-title')?.textContent`, 5000, 'workspace tour').catch(() => null)
     check('workspace guide auto-opens once', !!tour, tour)
@@ -36,10 +38,9 @@ async function main() {
     await key('ArrowRight', 'ArrowRight', 39); await sleep(500); await shot('v25-02-tour-new')
     await key('Escape', 'Escape', 27)
     check('guide marked done', await evaluate(`localStorage.getItem('ccm.tourWorkspaceDone') === '1' && !${S}.get('ui').tourOpen`))
+    await sleep(1200)
 
     // Browser-style "+": right after the last tab.
-    await evaluate(`${W}.open('shell', ${JSON.stringify(REPO)})`)
-    await waitFor(`${W}.panes[0]?.state === 'running'`, 20000, 'shell running')
     const plusGap = `(() => { const b = document.querySelector('[data-tour="ws-new"][aria-haspopup=dialog]'); const strip = document.querySelector('[role=tablist][aria-label=Terminals]'); return b && strip ? Math.round(b.getBoundingClientRect().left - strip.getBoundingClientRect().right) : null })()`
     const gap1 = await evaluate(plusGap)
     check('+ follows the only tab', gap1 !== null && gap1 >= 0 && gap1 <= 12, gap1)

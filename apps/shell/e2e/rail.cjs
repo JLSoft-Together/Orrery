@@ -63,7 +63,7 @@ async function run(app) {
   await cmd('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, modifiers: CTRL })
   await chord('Tab', 'Tab', 9, CTRL)
   await sleep(100)
-  check('Ctrl+Tab held lists the recent tabs of this project', (await evaluate(`document.querySelectorAll('[data-mru-item]').length`)) === 2)
+  check('Ctrl+Tab held lists the recent tabs of this project', (await evaluate(`document.querySelectorAll('[data-overview-card]').length`)) === 2)
   await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, modifiers: 0 })
   await sleep(200)
   check('Ctrl+Tab goes to the recent tab of the project', await evaluate(`${W}.activeTab.key === ${W}.tabs[0].key`))

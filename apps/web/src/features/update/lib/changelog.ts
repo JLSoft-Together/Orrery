@@ -18,6 +18,26 @@ export const SEEN_KEY = 'ccm.whatsNew.seen'
 // Summaries of `git log <prev tag>..<tag>` and the matching .planning plans; newest first.
 export const CHANGELOG: Release[] = [
   {
+    version: '4.1.0',
+    date: '2026-12-08',
+    items: [
+      { en: 'New Workspace: agents by project on the left, one or two large terminals on the right', vi: 'Workspace mới: agent theo project bên trái, 1 hoặc 2 terminal lớn bên phải' },
+      { en: 'A "Needs you" group on top of the list; the old grid is one switch away', vi: 'Nhóm "Cần bạn" luôn ở đầu danh sách; lưới cũ vẫn chuyển lại được' },
+      { en: 'Status words on every pane, amber frame while waiting, clickable diff chip', vi: 'Pane luôn có chữ trạng thái, viền vàng khi chờ, bấm chip diff để xem' },
+      { en: 'Multiple Claude and Codex accounts, one per pane, with hidden login', vi: 'Nhiều tài khoản Claude và Codex, mỗi pane 1 tài khoản, đăng nhập ẩn' },
+      { en: 'Per-account quota with burn rate, ETA and Sign in again before login expires', vi: 'Quota theo tài khoản, tốc độ dùng, giờ hết và Đăng nhập lại trước khi hết hạn' },
+      { en: 'Answer menus and questions right from Inbox rows (Ctrl+Alt+Q)', vi: 'Trả lời menu và câu hỏi ngay trên dòng Inbox (Ctrl+Alt+Q)' },
+      { en: 'Search-first History with actionable resume blocks', vi: 'Lịch sử tìm trước, khối tiếp tục session bấm được' },
+      { en: 'Commit a turn from Turn review with a message from the agent summary', vi: 'Commit 1 lượt từ Turn review với message lấy từ tóm tắt của agent' },
+      { en: 'Send a failing CI log to an agent; Review with Codex for uncommitted changes', vi: 'Gửi log CI lỗi cho agent; Review bằng Codex cho thay đổi chưa commit' },
+      { en: 'Open a worktree and agent from a GitHub issue; bulk clean merged worktrees', vi: 'Mở worktree và agent từ GitHub issue; dọn worktree đã merge hàng loạt' },
+      { en: 'LaunchPicker: last used row, session name and Fork session', vi: 'LaunchPicker: dòng Dùng gần đây, đặt tên session và Fork session' },
+      { en: 'Ctrl+Shift+K palette inside terminals and a CLI version drift chip', vi: 'Ctrl+Shift+K mở bảng lệnh trong terminal, chip báo phiên bản CLI lệch' },
+      { en: 'Compact Board, hover file preview, frequent commands; Orbit tab removed', vi: 'Board gọn, xem nhanh file khi rê chuột, lệnh hay dùng; bỏ tab Quỹ đạo' },
+      { en: 'Star effect off by default and paused while hidden: idle CPU roughly halved', vi: 'Hiệu ứng sao mặc định tắt, dừng khi ẩn: CPU lúc rảnh giảm khoảng một nửa' },
+    ],
+  },
+  {
     version: '4.0.11',
     date: '2026-11-27',
     items: [

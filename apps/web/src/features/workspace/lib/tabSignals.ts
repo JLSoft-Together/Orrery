@@ -36,3 +36,11 @@ export function tabSignalLines(signal: TabSignalKind | null, extras: readonly Ta
   for (const e of extras) out.push(text(e))
   return out.filter(Boolean)
 }
+
+const SIGNAL_WORD: Record<TabSignalKind, string> = {
+  waiting: 'workspace.rail.state.asked',
+  error: 'workspace.rail.state.failed',
+  working: 'workspace.rail.state.working',
+}
+
+export const tabSignalWordKey = (signal: TabSignalKind): string => SIGNAL_WORD[signal]

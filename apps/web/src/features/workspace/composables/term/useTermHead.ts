@@ -6,6 +6,7 @@ import { duration, now } from '../../../../core/lib/format'
 import { contextPctOf } from '../../../../core/lib/provider'
 import { desktop } from '../../../../core/lib/desktop'
 import { statusMeta } from '../../../../core/lib/status'
+import { waitDisplay } from '../../../../core/lib/wait'
 import { useAgentsStore } from '../../../../core/stores/agents'
 import { useSettingsStore } from '../../../../core/stores/settings'
 import { useTerminalsStore } from '../../../../core/stores/terminals'
@@ -19,7 +20,7 @@ import { useCompact } from '../../../agent-tools/composables/useCompact'
 import { useTurnEditsStore } from '../../../agent-tools/stores/turnEdits'
 import { useTurnChanges } from '@features/git'
 import { meterState } from '../../lib/paneV93'
-import { processChip, STATE_BADGE, suggestCompact } from '../../lib/paneHead'
+import { paneWaiting, processChip, STATE_BADGE, suggestCompact } from '../../lib/paneHead'
 import { demotedKeys, pinnedShown, type HeadActionCtx } from '../../lib/paneHeadActions'
 import { leaves } from '../../lib/splitLayout'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -88,6 +89,13 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
     return { state, badge, status: info.statusOf(props.pane) ?? s.status, label: info.stateText(props.pane) ?? '', subagents: info.subagentsOf(props.pane), meta: statusMeta(badge) }
   })
   const chipKey = computed(() => (sessionChip.value ? `s:${sessionChip.value.state}:${sessionChip.value.label}` : `p:${procChip.value?.kind ?? ''}:${procChip.value?.label ?? ''}`))
+
+  const waiting = computed(() => paneWaiting(sessionChip.value?.state))
+  const askText = computed(() => {
+    if (!waiting.value) return ''
+    const w = waitDisplay(session.value?.waitingFor, mainAgent.value?.currentTool, t)
+    return w?.text ?? sessionChip.value?.label ?? ''
+  })
 
   const agentStatus = useAgentStatusStore()
   const workflowStatus = computed(() => (o.isShell.value ? undefined : agentStatus.statusOf(props.pane.key)))
@@ -183,6 +191,8 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
     ended,
     parked,
     sessionChip,
+    waiting,
+    askText,
     chipKey,
     workflowStatus,
     peer,

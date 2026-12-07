@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inject } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BellRing, FolderTree, LayoutTemplate, PanelLeft, PanelRight, Play, Plus, X } from 'lucide-vue-next'
+import { BellRing, Ellipsis, FolderTree, LayoutTemplate, PanelLeft, PanelRight, Play, Plus, X } from 'lucide-vue-next'
 import { pinLeaving, retireOverlay } from '../../../../core/lib/motion'
 import { isMac } from '../../../../core/lib/platform'
 import { statusMeta } from '../../../../core/lib/status'
@@ -14,7 +14,9 @@ import { hasLayouts, hasScripts } from '../../lib/projects'
 import { WS_VIEW } from '../../composables/view/useWorkspaceView'
 import LaunchPicker from '../LaunchPicker.vue'
 import PaneIcon from '../PaneIcon.vue'
+import StageSeg from '../stage/StageSeg.vue'
 import TabRenameInput from '../TabRenameInput.vue'
+import { tabSignalWordKey } from '../../lib/tabSignals'
 import { FLASH_CLASS } from './useTabFlashRename'
 
 const MENU_ROW =
@@ -48,6 +50,7 @@ const {
   hiddenTabs,
   hiddenNeeds,
   onTabContext,
+  openTabMenuFromKey,
   tabTone,
   tabFlash,
   labelFlash,
@@ -89,6 +92,9 @@ const {
   nextLayout,
   explorerOn,
   onExplorerToggle,
+  stageOn,
+  stageShown,
+  stageSingle,
 } = inject(WS_VIEW)!
 const { presetDisabled, currentPreset } = nextLayout
 </script>
@@ -114,6 +120,7 @@ const { presetDisabled, currentPreset } = nextLayout
     @dblclick="onStripDblClick"
   >
   <div
+    v-show="!stageOn"
     ref="tabStrip"
     class="ccm-tabstrip relative flex min-w-0 items-center overflow-x-auto"
     role="tablist"
@@ -212,6 +219,27 @@ const { presetDisabled, currentPreset } = nextLayout
           :class="labelFlash[tab.key] ? 'ccm-highlight' : ''"
           data-tab-label
         >{{ tabName(tab) }}</span>
+        <span
+          v-if="tabSig(tab).signal"
+          class="shrink-0 text-2xs font-medium"
+          :class="statusMeta(tabSig(tab).signal!).text"
+          aria-hidden="true"
+          data-tab-word
+          >{{ t(tabSignalWordKey(tabSig(tab).signal!)) }}</span
+        >
+      </button>
+      <button
+        v-if="renaming !== tab.key"
+        type="button"
+        tabindex="-1"
+        class="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-ink-faint opacity-0 transition-opacity duration-(--ccm-dur-fast) hover:bg-fill-strong hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
+        :title="t('workspace.tabActions.label', { name: tabName(tab) })"
+        :aria-label="t('workspace.tabActions.label', { name: tabName(tab) })"
+        aria-haspopup="menu"
+        data-tab-more
+        @click.stop="openTabMenuFromKey(tab)"
+      >
+        <Ellipsis :size="12" aria-hidden="true" />
       </button>
       <button
         type="button"
@@ -227,7 +255,7 @@ const { presetDisabled, currentPreset } = nextLayout
     </TransitionGroup>
   </div>
   <button
-    v-if="hiddenTabs.length"
+    v-if="hiddenTabs.length && !stageOn"
     type="button"
     class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-inner px-2 text-xs font-medium tabular-nums transition-colors duration-(--ccm-dur-fast) hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
     :class="hiddenNeeds ? 'text-st-waiting' : 'text-ink-muted hover:text-ink'"
@@ -279,11 +307,12 @@ const { presetDisabled, currentPreset } = nextLayout
     </Transition>
   </div>
   </div>
-  <div v-if="isNext && workspace.activeTab" class="shrink-0 opacity-0 transition-opacity duration-(--ccm-dur-fast) group-focus-within/tabs:opacity-100 group-hover/tabs:opacity-100 has-[[aria-expanded=true]]:opacity-100" data-layout-wrap>
+  <div v-if="isNext && workspace.activeTab && !stageOn" class="shrink-0 opacity-0 transition-opacity duration-(--ccm-dur-fast) group-focus-within/tabs:opacity-100 group-hover/tabs:opacity-100 has-[[aria-expanded=true]]:opacity-100" data-layout-wrap>
     <LayoutMenu :disabled="presetDisabled" :current="currentPreset" @preset="nextLayout.applyPreset" @even="nextLayout.evenOut" />
   </div>
   <div ref="paneBar" class="flex min-w-0 shrink-0 items-center empty:hidden" data-pane-bar />
   <InboxChip />
+  <StageSeg :shown="stageShown.length" :single="stageSingle" />
   <span v-if="!focusOn" class="mx-0.5 hidden h-4 w-px shrink-0 bg-line md:block" aria-hidden="true" data-explorer-divider />
   <button
     v-if="!focusOn"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { tabExtras, tabSignal, tabSignalLines } from './tabSignals'
+import { tabExtras, tabSignal, tabSignalLines, tabSignalWordKey } from './tabSignals'
 
 describe('tabSignal', () => {
   it('ranks waiting over error over working', () => {
@@ -36,5 +36,13 @@ describe('tabSignalLines', () => {
     expect(tabSignalLines('error', ['peer', 'dirty'], text)).toEqual(['t:error', 't:dirty'])
     expect(tabSignalLines(null, ['zoom'], text)).toEqual(['t:zoom'])
     expect(tabSignalLines(null, [], text)).toEqual([])
+  })
+})
+
+describe('tabSignalWordKey', () => {
+  it('names each signal with the rail state word', () => {
+    expect(tabSignalWordKey('waiting')).toBe('workspace.rail.state.asked')
+    expect(tabSignalWordKey('error')).toBe('workspace.rail.state.failed')
+    expect(tabSignalWordKey('working')).toBe('workspace.rail.state.working')
   })
 })

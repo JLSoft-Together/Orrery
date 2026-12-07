@@ -8,6 +8,8 @@ import { useRail } from '../../../rail/composables/useRail'
 import { boxes, clampRatio, dividers, foldedKeys, foldLayout, GROUP_CHROME, groupBoxes, groupsOf, leaves, MIN_PANE, type Box, type Divider } from '../../lib/splitLayout'
 import { snapRatio } from '../../lib/layoutSnap'
 import { useWorkspaceStore, type Pane, type Tab } from '../../stores/workspace'
+import { useStageStore } from '../../stores/stage'
+import { stageBoxes, stageKeys } from '../../lib/stage'
 import type { usePaneInfo } from '../usePaneInfo'
 import { boxStyle, dividerStyle, groupBoxStyle, groupContentPx, groupDividerStyle } from '../../components/view/geometry'
 import type { GroupFrame } from '../../components/view/GroupFrames.vue'
@@ -28,6 +30,7 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
   const workspace = useWorkspaceStore()
   const settings = useSettingsStore()
   const rail = useRail()
+  const stage = useStageStore()
   const info = o.info
 
   const canvas = ref<HTMLElement | null>(null)
@@ -44,7 +47,12 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
     const keys = leaves(tab.root)
     return keys.length > 1 && keys.includes(tab.zoom) ? tab.zoom : null
   }
-  const zoomedKey = computed(() => tabZoom(workspace.activeTab))
+  const stageOn = computed(() => stage.mode === 'stage')
+  const stageSingle = computed(() => canvasSize.value.w > 0 && canvasSize.value.w < MIN_PANE_PX * 2)
+  const stageShown = computed(() =>
+    stageOn.value ? stageKeys({ pair: stage.pair, count: stage.count, active: workspace.activeKey, keys: workspace.panes.map((p) => p.key), single: stageSingle.value }) : [],
+  )
+  const zoomedKey = computed(() => (stageOn.value ? null : tabZoom(workspace.activeTab)))
   const folding = computed(() => (workspace.activeTab ? foldLayout(workspace.activeTab.root, canvasSize.value, FOLD_STRIP) : null))
   const foldedPanes = computed(() => (workspace.activeTab ? foldedKeys(workspace.activeTab.root) : new Set<string>()))
   const layoutBoxes = computed(() => {
@@ -52,14 +60,15 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
     for (const k of foldedPanes.value) all.delete(k)
     return all
   })
-  const tabBoxes = computed(() => (zoomedKey.value ? new Map<string, Box>([[zoomedKey.value, { x: 0, y: 0, w: 1, h: 1 }]]) : layoutBoxes.value))
+  const tabBoxes = computed(() => (stageOn.value ? stageBoxes(stageShown.value) : zoomedKey.value ? new Map<string, Box>([[zoomedKey.value, { x: 0, y: 0, w: 1, h: 1 }]]) : layoutBoxes.value))
   const tabDividers = computed(() => {
     const f = folding.value
-    if (!f || zoomedKey.value) return []
+    if (!f || zoomedKey.value || stageOn.value) return []
     const shut = new Set(groupsOf(f.root).filter((g) => g.folded).map((g) => g.project))
     return dividers(f.root).filter((d) => !f.locked.includes(d.path) && !(d.group !== undefined && shut.has(d.group)))
   })
   const multiPane = computed(() => tabBoxes.value.size > 1)
+  const gridMulti = computed(() => multiPane.value && !stageOn.value)
   const hiddenCount = computed(() => (zoomedKey.value ? layoutBoxes.value.size - 1 : 0))
   const isZoomed = (key: string): boolean => key === zoomedKey.value
   const hiddenOf = (key: string): number => (isZoomed(key) ? hiddenCount.value : 0)
@@ -67,7 +76,7 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
 
   const groupFrames = computed<GroupFrame[]>(() => {
     const tab = workspace.activeTab
-    if (!tab || zoomedKey.value) return []
+    if (!tab || zoomedKey.value || stageOn.value) return []
     const root = folding.value?.root ?? tab.root
     const list = groupsOf(root)
     if (list.length < 2) return []
@@ -226,6 +235,10 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
     tabBoxes,
     tabDividers,
     multiPane,
+    gridMulti,
+    stageOn,
+    stageSingle,
+    stageShown,
     isZoomed,
     hiddenOf,
     paneDim,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Eye, FileDiff, GitBranch, Pencil } from 'lucide-vue-next'
+import { Ellipsis, Eye, FileDiff, GitBranch, Pencil } from 'lucide-vue-next'
 import type { Provider, TerminalSession } from '@ccm/shared'
 import { useBoardLastTurn } from '../composables/useBoardLastTurn'
 import { clipStatus, fileAction } from '../lib/boardV95'
@@ -137,6 +137,18 @@ const statusTitle = computed(() => [statusText.value, elapsed.value ? t('boardV9
     @contextmenu="emit('menu', $event)"
     @keydown="onKey"
   >
+    <button
+      type="button"
+      class="absolute top-1.5 end-1.5 z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-[6px] bg-surface text-ink-faint opacity-0 transition-opacity duration-(--ccm-dur-fast) group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-fill-strong hover:text-ink focus-visible:opacity-100"
+      :title="t('workspace.tabActions.label', { name: title })"
+      :aria-label="t('workspace.tabActions.label', { name: title })"
+      aria-haspopup="menu"
+      data-board-more-btn
+      @click.stop="emit('menu', $event)"
+      @keydown.stop
+    >
+      <Ellipsis :size="14" aria-hidden="true" />
+    </button>
     <span class="pointer-events-none absolute inset-y-2 start-0 w-0.5 rounded-full bg-(--ccm-pane-accent)" :class="ended ? 'opacity-40' : ''" aria-hidden="true" data-board-bar />
     <div class="flex min-w-0 items-center gap-2.5">
       <span class="ccm-board-mono" :class="ended ? 'ccm-board-mono-off' : ''" :data-tone="tone" role="img" :aria-label="project" data-board-mono>{{ letter }}</span>

@@ -53,7 +53,7 @@ describe('tabMenu zoom and dim', () => {
     expect(ids(tabMenu(ctx({ panes: 1, dim: false }), t))).not.toContain('zoom')
     expect(ids(tabMenu(ctx({ panes: 1, dim: false }), t))).not.toContain('dim')
     const entries = tabMenu(ctx({ active: true, panes: 2, zoomKeys: 'Ctrl+Shift+Enter' }), t)
-    expect(ids(entries)).toEqual(['rename', 'ungroup', 'move', '-', 'zoom', '-', 'close', 'close-others'])
+    expect(ids(entries)).toEqual(['zoom', 'ungroup', 'rename', 'move', '-', 'close', 'close-others'])
     expect(findAction(entries, 'zoom')).toMatchObject({ label: 'workspace.zoom.zoom', shortcut: 'Ctrl+Shift+Enter' })
     expect(findAction(tabMenu(ctx({ panes: 2, zoomed: true }), t), 'unzoom')).toMatchObject({ label: 'workspace.zoom.unzoom' })
     expect(ids(tabMenu(ctx({ panes: 2, zoomed: true }), t))).not.toContain('zoom')

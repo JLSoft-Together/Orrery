@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { LoaderCircle, Network, Send, X } from 'lucide-vue-next'
+import { Ellipsis, LoaderCircle, Network, Send, X } from 'lucide-vue-next'
 import { usePaneInfo, usePeerSweep } from '../../workspace/composables/usePaneInfo'
 import { openTelegramGlyph, useTelegramLinks, useTelegramTopicUrl } from '@features/telegram'
 import { useRailSelected, useRailTabStop } from '../composables/useRail'
@@ -110,11 +110,19 @@ watch(
   },
 )
 
+const rootEl = ref<HTMLElement | null>(null)
+
+function openMore(e: MouseEvent): void {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  rootEl.value?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom }))
+}
+
 const unstamp = (el: Element): void => el.removeAttribute('data-rail-second')
 </script>
 
 <template>
   <div
+    ref="rootEl"
     class="group/row relative grid min-h-6 grid-cols-[10px_minmax(0,1fr)_auto_24px] items-center gap-x-2 rounded-inner py-px pr-0.5 outline-1 -outline-offset-1 outline-transparent transition-[background-color,outline-color] duration-(--ccm-dur-fast) data-dragging:bg-fill data-drop-on:bg-accent-soft data-rail-selected:bg-accent-soft data-rail-selected:text-ink data-rail-selected:outline-accent"
     :class="[agentClass, member ? 'pl-12' : 'pl-9 data-drop-on:outline-accent', row.focused ? 'bg-selection text-ink' : 'text-ink-muted hover:bg-fill hover:text-ink']"
     data-rail-row
@@ -213,6 +221,19 @@ const unstamp = (el: Element): void => el.removeAttribute('data-rail-second')
         <Send :size="10" aria-hidden="true" />
       </button>
     </span>
+    <button
+      type="button"
+      class="absolute top-1/2 right-7 z-10 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] bg-surface text-ink-faint opacity-0 transition-opacity duration-(--ccm-dur-fast) ease-out-quint group-hover/row:opacity-100 group-focus-within/row:opacity-100 hover:bg-fill-strong hover:text-ink focus-visible:opacity-100"
+      :title="t('workspace.tabActions.label', { name: lines.first })"
+      :aria-label="t('workspace.tabActions.label', { name: lines.first })"
+      aria-haspopup="menu"
+      :tabindex="stop"
+      data-rail-more
+      data-no-drag
+      @click.stop="openMore"
+    >
+      <Ellipsis :size="12" aria-hidden="true" />
+    </button>
     <button
       type="button"
       class="relative z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-ink-faint opacity-0 transition-opacity duration-(--ccm-dur-fast) ease-out-quint group-hover/row:opacity-100 group-focus-within/row:opacity-100 hover:bg-fill-strong hover:text-ink focus-visible:opacity-100"

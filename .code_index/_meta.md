@@ -2,8 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ).
 
-- 2026-11-23 WP-112a: header pane agent còn 4 nút thường trực, tab 1 tín hiệu (`workspace/lib/paneHeadActions.ts`, `lib/tabSignals.ts`, `lib/browserHandoff.ts`, `components/TermPane.vue`, `WorkspaceView.vue`).
-- 2026-11-23 WP-111h: chọn phần tử nâng cấp: rect / source / css + ảnh cắt vào attachments (`agent-tools/lib/agentHandoff.ts`, `elementCrop.ts`, `workspace/components/BrowserPane.vue`, nút ở `BrowserToolbar.vue`, phím `pickElementKey`, `apps/shell/src/guest.js`).
 - 2026-11-23 WP-111f: PR, CI, Merge PR trong Git Log (`apps/web/src/features/git/components/PrPanel.vue`, `lib/prView.ts`, `composables/useCiEvents.ts`, `stores/ci.ts`); `CiWatch::stop` gọi khi desk đóng (`core-desk/src/github/mod.rs`).
 - 2026-11-23 WP-112e: tray danh sách chờ bạn (`apps/shell/src/tray_waiting.rs`, `apps/web/src/features/notify/trayWaiting.ts`) + thông báo theo project (`features/notify/projectLevel.ts`, `railMenu.ts`)
 - 2026-11-23 WP-111e: checklist trước merge + MCP `todo_*` (`apps/core/crates/core-desk/src/preview/checklist.rs`, `mcp/t_todo.rs`, `apps/web/src/features/git/components/WorktreeChecklist.vue`), xoá nhánh sau squash (`apps/shell/src/worktree.rs`).
@@ -36,3 +34,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - v117-WP-4: LaunchPicker Last used + menu ... (LaunchRecentRow), ô tên (LaunchNameField, lib/sessionName, pendingName), Fork session (spawn `fork`/`name` -> presets.rs agent_command; lib/forkSession, store forkSession, composable useForkMenu; menu Board/rail/History).
 - 2026-12-07 v117-WP-10: N3 issue -> worktree + pane (github/issues.rs, IssueOpenDialog), N5 dọn worktree (preview/wt_sweep.rs, WorktreeSweepDialog).
 - 2026-12-08 v118-WP-0: tách WorkspaceView / TermPane (composables/view, composables/term, components/view, components/term, PaneControls); scene workspace-12*, perf/workspace-mount.mjs.
+- 2026-12-08 v118-WP-1: sửa nhỏ header pane: chữ trạng thái luôn hiện, khung vàng + dòng hỏi (term/PaneAsk), chip +N -M bấm mở turn, menu chung `workspace/lib/paneMenu.ts::canonicalMenu` (tabMenu, rowMenu, paneContextMenu), nút ... RailRow / BoardCard / tab; scene pane-header-states.
+- 2026-12-08 v118-WP-3: Workspace hướng B, chế độ stage (`workspace/lib/stage.ts`, `lib/stageList.ts`, `stores/stage.ts`, `components/stage/*`), `useCanvasLayout.tabBoxes` theo stage; scene ws-stage-*.

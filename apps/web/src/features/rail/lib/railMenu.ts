@@ -1,5 +1,6 @@
 import { compactEntry, type CompactState } from '../../agent-tools/lib/compactHandoff'
 import type { MenuEntry } from '../../../core/lib/menu'
+import { canonicalMenu } from '../../workspace/lib/paneMenu'
 import { NOTIFY_LEVELS, type NotifyLevel } from '../../notify/projectLevel'
 
 const M = 'workspace.rail.menu.'
@@ -174,7 +175,7 @@ export function rowMenu(ctx: RowMenuCtx, t: T): MenuEntry[] {
     { id: 'close', label: t(`${M}${ctx.tabRow ? 'closeTab' : 'close'}`) },
     { id: 'close-others', label: t(`${M}closeOthers`), disabled: ctx.tabRow || ctx.others === 0 },
   )
-  return entries
+  return canonicalMenu(entries, t)
 }
 
 export function groupMenu(ctx: { folded: boolean }, t: T): MenuEntry[] {

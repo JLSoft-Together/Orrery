@@ -300,6 +300,7 @@ export function useTabStrip(o: TabStripDeps) {
     closeTab,
     onTabClick,
     onTabContext,
+    openTabMenuFromKey,
     openOverflow,
     reorderTab,
     moveActiveTab,

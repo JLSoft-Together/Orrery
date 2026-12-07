@@ -1,5 +1,6 @@
 import { compactEntry, type CompactState } from '../../agent-tools/lib/compactHandoff'
 import type { MenuEntry } from '../../../core/lib/menu'
+import { canonicalMenu } from './paneMenu'
 
 type T = (key: string, params?: Record<string, unknown>) => string
 
@@ -49,7 +50,7 @@ export function tabMenu(ctx: TabMenuCtx, t: T): MenuEntry[] {
     if (ctx.telegramOpen) entries.push({ id: 'telegram-open', label: t('telegram.connect.menuOpen') })
   }
   entries.push({ separator: true }, { id: 'close', label: t(`${A}close`) }, { id: 'close-others', label: t(`${A}closeOthers`), disabled: ctx.others < 1 })
-  return entries
+  return canonicalMenu(entries, t)
 }
 
 export const moveTargetOf = (id: string): string | null => (id.startsWith(MOVE) && id.length > MOVE.length ? id.slice(MOVE.length) : null)

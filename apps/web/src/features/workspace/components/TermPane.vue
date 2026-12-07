@@ -41,6 +41,7 @@ import { termHeadVm } from '../composables/term/headVm'
 import CmdHistoryPicker from './CmdHistoryPicker.vue'
 import FreqCommands from './FreqCommands.vue'
 import TermFind from './TermFind.vue'
+import PaneAsk from './term/PaneAsk.vue'
 import PaneHeader from './term/PaneHeader.vue'
 import TermLayers from './term/TermLayers.vue'
 
@@ -354,6 +355,7 @@ onBeforeUnmount(() => {
       @toggle-chat="toggleChat"
       @fill="queue.fillQueued"
     />
+    <PaneAsk v-if="vm.waiting && vm.askText" :text="vm.askText" />
     <ContextMeter v-if="meterOn && (!isNext || meterOver)":tokens="mainAgent?.contextTokens" :limit="settings.contextWarnTokens" :can-compact="canMeterCompact" @compact="compactFlow.start(pane.key)" />
     <div class="flex min-h-0 flex-1 gap-1.5" data-pane-body @dragenter="onDragEnter" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
     <div
@@ -381,6 +383,7 @@ onBeforeUnmount(() => {
       <ContextMenu v-if="markMenu" :at="markMenu.at" :entries="markEntries" :label="t('shellMarks.menuLabel')" :trigger="markMenu.trigger" @pick="marks.pick" @close="marks.closeMenu" />
       <CmdHistoryPicker v-if="historyOpen" :items="historyItems" :loading="historyLoading" @pick="pickHistory" @remove="dropHistory" @close="closeHistory" />
       <TermFind v-if="findOpen" ref="find" :addon="searchAddon" :seed="findSeed" class="absolute top-1 right-2 z-10" @close="closeFind" />
+      <span v-if="vm.waiting" class="pointer-events-none absolute inset-0 z-14 rounded-card border-2 border-st-waiting" aria-hidden="true" data-pane-waiting-frame />
       <span
         v-if="pane.attention"
         :key="`${pane.attention}:${visible}`"

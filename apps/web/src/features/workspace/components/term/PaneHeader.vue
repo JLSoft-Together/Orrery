@@ -7,6 +7,7 @@ import { RemotePhoneChip } from '@features/remote'
 import { shown } from '../../../../core/lib/shareMode'
 import { retireOverlay } from '../../../../core/lib/motion'
 import { isMac } from '../../../../core/lib/platform'
+import ContextMenu from '../../../../core/components/ui/ContextMenu.vue'
 import StatusIcon from '../../../../core/components/StatusIcon.vue'
 import NextPaneHeader from '../../../next/components/ui/PaneHeader.vue'
 import ClashChip from '../../../agent-tools/components/ClashChip.vue'
@@ -17,7 +18,8 @@ import ContextGauge from '../../../monitor/components/ContextGauge.vue'
 import ContextTokens from '../../../monitor/components/ContextTokens.vue'
 import WorktreeMenu from '../../../git/components/WorktreeMenu.vue'
 import type { LinkOpenOptions, LinkTarget } from '../../../files/lib/fileLinks'
-import { headMode, isHeadBlank, statusWordShown, zoomKeys } from '../../lib/paneHead'
+import { headMode, isHeadBlank, zoomKeys } from '../../lib/paneHead'
+import { useHeadContext } from '../../composables/term/useHeadContext'
 import type { Pane, SplitChoice } from '../../stores/workspace'
 import type { TermHeadVm } from '../../composables/term/headVm'
 import FileHoverPreview from '../FileHoverPreview.vue'
@@ -53,6 +55,12 @@ const COMPACT_TONE = { writing: 'bg-fill text-ink-muted', missing: 'bg-warning-s
 
 const barSlot = inject<Ref<HTMLElement | null>>('ccm-pane-bar', ref(null))
 const inBar = computed(() => !props.vm.isNext && headMode(props.multi, props.zoomed) === 'bar' && props.visible && !!barSlot.value)
+const diffTitle = computed(() => {
+  const d = props.vm.diff
+  if (!d) return ''
+  const base = t('workspace.activity.diffTitle', { files: d.files, ins: d.insertions, del: d.deletions }, d.files)
+  return props.pane.terminalId ? [base, props.vm.turnLabel].join('\n') : base
+})
 const zoomLabel = computed(() => t(props.zoomed ? 'workspace.paneHead.unzoom' : 'workspace.paneHead.zoom', { key: zoomKeys(isMac) }))
 
 const more = ref<InstanceType<typeof PaneMore> | null>(null)
@@ -90,6 +98,8 @@ function closeMenus(): void {
   more.value?.close()
 }
 
+const headCtx = useHeadContext({ multi: () => props.multi, zoomed: () => props.zoomed, split: () => toggleSplit(more.value?.button ?? undefined), zoom: () => emit('zoom'), close: () => emit('close') })
+
 function onHeadDblClick(e: MouseEvent): void {
   if (!(props.multi || props.zoomed) || !isHeadBlank(e.target, e.currentTarget as Element)) return
   e.preventDefault()
@@ -112,6 +122,7 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
       :data-tour="focused ? 'ws-pane' : undefined"
       data-pane-head
       @dblclick="onHeadDblClick"
+      @contextmenu="headCtx.onContext"
     >
       <span v-if="vm.peerSweep" :key="vm.peerSweep" class="ccm-peer-sweep-x absolute inset-x-1 top-0 h-0.5" aria-hidden="true" data-pane-peer-sweep />
       <template v-if="!inBar">
@@ -136,22 +147,28 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
         <FolderOpen :size="11" class="shrink-0" aria-hidden="true" /><span class="truncate">{{ vm.ownProject }}</span>
       </span>
       <Transition name="ccm-fade">
-        <span
+        <component
+          :is="pane.terminalId ? 'button' : 'span'"
           v-if="vm.diff"
-          class="inline-flex shrink-0 items-center gap-1 text-2xs font-medium tabular-nums @max-[480px]:hidden"
-          :class="vm.isNext ? REVEAL : ''"
-          :title="t('workspace.activity.diffTitle', { files: vm.diff.files, ins: vm.diff.insertions, del: vm.diff.deletions }, vm.diff.files)"
+          :type="pane.terminalId ? 'button' : undefined"
+          class="inline-flex min-w-0 shrink-0 items-center gap-1 rounded-inner text-2xs font-medium tabular-nums @max-[300px]:gap-0.5"
+          :class="pane.terminalId ? 'cursor-pointer px-1 hover:bg-fill' : ''"
+          :title="diffTitle"
+          :aria-label="pane.terminalId ? diffTitle : undefined"
           data-pane-diff
           data-pane-chip
+          :data-no-drag="pane.terminalId ? '' : undefined"
+          @click="pane.terminalId ? vm.openTurn() : undefined"
         >
           <span class="text-diff-add">+{{ vm.diff.insertions }}</span>
           <span class="text-diff-del">−{{ vm.diff.deletions }}</span>
-        </span>
+        </component>
       </Transition>
       <Teleport to="body">
         <Transition name="ccm-menu" @before-leave="retireOverlay">
           <FileHoverPreview v-if="vm.fileHover.preview" :preview="vm.fileHover.preview" @open="vm.fileHover.open" @diff="vm.fileHover.diff" @copy="vm.fileHover.copy" @enter="vm.fileHover.keep" @leave="vm.fileHover.leave" />
         </Transition>
+        <ContextMenu v-if="headCtx.open.value" :at="headCtx.open.value.at" :entries="headCtx.entries.value" :label="t('workspace.paneHead.more')" :trigger="headCtx.open.value.trigger" @pick="headCtx.pick" @close="headCtx.open.value = null" />
         <Transition name="ccm-menu" @before-leave="retireOverlay">
           <WorktreeMenu v-if="wtAnchor && vm.cwd" :cwd="vm.cwd" :anchor="wtAnchor" :trigger="wtButton ?? more?.button" @close="closeWorktrees" />
         </Transition>
@@ -302,7 +319,7 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
                   </span>
                 </Transition>
               </span>
-              <span class="min-w-0 truncate" :class="statusWordShown(vm.sessionChip.state) ? '@max-[460px]:sr-only' : 'sr-only'">{{ vm.sessionChip.label }}</span>
+              <span class="min-w-0 truncate @max-[300px]:sr-only">{{ vm.sessionChip.label }}</span>
               <span v-if="vm.peerBadge && vm.peer" class="sr-only">, {{ vm.peer.label }}</span>
               <span v-else-if="vm.peerBadge && vm.coordinating" class="sr-only">, {{ vm.coordinating.label }}</span>
               <span v-if="vm.activityText" class="max-w-[22ch] min-w-0 truncate font-normal text-ink-muted tabular-nums @max-[620px]:hidden" data-pane-activity>- {{ vm.activityText }}</span>

@@ -124,7 +124,7 @@ export function useWorkspaceView(props: { visible: boolean }) {
     tabRow: strip.tabRow,
     tabStrip: strip.tabStrip,
     tabBoxes: layout.tabBoxes,
-    multiPane: layout.multiPane,
+    multiPane: layout.gridMulti,
     zoomedKey: layout.zoomedKey,
     tabDraggable: tabs.tabDraggable,
     paneOf,
@@ -212,7 +212,7 @@ export function useWorkspaceView(props: { visible: boolean }) {
   const keys = useWorkspaceKeys({
     visible,
     isNext,
-    multiPane: layout.multiPane,
+    multiPane: layout.gridMulti,
     visibleTabKeys: tabs.visibleTabKeys,
     visibleTabs: tabs.visibleTabs,
     focusOn,

@@ -16,7 +16,11 @@ export const WORKSPACE_COVERS = [
   'features/workspace/composables',
 ]
 
-export async function mountWorkspace12(pinia: Pinia, generation: 'next' | 'classic'): Promise<Component> {
+export async function mountWorkspace12(pinia: Pinia, generation: 'next' | 'classic', mode: 'grid' | 'stage' = 'grid'): Promise<Component> {
+  localStorage.setItem('ccm.ws.layoutMode', mode)
+  const [{ i18n }, { default: v118 }] = await Promise.all([import('../../i18n'), import('../../features/workspace/i18n/stage-v118')])
+  i18n.global.mergeLocaleMessage('en', v118.en)
+  i18n.global.mergeLocaleMessage('vi', v118.vi)
   const [{ useWorkspaceStore }, { useUiGenStore }, { default: WorkspaceView }] = await Promise.all([
     import('../../features/workspace/stores/workspace'),
     import('../../features/next/stores/uiGen'),
@@ -40,6 +44,7 @@ export async function mountWorkspace12(pinia: Pinia, generation: 'next' | 'class
 export const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 1200))
 
 export async function mountWorkspaceEmpty(pinia: Pinia): Promise<Component> {
+  localStorage.setItem('ccm.ws.layoutMode', 'grid')
   const [{ useWorkspaceStore }, { default: WorkspaceView }] = await Promise.all([
     import('../../features/workspace/stores/workspace'),
     import('../../features/workspace/components/WorkspaceView.vue'),

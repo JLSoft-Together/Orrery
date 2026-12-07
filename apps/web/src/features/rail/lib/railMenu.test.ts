@@ -116,7 +116,7 @@ describe('rowMenu', () => {
   it('lists the row actions with split presets', () => {
     const m = rowMenu(row(), t)
     expect(ids(m)).toEqual([
-      'focus', '-', 'split-right', 'split-down', '-', 'rename-tab', 'move-to', 'move-out', '-', 'copy-cwd', 'explorer', 'monitor', '-', 'close', 'close-others',
+      'focus', 'split-right', 'split-down', 'move-out', 'rename-tab', 'move-to', '-', 'copy-cwd', 'explorer', 'monitor', '-', 'close', 'close-others',
     ])
     expect(kids(m, 'split-right')).toEqual(['split:row:claude', 'split:row:codex', 'split:row:deepseek', 'split:row:shell', 'split:row:browser', 'split:row:project'])
     expect(kids(m, 'split-down')[0]).toBe('split:col:claude')
@@ -146,7 +146,7 @@ describe('rowMenu', () => {
     expect(kids(m, 'move-to')).toEqual(['move-to:t2', 'move-to:t3'])
     expect(findAction(m, 'move-to:t2')?.label).toBe('Review')
     expect(findAction(m, 'move-out')?.disabled).toBeFalsy()
-    expect(findAction(m, 'rename-tab')).toMatchObject({ label: 'renameTab', shortcut: 'F2' })
+    expect(findAction(m, 'rename-tab')).toMatchObject({ label: 'rename', shortcut: 'F2' })
   })
   it('no other tab: Move to tab disabled with a reason; a lone pane cannot move out', () => {
     const m = rowMenu(row({ targets: [], others: 0 }), t)

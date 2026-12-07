@@ -1,0 +1,83 @@
+const en = {
+  stageV118: {
+    list: 'Agents by project',
+    addProject: 'Add project',
+    addProjectHint: 'Open a folder with an agent',
+    noProject: 'No project yet',
+    needs: 'Needs you',
+    newAgent: 'New agent in {name}',
+    agents: '{n} agent | {n} agents',
+    openBeside: 'Open beside',
+    openBesideHint: 'Open beside (Ctrl + click)',
+    dropBeside: 'Drop to open beside',
+    others: 'Other panes in {name}',
+    seg: {
+      label: 'Layout',
+      one: '1',
+      two: '2',
+      grid: 'Grid',
+      oneHint: 'One large pane',
+      twoHint: 'Two panes side by side',
+      twoNeeds: 'Needs 2 open panes',
+      gridHint: 'Back to the grid',
+    },
+    state: {
+      failed: 'Failed',
+      asked: 'Waiting',
+      ended: 'Ended',
+      working: 'Working',
+      done: 'Done',
+      starting: 'Starting',
+      idle: 'Idle',
+      parked: 'Asleep',
+    },
+    said: {
+      one: 'One pane',
+      two: '{name} opened beside',
+      grid: 'Grid layout',
+    },
+  },
+}
+
+const vi = {
+  stageV118: {
+    list: 'Agent theo project',
+    addProject: 'Thêm project',
+    addProjectHint: 'Mở thư mục với một agent',
+    noProject: 'Chưa có project',
+    needs: 'Cần bạn',
+    newAgent: 'Agent mới trong {name}',
+    agents: '{n} agent | {n} agent',
+    openBeside: 'Mở cạnh',
+    openBesideHint: 'Mở cạnh (Ctrl + bấm)',
+    dropBeside: 'Thả để mở cạnh',
+    others: 'Pane khác trong {name}',
+    seg: {
+      label: 'Bố cục',
+      one: '1',
+      two: '2',
+      grid: 'Lưới',
+      oneHint: 'Một pane to',
+      twoHint: 'Hai pane cạnh nhau',
+      twoNeeds: 'Cần 2 pane đang mở',
+      gridHint: 'Về lưới',
+    },
+    state: {
+      failed: 'Lỗi',
+      asked: 'Chờ',
+      ended: 'Kết thúc',
+      working: 'Chạy',
+      done: 'Xong',
+      starting: 'Đang mở',
+      idle: 'Rảnh',
+      parked: 'Ngủ',
+    },
+    said: {
+      one: 'Một pane',
+      two: 'Đã mở {name} bên cạnh',
+      grid: 'Bố cục lưới',
+    },
+  },
+}
+
+export default { en, vi }

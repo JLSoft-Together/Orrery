@@ -27,3 +27,7 @@ Thời gian bị đóng băng ở 2026-12-07T10:00:00Z. Email mẫu chỉ dùng 
 ## Scene v118 (WP-0)
 
 - `workspace-12` (next), `workspace-12-classic`, `workspace-12-menu` (classic, menu + mở), `workspace-empty`: mount `WorkspaceView` thật, 12 pane parked (không mở PTY) từ `workspaceSeed.ts`. Đo mount: `node scripts/perf/workspace-mount.mjs [--scene=workspace-12-classic] [--runs=5]`. Ảnh light của bản classic hay lệch vài pixel góc pane (khử răng cưa), code gốc cũng vậy.
+
+## Scene v118 (WP-3, hướng B)
+
+- `ws-stage-empty` (bấm "+ Thêm project"), `ws-stage-multi` (3 project, "Cần bạn" ghim đầu, chip shell / web), `ws-stage-split` (2 pane cạnh nhau), `ws-stage-grid-toggle` (bấm "Lưới"), `ws-stage-12` (12 pane parked ở chế độ stage, so RAM với `workspace-12-classic`). Seed `stageSeed.ts`: `ptyEndpoint` không bao giờ trả về để pane `running` không mở PTY. Scene `workspace-12*`, `workspace-empty` ép `ccm.ws.layoutMode = grid`.

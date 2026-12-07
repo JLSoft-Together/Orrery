@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MenuEntry } from '../../../core/lib/menu'
-import { headMode, isHeadBlank, isShownIn, moreKey, overflowEntries, processChip, STATE_BADGE, statusWordShown, suggestCompact, zoomKeys } from './paneHead'
+import { headMode, isHeadBlank, isShownIn, moreKey, overflowEntries, paneWaiting, processChip, STATE_BADGE, suggestCompact, zoomKeys } from './paneHead'
 
 describe('STATE_BADGE', () => {
   it('draws the rail words with the rail glyphs', () => {
@@ -141,9 +141,10 @@ describe('headMode', () => {
   })
 })
 
-describe('statusWordShown', () => {
-  it('speaks only when the owner must act or the run is over', () => {
-    for (const s of ['asked', 'failed', 'ended'] as const) expect(statusWordShown(s)).toBe(true)
-    for (const s of ['working', 'subagents', 'done', 'starting', 'idle', 'parked'] as const) expect(statusWordShown(s)).toBe(false)
+describe('paneWaiting', () => {
+  it('keeps the amber frame only while the agent waits for the owner', () => {
+    expect(paneWaiting('asked')).toBe(true)
+    for (const s of ['failed', 'ended', 'working', 'subagents', 'done', 'starting', 'idle', 'parked'] as const) expect(paneWaiting(s)).toBe(false)
+    expect(paneWaiting(null)).toBe(false)
   })
 })

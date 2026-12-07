@@ -38,6 +38,7 @@
 | Terminal pane (xterm) | `apps/web/src/features/workspace/components/TermPane.vue`, `composables/term/usePtySession.ts`, `lib/ptyClient.ts` |
 | Footer chip, checklist cài đặt | `features/workspace/lib/footerChips.ts::planFooterChips`, `features/settings/lib/setupChecklist.ts` |
 | Header pane, tín hiệu tab | `features/workspace/lib/paneHeadActions.ts`, `lib/tabSignals.ts` |
+| Stage (danh sách agent + 1-2 pane, công tắc lưới) | `features/workspace/stores/stage.ts`, `lib/stage.ts`, `lib/stageList.ts`, `components/stage/StageList.vue` |
 | Launcher, mẫu khởi chạy | `features/workspace/lib/launchTemplates.ts`, `components/LaunchPicker.vue` |
 | Pick phần tử preview | `apps/web/src/core/lib/preview.ts`, `features/agent-tools/lib/elementCrop.ts` |
 | Gửi đoạn code đang chọn cho agent | `features/files/lib/sendSelection.ts`, `components/CodeEditor.vue` |

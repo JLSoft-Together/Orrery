@@ -84,3 +84,4 @@
 - WP-02.6 phần web ĐẠT sonnet: spike proxy asserted 45/45, truth độc lập precision 97,8%, recall 100%; review sonnet 3 MED đã sửa; golden --check ok, vitest golden 6/6, web 3741 xanh. Còn golden.rs khi có crate core-vm.
 - WP-EX.2 ĐẠT sonnet: scripts/native-arch-check.mjs (8 test), repo 53 file 0 vi phạm; --all 34 vi phạm crate cũ (không sửa). WP-04.1 giao sonnet.
 - WP-01.1 PARTIAL opus: dời 24 file sang host-core, shell 705 + host-core 88 test (= 797 baseline), E2E t1 24/33 bằng baseline. Vault/secret_store/legacy dời ở WP-01.7. Sự cố: commit be2e2b2e (07.0@mac) gom nhầm 24 rename đã stage, HEAD không build tới commit này; từ nay main chạy git diff --cached trước mỗi commit.
+- WP-04.1 ĐẠT sonnet: tokens-export (22 id + 4 alias, 230 khoá x 24 tập), verify CDP 2943 token khớp ±1/255, test 15/15. Spec sai SPEC-04 1.4 (type scale, accent-hi, frame.z/size), script theo CSS. WP-02.5 giao opus.

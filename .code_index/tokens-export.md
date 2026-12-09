@@ -1,0 +1,28 @@
+# tokens-export: CSS sang `themes.json` (native UI, WP-04.1)
+
+Đường vào: `node scripts/tokens-export.mjs` ghi `packages/mist-tokens/dist/themes.json` + `themes.schema.json`; `--check` so với đĩa (không ghi). `node scripts/tokens-verify.mjs` kiểm schema; `--cdp` so mọi token với `getComputedStyle` (Chrome headless tự mở, hoặc `--cdp-port=<port>` dùng Chrome có sẵn; `CHROME_PATH` đè đường dẫn).
+
+## File chính
+
+| File | Vai trò |
+|---|---|
+| `scripts/tokens-export.mjs` | `buildThemes` (palette next x scheme, 15 theme cũ lên khung next, `frame`, `sky`), `problems` (đủ khoá), `render` |
+| `scripts/lib/css-engine.mjs` | `parseCss` (rule `:root`/`.dark`/`html` + `@layer`, bỏ `@media`), `cascade` (specificity, layer, `!important`), `makeResolver` (var lồng + fallback + color-mix) |
+| `scripts/lib/css-color.mjs` | `parseColor`, `evalColorMix` (srgb, premultiplied), `lighten` (OKLCH), `toHex` |
+| `scripts/lib/token-keys.mjs` | `KEYS` (230 khoá), `kindOf`, `LEGACY_OVERRIDES`, `FRAME_SPEC` (z, size), `ALIASES` |
+| `scripts/lib/token-schema.mjs` | sinh `themes.schema.json` từ `KEYS` |
+| `scripts/lib/cdp-probe.mjs` | client CDP không dependency (WebSocket Node >= 22) + `PAGE_PROBE` |
+| `scripts/tokens-export.test.mjs` | `node --test scripts/tokens-export.test.mjs` |
+
+## Bất biến
+
+- Thứ tự CSS = thứ tự import `apps/web/src/main.ts` (`CSS_FILES`); palette next tính với `data-ui=next` + `data-glass=reduced` (Mist luôn solid), theme cũ tính ở ngữ cảnh classic (`data-theme=<id>`, Apple `light` / `dark` không attr).
+- 22 id = 5 palette next (mist graphite mono galaxy orrery) + `random` / `custom` (kind `generated`, không có màu) + 15 theme cũ (Apple light / dark, xcode, github, solarized, islands x2, monokai, dracula, material, one-dark, console). 4 alias: nebula, aurora, dawn, console-next.
+- Theme cũ: khoá cùng tên lấy từ cascade classic; ghi đè theo `LEGACY_OVERRIDES` (bg-a/b/c transparent, side = material, glass-edge = line-strong, hover, well-clear, well-dim, grid / flow-dot / edge mix với `canvas`, drawer-scrim); `accent-hi` = OKLCH L x 1.08, giữ chroma (kéo vào gamut); khoá classic không có thì lấy mặc định khung next (`tokens.css`).
+- `--cdp` chỉ so khoá lấy thẳng từ classic cho theme cũ (không so khoá ghi đè / tính thêm).
+- Màu xuất `#rrggbb` hoặc `#rrggbbaa`; giá trị shadow / gradient giữ chuỗi CSS, color-mix trong chuỗi đã tính thành `rgb(r g b / a)`.
+- Khối `shape` theo theme (bo góc, density, edge, label) KHÔNG có ở đây: WP-04.14. Schema cho phép `shape` tuỳ chọn.
+
+## Liên kết
+
+`.planning/native-ui/SPEC-04-design-system.md` mục 1.2, 1.4, 1.5; `.planning/native-ui/wp/WP-04.1.md`; nguồn CSS: `packages/mist-tokens/{tokens,palettes}.css`, `apps/web/src/{style,themes}.css`.

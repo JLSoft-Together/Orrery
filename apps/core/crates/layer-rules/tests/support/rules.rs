@@ -41,6 +41,7 @@ pub const RULES: &[Rule] = &[
     rule("core-instance", &[], Ext::Only(&["serde", "serde_json", "windows-sys", "libc"])),
     rule("term-proto", &[], Ext::Only(SER)),
     rule("e2e-proto", &[], Ext::Only(SER)),
+    rule("perf-probe", &[], Ext::Only(&["libc", "windows-sys"])),
     rule("e2e-host", &["e2e-proto", "core-http"], Ext::Only(&["serde_json", "subtle", "tokio", "tokio-tungstenite", "futures-util"])),
     rule("core-vm", &["ui-base", "core-store", "core-syntax"], Ext::Only(SER)),
     rule("core-syntax", &["ui-base"], Ext::Only(&["tree-sitter*"])),

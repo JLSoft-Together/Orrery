@@ -45,6 +45,7 @@ apps/
       core-syntax/              P6: tree-sitter, span màu cho editor / viewer (cả 2 nền tảng)
       ffi-swift/                P2: façade UniFFI cho macOS
       layer-rules/              P1: test quy tắc tầng (chỉ dev, publish = false)
+      perf-probe/               P0: đo RAM / CPU / fd / handle theo pid + CountingAlloc cho QA build (SPEC-09 WP-09.8a, publish = false)
       (crate E2E)               P3: tên và vị trí theo SPEC-09, chỉ bật trong build E2E
   shell/                        Tauri 2, sống tới P12, workspace riêng
   win/                          P3: app GPUI, workspace riêng, binary Orrery.exe (Preview: Orrery Preview.exe)
@@ -187,6 +188,7 @@ Dẫn chứng phần "có sẵn":
 | `core-prefs` | `serde`, `serde_json` | crate mới khác, tokio, UI |
 | `core-instance` | `serde`, `serde_json`; `windows-sys` (Windows), `libc` (Unix) | mọi crate khác trong repo, tokio, UI |
 | `term-proto` | `serde`, `serde_json` | mọi crate khác trong repo |
+| `perf-probe` | `libc` (Unix), `windows-sys` (Windows) | mọi crate khác trong repo, tokio, UI; chỉ bật trong QA build |
 | `core-vm` | `ui-base`, `core-store` (type model), `core-syntax` (span màu cho editor / viewer, Y7), `serde`, `serde_json` | `host-core`, `ui-api`, `term-core`, `core-http` (`StoreTap`), tokio, thread, mọi IO |
 | `core-syntax` | `tree-sitter` + grammar, `ui-base` (token màu) | `host-core`, `core-vm` (cạnh chỉ một chiều `core-vm -> core-syntax`), tokio, UI |
 | `term-core` | `term-proto`, `ui-base`, `tokio`, `tokio-tungstenite`, `serde_json`; feature `grid`: `alacritty_terminal` | `host-core`, `core-vm`, UI |

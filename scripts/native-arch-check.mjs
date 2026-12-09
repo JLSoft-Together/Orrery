@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 export const NEW_CRATES = [
   'host-core', 'ui-api', 'layer-rules', 'ui-base', 'core-prefs', 'core-instance', 'core-vm',
-  'term-proto', 'term-core', 'core-syntax', 'ffi-swift', 'e2e-proto', 'e2e-host'
+  'term-proto', 'term-core', 'core-syntax', 'ffi-swift', 'e2e-proto', 'e2e-host', 'perf-probe'
 ]
 export const OLD_CRATES = [
   'core-bin', 'core-bridge', 'core-desk', 'core-disk', 'core-http', 'core-monitor', 'core-procs',

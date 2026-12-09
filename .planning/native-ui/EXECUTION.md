@@ -97,7 +97,7 @@ apps/
   e2e-native/         package.json (@ccm/e2e-native), run.mjs, lib/, scenarios/<nhóm>/, perf/, adapters/tauri-cdp.mjs, fixtures/, ids.allow
   web/                giữ tới P12
 spikes/native/{s0-pin,s1-term-win,s2-term-mac,s3-ime,s4-tray-win,s5-webview,s6-uniffi-mac,s7-editor-mac,s8-pty-keep}/REPORT.md
-docs/qa/native/       gates.json, gates/, e2e-baseline-4.1.csv, e2e-map.md
+docs/qa/native/       gates.json, gates/, e2e-baseline-4.1-{mac,win}.csv, e2e-map.md
 docs/perf/native/     CSV sampler, gate-times.csv, báo cáo soak
 scripts/              gate.mjs, mac-core.mjs, mac-arch-check.mjs, golden-export.mjs, tokens-export.mjs, i18n-export.mjs,
                       lint-ui-strings.mjs, lint-test-ids.mjs, check-no-bridge.mjs, instance-matrix.mjs, parity-ids-check.mjs,
@@ -427,7 +427,7 @@ Trước khi giao: pipeline cũ `v110-modules` đã `finish`; `init native-ui`, 
 | # | WP | Máy | Phụ thuộc | Song song | Model | Ghi chú |
 |---|---|---|---|---|---|---|
 | 1 | WP-09.8a sampler + soak rút gọn (Z6 tách 09.8) | any, chạy đo trên cả 2 | không | có | sonnet | phải có trước số baseline |
-| 2 | WP-09.0 mốc E2E 4.1 (131 script x 3 lượt) | win (CDP WebView2) | không | có, chạy đêm | sonnet | ra `docs/qa/native/e2e-baseline-4.1.csv` có cột `applies_embed` |
+| 2 | WP-09.0 mốc E2E 4.1 (129 script x 3 lượt) | win (CDP WebView2) | không | có, chạy đêm | sonnet | ra `docs/qa/native/e2e-baseline-4.1-win.csv` có cột `applies_embed` |
 | 3 | WP-09.9 baseline Tauri 4.1.x + adapter CDP | win, mac | 09.8a | chạy đêm, máy rảnh | sonnet | chủ nhân bật lượt đo |
 | 4 | WP-05.0 chốt pin + license + mirror | win | không | đầu hàng Windows | sonnet | chủ nhân duyệt câu `gpui` |
 | 5 | WP-03.S1 terminal Windows (chủ S1, Z3) | win | 05.0 | với 6, 7 | sonnet | |

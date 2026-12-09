@@ -686,7 +686,8 @@
       "WP-02.17b",
       "WP-02.17c",
       "WP-02.17d",
-      "WP-02.17e"
+      "WP-02.17e",
+      "WP-02.17f"
     ]
   },
   {
@@ -4521,7 +4522,7 @@
     "spec": "SPEC-02",
     "phase": "P6",
     "machine": "any",
-    "title": "Type hoá JIT: files + tools + chat (47 kênh)",
+    "title": "Type hoá JIT: files + tools + chat (47 kênh = 28 desk + 19 shell)",
     "size": "M",
     "platform": "rust",
     "deps": [
@@ -5683,7 +5684,7 @@
     "spec": "SPEC-02",
     "phase": "P9",
     "machine": "any",
-    "title": "Type hoá JIT: run + devices + preview (113 kênh)",
+    "title": "Type hoá JIT: run + devices + preview (113 kênh = 111 desk + 2 shell)",
     "size": "L",
     "platform": "rust",
     "deps": [
@@ -5959,8 +5960,30 @@
     "spec": "SPEC-02",
     "phase": "P10",
     "machine": "any",
-    "title": "Type hoá JIT: telegram + remote + accounts + update (85 kênh)",
+    "title": "Type hoá JIT: telegram + remote + accounts + update (58 kênh = 30 desk + 28 shell)",
     "size": "L",
+    "platform": "rust",
+    "deps": [
+      "WP-02.1"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P10.2"
+    ]
+  },
+  {
+    "id": "WP-02.17f",
+    "spec": "SPEC-02",
+    "phase": "P10",
+    "machine": "any",
+    "title": "Type hoá JIT: kênh desk sót ngoài 17a đến 17e (33 kênh)",
+    "size": "M",
     "platform": "rust",
     "deps": [
       "WP-02.1"
@@ -6012,11 +6035,12 @@
     "spec": "SPEC-08b",
     "phase": "P10",
     "machine": "any",
-    "title": "Type hoá 85 kênh trong ui-api",
+    "title": "Type hoá kênh P10 trong ui-api (30 desk của WP-02.17d + 33 của WP-02.17f + 28 shell ccm:remote-*)",
     "size": "L",
     "platform": null,
     "deps": [
-      "WP-02.17d"
+      "WP-02.17d",
+      "WP-02.17f"
     ],
     "gate": "G10",
     "has": {
@@ -6337,7 +6361,7 @@
     "spec": "SPEC-02",
     "phase": "P11",
     "machine": "any",
-    "title": "Type hoá JIT: disk + agent data (66 kênh)",
+    "title": "Type hoá JIT: disk + agent data (66 kênh = 15 desk + 51 shell)",
     "size": "L",
     "platform": "rust",
     "deps": [
@@ -6388,7 +6412,7 @@
     "spec": "SPEC-08b",
     "phase": "P11",
     "machine": "any",
-    "title": "Type hoá 66 kênh disk + agent data",
+    "title": "Type hoá 66 kênh disk + agent data (15 desk + 51 shell)",
     "size": "L",
     "platform": null,
     "deps": [

@@ -4,7 +4,7 @@ Sinh tự động bởi `scripts/wp-index.mjs`, không sửa tay. Nguồn: `SPEC
 
 Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác lấy từ cột `phase` của bảng WP, thiếu cột thì suy từ bảng `PHASE_OVERRIDES` trong script. Máy chạy lấy từ cột `máy` (`win`, `mac`, `any`). Nền tảng lấy từ cột "Nửa" hoặc cột `máy`, còn lại theo bảng `PLATFORM_OVERRIDES`.
 
-Tổng: **269** WP, **0** lỗi.
+Tổng: **270** WP, **0** lỗi.
 
 ## P0 (12 WP, cổng G0)
 
@@ -226,7 +226,7 @@ Tổng: **269** WP, **0** lỗi.
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
-| WP-02.17a | SPEC-02 | Type hoá JIT: files + tools + chat (47 kênh) | M | any | rust | 02.1 | G6 | - |
+| WP-02.17a | SPEC-02 | Type hoá JIT: files + tools + chat (47 kênh = 28 desk + 19 shell) | M | any | rust | 02.1 | G6 | - |
 | WP-02.21 | SPEC-02 | Model P6 Files | L | any | rust | 02.12, 04.13 | G6 | - |
 | WP-04.13 | SPEC-04 | Code editor, minimap, code view ảo chỉ đọc (X19). Chủ duy nhất của crate core-syntax; không chờ SPEC-02 WP-02. | L | any | ? | 04.8, 04.10, 06.S7 | G6 | - |
 | WP-08.P6.1 | SPEC-08a | Type hoá ui-api::files + ui-api::tools | M | any | ? | 02.17a, 08.P5.18 | G6 | - |
@@ -287,7 +287,7 @@ Tổng: **269** WP, **0** lỗi.
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
-| WP-02.17c | SPEC-02 | Type hoá JIT: run + devices + preview (113 kênh) | L | any | rust | 02.1 | G9 | - |
+| WP-02.17c | SPEC-02 | Type hoá JIT: run + devices + preview (113 kênh = 111 desk + 2 shell) | L | any | rust | 02.1 | G9 | - |
 | WP-08.P9.1 | SPEC-08b | core-vm::run + core-vm::devices + golden | L | any | ? | 02.6 | G9 | - |
 | WP-08.P9.2 | SPEC-08b | Type hoá kênh run, devices, preview trong ui-api | L | any | ? | 02.17c | G9 | - |
 | WP-08.P9.3 | SPEC-08b | Run pane, bar, log, crash, badge | L | any | ? | 08.P9.1, 08.P9.2, 08.P5.7, 08.P5.12 | G9 | - |
@@ -299,13 +299,14 @@ Tổng: **269** WP, **0** lỗi.
 | WP-08.P9.9 | SPEC-08b | Devices dialogs: files, app data, perf, UI test, capture, APK size | L | any | ? | 08.P9.8, 04.9, 04.10 | G9 | - |
 | WP-08.P9.10 | SPEC-08b | Nghiệm thu G9 | M | any | ? | 08.P9.1, 08.P9.2, 08.P9.3, 08.P9.4, 08.P9.5, 08.P9.6, 08.P9.7b, 08.P9.8, 08.P9.9 | G9 | - |
 
-## P10 (15 WP, cổng G10)
+## P10 (16 WP, cổng G10)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
-| WP-02.17d | SPEC-02 | Type hoá JIT: telegram + remote + accounts + update (85 kênh) | L | any | rust | 02.1 | G10 | - |
+| WP-02.17d | SPEC-02 | Type hoá JIT: telegram + remote + accounts + update (58 kênh = 30 desk + 28 shell) | L | any | rust | 02.1 | G10 | - |
+| WP-02.17f | SPEC-02 | Type hoá JIT: kênh desk sót ngoài 17a đến 17e (33 kênh) | M | any | rust | 02.1 | G10 | - |
 | WP-08.P10.1 | SPEC-08b | core-vm settings, shortcuts, theme custom / random, accounts, remote, telegram, update, extensions + golden | L | any | ? | 02.5, 02.6, 04.1 | G10 | - |
-| WP-08.P10.2 | SPEC-08b | Type hoá 85 kênh trong ui-api | L | any | ? | 02.17d | G10 | - |
+| WP-08.P10.2 | SPEC-08b | Type hoá kênh P10 trong ui-api (30 desk của WP-02.17d + 33 của WP-02.17f + 28 shell ccm:remote-*) | L | any | ? | 02.17d, 02.17f | G10 | - |
 | WP-08.P10.3 | SPEC-08b | Khung Settings, registry, tìm kiếm, flash, khoá trang, Preview forceWeb | M | any | ? | 08.P10.1, 04.8, 04.9 | G10 | - |
 | WP-08.P10.4 | SPEC-08b | Pages general, workspace, notify, reminders, about | L | any | ? | 08.P10.3 | G10 | - |
 | WP-08.P10.5 | SPEC-08b | Appearance + theme: 7 palette next + 15 theme cũ = 22 theme (4 alias), custom builder, random palette, font | L | any | ? | 08.P10.1, 04.4, 04.9, 04.10 | G10 | - |
@@ -323,9 +324,9 @@ Tổng: **269** WP, **0** lỗi.
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
-| WP-02.17e | SPEC-02 | Type hoá JIT: disk + agent data (66 kênh) | L | any | rust | 02.1 | G11 | - |
+| WP-02.17e | SPEC-02 | Type hoá JIT: disk + agent data (66 kênh = 15 desk + 51 shell) | L | any | rust | 02.1 | G11 | - |
 | WP-08.P11.1 | SPEC-08b | core-vm disk, history, quota, resources + golden | L | any | ? | 02.6, 02.10, 08.P4.4 | G11 | - |
-| WP-08.P11.2 | SPEC-08b | Type hoá 66 kênh disk + agent data | L | any | ? | 02.17e | G11 | - |
+| WP-08.P11.2 | SPEC-08b | Type hoá 66 kênh disk + agent data (15 desk + 51 shell) | L | any | ? | 02.17e | G11 | - |
 | WP-08.P11.3 | SPEC-08b | Disk lõi: tree, scan bar, search, results, actions, history, badge | L | any | ? | 08.P11.1, 08.P11.2, 04.9, 04.10 | G11 | - |
 | WP-08.P11.4 | SPEC-08b | Disk clean + one-tap (BuildClean dùng bản của WP-08.P9.6) | L | any | ? | 08.P11.3, 08.P9.6 | G11 | - |
 | WP-08.P11.5 | SPEC-08b | Disk organize + dupes + move | L | any | ? | 08.P11.3 | G11 | - |
@@ -347,11 +348,11 @@ Tổng: **269** WP, **0** lỗi.
 
 ## Thống kê
 
-- Mỗi phase: P0: 12; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 19; P5: 32; P6: 16; P7: 18; P8: 12; P9: 11; P10: 15; P11: 13; P12: 3
-- Mỗi spec: SPEC-01: 23; SPEC-02: 27; SPEC-03: 19; SPEC-04: 14; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 63; SPEC-08b: 48; SPEC-09: 19; SPEC-10: 14
-- Mỗi cỡ: M: 152; S: 28; L: 85; (trống): 4
-- Mỗi nền tảng: win: 38; mac: 43; both: 20; tool: 16; rust: 59; (trống): 93
-- Mỗi máy: win: 38; mac: 43; any: 175; both: 13
+- Mỗi phase: P0: 12; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 19; P5: 32; P6: 16; P7: 18; P8: 12; P9: 11; P10: 16; P11: 13; P12: 3
+- Mỗi spec: SPEC-01: 23; SPEC-02: 28; SPEC-03: 19; SPEC-04: 14; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 63; SPEC-08b: 48; SPEC-09: 19; SPEC-10: 14
+- Mỗi cỡ: M: 153; S: 28; L: 85; (trống): 4
+- Mỗi nền tảng: win: 38; mac: 43; both: 20; tool: 16; rust: 60; (trống): 93
+- Mỗi máy: win: 38; mac: 43; any: 176; both: 13
 
 ## Đường găng
 

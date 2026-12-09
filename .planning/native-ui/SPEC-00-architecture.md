@@ -6,14 +6,16 @@ Bản 2 (sau R1), 09/12/2026. Nguồn: `PLAN-native-ui.md` (mục 2, 3, 7), `DEC
 
 | # | Quyết định | Lý do ngắn |
 |---|---|---|
-| A1 | Crate mới trong workspace `apps/core`: `host-core`, `ui-api`, `ui-base`, `core-prefs`, `core-vm`, `term-proto`, `term-core`, `core-syntax`, `ffi-swift`, `layer-rules` (dev). Crate E2E (giao thức + server bridge) theo SPEC-09, nằm ngoài `host-core` | Cùng workspace với `core-desk`, `core-serve` mà chúng dùng; `cargo test -j 4` một chỗ |
+| A1 | Crate mới trong workspace `apps/core`: `host-core`, `ui-api`, `ui-base`, `core-prefs`, `core-instance`, `core-vm`, `term-proto`, `term-core`, `core-syntax`, `ffi-swift`, `layer-rules` (dev). Crate E2E (giao thức + server bridge) theo SPEC-09, nằm ngoài `host-core` | Cùng workspace với `core-desk`, `core-serve` mà chúng dùng; `cargo test -j 4` một chỗ |
 | A2 | `apps/win` là workspace Cargo riêng (giống `apps/shell`, `apps/shell/Cargo.toml:7`) | GPUI pin cặp crate snapshot, cây dependency lớn; không làm bẩn `apps/core/Cargo.lock`, không làm chậm `cargo test` của core |
 | A3 | `apps/mac` là project XcodeGen + Swift package, chỉ nhìn thấy `ffi-swift` (XCFramework); cây thư mục theo SPEC-06 mục 1.2 | Một cửa FFI duy nhất, Swift không biết crate nào khác |
 | A4 | 1 process app (UI + toàn bộ host Rust) + child `orrery-core` cho PTY và disk như hôm nay. `orrery-core` có **chế độ giữ session** khi stdin EOF (X1, mục 2.4) | PTY sống qua reload webview / đổi UI; khi process app crash thì session được giữ `CCM_PTY_GRACE` để app mới gắn lại; điện thoại xem chung |
 | A5 | Monitor stream đi trong process qua `StoreTap`; **pump nằm trong `host-core`** (`host-rt`), đẩy `ServerMessage` có type vào reducer thuần của `core-vm` | Bỏ JSON encode/decode + socket cho UI chính; `core-vm` không có thread để golden chạy thuần |
 | A11 | Crate lá `ui-base` (thuần, không IO): i18n Catalog + JSON nhúng, token theme sinh tự động + tính màu, `secret_mask`, `fold` tiếng Việt, type nhỏ dùng chung. `host-core`, `term-core`, `core-vm` cùng được phụ thuộc (X2) | Gỡ 5 chỗ phá ranh giới R1A-02: tray / menu cần i18n ở `host-core`, `term-core` cần `secretMask` và token |
 | A12 | Một `WorkspaceService` Rust trong `host-core` thực thi 38 action cho cả 2 nền tảng; UI chỉ cài trait nhỏ `UiEffects` (X4) | Không cài `WorkspaceHost` 2 lần (Rust / Swift); MCP không chờ UI thread |
-| A13 | `ffi-swift` chỉ được gọi `host-core::facade` (façade hẹp: boot, attach, shutdown, mac env, appearance, web boot), không gọi module khác của `host-core` (X2) | Swift vẫn chỉ thấy API có type, cạnh `ffi-swift -> host-core` được giới hạn và kiểm bằng test |
+| A13 | `ffi-swift` chỉ được gọi `host-core::facade` (façade hẹp, danh sách đủ ở mục 5.3), không gọi module khác của `host-core` (X2, Y7) | Swift vẫn chỉ thấy API có type, cạnh `ffi-swift -> host-core` được giới hạn và kiểm bằng test |
+| A14 | Một chữ ký `HostCore::attach(ui, shell: ShellKind)` cho mọi vỏ (mục 5.2): Tauri và test đưa `ShellKind::Page(workspace)`, app native đưa `ShellKind::Native(effects)` và `HostCore` tự dựng `RoutedWorkspace` từ P3 (R2A-09, Y7) | SPEC-01, 05, 06 cùng trỏ về đây, không tự đặt dạng khác |
+| A15 | Hai file trạng thái tách chủ: `instance.json` chỉ do `core-instance` của process app ghi; token gắn lại PTY nằm ở `pty-session.json` chỉ do `orrery-core` ghi (Y2, R2A-03, R2B-05) | Hai process không bao giờ ghi chung 1 file; `orrery-core` sống tiếp khi app chết nên phải tự giữ file của nó |
 | A6 | Desk gọi trong process qua `HostCore` (hàm Rust), kênh `ccm:*` JSON chỉ còn cho webview | Bỏ shim, typed dần qua `ui-api` |
 | A7 | Shell Tauri hiện tại thành 1 cài đặt `HostUi` + `WorkspaceHost` cho tới P12 | Strangler: bản Tauri chạy được sau mỗi bước (SPEC-01) |
 | A8 | Quy tắc tầng kiểm bằng test Rust đọc `Cargo.toml` + quét source, chạy trong `npm run qa` | Giống `apps/web/src/importRules.test.ts`, vi phạm bị chặn sớm |
@@ -33,6 +35,7 @@ apps/
       ui-api/                   P1-P2: API có type thay kênh ccm:*
       ui-base/                  P1-P2: crate lá thuần (i18n, token theme, secret_mask, fold)
       core-prefs/               P1: prefs store (bản Tauri 4.2.x dùng trước khi có core-vm)
+      core-instance/            P1: khoá một bản + kênh điều khiển + instance.json (SPEC-10 mục 3; 4.2.x dùng trước)
       core-vm/                  P2: state UI dùng chung, thuần (reducer + derive)
       term-proto/               P2: type giao thức PTY + OscScanner dùng chung core-pty / term-core
       term-core/                P2: client PTY WS + phân tích stream
@@ -41,9 +44,10 @@ apps/
       layer-rules/              P1: test quy tắc tầng (chỉ dev, publish = false)
       (crate E2E)               P3: tên và vị trí theo SPEC-09, chỉ bật trong build E2E
   shell/                        Tauri 2, sống tới P12, workspace riêng
-  win/                          P3: app GPUI, workspace riêng, binary orrery.exe
+  win/                          P3: app GPUI, workspace riêng, binary Orrery.exe (Preview: Orrery Preview.exe)
     Cargo.toml                  [workspace] rỗng, path dep tới apps/core/crates/*
-    src/{main.rs, ui_host.rs, ui_effects.rs, views/..., widgets/...}
+    src/                        cây chi tiết theo SPEC-05 mục 1.2: main.rs, boot/, host/ (HostUi, UiEffects),
+                                os/, window/, app/, vm/, ui/ (+ ui/kit), features/<f>/, term/, e2e/
   mac/                          P3: app SwiftUI, cây chi tiết theo SPEC-06 mục 1.2
     project.yml                 XcodeGen
     Package.swift               package OrreryKit
@@ -63,11 +67,12 @@ Thư mục mới do spec khác đề xuất (`apps/web-host` của SPEC-07, thư
 
 | Crate | Phase | Nội dung | Không được chứa |
 |---|---|---|---|
-| `host-core` | P1 | `HostCore` (thay `Shell` ở `apps/shell/src/state.rs:18-34`), PtyHost (cả gắn lại session sau crash), serve nhúng, Desk wiring, MCP + `WorkspaceBridge`, remote (điện thoại), disk, preview server, update, bug report, vault, tray state. P2: `monitor` (pump `StoreTap` -> reducer `core-vm`, xuất snapshot bất biến). P4.0: `workspace_svc::WorkspaceService` + dịch vụ nền (SPEC-01 mục 13). Module `facade` là lối vào duy nhất của `ffi-swift`. Trait `HostUi`, `UiEffects`, `WorkspaceHost` | `tauri`, `gpui`, `uniffi`, `wry`, AppKit / Win32 UI |
-| `ui-api` | P1-P2 | Hàm có type theo domain gọi `HostCore` / `core_desk::Desk`; enum `UiEvent` giải mã event `ccm:*`; bảng event khẩn chung (mục 4.2 T7) | Code vẽ, state dẫn xuất (thuộc `core-vm`), thread riêng |
-| `ui-base` | P1-P2 | i18n `Catalog` + JSON `en` / `vi` nhúng (gồm khoá `host.*`), token theme sinh từ `themes.json` + tính màu (contrast, `over`, OKLCH), `secret_mask`, `fold` tiếng Việt, type nhỏ dùng chung (`Status`, `Rgba`) | IO, thread, phụ thuộc crate mới khác |
-| `core-prefs` | P1 | `Prefs` (file `prefs.json`, ghi nguyên tử, tombstone, `rev`), SPEC-02 mục C | UI, thread riêng ngoài timer flush do host cấp |
-| `core-vm` | P2 | Reducer monitor (port `core/lib/patch.ts`...), model dẫn xuất (rail, inbox, usage, remote summary...), workspace model, palette, diff, commit graph; module P4 đến P7 theo SPEC-02 B1 | IO, thread, socket, file, `StoreTap` (thuần để chạy golden vector) |
+| `host-core` | P1 | `HostCore` (thay `Shell` ở `apps/shell/src/state.rs:18-34`), PtyHost (cả gắn lại session sau crash), serve nhúng, Desk wiring, MCP + `WorkspaceBridge`, remote (điện thoại), disk, preview server, update, bug report, vault, tray state. P2: `monitor` (pump `StoreTap` -> reducer `core-vm`, xuất snapshot bất biến). P3 (khung) đến P5: `workspace::RoutedWorkspace`. P4.0: `workspace_svc::WorkspaceService` + dịch vụ nền (SPEC-01 mục 13). `autostart` (Run key / LaunchAgent, SPEC-10 mục 3.5) đặt ở `host-core::autostart`, không trong `core-instance`. Module `facade` là lối vào duy nhất của `ffi-swift`. Trait `HostUi`, `UiEffects`, `WorkspaceHost` | `tauri`, `gpui`, `uniffi`, `wry`, AppKit / Win32 UI |
+| `ui-api` | P1-P2 | Hàm có type theo domain gọi `HostCore` / `core_desk::Desk`; enum `UiEvent` giải mã event `ccm:*`; re-export `ui_base::URGENT_EVENTS` cho vỏ | Code vẽ, state dẫn xuất (thuộc `core-vm`), thread riêng, bảng event khẩn riêng |
+| `ui-base` | P1-P2 | i18n `Catalog` + JSON `en` / `vi` nhúng (gồm khoá `host.*`), token theme sinh từ `themes.json` + tính màu (contrast, `over`, OKLCH), `secret_mask`, `fold` tiếng Việt, type nhỏ dùng chung (`Status`, `Rgba`), hằng `URGENT_EVENTS` (bảng event khẩn chung, mục 4.2 T7; Y7) | IO, thread, phụ thuộc crate mới khác |
+| `core-prefs` | P1 | `Prefs` (file `prefs.json`, ghi nguyên tử, tombstone, `rev` theo từng key), SPEC-02 mục C | UI, thread riêng ngoài timer flush do host cấp |
+| `core-instance` | P1 | Khoá một bản theo data dir (`instance.lock` + mutex Windows), kênh điều khiển (named pipe / Unix socket `ctl.sock`), file `instance.json` `{pid, channel, version, ctlToken, startedAt}`, op `hello` / `quit` / `link` / `show`, lớp tương thích plugin Tauri 4.0 / 4.1 (SPEC-10 mục 3) | Mục PTY (thuộc `pty-session.json` của `orrery-core`), autostart, UI, crate mới khác |
+| `core-vm` | P2 | Reducer monitor (port `core/lib/patch.ts`...), model dẫn xuất (rail, inbox, usage, remote summary...), workspace model, palette, diff, commit graph; module P4 đến P7 theo SPEC-02 B1; `editor` / `json_tree` / viewer gọi `core-syntax` (hàm thuần) lấy span màu | IO, thread, socket, file, `StoreTap` (thuần để chạy golden vector) |
 | `term-proto` | P2 | Type serde giao thức PTY + `OscScanner` (SPEC-03 mục 2.1) | IO |
 | `term-core` | P2 | Client PTY WS (port `features/workspace/lib/ptyClient.ts`, mẫu Rust `apps/shell/src/remote/pty_bridge.rs`), phân tích stream (menu, shell marks, problems, link); feature `grid` bọc `alacritty_terminal` cho Windows; `palette` đọc token từ `ui-base` | Renderer, UI |
 | `core-syntax` | P6 | tree-sitter + bảng grammar, trả span màu theo dòng cho editor / viewer / diff; ngưỡng highlight (SPEC-08a FPN-011, EDT-006) | UI, thread riêng (caller chạy trên `host-rt`) |
@@ -86,7 +91,7 @@ Thư mục mới do spec khác đề xuất (`apps/web-host` của SPEC-07, thư
 ### 2.1 Sơ đồ process (đích, sau P3)
 
 ```
-┌──────────────── orrery.exe (Win) / Orrery.app (mac): 1 process ─────────────────────────┐
+┌──────────────── Orrery.exe (Win) / Orrery.app (mac): 1 process ─────────────────────────┐
 │ UI main thread                                                                        │
 │   Win: GPUI App (foreground executor)     mac: SwiftUI, @MainActor                    │
 │        đọc snapshot core-vm (Arc, không khoá)   nhận snapshot/diff qua ffi-swift       │
@@ -123,7 +128,7 @@ Dẫn chứng phần "có sẵn":
 | F5 | PTY | Vue `ptyClient.ts` WS tới `orrery-core` | `term-core` client trên host-rt, cùng giao thức | Xem 2.4 |
 | F6 | Webview fallback | (không có) | Webview tải `http://127.0.0.1:CCM_PORT` (cookie / `x-ccm-app`), bridge `window.ccmDesktop` qua IPC wry / `WKScriptMessageHandler` → cùng `host_core::ipc::dispatch` | SPEC-07 |
 | F7 | MCP | Agent → `/mcp` → `Registry` → `ShellBridge` (`apps/shell/src/mcp.rs:28-49`) → page | Agent → `/mcp` → `Registry` → `host_core::mcp::WorkspaceBridge` → `WorkspaceHost` | SPEC-01 mục 4 |
-| F8 | Điện thoại | `remote::Host` (`apps/shell/src/remote/ctx.rs:70-95`) cài bởi `AppHost` (`remote/host.rs:15-142`); summary workspace do page dựng rồi đẩy vào `Board::publish` (`remote/workspace.rs:98`) | `host_core::remote::CoreHost` cài `Host` bằng `HostUi` + `WorkspaceHost`; summary do `core-vm::derive::remote_summary` dựng (P4.0 code, bật nguồn ở P5) | Giao thức phone không đổi; golden hợp đồng summary (SPEC-02) |
+| F8 | Điện thoại | `remote::Host` (`apps/shell/src/remote/ctx.rs:70-95`) cài bởi `AppHost` (`remote/host.rs:15-142`); summary workspace do page dựng rồi đẩy vào `Board::publish` (`remote/workspace.rs:98`) | `host_core::remote::CoreHost` cài `Host` bằng `HostUi` + `WorkspaceHost`; summary do `core-vm::derive::remote_summary` dựng: code ở P4.0; suốt P4 nguồn vẫn là page (`remote.summary.get` qua `Route::Page`, instance `embed=app` còn chạy dịch vụ); P5 đổi nguồn sang `core-vm::workspace` (SPEC-01 D17, R2A-21) | Giao thức phone không đổi; golden hợp đồng summary (SPEC-02) |
 | F9 | Dịch vụ nền | Composable trong `App.vue:70-115` và `useWorkspaceView.ts:48-49` (MCP, Telegram inbound) | `host-core` + `core-vm`, không cần page (P4.0) | SPEC-01 mục 13 |
 
 ### 2.3 Monitor trong process (F1)
@@ -142,11 +147,13 @@ Dẫn chứng phần "có sẵn":
 - Backpressure, replay, reattach giữ nguyên giao thức (`R0-digest.md` mục 2.3); `term-core` port đúng hằng số (credit 256 KB, reattach max 5 lần / 30 s).
 - **Chế độ giữ session (X1)**. Hôm nay `orrery-core` đọc stdin tới `Ok(0)` rồi gửi `StdinEof` (`apps/core/crates/core-pty/src/server.rs:47-64`); trước `init` thì `return 0` (`server.rs:98`), sau `init` thì hub `shutdown()` (`core-pty/src/hub/mod.rs:245`); trên Windows job object có `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` (`core-pty/src/jobs/windows.rs:36`) nên session con chết theo. Đích:
   1. `init` thêm `keep: { grace_ms, token_file }`. Khi stdin EOF mà đã `init` với `keep`, hub không `shutdown`, chuyển trạng thái `detached`, đếm ngược `CCM_PTY_GRACE` (mặc định 10 phút **[chờ chủ nhân]**). Session vẫn đọc PTY vào ring 256 KiB; credit chỉ giữ khi có viewer (như hôm nay), nên PTY không bị chặn.
-  2. `orrery-core` ghi `instance.json` (quyền 0600, data dir) gồm pid, cổng WS, token reattach 32 byte (khác token WS cũ), hạn. Host mới đọc file, mở WS với token đó, gửi `adopt` để nhận lại quyền điều khiển (thay stdin bằng kênh control qua WS); `term-core` reattach từng pane bằng `attach` như hôm nay, replay từ ring.
-  3. Hết hạn mà không ai `adopt`: `shutdown` như cũ, xoá `instance.json`. Thoát app bình thường (user bấm Quit): host gửi `stop` rõ ràng trước khi đóng stdin, nên không vào `detached`.
-  4. Job object Windows: `orrery-core` tự giữ job của mình (không phụ thuộc handle của app); app mới không tạo job mới cho `orrery-core` đang `detached`.
-  5. Điện thoại, MCP, serve nhúng chết theo process app trong lúc chờ; app mở lại thì tự dựng lại (remote nối lại, agent gọi MCP lại).
-  - Spike S8 (P0) kiểm khả thi, WP-01.17 làm thật, SPEC-03 phần client reattach, SPEC-09 E2E crash + mở lại.
+  2. `orrery-core` ghi **`pty-session.json`** (data dir, quyền 0600, ghi nguyên tử `tmp` + `rename`; Y2) gồm `{pid, port, token, graceUntil, proto, channel, version}`; token reattach 32 byte, khác token WS cũ. Chỉ `orrery-core` ghi / xoá file này; `instance.json` thuộc `core-instance` của process app (A15), không có mục PTY. Host mới đọc file, mở WS với token đó, gửi `adopt {proto_version, channel}` để nhận lại quyền điều khiển (thay stdin bằng kênh control qua WS); `term-core` reattach từng pane bằng `attach` như hôm nay, replay từ ring.
+  3. Thứ tự khởi động của app mới: lấy khoá `core-instance` → đọc `pty-session.json` → kiểm `proto` (khớp `term-proto`) và `channel` → `adopt` hoặc spawn mới → rồi mới ghi `instance.json`. `proto` lệch thì không `adopt`: báo user, gửi `stop` cho session cũ, khôi phục pane theo `restoreMode` / `--resume`. `channel` khác (Preview crash rồi mở bản chính, hoặc ngược lại) theo câu `crossAttach` **[chờ chủ nhân]**, mặc định **cho gắn** khi `proto` khớp; chọn "không" thì xử lý như `proto` lệch.
+  4. Hết hạn mà không ai `adopt`: `shutdown` như cũ, xoá `pty-session.json` (không chạm `instance.json`). Thoát app bình thường (user bấm Quit): host gửi `stop` rõ ràng trước khi đóng stdin, nên không vào `detached`. Buộc thoát có chủ ý (End task, Force Quit, tắt máy) không gửi `stop` nên coi như crash, giữ session theo câu `forceQuit` **[chờ chủ nhân]** (mặc định giữ).
+  5. Job object Windows: `orrery-core` tự giữ job của mình (không phụ thuộc handle của app); app mới không tạo job mới cho `orrery-core` đang `detached`.
+  6. Điện thoại, MCP, serve nhúng chết theo process app trong lúc chờ; app mở lại thì tự dựng lại (remote nối lại, agent gọi MCP lại).
+  7. Chế độ E2E bỏ khoá một bản (`ORRERY_E2E_NO_SINGLE`, SPEC-10) chỉ bỏ `instance.json`; `pty-session.json` vẫn ghi để E2E `shell-crash-recover` chạy được.
+  - Spike S8 (P0) kiểm khả thi, WP-01.17 làm thật, SPEC-03 phần client reattach, SPEC-09 E2E crash + mở lại. Test L0: `adopt_rejects_other_proto`, `expiry_does_not_touch_instance_json`.
 
 ### 2.5 Webview fallback (F6)
 
@@ -163,22 +170,24 @@ Dẫn chứng phần "có sẵn":
 | `core-*` hiện có | nhau như hôm nay (vd `core-serve` → `core-http`, `core-monitor`...); `core-pty` thêm `term-proto` | mọi crate mới khác |
 | `ui-base` | `serde`, `serde_json`, `unicode-normalization` | mọi crate trong repo, tokio, mọi IO |
 | `core-prefs` | `serde`, `serde_json` | crate mới khác, tokio, UI |
+| `core-instance` | `serde`, `serde_json`; `windows-sys` (Windows), `libc` (Unix) | mọi crate khác trong repo, tokio, UI |
 | `term-proto` | `serde`, `serde_json` | mọi crate khác trong repo |
-| `core-vm` | `ui-base`, `core-store` (type model), `serde`, `serde_json` | `host-core`, `ui-api`, `term-core`, `core-http` (`StoreTap`), tokio, thread, mọi IO |
-| `core-syntax` | `tree-sitter` + grammar, `ui-base` (token màu) | `host-core`, `core-vm`, tokio, UI |
+| `core-vm` | `ui-base`, `core-store` (type model), `core-syntax` (span màu cho editor / viewer, Y7), `serde`, `serde_json` | `host-core`, `ui-api`, `term-core`, `core-http` (`StoreTap`), tokio, thread, mọi IO |
+| `core-syntax` | `tree-sitter` + grammar, `ui-base` (token màu) | `host-core`, `core-vm` (cạnh chỉ một chiều `core-vm -> core-syntax`), tokio, UI |
 | `term-core` | `term-proto`, `ui-base`, `tokio`, `tokio-tungstenite`, `serde_json`; feature `grid`: `alacritty_terminal` | `host-core`, `core-vm`, UI |
-| `host-core` | `core-desk`, `core-serve`, `core-store`, `core-procs`, `core-monitor`, `core-transcript`, `core-remote-proto`, `core-http`, `core-prefs`, `ui-base`, `core-vm` (chỉ cho pump + `WorkspaceService` gọi hàm thuần), `term-core` (cho dịch vụ nền cần đọc terminal từ P5) | `ui-api`, `ffi-swift`, `tauri*`, `gpui*`, `uniffi`, `wry`, `objc2-app-kit`, `webview2-com` |
+| `host-core` | `core-desk`, `core-serve`, `core-store`, `core-procs`, `core-monitor`, `core-transcript`, `core-remote-proto`, `core-http`, `core-prefs`, `core-instance` (façade `instance_acquire` cho mac), `ui-base` (gồm `URGENT_EVENTS`), `core-vm` (chỉ cho pump + `WorkspaceService` gọi hàm thuần), `term-core` (cho dịch vụ nền cần đọc terminal từ P5) | `ui-api`, `ffi-swift`, `tauri*`, `gpui*`, `uniffi`, `wry`, `objc2-app-kit`, `webview2-com` |
 | `ui-api` | `host-core`, `core-vm`, `core-desk`, `core-store`, `core-prefs`, `ui-base` | `term-core`, UI framework, `uniffi` |
-| `ffi-swift` | `host-core::facade` (chỉ module này, kiểm bằng quét `use host_core::`), `ui-api`, `core-vm`, `ui-base`, `term-core`, `core-syntax`, `uniffi` | module khác của `host-core`, `gpui`, `tauri` |
-| `apps/win` | `ui-api`, `core-vm`, `ui-base`, `term-core` (feature `grid`), `core-syntax`, `host-core` (để cài `HostUi` / `UiEffects` và gọi `prepare` / `attach`), `gpui`, `gpui-component`, `wry`, `tray-icon`, `muda` | `tauri*`, `ffi-swift`, `uniffi` |
+| `ffi-swift` | `host-core::facade` (chỉ module này, kiểm bằng quét `use host_core::`), `ui-api`, `core-vm`, `ui-base`, `term-core`, `core-syntax`, `uniffi` | module khác của `host-core`, `core-instance` trực tiếp (đi qua façade), `gpui`, `tauri` |
+| `apps/win` | `ui-api`, `core-vm`, `ui-base`, `term-core` (feature `grid`), `core-syntax`, `core-instance` (`boot/single.rs`), `host-core` (để cài `HostUi` / `UiEffects` và gọi `prepare` / `attach`), `gpui`, `gpui-component`, `wry`, `tray-icon`, `muda` | `tauri*`, `ffi-swift`, `uniffi` |
 | `apps/mac` (Swift) | `OrreryCore.xcframework` (từ `ffi-swift`), SwiftTerm, Sparkle | gọi Rust ngoài `ffi-swift` |
-| `apps/shell` (tới P12) | `host-core`, `core-prefs`, `ui-base`, các `core-*` đang dùng (`apps/shell/Cargo.toml:32-37`) | `ui-api`, `core-vm` (không cần) |
+| `apps/shell` (tới P12) | `host-core`, `core-prefs`, `core-instance` (4.2.x, SPEC-10), `ui-base`, các `core-*` đang dùng (`apps/shell/Cargo.toml:32-37`) | `ui-api`, `core-vm` (không cần) |
 | crate E2E (SPEC-09) | `host-core` (chỉ đọc), `ui-api` | được phụ thuộc bởi `apps/win` / `ffi-swift` **chỉ** qua feature `e2e`; build release có `e2e` thì fail |
 
 Lý do chính: `core-vm` và `ui-base` thuần để golden vector chạy nhanh, không cần runtime; thread và IO của monitor nằm ở `host-core` nên `core-vm` không cầm `StoreTap`; `host-core` không biết UI nên 3 vỏ (Tauri, GPUI, Swift) dùng chung; `ffi-swift` chỉ chạm façade hẹp của `host-core` để Swift chỉ thấy API có type. Cạnh `host-core -> core-vm` một chiều: `core-vm` không biết `host-core`.
 
 Ràng buộc thêm (kiểm trong `layer-rules`):
 - `core-vm`, `ui-base`, `core-syntax`, `term-proto` không chứa `std::thread::spawn`, `tokio::`, `std::fs::`, `std::net::`.
+- `core-instance` là crate duy nhất được mở `instance.lock` / `ctl.sock` / pipe điều khiển và ghi `instance.json`; `core-pty` là crate duy nhất ghi `pty-session.json` (quét chuỗi tên file trong source).
 - `ffi-swift` chỉ có `use host_core::facade`; mọi đường `host_core::<khác>` là fail.
 - `host-core` chỉ gọi hàm thuần của `core-vm` (không giữ `core-vm` type nào trong trait công khai ngoài `WorkspaceService`, `monitor`).
 
@@ -216,7 +225,7 @@ Ràng buộc thêm (kiểm trong `layer-rules`):
 | T4. Phương thức chặn của `HostUi` (`confirm`, `pick`, `save_as`) có deadline do caller truyền hoặc chờ tới khi user trả lời; tuyệt đối không gọi từ UI thread (debug assert `!ui.is_ui_thread()`). Hàm `HostCore` có thể hỏi user (`confirm_quit`, `save_all`) là **async chạy trên `host-rt`**, UI gọi rồi nhận kết quả qua `UiJob` / callback (R1A-16) | Gọi từ UI thread = deadlock; đường thoát Windows (nút X, tray Quit) chạy trên UI thread GPUI |
 | T5. GPUI: `WinUi` giữ `async_channel::Sender<UiJob>`; foreground task trong GPUI nhận job, chạy trên main thread, trả kết quả qua `oneshot` | GPUI chỉ cho đụng entity trên foreground executor |
 | T6. Swift: UniFFI callback interface đồng bộ; Swift cài bằng `DispatchQueue.main.sync` khi không ở main, `MainActor.assumeIsolated` khi đã ở main (không xảy ra theo T4) | Model `@Observable` chỉ sửa trên MainActor |
-| T7. Event Rust → UI dồn lô **đúng 1 chỗ**: `HostCore::emit` đẩy vào hàng đợi, flush max 60 lần/giây sang UI; `WinUi`, `MacUi`, bridge webview không gom thêm tầng nào (R1A-25). Event khẩn flush ngay theo **1 bảng chung** `ui_api::URGENT_EVENTS` (menu, attention, `ccm:orrery`, `ccm:focus`) | Spike S6 đo; tránh 2 000 lần nhảy main thread mỗi giây, tránh trễ cộng dồn 2 đến 3 tầng |
+| T7. Event Rust → UI dồn lô **đúng 1 chỗ**: `HostCore::emit` đẩy vào hàng đợi, flush max 60 lần/giây sang UI; `WinUi`, `MacUi`, bridge webview không gom thêm tầng nào (R1A-25). Event khẩn flush ngay theo **1 bảng chung** `ui_base::URGENT_EVENTS` (menu, attention, `ccm:orrery`, `ccm:focus`); bảng đặt ở `ui-base` vì `host-core` không được phụ thuộc `ui-api` (Y7, R2A-10), `ui-api` chỉ re-export | Spike S6 đo; tránh 2 000 lần nhảy main thread mỗi giây, tránh trễ cộng dồn 2 đến 3 tầng |
 | T8. Lock: dùng helper `lock()` bỏ qua poison (`state.rs:36-38`) cho mọi `Mutex` mới; không giữ lock khi gọi `HostUi` / `WorkspaceHost` | Tránh deadlock chéo UI ↔ host |
 
 ## 5. Lifetime và shutdown
@@ -238,12 +247,22 @@ pub struct HostConfig {
     pub pty_origins: Vec<String>,
 }
 
+pub enum ShellKind {
+    Page(std::sync::Arc<dyn WorkspaceHost>),
+    Native(std::sync::Arc<dyn UiEffects>),
+}
+
 impl HostCore {
     pub fn prepare(cfg: HostConfig) -> Result<std::sync::Arc<HostCore>, BootError>;
-    pub fn attach(self: &std::sync::Arc<Self>, ui: std::sync::Arc<dyn HostUi>, workspace: std::sync::Arc<dyn WorkspaceHost>);
+    pub fn attach(self: &std::sync::Arc<Self>, ui: std::sync::Arc<dyn HostUi>, shell: ShellKind);
     pub fn shutdown(&self);
 }
 ```
+
+**Chữ ký `attach` chuẩn duy nhất** (A14, Y7, R2A-09); SPEC-01, SPEC-05, SPEC-06 gọi đúng dạng này:
+- `ShellKind::Page(w)`: vỏ Tauri (`NullWorkspace` ở WP-01.2, `PageWorkspace` từ WP-01.4) và test headless (`FakeWorkspace`). `HostCore::workspace()` trả đúng `w`; `effects` là `NullEffects`.
+- `ShellKind::Native(fx)`: app GPUI (`WinEffects`) và mac (`MacEffects` qua `UiEffectsCallback`). `HostCore` tự dựng `RoutedWorkspace` (SPEC-01 mục 5.3) từ P3: ở P3 mọi action `Route::Page` tới `PageWorkspace` nói với instance Vue fallback (SPEC-07); P4.0 / P5 đổi dần sang `Route::Native` (`WorkspaceService`). `effects` = `fx`.
+- Vỏ không bao giờ tự tạo `WorkspaceService` / `RoutedWorkspace`.
 
 | Bước | Việc | Thất bại |
 |---|---|---|
@@ -251,11 +270,33 @@ impl HostCore {
 | `attach` | gắn sink + host link vào Desk, MCP, remote, disk, organize, episodes, power, lifecycle boot, update start | Lỗi từng phần chỉ log, giống hôm nay (`mcp.rs:87`) |
 | UI | vỏ tạo cửa sổ, tray, menu, single instance | thuộc SPEC-05 / 06 / 10 |
 | `shutdown` | idempotent (`stopped.swap`, `state.rs:74`); flush đồng bộ `Prefs::flush` (X15); chạy hook trước khi dừng: remote shutdown, power dispose, `lifecycle::clean` (dừng disk map / organize / clean, `desk:run-clean`, `desk:tg-stop`; `lifecycle.rs:338-347`) → `pty.stop()` (`pty.rs:384`, gửi `stop` rõ ràng để `orrery-core` không vào `detached`) → serve stop có deadline 3 s (`serve.rs:98-108`) | Mỗi bước có deadline; quá hạn thì bỏ qua bước đó, không treo thoát |
-| `prepare` khi có `instance.json` còn hạn | đọc token reattach, `adopt` `orrery-core` đang `detached` thay vì spawn mới (mục 2.4) | token sai / hết hạn / pid chết: xoá file, spawn mới như cũ |
+| `prepare` khi có `pty-session.json` còn hạn | đọc token reattach, kiểm `proto` / `channel`, `adopt` `orrery-core` đang `detached` thay vì spawn mới (mục 2.4 bước 3) | token sai / hết hạn / pid chết: bỏ qua file (để `orrery-core` cũ tự xoá khi hết hạn; pid chết thì host xoá), spawn mới như cũ; `proto` lệch: `stop` session cũ rồi spawn mới |
 
 - Hỏi trước khi thoát (pane còn chạy, file chưa lưu): logic ở `host_core::lifecycle::quit_prompt` (`lifecycle.rs:116`), dialog qua `HostUi::confirm`; vỏ gọi `core.confirm_quit()` (async trên `host-rt`, T4) rồi mới `shutdown()`. Mac gọi `try await core.confirmQuit()`; Windows gửi job, nhận kết quả qua `UiJob`.
 - macOS đóng cửa sổ cuối không thoát app (`main.rs:241-247`); quy tắc này ở vỏ, không ở `host-core`.
-- PTY sống qua reload webview / đổi UI (child riêng); thoát app bình thường thì dừng PTY như hôm nay; process app crash thì `orrery-core` giữ session `CCM_PTY_GRACE` (mục 2.4). Panic hook của app (cả GPUI và FFI) flush prefs trước khi abort (X15).
+- PTY sống qua reload webview / đổi UI (child riêng); thoát app bình thường thì dừng PTY như hôm nay; process app crash thì `orrery-core` giữ session `CCM_PTY_GRACE` (mục 2.4). Panic hook của app (cả GPUI và FFI) flush prefs trước khi abort (X15) bằng `try_lock` có deadline 200 ms, không chờ khoá vô hạn (Y12, SPEC-02 C3).
+
+### 5.3 Façade `host-core::facade` (danh sách đủ, Y7)
+
+`ffi-swift` chỉ gọi các hàm dưới đây; thêm hàm thì sửa bảng này trước, cùng PR với SPEC-06 mục 2.1. `layer-rules` so danh sách `pub fn` của `facade` với bảng.
+
+| Hàm façade | Bọc | Dùng ở SPEC-06 |
+|---|---|---|
+| `prepare(cfg) -> Arc<HostCore>`, `attach(core, ui, ShellKind::Native(fx))`, `shutdown(core)`, `confirm_quit(core) async` | `HostCore` mục 5.2 | 2.1 khởi động, gắn vỏ, mục 3 thoát |
+| `mac_adopt_login_shell_path()` | `mac_env::adopt_login_shell_path` | 2.1 boot phụ, mục 3.1 bước 1 |
+| `appearance_bounds()`, `set_appearance_bounds(b)` | `appearance` | 2.1 boot phụ |
+| `instance_acquire(data_dir) -> Acquire` | `core_instance::acquire` | mục 3.2 |
+| `vm(core) -> VmHandle` (`start(sink)`, `set_focus`, `set_visible`, `observe`, `send`) | pump `host-core::monitor` + `core-vm` | 2.1 view model, SPEC-02 B4 |
+| `term_hub(core) -> TermHub` | `PtyHost` + `term-core` (token không qua FFI) | 2.1 terminal, SPEC-03 mục 4.2 |
+| `web_boot(core, slot) -> WebBootDto`, `web_nav(kind, url) -> NavDecision`, `ipc_dispatch(core, page, ch, args) async` | `web`, `ipc::dispatch` | 2.1 webview, SPEC-07 |
+| `tray_state(core) -> TrayState` | `HostCore::tray_state` (hàm của `HostCore`, không thuộc `HostUi`; SPEC-01 mục 4.1) | mục 5.2 |
+| `flush_prefs(core)` | `Prefs::flush` (quit, trước installer update, relaunch; X15) | mục 3 thoát, 9 |
+| `handle_link(core, url)` | `hc::links::handle` (deep link, qua `LinkRate` / `LinkGate`) | mục 3.2, 5.6 |
+| `login_item_get(core)`, `login_item_set(core, on)` | `host-core::autostart` (LaunchAgent plist, SPEC-10 mục 3.5) | mục 5.5 |
+| `log_line(level, tag, text)`, `install_panic_hook(core)` | `log`, panic hook | mục 7, mục 6 |
+| `e2e_attach(core, adapter)` (chỉ feature `e2e`) | crate E2E (SPEC-09) | 8.1 |
+
+Hàm `ui-api` theo domain nhận `&HostCore` (type mờ do façade re-export), nên Swift gọi API có type mà không đi qua module khác của `host-core`.
 
 ## 6. Error model
 
@@ -298,7 +339,7 @@ Quy tắc: biến app đọc dùng `CCM_`; biến bơm vào process con dùng `O
 |---|---|---|
 | App key HTTP / WS `/ws` | Sinh 32 byte mỗi lần chạy (`config.rs:143`), header `x-ccm-app` hoặc cookie `ccm_app` (`apps/core/crates/core-http/src/cookie.rs:16-29`); serve thoát nếu thiếu key mà không `--dev` (`core-serve/src/lib.rs:76-79`) | Giữ cho webview fallback và client ngoài. UI native không cần key (monitor trong process). Key không bao giờ vào `core-vm`. **Ngoại lệ có tên (R1A-14)**: `WKWebView` tạo trong Swift phải tải URL có key và init script có bridge token; đi qua `host_core::facade::web_boot(slot) -> WebBootDto { url, init_script }`, Swift chỉ chuyển nguyên DTO cho `WKWebView`, không log, không lưu; test `no_secret` có allowlist đúng 1 type này. Phương án thay nếu S5 cho phép: Rust đặt cookie `ccm_app` qua `WKHTTPCookieStore` để URL không chứa key |
 | Lệnh từ page | Chỉ webview có origin = app origin (`ccm.rs:328`, `state.rs:45-47`); ask/reply chỉ nhận từ `main` (`ccm.rs:119-121`) | Bridge webview fallback kiểm frame chính + origin; native gọi thẳng `ui-api` |
-| Token PTY | 32 byte, qua stdin, subprotocol `ccm.pty.<token>`, Origin trong danh sách (`pty.rs:310-311`, `core-pty/src/ws.rs:36-40`); env child chỉ 11 key (`pty.rs:26`) | Thêm origin `orrery-native://app` (mục 2.4). Token chỉ sống trong `HostCore` và `term-core`; không qua FFI sang Swift (Swift nhận byte, không nhận URL / token). Token reattach của chế độ giữ session nằm trong `instance.json` quyền 0600 (Windows: ACL chỉ user hiện tại), không log, đổi mỗi lần `orrery-core` khởi động |
+| Token PTY | 32 byte, qua stdin, subprotocol `ccm.pty.<token>`, Origin trong danh sách (`pty.rs:310-311`, `core-pty/src/ws.rs:36-40`); env child chỉ 11 key (`pty.rs:26`) | Thêm origin `orrery-native://app` (mục 2.4). Token chỉ sống trong `HostCore` và `term-core`; không qua FFI sang Swift (Swift nhận byte, không nhận URL / token). Token reattach của chế độ giữ session nằm trong `pty-session.json` quyền 0600 (Windows: ACL chỉ user hiện tại), chỉ `orrery-core` ghi, không log, đổi mỗi lần `orrery-core` khởi động |
 | Khi không còn page | Page là chỗ duy nhất trả lời `ccm:orrery`; không có page thì MCP trả `unavailable` (`mcp.rs:37`, `state.rs:57`) | `WorkspaceService` trong `host-core` trả lời từ model workspace của `core-vm`; không có cửa sổ vẫn trả lời được, không chờ UI thread |
 | MCP | Bind loopback cổng ngẫu nhiên (`server.rs:173`); `Host` phải đúng `127.0.0.1:<port>`, có `Origin` là từ chối, Bearer 64 hex (`core-desk/src/mcp/rpc.rs:96-115`); token theo pane, file config chỉ ghi tên env (`mcp.rs:13`, test `mcp.rs:95-100`) | Giữ nguyên; MCP server dời cùng `host-core`, không phụ thuộc UI |
 | Secret ra UI | Cấm (hard rule) | Cơ chế chính: kiểu `Masked<T>` (SPEC-02 A6) cho mọi giá trị nhạy cảm, serialize ra chuỗi đã che. Test phụ `ui-api` bằng `syn`: không field công khai nào có tên trong danh sách cụ thể `app_key`, `token`, `secret`, `password`, `api_key`, `bot_token`, `pat` mà kiểu không phải `Masked<_>`; không quét chữ `key` chung chung (pane key, i18n key, `PrefKey`, chord key) để tránh báo nhầm (R1A-30) |
@@ -332,7 +373,7 @@ Quy tắc: biến app đọc dùng `CCM_`; biến bơm vào process con dùng `O
 | SPEC-05 / 06 | `WinUi` / `MacUi`, `UiEffects`, threading T5 / T6, quy tắc tầng của `apps/win`, `apps/mac`, façade `ffi-swift -> host-core::facade` |
 | SPEC-07 | Bridge webview fallback dùng `host_core::ipc::dispatch`; 1 instance Vue; `web_boot` |
 | SPEC-09 | `layer-rules`, fake host, E2E bridge (giao thức, test id, crate), crash test |
-| SPEC-10 | Thứ tự `prepare` / `attach` / `shutdown`, `core-instance`, `instance.json` |
+| SPEC-10 | Thứ tự `prepare` / `attach` / `shutdown`, crate `core-instance` (bảng 3.1), `instance.json` (chỉ app ghi) tách khỏi `pty-session.json` (chỉ `orrery-core` ghi) |
 
 ## 12. Rủi ro kiến trúc
 
@@ -345,7 +386,8 @@ Quy tắc: biến app đọc dùng `CCM_`; biến bơm vào process con dùng `O
 | 2 lock file lệch bản `tokio` gây hành vi khác giữa Tauri và native | Thấp | Test so lock (mục 3.2) |
 | UniFFI + `panic = "abort"` | TB | Spike S2 / S6 xác nhận; nếu cần unwind thì profile riêng cho `ffi-swift` |
 | Process app crash giết serve, remote, MCP, terminal | Cao | Chế độ giữ session PTY + S8; panic hook flush prefs; app tự `adopt` khi mở lại |
-| Chế độ giữ session để lại `orrery-core` mồ côi hoặc lộ token reattach | TB | Hết hạn tự thoát; `instance.json` 0600; token đổi mỗi lần; S8 kiểm không còn process sau hạn |
+| Chế độ giữ session để lại `orrery-core` mồ côi hoặc lộ token reattach | TB | Hết hạn tự thoát; `pty-session.json` 0600; token đổi mỗi lần; S8 kiểm không còn process sau hạn |
+| App và `orrery-core` cùng ghi 1 file trạng thái, mất token hoặc `ctlToken` | Cao | Tách 2 file 2 chủ (A15); `layer-rules` quét tên file; test `expiry_does_not_touch_instance_json` |
 | `host-core` phụ thuộc `core-vm` làm `core-vm` bị kéo theo IO | TB | Cạnh một chiều, `layer-rules` quét thread / IO trong `core-vm` |
 
 ## 13. Câu hỏi mở
@@ -357,7 +399,10 @@ Quy tắc: biến app đọc dùng `CCM_`; biến bơm vào process con dùng `O
 5. Runtime remote và serve có gộp vào `host-rt` sau G5 không? Đề xuất để sau G5, chỉ khi đo thấy lợi RAM / CPU.
 6. Thời gian `CCM_PTY_GRACE` **[chờ chủ nhân]**, đề xuất 10 phút.
 7. Có thêm tiến trình giám sát nhỏ tự mở lại app sau crash (R1A-01 đề xuất) không? Đề xuất chưa làm ở P1; xét sau S8 nếu chủ nhân muốn.
+8. `crossAttach` **[chờ chủ nhân]** (trang r3 câu 23): Preview crash rồi mở bản chính (hoặc ngược lại) trong thời gian giữ session thì cho gắn; mặc định cho gắn khi `proto` khớp (mục 2.4 bước 3).
+9. `forceQuit` **[chờ chủ nhân]** (trang r3 câu 22): End task / Force Quit / tắt máy coi như crash; mặc định giữ session.
 
 ## Lịch sử sửa
 
 - R1, 09/12/2026: áp X1, X2, X4, X5 (nhắc), X12 (nhắc), X15 (shutdown flush), X17, X19 (`core-syntax`), X23 (F9); R1A-01, R1A-02, R1A-04, R1A-10 (test id), R1A-13, R1A-14, R1A-15, R1A-16, R1A-25, R1A-28, R1A-30, R1A-36; R1B-02, R1B-14 (stale khi lag), R1B-15 (panic hook, crash file). Thêm A11 đến A13, mục 2.4 chế độ giữ session, bảng 3.1 thành bảng chuẩn.
+- R2, 09/12/2026: áp Y2 (`pty-session.json`, A15, mục 2.4, 5.2, 9, 12), Y3 (F8 nguồn summary suốt P4), Y7 (`core-instance` vào A1, 1.1, 1.2, 3.1; `URGENT_EVENTS` sang `ui-base`; cạnh `core-vm -> core-syntax`; façade đủ hàm mục 5.3; một chữ ký `attach` A14 + mục 5.2), Y12 (panic hook `try_lock` 200 ms); R2A-03, R2A-07 (gồm `autostart` sang `host-core::autostart`), R2A-09, R2A-10 (phần SPEC-00), R2A-16 (cây `apps/win` theo SPEC-05 1.2), R2A-21 (F8), R2A-25 (`Orrery.exe`); R2B-05 (thứ tự khởi động, kiểm `proto`, gắn chéo kênh). Thêm câu hỏi 8, 9.

@@ -1,6 +1,6 @@
 # SPEC-06: App macOS bằng SwiftUI (`apps/mac`)
 
-Bản 2 (sau R1), 09/12/2026. Phase: P0 (spike S2, S5 phần mac, S6, S7, S8 phần mac), P3 (khung app), P4 đến P12 (port view). Nguồn: `PLAN-native-ui.md`, `DECISIONS.md` (C2, C5, C6, C7, C8, C9, C10, C11, C12, C13, C15, C16), `research/R0-digest.md`, `SPEC-00` đến `SPEC-04`, `SPEC-07` (WebHost, 1 instance Vue fallback), `SPEC-09` (E2E bridge chung, định nghĩa RAM C15), `SPEC-10` (`core-instance`, bundle id, feed). Chốt cắt ngang theo `reviews/RESOLUTIONS-R1.md` (X1 đến X26). Cây thư mục Swift mục 1.2 là chuẩn cho mọi spec (X17). Dẫn chứng `file:line` tính theo nhánh `feat/new_engine_ui` ngày viết, đường dẫn tương đối gốc repo. "Chưa kiểm" = chưa đọc code hoặc chưa chạy thử để xác nhận.
+Bản 2 (sau R1), 09/12/2026. Phase: P0 (spike S2, S5 phần mac, S6, S7, S8 phần mac), P3 (khung app), P4 đến P12 (port view). Nguồn: `PLAN-native-ui.md`, `DECISIONS.md` (C2, C5, C6, C7, C8, C9, C10, C11, C12, C13, C15, C16), `research/R0-digest.md`, `SPEC-00` đến `SPEC-04`, `SPEC-07` (WebHost, 1 instance Vue fallback), `SPEC-09` (E2E bridge chung, định nghĩa RAM C15), `SPEC-10` (`core-instance`, bundle id, feed). Chốt cắt ngang theo `reviews/RESOLUTIONS-R1.md` (X1 đến X26) và `reviews/RESOLUTIONS-R2.md` (Y1 đến Y18); câu ghi **[chờ chủ nhân, câu `<id>`]** trỏ id câu hỏi ở trang `https://orrery.jinvu.vn/migrate-engine/r3/`. Cây thư mục Swift mục 1.2 là chuẩn cho mọi spec (X17). Dẫn chứng `file:line` tính theo nhánh `feat/new_engine_ui` ngày viết, đường dẫn tương đối gốc repo. "Chưa kiểm" = chưa đọc code hoặc chưa chạy thử để xác nhận.
 
 Quy ước iOS của chủ nhân (skill `ios-swiftui-conventions`) áp phần dùng được cho macOS: MVVM feature-first, XcodeGen `project.yml` (không commit `.xcodeproj`), View không gọi service hệ thống trực tiếp, `init` rẻ và việc nặng vào `.task`, list lớn dùng AppKit, continuation phải resume ở mọi nhánh. Không áp: String Catalog (C: i18n từ Rust, SPEC-04 mục 4.3), Asset Catalog cho màu (SPEC-04 mục 1.8), một `NavigationStack` (app desktop nhiều vùng, dùng router riêng ở mục 6).
 
@@ -11,8 +11,8 @@ Quy ước iOS của chủ nhân (skill `ios-swiftui-conventions`) áp phần d�
 | F1 | Bản mac hiện tại **không ký Developer ID, không notarize, không hardened runtime**: `signingIdentity: "-"` (ký ad-hoc), `hardenedRuntime: false`, `minimumSystemVersion: "11.0"` | `apps/shell/tauri.release.json:34-37` | Sparkle 2 yêu cầu ký Developer ID (tài liệu Sparkle, mục Basic Setup). Cần tài khoản Apple Developer trả phí. Câu hỏi Q1 |
 | F2 | `dist-tauri.mjs` không có bước `codesign`, `notarytool`, `stapler`; build **2 dmg riêng** arm64 và x64, không universal | `scripts/dist-tauri.mjs:19-22`, `:26`, `:163-177` | Script mac mới phải thêm ký + notarize; **giữ 2 dmg theo arch** tới khi hết bản 4.x vì updater 4.x chọn asset theo arch (`core-desk/src/update/pick.rs:15`, R1B-12, SPEC-10 mục 5.3); binary bên trong vẫn universal được |
 | F3 | Update mac hiện tại tự viết: tải dmg, `ditto` sang `.ccm-new`, `xattr -dr com.apple.quarantine`, `hdiutil detach`, `open` | `apps/shell/src/update_host.rs:52-69` | Sparkle thay toàn bộ; xoá quarantine thủ công không còn cần khi app đã notarize |
-| F4 | Bundle id: release `dev.ccm.monitor`, dev `dev.ccm.orrery.shell` | `apps/shell/tauri.release.json:3`, `apps/shell/tauri.conf.json:5` | Bản chính giữ `dev.ccm.monitor` (C13). Preview dùng **id riêng `dev.ccm.monitor.preview`** **[chờ chủ nhân]** (R1A-12, SPEC-10 mục 2.1): 2 app cùng id cài song song làm LaunchServices, quyền notification, login item, Sparkle, Keychain ACL nhập nhằng. Data dir vẫn chung vì đường dẫn cố định `Application Support/ccm` (`core-store/src/persist/datadir.rs:22`), prefs ở Rust từ P1 nên không cần localStorage WK cũ |
-| F5 | Đổi chữ ký từ ad-hoc sang Developer ID (hoặc mở Preview khác bundle id) làm đổi "designated requirement": Keychain có thể từ chối đọc mục `safe-storage-key`. Bug có sẵn: `Vault::master(create=true)` coi mọi lỗi đọc là "chưa có" rồi sinh khoá mới đè, mất mọi secret `o1:` | `apps/shell/src/vault.rs:172-180` (`None if create` sinh khoá mới), `:28` (lỗi bị nuốt) | Sửa **trong 4.2.0**, trước mọi thay đổi chữ ký (X12, SPEC-01, SPEC-10 mục 4.3): phân biệt "không có" với "lỗi đọc", lỗi thì không tạo khoá mới, báo user + thử lại. WP-06.15 chạy test máy thật đổi chữ ký theo SPEC-10 |
+| F4 | Bundle id: release `dev.ccm.monitor`, dev `dev.ccm.orrery.shell` | `apps/shell/tauri.release.json:3`, `apps/shell/tauri.conf.json:5` | Bản chính giữ `dev.ccm.monitor` (C13). Preview dùng **id riêng `dev.ccm.monitor.preview`** **[chờ chủ nhân, câu `bundle`]** (R1A-12, SPEC-10 mục 2.1): 2 app cùng id cài song song làm LaunchServices, quyền notification, login item, Sparkle, Keychain ACL nhập nhằng. Data dir vẫn chung vì đường dẫn cố định `Application Support/ccm` (`core-store/src/persist/datadir.rs:22`), prefs ở Rust từ P1 nên không cần localStorage WK cũ |
+| F5 | Đổi chữ ký từ ad-hoc sang Developer ID (hoặc mở Preview khác bundle id) làm đổi "designated requirement": Keychain có thể từ chối đọc mục `safe-storage-key`. Bug có sẵn: `Vault::master(create=true)` coi mọi lỗi đọc là "chưa có" rồi sinh khoá mới đè, mất mọi secret `o1:` | `apps/shell/src/vault.rs:172-180` (`None if create` sinh khoá mới), `:28` (lỗi bị nuốt) | Sửa **trong 4.2.0**, trước mọi thay đổi chữ ký (X12, SPEC-01, SPEC-10 mục 4.3): phân biệt "không có" với "lỗi đọc", lỗi thì không tạo khoá mới, báo user + thử lại. SPEC-10 WP-10.4 chạy test máy thật đổi chữ ký theo SPEC-10 |
 | F6 | `menu_toast.rs` trên mac **không** phải popup từ status item: nó là notification hệ thống có tối đa 3 nút trả lời menu (`mac_note::show`), chỉ hiện khi cửa sổ không focus, chờ 2 s (`GRACE`) | `apps/shell/src/menu_toast.rs:14`, `:344-350`, `:355-363`; `apps/shell/src/mac_note.rs:52-63` | Native giữ cùng hành vi qua `UNUserNotificationCenter` (mục 5.4). Toast thường trên mac chỉ làm Dock nảy, không bắn notification (`apps/shell/src/toast.rs:184-186`) |
 | F7 | `power.rs` không xử lý sleep / resume: chỉ giữ máy thức khi agent bận (`desk:awake-busy`) và poll pin mỗi 30 s | `apps/shell/src/power.rs:9`, `:30-41`, `:53-64` | Native giữ nguyên; thêm lắng nghe sleep / wake là **đổi hành vi**, để tuỳ chọn (mục 5.9) |
 | F8 | Các spec khác đặt thư mục Swift khác nhau: `apps/mac/Orrery/` (SPEC-00 mục 1.1), `apps/mac/Orrery/Term/` (SPEC-03 WP-03.10M), `apps/mac/Sources/OrreryUI/` (SPEC-04 mục 1.8, 5), `apps/mac/Orrery/Web/` (SPEC-07), `Sources/OrreryE2E/` (SPEC-09) | các spec đó | Mục 1.2 là chuẩn (X17): `Sources/FeatureTerminal`, `Sources/Router`, `Sources/AppShell`, `Sources/WebHost`, `Sources/E2EBridge`, `Tests/<Target>Tests`; các spec khác đổi theo |
@@ -109,7 +109,7 @@ targets:
 
 - `NSLocalNetworkUsageDescription` và `NSBonjourServices` chép từ `apps/shell/Info.plist:5-10`. URL scheme từ `apps/shell/tauri.conf.json:17-20` (`agent-monitor`, `apps/shell/src/config.rs:8`). SwiftTerm, swift-snapshot-testing khai trong `Package.swift` (target `FeatureTerminal`, test).
 - Feed: GitHub Releases theo SPEC-10 mục 5.4 (release cố định `feed-stable` / `feed-preview`, `prerelease: true`, không thêm hạ tầng; R1A-35). `ORRERY_ARCH` là biến build (`arm64` / `x86_64`) vì giữ 2 dmg theo arch (F2). Bỏ đề xuất `orrery.jinvu.vn/update/...`. Bản `SwiftTerm` 1.99.6, `Sparkle` 2.10.1 theo R0 mục 7, khoá lại ở WP-06.0.
-- Cấu hình build: `Debug` (bundle id `dev.ccm.orrery.shell`, cùng id dev của Tauri `apps/shell/tauri.conf.json:5` và của Windows SPEC-05 mục 4.4; `ONLY_ACTIVE_ARCH`, data dir tạm qua env của scheme như `shell:dev`), `Release`, `QA` (= Release + cờ `ORRERY_E2E`, mục 8; cùng tên cấu hình build `qa` của SPEC-05 / SPEC-09). Bỏ id `dev.ccm.monitor.dev` (R1A-11).
+- Cấu hình build: `Debug` (bundle id `dev.ccm.orrery.shell`, cùng id dev của Tauri `apps/shell/tauri.conf.json:5` và của Windows SPEC-05 mục 4.4; `ONLY_ACTIVE_ARCH`, data dir tạm qua env của scheme như `shell:dev`), `Release`, `QA` (= Release + cờ `ORRERY_E2E`, mục 8; bundle id `dev.ccm.orrery.shell`, data dir tạm; cùng nghĩa build QA `--profile qa --features e2e` của Windows, tên chuẩn ở SPEC-09 mục 4.5, R2A-26). Bỏ id `dev.ccm.monitor.dev` (R1A-11).
 
 ### 1.4 Build Rust XCFramework
 
@@ -137,7 +137,7 @@ Script mới `scripts/mac-core.mjs` (Node, cùng kiểu `dist-tauri.mjs`):
 |---|---|---|---|
 | Khởi động | `#[uniffi::export] async fn core_prepare(cfg: HostConfigDto) -> Result<Arc<CoreHandle>, OrreryError>` (bọc `host_core::facade::prepare`) | `try await corePrepare(cfg:)` | SPEC-00 mục 5.2 |
 | Boot phụ | `mac_adopt_login_shell_path()`, `appearance_bounds()` / `set_appearance_bounds()`, `instance_acquire()` (bọc `host_core::facade`) | gọi đồng bộ | mục 3.1, 3.2, 4 |
-| Gắn vỏ | `CoreHandle::attach(ui: Arc<dyn HostUiCallback>, fx: Arc<dyn UiEffectsCallback>)` | protocol `HostUiCallback`, `UiEffectsCallback` | SPEC-01 mục 4 (`HostUi` là nguồn duy nhất), `UiEffects` (X4) |
+| Gắn vỏ | `CoreHandle::attach(ui: Arc<dyn HostUiCallback>, fx: Arc<dyn UiEffectsCallback>)` bọc `host_core::facade::attach`, façade gọi **chữ ký duy nhất** `HostCore::attach(ui, ShellKind::Native(fx))` ở SPEC-00 mục 5.2 (Y7, R2A-09); Swift không thấy `WorkspaceHost` | protocol `HostUiCallback`, `UiEffectsCallback` | SPEC-01 mục 4 (`HostUi` là nguồn duy nhất), `UiEffects` (X4) |
 | View model | `CoreHandle::vm() -> Arc<VmHandleFfi>`; `VmHandleFfi::start(observer: Arc<dyn VmObserver>)`, `set_focus`, `set_visible`, `observe(DerivedView) -> Arc<ObserveGuard>`, `send(ClientMsgDto)`; pump monitor chạy trong `host-core` (X2), FFI chỉ nhận frame | protocol `VmObserver { func onFrame(frame: FrameDto) }` | SPEC-02 mục B4 |
 | API có type | mỗi domain 1 object: `CoreHandle::git() -> Arc<GitApiFfi>` ...; hàm `async` hoặc đồng bộ trả ngay | `try await git.changesDiff(req:)` | SPEC-02 mục A5 |
 | Event `ccm:*` | `HostUiCallback::emit(target, event: UiEventDto)` (enum có dữ liệu; lô đã gom ở `HostCore::emit`, Swift không gom thêm) | `switch event` | SPEC-00 F3, T7 |
@@ -147,6 +147,16 @@ Script mới `scripts/mac-core.mjs` (Node, cùng kiểu `dist-tauri.mjs`):
 | Log | `log_line(level, tag, text)` | `Log.ui.error(...)` | SPEC-00 mục 7 |
 
 Ranh giới (X2): `ffi-swift` chỉ được gọi `host_core::facade` (façade hẹp), `ui-api`, `ui-base`, `core-vm` (type) và `term-core` (đường nóng); không gọi module khác của `host-core` (`mac_env`, `appearance`, `web::nav`, `e2e`... đều đi qua façade). `layer-rules` (SPEC-00 mục 3.2) kiểm cạnh này.
+
+Danh sách hàm façade: **SPEC-00 mục 5.3 là bảng đủ** (Y7, R2A-10; `prepare`, `attach(core, ui, ShellKind::Native(fx))`, `shutdown`, `confirm_quit`, `mac_adopt_login_shell_path`, `appearance_bounds` / `set_appearance_bounds`, `instance_acquire`, `vm`, `term_hub`, `web_boot` / `web_nav` / `ipc_dispatch`, `tray_state`, `log_line` / `install_panic_hook`, `e2e_attach`). Spec này còn gọi 3 hàm chưa có trong bảng đó, phải thêm vào SPEC-00 mục 5.3 cùng PR với WP-06.2 (luật của SPEC-00):
+
+| Hàm cần thêm | Bọc | Dùng ở |
+|---|---|---|
+| `flush_prefs(core)` | `Prefs::flush` (đồng bộ) | mục 3.4 (`NSSetUncaughtExceptionHandler`) |
+| `handle_link(core, raw)` | `links::handle` + `LinkGate` | mục 5.6 |
+| `login_item_get(core)`, `login_item_set(core, on)` | `host-core::autostart` (SPEC-10 mục 3.5) | mục 5.5 |
+
+`menu_spec`, `menu_state`, `shortcut_match`, `route_table` đi qua `ui-api` / `ui-base` / `core-vm` (không qua façade).
 
 Token PTY, app key, URL WS không bao giờ qua FFI (SPEC-00 mục 9), **trừ một ngoại lệ có tên** (R1A-14): `WebBootDto` mang URL `{origin}/?k={key}&...` và init script chứa bridge token 32 byte, vì `WKWebView` tạo trong Swift phải tải URL đó. `WebBootDto` mờ với Swift (Swift chỉ chuyển nguyên cho `WKWebView.load` / `WKUserScript`, không đọc, không log; `Debug` description trả `"<redacted>"`). Test Rust `ffi-swift/tests/no_secret.rs` quét `#[derive(uniffi::Record)]` theo danh sách tên cụ thể (`app_key`, `token`, `secret`, `password`, `api_key`; không quét chữ `key` chung vì báo nhầm pane key, i18n key, R1A-30) với allowlist đúng 1 mục `WebBootDto`. Phương án thay nếu chủ nhân không chấp nhận: Rust đặt cookie `ccm_app` qua `WKHTTPCookieStore` để URL không chứa key (SPEC-07 mục 5.5).
 
@@ -285,10 +295,10 @@ final class PaneHub: Sendable {
 | 3 | Đăng ký nhận URL (`NSAppleEventManager` `kAEGetURL`) **trước** `didFinishLaunching` để link mở app không bị mất; link xếp hàng như `LinkGate` (`links.rs:22-55`, max 10) tới khi workspace sẵn sàng | `AppShell/Links` | |
 | 4 | Single instance (mục 3.2): `instanceAcquire()` **trước** mọi đọc prefs (bước 5), trước `corePrepare` (SPEC-10 mục 3.1) | `AppShell/Lifecycle` | instance khác đang chạy: chuyển link / hỏi tắt rồi thoát |
 | 5 | Tạo cửa sổ chính ngay với nền token đã lưu (prefs đọc đồng bộ qua FFI, < 20 ms mục tiêu), nội dung skeleton; `--hidden` thì không `orderFront` | `AppShell/Windows` | |
-| 6 | `try await corePrepare(cfg)` trên thread nền: log, Desk boot, serve nhúng đợi `/health`, `PtyHost` (SPEC-00 mục 5.2); `PtyHost` gắn lại `orrery-core` đang giữ session từ lần crash trước nếu `instance.json` còn mục `pty` hợp lệ (mục 3.4, X1) | `OrreryBridge/CoreHost` | `PortInUse` / `Start`: `NSAlert` với chuỗi `host.port_in_use` / `host.start_failed` (thay `apps/shell/src/main.rs:156-160`) rồi `exit(1)` |
+| 6 | `try await corePrepare(cfg)` trên thread nền: log, Desk boot, serve nhúng đợi `/health`, `PtyHost` (SPEC-00 mục 5.2); `PtyHost` gắn lại `orrery-core` đang giữ session từ lần crash trước nếu `pty-session.json` (do `orrery-core` ghi, Y2) còn hạn và `proto` khớp (mục 3.5, X1); `instance.json` (của `core-instance`) là file khác, chỉ ghi sau bước gắn lại / spawn này (thứ tự SPEC-00 mục 2.4 bước 3) | `OrreryBridge/CoreHost` | `PortInUse` / `Start`: `NSAlert` với chuỗi `host.port_in_use` / `host.start_failed` (thay `apps/shell/src/main.rs:156-160`) rồi `exit(1)` |
 | 7 | `core.attach(MacUi, MacEffects)`; `vm().start(FrameBridge)` | | lỗi từng phần chỉ log (SPEC-00 mục 5.2) |
 | 8 | Menu từ `menu_spec(locale)`, status item, delegate notification, Dock | `AppShell` | |
-| 9 | Router hiện route đầu (Monitor); P3 là 1 instance Vue fallback `embed=app` (SPEC-07 mục 4.8) | `Router` | |
+| 9 | Router hiện route đầu (Monitor); P3 là 1 instance Vue fallback `embed=app`, P4 `embed=app&chrome=none` (SPEC-07 mục 4.8) | `Router` | |
 | 10 | Đề nghị chuyển vào Applications chạy nền sau khi cửa sổ hiện (giống `main.rs:217-225`) | mục 5.8 | |
 | 11 | Sparkle `SPUStandardUpdaterController` start (mục 9.4) | `AppShell/Update` | |
 
@@ -299,9 +309,10 @@ Mục tiêu C15 "mở app tới thấy Monitor < 1,5 s": bước 5 hiện khung 
 Một thiết kế duy nhất: `core-instance` của SPEC-10 mục 3 (X10). Swift không tự thiết kế khoá.
 
 - Khoá: `flock(LOCK_EX | LOCK_NB)` trên `<data>/instance.lock` (data dir mac `~/Library/Application Support/ccm`, `apps/core/crates/core-store/src/persist/datadir.rs:22`), kênh điều khiển Unix socket `<data>/ctl.sock` mode `0600`, `instance.json` có `ctlToken`; op `hello` / `quit` / `link` / `show`. Swift gọi `instanceAcquire()` (FFI qua `host_core::facade`, bước 4 mục 3.1) và xử lý kết quả theo bảng SPEC-10 mục 3.2 (cùng kênh: `link` hoặc `show` rồi thoát; khác kênh mở bằng link: `link` không hỏi; khác kênh mở bằng icon: hộp "Thoát và mở", `quit` chờ max 30 s; `declined` thì báo và thoát). Tên file khoá cũ `orrery.lock` bỏ.
-- Lớp tương thích Tauri 4.0 / 4.1 trên mac (cùng tinh thần X10 Windows): plugin `tauri-plugin-single-instance 2.5.5` trên mac dùng Unix socket `/tmp/<identifier đổi . và - thành _>_si.sock`, tức `/tmp/dev_ccm_monitor_si.sock`; bản mở sau `connect`, ghi `cwd\0\0arg1\0arg2...` rồi `exit(0)`; nếu `connect` lỗi `NotFound` / `ConnectionRefused` thì tự xoá file và nhận làm chủ (source plugin `src/platform_impl/macos.rs:31-61`, `:63-74`, `:80-97` trong cache cargo). Native (Preview và 5.x) **cũng nghe** socket này, nhận args và chuyển vào cùng đường `Peer::link` / `show`; nhờ vậy 4.0 / 4.1 mở sau native thì chuyển link rồi thoát, không bind lại cổng 4317. Giữ tới P12 (SPEC-10 mục 6.1). Chiều ngược (4.0 / 4.1 đang chạy): native thấy socket sống nhưng không có `instance.json` thì theo dòng "Bản đang chạy là Tauri 4.0 / 4.1" của SPEC-10 mục 3.2 (báo đóng bản cũ, không kill; phát hiện bằng `NSRunningApplication` bundle id `dev.ccm.monitor`). 4.2.x Tauri có `core-instance` (SPEC-10 WP-10.1).
+- Lớp tương thích Tauri 4.0 / 4.1 trên mac (cùng tinh thần X10 Windows): plugin `tauri-plugin-single-instance 2.5.5` trên mac dùng Unix socket `/tmp/<identifier đổi . và - thành _>_si.sock`, tức `/tmp/dev_ccm_monitor_si.sock`; bản mở sau `connect`, ghi `cwd\0\0arg1\0arg2...` rồi `exit(0)`; nếu `connect` lỗi `NotFound` / `ConnectionRefused` thì tự xoá file và nhận làm chủ (source plugin `src/platform_impl/macos.rs:31-61`, `:63-74`, `:80-97` trong cache cargo). Native (Preview và 5.x) **cũng nghe** socket này, nhận args và chuyển vào cùng đường `Peer::link` / `show`; nhờ vậy 4.0 / 4.1 mở sau native thì chuyển link rồi thoát, không bind lại cổng 4317.
+- Siết socket `/tmp` (Y11, R2A-22; socket này không có token như plugin gốc): tạo socket với `umask` cho quyền `0600`; mỗi kết nối kiểm `getpeereid` cùng uid với app, khác uid thì đóng ngay; chỉ nhận đối số là URL `agent-monitor://` qua được `links::parse` hoặc `--hidden`, mọi đối số khác (và `cwd`) bỏ; gói > 8 KiB bỏ; đi qua `LinkRate` (max 10 / phút) như link thường. Lọc nằm trong `core-instance::compat` (Rust, dùng chung với bộ lọc `WM_COPYDATA` của SPEC-05 mục 4.4), test L0 `compat_socket_rejects_other_uid`, `compat_args_filter`. Giữ tới P12 (SPEC-10 mục 6.1). Chiều ngược (4.0 / 4.1 đang chạy): native thấy socket sống nhưng không có `instance.json` thì theo dòng "Bản đang chạy là Tauri 4.0 / 4.1" của SPEC-10 mục 3.2 (báo đóng bản cũ, không kill; phát hiện bằng `NSRunningApplication` bundle id `dev.ccm.monitor`). 4.2.x Tauri có `core-instance` (SPEC-10 WP-10.1).
 - E2E: cờ duy nhất `ORRERY_E2E_NO_SINGLE=1` theo điều kiện SPEC-10 mục 3.3 (cấu hình QA + data dir tạm + keyring service khác `Orrery`); vẫn lấy `flock` trên data dir tạm, không nghe socket tương thích.
-- Test: L0 `core-instance` (SPEC-10 WP-10.1); ma trận chéo {4.1, 4.2, Preview, 5.0} x thứ tự mở x kiểu mở (icon, link, login item) trên VM macOS (SPEC-09, SPEC-10).
+- Test: L0 `core-instance` (SPEC-10 WP-10.1); ma trận chéo theo SPEC-10 WP-10.1 (G3: {4.0.11, 4.1.0, 4.2.N, Preview}; 5.0 vào từ G5, R2B-13) x thứ tự mở x kiểu mở (icon, link, login item) trên VM macOS.
 
 ### 3.3 Shutdown
 
@@ -325,16 +336,18 @@ Nguồn "file chưa lưu": P3 đến P5 editor nằm trong instance Vue fallback
 - Panic Rust (abort): crash report hệ thống `~/Library/Logs/DiagnosticReports/Orrery-*.ips`; `bug_report` (`apps/shell/src/bug_report.rs`, dời `host-core` theo SPEC-01) thêm lấy file `.ips` mới nhất của bundle id, chỉ phần stack, không env.
 - Crash Swift: MetricKit `MXCrashDiagnostic` giao ở lần chạy sau, Swift ghi tóm tắt qua `log_line("error", "mac", ...)`.
 - Thoát không sạch: giữ cờ `unclean` từ `desk:run-boot` (`lifecycle.rs:319-336`). Log UI: `os.Logger(subsystem: "dev.ccm.monitor")` (Preview: `dev.ccm.monitor.preview`), lỗi quan trọng sang `shell.log` (SPEC-00 mục 7).
-- Prefs khi crash (X15): panic hook Rust gọi `Prefs::flush()` đồng bộ trước abort; Swift cài `NSSetUncaughtExceptionHandler` gọi `core.flushPrefs()` (cố gắng, không đảm bảo với crash do signal). Mất tối đa 1 lô gom 250 ms ở crash Swift do signal; test kill -9 ở SPEC-02 WP-02.5.
+- Prefs khi crash (X15, Y12): panic hook Rust flush prefs bằng `try_lock` có deadline 200 ms (thread panic có thể đang giữ khoá prefs; quá hạn thì ghi snapshot cuối, không chờ khoá vô hạn, SPEC-02) rồi abort; test `panic_while_prefs_locked_still_exits`; Swift cài `NSSetUncaughtExceptionHandler` gọi `core.flushPrefs()` (cố gắng, không đảm bảo với crash do signal). Mất tối đa 1 lô gom 250 ms ở crash Swift do signal; test kill -9 ở SPEC-02 WP-02.5.
 Không gửi crash ra mạng (local-only, CLAUDE.md).
 
 ### 3.5 Crash và gắn lại PTY (X1)
 
 - Sự thật về code: `orrery-core` thoát khi stdin EOF (`apps/core/crates/core-pty/src/server.rs:47-64`, `:98`). App mac là cha của `orrery-core`; app crash thì pipe stdin đóng, `orrery-core` thoát, mọi pane và agent chết. Câu cũ "PTY sống qua crash UI" bỏ.
-- Chốt X1: `orrery-core` có chế độ giữ session `CCM_PTY_GRACE` (mặc định 10 phút **[chờ chủ nhân]**); host mới gắn lại bằng token + cổng WS trong mục `pty` của `instance.json` (`0600`); hết hạn không ai gắn thì thoát như cũ. Phần lõi thuộc SPEC-01 / SPEC-03, spike S8 ở P0 chạy cả mac.
-- Mac: khi app chết, `orrery-core` được launchd nhận làm con (reparent), vẫn sống trong thời gian grace. Lần mở sau: `flock` đã được kernel nhả nên `instanceAcquire` thành chủ; `corePrepare` thấy mục `pty` hợp lệ + pid `orrery-core` còn sống thì gắn lại, SwiftTerm nhận replay (ring 256 KB) theo luật reattach của SPEC-03 mục 1.3. Không tự mở lại app.
+- Chốt X1: `orrery-core` có chế độ giữ session `CCM_PTY_GRACE` (mặc định 10 phút **[chờ chủ nhân, câu `grace`]**); host mới gắn lại bằng token + cổng WS trong **`<data>/pty-session.json`** (Y2: do `orrery-core` ghi, `0600`, ghi nguyên tử, chỉ nó ghi / xoá; `instance.json` của `core-instance` không chứa mục PTY); hết hạn không ai gắn thì thoát như cũ và chỉ xoá `pty-session.json`. Phần lõi thuộc SPEC-01 / SPEC-03, spike S8 ở P0 chạy cả mac.
+- Mac: khi app chết, `orrery-core` được launchd nhận làm con (reparent), vẫn sống trong thời gian grace. Lần mở sau: `flock` đã được kernel nhả nên `instanceAcquire` thành chủ; `corePrepare` thấy `pty-session.json` còn hạn, `proto` khớp + pid `orrery-core` còn sống thì gắn lại, SwiftTerm nhận replay (ring 256 KB) theo luật reattach của SPEC-03 mục 1.3. Không tự mở lại app.
+- Gắn chéo kênh **[chờ chủ nhân, câu `crossAttach`]**, mặc định cho gắn khi `proto` khớp; lệch thì hỏi rồi `stop` session cũ, khôi phục theo `restoreMode` + `--resume` (SPEC-10 mục 3.2).
+- Force Quit (Cmd+Option+Esc, `kill -9`) hoặc tắt máy khi app đang mở **[chờ chủ nhân, câu `forceQuit`]**, mặc định coi như crash: app không kịp gửi `stop`, `orrery-core` vào `detached`. Nếu chủ nhân chọn "đóng mọi pane ngay": `NSWorkspace.willPowerOffNotification` gọi `pty.stop()` trước khi máy tắt; Force Quit không bắt được, ghi giới hạn.
 - Không giữ được: serve nhúng, remote (điện thoại), MCP, bot Telegram chết cùng process; mở lại thì chạy lại.
-- Test: E2E `shell-crash-recover` (SPEC-09, `app {op:"crash", where:"ui"|"host-thread"|"ffi"}`, R1B-15): mở lại ngay, prefs có op cuối, file `.ips` mới nhất có trong bug report, pane gắn lại đúng nội dung.
+- Test: E2E `shell-crash-recover` (SPEC-09, `app {op:"crash", where:"ui"|"host-thread"|"ffi"}`, R1B-15): mở lại ngay, prefs có op cuối, file `.ips` mới nhất có trong bug report, pane gắn lại đúng nội dung; chạy được cả khi `ORRERY_E2E_NO_SINGLE=1` vì `pty-session.json` vẫn ghi trong sandbox (SPEC-10 mục 3.3).
 
 ## 4. Cửa sổ và scene
 
@@ -394,7 +407,7 @@ Chọn **`NSStatusItem`**, không `MenuBarExtra`: cần trái bấm mở cửa s
 
 - Icon: mac hôm nay dùng PNG variant `Mid` cố định (`apps/shell/src/tray_theme.rs:32-35`). Native: `Idle`, `Running` là template image (hệ thống tự đổi sáng / tối); `Needs`, `Error` dùng ảnh màu để thấy được khi không nhìn kỹ, kèm tiêu đề số (status không chỉ bằng màu). Ảnh vector PDF trong `App/Resources/StatusIcons/`.
 - Click dòng chờ: `tray_waiting::open` (focus pane đúng, hỏi workspace max 1,5 s, `tray_waiting.rs:15`, `:122`).
-- Cập nhật: Rust `HostUi::tray_refresh()` → Swift đọc `tray_state()` (1 DTO; hàm kéo này phải có trong trait `HostUi` của SPEC-01 mục 4.1, nguồn duy nhất, R1A-31) → dựng lại `NSMenu`. Khi menu đang mở thì hoãn tới `menuDidClose`.
+- Cập nhật: Rust `HostUi::tray_refresh()` (chỉ báo "đã đổi") → Swift gọi `tray_state()` (1 DTO) → dựng lại `NSMenu`. `tray_state()` là hàm của `HostCore` theo SPEC-01 mục 4.1 (nguồn duy nhất), Swift gọi qua `host_core::facade::tray_state` (bảng façade mục 2.1), không phải phương thức của trait `HostUi` (R2A-10, sửa câu R1A-31 cũ). Khi menu đang mở thì hoãn tới `menuDidClose`.
 - Popup toast từ status item: hiện tại không có (F6). Không làm ở P3. Nếu sau này cần thì dùng `NSPopover` neo vào `statusItem.button` và ghi thành đổi hành vi.
 
 ### 5.3 Dock: badge và nảy
@@ -423,7 +436,7 @@ Logic thuần (`Attention`, `should_flash`, `label`) đã là Rust thuần, dờ
 ### 5.5 Login item
 
 - Hôm nay: `tauri_plugin_autostart` kiểu `LaunchAgent` với arg `--hidden` (`apps/shell/src/main.rs:188`); tắt ở debug (`tray.rs:20-22`).
-- Native: **giữ LaunchAgent plist** (cùng cơ chế bản Tauri), không dùng `SMAppService.mainApp`. Lý do: SPEC-10 mục 3.5 chốt **một** mục login duy nhất cho mọi kênh, trỏ app của kênh đang bật; `SMAppService.mainApp` gắn theo bundle id nên Preview (`dev.ccm.monitor.preview`) và bản chính sẽ thành 2 mục, và một app không gỡ được mục của app kia; `SMAppService` cũng không truyền được `--hidden`. Plist một tên cố định (tên file plist của plugin hiện tại chưa kiểm; WP-06.9 đọc source `tauri-plugin-autostart` / `auto-launch` để dùng lại đúng tên, nhờ vậy cài đè không sinh mục thứ 2), `ProgramArguments = [<đường dẫn app của kênh>/Contents/MacOS/<exe>, --hidden]`. Settings hiện "Đang trỏ tới Orrery Preview" khi plist trỏ kênh kia. macOS 13+ hiện thông báo "Background item added" khi ghi plist (giống hôm nay).
+- Native: **giữ LaunchAgent plist** (cùng cơ chế bản Tauri), không dùng `SMAppService.mainApp`. Lý do: SPEC-10 mục 3.5 chốt **một** mục login duy nhất cho mọi kênh, trỏ app của kênh đang bật; `SMAppService.mainApp` gắn theo bundle id nên Preview (`dev.ccm.monitor.preview`) và bản chính sẽ thành 2 mục, và một app không gỡ được mục của app kia; `SMAppService` cũng không truyền được `--hidden`. Plist một tên cố định (tên file plist của plugin hiện tại chưa kiểm; WP-06.9 đọc source `tauri-plugin-autostart` / `auto-launch` để dùng lại đúng tên, nhờ vậy cài đè không sinh mục thứ 2), `ProgramArguments = [<đường dẫn app của kênh>/Contents/MacOS/<exe>, --hidden]`. Settings hiện "Đang trỏ tới Orrery Preview" khi plist trỏ kênh kia (**[chờ chủ nhân, câu `loginItem`]**, mặc định: bật ở Preview thì mục trỏ sang Preview, cài 5.0 thì trỏ lại bản chính, SPEC-10 mục 3.5). macOS 13+ hiện thông báo "Background item added" khi ghi plist (giống hôm nay). Logic đọc / ghi plist ở `host-core::autostart` (Rust, SPEC-10 mục 3.5), Swift gọi qua façade.
 - `HostUi::login_item(set)` trả `None` ở Debug giống hôm nay.
 
 ### 5.6 Deep link
@@ -468,7 +481,7 @@ struct RootView: View {
 
 - `Route` là enum `Hashable, Sendable` (7 view: monitor, workspace, usage, history, extensions, devices, disk; cộng `settings(page:)`); `Router` là `@MainActor @Observable` giữ `route` và tập `native`.
 - `Router.native` đọc từ Rust (`route_table()`), danh sách route đã port; mỗi WP port bật 1 khoá. Webview fallback (`WebFallbackView`) là `NSViewRepresentable` bọc **instance Vue fallback duy nhất** (X5, SPEC-07 mục 4.1): không bao giờ có 2 `WKWebView` chạy app Vue cùng lúc; đổi route web thì đổi view bên trong instance qua bridge, không tạo webview mới.
-- Cấu hình màn từng phase theo bảng SPEC-07 mục 4.8: P3 toàn bộ là webview `embed=app` (kể cả rail, chrome web); P4 dựng `ShellFrame` native cùng Monitor, workspace ở `embed=view&view=workspace&chrome=none` trong cùng instance (X6); từ P5 instance đó chỉ vẽ các vùng pane / view / dialog chưa port.
+- Cấu hình màn từng phase theo bảng SPEC-07 mục 4.8: P3 toàn bộ là webview `embed=app` (kể cả rail, chrome web); P4 dựng `ShellFrame` native cùng Monitor, cùng instance chạy `embed=app&chrome=none` (vẫn `App.vue` đầy đủ, chạy mọi dịch vụ nền chưa native, workspace web luôn mount khi đổi route; Y3, Y4); từ P5, khi mọi dịch vụ nhóm A + B của SPEC-01 mục 13 đã native, instance chuyển `embed=root` và chỉ vẽ các vùng pane / view / dialog chưa port (mask theo hợp rect, SPEC-07 S5.13).
 - Pane trong workspace cũng theo strangler: `PaneHost` chọn native view hay vùng của instance fallback theo loại pane (terminal native từ P5). Browser pane và widget (`widgets.html`) là webview riêng, không chạy app Vue (SPEC-07 W12).
 - Không dùng `NavigationStack` cho view chính (desktop, không có push/pop). Dialog / sheet dùng `item:` binding với enum `Identifiable` (quy ước iOS).
 
@@ -567,21 +580,7 @@ Kết quả: bảng so + đề xuất; chủ nhân chọn (mua license A hoặc 
 
 ### 7.5 Ngân sách RAM / CPU UI mac (C15)
 
-Định nghĩa đo duy nhất ở SPEC-09 mục 6.1 (X7), mục này chỉ chia ngân sách: **A** = `phys_footprint` của process app (Rust host + Swift UI chung process); **B** = tổng footprint mọi process WebContent / Networking do app tạo, đo riêng khi có webview đang mở; không tính `orrery-core` và CLI agent. Kịch bản: 8 giờ, 6 pane terminal, cửa sổ ẩn. Ngưỡng **[chờ chủ nhân]**: đề xuất A ≤ 350 MB (host ~100 + UI ≤ 250). `phys_footprint` (mac) và private bytes (Windows) khác bản chất (bộ nhớ nén, file-backed): báo cáo ghi rõ, G5 thêm 1 phép đo tham chiếu `vmmap --summary` (R1B-29).
-
-| Phần (số A) | Ngân sách | Ghi chú |
-|---|---|---|
-| Rust host trong process (host-core, serve, remote, MCP, pump monitor, core-vm) | 100 MB | Windows hôm nay `Orrery.exe` 109 MB (R0 mục 8); thay bằng số đo "host nhàn" thật ở G1 |
-| Swift + AppKit + SwiftUI khung, font, theme | 50 MB | |
-| 6 pane terminal (SwiftTerm + `Term` headless) | 6 × 20 MiB = 120 MB khi đầy scrollback (X7) | giảm scrollback headless theo SPEC-03 mục 4.6 để đạt 20 MiB / pane |
-| Feature view đang sống, cache ảnh | 50 MB | |
-| Dự phòng | 30 MB | |
-| **Tổng A** | **350 MB** (phần UI không tính host: 250 MB, C15) | |
-
-| Số B (khi mở) | Ngân sách |
-|---|---|
-| 1 instance Vue fallback | ≤ 150 MB (S5.10) |
-| Browser pane, mỗi tab đang hiện | ghi số, không chặn cổng |
+Định nghĩa đo (A, A1, B) **và bảng chia ngân sách theo nhóm** đều ở SPEC-09 mục 6.1, 6.6, nguồn duy nhất (X7, R2A-17); mục này không giữ bảng chia riêng. Tóm tắt phần mac: **A** = `phys_footprint` của process app (Rust host + Swift UI chung process); **B** = tổng footprint mọi process WebContent / Networking do app tạo, đo riêng khi có webview đang mở (1 instance fallback ≤ 150 MB theo SPEC-07 S5.10); không tính `orrery-core` và CLI agent. Ngưỡng **[chờ chủ nhân, câu `ram`]**: đề xuất A ≤ 350 MB và A1 (phần UI) ≤ 250 MB. Ràng buộc kỹ thuật riêng mac: terminal ≤ 20 MiB / pane khi đầy scrollback (X7, SPEC-03 mục 4.6), cộng vào bảng SPEC-09 6.6. Số "host nhàn": đo P0 trên 4.1.x, đo lại G1 trên 4.2. `phys_footprint` (mac) và private bytes (Windows) khác bản chất (bộ nhớ nén, file-backed): báo cáo ghi rõ, G5 thêm 1 phép đo tham chiếu `vmmap --summary` (R1B-29). Soak G5 / G12 chạy 2 lượt theo SPEC-09 (Y9): cấu hình `QA` (bridge) chấm độ trễ gõ, nội dung pane, A1; bản release đã ký chấm A.
 
 CPU khi ẩn < 1% một nhân: 0 display link, frame VM 1 / giây, status item ≤ 1 / giây, không timer Swift.
 
@@ -593,8 +592,8 @@ SPEC-09 mục 4 là nguồn duy nhất cho giao thức, lệnh, mã lỗi, test 
 
 - Chỉ biên dịch trong cấu hình `QA` và `Debug` (cờ `ORRERY_E2E`; SPEC-09 gọi là cấu hình E2E, cùng nghĩa), bật khi có `ORRERY_E2E_PORT` + `ORRERY_E2E_TOKEN` (SPEC-00 mục 8). Truyền tải: WebSocket `ws://127.0.0.1:<port>/e2e`, subprotocol `orrery.e2e.<token>`, mỗi frame text 1 JSON `{id, cmd, args}`, type ở crate `e2e-proto`.
 - Server: crate Rust dùng chung `apps/core/crates/e2e-host` (cargo feature `e2e`, **không** nằm trong `host-core`, không viết lại bằng `Network.framework`): bind loopback, kiểm token, sandbox, một client. Swift chỉ là adapter `Sources/E2EBridge/`: cài protocol `E2eUiCallback` (FFI) để thao tác UI trên `@MainActor`. `ffi-swift` chỉ export cầu `e2e-host` khi feature `e2e`; `compile_error!` nếu `e2e` bật cùng `ORRERY_CHANNEL` preview / stable; `check-no-bridge.mjs` quét `orrery.e2e` trong bundle release.
-- Không lấy focus của chủ nhân (X16): cấu hình QA không gọi `NSApp.activate`; `key {os:true}` (CGEvent thật) chỉ khi runner có `--os-input` trong phiên riêng **[chờ chủ nhân]**.
-- Thay CDP giả hiện tại (`apps/shell/src/e2e_cdp.rs`, khởi động ở `apps/shell/src/main.rs:226`). Runner Node chung `apps/e2e-native` thay `apps/shell/e2e/*.cjs` (131 file).
+- Không lấy focus của chủ nhân (X16): cấu hình QA không gọi `NSApp.activate`; `key {os:true}` (CGEvent thật) chỉ khi runner có `--os-input` trong phiên riêng **[chờ chủ nhân, câu `osinput`]**.
+- CDP giả hiện tại (`apps/shell/src/e2e_cdp.rs`, khởi động ở `apps/shell/src/main.rs:226`) **dời** sang app native cho G3 (chạy lại bộ CDP cũ trên WKWebView embed, WP-06.14), rồi bỏ khi bộ E2E bridge thay hết (R2A-26). Runner Node chung `apps/e2e-native` thay `apps/shell/e2e/*.cjs` (131 file).
 
 Cách cài các lệnh chung trên mac:
 
@@ -650,13 +649,13 @@ Bí mật (`APPLE_TEAM_ID`, profile notarytool, khoá EdDSA) chỉ ở Keychain 
 ### 9.3 Hardened runtime, sandbox
 
 - **Không sandbox**: app spawn `orrery-core` (PTY, shell của user), chạy `adb`, `git`, đọc / ghi file dự án tuỳ ý, đọc `~/.claude`, `~/.codex`, ghi `~/Library/Application Support/ccm`, mở cổng loopback và LAN. Sandbox chặn gần hết. Hôm nay bản Tauri cũng không sandbox (không có entitlements, `tauri.release.json:34-41`).
-- **Hardened runtime bật** (bắt buộc để notarize). Entitlements đề xuất: không cần `allow-jit`, `allow-unsigned-executable-memory` (Rust, Swift không JIT; WKWebView chạy JIT trong process WebContent riêng). Không cần `disable-library-validation` vì mọi binary ký cùng team. Kiểm ở WP-06.15: PTY, adb, `keyring`, mDNS (`NSBonjourServices`), mở cổng LAN vẫn chạy dưới hardened runtime.
+- **Hardened runtime bật** (bắt buộc để notarize). Entitlements đề xuất: không cần `allow-jit`, `allow-unsigned-executable-memory` (Rust, Swift không JIT; WKWebView chạy JIT trong process WebContent riêng). Không cần `disable-library-validation` vì mọi binary ký cùng team. Kiểm ở SPEC-10 WP-10.7: PTY, adb, `keyring`, mDNS (`NSBonjourServices`), mở cổng LAN vẫn chạy dưới hardened runtime.
 - Sparkle không sandbox thì không cần XPC installer tuỳ biến (tài liệu Sparkle Sandboxing chỉ yêu cầu cho app sandbox).
 
 ### 9.4 Sparkle 2, 2 kênh
 
 - Bản chính: tên Orrery, feed `feed-stable/appcast-<arch>.xml` trên GitHub Releases, kiểm tự động mỗi 24 giờ (user tắt được ở Settings, Update). Preview: tên Orrery Preview, feed `feed-preview/appcast-preview-<arch>.xml`, mỗi 6 giờ (SPEC-10 mục 5.4).
-- Bundle id `dev.ccm.monitor` (bản chính, C13) và `dev.ccm.monitor.preview` (Preview, **[chờ chủ nhân]**); **2 cặp khoá EdDSA** riêng theo kênh (`SUPublicEDKey`, SPEC-10 mục 5.3), lộ khoá Preview không ảnh hưởng bản chính. Preview không tự lên bản chính bằng Sparkle (khác bundle id); đường chuyển theo SPEC-10 mục 5.7.
+- Bundle id `dev.ccm.monitor` (bản chính, C13) và `dev.ccm.monitor.preview` (Preview, **[chờ chủ nhân, câu `bundle`]**); **2 cặp khoá EdDSA** riêng theo kênh (`SUPublicEDKey`, SPEC-10 mục 5.3), lộ khoá Preview không ảnh hưởng bản chính. Preview không tự lên bản chính bằng Sparkle (khác bundle id); đường chuyển theo SPEC-10 mục 5.7.
 - Dùng 2 feed riêng thay channel trong 1 feed (Sparkle 2 có channel, release 2.0.0) vì 2 app khác tên, khác file dmg; feed riêng dễ đọc và không lỡ đẩy Preview cho bản chính.
 - Đồng bộ với UI hiện có (`update.*` trong shim, `update_host.rs`): `ui-api::update` giữ API; trên mac native, `check`, `download`, `install` chuyển sang `SPUUpdater` qua `MacUi` (Sparkle có UI riêng; đề xuất dùng `SPUStandardUserDriver` mặc định ở P3, tự vẽ UI Mist sau P10 nếu chủ nhân muốn).
 - Thay bản chính bằng native ở G5: user 4.x lên 5.0 qua updater cũ và điểm dừng 4.2 (SPEC-10 mục 5.6); Sparkle chỉ nhận từ 5.0 trở đi.
@@ -667,14 +666,14 @@ Bí mật (`APPLE_TEAM_ID`, profile notarytool, khoá EdDSA) chỉ ở Keychain 
 
 | WP | Mục tiêu | File chạm | Bước | Test | Xong khi | Phụ thuộc | Cỡ |
 |---|---|---|---|---|---|---|---|
-| 06.S6 | Spike UniFFI stream | `spikes/native/s6-uniffi-mac/*` | mục 7.2 | Instruments + log | đạt 7 mục, ghi REPORT | 02.7 (khung `core-vm` có thể giả) | M |
-| 06.S7 | Spike editor | `spikes/native/s7-editor-mac/*` | mục 7.3, đọc điều khoản license A | đo + QA tay IME | bảng so, chủ nhân chọn | 03.S3 | L |
+| 06.S6 | Spike UniFFI stream | `spikes/native/s6-uniffi-mac/*` | mục 7.2; `core-vm` giả viết trong thư mục spike (tự đủ, X8, R2A-23) | Instruments + log | đạt 7 mục, ghi REPORT | không | M |
+| 06.S7 | Spike editor | `spikes/native/s7-editor-mac/*` | mục 7.3, đọc điều khoản license A; ô nhập IME tự dựng trong spike (không chờ 03.S3, R2A-23) | đo + QA tay IME | bảng so, chủ nhân chọn | không | L |
 | 06.S5 | Spike WKWebView mac | `spikes/native/s5-webview-mac/*` | mục 7.4 | đo | đạt 5 mục | không | S |
 | 06.S2 | (thuộc SPEC-03 WP-03.S2) | | thêm mục 7.1 dòng 7 đến 9 | | | 06.0 | |
-| 06.0 | Toolchain | `apps/mac/{project.yml,Package.swift}`, `scripts/mac-core.mjs`, `ffi-swift/uniffi.toml`, `.gitignore` | XcodeGen, package rỗng theo cây 1.2, script build Rust + cache + xcfilelist | script chạy 2 lần liên tiếp, lần 2 < 300 ms | app rỗng mở được (chủ nhân build) | 02 khung `ffi-swift` | M |
+| 06.0 | Toolchain | `apps/mac/{project.yml,Package.swift}`, `scripts/mac-core.mjs`, `ffi-swift/uniffi.toml`, `.gitignore` | XcodeGen, package rỗng theo cây 1.2, script build Rust + cache + xcfilelist | script chạy 2 lần liên tiếp, lần 2 < 300 ms | app rỗng mở được (chủ nhân build) | SPEC-02 WP-02.0f (Y6: khung làm sớm ở P2, gồm khung `ffi-swift` + `host-core::facade` tối thiểu: boot, frame stream rỗng, `web_boot`) | M |
 | 06.1 | AppKit lifecycle + cửa sổ | `App/*`, `AppShell/Windows/*`, `AppShell/Lifecycle/*` | M1 spike menu không bị SwiftUI ghi đè; main, compact, Settings; bounds qua FFI; ẩn khi đóng; reopen | XCTest đổi toạ độ bounds (Rust test chính) | mục 4 đạt; E2E `window-restore` bản native | 06.0, 01.2 | M |
-| 06.2 | Bridge lõi | `OrreryBridge/{CoreHost,MacUi,MacEffects,ErrorMap,Log}.swift` | `corePrepare`, `attach`, `HostUiCallback` đủ phương thức SPEC-01 4.1 (confirm, pick, save_as, notify, badge, clipboard, open, reveal, resource, quit, `tray_state`); `UiEffectsCallback` (focus cửa sổ, reveal pane, mở dialog native; không logic workspace, X4); mọi lời gọi đi qua `host_core::facade` (X2) | XCTest gọi từ thread nền; assert main thread; `no_secret.rs` với allowlist `WebBootDto` | mọi phương thức có cài đặt, T4 assert | 06.0, 01.x | M |
-| 06.3 | Frame + store | `OrreryBridge/FrameBridge.swift`, `FeatureMonitor/Model/*` | mục 2.2, 2.3; resync khi lệch rev | XCTest frame giả | số đo S6 lặp lại trên `core-vm` thật đạt | 06.2, 02.16 | M |
+| 06.2 | Bridge lõi | `OrreryBridge/{CoreHost,MacUi,MacEffects,ErrorMap,Log}.swift` | `corePrepare`, `attach`, `HostUiCallback` đủ phương thức SPEC-01 4.1 (confirm, pick, save_as, notify, badge, clipboard, open, reveal, resource, quit, `tray_refresh`; `tray_state` là hàm façade, không thuộc callback); `UiEffectsCallback` (focus cửa sổ, reveal pane, mở dialog native; không logic workspace, X4); mọi lời gọi đi qua `host_core::facade` (X2) | XCTest gọi từ thread nền; assert main thread; `no_secret.rs` với allowlist `WebBootDto` | mọi phương thức có cài đặt, T4 assert | 06.0, 01.x | M |
+| 06.3 | Frame + store | `OrreryBridge/FrameBridge.swift`, `FeatureMonitor/Model/*` | mục 2.2, 2.3; resync khi lệch rev | XCTest frame giả | số đo S6 lặp lại trên `core-vm` thật đạt (slice terminals + header; slice dẫn xuất khác thêm khi WP-02.16 xong, không chặn P3) | 06.2, SPEC-02 WP-02.0f (Y6), 02.7 (`core-vm` frame + pump) | M |
 | 06.4 | ApiGateway | `OrreryBridge/ApiGateway*.swift` | actor theo domain, gom request, map lỗi | XCTest | domain P3 đến P5 dùng được | 06.2, 02 (domain typed) | S |
 | 06.5 | Single instance + link | `AppShell/Links/*`, `AppShell/Lifecycle/Instance.swift` (gọi `core-instance` qua façade), lớp tương thích socket plugin | mục 3.2, 5.6 | E2E link khi chạy / chưa chạy; Preview vs chính; 4.1 mở sau native thì chuyển link rồi thoát; ma trận SPEC-10 | không 2 instance; link không mất | 06.1, SPEC-10 WP-10.1 | M |
 | 06.6 | Shutdown + crash | `AppShell/Lifecycle/{Quit,Crash}.swift` | mục 3.3 đến 3.5; nguồn file chưa lưu qua instance fallback (P3); flush prefs; gắn lại PTY sau crash (S8) | E2E `CCM_E2E_*` trả lời dialog; E2E `shell-crash-recover` | thoát sạch, hỏi đúng như Tauri; crash rồi mở lại gắn đủ pane | 06.2, SPEC-07 bridge, S8 | M |
@@ -685,12 +684,12 @@ Bí mật (`APPLE_TEAM_ID`, profile notarytool, khoá EdDSA) chỉ ở Keychain 
 | 06.11 | Theme, font, i18n, zoom | `OrreryUI/{Theme,Fonts,L10n}/*` | `ThemeStore`, `L10n` cache bảng, `uiScale`, đăng ký font | snapshot mọi id theme SPEC-04 | đổi theme < 100 ms, đổi locale dựng lại menu | 04.x | M |
 | 06.12 | Kit + list AppKit | `OrreryUI/Kit/*`, `OrreryUI/Lists/*` | widget mục 6.2; đo ngưỡng 2 000 hàng | snapshot + XCTest | Kit đủ cho P4 | 06.11 | L |
 | 06.13 | Focus, phím, a11y | `OrreryUI/Focus/*`, `AppShell/Menu/KeyMonitor.swift` | mục 6.3, 6.4 | `performAccessibilityAudit`; QA VoiceOver | Tab chạy khi tắt Full Keyboard Access (hoặc ghi giới hạn) | 06.12 | M |
-| 06.14 | Router strangler + webview embed | `Router/*`, `WebHost/*` | mục 6.1; 1 instance Vue fallback; nối SPEC-07 | E2E smoke qua fallback; bộ CDP cũ chạy lại trên WKWebView embed (CDP giả dời từ `e2e_cdp.rs`), số pass ≥ mốc 4.1 (X13) | G3: đủ tính năng qua fallback | 06.1, SPEC-07 | M |
-| 06.15 | Đóng gói + Sparkle | `scripts/dist-native.mjs` (nhánh mac), `App/Orrery.entitlements`, `AppShell/Update/*` | mục 9, theo hợp đồng SPEC-10 mục 5.3, 5.4; test vault sau khi đổi chữ ký (cần bản sửa `vault.rs` của 4.2.0, X12) | cài dmg trên máy sạch; update Preview cũ lên mới; 4.1 ad-hoc tạo mục Keychain rồi 5.0 Developer ID và Preview đọc, bấm cả Deny lẫn Always Allow, `data-snapshot` kiểm mọi `o1:` còn giải được | notarize đạt, `spctl` pass, update chạy | 06.0, Q1, SPEC-10 WP-10.7, 10.8 | M |
-| 06.16 | E2E adapter mac | `Sources/E2EBridge/*` (adapter), cầu FFI tới crate `e2e-host` | mục 8.1; server là `e2e-host` dùng chung, không viết server Swift | chạy bộ smoke chung | smoke xanh 2 nền tảng | 06.14, SPEC-09 WP (`e2e-proto`, `e2e-host`) | M |
-| 06.17 | Đo C15 lần đầu | script soak (SPEC-09) | mục 7.5, đo A và B theo SPEC-09 mục 6.1 | 8 giờ, sampler ngoài | số RAM / CPU vào PROGRESS | 06.14 | S |
+| 06.14 | Router strangler + webview embed | `Router/*`, `WebHost/*` | mục 6.1; 1 instance Vue fallback; nối SPEC-07 | E2E smoke qua fallback (P3 `embed=app`, P4 `embed=app&chrome=none`); bộ CDP cũ chạy lại trên WKWebView embed (CDP giả dời từ `e2e_cdp.rs`), chấm **theo tập** (R2B-08): mọi script `pass` ở mốc 4.1 và có `applies_embed=yes` trong CSV của WP-09.0 phải pass (X13) | G3: đủ tính năng qua fallback | 06.1, SPEC-07 | M |
+| 06.15 | Đóng gói + Sparkle | | **Xem SPEC-10 WP-10.7, 10.8** (chủ WP, Y11, R2A-11); mục 9 của spec này là phần mac khớp hợp đồng SPEC-10; test vault sau đổi chữ ký thuộc SPEC-01 WP-01.V + SPEC-10 mục 4.3 | | | | |
+| 06.16 | E2E adapter mac | | **Xem SPEC-09 WP-09.5** (chủ WP); mục 8.1 của spec này là phần cài mac | | | | |
+| 06.17 | Đo C15 lần đầu | | **Xem SPEC-09 WP-09.8** (chủ WP); đo A, A1, B theo SPEC-09 mục 6.1 | | | | |
 
-Thứ tự: 06.S5, 06.S6, 06.S7 (P0, song song với 03.S2) → G0 → 06.0 → 06.1, 06.2 → 06.3, 06.4, 06.5, 06.11 → 06.6 đến 06.10, 06.12 → 06.13, 06.14 → 06.15, 06.16 → 06.17 (G3). Port view P4 đến P11 do SPEC-08 chia, dùng khung này.
+Thứ tự: 06.S5, 06.S6, 06.S7 (P0, song song với 03.S2, mỗi spike tự đủ) → G0 → 06.0 (sau SPEC-02 WP-02.0f ở P2, không chờ trọn G2) → 06.1, 06.2 → 06.3, 06.4, 06.5, 06.11 → 06.6 đến 06.10, 06.12 → 06.13, 06.14 → WP-10.7, 10.8, WP-09.5 → WP-09.8 (G3). Port view P4 đến P11 do SPEC-08 chia, dùng khung này.
 
 ### 10.2 Rủi ro
 
@@ -701,7 +700,7 @@ Thứ tự: 06.S5, 06.S6, 06.S7 (P0, song song với 03.S2) → G0 → 06.0 → 
 | R3 | RAM 6 pane terminal mac (2 model mỗi pane) vượt 20 MiB / pane | TB | đo S2 mục 8; giảm scrollback headless (SPEC-03 mục 4.6); định nghĩa C15 chung SPEC-09 mục 6.1 tách dòng host |
 | R3a | Crash app làm mất PTY, remote, MCP, Telegram | Cao | chế độ giữ session + gắn lại (mục 3.5, X1, S8) |
 | R4 | UniFFI 0.33 async + Swift 6: cảnh báo / race trong mã sinh | TB | M3 cô lập target; S6 mục 7 |
-| R5 | Đổi chữ ký làm mất truy cập Keychain của vault | Cao | sửa `vault.rs` trong 4.2.0 (X12): lỗi đọc không tạo khoá mới; test máy thật ở 06.15 |
+| R5 | Đổi chữ ký làm mất truy cập Keychain của vault | Cao | sửa `vault.rs` trong 4.2.0 (X12): lỗi đọc không tạo khoá mới; test máy thật ở SPEC-10 WP-10.4 |
 | R6 | Preview và bản chính cùng scheme: LaunchServices chọn app để mở link khi chưa bản nào chạy | Thấp | Preview id riêng `dev.ccm.monitor.preview` (F4); `core-instance` chuyển link sang bản đang chạy; bản chính tự đặt handler (mục 5.6) |
 | R7 | `NSStatusItem` đổi hành vi ở macOS 26 / 27 (báo lỗi beta trên diễn đàn Apple) | Thấp | chỉ dùng API cơ bản (button image, title, menu) |
 | R8 | Phím ⌃ trong menu nuốt phím của terminal | TB | quy tắc mục 5.1; Q5 SPEC-04 |
@@ -710,13 +709,16 @@ Thứ tự: 06.S5, 06.S6, 06.S7 (P0, song song với 03.S2) → G0 → 06.0 → 
 
 ### 10.3 Câu hỏi mở
 
-1. **Q1** Chủ nhân đã có tài khoản Apple Developer (Developer ID Application + notarytool) chưa? Không có thì không notarize, Sparkle chạy không đúng chuẩn (F1, R1).
-2. **Q2** S7: chấp nhận mua license thương mại STTextView (25 EUR, cần đọc điều khoản PDF) hay tự viết TextKit 2?
-3. **Q3** **[chờ chủ nhân]** Preview dùng bundle id riêng `dev.ccm.monitor.preview` (spec viết theo đề xuất này, R1A-12), vẫn chung data dir `ccm` và keyring service `Orrery`?
-4. **Q4** **[chờ chủ nhân]** Bật sleep / wake reattach (mục 5.9, đổi hành vi)? Chung câu SPEC-05 Q2.
-5. **Q5** Đã chốt định nghĩa (X7, SPEC-09 mục 6.1): số A gồm host. Ngưỡng **[chờ chủ nhân]**: đề xuất A ≤ 350 MB.
+1. **Q1** **[chờ chủ nhân, câu `apple`]** Chủ nhân đã có tài khoản Apple Developer (Developer ID Application + notarytool) chưa? Không có thì không notarize, Sparkle chạy không đúng chuẩn (F1, R1).
+2. **Q2** **[chờ chủ nhân, câu `editor`]** S7: chấp nhận mua license thương mại STTextView (25 EUR, cần đọc điều khoản PDF) hay tự viết TextKit 2?
+3. **Q3** **[chờ chủ nhân, câu `bundle`]** Preview dùng bundle id riêng `dev.ccm.monitor.preview` (spec viết theo đề xuất này, R1A-12), vẫn chung data dir `ccm` và keyring service `Orrery`?
+4. **Q4** **[chờ chủ nhân, câu `sleep`]** Bật sleep / wake reattach (mục 5.9, đổi hành vi)? Chung câu SPEC-05 Q2.
+5. **Q5** Đã chốt định nghĩa (X7, SPEC-09 mục 6.1): số A gồm host. Ngưỡng **[chờ chủ nhân, câu `ram`]**: đề xuất A ≤ 350 MB, A1 ≤ 250 MB.
 6. **Q6** Đã chốt: feed GitHub Releases (`feed-stable` / `feed-preview`, SPEC-10 mục 5.4).
-8. **Q8** **[chờ chủ nhân]** `CCM_PTY_GRACE` giữ session bao lâu sau crash (X1)? Đề xuất 10 phút.
+8. **Q8** **[chờ chủ nhân, câu `grace`]** `CCM_PTY_GRACE` giữ session bao lâu sau crash (X1)? Đề xuất 10 phút.
+10. **Q10** **[chờ chủ nhân, câu `forceQuit`]** Force Quit / tắt máy coi như crash (giữ session)? Đề xuất có (mục 3.5).
+11. **Q11** **[chờ chủ nhân, câu `crossAttach`]** Gắn chéo kênh trong thời gian giữ session? Đề xuất cho gắn khi `proto` khớp (mục 3.5).
+12. **Q12** **[chờ chủ nhân, câu `loginItem`]** Bật login item ở Preview thì mục chung trỏ sang Preview? Đề xuất có (mục 5.5).
 9. **Q9** Chấp nhận ngoại lệ FFI `WebBootDto` mang app key + bridge token sang Swift (mục 2.1), hay dùng cookie qua `WKHTTPCookieStore`?
 7. **Q7** Ngưỡng chuyển `LazyVStack` sang `NSTableView`: 2 000 hàng (đề xuất), đo ở WP-06.12.
 
@@ -733,3 +735,4 @@ Thứ tự: 06.S5, 06.S6, 06.S7 (P0, song song với 03.S2) → G0 → 06.0 → 
 | Vòng | Ngày | Đã áp |
 |---|---|---|
 | R1 | 09/12/2026 | X1 (mục 3.1, 3.5, R3a, Q8), X2 (mục 2.1, 3.1), X4 (mục 1.2, 2.1, 3.1, WP-06.2), X5, X6 (mục 6.1, 3.3), X7 (mục 7.1, 7.5, Q5), X10 (mục 3.2, WP-06.5), X11 (mục 9.2), X12 (F5, R5, WP-06.15), X13 (mục 8.2, WP-06.14), X15 (mục 3.3, 3.4), X16 (mục 8.1), X17 (F8, mục 1.2), X19 (mục 7.3), X26 (mục 4, 8.2); R1A-10, R1A-11, R1A-12, R1A-14, R1A-16, R1A-17, R1A-26, R1A-30, R1A-31, R1A-32, R1A-33, R1A-34, R1A-35; R1B-01, R1B-03, R1B-06, R1B-12, R1B-15, R1B-16, R1B-26, R1B-29. Thống nhất với SPEC-05 / SPEC-10: `core-instance`, Preview `dev.ccm.monitor.preview` [chờ chủ nhân], feed GitHub Releases, 2 khoá EdDSA, 2 dmg theo arch, `dist-native.mjs`, 1 LaunchAgent plist chung kênh, id debug `dev.ccm.orrery.shell`, server E2E `e2e-host` + adapter `Sources/E2EBridge/` |
+| R2 | 09/12/2026 | Y2 (mục 3.1 bước 6, 3.5: `pty-session.json` do `orrery-core` ghi, `instance.json` không có mục PTY), Y3 + Y4 (mục 3.1 bước 9, 6.1, WP-06.14: P4 `embed=app&chrome=none`, workspace luôn mount, `embed=root` từ P5), Y6 (WP-06.0, 06.3 phụ thuộc SPEC-02 WP-02.0f (khung `ffi-swift` làm sớm ở P2) + 02.7, không chờ 02.16 / trọn G2; thứ tự), Y7 (mục 2.1: `attach` theo chữ ký SPEC-00 mục 5.2, bảng hàm façade đủ cho SPEC-00 A13), Y9 (mục 7.5 soak 2 lượt), Y11 (mục 3.2 siết socket `/tmp`: `0600`, `getpeereid` cùng uid, chỉ nhận URL `agent-monitor://` / `--hidden`, `LinkRate`; mục 5.5 LaunchAgent qua `host-core::autostart`; WP-06.15, 06.16, 06.17 thành tham chiếu WP-10.7 + 10.8, 09.5, 09.8), Y12 (mục 3.4 panic hook `try_lock` 200 ms); R2A-08, R2A-09, R2A-10 (mục 5.2 `tray_state` là hàm `HostCore` qua façade, WP-06.2), R2A-11, R2A-17 (mục 7.5 bỏ bảng chia riêng), R2A-22, R2A-23 (06.S6, 06.S7 tự đủ), R2A-26 (mục 1.3 cấu hình `QA` id `dev.ccm.orrery.shell`; mục 8.1 "dời" CDP giả); R2B-02, R2B-05, R2B-08 (WP-06.14 chấm theo tập), R2B-13 (ma trận G3 không có 5.0). Câu [chờ chủ nhân] trỏ id r3 (`apple`, `editor`, `bundle`, `sleep`, `ram`, `grace`, `forceQuit`, `crossAttach`, `loginItem`, `osinput`) |

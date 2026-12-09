@@ -12,14 +12,16 @@ Bản 1, 09/12/2026. Nguồn: `PLAN-native-ui.md` (mục 6, 7), `DECISIONS.md` (
 | T4 | E2E bridge là 1 giao thức JSON qua WebSocket loopback, 1 crate type `e2e-proto`, 2 adapter (GPUI, SwiftUI), 1 runner Node `apps/e2e-native` (mục 4) | Kịch bản viết 1 lần chạy 2 nền tảng; thay `apps/shell/e2e/*.cjs` |
 | T5 | Bridge chỉ tồn tại trong build có feature `e2e` (Rust) / điều kiện `ORRERY_E2E` (Swift); release không có; kiểm bằng test nhị phân (mục 4.5) | Bridge có `prefs.set`, `seed`, `type`: lộ ra là mất an toàn |
 | T6 | Mọi widget tương tác bắt buộc có test id; build E2E tự kiểm cây không có node tương tác thiếu id | Test id là hợp đồng, không thêm sau |
-| T7 | Ảnh so theo nền tảng với baseline của chính nó; chỉ giai đoạn parity mới so với ảnh baseline web (`docs/qa/baseline`, 68 ảnh) (mục 5) | DirectWrite và CoreText khác nhau (`SPEC-03` mục 5.3) |
+| T7 | Ảnh so theo nền tảng với baseline của chính nó, không so pixel với web (ảnh web `docs/qa/baseline`, 68 ảnh, chỉ để người xem đối chiếu) (mục 5.3, R2B-18) | DirectWrite và CoreText khác nhau (`SPEC-03` mục 5.3) |
 | T8 | Đo C15 bằng 1 script soak, 1 CSV, 1 báo cáo HTML, cùng kịch bản cho Tauri 4.1.x, Windows, macOS (mục 6) | Số so được với nhau |
 | T9 | `npm run qa` đọc bảng map `scripts/qa-native-map.json` (dữ liệu, không code) để chọn crate test, Swift test, nhóm E2E native (mục 9) | Thêm feature thì thêm 1 dòng JSON |
 | T10 | Luật tài nguyên: mọi lệnh test có `-j` / `--jobs` theo `JIN_MAX_THREADS`; soak chạy một mình | Chủ nhân dùng máy song song, max 90% CPU / RAM |
 | T11 | C15 có **một định nghĩa** (mục 6.1): 3 số A / B / C; ngân sách nhóm có dòng host và cộng đúng tổng (mục 6.6) | R1 (X7): 3 spec đo 3 kiểu, cổng G5 không chấm được |
 | T12 | Mốc E2E 4.1 (WP-09.0) có trước G1; G3 chạy lại bộ CDP cũ trên webview embed; bỏ so pixel với web (mục 5.3) | R1 (X13): "xanh" không có mốc; bounds lệch 2 px không đạt được với titlebar hệ thống (C9) |
 | T13 | E2E mặc định dùng event giả qua bridge; phím OS thật (`os:true`) chỉ chạy khi có cờ `--os-input` trong phiên riêng **[chờ chủ nhân: lúc nào được chạy]** | R1 (X16): phím thật chiếm bàn phím và focus của chủ nhân |
-| T14 | `node scripts/qa-remote.mjs` và E2E `mcp-tools-matrix` chạy ở **mọi cổng từ G4** | R1 (X3): remote, MCP, Telegram là dịch vụ always-on, chuyển sang Rust ở P4.0 (SPEC-08a) |
+| T14 | `node scripts/qa-remote.mjs` (viết lại, chạy host thật, 0 test khớp = FAIL), E2E `remote-host-real` và `mcp-tools-matrix` (25 tool) chạy ở **mọi cổng từ G3** | R1 (X3): remote, MCP, Telegram là dịch vụ always-on, chuyển sang Rust ở P4.0 (SPEC-01 mục 13); R2 (Y8, Y10): bản cũ không chạm host, số tool lệch |
+| T15 | Bộ **nhanh** mỗi commit ≤ 10 phút; bộ **đầy đủ** chạy đêm mỗi cổng, 2 đến 3,5 giờ mỗi nền tảng (mục 7.5, 9.3) | R2 (Y15): "toàn bộ < 45 phút" không khớp ~430 kịch bản |
+| T16 | Cột "Kiểm bằng" của SPEC-08a / 08b ghi **tên kịch bản** `e2e/<nhóm>/<tên>`; test id phần tử ghi riêng (mục 4.3) | R2 (Y14): 2 file parity dùng 2 loại mã |
 
 ## 1. Hiện trạng
 
@@ -99,12 +101,12 @@ Thời gian mục tiêu tính trên máy dev của chủ nhân, `-j 4`, build đ
 
 | Lớp | Phạm vi | Công cụ | Vị trí file | Đặt tên | Ai viết | Chạy khi | Mục tiêu |
 |---|---|---|---|---|---|---|---|
-| L0 Rust unit | `host-core`, `ui-api`, `core-vm`, `term-core`, mọi `core-*`; `layer-rules` | `cargo test --locked -j 4` | `apps/core/crates/<c>/src/**` (`#[cfg(test)]`) và `<c>/tests/*.rs` | `fn <đơn_vị>_<tình_huống>_<kỳ_vọng>`; file theo chủ đề (`viewers.rs`, `flow.rs`) | WP của crate đó (SPEC-01, 02, 03) | mỗi lần lưu (qa), mọi cổng | crate đơn: < 20 s; cả `apps/core`: < 4 phút |
+| L0 Rust unit | `host-core`, `ui-api`, `core-vm`, `term-core`, mọi `core-*`; `layer-rules` | `cargo test --locked -j 4` | `apps/core/crates/<c>/src/**` (`#[cfg(test)]`) và `<c>/tests/*.rs` | `fn <đơn_vị>_<tình_huống>_<kỳ_vọng>`; file theo chủ đề (`viewers.rs`, `flow.rs`) | WP của crate đó (SPEC-01, 02, 03) | mỗi lần lưu (qa), mọi cổng | crate đơn: < 20 s; cả `apps/core`: 4 đến 8 phút (sau khi `host-core` nhận `remote/`, 393 test, `core-disk`, golden) |
 | L1 Golden | logic TS đã port (reducer, diff, graph, fuzzy, palette, menu, split, usage, recap, theme, i18n) | vitest (ghi / kiểm) + `cargo test -p core-vm --test golden` | `apps/web/src/golden/*.golden.test.ts`, `apps/core/crates/core-vm/tests/golden/<module>/*.json`, `term-core/tests/fixtures` | `<module>/<case>.json`, case kebab-case mô tả tình huống | WP-02.x, 03.x (cùng người port module) | đổi TS hoặc Rust của module; G2 | `cargo test -p core-vm --test golden` < 15 s |
 | L2 Hợp đồng | `ui-api` khớp type TS; kênh `ccm:*` đủ; ts-rs sạch | `cargo test -p ui-api`, `git diff --exit-code packages/shared/src/gen` | `ui-api/tests/{inventory,contract}.rs`, `ui-api/tests/contract/<channel>.json` | `<channel>.json` (vd `git-status.json`) | WP-02.x theo domain | đổi `ui-api`, `packages/shared`; G1, G2 | < 30 s |
 | L3 View model, view | model Swift, view GPUI, Kit widget | XCTest; `#[gpui::test]` + `TestAppContext` | mac: `apps/mac/Tests/Feature<X>Tests/<Feature>Tests.swift`; win: `apps/win/src/<feature>/tests.rs` hoặc `apps/win/tests/<feature>.rs` | Swift `test<Hành_vi>`; Rust `view_<widget>_<case>` | nửa Win / nửa mac của mỗi WP feature | đổi file app; G3 đến G11 | Win < 60 s, mac < 90 s |
 | L4 Snapshot | từng màn x theme x locale | swift-snapshot-testing (mac); bridge + `ui-compare.py` (Win) | mac: `apps/mac/Tests/OrreryUITests/__Snapshots__/`; win: `apps/win/tests/shots/baseline/` | `<scene>--<theme>--<locale>--<width>.png` (giống `ui-shots`) | nửa nền tảng của WP feature; scene chung do WP-09.7 | cổng feature; đổi widget / token | 1 theme x 1 locale: < 3 phút / nền tảng |
-| L5 E2E | luồng user trên app thật (chế độ sandbox) | bridge + runner Node | `apps/e2e-native/scenarios/<nhóm>/<id>.e2e.mjs` | `<nhóm>-<luồng>.e2e.mjs` (vd `monitor-rail-filter.e2e.mjs`) | WP-09.x (khung) và WP feature (kịch bản nhóm mình) | cổng feature; trước release | mỗi kịch bản < 60 s, nhóm < 10 phút, toàn bộ < 45 phút / nền tảng |
+| L5 E2E | luồng user trên app thật (chế độ sandbox) | bridge + runner Node | `apps/e2e-native/scenarios/<nhóm>/<id>.e2e.mjs` | `<nhóm>-<luồng>.e2e.mjs` (vd `monitor-rail-filter.e2e.mjs`) | WP-09.x (khung) và WP feature (kịch bản nhóm mình) | cổng feature; trước release | mỗi kịch bản 30 đến 45 s gồm mở app, nhóm < 10 phút; toàn bộ (~430 kịch bản) 2 đến 3,5 giờ / nền tảng ở `--jobs 2`, chạy đêm (mục 7.5); bộ nhanh mỗi commit chỉ ~20 kịch bản smoke (mục 9.3) |
 | L6 Hiệu năng | RAM, CPU ẩn, gõ, throughput, mở app, soak | `apps/e2e-native/perf/*.mjs` + sampler OS | `apps/e2e-native/perf/`, kết quả `docs/perf/native/<nhãn>-<os>.csv` | `<kịch-bản>-<os>-<nhãn>` | WP-09.8, 09.9 | G0 (baseline), G3, mỗi cổng, G5, G12 | smoke 5 phút; soak 8 giờ |
 | L7 QA tay | checklist nhóm, dogfood Preview, QA IME / a11y | `jin-qa` + chủ nhân | `.planning/native-ui/qa/<nhóm>.md` | `QA-<NHÓM>-<nn>` | WP feature viết checklist; chủ nhân chạy | cổng feature, hằng ngày với Preview | 30 phút / nhóm |
 
@@ -139,9 +141,10 @@ Giữ nguyên SPEC-02 D1 đến D3: `apps/web/src/golden/*.golden.test.ts` ghi /
 3. `float` mặc định 1e-9; riêng `theme` cho lệch ±1 mỗi kênh hex (SPEC-04 mục 1.6, dòng 157).
 4. Case có trạng thái dùng `steps` (reducer, workspace) và ghi ra state sau từng bước để lệch chỉ ra bước nào.
 5. Chạy song song: `golden.rs` dùng 1 test mỗi module (`#[test] fn golden_<module>`) để báo lỗi tách module.
-6. **Ghi golden bằng spy trên chính test gốc (X14, thay cách "chép input")**: setup `ORRERY_GOLDEN=write` bọc export của module bằng `vi.spyOn`, ghi cặp (input, output) lúc test cũ chạy; không chép tay input từ test. `golden_sources` lưu thêm hash thân hàm `it(...)` gốc, lệch thì báo.
-7. **Mỗi case có `env {tz, now, locale}`**: hàm đọc giờ nhận `now` + offset tiêm vào, không đọc đồng hồ máy. `golden-export.mjs` chạy 2 lần với `TZ=Asia/Ho_Chi_Minh` và `TZ=America/Los_Angeles`; kết quả phải trùng.
-8. **2 tầng so**: `asserted` (trường mà `expect` của test gốc kiểm) bắt buộc khớp, là cổng; `observed` (phần còn lại) chỉ tham khảo, không làm cổng, khớp hoặc ghi `known_diff` có lý do.
+6. **Ghi golden bằng spy trên chính test gốc (X14, thay cách "chép input")**: setup `ORRERY_GOLDEN=write` bọc export của module bằng `vi.spyOn`, ghi cặp (input, output) lúc test cũ chạy; không chép tay input từ test. `golden_sources` lưu thêm hash thân hàm `it(...)` gốc, lệch thì báo; case `source: handwritten` (mục 8a) không có hash.
+7. **Mỗi case có `env {tz, now, locale}`** (R2B-11, Y13): hàm đọc giờ nhận `now` + offset tiêm vào, không đọc đồng hồ máy; mọi case cố định TZ, `now`, locale. Case có `env.tz` được so với chính TZ đó. Chỉ module đánh dấu `tz_free` (không đọc múi giờ) mới chạy 2 lần `TZ=Asia/Ho_Chi_Minh` và `TZ=America/Los_Angeles` và đòi kết quả trùng; module theo ngày (`usage`, `recap`, `away`, break reminder) khai `env.tz` và không đòi trùng giữa 2 TZ.
+8. **2 tầng so**: `asserted` (trường mà `expect` của test gốc kiểm) bắt buộc khớp, là cổng; `observed` (phần còn lại) chỉ tham khảo, không làm cổng, khớp hoặc ghi `known_diff` có lý do. Cơ chế lấy `asserted` bằng proxy trong `expect` chưa chứng minh: WP-02.6 chạy spike 1 ngày trên 3 module (`commitGraph`, `usage`, `sessionSort`) đo tỉ lệ trường asserted bắt đúng; không đạt thì `asserted` khai tay theo từng `it` trong `targets.ts`.
+8a. **Module không có test gốc** (Y13, R2B-11c): vitest viết trước trên code TS (vẫn chạy được), rồi spy như thường; nếu không thể thì case viết tay theo hành vi web, review như code, đánh dấu `source: handwritten` trong JSON. `golden_sources` bỏ qua kiểm file cho case `handwritten` nhưng đếm riêng: báo cáo G2 in số case `handwritten` trên tổng, ratchet không cho tăng khi không có dòng `CHANGES.tsv`.
 9. Bộ case collation tiếng Việt + số cho mọi chỗ sort (`a2 < a10`, `Đ` và `D`, NFC và NFD, hoa thường); crate collation chốt ở WP-02.8 (dẫn chứng chỗ dùng `localeCompare`: `features/monitor/lib/sessionSort.ts:28,32`, `features/rail/lib/projectGroups.ts:38`, `core/lib/fuzzy.ts:118`).
 
 ### 3.2 Phạm vi và cổng
@@ -218,7 +221,8 @@ apps/e2e-native/ (Node)  --WS JSON-->  app (feature e2e)  :  adapter GPUI | adap
 - Crate mới `apps/core/crates/e2e-proto` (thuần, `publish = false`): enum `Cmd`, `Reply`, `NodeInfo`, mã lỗi; sinh `schema.json` dùng cho runner Node và cho Swift (viết tay tương ứng, test so schema).
 - Server WS dùng chung 1 cài đặt Rust trong crate `apps/core/crates/e2e-host` (cargo feature `e2e`, KHÔNG đặt trong `host-core` để bản release không kéo theo; R1A-10, R1B-26): bind loopback, kiểm token, sandbox, một client, `secretMask`. Hai nền tảng chỉ cài adapter UI.
 - Adapter GPUI `apps/win/src/e2e/` (cargo feature `e2e`): registry node, thực thi lệnh trên main thread GPUI.
-- Adapter SwiftUI `apps/mac/Sources/E2EBridge/` (chỉ có trong cấu hình E2E, theo SPEC-06 mục 1.2): duyệt cây accessibility, thực thi trên `@MainActor`, gọi `e2e-host` qua FFI. SPEC-06 06.16 phải khớp (server không viết lại bằng `Network.framework`, không nằm trong `host-core::e2e`).
+- **Tên cấu hình build (R2A-26, Y11, nguồn duy nhất, SPEC-05 / 06 trỏ về đây)**: Windows `cargo build --profile qa --features e2e` (`[profile.qa]` = release + `debug-assertions = off`, có feature `e2e`); macOS cấu hình `QA` (= Release + cờ `ORRERY_E2E`, bundle id `dev.ccm.orrery.shell`). Mọi chỗ ghi "build `e2e`", "cấu hình E2E", "build `qa`" đều là cấu hình `QA` này (hoặc `Debug` + `e2e`); không có cấu hình thứ ba.
+- Adapter SwiftUI `apps/mac/Sources/E2EBridge/` (chỉ có trong cấu hình `QA` và `Debug`, theo SPEC-06 mục 1.2): duyệt cây accessibility, thực thi trên `@MainActor`, gọi `e2e-host` qua FFI. SPEC-06 06.16 phải khớp (server không viết lại bằng `Network.framework`, không nằm trong `host-core::e2e`).
 - `apps/e2e-native/adapters/tauri-cdp.mjs`: cài subset lệnh trên CDP của bản Tauri 4.1.x để chạy kịch bản perf baseline (mục 6.5) và, trong giai đoạn parity, chạy cùng kịch bản trên cả web.
 
 ### 4.2 Giao thức
@@ -249,14 +253,19 @@ Truyền tải: WebSocket `ws://127.0.0.1:<port>/e2e`, subprotocol `orrery.e2e.<
 | `waitFor` | `{cond, timeoutMs}` | `{elapsedMs}` | `cond`: `{id, visible\|hidden\|enabled\|text:"..."\|count:n}` hoặc `{idle:ms}` (không frame mới trong `ms`) hoặc `{metric, op, value}`; thay vòng `sleep` |
 | `metrics` | `{window?:ms}` | `{rssPrivate, cpu, frames:{n,p50,p95,p99,max}, threads, handles}` | `rssPrivate` bytes theo mục 6.2; `cpu` là phần trăm 1 nhân trong khoảng `window` |
 | `prefs.get` / `prefs.set` | `{key}` / `{key,value}` | giá trị | qua `core-prefs`; chỉ trong sandbox |
-| `seed` | `{fixture, args}` | `{sessions, panes}` | nạp fixture (mục 4.6): `monitor`, `workspace`, `prefs`, `git-repo`, `files` |
+| `seed` | `{fixture, args}` | `{sessions, panes}` | nạp fixture (mục 4.6): `monitor`, `workspace`, `prefs`, `git-repo`, `files`, `telegram`, `phone` |
 | `window` | `{op:"hide"\|"show"\|"minimize"\|"resize", w?, h?}` | `{}` | phục vụ soak ẩn cửa sổ |
 | `terminal.text` | `{paneId, from?, to?}` | các hàng | đọc model `term-core`, không phụ thuộc renderer |
 | `terminal.grid` | `{paneId}` | từng cell | cho parity (mục 3.3) |
 | `terminal.feed` | `{paneId, base64, steps?}` | `{}` | chỉ pane `fixture` |
 | `latency.key` | `{paneId, text, n}` | `{samples:[ms], p50, p95, p99}` | mục 6.3 |
-| `app` | `{op:"quit"\|"restart"\|"crash"\|"lag", where?:"ui"\|"host-thread"\|"ffi"}` | `{}` | `crash {where}` làm app chết thật; test kiểm **chế độ giữ session** (X1): `orrery-core` không thoát ngay khi stdin EOF mà giữ session tối đa `CCM_PTY_GRACE` (mặc định 10 phút **[chờ chủ nhân]**), host mới gắn lại bằng token trong `instance.json` (0600); hết hạn mà không ai gắn thì thoát như cũ. KHÔNG kỳ vọng PTY sống vô điều kiện (hôm nay `orrery-core` thoát khi stdin đóng: `apps/core/crates/core-pty/src/server.rs:47-64`, job object `KILL_ON_JOB_CLOSE` ở `core-pty/src/jobs/windows.rs:36`). `lag` tiêm `RecvError::Lagged(n)` vào tap monitor, chỉ build `e2e` |
+| `app` | `{op:"quit"\|"restart"\|"crash"\|"lag"\|"evict"\|"clock", where?:"ui"\|"host-thread"\|"ffi", ms?}` | `{}` | `evict` giả điều kiện "cửa sổ ẩn đủ lâu" (pool webview, hẹn giờ ẩn) và `clock {ms}` đẩy đồng hồ giả của host cho các hẹn giờ (nhắc nghỉ, away, toast) để kịch bản không chờ thật 10 phút (Y15, R2B-06); chỉ build QA. `crash {where}` làm app chết thật; test kiểm **chế độ giữ session** (X1): `orrery-core` không thoát ngay khi stdin EOF mà giữ session tối đa `CCM_PTY_GRACE` (mặc định 10 phút **[chờ chủ nhân]**), host mới gắn lại bằng token trong `pty-session.json` (0600, do `orrery-core` ghi, Y2; `instance.json` do `core-instance` ghi, không có token PTY); hết hạn mà không ai gắn thì thoát như cũ. KHÔNG kỳ vọng PTY sống vô điều kiện (hôm nay `orrery-core` thoát khi stdin đóng: `apps/core/crates/core-pty/src/server.rs:47-64`, job object `KILL_ON_JOB_CLOSE` ở `core-pty/src/jobs/windows.rs:36`). `lag` tiêm `RecvError::Lagged(n)` vào tap monitor, chỉ build `e2e` |
 | `ime.replay` | `{id\|paneId, script}` | `{}` | phát lại chuỗi phím Unikey / EVKey đã ghi (Win: `VK_BACK` + `KEYEVENTF_UNICODE`; mac: `setMarkedText` / `insertText` theo kịch bản Telex); chạy trên terminal, Input Kit, editor, ô tìm palette; chỉ nền tảng cài được, còn lại `unsupported` (R1B-16) |
+| `vm` | `{slice}` | JSON | dump slice `core-vm` (đối chiếu golden, kiểm 1 nguồn trạng thái); đi qua `secretMask`; cả 2 nền tảng (Y11, SPEC-05 mục 4.9, SPEC-06 mục 8) |
+| `menu` | `{path}` | `{}` | mac: duyệt `NSApp.mainMenu`, `performActionForItem` theo đường dẫn menu; Windows trả `unsupported` (không có menu bar, C10) |
+| `status-item` | `{op:"read"\|"click", id?}` | `{title, items, badge}` | Windows: đọc `TrayModel` hiện tại, bấm mục theo id; mac: đọc tiêu đề, menu, badge của `NSStatusItem`, bấm mục; dùng cho badge / tray waiting (D2, D3) |
+| `answer` | `{dialog, value}` | `{}` | trả lời trước hộp `confirm` / chọn thư mục của `HostUi` (cùng cơ chế `CCM_E2E_CONFIRM`, `CCM_E2E_PICK`, nhưng theo từng hộp, không theo biến môi trường toàn cục) |
+| `notify-log` | `{since?}` | mảng `{kind, title, masked}` | đọc log notification OS và toast đã phát (log `CCM_E2E_MENU_TOAST_LOG` của Rust, mở rộng cho D1, D4, D5), nội dung qua `secretMask`; cả 2 nền tảng |
 
 Lệnh mới thêm theo nguyên tắc: chỉ khi 2 nền tảng cùng cài được; lệnh không cài thì trả `unsupported` (runner đánh dấu skip có lý do, không bỏ im lặng).
 
@@ -272,6 +281,8 @@ Dạng `<feature>.<phần-tử>[.<khoá>]`, chữ thường, `-` trong tên, `.`
 | `dialog.<tên>`, `dialog.<tên>.confirm`, `dialog.<tên>.cancel` | hộp thoại |
 | `settings.page.<tên>`, `settings.field.<khoá-pref>` | trang, ô theo khoá pref |
 | `toast.<id>`, `toast.<id>.action` | toast |
+
+**Hai loại mã, không lẫn (Y14, R2B-09)**: (1) **test id** của phần tử (dạng `.` ở bảng trên) nằm trong cột "Widget" hoặc ghi chú của SPEC-08a / 08b; (2) **tên kịch bản E2E** ghi ở cột "Kiểm bằng" là `E:<nhóm>-<tên>` = `meta.id` của kịch bản, ứng với file `apps/e2e-native/scenarios/<nhóm>/<tên>.e2e.mjs`, tức tên đầy đủ `e2e/<nhóm>/<tên>` (ví dụ `E:monitor-rail-filter` là `e2e/monitor/rail-filter`; nhóm là 1 từ, cắt ở dấu `-` đầu tiên). Mã dạng `agent.turn-review.open` trong cột "Kiểm bằng" là sai loại, `e2e-coverage.mjs` (WP-09.11) fail. Bảng ánh xạ mã cũ của 08b sang tên kịch bản do WP-09.11 sinh, kèm số chỗ thay.
 
 `role` lấy từ tập đóng: `window, dialog, button, textfield, checkbox, switch, tab, list, row, tree, treeitem, menu, menuitem, text, image, terminal, editor, chart, webview, scroll`.
 
@@ -341,10 +352,10 @@ Single instance là `core-instance` của SPEC-10 (một thiết kế duy nhất
 | Loopback | bind `127.0.0.1` (không `0.0.0.0`); từ chối `Host` khác loopback; từ chối có header `Origin` | test `e2e-proto` |
 | Token | 32 byte ngẫu nhiên do runner sinh, truyền bằng `ORRERY_E2E_TOKEN`, so sánh thời gian hằng, sai thì đóng kết nối | test |
 | Sandbox | `hello` trả `sandbox:true` chỉ khi data dir nằm dưới thư mục tạm của OS **và** có file `.orrery-e2e-sandbox` do runner tạo; sai thì app tự thoát | test; chống `prefs.set` / `seed` ghi vào dữ liệu thật |
-| Bí mật | `tree`, `text`, `terminal.text` đi qua `secretMask` (`packages/shared/src/secretMask.ts` sang `core-vm`) trước khi trả; `prefs.get` không trả khoá nằm trong vault | test với chuỗi giả giống token |
+| Bí mật | `tree`, `text`, `terminal.text` đi qua `secretMask` (`packages/shared/src/secretMask.ts` sang `ui-base`, R2A-10) trước khi trả; `prefs.get` không trả khoá nằm trong vault | test với chuỗi giả giống token |
 | Một client | tối đa 1 kết nối đồng thời | test |
 | Chặn release | `compile_error!` khi `feature = "e2e"` đi cùng `ORRERY_CHANNEL` preview / stable; job release CI in features của `cargo metadata` và fail nếu có `e2e`; xcframework release build riêng (WP-09.14) | CI job (R1B-26) |
-| Nguyên tắc cốt lõi | bridge `type` / `key` vào pane Claude Code / Codex chỉ có trong sandbox với pane `fixture` hoặc shell; không phải ngoại lệ mới của `docs/core-principle.md` vì không có ở bản phát hành | ghi 1 dòng vào `docs/core-principle.md` mục kiểm thử khi WP-09.4 xong (chờ chủ nhân duyệt) |
+| Nguyên tắc cốt lõi | bridge `type` / `key` chỉ vào pane `fixture` (phát lại byte) và pane shell; vào pane Claude Code / Codex thật chỉ khi chủ nhân duyệt câu **[chờ chủ nhân: bridgeAgent]** (đề xuất mặc định: không), khi đó mới ghi 1 dòng mục kiểm thử vào `docs/core-principle.md` (R2A-29, CLAUDE.md đòi duyệt trước khi thêm ngoại lệ) | `e2e-host` từ chối `type` / `key` vào pane `kind` agent trừ khi cờ duyệt bật; test `e2e-proto` |
 
 ### 4.6 Fixture cho `seed`
 
@@ -355,6 +366,8 @@ Single instance là `core-instance` của SPEC-10 (một thiết kế duy nhất
 | `prefs` | bộ pref theo bản (4.1.x, 4.2.x) để thử migrate; fixture localStorage thật **190 key** (đã ẩn dữ liệu riêng), có key > 1 MB, unicode, 3 tiền tố động (X15) | `apps/e2e-native/fixtures/prefs/<bản>.json` (xuất từ localStorage thật đã ẩn dữ liệu riêng) |
 | `git-repo` | repo mẫu có nhánh, conflict, stash | script `fixtures/git-repo.mjs` dùng `git` thật trong sandbox |
 | `files` | cây file nhiều loại (md, json, ảnh, 20k dòng) | script |
+| `telegram` (R2B-15) | server Bot API giả trên loopback (`getUpdates`, `sendMessage`, callback query), chọn bằng biến `CCM_TELEGRAM_API=http://127.0.0.1:<port>` chỉ đọc trong cấu hình `QA`; có tài khoản đã pair và tài khoản lạ | `apps/e2e-native/fixtures/telegram.mjs` |
+| `phone` (Y8) | điện thoại giả ở phía kia của `host-core` thật: client `core-remote-proto` + relay local, giữ khoá E2E đã pair; không tự xưng "Orrery Desk" | `apps/e2e-native/fixtures/phone.mjs` (dùng lại `apps/pwa/e2e/peer`) |
 
 ### 4.7 Phạm vi lệnh theo nền tảng
 
@@ -397,19 +410,35 @@ Cột "Quyết định": **Giữ** = viết lại kịch bản trên bridge, cù
 
 Ngưỡng độ phủ: mỗi dòng "Giữ" phải có kịch bản mới (hoặc có lý do ghi rõ vì sao thành test lớp thấp hơn) trước cổng của nhóm. Bảng đầy đủ do WP-09.11 sinh ra, mỗi script cũ 1 dòng, thiếu dòng là fail `scripts/e2e-coverage.mjs` (so `ls apps/shell/e2e/*.cjs` với bảng).
 
+`e2e-coverage.mjs` còn làm 2 việc (Y14, R2B-09): (a) đọc `meta.id` mọi file trong `apps/e2e-native/scenarios`, ánh xạ **id parity (SPEC-08a, 08b) sang tên kịch bản** ở cột "Kiểm bằng"; fail khi tên trong cột không có file, hoặc có file mà không dòng parity nào trỏ tới (trừ kịch bản khung và mục 4.9); (b) fail khi 1 dòng parity không phải "Bỏ" không có ít nhất 1 mã máy chấm (`G:`, `E:`, `S:`, `U:`); dòng chỉ `Q:` phải ghi lý do (R2B-10). Danh sách `applies_embed` của mốc 4.1 do WP-09.0 sinh (mục 7, G1, G3).
+
 ### 4.9 Kịch bản bổ sung từ review R1
 
 | Kịch bản | Kiểm | Cổng | Nguồn |
 |---|---|---|---|
 | `shell-crash-recover` | `app crash {where: ui \| host-thread \| ffi}`: mở lại được ngay (khoá nhả), prefs có op cuối (flush đồng bộ, mục 7.2), `crash-<ts>.txt` / `.ips` có trong bug report, pane gắn lại trong `CCM_PTY_GRACE` hoặc khôi phục theo `ccm.workspace.restoreMode` + `claude --resume` khi hết hạn | G3, G5 | X1, R1B-15 |
 | `monitor-stale-resync` | `app op:"lag"` tiêm `Lagged`: state stale, gửi `resync`, hết stale khi có snapshot (L0 `core-vm` có test tương ứng) | G4 | R1B-14 |
-| `mcp-tools-matrix` | gọi đủ 15 tool đi qua `WorkspaceHost` (12 tool workspace + 3 `run_*`, tổng 25 tool MCP) sau khi ẩn cửa sổ 10 phút; chạy ở mọi cổng từ G4 | G4 đến G12 | X3, R1B-04 |
-| `services-always-on` | từng dịch vụ P4.0 (SPEC-08a) còn chạy khi mọi view đóng / ẩn: summary điện thoại, `ws.*`, Telegram inbound, badge, tray, push choice | G4 đến G12 | X3, X23 |
+| `mcp-tools-matrix` | **gọi đủ 25 tool** của `tools.json` (Y10, R2B-04; 25 = 12 tool qua `WorkspaceHost` gồm 3 `run_*` + 13 tool Desk), đánh dấu 12 tool workspace phải trả lời khi page offline; điều kiện "ẩn cửa sổ 10 phút" thay bằng `app op:"evict"` + `clock` (không chờ thật); chạy ở mọi cổng từ **G3** đến G12, chờ ẩn thật 10 phút chỉ ở G5, G12. SPEC-01, 07, PLAN trỏ về mục này, không tự ghi số tool | G3 đến G12 | X3, R1B-04, Y10 |
+| `services-always-on` | từng dịch vụ P4.0 (D1 đến D22 của SPEC-01 mục 13) còn chạy khi mọi view đóng / ẩn: summary điện thoại, `ws.*`, Telegram inbound, badge, tray, push choice; chạy ở G3 (instance `embed=app`) và từ G4 (`chrome=none`) | G3 đến G12 | X3, X23, R2A-04 |
+| `services-workspace-stays-mounted` | có menu chờ, mở view Usage (route `view:usage`): `menu.queue` vẫn tới, MCP `open_session` vẫn trả lời (workspace web luôn mount, Y4) | G4 đến G5 | R2A-05, Y4 |
+| `remote-host-real` | app native thật (cấu hình QA) + `phone` fixture ghép qua relay local: `ws.snapshot` đúng sau khi cửa sổ ẩn và mọi view đóng, `ws.patch` khi `seed workspace` đổi, push có 3 nhãn masked khi có menu chờ, tap nhãn gõ đúng phím (ngoại lệ 6, 7, 8); chạy `Route::Page` ở G4 rồi `Route::Native` ở G5 | G3 đến G12 | Y8, R2B-01 |
+| `telegram-paired-submit`, `telegram-unpaired-ignored`, `telegram-send-button` | fixture `telegram` (mục 4.6): tin tài khoản đã pair có mention bot được điền vào pane project (ngoại lệ 3), tài khoản lạ bị bỏ, nút `telegram_send` gõ giá trị (ngoại lệ 4) | G4 (Rd qua page), G5 (native) | R2B-15, D19 |
+| `mcp-run`, `mcp-notify`, `notify-basic`, `toast-basic`, `inbox-answer`, `menu-queue`, `shell-links`, `shell-done`, `share-mode` | tên kịch bản P4.0 mà SPEC-08a P4.0 dùng ở cột "Kiểm bằng" (Y14); mỗi tên có file trong `scenarios/<nhóm>/` (WP-09.11) | G3 đến G5 | R2B-09 |
 | `no-hscroll` | offset cuộn ngang = 0 ở mọi view, mọi cỡ cửa sổ tối thiểu | mọi cổng feature | R1A-29 |
 | `a11y-tab-walk` | Tab / Shift+Tab qua bridge: mọi node tương tác nhận `focused` ít nhất 1 lần, không bẫy focus ngoài dialog, Esc đóng dialog trả focus về chỗ cũ; mac thêm `performAccessibilityAudit()` mỗi màn | mọi cổng feature | R1B-17 |
 | `i18n-no-raw-keys` | duyệt `tree` các màn đại diện x 2 locale: fail khi text khớp `^[a-z][\w-]*(\.[\w-]+)+$` hoặc còn `{`; đổi locale không cần khởi động lại | G3 trở đi | R1B-19 |
 | `display-dpi` | test thuần bounds với danh sách display giả (rút màn, đổi scale, toạ độ âm, màn dọc); đọc / ghi chéo `shell-appearance.json` giữa Tauri và native; checklist QA DPI 6 dòng ở G3, G5, G9 | G3, G5, G9 | R1B-18 |
 | `sandbox-no-write-home` | so mtime thư mục home thật trước / sau mỗi kịch bản | G3 trở đi | R1B-27 |
+
+### 4.10 `qa-remote.mjs` viết lại, chạy host thật (Y8, R2B-01)
+
+Bản cũ không kiểm app desktop: phần `e2e` dùng peer giả tự xưng "Orrery Desk" (`apps/pwa/e2e/peer`), phần `rust` chạy `cargo test remote::` trong `apps/shell` và sau WP-01.7 (`git mv shell/src/remote host-core/src/remote`) bộ lọc khớp 0 test mà script vẫn báo `OK`. Bản mới (WP-01.7 sửa script, WP-09.11 thêm kịch bản):
+
+1. **Phần `rust`**: `cargo test -p host-core remote:: -j $JIN_MAX_THREADS` trong `apps/core`, cộng `-p core-remote-proto`; script đọc tổng số test pass từ output, **0 test khớp = FAIL** (không chỉ exit code). Số test tối thiểu ghi trong `scripts/qa-remote.min.json` (ratchet: chỉ tăng).
+2. **Phần host thật**: chạy kịch bản `remote-host-real` (mục 4.9) trên app native build QA (không phải peer giả): điện thoại giả ở phía kia (fixture `phone`) ghép qua relay local; kiểm summary, `ws.*`, push choice, start remote khi chưa mở cửa sổ (D15 đến D18), cả `Route::Page` và `Route::Native`.
+3. **Phần PWA**: giữ E2E PWA headless của `apps/pwa/e2e` cho phía điện thoại (UI PWA), nhưng đổi peer thành app host thật thay vì `pwa-e2e-peer` ở các kịch bản có ghi `host:true`.
+4. **Bản điện thoại thật** (không bắt buộc ở mỗi commit): cờ `--real-phone` ghép 1 điện thoại cắm máy qua Orrery Remote thật, chạy cùng kịch bản `remote-host-real` bằng tay có hướng dẫn; có hay không phụ thuộc câu `machines` **[chờ chủ nhân: machines]** (máy và thiết bị cho cổng; đề xuất mặc định: chỉ có điện thoại giả, phần điện thoại thật chạy QA tay ở G10 và G12).
+5. Lịch: `qa-remote.mjs` (phần 1 đến 3) chạy ở **mọi cổng từ G3** đến G12; G4 đến G12 ghi rõ trong ma trận mục 7 là "`qa-remote.mjs` (phone) + `remote-host-real` (host)".
 
 ## 5. Snapshot, so ảnh
 
@@ -477,7 +506,7 @@ Các chỉ số khác:
 - macOS: `proc_pid_rusage(RUSAGE_INFO_V4)` trường `ri_phys_footprint`; cộng process con khi tính B. `task_info(TASK_VM_INFO)` `phys_footprint` đối chiếu. RSS thô không dùng làm số chính vì tính cả vùng chia sẻ.
 - `phys_footprint` (mac, tính cả bộ nhớ nén) và `PrivateUsage` (Windows) khác bản chất nhưng dùng cùng ngưỡng: báo cáo ghi rõ; thêm 1 phép đo tham chiếu `vmmap --summary` ở G5 (R1B-29).
 
-Số host nhàn (khoảng 100 MB) là số ước: đo thật ở **P0** trên Tauri 4.1.x (process shell trừ WebView2) để thay thế (WP-09.8, 09.9). Số tham chiếu có sẵn: `Orrery.exe` 109 MB đã chứa serve nhúng (`.planning/BACKLOG-native-ui.md:9-11`).
+Số host nhàn (khoảng 100 MB) là số ước: đo thật ở **P0** trên Tauri 4.1.x (process shell trừ WebView2) để thay thế (WP-09.8, 09.9), đo lại ở G1 trên 4.2 (R2A-17). SPEC-05 mục 9.5 và SPEC-06 mục 7.5 không có bảng chia riêng, chỉ trỏ bảng 6.6. Số tham chiếu có sẵn: `Orrery.exe` 109 MB đã chứa serve nhúng (`.planning/BACKLOG-native-ui.md:9-11`).
 
 ### 6.2 Sampler
 
@@ -487,7 +516,7 @@ Số host nhàn (khoảng 100 MB) là số ước: đo thật ở **P0** trên T
 |---|---|
 | `t_s`, `iso` | đồng hồ monotonic, giờ thật |
 | `app_private_mb`, `app_ws_mb`, `children_private_mb` | mục 6.1 |
-| `host_core_mb` (từ allocator đếm của `host-core`, build `e2e`; chỉ có khi bridge sống) | mục 6.1 số A1 |
+| `host_core_mb` (từ allocator đếm của `host-core`, cấu hình QA; chỉ có ở lượt QA của soak, không có ở lượt release) | mục 6.1 số A1 |
 | `webview_private_mb` | mục 6.1 số B |
 | `core_private_mb` (`orrery-core` x2, ghi riêng, không tính vào A) | cùng cách |
 | `cpu_app_pct`, `cpu_children_pct`, `cpu_core_pct` | delta `GetProcessTimes` / `ri_user_time + ri_system_time` chia delta thời gian, phần trăm 1 nhân |
@@ -519,7 +548,7 @@ Thời gian mở app: `startup.mjs` chạy 10 lần "process mới" (cache file 
 
 | Mốc | Việc |
 |---|---|
-| T-0 | sandbox mới; G5 và G12 chạy **bản release đã ký**, chỉ sampler ngoài, wake bằng OS (`ShowWindow`, `NSRunningApplication.activate`); các cổng khác dùng build `qa` (bản có bridge nhưng tối ưu như release) (R1B-22); `seed workspace`; chạy `node scripts/demo-fixture.mjs --sessions=6 --subagents=3 --duration=29400` |
+| T-0 | sandbox mới; **G5 và G12 chạy 2 lượt (Y9, R2B-02)**: lượt **Q** dùng build QA (có bridge, tối ưu như release): chấm A1, điều kiện 4 (`latency.key`) và 6 (nội dung pane, so tổng dòng scrollback qua `terminal.text`); lượt **R** dùng **bản release đã ký**, chỉ sampler ngoài, wake bằng OS (`ShowWindow`, `NSRunningApplication.activate`): chấm số A, CPU, độ dốc, crash, gõ bằng PresentMon / Instruments. Báo cáo ghi chênh A giữa lượt Q và lượt R (chênh do allocator đếm và bridge). Các cổng khác dùng build QA 1 giờ; `seed workspace`; chạy `node scripts/demo-fixture.mjs --sessions=6 --subagents=3 --duration=29400` |
 | T+0:00 | mở 6 pane shell, mỗi pane chạy `node apps/e2e-native/perf/soak-print.mjs --rate=<n>` (lệnh mới, WP-09.8): in dòng có màu ANSI, thỉnh thoảng cursor-move, mỗi pane khác tốc độ (10, 50, 200, 1 000, 5 000 byte/s và 1 pane đứng im); thêm 1 pane phát lại fixture byte Claude Code TUI dài (`term-record`) lặp suốt soak (R1B-31) |
 | T+0:10 | warm-up xong, ghi mốc; `window hide` |
 | T+0:30 đến T+8:00 | sampler 10 s liên tục |
@@ -528,12 +557,14 @@ Thời gian mở app: `startup.mjs` chạy 10 lần "process mới" (cache file 
 | T+8:00 | `metrics` cuối, `app quit`, kiểm `orrery-core` thoát sạch; dọn sandbox |
 
 Điều kiện pass (tự động, `report.mjs`):
-1. `max(app_private_mb) ≤ 350` (số A) và `max(app_private_mb - host_core_mb) ≤ 250` (số A1) (trừ 10 phút warm-up đầu và đỉnh 60 giây sau mỗi wake). Khi bridge không sống (bản release đã ký) chỉ chấm số A.
+1. `max(app_private_mb) ≤ 350` (số A) và `max(app_private_mb - host_core_mb) ≤ 250` (số A1) (trừ 10 phút warm-up đầu và đỉnh 60 giây sau mỗi wake). Lượt R (không bridge) chỉ chấm số A ≤ 350; A1 chấm ở lượt Q.
 2. Độ dốc hồi quy tuyến tính của `app_private_mb` từ giờ 1 tới giờ 8 ≤ 2 MB/giờ (phát hiện rò); `handles` / `fds` không tăng liên tục.
 3. Trung bình `cpu_app_pct` trong các giờ cửa sổ ẩn < 1,0; không giờ nào ≥ 1,5.
-4. Mọi wake: `latency.key` p95 < 16 ms.
+4. Mọi wake: `latency.key` p95 < 16 ms (lượt Q; lượt R lấy số ngoài app).
 5. Không panic, không crash, `shell.log` không dòng lỗi mới ngoài allowlist. "Crash" định nghĩa (R1B-32): process app chết ngoài ý user, hoặc `orrery-core` chết, hoặc webview fallback `Crashed` lặp; dùng cùng định nghĩa cho điều kiện 5 ngày dogfood (mục 8.2).
-6. 6 pane còn sống, nội dung pane không rác, scrollback không mất (so tổng dòng).
+6. 6 pane còn sống, nội dung pane không rác, scrollback không mất (so tổng dòng; chấm ở lượt Q, lượt R chỉ kiểm pane còn sống bằng sampler `children`).
+
+Mỗi cổng G5, G12 vì vậy có **2 lượt x 8 giờ x 2 nền tảng** (4 lượt máy, chạy lần lượt, không song song); thời gian ghi ở mục 7.5.
 
 Chạy riêng một máy, không chạy song song việc nặng khác (T10); chủ nhân biết trước vì chiếm 1 nhân. Lần soak đầy đủ: G3 (lần đầu, chỉ khung), G5 (C15 đạt), G12 (cuối, trên cả Windows và macOS). Các cổng khác chạy bản rút gọn 1 giờ (`--hours 1`) với cùng điều kiện pass nhưng ngưỡng dốc ≤ 4 MB/giờ.
 
@@ -574,7 +605,7 @@ Mỗi cổng feature thêm bước: `perf/budget.mjs --group <nhóm>`: mở view
 ### 6.7 Báo cáo
 
 `perf/report.mjs` nhận CSV, ghi `docs/perf/native/<nhãn>-<os>.html` một file, offline:
-- Biểu đồ đường: `app_private_mb`, `cpu_app_pct`, `threads` / `handles` theo thời gian, vạch ngưỡng 250 MB và 1%, tô vùng ẩn / hiện.
+- Biểu đồ đường: `app_private_mb`, `cpu_app_pct`, `threads` / `handles` theo thời gian, 2 vạch ngưỡng RAM (350 MB trên `app_private_mb` = số A, 250 MB trên `app_private_mb - host_core_mb` = số A1) và vạch 1% CPU, tô vùng ẩn / hiện.
 - Biểu đồ cột: độ trễ gõ p50 / p95 / p99 mỗi lần wake; histogram.
 - Bảng: kết quả từng điều kiện pass, so với baseline Tauri (cột cạnh nhau), hồi quy độ dốc.
 - Nguyên tắc: không dùng thư viện biểu đồ tải mạng; SVG tự sinh (làm theo skill `web-design` / `dataviz`, một file, dark + light).
@@ -586,42 +617,66 @@ Ký hiệu: L0 đến L7 theo mục 2. "Bộ" là gói lệnh. Ngưỡng đạt 
 | Cổng | Lớp chạy | Bộ cụ thể | Ngưỡng đạt |
 |---|---|---|---|
 | G0 | L6, L7 | spike S1 đến S8 (kịch bản trong SPEC-03 mục 6, PLAN mục 5; S8 = crash UI, mở lại, gắn lại 6 pane); **baseline Tauri 6.5 và sampler (WP-09.8 rút gọn, WP-09.9) chạy ngay ở P0, trước mọi spike (X8)**; `qa-do` cho tray / notification S4 | 8 spike đạt hoặc có phương án thay được duyệt; baseline Tauri 4.1.x có CSV (gồm số host nhàn); QA tay IME (S3) có video |
-| G1 | L0, L2, L5 cũ | `cargo test --locked -j 4` (`apps/core`, `apps/shell`); `npm test`; **mốc E2E 4.1 (WP-09.0: chạy 131 script CDP trên 4.1.0, mỗi script 3 lần, ra `docs/qa/native/e2e-baseline-4.1.csv` pass / fail / flaky)** rồi E2E CDP cũ theo từng WP (SPEC-01 mục 8) so với mốc; `host-core/tests/headless.rs`; `ui-api/tests/{inventory,contract}.rs`; test migrate prefs (mục 7.2); test vault (mục 7.3); L0 `core-pty` `stdin_eof_keeps_session` + `stdin_eof_grace_expires` (chế độ giữ session, X1) | 0 test đỏ; số script pass ≥ mốc 4.1; số test không giảm (1 350 core, 787 shell, 3 538 web) trừ test đã chuyển ghi rõ; migrate: **190 key** cũ qua store Rust đọc lại đủ |
+| G1 | L0, L2, L5 cũ | `cargo test --locked -j 4` (`apps/core`, `apps/shell`); `npm test`; **mốc E2E 4.1 (WP-09.0: chạy 131 script CDP trên 4.1.0, mỗi script 3 lần, ra `docs/qa/native/e2e-baseline-4.1.csv` pass / fail / flaky)** rồi E2E CDP cũ theo từng WP (SPEC-01 mục 8) so với mốc **theo tập, không theo số đếm (R2B-08)**: WP-09.0 ra CSV theo tên script, cột `applies_embed` (yes / no + lý do; Tauri-only như `desktop-only`, `csp`, `window-restore`, `v111q-launch-argv` và 6 script `CLASSIC_ONLY` là `no`; loại helper `cdp.cjs`, `run.cjs` khỏi mẫu số); mọi script `pass` ở mốc và `applies_embed=yes` phải pass, script mới đỏ là fail cổng, 1 script hỏng không được bù bằng script khác pass; `host-core/tests/headless.rs`; `ui-api/tests/{inventory,contract}.rs`; test migrate prefs (mục 7.2); test vault (mục 7.3); L0 `core-pty` `stdin_eof_keeps_session` + `stdin_eof_grace_expires` (chế độ giữ session, X1) | 0 test đỏ; tập script pass ⊇ tập pass ở mốc 4.1; số test không giảm (1 350 core, 787 shell, 3 538 web) trừ test đã chuyển ghi rõ; migrate: **190 key** cũ qua store Rust đọc lại đủ |
 | G2 | L0, L1, L2 | `cargo test -p core-vm --test golden`, `-p term-core`, `-p ui-api`; replay `core-store/tests/replay`; `node scripts/golden-export.mjs --check`; i18n parity; contrast mọi tập theme (22 theme thực + 4 alias) + 100 seed | mọi golden xanh; `golden.lock` khớp; i18n 8 452 x 2 đủ; test contrast pass; ratchet kênh `Legacy` không tăng |
-| G3 | L0 đến L6 (khung) | thêm L3 Kit widget, L4 bảng swatch theme, L5 bộ smoke (`group shell`, mở app, tray, menu, deep link, single instance, updater), **chạy lại bộ CDP cũ trên webview embed của app native (Windows: WebView2 `--remote-debugging-port` chỉ trong build `e2e`; mac: CDP giả `e2e_cdp.rs` chuyển sang WKWebView) (X13)**, `scripts/instance-matrix.mjs` (mục 7.1), `shell-crash-recover`, L6 lần đo đầu | smoke xanh 2 nền tảng; `ids_coverage` xanh; số script CDP pass trên embed ≥ mốc 4.1 (G3 "đủ tính năng qua fallback" có phép đo); RAM / CPU ẩn đo lần đầu có CSV; cài + update từ Preview cũ lên mới xanh; ma trận instance xanh |
-| G4 | L1, L3, L4, L5 (monitor), L7 | golden `derive::*`; `group monitor`; ảnh `monitor` x theme; checklist `QA-MON` (mục 8); **`node scripts/qa-remote.mjs` và E2E `mcp-tools-matrix`, `services-always-on` (dịch vụ P4.0, mục 4.9), chạy lại ở MỌI cổng từ G4 đến G12 (X3)**; `scripts/parity-ids-check.mjs` | parity checklist 100% (mỗi dòng parity có id + kịch bản E2E hoặc lý do); E2E xanh 2 nền tảng; không trùng id parity; `qa-remote` xanh; ảnh native ≤ ngưỡng 5.3 (không so với web); RAM nhóm ≤ ngân sách |
-| G5 | L1 đến L7 | thêm `group workspace`, `group terminal`, `term-parity` (30 case), `latency.key`, `throughput`, soak 8 giờ | cùng G4 + **C15 đạt trên Windows và macOS**; grid parity 100% trừ 5.3; soak pass 6 điều kiện; gõ p95 < 16 ms; mở app < 1,5 s |
+| G3 | L0 đến L6 (khung) | thêm L3 Kit widget, L4 bảng swatch theme, L5 bộ smoke (`group shell`, mở app, tray, menu, deep link, single instance, updater), **chạy lại bộ CDP cũ trên webview embed của app native (Windows: WebView2 `--remote-debugging-port` chỉ trong build `e2e`; mac: CDP giả `e2e_cdp.rs` chuyển sang WKWebView) (X13)**, `scripts/instance-matrix.mjs` (mục 7.1), `shell-crash-recover`, **`qa-remote.mjs` + `remote-host-real` + `mcp-tools-matrix` (25 tool) + `services-always-on` (Y8, Y10, R2B-04: Preview đầu tiên đã đi qua bridge embed mới nên MCP và remote phải kiểm từ G3)**, L6 lần đo đầu | smoke xanh 2 nền tảng; `ids_coverage` xanh; tập script CDP `applies_embed=yes` pass trên embed ⊇ tập pass ở mốc 4.1 (G3 "đủ tính năng qua fallback" có phép đo); `qa-remote` và `mcp-tools-matrix` xanh; RAM / CPU ẩn đo lần đầu có CSV; cài + update từ Preview cũ lên mới xanh (chỉ từ Preview thứ hai trở đi); ma trận instance xanh (4 bản {4.0.11, 4.1.0, 4.2.N, Preview}; bản 5.0 vào ma trận ở G5) |
+| G4 | L1, L3, L4, L5 (monitor), L7 | golden `derive::*`; `group monitor`; ảnh `monitor` x theme; checklist `QA-MON` (mục 8); **`node scripts/qa-remote.mjs` (phone) + `remote-host-real` (host), E2E `mcp-tools-matrix`, `services-always-on`, `telegram/*` (dịch vụ P4.0, mục 4.9, 4.10), chạy lại ở MỌI cổng từ G3 đến G12 (X3, Y8, Y10)**; `scripts/parity-ids-check.mjs`, `e2e-coverage.mjs` | parity checklist 100% (mỗi dòng parity, gồm 25 dòng SVC của SPEC-08a P4.0 và đủ D1 đến D22, có mã máy chấm là tên kịch bản hoặc lý do); E2E xanh 2 nền tảng; không trùng id parity; `qa-remote` + `remote-host-real` xanh; ảnh native ≤ ngưỡng 5.3 (không so với web); RAM nhóm ≤ ngân sách |
+| G5 | L1 đến L7 | thêm `group workspace`, `group terminal`, `term-parity` (30 case), `latency.key`, `throughput`, soak 8 giờ **2 lượt (Q: A1, điều kiện 4, 6; R: A, CPU, dốc, crash; Y9)**, `remote-host-real` lặp với `Route::Native`, `telegram/*` Native, ma trận instance thêm bản 5.0 | cùng G4 + **C15 đạt trên Windows và macOS (A ≤ 350 ở lượt R, A1 ≤ 250 ở lượt Q)**; grid parity 100% trừ 5.3; soak pass 6 điều kiện (mỗi điều kiện ở lượt nó chấm được); gõ p95 < 16 ms; mở app < 1,5 s |
 | G6 | L1, L3, L4, L5, L7 | `group files`; golden `fileLinks`, `jsonTree`, `markdown`; editor 20k dòng (S7) | như G4 + mở 20k dòng < 300 ms, gõ < 16 ms |
 | G7 | như G6 | `group git`; golden `diff`, `commitGraph`; `fixtures/git-repo` | như G4 + conflict 3 chiều và diff 10 diff thật khớp golden |
 | G8 | như G6 | `group agent`, `group chat`, `group mcp`; ngoại lệ 1, 5, 6 core principle | như G4 + kịch bản ngoại lệ xanh (phím chỉ gõ khi chủ nhân bấm) |
 | G9 | như G6 | `group run`, `group devices`, `group webview` (preview, overlay, S5) | như G4 + overlay trên webview xử lý đúng theo SPEC-07 |
-| G10 | như G6 + QA tay thiết bị | `group settings`, `group remote`; `node scripts/qa-remote.mjs` (đã chạy từ G4, G10 là bản đầy đủ có UI Remote); migrate pref | như G4 + `qa-remote` xanh + pairing điện thoại giữ nguyên sau migrate |
-| G11 | như G6 | `group disk`, `group usage`, `group history`; treemap webview | như G4 + toàn bộ ảnh theme đủ; ngân sách tổng ≤ 250 |
-| G12 | L0 đến L7 đầy đủ | toàn bộ L0 đến L5 trên cả 2 nền tảng (kể cả `qa-remote`, `mcp-tools-matrix`, ma trận instance); soak 8 giờ x 2 nền tảng (bản release đã ký); migrate sạch từ 4.1.x và 4.2.x trên máy thật; `scripts/check-no-bridge.mjs` trên bản release; kiểm không còn Tauri / CodeMirror / xterm trong build native | C15 đạt; không test đỏ; không còn dependency cấm; QA tay full checklist |
+| G10 | như G6 + QA tay thiết bị | `group settings`, `group remote`; `node scripts/qa-remote.mjs` + `remote-host-real` (đã chạy từ G3, G10 là bản đầy đủ có UI Remote; điện thoại thật theo câu `machines`); migrate pref | như G4 + `qa-remote` xanh + pairing điện thoại giữ nguyên sau migrate |
+| G11 | như G6 | `group disk`, `group usage`, `group history`; treemap webview | như G4 + toàn bộ ảnh theme đủ; ngân sách: A1 ≤ 250 và A ≤ 350 (R2A-17) |
+| G12 | L0 đến L7 đầy đủ | toàn bộ L0 đến L5 trên cả 2 nền tảng (kể cả `qa-remote`, `remote-host-real`, `mcp-tools-matrix`, ma trận instance); soak 8 giờ x 2 lượt (Q và R) x 2 nền tảng; migrate sạch từ 4.1.x và 4.2.x trên máy thật; `scripts/check-no-bridge.mjs` trên bản release; kiểm không còn Tauri / CodeMirror / xterm trong build native | C15 đạt; không test đỏ; không còn dependency cấm; QA tay full checklist |
 
 ### 7.1 Ma trận single instance chéo (X10)
 
-`scripts/instance-matrix.mjs` (WP-09.16), chạy trên VM Windows + mac ở G3 và G5: {4.0.11, 4.1.0, 4.2.N, Preview, 5.0} x thứ tự mở (A trước, B trước, cùng lúc) x kiểu mở (icon, deep link `agent-monitor://`, autostart `--hidden`). Kỳ vọng: đúng 1 process giữ data dir, bản mở sau `link` tới đúng bản đang chạy hoặc bị chặn có thông báo, không ai bind lại cổng 4317. Thêm L0 `core-instance`: khoá nhả khi app chết dù `orrery-core` con còn sống (handle / fd không kế thừa); test trên Windows rằng app native giữ mutex `dev.ccm.monitor-sim` nên 4.0 / 4.1 mở sau bị chặn.
+`scripts/instance-matrix.mjs` (WP-09.16), chạy trên VM Windows + mac ở G3 và G5: {4.0.11, 4.1.0, 4.2.N, Preview} ở G3, thêm 5.0 ở G5 (bản 5.0 chưa tồn tại ở G3, R2B-13), x thứ tự mở (A trước, B trước, cùng lúc) x kiểu mở (icon, deep link `agent-monitor://`, autostart `--hidden`). Kỳ vọng: đúng 1 process giữ data dir, bản mở sau `link` tới đúng bản đang chạy hoặc bị chặn có thông báo, không ai bind lại cổng 4317. Thêm hàng "crash Preview rồi mở 4.2 / 5.0 trong thời gian giữ session" (R2B-05, Y2): app mới đọc `pty-session.json`, kiểm `proto` + `channel`, rồi mới ghi `instance.json`; `adopt` lệch `proto` thì không gắn chéo (hành vi theo câu `crossAttach` **[chờ chủ nhân: crossAttach]**, mặc định cho gắn khi cùng `proto`). L0: `adopt_rejects_other_proto`, `expiry_does_not_touch_instance_json`. Thêm L0 `core-instance`: khoá nhả khi app chết dù `orrery-core` con còn sống (handle / fd không kế thừa); test trên Windows rằng app native giữ mutex `dev.ccm.monitor-sim` nên 4.0 / 4.1 mở sau bị chặn.
 
 ### 7.2 Test prefs (X15)
 
-L0 + E2E, WP-02.5 / WP-09.15: (a) fixture localStorage thật **190 key** đọc lại đủ, gồm key > 1 MB, unicode, 3 tiền tố động; (b) kill -9 ở 50 / 150 / 240 ms sau `setItem`, mở lại giá trị còn (op có `rev` tăng dần, `ccm-shell.prefsRev`; serve mode không đè localStorage mới hơn); (c) flush đồng bộ khi quit, `beforeunload`, trước chạy installer và trước panic hook; (d) giá trị > 4 MB báo lỗi rõ ở Diagnostics và nằm trong backup; (e) mã hoá ngược: Rust ghi mọi `PrefKey<T>`, vitest đọc `prefs.json` đó bằng đúng hàm `read` của store (chạy ở G2 và trước mỗi bản 5.x); (f) `merge_after_tombstone_gc`.
+L0 + E2E, WP-02.5 / WP-09.15: (a) fixture localStorage thật **190 key** đọc lại đủ, gồm key > 1 MB, unicode, 3 tiền tố động; (b) kill -9 ở 50 / 150 / 240 ms sau `setItem`, mở lại giá trị còn (op có `rev` **theo từng key** `revs: {key: n}` trong `prefs.json` và `ccm-shell.prefsRevs` trong localStorage, merge theo key; serve mode không đè localStorage mới hơn; Y12); test `newer_merge_does_not_override_newer_native_key`; (c) flush đồng bộ khi quit, `beforeunload`, trước chạy installer và trước panic hook (panic hook dùng `try_lock` có deadline 200 ms trên bản sao snapshot cuối, không chờ khoá vô hạn; test `panic_while_prefs_locked_still_exits`; Y12); (d) giá trị > 4 MB báo lỗi rõ ở Diagnostics và nằm trong backup; (e) mã hoá ngược: Rust ghi mọi `PrefKey<T>`, vitest đọc `prefs.json` đó bằng đúng hàm `read` của store (chạy ở G2 và trước mỗi bản 5.x); (f) `merge_after_tombstone_gc`.
 
 ### 7.3 Test vault (X12)
 
-L0 trong `apps/shell/src/vault.rs` với `Secrets` giả (hôm nay `get_password().ok()` nuốt lỗi ở `:28`, và `:168-187` sinh khoá master mới khi đọc lỗi): (a) `Mem` trả `Err(Denied)` thì `available() == false` và không có lời gọi `set`; (b) `Err(Denied)` rồi `Ok` thì vẫn giải được giá trị `o1:` cũ; (c) chỉ tạo khoá khi lỗi là `NoEntry`; (d) dấu vân tay khoá (8 byte đầu SHA-256, `ccm/vault.id`) khác thì không seal gì mới và hiện cảnh báo. Test máy thật (WP-10.4, cổng G3): 4.1 ad-hoc tạo mục, rồi 5.0 Developer ID đọc, rồi Preview đọc; mỗi bước bấm cả Deny và Always Allow; `data-snapshot.mjs` kiểm mọi giá trị `o1:` còn giải được. Sửa bug này thuộc 4.2.0, làm trước mọi thay đổi chữ ký (SPEC-01, SPEC-10).
+L0 trong `apps/shell/src/vault.rs` với `Secrets` giả (hôm nay `get_password().ok()` nuốt lỗi ở `:28`, và `:168-187` sinh khoá master mới khi đọc lỗi): (a) `Mem` trả `Err(Denied)` thì `available() == false` và không có lời gọi `set`; (b) `Err(Denied)` rồi `Ok` thì vẫn giải được giá trị `o1:` cũ; (c) chỉ tạo khoá khi lỗi là `NoEntry`; (d) dấu vân tay khoá (8 byte đầu SHA-256, `ccm/vault.id`) khác thì không seal gì mới và hiện cảnh báo. Test máy thật (WP-10.4, cổng G3): 4.1 ad-hoc tạo mục, rồi 5.0 Developer ID đọc, rồi Preview đọc; mỗi bước bấm cả Deny và Always Allow; `data-snapshot.mjs` kiểm mọi giá trị `o1:` còn giải được. Sửa bug này thuộc 4.2.0, làm trước mọi thay đổi chữ ký (SPEC-01, SPEC-10). Chủ duy nhất của việc sửa và test vault là WP-01.V; WP-10.0 và WP-09.16 chỉ tham chiếu, không có bước riêng (R2B-20, Y11).
+
+### 7.2a Test dữ liệu chéo kênh: D5, D8, D12 (Y16, R2B-16)
+
+Kế hoạch ở SPEC-10 mục 4.6 (3 dòng mới); test ở đây:
+- **D5 sessionStorage** (queue prompt, lịch resume trong phiên mất khi "Thoát và mở" đổi kênh): hộp thoại đổi kênh liệt kê "prompt queue, lịch resume trong phiên sẽ mất"; E2E `migrate-switch-channel-dialog` kiểm có chữ đó (`tree`) và kiểm sau khi mở lại bản kia queue rỗng nhưng `prefs` còn đủ.
+- **D8 profile WebView2 dùng chung** (Windows): thoát bản chính rồi mở Preview trong 2 giây khi process WebView2 cũ còn sống (env option khác): `instance-matrix.mjs` thêm hàng `open-within-2s`; kỳ vọng WebView2 tạo được, không treo, không mất `Local Storage`. L0 kiểm env option của 2 kênh giống nhau hoặc dùng profile riêng theo kênh.
+- **D12 đường dẫn exe trong config Codex / DeepSeek**: `rg` quét mã tìm chỗ ghi đường dẫn exe tuyệt đối vào file ngoài data dir (`~/.codex/config.toml`, `~/.codewhale`) (WP-10.4); L0 `no_abs_exe_path_in_external_config` trên sandbox; E2E đổi thư mục cài 4.x sang 5.x rồi mở pane Codex / DeepSeek không lỗi "không tìm thấy exe".
 
 ### 7.4 Kiểm trùng id parity (X24)
 
-`scripts/parity-ids-check.mjs` (WP-09.11): quét `SPEC-08a` và `SPEC-08b`, lấy mọi id dạng `^\| [A-Z]+-[0-9]{3}[a-z]? \|`; fail khi một id xuất hiện 2 lần ở bất kỳ chỗ nào của 2 file, hoặc khi cùng một prefix xuất hiện ở cả 2 file. Prefix đã chốt khác nhau (08a giữ `ACC`, `ATT`, `CLS`, `EXT`, `KEY`, `LAY`, `STS`; 08b dùng `ACCT`, `ATCH`, `CLSH`, `XTN`, `SKEY`, `LPRV`, `STAT`). Chạy trước `e2e-coverage.mjs` (khoá theo id) và ở mỗi cổng.
+`scripts/parity-ids-check.mjs` (WP-09.11): quét `SPEC-08a` và `SPEC-08b`, lấy id ở **vị trí đầu hàng bảng** dạng `^\| [A-Z]+-[0-9]{3}[a-z]? \|` (chỉ đếm đầu hàng, vì id được nhắc trong văn bản nhiều lần, R2B-19) và id QA tay dạng `^\| QA[0-9A-Z]*-[A-Z]+-[0-9]+[a-z]? \|` (R2A-13: 08a dùng tiền tố `QA8A-`, 08b dùng `QA8B-`, SPEC-09 dùng `QA-`); fail khi một id đầu hàng xuất hiện 2 lần ở bất kỳ chỗ nào của 2 file, hoặc khi cùng một prefix xuất hiện ở cả 2 file. Kiểm thêm: mọi `D<n>` của SPEC-01 mục 13 có ít nhất 1 dòng SVC; mọi dòng không phải "Bỏ" có ít nhất 1 mã máy chấm. Prefix đã chốt khác nhau (08a giữ `ACC`, `ATT`, `CLS`, `EXT`, `KEY`, `LAY`, `STS`; 08b dùng `ACCT`, `ATCH`, `CLSH`, `XTN`, `SKEY`, `LPRV`, `STAT`). Chạy trước `e2e-coverage.mjs` (khoá theo id) và ở mỗi cổng.
 
 Chạy ở đâu: tất cả trên máy (T1). CI (`desktop.yml`, `test.yml`) chỉ build và `cargo test` không cần UI; ghi chú: `cargo test` của `apps/win` có thể chạy trên CI Windows nếu `#[gpui::test]` không cần GPU thật (chưa kiểm; Q6).
+
+### 7.5 Thời gian và máy theo cổng (Y15, R2B-06, R2B-13)
+
+Giới hạn 90% CPU / RAM áp cho runner (mục 9.3). "Đêm" = chạy 1 mình, chủ nhân không dùng máy. Ước tính của R2B, đo lại ở G3 rồi ghi số thật vào `docs/perf/native/gate-times.csv`:
+
+| Bộ | Thời gian ước | Máy | Khi nào |
+|---|---|---|---|
+| Bộ **nhanh** mỗi commit (mục 9.3) | ≤ 10 phút | máy dev, nền tảng hiện tại | mỗi commit, ngày |
+| 1 kịch bản E2E gồm mở app + seed + thoát | 30 đến 45 s | máy dev | |
+| E2E đầy đủ (~430 kịch bản) | 2 đến 3,5 giờ / nền tảng ở `--jobs 2`, chạy nhóm cùng `seed` trong 1 lần mở app (`--reuse-app` theo nhóm) | Windows, Mac | đêm, mỗi cổng |
+| WP-09.0 mốc 4.1 (131 script x 3 lượt) | 1 đến 6,5 giờ / nền tảng | Windows, Mac | đêm, 1 lần |
+| G3 | L0 + L5 khung + `qa-remote` + `mcp-tools-matrix` + ma trận instance 4 bản: 4 đến 6 giờ / nền tảng | Windows, Mac, VM sạch (Windows 10 không WebView2, macOS 14, macOS 15) | đêm |
+| G4 đến G11 | L1, L3, L4, L5 nhóm, soak 1 giờ, `qa-remote` ~10 phút: 3 đến 5 giờ / nền tảng | Windows, Mac | đêm |
+| G5 | G4 + soak 8 giờ x 2 lượt (Q, R) x 2 nền tảng + ma trận instance 5 bản (90 tổ hợp) + 1 lần chờ ẩn thật 10 phút + khởi động lạnh thật + 5 ngày dogfood | Windows, Mac, 3 VM | soak: 4 đêm liên tiếp (2 nền tảng x 2 lượt); ma trận: 1 đêm |
+| G12 | như G5 + migrate 4.1.x / 4.2.x trên máy thật + `check-no-bridge.mjs` | Windows, Mac, 3 VM | tương tự G5 |
+
+Hai kịch bản chờ ẩn 10 phút (`mcp-tools-matrix`, `services-always-on`) dùng `app op:"evict"` và `clock` ở mọi cổng, chờ thật chỉ ở G5 và G12; luật "kịch bản > 60 s phải tách" giữ nguyên, ngoại lệ có tên là 2 lần chờ thật này (`budgetMs` ghi rõ). Điện thoại thật cho `qa-remote --real-phone` theo câu `machines` **[chờ chủ nhân: machines]**.
 
 ## 8. QA tay
 
 ### 8.1 Checklist mẫu: nhóm Monitor (G4)
 
-File `.planning/native-ui/qa/monitor.md`. Chạy trên cả Windows và macOS, ghi `OK` / `FAIL <bug>` / `N/A <lý do>`. Chuẩn bị: `demo-fixture --sessions=6 --subagents=3` (hoặc dữ liệu thật của chủ nhân).
+File `.planning/native-ui/qa/monitor.md`. Id `QA-MON-nn` thuộc SPEC-09; checklist theo dòng parity của SPEC-08a dùng tiền tố khác `QA8A-MON-nn` (Y11, R2A-13), SPEC-08b dùng `QA8B-<nhóm>-nn`, nên không trùng. Chạy trên cả Windows và macOS, ghi `OK` / `FAIL <bug>` / `N/A <lý do>`. Chuẩn bị: `demo-fixture --sessions=6 --subagents=3` (hoặc dữ liệu thật của chủ nhân).
 
 | ID | Việc kiểm | Kỳ vọng |
 |---|---|---|
@@ -635,7 +690,7 @@ File `.planning/native-ui/qa/monitor.md`. Chạy trên cả Windows và macOS, g
 | QA-MON-08 | Peek rail, hover | đúng như bản web; không giật |
 | QA-MON-09 | Header + footer: quota, sys sample, account chip | số đúng; không hiện token khi không có dữ liệu thật |
 | QA-MON-10 | Share mode bật (X20) | chỉ che tooltip, QR và nội dung notification (`app/composables/useNotifications.ts:158-161`); board, popover quota, Inbox KHÔNG đổi, đúng hành vi 4.1.x (mở rộng phạm vi che chỉ khi chủ nhân duyệt SPEC-08a Q4-8) |
-| QA-MON-11 | Kill `orrery-core` | pane `disconnected`, host chạy lại `orrery-core`, pane gắn lại hoặc khôi phục theo `restoreMode`, không crash |
+| QA-MON-11 | Kill `orrery-core` (giết server PTY, mọi session mất; R2A-28) | pane `disconnected` có chữ, khôi phục theo `restoreMode` + `claude --resume`, không gắn lại session cũ, không crash |
 | QA-MON-11b | Tiêm `Lagged` qua bridge (`app op:"lag"`, chỉ build `e2e`) | trạng thái stale đánh dấu rõ bằng chữ, gửi `resync`, hết stale khi có snapshot (monitor stream native chạy trong process, không qua `orrery-core`) |
 | QA-MON-12 | 30 session x 6 subagent (`demo-30x6`) | cuộn mượt; CPU khi ẩn < 1% một nhân |
 | QA-MON-13 | 22 theme, 2 locale | không chữ tràn, không mất tương phản |
@@ -650,7 +705,7 @@ Mỗi nhóm feature khác có file `qa/<nhóm>.md` cùng khuôn, do WP feature v
 ### 8.2 Dogfood kênh Preview
 
 Từ G3 chủ nhân dùng Orrery Preview hằng ngày (C12) song song bản chính (không cùng lúc, khoá single-instance).
-- Cuối mỗi ngày Preview chạy trên máy chủ nhân, `orrery.exe` ghi `shell.log` + CSV nhẹ `metrics` mỗi 5 phút (chỉ trong kênh Preview, có công tắc, không dữ liệu nội dung).
+- Cuối mỗi ngày Preview chạy trên máy chủ nhân, `Orrery.exe` (Windows; tên file thống nhất `Orrery.exe` / `Orrery Preview.exe`, R2A-25) ghi `shell.log` + CSV nhẹ `metrics` mỗi 5 phút (chỉ trong kênh Preview, có công tắc, không dữ liệu nội dung).
 - Mỗi tuần: `perf/report.mjs` ra báo cáo tuần từ CSV Preview (RAM, CPU ẩn, số lần crash), đưa vào `.planning/native-ui/PROGRESS.md`.
 - Điều kiện trước khi thay bản chính (G5): 5 ngày dogfood liên tiếp không crash (định nghĩa ở mục 6.4 điều kiện 5), không mất dữ liệu; mọi lỗi mức cao đã có test lớp thấp tái hiện.
 - Lỗi chủ nhân gặp: dùng nút "báo lỗi" có sẵn của app (bản 4.x có `v90-bug-report`; WP port ở G10) hoặc nói trong chat; con ghi `bug_pool/`.
@@ -683,10 +738,10 @@ Từ G3 chủ nhân dùng Orrery Preview hằng ngày (C12) song song bản chí
     { "match": "^apps/core/crates/(host-core|ui-api)/", "cargo": ["host-core", "ui-api"], "layer": true },
     { "match": "^apps/core/crates/e2e-(proto|host)/", "cargo": ["e2e-proto", "e2e-host"] },
     { "match": "(^|/)Cargo\\.(toml|lock)$", "layer": true },
-    { "match": "^apps/win/src/views/monitor/", "winTest": true, "e2e": ["monitor", "rail", "inbox"], "shots": ["monitor"] },
+    { "match": "^apps/win/src/features/monitor/", "winTest": true, "e2e": ["monitor", "rail", "inbox"], "shots": ["monitor"] },
     { "match": "^apps/mac/Sources/FeatureMonitor/", "macTest": ["FeatureMonitorTests/MonitorTests"], "e2e": ["monitor", "rail", "inbox"], "shots": ["monitor"] },
     { "match": "^packages/mist-tokens/|themes\\.json$", "tokens": true, "shots": ["theme-swatch"] },
-    { "match": "core-vm/i18n/", "cargo": ["core-vm"], "i18n": true }
+    { "match": "ui-base/(src/)?i18n/", "cargo": ["ui-base"], "i18n": true }
   ]
 }
 ```
@@ -709,7 +764,9 @@ Quy tắc đọc: nhiều rule cùng khớp thì hợp tập; `golden` chạy c�
 | Kiểm không bridge | `node scripts/check-no-bridge.mjs <đường dẫn bản release>` | gốc |
 | Lint | `node scripts/lint-ui-strings.mjs`, `node scripts/lint-test-ids.mjs` | gốc |
 
-Cờ mới của `qa-fast.mjs`: `--native` (bật phần native; mặc định bật khi diff chạm `apps/win`, `apps/mac`, crate mới), `--no-native`, `--gate=G4` (chạy bộ của cổng đó theo mục 7), `--platform=win|mac|auto`. Cờ cũ giữ nguyên (`qa-fast.mjs:10-18`).
+Bộ **nhanh** mỗi commit (Y15, R2B-07; `qa-fast.mjs --fast`, mặc định khi không có `--gate`): L0 của crate đổi, golden của module đổi, L2 nếu chạm `ui-api` hoặc `packages/shared`, typecheck, L1; không build app native, không E2E trừ khi diff chạm `apps/win` / `apps/mac` thì chạy thêm L3 của nhóm đổi và ~20 kịch bản E2E smoke (cờ `--e2e`). Ngân sách **≤ 10 phút**; `qa-fast.mjs` in ước lượng trước khi chạy và dừng khi vượt, gợi ý `--gate` hoặc để bộ đầy đủ chạy đêm.
+
+Cờ mới của `qa-fast.mjs`: `--fast`, `--native` (bật phần native; mặc định bật khi diff chạm `apps/win`, `apps/mac`, crate mới), `--no-native`, `--gate=G4` (chạy bộ **đầy đủ** của cổng đó theo mục 7, thời gian theo mục 7.5, chỉ chạy đêm), `--platform=win|mac|auto`. Cờ cũ giữ nguyên (`qa-fast.mjs:10-18`).
 
 ### 9.3 Giới hạn tài nguyên
 
@@ -729,21 +786,21 @@ Kích thước: S (≤ 2 ngày), M (3 đến 6 ngày), L (> 6 ngày, cố chia).
 | 09.1 | Khung `e2e-proto` + crate `e2e-host` (server WS dùng chung) + schema | `apps/core/crates/{e2e-proto,e2e-host}/*`, `layer-rules` | type `Cmd`, `Reply`, `NodeInfo`, mã lỗi; sinh `schema.json`; test an toàn (loopback, token, sandbox) | `cargo test -p e2e-proto` xanh; schema commit | SPEC-00 (layer-rules, WP-01.0) | S |
 | 09.2 | Golden: export + lock + bless | `scripts/golden-export.mjs`, `apps/web/src/golden/golden.ts`, `core-vm/tests/{golden.rs,golden/golden.lock,CHANGES.tsv}` | helper ghi / kiểm; `--diff`, `--accept --reason`; `golden_lock`; bản `golden-bless` Rust; test seed `demo-fixture` | đổi 1 case có lý do chạy hết quy trình mục 3.4; 2 lần seed ra cùng file | WP-02 đầu tiên của `core-vm` | M |
 | 09.3 | Runner Node + sandbox + client | `apps/e2e-native/{run.mjs,lib/*}`, `package.json` workspace | launch, sandbox, client WS, assert, báo cáo, `--list-skipped`, xoá ảnh tạm | chạy được kịch bản mẫu trên app giả (stub WS) | 09.1 | M |
-| 09.4 | Bridge adapter GPUI (Win) | `apps/win/src/e2e/*`, Kit `e2e::node` | server WS, registry paint, click / type / key / scroll, `metrics`, `window`, `app`; xác nhận API input + chụp ảnh GPUI; `ORRERY_E2E_NO_SINGLE` | smoke 5 kịch bản qua bridge trên app rỗng; `ids_coverage` chạy | 09.1, 09.3, SPEC-05 (khung app), SPEC-04 Kit | L |
-| 09.5 | Bridge adapter SwiftUI (mac) | `apps/mac/Sources/E2EBridge/*` | gọi `e2e-host` qua FFI, duyệt AX, event, chụp, `proc_pid_rusage`, `CVDisplayLink` | như 09.4 trên mac | 09.1, 09.3, SPEC-06 | L |
+| 09.4 | Bridge adapter GPUI (Win) | `apps/win/src/e2e/*`, Kit `e2e::node` | server WS, registry paint, click / type / key / scroll, `metrics`, `window`, `app`; xác nhận API input + chụp ảnh GPUI; `ORRERY_E2E_NO_SINGLE` | smoke 5 kịch bản qua bridge trên app rỗng; `ids_coverage` chạy; chủ duy nhất của adapter Win (SPEC-05 05.12 chỉ trỏ về WP này, Y11); thêm lệnh chung `vm`, `menu`, `status-item`, `answer`, `notify-log` (mục 4.2) | 09.1, 09.3, SPEC-05 (khung app), SPEC-04 Kit | L |
+| 09.5 | Bridge adapter SwiftUI (mac) | `apps/mac/Sources/E2EBridge/*` | gọi `e2e-host` qua FFI, duyệt AX, event, chụp, `proc_pid_rusage`, `CVDisplayLink` | như 09.4 trên mac; chủ duy nhất của adapter mac (SPEC-06 06.16 chỉ trỏ về WP này, Y11); cài `vm`, `menu`, `status-item`, `answer`, `notify-log` | 09.1, 09.3, SPEC-06 | L |
 | 09.6 | Terminal: `terminal.*` + parity | bridge cả 2 app, `apps/e2e-native/perf/term-parity.mjs` | lệnh `terminal.text`, `grid`, `feed` (pane fixture); script so; trang HTML 2 ảnh | 30 fixture chạy cả 2 app, báo cáo khớp trừ 5.3 | 09.4, 09.5, WP-03.3, 03.8, 03.12 | M |
 | 09.7 | Snapshot: mac + Win + `ui-compare` | `apps/mac/Tests/.../Snapshots`, `apps/e2e-native/scenarios/shots`, `scripts/compare-shots.mjs`, `baseline-changes.tsv` | scene chung; ghi / so baseline; đọc `ui-compare.py` ghi ngưỡng; bảng swatch 22 theme; trang diff | 3 theme x 1 scene mẫu so được cả 2 nền tảng; quy trình cập nhật baseline chạy | 09.4, 09.5, SPEC-04 (theme, Kit) | M |
-| 09.8 | Perf: sampler + soak + soak-print + report (**sampler + soak rút gọn làm ở P0**, X8) | `apps/e2e-native/perf/*`, helper `perf-probe`, `docs/perf/native/` | sampler CSV 2 OS; `soak.mjs`; `soak-print.mjs`; `report.mjs` HTML; 6 điều kiện pass | chạy soak 1 giờ trên bản Tauri hiện tại ra CSV + HTML | không chờ 09.3 cho bản rút gọn ở P0; WP-03.13 cho bản đầy đủ | L |
+| 09.8 | Perf: sampler + soak + soak-print + report (**sampler + soak rút gọn làm ở P0**, X8) | `apps/e2e-native/perf/*`, helper `perf-probe`, `docs/perf/native/` | sampler CSV 2 OS; `soak.mjs`; `soak-print.mjs`; `report.mjs` HTML; 6 điều kiện pass | chạy soak 1 giờ trên bản Tauri hiện tại ra CSV + HTML; soak 2 lượt Q / R (mục 6.4, Y9); chủ của việc đo RAM / CPU lần đầu ở P3 (SPEC-05 05.14, SPEC-06 06.17 chỉ gọi script này) | không chờ 09.3 cho bản rút gọn ở P0; WP-03.13 cho bản đầy đủ | L |
 | 09.9 | Baseline Tauri + adapter CDP (**dời vào P0**) | `apps/e2e-native/adapters/tauri-cdp.mjs` | cài subset lệnh trên CDP; chạy kịch bản C15 trên 4.1.x Windows + mac | CSV + JSON baseline commit; con số thay bảng BACKLOG | 09.8 | M |
 | 09.10 | Latency + throughput + startup | `apps/e2e-native/perf/{latency,throughput,startup}.mjs`, hook frame trong 2 renderer | `latency.key` (hook present); đối chiếu PresentMon / Instruments; throughput 100 MB; startup lạnh / ấm | số p50 / p95 / p99 ra CSV trên spike S1, S2 | 09.4, 09.5, WP-03.10W-a, 03.10M-a | M |
-| 09.11 | Bảng chuyển E2E + bộ smoke G3 | `docs/qa/native/e2e-map.md`, `scripts/e2e-coverage.mjs`, `scripts/parity-ids-check.mjs`, `scenarios/shell/*`, `scenarios/mcp/matrix.e2e.mjs` | đọc 131 file, gán nhóm, lập bảng đủ; script kiểm đủ dòng; kịch bản smoke khung (mở app, tray, menu, deep link, single instance) | bảng đủ dòng; smoke xanh 2 nền tảng | 09.3 đến 09.5 | M |
+| 09.11 | Bảng chuyển E2E + bộ smoke G3 | `docs/qa/native/e2e-map.md`, `scripts/e2e-coverage.mjs`, `scripts/parity-ids-check.mjs`, `scenarios/shell/*`, `scenarios/mcp/tools-matrix.e2e.mjs`, `scenarios/remote/host-real.e2e.mjs`, `scenarios/telegram/*`, `apps/e2e-native/fixtures/{phone,telegram}.mjs`, `scripts/qa-remote.mjs` | đọc 131 file, gán nhóm, lập bảng đủ; script kiểm đủ dòng; kịch bản smoke khung (mở app, tray, menu, deep link, single instance) | bảng đủ dòng; smoke xanh 2 nền tảng; `qa-remote.mjs` viết lại + `remote-host-real` + fixture `phone`, `telegram` (mục 4.6, 4.10); `e2e-coverage.mjs` ánh xạ id parity sang tên kịch bản (mục 4.8); `parity-ids-check.mjs` (mục 7.4); `mcp-tools-matrix` 25 tool; CSV `applies_embed` | 09.3 đến 09.5, WP-01.7 | L |
 | 09.12 | Checklist QA + quy trình dogfood | `.planning/native-ui/qa/*.md`, hướng dẫn `bug_pool` | checklist Monitor đầy đủ; khuôn cho nhóm khác; metrics Preview (công tắc) | chủ nhân chạy checklist Monitor ở G4 | SPEC-08, SPEC-10 | S |
 | 09.13 | `qa-fast` native + map | `scripts/qa-fast.mjs`, `scripts/qa-native-map.json`, `scripts/jin-scripts.json` | đọc map; cờ `--native --gate --platform`; chạy `cargo`, `xcodebuild`, runner; thông báo tài nguyên | `npm run qa -- --dry` in đúng kế hoạch cho 5 diff mẫu | 09.2, 09.3 | M |
 | 09.14 | Lint + kiểm bảo mật | `scripts/{lint-test-ids,check-no-bridge}.mjs`, `layer-rules` thêm kiểm feature `e2e` | quét thiếu id; quét nhị phân release; kiểm `default` features | fail khi cố ý thêm bridge vào release | 09.4, 09.5 | S |
-| 09.16 | Ma trận instance, vault, prefs | `scripts/instance-matrix.mjs`, `apps/shell/src/vault.rs` (test), `core-prefs/tests/*`, `core-pty/tests/stdin_eof_keeps_session.rs` | mục 7.1, 7.2, 7.3; test chế độ giữ session | ma trận xanh trên VM; test vault với `Secrets` giả lỗi xanh; kill -9 prefs xanh | SPEC-10 (`core-instance`), SPEC-01 (WP vault) | M |
-| 09.15 | Cổng G12 | `apps/e2e-native/scenarios/migrate/*`, `docs/qa/native/g12.md` | kịch bản migrate từ `seed prefs` 4.1.x và 4.2.x; checklist cuối; soak 8 giờ x 2 | G12 theo PLAN mục 6 | mọi WP trên, SPEC-10 | M |
+| 09.15 | Cổng G12 | `apps/e2e-native/scenarios/migrate/*`, `docs/qa/native/g12.md` | kịch bản migrate từ `seed prefs` 4.1.x và 4.2.x; checklist cuối; soak 8 giờ x 2 lượt (Q, R) x 2 nền tảng | G12 theo PLAN mục 6 | mọi WP trên, SPEC-10 | M |
+| 09.16 | Ma trận instance, prefs, dữ liệu chéo kênh D5 / D8 / D12 | `scripts/instance-matrix.mjs`, `core-prefs/tests/*`, `core-pty/tests/stdin_eof_keeps_session.rs` | mục 7.1, 7.2, 7.2a; test chế độ giữ session; test vault chỉ gọi WP-01.V (mục 7.3), không có bước riêng | ma trận xanh trên VM; kill -9 prefs xanh | SPEC-10 (`core-instance`), SPEC-01 (WP vault) | M |
 
-Thứ tự đề xuất: **09.0, 09.8 (rút gọn), 09.9 ở P0** (baseline và sampler có trước mọi spike, X8), 09.1, 09.2, 09.3 (P1, P2, đi cùng G1 và G2), 09.16 (P1, trước 4.2.0), 09.4 và 09.5 (P3), 09.6, 09.7, 09.10, 09.11, 09.13, 09.14 (P3, trước G3), 09.12 (trước G4), 09.15 (P12).
+Thứ tự đề xuất: **09.0, 09.8 (rút gọn), 09.9 ở P0** (baseline và sampler có trước mọi spike, X8), 09.1, 09.2, 09.3 (P1, P2, đi cùng G1 và G2), 09.16 (P1, trước 4.2.0), 09.4 và 09.5 (P3), 09.6, 09.7, 09.10, 09.11, 09.13, 09.14 (P3, trước G3), 09.12 (trước G4), 09.16 (đã ở P1), 09.15 (P12).
 
 ## 11. Rủi ro
 
@@ -757,6 +814,8 @@ Thứ tự đề xuất: **09.0, 09.8 (rút gọn), 09.9 ở P0** (baseline và 
 | Soak 8 giờ chiếm máy chủ nhân | TB | chạy ban đêm; sampler priority thấp; bản rút gọn 1 giờ cho cổng thường |
 | Bridge lọt vào bản phát hành | Cao | feature riêng, `check-no-bridge.mjs`, kiểm trong quy trình release (SPEC-10) |
 | Golden đổi lén làm parity mất | Cao | `golden.lock` + `CHANGES.tsv` + review bắt buộc |
+| `qa-remote.mjs` cũ báo xanh khi 0 test khớp, peer giả không chạm host (R2B-01) | Cao | Viết lại mục 4.10: 0 test khớp = FAIL, ratchet `qa-remote.min.json`, kịch bản `remote-host-real` |
+| Soak G5 / G12 bản release không có bridge nên không chấm A1, `latency.key`, nội dung pane (R2B-02) | Cao | 2 lượt Q và R (mục 6.4) |
 | 131 E2E cũ chuyển không hết, mất độ phủ | Cao | bảng 4.8 + `e2e-coverage.mjs` fail khi thiếu dòng; chặn G4 đến G11 nếu nhóm thiếu kịch bản |
 | `perf-bench.mjs` mất (1.2): không có công cụ cũ để đối chiếu | TB | 09.8 viết lại, 09.9 chạy cả bản Tauri bằng công cụ mới, nên số cũ chỉ tham khảo |
 | `cargo test` Win phụ thuộc GPU / DirectX khi `#[gpui::test]` | TB | tách logic vào `core-vm`; chỉ test view cần GPU chạy trên máy |
@@ -771,12 +830,16 @@ Thứ tự đề xuất: **09.0, 09.8 (rút gọn), 09.9 ở P0** (baseline và 
 | Q4 | Thời gian mở app: ngưỡng cho lần lạnh hay ấm | Cả hai đo; ngưỡng 1,5 s cho lạnh |
 | Q5 | RAM webview con (Browser pane, preview, treemap) khi đang mở | Không cộng vào A, A1; ghi riêng `webview_private_mb` (số B), kịch bản "dùng thật" ở G5 đo cả B |
 | Q6 | `cargo test` của `apps/win` có chạy được trên CI Windows | Chưa kiểm; mặc định chỉ build trên CI (C16) |
-| Q7 | Cho phép lệnh bridge `type` / `key` vào pane Claude Code / Codex ở build sandbox: cần ghi vào `docs/core-principle.md`? | Có, 1 dòng mục kiểm thử, chỉ build `e2e` |
+| Q7 | **[chờ chủ nhân: bridgeAgent]** Cho phép E2E (chỉ cấu hình QA) gõ chữ / phím vào pane Claude Code / Codex thật? Nếu có, ghi 1 dòng mục kiểm thử vào `docs/core-principle.md` trước (R2A-29, câu C2 của R2A) | Không; E2E chỉ gõ vào pane `fixture` và pane shell |
 | Q8 | Có dùng XCUITest cho cái bridge không làm được (menu bar hệ thống, quyền notification) | Chỉ khi 09.5 chứng minh bridge không với tới; mặc định không |
 | Q9 | Quy mô dogfood Preview gửi metrics | Chỉ máy chủ nhân, local, công tắc tắt mặc định |
 | Q10 | **[chờ chủ nhân]** Lúc nào được chạy E2E phím OS thật (`--os-input`) và soak 8 giờ | Ban đêm, tự dừng khi có input của user |
 | Q11 | **[chờ chủ nhân]** `CCM_PTY_GRACE` (thời gian `orrery-core` giữ session sau khi UI chết) | 10 phút |
+| Q12 | **[chờ chủ nhân: machines]** Máy chạy đêm Windows + Mac, VM sạch (Windows 10 không WebView2, macOS 14, macOS 15) và 1 điện thoại cắm máy cho `qa-remote --real-phone` có sẵn không? Phần nào không có thì thay bằng QA tay ở cổng nào | Giả định có Windows + Mac chạy đêm, VM tự dựng; điện thoại thật chỉ QA tay ở G10, G12 |
+| Q13 | **[chờ chủ nhân: crossAttach]** Preview crash rồi mở bản chính (hoặc ngược lại) trong thời gian giữ session: cho bản kia gắn vào terminal đang chạy hay đóng hết và khôi phục bằng `--resume` | Cho gắn khi cùng `proto` và `channel` tương thích (Y2) |
+| Q14 | **[chờ chủ nhân: shareMode]** Share mode trên native giữ đúng 4.1.x hay mở rộng che board, popover quota, Inbox | Giữ 4.1.x (QA-MON-10), mở rộng làm sau |
 
 ## Lịch sử sửa
 
 - R1, 09/12/2026: áp X1 (mục 4.2 lệnh `app crash`, mục 4.9, G1 `stdin_eof_keeps_session`, spike S8 ở G0), X3 (T14, G4 `qa-remote` và `mcp-tools-matrix` từ G4), X7 (T11, mục 6.1, 6.6, soak điều kiện 1, Q1, Q5), X8 (WP-09.0, 09.8 / 09.9 dời P0, thứ tự mục 10), X10 (mục 4.4, 7.1, WP-09.16), X12 (mục 7.3), X13 (T12, G1 mốc, G3 chạy lại CDP trên embed, mục 5.3 bỏ so pixel với web), X14 (mục 3.1 mục 6 đến 9), X15 (mục 4.6, 7.2), X16 (T13, mục 4.2, 4.4, 4.4a, Q10), X20 (QA-MON-10, `share-mode` chuyển G4), X24 (mục 7.4, WP-09.11), X26 (số liệu chuẩn mục 1.1, 22 theme, 190 key); R1A-07, R1A-08, R1A-10, R1A-11, R1A-29, R1A-36 (đường dẫn Swift trong mục 4.1), R1B-02, R1B-04, R1B-06, R1B-07, R1B-08, R1B-10, R1B-14, R1B-15, R1B-16, R1B-17, R1B-18, R1B-19, R1B-22, R1B-23, R1B-26, R1B-27, R1B-29, R1B-31, R1B-32; R1C T7, T8. Chi tiết: `reviews/R1-applied-C.md`.
+- R2, 09/12/2026: áp Y8 (mục 4.10 `qa-remote` viết lại, fixture `phone`, 0 test khớp = FAIL, bản điện thoại thật theo câu `machines`), Y9 (mục 6.4, 6.2, 6.7, G5, G12: soak 2 lượt Q / R), Y10 (mục 4.9, T14, G3 đến G12: `mcp-tools-matrix` 25 tool từ G3), Y13 (mục 3.1 bước 7, 8, 8a: `source: handwritten`, cố định TZ / now / locale), Y14 (T16, mục 4.3, 4.8, 4.9: cột Kiểm là tên kịch bản `e2e/<nhóm>/<tên>`, `e2e-coverage.mjs` ánh xạ id parity), Y15 (T15, mục 2, 7.5, 9.3: bộ nhanh ≤ 10 phút, bộ đầy đủ đêm, bảng thời gian theo cổng), Y16 (mục 7.2a: test D5, D8, D12), Y11 (QA-MON giữ ở SPEC-09, 08a đổi tiền tố `QA8A-`; lệnh chung `vm`, `menu`, `status-item`, `answer`, `notify-log` mục 4.2; tên cấu hình `QA` mục 4.1; WP-09.4, 09.5, 09.8, 09.16 là chủ, bỏ trùng với SPEC-05 / 06 / 01), Y2 (`pty-session.json`), Y12 (`rev` theo key, panic hook `try_lock`); R2B-01, 03, 04, 05, 06, 07, 08, 09, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21; R2A-10 (`secretMask` ở `ui-base`), R2A-13, R2A-16 (đường dẫn `src/features/`), R2A-17, R2A-25, R2A-26, R2A-28, R2A-29. Chi tiết: `reviews/R2-applied-C.md`.

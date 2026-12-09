@@ -51,3 +51,10 @@
 - Review R2 đang chạy: `reviews/R2-consistency.md`, `reviews/R2-testing-coverage.md`. Xong → gom câu hỏi mới vào trang duyệt (chủ nhân dặn) → sửa vòng 2.
 - 09/12: commit + push nhánh feat/new_engine_ui: 41545980 fix vault, a709ce1f planning, 5a41528a site. Chủ nhân dặn commit push dần: mỗi đợt xong (R2, sửa R2, bản cuối) commit + push tiếp.
 - R2 xong: `reviews/R2-consistency.md` (29: 8 Cao), `reviews/R2-testing-coverage.md` (22: 4 Cao). Trang r3 thêm 9 câu (tổng 30), đã deploy. `reviews/RESOLUTIONS-R2.md` (Y1 đến Y18). Đang chạy 3 agent sửa R2 (A: PLAN + 00..04, B: 05/06/07/10, C: 08a/08b/09).
+- Chủ nhân 09/12: làm thật kỹ plan / spec / phase để sau chỉ code + test + review một mạch. Thêm sau khi sửa R2:
+  1. R3 review: nhất quán cuối + "sẵn sàng thực thi" (mỗi WP đủ file chạm, bước, test, điều kiện xong, phụ thuộc, nền tảng, S/M/L).
+  2. `WP-INDEX.md` + `wp.json` (mọi WP mọi spec, đồ thị phụ thuộc, script kiểm vòng / tham chiếu treo).
+  3. `EXECUTION.md`: thứ tự chạy từng phase, mẫu prompt giao agent code, lệnh cổng, nhịp commit / push, pipeline.json cho pha code.
+  4. Áp 30 câu trả lời vòng 3 khi chủ nhân gửi.
+- Fix R2 C xong (`reviews/R2-applied-C.md`), Fix R2 B xong (`reviews/R2-applied-B.md`). Chờ Fix R2 A. Việc dồn cho R3: SPEC-09 ghi tên build QA ở 4.5 + cột `applies_embed` trong CSV WP-09.0; câu mới cho chủ nhân: bỏ đường nâng cấp thẳng 4.0/4.1 lên 5.0 (SPEC-10 Q11), `bridgeAgent` (08a/09, có thể trùng câu `e2eAgent`). Vault đã sửa (41545980) → WP-01.V xong.
+- Fix R2 A xong (`reviews/R2-applied-A.md`): SPEC-01 mục 13 D1 đến D25 (cột id camelCase), WP-02.0f khung ffi-swift, façade SPEC-00 5.3. Còn: 08a SVC-004→D23, SVC-007→D24, SVC-020→D25; DECISIONS R2A-24.

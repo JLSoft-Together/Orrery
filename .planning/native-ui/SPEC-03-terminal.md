@@ -117,7 +117,7 @@ apps/core/crates/term-core/tests/fixtures/{bytes,expect}
 | Input | cắt khối 64 KiB; bounded channel 2 MiB phía client (khớp `INBOUND_MAX`) |
 | Close 4001 | reattach max 5 lần / 30 s, trước replay đưa `ESC c` vào model và renderer (giống `ptyClient.ts:128-139`) |
 | Close khác / mất mạng | trạng thái `Disconnected`, giữ màn cuối, user bấm reconnect hoặc host-core gọi `reattach` khi `orrery-core` khởi động lại |
-| Gắn lại sau crash app (X1) | Process app chết thì `orrery-core` vào `detached` và giữ session `CCM_PTY_GRACE` (SPEC-00 mục 2.4). App mở lại: `host-core` `adopt` bằng token trong `instance.json`, rồi `term-core` mở WS mới cho từng pane đã lưu trong `ccm.workspace.panes` và gửi `attach {id, mode: own}`; server trả `ready {replay: true}` + ring 256 KiB; renderer reset (`ESC c`) trước replay như reattach 4001. Session đã mất (hết hạn) thì pane khôi phục theo `ccm.workspace.restoreMode` (`claude --resume`) như hôm nay |
+| Gắn lại sau crash app (X1) | Process app chết thì `orrery-core` vào `detached` và giữ session `CCM_PTY_GRACE` (SPEC-00 mục 2.4). App mở lại: `host-core` đọc **`pty-session.json`** (chỉ `orrery-core` ghi, 0600; `instance.json` là file của `core-instance`, không chứa token PTY; Y2), kiểm `proto` khớp `term-proto` và `channel` (gắn chéo kênh theo câu `crossAttach` **[chờ chủ nhân]**, mặc định cho gắn), `adopt` bằng token đó, rồi `term-core` mở WS mới cho từng pane đã lưu trong `ccm.workspace.panes` và gửi `attach {id, mode: own}`; server trả `ready {replay: true}` + ring 256 KiB; renderer reset (`ESC c`) trước replay như reattach 4001. Session đã mất (hết hạn) hoặc `proto` lệch (host gửi `stop` cho session cũ) thì pane khôi phục theo `ccm.workspace.restoreMode` (`claude --resume`) như hôm nay; `term-proto` có hằng `PROTO_VERSION` dùng cho `adopt {proto_version}` |
 | Backpressure phía client | không cần ack mới: term-core ngừng đọc socket khi queue chờ renderer > 4 MiB; TCP đầy làm `Meter` của server giữ `Gate` (512 KiB) và PTY ngừng đọc. Với `view` thì không có đường này (server đóng 4001 sau 8 MiB), nên `view` phải đọc liên tục và bỏ khung vẽ chứ không bỏ byte |
 
 ### 2.3 Chọn parser cho model headless
@@ -502,6 +502,7 @@ Thứ tự: 03.S1, 03.S2 song song → 03.S3 → (G0) → 03.1 → 03.2, 03.3 �
 ## Lịch sử sửa
 
 - R1, 09/12/2026: áp X1 (gắn lại sau crash, WP-03.2, rủi ro), X2 (`secret_mask` và token theme từ `ui-base`, `term-core` không phụ thuộc `core-vm`), X7 (ngân sách pane mac 20 MiB, định nghĩa C15 trỏ SPEC-09), X17 (đường dẫn Swift theo SPEC-06 mục 1.2), X20 (Mission Control thành `PaneOverview`), X26 (22 theme + 4 alias); R1A-18 (copy mac lấy chuỗi SwiftTerm), R1A-34 (display link chỉ bật khi có dữ liệu), R1A-36; R1B-16 (fixture `ime.replay`); R1A-08 (spike S3 tự đủ).
+- R2, 09/12/2026: áp Y2 (mục 2.2 dòng "Gắn lại sau crash app": token ở `pty-session.json` do `orrery-core` ghi, kiểm `proto` / `channel`, `crossAttach` chờ chủ nhân, `PROTO_VERSION` trong `term-proto`); R2A-03, R2B-05 (phần SPEC-03).
 
 ## 9. Câu hỏi mở
 

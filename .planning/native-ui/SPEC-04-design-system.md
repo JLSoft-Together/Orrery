@@ -169,7 +169,7 @@ Port sang Rust `ui-base::theme`, 4 file: `color.rs` (hex / RGB / OKLCH / HSV, ga
 - Glyph 3:1 trên `surface`: `accent`, `agent-claude`, `agent-codex`, `agent-shell-mark`.
 - Well 4.5:1: `well-ink`, `well-dim`, `ansi-1..6`, `ansi-9..14`, `syn-*`.
 
-Test chạy trên **mọi theme x scheme của `themes.json`** (24 tập đã resolve: mist, graphite, mono, orrery mỗi cái 2 scheme + galaxy 1 scheme = 9, cộng 15 theme cũ) và trên 100 seed random. Theme cũ nào trượt khi áp lên khung next thì **chỉnh trong `themes.src.json`**, không nới ngưỡng (`themes.ts` comment: giá trị đã chỉnh để qua 4.5:1 trên surface và raised; khung next dùng thêm `side` và `well-dim` nên có khả năng trượt vài ô).
+Test chạy trên **mọi theme x scheme của `themes.json`** (24 tập đã resolve: mist, graphite, mono, orrery mỗi cái 2 scheme + galaxy 1 scheme = 9, cộng 15 theme cũ) và trên 100 seed random. "24 tập resolved" là **đơn vị test contrast / ảnh swatch**, khác "22 theme chọn được + 4 alias" (đơn vị đếm theme của SPEC-09 mục 1.1, G2); spec khác nhắc số theme thì dùng 22 + 4, không dùng 23 hay 24 (R2B-17). Theme cũ nào trượt khi áp lên khung next thì **chỉnh trong `themes.src.json`**, không nới ngưỡng (`themes.ts` comment: giá trị đã chỉnh để qua 4.5:1 trên surface và raised; khung next dùng thêm `side` và `well-dim` nên có khả năng trượt vài ô).
 
 ### 1.8 Sinh Rust và Swift
 
@@ -612,3 +612,4 @@ Thứ tự gợi ý: 04.1, 04.2, 04.6 song song; sau đó 04.3, 04.4, 04.5, 04.7
 ## Lịch sử sửa
 
 - R1, 09/12/2026: áp X2 (token theme, tính màu, i18n Catalog sang crate lá `ui-base`; `host-core` gọi Catalog không qua `core-vm`), X13 (Kit test không so pixel với web), X17 (đường dẫn Swift theo SPEC-06 mục 1.2), X19 (widget code editor, minimap, code view ảo chỉ đọc, crate `core-syntax`, WP-04.13), X25 (ZoomHud, bảng chủ namespace i18n), X26 (danh sách id theme chốt, 22 + 4 alias, Settings 10 trang, Q1 chờ chủ nhân); R1A-02, R1A-17, R1A-29 (không cuộn ngang), R1A-31 (`font_installed` ở SPEC-01), R1A-36; R1B-19 (test đếm theo danh sách, `i18n-no-raw-keys`); R1C S8, S10.
+- R2, 09/12/2026: áp R2B-17 (mục 1.7 phân biệt 24 tập resolved với 22 theme + 4 alias), R2A-24 (phần SPEC-04: không còn "23 theme" ngoài phần câu hỏi Q1). Y1 đến Y18 khác không chạm file này.

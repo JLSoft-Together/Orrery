@@ -32,13 +32,13 @@ fn sample(me: u32) -> Vec<Row> {
         .collect()
 }
 
-pub fn spawn() {
-    let _ = std::thread::Builder::new().name("mem-log".into()).spawn(|| {
+pub fn spawn(memory: fn() -> (u64, u64)) {
+    let _ = std::thread::Builder::new().name("mem-log".into()).spawn(move || {
         let start = Instant::now();
         let me = std::process::id();
         std::thread::sleep(FIRST);
         loop {
-            let (total, avail) = crate::disk_ram::memory();
+            let (total, avail) = memory();
             eprintln!("{}", line(start.elapsed().as_secs_f64() / 3600.0, &sample(me), total, avail));
             std::thread::sleep(EVERY);
         }

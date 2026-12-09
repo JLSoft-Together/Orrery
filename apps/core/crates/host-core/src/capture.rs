@@ -1,10 +1,9 @@
-use std::borrow::Cow;
 use std::io::Cursor;
 use std::path::Path;
 
 use base64::Engine;
 use image::imageops::FilterType;
-use image::{DynamicImage, ImageFormat, RgbaImage};
+use image::{DynamicImage, ImageFormat};
 use serde_json::Value;
 
 pub const DUST_MAX_PIXELS: f64 = 160_000.0;
@@ -79,26 +78,10 @@ pub fn image_file_ok(file: &Path) -> bool {
     file.is_absolute() && IMAGE_EXT.contains(&ext.as_str()) && std::fs::metadata(file).is_ok_and(|m| m.is_file() && m.len() as usize <= MAX_CLIPBOARD_IMAGE_BYTES)
 }
 
-fn write_rgba(img: RgbaImage) -> bool {
-    let (width, height) = img.dimensions();
-    if width == 0 || height == 0 {
-        return false;
-    }
-    let data = arboard::ImageData { width: width as usize, height: height as usize, bytes: Cow::Owned(img.into_raw()) };
-    arboard::Clipboard::new().and_then(|mut c| c.set_image(data)).is_ok()
-}
-
-pub fn clipboard_png(png: &[u8]) -> bool {
-    image::load_from_memory(png).is_ok_and(|img| write_rgba(img.to_rgba8()))
-}
-
-pub fn clipboard_file(file: &Path) -> bool {
-    image_file_ok(file) && image::open(file).is_ok_and(|img| write_rgba(img.to_rgba8()))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use image::RgbaImage;
     use serde_json::json;
 
     fn png(w: u32, h: u32) -> Vec<u8> {

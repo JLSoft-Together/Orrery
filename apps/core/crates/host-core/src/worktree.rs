@@ -7,7 +7,7 @@ use core_desk::preview::worktrees::is_branch_name;
 use core_desk::preview::wtconfig;
 use serde_json::{json, Map, Value};
 
-use crate::presets::resolve_cwd;
+use crate::agent_env::presets::resolve_cwd;
 use crate::wtcopy::copy_setup_files;
 
 const LIST_TIMEOUT: Duration = Duration::from_secs(30);

@@ -1,3 +1,5 @@
+pub mod theme;
+
 use std::time::{Duration, Instant};
 
 pub const MIN_GAP: Duration = Duration::from_secs(1);
@@ -56,7 +58,7 @@ pub enum Step {
     Wait(Duration),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Gate {
     shown: Option<Look>,
     last: Option<Instant>,

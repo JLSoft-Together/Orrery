@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use base64::Engine;
 
-use crate::shell_init::{is_nonce, BASH_INIT_FILE, PS_SHELL_INTEGRATION};
+use crate::agent_env::shell_init::{is_nonce, BASH_INIT_FILE, PS_SHELL_INTEGRATION};
 
 pub const PRESETS: [&str; 3] = ["claude", "codex", "shell"];
 
@@ -152,7 +152,7 @@ pub fn preset_command_with(preset: &str, windows: bool, env: &dyn Fn(&str) -> Op
     let si = |n: &str| ("ORRERY_SI_NONCE".to_owned(), n.to_owned());
     if windows {
         let file = windows_powershell(env("SystemRoot").or_else(|| env("SYSTEMROOT")).as_deref());
-        let shell_hook = if opts.shim { format!("{PS_CWD_HOOK}\n{}", crate::shim::PS_SHIM_FIRST) } else { PS_CWD_HOOK.to_owned() };
+        let shell_hook = if opts.shim { format!("{PS_CWD_HOOK}\n{}", crate::agent_env::shim::PS_SHIM_FIRST) } else { PS_CWD_HOOK.to_owned() };
         let script = match (preset, nonce) {
             ("shell", Some(_)) => format!("{shell_hook}\n{PS_SHELL_INTEGRATION}"),
             ("shell", None) => shell_hook,
@@ -342,7 +342,7 @@ mod tests {
         let agent = preset_command_with("claude", false, &zsh, None, None, &on);
         assert!(agent.env.is_empty());
         let win = preset_command_with("shell", true, &|_| None, None, None, &on);
-        assert_eq!(win.args[3], encode_powershell(&format!("{PS_CWD_HOOK}\n{}", crate::shim::PS_SHIM_FIRST)));
+        assert_eq!(win.args[3], encode_powershell(&format!("{PS_CWD_HOOK}\n{}", crate::agent_env::shim::PS_SHIM_FIRST)));
     }
 
     #[test]

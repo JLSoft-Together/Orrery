@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-const PINNED_KIT: &str = include_str!("../../layout-daemon/kit.json");
+const PINNED_KIT: &str = include_str!("../../../../layout-daemon/kit.json");
 
 pub fn resource_dirs(exe_dir: &Path) -> Vec<PathBuf> {
     let mut dirs = vec![exe_dir.to_path_buf()];

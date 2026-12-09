@@ -4,13 +4,13 @@ Cargo workspace riêng (`apps/shell/Cargo.toml`, target `apps/shell/target`), li
 
 ## Khởi động
 
-1. `apps/shell/src/config.rs::ShellConfig` (app key ngẫu nhiên 32 byte, cổng; bản debug mặc định 4419 + data `%TEMP%/orrery-shell-dev`).
+1. `apps/core/crates/host-core/src/config.rs::ShellConfig` (từ WP-01.1 ở `host-core`; vỏ `apps/shell/src/config.rs` chỉ re-export + `APP_VERSION`; app key ngẫu nhiên 32 byte, cổng; bản debug mặc định 4419 + data `%TEMP%/orrery-shell-dev`).
 2. `apps/shell/src/serve.rs::Serve` chạy `core_serve::run_with` cùng process (`/health` đã trả lời thì báo `PortInUse`, không chạm app khác).
 3. `apps/shell/src/desk.rs` dựng `Desk::standard`, `lifecycle.rs::boot`, `episodes.rs`, `mcp.rs::start`.
 4. `apps/shell/src/window.rs::create_main` mở `http://127.0.0.1:<port>/?k=<key>` (core-http đổi sang cookie), `init_script` nạp shim + `header.js` + `webview.js`.
 5. Close cửa sổ chính = ẩn vào tray (`tray.rs`); thoát thật qua `tray::quit` -> `lifecycle::clean`.
 6. Tray chờ bạn: web gửi `ccm:tray-waiting` -> `tray_waiting.rs::set` (max 8 dòng, 60 ký tự) -> `tray::refresh` dựng lại menu + tooltip; bấm dòng `wait:<terminal>` -> `tray_waiting::open` (ask `ccm:focus`).
-7. Icon tray theo trạng thái (v115 U4): payload thêm `running` + `errors` (`trayWaiting.ts::trayCounts`); `tray_state.rs` (resolve Lỗi > Cần bạn > Đang chạy > Rảnh, `Gate` đổi icon tối đa 1 lần/giây, tooltip), `tray_icons.rs` (include_bytes PNG), `tray_theme.rs` (taskbar sáng/tối từ registry, mac = Mid); asset `apps/shell/icons/tray/`, sinh bằng `scripts/gen-tray-icons.py`.
+7. Icon tray theo trạng thái (v115 U4): payload thêm `running` + `errors` (`trayWaiting.ts::trayCounts`); `apps/core/crates/host-core/src/tray_state.rs` (resolve Lỗi > Cần bạn > Đang chạy > Rảnh, `Gate` đổi icon tối đa 1 lần/giây, tooltip), `tray_icons.rs` (include_bytes PNG), `apps/core/crates/host-core/src/tray_state/theme.rs` (taskbar sáng/tối từ registry, mac = Mid); asset `apps/shell/icons/tray/`, sinh bằng `scripts/gen-tray-icons.py`.
 
 ## File chính
 
@@ -18,17 +18,17 @@ Cargo workspace riêng (`apps/shell/Cargo.toml`, target `apps/shell/target`), li
 |---|---|
 | `apps/shell/src/ccm.rs::ccm` | command duy nhất cho trang: `ccm(channel, args)`, chỉ webview cùng origin app |
 | `apps/shell/shim/preload.ts` | nguồn shim `window.ccmDesktop` (bundle bởi `scripts/gen-desk-shim.mjs` thành `apps/shell/src/shim.js`) |
-| `apps/shell/src/shim.rs` | nhúng shim vào init script |
+| `apps/core/crates/host-core/src/agent_env/shim.rs` | nhúng shim vào init script |
 | `apps/shell/src/header.js` | nút min / max / close tự vẽ (Windows), vùng kéo |
 | `apps/shell/src/guest.rs`, `guest_ipc.rs`, `guest.js`, `webview.js` | child webview cho Browser pane (API kiểu `<webview>`) |
-| `apps/shell/src/pty.rs`, `presets.rs`, `pty_branch.rs`, `shell_init.rs` | spawn `orrery-core` pty, preset claude / codex / shell, nhánh git của pane, OSC 633 |
+| `apps/shell/src/pty.rs`; `apps/core/crates/host-core/src/agent_env/presets.rs`, `agent_env/shell_init.rs`, `pty/branch.rs` | spawn `orrery-core` pty, preset claude / codex / shell, nhánh git của pane, OSC 633 |
 | `apps/shell/src/links.rs::handle` | deep link `agent-monitor://open|focus|snooze` |
 | `apps/shell/src/vault.rs` | keychain: master key AES-256-GCM, seal `o1:` |
 | `apps/shell/src/secret_store.rs::shared` | 1 item keychain `orrery-secrets` (JSON tên -> giá trị) dùng chung cho `vault::secrets()` và `remote::keys::store()`; đọc OS 1 lần rồi cache RAM. Lý do: app ký ad-hoc, mỗi bản mới mỗi item hỏi mật khẩu 1 lần, gộp lại còn 1 lần. Migration: bundle `NoEntry` thì đọc 8 item cũ (`BUNDLED`), ghi bundle + đọc lại khớp mới xoá item cũ; ghi lỗi thì giữ item cũ tới lần ghi bundle thành công. Bất biến: đọc lỗi (khác `NoEntry`) hoặc bundle hỏng JSON (log 1 lần, chỉ tên item) = `Failed`, không tạo key mới, không ghi, không xoá; trong `RETRY_AFTER` 60s sau lỗi trả `Failed` ngay, không gọi OS (chặn hộp thoại lặp sau Deny). Bundle đủ 8 secret < 2560 byte UTF-16 (test). `orrery-fcm-sa` (SA JSON lớn, vượt max 2560 byte Credential Manager Windows) không gộp, đi thẳng OS. Electron `Orrery Safe Storage`: `Vault::electron` chỉ cache khi đọc được (None thì lần sau thử lại), có `electron-safe-storage-key` trong bundle thì không gọi |
 | `apps/shell/src/update_host.rs` | cập nhật (nsis / mac dmg) |
-| `apps/shell/src/log.rs` | `shell.log` trong data dir (> 2 MB thì xoay) |
-| `apps/shell/src/legacy.rs`, `webstorage.rs` | nhập dữ liệu / localStorage từ bản Electron cũ |
-| `apps/shell/src/mac_env.rs`, `mac_menu.rs`, `mac_move.rs` | macOS: PATH login shell, menu app, Move to Applications |
+| `apps/core/crates/host-core/src/log.rs` | `shell.log` trong data dir (> 2 MB thì xoay) |
+| `apps/shell/src/legacy.rs`, `webstorage.rs` (`with_import`, `loaded`); `apps/core/crates/host-core/src/webstorage.rs` (đọc LevelDB) | nhập dữ liệu / localStorage từ bản Electron cũ |
+| `apps/core/crates/host-core/src/mac_env.rs`; `apps/shell/src/mac_menu.rs`, `mac_move.rs` | macOS: PATH login shell, menu app, Move to Applications |
 | `apps/shell/tauri.conf.json`, `tauri.release.json`, `nsis/hooks.nsh` | cấu hình đóng gói |
 
 Host chi tiết: `shell-hosts.md`; disk: `shell-disk.md`; remote điện thoại: `shell-remote.md`.
@@ -51,4 +51,4 @@ Host chi tiết: `shell-hosts.md`; disk: `shell-disk.md`; remote điện thoại
 ## Liên kết
 
 - Plan: `.planning/PLAN-v87-step6-*.md`, `PLAN-v110-modules.md`. Env: `docs/env.md`.
-- v112d `presets.rs::launch_flags` + `AgentOpts.{model,permission,effort}`: spawn msg `launch` chỉ thành cờ `--model/--permission-mode/--effort` (claude) hoặc `-m/-s` (codex) khi qua whitelist; resume không nhận cờ.
+- v112d `host-core/src/agent_env/presets.rs::launch_flags` + `AgentOpts.{model,permission,effort}`: spawn msg `launch` chỉ thành cờ `--model/--permission-mode/--effort` (claude) hoặc `-m/-s` (codex) khi qua whitelist; resume không nhận cờ.

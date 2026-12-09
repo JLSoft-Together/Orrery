@@ -2252,7 +2252,18 @@ dependencies = [
 name = "host-core"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "core-desk",
+ "core-procs",
+ "core-serve",
+ "getrandom 0.3.4",
+ "image",
+ "libc",
+ "notify",
+ "rusty-leveldb",
+ "serde",
  "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3604,7 +3615,6 @@ dependencies = [
  "regex",
  "ring",
  "rustls",
- "rusty-leveldb",
  "serde",
  "serde_json",
  "sha1 0.10.7",

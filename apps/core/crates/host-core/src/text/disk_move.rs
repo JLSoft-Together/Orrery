@@ -1,4 +1,4 @@
-use crate::disk_text::{format_bytes, Box3};
+use crate::text::disk::{format_bytes, Box3};
 
 pub struct MoveAsk {
     pub kind: &'static str,

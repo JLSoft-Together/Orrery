@@ -1,6 +1,6 @@
 # host-core + layer-rules (native UI, P1)
 
-Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 mới dựng khung: trait cho vỏ, action workspace, fake để test, façade rỗng. Module dời từ shell vào ở WP-01.1 trở đi.
+Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: trait cho vỏ, action workspace, fake để test, façade rỗng. WP-01.1 dời module lá (loại a) từ shell sang.
 
 ## Đường vào
 
@@ -20,6 +20,24 @@ Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 mới dựng kh
 | `apps/core/crates/host-core/tests/traits.rs` | object-safe `Arc<dyn HostUi>`, `Arc<dyn UiEffects>`, `Arc<dyn WorkspaceHost>`; hành vi fake |
 | `apps/core/crates/layer-rules/tests/support/rules.rs` | bảng cạnh chuẩn `RULES`, token cấm, danh sách façade `FACADE` |
 | `apps/core/crates/layer-rules/tests/support/check.rs` | đọc `Cargo.toml` / `Cargo.lock` bằng `toml`, quét mọi file .rs trong src của từng crate |
+
+## Module dời từ shell (WP-01.1)
+
+| Đường `host_core::` | File | Tên cũ ở vỏ |
+|---|---|---|
+| `appearance`, `capture`, `config`, `log`, `mem_log`, `stdio`, `mac_env`, `resources`, `strings`, `webstorage`, `worktree` (+ `worktree/tests.rs`), `wtcopy`, `tray_state` | `apps/core/crates/host-core/src/<tên>.rs` | cùng tên |
+| `text::{desk, host_extra, preview, disk, disk_move}` | `apps/core/crates/host-core/src/text/` | `desk_text`, `host_extra_text`, `preview_text`, `disk_text`, `disk_move_text` |
+| `agent_env::{shell_init, shim, presets}` | `apps/core/crates/host-core/src/agent_env/` (gồm `shim/tests.rs`) | cùng tên |
+| `pty::branch` | `apps/core/crates/host-core/src/pty/branch.rs` | `pty_branch` |
+| `tray_state::theme` | `apps/core/crates/host-core/src/tray_state/theme.rs` | `tray_theme` |
+
+- Vỏ giữ tên cũ bằng `use host_core::...` ở gốc `apps/shell/src/main.rs` (alias `desk_text`, `pty_branch`, `tray_theme`...); WP-01.11 xoá các alias này. `host_extra.rs` dùng `use host_core::text::host_extra as text`.
+- Ở lại vỏ: `config.rs` (re-export + `APP_VERSION = env!("ORRERY_VERSION")` + `test_temp_dir` theo manifest shell + test `the_app_version_is_the_shell_package_version`), `capture.rs` (re-export + ghi clipboard bằng `arboard`, vì `arboard` kéo `objc2-app-kit`), `webstorage.rs` (re-export + `with_import` cần `legacy`, `loaded` cần WebviewWindow).
+- Chưa dời: `vault.rs`, `secret_store.rs`, `legacy.rs`. `secret_store` dùng `remote::keys::{KeyStore, OsKeyring, Read}` (dời ở WP-01.7); `legacy` dùng `vault::{LegacyKey, LegacySource, mac_key}`. Dời cả 3 cùng hoặc sau WP-01.7.
+- `mem_log::spawn(memory)` nhận hàm đọc RAM (vỏ đưa `disk_ram::memory`, dời ở WP-01.9).
+- `config::repo_root()` = `CARGO_MANIFEST_DIR/../../../..`; `config::test_temp_dir()` (test) ở macOS là thư mục `test-tmp` trong target của workspace `apps/core`.
+- `resources::PINNED_KIT` đọc `apps/layout-daemon/kit.json` qua `include_str!("../../../../layout-daemon/kit.json")`.
+- `pty::branch` test dựa fsevent, timeout 10 s: máy quá tải có thể `Timeout`, chạy lại riêng thì xanh.
 
 ## Bất biến
 

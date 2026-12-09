@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 use core_serve::config::{parse_port, ServeConfig};
 
 pub const DEV_PORT: u16 = 4419;
-pub const APP_VERSION: &str = env!("ORRERY_VERSION");
 pub const LINK_SCHEME: &str = "agent-monitor";
 
 pub struct ShellConfig {
@@ -33,7 +32,7 @@ pub fn random_hex(bytes: usize) -> String {
 #[cfg(test)]
 pub fn test_temp_dir() -> PathBuf {
     if cfg!(target_os = "macos") {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join("test-tmp")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("test-tmp")
     } else {
         std::env::temp_dir()
     }
@@ -99,8 +98,8 @@ fn exe_dir() -> Option<PathBuf> {
     std::env::current_exe().ok()?.parent().map(Path::to_path_buf)
 }
 
-pub(crate) fn repo_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+pub fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("..").join("..")
 }
 
 fn core_name() -> &'static str {
@@ -186,12 +185,6 @@ impl ShellConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_app_version_is_the_shell_package_version() {
-        let pkg: serde_json::Value = serde_json::from_str(include_str!("../package.json")).unwrap();
-        assert_eq!(pkg["version"].as_str(), Some(APP_VERSION));
-    }
 
     #[test]
     fn uuid_has_the_v4_shape() {

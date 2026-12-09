@@ -28,7 +28,7 @@ Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts
 - Mọi kênh cần quyền file đi qua gate `preview/gate.rs` (root đã grant, realpath, không UNC, không gốc ổ).
 - Xác nhận phá huỷ (xoá, cài MCP / plugin, gỡ) luôn qua dialog native của vỏ (`ctx.host("*.confirm")`), kể cả E2E (`CCM_E2E_CONFIRM`).
 - Token (GitHub, Telegram) không bao giờ về trang; `keychain.rs` chỉ seal / unseal ở vỏ.
-- GitHub PR / CI: lỗi đi qua `github/err.rs::clean` (che token + `mask_secrets`); event `ci.done` không mang remote URL; merge gửi `sha` head và qua confirm `ghMerge` (`apps/shell/src/preview_text.rs`); log job giữ max 2 MB cuối, redirect không mang Authorization.
+- GitHub PR / CI: lỗi đi qua `github/err.rs::clean` (che token + `mask_secrets`); event `ci.done` không mang remote URL; merge gửi `sha` head và qua confirm `ghMerge` (`apps/core/crates/host-core/src/text/preview.rs`); log job giữ max 2 MB cuối, redirect không mang Authorization.
 
 ## Liên kết
 

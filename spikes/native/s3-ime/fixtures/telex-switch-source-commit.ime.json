@@ -1,0 +1,81 @@
+{
+  "expect" : {
+    "terminal" : "việtnam ",
+    "text" : "việtnam "
+  },
+  "keys" : [
+    "v",
+    "i",
+    "e",
+    "e",
+    "t",
+    "j",
+    "<SWITCH>",
+    "n",
+    "a",
+    "m",
+    "<SP>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-switch-source-commit",
+  "note" : "doi bo go giua chung, IME commit bang insertText",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "v"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "vi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "vie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "việt"
+    },
+    {
+      "op" : "insert",
+      "text" : "việt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "n"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "na"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "nam"
+    },
+    {
+      "op" : "insert",
+      "text" : "nam"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

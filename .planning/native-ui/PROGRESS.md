@@ -80,3 +80,4 @@
 - WP-01.1 (CP) chờ WP-02.1 xong (cùng Cargo.lock); lưu ý 01.1 dời vault.rs phải dời kèm secret_store.rs (9c061bda).
 - WP-02.1 ĐẠT sonnet: crate ui-api, 37 test, registry 404 kênh (2 typed cmdhist, 402 legacy). Spec sai: SPEC-02 A4 ApiError vs SPEC-00 UiError (theo SPEC-00, alias); cmdhist-remove + glue register thuộc WP-02.3. WP-01.1 giao opus.
 - WP-07.0@mac PARTIAL sonnet: harness + 8 test, 11/13 kịch bản có số (S5.1 frame max 16,9 ms, S5.4 overlay SwiftUI đủ, không cần cách a). Chờ lần chạy nền S5.8 invoke p50/p99, S5.10 RAM; cần quyền Screen Recording cho kiểm ảnh, S5.9 cần 2 màn. SPEC SAI SPEC-07 S5.12 cổng 4317 vs 4399.
+- WP-03.S3@mac phần agent ĐẠT sonnet: 21 test, mô phỏng Telex/VNI khớp 100% trên SwiftTerm/TextKit 2/NSTextField; vá 3 lỗi SwiftTerm (unmarkText đổi bộ gõ, mất focus giữa composition, Enter trước preedit) cần port WP-03.10M + PR upstream. Chờ QA tay G0.

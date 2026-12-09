@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orrery, đổi engine UI: câu hỏi vòng 3</title>
+<meta name="description" content="Chuyển Orrery từ Tauri + Vue sang UI native: GPUI trên Windows, SwiftUI trên macOS. Các quyết định cần chủ nhân duyệt trước khi chia spec.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/site.css">
+<style>
+.q{background:var(--surface);border-radius:18px;padding:22px 24px;margin:0 0 16px}
+.q-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.q-h .no{font:500 15px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--ink-2);min-width:34px}
+.q .q-h h3{margin:0;font-size:20px;flex:1 1 320px;min-width:0;text-transform:none;letter-spacing:-.01em;color:var(--ink);font-weight:700}
+.q-ctx{color:var(--ink-2);margin:8px 0 14px 46px;font-size:16px}
+.opts{display:grid;gap:10px;margin-left:46px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--bg);cursor:pointer;min-width:0}
+.opt input{margin-top:5px;flex:none;accent-color:var(--accent)}
+.opt b{display:block;font-size:16px}
+.opt span{display:block;color:var(--ink-2);font-size:15px;line-height:1.5}
+.opt.on{box-shadow:0 0 0 2px var(--accent) inset}
+.opt .rec{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;background:var(--c2-bg,rgba(31,122,53,.12));color:var(--c2,#1F7A35)}
+.note{margin:12px 0 0 46px;width:calc(100% - 46px);min-height:44px;resize:vertical;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair-soft);background:var(--bg);color:var(--ink)}
+.q-sec{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 12px}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--nav-bg,var(--surface));border-top:1px solid var(--hair-soft);padding:12px 0}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar .cnt{color:var(--ink-2);flex:1 1 200px;min-width:0}
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+pre.out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:14px;padding:16px;font:500 14px/1.6 "JetBrains Mono",ui-monospace,monospace;display:none}
+pre.out.show{display:block}
+.arch{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.arch .card h3{margin-top:0}
+.arch ul{margin:6px 0 0;padding-left:20px}
+.done li{margin:4px 0}
+@media (max-width:768px){.q{padding:18px 16px}.q-ctx,.opts{margin-left:0}.note{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Mục lục">
+  <div class="wrap">
+    <a class="home" href="/" aria-label="Về trang tổng quan"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-24 12 12)"/><circle cx="20.2" cy="8.4" r="1.6" fill="currentColor"/></svg></span><b>Orrery</b></a>
+    <div class="seg" id="seg">
+      <a href="#tom-tat">Tóm tắt</a>
+      <a href="#da-chot">Đã chốt</a>
+      <a href="#review">Review</a>
+      <a href="#lo-trinh">Lộ trình</a>
+      <a href="#cau-hoi">Câu hỏi</a>
+      <a href="#ket-qua">Copy</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+<header class="hero" id="tom-tat">
+  <p class="eyebrow">Đổi engine UI, vòng duyệt 3, 09/12/2026</p>
+  <h1>Orrery native: 21 câu phát sinh khi viết spec và review</h1>
+  <p class="lede">12 spec đã viết xong và qua review vòng 1 (kiến trúc, test + dữ liệu, độ phủ). Các câu dưới đây là quyết định sản phẩm con không tự chốt được. Chọn, ghi chú nếu cần, bấm Copy và dán lại cho con. Mỗi câu có phương án đề xuất.</p>
+  <ul class="facts">
+    <li><b>12</b><span>spec, ~7 500 dòng</span></li>
+    <li><b>~250</b><span>gói việc (WP)</span></li>
+    <li><b>~1 060</b><span>dòng parity nghiệm thu</span></li>
+    <li><b>91</b><span>finding review vòng 1 (19 Cao)</span></li>
+  </ul>
+</header>
+
+<section id="da-chot">
+  <h2>Đã chốt ở vòng 1 và 2</h2>
+  <p class="sub">21 câu chủ nhân đã trả lời, giữ nguyên. Chi tiết: <code>.planning/native-ui/DECISIONS.md</code>.</p>
+  <div class="card"><ul class="done">
+    <li><span class="pill p-c2">Chốt</span> Windows GPUI, macOS 15 SwiftUI, song song 2 nền tảng, strangler có webview fallback.</li>
+    <li><span class="pill p-c2">Chốt</span> Bỏ Office 3D, Agent Map / Quỹ đạo, classic. Chỉ giao diện next. Bỏ lottie, sao Galaxy tĩnh, đủ font.</li>
+    <li><span class="pill p-c2">Chốt</span> Terminal mac SwiftTerm, editor mac spike rồi chọn, titlebar hệ thống, menu mac đầy đủ, bàn phím đủ + đọc màn hình cơ bản.</li>
+    <li><span class="pill p-c2">Chốt</span> Kênh Preview tới G5, giữ app id + data dir, cargo-packager-updater, test UI chạy trên máy, thứ tự port theo đề xuất.</li>
+  </ul></div>
+</section>
+
+<section id="review">
+  <h2>Review vòng 1 tìm ra gì</h2>
+  <p class="sub">Những điểm lớn đã sửa vào spec (chuẩn sửa: <code>reviews/RESOLUTIONS-R1.md</code>).</p>
+  <div class="card tw"><table>
+    <thead><tr><th>Vấn đề</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr><td>Terminal không sống qua crash: orrery-core thoát khi app thoát</td><td>Chế độ giữ session, mở lại app gắn vào (câu C10), spike S8</td></tr>
+      <tr><td>~15 dịch vụ nền (Telegram, điện thoại, MCP, badge, nhắc nghỉ...) đang chạy trong App.vue</td><td>Nhóm mới P4.0: chuyển hết sang Rust trước khi bỏ webview app</td></tr>
+      <tr><td>Lệnh MCP workspace định viết 2 lần (Rust + Swift)</td><td>Một WorkspaceService Rust, UI chỉ làm phần hiển thị</td></tr>
+      <tr><td>Nhiều webview Vue cùng ghi localStorage, có thể mất file chưa lưu</td><td>Chỉ 1 webview fallback, setting ghi qua Rust</td></tr>
+      <tr><td>Ngưỡng RAM đo 3 kiểu, cộng đúng thì vượt</td><td>Một định nghĩa, chờ chủ nhân chốt ngưỡng (câu C11)</td></tr>
+      <tr><td>Bug vault có sẵn: lỗi đọc Keychain thì tạo key mới, mất secret</td><td>Sửa trước P1 (câu C21)</td></tr>
+      <tr><td>Updater cũ có thể đẩy 5.0 cho máy macOS dưới 15</td><td>Bắt buộc qua 4.2 (câu C15)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="lo-trinh">
+  <h2>Lộ trình sau review</h2>
+  <p class="sub">Thêm S8, baseline đo đạc vào P0, nhóm P4.0.</p>
+  <div class="card tw"><table>
+    <thead><tr><th>Phase</th><th>Nội dung</th><th>Cổng</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">P0</td><td>8 spike (terminal Win / mac, IME, tray, webview, UniFFI, editor mac, giữ session PTY) + đo baseline bản Tauri</td><td>G0</td></tr>
+      <tr><td class="nw">P1</td><td>Tách host-core khỏi Tauri, prefs sang Rust, sửa vault, phát hành 4.2</td><td>G1</td></tr>
+      <tr><td class="nw">P2</td><td>ui-base, core-vm, term-core, core-syntax, xuất i18n + token</td><td>G2</td></tr>
+      <tr><td class="nw">P3</td><td>Khung app 2 nền tảng, webview fallback, E2E bridge, Preview đầu tiên</td><td>G3</td></tr>
+      <tr><td class="nw">P4.0</td><td>Dịch vụ nền sang Rust</td><td>G4</td></tr>
+      <tr><td class="nw">P4 đến P11</td><td>Monitor + rail, Workspace + terminal, Files, Git, Agent tools + palette, Run + Devices, Settings + Telegram + Remote, Disk + Usage + History</td><td>G4 đến G11</td></tr>
+      <tr><td class="nw">P12</td><td>Gỡ fallback, gỡ Tauri, release 5.0</td><td>G12</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="cau-hoi">
+  <h2>Câu hỏi cần duyệt</h2>
+  <p class="sub">Câu chưa chọn sẽ ghi "theo đề xuất" khi Copy.</p>
+  <div id="qs"></div>
+</section>
+
+<section id="ket-qua">
+  <h2>Copy kết quả</h2>
+  <p class="sub">Bấm Copy, dán vào Telegram hoặc pane Claude. Con dùng nội dung này để chốt spec bản cuối.</p>
+  <pre class="out" id="out"></pre>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <span class="cnt" id="cnt"></span>
+  <button class="btn ghost" type="button" id="reset">Xoá chọn</button>
+  <button class="btn" type="button" id="copy">Copy câu trả lời</button>
+</div></div>
+
+<footer class="wrap">
+  <p>Nguồn: khảo sát code repo Orrery (nhánh feat/new_engine_ui), <code>.planning/native-ui/research/R0-digest.md</code>, crates.io, GitHub, blog Zed (09/12/2026).</p>
+  <p class="copy">© <span id="yr">2026</span> Jin Vũ. All rights reserved.</p>
+</footer>
+
+<script src="/site.js"></script>
+<script>
+(() => {
+  const Q = [
+    { g: 'Phạm vi', id: 'themes', t: 'C3 ghi "giữ đủ 23 theme", code thật có 22 theme + 4 tên cũ trỏ về. Chốt thế nào?', c: '7 palette next đang hiện (mist, graphite, mono, galaxy, orrery, random, custom) + 15 theme cũ = 22. nebula, aurora, dawn, console-next là tên cũ, tự trỏ về theme gần nhất.', o: [
+      ['22 theme thật + 4 tên cũ trỏ về', 'Đúng những gì app đang có, không phải thiết kế thêm theme.', 1],
+      ['Thêm 1 theme mới cho đủ 23', 'Chủ nhân ghi tên / màu mong muốn vào ghi chú.'] ] },
+    { g: 'Phạm vi', id: 'legacyShape', t: '15 theme cũ chưa từng chạy trên giao diện next. Áp lên next thế nào?', c: 'Hiện next tự bỏ theme cũ (apps/web/index.html:76). Đây là việc làm mới.', o: [
+      ['Chỉ áp màu', 'Giữ hình dáng next (bo góc, mật độ, khoảng cách), chỉ đổi bảng màu theo theme cũ.', 1],
+      ['Áp màu + hình', 'Mỗi theme cũ kèm bo góc / mật độ riêng như bản classic. Thêm nhiều việc và test.'] ] },
+    { g: 'Phạm vi', id: 'preview', t: 'Layout / Drawable / Flutter preview: giữ webview hay port native?', c: 'Vòng 1 chọn giữ webview, nhưng khảo sát thấy Layout preview là ảnh PNG từ preview server, Flutter preview là danh sách + điều khiển device: không cần engine web.', o: [
+      ['Port native', 'Tiết kiệm 60 đến 150 MB mỗi lần mở, nhìn đồng bộ app. Disk treemap vẫn giữ webview.', 1],
+      ['Giữ webview như vòng 1', 'Ít việc port hơn, tốn RAM khi mở.'] ] },
+    { g: 'Phạm vi', id: 'rename', t: 'Bỏ Agent Map thì đổi tên / ghi chú session ở đâu?', c: 'Hiện chỗ đổi tên và ghi chú session nằm trong Agent Map.', o: [
+      ['Sheet chi tiết session', 'Mở từ card Monitor / rail, có đổi tên, ghi chú, thông tin agent.', 1],
+      ['Sửa trực tiếp trên card', 'Bấm tên để sửa, ghi chú qua menu chuột phải.'] ] },
+    { g: 'Phạm vi', id: 'settings', t: 'Settings trên native?', c: 'Code có 10 trang (7 tên cũ là alias). Web mở dạng dialog 1040x760.', o: [
+      ['10 trang, cửa sổ riêng 1040x760 cả 2 nền tảng', 'Giống web, mac vẫn mở bằng Cmd+,.', 1],
+      ['mac dùng cửa sổ Settings chuẩn của hệ thống', 'Thanh tab trên cùng kiểu app mac, Windows giữ cửa sổ riêng.'] ] },
+    { g: 'Phạm vi', id: 'toastReply', t: 'Toast thông báo: thêm ô gõ chữ để trả lời?', c: 'Hiện toast chỉ có nút (tối đa 3 lựa chọn + Open, Snooze, Dismiss).', o: [
+      ['Giữ chỉ nút', 'Không thêm đường gửi prompt mới, không đụng nguyên tắc cốt lõi.', 1],
+      ['Thêm ô gõ chữ', 'Gửi chữ vào pane từ toast: phải ghi thêm 1 ngoại lệ vào core-principle.'] ] },
+    { g: 'Kỹ thuật', id: 'sleep', t: 'Máy ngủ dậy thì tự gắn lại terminal?', c: 'Hiện app không xử lý sleep / wake cho PTY. Đây là đổi hành vi.', o: [
+      ['Bật', 'Sau wake tự gắn lại PTY WS, không mất nội dung.', 1],
+      ['Không', 'Giữ như hiện tại.'] ] },
+    { g: 'Kỹ thuật', id: 'gpui', t: 'Không pin được git rev Zed như V1-1. Pin bằng gì?', c: 'gpui-kit 0.13.0 (07/12/2026) dùng crate gpui-pre =0.3.16, bản chụp code Zed 06/12/2026.', o: [
+      ['Pin cặp gpui-kit 0.13.0 + gpui-pre 0.3.16', 'Đúng cặp đã chạy cùng nhau; cần vá IME thì trỏ sang fork qua [patch.crates-io].', 1],
+      ['Tự ghép git rev Zed + fork gpui-kit', 'Chủ động rev hơn, phải tự giữ fork gpui-kit khớp.'] ] },
+    { g: 'Kỹ thuật', id: 'editor', t: 'Code editor trên mac: STTextView là GPLv3 hoặc license thương mại 25 EUR.', c: 'Repo MIT nên không dùng bản GPL. Spike S7 vẫn đo trước khi chốt.', o: [
+      ['Mua license thương mại nếu S7 đạt', 'Nhanh nhất, chi phí nhỏ. S7 không đạt thì tự viết TextKit 2.', 1],
+      ['Tự viết trên TextKit 2', 'Không phụ thuộc license, tốn nhiều tuần hơn.'] ] },
+    { g: 'Kỹ thuật', id: 'grace', t: 'App crash thì giữ terminal bao lâu để mở lại app gắn vào?', c: 'Hiện app thoát là terminal chết theo (orrery-core thoát khi mất stdin). Bản native gộp UI + host nên crash UI cũng mất terminal nếu không giữ.', o: [
+      ['Giữ 10 phút', 'Mở lại app trong 10 phút thì gắn lại đủ pane, agent vẫn chạy.', 1],
+      ['Giữ 30 phút', 'An toàn hơn, process treo lâu hơn nếu user không mở lại.'],
+      ['Không giữ', 'Như hiện tại.'] ] },
+    { g: 'Phát hành', id: 'ram', t: 'Ngưỡng RAM C15 (UI ≤ 250 MB) tính thế nào?', c: 'Phần Rust host chạy chung process với UI (~100 MB). Cộng đúng thì Windows ~340 MB, mac ~300 MB với 6 pane.', o: [
+      ['Process app (host + UI) ≤ 350 MB', 'Đo được thật, tương đương UI ≤ 250 MB; webview tính riêng khi mở. Vẫn thấp hơn hẳn 725 + 109 MB hiện tại.', 1],
+      ['Cả process ≤ 250 MB', 'Phải cắt mạnh host và pane, rủi ro trễ.'],
+      ['Chỉ UI ≤ 250 MB (ước lượng)', 'Trừ phần host bằng ước lượng, khó kiểm khách quan.'] ] },
+    { g: 'Phát hành', id: 'switch', t: 'Mốc Preview thay bản chính?', c: 'C12 đã chọn sau Monitor + Workspace (G5). Review đề xuất cân nhắc G7 (thêm Files + Git native) vì dùng hằng ngày.', o: [
+      ['Giữ G5', 'Files / Git vẫn chạy qua webview fallback tới P6, P7.', 1],
+      ['Dời sang G7', 'Bản chính đầu tiên đã native phần lớn việc hằng ngày, ra muộn hơn.'] ] },
+    { g: 'Phát hành', id: 'previewAfter', t: 'Sau khi thay bản chính, kênh Preview còn dùng không?', c: '', o: [
+      ['Còn, thử P6 đến P11 trước khi vào bản chính', 'Mỗi nhóm port mới ra Preview trước 1 đến 2 tuần.', 1],
+      ['Dừng Preview', 'Mọi thay đổi vào thẳng bản chính.'] ] },
+    { g: 'Phát hành', id: 'bundle', t: 'Bản Preview trên mac dùng bundle id riêng?', c: 'Bundle id riêng thì cài song song được, nhưng tách kho WebView (mất đăng nhập Browser pane), phải cấp lại quyền thông báo.', o: [
+      ['Riêng: dev.ccm.monitor.preview', 'An toàn, không mở link nhầm app. Data dir, keyring vẫn dùng chung.', 1],
+      ['Dùng chung dev.ccm.monitor', 'Giữ đăng nhập Browser pane, rủi ro hệ thống mở nhầm bản.'] ] },
+    { g: 'Phát hành', id: 'upgrade', t: 'Đường nâng cấp từ bản Tauri lên 5.0?', c: 'Updater 4.0/4.1 không kiểm macOS tối thiểu; 5.0 cần macOS 15. Đề xuất bắt buộc đi qua 4.2 (kiểm OS + migrate setting).', o: [
+      ['Bắt buộc qua 4.2, chờ 45 ngày rồi 5.0 mới thành latest', 'Gần như mọi user đã lên 4.2 trước khi thấy 5.0.', 1],
+      ['Bắt buộc qua 4.2, chờ 30 ngày', 'Nhanh hơn, ít user cũ hơn được bảo vệ.'],
+      ['Bắt buộc qua 4.2, chờ 90 ngày', 'An toàn nhất, 5.0 tới user chậm.'] ] },
+    { g: 'Phát hành', id: 'downgrade', t: '5.0 lỗi nặng thì hạ cấp về 4.2 thế nào?', c: 'Setting vẫn tương thích ngược (schema v1 giữ 90 ngày).', o: [
+      ['Không tự động, có hướng dẫn + bản 4.2 trên Releases', 'Ít rủi ro updater đẩy nhầm.', 1],
+      ['Updater tự đẩy 4.2.x khi chủ nhân bật cờ', 'Nhanh hơn khi có sự cố lớn, thêm việc test.'] ] },
+    { g: 'Phát hành', id: 'winsign', t: 'Ký code Windows?', c: 'Bản chính hiện không ký (SmartScreen cảnh báo khi cài).', o: [
+      ['Azure Trusted Signing', 'Khoảng 10 USD/tháng, không cần USB token.', 1],
+      ['Chứng chỉ OV / EV', 'Mua theo năm, EV cần token phần cứng.'],
+      ['Không ký', 'Giữ như hiện tại.'] ] },
+    { g: 'Phát hành', id: 'apple', t: 'Tài khoản Apple Developer (Developer ID)?', c: 'Bản mac hiện ký ad-hoc, không notarize. Thiếu thì Sparkle và Gatekeeper không chạy chuẩn.', o: [
+      ['Sẽ đăng ký (99 USD/năm)', 'Ký Developer ID + notarize từ bản Preview đầu tiên.', 1],
+      ['Đã có tài khoản', 'Chủ nhân ghi team id vào ghi chú (không ghi mật khẩu).'],
+      ['Không đăng ký', 'Giữ ad-hoc, update tự viết như hiện tại.'] ] },
+    { g: 'Phát hành', id: 'feed', t: 'Nơi đặt bản build + feed update?', c: 'Updater hiện hỏi GitHub releases/latest.', o: [
+      ['GitHub Releases', 'Không thêm hạ tầng, tag feed-stable / feed-preview.', 1],
+      ['orrery.jinvu.vn', 'Tự chủ, phải quản lý thêm Cloudflare.'] ] },
+    { g: 'Chất lượng', id: 'osinput', t: 'E2E gõ phím thật (chiếm bàn phím + focus) chạy khi nào?', c: 'Mặc định test dùng event giả qua E2E bridge, không chiếm máy.', o: [
+      ['Chỉ khi chủ nhân bấm chạy tay', 'Không bao giờ tự chạy lúc đang dùng máy.', 1],
+      ['Ban đêm theo lịch', 'Máy phải bật, không ai dùng.'],
+      ['Không dùng', 'Chỉ event giả.'] ] },
+    { g: 'Chất lượng', id: 'vault', t: 'Bug vault (lỗi đọc Keychain thì tạo key mới, mất secret) sửa khi nào?', c: 'Bug có sẵn ở bản hiện tại: apps/shell/src/vault.rs:172-180.', o: [
+      ['Ngay bản 4.1.x tiếp theo', 'Sửa độc lập, trước khi bắt đầu P1.', 1],
+      ['Trong 4.2.0', 'Gộp với đợt prefs.'] ] },
+  ];
+  const KEY = 'ccm.migrateEngine.r3';
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { st = {} }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {} };
+  const esc = window.site.esc;
+  const root = document.getElementById('qs');
+  let html = '', grp = '';
+  Q.forEach((q, i) => {
+    if (q.g !== grp) { grp = q.g; html += `<h3 class="q-sec">${esc(grp)}</h3>`; }
+    html += `<div class="q" data-id="${q.id}"><div class="q-h"><span class="no">C${i + 1}</span><h3>${esc(q.t)}</h3></div><p class="q-ctx">${esc(q.c)}</p><div class="opts" role="radiogroup" aria-label="${esc(q.t)}">`;
+    q.o.forEach((o, j) => {
+      html += `<label class="opt"><input type="radio" name="${q.id}" value="${j}"><div><b>${esc(o[0])}${o[2] ? '<span class="rec">Đề xuất</span>' : ''}</b><span>${esc(o[1])}</span></div></label>`;
+    });
+    html += `</div><textarea class="note" data-note="${q.id}" rows="1" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú C${i + 1}"></textarea></div>`;
+  });
+  root.innerHTML = html;
+  const sync = () => {
+    root.querySelectorAll('.opt').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    const n = Q.filter(q => st[q.id] && st[q.id].c != null).length;
+    document.getElementById('cnt').textContent = `Đã chọn ${n} / ${Q.length} câu`;
+  };
+  Q.forEach(q => {
+    const s = st[q.id] || {};
+    if (s.c != null) { const r = root.querySelector(`input[name="${q.id}"][value="${s.c}"]`); if (r) r.checked = true; }
+    if (s.n) root.querySelector(`[data-note="${q.id}"]`).value = s.n;
+  });
+  root.addEventListener('change', e => {
+    const t = e.target; if (t.type !== 'radio') return;
+    st[t.name] = Object.assign(st[t.name] || {}, { c: +t.value }); save(); sync();
+  });
+  root.addEventListener('input', e => {
+    const id = e.target.dataset.note; if (!id) return;
+    st[id] = Object.assign(st[id] || {}, { n: e.target.value }); save();
+  });
+  const text = () => {
+    const lines = ['Orrery đổi engine UI, trả lời vòng 3:'];
+    Q.forEach((q, i) => {
+      const s = st[q.id] || {};
+      const rec = q.o.findIndex(o => o[2]);
+      const pick = s.c != null ? q.o[s.c][0] : `theo đề xuất (${q.o[rec][0]})`;
+      lines.push(`C${i + 1} ${q.t} => ${pick}${s.n && s.n.trim() ? `. Ghi chú: ${s.n.trim()}` : ''}`);
+    });
+    return lines.join('\n');
+  };
+  const out = document.getElementById('out');
+  document.getElementById('copy').addEventListener('click', async e => {
+    const t = text(); out.textContent = t; out.classList.add('show');
+    try { await navigator.clipboard.writeText(t); e.target.textContent = 'Đã copy'; }
+    catch (err) { e.target.textContent = 'Chọn chữ bên dưới để copy'; out.scrollIntoView({ block: 'center' }); }
+    setTimeout(() => { e.target.textContent = 'Copy câu trả lời'; }, 2200);
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    st = {}; save();
+    root.querySelectorAll('input').forEach(r => r.checked = false);
+    root.querySelectorAll('textarea').forEach(a => a.value = '');
+    out.classList.remove('show'); sync();
+  });
+  sync();
+  window.site.tables();
+})();
+</script>
+</body>
+</html>

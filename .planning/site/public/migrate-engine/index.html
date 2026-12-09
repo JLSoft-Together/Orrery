@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orrery, đổi engine UI: câu hỏi cần duyệt</title>
+<meta name="description" content="Chuyển Orrery từ Tauri + Vue sang UI native: GPUI trên Windows, SwiftUI trên macOS. Các quyết định cần chủ nhân duyệt trước khi chia spec.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/site.css">
+<style>
+.q{background:var(--surface);border-radius:18px;padding:22px 24px;margin:0 0 16px}
+.q-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.q-h .no{font:500 15px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--ink-2);min-width:34px}
+.q .q-h h3{margin:0;font-size:20px;flex:1 1 320px;min-width:0;text-transform:none;letter-spacing:-.01em;color:var(--ink);font-weight:700}
+.q-ctx{color:var(--ink-2);margin:8px 0 14px 46px;font-size:16px}
+.opts{display:grid;gap:10px;margin-left:46px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--bg);cursor:pointer;min-width:0}
+.opt input{margin-top:5px;flex:none;accent-color:var(--accent)}
+.opt b{display:block;font-size:16px}
+.opt span{display:block;color:var(--ink-2);font-size:15px;line-height:1.5}
+.opt.on{box-shadow:0 0 0 2px var(--accent) inset}
+.opt .rec{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;background:var(--c2-bg,rgba(31,122,53,.12));color:var(--c2,#1F7A35)}
+.note{margin:12px 0 0 46px;width:calc(100% - 46px);min-height:44px;resize:vertical;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair-soft);background:var(--bg);color:var(--ink)}
+.q-sec{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 12px}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--nav-bg,var(--surface));border-top:1px solid var(--hair-soft);padding:12px 0}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar .cnt{color:var(--ink-2);flex:1 1 200px;min-width:0}
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+pre.out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:14px;padding:16px;font:500 14px/1.6 "JetBrains Mono",ui-monospace,monospace;display:none}
+pre.out.show{display:block}
+.arch{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.arch .card h3{margin-top:0}
+.arch ul{margin:6px 0 0;padding-left:20px}
+.done li{margin:4px 0}
+@media (max-width:768px){.q{padding:18px 16px}.q-ctx,.opts{margin-left:0}.note{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Mục lục">
+  <div class="wrap">
+    <a class="home" href="/" aria-label="Về trang tổng quan"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-24 12 12)"/><circle cx="20.2" cy="8.4" r="1.6" fill="currentColor"/></svg></span><b>Orrery</b></a>
+    <div class="seg" id="seg">
+      <a href="#tom-tat">Tóm tắt</a>
+      <a href="#da-chot">Đã chốt</a>
+      <a href="#kien-truc">Kiến trúc</a>
+      <a href="#lo-trinh">Lộ trình</a>
+      <a href="#cau-hoi">Câu hỏi</a>
+      <a href="#ket-qua">Copy</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+<p class="sub" style="margin-top:20px"><b>Vòng 2 đã trả lời.</b> Câu hỏi vòng 3: <a href="r3/">orrery.jinvu.vn/migrate-engine/r3</a></p>
+<header class="hero" id="tom-tat">
+  <p class="eyebrow">Đổi engine UI, bản nháp 09/12/2026</p>
+  <h1>Chuyển Orrery sang UI native: các câu hỏi cần duyệt</h1>
+  <p class="lede">Windows dùng GPUI (Rust, DirectX 11), macOS dùng SwiftUI. Core Rust giữ nguyên. Chủ nhân chọn từng câu, ghi chú nếu cần, rồi bấm Copy và dán lại cho con. Mỗi câu đã đánh dấu phương án con đề xuất.</p>
+  <ul class="facts">
+    <li><b>231k</b><span>dòng Vue / TS cần thay</span></li>
+    <li><b>~400</b><span>kênh IPC <code>ccm:*</code></span></li>
+    <li><b>~191</b><span>setting nằm trong localStorage</span></li>
+    <li><b>725 MB</b><span>RAM WebView2 sau 6,5 giờ (4.0.11)</span></li>
+  </ul>
+</header>
+
+<section id="da-chot">
+  <h2>Đã chốt ở vòng 1</h2>
+  <p class="sub">4 câu chủ nhân đã trả lời, con giữ nguyên.</p>
+  <div class="card"><ul class="done">
+    <li><span class="pill p-c2">Chốt</span> Windows: GPUI + gpui-component, pin theo git rev của repo Zed.</li>
+    <li><span class="pill p-c2">Chốt</span> Chiến lược strangler: app native thay Tauri, phần chưa port mở tạm trong webview, port xong thì gỡ.</li>
+    <li><span class="pill p-c2">Chốt</span> Làm song song Windows và macOS trong mỗi phase.</li>
+    <li><span class="pill p-c2">Chốt</span> Giữ webview lâu dài: pane Browser, Layout / Flutter preview, Disk treemap. Câu 1 bên dưới xác nhận phần bỏ.</li>
+  </ul></div>
+</section>
+
+<section id="kien-truc">
+  <h2>Kiến trúc đề xuất</h2>
+  <p class="sub">Logic dồn vào Rust dùng chung, 2 app native chỉ vẽ UI. Chi tiết nằm trong SPEC-00 sau khi chủ nhân duyệt.</p>
+  <div class="arch">
+    <div class="card"><h3>Rust dùng chung</h3><ul>
+      <li><code>host-core</code>: phần shell Tauri tách khỏi Tauri (PTY host, serve, MCP, remote, disk, tray state), giao tiếp UI qua trait <code>HostUi</code>.</li>
+      <li><code>ui-api</code>: API có type (serde) thay ~400 kênh JSON tự do.</li>
+      <li><code>core-vm</code>: reducer monitor, model rail / inbox / usage, diff, commit graph, palette, layout tree, prefs.</li>
+      <li><code>core-term</code>: terminal emulator dùng chung (<code>alacritty_terminal</code>) + client PTY WS.</li>
+      <li>i18n 8 452 key và token màu xuất từ nguồn TS / CSS sang JSON.</li>
+    </ul></div>
+    <div class="card"><h3>Windows: GPUI</h3><ul>
+      <li>App Rust, gọi thẳng các crate trên.</li>
+      <li>gpui-component: dock, tab kéo, table ảo, code editor tree-sitter.</li>
+      <li>Tray <code>tray-icon</code> + <code>muda</code>, webview qua wry child HWND.</li>
+      <li>Đóng gói NSIS, auto update.</li>
+    </ul></div>
+    <div class="card"><h3>macOS: SwiftUI</h3><ul>
+      <li>Rust build thành XCFramework qua UniFFI 0.33.</li>
+      <li>Event Rust đẩy sang model <code>@Observable</code> trên MainActor.</li>
+      <li>AppKit cho list lớn, terminal, editor (<code>NSViewRepresentable</code>).</li>
+      <li>Notarize, Sparkle 2.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="lo-trinh">
+  <h2>Lộ trình nháp</h2>
+  <p class="sub">Mỗi phase có cổng nghiệm thu (test + số đo). Thứ tự phase chi tiết chốt trong PLAN sau câu trả lời.</p>
+  <div class="card tw"><table>
+    <thead><tr><th>Phase</th><th>Nội dung</th><th>Cổng qua phase</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">P0</td><td>Spike: terminal GPUI + mac, gõ Telex (IME), tray, webview con, UniFFI stream, editor mac</td><td>Số đo RAM / CPU / độ trễ gõ đạt ngưỡng câu 15</td></tr>
+      <tr><td class="nw">P1</td><td>Tách <code>host-core</code> khỏi Tauri, API có type, prefs từ localStorage sang Rust (vẫn chạy trên Tauri)</td><td>Tauri không đổi hành vi, test cũ xanh</td></tr>
+      <tr><td class="nw">P2</td><td><code>core-vm</code>, <code>core-term</code>, xuất i18n + token</td><td>Port test vitest thành golden vector Rust</td></tr>
+      <tr><td class="nw">P3</td><td>Khung app 2 nền tảng: cửa sổ, tray, menu, theme, bộ widget, webview fallback cho mọi màn, đóng gói, E2E bridge</td><td>App native chạy đủ tính năng (phần lớn qua fallback)</td></tr>
+      <tr><td class="nw">P4 đến P11</td><td>Port từng nhóm: Monitor + rail, Workspace + terminal, Files, Git, Agent tools + palette, Run + Devices, Settings + Telegram + Remote, Disk + Usage + History</td><td>Mỗi nhóm: parity checklist + E2E + QA máy</td></tr>
+      <tr><td class="nw">P12</td><td>Gỡ fallback, gỡ Tauri, migrate, release</td><td>Soak 8 giờ, đạt ngưỡng RAM / CPU</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="cau-hoi">
+  <h2>Câu hỏi cần duyệt</h2>
+  <p class="sub">Câu chưa chọn sẽ ghi "theo đề xuất" khi Copy.</p>
+  <div id="qs"></div>
+</section>
+
+<section id="ket-qua">
+  <h2>Copy kết quả</h2>
+  <p class="sub">Bấm Copy, dán vào Telegram hoặc pane Claude. Con dùng nội dung này để viết PLAN và chia spec.</p>
+  <pre class="out" id="out"></pre>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <span class="cnt" id="cnt"></span>
+  <button class="btn ghost" type="button" id="reset">Xoá chọn</button>
+  <button class="btn" type="button" id="copy">Copy câu trả lời</button>
+</div></div>
+
+<footer class="wrap">
+  <p>Nguồn: khảo sát code repo Orrery (nhánh feat/new_engine_ui), <code>.planning/native-ui/research/R0-digest.md</code>, crates.io, GitHub, blog Zed (09/12/2026).</p>
+  <p class="copy">© <span id="yr">2026</span> Jin Vũ. All rights reserved.</p>
+</footer>
+
+<script src="/site.js"></script>
+<script>
+(() => {
+  const Q = [
+    { g: 'Phạm vi', id: 'drop', t: 'Office 3D và Agent Map / Quỹ đạo bỏ hẳn khỏi app mới?', c: 'Con hiểu câu trả lời vòng 1 "#2 và #4 giữ lại, còn lại bỏ" là bỏ 2 phần này.', o: [
+      ['Bỏ hẳn', 'Không port, gỡ khỏi app ở P12. Bảng phiên (BoardCard) vẫn còn trong Monitor.', 1],
+      ['Giữ dạng webview', 'Mở trong webview fallback như trước, không viết native.'],
+      ['Bỏ ngay ở bản Tauri', 'Gỡ luôn khỏi bản web hiện tại cho nhẹ, trước khi bắt đầu port.'] ] },
+    { g: 'Phạm vi', id: 'ui', t: 'Port giao diện nào?', c: 'Bản web có 2 giao diện: next (Mist, mặc định từ 4.1) và classic.', o: [
+      ['Chỉ next', 'Port 1 giao diện, classic không có trên native.', 1],
+      ['Cả next và classic', 'Gần gấp đôi việc phần chrome, rail, header.'] ] },
+    { g: 'Phạm vi', id: 'theme', t: 'Theme trên native gồm những gì?', c: 'Web có 8 palette next + 15 theme legacy (Xcode, GitHub, Solarized, Monokai, Dracula...).', o: [
+      ['Chỉ 8 palette next', 'mist, graphite, mono, galaxy, orrery, random, custom. Ít token phải map nhất.', 1],
+      ['Next + vài theme legacy', 'Chủ nhân ghi tên theme muốn giữ vào ô ghi chú.'],
+      ['Giữ đủ 23', 'Port toàn bộ token CSS sang native.'] ] },
+    { g: 'Phạm vi', id: 'fx', t: 'Hiệu ứng: lottie và nền sao Galaxy?', c: 'Lottie dùng cho chuông, shine. Nền sao là ngoại lệ duy nhất được trang trí.', o: [
+      ['Bỏ lottie, giữ sao tĩnh', 'Lottie thay bằng icon + animation native ngắn. Sao vẽ tĩnh, không chạy khi ẩn cửa sổ.', 1],
+      ['Giữ cả hai', 'Thêm thư viện lottie cho mỗi nền tảng.'],
+      ['Bỏ cả hai', 'Gọn nhất.'] ] },
+    { g: 'Phạm vi', id: 'fonts', t: 'Bộ font cho user chọn?', c: 'Web đang bundle ~20 họ font OFL (Inter, JetBrains Mono, Fira Code...).', o: [
+      ['Giữ đủ', 'Bundle cùng bộ file vào app native, không tải mạng.', 1],
+      ['Rút còn 6 đến 8', 'Giảm dung lượng cài đặt, chủ nhân ghi font giữ vào ghi chú.'],
+      ['Chỉ font hệ thống', 'SF / Segoe UI Variable + mono hệ thống.'] ] },
+    { g: 'Kỹ thuật', id: 'macos', t: 'macOS tối thiểu bản nào?', c: '@Observable (SwiftUI hiện đại) cần macOS 14.', o: [
+      ['macOS 14 Sonoma', 'Dùng Observation framework, code SwiftUI gọn.', 1],
+      ['macOS 13 Ventura', 'Phải dùng ObservableObject cũ, nhiều code hơn.'],
+      ['macOS 15 Sequoia', 'API mới nhất, mất user máy cũ.'] ] },
+    { g: 'Kỹ thuật', id: 'term', t: 'Terminal trên macOS?', c: 'Windows chắc chắn dùng alacritty_terminal + GPUI. Câu này chỉ hỏi mac. Chốt cuối sau spike P0.', o: [
+      ['Lõi Rust dùng chung, mac tự vẽ', 'Cùng 1 emulator 2 nền tảng: tìm kiếm, shell marks, nhận menu, link chỉ viết 1 lần. mac vẽ grid bằng CoreText / Metal. Tốn công hơn.', 1],
+      ['SwiftTerm', 'MIT, rất sống, nhanh có kết quả. Nhưng 2 emulator khác nhau, logic quanh terminal viết 2 lần.'],
+      ['Để spike quyết', 'Con làm cả 2 ở P0, đo rồi chọn.'] ] },
+    { g: 'Kỹ thuật', id: 'editor', t: 'Code editor trên macOS?', c: 'CodeEditSourceEditor tự nhận chưa production. STTextView chưa rõ license.', o: [
+      ['Spike rồi chọn', 'P0 kiểm license STTextView và thử TextKit 2 tự viết; chọn bản đạt độ trễ + highlight.', 1],
+      ['STTextView', 'Nhanh nhất nếu license dùng được cho app phát hành.'],
+      ['TextKit 2 tự viết', 'Chủ động hoàn toàn, tốn nhiều công nhất.'] ] },
+    { g: 'Kỹ thuật', id: 'chrome', t: 'Thanh tiêu đề cửa sổ?', c: 'Hiện app tự vẽ titlebar (Windows bỏ viền, mac overlay).', o: [
+      ['Tự vẽ như hiện tại', 'Giữ đúng nhìn Mist; Windows tự làm snap layout + nút min/max/close.', 1],
+      ['Titlebar hệ thống', 'Ít việc, ít lỗi DPI, nhìn khác bản cũ.'] ] },
+    { g: 'Kỹ thuật', id: 'macmenu', t: 'Menu bar trên macOS?', c: 'Hiện chỉ có App / Edit / Window.', o: [
+      ['Menu đầy đủ', 'Mọi lệnh có phím tắt đều có trong menu (File, View, Pane, Go, Window, Help), đúng kiểu app mac.', 1],
+      ['Giữ tối giản', 'Như hiện tại, lệnh nằm trong palette.'] ] },
+    { g: 'Kỹ thuật', id: 'a11y', t: 'Mức hỗ trợ trình đọc màn hình?', c: 'GPUI chưa mạnh về accessibility trên Windows.', o: [
+      ['Bàn phím đủ, đọc màn hình cơ bản', 'Mọi thao tác làm được bằng phím; VoiceOver đủ trên mac, Narrator mức GPUI cho phép.', 1],
+      ['Đầy đủ 2 nền tảng', 'Có thể phải tự làm lớp UIA cho GPUI, thêm nhiều tuần.'] ] },
+    { g: 'Phát hành', id: 'ship', t: 'Phát hành bản native thế nào trong lúc port?', c: 'Strangler cho phép ra bản sau mỗi phase.', o: [
+      ['Kênh Preview riêng, đến P4 mới thay', 'App "Orrery Preview" cài song song, dùng chung data. Khi Monitor + Workspace native xong mới thay bản chính.', 1],
+      ['Thay bản chính ngay từ P3', 'User nhận app native sớm, phần lớn màn còn webview.'],
+      ['Chỉ ra khi xong P12', 'Bản Tauri tiếp tục là bản chính tới cuối.'] ] },
+    { g: 'Phát hành', id: 'ids', t: 'App id và thư mục data?', c: 'Hiện: appId dev.ccm.*, data dir ccm, userData "Agent Monitor".', o: [
+      ['Giữ nguyên', 'Không mất data, không cần migrate thư mục.', 1],
+      ['Đổi sang tên Orrery', 'Sạch tên cũ, phải viết migrate thư mục + keychain.'] ] },
+    { g: 'Phát hành', id: 'upd', t: 'Auto update trên Windows?', c: 'mac dùng Sparkle 2.', o: [
+      ['cargo-packager-updater', 'Cùng hệ NSIS, có ký, đơn giản.', 1],
+      ['Velopack', 'Có delta update (tải ít hơn), CLI cần .NET khi build.'] ] },
+    { g: 'Chất lượng', id: 'perf', t: 'Ngưỡng hiệu năng phải đạt trước khi thay bản chính?', c: 'Đo trên máy chủ nhân, app chạy 8 giờ, 6 pane terminal, cửa sổ ẩn.', o: [
+      ['UI ≤ 250 MB, CPU ẩn < 1%', 'UI native (không tính orrery-core). Gõ phím tới hiện chữ < 16 ms, mở app < 1,5 s.', 1],
+      ['UI ≤ 400 MB, CPU ẩn < 3%', 'Nới để ra sớm hơn.'],
+      ['Ghi ngưỡng khác', 'Chủ nhân ghi vào ô ghi chú.'] ] },
+    { g: 'Chất lượng', id: 'ci', t: 'Chạy test UI trên CI?', c: 'E2E hiện tại chạy CDP trên máy, sẽ thay bằng E2E bridge trong app native.', o: [
+      ['CI GitHub Actions Windows + macOS', 'Mỗi PR: cargo test, XCTest, snapshot, E2E smoke. Tốn phút runner.', 1],
+      ['Chỉ chạy trên máy', 'Script qa local như hiện tại, CI chỉ build.'] ] },
+    { g: 'Chất lượng', id: 'order', t: 'Thứ tự port các nhóm tính năng (P4 đến P11)?', c: 'Đề xuất: Monitor + rail, Workspace + terminal, Files, Git, Agent tools + palette, Run + Devices, Settings + Telegram + Remote, Disk + Usage + History.', o: [
+      ['Theo đề xuất', 'Phần dùng nhiều nhất và tốn RAM nhất đi trước.', 1],
+      ['Đổi thứ tự', 'Chủ nhân ghi thứ tự mong muốn vào ô ghi chú.'] ] },
+  ];
+  const KEY = 'ccm.migrateEngine.v1';
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { st = {} }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {} };
+  const esc = window.site.esc;
+  const root = document.getElementById('qs');
+  let html = '', grp = '';
+  Q.forEach((q, i) => {
+    if (q.g !== grp) { grp = q.g; html += `<h3 class="q-sec">${esc(grp)}</h3>`; }
+    html += `<div class="q" data-id="${q.id}"><div class="q-h"><span class="no">C${i + 1}</span><h3>${esc(q.t)}</h3></div><p class="q-ctx">${esc(q.c)}</p><div class="opts" role="radiogroup" aria-label="${esc(q.t)}">`;
+    q.o.forEach((o, j) => {
+      html += `<label class="opt"><input type="radio" name="${q.id}" value="${j}"><div><b>${esc(o[0])}${o[2] ? '<span class="rec">Đề xuất</span>' : ''}</b><span>${esc(o[1])}</span></div></label>`;
+    });
+    html += `</div><textarea class="note" data-note="${q.id}" rows="1" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú C${i + 1}"></textarea></div>`;
+  });
+  root.innerHTML = html;
+  const sync = () => {
+    root.querySelectorAll('.opt').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    const n = Q.filter(q => st[q.id] && st[q.id].c != null).length;
+    document.getElementById('cnt').textContent = `Đã chọn ${n} / ${Q.length} câu`;
+  };
+  Q.forEach(q => {
+    const s = st[q.id] || {};
+    if (s.c != null) { const r = root.querySelector(`input[name="${q.id}"][value="${s.c}"]`); if (r) r.checked = true; }
+    if (s.n) root.querySelector(`[data-note="${q.id}"]`).value = s.n;
+  });
+  root.addEventListener('change', e => {
+    const t = e.target; if (t.type !== 'radio') return;
+    st[t.name] = Object.assign(st[t.name] || {}, { c: +t.value }); save(); sync();
+  });
+  root.addEventListener('input', e => {
+    const id = e.target.dataset.note; if (!id) return;
+    st[id] = Object.assign(st[id] || {}, { n: e.target.value }); save();
+  });
+  const text = () => {
+    const lines = ['Orrery đổi engine UI, trả lời câu hỏi duyệt:'];
+    Q.forEach((q, i) => {
+      const s = st[q.id] || {};
+      const rec = q.o.findIndex(o => o[2]);
+      const pick = s.c != null ? q.o[s.c][0] : `theo đề xuất (${q.o[rec][0]})`;
+      lines.push(`C${i + 1} ${q.t} => ${pick}${s.n && s.n.trim() ? `. Ghi chú: ${s.n.trim()}` : ''}`);
+    });
+    return lines.join('\n');
+  };
+  const out = document.getElementById('out');
+  document.getElementById('copy').addEventListener('click', async e => {
+    const t = text(); out.textContent = t; out.classList.add('show');
+    try { await navigator.clipboard.writeText(t); e.target.textContent = 'Đã copy'; }
+    catch (err) { e.target.textContent = 'Chọn chữ bên dưới để copy'; out.scrollIntoView({ block: 'center' }); }
+    setTimeout(() => { e.target.textContent = 'Copy câu trả lời'; }, 2200);
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    st = {}; save();
+    root.querySelectorAll('input').forEach(r => r.checked = false);
+    root.querySelectorAll('textarea').forEach(a => a.value = '');
+    out.classList.remove('show'); sync();
+  });
+  sync();
+  window.site.tables();
+})();
+</script>
+</body>
+</html>

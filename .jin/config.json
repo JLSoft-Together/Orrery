@@ -1,0 +1,11 @@
+{
+  "web": {
+    "deploy": {
+      "domain": "orrery.jinvu.vn",
+      "path": "/<slug>/",
+      "source": ".planning/site/public/<slug>/index.html",
+      "tool": "cd .planning/site && CLOUDFLARE_ACCOUNT_ID=80786e06fd9be997d29bc5bc4de835e6 npx --yes wrangler deploy",
+      "lastUrl": "https://orrery.jinvu.vn/migrate-engine/"
+    }
+  }
+}

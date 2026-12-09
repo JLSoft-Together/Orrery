@@ -7,6 +7,8 @@
 "WP-09.8a": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"Node sampler/soak/report xong; crate perf-probe chờ apps/core/Cargo.toml rảnh (WP-01.0 đang chạm); soak 1 giờ + chạy Windows chưa"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-10.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-10.13": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"lượt P1 xong (index updater 4.2); docs/env.md chờ WP-10.4/10.5; mở lại ở P3, G5, P12"},
+"WP-09.12": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"qa/_template, qa/monitor, qa/dogfood, bug_pool/README xong; parity-ids-check.mjs chờ WP-09.11; key công tắc metrics Preview chờ WP settings"},
 "WP-02.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-EX.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.6": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"phần web + script + file golden xong; core-vm/tests/golden.rs chờ crate core-vm (WP-02.7+)"},

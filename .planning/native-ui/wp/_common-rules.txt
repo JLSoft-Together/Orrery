@@ -1,0 +1,19 @@
+LUẬT CHUNG (bắt buộc):
+- Đầu tiên đọc .planning/native-ui/EXECUTION.md mục 0 (ưu tiên hiệu năng/ổn định), 3, 4.6, 5.3 (mẫu prompt + khung báo cáo). Rồi tự viết BRIEF ngắn ở .planning/native-ui/wp/<id>.md (mục tiêu 1 câu, trỏ spec + mục, phạm vi, file chạm, lệnh tự kiểm, mục "Nhật ký"). Sau mỗi bước append 1 dòng Nhật ký.
+- KHÔNG viết comment trong code, mọi loại (//, ///, //!, /* */, #, docstring, TODO, <!-- -->). Lý do/bất biến ghi vào REPORT.md của spike hoặc .code_index/.
+- File ≤ 400 dòng. Tìm bằng rg / tool Grep (không grep -r).
+- Mọi cargo / xcodebuild có -j $JIN_MAX_THREADS / -jobs $JIN_MAX_THREADS. Máy > 90% CPU/RAM (hook resource-guard chặn) thì chờ, không vòng thử lại. Có 2 agent khác đang build song song trên máy này.
+- Được tự build debug và chạy để đo spike (EXECUTION 4.6, C31). Không build release phát hành, không ký, không soak 8 giờ.
+- KHÔNG git commit/push/stash/reset/checkout. Chỉ sửa trong FILE CHẠM; ngoài phạm vi thì ghi vào báo cáo. Hot file cấm sửa: apps/core/Cargo.toml, apps/core/Cargo.lock, scripts/jin-scripts.json, docs/env.md, .code_index/lookup.md, .code_index/_meta.md, .planning/native-ui/wp-status.json, PROGRESS.md, package.json gốc.
+- Spike tự đủ trong thư mục spikes/native/<sN>/, không chạm apps/. Thêm target/build output vào .gitignore riêng của thư mục spike (không commit target/, .build/, DerivedData, xcodeproj sinh ra).
+- Không đổi giá trị đã chốt ở DECISIONS.md / reviews/RESOLUTIONS-*.md / reviews/ANSWERS-R3.md. Spec sai: ghi "SPEC SAI: <spec:dòng>, <đề xuất>" vào báo cáo.
+- Tiếng Việt trong tài liệu: không em dash, không dấu chấm giữa làm ngăn cách, không dùng "trần" (viết max), không "watchdog" (viết deadline chờ <cái gì> / timer timeout).
+- Kiểm bằng text (test, log, số đo). Chụp ảnh chỉ khi thật cần nhìn, 1 ảnh, xoá ảnh tạm khi xong.
+- Kết quả đo ghi số cụ thể (ms, MB, fps) kèm lệnh đo, để chủ nhân duyệt ở G0.
+QUY TRÌNH: 1 AUDIT diff. 2 REVIEW từng dòng "xong khi (agent)". 3 TEST chạy lệnh tự kiểm. 4 Ghi REPORT.md của spike (spikes/native/<sN>/REPORT.md) theo spec: đạt / phương án / số đo.
+BÁO CÁO: (nếu tool Write từ chối ghi file báo cáo thì trả đủ nội dung REPORT + report trong câu trả lời, main ghi hộ) ghi .planning/native-ui/wp/<id>-report.md TRƯỚC khi trả lời, theo khung EXECUTION 5.3 (DONE|PARTIAL|BLOCKED, Đã đổi, Xong khi agent n/m, Xong khi cổng, Test, Spec sai, Hot file cần thêm, Dòng lookup đề xuất, Commit message đề xuất). Câu trả lời cuối cho main: ≤ 15 dòng, tóm tắt + đường dẫn report + danh sách file tạo/sửa.
+CẤU TRÚC CODE (chủ nhân nhắc, bắt buộc):
+- Reuse trước khi viết: tra .code_index/lookup.md, crate/module có sẵn (host-core, ui-api, core-*), `node ~/.claude/jin/scripts/lib.mjs find <từ> --platform rust|web|ios`; có hàm gần giống thì mở rộng, không viết bản thứ 2.
+- Chia module theo feature + tầng (SPEC-00 mục 1, 3.1; Swift: SPEC-06 mục 1.2 Feature<X> + OrreryUI/OrreryBridge; Windows: SPEC-05 mục 1.2). Code từ 2 feature trở lên dùng chung thì đưa xuống crate/module core, không import chéo feature.
+- Logic thuần (tính toán, reducer, parser, store) tách khỏi UI / OS để unit test được. Một trạng thái một nguồn (core-vm), không giữ bản sao song song.
+- Clean: tên rõ, hàm ngắn, không code chết, không trùng lặp; file sắp vượt 400 (model/store/reducer 300) thì tách theo trách nhiệm. Chạy `node scripts/native-arch-check.mjs` trước khi báo xong.

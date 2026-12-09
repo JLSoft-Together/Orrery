@@ -432,6 +432,7 @@ dependencies = [
  "serde",
  "serde_json",
  "subtle",
+ "term-proto",
  "tokio",
  "tokio-tungstenite",
  "windows-sys 0.61.2",
@@ -2401,6 +2402,14 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.9",
+]
+
+[[package]]
+name = "term-proto"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

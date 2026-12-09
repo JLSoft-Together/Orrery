@@ -6,7 +6,7 @@ use std::process::Command;
 fn tmp(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("orrery sweep {tag}-{}-{}", std::process::id(), crate::util::now_ms() as u64));
     std::fs::create_dir_all(&dir).unwrap();
-    dir
+    if cfg!(windows) { dir } else { dir.canonicalize().unwrap() }
 }
 
 fn sh(dir: &Path, args: &[&str]) -> String {

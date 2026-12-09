@@ -12,7 +12,7 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
 use super::devices::Device;
 use super::test_util::*;
-use super::pty_bridge::{spawn, FromHub, Slot, Spec, ToHub};
+use super::pty_bridge::{spawn, FromHub, Slot, Spec, ToHub, SEND_WAIT};
 use super::workspace::MAX_ATTACH;
 use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
@@ -231,6 +231,7 @@ fn a_typing_phone_that_stops_reading_never_stalls_the_desktop_pane() {
             }
         }
         assert!(gap <= Duration::from_secs(3), "{gap:?}");
+        tokio::time::sleep(SEND_WAIT + Duration::from_secs(1)).await;
         let mut overflow = false;
         loop {
             match tokio::time::timeout(Duration::from_secs(10), rx.recv()).await.unwrap() {

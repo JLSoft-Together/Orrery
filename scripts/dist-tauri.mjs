@@ -136,6 +136,23 @@ function stageSidecars(triple) {
   }
 }
 
+export function macIdentity(env) {
+  const v = String(env.ORRERY_MAC_SIGN_IDENTITY || env.APPLE_SIGNING_IDENTITY || '').trim()
+  return v || '-'
+}
+
+function printDesignatedRequirement(triple) {
+  const dir = path.join(SHELL, 'target', triple, 'release', 'bundle', 'macos')
+  const app = existsSync(dir) ? readdirSync(dir).find((f) => f.endsWith('.app')) : undefined
+  if (!app) {
+    console.warn(`dist-tauri: no .app under ${path.relative(ROOT, dir)}, skip designated requirement`)
+    return
+  }
+  const r = spawnSync('codesign', ['-dr', '-', path.join(dir, app)], { encoding: 'utf8' })
+  const line = `${r.stdout || ''}${r.stderr || ''}`.split('\n').find((l) => l.includes('designated =>'))
+  console.log(`dist-tauri: ${triple} ${line ? line.trim() : 'designated requirement unavailable'}`)
+}
+
 function findBundle(triple, bundle) {
   const dir = path.join(SHELL, 'target', triple, 'release', 'bundle', bundle)
   const ext = bundle === 'nsis' ? '.exe' : '.dmg'
@@ -162,7 +179,12 @@ function main() {
     run('cargo', ['build', '--release', '--locked', '-p', 'core-bin', '-p', 'core-bridge', '-j', j, '--target', step.triple], { cwd: CORE })
     stageSidecars(step.triple)
     const env = { ...process.env, CARGO_BUILD_JOBS: j }
+    if (which === 'mac') {
+      env.APPLE_SIGNING_IDENTITY = macIdentity(process.env)
+      console.log(`dist-tauri: mac signing identity "${env.APPLE_SIGNING_IDENTITY}"`)
+    }
     run('npx', ['--yes', TAURI_CLI, 'build', '--config', 'tauri.release.json', '--target', step.triple, '--bundles', step.bundle, '--ci'], { cwd: SHELL, env })
+    if (which === 'mac') printDesignatedRequirement(step.triple)
     const built = findBundle(step.triple, step.bundle)
     if (!built) {
       console.error(`dist-tauri: no ${step.bundle} bundle for ${step.triple}`)

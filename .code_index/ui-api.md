@@ -49,6 +49,22 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 
 Xem `ui-api-git.md`.
 
+## Run + devices + preview (WP-02.17c)
+
+Xem `ui-api-run.md`.
+
+## Telegram + accounts + update (WP-02.17d)
+
+Xem `ui-api-tele.md`.
+
+## Disk + agent data (WP-02.17e)
+
+Xem `ui-api-disk.md`.
+
+## Ext, deepseek, backup, release, build, libs, awake (WP-02.17f)
+
+Xem `ui-api-misc.md`.
+
 ## Liên kết
 
 - Spec: `.planning/native-ui/SPEC-02-ui-api-core-vm.md` mục A4, A5, A7; `SPEC-00-architecture.md` mục 3.1, 6.

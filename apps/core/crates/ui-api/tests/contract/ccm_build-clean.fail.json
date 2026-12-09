@@ -1,0 +1,17 @@
+{
+  "args": [
+    {
+      "items": [
+        {
+          "root": "<BASE>/proj",
+          "rel": "build"
+        }
+      ],
+      "trash": false
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "cancelled"
+  }
+}

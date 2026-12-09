@@ -14,3 +14,7 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 
 - 2026-12-09 native index: `lookup-native.md` mới (crate native, e2e, scripts WP); `_meta` 23/11 đến 02/12 sang `archive/_meta-v111-v117.md`; qa-fast thêm i18n-export, lint-ui-strings, e2e-native lib (`scripts/qa-fast.mjs`).- 2026-12-09 WP-03.6 + WP-03.7: term-core thêm links, copy, problems, search (golden từ TS, bench hover 25 us, tìm 6 pane x 3000 dòng 4,8 ms); index tách `term-core-features.md`.
 - 2026-12-09 WP-02.17a (28/47, files + tools desk) + WP-02.17b (56, git + worktree) typed trong ui-api, fixture contract từ handler cũ; `core_desk::Caller::handler`; index tách `ui-api-git.md`.
+- 2026-12-09 WP-02.17c: run + devices + preview typed (111 kênh desk) ở `ui-api/src/{run,devices,preview}`, index `ui-api-run.md`.
+- 2026-12-09 WP-02.17d: telegram + accounts + update typed (30 kênh desk), `ui-api/src/lenient.rs`, index `ui-api-tele.md`.
+- 2026-12-09 WP-02.17e: disk + agent data typed (15 kênh desk), index `ui-api-disk.md`.
+- 2026-12-09 WP-02.17f: ext, deepseek, backup, release, build_clean, libs, power typed (33 kênh desk), index `ui-api-misc.md`.

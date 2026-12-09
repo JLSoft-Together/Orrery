@@ -1,0 +1,9 @@
+{
+  "args": [
+    null
+  ],
+  "output": {
+    "ok": false,
+    "code": "badInput"
+  }
+}

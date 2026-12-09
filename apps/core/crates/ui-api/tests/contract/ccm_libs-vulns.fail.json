@@ -1,0 +1,16 @@
+{
+  "args": [
+    {
+      "queries": [
+        {
+          "eco": "npm",
+          "name": "left-pad"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

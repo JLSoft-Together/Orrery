@@ -1,0 +1,13 @@
+{
+  "args": [
+    "0f0ce96d-1111-2222-3333-444455556666"
+  ],
+  "output": {
+    "ok": true,
+    "total": 1,
+    "servers": {
+      "figma": 1
+    },
+    "namespaces": {}
+  }
+}

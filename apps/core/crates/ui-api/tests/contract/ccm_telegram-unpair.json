@@ -1,0 +1,102 @@
+{
+  "args": [],
+  "output": {
+    "ok": true,
+    "state": {
+      "receiving": false,
+      "owner": null,
+      "pairCode": null,
+      "pairUntil": null,
+      "ignored": 0,
+      "receiveInstalled": false,
+      "enabled": false,
+      "configured": false,
+      "keychain": true,
+      "bot": null,
+      "includeReply": false,
+      "digest": true,
+      "waiting": true,
+      "doneMinutes": 3,
+      "routes": [
+        {
+          "project": "<BASE>/proj",
+          "label": "Demo",
+          "chatId": "-1001234567",
+          "threadId": 12,
+          "where": "-1001234567 › #12"
+        },
+        {
+          "project": "<BASE>/droid",
+          "label": "droid",
+          "chatId": "-1001234567",
+          "threadId": 5,
+          "where": "-1001234567 › #5"
+        }
+      ],
+      "commandInstalled": false,
+      "lastError": "config",
+      "pollConflict": false,
+      "quiet": {
+        "enabled": true,
+        "from": "22:00",
+        "to": "06:00"
+      },
+      "summary": {
+        "enabled": true,
+        "at": "20:30"
+      },
+      "alerts": false,
+      "pinStatus": true,
+      "topicIcons": true,
+      "health": {
+        "lastSentAt": null,
+        "lastReceivedAt": null,
+        "lastPollAt": null,
+        "sentToday": 0,
+        "errorsToday": 0
+      },
+      "userAccount": null,
+      "bigFiles": {
+        "enabled": true,
+        "apiId": null,
+        "hasHash": true
+      },
+      "sessionRoutes": [
+        {
+          "session": "0123abcd-0000-4000-8000-00000000abcd",
+          "name": "Main",
+          "project": "<BASE>/proj",
+          "chatId": "-1001234567",
+          "threadId": 20,
+          "keep": true,
+          "where": "-1001234567 › #20"
+        },
+        {
+          "session": "0123abcd-0000-4000-8000-00000000beef",
+          "name": "Claude",
+          "project": "<BASE>/proj",
+          "chatId": "-1001234567",
+          "threadId": 21,
+          "where": "-1001234567 › #21"
+        }
+      ],
+      "stranger": {
+        "enabled": false,
+        "text": "hi"
+      },
+      "members": [
+        {
+          "id": 111,
+          "name": "Alice",
+          "level": "read"
+        },
+        {
+          "id": 222,
+          "name": "Bob",
+          "level": "full"
+        }
+      ],
+      "recentStrangers": []
+    }
+  }
+}

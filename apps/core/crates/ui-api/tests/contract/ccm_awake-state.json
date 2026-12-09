@@ -1,0 +1,11 @@
+{
+  "args": [],
+  "output": {
+    "mode": "plugged",
+    "holding": false,
+    "reason": "idle",
+    "agents": 0,
+    "jobs": 0,
+    "releaseAt": null
+  }
+}

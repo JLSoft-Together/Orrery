@@ -1,0 +1,10 @@
+{
+  "args": [
+    "Pixel_7",
+    "normal"
+  ],
+  "output": {
+    "ok": false,
+    "error": "emulator-missing"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "args": [
+    {
+      "op": "sweep"
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "args": [],
+  "output": {
+    "ok": true,
+    "token": "<id>",
+    "file": "in-backup.json",
+    "app": "1.2.3",
+    "platform": "darwin",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "sections": [
+      {
+        "id": "appearance",
+        "count": 1,
+        "missingPaths": []
+      },
+      {
+        "id": "github",
+        "count": 1,
+        "missingPaths": []
+      }
+    ],
+    "github": [
+      "octo"
+    ]
+  }
+}

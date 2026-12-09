@@ -1,0 +1,8 @@
+{
+  "args": [
+    "a#b"
+  ],
+  "output": {
+    "ok": true
+  }
+}

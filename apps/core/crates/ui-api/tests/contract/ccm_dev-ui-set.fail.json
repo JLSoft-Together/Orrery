@@ -1,0 +1,14 @@
+{
+  "args": [
+    "abc",
+    {
+      "key": "night",
+      "value": "yes"
+    },
+    null
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

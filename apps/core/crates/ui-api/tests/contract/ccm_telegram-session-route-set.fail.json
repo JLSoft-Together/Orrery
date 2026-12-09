@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "session": "nope",
+      "project": "<BASE>/proj",
+      "chatId": "-1001234567"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "failed"
+  }
+}

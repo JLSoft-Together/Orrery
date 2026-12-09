@@ -1,0 +1,21 @@
+{
+  "args": [
+    "abc",
+    {
+      "transfer": "0123456789abcdef",
+      "scope": {
+        "kind": "sdcard"
+      },
+      "path": "/sdcard/x",
+      "kind": "file",
+      "size": 1,
+      "dest": {
+        "kind": "pick"
+      }
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "cancelled"
+  }
+}

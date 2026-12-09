@@ -1,0 +1,34 @@
+{
+  "args": [
+    "<BASE>/proj"
+  ],
+  "output": [
+    {
+      "id": "c3",
+      "name": "Cmd",
+      "cwd": "<BASE>/proj",
+      "shared": false,
+      "env": {},
+      "beforeLaunch": [],
+      "type": "custom",
+      "command": "echo hi"
+    },
+    {
+      "id": "c1",
+      "name": "Demo",
+      "cwd": "<BASE>/proj",
+      "shared": false,
+      "env": {
+        "A": "1"
+      },
+      "beforeLaunch": [],
+      "type": "flutter",
+      "entrypoint": "lib/main.dart",
+      "device": "selected",
+      "mode": "debug",
+      "flavor": "",
+      "args": "",
+      "attachArgs": ""
+    }
+  ]
+}

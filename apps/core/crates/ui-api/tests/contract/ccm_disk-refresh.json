@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "output": {
+    "warnGb": 10,
+    "at": 0,
+    "drives": [
+      {
+        "mount": "/",
+        "label": "/",
+        "freeBytes": 50000000000,
+        "totalBytes": 100000000000,
+        "level": "ok",
+        "places": [
+          "project"
+        ]
+      }
+    ]
+  }
+}

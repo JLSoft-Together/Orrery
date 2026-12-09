@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "png": "x",
+      "device": "d",
+      "frame": null
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "args": [
+    "<BASE>/proj"
+  ],
+  "output": {
+    "root": "<BASE>/proj",
+    "projects": [
+      {
+        "kind": "flutter",
+        "dir": "<BASE>/proj",
+        "name": "demo",
+        "entrypoints": [
+          "lib/main.dart"
+        ],
+        "needsPubGet": true,
+        "fvm": null,
+        "type": "package",
+        "platforms": [],
+        "flavors": []
+      }
+    ],
+    "at": 0
+  }
+}

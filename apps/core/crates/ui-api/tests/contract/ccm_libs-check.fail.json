@@ -1,0 +1,16 @@
+{
+  "args": [
+    {
+      "queries": [
+        {
+          "eco": "bogus",
+          "name": "x"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

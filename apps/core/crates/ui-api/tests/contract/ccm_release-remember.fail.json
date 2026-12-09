@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/droid",
+      "app": "<BASE>/droid/app"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

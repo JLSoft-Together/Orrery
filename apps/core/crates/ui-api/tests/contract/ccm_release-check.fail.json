@@ -1,0 +1,9 @@
+{
+  "args": [
+    "relative/dir"
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

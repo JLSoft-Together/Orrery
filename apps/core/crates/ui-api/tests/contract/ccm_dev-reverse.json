@@ -1,0 +1,10 @@
+{
+  "args": [
+    "FAKE123",
+    8080,
+    true
+  ],
+  "output": {
+    "ok": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "args": [
+    "abc",
+    "com.ex",
+    "a.db"
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

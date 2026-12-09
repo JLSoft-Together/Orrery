@@ -1,0 +1,17 @@
+{
+  "args": [
+    false
+  ],
+  "output": {
+    "current": "1.0.0",
+    "kind": "mac",
+    "canDownload": true,
+    "phase": "idle",
+    "release": null,
+    "checkedAt": null,
+    "progress": null,
+    "error": null,
+    "autoCheck": false,
+    "skipped": null
+  }
+}

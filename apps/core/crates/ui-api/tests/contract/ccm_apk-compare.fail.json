@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "path": "/x.apk",
+      "other": "/y.apk"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "missing"
+  }
+}

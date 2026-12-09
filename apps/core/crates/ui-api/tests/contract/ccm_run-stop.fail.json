@@ -1,0 +1,11 @@
+{
+  "args": [
+    "nope"
+  ],
+  "output": {
+    "ok": false,
+    "error": {
+      "code": "session-missing"
+    }
+  }
+}

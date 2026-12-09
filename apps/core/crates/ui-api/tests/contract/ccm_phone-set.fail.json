@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "ntfyTopic": "abc"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "keychain"
+  }
+}

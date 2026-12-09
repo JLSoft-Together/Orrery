@@ -1,0 +1,17 @@
+{
+  "args": [
+    null
+  ],
+  "output": {
+    "installed": false,
+    "needsDownload": false,
+    "version": null,
+    "loggedIn": null,
+    "telemetry": null,
+    "installRoute": "npm",
+    "origin": null,
+    "sync": "never",
+    "syncedAt": null,
+    "busy": null
+  }
+}

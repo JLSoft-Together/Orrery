@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/proj",
+      "configId": "missing",
+      "deviceId": null
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": {
+      "code": "config-missing"
+    }
+  }
+}

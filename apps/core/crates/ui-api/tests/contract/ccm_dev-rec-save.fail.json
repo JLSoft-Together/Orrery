@@ -1,0 +1,10 @@
+{
+  "args": [
+    "0123456789abcdef",
+    "clip"
+  ],
+  "output": {
+    "ok": false,
+    "error": "denied"
+  }
+}

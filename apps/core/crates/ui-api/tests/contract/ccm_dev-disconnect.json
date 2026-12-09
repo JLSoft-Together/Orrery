@@ -1,0 +1,16 @@
+{
+  "args": [
+    [
+      "abc"
+    ]
+  ],
+  "output": [
+    {
+      "id": "abc",
+      "result": {
+        "ok": false,
+        "error": "adb-missing"
+      }
+    }
+  ]
+}

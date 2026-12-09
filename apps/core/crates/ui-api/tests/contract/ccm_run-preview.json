@@ -1,0 +1,39 @@
+{
+  "args": [
+    "<BASE>/proj",
+    {
+      "id": "c1",
+      "name": "Demo",
+      "type": "flutter",
+      "cwd": "<BASE>/proj",
+      "entrypoint": "lib/main.dart",
+      "device": "selected",
+      "mode": "debug",
+      "flavor": "",
+      "args": "",
+      "attachArgs": "",
+      "shared": false,
+      "env": {
+        "A": "1"
+      },
+      "beforeLaunch": []
+    },
+    null
+  ],
+  "output": {
+    "argv": [
+      "flutter",
+      "run",
+      "--machine",
+      "-t",
+      "lib/main.dart",
+      "--debug"
+    ],
+    "command": "flutter run --machine -t lib/main.dart --debug",
+    "errors": [
+      {
+        "code": "device-missing"
+      }
+    ]
+  }
+}

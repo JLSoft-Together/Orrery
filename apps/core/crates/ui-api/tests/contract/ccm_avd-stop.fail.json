@@ -1,0 +1,9 @@
+{
+  "args": [
+    "Pixel_7"
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "kind": "mcp",
+      "name": "figma",
+      "scope": "user"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "code": "noCli"
+  }
+}

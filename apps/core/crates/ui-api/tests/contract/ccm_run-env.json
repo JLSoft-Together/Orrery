@@ -1,0 +1,20 @@
+{
+  "args": [
+    "<BASE>/proj",
+    "flutter"
+  ],
+  "output": {
+    "kind": "flutter",
+    "sdk": null,
+    "source": null,
+    "version": null,
+    "dart": null,
+    "channel": null,
+    "fvm": false,
+    "issues": [
+      {
+        "code": "flutter-missing"
+      }
+    ]
+  }
+}

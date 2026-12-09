@@ -1,0 +1,10 @@
+{
+  "args": [
+    "abc",
+    "x"
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

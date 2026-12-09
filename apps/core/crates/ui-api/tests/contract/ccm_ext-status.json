@@ -1,0 +1,34 @@
+{
+  "args": [
+    null
+  ],
+  "output": {
+    "cli": false,
+    "dir": null,
+    "prereqs": {
+      "node": false,
+      "uv": false,
+      "docker": false
+    },
+    "plugins": [],
+    "marketplaces": [],
+    "configured": [
+      {
+        "name": "figma",
+        "scopes": [
+          "user"
+        ]
+      }
+    ],
+    "skills": {
+      "user": [
+        "alpha"
+      ],
+      "project": []
+    },
+    "skillDirs": {
+      "user": "<BASE>/home/.claude/skills",
+      "project": null
+    }
+  }
+}

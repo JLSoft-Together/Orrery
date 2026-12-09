@@ -1,0 +1,130 @@
+{
+  "args": [],
+  "output": [
+    {
+      "agent": "claude",
+      "root": "<BASE>/home/.claude",
+      "exists": true,
+      "files": 7.0,
+      "bytes": 62.0,
+      "groups": [
+        {
+          "id": "debugLogs",
+          "kind": "cache",
+          "cleanable": true,
+          "idleOnly": false,
+          "files": 2.0,
+          "bytes": 30.0,
+          "entries": [
+            {
+              "name": "debug",
+              "dir": true,
+              "link": null,
+              "files": 2.0,
+              "bytes": 30.0,
+              "newestMs": 1796823107729.9346
+            }
+          ]
+        },
+        {
+          "id": "transcripts",
+          "kind": "history",
+          "cleanable": false,
+          "idleOnly": false,
+          "files": 1.0,
+          "bytes": 16.0,
+          "entries": [
+            {
+              "name": "projects",
+              "dir": true,
+              "link": null,
+              "files": 1.0,
+              "bytes": 16.0,
+              "newestMs": 1788183107729.627
+            }
+          ]
+        },
+        {
+          "id": "shellSnapshots",
+          "kind": "cache",
+          "cleanable": true,
+          "idleOnly": true,
+          "files": 1.0,
+          "bytes": 8.0,
+          "entries": [
+            {
+              "name": "shell-snapshots",
+              "dir": true,
+              "link": null,
+              "files": 1.0,
+              "bytes": 8.0,
+              "newestMs": 1788183107729.627
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "kind": "config",
+          "cleanable": false,
+          "idleOnly": false,
+          "files": 1.0,
+          "bytes": 3.0,
+          "entries": [
+            {
+              "name": "settings.json",
+              "dir": false,
+              "link": null,
+              "files": 1.0,
+              "bytes": 3.0,
+              "newestMs": 1796823107730.058
+            }
+          ]
+        },
+        {
+          "id": "promptHistory",
+          "kind": "history",
+          "cleanable": false,
+          "idleOnly": false,
+          "files": 1.0,
+          "bytes": 3.0,
+          "entries": [
+            {
+              "name": "history.jsonl",
+              "dir": false,
+              "link": null,
+              "files": 1.0,
+              "bytes": 3.0,
+              "newestMs": 1796823107730.0974
+            }
+          ]
+        },
+        {
+          "id": "unknown",
+          "kind": "unknown",
+          "cleanable": false,
+          "idleOnly": false,
+          "files": 1.0,
+          "bytes": 2.0,
+          "entries": [
+            {
+              "name": "mystery.bin",
+              "dir": false,
+              "link": null,
+              "files": 1.0,
+              "bytes": 2.0,
+              "newestMs": 1796823107730.136
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "agent": "codex",
+      "root": "<BASE>/home/.codex",
+      "exists": false,
+      "files": 0,
+      "bytes": 0,
+      "groups": []
+    }
+  ]
+}

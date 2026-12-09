@@ -1,0 +1,13 @@
+{
+  "args": [
+    "<BASE>/proj",
+    "emulator-5554",
+    null
+  ],
+  "output": {
+    "ok": false,
+    "error": {
+      "code": "flutter-missing"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "args": [
+    "running"
+  ],
+  "output": {
+    "mode": "running",
+    "holding": false,
+    "reason": "idle",
+    "agents": 0,
+    "jobs": 0,
+    "releaseAt": null
+  }
+}

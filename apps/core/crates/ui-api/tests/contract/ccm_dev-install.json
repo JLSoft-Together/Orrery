@@ -1,0 +1,9 @@
+{
+  "args": [
+    "FAKE123",
+    "<BASE>/x.apk"
+  ],
+  "output": {
+    "ok": true
+  }
+}

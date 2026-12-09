@@ -1,0 +1,15 @@
+{
+  "args": [
+    "<BASE>/proj",
+    "<BASE>/sdk"
+  ],
+  "output": {
+    "flutterSdk": null,
+    "androidSdk": null,
+    "jdk": null,
+    "flutterSdkProjects": {
+      "/private/var/folders/_w/f0xvbrpx375dxmy9t42w6cpm0000gn/T/ui-api-rd-59967/proj": "<BASE>/sdk"
+    },
+    "layoutAutoCompile": false
+  }
+}

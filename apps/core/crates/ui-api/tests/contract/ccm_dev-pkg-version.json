@@ -1,0 +1,12 @@
+{
+  "args": [
+    "FAKE123",
+    "com.ex"
+  ],
+  "output": {
+    "ok": true,
+    "installed": true,
+    "versionName": "1.2.3",
+    "versionCode": 7
+  }
+}

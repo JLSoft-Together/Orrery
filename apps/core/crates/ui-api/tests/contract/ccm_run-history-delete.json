@@ -1,0 +1,7 @@
+{
+  "args": [
+    "<BASE>/proj",
+    "nope"
+  ],
+  "output": false
+}

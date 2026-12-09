@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "action": "code",
+      "phone": "+84901234567"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "keys"
+  }
+}

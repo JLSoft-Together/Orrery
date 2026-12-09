@@ -1,0 +1,11 @@
+{
+  "args": [
+    "<BASE>/droid",
+    ":app",
+    "debug"
+  ],
+  "output": {
+    "ok": false,
+    "error": "apk-missing"
+  }
+}

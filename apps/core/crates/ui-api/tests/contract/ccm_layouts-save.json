@@ -1,0 +1,45 @@
+{
+  "args": [
+    {
+      "project": "<BASE>/proj",
+      "name": "Work",
+      "panes": {
+        "p1": {
+          "kind": "changes",
+          "cwd": "<BASE>/proj"
+        }
+      },
+      "tabs": [
+        {
+          "root": {
+            "pane": "p1"
+          },
+          "focus": "p1"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "ok": true,
+    "layout": {
+      "id": "<id>",
+      "project": "<BASE>/proj",
+      "name": "Work",
+      "panes": {
+        "p1": {
+          "kind": "changes",
+          "cwd": "<BASE>/proj"
+        }
+      },
+      "tabs": [
+        {
+          "root": {
+            "pane": "p1"
+          },
+          "focus": "p1"
+        }
+      ],
+      "updatedAt": "<t>"
+    }
+  }
+}

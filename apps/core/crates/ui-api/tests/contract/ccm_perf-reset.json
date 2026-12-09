@@ -1,0 +1,10 @@
+{
+  "args": [
+    "FAKE123",
+    "com.ex"
+  ],
+  "output": {
+    "ok": true,
+    "at": 0
+  }
+}

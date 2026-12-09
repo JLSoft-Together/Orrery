@@ -1,0 +1,24 @@
+{
+  "args": [],
+  "output": {
+    "places": [
+      {
+        "agent": "claude",
+        "root": "<BASE>/home/.claude",
+        "exists": true,
+        "linkTarget": null,
+        "move": null
+      },
+      {
+        "agent": "codex",
+        "root": "<BASE>/home/.codex",
+        "exists": false,
+        "linkTarget": null,
+        "move": null
+      }
+    ],
+    "claudeApp": null,
+    "busy": null,
+    "recovered": []
+  }
+}

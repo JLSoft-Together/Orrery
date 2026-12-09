@@ -1,0 +1,10 @@
+{
+  "args": [
+    "rel",
+    null
+  ],
+  "output": {
+    "ok": false,
+    "code": "badArg"
+  }
+}

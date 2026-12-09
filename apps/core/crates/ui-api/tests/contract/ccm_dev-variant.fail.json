@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "op": "apply",
+      "id": "abc",
+      "night": true
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

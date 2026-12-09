@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "layoutAutoCompile": false
+    }
+  ],
+  "output": {
+    "flutterSdk": null,
+    "androidSdk": null,
+    "jdk": null,
+    "flutterSdkProjects": {},
+    "layoutAutoCompile": false
+  }
+}

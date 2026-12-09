@@ -1,0 +1,9 @@
+{
+  "args": [
+    "orrery-none"
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

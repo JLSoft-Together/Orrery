@@ -1,0 +1,13 @@
+{
+  "args": [
+    "FAKE123",
+    "com.ex"
+  ],
+  "output": {
+    "ok": true,
+    "pkg": "com.ex",
+    "databases": [],
+    "prefs": [],
+    "skipped": 0
+  }
+}

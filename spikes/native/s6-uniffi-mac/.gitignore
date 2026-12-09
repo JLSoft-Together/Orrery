@@ -1,0 +1,7 @@
+rust/target/
+build/
+gen/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+s6.trace/

@@ -1,0 +1,5 @@
+[bindings.swift]
+module_name = "OrreryFFI"
+ffi_module_name = "s6ffiFFI"
+ffi_module_filename = "s6ffiFFI"
+experimental_sendable_value_types = true

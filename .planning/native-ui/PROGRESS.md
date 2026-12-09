@@ -70,3 +70,4 @@
 - WP-09.17 ĐẠT sonnet, test gate.test.mjs 12 pass, G0 --dry đúng (MISSING chờ spike). Spec sai ghi trong report: tên file kết quả theo EXECUTION 6.1; tên CLI e2e/perf là giả định, sửa gates.json khi WP đó xong.
 - 09/12: keychain gộp 1 item (9c061bda) + ký mac cert tự ký (539cab6e), secret GitHub MAC_SIGN_P12_* đã đặt. Lượt 2 P0: WP-07.0@mac, WP-06.S7 đang chạy; WP-09.8a chờ slot.
 - WP-03.S2 ĐẠT sonnet (phần agent), bench đủ; đề xuất C ABI + CG + feed trực tiếp IO thread; SPEC SAI SPEC-06 2.5 / SPEC-03 4.2 (gom display link vượt 16 ms), chờ duyệt G0.
+- WP-06.S6 ĐẠT opus, cargo 9 pass, xcodebuild 11 pass, 6/7 kịch bản; huỷ async cần CancelToken (UniFFI 0.33 không drop future); SPEC SAI SPEC-06 2.4, 2.6; chờ duyệt G0. Trace 11 MB không commit.

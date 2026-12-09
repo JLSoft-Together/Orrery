@@ -1,0 +1,11 @@
+16:28  up 27 days, 23:27, 1 user, load averages: 3.27 3.40 2.61
+[s6] lift rows=100 bytes=11147 build_us=15.9 call_ms p50=0.203 p95=0.223 apply_ms p50=0.015 p95=0.017 lift+apply_ms p50=0.202 p95=0.224 p99=0.266 max=0.544
+[s6] cancel mode=plain dropped=no cancel_to_end_ms=1899.36 threw=no
+[s6] cancel mode=token dropped=yes cancel_to_end_ms=0.18 threw=yes
+[s6] s1 rate=200 wall=60.0s cpu=2.46% frames=3120 fps=52.0 total_ms p50=0.18 p95=0.71 p99=0.77 max=1.89 apply_ms p95=0.022 max=0.167 main_late_ms p99=2.13 max=5.40 over33=0 over50=0 bytes_s=0 rss_mb start=2.8 end=3.3 max=3.3 slope=0.267/min overflows=0 gaps=0 heavy=no
+[s6] s1-nohb rate=200 wall=60.0s cpu=1.01% frames=3123 fps=52.0 total_ms p50=0.10 p95=0.55 p99=0.79 max=5.69 apply_ms p95=0.020 max=0.052 main_late_ms p99=0.00 max=0.00 over33=0 over50=0 bytes_s=0 rss_mb start=2.9 end=3.2 max=3.2 slope=0.155/min overflows=0 gaps=0 heavy=no
+[s6] s3-hidden rate=200 wall=60.0s cpu=0.16% frames=59 fps=1.0 total_ms p50=0.55 p95=1.18 p99=1.25 max=2.53 apply_ms p95=0.122 max=0.220 main_late_ms p99=0.00 max=0.00 over33=0 over50=0 bytes_s=0 rss_mb start=2.5 end=3.0 max=3.0 slope=0.046/min overflows=0 gaps=0 heavy=no
+[s6] s4-bytes-200 rate=200 wall=20.0s cpu=0.66% frames=1048 fps=52.4 total_ms p50=0.07 p95=0.21 p99=0.37 max=0.76 apply_ms p95=0.011 max=0.029 main_late_ms p99=0.00 max=0.00 over33=0 over50=0 bytes_s=61454 rss_mb start=2.9 end=3.2 max=3.2 slope=0.504/min overflows=0 gaps=0 heavy=no
+[s6] s4-bytes-2000 rate=2000 wall=20.0s cpu=0.57% frames=65 fps=3.2 total_ms p50=1.24 p95=2.04 p99=2.98 max=3.40 apply_ms p95=0.170 max=0.377 main_late_ms p99=0.00 max=0.00 over33=0 over50=0 bytes_s=105366 rss_mb start=3.1 end=3.4 max=3.4 slope=0.059/min overflows=0 gaps=0 heavy=yes
+[s6] s2 rate=2000 wall=600.0s cpu=1.23% frames=1954 fps=3.3 total_ms p50=0.86 p95=4.19 p99=4.77 max=6.24 apply_ms p95=0.315 max=0.754 main_late_ms p99=4.11 max=22.02 over33=0 over50=0 bytes_s=0 rss_mb start=3.0 end=4.2 max=4.5 slope=0.125/min overflows=0 gaps=0 heavy=yes
+16:42  up 27 days, 23:41, 1 user, load averages: 5.44 3.93 3.23

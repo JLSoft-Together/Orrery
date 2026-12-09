@@ -1,6 +1,6 @@
 {
 "WP-03.S2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","wait":"G0"},
-"WP-06.S6": {"s":"doing","m":"mac","model":"opus","at":"2026-12-09"},
+"WP-06.S6": {"s":"done","m":"mac","model":"opus","at":"2026-12-09","wait":"G0"},
 "WP-09.17": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-07.0": {"win":{"s":"todo"},"mac":{"s":"doing","model":"sonnet","at":"2026-12-09"}},
 "WP-06.S7": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},

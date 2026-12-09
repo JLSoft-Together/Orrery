@@ -1,0 +1,293 @@
+### typing --renderer cg --feed hub --seconds 20
+[typing renderer=cg feed=hub panes=6 rate=1000000] wall=20.4s process_cpu=35.1% main_thread_cpu=1.3% footprint=80.5 MiB (delta -85.9)
+frames frames=2454 fps=120.0 n=2453 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=434 frames=8 renders=7 ticks=37 idleTicks=29 pauses=0
+pane2 fedBytes=21495808 frames=13 renders=6 ticks=43 idleTicks=30 pauses=0
+pane3 fedBytes=21495808 frames=13 renders=6 ticks=43 idleTicks=30 pauses=0
+pane4 fedBytes=21495808 frames=13 renders=6 ticks=43 idleTicks=30 pauses=0
+pane5 fedBytes=21495808 frames=13 renders=6 ticks=43 idleTicks=30 pauses=0
+pane6 fedBytes=21495808 frames=13 renders=6 ticks=43 idleTicks=30 pauses=0
+typing key->feed:    n=7 mean=4.7460 p50=4.5923 p95=10.0508 p99=10.0508 max=10.0508 ms
+typing feed->render: n=7 mean=7.6217 p50=8.4790 p95=9.7600 p99=9.7600 max=9.7600 ms
+typing key->render:  n=7 mean=12.3677 p50=11.8974 p95=19.6305 p99=19.6305 max=19.6305 ms timeouts=425
+hub queued panes: [1, 65536, 131072, 131072, 131072, 196608]
+exit=0
+### typing --renderer cg --feed direct --seconds 20
+[typing renderer=cg feed=direct panes=6 rate=1000000] wall=20.1s process_cpu=15.8% main_thread_cpu=10.3% footprint=178.8 MiB (delta 10.6)
+frames frames=2408 fps=119.8 n=2407 mean=8.3437 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8241 ms >33ms=0
+pane1 fedBytes=427 frames=427 renders=427 ticks=2404 idleTicks=1977 pauses=0
+pane2 fedBytes=21168128 frames=614 renders=307 ticks=2408 idleTicks=1794 pauses=0
+pane3 fedBytes=21233664 frames=614 renders=307 ticks=2408 idleTicks=1794 pauses=0
+pane4 fedBytes=21233664 frames=614 renders=307 ticks=2408 idleTicks=1794 pauses=0
+pane5 fedBytes=21299200 frames=614 renders=307 ticks=2408 idleTicks=1794 pauses=0
+pane6 fedBytes=21364736 frames=614 renders=307 ticks=2408 idleTicks=1794 pauses=0
+typing key->feed:    n=427 mean=0.1503 p50=0.1293 p95=0.2684 p99=0.3371 max=1.4557 ms
+typing feed->render: n=427 mean=4.9485 p50=4.8633 p95=10.2600 p99=12.9901 max=15.6101 ms
+typing key->render:  n=427 mean=5.0987 p50=4.9727 p95=10.5258 p99=13.2528 max=15.9093 ms timeouts=0
+hub queued panes: [0, 0, 0, 0, 0, 0]
+exit=0
+### typing --renderer cg --feed hub-imm --seconds 20
+[typing renderer=cg feed=hub-imm panes=6 rate=1000000] wall=20.1s process_cpu=14.1% main_thread_cpu=10.7% footprint=178.8 MiB (delta 9.6)
+frames frames=2407 fps=120.0 n=2406 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=426 frames=426 renders=426 ticks=2402 idleTicks=1976 pauses=0
+pane2 fedBytes=21102592 frames=612 renders=306 ticks=2407 idleTicks=1795 pauses=0
+pane3 fedBytes=21102592 frames=612 renders=306 ticks=2407 idleTicks=1795 pauses=0
+pane4 fedBytes=21168128 frames=612 renders=306 ticks=2407 idleTicks=1795 pauses=0
+pane5 fedBytes=21102592 frames=612 renders=306 ticks=2407 idleTicks=1795 pauses=0
+pane6 fedBytes=21168128 frames=613 renders=307 ticks=2407 idleTicks=1794 pauses=0
+typing key->feed:    n=426 mean=0.1374 p50=0.1226 p95=0.2361 p99=0.4580 max=0.8695 ms
+typing feed->render: n=426 mean=4.8667 p50=4.6295 p95=9.5928 p99=12.1995 max=13.8245 ms
+typing key->render:  n=426 mean=5.0042 p50=4.7630 p95=9.8649 p99=12.6174 max=13.9652 ms timeouts=0
+hub queued panes: [0, 0, 65536, 0, 131072, 65536]
+exit=0
+### typing --renderer cg --feed hub --panes 1 --seconds 15
+[typing renderer=cg feed=hub panes=1 rate=1000000] wall=15.2s process_cpu=3.1% main_thread_cpu=1.6% footprint=154.1 MiB (delta 84.9)
+frames frames=1819 fps=120.0 n=1818 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=322 frames=322 renders=322 ticks=1814 idleTicks=1492 pauses=0
+typing key->feed:    n=322 mean=4.4818 p50=4.3733 p95=8.3065 p99=8.3689 max=8.4032 ms
+typing feed->render: n=322 mean=8.6365 p50=8.6531 p95=8.7829 p99=8.8715 max=9.1033 ms
+typing key->render:  n=322 mean=13.1183 p50=13.0219 p95=16.9531 p99=17.0306 max=17.1348 ms timeouts=0
+hub queued panes: [0]
+exit=0
+### typing --renderer metal --feed hub --seconds 20
+[typing renderer=metal feed=hub panes=6 rate=1000000] wall=20.0s process_cpu=14.8% main_thread_cpu=2.5% footprint=179.4 MiB (delta 8.8)
+frames frames=2402 fps=119.9 n=2401 mean=8.3437 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8165 ms >33ms=0
+pane1 fedBytes=426 frames=853 renders=853 ticks=2398 idleTicks=1545 pauses=0
+pane2 fedBytes=21102592 frames=612 renders=612 ticks=2402 idleTicks=1790 pauses=0
+pane3 fedBytes=21102592 frames=612 renders=612 ticks=2402 idleTicks=1790 pauses=0
+pane4 fedBytes=21102592 frames=612 renders=612 ticks=2402 idleTicks=1790 pauses=0
+pane5 fedBytes=21102592 frames=612 renders=612 ticks=2402 idleTicks=1790 pauses=0
+pane6 fedBytes=21102592 frames=612 renders=612 ticks=2402 idleTicks=1790 pauses=0
+typing key->feed:    n=426 mean=4.6104 p50=4.6918 p95=8.3985 p99=8.6537 max=9.1966 ms
+typing feed->render: n=426 mean=5.5294 p50=8.1195 p95=8.3575 p99=8.4553 max=20.3065 ms
+typing key->render:  n=426 mean=10.1397 p50=10.7311 p95=16.3390 p99=16.7960 max=24.6420 ms timeouts=0
+hub queued panes: [0, 0, 0, 0, 65536, 131072]
+exit=0
+### typing --renderer metal --feed direct --seconds 20
+[typing renderer=metal feed=direct panes=6 rate=1000000] wall=20.1s process_cpu=24.6% main_thread_cpu=2.3% footprint=175.9 MiB (delta 4.8)
+frames frames=2417 fps=120.0 n=2416 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=428 frames=428 renders=428 ticks=2412 idleTicks=1984 pauses=0
+pane2 fedBytes=21233664 frames=616 renders=616 ticks=2417 idleTicks=1801 pauses=0
+pane3 fedBytes=21233664 frames=616 renders=616 ticks=2417 idleTicks=1801 pauses=0
+pane4 fedBytes=21299200 frames=616 renders=616 ticks=2417 idleTicks=1801 pauses=0
+pane5 fedBytes=21299200 frames=616 renders=616 ticks=2417 idleTicks=1801 pauses=0
+pane6 fedBytes=21364736 frames=616 renders=616 ticks=2417 idleTicks=1801 pauses=0
+typing key->feed:    n=428 mean=0.2878 p50=0.2733 p95=0.4817 p99=1.5914 max=2.8320 ms
+typing feed->render: n=428 mean=4.5913 p50=4.5957 p95=8.3171 p99=8.5292 max=8.8186 ms
+typing key->render:  n=428 mean=4.8792 p50=4.8205 p95=8.5009 p99=8.8638 max=9.0973 ms timeouts=0
+hub queued panes: [0, 0, 0, 0, 0, 0]
+exit=0
+### typing --renderer metal --feed hub-imm --seconds 20
+[typing renderer=metal feed=hub-imm panes=6 rate=1000000] wall=20.2s process_cpu=19.1% main_thread_cpu=3.8% footprint=179.1 MiB (delta 8.6)
+frames frames=2426 fps=119.9 n=2425 mean=8.3384 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8118 ms >33ms=0
+pane1 fedBytes=430 frames=432 renders=431 ticks=2422 idleTicks=1990 pauses=0
+pane2 fedBytes=21299200 frames=618 renders=618 ticks=2426 idleTicks=1808 pauses=0
+pane3 fedBytes=21299200 frames=618 renders=618 ticks=2426 idleTicks=1808 pauses=0
+pane4 fedBytes=21299200 frames=618 renders=618 ticks=2426 idleTicks=1808 pauses=0
+pane5 fedBytes=21299200 frames=618 renders=618 ticks=2426 idleTicks=1808 pauses=0
+pane6 fedBytes=21299200 frames=618 renders=618 ticks=2426 idleTicks=1808 pauses=0
+typing key->feed:    n=430 mean=0.2582 p50=0.1671 p95=0.5480 p99=1.1904 max=2.9941 ms
+typing feed->render: n=430 mean=4.3991 p50=4.3567 p95=8.1109 p99=8.4535 max=18.9300 ms
+typing key->render:  n=430 mean=4.6572 p50=4.6625 p95=8.4108 p99=8.8490 max=19.0487 ms timeouts=0
+hub queued panes: [0, 0, 0, 65536, 131072, 131072]
+exit=0
+### typing --renderer metal --feed hub --panes 1 --seconds 15
+[typing renderer=metal feed=hub panes=1 rate=1000000] wall=15.2s process_cpu=4.6% main_thread_cpu=1.0% footprint=134.2 MiB (delta 24.9)
+frames frames=1820 fps=119.9 n=1819 mean=8.3402 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8080 ms >33ms=0
+pane1 fedBytes=322 frames=644 renders=644 ticks=1815 idleTicks=1171 pauses=0
+typing key->feed:    n=322 mean=4.5877 p50=4.6810 p95=8.3340 p99=8.5938 max=8.9749 ms
+typing feed->render: n=322 mean=4.3989 p50=7.8065 p95=8.2559 p99=8.4776 max=9.9246 ms
+typing key->render:  n=322 mean=8.9866 p50=8.9985 p95=16.3950 p99=16.8758 max=16.9606 ms timeouts=0
+hub queued panes: [0]
+exit=0
+### flood --renderer cg --feed hub --panes 1
+rust stream done (cb returned) after 0.10 s; hub queued=98566145
+100 MiB fully fed after 1.75 s => 57.1 MiB/s
+[flood renderer=cg feed=hub panes=1 rate=1000000] wall=2.3s process_cpu=44.3% main_thread_cpu=28.0% footprint=321.8 MiB (delta 211.7)
+frames frames=273 fps=120.0 n=272 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=104857622 frames=208 renders=207 ticks=259 idleTicks=51 pauses=6
+typing key->feed:    n=9 mean=58.6737 p50=3.0663 p95=269.9016 p99=269.9016 max=269.9016 ms
+typing feed->render: n=9 mean=1.9386 p50=1.0494 p95=8.5804 p99=8.5804 max=8.5804 ms
+typing key->render:  n=9 mean=60.6123 p50=4.1157 p95=271.6787 p99=271.6787 max=271.6787 ms timeouts=13
+hub queued panes: [0]
+exit=0
+### flood --renderer cg --feed direct --panes 1
+rust stream done (cb returned) after 0.25 s; hub queued=0
+100 MiB fully fed after 0.25 s => 398.1 MiB/s
+[flood renderer=cg feed=direct panes=1 rate=1000000] wall=0.8s process_cpu=43.2% main_thread_cpu=11.2% footprint=202.3 MiB (delta 92.3)
+frames frames=91 fps=117.4 n=90 mean=8.3719 p50=8.3333 p95=8.3333 p99=8.3333 max=11.8025 ms >33ms=0
+pane1 fedBytes=104857607 frames=35 renders=32 ticks=82 idleTicks=47 pauses=5
+typing key->feed:    n=7 mean=0.2147 p50=0.1457 p95=0.6467 p99=0.6467 max=0.6467 ms
+typing feed->render: n=7 mean=2.0484 p50=0.4312 p95=5.0198 p99=5.0198 max=5.0198 ms
+typing key->render:  n=7 mean=2.2631 p50=0.5637 p95=5.1655 p99=5.1655 max=5.1655 ms timeouts=0
+hub queued panes: [0]
+exit=0
+### scroll --renderer cg --panes 1 --seconds 10
+[scroll renderer=cg feed=hub panes=1 rate=1000000] wall=10.0s process_cpu=34.7% main_thread_cpu=28.5% footprint=211.3 MiB (delta 134.3)
+frames frames=1200 fps=119.8 n=1199 mean=8.3437 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8297 ms >33ms=0
+pane1 fedBytes=315000 frames=900 renders=900 ticks=901 idleTicks=1 pauses=0
+hub queued panes: [0]
+scroll steps=2383 (3 lines each)
+exit=0
+### sixpane --renderer cg --feed hub --seconds 20
+[sixpane renderer=cg feed=hub panes=6 rate=1000000] wall=20.1s process_cpu=22.2% main_thread_cpu=17.8% footprint=179.5 MiB (delta 1.3)
+frames frames=2412 fps=120.0 n=2411 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=21168128 frames=614 renders=307 ticks=2412 idleTicks=1798 pauses=0
+pane2 fedBytes=21168128 frames=614 renders=307 ticks=2412 idleTicks=1798 pauses=0
+pane3 fedBytes=21168128 frames=614 renders=307 ticks=2412 idleTicks=1798 pauses=0
+pane4 fedBytes=21168128 frames=614 renders=307 ticks=2412 idleTicks=1798 pauses=0
+pane5 fedBytes=21168128 frames=614 renders=307 ticks=2412 idleTicks=1798 pauses=0
+pane6 fedBytes=21168128 frames=614 renders=307 ticks=2412 idleTicks=1798 pauses=0
+hub queued panes: [0, 0, 65536, 131072, 131072, 196608]
+exit=0
+### sixpane --renderer cg --feed direct --seconds 20
+[sixpane renderer=cg feed=direct panes=6 rate=1000000] wall=20.1s process_cpu=18.0% main_thread_cpu=11.4% footprint=177.1 MiB (delta -1.5)
+frames frames=2411 fps=120.0 n=2410 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=21168128 frames=614 renders=307 ticks=2411 idleTicks=1797 pauses=0
+pane2 fedBytes=21233664 frames=614 renders=307 ticks=2411 idleTicks=1797 pauses=0
+pane3 fedBytes=21299200 frames=614 renders=307 ticks=2411 idleTicks=1797 pauses=0
+pane4 fedBytes=21299200 frames=614 renders=307 ticks=2411 idleTicks=1797 pauses=0
+pane5 fedBytes=21364736 frames=614 renders=307 ticks=2411 idleTicks=1797 pauses=0
+pane6 fedBytes=21364736 frames=614 renders=307 ticks=2411 idleTicks=1797 pauses=0
+hub queued panes: [0, 0, 0, 0, 0, 0]
+exit=0
+### resize --renderer cg --feed hub --seconds 10
+[resize renderer=cg feed=hub panes=6 rate=1000000] wall=10.0s process_cpu=42.0% main_thread_cpu=35.4% footprint=220.5 MiB (delta 44.7)
+frames frames=1155 fps=115.4 n=1154 mean=8.6582 p50=8.3333 p95=8.3333 p99=17.4906 max=22.8035 ms >33ms=0
+pane1 fedBytes=11075584 frames=529 renders=638 ticks=1155 idleTicks=626 pauses=0
+pane2 fedBytes=11075584 frames=528 renders=637 ticks=1155 idleTicks=627 pauses=0
+pane3 fedBytes=11075584 frames=531 renders=640 ticks=1155 idleTicks=624 pauses=0
+pane4 fedBytes=11075584 frames=530 renders=636 ticks=1155 idleTicks=625 pauses=0
+pane5 fedBytes=11075584 frames=533 renders=641 ticks=1155 idleTicks=622 pauses=0
+pane6 fedBytes=11075584 frames=534 renders=640 ticks=1155 idleTicks=621 pauses=0
+hub queued panes: [0, 65536, 131072, 131072, 131072, 196608]
+resize steps=300
+exit=0
+### ram --renderer cg --feed hub
+baseline footprint with 6 empty panes: 112.5 MiB
+6 panes scrollback=3000 full (12 MiB each): footprint 171.9 MiB, delta 59.4 MiB => 9.9 MiB/pane (view+model+render)
+after 5s idle: footprint 171.7 MiB
+[ram renderer=cg feed=hub panes=6 rate=1000000] wall=7.7s process_cpu=5.3% main_thread_cpu=3.1% footprint=171.6 MiB (delta 59.1)
+frames frames=926 fps=119.5 n=925 mean=8.3693 p50=8.3333 p95=8.3333 p99=8.3333 max=30.2996 ms >33ms=0
+pane1 fedBytes=12582912 frames=26 renders=24 ticks=34 idleTicks=8 pauses=1
+pane2 fedBytes=12582912 frames=26 renders=24 ticks=34 idleTicks=8 pauses=1
+pane3 fedBytes=12582912 frames=26 renders=24 ticks=34 idleTicks=8 pauses=1
+pane4 fedBytes=12582912 frames=26 renders=24 ticks=34 idleTicks=8 pauses=1
+pane5 fedBytes=12582912 frames=26 renders=24 ticks=34 idleTicks=8 pauses=1
+pane6 fedBytes=12582912 frames=26 renders=24 ticks=34 idleTicks=8 pauses=1
+hub queued panes: [0, 0, 0, 0, 0, 0]
+exit=0
+### flood --renderer metal --feed hub --panes 1
+rust stream done (cb returned) after 0.10 s; hub queued=98566145
+100 MiB fully fed after 1.75 s => 57.1 MiB/s
+[flood renderer=metal feed=hub panes=1 rate=1000000] wall=2.3s process_cpu=26.3% main_thread_cpu=6.8% footprint=262.7 MiB (delta 152.7)
+frames frames=273 fps=120.0 n=272 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=104857622 frames=214 renders=212 ticks=268 idleTicks=54 pauses=5
+typing key->feed:    n=9 mean=58.7413 p50=3.0477 p95=270.5961 p99=270.5961 max=270.5961 ms
+typing feed->render: n=9 mean=5.4751 p50=8.5727 p95=8.8995 p99=8.8995 max=8.8995 ms
+typing key->render:  n=9 mean=64.2164 p50=11.8945 p95=272.4080 p99=272.4080 max=272.4080 ms timeouts=13
+hub queued panes: [0]
+exit=0
+### flood --renderer metal --feed direct --panes 1
+rust stream done (cb returned) after 0.25 s; hub queued=0
+100 MiB fully fed after 0.25 s => 398.6 MiB/s
+[flood renderer=metal feed=direct panes=1 rate=1000000] wall=0.8s process_cpu=35.6% main_thread_cpu=1.1% footprint=141.5 MiB (delta 32.3)
+frames frames=93 fps=120.0 n=92 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=104857607 frames=34 renders=33 ticks=82 idleTicks=48 pauses=6
+typing key->feed:    n=7 mean=0.3155 p50=0.2464 p95=0.6926 p99=0.6926 max=0.6926 ms
+typing feed->render: n=7 mean=2.4967 p50=0.9627 p95=7.2926 p99=7.2926 max=7.2926 ms
+typing key->render:  n=7 mean=2.8123 p50=1.3177 p95=7.5096 p99=7.5096 max=7.5096 ms timeouts=0
+hub queued panes: [0]
+exit=0
+### scroll --renderer metal --panes 1 --seconds 10
+[scroll renderer=metal feed=hub panes=1 rate=1000000] wall=10.5s process_cpu=20.2% main_thread_cpu=10.9% footprint=145.4 MiB (delta 3.8)
+frames frames=1258 fps=119.8 n=1257 mean=8.3465 p50=8.3333 p95=8.3333 p99=8.3333 max=24.2286 ms >33ms=0
+pane1 fedBytes=315000 frames=962 renders=959 ticks=995 idleTicks=33 pauses=4
+hub queued panes: [0]
+scroll steps=2185 (3 lines each)
+exit=0
+### sixpane --renderer metal --feed hub --seconds 20
+[sixpane renderer=metal feed=hub panes=6 rate=1000000] wall=20.1s process_cpu=28.2% main_thread_cpu=5.0% footprint=185.3 MiB (delta 3.9)
+frames frames=2408 fps=119.9 n=2407 mean=8.3385 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8128 ms >33ms=0
+pane1 fedBytes=21168128 frames=630 renders=630 ticks=2409 idleTicks=1779 pauses=1
+pane2 fedBytes=21168128 frames=613 renders=613 ticks=2408 idleTicks=1795 pauses=0
+pane3 fedBytes=21168128 frames=613 renders=613 ticks=2408 idleTicks=1795 pauses=0
+pane4 fedBytes=21168128 frames=613 renders=613 ticks=2408 idleTicks=1795 pauses=0
+pane5 fedBytes=21168128 frames=613 renders=613 ticks=2408 idleTicks=1795 pauses=0
+pane6 fedBytes=21168128 frames=613 renders=613 ticks=2408 idleTicks=1795 pauses=0
+hub queued panes: [0, 65536, 131072, 131072, 196608, 196608]
+exit=0
+### sixpane --renderer metal --feed direct --seconds 20
+[sixpane renderer=metal feed=direct panes=6 rate=1000000] wall=20.1s process_cpu=27.0% main_thread_cpu=1.8% footprint=183.2 MiB (delta 2.2)
+frames frames=2410 fps=120.0 n=2409 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=21168128 frames=635 renders=635 ticks=2410 idleTicks=1775 pauses=0
+pane2 fedBytes=21233664 frames=615 renders=614 ticks=2410 idleTicks=1795 pauses=0
+pane3 fedBytes=21233664 frames=615 renders=614 ticks=2410 idleTicks=1795 pauses=0
+pane4 fedBytes=21233664 frames=614 renders=614 ticks=2410 idleTicks=1796 pauses=0
+pane5 fedBytes=21299200 frames=614 renders=614 ticks=2410 idleTicks=1796 pauses=0
+pane6 fedBytes=21299200 frames=615 renders=614 ticks=2410 idleTicks=1795 pauses=0
+hub queued panes: [0, 0, 0, 0, 0, 0]
+exit=0
+### resize --renderer metal --feed hub --seconds 10
+[resize renderer=metal feed=hub panes=6 rate=1000000] wall=10.0s process_cpu=56.1% main_thread_cpu=19.4% footprint=153.6 MiB (delta -27.2)
+frames frames=1196 fps=119.5 n=1195 mean=8.3612 p50=8.3333 p95=8.3333 p99=8.3333 max=24.2225 ms >33ms=0
+pane1 fedBytes=11075584 frames=485 renders=484 ticks=1196 idleTicks=711 pauses=0
+pane2 fedBytes=11075584 frames=487 renders=486 ticks=1196 idleTicks=709 pauses=0
+pane3 fedBytes=11075584 frames=487 renders=486 ticks=1196 idleTicks=709 pauses=0
+pane4 fedBytes=11075584 frames=490 renders=489 ticks=1196 idleTicks=706 pauses=0
+pane5 fedBytes=11075584 frames=490 renders=489 ticks=1196 idleTicks=706 pauses=0
+pane6 fedBytes=11075584 frames=492 renders=491 ticks=1196 idleTicks=704 pauses=0
+hub queued panes: [0, 0, 65536, 65536, 65536, 131072]
+resize steps=300
+exit=0
+### ram --renderer metal --feed hub
+baseline footprint with 6 empty panes: 114.1 MiB
+6 panes scrollback=3000 full (12 MiB each): footprint 251.5 MiB, delta 137.4 MiB => 22.9 MiB/pane (view+model+render)
+after 5s idle: footprint 251.0 MiB
+[ram renderer=metal feed=hub panes=6 rate=1000000] wall=7.7s process_cpu=6.4% main_thread_cpu=2.3% footprint=250.9 MiB (delta 136.8)
+frames frames=929 fps=119.9 n=928 mean=8.3423 p50=8.3333 p95=8.3333 p99=8.3333 max=18.5643 ms >33ms=0
+pane1 fedBytes=12582912 frames=35 renders=35 ticks=132 idleTicks=97 pauses=12
+pane2 fedBytes=12582912 frames=24 renders=24 ticks=33 idleTicks=9 pauses=1
+pane3 fedBytes=12582912 frames=24 renders=24 ticks=33 idleTicks=9 pauses=1
+pane4 fedBytes=12582912 frames=24 renders=24 ticks=33 idleTicks=9 pauses=1
+pane5 fedBytes=12582912 frames=24 renders=24 ticks=33 idleTicks=9 pauses=1
+pane6 fedBytes=12582912 frames=24 renders=24 ticks=33 idleTicks=9 pauses=1
+hub queued panes: [0, 0, 0, 0, 0, 0]
+exit=0
+### hidden --renderer cg --feed hub --seconds 60
+[hidden renderer=cg feed=hub panes=6 rate=1000000] wall=60.5s process_cpu=7.8% main_thread_cpu=5.3% footprint=452.5 MiB (delta 361.1)
+frames frames=7258 fps=120.0 n=7257 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=61538304 frames=1846 renders=923 ticks=7258 idleTicks=5412 pauses=0
+pane2 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane3 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane4 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane5 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane6 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+hub queued panes: [0, 61603840, 61669376, 61669376, 61734912, 61734912]
+hidden panes=5 visible=1, rate=1000000 B/s each
+exit=0
+### hidden --renderer cg --feed hub --seconds 60 --rate 0
+[hidden renderer=cg feed=hub panes=6 rate=0] wall=60.7s process_cpu=0.2% main_thread_cpu=0.2% footprint=29.8 MiB (delta -3.1)
+frames frames=7284 fps=120.0 n=7283 mean=8.3350 p50=8.3333 p95=8.3333 p99=8.3333 max=20.8209 ms >33ms=0
+pane1 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane2 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane3 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane4 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane5 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane6 fedBytes=0 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+hub queued panes: [0, 0, 0, 0, 0, 0]
+hidden panes=5 visible=1, rate=0 B/s each
+exit=0
+### hidden --renderer cg --feed direct --seconds 60
+[hidden renderer=cg feed=direct panes=6 rate=1000000] wall=60.2s process_cpu=3.8% main_thread_cpu=1.7% footprint=96.4 MiB (delta -1.8)
+frames frames=7223 fps=120.0 n=7222 mean=8.3333 p50=8.3333 p95=8.3333 p99=8.3333 max=8.3333 ms >33ms=0
+pane1 fedBytes=61276160 frames=1838 renders=919 ticks=7223 idleTicks=5385 pauses=0
+pane2 fedBytes=61341696 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane3 fedBytes=61407232 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane4 fedBytes=61407232 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane5 fedBytes=61407232 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+pane6 fedBytes=61472768 frames=0 renders=0 ticks=0 idleTicks=0 pauses=0
+hub queued panes: [0, 0, 0, 0, 0, 0]
+hidden panes=5 visible=1, rate=1000000 B/s each
+exit=0
+ALLDONE

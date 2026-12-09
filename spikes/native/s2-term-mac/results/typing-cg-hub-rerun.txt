@@ -1,0 +1,4 @@
+[typing renderer=cg feed=hub panes=6 rate=1000000] wall=20.1s process_cpu=11.0% main_thread_cpu=7.7% footprint=178.8 MiB (delta 9.9)
+typing key->feed:    n=426 mean=4.8317 p50=4.6281 p95=8.3266 p99=8.5350 max=8.8050 ms
+typing feed->render: n=426 mean=8.9479 p50=8.6344 p95=10.8245 p99=10.9268 max=11.1924 ms
+typing key->render:  n=426 mean=13.7796 p50=13.4671 p95=18.3136 p99=19.2126 max=19.6344 ms timeouts=0

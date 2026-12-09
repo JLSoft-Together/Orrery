@@ -1,0 +1,8 @@
+target/
+.build/
+*.xcodeproj
+DerivedData/
+*.trace
+generated/
+Sources/S2FFI/
+Sources/s2ffiFFI/

@@ -1,0 +1,794 @@
+{
+ "accountMissingV117": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "accounts": {
+  "wp": "WP-08.P10.11",
+  "parity": "SPEC-08b P10.1"
+ },
+ "accountsExpiry": {
+  "wp": "WP-08.P10.11",
+  "parity": "SPEC-08b P10.1"
+ },
+ "activity": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "agent": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "agentData": {
+  "wp": "WP-08.P10.6",
+  "parity": "SPEC-08b P10.1"
+ },
+ "agentMenu": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "agentStatus": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "apkSize": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
+ },
+ "app": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "appData": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
+ },
+ "attach": {
+  "wp": "WP-08.P8.7",
+  "parity": "SPEC-08b P8.1"
+ },
+ "awake": {
+  "wp": "WP-08.P10.6",
+  "parity": "SPEC-08b P10.1"
+ },
+ "away": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "backup": {
+  "wp": "WP-08.P10.6",
+  "parity": "SPEC-08b P10.1"
+ },
+ "bar": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "boardV95": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "breaks": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "bugReport": {
+  "wp": "WP-08.P10.6",
+  "parity": "SPEC-08b P10.1"
+ },
+ "buildClean": {
+  "wp": "WP-08.P9.6",
+  "parity": "SPEC-08b P9.1"
+ },
+ "capture": {
+  "wp": "WP-08.P10.6",
+  "parity": "SPEC-08b P10.1"
+ },
+ "chatCommit": {
+  "wp": "WP-08.P8.10",
+  "parity": "SPEC-08b P8.1"
+ },
+ "chatExport": {
+  "wp": "WP-08.P8.10",
+  "parity": "SPEC-08b P8.1"
+ },
+ "chatView": {
+  "wp": "WP-08.P8.10",
+  "parity": "SPEC-08b P8.1"
+ },
+ "clickMenu": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "clock": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "cmdHist": {
+  "wp": "WP-08.P5.6",
+  "parity": "SPEC-08a P5.1"
+ },
+ "compact": {
+  "wp": "WP-08.P4.6",
+  "parity": "SPEC-08a P4.1"
+ },
+ "connection": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "context": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "ctxSources": {
+  "wp": "WP-08.P8.8",
+  "parity": "SPEC-08b P8.1"
+ },
+ "dashboard": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "deepseekSetup": {
+  "wp": "WP-08.P8.11",
+  "parity": "SPEC-08b P8.1"
+ },
+ "devFiles": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
+ },
+ "devPerf": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
+ },
+ "deviceA11y": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
+ },
+ "deviceRec": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
+ },
+ "deviceTools": {
+  "wp": "WP-08.P9.8",
+  "parity": "SPEC-08b P9.1"
+ },
+ "devices": {
+  "wp": "WP-08.P9.8",
+  "parity": "SPEC-08b P9.1"
+ },
+ "diag": {
+  "wp": "WP-08.P11.10",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diffComments": {
+  "wp": "WP-08.P7.16",
+  "parity": "SPEC-08a P7.1"
+ },
+ "disk": {
+  "wp": "WP-08.P11.3",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskApps": {
+  "wp": "WP-08.P11.6",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskClean": {
+  "wp": "WP-08.P11.4",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskDupes": {
+  "wp": "WP-08.P11.5",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskMap": {
+  "wp": "WP-08.P11.7",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskMove": {
+  "wp": "WP-08.P11.5",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskOrganize": {
+  "wp": "WP-08.P11.5",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskRam": {
+  "wp": "WP-08.P11.6",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskSizes": {
+  "wp": "WP-08.P11.3",
+  "parity": "SPEC-08b P11.1"
+ },
+ "diskSnap": {
+  "wp": "WP-08.P11.3",
+  "parity": "SPEC-08b P11.1"
+ },
+ "editor": {
+  "wp": "WP-08.P6.9",
+  "parity": "SPEC-08a P6.1"
+ },
+ "effort": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "emulators": {
+  "wp": "WP-08.P9.8",
+  "parity": "SPEC-08b P9.1"
+ },
+ "explorerV93": {
+  "wp": "WP-08.P6.6",
+  "parity": "SPEC-08a P6.1"
+ },
+ "ext": {
+  "wp": "WP-08.P10.12",
+  "parity": "SPEC-08b P10.1"
+ },
+ "favorites": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "fileHover": {
+  "wp": "WP-08.P6.5",
+  "parity": "SPEC-08a P6.1"
+ },
+ "fonts": {
+  "wp": "WP-08.P10.5",
+  "parity": "SPEC-08b P10.1"
+ },
+ "footerSys": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "forkV117": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "freqCmd": {
+  "wp": "WP-08.P5.4",
+  "parity": "SPEC-08a P5.1"
+ },
+ "fwp": {
+  "wp": "WP-08.P6.8",
+  "parity": "SPEC-08a P6.1"
+ },
+ "github": {
+  "wp": "WP-08.P7.13",
+  "parity": "SPEC-08a P7.1"
+ },
+ "groupsV99": {
+  "wp": "WP-08.P5.2",
+  "parity": "SPEC-08a P5.1"
+ },
+ "headerV79": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "history": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "historyV117": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "hooksMgr": {
+  "wp": "WP-08.P10.12",
+  "parity": "SPEC-08b P10.1"
+ },
+ "inbox": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "jobs": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "keys": {
+  "wp": "WP-08.P10.13",
+  "parity": "SPEC-08b P10.1"
+ },
+ "launchTpl": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "launcherV116": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "launcherV117": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "launcherV93": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "layout": {
+  "wp": "WP-08.P9.7b",
+  "parity": "SPEC-08b P9.1"
+ },
+ "libUpdates": {
+  "wp": "WP-08.P9.5",
+  "parity": "SPEC-08b P9.1"
+ },
+ "libVulns": {
+  "wp": "WP-08.P9.5",
+  "parity": "SPEC-08b P9.1"
+ },
+ "limitResume": {
+  "wp": "WP-08.P8.9",
+  "parity": "SPEC-08b P8.1"
+ },
+ "limits": {
+  "wp": "WP-08.P11.11",
+  "parity": "SPEC-08b P11.1"
+ },
+ "limitsV80": {
+  "wp": "WP-08.P11.11",
+  "parity": "SPEC-08b P11.1"
+ },
+ "linksV80": {
+  "wp": "WP-08.P7.15",
+  "parity": "SPEC-08a P7.1"
+ },
+ "map": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "mapV53": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "mcpNote": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "memDoctor": {
+  "wp": "WP-08.P8.8",
+  "parity": "SPEC-08b P8.1"
+ },
+ "menuQueue": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "menuToast": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "mist": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "mistRemote": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "mode": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "monitorV79": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "monitorV88": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "nav": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "notify": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "notifyGroup": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "open": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "pagesV79": {
+  "wp": "WP-08.P11.8",
+  "parity": "SPEC-08b P11.1"
+ },
+ "palette": {
+  "wp": "WP-08.P8.4",
+  "parity": "SPEC-08b P8.1"
+ },
+ "paletteV80": {
+  "wp": "WP-08.P8.4",
+  "parity": "SPEC-08b P8.1"
+ },
+ "paneOverview": {
+  "wp": "WP-08.P5.4",
+  "parity": "SPEC-08a P5.1"
+ },
+ "paneV92": {
+  "wp": "WP-08.P5.9",
+  "parity": "SPEC-08a P5.1"
+ },
+ "paneV93": {
+  "wp": "WP-08.P5.9",
+  "parity": "SPEC-08a P5.1"
+ },
+ "panel": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "peer": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "peerMap": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "peerWs": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "permAdvisor": {
+  "wp": "WP-08.P8.8",
+  "parity": "SPEC-08b P8.1"
+ },
+ "phone": {
+  "wp": "WP-08.P10.10",
+  "parity": "SPEC-08b P10.1"
+ },
+ "projectNotify": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "projectSwitcher": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "projects": {
+  "wp": "WP-08.P11.8",
+  "parity": "SPEC-08b P11.1"
+ },
+ "promptLib": {
+  "wp": "WP-08.P8.7",
+  "parity": "SPEC-08b P8.1"
+ },
+ "promptSearch": {
+  "wp": "WP-08.P8.4",
+  "parity": "SPEC-08b P8.1"
+ },
+ "provider": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "railCollapse": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "railSelect": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "railV79": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "railV92": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "recap": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "releaseCheck": {
+  "wp": "WP-08.P9.5",
+  "parity": "SPEC-08b P9.1"
+ },
+ "remoteClip": {
+  "wp": "WP-08.P10.10",
+  "parity": "SPEC-08b P10.1"
+ },
+ "remoteV97": {
+  "wp": "WP-08.P10.9",
+  "parity": "SPEC-08b P10.1"
+ },
+ "remoteV98": {
+  "wp": "WP-08.P10.10",
+  "parity": "SPEC-08b P10.1"
+ },
+ "resources": {
+  "wp": "WP-08.P11.10",
+  "parity": "SPEC-08b P11.1"
+ },
+ "run": {
+  "wp": "WP-08.P9.3",
+  "parity": "SPEC-08b P9.1"
+ },
+ "runApk": {
+  "wp": "WP-08.P9.6",
+  "parity": "SPEC-08b P9.1"
+ },
+ "runCrash": {
+  "wp": "WP-08.P9.3",
+  "parity": "SPEC-08b P9.1"
+ },
+ "runHistory": {
+  "wp": "WP-08.P9.4",
+  "parity": "SPEC-08b P9.1"
+ },
+ "runMulti": {
+  "wp": "WP-08.P9.3",
+  "parity": "SPEC-08b P9.1"
+ },
+ "savedPrompts": {
+  "wp": "WP-08.P8.5",
+  "parity": "SPEC-08b P8.1"
+ },
+ "secretGuard": {
+  "wp": "WP-08.P8.11",
+  "parity": "SPEC-08b P8.1"
+ },
+ "sensitive": {
+  "wp": "WP-08.P10.6",
+  "parity": "SPEC-08b P10.1"
+ },
+ "sessionTools": {
+  "wp": "WP-08.P8.9",
+  "parity": "SPEC-08b P8.1"
+ },
+ "sessionV53": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "sessions": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "settings": {
+  "wp": "WP-08.P10.3",
+  "parity": "SPEC-08b P10.1"
+ },
+ "settingsV79": {
+  "wp": "WP-08.P10.3",
+  "parity": "SPEC-08b P10.1"
+ },
+ "setup": {
+  "wp": "WP-08.P10.7",
+  "parity": "SPEC-08b P10.1"
+ },
+ "shareMode": {
+  "wp": "WP-08.P4.3",
+  "parity": "SPEC-08a P4.1"
+ },
+ "shellDone": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "shellMarks": {
+  "wp": "WP-08.P5.11",
+  "parity": "SPEC-08a P5.1"
+ },
+ "shortcutsV109": {
+  "wp": "WP-08.P10.13",
+  "parity": "SPEC-08b P10.1"
+ },
+ "snooze": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "splitV97": {
+  "wp": "WP-08.P5.9",
+  "parity": "SPEC-08a P5.1"
+ },
+ "stageV118": {
+  "wp": "WP-08.P5.7",
+  "parity": "SPEC-08a P5.1"
+ },
+ "status": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "stringsTable": {
+  "wp": "WP-08.P9.5",
+  "parity": "SPEC-08b P9.1"
+ },
+ "subs": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "tabs": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "tabsV93": {
+  "wp": "WP-08.P5.9",
+  "parity": "SPEC-08a P5.1"
+ },
+ "taskbarBadge": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "telegram": {
+  "wp": "WP-08.P10.8",
+  "parity": "SPEC-08b P10.1"
+ },
+ "termMarks": {
+  "wp": "WP-08.P5.11",
+  "parity": "SPEC-08a P5.1"
+ },
+ "termSearchV109": {
+  "wp": "WP-08.P5.11",
+  "parity": "SPEC-08a P5.1"
+ },
+ "terminal": {
+  "wp": "WP-08.P5.11",
+  "parity": "SPEC-08a P5.1"
+ },
+ "themeV95": {
+  "wp": "WP-08.P10.5",
+  "parity": "SPEC-08b P10.1"
+ },
+ "themeV96": {
+  "wp": "WP-08.P10.5",
+  "parity": "SPEC-08b P10.1"
+ },
+ "time": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "tips": {
+  "wp": "WP-08.P10.13",
+  "parity": "SPEC-08b P10.1"
+ },
+ "toast": {
+  "wp": "WP-04.8",
+  "parity": "SPEC-04 mục 3 (Kit::ZoomHud, Toast)"
+ },
+ "toolStats": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "tools": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "tour": {
+  "wp": "WP-08.P10.7",
+  "parity": "SPEC-08b P10.1"
+ },
+ "update": {
+  "wp": "WP-08.P10.13",
+  "parity": "SPEC-08b P10.1"
+ },
+ "usage": {
+  "wp": "WP-08.P11.8",
+  "parity": "SPEC-08b P11.1"
+ },
+ "usageV53": {
+  "wp": "WP-08.P11.8",
+  "parity": "SPEC-08b P11.1"
+ },
+ "v104": {
+  "wp": "WP-08.P8.9",
+  "parity": "SPEC-08b P8.1"
+ },
+ "v105": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v105u1": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v105u3": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v106Install": {
+  "wp": "WP-08.P10.9",
+  "parity": "SPEC-08b P10.1"
+ },
+ "v106rail": {
+  "wp": "WP-08.P4.7",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v107gon": {
+  "wp": "WP-08.P10.4",
+  "parity": "SPEC-08b P10.1"
+ },
+ "v111empty": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v111pr": {
+  "wp": "WP-08.P7.14",
+  "parity": "SPEC-08a P7.1"
+ },
+ "v112stash": {
+  "wp": "WP-08.P7.8",
+  "parity": "SPEC-08a P7.1"
+ },
+ "v113Connect": {
+  "wp": "WP-08.P10.9",
+  "parity": "SPEC-08b P10.1"
+ },
+ "v113Devices": {
+  "wp": "WP-08.P9.8",
+  "parity": "SPEC-08b P9.1"
+ },
+ "v114peek": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v115empty": {
+  "wp": "WP-08.P5.7",
+  "parity": "SPEC-08a P5.1"
+ },
+ "v117": {
+  "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "v117commit": {
+  "wp": "WP-08.P8.6",
+  "parity": "SPEC-08b P8.1"
+ },
+ "v117empty": {
+  "wp": "WP-08.P8.5",
+  "parity": "SPEC-08b P8.1"
+ },
+ "v117git": {
+  "wp": "WP-08.P7.8",
+  "parity": "SPEC-08a P7.1"
+ },
+ "v117pr": {
+  "wp": "WP-08.P7.14",
+  "parity": "SPEC-08a P7.1"
+ },
+ "v117set": {
+  "wp": "WP-08.P10.4",
+  "parity": "SPEC-08b P10.1"
+ },
+ "wait": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "waiting": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "whatsNew": {
+  "wp": "WP-08.P10.13",
+  "parity": "SPEC-08b P10.1"
+ },
+ "workspace": {
+  "wp": "WP-08.P5.2",
+  "parity": "SPEC-08a P5.1"
+ },
+ "wsFooter": {
+  "wp": "WP-08.P5.7",
+  "parity": "SPEC-08a P5.1"
+ },
+ "wsHelp": {
+  "wp": "WP-08.P4.8",
+  "parity": "SPEC-08a P4.1"
+ },
+ "wsRestore": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "wsTour": {
+  "wp": "WP-08.P10.7",
+  "parity": "SPEC-08b P10.1"
+ },
+ "xmlPreview": {
+  "wp": "WP-08.P9.7b",
+  "parity": "SPEC-08b P9.1"
+ },
+ "zoom": {
+  "wp": "WP-04.8",
+  "parity": "SPEC-04 mục 3 (Kit::ZoomHud, Toast)"
+ }
+}

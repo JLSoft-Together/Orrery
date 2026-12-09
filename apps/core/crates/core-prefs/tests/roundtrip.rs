@@ -90,20 +90,38 @@ fn check_golden(name: &str, text: &str) {
     assert_eq!(on_disk, text, "{} is stale: run with CORE_PREFS_GOLDEN=write", path.display());
 }
 
-fn check_goldens() {
-    let text = String::from_utf8(serde_json::to_vec_pretty(&written_doc()).unwrap()).unwrap();
-    check_golden("prefs.json", &text);
-    check_golden("expected.json", &(serde_json::to_string_pretty(&expected()).unwrap() + "\n"));
+fn sorted(v: Value) -> Value {
+    match v {
+        Value::Object(map) => {
+            let mut entries: Vec<(String, Value)> = map.into_iter().collect();
+            entries.sort_by(|x, y| x.0.cmp(&y.0));
+            Value::Object(entries.into_iter().map(|(k, v)| (k, sorted(v))).collect())
+        }
+        Value::Array(items) => Value::Array(items.into_iter().map(sorted).collect()),
+        other => other,
+    }
+}
+
+fn pretty(v: Value) -> String {
+    serde_json::to_string_pretty(&sorted(v)).unwrap()
 }
 
 #[test]
 fn rust_writes_the_prefs_file_the_web_round_trip_test_reads() {
-    check_goldens();
+    check_golden("prefs.json", &pretty(serde_json::to_value(written_doc()).unwrap()));
+    check_golden("expected.json", &(pretty(expected()) + "\n"));
+}
+
+#[test]
+fn golden_text_does_not_depend_on_serde_json_key_order() {
+    let a = pretty(json!({"b": {"y": 1, "x": [ {"d": 0, "c": 0} ]}, "a": 2}));
+    assert_eq!(a, "{\n  \"a\": 2,\n  \"b\": {\n    \"x\": [\n      {\n        \"c\": 0,\n        \"d\": 0\n      }\n    ],\n    \"y\": 1\n  }\n}");
 }
 
 #[test]
 fn every_pref_key_reads_back_from_the_golden_file() {
-    check_goldens();
+    let on_disk: Value = serde_json::from_str(&std::fs::read_to_string(golden("prefs.json")).unwrap()).unwrap();
+    assert_eq!(sorted(on_disk), sorted(serde_json::to_value(written_doc()).unwrap()));
     let dir = std::env::temp_dir().join(format!("core-prefs-roundtrip-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

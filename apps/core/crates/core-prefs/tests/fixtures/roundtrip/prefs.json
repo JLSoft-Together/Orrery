@@ -1,7 +1,14 @@
 {
   "format": "orrery-prefs",
-  "version": 1,
   "rev": 1,
+  "revs": {
+    "ccm.backup.tokenReminder": 1,
+    "ccm.prompts": 1,
+    "ccm.prompts.coreMigrated": 1,
+    "ccm.theme": 1,
+    "ccm.workspace.projectMru": 1
+  },
+  "tombstones": {},
   "updatedAt": "2025-12-06T05:46:40.000Z",
   "values": {
     "ccm.backup.tokenReminder": "[\"octo\",\"mona\"]",
@@ -10,12 +17,5 @@
     "ccm.theme": "galaxy",
     "ccm.workspace.projectMru": "[{\"dir\":\"/Users/a/proj\",\"at\":1764999000000},{\"dir\":\"C:\\\\work\\\\Ứng dụng\",\"at\":1764998000000}]"
   },
-  "revs": {
-    "ccm.backup.tokenReminder": 1,
-    "ccm.prompts": 1,
-    "ccm.prompts.coreMigrated": 1,
-    "ccm.theme": 1,
-    "ccm.workspace.projectMru": 1
-  },
-  "tombstones": {}
+  "version": 1
 }

@@ -68,7 +68,7 @@ async function apply(): Promise<void> {
       if (r.error === 'expired') preview.value = null
       return fail(r.error)
     }
-    if (!r.stored) writeLocal(r.local)
+    writeLocal(r.local)
     try {
       if (r.github.length) localStorage.setItem(TOKEN_REMINDER_KEY, JSON.stringify(r.github))
     } catch {

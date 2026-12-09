@@ -73,11 +73,19 @@ fn restore_local(ctx: &Ctx, mut out: Value) -> Value {
         return out;
     }
     let req = json!({"sets": out["local"]});
-    let stored = ctx.host("backup.restoreLocal", req).is_ok_and(|v| v["ok"] == Value::Bool(true));
-    if stored {
-        out["local"] = json!({});
-        out["stored"] = Value::Bool(true);
-    }
+    let Some(reply) = ctx.host("backup.restoreLocal", req).ok().filter(|v| v["ok"] == Value::Bool(true)) else {
+        return out;
+    };
+    let rejected: Vec<&str> = reply["rejected"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let kept: serde_json::Map<String, Value> = out["local"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| rejected.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    out["local"] = Value::Object(kept);
+    out["stored"] = Value::Bool(true);
     out
 }
 

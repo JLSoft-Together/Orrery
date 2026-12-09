@@ -26,10 +26,13 @@ export function unflatten(flat) {
     const parts = key.split('.')
     let node = root
     for (const part of parts.slice(0, -1)) {
-      if (typeof node[part] !== 'object') node[part] = {}
+      if (node[part] === undefined) node[part] = {}
+      else if (typeof node[part] !== 'object') throw new Error(`i18n key collision: ${key} under a string key`)
       node = node[part]
     }
-    node[parts[parts.length - 1]] = value
+    const leaf = parts[parts.length - 1]
+    if (node[leaf] !== undefined) throw new Error(`i18n key collision: ${key}`)
+    node[leaf] = value
   }
   return root
 }

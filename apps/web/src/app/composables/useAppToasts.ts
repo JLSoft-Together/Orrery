@@ -4,7 +4,7 @@ import { BREAK_MINUTES, breakAnchor, nextBreakAt } from '../../core/lib/breaks'
 import { now } from '../../core/lib/format'
 import { hasPhone, onPhone } from '@features/remote'
 import { hasTelegram, onTelegram } from '@features/telegram'
-import { watchPrefsHeld } from '@features/resources'
+import { prefsHeld, watchPrefsHeld } from '@features/resources'
 import { useExtrasStore } from '../../core/stores/extras'
 import { useSettingsStore } from '../../core/stores/settings'
 import { useToastsStore } from '../../core/stores/toasts'
@@ -64,7 +64,7 @@ export function useAppToasts(): void {
       id: PREFS_ID,
       kind: 'warning',
       title: t('resources.prefsHeldTitle'),
-      text: t('resources.prefsHeldText', { keys: keys.join(', ') }),
+      text: t('resources.prefsHeldText', { keys: [...new Set([...prefsHeld.value, ...keys])].join(', ') }),
       timeoutMs: 0,
       attrs: { 'data-prefs-held': '' },
       actions: [

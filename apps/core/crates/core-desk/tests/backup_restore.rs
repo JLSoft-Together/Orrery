@@ -7,6 +7,7 @@ struct Host {
     file: PathBuf,
     local: Mutex<Value>,
     restore_ok: bool,
+    rejected: Value,
     restored: Mutex<Vec<Value>>,
 }
 
@@ -21,7 +22,7 @@ impl DeskIo for Host {
             "backup.confirmApply" => json!(true),
             "backup.restoreLocal" => {
                 self.restored.lock().unwrap().push(params);
-                json!({"ok": self.restore_ok})
+                json!({"ok": self.restore_ok, "rejected": self.rejected})
             }
             _ => Value::Null,
         })
@@ -50,8 +51,12 @@ fn current() -> Value {
 }
 
 fn apply_with(restore_ok: bool) -> (Value, Vec<Value>) {
+    apply_rejecting(restore_ok, json!([]))
+}
+
+fn apply_rejecting(restore_ok: bool, rejected: Value) -> (Value, Vec<Value>) {
     let dir = tmp("restore");
-    let host = Host { file: dir.join("b.json"), local: Mutex::new(saved()), restore_ok, restored: Mutex::new(vec![]) };
+    let host = Host { file: dir.join("b.json"), local: Mutex::new(saved()), restore_ok, rejected, restored: Mutex::new(vec![]) };
     let env = DeskEnv { data_dir: dir.clone(), app_version: "1.2.3".into(), documents_dir: dir.clone(), ..DeskEnv::default() };
     let desk = Desk::standard(&env);
     let ctx = Ctx::new(&host, 1);
@@ -75,5 +80,12 @@ fn restore_writes_the_picked_sections_through_the_host_and_never_the_page() {
 fn restore_falls_back_to_the_page_when_the_host_cannot_store() {
     let (out, calls) = apply_with(false);
     assert_eq!(out, json!({"ok": true, "local": {"ccm.font.ui": "inter", "ccm.theme": "dark"}, "github": []}));
+    assert_eq!(calls.len(), 1);
+}
+
+#[test]
+fn keys_the_host_rejects_stay_with_the_page_so_the_backup_value_is_not_lost() {
+    let (out, calls) = apply_rejecting(true, json!(["ccm.font.ui", "ccm.notThere"]));
+    assert_eq!(out, json!({"ok": true, "local": {"ccm.font.ui": "inter"}, "github": [], "stored": true}));
     assert_eq!(calls.len(), 1);
 }

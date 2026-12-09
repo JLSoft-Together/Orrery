@@ -110,18 +110,19 @@ fn oversize(why: Reject) -> bool {
     matches!(why, Reject::TooBig | Reject::TooMany | Reject::TotalTooBig)
 }
 
-fn note_rejected(prefs: &Prefs, accepted: &BTreeMap<String, u64>) -> Value {
+fn note_rejected(prefs: &Prefs, accepted: &BTreeMap<String, u64>, notify: bool) -> Value {
     let mut held = crate::state::lock(&HELD);
     let mut noticed = crate::state::lock(&NOTICED);
     for key in accepted.keys() {
         held.remove(key);
+        noticed.remove(key);
     }
     let mut notice = Vec::new();
     for (key, why) in prefs.take_rejected() {
         eprintln!("[shell] prefs rejected {key}: {why:?}");
         if oversize(why) {
             held.insert(key.clone());
-            if noticed.insert(key.clone()) {
+            if notify && noticed.insert(key.clone()) {
                 notice.push(key);
             }
         }
@@ -162,7 +163,7 @@ pub fn restore(app: &AppHandle, p: &Value) -> Value {
             return json!({ "ok": false });
         }
     };
-    note_rejected(prefs, &done.revs);
+    note_rejected(prefs, &done.revs, false);
     if let Err(e) = prefs.flush() {
         eprintln!("[shell] prefs restore flush: {e}");
         return json!({ "ok": false });
@@ -187,7 +188,7 @@ pub fn apply(prefs: &Prefs, raw: &Value) -> Result<(Value, Option<Value>), Strin
     let ops: Vec<PrefOp> = serde_json::from_value(raw.clone()).map_err(|e| format!("prefs ops: {e}"))?;
     let before = prefs.rev();
     let done = prefs.apply(&ops).map_err(|e| e.to_string())?;
-    let notes = note_rejected(prefs, &done.revs);
+    let notes = note_rejected(prefs, &done.revs, true);
     let event = (done.rev != before).then(|| changed(prefs, &done.revs, done.rev)).flatten();
     Ok((with_notes(json!(done), notes), event))
 }
@@ -202,7 +203,7 @@ pub fn import(prefs: &Prefs, raw: &Value) -> Result<(Value, Option<Value>), Stri
         other => return Err(format!("prefs import mode {other}")),
     }
     .map_err(|e| e.to_string())?;
-    let notes = note_rejected(prefs, &done.revs);
+    let notes = note_rejected(prefs, &done.revs, true);
     let rev = prefs.rev();
     let event = (rev != before).then(|| changed(prefs, &done.revs, rev)).flatten();
     Ok((with_notes(json!(done), notes), event))
@@ -305,6 +306,23 @@ mod tests {
         assert!(local.get("ccm.other").is_none());
         let (fixed, _) = apply(&prefs, &json!([{ "op": "set", "key": "ccm.heldBig", "value": "small" }])).unwrap();
         assert!(!fixed["held"].as_array().unwrap().contains(&json!("ccm.heldBig")));
+        let (grown, _) = apply(&prefs, &json!([{ "op": "set", "key": "ccm.heldBig", "value": big }])).unwrap();
+        assert_eq!(grown["notice"], json!(["ccm.heldBig"]));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_restore_holds_oversize_keys_quietly_so_the_page_write_gives_the_notice() {
+        let d = dir("held-restore");
+        let prefs = open(&d).unwrap();
+        let big = "x".repeat(core_prefs::MAX_VALUE + 1);
+        let done = prefs.apply(&restore_ops(&json!({ "sets": { "ccm.heldRestore": big, "ccm.fine": "1" } }))).unwrap();
+        assert_eq!(done.rejected, vec!["ccm.heldRestore".to_string()]);
+        let quiet = note_rejected(&prefs, &done.revs, false);
+        assert!(quiet["held"].as_array().unwrap().contains(&json!("ccm.heldRestore")));
+        assert_eq!(quiet["notice"], json!([]));
+        let (page, _) = apply(&prefs, &json!([{ "op": "set", "key": "ccm.heldRestore", "value": big }])).unwrap();
+        assert_eq!(page["notice"], json!(["ccm.heldRestore"]));
         let _ = std::fs::remove_dir_all(d);
     }
 

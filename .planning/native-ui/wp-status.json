@@ -8,6 +8,7 @@
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-10.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-EX.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.6": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"}
+"WP-EX.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-02.6": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-01.V": {"s":"done","m":"mac","model":"opus","commit":"41545980","at":"2026-12-09"}
 }

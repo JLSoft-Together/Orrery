@@ -12,12 +12,12 @@ Bản 2 (sau R1), 09/12/2026. Phase: P0 (spike S5), P3 (khung), P4 đến P11 (g
 | W4 | Giữ đúng profile hiện tại: data dir `<data>/shell-webview` (Win), data store mặc định của bundle (mac: bản chính `dev.ccm.monitor` thấy store cũ; Preview `dev.ccm.monitor.preview` có store riêng, SPEC-10 mục 2.1), app origin `http://127.0.0.1:4317` | localStorage gắn với origin + profile; prefs đã về Rust (SPEC-02) nhưng giữ để rollback được về bản Tauri |
 | W5 | Overlay chồng webview fallback = (a) ẩn webview + ảnh chụp thay thế; ngoại lệ: toast đặt tránh vùng (b), menu chuột phải dùng menu OS (c). **Browser pane trên Windows**: overlay vẽ trong popup HWND riêng (c) nếu S5 chứng minh được (X9), không đạt thì (a) | (a) đúng quy tắc web đang chạy (`webview.js:32`, `:43`); với Browser pane giữ lâu dài, (a) là thuế UX vĩnh viễn (trễ 30 đến 150 ms, trang đứng hình) nên ưu tiên (c) |
 | W6 | mac thử trước overlay SwiftUI vẽ thẳng lên `WKWebView` ở S5; đạt thì mac bỏ (a), chỉ giữ cho trường hợp lỗi | WKWebView là NSView có layer, SwiftUI có thể xếp trên; chưa kiểm |
-| W7 | Embed mode bằng query lúc tạo: `embed=app` (P3), `embed=app&chrome=none` (suốt P4 và đầu P5: vẫn mount `App.vue` đầy đủ, chạy mọi dịch vụ nền, chỉ ẩn chrome web), `embed=root` (`EmbedRoot`, chỉ từ P5 khi mọi dịch vụ nhóm A + B đã native; Y3) + đổi route bên trong qua bridge `ccm:embed-route`; widget dùng `widgets.html?w=`; props đi qua bridge, không qua URL | URL ngắn, không lộ path / dữ liệu user; login hiện tại giữ query khác `k` (`core-http/src/cookie.rs:35-42`); dịch vụ nền nằm trong `App.vue:70-117` nên không được tắt bằng cách đổi root component trước khi native nhận đủ (R2A-04) |
+| W7 | Embed mode bằng query lúc tạo: `embed=app` (P3), `embed=app&chrome=none` (suốt P4 và đầu P5: vẫn mount `App.vue` đầy đủ, chạy mọi dịch vụ nền, chỉ ẩn chrome web), `embed=root` (`EmbedRoot`, chỉ từ P5 khi mọi dịch vụ nhóm A + B đã native; Y3) + đổi route bên trong qua bridge `ccm:embed-route`; props đi qua bridge, không qua URL | URL ngắn, không lộ path / dữ liệu user; login hiện tại giữ query khác `k` (`core-http/src/cookie.rs:35-42`); dịch vụ nền nằm trong `App.vue:70-117` nên không được tắt bằng cách đổi root component trước khi native nhận đủ (R2A-04) |
 | W8 | Bridge: shim sinh từ cùng `apps/shell/shim/preload.ts`, `gen-desk-shim.mjs` thêm target `native`; transport `window.ipc.postMessage` + `evaluate_script` (Win), `WKScriptMessageHandlerWithReply` + `callAsyncJavaScript` (mac) | Giữ nguyên ~390 method + 35 push event `subscribe` (X26) của `window.ccmDesktop` (`R0-digest.md` mục 2.1), web không đổi dòng nào ở tầng gọi |
 | W9 | Mọi kênh `ccm:*` từ webview đi vào `host_core::ipc::dispatch` (SPEC-01 mục 7); kênh có handler native thì `ipc::dispatch` gọi cùng hàm `ui-api` | 1 bản cài mỗi kênh, không lệch hành vi giữa native và fallback |
 | W10 | Router strangler: bảng route tĩnh theo build + override theo prefs `ccm.native.forceWeb` (chỉ bản Preview) | Chủ nhân bật lại bản web khi bản native lỗi mà không cần cài lại |
-| W11 | **Chỉ 1 instance Vue fallback** tại một thời điểm (X5): 1 webview chạy app Vue, có router nội bộ, đổi view / pane / dialog bên trong; localStorage chỉ ghi qua prefs store Rust (1 bên ghi). Không huỷ instance khi còn editor dirty, còn ask đang chờ, hoặc còn dịch vụ nền phụ thuộc. Browser pane / widget là webview riêng, không chạy app Vue | Nhiều instance cùng localStorage ghi chồng key, mỗi Pinia đọc 1 lần lúc tạo; pool huỷ webview làm mất buffer chưa lưu (R1A-05). Mỗi WebView2 renderer tốn 60 đến 150 MB (`R0-digest.md` mục 8); RAM tính theo SPEC-09 mục 6.1 (X7) |
-| W12 | 3 webview giữ lâu dài dùng 1 entry Vite nhẹ riêng `apps/web/widgets.html` (Disk treemap / sunburst, Layout preview, Flutter preview); Browser pane là webview riêng, không chạy app Vue | Sau P12 không phải giữ cả app Vue chỉ để vẽ 1 canvas |
+| W11 | **Chỉ 1 instance Vue fallback** tại một thời điểm (X5): 1 webview chạy app Vue, có router nội bộ, đổi view / pane / dialog bên trong; localStorage chỉ ghi qua prefs store Rust (1 bên ghi). Không huỷ instance khi còn editor dirty, còn ask đang chờ, hoặc còn dịch vụ nền phụ thuộc. Browser pane là webview riêng, không chạy app Vue | Nhiều instance cùng localStorage ghi chồng key, mỗi Pinia đọc 1 lần lúc tạo; pool huỷ webview làm mất buffer chưa lưu (R1A-05). Mỗi WebView2 renderer tốn 60 đến 150 MB (`R0-digest.md` mục 8); RAM tính theo SPEC-09 mục 6.1 (X7) |
+| W12 | Chỉ **Browser pane** là webview giữ lâu dài (webview riêng, không chạy app Vue). Disk treemap / sunburst, Layout preview, Flutter preview **port native** ở SPEC-08b (Layout / Flutter preview P9 phương án B, treemap / sunburst P11); bỏ entry `apps/web/widgets.html` vì không còn ai dùng (ANSWERS-R3 C3, C9). Instance Vue fallback của strangler vẫn giữ tạm tới P12 (V1-2) | Chủ nhân chốt "làm native hết, macOS dùng Swift để code" (C9); cả 3 màn không cần engine web (ảnh PNG + cây, danh sách + điều khiển device, canvas), port native tiết kiệm 60 đến 150 MB mỗi webview |
 
 ## 1. Hiện trạng (đã kiểm trong code)
 
@@ -50,7 +50,7 @@ Bản 2 (sau R1), 09/12/2026. Phase: P0 (spike S5), P3 (khung), P4 đến P11 (g
 | View | 7 view, chọn trong `App.vue` theo `ui.view`; workspace giữ mount | `apps/web/src/core/stores/ui.ts:11`, `apps/web/src/App.vue:237-252` |
 | Compact | Theo query `?mode=compact` | `ui.ts:73-76` |
 
-Hệ quả cho spec: Layout / Flutter preview giữ "webview" nghĩa là giữ component Vue chạy trong webview (route widget), không phải trang web ngoài. Câu hỏi port native hẳn ở mục 11.
+Hệ quả cho spec: Layout / Flutter preview và Disk treemap / sunburst không cần engine web, port native ở SPEC-08b (C3, C9); spec này không còn widget webview nào (mục 7).
 
 ## 2. `WebHost`
 
@@ -85,7 +85,7 @@ pub type WebId = u64;
 pub struct Rect { pub x: f32, pub y: f32, pub w: f32, pub h: f32 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WebKind { App, Guest, Widget }
+pub enum WebKind { App, Guest }
 
 #[derive(Clone, Debug)]
 pub struct WebSpec {
@@ -161,7 +161,7 @@ Quy tắc:
 - `exec_js` giữ đúng hợp đồng `guest.rs:234-252`: bọc biểu thức, nonce, deadline chờ bắt đầu 5 s, chờ kết quả max 600 s, trang đổi URL thì trả lỗi `"navigated"`, huỷ thì `"closed"` (`guest.rs:87-95`, `:160`, `:221`). Mac dùng `callAsyncJavaScript(_:arguments:in:in:)` như `native.rs:117-138`.
 - `capture` deadline chờ 20 s (`native.rs:8`). Win `CapturePreview` (`native.rs:39-52`), mac `takeSnapshot(with:)` (`native.rs:95-104`).
 - `history`: Win đọc `CanGoBack/CanGoForward` qua controller (`native.rs:61-69`), mac `canGoBack/canGoForward`.
-- `Crashed`: Win `ProcessFailed` (gọi qua `webview2-com`, chưa kiểm số hiệu interface), mac `webViewWebContentProcessDidTerminate`. Hành vi: Guest / Widget hiện lớp "Trang bị dừng, tải lại", App fallback tự tải lại 1 lần trong 30 s, lần 2 thì hiện lớp lỗi + nút "Dùng bản native" nếu route đã có bản native.
+- `Crashed`: Win `ProcessFailed` (gọi qua `webview2-com`, chưa kiểm số hiệu interface), mac `webViewWebContentProcessDidTerminate`. Hành vi: Guest hiện lớp "Trang bị dừng, tải lại", App fallback tự tải lại 1 lần trong 30 s, lần 2 thì hiện lớp lỗi + nút "Dùng bản native" nếu route đã có bản native.
 - `WebError`: `BadUrl`, `NoParent`, `Platform(String)`; chuỗi lỗi ra web giữ như cũ (`"url"`, `"no guest"`, `"script failed"`, `"no reply"`; `guest.rs:185`, `:290`, `:247`, `:251`).
 
 ### 2.4 Profile, data dir
@@ -171,22 +171,22 @@ Quy tắc:
 | Data dir | `WebContext::new(Some(<data>/shell-webview))`, 1 context chung mọi webview (1 browser process) | `WKWebsiteDataStore.default()` của bundle `dev.ccm.monitor`; có `CCM_SHELL_WEBVIEW_DIR` thì `forIdentifier` |
 | Origin app | `http://127.0.0.1:4317` (release), `CCM_PORT` nếu đặt | như Win |
 | Guest | Cùng context với app (hôm nay cùng `data_directory`, `guest.rs:141`). Trang web ngoài không đọc được localStorage của app vì khác origin | như Win |
-| Preview app | C13: cùng data dir. Bản Preview cài song song nhưng không chạy cùng lúc (`core-instance`, SPEC-10 mục 3) nên không tranh khoá profile WebView2 | Preview bundle id `dev.ccm.monitor.preview` **[chờ chủ nhân]** (SPEC-10 mục 2.1) nên không thấy data store cũ: localStorage cũ không đọc được, prefs đến từ Rust (SPEC-02, có từ 4.2.0); cookie Browser pane mất ở Preview, giữ ở bản chính (ghi release notes) |
+| Preview app | C13: cùng data dir. Bản Preview cài song song nhưng không chạy cùng lúc (`core-instance`, SPEC-10 mục 3) nên không tranh khoá profile WebView2 | Preview bundle id `dev.ccm.monitor.preview` (C14, SPEC-10 mục 2.1) nên không thấy data store cũ: localStorage cũ không đọc được, prefs đến từ Rust (SPEC-02, có từ 4.2.0); cookie Browser pane mất ở Preview, giữ ở bản chính (ghi release notes) |
 
 Rủi ro đã biết: WebView2 khoá user data folder theo browser process; bản Tauri còn chạy mà Preview mở cùng folder thì tạo env lỗi. Khoá single-instance chung (SPEC-10) chặn trước; `create` vẫn bắt lỗi env và hiện thông báo "Orrery khác đang chạy". Trường hợp khoá app đã nhả nhưng process WebView2 của bản vừa thoát còn sống vài giây (thoát bản chính rồi mở Preview ngay, hoặc "Thoát và mở" khi đổi kênh; dữ liệu D8 của R1B, Y16): `create` thử lại env theo backoff 250 ms, 500 ms, 1 s, 2 s (max 5 s tổng) trước khi báo lỗi; mọi kênh dùng **cùng** env option (`additional_browser_args`, ngôn ngữ, cờ `COREWEBVIEW2_FORCED_HOSTING_MODE` nếu bật) để WebView2 không từ chối vì lệch option. Test SPEC-10 mục 4.6 dòng 16.
 
 ### 2.5 Quyền
 
-- App / Widget: cho `ClipboardRead` (giữ `window.rs:81-88`); clipboard ghi đã mặc định. Win: `with_clipboard(true)`; mac luôn bật (docs.rs wry 0.58.2). Quyền khác (camera, mic, geolocation, notification) từ chối.
+- App: cho `ClipboardRead` (giữ `window.rs:81-88`); clipboard ghi đã mặc định. Win: `with_clipboard(true)`; mac luôn bật (docs.rs wry 0.58.2). Quyền khác (camera, mic, geolocation, notification) từ chối.
 - Guest: quyền theo mặc định của engine (hôm nay `PermissionResponse::Default` cho mọi trang khác app, `window.rs:86`); không cấp clipboard đọc.
-- Win: chặn menu chuột phải mặc định cho App / Widget (`with_default_context_menus(false)`), giữ cho Guest. Tắt phím trình duyệt cho App / Widget (`with_browser_accelerator_keys(false)`), giữ cho Guest trừ `Ctrl+P` (in) nếu S5 thấy cần.
+- Win: chặn menu chuột phải mặc định cho App (`with_default_context_menus(false)`), giữ cho Guest. Tắt phím trình duyệt cho App (`with_browser_accelerator_keys(false)`), giữ cho Guest trừ `Ctrl+P` (in) nếu S5 thấy cần.
 
 ### 2.6 Chặn điều hướng
 
 ```rust
 pub fn allow_nav(kind: WebKind, url: &str, app_origin: &str) -> NavDecision {
     match kind {
-        WebKind::App | WebKind::Widget => match origin_of(url) {
+        WebKind::App => match origin_of(url) {
             Some(o) if o == app_origin => NavDecision::Allow,
             _ if url.starts_with("about:") => NavDecision::Allow,
             _ if is_web(url) => NavDecision::External,
@@ -200,7 +200,7 @@ pub fn allow_nav(kind: WebKind, url: &str, app_origin: &str) -> NavDecision {
 }
 ```
 
-- App / Widget giữ đúng `window.rs:55-62`. `window.open` cùng origin: `?mode=compact` mở cửa sổ compact native, `/` gốc thì đưa main lên (`window.rs:63-80`).
+- App giữ đúng `window.rs:55-62`. `window.open` cùng origin: `?mode=compact` mở cửa sổ compact native, `/` gốc thì đưa main lên (`window.rs:63-80`).
 - Guest giữ `guest.rs:58-62`, `:145-157`: chỉ http(s) có host, không bao giờ là app origin, popup loopback mở trong pane, popup khác ra trình duyệt ngoài.
 - Hàm thuần nằm ở `host-core` (`host_core::web::nav`) để test Rust và để mac gọi qua `ffi-swift`, không viết lại bằng Swift.
 
@@ -208,7 +208,7 @@ pub fn allow_nav(kind: WebKind, url: &str, app_origin: &str) -> NavDecision {
 
 - Win: wry `set_bounds` nhận `Rect` logic hoặc vật lý; dùng vật lý = rect GPUI nhân `window.scale_factor()`, làm tròn ra pixel nguyên để không lệch 1 px với viền pane. Đổi màn hình khác DPI: GPUI báo `scale_factor` mới, gọi lại `place`. WebView2 windowed tự đổi DPI theo cửa sổ cha (Microsoft Learn); nếu thấy lỗi DPI khi dùng chung data folder thì đặt `COREWEBVIEW2_FORCED_HOSTING_MODE=COREWEBVIEW2_HOSTING_MODE_WINDOW_TO_VISUAL` (cùng nguồn), đo ở S5.
 - mac: Auto Layout không dùng; frame do SwiftUI đặt qua representable; Retina tự lo.
-- Zoom app: native giữ `zoom` trong prefs (`appearance::Store`, `ccm.rs:77-92`); `ccm:zoom` từ webview đổi zoom app, native áp lên UI native và gọi `WebHost::zoom` cho mọi App / Widget. Guest = `zoom_guest * scale * zoom_app` như `guest.rs:173-176`, `:314-323`.
+- Zoom app: native giữ `zoom` trong prefs (`appearance::Store`, `ccm.rs:77-92`); `ccm:zoom` từ webview đổi zoom app, native áp lên UI native và gọi `WebHost::zoom` cho mọi App. Guest = `zoom_guest * scale * zoom_app` như `guest.rs:173-176`, `:314-323`.
 
 ### 2.8 Focus giữa native và webview
 
@@ -222,7 +222,7 @@ pub fn allow_nav(kind: WebKind, url: &str, app_origin: &str) -> NavDecision {
 
 ### 2.9 Phím tắt toàn cục khi focus trong webview
 
-- Win App / Widget: dùng `AcceleratorKeyPressed` của controller (gọi `webview2-com`), sự kiện tới trước trang. Bảng phím app (palette `Ctrl+K`, chuyển pane, zoom...) lấy từ keymap native; trùng thì `Handled = true` và chạy action native. Không cần `header.js` bắt zoom nữa.
+- Win App: dùng `AcceleratorKeyPressed` của controller (gọi `webview2-com`), sự kiện tới trước trang. Bảng phím app (palette `Ctrl+K`, chuyển pane, zoom...) lấy từ keymap native; trùng thì `Handled = true` và chạy action native. Không cần `header.js` bắt zoom nữa.
 - Win Guest: giữ bộ chord `guest.js:83-109` nhưng đổi chỗ bắt sang `AcceleratorKeyPressed` (không phụ thuộc trang có chạy JS hay không); bỏ phần chord trong `guest.js`, giữ `F5`, `Ctrl+R`, `F12` (`guest.js:120-128`).
 - `ccm:forward-key` (X25): hôm nay guest gửi chord qua `guest_ipc.rs:85` (`emit_to(owner, "ccm:forward-key", ...)`), page nhận ở `App.vue:96` (`onForwardKey`) để chạy phím tắt app khi focus đang trong Browser pane (Ctrl+K, Ctrl+Tab...). Trước P5 (Browser pane còn trong instance fallback chạy `App.vue`, `embed=app` hoặc `embed=app&chrome=none`): giữ nguyên event này, native chuyển chord bắt được ở Guest thành `ccm:forward-key` gửi vào instance fallback. Từ P5 (Browser pane native, mục 7.1): chord đi thẳng vào keymap native, không phát `ccm:forward-key` nữa; instance fallback không còn subscriber. Dòng parity `BRW-015` ở SPEC-08a P5.
 - mac: menu bar đầy đủ (C10) nhận `performKeyEquivalent` trước WK cho phím có `Cmd`; phím không có trong menu (vd `Ctrl+Tab`, `Ctrl+\``) thì `NSEvent.addLocalMonitorForEvents(.keyDown)` lọc theo keymap khi first responder là WK.
@@ -277,17 +277,16 @@ Một instance Vue fallback duy nhất (W11, X5). Query chỉ chọn chế độ
 | route `view:<id>` | Đổi `ui.view` sang 1 view chưa port (`usage`, `history`, `extensions`, `devices`, `disk`) bên trong cùng instance. Workspace web **không unmount** (giữ mount kiểu `v-show` như `App.vue:237-252` hôm nay) tới khi workspace native xong ở P5 (Y4) | P4 đến P11 |
 | route `panes` | Từ P5: instance vẽ **mọi** pane web đang hiện (`file`, `changes`, `log`, `run`) cùng lúc, mỗi pane là 1 vùng đặt tuyệt đối theo rect native đưa qua props; `term` / `browser` không bao giờ đi đường này | P5 đến P9 |
 | route `dialog:<id>` | Vẽ 1 dialog / sheet chưa port (modal, mỗi lúc 1 cái), chồng trên route hiện tại trong cùng instance (P4: bật cờ `ui.*Open` của `App.vue`; từ `embed=root`: `EmbedRoot` tự vẽ) | P4 đến P11 |
-| `widgets.html?w=<name>&slot=<id>` | Entry nhẹ riêng, webview riêng, không chạy app Vue (W12): `disk-treemap`, `disk-sunburst`, `layout-preview`, `flutter-preview` | P9, P11, giữ sau P12 |
 
 Một webview vẽ nhiều vùng (route `panes`, route + dialog): native tính hợp các rect vùng web đang hiện và cắt webview theo hợp đó, phần còn lại thấy view native bên dưới. Windows: `SetWindowRgn` trên child HWND của WebView2 theo hợp rect (vật lý); mac: `CALayer.mask` của container + `hitTest` chỉ nhận chuột trong vùng. Webview đặt theo bounding box các vùng. Spike S5.13. Không đạt: webview chỉ theo pane web đang focus, pane web khác hiện ảnh chụp gần nhất (cùng cơ chế (a)) tới khi được focus; state vẫn nằm trong 1 Pinia nên không mất buffer.
 
 Luật giữ mount (Y4, R2A-05): từ P3 tới khi workspace native nhận ở P5 (WP-08.P5.5), workspace web trong instance là bên thực thi của xterm, `menu.queue`, `workspace.snapshot` và mọi action Rd (`session.*`, `ws.*`, `open_session`). Đổi route (`view:<id>`, `dialog:<id>`) hay native vẽ Monitor đè lên đều **không** unmount `WorkspaceView`: chỉ ẩn bằng CSS (`v-show`) và native cắt vùng webview theo route đang hiện; instance không còn vùng nào hiện thì cả webview `hide`, nhưng vẫn sống. Test: vitest `embedRoute.test.ts` (đổi qua 5 view, `WorkspaceView` mount đúng 1 lần, không `onUnmounted`); E2E `e2e/shell/route-keeps-workspace`: có menu Claude đang chờ, mở Usage rồi Disk, kiểm `menu.queue` vẫn tới native, MCP `open_session` vẫn trả lời, viewer PTY của xterm không đóng.
 
-URL native tạo (Win): `{origin}/?k={key}&embed=app&chrome=none&view=workspace` (P4), `{origin}/?k={key}&embed=root` (từ P5 sau khi chuyển). Server 302 về URL không `k` + cookie (`cookie.rs:35-53`). Mac lấy URL + init script qua `ffi::web_boot(slot) -> WebBootDto` (ngoại lệ FFI có tên, SPEC-06 mục 2.1, R1A-14). Không có `slot` cho từng pane vì chỉ có 1 instance; `slot` chỉ còn dùng cho widget (id ngẫu nhiên 8 byte, sống trong RAM của native).
+URL native tạo (Win): `{origin}/?k={key}&embed=app&chrome=none&view=workspace` (P4), `{origin}/?k={key}&embed=root` (từ P5 sau khi chuyển). Server 302 về URL không `k` + cookie (`cookie.rs:35-53`). Mac lấy URL + init script qua `ffi::web_boot(slot) -> WebBootDto` (ngoại lệ FFI có tên, SPEC-06 mục 2.1, R1A-14). Không có `slot` cho từng pane vì chỉ có 1 instance; không còn widget webview (W12) nên không có `slot` nào khác.
 
 ### 4.2 Props qua bridge
 
-- Trang gọi `ccmDesktop.embed.props()` = kênh mới `ccm:embed-props` → `{route, view?, panes?, dialog?, args}`. `panes` là mảng `{paneKey, kind, dir, path?, rect, visible, focused}` lấy từ workspace model của `WorkspaceService` (host-core, X4). Widget gọi `ccm:embed-props [slot]`.
+- Trang gọi `ccmDesktop.embed.props()` = kênh mới `ccm:embed-props` → `{route, view?, panes?, dialog?, args}`. `panes` là mảng `{paneKey, kind, dir, path?, rect, visible, focused}` lấy từ workspace model của `WorkspaceService` (host-core, X4).
 - Đổi props / route: event `ccm:embed-props-changed {props}` và `ccm:embed-route {route}`.
 - Bridge cho P4 (X6): `workspace.snapshot` (kênh `ccm:workspace-snapshot`: instance đẩy snapshot tab / pane / focus / pane đang chờ cho native vẽ chip rail, footer, inbox, tray waiting khi workspace còn ở web) và `menu.queue` (kênh `ccm:menu-queue`: hàng đợi menu Claude / Codex mà xterm trong instance nhận diện, để native vẽ queue chip, toast có nút, push choice). Mỗi lần đổi gửi delta có `rev`; native giữ bản cuối, instance chết thì đánh dấu stale. Từ G5 workspace native nên 2 kênh này bỏ.
 - Không đặt dữ liệu vào URL (path user, tên project) vì URL vào lịch sử WebView2 và log.
@@ -336,7 +335,7 @@ View (7, `ui.ts:11`):
 | `devices` | P9 | G9 |
 | `extensions` | P10 | G10 |
 | `usage`, `history` | P11 | G11 |
-| `disk` | P11 (phần native); treemap / sunburst giữ widget | G11 |
+| `disk` | P11, cả treemap / sunburst port native (SPEC-08b, C9) | G11 |
 
 Pane kind (6, `apps/web/src/features/workspace/stores/workspace.ts:72`):
 
@@ -344,7 +343,7 @@ Pane kind (6, `apps/web/src/features/workspace/stores/workspace.ts:72`):
 |---|---|
 | `term` | Native từ P5 (SPEC-03); trước P5 nằm trong instance fallback (`embed=app` P3, `embed=app&chrome=none` P4) |
 | `browser` | Guest `WebHost` + toolbar native từ P5 (mục 7.1); trước P5 nằm trong instance fallback |
-| `file` | Vùng pane trong route `panes` từ P5, native P6; Layout / Flutter preview bên trong thành widget |
+| `file` | Vùng pane trong route `panes` từ P5, native P6; Layout / Flutter preview port native ở P9 (SPEC-08b phương án B, C3) |
 | `changes` | Vùng pane P5, native P7 |
 | `log` | Vùng pane P5, native **P7** (X18, theo SPEC-08a) |
 | `run` | Vùng pane P5, native P9 |
@@ -366,8 +365,8 @@ Cộng 5 + 1 + 12 + 4 + 17 + 4 + 5 = 48 (44 `*Dialog.vue` + 4). Sheet / popover 
 ### 4.7 Gỡ dần
 
 1. Mỗi WP port xong: thêm id vào `NATIVE_ROUTES` (mục 5.1); route web vẫn còn trong bundle để override `forceWeb` dùng được.
-2. Sau cổng G kế tiếp + 2 bản Preview không ai bật `forceWeb` cho route đó: xoá route khỏi `routes.ts`, xoá component nếu không còn ai import (`importRules.test.ts` + `vue-tsc` báo).
-3. P12: xoá `embed=app`, `chrome=none`, `embed=root`, route nội bộ `view:` / `panes` / `dialog:`, `EmbedRoot.vue`; chỉ còn `widgets.html`.
+2. Sau cổng G kế tiếp + 2 bản phát hành không có lỗi mở bằng `forceWeb` cho route đó (trước G5: 2 bản Preview; từ G5 kênh Preview dừng, C13, nên đếm 2 bản chính P6 đến P11, `forceWeb` chỉ còn ở build debug): xoá route khỏi `routes.ts`, xoá component nếu không còn ai import (`importRules.test.ts` + `vue-tsc` báo).
+3. P12: xoá `embed=app`, `chrome=none`, `embed=root`, route nội bộ `view:` / `panes` / `dialog:`, `EmbedRoot.vue`; không còn bundle web nào trong app (bỏ `widgets.html`, C3, C9); chỉ Browser pane còn là webview.
 
 ### 4.8 Cấu hình màn từng phase (R1A-06)
 
@@ -377,8 +376,8 @@ Cộng 5 + 1 + 12 + 4 + 17 + 4 + 5 = 48 (44 `*Dialog.vue` + 4). Sheet / popover 
 | P4 | `ShellFrame` (rail, header, footer), Monitor, compact | `embed=app&chrome=none`: `App.vue` đầy đủ, view `workspace` luôn mount, route `view:<id>` / `dialog:<id>` cho phần chưa port | không | page cho action workspace; native cho action đã có nguồn Rust (bảng định tuyến mục 5.3) | Nhóm A của SPEC-01 mục 13 bật Rust trong P4.0, cờ `__ccmShell.native.<id>` tắt bản web tương ứng; nhóm B code ở P4.0 nhưng page vẫn chạy |
 | P5 trước WP-08.P5.5 | + canvas workspace, terminal, Browser pane | vẫn `embed=app&chrome=none` (workspace web còn mount tới khi workspace native nhận) | Browser pane (Guest) | page cho action workspace chưa native | A: Rust; B: page |
 | P5 sau WP-08.P5.5 | + 38 action do `WorkspaceService` thực thi (bật ở WP-01.18, code ở WP-01.14) | chuyển `embed=root`: route `panes` (file, changes, log, run) + view / dialog chưa port | Browser pane (Guest) | native | Rust (A + B đủ là điều kiện chuyển `embed=root`, mục 4.3) |
-| P6 đến P11 | + từng nhóm theo SPEC-08a / 08b | `embed=root`, còn lại các vùng chưa port | Browser pane, widget | native | Rust |
-| P12 | toàn bộ | không | Browser pane, widget | native | Rust |
+| P6 đến P11 | + từng nhóm theo SPEC-08a / 08b | `embed=root`, còn lại các vùng chưa port | Browser pane | native | Rust |
+| P12 | toàn bộ | không | Browser pane | native | Rust |
 
 ## 5. Bridge `window.ccmDesktop` không có Tauri
 
@@ -459,7 +458,7 @@ JSON ghép vào `evaluate_script` dùng `serde_json::to_string` (đã escape `</
 
 - Một `WorkspaceService` Rust duy nhất trong `host-core` nhận mọi ask (38 action `handleOrrery`: MCP, `ws.*` điện thoại, `session.*` Telegram, deep link, tray; X4). Trước P5 page Vue vẫn là bên thực thi như hôm nay: `WorkspaceService` chuyển action sang instance fallback qua `ccm:orrery` / `ccm:focus` / `ccm:editor-save-all` (`R0-digest.md` mục 2.1, `preload.ts:77-121`), trang trả qua `ccm:orrery-reply`. Từ P5 `WorkspaceService` tự thực thi trên workspace model của `core-vm`, UI chỉ cài `UiEffects` (focus, reveal pane, mở dialog native).
 - Định tuyến theo **action**, không theo phase cứng (R1B-04): `RoutedWorkspace` của `host-core` (SPEC-01 mục 5.3) cài `WorkspaceHost`, giữ bảng `action -> native | page` sinh từ `NATIVE_ROUTES` + danh sách dịch vụ P4.0 đã xong (ví dụ `run.app/status/log` chuyển sang Desk run manager sớm, `who_is_editing` sang `core-desk` git, chỉ `session.*`, `workspace.show` cần workspace model). Test L0 `workspace_routing_matrix` cho từng phase P3 đến P11: mỗi action có đúng 1 bên thực thi.
-- Instance fallback mang `CallerPage::Main` (1 instance nên không có nhập nhằng ai trả lời); widget và Guest không bao giờ trả lời ask (giữ quy tắc `ccm.rs:119-121`). Từ P5, `ccm:orrery-reply` của action đã native bị bỏ.
+- Instance fallback mang `CallerPage::Main` (1 instance nên không có nhập nhằng ai trả lời); Guest không bao giờ trả lời ask (giữ quy tắc `ccm.rs:119-121`). Từ P5, `ccm:orrery-reply` của action đã native bị bỏ.
 - `ccm:editor-save-all` / `ccm:editor-dirty`: chỉ hỏi instance fallback (P3 đến P5) và editor native (từ P6); `WorkspaceService` gộp 2 nguồn khi thoát (R1A-05 ý 3).
 - Instance fallback đang giữ ask, editor dirty, terminal xterm (P3, P4) hoặc dịch vụ nền chưa chuyển thì **không bao giờ bị huỷ** (mục 6.3).
 
@@ -481,7 +480,7 @@ Test: mọi kênh trong `shim-native.js` có người nhận (`ipc::handles`, b�
 ### 5.5 Auth
 
 - Lớp 1: chỉ app origin (`http://127.0.0.1:<port>`) + main frame.
-- Lớp 2: bridge token 32 byte ngẫu nhiên mỗi lần chạy, chỉ nằm trong init script main frame của App / Widget; Guest không có token và không có handler `ccm` (Guest dùng handler `guest` riêng, chỉ nhận 6 loại như `guest_ipc.rs:74-90`).
+- Lớp 2: bridge token 32 byte ngẫu nhiên mỗi lần chạy, chỉ nằm trong init script main frame của App; Guest không có token và không có handler `ccm` (Guest dùng handler `guest` riêng, chỉ nhận 6 loại như `guest_ipc.rs:74-90`).
 - Lớp 3: HTTP / WS của trang vẫn dùng cookie `ccm_app` như hôm nay; app key không vào init script.
 - Mac: URL có `k` và init script có bridge token được Rust dựng, sang Swift qua `WebBootDto` mờ (ngoại lệ FFI có tên, không log, test `no_secret` có allowlist; SPEC-06 mục 2.1, R1A-14). Phương án thay: Rust đặt cookie `ccm_app` vào `WKHTTPCookieStore` để URL không mang key.
 - Win: `window.ipc` có trong mọi trang Guest (trang web ngoài). Handler Guest kiểm nhãn webview là Guest và chỉ nhận `{kind, data}` của guest; message có `ch` bị bỏ. mac: handler `guest` gắn ở `WKContentWorld(name: "orrery-guest")` riêng, trang ngoài không gọi được (cải thiện so với hôm nay).
@@ -491,23 +490,22 @@ Test: mọi kênh trong `shim-native.js` có người nhận (`ipc::handles`, b�
 ### 6.1 Bảng route
 
 ```rust
-pub enum RouteId { View(ViewId), Pane(PaneKind), Dialog(&'static str), Widget(&'static str) }
+pub enum RouteId { View(ViewId), Pane(PaneKind), Dialog(&'static str) }
 
 pub enum Renderer { Native, Web }
 
 pub struct RouteTable {
     pub native: &'static [RouteId],
-    pub keep_web: &'static [RouteId],
 }
 
 pub fn renderer(route: &RouteId, table: &RouteTable, force_web: &[String], preview: bool) -> Renderer;
 ```
 
 - `native`: hằng theo build, sinh từ `apps/web-host/routes.json` (1 file chung cho Win, mac, web test). Route chỉ vào `native` khi WP của nó qua cổng.
-- `keep_web`: Disk treemap / sunburst, Layout preview, Flutter preview (luôn Web).
-- `force_web`: pref `ccm.native.forceWeb` (mảng id). Chỉ đọc khi `preview == true` hoặc build debug; bản chính sau G5 bỏ qua để không giữ 2 đường mãi.
+- Không còn nhóm `keep_web` (C3, C9): mọi route đều có đích native; chỉ Browser pane là webview lâu dài nhưng nó là pane `browser`, không phải route web.
+- `force_web`: pref `ccm.native.forceWeb` (mảng id). Chỉ đọc khi `preview == true` (tới G5) hoặc build debug; bản chính bỏ qua để không giữ 2 đường mãi. Từ G5 kênh Preview dừng (C13) nên trên máy chủ nhân `forceWeb` chỉ còn ở build debug.
 - Hàm thuần ở `core-vm::router`, test bảng chân trị; mac gọi qua `ffi-swift`.
-- UI: Settings > Preview "Dùng bản web cho" (danh sách route đã native, mỗi dòng 1 switch) + lệnh palette "Mở bản web của màn này". Đổi switch thì route đó dựng lại ngay, không khởi động lại app.
+- UI (chỉ bản Preview tới G5 và build debug): Settings > Preview "Dùng bản web cho" (danh sách route đã native, mỗi dòng 1 switch) + lệnh palette "Mở bản web của màn này". Đổi switch thì route đó dựng lại ngay, không khởi động lại app.
 
 ### 6.2 Chèn vùng webview vào layout
 
@@ -524,7 +522,6 @@ pub fn renderer(route: &RouteId, table: &RouteTable, force_web: &[String], previ
 | Instance ẩn (không vùng nào hiện) | Win `set_memory_usage_level(Low)` ngay khi ẩn; `TrySuspend` sau 30 s chỉ khi không giữ gì ở dòng dưới (chưa kiểm số hiệu interface) | S5 |
 | Huỷ instance | **chỉ áp khi instance không còn là bên thực thi** (sau khi chuyển `embed=root` ở P5, R2A-27); trước đó không bao giờ huỷ. Sau P5: ẩn > 5 phút **và** không còn editor dirty, ask đang chờ, run đang chạy trong pane web (R1A-05, R1B-04). Soak ẩn cửa sổ 8 giờ không được làm tắt dịch vụ nào | G3 |
 | Browser pane | Webview riêng, không chạy Vue; tab ẩn > 10 phút thì suspend, không huỷ | G5 |
-| Widget | Webview riêng; huỷ khi view chứa nó ẩn > 2 phút | G11 |
 
 Test (định nghĩa, lịch chạy và số tool theo SPEC-09 mục 4.9, nguồn duy nhất; spec này không tự ghi số khác, Y10, R2B-04): E2E `mcp-tools-matrix` gọi đủ **25 tool** của `tools.json` sau khi kích điều kiện ẩn bằng lệnh bridge (`app op:"evict"` / đồng hồ giả, R2B-06; chờ thật 10 phút chỉ ở G5, G12), chạy **từ G3 trở đi ở mọi cổng**; `qa-remote` (host thật + điện thoại giả, Y8) cùng lịch. Test E2E 2 nguồn cùng ghi 1 key prefs (instance + native) thì giá trị cuối đúng theo `rev` theo từng key (SPEC-02, Y12).
 
@@ -533,7 +530,9 @@ Test (định nghĩa, lịch chạy và số tool theo SPEC-09 mục 4.9, nguồ
 - mac: WebContent là XPC service, không phải process con; đếm process `com.apple.WebKit.WebContent` có responsible pid = app (API `responsibility_*` private, chưa kiểm). Tối thiểu: `footprint` tổng trước / sau khi tạo webview trong S5.
 - Xuất số qua E2E bridge (`web.stats` → `[{slot, route, kind, hidden_ms, rss_mb?}]`) và trang Diagnostics native. Số này là số **B** của định nghĩa RAM chung SPEC-09 mục 6.1 (X7): tính riêng khi có webview mở, không cộng vào ngưỡng process app.
 
-## 7. 3 webview giữ lâu dài
+## 7. Webview giữ lâu dài: chỉ Browser pane
+
+Sau C3 + C9 chỉ **Browser pane** còn là webview lâu dài. Instance Vue fallback của strangler giữ tạm tới P12 (V1-2, mục 4.7), không phải webview lâu dài.
 
 ### 7.1 Browser pane
 
@@ -546,19 +545,16 @@ Test (định nghĩa, lịch chạy và số tool theo SPEC-09 mục 4.9, nguồ
 - Trang file local (`PreviewTarget`, `BrowserPane.vue:82`): giữ preview server (`preview_serve.rs`, token theo root, `preview_serve.rs:200-243`) như hôm nay, URL `http://127.0.0.1:<preview port>/<token>/...`.
 - Devtools: chỉ khi `devtools_allowed()` như `guest.rs:259-271`.
 
-### 7.2 Layout preview và Flutter preview
+### 7.2 Layout preview và Flutter preview: port native (C3)
 
-- Nguồn: Layout PNG do `layout.urlFor` trả URL preview server (`ipc_render.rs:51-53`, `:145`); Flutter preview là state `fwp*` + device thật (`FlutterPreviewPanel.vue:101-145`).
-- Đường: widget `layout-preview` / `flutter-preview` trong `widgets.html`, đặt trong FilePane native (P6). Props: `{path, mode, device}` qua `ccm:embed-props`; widget gọi các kênh `layout*`, `fwp*` như hôm nay (shim native).
-- Sự kiện ra native: `open-pane` (mở file từ tree), `title`.
-- Câu hỏi mở Q1: cả 2 không cần engine web (ảnh + cây + danh sách), port native có thể rẻ hơn 1 webview (60 đến 150 MB).
+- Không còn webview. Chủ nhân chốt port native (ANSWERS-R3 C3): SPEC-08b P9 chỉ còn phương án B; Layout PNG vẫn lấy từ preview server qua `layout.urlFor` (`ipc_render.rs:51-53`, `:145`), vẽ bằng ảnh + cây native; Flutter preview là danh sách + điều khiển `fwp*` native (`FlutterPreviewPanel.vue:101-145`).
+- Trước P9 hai màn này nằm trong instance Vue fallback như mọi pane `file` chưa port (route `panes`), không có webview riêng.
+- Ngân sách RAM (SPEC-09 mục 6.1) bỏ phần webview preview.
 
-### 7.3 Disk treemap / sunburst
+### 7.3 Disk treemap / sunburst: port native (C9)
 
-- Widget `disk-treemap`, `disk-sunburst` dùng lại `DiskTreemap.vue`, `DiskSunburst.vue`, `features/disk/lib/{treemap,sunburst,diskMap}.ts`.
-- Dữ liệu vào: native (view Disk native, P11) đẩy `ccm:embed-props-changed {items, total, selected, name, sub}`; `items` đã cắt `topSlices` ở Rust để payload < 256 KB (max 2 000 mục, đo ở WP-07.11).
-- Sự kiện ra: `ccm:embed-intent {type:"disk", action:"open"|"pick"|"need", path(s), range}` thay `emit('open'|'pick'|'need')` (`DiskTreemap.vue:81-82`, `DiskSunburst.vue:82`).
-- Theme: widget đọc token màu `GROUP_VAR` từ CSS như hôm nay; đổi theme qua `ccm:prefs-changed`.
+- Không còn webview. Chủ nhân chốt "làm native hết" (ANSWERS-R3 C9): treemap / sunburst vẽ native ở SPEC-08b P11 (GPUI canvas trên Windows, SwiftUI `Canvas` trên mac), dùng logic thuần dời từ `features/disk/lib/{treemap,sunburst,diskMap}.ts` sang Rust (`core-vm`) để 2 nền tảng dùng chung.
+- Trước P11 view Disk nằm trong instance Vue fallback (route `view:disk`), không có webview riêng.
 
 ### 7.4 Chụp ảnh webview
 
@@ -593,7 +589,7 @@ Chủ spike S5 là WP-07.0 (Z3, cả Win và mac); kết quả, số đo và dò
 
 Ký hiệu cỡ: S ≤ 300 dòng đổi, M ≤ 1 000, L > 1 000. Mọi WP: không comment trong code (rule chủ nhân; giao subagent phải ghi rule này trong prompt), cập nhật `.code_index/`, không build bản phát hành để verify.
 
-Cột chuẩn (RESOLUTIONS-R3 Z4): `phase` theo PLAN mục 4; `máy`: `win` = máy Windows, `mac` = máy Mac, `any` = máy nào cũng được (Rust chung, web), `win, mac` = 2 nửa, mỗi nửa làm trên máy của nó, nghiệm thu cùng lúc (V1-4), WP đóng khi cả 2 nửa xong. Cột `xong khi` tách 2 dòng (Z2): **Agent tự kiểm** là lệnh agent tự chạy và đọc kết quả (Vitest, typecheck, `cargo test -p`, `#[gpui::test]`, `xcodebuild test`), chỉ chạy đúng lệnh ghi trong ô; **Cổng kiểm** là E2E, app mở được, QA tay, đo, chạy khi đóng cổng theo SPEC-09. Ký hiệu: `xcodebuild test <Target>` như SPEC-06 mục 10.1; `cargo test apps/win` = `cargo test --locked -j 4` trong `apps/win` (chỉ chạy trên máy Windows). Quyền agent build debug / QA và chạy E2E của WP mình **[chờ chủ nhân, câu `agentBuild`]**, mặc định đề xuất: cho phép; chưa cho thì agent dừng ở dòng Agent tự kiểm và báo lệnh Cổng kiểm cho chủ nhân. Ô `phụ thuộc` chỉ chứa id WP hoặc cổng `G<n>`.
+Cột chuẩn (RESOLUTIONS-R3 Z4): `phase` theo PLAN mục 4; `máy`: `win` = máy Windows, `mac` = máy Mac, `any` = máy nào cũng được (Rust chung, web), `win, mac` = 2 nửa, mỗi nửa làm trên máy của nó, 2 nửa được lệch nhau max 1 phase (ANSWERS-R3 C34), WP đóng khi cả 2 nửa xong. Cột `xong khi` tách 2 dòng (Z2): **Agent tự kiểm** là lệnh agent tự chạy và đọc kết quả (Vitest, typecheck, `cargo test -p`, `#[gpui::test]`, `xcodebuild test`), chỉ chạy đúng lệnh ghi trong ô; **Cổng kiểm** là E2E, app mở được, QA tay, đo, chạy khi đóng cổng theo SPEC-09. Ký hiệu: `xcodebuild test <Target>` như SPEC-06 mục 10.1; `cargo test apps/win` = `cargo test --locked -j 4` trong `apps/win` (chỉ chạy trên máy Windows). Agent được tự build debug / QA và chạy E2E nhóm của WP mình trong giới hạn 90% CPU / RAM (ANSWERS-R3 C31, riêng dự án này); không build phát hành, không ký. Ô `phụ thuộc` chỉ chứa id WP hoặc cổng `G<n>`.
 
 | id | phase | máy | tên | file chạm | bước | test | xong khi (agent / cổng) | phụ thuộc | size |
 |---|---|---|---|---|---|---|---|---|---|
@@ -608,10 +604,9 @@ Cột chuẩn (RESOLUTIONS-R3 Z4): `phase` theo PLAN mục 4; `máy`: `win` = m�
 | 07.8 | P3 | win, mac | Overlay (a)(b)(c) | `apps/win/src/app/overlay/*.rs`, `apps/mac/Sources/WebHost/Overlay/*.swift` | `covered` mỗi frame; chụp + ẩn; toast tránh vùng; menu OS; popup HWND cho Browser pane theo kết quả S5.5 trong REPORT WP-07.0 | test `covered` (WP-07.1) với rect giả; E2E mở palette trên Browser pane, đo Ctrl+K < 50 ms, chụp ảnh so baseline | **Agent tự kiểm:** `cargo test -p core-vm -j 4` xanh; nửa Win `cargo test apps/win`, nửa mac `xcodebuild test WebHostTests`.<br>**Cổng kiểm (G3):** S5.3 lặp lại trong app thật đạt; Ctrl+K < 50 ms trên Browser pane; không thấy webview thủng qua overlay ở 20 overlay thường dùng | WP-07.2, WP-07.3 | M |
 | 07.9 | P3 | win, mac | Focus + phím tắt | `apps/win/src/app/web/keys.rs`, `apps/mac/Sources/WebHost/KeyMonitor.swift` | `AcceleratorKeyPressed`, `MoveFocusRequested`; mac local monitor; bỏ chord trong `guest.js`; ánh xạ qua keymap WP-05.11 / WP-06.13 | test thuần ánh xạ phím sang action; E2E phím (S5.6, S5.7) | **Agent tự kiểm:** nửa Win `cargo test apps/win`, nửa mac `xcodebuild test WebHostTests` xanh.<br>**Cổng kiểm (G3):** E2E phím S5.6, S5.7 xanh; mọi phím trong `ShortcutsDialog` chạy khi focus trong webview | WP-07.2, WP-07.3, WP-05.11, WP-06.13 | M |
 | 07.10 | P5 | win, mac | Browser pane native (phần WebHost) | `apps/win/src/features/browser/*.rs`, `apps/mac/Sources/WebHost/Browser/*.swift`, `apps/web-host/picker.js` | Port guest + console + chụp + chọn phần tử + nhiều tab; chord từ Guest vào keymap native thay `ccm:forward-key` (X25). Chủ duy nhất phần `WebHost` (Win + mac); toolbar, tab, nút devtools, handoff là phần UI pane của SPEC-08a WP-08.P5.15, WP đó phụ thuộc WP-07.10 | test Rust dời (`host-core::web::guest`); E2E mở URL, back, chụp gửi agent, chọn phần tử, Ctrl+K khi focus trong trang | **Agent tự kiểm:** `cargo test -p host-core -j 4` xanh; nửa Win `cargo test apps/win`, nửa mac `xcodebuild test WebHostTests`.<br>**Cổng kiểm (G5):** 5 E2E ở cột test xanh; parity checklist Browser pane (SPEC-08a) 100% | WP-07.8, WP-07.9, WP-08.P5.7, WP-08.P5.12 | L |
-| 07.11 | P3 | any | Entry widget | `apps/web/widgets.html`, `apps/web/src/widgets/*`, `apps/web/vite.config.ts` | Entry Vite thứ 2; widget disk-treemap, disk-sunburst, layout-preview, flutter-preview | Vitest widget nhận props / phát intent; đo bundle widget < 300 KB gzip (không kèm xterm, CodeMirror) | **Agent tự kiểm:** `npm test -w @ccm/web -- widgets` xanh; `npm run typecheck` xanh.<br>**Cổng kiểm (G3):** bundle widget < 300 KB gzip; mở widget trong app native 2 nền tảng, dữ liệu đẩy từ Rust | WP-07.4, WP-07.5 | M |
 | 07.12 | P3 | win, mac | Đo RAM + Diagnostics | `apps/win/src/app/web/stats.rs`, `apps/mac/Sources/WebHost/Stats.swift`, lệnh E2E bridge `web.stats` | Đếm process, tổng private / footprint, hiện ở Diagnostics | test thuần cộng số từ danh sách process giả; E2E đọc `web.stats` | **Agent tự kiểm:** nửa Win `cargo test apps/win`, nửa mac `xcodebuild test WebHostTests` xanh.<br>**Cổng kiểm (G3):** E2E đọc `web.stats`; số khớp Task Manager / Activity Monitor ± 10% | WP-07.2, WP-07.3 | S |
-| 07.13 | P4 | any | Gỡ route theo phase (lặp mỗi cổng G4 đến G11) | `apps/web/src/app/embed/routes.ts`, `apps/web-host/routes.json`, component web hết dùng | Lần đầu ở P4 sau WP-08.P4.15 (cổng G4); lặp lại sau WP cổng của mỗi nhóm P5 đến P11: chuyển route của nhóm sang native, sau 2 bản Preview thì xoá route web và component hết dùng | `routes.test.ts`, `vue-tsc`, `importRules.test.ts` | **Agent tự kiểm:** `npm test -w @ccm/web -- routes importRules` xanh; `npm run typecheck` xanh.<br>**Cổng kiểm (G4 đến G11):** không còn route web của nhóm đã qua cổng; E2E nhóm của cổng chạy trên native | WP-08.P4.15 | S mỗi lần |
-| 07.14 | P12 | any | Gỡ fallback | `apps/web/src/app/embed/EmbedRoot.vue`, đường `embed=app` / `embed=root` / `chrome=none`, `shim.js` (Tauri), `webview.js`, `header.js`, `guest.js` cũ | Xoá đường fallback; chỉ còn `widgets.html` + Browser pane | `npm run qa`; build native không còn `apps/web/dist` đầy đủ | **Agent tự kiểm:** `npm run typecheck`, `npm test` xanh; `node scripts/gen-desk-shim.mjs --check` xanh.<br>**Cổng kiểm (G12):** build native không còn `apps/web/dist` đầy đủ; bundle web còn lại chỉ là widget | WP-07.13, G11 | M |
+| 07.13 | P4 | any | Gỡ route theo phase (lặp mỗi cổng G4 đến G11) | `apps/web/src/app/embed/routes.ts`, `apps/web-host/routes.json`, component web hết dùng | Lần đầu ở P4 sau WP-08.P4.15 (cổng G4); lặp lại sau WP cổng của mỗi nhóm P5 đến P11: chuyển route của nhóm sang native, sau 2 bản phát hành (Preview trước G5, bản chính từ G5 vì C13 dừng Preview) thì xoá route web và component hết dùng | `routes.test.ts`, `vue-tsc`, `importRules.test.ts` | **Agent tự kiểm:** `npm test -w @ccm/web -- routes importRules` xanh; `npm run typecheck` xanh.<br>**Cổng kiểm (G4 đến G11):** không còn route web của nhóm đã qua cổng; E2E nhóm của cổng chạy trên native | WP-08.P4.15 | S mỗi lần |
+| 07.14 | P12 | any | Gỡ fallback | `apps/web/src/app/embed/EmbedRoot.vue`, đường `embed=app` / `embed=root` / `chrome=none`, `shim.js` (Tauri), `webview.js`, `header.js`, `guest.js` cũ | Xoá đường fallback; chỉ còn Browser pane (không còn `widgets.html`, C3, C9) | `npm run qa`; build native không còn `apps/web/dist` đầy đủ | **Agent tự kiểm:** `npm run typecheck`, `npm test` xanh; `node scripts/gen-desk-shim.mjs --check` xanh.<br>**Cổng kiểm (G12):** build native không còn `apps/web/dist` đầy đủ; không còn bundle web Vue nào trong app | WP-07.13, G11 | M |
 
 ## 10. Rủi ro
 
@@ -620,7 +615,7 @@ Cột chuẩn (RESOLUTIONS-R3 Z4): `phase` theo PLAN mục 4; `máy`: `win` = m�
 | Child HWND không che được bởi overlay GPUI, ảnh chụp (a) chậm ở 4K | Cao | S5.3 đo; dùng ảnh < 2 s tuổi; cuối cùng là Visual hosting |
 | `windows` crate của wry và GPUI lệch bản | TB | Pin wry theo bản `windows` của cặp pin WP-05.0 (`gpui-pre`, X21); `cargo tree -d` trong `layer-rules` báo trùng |
 | Bridge chậm khi 2 000 event/s (mỗi event 1 `evaluate_script`) | TB | Gom lô 60/s (T7); S5.8 đo |
-| Init script vài MB (prefs) làm chậm mỗi webview | TB | SPEC-02 Q3: > 2 MB thì nạp lazy; widget chỉ nhận key theme / locale |
+| Init script vài MB (prefs) làm chậm mỗi webview | TB | SPEC-02 Q3: > 2 MB thì nạp lazy |
 | Store web đọc pref 1 lần, không cập nhật theo native | TB | WP-07.6 liệt kê + test; trước khi vá xong, đổi theme thì tải lại slot |
 | 2 nguồn (hoặc 0 nguồn) badge / notification / MCP khi native và instance fallback cùng chạy | Cao | Cờ `__ccmShell.native.<service>` (mục 4.3, X6); P4.0 chuyển dịch vụ sang Rust trước P5; test S5.14 + `mcp-tools-matrix` mọi cổng |
 | Instance fallback bị huỷ làm mất buffer, MCP, toast có nút | Cao | Luật không huỷ mục 6.3; chỉ 1 instance (X5) |
@@ -634,9 +629,9 @@ Cột chuẩn (RESOLUTIONS-R3 Z4): `phase` theo PLAN mục 4; `máy`: `win` = m�
 
 ## 11. Câu hỏi mở
 
-1. **[chờ chủ nhân, câu `preview` ở trang r3]** Layout preview và Flutter preview hôm nay không dùng engine web (ảnh PNG + cây, danh sách + điều khiển device). Giữ webview theo V1-3, hay port native ở P9 để tiết kiệm 60 đến 150 MB khi mở? Đề xuất: port native, chỉ Disk treemap / sunburst và Browser pane giữ webview.
-2. `ccm.native.forceWeb` có giữ sau G5 trên bản chính không? Đề xuất: không, chỉ Preview và debug.
-3. Bundle id Orrery Preview trên mac: spec viết theo `dev.ccm.monitor.preview` **[chờ chủ nhân, câu `bundle`]** (SPEC-10 mục 2.1). Ảnh hưởng mục 2.4.
+1. (Đã chốt C3 + C9: Layout preview, Flutter preview, Disk treemap / sunburst port native ở SPEC-08b; chỉ Browser pane giữ webview.)
+2. `ccm.native.forceWeb` sau G5: chỉ build debug (C13 dừng kênh Preview sau G5; bản chính không đọc).
+3. (Đã chốt C14: bundle id Orrery Preview trên mac là `dev.ccm.monitor.preview`, SPEC-10 mục 2.1; ảnh hưởng mục 2.4.)
 4. (Đã bỏ: pool 3 webview thay bằng 1 instance, X5.)
 5. GPUI có popup window owned đủ tốt để dùng (c) không? S5.5 trả lời; đạt thì Browser pane dùng (c) (X9), có thể mở rộng sang popover chồng instance fallback sau G5.
 6. Có cần `Ctrl+P` (in trang) trong Browser pane không? Hiện `browser_accelerator_keys` của Guest giữ mặc định.
@@ -658,3 +653,4 @@ Cột chuẩn (RESOLUTIONS-R3 Z4): `phase` theo PLAN mục 4; `máy`: `win` = m�
 | R2 | 09/12/2026 | Y1 (đầu file, mục 4.3: SPEC-01 mục 13 nguồn duy nhất, `<service>` = cột id của dòng D, bỏ tên cờ khác, `native-services.json` + test đối chiếu; S5.14), Y3 (W7, mục 4.1, 4.3, 4.8, 6.3, WP-07.5: suốt P4 `embed=app&chrome=none` chạy `App.vue` đầy đủ, `EmbedRoot` qua `embed=root` chỉ từ P5 khi nhóm A + B đã native, chốt chặn đủ khoá), Y4 (mục 4.1 luật giữ mount workspace kiểu `v-show` tới P5, E2E `route-keeps-workspace`; nhiều vùng pane từ 1 instance giữ S5.13), Y10 (mục 6.3: 25 tool, từ G3 trở đi mọi cổng, trỏ SPEC-09 4.9), Y12 (mục 6.3 `rev` theo key), Y16 D8 (mục 2.4 backoff tạo env WebView2, cùng env option mọi kênh); R2A-04, R2A-05, R2A-12, R2A-27 (đổi chỗ 4.7 lên trước 4.8 giữ số mục, S5.10 "1 App + 1, 3 Guest", 6.3 luật huỷ chỉ sau P5); R2B-03, R2B-04, R2B-06 (thay chờ 10 phút bằng lệnh bridge). Câu [chờ chủ nhân] trỏ id r3 (`preview`, `bundle`) |
 | R3 | 09/12/2026 | Z2 (mọi WP tách xong khi Agent tự kiểm / Cổng kiểm, câu `agentBuild`), Z3 (WP-07.0 chủ duy nhất S5 cả Win và mac, kết quả `spikes/native/s5-webview/REPORT.md`, bỏ `research/S5-result.md`), Z4 (bảng WP đủ cột chuẩn, cột Nửa gộp vào `máy`; WP-07.13 phase P4 lặp tới P11), Z5 / X21 (bỏ "rev GPUI" / "rev pin": mục 2.3 dòng 235, mục 8, rủi ro, WP-07.0 phụ thuộc WP-05.0), Z9 (07.0), R3-08 (ô phụ thuộc chỉ còn id WP: 07.2, 07.3, 07.9, 07.10, 07.13, 07.14); đường dẫn Windows theo SPEC-05 mục 1.2 (`app/web/`, `app/router.rs`, `app/overlay/`, `features/browser/`); 07.10 ghi trùng phạm vi với SPEC-08a WP-08.P5.15 chờ main chốt |
 | Đồng bộ cuối | 09/12/2026 | WP-07.10 giữ phần `WebHost` (Win + mac), WP-08.P5.15 chỉ UI pane và phụ thuộc WP-07.10; tham chiếu WP-01.14 / WP-01.18 |
+| Áp trả lời R3, 09/12/2026 | 09/12/2026 | ANSWERS-R3 C3 + C9 (W7, W12, mục 1 hệ quả, 2.3 đến 2.9 bỏ `WebKind::Widget`, 4.1 bỏ route `widgets.html`, 4.2, 4.6 `disk` / `file`, 4.7, 4.8, 6.1 bỏ `keep_web`, 6.3 bỏ dòng Widget, mục 7 chỉ còn Browser pane là webview lâu dài, 7.2 / 7.3 port native ở SPEC-08b, xoá gói "Entry widget" (id cũ 07.11), WP-07.14, rủi ro init script, câu hỏi mở 1); C13 (mục 4.7, 6.1, WP-07.13, câu hỏi mở 2: sau G5 không còn Preview, `forceWeb` chỉ build debug); C14 (mục 2.4, câu hỏi mở 3 bỏ nhãn chờ); C31 (mục 9: agent tự build debug / QA + E2E nhóm WP); C34 (mục 9: 2 nửa win, mac lệch max 1 phase) |

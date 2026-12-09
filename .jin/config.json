@@ -7,5 +7,11 @@
       "tool": "cd .planning/site && CLOUDFLARE_ACCOUNT_ID=80786e06fd9be997d29bc5bc4de835e6 npx --yes wrangler deploy",
       "lastUrl": "https://orrery.jinvu.vn/migrate-engine/"
     }
+  },
+  "build": {
+    "agentBuild": true,
+    "scope": "native-ui (.planning/native-ui)",
+    "since": "2026-12-09",
+    "note": "Chủ nhân cho phép riêng dự án này: agent tự build debug / QA và chạy E2E nhóm của WP trong giới hạn 90% CPU/RAM (ANSWERS-R3 C31). Không build release, không phát hành."
   }
 }

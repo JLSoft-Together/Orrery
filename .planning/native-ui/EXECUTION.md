@@ -1,6 +1,6 @@
 # EXECUTION: vận hành giai đoạn code (native UI)
 
-Bản 1, 09/12/2026. Tài liệu cho main agent (Claude hoặc Codex) chạy pha code **một mạch**: chọn WP, giao subagent code, subagent tự kiểm, agent review, main nghiệm thu, commit + push theo đợt, đóng cổng. Nguồn phạm vi: `PLAN-native-ui.md`; quyết định: `DECISIONS.md`; chốt review: `reviews/RESOLUTIONS-R1.md`, `-R2.md`, `-R3.md` (Z2, Z4, Z7, Z8); danh sách WP máy đọc: `wp.json` (sinh bởi `node scripts/wp-index.mjs`, không sửa tay). Mục ghi **[chờ chủ nhân]** chạy theo đề xuất mặc định cho tới khi chủ nhân trả lời trên trang r3.
+Bản 1, 09/12/2026. Tài liệu cho main agent (Claude hoặc Codex) chạy pha code **một mạch**: chọn WP, giao subagent code, subagent tự kiểm, agent review, main nghiệm thu, commit + push theo đợt, đóng cổng. Nguồn phạm vi: `PLAN-native-ui.md`; quyết định: `DECISIONS.md`; chốt review: `reviews/RESOLUTIONS-R1.md`, `-R2.md`, `-R3.md` (Z2, Z4, Z7, Z8); danh sách WP máy đọc: `wp.json` (sinh bởi `node scripts/wp-index.mjs`, không sửa tay). Câu trả lời r3 (C1 đến C34) ở `reviews/ANSWERS-R3.md` là chuẩn bắt buộc; chỉ còn nhãn **[chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]** (phần giữ session), giữ nguyên bản đang viết cho tới khi chủ nhân chốt.
 
 Chuẩn cột WP (Z4, mọi spec): `id | phase | máy | tên | file chạm | bước | test | xong khi (agent / cổng) | phụ thuộc | size`. `máy` ∈ `win`, `mac`, `any`, hoặc `win, mac` (WP hai nửa, `wp.json` ghi `machine: "both"`). EXECUTION đọc theo chuẩn này; spec chưa sửa xong thì lấy `platform` trong `wp.json` và ánh xạ ở mục 1.2.
 
@@ -47,11 +47,11 @@ Windows được lấy thêm WP `any` khi hàng đợi Windows rỗng: đánh d�
 - Mỗi máy chỉ sửa thư mục của mình: Windows sửa `apps/win`, mac sửa `apps/mac`. Crate chung chỉ sửa khi WP đang `doing` ở máy đó.
 - `wp-status.json` giữ 1 WP mỗi dòng để merge ít xung đột; `.planning/pipeline.json` chỉ main của máy đóng cổng cập nhật.
 
-### 1.4 Song song 2 nền tảng (C17, V1-4, câu `gateSplit`)
+### 1.4 Song song 2 nền tảng (C17, V1-4, C34)
 
 - Thứ tự nhóm P4 đến P11 theo C17; cổng G<n> chỉ đóng khi cả 2 nửa đạt (V1-4).
 - Nửa nhanh chạy trước **tối đa 1 phase**: hàng đợi một máy chỉ nhận WP phase N+1 khi máy kia đã đóng mọi WP của phase N-1 và đang ở phase N. Chạm giới hạn thì máy nhanh làm WP `any` (Rust chung, golden, test, E2E kịch bản) thay vì chờ.
-- **[chờ chủ nhân: gateSplit]** Đề xuất: chờ đủ 2 nửa mới đóng cổng (giữ V1-4), nhưng cho phát Preview riêng nền tảng xong trước để dogfood. Chủ nhân chọn "cổng đạt riêng nền tảng" thì giới hạn 1 phase vẫn giữ, chỉ đổi điều kiện đóng cổng thành theo từng nền tảng.
+- Chốt C34: lệch tối đa 1 phase giữa 2 nền tảng (như bullet trên); cổng G<n> chỉ đóng khi cả 2 nửa đạt (giữ V1-4).
 
 ## 2. Cây thư mục đích sau P3
 
@@ -136,7 +136,7 @@ Lệch cần chốt khi sửa R3: SPEC-07 còn ghi `apps/win/src/router.rs`, `ap
 
 ### 3.4 GPUI
 
-- Pin theo SPEC-05 mục 2: `gpui = { package = "gpui-pre", version = "=0.3.16" }`, `gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16" }`, `gpui-component = "=0.13.0"`, ghi ở `apps/win/GPUI_PIN.md` (câu `gpui` **[chờ chủ nhân]**). Không tự ghép cặp khác; nâng bản là WP `WP-05.U<n>` riêng.
+- Pin theo SPEC-05 mục 2: `gpui = { package = "gpui-pre", version = "=0.3.16" }`, `gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16" }`, `gpui-component = "=0.13.0"`, ghi ở `apps/win/GPUI_PIN.md` (C8 chốt cặp pin này). Không tự ghép cặp khác; nâng bản là WP `WP-05.U<n>` riêng.
 - Vá chỉ qua `[patch.crates-io]` trong `apps/win/Cargo.toml`, mỗi bản vá có `PATCH-<n>.md`. Không chép code GPL của Zed (`terminal_view`); `cargo deny check licenses` xanh.
 - API chưa rõ (input cho E2E bridge, chụp ảnh, `#[gpui::test]` cần GPU không): đọc mã `gpui-pre` trong `~/.cargo/registry` hoặc mirror, ghi kết luận vào `.code_index/native-win.md`, không đoán.
 - Logic thuần tách khỏi Win32 để `cargo test` chạy được trên mac; `#[cfg(windows)]` chỉ bọc lớp gọi API.
@@ -215,19 +215,17 @@ node apps/e2e-native/run.mjs --platform auto --only monitor-rail-filter --jobs 2
 
 Embed trong trình duyệt dev: `http://127.0.0.1:5173/?embed=app&chrome=none&view=workspace` (SPEC-07 mục 4.1, 4.8). `npm run dev` cần `CCM_DATA_DIR` riêng.
 
-### 4.6 Câu `agentBuild` **[chờ chủ nhân]** và 2 nhánh hành vi
+### 4.6 Quyền build của agent (C31, chủ nhân chốt)
 
-Luật duy nhất về build cho pha code (thay câu ở SPEC-09 mục 9.3 khi chủ nhân chốt; Z2). Rule chung "không tự build verify" của chủ nhân vẫn áp cho mọi project khác.
+Luật duy nhất về build cho pha code (thay câu ở SPEC-09 mục 9.3; Z2). Cho phép riêng dự án này, ghi ở `.jin/config.json` key `build.agentBuild` (main làm). Rule chung "không tự build verify" của chủ nhân vẫn áp cho mọi project khác. Không còn nhánh B.
 
-| | Nhánh A: cho phép riêng dự án (đề xuất) | Nhánh B: không cho phép |
-|---|---|---|
-| Agent được chạy | `cargo test`, `cargo clippy`, `cargo build` debug và `--profile qa`, `cargo run` để đo spike, `xcodebuild` Debug / QA build + test, `node scripts/mac-core.mjs` (không `--release`), `npm run qa`, E2E nhóm của WP (`--jobs 2`) | `cargo test -p`, `cargo clippy -p`, vitest, typecheck, golden `--check`, lint script; không `cargo build` app, không `xcodebuild` |
-| Agent không chạy (cả 2 nhánh) | `npm run dist*`, `cargo build --release` cho phát hành, ký, notarize, soak 8 giờ, ma trận VM, `--os-input` | như nhánh A |
-| "Xong khi (agent)" | đóng được WP, kể cả dòng "app mở được", smoke E2E nhóm | chỉ phần test không cần build app |
-| "Xong khi (cổng)" | E2E đầy đủ, soak, QA tay ở cổng | mọi dòng cần build app; WP để `review` với `wait: "build"`, main gom lệnh vào `.planning/native-ui/BUILD-QUEUE.md` cho chủ nhân chạy theo lô |
-| P0 spike | agent tự đo, ghi `REPORT.md` | agent viết code spike + script đo; chủ nhân chạy đo theo lô, agent điền `REPORT.md` từ output |
-
-Chưa có câu trả lời thì chạy nhánh B cho bước build, nhánh A không áp.
+| | Quyền |
+|---|---|
+| Agent được chạy | `cargo test`, `cargo clippy`, `cargo build` debug và `--profile qa`, `cargo run` để đo spike, `xcodebuild` Debug / QA build + test, `node scripts/mac-core.mjs` (không `--release`), `npm run qa`, build debug để QA, E2E nhóm của WP (`--jobs 2`), mọi lệnh trong giới hạn 90% CPU / RAM |
+| Agent không chạy | `npm run dist*`, `cargo build --release` cho phát hành, ký, soak 8 giờ, ma trận VM, `--os-input` ban ngày |
+| "Xong khi (agent)" | đóng được WP, kể cả dòng "app mở được", smoke E2E nhóm của WP |
+| "Xong khi (cổng)" | E2E đầy đủ, soak, QA tay ở cổng |
+| P0 spike | agent tự build và đo, ghi `REPORT.md` |
 
 ## 5. Vòng đời 1 WP
 
@@ -257,7 +255,7 @@ Trường thêm: `m` máy, `model`, `cross` (`ok` khi máy kia đã chạy `carg
 
 ### 5.2 Chọn WP sẵn sàng
 
-WP sẵn sàng khi đủ cả 5: `s` là `todo`; mọi `deps` đã `done` (dep `both` chỉ cần nửa cùng máy nếu WP này cùng máy, còn lại cần cả 2 nửa); `máy` khớp máy đang chạy; không vướng câu **[chờ chủ nhân]** ghi trong spec của WP; `file chạm` không trùng WP đang `doing`. Trong các WP sẵn sàng, ưu tiên WP nằm trên đường găng (`WP-INDEX.md` mục "Đường găng"), rồi WP mở khoá nhiều WP khác (`refs_from` dài), rồi WP nhỏ.
+WP sẵn sàng khi đủ cả 5: `s` là `todo`; mọi `deps` đã `done` (dep `both` chỉ cần nửa cùng máy nếu WP này cùng máy, còn lại cần cả 2 nửa); `máy` khớp máy đang chạy; không vướng nhãn **[chờ chủ nhân]** còn lại trong spec của WP (hiện chỉ phần giữ session, C10/C22); `file chạm` không trùng WP đang `doing`. Trong các WP sẵn sàng, ưu tiên WP nằm trên đường găng (`WP-INDEX.md` mục "Đường găng"), rồi WP mở khoá nhiều WP khác (`refs_from` dài), rồi WP nhỏ.
 
 Mỗi lượt giao tối đa 3 subagent viết code cùng lúc (giới hạn máy này: `JIN_MAX_SUBAGENTS` = 4, chừa 1 chỗ cho reviewer). WP cỡ L chia thành bước con trong `wp/<id>.md`, mỗi bước 1 lượt subagent, có mục "Nhật ký".
 
@@ -284,7 +282,7 @@ LUẬT:
 - KHÔNG viết comment trong code, mọi loại (//, ///, //!, /* */, #, docstring, TODO). Lý do / bất biến ghi vào .code_index/<module>.md.
 - File ≤ 400 dòng, model / store / reducer ≤ 300 dòng.
 - Tìm bằng rg. Mọi cargo / xcodebuild có -j $JIN_MAX_THREADS; E2E --jobs 2; máy > 90% thì chờ.
-- Build: <nhánh A: được chạy lệnh ở EXECUTION mục 4.6 cột A | nhánh B: chỉ cargo test -p, clippy, vitest, typecheck, golden --check>. Không build phát hành, không ký, không soak.
+- Build: được tự build debug / QA và chạy E2E nhóm của WP theo EXECUTION mục 4.6 (C31, `build.agentBuild`), trong giới hạn 90% CPU / RAM. Không build phát hành, không ký, không soak.
 - KHÔNG git commit / push / stash / reset / checkout. Không sửa ngoài FILE CHẠM; cần thì ghi vào báo cáo.
 - Chuỗi UI qua i18n en + vi, màu qua token; chuỗi vi theo GLOSSARY.md (giới hạn trên viết max), không em dash, không dấu chấm giữa.
 - Không đổi giá trị đã chốt ở DECISIONS.md / RESOLUTIONS. Thấy spec sai hoặc thiếu: dừng phần đó, ghi "SPEC SAI: <spec:dòng>, <đề xuất>" vào báo cáo.
@@ -351,7 +349,7 @@ node scripts/gate.mjs G4 --os mac --part manual
 | Phần | Gồm | Ai chạy |
 |---|---|---|
 | `fast` | L0, L1, L2, `parity-ids-check`, `e2e-coverage`, lint, `index-check` | main agent, mỗi khi phase gần xong |
-| `night` | E2E đầy đủ nhóm, `qa-remote`, `remote-host-real`, `mcp-tools-matrix`, snapshot, soak 1 giờ (G4 đến G11), soak 8 giờ 2 lượt (G5, G12), ma trận instance VM | chủ nhân bật (nhánh B) hoặc main lúc máy rảnh (nhánh A); soak 8 giờ và VM luôn chủ nhân bật |
+| `night` | E2E đầy đủ nhóm, `qa-remote`, `remote-host-real`, `mcp-tools-matrix`, snapshot, soak 1 giờ (G4 đến G11), soak 8 giờ 2 lượt (G5, G12), ma trận instance VM | theo lịch đêm (máy bật, không dùng; gồm E2E `--os-input`, C20); E2E nhóm của WP do agent chạy lúc làm WP (C31); soak 8 giờ và VM do chủ nhân bật |
 | `manual` | QA tay checklist `.planning/native-ui/qa/<nhóm>.md`, duyệt ảnh native, video IME | chủ nhân ký trong file kết quả |
 
 G0 chưa có `gate.mjs`: main ghi tay `docs/qa/native/gates/G0.md` (bảng 8 spike: đạt / phương án / ai duyệt, link `spikes/native/<sN>/REPORT.md`, CSV baseline, CSV mốc E2E 4.1). Cổng chỉ đóng khi đủ 3 phần trên mọi nền tảng cổng đó đòi (mục 1.4).
@@ -368,10 +366,10 @@ G0 chưa có `gate.mjs`: main ghi tay `docs/qa/native/gates/G0.md` (bảng 8 spi
 
 Cổng FAIL: `pipeline.mjs fail G<n> "<lý do>"`; sửa xong chạy lại phần đỏ rồi `pipeline.mjs done G<n>`. WP phase sau không phụ thuộc phần đỏ vẫn chạy (X8).
 
-### 6.3 Duyệt ảnh native (câu `snapshotApprove` **[chờ chủ nhân]**)
+### 6.3 Duyệt ảnh native (C32, chủ nhân chốt: duyệt từng màn khi xong)
 
-- Đề xuất: duyệt theo lô mỗi cổng trên 1 trang HTML (ảnh Win + mac cạnh nhau theo scene x theme, nút OK / Sửa, ô ghi chú), sinh từ `scripts/compare-shots.mjs`. Trong lúc làm WP, snapshot test chạy chế độ ghi, không chặn WP; chủ nhân bấm OK thì ảnh vào `baseline/` và từ đó là chuẩn (X13, không so pixel với web).
-- Nhánh khác (duyệt từng màn khi làm WP): WP UI để `review` với `wait: "shot"` tới khi chủ nhân duyệt.
+- Mỗi màn native xong thì chụp ảnh (Win + mac cạnh nhau theo scene x theme, sinh từ `scripts/compare-shots.mjs`) và gửi cho chủ nhân qua Telegram hoặc trang duyệt (nút OK / Sửa, ô ghi chú), không gom theo cổng. Chủ nhân bấm OK thì ảnh vào `baseline/` và từ đó là chuẩn (X13, không so pixel với web).
+- WP UI để `review` với `wait: "shot"` tới khi chủ nhân duyệt màn đó; WP khác không phụ thuộc màn đó vẫn chạy.
 - Ảnh có script chấm thì không mở; chỉ mở ảnh diff khi FAIL. Ảnh tạm xoá khi xong.
 
 ## 7. Nhịp commit / push
@@ -387,17 +385,17 @@ Cổng FAIL: `pipeline.mjs fail G<n> "<lý do>"`; sửa xong chạy lại phần
 
 ### 8.1 Pha
 
-Một pipeline cho dự án ở `.planning/pipeline.json` (file có track trong git). Pipeline cũ `v110-modules` còn `running` dù mọi pha đã xong: kiểm `status` rồi `finish` trước khi `init`.
+Một pipeline cho dự án ở `.planning/pipeline.json` (file có track trong git). Pipeline cũ `v110-modules` đã đóng (`finish`, 09/12/2026); có thể `init native-ui` ngay.
 
 | Pha | Nội dung | Kết thúc khi |
 |---|---|---|
 | `P0` | 8 spike + `WP-01.S8`, baseline Tauri, mốc E2E 4.1 | mọi WP P0 `done` |
-| `G0` | file `gates/G0.md`, chủ nhân duyệt pin GPUI, editor mac, phương án spike hỏng | `pipeline.mjs done G0` sau khi chủ nhân OK |
+| `G0` | file `gates/G0.md`, chủ nhân duyệt pin GPUI (C8), editor TextKit 2 (C9), phương án spike hỏng | `pipeline.mjs done G0` sau khi chủ nhân OK |
 | `P1` / `G1` | tách Rust, `ui-api`, `core-prefs`, `core-instance`, giữ session PTY, phát hành 4.2.0 | G1 theo PLAN mục 6 |
 | `P2` / `G2` | `ui-base`, `core-vm`, pump, `term-core`, `ffi-swift` | G2 |
 | `P3` / `G3` | 2 vỏ native, WebHost, embed, E2E bridge, đóng gói, Preview | G3 |
 | `P4.0`, `P4` / `G4` | dịch vụ nền Rust, Monitor + rail | G4 |
-| `P5` / `G5` đến `P11` / `G11` | theo C17 | G<n> |
+| `P5` / `G5` đến `P11` / `G11` | theo C17; G5 xong thì dừng kênh Preview (C13), P6 đến P11 phát thẳng bản chính | G<n> |
 | `P12` / `G12` | gỡ fallback, Tauri, release 5.0.0 | G12 |
 
 Phase gối nhau theo phụ thuộc WP thật (X8): `start P3` được chạy khi `P2` còn `running`. Pha chỉ `done` khi mọi WP của nó `done` (cả 2 nửa).
@@ -407,7 +405,6 @@ Phase gối nhau theo phụ thuộc WP thật (X8): `start P3` được chạy k
 ```bash
 cd /Users/jin/work/web/Orrery
 node ~/.claude/jin/scripts/pipeline.mjs status --dir .
-node ~/.claude/jin/scripts/pipeline.mjs finish --dir .
 node ~/.claude/jin/scripts/pipeline.mjs init native-ui --phases P0,G0,P1,G1,P2,G2,P3,G3,P4.0,P4,G4,P5,G5,P6,G6,P7,G7,P8,G8,P9,G9,P10,G10,P11,G11,P12,G12 --args ".planning/native-ui/EXECUTION.md" --dir .
 node ~/.claude/jin/scripts/pipeline.mjs start P0 --dir .
 node ~/.claude/jin/scripts/pipeline.mjs done P0 "13 WP done (gồm 01.S8, 09.8a, 09.17), xem gates/G0.md" --dir .
@@ -423,7 +420,7 @@ Session sau hoặc Codex làm tiếp: `pipeline.mjs prompt` + mục 0 của file
 
 ## 9. Bắt đầu P0 ngay
 
-Trước khi giao: `finish` pipeline cũ, `init native-ui`, `start P0`; tạo `wp-status.json` rỗng `{}`; hỏi chủ nhân câu `agentBuild` 1 lần (spike cần build để đo). Tên thư mục spike theo R3-10; mỗi spike tự đủ, không chạm `apps/`.
+Trước khi giao: pipeline cũ `v110-modules` đã `finish`; `init native-ui`, `start P0`; tạo `wp-status.json` rỗng `{}`; không cần hỏi `agentBuild` (đã chốt C31). Tên thư mục spike theo R3-10; mỗi spike tự đủ, không chạm `apps/`.
 
 | # | WP | Máy | Phụ thuộc | Song song | Model | Ghi chú |
 |---|---|---|---|---|---|---|
@@ -438,8 +435,8 @@ Trước khi giao: `finish` pipeline cũ, `init native-ui`, `start P0`; tạo `w
 | 9 | WP-06.S6 UniFFI stream | mac | không | với 10, 11, 12 | opus | biên FFI, panic qua UniFFI |
 | 10 | WP-03.S2 terminal mac (gồm 06.S2) | mac | không (X8, Z5) | với 9, 11, 12 | sonnet | chọn C ABI hay UniFFI |
 | 11 | WP-07.0 nửa mac (WKWebView, cùng id `WP-07.0@mac`) | mac | không | với 9, 10, 12 | sonnet | |
-| 12 | WP-06.S7 editor mac (L) | mac | không | với 9, 10, 11 | sonnet | đọc license STTextView; chủ nhân chọn (câu `editor`) |
-| 13 | WP-01.S8 giữ session PTY (Z1) | any, chạy kịch bản trên cả 2 | không | có | opus | dữ liệu user + process; kết quả quyết WP-01.17 |
+| 12 | WP-06.S7 editor mac (L) | mac | không | với 9, 10, 11 | sonnet | editor tự viết trên TextKit 2 (C9), bỏ STTextView; spike chỉ còn TextKit 2 |
+| 13 | WP-01.S8 giữ session PTY (Z1) | any, chạy kịch bản trên cả 2 | không | có | opus | dữ liệu user + process; kết quả quyết WP-01.17; **[chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]** giữ nguyên phần giữ session |
 | 14 | WP-03.S3 IME | win + mac | dùng bản 03.S1 / 03.S2 nếu có, không thì tự dựng ô nhập | sau 5, 10 | sonnet | QA tay + video của chủ nhân |
 
 Hàng đợi Mac lượt 1: 9, 10, 11 (3 agent); lượt 2: 12, 13, 1. Hàng đợi Windows lượt 1: 4, 2 (đêm); lượt 2: 5, 6, 7; lượt 3: 14 nửa win, 3. Đề xuất thêm (chưa có WP, cần main ghi vào SPEC-05 / 09 trước khi giao): spike nhỏ "E2E bridge GPUI" (API input + chụp ảnh + `#[gpui::test]` có cần GPU) đi cùng 05.0, giảm rủi ro cho WP-09.4. Song song P0, nhánh Rust không phụ thuộc spike được bắt đầu sớm theo X8: WP-01.0, WP-02.1, WP-02.5, WP-02.6, WP-10.3 (đều `any`), và 2 WP công cụ: WP-EX.1 `scripts/wp-next.mjs`, WP-EX.2 `scripts/native-arch-check.mjs` (`haiku` / `sonnet`).
@@ -477,3 +474,4 @@ Thứ tự: `haiku` → `sonnet` → `opus`. Chỉ nâng sau 1 vòng sửa fail,
 
 - 09/12/2026: bản 1 theo Z8 (RESOLUTIONS-R3), R3-readiness mục 3, 4, 6, 7.
 - Đồng bộ cuối, 09/12/2026: cây `apps/win/src/app/{web,overlay}`; luật WP 2 nửa (mục 5.1); id mới WP-01.S8, WP-01.18, WP-09.8a/b, WP-09.17; phase 01.14a P1, 02.6 P2, 03.9 + 03.11 P3; danh sách P0 khớp `WP-INDEX.md`.
+- Áp trả lời R3, 09/12/2026: C31 (mục 4.6 chỉ còn một quyền build, `build.agentBuild`, bỏ nhánh B), C32 (mục 6.3 duyệt từng màn), C13 (G5 dừng Preview), C34, C8, C9, C20; pipeline `v110-modules` đã finish, có thể `init native-ui` ngay; C10 / C22 giữ nhãn chờ. Chi tiết: `reviews/ANSWERS-applied-C.md`.

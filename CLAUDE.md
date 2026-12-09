@@ -47,6 +47,7 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 7. v97 Orrery Remote: paired, end-to-end encrypted phone may open / close panes, type, edit files, run git / commands; prompts submit immediately; remote control off by default; secrets never leave the machine (§11au).
 8. v98 push: phone notifications carry agent, session, project and the pending question, secret-masked, cut to 120 characters; per-phone "Include content" switch; since v113 also up to 3 masked choice labels (24 characters), waiting count and 2 pane labels for widget / tile (`docs/remote-integration.md` §7.6).
 9. v117 Review with Codex: the ChangesPane button opens a Codex pane running `codex review` on uncommitted changes, only on the owner's click.
+10. Native UI toast reply (owner 2026-12-09): text typed into the text field of an OS notification for a waiting Claude / Codex pane is written into that pane plus Enter, only after the owner pressed Send there.
 
 ## Hard rules
 

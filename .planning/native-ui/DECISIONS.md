@@ -1,31 +1,36 @@
 # DECISIONS: đổi engine UI sang native
 
-Nguồn: chủ nhân trả lời 2 vòng (09/12/2026). Vòng 2 qua trang `https://orrery.jinvu.vn/migrate-engine/`. Cột "Sửa sau review" ghi chỗ review R1 / R2 / R3 đề xuất sửa (R2A-24, R3-12); câu hỏi tương ứng đang ở trang `https://orrery.jinvu.vn/migrate-engine/r3/` (34 câu, PLAN mục 11), spec viết theo đề xuất mặc định tới khi chủ nhân trả lời.
+Nguồn: chủ nhân trả lời 2 vòng (09/12/2026). Vòng 2 qua trang `https://orrery.jinvu.vn/migrate-engine/`. Cột "Sửa sau review" ghi chỗ review R1 / R2 / R3 đề xuất sửa (R2A-24, R3-12); câu hỏi ở trang `https://orrery.jinvu.vn/migrate-engine/r3/` (34 câu). Vòng 3 chủ nhân đã trả lời (09/12/2026), cột "Chốt R3" ghi số câu C<n> của `reviews/ANSWERS-R3.md`.
 
-| # | Câu hỏi | Chốt | Hệ quả cho plan | Sửa sau review |
-|---|---|---|---|---|
-| V1-1 | Engine Windows | **GPUI** + gpui-component, pin theo cặp phiên bản | Rust thuần, gọi crate core trực tiếp | X21: không pin được git rev repo Zed; đề xuất pin cặp **gpui-kit 0.13.0 + `gpui-pre =0.3.16`**, vá IME qua `[patch.crates-io]` (SPEC-05 WP-05.0, `GPUI_PIN.md`). **[chờ chủ nhân]** câu `gpui` |
-| V1-2 | Chiến lược | **Strangler có webview fallback** | Phần chưa port mở trong webview; port xong gỡ | |
-| V1-3 | Phần giữ webview lâu dài | **Browser pane, Layout / Flutter preview, Disk treemap** | Cần webview host bền vững trên cả 2 nền tảng | Câu `preview` **[chờ chủ nhân]**: đề xuất port native Layout / Drawable / Flutter preview, treemap vẫn webview |
-| V1-4 | Thứ tự nền tảng | **Song song Windows + macOS mỗi phase** | Mỗi gói việc có 2 nửa Win / mac, nghiệm thu cùng lúc | Câu `gateSplit` **[chờ chủ nhân]**: đề xuất nền tảng xong trước được làm tiếp phase sau, lệch max 1 phase |
-| C1 | Office 3D, Agent Map / Quỹ đạo | **Bỏ hẳn** | Không port; gỡ khỏi app ở P12; BoardCard vẫn sống trong Monitor | Câu `rename`: đổi tên / ghi chú session ở sheet chi tiết session |
-| C2 | Giao diện | **Chỉ next (Mist)** | classic không có trên native | |
-| C3 | Theme | **Giữ đủ theme đang có**: 7 palette next (mist, graphite, mono, galaxy, orrery, random, custom) + 15 theme cũ = 22 theme chọn được + 4 alias (nebula, aurora, dawn, console-next trỏ về theme gần nhất) | Xuất token mọi theme từ CSS sang JSON; theme cũ áp lên khung next | X26: bản chốt ban đầu ghi "23" (8 palette next + 15 cũ), đếm code ra 22 + 4 alias. **[chờ chủ nhân]** câu `themes` (đề xuất 22 + 4 alias) và câu `legacyShape` (đề xuất chỉ áp màu) |
-| C4 | Hiệu ứng | **Bỏ lottie, giữ sao tĩnh** | Icon + animation native ngắn thay lottie; sao Galaxy vẽ tĩnh, dừng khi ẩn | |
-| C5 | Font | **Giữ đủ ~20 họ OFL bundle** | Đóng font vào app, không tải mạng | Đếm thật 19 họ (SPEC-04 mục 2) |
-| C6 | macOS tối thiểu | **macOS 15 Sequoia** | Dùng Observation, SwiftUI 6 API mới nhất | |
-| C7 | Terminal macOS | **SwiftTerm** | 2 emulator khác nhau → logic phân tích terminal (menu, shell marks, problems, link) dời về Rust chạy trên stream PTY, không phụ thuộc renderer | |
-| C8 | Code editor macOS | **Spike rồi chọn** (STTextView vs TextKit 2) | Cổng ở P0 | Câu `editor` **[chờ chủ nhân]**: đề xuất mua license thương mại STTextView nếu S7 đạt, không thì TextKit 2 |
-| C9 | Titlebar | **Titlebar hệ thống** | Bỏ caption tự vẽ trên Windows, bỏ overlay mac | |
-| C10 | Menu bar macOS | **Menu đầy đủ** | Mọi lệnh có phím tắt có trong menu | |
-| C11 | Đọc màn hình | **Bàn phím đủ, đọc màn hình cơ bản** | VoiceOver đủ trên mac; Narrator mức GPUI cho phép | |
-| C12 | Phát hành trong lúc port | **Kênh Preview riêng, tới P4 mới thay bản chính** | App "Orrery Preview" cài song song | PLAN giữ mốc G5 (Monitor + Workspace native); review R1A đề xuất cân nhắc G7. **[chờ chủ nhân]** câu `switch` (đề xuất G5) và `previewAfter` |
-| C13 | App id + data dir | **Giữ nguyên** (`dev.ccm.*`, `ccm`, "Agent Monitor") | Không migrate thư mục; Preview phải chia sẻ data an toàn với bản Tauri đang chạy | Câu `bundle` **[chờ chủ nhân]**: đề xuất bundle id Preview mac riêng `dev.ccm.monitor.preview`, data dir và keyring dùng chung |
-| C14 | Update Windows | **cargo-packager-updater** (NSIS) | mac Sparkle 2 | |
-| C15 | Ngưỡng thay bản chính | **UI ≤ 250 MB, CPU khi ẩn < 1%** + gõ phím tới hiện chữ < 16 ms, mở app < 1,5 s | Đo 8 giờ, 6 pane terminal, cửa sổ ẩn | X7: một định nghĩa ở SPEC-09 mục 6.1, đo private bytes process app (host + UI); đề xuất A ≤ 350 MB, phần UI (A1) ≤ 250 MB, webview tính riêng, không tính `orrery-core` và CLI agent; Y9: soak 2 lượt QA / release. **[chờ chủ nhân]** câu `ram` |
-| C16 | Test UI trên CI | **Chỉ chạy trên máy** | `npm run qa` mở rộng cho native; CI chỉ build | Câu `agentBuild` **[chờ chủ nhân]**: đề xuất agent được tự build debug / QA và chạy E2E nhóm của WP trên máy; câu `machines` |
-| C17 | Thứ tự port P4 đến P11 | **Theo đề xuất** | Monitor + rail, Workspace + terminal, Files, Git, Agent tools + palette, Run + Devices, Settings + Telegram + Remote, Disk + Usage + History | Câu `buildCleanPhase` **[chờ chủ nhân]**: đề xuất dời BuildClean lên P9 cùng Run |
+| # | Câu hỏi | Chốt | Hệ quả cho plan | Sửa sau review | Chốt R3 (`reviews/ANSWERS-R3.md`) |
+|---|---|---|---|---|---|
+| V1-1 | Engine Windows | **GPUI** + gpui-component, pin theo cặp phiên bản | Rust thuần, gọi crate core trực tiếp | X21: không pin được git rev repo Zed; đề xuất pin cặp **gpui-kit 0.13.0 + `gpui-pre =0.3.16`**, vá IME qua `[patch.crates-io]` (SPEC-05 WP-05.0, `GPUI_PIN.md`). câu `gpui` | C8: pin cặp gpui-kit 0.13.0 + `gpui-pre =0.3.16` |
+| V1-2 | Chiến lược | **Strangler có webview fallback** | Phần chưa port mở trong webview; port xong gỡ | | C9: webview fallback strangler giữ tạm tới P12 |
+| V1-3 | Phần giữ webview lâu dài | **Browser pane, Layout / Flutter preview, Disk treemap** | Cần webview host bền vững trên cả 2 nền tảng | Câu `preview`: đề xuất port native Layout / Drawable / Flutter preview, treemap vẫn webview | C3, C9: **chỉ còn Browser pane**; Layout / Drawable / Flutter preview và Disk treemap / sunburst port native |
+| V1-4 | Thứ tự nền tảng | **Song song Windows + macOS mỗi phase** | Mỗi gói việc có 2 nửa Win / mac, nghiệm thu cùng lúc | Câu `gateSplit`: đề xuất nền tảng xong trước được làm tiếp phase sau, lệch max 1 phase | C34: lệch max 1 phase |
+| C1 | Office 3D, Agent Map / Quỹ đạo | **Bỏ hẳn** | Không port; gỡ khỏi app ở P12; BoardCard vẫn sống trong Monitor | Câu `rename`: đổi tên / ghi chú session ở sheet chi tiết session | C4: đổi tên bấm tên trên card Monitor / rail, ghi chú qua menu chuột phải; bỏ Sheet chi tiết. C26: chip tài khoản ở footer / rail |
+| C2 | Giao diện | **Chỉ next (Mist)** | classic không có trên native | |  |
+| C3 | Theme | **Giữ đủ theme đang có**: 7 palette next (mist, graphite, mono, galaxy, orrery, random, custom) + 15 theme cũ = 22 theme chọn được + 4 alias (nebula, aurora, dawn, console-next trỏ về theme gần nhất) | Xuất token mọi theme từ CSS sang JSON; theme cũ áp lên khung next | X26: bản chốt ban đầu ghi "23" (8 palette next + 15 cũ), đếm code ra 22 + 4 alias. câu `themes` (đề xuất 22 + 4 alias) và câu `legacyShape` (đề xuất chỉ áp màu) | C1: 22 + 4 alias. C2: **15 theme cũ áp cả màu + hình** (bo góc, mật độ, khoảng cách, viền), token có nhóm shape theo theme |
+| C4 | Hiệu ứng | **Bỏ lottie, giữ sao tĩnh** | Icon + animation native ngắn thay lottie; sao Galaxy vẽ tĩnh, dừng khi ẩn | |  |
+| C5 | Font | **Giữ đủ ~20 họ OFL bundle** | Đóng font vào app, không tải mạng | Đếm thật 19 họ (SPEC-04 mục 2) |  |
+| C6 | macOS tối thiểu | **macOS 15 Sequoia** | Dùng Observation, SwiftUI 6 API mới nhất | |  |
+| C7 | Terminal macOS | **SwiftTerm** | 2 emulator khác nhau → logic phân tích terminal (menu, shell marks, problems, link) dời về Rust chạy trên stream PTY, không phụ thuộc renderer | | C7: không tự gắn lại terminal sau sleep / wake |
+| C8 | Code editor macOS | **Spike rồi chọn** (STTextView vs TextKit 2) | Cổng ở P0 | Câu `editor`: đề xuất mua license thương mại STTextView nếu S7 đạt, không thì TextKit 2 | C9: **TextKit 2 tự viết bằng Swift**, bỏ STTextView; S7 chỉ còn TextKit 2 |
+| C9 | Titlebar | **Titlebar hệ thống** | Bỏ caption tự vẽ trên Windows, bỏ overlay mac | |  |
+| C10 | Menu bar macOS | **Menu đầy đủ** | Mọi lệnh có phím tắt có trong menu | |  |
+| C11 | Đọc màn hình | **Bàn phím đủ, đọc màn hình cơ bản** | VoiceOver đủ trên mac; Narrator mức GPUI cho phép | |  |
+| C12 | Phát hành trong lúc port | **Kênh Preview riêng, tới P4 mới thay bản chính** | App "Orrery Preview" cài song song | PLAN giữ mốc G5 (Monitor + Workspace native); review R1A đề xuất cân nhắc G7. câu `switch` (đề xuất G5) và `previewAfter` | C12: giữ G5. C13: sau G5 **dừng Preview**, P6 đến P11 phát thẳng bản chính. C23: không gắn chéo kênh PTY, đóng terminal cũ, khôi phục `--resume` |
+| C13 | App id + data dir | **Giữ nguyên** (`dev.ccm.*`, `ccm`, "Agent Monitor") | Không migrate thư mục; Preview phải chia sẻ data an toàn với bản Tauri đang chạy | Câu `bundle`: đề xuất bundle id Preview mac riêng `dev.ccm.monitor.preview`, data dir và keyring dùng chung | C14: bundle id Preview mac `dev.ccm.monitor.preview`. C28: login item trỏ sang Preview |
+| C14 | Update Windows | **cargo-packager-updater** (NSIS) | mac Sparkle 2 | | C18: **không Sparkle**, mac giữ updater tự viết (`update_host.rs`), ký ad-hoc, không notarize. C17: Windows **không ký** code. C19: GitHub Releases |
+| C15 | Ngưỡng thay bản chính | **UI ≤ 250 MB, CPU khi ẩn < 1%** + gõ phím tới hiện chữ < 16 ms, mở app < 1,5 s | Đo 8 giờ, 6 pane terminal, cửa sổ ẩn | X7: một định nghĩa ở SPEC-09 mục 6.1, đo private bytes process app (host + UI); đề xuất A ≤ 350 MB, phần UI (A1) ≤ 250 MB, webview tính riêng, không tính `orrery-core` và CLI agent; Y9: soak 2 lượt QA / release. câu `ram` | C11: A ≤ 350 MB (host + UI), A1 ≤ 250 MB |
+| C16 | Test UI trên CI | **Chỉ chạy trên máy** | `npm run qa` mở rộng cho native; CI chỉ build | Câu `agentBuild`: đề xuất agent được tự build debug / QA và chạy E2E nhóm của WP trên máy; câu `machines` | C31: **agent tự build debug / QA + E2E nhóm WP**. C20: `--os-input` chạy đêm. C29: đủ máy. C32: duyệt ảnh từng màn khi xong |
+| C17 | Thứ tự port P4 đến P11 | **Theo đề xuất** | Monitor + rail, Workspace + terminal, Files, Git, Agent tools + palette, Run + Devices, Settings + Telegram + Remote, Disk + Usage + History | Câu `buildCleanPhase`: đề xuất dời BuildClean lên P9 cùng Run | C33: BuildClean dời lên P9 |
+
+Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ chữ trả lời trên notification (ngoại lệ #10 `docs/core-principle.md`, chữ gõ vào pane + Enter qua cùng đường input như nút Send của Inbox); C15 bắt buộc qua 4.2, chờ 45 ngày; C16 hạ về 4.2 không tự động; C21 vault (commit `41545980`) phát hành trong 4.1.x kế tiếp; C24 share mode giữ như 4.1.x; C25 E2E không gõ vào pane Claude / Codex; C27 chip Inbox đầu Monitor + chân rail; C30 fixture chỉ trên máy.
+
+**Còn chờ:** C10 `grace` (không giữ terminal sau crash) mâu thuẫn C22 `forceQuit` (buộc thoát coi như crash, giữ terminal) `[chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]`; S8, WP-01.S8, WP-01.17, `CCM_PTY_GRACE` giữ nguyên tới khi chốt.
 
 ## Lịch sử sửa
 
 - R3, 09/12/2026: áp R2A-24 + R3-12 (Z5): thêm cột "Sửa sau review"; V1-1 đổi "pin git rev repo Zed" thành pin cặp phiên bản, trỏ X21 + câu `gpui`; C3 đổi "23 (8 palette next + 15 theme cũ)" thành 7 palette next + 15 theme cũ = 22 + 4 alias, trỏ X26 + câu `themes`, `legacyShape`; C12 trỏ câu `switch`, `previewAfter`; C15 trỏ X7, Y9 + câu `ram`; thêm dấu câu chờ cho V1-3, V1-4, C1, C8, C13, C16, C17.
+- Áp trả lời R3, 09/12/2026: thêm cột "Chốt R3" (C1 đến C34 của `reviews/ANSWERS-R3.md`), đoạn câu ngoài bảng, dòng còn chờ C10 / C22; bỏ nhãn chờ của các câu đã trả lời.

@@ -4,13 +4,13 @@ Sinh tự động bởi `scripts/wp-index.mjs`, không sửa tay. Nguồn: `SPEC
 
 Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác lấy từ cột `phase` của bảng WP, thiếu cột thì suy từ bảng `PHASE_OVERRIDES` trong script. Máy chạy lấy từ cột `máy` (`win`, `mac`, `any`). Nền tảng lấy từ cột "Nửa" hoặc cột `máy`, còn lại theo bảng `PLATFORM_OVERRIDES`.
 
-Tổng: **269** WP, **0** lỗi.
+Tổng: **270** WP, **0** lỗi.
 
 ## P0 (13 WP, cổng G0)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
-| WP-01.S8 | SPEC-01 | Spike giữ session PTY (X1, Z1) | M | any | rust | - | G0 | - |
+| WP-01.S8 | SPEC-01 | Spike giữ session PTY (X1, Z1) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi] | M | any | rust | - | G0 | - |
 | WP-03.S1 | SPEC-03 | Spike terminal Windows (S1). Chủ duy nhất của S1 | M | win | win | 05.0 | G0 | - |
 | WP-03.S2 | SPEC-03 | Spike terminal macOS (S2). Chủ duy nhất của S2 | M | mac | mac | - | G0 | - |
 | WP-03.S3 | SPEC-03 | Spike IME (S3), chạy trên cả máy Windows và Mac | S | any | both | - | G0 | - |
@@ -43,7 +43,7 @@ Tổng: **269** WP, **0** lỗi.
 | WP-01.12 | SPEC-01 | Tap monitor có quyền đủ | S | any | rust | 01.5 | G1 | - |
 | WP-01.13 | SPEC-01 | Headless G1 | M | any | rust | 01.11, 01.12 | G1 | - |
 | WP-01.14a | SPEC-01 | Khung RoutedWorkspace (cuối P1, dùng từ P3; R3-17) | S | any | rust | 01.13 | G1 | - |
-| WP-01.17 | SPEC-01 | Chế độ giữ session PTY (X1, Y2) | M | any | rust | 01.5, 01.S8 | G1 | - |
+| WP-01.17 | SPEC-01 | Chế độ giữ session PTY (X1, Y2) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi] | M | any | rust | 01.5, 01.S8 | G1 | - |
 | WP-01.V | SPEC-01 | Sửa vault không tạo master key khi đọc Keychain lỗi (X12, R1B-01). Trạng thái kiểm 09/12/2026 (commit 41545980 | S | any | rust | - | G1 | - |
 | WP-02.1 | SPEC-02 | Khung ui-api | M | any | rust | 01.0 | G1 | - |
 | WP-02.2 | SPEC-02 | ts-rs + parity | S | any | rust | 02.1 | G1 | - |
@@ -102,6 +102,7 @@ Tổng: **269** WP, **0** lỗi.
 | WP-04.10 | SPEC-04 | Kit macOS | L | mac | mac | 04.3, 04.6, 04.7 | G3 | - |
 | WP-04.11 | SPEC-04 | Registry phím + focus | M | any | ? | 02.5, 02.7 | G3 | - |
 | WP-04.12 | SPEC-04 | A11y cơ bản + QA bàn phím | M | any | ? | 04.8, 04.9, 04.10, 04.11 | G3 | - |
+| WP-04.14 | SPEC-04 | Shape theo theme cho 15 theme cũ (R3 C2) | M | both | both | 04.1, 04.3, 04.8, 04.10 | G3 | - |
 | WP-05.3 | SPEC-05 | Khung crate + boot | M | win | win | 05.0, 01.13, 01.17, 10.1 | G3 | - |
 | WP-05.4 | SPEC-05 | Cửa sổ | M | win | win | 05.3 | G3 | - |
 | WP-05.5 | SPEC-05 | WinUi + WinEffects | M | win | win | 05.3, 01.2, 01.3, 01.4, 01.13 | G3 | - |
@@ -135,7 +136,6 @@ Tổng: **269** WP, **0** lỗi.
 | WP-07.7 | SPEC-07 | Router strangler | M | both | both | 07.2, 07.3, 07.5 | G3 | - |
 | WP-07.8 | SPEC-07 | Overlay (a)(b)(c) | M | both | both | 07.2, 07.3 | G3 | - |
 | WP-07.9 | SPEC-07 | Focus + phím tắt | M | both | both | 07.2, 07.3, 05.11, 06.13 | G3 | - |
-| WP-07.11 | SPEC-07 | Entry widget | M | any | ? | 07.4, 07.5 | G3 | - |
 | WP-07.12 | SPEC-07 | Đo RAM + Diagnostics | S | both | both | 07.2, 07.3 | G3 | - |
 | WP-09.4 | SPEC-09 | Bridge adapter GPUI (Win) | L | win | win | 09.1, 09.3, 05.3, 05.5, 04.8 | G3 | - |
 | WP-09.5 | SPEC-09 | Bridge adapter SwiftUI (mac) | L | mac | mac | 09.1, 09.3, 06.1, 06.2, 04.10 | G3 | - |
@@ -147,11 +147,11 @@ Tổng: **269** WP, **0** lỗi.
 | WP-10.5 | SPEC-10 | Windows packaging (chủ WP; SPEC-05 mục 8 là phần Windows khớp theo) | L | win | win | 10.4, 05.7, 05.8 | G3 | - |
 | WP-10.6 | SPEC-10 | Windows updater | M | win | win | 10.3, 10.5 | G3 | - |
 | WP-10.7 | SPEC-10 | macOS packaging (chủ WP; SPEC-06 mục 9 là phần mac khớp theo) | L | mac | mac | 10.4, 06.0 | G3 | - |
-| WP-10.8 | SPEC-10 | macOS Sparkle | M | mac | mac | 10.7 | G3 | - |
+| WP-10.8 | SPEC-10 | macOS updater tự viết (port update_host.rs, C18) | M | mac | mac | 10.7 | G3 | - |
 | WP-10.9 | SPEC-10 | Preview lần đầu không có prefs.json | M | both | both | 02.5, 10.4 | G3 | - |
 | WP-10.10 | SPEC-10 | CI + feed + kiểm asset | M | any | tool | 10.5, 10.7 | G3 | - |
 
-## P4.0 (5 WP, cổng G4)
+## P4.0 (6 WP, cổng G4)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -159,9 +159,10 @@ Tổng: **269** WP, **0** lỗi.
 | WP-01.15a | SPEC-01 | Dịch vụ nền nhóm A: chuỗi notify + push | L | any | rust | 01.14, 02.8, 02.18 | G4 | - |
 | WP-01.15b | SPEC-01 | Dịch vụ nền nhóm A: còn lại | M | any | rust | 01.14, 02.18 | G4 | - |
 | WP-01.16 | SPEC-01 | Dịch vụ nền nhóm B, cần pane (code P4.0, bật ở WP-01.18) | L | any | rust | 01.14, 02.11, 02.18 | G4 | - |
+| WP-01.19 | SPEC-01 | Ô trả lời trên notification (ngoại lệ #10, R3 C6) | M | any | rust | 01.15a, 01.14 | G4 | - |
 | WP-02.18 | SPEC-02 | Model P4.0 | M | any | rust | 02.6, 02.8, 02.11 | G4 | - |
 
-## P4 (18 WP, cổng G4)
+## P4 (19 WP, cổng G4)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -172,16 +173,17 @@ Tổng: **269** WP, **0** lỗi.
 | WP-08.P4.3 | SPEC-08a | = WP-02.18 + WP-02.19 (SPEC-02): menu_queue, notify, toasts, share_mode, derive::inbox mở rộng. Chủ của model  | ? | any | ? | 02.18, 02.19, 01.2 | G4 | - |
 | WP-08.P4.4 | SPEC-08a | = WP-02.8 (derive::header) + WP-02.18 (away, resources) + WP-02.19 (quota, phone_chip, cli_version, sys_sample | ? | any | ? | 02.8, 02.18, 02.19 | G4 | - |
 | WP-08.P4.5 | SPEC-08a | Win: board + thẻ + done + menu thẻ | M | win | win | 08.P4.1, 04.8, 04.9 | G4 | - |
-| WP-08.P4.6 | SPEC-08a | Win: compact, command panel, session detail, banner | M | win | win | 08.P4.1, 08.P4.4, 04.8, 04.9 | G4 | - |
+| WP-08.P4.6 | SPEC-08a | Win: compact, command panel, card focus (đổi tên, ghi chú), banner | M | win | win | 08.P4.1, 08.P4.4, 04.8, 04.9 | G4 | - |
 | WP-08.P4.7 | SPEC-08a | Win: rail danh sách, hàng, menu, chọn, kéo | L | win | win | 08.P4.2, 04.8, 04.9 | G4 | - |
-| WP-08.P4.8 | SPEC-08a | Win: rail phụ + chrome + footer + status | M | win | win | 08.P4.2, 08.P4.3, 08.P4.4, 05.9 | G4 | - |
+| WP-08.P4.8 | SPEC-08a | Win: rail phụ + chrome + footer + status | M | win | win | 08.P4.2, 08.P4.3, 08.P4.4, 08.P4.16, 05.9 | G4 | - |
 | WP-08.P4.9 | SPEC-08a | Win: Inbox + toast + notification host | M | win | win | 08.P4.3, 05.5, 09.4 | G4 | - |
 | WP-08.P4.10 | SPEC-08a | mac: board + thẻ + done + menu thẻ | M | mac | mac | 08.P4.1, 02.0f, 04.10 | G4 | - |
-| WP-08.P4.11 | SPEC-08a | mac: compact, command panel, session detail, banner | M | mac | mac | 08.P4.1, 08.P4.4, 04.10 | G4 | - |
+| WP-08.P4.11 | SPEC-08a | mac: compact, command panel, card focus (đổi tên, ghi chú), banner | M | mac | mac | 08.P4.1, 08.P4.4, 04.10 | G4 | - |
 | WP-08.P4.12 | SPEC-08a | mac: rail danh sách, hàng, menu, chọn, kéo | L | mac | mac | 08.P4.2, 04.10 | G4 | - |
-| WP-08.P4.13 | SPEC-08a | mac: rail phụ + chrome + footer + status | M | mac | mac | 08.P4.2, 08.P4.3, 08.P4.4, 06.7, 04.10 | G4 | - |
+| WP-08.P4.13 | SPEC-08a | mac: rail phụ + chrome + footer + status | M | mac | mac | 08.P4.2, 08.P4.3, 08.P4.4, 08.P4.16, 06.7, 04.10 | G4 | - |
 | WP-08.P4.14 | SPEC-08a | mac: Inbox + toast + notification host | M | mac | mac | 08.P4.3, 06.8, 06.9, 04.10 | G4 | - |
-| WP-08.P4.15 | SPEC-08a | E2E + snapshot baseline + QA + RAM + tắt route (cổng G4) | M | any | ? | 08.P4.1, 08.P4.2, 08.P4.3, 08.P4.4, 08.P4.5, 08.P4.6, 08.P4.7, 08.P4.8, 08.P4.9, 08.P4.10, 08.P4.11, 08.P4.12, 08.P4.13, 08.P4.14, 01.14, 01.15a, 01.15b, 01.16 | G4 | - |
+| WP-08.P4.15 | SPEC-08a | E2E + snapshot baseline + QA + RAM + tắt route (cổng G4) | M | any | ? | 08.P4.1, 08.P4.2, 08.P4.3, 08.P4.4, 08.P4.5, 08.P4.6, 08.P4.7, 08.P4.8, 08.P4.9, 08.P4.10, 08.P4.11, 08.P4.12, 08.P4.13, 08.P4.14, 08.P4.16, 01.14, 01.15a, 01.15b, 01.16 | G4 | - |
+| WP-08.P4.16 | SPEC-08a | Rust nhỏ cho chip tài khoản: accounts::{view, pick} + ui-api::accounts list / pick (C26) | S | any | ? | 02.5, 02.6, 04.1 | G4 | - |
 | WP-09.12 | SPEC-09 | Checklist QA + quy trình dogfood | S | any | tool | - | G4 | - |
 
 ## P5 (32 WP, cổng G5)
@@ -282,7 +284,7 @@ Tổng: **269** WP, **0** lỗi.
 | WP-08.P8.11 | SPEC-08b | SecretGuard, DeepSeek page (AgentChoice đã chuyển P5, WP-08.P5.10 / P5.13 của SPEC-08a) | M | any | ? | 08.P8.2, 08.P8.3, 08.P7.8, 08.P7.9 | G8 | - |
 | WP-08.P8.12 | SPEC-08b | Nghiệm thu G8 | M | any | ? | 08.P8.1, 08.P8.2, 08.P8.3, 08.P8.4, 08.P8.5, 08.P8.6, 08.P8.7, 08.P8.8, 08.P8.9, 08.P8.10, 08.P8.11 | G8 | - |
 
-## P9 (12 WP, cổng G9)
+## P9 (11 WP, cổng G9)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -293,11 +295,10 @@ Tổng: **269** WP, **0** lỗi.
 | WP-08.P9.4 | SPEC-08b | Run history, configs, toolchain, SDK, XML preview settings | M | any | ? | 08.P9.3 | G9 | - |
 | WP-08.P9.5 | SPEC-08b | Dialog kiểm: env, i18n, strings, release, libs, scripts | L | any | ? | 08.P9.1, 08.P9.2, 08.P6.8, 08.P6.11 | G9 | - |
 | WP-08.P9.6 | SPEC-08b | Run shots, APK offer, BuildClean dùng chung nối từ Run (RUN-043 đến RUN-045; DSK-035) | M | any | ? | 08.P9.3, 08.P9.9 | G9 | - |
-| WP-08.P9.7a | SPEC-08b | Preview: giữ webview (phương án A) | S | any | ? | 07.2, 07.3, 07.11 | G9 | - |
-| WP-08.P9.7b | SPEC-08b | Preview: port native (phương án B) | L | any | ? | 08.P9.1, 08.P6.8, 08.P6.11, 04.9, 04.10 | G9 | - |
+| WP-08.P9.7b | SPEC-08b | Preview: port native Layout / Drawable / Flutter (C3, duy nhất) | L | any | ? | 08.P9.1, 08.P6.8, 08.P6.11, 04.9, 04.10 | G9 | - |
 | WP-08.P9.8 | SPEC-08b | Devices view, row, connect, QR, emulators, menu | L | any | ? | 08.P9.1, 08.P9.2, 04.9, 04.10 | G9 | - |
 | WP-08.P9.9 | SPEC-08b | Devices dialogs: files, app data, perf, UI test, capture, APK size | L | any | ? | 08.P9.8, 04.9, 04.10 | G9 | - |
-| WP-08.P9.10 | SPEC-08b | Nghiệm thu G9 | M | any | ? | 08.P9.1, 08.P9.2, 08.P9.3, 08.P9.4, 08.P9.5, 08.P9.6, 08.P9.7a, 08.P9.7b, 08.P9.8, 08.P9.9 | G9 | - |
+| WP-08.P9.10 | SPEC-08b | Nghiệm thu G9 | M | any | ? | 08.P9.1, 08.P9.2, 08.P9.3, 08.P9.4, 08.P9.5, 08.P9.6, 08.P9.7b, 08.P9.8, 08.P9.9 | G9 | - |
 
 ## P10 (15 WP, cổng G10)
 
@@ -314,7 +315,7 @@ Tổng: **269** WP, **0** lỗi.
 | WP-08.P10.8 | SPEC-08b | Telegram | L | any | ? | 08.P10.1, 08.P10.2 | G10 | - |
 | WP-08.P10.9 | SPEC-08b | Remote: settings, wizard, QR, USB | L | any | ? | 08.P10.1, 08.P10.2, 04.9, 04.10 | G10 | - |
 | WP-08.P10.10 | SPEC-08b | Remote: relay, push, guard, access log, phone chip, install card, phone settings | L | any | ? | 08.P10.9 | G10 | - |
-| WP-08.P10.11 | SPEC-08b | Accounts + footer chip | M | any | ? | 08.P10.1, 08.P10.2, 08.P4.8, 08.P4.13 | G10 | - |
+| WP-08.P10.11 | SPEC-08b | Accounts (chip footer đã làm ở P4, C26) | M | any | ? | 08.P10.1, 08.P10.2, 08.P4.8, 08.P4.13 | G10 | - |
 | WP-08.P10.12 | SPEC-08b | Extensions + hooks | L | any | ? | 08.P10.1, 08.P10.2, 04.8, 04.10 | G10 | - |
 | WP-08.P10.13 | SPEC-08b | Update, What's new, Tips, Shortcuts dialog + rebind, menu bar mac | M | any | ? | 08.P10.1, 10.6, 10.8, 06.7 | G10 | - |
 | WP-08.P10.14 | SPEC-08b | Nghiệm thu G10 | M | any | ? | 08.P10.1, 08.P10.2, 08.P10.3, 08.P10.4, 08.P10.5, 08.P10.6, 08.P10.7, 08.P10.8, 08.P10.9, 08.P10.10, 08.P10.11, 08.P10.12, 08.P10.13 | G10 | - |
@@ -330,7 +331,7 @@ Tổng: **269** WP, **0** lỗi.
 | WP-08.P11.4 | SPEC-08b | Disk clean + one-tap (BuildClean dùng bản của WP-08.P9.6) | L | any | ? | 08.P11.3, 08.P9.6 | G11 | - |
 | WP-08.P11.5 | SPEC-08b | Disk organize + dupes + move | L | any | ? | 08.P11.3 | G11 | - |
 | WP-08.P11.6 | SPEC-08b | Disk apps + leftovers + RAM | M | any | ? | 08.P11.3 | G11 | - |
-| WP-08.P11.7 | SPEC-08b | Treemap / sunburst qua webview | M | any | ? | 08.P11.3, 07.2, 07.3, 07.11 | G11 | - |
+| WP-08.P11.7 | SPEC-08b | Treemap / sunburst port native (C9) | M | any | ? | 08.P11.3 | G11 | - |
 | WP-08.P11.8 | SPEC-08b | Usage | L | any | ? | 08.P11.1, 04.9, 04.10 | G11 | - |
 | WP-08.P11.9 | SPEC-08b | History + Recap | L | any | ? | 08.P11.1, 04.9, 04.10 | G11 | - |
 | WP-08.P11.10 | SPEC-08b | Resources, DevTools, Diagnostics, PortConflictBar | M | any | ? | 08.P11.1, 08.P11.2 | G11 | - |
@@ -347,11 +348,11 @@ Tổng: **269** WP, **0** lỗi.
 
 ## Thống kê
 
-- Mỗi phase: P0: 13; P1: 28; P2: 25; P3: 59; P4.0: 5; P4: 18; P5: 32; P6: 16; P7: 18; P8: 12; P9: 12; P10: 15; P11: 13; P12: 3
-- Mỗi spec: SPEC-01: 23; SPEC-02: 27; SPEC-03: 19; SPEC-04: 13; SPEC-05: 11; SPEC-06: 17; SPEC-07: 15; SPEC-08a: 62; SPEC-08b: 49; SPEC-09: 19; SPEC-10: 14
-- Mỗi cỡ: M: 153; S: 27; L: 85; (trống): 4
-- Mỗi nền tảng: rust: 59; win: 38; mac: 43; both: 19; tool: 16; (trống): 94
-- Mỗi máy: any: 176; win: 38; mac: 43; both: 12
+- Mỗi phase: P0: 13; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 19; P5: 32; P6: 16; P7: 18; P8: 12; P9: 11; P10: 15; P11: 13; P12: 3
+- Mỗi spec: SPEC-01: 24; SPEC-02: 27; SPEC-03: 19; SPEC-04: 14; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 63; SPEC-08b: 48; SPEC-09: 19; SPEC-10: 14
+- Mỗi cỡ: M: 154; S: 27; L: 85; (trống): 4
+- Mỗi nền tảng: rust: 60; win: 38; mac: 43; both: 20; tool: 16; (trống): 93
+- Mỗi máy: any: 176; win: 38; mac: 43; both: 13
 
 ## Đường găng
 

@@ -4,7 +4,7 @@
     "spec": "SPEC-01",
     "phase": "P0",
     "machine": "any",
-    "title": "Spike giữ session PTY (X1, Z1)",
+    "title": "Spike giữ session PTY (X1, Z1) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]",
     "size": "M",
     "platform": "rust",
     "deps": [],
@@ -639,7 +639,7 @@
     "spec": "SPEC-01",
     "phase": "P1",
     "machine": "any",
-    "title": "Chế độ giữ session PTY (X1, Y2)",
+    "title": "Chế độ giữ session PTY (X1, Y2) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]",
     "size": "M",
     "platform": "rust",
     "deps": [
@@ -798,6 +798,7 @@
       "WP-04.11",
       "WP-07.4",
       "WP-07.6",
+      "WP-08.P4.16",
       "WP-08.P8.1",
       "WP-08.P10.1",
       "WP-10.2",
@@ -996,6 +997,7 @@
       "WP-02.15",
       "WP-02.18",
       "WP-03.4",
+      "WP-08.P4.16",
       "WP-08.P7.1",
       "WP-08.P7.2",
       "WP-08.P8.1",
@@ -1458,6 +1460,8 @@
     "refs_from": [
       "WP-04.2",
       "WP-04.3",
+      "WP-04.14",
+      "WP-08.P4.16",
       "WP-08.P10.1",
       "WP-09.7"
     ]
@@ -1628,6 +1632,7 @@
       "WP-04.5",
       "WP-04.8",
       "WP-04.10",
+      "WP-04.14",
       "WP-06.11"
     ]
   },
@@ -1723,6 +1728,7 @@
       "WP-04.9",
       "WP-04.12",
       "WP-04.13",
+      "WP-04.14",
       "WP-05.11",
       "WP-08.P4.5",
       "WP-08.P4.6",
@@ -1797,6 +1803,7 @@
     "refs_from": [
       "WP-04.12",
       "WP-04.13",
+      "WP-04.14",
       "WP-06.12",
       "WP-08.P4.10",
       "WP-08.P4.11",
@@ -1862,6 +1869,29 @@
       "WP-04.9",
       "WP-04.10",
       "WP-04.11"
+    ],
+    "gate": "G3",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
+    "id": "WP-04.14",
+    "spec": "SPEC-04",
+    "phase": "P3",
+    "machine": "both",
+    "title": "Shape theo theme cho 15 theme cũ (R3 C2)",
+    "size": "M",
+    "platform": "both",
+    "deps": [
+      "WP-04.1",
+      "WP-04.3",
+      "WP-04.8",
+      "WP-04.10"
     ],
     "gate": "G3",
     "has": {
@@ -2515,9 +2545,7 @@
       "WP-07.9",
       "WP-07.12",
       "WP-08.P5.15",
-      "WP-08.P5.16",
-      "WP-08.P9.7a",
-      "WP-08.P11.7"
+      "WP-08.P5.16"
     ]
   },
   {
@@ -2549,9 +2577,7 @@
       "WP-07.9",
       "WP-07.12",
       "WP-08.P5.15",
-      "WP-08.P5.16",
-      "WP-08.P9.7a",
-      "WP-08.P11.7"
+      "WP-08.P5.16"
     ]
   },
   {
@@ -2579,8 +2605,7 @@
       "WP-05.9",
       "WP-06.6",
       "WP-06.14",
-      "WP-07.5",
-      "WP-07.11"
+      "WP-07.5"
     ]
   },
   {
@@ -2605,8 +2630,7 @@
       "WP-05.9",
       "WP-06.14",
       "WP-07.6",
-      "WP-07.7",
-      "WP-07.11"
+      "WP-07.7"
     ]
   },
   {
@@ -2700,30 +2724,6 @@
     },
     "refs_from": [
       "WP-07.10"
-    ]
-  },
-  {
-    "id": "WP-07.11",
-    "spec": "SPEC-07",
-    "phase": "P3",
-    "machine": "any",
-    "title": "Entry widget",
-    "size": "M",
-    "platform": null,
-    "deps": [
-      "WP-07.4",
-      "WP-07.5"
-    ],
-    "gate": "G3",
-    "has": {
-      "files": true,
-      "steps": true,
-      "tests": true,
-      "done": true
-    },
-    "refs_from": [
-      "WP-08.P9.7a",
-      "WP-08.P11.7"
     ]
   },
   {
@@ -3011,7 +3011,7 @@
     "spec": "SPEC-10",
     "phase": "P3",
     "machine": "mac",
-    "title": "macOS Sparkle",
+    "title": "macOS updater tự viết (port update_host.rs, C18)",
     "size": "M",
     "platform": "mac",
     "deps": [
@@ -3096,6 +3096,7 @@
       "WP-01.15a",
       "WP-01.15b",
       "WP-01.16",
+      "WP-01.19",
       "WP-08.P4.15",
       "WP-08.P5.5"
     ]
@@ -3121,6 +3122,7 @@
       "done": true
     },
     "refs_from": [
+      "WP-01.19",
       "WP-08.P4.15"
     ]
   },
@@ -3172,6 +3174,27 @@
       "WP-08.P4.15",
       "WP-08.P5.5"
     ]
+  },
+  {
+    "id": "WP-01.19",
+    "spec": "SPEC-01",
+    "phase": "P4.0",
+    "machine": "any",
+    "title": "Ô trả lời trên notification (ngoại lệ #10, R3 C6)",
+    "size": "M",
+    "platform": "rust",
+    "deps": [
+      "WP-01.15a",
+      "WP-01.14"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
   },
   {
     "id": "WP-02.18",
@@ -3388,7 +3411,7 @@
     "spec": "SPEC-08a",
     "phase": "P4",
     "machine": "win",
-    "title": "Win: compact, command panel, session detail, banner",
+    "title": "Win: compact, command panel, card focus (đổi tên, ghi chú), banner",
     "size": "M",
     "platform": "win",
     "deps": [
@@ -3445,6 +3468,7 @@
       "WP-08.P4.2",
       "WP-08.P4.3",
       "WP-08.P4.4",
+      "WP-08.P4.16",
       "WP-05.9"
     ],
     "gate": "G4",
@@ -3513,7 +3537,7 @@
     "spec": "SPEC-08a",
     "phase": "P4",
     "machine": "mac",
-    "title": "mac: compact, command panel, session detail, banner",
+    "title": "mac: compact, command panel, card focus (đổi tên, ghi chú), banner",
     "size": "M",
     "platform": "mac",
     "deps": [
@@ -3568,6 +3592,7 @@
       "WP-08.P4.2",
       "WP-08.P4.3",
       "WP-08.P4.4",
+      "WP-08.P4.16",
       "WP-06.7",
       "WP-04.10"
     ],
@@ -3632,6 +3657,7 @@
       "WP-08.P4.12",
       "WP-08.P4.13",
       "WP-08.P4.14",
+      "WP-08.P4.16",
       "WP-01.14",
       "WP-01.15a",
       "WP-01.15b",
@@ -3646,6 +3672,32 @@
     },
     "refs_from": [
       "WP-07.13"
+    ]
+  },
+  {
+    "id": "WP-08.P4.16",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Rust nhỏ cho chip tài khoản: accounts::{view, pick} + ui-api::accounts list / pick (C26)",
+    "size": "S",
+    "platform": null,
+    "deps": [
+      "WP-02.5",
+      "WP-02.6",
+      "WP-04.1"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P4.8",
+      "WP-08.P4.13",
+      "WP-08.P4.15"
     ]
   },
   {
@@ -5821,35 +5873,11 @@
     ]
   },
   {
-    "id": "WP-08.P9.7a",
-    "spec": "SPEC-08b",
-    "phase": "P9",
-    "machine": "any",
-    "title": "Preview: giữ webview (phương án A)",
-    "size": "S",
-    "platform": null,
-    "deps": [
-      "WP-07.2",
-      "WP-07.3",
-      "WP-07.11"
-    ],
-    "gate": "G9",
-    "has": {
-      "files": true,
-      "steps": true,
-      "tests": true,
-      "done": true
-    },
-    "refs_from": [
-      "WP-08.P9.10"
-    ]
-  },
-  {
     "id": "WP-08.P9.7b",
     "spec": "SPEC-08b",
     "phase": "P9",
     "machine": "any",
-    "title": "Preview: port native (phương án B)",
+    "title": "Preview: port native Layout / Drawable / Flutter (C3, duy nhất)",
     "size": "L",
     "platform": null,
     "deps": [
@@ -5936,7 +5964,6 @@
       "WP-08.P9.4",
       "WP-08.P9.5",
       "WP-08.P9.6",
-      "WP-08.P9.7a",
       "WP-08.P9.7b",
       "WP-08.P9.8",
       "WP-08.P9.9"
@@ -6226,7 +6253,7 @@
     "spec": "SPEC-08b",
     "phase": "P10",
     "machine": "any",
-    "title": "Accounts + footer chip",
+    "title": "Accounts (chip footer đã làm ở P4, C26)",
     "size": "M",
     "platform": null,
     "deps": [
@@ -6504,14 +6531,11 @@
     "spec": "SPEC-08b",
     "phase": "P11",
     "machine": "any",
-    "title": "Treemap / sunburst qua webview",
+    "title": "Treemap / sunburst port native (C9)",
     "size": "M",
     "platform": null,
     "deps": [
-      "WP-08.P11.3",
-      "WP-07.2",
-      "WP-07.3",
-      "WP-07.11"
+      "WP-08.P11.3"
     ],
     "gate": "G11",
     "has": {

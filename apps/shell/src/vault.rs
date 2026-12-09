@@ -14,8 +14,11 @@ pub const PREFIX: &str = "o1:";
 pub const MASTER: &str = "safe-storage-key";
 pub const LEGACY: &str = "electron-safe-storage-key";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SecretsError;
+
 pub trait Secrets: Send + Sync {
-    fn get(&self, name: &str) -> Option<String>;
+    fn get(&self, name: &str) -> Result<Option<String>, SecretsError>;
     fn set(&self, name: &str, value: &str) -> bool;
 }
 
@@ -24,8 +27,13 @@ pub struct Keyring {
 }
 
 impl Secrets for Keyring {
-    fn get(&self, name: &str) -> Option<String> {
-        keyring::Entry::new(&self.service, name).ok()?.get_password().ok()
+    fn get(&self, name: &str) -> Result<Option<String>, SecretsError> {
+        let entry = keyring::Entry::new(&self.service, name).map_err(|_| SecretsError)?;
+        match entry.get_password() {
+            Ok(v) => Ok(Some(v)),
+            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(_) => Err(SecretsError),
+        }
     }
 
     fn set(&self, name: &str, value: &str) -> bool {
@@ -64,8 +72,8 @@ impl FileSecrets {
 }
 
 impl Secrets for FileSecrets {
-    fn get(&self, name: &str) -> Option<String> {
-        self.read(name)
+    fn get(&self, name: &str) -> Result<Option<String>, SecretsError> {
+        Ok(self.read(name))
     }
 
     fn set(&self, name: &str, value: &str) -> bool {
@@ -148,6 +156,7 @@ pub struct Vault {
     master: Mutex<Option<[u8; 32]>>,
     old: Mutex<Option<LegacyKey>>,
     warned: AtomicBool,
+    read_logged: AtomicBool,
 }
 
 fn random<const N: usize>() -> Option<[u8; N]> {
@@ -162,7 +171,7 @@ fn key32(s: &str) -> Option<[u8; 32]> {
 
 impl Vault {
     pub fn new(secrets: Box<dyn Secrets>, legacy: LegacySource) -> Vault {
-        Vault { secrets, legacy, master: Mutex::new(None), old: Mutex::new(None), warned: AtomicBool::new(false) }
+        Vault { secrets, legacy, master: Mutex::new(None), old: Mutex::new(None), warned: AtomicBool::new(false), read_logged: AtomicBool::new(false) }
     }
 
     fn master(&self, create: bool) -> Option<[u8; 32]> {
@@ -170,7 +179,13 @@ impl Vault {
         if let Some(k) = *cached {
             return Some(k);
         }
-        let found = self.secrets.get(MASTER).and_then(|s| key32(&s));
+        let found = match self.secrets.get(MASTER) {
+            Ok(v) => v.and_then(|s| key32(&s)),
+            Err(_) => {
+                self.log_read_failure(MASTER);
+                return None;
+            }
+        };
         let key = match found {
             Some(k) => k,
             None if create => {
@@ -178,7 +193,7 @@ impl Vault {
                 if !self.secrets.set(MASTER, &B64.encode(fresh)) {
                     return None;
                 }
-                self.secrets.get(MASTER).and_then(|s| key32(&s)).filter(|k| *k == fresh)?
+                self.secrets.get(MASTER).ok().flatten().and_then(|s| key32(&s)).filter(|k| *k == fresh)?
             }
             None => return None,
         };
@@ -191,7 +206,14 @@ impl Vault {
         if let Some(k) = *cached {
             return Some(k);
         }
-        let key = match self.secrets.get(LEGACY).and_then(|s| LegacyKey::decode(&s)) {
+        let key = match self.secrets.get(LEGACY) {
+            Ok(v) => v.and_then(|s| LegacyKey::decode(&s)),
+            Err(_) => {
+                self.log_read_failure(LEGACY);
+                return (self.legacy)();
+            }
+        };
+        let key = match key {
             Some(k) => k,
             None => {
                 let k = (self.legacy)()?;
@@ -232,6 +254,12 @@ impl Vault {
         legacy_decrypt(key, &raw).ok_or(UnsealError::Legacy)
     }
 
+    fn log_read_failure(&self, name: &str) {
+        if !self.read_logged.swap(true, Ordering::SeqCst) {
+            eprintln!("[shell] keychain read failed for {name}, keeping the stored key and skipping this operation");
+        }
+    }
+
     pub fn first_warning(&self) -> bool {
         !self.warned.swap(true, Ordering::SeqCst)
     }
@@ -245,13 +273,17 @@ mod tests {
     use std::sync::Arc;
 
     #[derive(Default, Clone)]
-    struct Mem(Arc<Mutex<HashMap<String, String>>>, Arc<AtomicBool>);
+    struct Mem(Arc<Mutex<HashMap<String, String>>>, Arc<AtomicBool>, Arc<AtomicBool>, Arc<std::sync::atomic::AtomicUsize>);
 
     impl Secrets for Mem {
-        fn get(&self, name: &str) -> Option<String> {
-            lock(&self.0).get(name).cloned()
+        fn get(&self, name: &str) -> Result<Option<String>, SecretsError> {
+            if self.2.load(Ordering::SeqCst) {
+                return Err(SecretsError);
+            }
+            Ok(lock(&self.0).get(name).cloned())
         }
         fn set(&self, name: &str, value: &str) -> bool {
+            self.3.fetch_add(1, Ordering::SeqCst);
             if self.1.load(Ordering::SeqCst) {
                 return false;
             }
@@ -351,6 +383,50 @@ mod tests {
         assert_eq!(LegacyKey::decode("nothing"), None);
         assert!(legacy_decrypt(LegacyKey::Gcm([0; 32]), b"v10short").is_none());
         assert!(legacy_decrypt(LegacyKey::Cbc([0; 16]), b"v11whatever0000000").is_none());
+    }
+
+    #[test]
+    fn a_failing_keychain_read_never_replaces_the_master_key() {
+        let mem = Mem::default();
+        let sealed = vault(&mem, None).seal("ghp_keep").unwrap();
+        let stored = lock(&mem.0).get(MASTER).cloned();
+        let sets = mem.3.load(Ordering::SeqCst);
+        mem.2.store(true, Ordering::SeqCst);
+        let v = vault(&mem, None);
+        assert!(!v.available());
+        assert!(v.seal("x").is_none());
+        assert_eq!(v.unseal(&sealed), Err(UnsealError::Broken));
+        assert_eq!(mem.3.load(Ordering::SeqCst), sets);
+        assert_eq!(lock(&mem.0).get(MASTER).cloned(), stored);
+        mem.2.store(false, Ordering::SeqCst);
+        assert!(v.available());
+        assert_eq!(v.unseal(&sealed).unwrap(), "ghp_keep");
+        assert_eq!(mem.3.load(Ordering::SeqCst), sets);
+        assert_eq!(lock(&mem.0).get(MASTER).cloned(), stored);
+    }
+
+    #[test]
+    fn a_missing_entry_still_creates_the_master_key() {
+        let mem = Mem::default();
+        let v = vault(&mem, None);
+        assert!(v.available());
+        assert_eq!(mem.3.load(Ordering::SeqCst), 1);
+        assert!(lock(&mem.0).get(MASTER).and_then(|s| key32(s)).is_some());
+    }
+
+    #[test]
+    fn a_failing_legacy_read_does_not_overwrite_the_stored_legacy_key() {
+        let key = [9u8; 32];
+        let mem = Mem::default();
+        lock(&mem.0).insert(LEGACY.into(), LegacyKey::Gcm(key).encode());
+        mem.2.store(true, Ordering::SeqCst);
+        let v = vault(&mem, Some(LegacyKey::Gcm([5; 32])));
+        assert_eq!(v.unseal(&electron_win(key, "tg")), Err(UnsealError::Legacy));
+        assert_eq!(mem.3.load(Ordering::SeqCst), 0);
+        assert_eq!(lock(&mem.0).get(LEGACY).cloned(), Some(LegacyKey::Gcm(key).encode()));
+        mem.2.store(false, Ordering::SeqCst);
+        assert_eq!(v.unseal(&electron_win(key, "tg")).unwrap(), "tg");
+        assert_eq!(mem.3.load(Ordering::SeqCst), 0);
     }
 
     #[test]

@@ -56,13 +56,13 @@ pre.out.show{display:block}
 <main class="wrap">
 <header class="hero" id="tom-tat">
   <p class="eyebrow">Đổi engine UI, vòng duyệt 3, 09/12/2026</p>
-  <h1>Orrery native: 21 câu phát sinh khi viết spec và review</h1>
+  <h1>Orrery native: 30 câu phát sinh khi viết spec và review</h1>
   <p class="lede">12 spec đã viết xong và qua review vòng 1 (kiến trúc, test + dữ liệu, độ phủ). Các câu dưới đây là quyết định sản phẩm con không tự chốt được. Chọn, ghi chú nếu cần, bấm Copy và dán lại cho con. Mỗi câu có phương án đề xuất.</p>
   <ul class="facts">
     <li><b>12</b><span>spec, ~7 500 dòng</span></li>
     <li><b>~250</b><span>gói việc (WP)</span></li>
     <li><b>~1 060</b><span>dòng parity nghiệm thu</span></li>
-    <li><b>91</b><span>finding review vòng 1 (19 Cao)</span></li>
+    <li><b>142</b><span>finding review 2 vòng (31 Cao)</span></li>
   </ul>
 </header>
 
@@ -208,6 +208,33 @@ pre.out.show{display:block}
     { g: 'Chất lượng', id: 'vault', t: 'Bug vault (lỗi đọc Keychain thì tạo key mới, mất secret) sửa khi nào?', c: 'Bug có sẵn ở bản hiện tại: apps/shell/src/vault.rs:172-180.', o: [
       ['Ngay bản 4.1.x tiếp theo', 'Sửa độc lập, trước khi bắt đầu P1.', 1],
       ['Trong 4.2.0', 'Gộp với đợt prefs.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'forceQuit', t: 'Buộc thoát có chủ ý (End task, Force Quit, tắt máy khi app mở) có giữ terminal như crash không?', c: 'Liên quan C10 (giữ session khi crash).', o: [
+      ['Coi như crash, giữ terminal', 'Mở lại app trong thời gian giữ session thì gắn lại đủ pane.', 1],
+      ['Coi như thoát, đóng mọi pane ngay', 'Đúng ý "tôi muốn tắt hẳn".'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'crossAttach', t: 'Preview crash rồi mở bản chính (hoặc ngược lại) trong thời gian giữ session thì sao?', c: '', o: [
+      ['Cho bản kia gắn vào terminal đang chạy', 'Agent không chết; 2 bản phải cùng giao thức gắn lại (có test chéo).', 1],
+      ['Đóng hết terminal cũ, khôi phục bằng --resume', 'Đơn giản hơn, agent đang chạy bị dừng.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'shareMode', t: 'Share mode trên native che những gì?', c: 'Bản 4.1.x chỉ che tooltip, QR, nội dung notification.', o: [
+      ['Giữ như 4.1.x ở G4', 'Mở rộng (che board, popover quota, Inbox) làm sau như thay đổi riêng.', 1],
+      ['Mở rộng ngay', 'Che cả path, email trên board, popover quota, Inbox.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'e2eAgent', t: 'Cho E2E (chỉ build test, không có ở bản phát hành) gõ chữ vào pane Claude Code / Codex?', c: 'Nếu có phải ghi thêm 1 dòng vào docs/core-principle.md.', o: [
+      ['Không', 'E2E chỉ gõ vào pane fixture (phát lại byte) và pane shell.', 1],
+      ['Có, ghi vào core-principle', 'Test được luồng thật với agent, tốn token khi chạy test.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'accountChip', t: 'Nút đổi tài khoản trên khung chính?', c: 'Footer next không có account chip, setup chip, ports chip như classic.', o: [
+      ['Chỉ ở Settings > Accounts + palette', 'Không port các chip classic.', 1],
+      ['Thêm chip tài khoản ở footer / rail', 'Đổi tài khoản 1 chạm.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'inboxChip', t: 'Chip Inbox đặt ở đâu?', c: 'Hôm nay nằm ở tab bar Workspace, Monitor không có.', o: [
+      ['Đầu Monitor + chân rail', 'Một chỗ cố định, bỏ chip trong tab bar.', 1],
+      ['Giữ ở tab bar Workspace', 'Như hiện tại.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'loginItem', t: 'Bật "Khởi động cùng máy" ở Preview thì sao?', c: 'Chỉ có 1 mục khởi động chung cho mọi kênh.', o: [
+      ['Mục trỏ sang Preview, Settings ghi rõ', 'Khi cài 5.0 thì trỏ lại bản chính.', 1],
+      ['Preview không được đụng mục khởi động', 'Bản chính luôn là bản tự mở.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'machines', t: 'Máy cho các cổng test?', c: 'Cần máy Windows + Mac chạy đêm, VM sạch (Windows 10 không WebView2, macOS 14, macOS 15), 1 điện thoại cắm máy cho E2E remote thật.', o: [
+      ['Có đủ', 'Chạy bộ đầy đủ ở mỗi cổng.', 1],
+      ['Thiếu một phần', 'Chủ nhân ghi phần thiếu; phần đó thay bằng QA tay ở cổng.'] ] },
+    { g: 'Thêm sau review vòng 2', id: 'fixtures', t: 'Fixture lấy từ dữ liệu thật (đã ẩn dữ liệu riêng) để ở đâu?', c: '190 key localStorage, thư mục ccm, LevelDB của máy chủ nhân.', o: [
+      ['Chỉ giữ trên máy, test đọc đường dẫn ngoài repo', 'Không bao giờ lọt dữ liệu thật vào git.', 1],
+      ['Commit vào repo sau khi ẩn', 'Ai clone cũng chạy được test, rủi ro sót dữ liệu riêng.'] ] },
   ];
   const KEY = 'ccm.migrateEngine.r3';
   let st = {};

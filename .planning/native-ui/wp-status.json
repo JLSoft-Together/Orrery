@@ -14,5 +14,6 @@
 "WP-03.S3": {"win":{"s":"todo"},"mac":{"s":"review","model":"sonnet","at":"2026-12-09","wait":"G0","why":"QA tay IME macOS của chủ nhân (REPORT mục 4)"}},
 "WP-01.1": {"s":"doing","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-EX.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-04.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"}
+"WP-04.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-02.4": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"}
 }

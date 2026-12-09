@@ -488,99 +488,25 @@ Windows: không menu bar (titlebar hệ thống, C9); palette Ctrl+K phủ mọi
 
 ## 7. Gói việc WP-04.x
 
-Ký hiệu: Win = nửa Windows, Mac = nửa macOS; S ≤ 1 ngày công, M ≈ 2 đến 4, L ≈ 5 đến 10 (ước theo mức phức tạp, không theo lịch).
+Quy tắc chung: không comment trong code; cỡ theo thang chung ở `EXECUTION.md` (S ≤ 2 ngày, M 3 đến 6, L > 6; R3-15). Cột "máy": `win` / `mac` chỉ máy đó build được; `any` = Rust / script dùng chung. WP có 2 nửa (cột bước ghi "Nửa win" / "Nửa mac") giao 2 agent cùng id, mỗi agent chỉ làm nửa của máy mình; WP đóng khi cả 2 nửa xong (R3-04). Cột "xong khi" tách **Agent:** (lệnh agent tự chạy: `cargo test --locked -j 4 -p <crate>`, `node scripts/tokens-export.mjs --check`, `npm test -w @ccm/web -- <file>`; `cargo test` ở `apps/win`, `xcodebuild test`, E2E chỉ khi câu `agentBuild` cho phép **[chờ chủ nhân]**, mặc định đề xuất cho phép riêng dự án này) và **Cổng:** (chạy bằng `node scripts/gate.mjs G<n> --os <win|mac>`, SPEC-09, Z7). Câu chờ chủ nhân chặn WP (`themes`, `legacyShape`, Q3, Q7): làm theo đề xuất mặc định, đổi khi có trả lời (R3-22). Crate `ui-base`: WP nào chạy trước (04.1 / 04.2 / 04.6 hoặc SPEC-02 WP-02.14 / 02.15) tạo khung `Cargo.toml` + `lib.rs`, WP sau chỉ thêm module.
 
-**WP-04.1 Xuất token** (M, Win / Mac chung)
-- Mục tiêu: `themes.json` + `themes.schema.json` + `scripts/tokens-export.mjs`, `tokens-verify.mjs`, `--check`.
-- Chạm: `scripts/tokens-export.mjs`, `scripts/tokens-verify.mjs`, `packages/mist-tokens/dist/themes.json`, `packages/mist-tokens/package.json`.
-- Bước: parser CSS + evaluator `color-mix`; 9 tập palette x scheme; 15 theme cũ theo bảng 1.5 (`--legacy-on-next`); điền `frame` từ `style.css`; verify CDP.
-- Test: mọi token mọi theme khớp `getComputedStyle` ±1/255 (tay); `--check` trong `npm run qa`; `themes.test.ts` vẫn xanh.
-- Xong khi: 22 id + 4 alias, 100% khoá có giá trị; contrast (WP-04.2) pass trên toàn bộ.
-- Phụ thuộc: không. Chặn: Q1, Q2.
+| id | phase | máy | tên | file chạm | bước | test | xong khi (agent / cổng) | phụ thuộc | size |
+|---|---|---|---|---|---|---|---|---|---|
+| WP-04.1 | P2 | any | Xuất token | `scripts/tokens-export.mjs`, `scripts/tokens-verify.mjs`, `packages/mist-tokens/dist/themes.json`, `packages/mist-tokens/dist/themes.schema.json`, `packages/mist-tokens/package.json` | 1. Parser CSS + evaluator `color-mix`. 2. 9 tập palette x scheme. 3. 15 theme cũ theo bảng 1.5 (`--legacy-on-next`, mặc định câu `legacyShape`: chỉ áp màu). 4. Điền `frame` từ `style.css`. 5. `tokens-verify.mjs --cdp` so với `getComputedStyle` qua CDP trên bản web dev | `node scripts/tokens-verify.mjs --cdp` (script, không so tay): mọi token mọi theme khớp ±1/255; `--check` trong `npm run qa`; `themes.test.ts` vẫn xanh | **Agent:** `node scripts/tokens-export.mjs --check` xanh; `npm test -w @ccm/web -- themes.test.ts` xanh; 22 id + 4 alias (mặc định câu `themes`), 100% khoá có giá trị; `tokens-verify.mjs --cdp` xanh (cần `npm run dev`, theo `agentBuild`). **Cổng:** G2 contrast (WP-04.2) pass toàn bộ | không | M |
+| WP-04.2 | P2 | any | `ui-base::theme` (chủ duy nhất của theme runtime; SPEC-02 B7 trỏ về đây) | `apps/core/crates/ui-base/src/theme/{color,mau,custom,random,resolve,contrast,start}.rs`, `apps/core/crates/ui-base/tests/golden/{mau,custom,themes}.json` | Port `customTheme.ts` + `mau.ts` + `randomPalette.ts` + `startTheme` / `toggleTarget` / `variantFor`; nạp `themes.json`; dẫn xuất soft / fill; báo cáo contrast | Golden từ vitest (mục 1.6); `contrast_report` pass 24 tập + 100 seed random; `start_theme` golden `themes.test.ts:140-195` | **Agent:** `cargo test --locked -j 4 -p ui-base theme` xanh, không `f64` lệch quá ±1 kênh. **Cổng:** G2 | WP-04.1 | L |
+| WP-04.3 | P3 | any | Sinh Rust, Swift + adapter | `ui-base/src/theme/generated.rs`, `apps/win/src/ui/theme.rs`, `apps/mac/Sources/OrreryUI/Theme/*`, `ffi-swift` (`theme_resolve`) | Chung: codegen `generated.rs` từ schema. Nửa win: adapter sang `gpui_component::theme`. Nửa mac: `ThemeStore` + `Environment`, `theme_resolve` qua `ffi-swift` | `#[gpui::test]` đổi theme không panic; XCTest `ThemeStore` đổi và đọc đúng hex; ảnh mẫu mọi tập đã resolve (24 tập) x bảng swatch (`ui-compare`) | **Agent:** `cargo test --locked -j 4 -p ui-base` xanh; nửa win `cargo test -j 4` ở `apps/win`; nửa mac `xcodebuild test` (theo `agentBuild`). **Cổng:** G3 màn "thử theme" liệt kê đủ id theo danh sách chốt ở mục 0 (đọc từ `themes.json`) + custom + random trên cả 2 nền tảng | WP-04.1, WP-04.2, WP-05.3, WP-06.0 | M |
+| WP-04.4 | P3 | any | Font | `scripts/gen-fonts-native.mjs`, `assets/fonts/{manifest.json,fonts.lock.json,*.ttf}`, `core-vm::fonts`, `apps/win/src/ui/fonts.rs`, thư mục `Fonts` trong resource của app target `apps/mac/App/` và `Info-Orrery.plist` / `Info-Preview.plist` (sinh từ `project.yml`, SPEC-06 mục 1.2) | Chung: tải TTF upstream theo hash (mặc định Q7: TTF upstream ghim hash); `pyftsubset` gộp 3 subset; manifest; spike variable weight cả 19 họ. Nửa win: nạp GPUI, chọn UI / code font. Nửa mac: nạp CoreText, plist. `font_installed` trong `HostUi` (SPEC-01) | Ảnh "Aa Ă Â Ê Ô Ơ Ư Đ ạ ả ấ ầ ẩ ẫ ậ" x 19 họ x 4 weight; đo dung lượng; chữ Việt xếp dấu đúng | **Agent:** `node scripts/gen-fonts-native.mjs --check` xanh, tổng ≤ 8 MB; R-font-1 có kết luận (variable hoặc static) ghi `.code_index/`. **Cổng:** G3 ảnh chữ Việt duyệt theo câu `snapshotApprove`, 19 họ chọn được trên 2 nền tảng | WP-05.3, WP-06.0 | M |
+| WP-04.5 | P3 | any | Motion + sao + Spinner | `core-vm::motion`, `apps/win/src/ui/{motion,backdrop}.rs`, `apps/mac/Sources/OrreryUI/{Motion,Backdrop}.swift`, `Kit::Spinner` | Chung: `MotionPrefs`, `cubic_bezier`. Nửa win / Nửa mac: 3 thay thế lottie, backdrop sao tile (mặc định Q3: sao tĩnh, bỏ `ccm.starsFx`) | `effective()` golden; bảng token = `themes.json` `frame.motion`; đo CPU 1 phút khi ẩn < 1% (`budget.mjs --cpu-hidden 60`) | **Agent:** `cargo test --locked -j 4 -p core-vm motion` xanh. **Cổng:** G3 chế độ Off không còn chuyển động nào (kể cả spinner); sao đúng ảnh `galaxy` web; CPU ẩn < 1% | WP-04.3 | S |
+| WP-04.6 | P2 | any | i18n lõi | `scripts/i18n-export.mjs`, `apps/core/crates/ui-base/i18n/*.json`, `ui-base/src/i18n/{parse,plural,catalog}.rs`, `ui-base/tests/golden/i18n-plural.json`, `scripts/lint-ui-strings.mjs` | Flatten; parser; plural; golden; lint; audit 14 `v-html`; macro `t!` | Parity 8 452 x 2; placeholder khớp; plural 0 / 1 / 2 / 5 cho mọi khoá có `|`; không U+00B7, U+2014; `glossary.mjs check` | **Agent:** `cargo test --locked -j 4 -p ui-base i18n` xanh; `node scripts/i18n-export.mjs --check` xanh; Rust trả đúng mọi message so với vue-i18n trên golden; rich text có phương án cho từng chỗ (14 `v-html`). **Cổng:** G2 | không | L |
+| WP-04.7 | P3 | any | i18n Swift + host strings | `ffi-swift` (`i18n_t`), `apps/mac/Sources/OrreryUI/L10n.swift`, `InfoPlist.strings`, `ui-base/i18n/extra/*.json`, `apps/shell/src/{strings,desk_text}.rs` | Chung: chuyển `strings.rs` / `desk_text.rs` sang `Catalog` (P1 chỉ trỏ, xoá ở P12). Nửa mac: wrapper cache `L10n.swift`; sinh `InfoPlist.strings` | `cargo test` shell vẫn xanh; tray tiếng Việt / Anh; XCTest `L10n` đổi locale | **Agent:** `cargo test --locked -j 4` ở `apps/shell` + `-p ui-base` xanh; không còn chuỗi tay trong `strings.rs`, `desk_text.rs`; nửa mac `xcodebuild test` (theo `agentBuild`). **Cổng:** G3 tray / menu 2 locale | WP-04.6, WP-01.11, WP-02.0f | S |
+| WP-04.8 | P3 | win | Kit Windows, nhóm 1 (nguyên tử + overlay) | `apps/win/src/ui/kit/{button,input,select,toggle,segmented,chip,tooltip,dialog,sheet,popover,menu,toast,banner,empty}.rs` | Spike audit gpui-component từng widget (ghi `.code_index/native-win.md`); style Mist; focus scope (04.11); id E2E | `#[gpui::test]` từng widget (state, phím); snapshot native (`ui-compare`) sau khi chủ nhân duyệt ảnh đầu, không so pixel với web (X13) | **Agent:** `cargo test -j 4` ở `apps/win` xanh; bảng mục 5 dòng 1 đến 15 có trạng thái "dùng được" hoặc "tự viết xong". **Cổng:** G3 snapshot duyệt theo câu `snapshotApprove` | WP-04.3, WP-04.6 | L |
+| WP-04.9 | P3 | win | Kit Windows, nhóm 2 (danh sách, cây, command, đồ thị) | `apps/win/src/ui/kit/{list,tree,command,splitter,tabstrip,colorpicker,keycapture,stepper,accordion,qr,imagecompare,markdown,chart}.rs`, `core-vm::{qr,markdown,chart}` | 1. List ảo hoá (dùng cho Tree, Command). 2. Hình học chart, QR, markdown ở `core-vm` (thuần, golden). 3. Widget vẽ bằng `canvas()` khi gpui-component thiếu (mục 8). 4. Id E2E | List 100k dòng cuộn 60 fps (đo); chart hình học golden; QR khớp `qrcode` npm trên 20 chuỗi | **Agent:** `cargo test --locked -j 4 -p core-vm` + `cargo test -j 4` ở `apps/win` xanh; các dòng còn lại mục 5 có trạng thái. **Cổng:** G3 snapshot duyệt theo câu `snapshotApprove` | WP-04.8 | L |
+| WP-04.10 | P3 | mac | Kit macOS | `apps/mac/Sources/OrreryUI/Kit/*.swift` (cùng danh sách mục 5) | 1. Control hệ thống theo mục 5. 2. AppKit cho Textarea, Tree, TabStrip drag, Command. 3. Cùng id + props với Kit Windows. 4. Nhãn VoiceOver từng widget | XCTest + snapshot (`swift-snapshot-testing`); VoiceOver duyệt tay từng widget | **Agent:** `xcodebuild test` (theo `agentBuild`); parity với Kit Windows (cùng id, cùng props) trên checklist mục 5. **Cổng:** G3 snapshot duyệt theo câu `snapshotApprove`; VoiceOver tay | WP-04.3, WP-04.6, WP-04.7 | L |
+| WP-04.11 | P3 | any | Registry phím + focus | `core-vm::{shortcuts,focus,menu}`, golden `shortcuts.json`, `apps/win/src/ui/keymap.rs`, `apps/mac/Sources/AppShell/Menu/MenuSpec.swift` (phối hợp SPEC-06), `Kit::KeyCapture` | Chung: port `defaults.ts`, `bindings.ts`, `keys.ts`; `FocusStack`. Nửa win: keymap adapter, spike R-key (mã phím vật lý ở GPUI). Nửa mac: `MenuSpec` -> `NSMenu`, spike R-focus (Tab trên mac) | Golden `validateBinding` toàn tổ hợp; test "command có phím thì có menu"; XCTest tạo `NSMenu` từ `MenuSpec` | **Agent:** `cargo test --locked -j 4 -p core-vm shortcuts` xanh; nửa win / mac test app (theo `agentBuild`). **Cổng:** G3 25 `REBINDABLE` đổi phím được, lưu `ccm.shortcuts`, bản Tauri đọc lại đúng | WP-02.5, WP-02.7 | M |
+| WP-04.12 | P3 | any | A11y cơ bản + QA bàn phím | Nhãn / role cho toàn bộ Kit (`apps/win/src/ui/kit/*`, `apps/mac/Sources/OrreryUI/Kit/*`); checklist `.planning/native-ui/qa/a11y.md`; kịch bản `e2e/a11y/keyboard-only` | Duyệt bảng cột "A11y" mục 5. Nửa mac: VoiceOver. Nửa win: kiểm Narrator mức GPUI cho phép, báo giới hạn | Kịch bản chỉ dùng bàn phím (mở palette, đổi tab, mở dialog, đóng, trả focus) trên cả 2 nền tảng, qua E2E bridge | **Agent:** kịch bản `e2e/a11y/keyboard-only` xanh trên máy đang chạy (theo `agentBuild`). **Cổng:** G3 checklist C11 đạt (bàn phím đủ, VoiceOver đủ cho Kit mac; Narrator ghi rõ phạm vi), chủ nhân ký trong file cổng | WP-04.8, WP-04.9, WP-04.10, WP-04.11 | M |
+| WP-04.13 | P6 | any | Code editor, minimap, code view ảo chỉ đọc (X19). **Chủ duy nhất** của crate `core-syntax`; không chờ SPEC-02 WP-02.21 (WP-02.21 dùng `core-syntax` của WP này, Z6) | `apps/core/crates/core-syntax/*` (mới: tree-sitter, bảng grammar ~30 ngôn ngữ theo SPEC-08a EDT-006, ngưỡng không tô màu theo FPN-011), `apps/win/src/ui/kit/{code_editor,minimap,code_view}.rs`, `apps/mac/Sources/OrreryUI/Kit/{CodeEditor,Minimap,CodeView}.swift`, `ffi-swift` (`syntax_spans`) | Chung: `core-syntax::highlight(lang, text, range) -> Vec<Span>` tăng dần theo edit. Nửa win: gpui-component editor nếu đủ ở pin (audit trong 04.8), thiếu thì tự viết trên engine text. Nửa mac: theo kết quả S7 (câu `editor`). Widget minimap nhận danh sách hàng đã tính sẵn (`MinimapRow`) làm input; hình học do `core-vm::editor::minimap` (WP-02.21) cung cấp khi ghép màn ở SPEC-08a, widget không gọi `core-vm`. Code view read-only ảo hoá hàng dùng chung cho viewer và diff | Golden span màu (`core-syntax` chạy trên file mẫu 30 ngôn ngữ, so với span xuất từ highlighter web cho các token chính); file 20k dòng mở < 300 ms, gõ < 16 ms (ngưỡng S7) trên cả 2 nền tảng; IME `ime.replay` trong editor | **Agent:** `cargo test --locked -j 4 -p core-syntax` xanh (golden 30 ngôn ngữ); nửa win / mac test app (theo `agentBuild`). **Cổng:** G6 EDT-001, EDT-006, FPN-011 của SPEC-08a có widget nền dùng được trên 2 nền tảng; số đo mở / gõ đạt | WP-04.8, WP-04.10, WP-06.S7 | L |
 
-**WP-04.2 `ui-base::theme`** (L, chung)
-- Chạm: `apps/core/crates/ui-base/src/theme/{color,mau,custom,random,resolve,contrast,start}.rs`, `tests/golden/{mau,custom,themes}.json`.
-- Bước: port `customTheme.ts` + `mau.ts` + `randomPalette.ts` + `startTheme` / `toggleTarget` / `variantFor`; dẫn xuất soft / fill; báo cáo contrast.
-- Test: golden từ vitest (mục 1.6); `contrast_report` pass 24 tập + 100 seed random; `start_theme` golden `themes.test.ts:140-195`.
-- Xong khi: `cargo test -p ui-base theme` xanh, không `f64` lệch quá ±1 kênh.
-- Phụ thuộc: WP-04.1 (cho `themes.json`), `ui-base` tồn tại (SPEC-00, SPEC-02 D8).
-
-**WP-04.3 Sinh Rust, Swift + adapter** (M, Win / Mac)
-- Chạm: `ui-base/src/theme/generated.rs`, `apps/win/src/ui/theme.rs`, `apps/mac/Sources/OrreryUI/Theme/*`, `ffi-swift` (`theme_resolve`).
-- Bước: codegen từ schema; Win adapter sang `gpui_component::theme`; Mac `ThemeStore` + `Environment`.
-- Test: `#[gpui::test]` đổi theme không panic; XCTest `ThemeStore` đổi và đọc đúng hex; ảnh mẫu mọi tập đã resolve (24 tập) x bảng swatch (`ui-compare`).
-- Xong khi: màn "thử theme" liệt kê đủ id theo danh sách chốt ở mục 0 (đọc từ `themes.json`) + custom + random trên cả 2 nền tảng.
-- Phụ thuộc: 04.1, 04.2, `apps/win`, `apps/mac` khung rỗng (P3).
-
-**WP-04.4 Font** (M, Win / Mac)
-- Chạm: `scripts/gen-fonts-native.mjs`, `assets/fonts/{manifest.json,fonts.lock.json,*.ttf}`, `core-vm::fonts`, `apps/win/src/ui/fonts.rs`, thư mục `Fonts` trong resource của app target `apps/mac/App/` và `Info-Orrery.plist` / `Info-Preview.plist` (sinh từ `project.yml`, SPEC-06 mục 1.2).
-- Bước: tải TTF upstream theo hash; `pyftsubset` gộp 3 subset; manifest; nạp GPUI / CoreText; chọn UI / code font; `font_installed` trong `HostUi`; spike variable weight cả 19 họ.
-- Test: ảnh "Aa Ă Â Ê Ô Ơ Ư Đ ạ ả ấ ầ ẩ ẫ ậ" x 19 họ x 4 weight so với web; đo dung lượng; chữ Việt xếp dấu đúng.
-- Xong khi: 19 họ chọn được, tổng ≤ 8 MB; R-font-1 có kết luận (variable hoặc static).
-- Phụ thuộc: khung app (P3). Chặn: Q7.
-
-**WP-04.5 Motion + sao + Spinner** (S, Win / Mac)
-- Chạm: `core-vm::motion`, `apps/win/src/ui/{motion,backdrop}.rs`, `apps/mac/Sources/OrreryUI/{Motion,Backdrop}.swift`, `Kit::Spinner`.
-- Bước: `MotionPrefs`, `cubic_bezier`, 3 thay thế lottie, backdrop sao tile.
-- Test: `effective()` golden; bảng token = `themes.json` `frame.motion`; đo CPU 1 phút khi ẩn < 1% (tay).
-- Xong khi: chế độ Off không còn chuyển động nào (kể cả spinner); sao đúng ảnh `galaxy` web.
-- Phụ thuộc: 04.3. Chặn: Q3.
-
-**WP-04.6 i18n lõi** (L, chung)
-- Chạm: `scripts/i18n-export.mjs`, `ui-base/i18n/*.json`, `ui-base/src/i18n/{parse,plural,catalog}.rs`, `tests/golden/i18n-plural.json`, `scripts/lint-ui-strings.mjs`.
-- Bước: flatten; parser; plural; golden; lint; audit 14 `v-html`; `t!` macro.
-- Test: parity 8 452 x 2; placeholder khớp; plural 0 / 1 / 2 / 5 cho mọi khoá có `|`; không U+00B7, U+2014; `glossary.mjs check`.
-- Xong khi: Rust trả đúng mọi message so với vue-i18n trên golden; rich text có phương án cho từng chỗ.
-- Phụ thuộc: không (làm được trong P2).
-
-**WP-04.7 i18n Swift + host strings** (S, Mac + shell)
-- Chạm: `ffi-swift` (`i18n_t`), `L10n.swift`, `InfoPlist.strings`, `ui-base/i18n/extra/*.json`, `apps/shell/src/{strings,desk_text}.rs`.
-- Bước: wrapper cache; sinh `InfoPlist.strings`; chuyển `strings.rs` / `desk_text.rs` sang `Catalog`.
-- Test: `cargo test` shell (đang xanh) vẫn xanh; tray tiếng Việt / Anh; XCTest `L10n` đổi locale.
-- Xong khi: không còn chuỗi tay trong `strings.rs`, `desk_text.rs` (xoá ở P12, P1 chỉ trỏ).
-- Phụ thuộc: 04.6 (Catalog trong `ui-base`), P1 `host-core`.
-
-**WP-04.8 Kit Windows, nhóm 1 (nguyên tử + overlay)** (L, Win)
-- Chạm: `apps/win/src/ui/kit/{button,input,select,toggle,segmented,chip,tooltip,dialog,sheet,popover,menu,toast,banner,empty}.rs`.
-- Bước: spike audit gpui-component từng widget; style Mist; focus scope (04.11); id E2E.
-- Test: `#[gpui::test]` từng widget (state, phím); snapshot native (`ui-compare`) sau khi chủ nhân duyệt ảnh đầu, không so pixel với web (X13).
-- Xong khi: bảng mục 5 dòng 1 đến 15 có trạng thái "dùng được" hoặc "tự viết xong".
-- Phụ thuộc: 04.3, 04.6.
-
-**WP-04.9 Kit Windows, nhóm 2 (danh sách, cây, command, đồ thị)** (L, Win)
-- Chạm: `kit/{list,tree,command,splitter,tabstrip,colorpicker,keycapture,stepper,accordion,qr,imagecompare,markdown,chart}.rs`, `core-vm::{qr,markdown,chart}`.
-- Test: List 100k dòng cuộn 60 fps (đo); chart hình học golden; QR khớp `qrcode` npm trên 20 chuỗi.
-- Xong khi: các dòng còn lại mục 5.
-- Phụ thuộc: 04.8.
-
-**WP-04.10 Kit macOS** (L, Mac)
-- Chạm: `apps/mac/Sources/OrreryUI/Kit/*.swift` (cùng danh sách, dùng control hệ thống theo mục 5, AppKit cho Textarea, Tree, TabStrip drag, Command).
-- Test: XCTest + snapshot (`swift-snapshot-testing`); VoiceOver duyệt tay từng widget.
-- Xong khi: parity với Kit Windows (cùng id, cùng props) trên checklist mục 5.
-- Phụ thuộc: 04.3, 04.6, 04.7.
-
-**WP-04.11 Registry phím + focus** (M, Win / Mac)
-- Chạm: `core-vm::{shortcuts,focus,menu}`, golden `shortcuts.json`, Win keymap adapter, mac `MenuSpec` -> `NSMenu` (phối hợp SPEC-06), `Kit::KeyCapture`.
-- Bước: port `defaults.ts`, `bindings.ts`, `keys.ts`; `FocusStack`; spike R-focus (Tab trên mac), R-key (mã phím vật lý ở GPUI).
-- Test: golden `validateBinding` toàn tổ hợp; test "command có phím thì có menu"; XCTest tạo `NSMenu` từ `MenuSpec`.
-- Xong khi: 25 `REBINDABLE` đổi phím được, lưu `ccm.shortcuts`, bản Tauri đọc lại đúng.
-- Phụ thuộc: 04.2 (không); `core-vm` + prefs store (P1/P2).
-
-**WP-04.12 A11y cơ bản + QA bàn phím** (M, Win / Mac)
-- Chạm: nhãn / role cho toàn bộ Kit; `docs` checklist; test E2E phím.
-- Bước: duyệt bảng cột "A11y" mục 5; VoiceOver mac; kiểm Narrator mức GPUI cho phép; báo giới hạn.
-- Test: kịch bản chỉ dùng bàn phím (mở palette, đổi tab, mở dialog, đóng, trả focus) trên cả 2 nền tảng, qua E2E bridge.
-- Xong khi: checklist C11 đạt (bàn phím đủ, VoiceOver đủ cho Kit mac; Narrator ghi rõ phạm vi).
-- Phụ thuộc: 04.8 đến 04.11.
-
-**WP-04.13 Code editor, minimap, code view ảo chỉ đọc** (L, Win / Mac, P6; X19)
-- Chạm: `apps/core/crates/core-syntax/*` (mới: tree-sitter, bảng grammar ~30 ngôn ngữ theo SPEC-08a EDT-006, ngưỡng không tô màu theo FPN-011), `apps/win/src/ui/kit/{code_editor,minimap,code_view}.rs`, `apps/mac/Sources/OrreryUI/Kit/{CodeEditor,Minimap,CodeView}.swift`, `ffi-swift` (`syntax_spans`).
-- Bước: `core-syntax::highlight(lang, text, range) -> Vec<Span>` tăng dần theo edit; Win dùng gpui-component editor nếu đủ ở pin (audit trong 04.8), thiếu thì tự viết trên engine text; mac theo kết quả S7; minimap hình học từ `core-vm::editor::minimap`; code view read-only ảo hoá hàng dùng chung cho viewer và diff.
-- Test: golden span màu (`core-syntax` chạy trên file mẫu 30 ngôn ngữ, so với span xuất từ highlighter web cho các token chính); file 20k dòng mở < 300 ms, gõ < 16 ms (ngưỡng S7) trên cả 2 nền tảng; IME `ime.replay` trong editor.
-- Xong khi: EDT-001, EDT-006, FPN-011 của SPEC-08a có widget nền dùng được trên 2 nền tảng.
-- Phụ thuộc: 04.8, 04.10, S7, WP-02.21.
-
-Thứ tự gợi ý: 04.1, 04.2, 04.6 song song; sau đó 04.3, 04.4, 04.5, 04.7; 04.8 và 04.10 song song; 04.9, 04.11; cuối cùng 04.12; 04.13 trước P6. Cổng: G2 cần 04.1, 04.2, 04.6 (token 22 theme + 4 alias, i18n 8 452 x 2; `ui-base` có Catalog + theme); G3 cần 04.3 đến 04.5, 04.7, 04.8, 04.10 (bộ widget nền), 04.11.
+Thứ tự gợi ý: 04.1, 04.2, 04.6 song song (P2); sau đó 04.3, 04.4, 04.5, 04.7; 04.8 và 04.10 song song; 04.9, 04.11; cuối cùng 04.12; 04.13 trước P6. Cổng: G2 cần 04.1, 04.2, 04.6 (token 22 theme + 4 alias, i18n 8 452 x 2; `ui-base` có Catalog + theme); G3 cần 04.3 đến 04.5, 04.7, 04.8, 04.10 (bộ widget nền), 04.11.
 
 ## 8. Rủi ro
 
@@ -613,3 +539,4 @@ Thứ tự gợi ý: 04.1, 04.2, 04.6 song song; sau đó 04.3, 04.4, 04.5, 04.7
 
 - R1, 09/12/2026: áp X2 (token theme, tính màu, i18n Catalog sang crate lá `ui-base`; `host-core` gọi Catalog không qua `core-vm`), X13 (Kit test không so pixel với web), X17 (đường dẫn Swift theo SPEC-06 mục 1.2), X19 (widget code editor, minimap, code view ảo chỉ đọc, crate `core-syntax`, WP-04.13), X25 (ZoomHud, bảng chủ namespace i18n), X26 (danh sách id theme chốt, 22 + 4 alias, Settings 10 trang, Q1 chờ chủ nhân); R1A-02, R1A-17, R1A-29 (không cuộn ngang), R1A-31 (`font_installed` ở SPEC-01), R1A-36; R1B-19 (test đếm theo danh sách, `i18n-no-raw-keys`); R1C S8, S10.
 - R2, 09/12/2026: áp R2B-17 (mục 1.7 phân biệt 24 tập resolved với 22 theme + 4 alias), R2A-24 (phần SPEC-04: không còn "23 theme" ngoài phần câu hỏi Q1). Y1 đến Y18 khác không chạm file này.
+- R3, 09/12/2026: áp Z2 (cột "xong khi" tách Agent / Cổng), Z3 (WP-04.2 chủ duy nhất `ui-base::theme`; WP-04.13 chủ duy nhất `core-syntax`), Z4 (mục 7 đổi từ danh sách sang bảng WP cột chuẩn, có phase / máy; WP 2 nửa ghi "Nửa win" / "Nửa mac", giao 2 agent cùng id), Z6 (vòng WP-02.21 ↔ WP-04.13: 04.13 bỏ phụ thuộc 02.21, widget minimap nhận `MinimapRow` làm input), Z9 (04.1 so CDP bằng `tokens-verify.mjs --cdp`, làm theo mặc định câu `themes`, `legacyShape`; 04.9, 04.10 thêm bước; mọi phụ thuộc là id WP: 04.3, 04.4 trỏ WP-05.3, 06.0; 04.7 trỏ WP-01.11, 02.0f; 04.11 trỏ WP-02.5, 02.7; 04.13 trỏ WP-06.S7), R3-15 (thang cỡ chung ở `EXECUTION.md`).

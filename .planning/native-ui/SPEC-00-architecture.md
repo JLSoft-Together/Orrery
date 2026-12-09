@@ -32,6 +32,9 @@ apps/
     crates/
       core-*                    giữ nguyên 15 crate
       host-core/                P1: phần không-Tauri của apps/shell; P2 thêm pump monitor; P4.0 thêm WorkspaceService + dịch vụ nền
+        src/workspace/          mọi thứ về workspace (Z3): mod.rs (trait, P1), page.rs (P1), routed.rs (cuối P1),
+                                service/ (WorkspaceService, P4.0, SPEC-01 WP-01.14; bật bên thực thi P5, WP-01.18)
+        src/services/           dịch vụ nền P4.0 (SPEC-01 mục 13)
       ui-api/                   P1-P2: API có type thay kênh ccm:*
       ui-base/                  P1-P2: crate lá thuần (i18n, token theme, secret_mask, fold)
       core-prefs/               P1: prefs store (bản Tauri 4.2.x dùng trước khi có core-vm)
@@ -56,18 +59,32 @@ apps/
     Tests/                      <Target>Tests
     Frameworks/                 OrreryCore.xcframework (sinh từ ffi-swift)
   web/                          giữ tới P12; sau P12 chỉ còn phần webview giữ lâu dài
+  web-host/                     P3: file dùng chung cho webview fallback 2 nền tảng: shim-native.js, routes.json (SPEC-07)
+  e2e-native/                   P3: runner Node E2E native, scenarios/<nhóm>/, perf/ (SPEC-09)
 spikes/
-  native/
-    s1-term-win/ ... s8-pty-keep/   mỗi spike 1 workspace / project riêng, tự đủ, không chạm app
+  native/                       mỗi spike 1 workspace / project riêng, tự đủ, không chạm app; kết quả REPORT.md cùng thư mục
+    s0-pin/                     WP-05.0 cặp pin GPUI
+    s1-term-win/                WP-03.S1
+    s2-term-mac/                WP-03.S2 (gồm SPEC-06 mục 7.1 dòng 7 đến 9)
+    s3-ime/                     WP-03.S3
+    s4-tray-win/                WP-05.1
+    s5-webview/                 WP-07.0 (Windows + mac, một chủ)
+    s6-uniffi-mac/              WP-06.S6
+    s7-editor-mac/              WP-06.S7
+    s8-pty-keep/                WP-01.S8
+docs/
+  qa/native/                    gates.json, gates/G<n>-<os>-<yyyymmdd>.md + .json (kết quả mỗi lần chạy cổng, SPEC-09)
+  perf/native/                  baseline-4.1-<os>.csv / .json, số đo soak, báo cáo hiệu năng
+.planning/native-ui/qa/         mẫu checklist QA tay theo nhóm (không ghi kết quả vào đây)
 ```
 
-Thư mục mới do spec khác đề xuất (`apps/web-host` của SPEC-07, thư mục script E2E native của SPEC-09) phải được thêm vào cây này và bảng 3.1 trong cùng PR tạo ra chúng, nếu không `layer-rules` báo "cạnh lạ".
+`apps/web-host`, `apps/e2e-native`, `docs/qa/native/`, `docs/perf/native/` và tên thư mục spike đã có trong cây trên (R3-10, Z8). Thư mục mới khác phải được thêm vào cây này và bảng 3.1 trong cùng PR tạo ra chúng, nếu không `layer-rules` báo "cạnh lạ".
 
 ### 1.2 Vai trò từng crate
 
 | Crate | Phase | Nội dung | Không được chứa |
 |---|---|---|---|
-| `host-core` | P1 | `HostCore` (thay `Shell` ở `apps/shell/src/state.rs:18-34`), PtyHost (cả gắn lại session sau crash), serve nhúng, Desk wiring, MCP + `WorkspaceBridge`, remote (điện thoại), disk, preview server, update, bug report, vault, tray state. P2: `monitor` (pump `StoreTap` -> reducer `core-vm`, xuất snapshot bất biến). P3 (khung) đến P5: `workspace::RoutedWorkspace`. P4.0: `workspace_svc::WorkspaceService` + dịch vụ nền (SPEC-01 mục 13). `autostart` (Run key / LaunchAgent, SPEC-10 mục 3.5) đặt ở `host-core::autostart`, không trong `core-instance`. Module `facade` là lối vào duy nhất của `ffi-swift`. Trait `HostUi`, `UiEffects`, `WorkspaceHost` | `tauri`, `gpui`, `uniffi`, `wry`, AppKit / Win32 UI |
+| `host-core` | P1 | `HostCore` (thay `Shell` ở `apps/shell/src/state.rs:18-34`), PtyHost (cả gắn lại session sau crash), serve nhúng, Desk wiring, MCP + `WorkspaceBridge`, remote (điện thoại), disk, preview server, update, bug report, vault, tray state. P2: `monitor` (pump `StoreTap` -> reducer `core-vm`, xuất snapshot bất biến). Mọi thứ về workspace nằm trong 1 thư mục `apps/core/crates/host-core/src/workspace/` (Z3): `mod.rs` trait `WorkspaceHost` + `WorkspaceAction` (P1), `page.rs` `PageWorkspace` (P1), `routed.rs` `RoutedWorkspace` (khung cuối P1, dùng từ P3 đến P5), `service/` `WorkspaceService` (P4.0, chủ duy nhất SPEC-01 WP-01.14; bên thực thi đủ 38 action ở P5, WP-01.18). P4.0: dịch vụ nền `services/` (SPEC-01 mục 13). `autostart` (Run key / LaunchAgent, SPEC-10 mục 3.5) đặt ở `host-core::autostart`, không trong `core-instance`. Module `facade` là lối vào duy nhất của `ffi-swift`. Trait `HostUi`, `UiEffects`, `WorkspaceHost` | `tauri`, `gpui`, `uniffi`, `wry`, AppKit / Win32 UI |
 | `ui-api` | P1-P2 | Hàm có type theo domain gọi `HostCore` / `core_desk::Desk`; enum `UiEvent` giải mã event `ccm:*`; re-export `ui_base::URGENT_EVENTS` cho vỏ | Code vẽ, state dẫn xuất (thuộc `core-vm`), thread riêng, bảng event khẩn riêng |
 | `ui-base` | P1-P2 | i18n `Catalog` + JSON `en` / `vi` nhúng (gồm khoá `host.*`), token theme sinh từ `themes.json` + tính màu (contrast, `over`, OKLCH), `secret_mask`, `fold` tiếng Việt, type nhỏ dùng chung (`Status`, `Rgba`), hằng `URGENT_EVENTS` (bảng event khẩn chung, mục 4.2 T7; Y7) | IO, thread, phụ thuộc crate mới khác |
 | `core-prefs` | P1 | `Prefs` (file `prefs.json`, ghi nguyên tử, tombstone, `rev` theo từng key), SPEC-02 mục C | UI, thread riêng ngoài timer flush do host cấp |
@@ -82,7 +99,7 @@ Thư mục mới do spec khác đề xuất (`apps/web-host` của SPEC-07, thư
 ### 1.3 Đặt `apps/win` ngoài workspace core
 
 - `apps/shell` đã làm vậy: `[workspace]` rỗng ở `apps/shell/Cargo.toml:7`, path dep `core-*` ở `apps/shell/Cargo.toml:32-37`.
-- Lợi: `cargo test --locked` của `apps/core` không phải resolve GPUI; đổi rev GPUI không đụng lock file core.
+- Lợi: `cargo test --locked` của `apps/core` không phải resolve GPUI; đổi cặp pin GPUI (gpui-kit + `gpui-pre`, SPEC-05 WP-05.0, `GPUI_PIN.md`, X21) không đụng lock file core.
 - Hại: 2 `Cargo.lock` có thể lệch bản `tokio`, `serde`. Giảm: `apps/win/Cargo.toml` dùng cùng ràng buộc bản như `apps/core/Cargo.toml:10-13`; test `layer-rules` so bản `tokio` / `serde_json` giữa 3 lock file (`apps/core`, `apps/shell`, `apps/win`) và báo lệch major.
 - `host-core` vào workspace core sẽ kéo các dependency đang chỉ có ở shell (keyring, rustls, ureq, mdns-sd, vt100, zip...; `apps/shell/Cargo.toml:24-60`) vào `apps/core/Cargo.lock`. Chấp nhận; `core-bin` (binary `orrery-core`) không phụ thuộc `host-core` nên kích thước binary PTY không đổi.
 
@@ -153,7 +170,7 @@ Dẫn chứng phần "có sẵn":
   5. Job object Windows: `orrery-core` tự giữ job của mình (không phụ thuộc handle của app); app mới không tạo job mới cho `orrery-core` đang `detached`.
   6. Điện thoại, MCP, serve nhúng chết theo process app trong lúc chờ; app mở lại thì tự dựng lại (remote nối lại, agent gọi MCP lại).
   7. Chế độ E2E bỏ khoá một bản (`ORRERY_E2E_NO_SINGLE`, SPEC-10) chỉ bỏ `instance.json`; `pty-session.json` vẫn ghi để E2E `shell-crash-recover` chạy được.
-  - Spike S8 (P0) kiểm khả thi, WP-01.17 làm thật, SPEC-03 phần client reattach, SPEC-09 E2E crash + mở lại. Test L0: `adopt_rejects_other_proto`, `expiry_does_not_touch_instance_json`.
+  - Spike S8 (P0, WP-01.S8, `spikes/native/s8-pty-keep/`) kiểm khả thi, WP-01.17 làm thật, SPEC-03 phần client reattach, SPEC-09 E2E crash + mở lại. Test L0: `adopt_rejects_other_proto`, `expiry_does_not_touch_instance_json`.
 
 ### 2.5 Webview fallback (F6)
 
@@ -406,3 +423,4 @@ Quy tắc: biến app đọc dùng `CCM_`; biến bơm vào process con dùng `O
 
 - R1, 09/12/2026: áp X1, X2, X4, X5 (nhắc), X12 (nhắc), X15 (shutdown flush), X17, X19 (`core-syntax`), X23 (F9); R1A-01, R1A-02, R1A-04, R1A-10 (test id), R1A-13, R1A-14, R1A-15, R1A-16, R1A-25, R1A-28, R1A-30, R1A-36; R1B-02, R1B-14 (stale khi lag), R1B-15 (panic hook, crash file). Thêm A11 đến A13, mục 2.4 chế độ giữ session, bảng 3.1 thành bảng chuẩn.
 - R2, 09/12/2026: áp Y2 (`pty-session.json`, A15, mục 2.4, 5.2, 9, 12), Y3 (F8 nguồn summary suốt P4), Y7 (`core-instance` vào A1, 1.1, 1.2, 3.1; `URGENT_EVENTS` sang `ui-base`; cạnh `core-vm -> core-syntax`; façade đủ hàm mục 5.3; một chữ ký `attach` A14 + mục 5.2), Y12 (panic hook `try_lock` 200 ms); R2A-03, R2A-07 (gồm `autostart` sang `host-core::autostart`), R2A-09, R2A-10 (phần SPEC-00), R2A-16 (cây `apps/win` theo SPEC-05 1.2), R2A-21 (F8), R2A-25 (`Orrery.exe`); R2B-05 (thứ tự khởi động, kiểm `proto`, gắn chéo kênh). Thêm câu hỏi 8, 9.
+- R3, 09/12/2026: áp Z3 (mục 1.1, 1.2: mọi thứ workspace trong `apps/core/crates/host-core/src/workspace/`, `WorkspaceService` ở `workspace/service/`, chủ WP-01.14), Z8 phần cây thư mục (thêm `apps/web-host`, `apps/e2e-native`, `docs/qa/native/`, `docs/perf/native/`, `.planning/native-ui/qa/`, bảng tên thư mục spike `s0-pin` đến `s8-pty-keep` kèm WP chủ; R3-10), X21 (mục 1.3 bỏ chữ "rev GPUI", trỏ cặp pin WP-05.0; R3-18), S8 trỏ WP-01.S8.

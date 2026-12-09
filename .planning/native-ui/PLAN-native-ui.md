@@ -1,6 +1,6 @@
 # PLAN: Orrery đổi engine UI sang native (GPUI Windows, SwiftUI macOS)
 
-Bản 3 (sau review R2), 09/12/2026. Quyết định: `DECISIONS.md`. Chốt vòng sửa R1: `reviews/RESOLUTIONS-R1.md` (X1 đến X26); vòng sửa R2: `reviews/RESOLUTIONS-R2.md` (Y1 đến Y18). Số liệu khảo sát: `research/R0-digest.md`. Spec chi tiết: `SPEC-*.md` cùng thư mục. Mục ghi **[chờ chủ nhân]** viết theo đề xuất mặc định, tổng hợp ở mục 11.
+Bản 4 (sau review R3, sẵn sàng thực thi), 09/12/2026. Quyết định: `DECISIONS.md`. Chốt vòng sửa R1: `reviews/RESOLUTIONS-R1.md` (X1 đến X26); vòng sửa R2: `reviews/RESOLUTIONS-R2.md` (Y1 đến Y18); vòng sửa R3: `reviews/RESOLUTIONS-R3.md` (Z1 đến Z10). Số liệu khảo sát: `research/R0-digest.md`. Spec chi tiết: `SPEC-*.md` cùng thư mục. Danh sách WP máy đọc: `WP-INDEX.md` + `wp.json` (sinh bởi `node scripts/wp-index.mjs`, không sửa tay). Cách chạy WP, máy, quy trình agent: `EXECUTION.md`. Mục ghi **[chờ chủ nhân]** viết theo đề xuất mặc định, tổng hợp ở mục 11.
 
 ## 1. Mục tiêu và tiêu chí xong
 
@@ -72,15 +72,17 @@ Preview và bản chính dùng chung app id / data dir (C13) nên **không đư�
 
 Mỗi phase: gói việc (WP) chia nửa Windows / macOS khi có UI; cổng nghiệm thu G<n> phải đạt mới qua phase. Ước lượng tính bằng số WP, không tính ngày. Phụ thuộc giữa phase theo **WP thật** (X8), không chờ trọn cổng trước khi không cần.
 
+Mọi bảng WP ở mọi spec dùng cùng cột chuẩn (Z4): `id | phase | máy | tên | file chạm | bước | test | xong khi (agent / cổng) | phụ thuộc | size`; `máy` ∈ `win`, `mac`, `any`; ô phụ thuộc chỉ chứa id WP. Cột "xong khi" tách 2 phần (Z2): **Agent** là lệnh agent code tự chạy và tự đóng WP được (unit, golden, typecheck, clippy, `cargo test -p`, `xcodebuild test`); **Cổng** là phần chạy ở cổng (E2E đầy đủ, app mở được, soak, QA tay). Agent được tự build debug / QA và chạy E2E nhóm của WP mình theo câu `agentBuild` **[chờ chủ nhân]** (mặc định đề xuất: cho phép riêng dự án này, trong giới hạn 90% CPU / RAM); không cho thì agent ghi lệnh vào báo cáo WP và dừng, phần đó chuyển sang cổng. Bản phát hành (Preview / stable, ký, notarize) và soak 8 giờ không do agent bật. Nền tảng xong phase trước được làm tiếp phase sau, lệch max 1 phase (câu `gateSplit` **[chờ chủ nhân]**).
+
 | Phase | Nội dung | Spec | Cổng |
 |---|---|---|---|
-| **P0 Spike + baseline** | 8 spike (mục 5, thêm S8 giữ session PTY); mỗi spike tự đủ (tự dựng khung tối thiểu nó cần, không chờ spike khác), chạy song song thật. Baseline Tauri 4.1.x theo kịch bản C15 + sampler RAM / CPU (bản rút gọn WP-09.8 / 09.9) dời vào P0. Mốc E2E 4.1 (WP-09.0) chạy ở P0 để làm mốc G1 | 03, 05, 06, 07, 09 | G0 |
-| **P1 Tách Rust khỏi Tauri** | Sửa vault (WP-01.V, X12) **trước mọi thay đổi chữ ký**; `host-core` + trait `HostUi`; Tauri shell thành 1 cài đặt của `HostUi`; `ui-api` khung + domain P3 đến P5; `core-prefs` + migrate localStorage; MCP `orrery` chạy trong Rust qua trait `WorkspaceHost`; `core-instance` cho 4.2.x; chế độ giữ session PTY (WP-01.17) | 01, 02, 10 | G1 |
+| **P0 Spike + baseline** | 8 spike (mục 5, thêm S8 giữ session PTY, WP-01.S8); mỗi spike có 1 WP chủ và 1 thư mục (mục 5), tự đủ (tự dựng khung tối thiểu nó cần, không chờ spike khác), chạy song song thật. Baseline Tauri 4.1.x theo kịch bản C15 + sampler RAM / CPU (WP-09.8a, WP-09.9) dời vào P0. Mốc E2E 4.1 (WP-09.0) chạy ở P0 để làm mốc G1 | 01, 03, 05, 06, 07, 09 | G0 |
+| **P1 Tách Rust khỏi Tauri** | Sửa vault (WP-01.V, X12) **trước mọi thay đổi chữ ký**; `host-core` + trait `HostUi`; Tauri shell thành 1 cài đặt của `HostUi`; `ui-api` khung + domain P3 đến P5; `core-prefs` + migrate localStorage; MCP `orrery` chạy trong Rust qua trait `WorkspaceHost`; `core-instance` cho 4.2.x; chế độ giữ session PTY (WP-01.17); cuối P1 khung `RoutedWorkspace` (WP-01.14a, để WP-02.0f đầu P2 dùng được; R3-17) | 01, 02, 10 | G1 |
 | **P2 Rust dùng chung cho UI** | `ui-base` (i18n Catalog, token theme, `secretMask`); `core-vm` (reducer, model dẫn xuất, workspace model, palette, diff, commit graph); pump monitor trong `host-core`; `term-core` phân tích stream; xuất i18n + token theme sang JSON; khung `ffi-swift` + `host-core::facade` tối thiểu làm **sớm đầu P2** (WP-02.0f: boot, frame stream rỗng, `web_boot`; Y6), `ffi-swift` frame thật (WP-02.16) cuối P2 | 02, 03, 04 | G2 |
-| **P3 Khung app native** | `apps/win`, `apps/mac`: cửa sổ (titlebar hệ thống), tray, menu, notification, badge, deep link, single instance, autostart, theme + font + motion, bộ widget nền, `WebHost`, web embed mode + bridge, router strangler, khung `RoutedWorkspace` (WP-01.14a, mọi action qua page), E2E bridge, đóng gói + updater, kênh Preview. **Bắt đầu khi có** G1 + WP-01.14a + WP-02.7 (pump + reducer) + WP-02.14 (i18n) + WP-02.15 (theme) + WP-04.1 / 04.2 / 04.6; **mac thêm WP-02.0f** (WP-06.0, 06.3 chỉ phụ thuộc WP này và API nó thật sự gọi, không chờ WP-02.16 / trọn G2; R2A-08); không chờ rail, diff, graph, search, usage, recap (chỉ cần trước G4 / G5 / G6 / G7) | 04, 05, 06, 07, 09, 10 | G3 |
+| **P3 Khung app native** | `apps/win`, `apps/mac`: cửa sổ (titlebar hệ thống), tray, menu, notification, badge, deep link, single instance, autostart, theme + font + motion, bộ widget nền, `WebHost`, web embed mode + bridge, router strangler, dùng khung `RoutedWorkspace` (WP-01.14a, mọi action qua page), E2E bridge, đóng gói + updater, kênh Preview. **Bắt đầu khi có** G1 + WP-01.14a + WP-02.7 (pump + reducer) + WP-02.14 (i18n) + WP-02.15 (`secret_mask`, `fold`) + WP-04.1 / 04.2 (theme runtime, một chủ) / 04.6; **mac thêm WP-02.0f** (WP-06.0, 06.3 chỉ phụ thuộc WP này và API nó thật sự gọi, không chờ WP-02.16 / trọn G2; R2A-08); không chờ rail, diff, graph, search, usage, recap (chỉ cần trước G4 / G5 / G6 / G7) | 04, 05, 06, 07, 09, 10 | G3 |
 | **P4.0 Dịch vụ nền trong Rust** | Làm đầu P4, xong trước khi bỏ `embed=app` ở P5. **Nguồn duy nhất: SPEC-01 mục 13** (25 dịch vụ D1 đến D25, ứng 1-1 SVC-001 đến 025 của 08a: `id` cờ, chủ module, nhóm A / B, WP-01.14 đến 01.16, test; Y1): notification, badge, tray waiting, toast queue, menu toast sync + push choice, Inbox, share mode che nội dung, CI toast, turn checkpoint, nhắc nghỉ 45 phút, nhắc báo lỗi, away, check update, resources, start remote không cần page, summary + push điện thoại (`derive::remote_summary`), `ws.*` điện thoại, `session.*` Telegram, 12 tool MCP workspace (`run_*` đọc Desk run), checklist run, chip workflow, bảng action, handler crash, deep link. SPEC-08a P4.0 chỉ là bảng parity trỏ `D<n>`. `qa-remote` (0 test khớp = FAIL) + `remote-host-real` + `mcp-tools-matrix` (25 tool) chạy ở **mọi cổng từ G3** (Y8, Y10) | 01, 02, 08a, 09 | (thuộc G4) |
 | **P4 Monitor + rail** | Monitor (board, card, compact), Live rail, header / footer, Inbox, toast, attention, sensitive. Workspace web chạy trong instance `embed=app` + `chrome=none`, luôn mount (Y3, Y4) | 08a | G4 |
-| **P5 Workspace + terminal** | Canvas split / stage / grid, tab, pane header, terminal (GPUI grid / SwiftTerm), find, click-menu bar, shell marks, launch picker, project switcher, layouts; `WorkspaceService` thành bên thực thi 38 action; nhóm B của P4.0 đổi `Route::Native`; instance fallback đổi từ `embed=app` sang `EmbedRoot` | 03, 08a | G5 (mốc thay bản chính, **[chờ chủ nhân]** G5 hay G7) |
+| **P5 Workspace + terminal** | Canvas split / stage / grid, tab, pane header, terminal (GPUI grid / SwiftTerm), find, click-menu bar, shell marks, launch picker, project switcher, layouts; `WorkspaceService` thành bên thực thi 38 action và nhóm B của P4.0 đổi `Route::Native` (WP-01.18; code `WorkspaceService` một chủ WP-01.14, thư mục `apps/core/crates/host-core/src/workspace/`, Z3); instance fallback đổi từ `embed=app` sang `EmbedRoot` | 03, 08a | G5 (mốc thay bản chính, **[chờ chủ nhân]** G5 hay G7) |
 | **P6 Files** | Explorer (5 view), quick open, code viewer / editor (gpui-component editor / kết quả C8, highlight `core-syntax`), markdown, JSON tree, outline, HTTP file | 08a | G6 |
 | **P7 Git** | Changes, commit, diff inline / split, conflict 3 chiều, log + graph, PR, worktree, checkpoints, local history, so ảnh | 08a | G7 |
 | **P8 Agent tools + palette** | Turn review, prompt picker / queue, attachments, notes, context meter, plan board, handoff / compact, palette Ctrl+K, prompts, chat, diff comments, secret guard, share mode | 08b | G8 |
@@ -106,9 +108,31 @@ Mỗi phase: gói việc (WP) chia nửa Windows / macOS khi có UI; cổng nghi
 
 Thêm: chốt cặp GPUI ghi vào `SPEC-05` (đề xuất gpui-kit 0.13.0 + `gpui-pre =0.3.16`, vá qua `[patch.crates-io]`, **[chờ chủ nhân]** vì đổi V1-1, X21); đo baseline bản Tauri 4.1.x theo đúng kịch bản C15 bằng sampler của P0; chạy mốc E2E 4.1 (131 file CDP, mỗi file 3 lần, ra pass / fail / flaky). Mỗi spike tự đủ: S2 / S6 tự dựng `ffi-swift` tối thiểu trong thư mục spike, S3 dùng bản build của S1 / S2 nếu có, không có thì tự dựng ô nhập tối thiểu.
 
-**G0**: cả 8 spike đạt hoặc có phương án thay thế chủ nhân duyệt; baseline Tauri và mốc E2E 4.1 đã ghi. Spike S1 hoặc S3 hỏng không có đường vá thì dừng, báo chủ nhân trước khi vào P1. S5 không đạt ngưỡng Ctrl+K thì ghi rõ hạn chế cho chủ nhân duyệt trước P3. S8 hỏng thì quay về phương án "app crash thì pane đóng, mở lại khôi phục bằng `--resume`" và báo chủ nhân.
+Mỗi spike một WP chủ, một thư mục, kết quả `REPORT.md` cùng thư mục (Z3, R3-10); chủ nhân ghi "duyệt" trong `REPORT.md`:
+
+| Spike | WP chủ | Máy | Thư mục |
+|---|---|---|---|
+| pin GPUI | WP-05.0 | win | `spikes/native/s0-pin/` |
+| S1 | WP-03.S1 | win | `spikes/native/s1-term-win/` |
+| S2 | WP-03.S2 | mac | `spikes/native/s2-term-mac/` |
+| S3 | WP-03.S3 | win + mac | `spikes/native/s3-ime/` |
+| S4 | WP-05.1 | win | `spikes/native/s4-tray-win/` |
+| S5 | WP-07.0 | win + mac | `spikes/native/s5-webview/` |
+| S6 | WP-06.S6 | mac | `spikes/native/s6-uniffi-mac/` |
+| S7 | WP-06.S7 | mac | `spikes/native/s7-editor-mac/` |
+| S8 | WP-01.S8 | win + mac | `spikes/native/s8-pty-keep/` |
+
+**G0**: cả 8 spike đạt hoặc có phương án thay thế chủ nhân duyệt (ghi trong từng `REPORT.md`, tổng hợp ở `docs/qa/native/gates/G0-<os>-<yyyymmdd>.md`); baseline Tauri và mốc E2E 4.1 đã ghi. Spike S1 hoặc S3 hỏng không có đường vá thì dừng, báo chủ nhân trước khi vào P1. S5 không đạt ngưỡng Ctrl+K thì ghi rõ hạn chế cho chủ nhân duyệt trước P3. S8 hỏng thì quay về phương án "app crash thì pane đóng, mở lại khôi phục bằng `--resume`" và báo chủ nhân.
 
 ## 6. Cổng nghiệm thu
+
+Chạy cổng (Z7, R3-11): một lệnh `node scripts/gate.mjs G<n> --os win|mac [--part fast|night|manual]` (WP thuộc SPEC-09) đọc `docs/qa/native/gates.json` (mỗi cổng: danh sách lệnh, ngưỡng, máy, ai chạy), chạy theo thứ tự, ghi `docs/qa/native/gates/G<n>-<os>-<yyyymmdd>.md` + `.json` (lệnh, exit code, số test, link CSV / ảnh diff), in OK / FAIL. Mẫu checklist QA tay ở `.planning/native-ui/qa/<nhóm>.md`, kết quả mỗi lần chạy ghi vào file cổng, không sửa mẫu (R3-20).
+
+| Phần | Gồm | Ai chạy | Máy |
+|---|---|---|---|
+| `--part fast` | L0, L1, L2, `parity-ids-check`, `e2e-coverage`, `index-check` | agent | máy của WP |
+| `--part night` | E2E đầy đủ, soak 8 giờ 2 lượt, ma trận instance trên VM, `remote-host-real` | chủ nhân bật; agent chạy được phần E2E nếu câu `agentBuild` cho phép **[chờ chủ nhân]** | Windows + Mac (câu `machines`) |
+| `--part manual` | QA tay theo checklist, duyệt ảnh native đầu tiên (theo lô mỗi cổng, câu `snapshotApprove` **[chờ chủ nhân]**) | chủ nhân ký trong file kết quả | máy thật |
 
 | Cổng | Điều kiện |
 |---|---|
@@ -180,7 +204,7 @@ Spec viết xong → review vòng 1 bằng 3 agent độc lập (kiến trúc v�
 
 ## 11. Chờ chủ nhân
 
-Spec đã viết theo đề xuất mặc định (đánh dấu **[chờ chủ nhân]**); chủ nhân đổi thì sửa theo. Danh sách đầy đủ **30 câu** đang ở trang duyệt vòng 3 `https://orrery.jinvu.vn/migrate-engine/r3/` (mảng `const Q` trong `.planning/site/public/migrate-engine/r3/index.html`); bảng dưới chép đúng thứ tự và `id` của trang, cột "Đề xuất" là lựa chọn mặc định của trang.
+Spec đã viết theo đề xuất mặc định (đánh dấu **[chờ chủ nhân]**); chủ nhân đổi thì sửa theo. Danh sách đầy đủ **34 câu** (30 câu sau R2 + 4 câu thêm sau R3, Z10) đang ở trang duyệt vòng 3 `https://orrery.jinvu.vn/migrate-engine/r3/` (mảng `const Q` trong `.planning/site/public/migrate-engine/r3/index.html`); bảng dưới chép đúng thứ tự và `id` của trang, cột "Đề xuất" là lựa chọn mặc định của trang.
 
 | # | `id` | Nhóm | Câu hỏi | Đề xuất mặc định | Spec chạm |
 |---|---|---|---|---|---|
@@ -214,8 +238,13 @@ Spec đã viết theo đề xuất mặc định (đánh dấu **[chờ chủ nh
 | 28 | `loginItem` | Thêm sau R2 | Bật "Khởi động cùng máy" ở Preview thì sao | Mục trỏ sang Preview, Settings ghi rõ; cài 5.0 thì trỏ lại bản chính | SPEC-10 mục 3.5, SPEC-06 |
 | 29 | `machines` | Thêm sau R2 | Máy cho các cổng test (Win + Mac chạy đêm, VM sạch, 1 điện thoại cắm máy) | Có đủ; thiếu phần nào thì phần đó thay bằng QA tay ở cổng | SPEC-09 |
 | 30 | `fixtures` | Thêm sau R2 | Fixture từ dữ liệu thật để ở đâu | Chỉ giữ trên máy, test đọc đường dẫn ngoài repo | SPEC-02 C6, SPEC-09, SPEC-10 |
+| 31 | `agentBuild` | Thêm sau R3 | Ở giai đoạn code, agent có được tự build và chạy E2E trên máy không | Cho phép riêng dự án này: agent tự `cargo build` / `xcodebuild` / chạy E2E nhóm của WP trong giới hạn 90% CPU / RAM, ghi vào config dự án; bản phát hành và soak 8 giờ vẫn chủ nhân bật | mục 4, 6; mọi spec (cột "xong khi"); `EXECUTION.md` |
+| 32 | `snapshotApprove` | Thêm sau R3 | Duyệt ảnh chuẩn (snapshot) màn native thế nào | Duyệt theo lô mỗi cổng: 1 trang gom mọi ảnh mới (Win + mac cạnh nhau), duyệt 1 lần | mục 6; SPEC-09; SPEC-04, 08a, 08b |
+| 33 | `buildCleanPhase` | Thêm sau R3 | BuildClean (dọn thư mục build) port ở phase nào | Dời lên P9 cùng Run, để G9 không chờ P11 | SPEC-08b P9, P11 |
+| 34 | `gateSplit` | Thêm sau R3 | Một nền tảng xong phase trước, nền tảng kia còn dở thì sao | Nền tảng xong trước được làm tiếp phase sau, lệch max 1 phase | mục 4, 6; SPEC-09; `EXECUTION.md` |
 
 ## Lịch sử sửa
 
 - R1, 09/12/2026: áp X1, X2, X3, X4, X5, X6 (nhắc), X7, X8, X9, X10 (nhắc), X11 (nhắc), X12, X13, X14, X15, X16, X19, X21 (ghi chú), X23, X26; R1A-01, R1A-03, R1A-06, R1A-07, R1A-08, R1A-09, R1A-13, R1A-21 (rủi ro), R1A-24; R1B-02, R1B-04, R1B-06, R1B-07; R1C S1, S2, T8. Thêm mục 11.
 - R2, 09/12/2026: áp Y1 (P4.0 trỏ SPEC-01 mục 13 là nguồn duy nhất, mục 2, 4), Y2 (`pty-session.json`, mục 2, 8), Y3 (`embed=app` suốt P4, `EmbedRoot` từ P5: mục 2, 3, 4, 6), Y4 (workspace web luôn mount, mục 3), Y6 (WP-02.0f đầu P2, điều kiện P3 mac), Y8 + Y10 (`qa-remote` 0 test = FAIL, `remote-host-real`, `mcp-tools-matrix` 25 tool từ G3), Y9 (soak 2 lượt QA / release ở G5, G12), Y14 + Y17 (G4 đến G11 cách kiểm mỗi dòng parity), Y15 (bộ nhanh / đầy đủ, mục 7); R2A-04, R2A-08, R2A-09 (khung `RoutedWorkspace` WP-01.14a ở P3), R2A-17 (định nghĩa RAM, host nhàn P0 / G1), R2A-24 (190 key, 22 theme + 4 alias), R2A-25 (`Orrery.exe`); R2B-04, R2B-08 (G3 chấm theo tập), R2B-13 (ma trận G3 không có 5.0), R2B-17. Mục 11 thay bằng 30 câu của trang r3.
+- R3, 09/12/2026: áp Z1 (S8 có WP-01.S8, mục 4, 5), Z2 + Z4 (mục 4: cột chuẩn bảng WP, tách "xong khi" Agent / Cổng, câu `agentBuild`, `gateSplit`), Z3 (mục 5 bảng spike: WP chủ, máy, thư mục; mục 4 P5 `WorkspaceService` WP-01.14 + 01.18; theme runtime WP-04.2), Z6 (WP-01.14a cuối P1), Z7 (mục 6: `scripts/gate.mjs`, `docs/qa/native/gates.json`, nơi lưu kết quả, ai chạy theo phần fast / night / manual, G0 lưu kết quả), Z10 (mục 11 thành 34 câu, thêm `agentBuild`, `snapshotApprove`, `buildCleanPhase`, `gateSplit`); đầu file trỏ `RESOLUTIONS-R3.md`, `WP-INDEX.md`, `EXECUTION.md`; R3-11, R3-17, R3-20.

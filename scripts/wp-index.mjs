@@ -155,20 +155,23 @@ function parseTables(file) {
     const L = lines[i]
     if (!L.startsWith('|')) continue
     const head = splitRow(L)
-    if (strip(head[0]) !== 'WP') continue
+    if (!/^(WP|id)$/i.test(strip(head[0]))) continue
     if (!/^\|\s*-/.test(lines[i + 1] || '')) continue
     const col = {}
     head.forEach((h, k) => {
       const t = strip(h)
-      if (/^Mục tiêu/.test(t)) col.goal = k
-      else if (/^File chạm/.test(t)) col.files = k
-      else if (/^Bước/.test(t)) col.steps = k
-      else if (/^Test/.test(t)) col.tests = k
-      else if (/^Xong khi/.test(t)) col.done = k
-      else if (/^Phụ thuộc/.test(t)) col.deps = k
-      else if (/^Cỡ/.test(t)) col.size = k
-      else if (/^Nửa/.test(t)) col.half = k
+      if (/^(Mục tiêu|tên)/i.test(t)) col.goal = k
+      else if (/^phase$/i.test(t)) col.phase = k
+      else if (/^máy$/i.test(t)) col.machine = k
+      else if (/^File chạm/i.test(t)) col.files = k
+      else if (/^Bước/i.test(t)) col.steps = k
+      else if (/^Test/i.test(t)) col.tests = k
+      else if (/^Xong khi/i.test(t)) col.done = k
+      else if (/^Phụ thuộc/i.test(t)) col.deps = k
+      else if (/^(Cỡ|size)/i.test(t)) col.size = k
+      else if (/^Nửa/i.test(t)) col.half = k
     })
+    if (col.goal == null && col.files == null) continue
     let j = i + 2
     for (; j < lines.length; j++) {
       if (!lines[j].trim()) {
@@ -201,13 +204,17 @@ function parseTables(file) {
       for (const id of ids) {
         const short = id.slice(3)
         const half = get(col.half)
+        const phaseCell = strip(get(col.phase)).replace(/\s.*$/, '')
+        const machineCell = strip(get(col.machine)).toLowerCase()
+        const machine = ['win', 'mac', 'any'].includes(machineCell) ? machineCell : /^(win\s*,\s*mac|mac\s*,\s*win)$/.test(machineCell) ? 'both' : null
         const wp = {
           id,
           spec,
-          phase: phaseFor(specNum, short),
+          phase: PHASES.includes(phaseCell) ? phaseCell : phaseFor(specNum, short),
+          machine,
           title: sanitize(strip(goal)).slice(0, 110),
           size: sizeOf(get(col.size)),
-          platform: platformFromHalf(half) || platformFor(specNum, short),
+          platform: platformFromHalf(half) || (machine === 'any' ? null : machine) || platformFor(specNum, short),
           depsText: get(col.deps),
           has: {
             files: present(get(col.files)),
@@ -459,6 +466,7 @@ const wps = [...byId.values()].map((w) => ({
   id: w.id,
   spec: w.spec,
   phase: w.phase,
+  machine: w.machine || null,
   title: w.title,
   size: w.size,
   platform: w.platform,
@@ -506,7 +514,7 @@ md.push('# WP-INDEX')
 md.push('')
 md.push('Sinh tự động bởi `scripts/wp-index.mjs`, không sửa tay. Nguồn: `SPEC-*.md` (bảng WP và mục WP-04.x). Dữ liệu máy đọc: `wp.json`.')
 md.push('')
-md.push('Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác suy từ bảng `PHASE_OVERRIDES` trong script (theo PLAN mục 4, không có cột phase trong spec). Nền tảng lấy từ cột "Nửa" nếu có, còn lại theo bảng `PLATFORM_OVERRIDES`.')
+md.push('Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác lấy từ cột `phase` của bảng WP, thiếu cột thì suy từ bảng `PHASE_OVERRIDES` trong script. Máy chạy lấy từ cột `máy` (`win`, `mac`, `any`). Nền tảng lấy từ cột "Nửa" hoặc cột `máy`, còn lại theo bảng `PLATFORM_OVERRIDES`.')
 md.push('')
 md.push(`Tổng: **${wps.length}** WP, **${errors.length}** lỗi.`)
 md.push('')
@@ -516,10 +524,10 @@ for (const p of groups) {
   if (!list.length) continue
   md.push(`## ${p || 'Không có phase'} (${list.length} WP${p ? ', cổng ' + gateOf(p) : ''})`)
   md.push('')
-  md.push('| id | spec | tên | cỡ | nền tảng | phụ thuộc | cổng | thiếu |')
-  md.push('|---|---|---|---|---|---|---|---|')
+  md.push('| id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |')
+  md.push('|---|---|---|---|---|---|---|---|---|')
   for (const w of list) {
-    md.push(`| ${w.id} | ${w.spec} | ${cell(w.title)} | ${w.size || '?'} | ${w.platform || '?'} | ${cell(w.deps.map((d) => d.slice(3)).join(', ') || '-')} | ${w.gate || '-'} | ${missingParts(w)} |`)
+    md.push(`| ${w.id} | ${w.spec} | ${cell(w.title)} | ${w.size || '?'} | ${w.machine || '?'} | ${w.platform || '?'} | ${cell(w.deps.map((d) => d.slice(3)).join(', ') || '-')} | ${w.gate || '-'} | ${missingParts(w)} |`)
   }
   md.push('')
 }
@@ -529,6 +537,7 @@ md.push(`- Mỗi phase: ${sizeLine(new Map([...count((w) => w.phase)].sort((a, b
 md.push(`- Mỗi spec: ${sizeLine(new Map([...count((w) => w.spec)].sort()))}`)
 md.push(`- Mỗi cỡ: ${sizeLine(count((w) => w.size))}`)
 md.push(`- Mỗi nền tảng: ${sizeLine(count((w) => w.platform))}`)
+md.push(`- Mỗi máy: ${sizeLine(count((w) => w.machine))}`)
 md.push('')
 md.push('## Đường găng')
 md.push('')

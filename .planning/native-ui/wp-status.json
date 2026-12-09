@@ -6,5 +6,7 @@
 "WP-06.S7": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","wait":"G0","why":"QA tay IME Telex/VNI của chủ nhân"},
 "WP-09.8a": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"Node sampler/soak/report xong; crate perf-probe chờ apps/core/Cargo.toml rảnh (WP-01.0 đang chạm); soak 1 giờ + chạy Windows chưa"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
-"WP-10.3": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"}
+"WP-10.3": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-02.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-EX.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"}
 }

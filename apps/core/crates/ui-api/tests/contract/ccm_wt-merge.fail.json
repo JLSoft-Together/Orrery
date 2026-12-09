@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "branch": "feature",
+      "mode": "weird"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "denied"
+  }
+}

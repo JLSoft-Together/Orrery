@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "id": "<hex>",
+      "paths": [
+        "a.txt",
+        "u.txt"
+      ]
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "branch": "feature",
+      "phase": "check"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "path": "<B>/wt",
+    "cleanup": [
+      "echo bye"
+    ]
+  }
+}

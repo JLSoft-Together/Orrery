@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "message": "second",
+      "amend": false,
+      "scan": true
+    }
+  ],
+  "output": {
+    "ok": true,
+    "hash": "<hex>",
+    "subject": "second"
+  }
+}

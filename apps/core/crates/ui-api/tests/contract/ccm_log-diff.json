@@ -1,0 +1,20 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "hash": "<hex>",
+      "path": "a.txt",
+      "opts": {
+        "context": 3
+      }
+    }
+  ],
+  "output": {
+    "ok": true,
+    "path": "a.txt",
+    "text": "diff --git a/a.txt b/a.txt\nindex 814f4a4..e4b407a 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,3 @@\n one\n two\n+local\n",
+    "binary": false,
+    "tooLarge": false,
+    "untracked": false
+  }
+}

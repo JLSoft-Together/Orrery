@@ -1,0 +1,19 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "branch": "feature"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "base": "main",
+    "branch": "feature",
+    "ahead": 1,
+    "behind": 0,
+    "files": 2,
+    "added": 2,
+    "removed": 0,
+    "merged": false
+  }
+}

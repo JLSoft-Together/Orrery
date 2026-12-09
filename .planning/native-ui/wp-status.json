@@ -16,6 +16,8 @@
 "WP-03.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"fixture tổng hợp, WP-03.8 thay bản ghi thật"},
 "WP-03.6": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"offset theo char, TS theo UTF-16 (khớp mọi case BMP)"},
 "WP-03.7": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"cổng G5 đo trên app; regex Rust không lookaround / backreference"},
+"WP-02.17a": {"s":"partial","m":"mac","model":"sonnet","at":"2026-12-09","why":"28/47; 19 kênh shell (files_ipc, preview_ipc, ccm:chat) chờ host-core nhận"},
+"WP-02.17b": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"register chưa gắn đường chạy thật; G7 chưa chạy"},
 "WP-09.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"chưa chạy exe thật (chưa có shell native); --cdp-embed và lib/fixtures.mjs thuộc WP khác"},
 "WP-04.6": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"lõi i18n xong (621aa80b); còn owners.json + test namespace có chủ; nối i18n-export --check và lint-ui-strings vào qa-fast"},
 "WP-10.13": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"lượt P1 xong (index updater 4.2); docs/env.md chờ WP-10.4/10.5; mở lại ở P3, G5, P12"},

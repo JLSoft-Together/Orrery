@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "op": "list",
+      "root": "<B>/main"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "stashes": []
+  }
+}

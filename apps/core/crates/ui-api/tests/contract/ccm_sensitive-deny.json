@@ -1,0 +1,1 @@
+{"args":[{"project":"<ROOT>","rule":".env*","tool":"Edit","scope":"project"}],"output":{"ok":true,"scope":"project","added":["Edit(**/.env*)"]}}

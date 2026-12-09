@@ -1,0 +1,26 @@
+{
+  "args": [
+    "<B>/main/a.txt"
+  ],
+  "output": {
+    "ok": true,
+    "root": "<B>/main",
+    "commits": {
+      "f84a916220c74f4fe687865c7968e2bc3143479a": {
+        "author": "Tester",
+        "time": 0,
+        "summary": "first"
+      },
+      "6b845b050624689d108b6ef2a7ec0760e38161d9": {
+        "author": "Tester",
+        "time": 0,
+        "summary": "second amended"
+      }
+    },
+    "lines": [
+      "<hex>",
+      "<hex>",
+      "<hex>"
+    ]
+  }
+}

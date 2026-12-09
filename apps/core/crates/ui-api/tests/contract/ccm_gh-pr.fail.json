@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "op": "find",
+      "root": "<B>/main",
+      "head": "feature"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "denied"
+  }
+}

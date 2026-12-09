@@ -1,0 +1,34 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "ref": "refs/heads/main"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "local": "main",
+    "remotes": [
+      "origin"
+    ],
+    "remote": "origin",
+    "branch": "main",
+    "upstream": true,
+    "hasUpstream": true,
+    "exists": true,
+    "commits": [
+      {
+        "hash": "<hex>",
+        "parents": [
+          "<hex>"
+        ],
+        "author": "Tester",
+        "email": "t@example.com",
+        "time": 0,
+        "refs": "HEAD -> main",
+        "subject": "third"
+      }
+    ],
+    "more": false
+  }
+}

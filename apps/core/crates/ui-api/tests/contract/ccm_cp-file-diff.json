@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "from": "<hex>",
+      "to": "<hex>",
+      "path": "a.txt"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "text": "diff --git a/a.txt b/a.txt\nindex e4b407a..682682a 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,3 +1,3 @@\n one\n two\n-local\n+changed for cp\n",
+    "tooLarge": false
+  }
+}

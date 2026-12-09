@@ -1,0 +1,1 @@
+{"args":[{"root":"<ROOT>/","parent":"<ROOT>/sub","name":"new.txt","kind":"file"}],"output":{"ok":true,"path":"<ROOT>/sub/new.txt"}}

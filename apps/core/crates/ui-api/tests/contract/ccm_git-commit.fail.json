@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "message": "x",
+      "amend": false,
+      "scan": false
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "nothing"
+  }
+}

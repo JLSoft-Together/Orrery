@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "path": "<B>/main/.orrery/worktree.json",
+    "existed": true
+  }
+}

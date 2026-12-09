@@ -22,7 +22,14 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 | `scripts/ts-gen.mjs` | `node scripts/ts-gen.mjs` chạy `cargo test -p ui-api --lib export_bindings` với `TS_RS_EXPORT_DIR=packages/shared/src/gen` + sinh `index.ts`; `--check` so với bản commit (qa-fast chạy khi đổi `ui-api/src/*.rs` hoặc `gen/`) |
 | `packages/shared/src/gen/` | type TS sinh (commit, Q7); `index.ts` export dưới namespace `gen` (`import { gen } from '@ccm/shared'`) để không đụng tên type tay |
 
+| `apps/core/crates/ui-api/src/wire.rs` | WP-02.17a: `ToArgs`, `obj_req!` (Req object từ arg0, field `s`/`f`/`v`, field vắng thì không gửi), `StrArg`, `PreviewFailure`, `PreviewOutcome<T>` (untagged Failed trước Done), `Inner` (giữ `core_desk::Caller` của handler cũ), `bind::<Req, Resp>` |
+| `apps/core/crates/ui-api/src/files/`, `apps/core/crates/ui-api/src/tools/` | WP-02.17a: 13 kênh files desk (`ipc_files`) + 15 kênh tools desk (`ipc_tools`) typed; `register` dựng Desk riêng chứa handler cũ rồi `bind` từng kênh; type Resp ở `resp.rs` (`Files*`, `Tools*`) |
+| `apps/core/crates/ui-api/tests/{contract_files,contract_tools}.rs`, `tests/pv/mod.rs` | so handler cũ / typed trên cây file thật + host giả `preview.*`, fixture `tests/contract/ccm_<kênh>.json` (ghi lại bằng `CONTRACT_WRITE=1`, đường dẫn thành `<ROOT>` / `<BASE>`) |
+
 ## Bất biến
+
+- 28 kênh files + tools (desk) typed theo kiểu bọc: Req typed, handler cũ vẫn là chủ logic, kết quả `Value` ép sang Resp. 19 kênh shell của domain files (`files_ipc` 8, `preview_ipc` 10) và `ccm:chat` (1) còn `legacy`: cần Tauri `AppHandle`, chờ chuyển vào `host-core`.
+- `obj_req!`: field vắng không gửi xuống handler cũ (http `body: null` khác vắng); giá trị sai kiểu thành vắng, handler cũ trả `denied` / `Null` như cũ.
 
 - ts-rs là dev-dependency, derive qua `#[cfg_attr(test, derive(ts_rs::TS), ts(export))]`: không tốn gì ở runtime. Type mới đi qua ranh giới UI thêm dòng này; `u64` / `i64` / `serde_json::Number` phải `ts(type = "number")` (ts-rs mặc định `bigint`); field `skip_serializing_if` thêm `ts(optional)`. Không sửa tay file trong `gen/`.
 - `cargo test -p ui-api` không có `TS_RS_EXPORT_DIR` ghi vào `ui-api/bindings/` (đã `.gitignore`), bỏ qua.
@@ -37,6 +44,10 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 - 9 kênh P4: request typed qua `FromArgs`, response typed; logic vẫn ở `core-desk` (service trả `Value`, `hostmap::typed` ép sang struct). `core_desk::bridge::{statusline_enable, hooks_set}` được mở `pub` cho việc này.
 - `DeskError::Host` (host từ chối / không có) thành `UiError{failed}` rồi `DeskError::Failed("failed")`: nội dung lỗi khác handler cũ (`no host for x`), vẫn là `Err`.
 - Contract P4 đặt `CLAUDE_CONFIG_DIR` 1 lần cho cả binary test + `serial()` mutex; không thêm test dùng env khác vào `contract_p4.rs` mà không qua mutex.
+
+## Git + worktree (WP-02.17b)
+
+Xem `ui-api-git.md`.
 
 ## Liên kết
 

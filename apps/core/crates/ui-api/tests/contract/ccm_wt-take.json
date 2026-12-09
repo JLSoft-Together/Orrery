@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "from": "feature",
+      "path": "f.txt"
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

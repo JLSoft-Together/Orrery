@@ -1,0 +1,1 @@
+{"args":[{"dir":"<ROOT>","query":{"q":"needle"},"replacement":"pin","files":[{"path":"sub/c.txt","lines":[{"line":1,"text":"needle here"}]}]}],"output":{"ok":true,"results":[{"path":"sub/c.txt","ok":true,"count":1}],"files":1,"count":1}}

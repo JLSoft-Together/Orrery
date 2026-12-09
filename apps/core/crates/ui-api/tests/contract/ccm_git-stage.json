@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "paths": [
+        "a.txt"
+      ]
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "kind": "bogus"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "unknown"
+  }
+}

@@ -1,0 +1,1 @@
+{"args":["<ROOT>"],"output":{"dir":"<ROOT>","groups":[{"source":"npm","file":"package.json","items":[{"name":"build","detail":"echo hi","run":"npm run build"}]},{"source":"make","file":"Makefile","items":[{"name":"hi","run":"make hi"}]}]}}

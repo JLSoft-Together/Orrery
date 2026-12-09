@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "ref": "refs/heads/main",
+      "remote": "origin",
+      "branch": "main",
+      "setUpstream": false,
+      "scan": true
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

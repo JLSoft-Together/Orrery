@@ -1,0 +1,11 @@
+{
+  "args": [
+    "<B>/main"
+  ],
+  "output": {
+    "ok": true,
+    "root": "<B>/main",
+    "on": false,
+    "list": []
+  }
+}

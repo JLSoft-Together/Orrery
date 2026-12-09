@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "path": "u.txt"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "stale"
+  }
+}

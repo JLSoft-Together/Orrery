@@ -1,0 +1,56 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "query": {
+        "branch": null,
+        "notRef": null,
+        "author": null,
+        "since": null,
+        "until": null,
+        "text": null,
+        "regex": false,
+        "matchCase": false,
+        "paths": [],
+        "skip": 0
+      }
+    }
+  ],
+  "output": {
+    "ok": true,
+    "commits": [
+      {
+        "hash": "<hex>",
+        "parents": [
+          "<hex>"
+        ],
+        "author": "Tester",
+        "email": "t@example.com",
+        "time": 0,
+        "refs": "feature",
+        "subject": "feature work"
+      },
+      {
+        "hash": "<hex>",
+        "parents": [
+          "<hex>"
+        ],
+        "author": "Tester",
+        "email": "t@example.com",
+        "time": 0,
+        "refs": "HEAD -> main",
+        "subject": "second amended"
+      },
+      {
+        "hash": "<hex>",
+        "parents": [],
+        "author": "Tester",
+        "email": "t@example.com",
+        "time": 0,
+        "refs": "origin/main",
+        "subject": "first"
+      }
+    ],
+    "more": false
+  }
+}

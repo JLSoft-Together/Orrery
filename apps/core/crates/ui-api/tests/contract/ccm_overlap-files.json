@@ -1,0 +1,17 @@
+{
+  "args": [
+    "<B>/wt"
+  ],
+  "output": {
+    "ok": true,
+    "root": "<B>/wt",
+    "common": "<B>/main/.git",
+    "branch": "feature",
+    "base": "main",
+    "files": [
+      "a.txt",
+      "f.txt"
+    ],
+    "truncated": false
+  }
+}

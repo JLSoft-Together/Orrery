@@ -1,0 +1,24 @@
+{
+  "args": [
+    {
+      "op": "remove",
+      "paths": [
+        "<B>/wt"
+      ],
+      "sessions": [],
+      "busy": []
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "nothing",
+    "skipped": [
+      {
+        "path": "<B>/wt",
+        "reasons": [
+          "unknown"
+        ]
+      }
+    ]
+  }
+}

@@ -4,9 +4,14 @@ pub mod bridge;
 pub mod claude_hooks;
 pub mod cmdhist;
 pub mod error;
+pub mod git;
+pub mod files;
 pub mod hostmap;
 pub mod legacy;
 pub mod registry;
+pub mod tools;
+pub mod wire;
+pub mod worktree;
 
 pub use args::FromArgs;
 pub use error::{ApiError, ErrorCode, UiError};

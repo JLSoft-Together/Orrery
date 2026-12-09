@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "branch": "main",
+      "phase": "run"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "main",
+    "detail": ""
+  }
+}

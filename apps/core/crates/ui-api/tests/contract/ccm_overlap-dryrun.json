@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "a": "main",
+      "b": "feature"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "clean": true,
+    "conflicts": []
+  }
+}

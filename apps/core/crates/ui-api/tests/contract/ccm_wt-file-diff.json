@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "a": "main",
+      "b": "feature",
+      "path": "f.txt"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "text": "diff --git a/f.txt b/f.txt\nnew file mode 100644\nindex 0000000..a7453f0\n--- /dev/null\n+++ b/f.txt\n@@ -0,0 +1 @@\n+feature\n",
+    "tooLarge": false
+  }
+}

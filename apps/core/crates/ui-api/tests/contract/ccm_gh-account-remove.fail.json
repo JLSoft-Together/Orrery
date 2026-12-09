@@ -1,0 +1,9 @@
+{
+  "args": [
+    "missing"
+  ],
+  "output": {
+    "ok": false,
+    "error": "not-found"
+  }
+}

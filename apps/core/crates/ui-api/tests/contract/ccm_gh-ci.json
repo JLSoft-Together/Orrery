@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "op": "list"
+    }
+  ],
+  "output": {
+    "watches": [],
+    "ok": true
+  }
+}

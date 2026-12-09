@@ -1,0 +1,47 @@
+{
+  "args": [
+    "<B>/main"
+  ],
+  "output": {
+    "ok": true,
+    "root": "<B>/main",
+    "head": {
+      "branch": "main",
+      "hash": "<hex>"
+    },
+    "local": [
+      {
+        "ref": "refs/heads/feature",
+        "name": "feature",
+        "hash": "<hex>",
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0,
+        "gone": false
+      },
+      {
+        "ref": "refs/heads/main",
+        "name": "main",
+        "hash": "<hex>",
+        "upstream": "origin/main",
+        "ahead": 1,
+        "behind": 0,
+        "gone": false
+      }
+    ],
+    "remotes": [
+      {
+        "name": "origin",
+        "refs": [
+          {
+            "ref": "refs/remotes/origin/main",
+            "name": "origin/main",
+            "hash": "<hex>"
+          }
+        ]
+      }
+    ],
+    "tags": [],
+    "me": "jinvu"
+  }
+}

@@ -46,7 +46,7 @@ fn page(app: &AppHandle, caller: Option<&Webview>) -> Option<Webview> {
 }
 
 pub fn read_local(app: &AppHandle, caller: Option<&Webview>) -> Value {
-    if let Some(local) = crate::prefs::local_snapshot(&app.state::<Shell>().prefs) {
+    if let Some(local) = crate::prefs::local_snapshot(&app.state::<Shell>().prefs, |js| page(app, caller).and_then(|w| eval_value(&w, js, READ_LOCAL))) {
         return local;
     }
     page(app, caller).and_then(|w| eval_value(&w, LOCAL_SNAPSHOT_JS, READ_LOCAL)).filter(Value::is_object).unwrap_or_else(|| json!({}))
@@ -336,6 +336,7 @@ pub fn call(app: &AppHandle, caller: Option<&Webview>, method: &str, p: &Value) 
     match method {
         "keychain.available" | "keychain.seal" | "keychain.unseal" => keychain(app, method, p),
         "backup.readLocal" => Ok(read_local(app, caller)),
+        "backup.restoreLocal" => Ok(crate::prefs::restore(app, p)),
         "backup.github" => Ok(desk_call(app, "desk:gh-list")),
         "buildClean.running" => Ok(json!(running_in(
             p.get("root").and_then(Value::as_str).unwrap_or(""),

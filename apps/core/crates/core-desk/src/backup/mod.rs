@@ -64,7 +64,21 @@ fn apply(svc: &BackupService, ctx: &Ctx, args: &[Value]) -> Result<Value, DeskEr
         return Ok(json!({"ok": false, "error": "cancelled"}));
     }
     let current = local(ctx);
-    Ok(svc.stage(token, &picked, &current, &github(ctx)))
+    let out = svc.stage(token, &picked, &current, &github(ctx));
+    Ok(restore_local(ctx, out))
+}
+
+fn restore_local(ctx: &Ctx, mut out: Value) -> Value {
+    if out["ok"] != Value::Bool(true) {
+        return out;
+    }
+    let req = json!({"sets": out["local"]});
+    let stored = ctx.host("backup.restoreLocal", req).is_ok_and(|v| v["ok"] == Value::Bool(true));
+    if stored {
+        out["local"] = json!({});
+        out["stored"] = Value::Bool(true);
+    }
+    out
 }
 
 pub fn register(desk: &mut Desk, env: &DeskEnv) {

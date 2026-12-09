@@ -69,6 +69,12 @@ const en = {
     conflictDismiss: 'Dismiss',
     card: 'RAM {ram}, CPU {cpu}',
     cardTitle: 'Memory and CPU of this session and the processes it started (MCP servers, shells, dev servers)',
+    prefsHeldTitle: 'A setting was not saved',
+    prefsHeldText: 'Too large for the settings file (max 4 MB per value, 32 MB in total): {keys}. It stays in this window only.',
+    prefsHeldOpen: 'Diagnostics',
+    prefsHeldRow: 'Settings file',
+    prefsHeldValue: '{n} key not saved: {keys} | {n} keys not saved: {keys}',
+    prefsHeldDetail: 'Max 4 MB per value, 32 MB in total. The log names the key, never the value.',
   },
 }
 
@@ -142,6 +148,12 @@ const vi: typeof en = {
     conflictDismiss: 'Ẩn',
     card: 'RAM {ram}, CPU {cpu}',
     cardTitle: 'Bộ nhớ và CPU của session này cùng các process nó khởi chạy (MCP server, shell, dev server)',
+    prefsHeldTitle: 'Có cài đặt chưa lưu được',
+    prefsHeldText: 'Quá lớn so với file cài đặt (max 4 MB mỗi giá trị, 32 MB tổng): {keys}. Giá trị chỉ còn trong cửa sổ này.',
+    prefsHeldOpen: 'Chẩn đoán',
+    prefsHeldRow: 'File cài đặt',
+    prefsHeldValue: '{n} key chưa lưu: {keys}',
+    prefsHeldDetail: 'Max 4 MB mỗi giá trị, 32 MB tổng. Log chỉ ghi tên key, không ghi giá trị.',
   },
 }
 

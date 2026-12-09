@@ -4,6 +4,7 @@ import { BREAK_MINUTES, breakAnchor, nextBreakAt } from '../../core/lib/breaks'
 import { now } from '../../core/lib/format'
 import { hasPhone, onPhone } from '@features/remote'
 import { hasTelegram, onTelegram } from '@features/telegram'
+import { watchPrefsHeld } from '@features/resources'
 import { useExtrasStore } from '../../core/stores/extras'
 import { useSettingsStore } from '../../core/stores/settings'
 import { useToastsStore } from '../../core/stores/toasts'
@@ -12,6 +13,7 @@ import { useUiStore } from '../../core/stores/ui'
 const BREAK_ID = 'break'
 const PHONE_ID = 'phone-fail'
 const TELEGRAM_ID = 'telegram-fail'
+const PREFS_ID = 'prefs-held'
 
 // Break reminder and failed phone sends reach the shared stack from here, so App.vue only mounts the host.
 export function useAppToasts(): void {
@@ -56,6 +58,27 @@ export function useAppToasts(): void {
     (due) => (due ? showBreak(due.minutes) : toasts.remove(BREAK_ID)),
     { immediate: true },
   )
+
+  const offPrefs = watchPrefsHeld((keys) => {
+    toasts.push({
+      id: PREFS_ID,
+      kind: 'warning',
+      title: t('resources.prefsHeldTitle'),
+      text: t('resources.prefsHeldText', { keys: keys.join(', ') }),
+      timeoutMs: 0,
+      attrs: { 'data-prefs-held': '' },
+      actions: [
+        {
+          label: t('resources.prefsHeldOpen'),
+          run: () => {
+            toasts.dismiss(PREFS_ID, 'close')
+            ui.diagnosticsOpen = true
+          },
+        },
+      ],
+    })
+  })
+  onBeforeUnmount(offPrefs)
 
   if (hasTelegram) {
     const offTelegram = onTelegram((e) => {

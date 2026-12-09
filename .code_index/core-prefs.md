@@ -33,8 +33,15 @@ Một nguồn thật cho prefs web: `<data dir>/prefs.json`. localStorage của 
 - Subscriber được gọi sau khi nhả khoá.
 - Không log giá trị, chỉ tên key bị từ chối.
 
-## Chưa làm (xem report WP-02.5)
+## Khôi phục backup và key bị từ chối (WP-02.5 phần cuối)
 
-- Toast / Diagnostics khi từ chối giá trị > 4 MB (mới log `[shell] prefs rejected <key>`).
-- Khôi phục backup qua `Prefs::import` mode `Replace` ở Rust (R1A-20): luồng hiện tại vẫn qua page, prefs nhận qua shim và flush trong `Shell::shutdown` trước relaunch.
+- Khôi phục: `core-desk/src/backup/mod.rs::restore_local` gọi host `backup.restoreLocal {sets, removes}`; vỏ `apps/shell/src/prefs.rs::restore` ghi `Prefs::apply` (Set + Remove) rồi `flush` đồng bộ, phát `ccm:prefs-changed`. `removes` = `format::stale_local`: key đang có, thuộc section đã chọn, không có trong backup, giá trị <= 2 MB (backup không chở được key lớn hơn nên không xoá). Không dùng `ImportMode::Replace` toàn store vì sẽ tombstone mọi key của section không chọn.
+- Host trả `{ok:false}` (prefs chỉ đọc, flush lỗi, dev không có vỏ) thì kết quả giữ `local` cũ và page ghi localStorage như 4.1; có lưu thì kết quả `{local:{}, stored:true}` và `BackupSettings.vue` bỏ `writeLocal`.
+- Key bị từ chối vì `TooBig` / `TooMany` / `TotalTooBig`: vỏ giữ `HELD` (xoá khi key được ghi lại thành công) và `NOTICED` (toast 1 lần mỗi tiến trình); reply `ccm:prefs-apply` / `ccm:prefs-import` thêm `held`, `notice`. Shim đặt `window.__ccmPrefsHeld` + event `ccm-prefs-held`; web `features/resources/lib/prefsHeld.ts::watchPrefsHeld`, toast ở `app/composables/useAppToasts.ts`, dòng Chẩn đoán `prefs` ở `useDiagnosticsReport.ts`.
+- `backup.readLocal` (`prefs::local_snapshot`) ghép giá trị của key trong `HELD` đọc từ localStorage của page; `format.rs` vẫn bỏ giá trị > 2 MB (`MAX_LOCAL_CHARS`, có từ v74).
+- Mã hoá ngược: `core-prefs/tests/roundtrip.rs` ghi golden `tests/fixtures/roundtrip/{prefs.json,expected.json}` (`CORE_PREFS_GOLDEN=write` để sinh lại); vitest `apps/web/src/app/prefsRoundTrip.test.ts` đọc bằng `startTheme`, `legacyRows` / `readLegacy`, `readReminder`, `readMru`. `PrefKey` thật trong code sản phẩm chưa có (P2 thêm thì thêm vào test này).
+
+## Chưa làm
+
+- E2E CDP "khôi phục backup rồi relaunch đủ key" (cần build app debug).
 - `file::upgrade` chưa gọi `migrate_v1_to_v2` (chưa có schema 2, P12); version lớn hơn thì chỉ đọc.

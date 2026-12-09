@@ -18,4 +18,4 @@ export type BackupPreview =
   | BackupFailure
 
 /** `local` = the `ccm.*` localStorage entries of the chosen sections; the page writes them, then asks for the restart. */
-export type BackupApplyResult = { ok: true; local: Record<string, string>; github: string[] } | BackupFailure
+export type BackupApplyResult = { ok: true; local: Record<string, string>; github: string[]; stored?: true } | BackupFailure

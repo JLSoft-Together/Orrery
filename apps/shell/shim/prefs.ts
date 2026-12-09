@@ -13,9 +13,29 @@ const REVS_KEY = 'ccm-shell.prefsRevs'
 const APPLY = 'ccm:prefs-apply'
 const IMPORT = 'ccm:prefs-import'
 const CHANGED = 'ccm:prefs-changed'
+const HELD = '__ccmPrefsHeld'
+const HELD_EVENT = 'ccm-prefs-held'
 
 const isPref = (k: unknown): k is string => typeof k === 'string' && k.startsWith(PREFIX)
 const own = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k)
+
+type HeldBox = { held: string[]; notice: string[] }
+
+const prefKeys = (v: unknown): string[] => (Array.isArray(v) ? v.filter(isPref) : [])
+
+function reportHeld(ack: unknown): void {
+  const a = ack && typeof ack === 'object' ? (ack as { held?: unknown; notice?: unknown }) : null
+  if (!a || !Array.isArray(a.held)) return
+  const w = window as unknown as Record<string, HeldBox | undefined>
+  const box = w[HELD] ?? { held: [], notice: [] }
+  const held = prefKeys(a.held)
+  const notice = prefKeys(a.notice)
+  if (!notice.length && held.join('\n') === box.held.join('\n')) return
+  w[HELD] = { held, notice: [...box.notice, ...notice] }
+  try {
+    window.dispatchEvent(new Event(HELD_EVENT))
+  } catch {}
+}
 
 export function installPrefs(): void {
   const boot = typeof __ccmShell === 'object' ? __ccmShell.prefs : undefined
@@ -54,6 +74,7 @@ export function installPrefs(): void {
   }
 
   const settle = (ack: unknown, sent: Revs): void => {
+    reportHeld(ack)
     const got = ack && typeof ack === 'object' ? (ack as { revs?: Revs }).revs : undefined
     if (!got) return
     for (const [k, rev] of Object.entries(got)) {

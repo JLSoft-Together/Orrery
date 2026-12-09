@@ -51,6 +51,19 @@ describe('BackupSettings', () => {
     expect(w.get('[data-backup-reminder]').text()).toContain('octo')
   })
 
+  it('leaves localStorage alone when the desktop already stored the import', async () => {
+    bridge.pick.mockResolvedValue(PREVIEW)
+    bridge.apply.mockResolvedValue({ ok: true, local: {}, github: [], stored: true })
+    localStorage.setItem('ccm.theme', 'dark')
+    w = mount(BackupSettings, { global: { plugins: [i18n] } })
+    await w.get('[data-backup-import]').trigger('click')
+    await flushPromises()
+    await w.get('[data-backup-apply]').trigger('click')
+    await flushPromises()
+    expect(localStorage.getItem('ccm.theme')).toBe('dark')
+    expect(bridge.relaunch).toHaveBeenCalled()
+  })
+
   it('shows the export result and errors, ignores cancel', async () => {
     bridge.export.mockResolvedValueOnce({ ok: false, error: 'cancelled' }).mockResolvedValueOnce({ ok: true, file: 'C:/x/orrery-backup.json', sections: [] })
     bridge.pick.mockResolvedValue({ ok: false, error: 'invalid' })

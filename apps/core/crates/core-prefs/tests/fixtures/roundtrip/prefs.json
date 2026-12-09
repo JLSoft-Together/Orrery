@@ -1,0 +1,21 @@
+{
+  "format": "orrery-prefs",
+  "version": 1,
+  "rev": 1,
+  "updatedAt": "2025-12-06T05:46:40.000Z",
+  "values": {
+    "ccm.backup.tokenReminder": "[\"octo\",\"mona\"]",
+    "ccm.prompts": "[{\"name\":\" Review \",\"text\":\"Kiểm tra lại code, ghi chú 日本語 ✓ 🚀\",\"scope\":\"global\"},{\"name\":\"Ship\",\"text\":\"Run the tests\\nthen push\",\"scope\":\"/Users/a/proj\"}]",
+    "ccm.prompts.coreMigrated": "1",
+    "ccm.theme": "galaxy",
+    "ccm.workspace.projectMru": "[{\"dir\":\"/Users/a/proj\",\"at\":1764999000000},{\"dir\":\"C:\\\\work\\\\Ứng dụng\",\"at\":1764998000000}]"
+  },
+  "revs": {
+    "ccm.backup.tokenReminder": 1,
+    "ccm.prompts": 1,
+    "ccm.prompts.coreMigrated": 1,
+    "ccm.theme": 1,
+    "ccm.workspace.projectMru": 1
+  },
+  "tombstones": {}
+}

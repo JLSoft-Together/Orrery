@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_sort",
+  "fn": "sortSessions",
+  "case": "puts-pinned-first-and-ended-last",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:13",
+  "sourceHash": "sha256:6d4c6492b442ed52ee7ba1f212488a06642275a915d827037be9deab39f60b53",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "a",
+        "lastActivityAt": "2026-10-08T10:00:00.000Z",
+        "status": "working",
+        "title": "a"
+      },
+      {
+        "id": "b",
+        "lastActivityAt": "2026-10-08T09:50:00.000Z",
+        "status": "working",
+        "title": "b"
+      },
+      {
+        "id": "c",
+        "status": "stale",
+        "title": "c"
+      }
+    ],
+    "activity",
+    [
+      "b",
+      "c"
+    ]
+  ],
+  "output": [
+    {
+      "id": "b",
+      "lastActivityAt": "2026-10-08T09:50:00.000Z",
+      "status": "working",
+      "title": "b"
+    },
+    {
+      "id": "a",
+      "lastActivityAt": "2026-10-08T10:00:00.000Z",
+      "status": "working",
+      "title": "a"
+    },
+    {
+      "id": "c",
+      "status": "stale",
+      "title": "c"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

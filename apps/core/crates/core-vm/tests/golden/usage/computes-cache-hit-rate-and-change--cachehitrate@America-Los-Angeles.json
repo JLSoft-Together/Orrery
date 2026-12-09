@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "usage",
+  "fn": "cacheHitRate",
+  "case": "computes-cache-hit-rate-and-change--cachehitrate",
+  "source": "apps/web/src/features/usage/stores/usage.test.ts:46",
+  "sourceHash": "sha256:49d87e46145226f473a9d3e4a9e7bf0a298b85f4e9e37a77f0e3fc4632002b55",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cacheRead": 900,
+          "cacheWrite": 90,
+          "input": 10
+        }
+      ],
+      "output": 0.9
+    },
+    {
+      "input": [
+        {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

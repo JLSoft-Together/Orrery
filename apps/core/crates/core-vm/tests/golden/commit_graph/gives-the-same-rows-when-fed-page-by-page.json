@@ -1,0 +1,1601 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "extendGraph",
+  "case": "gives-the-same-rows-when-fed-page-by-page",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:55",
+  "sourceHash": "sha256:df338c7057b170918bcf4a304693ffb802c0b6efd0f638f8eaf3acf9e297eb8d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "colors": [],
+          "lanes": [],
+          "next": 0
+        },
+        [
+          {
+            "hash": "M",
+            "parents": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "hash": "A",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "X",
+            "parents": [
+              "B"
+            ]
+          },
+          {
+            "hash": "B",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "D",
+            "parents": [
+              "E"
+            ]
+          },
+          {
+            "hash": "E",
+            "parents": []
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 0,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 2,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "bottom",
+                "to": 2
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 2,
+            "width": 3
+          },
+          {
+            "color": 1,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 1,
+            "width": 3
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 1
+          }
+        ],
+        "state": {
+          "colors": [],
+          "lanes": [],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [],
+          "lanes": [],
+          "next": 0
+        },
+        [
+          {
+            "hash": "M",
+            "parents": [
+              "A",
+              "B"
+            ]
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 0,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          }
+        ],
+        "state": {
+          "colors": [
+            0,
+            1
+          ],
+          "lanes": [
+            "A",
+            "B"
+          ],
+          "next": 2
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [
+            0,
+            1
+          ],
+          "lanes": [
+            "A",
+            "B"
+          ],
+          "next": 2
+        },
+        [
+          {
+            "hash": "A",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "X",
+            "parents": [
+              "B"
+            ]
+          },
+          {
+            "hash": "B",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "D",
+            "parents": [
+              "E"
+            ]
+          },
+          {
+            "hash": "E",
+            "parents": []
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 2,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "bottom",
+                "to": 2
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 2,
+            "width": 3
+          },
+          {
+            "color": 1,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 1,
+            "width": 3
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 1
+          }
+        ],
+        "state": {
+          "colors": [],
+          "lanes": [],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [],
+          "lanes": [],
+          "next": 0
+        },
+        [
+          {
+            "hash": "M",
+            "parents": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "hash": "A",
+            "parents": [
+              "D"
+            ]
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 0,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          }
+        ],
+        "state": {
+          "colors": [
+            0,
+            1
+          ],
+          "lanes": [
+            "D",
+            "B"
+          ],
+          "next": 2
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [
+            0,
+            1
+          ],
+          "lanes": [
+            "D",
+            "B"
+          ],
+          "next": 2
+        },
+        [
+          {
+            "hash": "X",
+            "parents": [
+              "B"
+            ]
+          },
+          {
+            "hash": "B",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "D",
+            "parents": [
+              "E"
+            ]
+          },
+          {
+            "hash": "E",
+            "parents": []
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 2,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "bottom",
+                "to": 2
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 2,
+            "width": 3
+          },
+          {
+            "color": 1,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 1,
+            "width": 3
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 1
+          }
+        ],
+        "state": {
+          "colors": [],
+          "lanes": [],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [],
+          "lanes": [],
+          "next": 0
+        },
+        [
+          {
+            "hash": "M",
+            "parents": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "hash": "A",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "X",
+            "parents": [
+              "B"
+            ]
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 0,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 2,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "bottom",
+                "to": 2
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 2,
+            "width": 3
+          }
+        ],
+        "state": {
+          "colors": [
+            0,
+            1,
+            2
+          ],
+          "lanes": [
+            "D",
+            "B",
+            "B"
+          ],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [
+            0,
+            1,
+            2
+          ],
+          "lanes": [
+            "D",
+            "B",
+            "B"
+          ],
+          "next": 3
+        },
+        [
+          {
+            "hash": "B",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "D",
+            "parents": [
+              "E"
+            ]
+          },
+          {
+            "hash": "E",
+            "parents": []
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 1,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 1,
+            "width": 3
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 1
+          }
+        ],
+        "state": {
+          "colors": [],
+          "lanes": [],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [],
+          "lanes": [],
+          "next": 0
+        },
+        [
+          {
+            "hash": "M",
+            "parents": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "hash": "A",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "X",
+            "parents": [
+              "B"
+            ]
+          },
+          {
+            "hash": "B",
+            "parents": [
+              "D"
+            ]
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 0,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 2,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "bottom",
+                "to": 2
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 2,
+            "width": 3
+          },
+          {
+            "color": 1,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 1,
+            "width": 3
+          }
+        ],
+        "state": {
+          "colors": [
+            0,
+            1
+          ],
+          "lanes": [
+            "D",
+            "D"
+          ],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [
+            0,
+            1
+          ],
+          "lanes": [
+            "D",
+            "D"
+          ],
+          "next": 3
+        },
+        [
+          {
+            "hash": "D",
+            "parents": [
+              "E"
+            ]
+          },
+          {
+            "hash": "E",
+            "parents": []
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 1
+          }
+        ],
+        "state": {
+          "colors": [],
+          "lanes": [],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [],
+          "lanes": [],
+          "next": 0
+        },
+        [
+          {
+            "hash": "M",
+            "parents": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "hash": "A",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "X",
+            "parents": [
+              "B"
+            ]
+          },
+          {
+            "hash": "B",
+            "parents": [
+              "D"
+            ]
+          },
+          {
+            "hash": "D",
+            "parents": [
+              "E"
+            ]
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 0,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          },
+          {
+            "color": 2,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "bottom",
+                "to": 2
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              }
+            ],
+            "lane": 2,
+            "width": 3
+          },
+          {
+            "color": 1,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 2,
+                "from": 2,
+                "half": "top",
+                "to": 1
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "bottom",
+                "to": 1
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 1,
+            "width": 3
+          },
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 1,
+                "from": 1,
+                "half": "top",
+                "to": 0
+              },
+              {
+                "color": 0,
+                "from": 0,
+                "half": "bottom",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 2
+          }
+        ],
+        "state": {
+          "colors": [
+            0
+          ],
+          "lanes": [
+            "E"
+          ],
+          "next": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "colors": [
+            0
+          ],
+          "lanes": [
+            "E"
+          ],
+          "next": 3
+        },
+        [
+          {
+            "hash": "E",
+            "parents": []
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "color": 0,
+            "edges": [
+              {
+                "color": 0,
+                "from": 0,
+                "half": "top",
+                "to": 0
+              }
+            ],
+            "lane": 0,
+            "width": 1
+          }
+        ],
+        "state": {
+          "colors": [],
+          "lanes": [],
+          "next": 3
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "rows[0].color",
+    "rows[0].edges[0].color",
+    "rows[0].edges[0].from",
+    "rows[0].edges[0].half",
+    "rows[0].edges[0].to",
+    "rows[0].edges[1].color",
+    "rows[0].edges[1].from",
+    "rows[0].edges[1].half",
+    "rows[0].edges[1].to",
+    "rows[0].edges[2].color",
+    "rows[0].edges[2].from",
+    "rows[0].edges[2].half",
+    "rows[0].edges[2].to",
+    "rows[0].edges[3].color",
+    "rows[0].edges[3].from",
+    "rows[0].edges[3].half",
+    "rows[0].edges[3].to",
+    "rows[0].edges[4].color",
+    "rows[0].edges[4].from",
+    "rows[0].edges[4].half",
+    "rows[0].edges[4].to",
+    "rows[0].lane",
+    "rows[0].width",
+    "rows[1].color",
+    "rows[1].edges[0].color",
+    "rows[1].edges[0].from",
+    "rows[1].edges[0].half",
+    "rows[1].edges[0].to",
+    "rows[1].edges[1].color",
+    "rows[1].edges[1].from",
+    "rows[1].edges[1].half",
+    "rows[1].edges[1].to",
+    "rows[1].edges[2].color",
+    "rows[1].edges[2].from",
+    "rows[1].edges[2].half",
+    "rows[1].edges[2].to",
+    "rows[1].edges[3].color",
+    "rows[1].edges[3].from",
+    "rows[1].edges[3].half",
+    "rows[1].edges[3].to",
+    "rows[1].edges[4].color",
+    "rows[1].edges[4].from",
+    "rows[1].edges[4].half",
+    "rows[1].edges[4].to",
+    "rows[1].lane",
+    "rows[1].width",
+    "rows[2].color",
+    "rows[2].edges[0].color",
+    "rows[2].edges[0].from",
+    "rows[2].edges[0].half",
+    "rows[2].edges[0].to",
+    "rows[2].edges[1].color",
+    "rows[2].edges[1].from",
+    "rows[2].edges[1].half",
+    "rows[2].edges[1].to",
+    "rows[2].edges[2].color",
+    "rows[2].edges[2].from",
+    "rows[2].edges[2].half",
+    "rows[2].edges[2].to",
+    "rows[2].edges[3].color",
+    "rows[2].edges[3].from",
+    "rows[2].edges[3].half",
+    "rows[2].edges[3].to",
+    "rows[2].edges[4].color",
+    "rows[2].edges[4].from",
+    "rows[2].edges[4].half",
+    "rows[2].edges[4].to",
+    "rows[2].lane",
+    "rows[2].width",
+    "rows[3].color",
+    "rows[3].edges[0].color",
+    "rows[3].edges[0].from",
+    "rows[3].edges[0].half",
+    "rows[3].edges[0].to",
+    "rows[3].edges[1].color",
+    "rows[3].edges[1].from",
+    "rows[3].edges[1].half",
+    "rows[3].edges[1].to",
+    "rows[3].edges[2].color",
+    "rows[3].edges[2].from",
+    "rows[3].edges[2].half",
+    "rows[3].edges[2].to",
+    "rows[3].edges[3].color",
+    "rows[3].edges[3].from",
+    "rows[3].edges[3].half",
+    "rows[3].edges[3].to",
+    "rows[3].edges[4].color",
+    "rows[3].edges[4].from",
+    "rows[3].edges[4].half",
+    "rows[3].edges[4].to",
+    "rows[3].lane",
+    "rows[3].width",
+    "rows[4].color",
+    "rows[4].edges[0].color",
+    "rows[4].edges[0].from",
+    "rows[4].edges[0].half",
+    "rows[4].edges[0].to",
+    "rows[4].edges[1].color",
+    "rows[4].edges[1].from",
+    "rows[4].edges[1].half",
+    "rows[4].edges[1].to",
+    "rows[4].edges[2].color",
+    "rows[4].edges[2].from",
+    "rows[4].edges[2].half",
+    "rows[4].edges[2].to",
+    "rows[4].lane",
+    "rows[4].width",
+    "rows[5].color",
+    "rows[5].edges[0].color",
+    "rows[5].edges[0].from",
+    "rows[5].edges[0].half",
+    "rows[5].edges[0].to",
+    "rows[5].lane",
+    "rows[5].width",
+    "state.colors",
+    "state.lanes",
+    "state.next"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

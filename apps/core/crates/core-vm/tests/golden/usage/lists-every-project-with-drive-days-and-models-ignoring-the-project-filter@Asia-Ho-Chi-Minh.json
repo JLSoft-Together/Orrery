@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "usage",
+  "fn": "driveOf",
+  "case": "lists-every-project-with-drive-days-and-models-ignoring-the-project-filter",
+  "source": "apps/web/src/features/usage/stores/usage.test.ts:290",
+  "sourceHash": "sha256:aeb2501d0c49ec42d287daab4e0b775667643337489f6dc102df2352423ec82e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "d:\\x"
+      ],
+      "output": "D:"
+    },
+    {
+      "input": [
+        "\\\\srv\\share"
+      ],
+      "output": "\\\\"
+    },
+    {
+      "input": [
+        "/home/x"
+      ],
+      "output": "/"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "clampLane",
+  "case": "handwritten-clamp-lane-boundary",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/commitGraph.ts:31",
+  "sourceHash": "sha256:4ec517b8aecda9c7602249d1c536beabbf69b64ba7688a9c8dc2d84680168d14",
+  "env": { "tz": "Asia/Ho_Chi_Minh", "now": "2026-12-09T10:00:00.000Z", "locale": "vi" },
+  "steps": [
+    { "input": [0], "output": 0 },
+    { "input": [29], "output": 29 },
+    { "input": [30], "output": 29 },
+    { "input": [31], "output": 29 }
+  ],
+  "asserted": ["$"],
+  "compare": { "float": 1e-9, "unordered": [], "known_diff": [] }
+}

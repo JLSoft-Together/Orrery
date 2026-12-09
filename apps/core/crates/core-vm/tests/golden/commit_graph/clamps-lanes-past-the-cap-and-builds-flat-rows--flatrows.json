@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "flatRows",
+  "case": "clamps-lanes-past-the-cap-and-builds-flat-rows--flatrows",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:66",
+  "sourceHash": "sha256:37afb61a8f2a9355d0096cfd40aa8bc26d56817b20642d0b83288a16c2807fb5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    2
+  ],
+  "output": [
+    {
+      "color": 0,
+      "edges": [],
+      "lane": 0,
+      "width": 1
+    },
+    {
+      "color": 0,
+      "edges": [],
+      "lane": 0,
+      "width": 1
+    }
+  ],
+  "asserted": [
+    "[0].color",
+    "[0].edges",
+    "[0].lane",
+    "[0].width",
+    "[1].color",
+    "[1].edges",
+    "[1].lane",
+    "[1].width"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

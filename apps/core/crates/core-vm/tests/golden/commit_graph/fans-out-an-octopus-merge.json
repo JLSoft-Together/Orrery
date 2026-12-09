@@ -1,0 +1,91 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "extendGraph",
+  "case": "fans-out-an-octopus-merge",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:41",
+  "sourceHash": "sha256:dfa8fbb9d376d1eba556f5dd5840f67f683bf0b3c73fe9372c6500aded965584",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "colors": [],
+      "lanes": [],
+      "next": 0
+    },
+    [
+      {
+        "hash": "O",
+        "parents": [
+          "A",
+          "B",
+          "C"
+        ]
+      }
+    ]
+  ],
+  "output": {
+    "rows": [
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 0,
+            "half": "bottom",
+            "to": 1
+          },
+          {
+            "color": 2,
+            "from": 0,
+            "half": "bottom",
+            "to": 2
+          }
+        ],
+        "lane": 0,
+        "width": 3
+      }
+    ],
+    "state": {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "lanes": [
+        "A",
+        "B",
+        "C"
+      ],
+      "next": 3
+    }
+  },
+  "asserted": [
+    "rows[0].edges[0].color",
+    "rows[0].edges[0].from",
+    "rows[0].edges[0].half",
+    "rows[0].edges[0].to",
+    "rows[0].edges[1].color",
+    "rows[0].edges[1].from",
+    "rows[0].edges[1].half",
+    "rows[0].edges[1].to",
+    "rows[0].edges[2].color",
+    "rows[0].edges[2].from",
+    "rows[0].edges[2].half",
+    "rows[0].edges[2].to"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

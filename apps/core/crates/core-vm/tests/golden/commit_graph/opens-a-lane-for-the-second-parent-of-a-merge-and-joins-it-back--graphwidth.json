@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "graphWidth",
+  "case": "opens-a-lane-for-the-second-parent-of-a-merge-and-joins-it-back--graphwidth",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:19",
+  "sourceHash": "sha256:6cf6819fbcdd5bfcf2b189291b25f39d4df6379a920030368169a6ff57e23d50",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 0,
+            "half": "bottom",
+            "to": 1
+          }
+        ],
+        "lane": 0,
+        "width": 2
+      },
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 1
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "bottom",
+            "to": 1
+          }
+        ],
+        "lane": 0,
+        "width": 2
+      },
+      {
+        "color": 1,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 1
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "bottom",
+            "to": 1
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          }
+        ],
+        "lane": 1,
+        "width": 2
+      },
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 0
+          }
+        ],
+        "lane": 0,
+        "width": 2
+      }
+    ]
+  ],
+  "output": 2,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

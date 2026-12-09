@@ -73,12 +73,14 @@ pub fn nsis_args() -> [&'static str; 3] {
 }
 
 pub fn update_name_ok(name: &str, windows: bool) -> bool {
+    if !name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_')) {
+        return false;
+    }
     let lower = name.to_ascii_lowercase();
-    let (prefix, suffix) = if windows { ("orrery-setup-", ".exe") } else { ("orrery-", ".dmg") };
-    lower.len() > prefix.len() + suffix.len()
-        && lower.starts_with(prefix)
-        && lower.ends_with(suffix)
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'))
+    let (prefix, native, suffix) = if windows { ("orrery-setup-", "orrery_setup_", ".exe") } else { ("orrery-", "orrery_", ".dmg") };
+    let sized = |p: &str| lower.len() > p.len() + suffix.len() && lower.starts_with(p) && lower.ends_with(suffix);
+    let native_ok = sized(native) && lower.as_bytes()[native.len()].is_ascii_digit();
+    sized(prefix) || native_ok
 }
 
 pub fn accept_update_file(raw: &str, data_dir: &Path, windows: bool) -> Option<PathBuf> {
@@ -345,6 +347,18 @@ mod tests {
         assert!(!update_name_ok("Orrery-Setup-2.5.0.exe", false));
         assert!(!update_name_ok("Orrery-evil name.dmg", false));
         assert!(!update_name_ok("evil.dmg", false));
+        assert!(update_name_ok("Orrery_Setup_5.0.0.exe", true));
+        assert!(update_name_ok("Orrery_5.0.0_arm64.dmg", false));
+        assert!(update_name_ok("Orrery_5.0.0_x64.dmg", false));
+        assert!(!update_name_ok("Orrery_Setup_5.0.0.exe", false));
+        assert!(!update_name_ok("Orrery_5.0.0_arm64.dmg", true));
+        assert!(!update_name_ok("Orrery_Preview_Setup_5.0.0.exe", true));
+        assert!(!update_name_ok("Orrery_Preview_5.0.0_arm64.dmg", false));
+        assert!(!update_name_ok("Orrery_Setup_.exe", true));
+        assert!(!update_name_ok("Orrery_Setup_x.exe", true));
+        assert!(!update_name_ok("Orrery_5.0.0 evil_arm64.dmg", false));
+        assert!(!update_name_ok("Orrery_.dmg", false));
+        assert!(!update_name_ok("Orrery_../x.dmg", false));
     }
 
     #[test]

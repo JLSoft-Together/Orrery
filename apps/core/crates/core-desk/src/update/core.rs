@@ -15,6 +15,36 @@ pub const SETTINGS_FILE: &str = "update.json";
 pub const PENDING_FILE: &str = "pending.json";
 pub const EVENT: &str = "ccm:update-event";
 
+#[cfg(target_os = "macos")]
+fn read_macos_major() -> Option<u32> {
+    let name = std::ffi::CString::new("kern.osproductversion").ok()?;
+    let mut buf = [0u8; 64];
+    let mut len = buf.len();
+    let rc = unsafe { libc::sysctlbyname(name.as_ptr(), buf.as_mut_ptr().cast(), &mut len, std::ptr::null_mut(), 0) };
+    if rc != 0 {
+        return None;
+    }
+    parse_major(std::str::from_utf8(&buf[..len]).ok()?)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn read_macos_major() -> Option<u32> {
+    None
+}
+
+pub fn parse_major(raw: &str) -> Option<u32> {
+    raw.trim_matches(|c: char| c == '\0' || c.is_whitespace()).split('.').next()?.parse().ok()
+}
+
+pub fn macos_major() -> Option<u32> {
+    static V: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+    *V.get_or_init(read_macos_major)
+}
+
+pub fn blocked_by_min_os(asset_kind: &str, min_macos: Option<u32>, host_major: Option<u32>) -> bool {
+    asset_kind == "mac" && min_macos.is_some_and(|need| host_major.is_none_or(|have| have < need))
+}
+
 #[derive(Debug, Clone)]
 pub struct Cfg {
     pub current: String,
@@ -254,11 +284,14 @@ impl Core {
             self.set(Patch { phase: Some("none"), release: Some(None), ..Default::default() });
             return;
         };
-        let asset = pick_asset(&rel.assets, &rel.version, &self.cfg.asset_kind, &self.cfg.arch);
+        let blocked = blocked_by_min_os(&self.cfg.asset_kind, rel.min_macos, macos_major());
+        let asset = pick_asset(&rel.assets, &rel.version, &self.cfg.asset_kind, &self.cfg.arch).filter(|_| !blocked);
         *self.asset.lock().unwrap() = asset.clone();
         let release = Release { version: rel.version.clone(), name: rel.name.clone(), date: rel.date.clone(), notes: rel.notes.clone(), url: rel.url.clone(), asset: asset.as_ref().map(|a| (a.name.clone(), a.size)) };
         let error = if !self.cfg.can_download {
             None
+        } else if blocked {
+            Some("min-os")
         } else if asset.is_none() {
             Some("no-asset")
         } else if asset.as_ref().is_some_and(|a| a.sha256.is_none()) {

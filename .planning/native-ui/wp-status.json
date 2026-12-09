@@ -2,7 +2,7 @@
 "WP-03.S2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","wait":"G0"},
 "WP-06.S6": {"s":"done","m":"mac","model":"opus","at":"2026-12-09","wait":"G0"},
 "WP-09.17": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-07.0": {"win":{"s":"todo"},"mac":{"s":"doing","model":"sonnet","at":"2026-12-09"}},
+"WP-07.0": {"win":{"s":"todo"},"mac":{"s":"review","model":"sonnet","at":"2026-12-09","why":"chờ lần chạy nền S5.8/S5.10, ảnh cần quyền Screen Recording, S5.9 cần 2 màn, IME QA tay"}},
 "WP-06.S7": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","wait":"G0","why":"QA tay IME Telex/VNI của chủ nhân"},
 "WP-09.8a": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"Node sampler/soak/report xong; crate perf-probe chờ apps/core/Cargo.toml rảnh (WP-01.0 đang chạm); soak 1 giờ + chạy Windows chưa"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},

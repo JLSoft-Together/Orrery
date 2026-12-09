@@ -1,6 +1,6 @@
 # .code_index
 
-Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `path::Symbol`), rồi 1-2 file module (mỗi file tối đa 8 KB). Không đọc `archive/` khi làm task (lịch sử, đường dẫn có thể đã chết).
+Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `path::Symbol`; native UI: `lookup-native.md`), rồi 1-2 file module (mỗi file tối đa 8 KB). Không đọc `archive/` khi làm task (lịch sử, đường dẫn có thể đã chết).
 
 - Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md`.
 - Tính năng: `features.md` (1 dòng mỗi tính năng). Thay đổi gần đây: `_meta.md`.

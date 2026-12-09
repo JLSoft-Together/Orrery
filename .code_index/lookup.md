@@ -10,7 +10,7 @@
 | Message WS client -> server / event server -> client | `packages/shared/src/types.ts::ClientMessage` / `::MonitorEvent`, `apps/core/crates/core-serve/src/dispatch.rs` |
 | Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), vỏ `apps/shell/src/mcp.rs::start` |
 | Deep link, cửa sổ chính, thu nhỏ | `apps/shell/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
-| Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/shell/src/config.rs::ShellConfig`, `docs/env.md` |
+| Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
 | Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/shell/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
 | Cập nhật app, đóng gói | `apps/shell/src/update_host.rs`, `scripts/dist-tauri.mjs`, `apps/shell/tauri.conf.json` |
 
@@ -18,7 +18,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Spawn pane terminal | `apps/shell/src/pty.rs`, `apps/shell/src/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
+| Spawn pane terminal | `apps/shell/src/pty.rs`, `apps/core/crates/host-core/src/agent_env/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
 | Viewer / owner input, claim | `apps/core/crates/core-pty/src/hub/viewers.rs` |
 | Lệnh shell xong / lỗi (OSC 633) | `apps/core/crates/core-pty/src/marks.rs::OscScanner`, `apps/web/src/features/shellDone/useShellDone.ts` |
 | Tổng quan pane Ctrl+Tab (cards, lọc, chọn) | `apps/web/src/features/workspace/composables/usePaneOverview.ts`, `lib/paneOverview.ts`, `components/PaneOverview.vue` |
@@ -43,7 +43,7 @@
 | Pick phần tử preview | `apps/web/src/core/lib/preview.ts`, `features/agent-tools/lib/elementCrop.ts` |
 | Gửi đoạn code đang chọn cho agent | `features/files/lib/sendSelection.ts`, `components/CodeEditor.vue` |
 | Rail lọc session, menu Nhóm | `features/next/components/rail/LiveRail.vue`, `features/next/lib/railLive.ts` |
-| Empty state (Inbox, Board, Changes) | `apps/web/src/core/components/EmptyState.vue` |
+| Empty state | `apps/web/src/core/components/EmptyState.vue` |
 | Kết nối WS, event, Settings | `apps/web/src/app/stores/connection.ts::useConnectionStore`, `core/stores/settings.ts`, `features/settings/components/index.ts` |
 | Theme, token màu / shape | `apps/web/src/core/lib/themes.ts::startTheme`, `apps/web/src/style.css`, `apps/web/src/themes.css` |
 | Chuỗi i18n | `apps/web/src/i18n/en.ts`, `apps/web/src/i18n/vi.ts` (hoặc `i18n/` của feature) |
@@ -92,4 +92,4 @@
 | Thêm / chạy E2E | `apps/shell/e2e/cdp.cjs` (hạ tầng), `apps/shell/e2e/run.cjs` (chạy hết) |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |
 | Nguồn dữ liệu, ngoại lệ đã duyệt | `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/core-principle.md` |
-- native: trait vỏ + fake, layer-rules, gate.mjs -> host-core.md; ui-api Registry, Legacy -> ui-api.md
+Native UI: `lookup-native.md`.

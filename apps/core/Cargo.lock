@@ -2652,6 +2652,7 @@ dependencies = [
  "memchr",
  "serde_json",
  "term-proto",
+ "ui-base",
 ]
 
 [[package]]

@@ -1,0 +1,4 @@
+{
+  "args": ["/work/app", {"cmd": "git status", "code": 0, "ms": 12, "at": 1}],
+  "output": true
+}

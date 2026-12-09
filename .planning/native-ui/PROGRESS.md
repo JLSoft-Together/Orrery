@@ -78,3 +78,4 @@
 - WP-10.3 ĐẠT sonnet: updater prerelease, min-macos (sysctl, fail-closed), asset 5.x exact, feed-* + kiểm host từng redirect; core-desk update 31 + shell update 12 xanh; review sonnet 2 MED đã sửa. 3 fail có sẵn preview::wt_sweep.
 - WP-EX.1 ĐẠT sonnet: scripts/wp-next.mjs (12 test), chọn WP sẵn sàng theo máy, parse file chạm từ SPEC. WP-01.V đánh done (41545980).
 - WP-01.1 (CP) chờ WP-02.1 xong (cùng Cargo.lock); lưu ý 01.1 dời vault.rs phải dời kèm secret_store.rs (9c061bda).
+- WP-02.1 ĐẠT sonnet: crate ui-api, 37 test, registry 404 kênh (2 typed cmdhist, 402 legacy). Spec sai: SPEC-02 A4 ApiError vs SPEC-00 UiError (theo SPEC-00, alias); cmdhist-remove + glue register thuộc WP-02.3. WP-01.1 giao opus.

@@ -7,9 +7,10 @@
 "WP-09.8a": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"Node sampler/soak/report xong; crate perf-probe chờ apps/core/Cargo.toml rảnh (WP-01.0 đang chạm); soak 1 giờ + chạy Windows chưa"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-10.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.1": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-02.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-EX.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.6": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-01.V": {"s":"done","m":"mac","model":"opus","commit":"41545980","at":"2026-12-09"},
-"WP-03.S3": {"win":{"s":"todo"},"mac":{"s":"doing","model":"sonnet","at":"2026-12-09"}}
+"WP-03.S3": {"win":{"s":"todo"},"mac":{"s":"doing","model":"sonnet","at":"2026-12-09"}},
+"WP-01.1": {"s":"doing","m":"mac","model":"opus","at":"2026-12-09"}
 }

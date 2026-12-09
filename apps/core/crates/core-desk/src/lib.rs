@@ -244,7 +244,11 @@ impl Desk {
     {
         self.handlers.insert(channel, Box::new(handler));
         match self.modules.iter_mut().find(|(m, _)| m == module) {
-            Some((_, list)) => list.push(channel.to_string()),
+            Some((_, list)) => {
+                if !list.iter().any(|c| c == channel) {
+                    list.push(channel.to_string());
+                }
+            }
             None => self.modules.push((module.to_string(), vec![channel.to_string()])),
         }
     }

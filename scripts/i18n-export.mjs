@@ -20,6 +20,20 @@ export function flatten(tree, prefix = '', out = {}) {
   return out
 }
 
+export function unflatten(flat) {
+  const root = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const parts = key.split('.')
+    let node = root
+    for (const part of parts.slice(0, -1)) {
+      if (typeof node[part] !== 'object') node[part] = {}
+      node = node[part]
+    }
+    node[parts[parts.length - 1]] = value
+  }
+  return root
+}
+
 export function sortedJson(obj) {
   const sorted = {}
   for (const k of Object.keys(obj).sort()) sorted[k] = obj[k]
@@ -34,7 +48,11 @@ export function goldenEntries(locale, flat, translate) {
   const out = []
   for (const key of Object.keys(flat).sort()) {
     const msg = flat[key]
-    if (!/[{|]/.test(msg)) continue
+    if (!/[{|]/.test(msg)) {
+      const o = translate(locale, key, {}, null)
+      if (o !== msg) out.push({ l: locale, k: key, a: {}, p: null, o })
+      continue
+    }
     const names = placeholderNames(msg)
     const plural = msg.includes('|')
     for (const p of plural ? PLURALS : [null]) {
@@ -50,7 +68,7 @@ async function main() {
   const load = async (f) => (await tsImport(path.join(WEB_I18N, f), import.meta.url)).default
   const messages = { en: await load('en.ts'), vi: await load('vi.ts') }
   const flats = { en: flatten(messages.en), vi: flatten(messages.vi) }
-  const i18n = createI18n({ legacy: false, locale: 'en', messages, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false })
+  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: unflatten(flats.en), vi: unflatten(flats.vi) }, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false })
   const translate = (locale, key, args, p) => i18n.global.t(key, args, p === null ? { locale } : { locale, plural: p })
   const files = new Map()
   for (const l of ['en', 'vi']) files.set(path.join(I18N_DIR, `${l}.json`), sortedJson(flats[l]))

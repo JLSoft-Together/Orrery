@@ -123,3 +123,7 @@
 - 10/12: Giao song song phần còn lại WP review: WP-04.6 owners.json (sonnet), WP-02.5 d/e/restore Replace (opus), WP-09.8a crate perf-probe (sonnet, được thêm member Cargo.toml).
 - 10/12: WP-09.8a crate perf-probe ĐẠT phần agent (sonnet): lib + bin, CSV 18 cột khớp core.mjs, 8 test, clippy sạch; main thêm perf-probe vào SPEC-00 cây thư mục + bảng 3.1. Còn soak 1 giờ 2 OS, nhánh Windows chưa biên dịch.
 - 10/12: WP-04.6 DONE (sonnet): ui-base/i18n/owners.json 198 namespace -> WP (main kiểm: mọi WP id có trong wp.json), test i18n_owners 4. SPEC SAI nhẹ SPEC-04 4.4 dòng 7: owners.json viết tay, không do exporter sinh.
+- 10/12: Commit + push 5 commit (77c038ca..74f3fea5): SPEC fix, G2 contrast, perf-probe, WP-04.6 owners.
+- 10/12: WP-02.5 phần còn lại (opus): restore backup qua prefs Rust, toast + Diagnostics key quá cỡ, round-trip golden. Main bỏ phần xoá key khi restore (giữ hành vi 4.1, chờ chủ nhân Q1), sinh lại i18n. Q2: MAX_LOCAL_CHARS 2 MB vs spec "> 4 MB vẫn trong backup". Fail có sẵn: core-desk wt_sweep 3 (path tạm mac), shell pty_tests.
+- 10/12: WP-02.14 DONE (sonnet): ui-base i18n host.rs (host_t, try_t_for hậu tố mac/win), golden sinh từ cây unflatten (sửa 28 case khoá có dấu chấm). Main sửa clippy manual_clamp custom.rs:87 bằng allow (clamp khác max/min với NaN). ui-base xanh, clippy sạch.
+- 10/12: Auto mode chặn commit WP-02.5 + 02.14, để chủ nhân commit.

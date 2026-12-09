@@ -82,6 +82,7 @@ fn mid_hue(a: f64, b: f64) -> f64 {
     wrap_hue(a + d / 2.0)
 }
 
+#[allow(clippy::manual_clamp)]
 pub fn auto_glow_colors(accent_hex: &str) -> (String, String) {
     let acc = hex_to_oklch(accent_hex);
     let c = acc.c.max(0.06).min(0.14);

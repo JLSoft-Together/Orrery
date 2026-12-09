@@ -29,7 +29,7 @@ pub fn t(key: &str, args: &Args) -> String {
         Ok(s) => s,
         Err(e) => {
             let mut missing = MISSING.lock().unwrap_or_else(|p| p.into_inner());
-            if !missing.iter().any(|k| *k == e.0) {
+            if !missing.contains(&e.0) {
                 missing.push(e.0.clone());
             }
             e.0

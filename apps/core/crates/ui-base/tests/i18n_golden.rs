@@ -44,3 +44,30 @@ fn i18n_every_plural_key_is_in_golden_for_0_1_2_5() {
         }
     }
 }
+
+#[test]
+fn i18n_plain_keys_render_source_unless_golden_overrides() {
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let golden: Vec<Value> =
+        serde_json::from_str(&std::fs::read_to_string(format!("{dir}/tests/golden/i18n-plural.json")).unwrap()).unwrap();
+    let catalog = Catalog::load();
+    let none = Args::new();
+    let mut bad = Vec::new();
+    let mut checked = 0;
+    for locale in [Locale::En, Locale::Vi] {
+        let raw: serde_json::Map<String, Value> =
+            serde_json::from_str(&std::fs::read_to_string(format!("{dir}/i18n/{}.json", locale.as_str())).unwrap()).unwrap();
+        for (key, v) in &raw {
+            let src = v.as_str().unwrap();
+            if src.contains(['{', '|']) || golden.iter().any(|g| g["l"] == locale.as_str() && g["k"] == key.as_str()) {
+                continue;
+            }
+            checked += 1;
+            if catalog.try_t(locale, key, &none).unwrap() != src {
+                bad.push(format!("{} {key}", locale.as_str()));
+            }
+        }
+    }
+    assert!(checked > 10000);
+    assert!(bad.is_empty(), "{bad:?}");
+}

@@ -7,7 +7,7 @@
 "WP-09.8a": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-10","why":"Node sampler/soak/report + crate perf-probe (8 test) xong; còn soak 1 giờ Win + mac (chủ nhân), nhánh Windows chưa biên dịch, host-core chưa gắn CountingAlloc"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-10.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.5": {"s":"review","m":"mac","model":"opus","at":"2026-12-09","why":"lõi + shell + shim + E2E xanh (2865ab51); còn (d) toast/Diagnostics khi giá trị > 4 MB, (e) vitest mã hoá ngược, khôi phục backup qua Replace ở Rust (R1A-20)"},
+"WP-02.5": {"s":"review","m":"mac","model":"opus","at":"2026-12-10","why":"d/e/f xong: restore qua prefs Rust (không xoá key, giữ 4.1), toast + Diagnostics key bị giữ, round-trip golden; chờ chủ nhân Q1 xoá key khi restore, Q2 MAX_LOCAL_CHARS 2 MB; E2E relaunch cần build"},
 "WP-02.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-03.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-09.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"mask_str riêng chờ secretMask của ui-base"},
@@ -36,5 +36,6 @@
 "WP-01.1": {"s":"review","m":"mac","model":"opus","at":"2026-12-09","why":"24 file đã dời; vault/secret_store/legacy chờ WP-01.7 (remote::keys); cfg(windows) chưa biên dịch thử"},
 "WP-EX.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-04.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"}
+"WP-02.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-02.14": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-10","why":"host_t / try_t_for hậu tố nền tảng; golden i18n sửa khoá có dấu chấm; khoá host.* để WP-04.7"}
 }

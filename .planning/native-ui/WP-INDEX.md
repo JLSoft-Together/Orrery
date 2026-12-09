@@ -4,7 +4,7 @@ Sinh tự động bởi `scripts/wp-index.mjs`, không sửa tay. Nguồn: `SPEC
 
 Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác lấy từ cột `phase` của bảng WP, thiếu cột thì suy từ bảng `PHASE_OVERRIDES` trong script. Máy chạy lấy từ cột `máy` (`win`, `mac`, `any`). Nền tảng lấy từ cột "Nửa" hoặc cột `máy`, còn lại theo bảng `PLATFORM_OVERRIDES`.
 
-Tổng: **269** WP, **1** lỗi.
+Tổng: **269** WP, **0** lỗi.
 
 ## P0 (12 WP, cổng G0)
 
@@ -364,8 +364,4 @@ Trọng số S=1, M=2, L=4 (thiếu cỡ tính 2). Tính trên đồ thị phụ
 
 ## Lỗi cần sửa
 
-Tổng 1: tham chiếu không tồn tại 1.
-
-| id | spec | loại | chi tiết |
-|---|---|---|---|
-| WP-01.S8 | SPEC-01 | tham chiếu không tồn tại | SPEC-01-host-core.md:720 nhắc WP-01.S8, không có định nghĩa |
+Tổng 0: không có.

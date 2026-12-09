@@ -71,3 +71,4 @@
 - 09/12: keychain gộp 1 item (9c061bda) + ký mac cert tự ký (539cab6e), secret GitHub MAC_SIGN_P12_* đã đặt. Lượt 2 P0: WP-07.0@mac, WP-06.S7 đang chạy; WP-09.8a chờ slot.
 - WP-03.S2 ĐẠT sonnet (phần agent), bench đủ; đề xuất C ABI + CG + feed trực tiếp IO thread; SPEC SAI SPEC-06 2.5 / SPEC-03 4.2 (gom display link vượt 16 ms), chờ duyệt G0.
 - WP-06.S6 ĐẠT opus, cargo 9 pass, xcodebuild 11 pass, 6/7 kịch bản; huỷ async cần CancelToken (UniFFI 0.33 không drop future); SPEC SAI SPEC-06 2.4, 2.6; chờ duyệt G0. Trace 11 MB không commit.
+- WP-09.8a PARTIAL sonnet: apps/e2e-native/perf (sampler, soak, report), test 15/15, chạy thử 2 phút trên 4.1.x mac host idle 109 MB. Còn: crate perf-probe (sau WP-01.0), soak 1 giờ baseline Win + mac, sampler Windows chạy thật.

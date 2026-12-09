@@ -65,3 +65,4 @@
 - 09/12: Chủ nhân trả lời 34 câu r3 (`reviews/ANSWERS-R3.md`), áp xong (`ANSWERS-applied-A/B/C.md`). Ngoại lệ #10 toast reply vào `docs/core-principle.md` + CLAUDE.md; `.jin/config.json` `build.agentBuild=true`. Pipeline cũ v110-modules đã finish. `wp-index`: 0 lỗi (P4.0 6, P4 19, P9 11 WP).
 - Còn chờ: C10/C22 mâu thuẫn (crash không giữ terminal / buộc thoát giữ), đã hỏi Telegram kèm nút. Rủi ro: mac ký ad-hoc có thể bị chặn notification (`UNErrorDomain error 1`) nên ô reply mac phải đo ở WP-06.9 trước. Đề xuất chưa chốt: updater mac kiểm thêm Ed25519, feed `latest.json` `darwin-*`.
 - 09/12: Chốt C10/C22: bỏ giữ session PTY (`reviews/C10-C22-applied.md`), bỏ S8 + WP-01.S8, WP-01.17 thu gọn. Không còn câu chờ. 269 WP, 0 lỗi. Pipeline `native-ui` init (27 pha). Bước kế: P0 theo EXECUTION mục 9.
+- [x] 2026-12-09 16:12 Handoff mới: `.planning/HANDOFF-2026-12-09-1612.md` (HANDOFF cũ chuyển `.planning/archive/`).

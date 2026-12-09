@@ -115,7 +115,7 @@
   --ccm-line-strong: rgb(0 0 0 / 0.18);
   --ccm-ink: #1d1d1f;
   --ccm-ink-muted: #5c5c61;
-  --ccm-ink-faint: #6c6c70;
+  --ccm-ink-faint: #69696d;
   --ccm-ink-disabled: rgb(0 0 0 / 0.26);
   --ccm-accent: #0071e3;
   --ccm-accent-ink: #0066cc;
@@ -154,7 +154,7 @@
   --ccm-stagger: 28ms;
 
   /* Light status inks use Apple's high-contrast variants (text must clear 4.5:1). */
-  --ccm-working: #c93400;
+  --ccm-working: #c53300;
   --ccm-waiting: #8f5f00;
   --ccm-idle: #636366;
   --ccm-done: #1f7a35;

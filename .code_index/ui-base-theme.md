@@ -13,7 +13,7 @@ Crate lá `apps/core/crates/ui-base` (serde, serde_json), không IO, không thre
 | `start_theme`, `toggle_target`, `variant_for`, bảng 18 id web | `theme/start.rs` |
 
 - Golden sinh từ code TS (tsx) vào `tests/golden/{mau,custom,random,themes}.json`, lệch cho phép ±1 kênh hex.
-- `tests/golden/contrast_known.json`: danh sách ô contrast trượt của theme cũ + mono light (dữ liệu CSS nguồn). Test so bằng, sửa token ở nguồn thì chạy `CONTRAST_WRITE=1 cargo test -p ui-base theme` để ghi lại.
+- Contrast: `theme_contrast_report_24_sets_pass` đòi 0 ô trượt trên 24 tập; sửa token ở CSS nguồn (themes.css, palettes.css, style.css), `well-dim` khai báo trong block theme thì exporter dùng giá trị đó thay vì mix 62%.
 - Custom: nền mist cùng scheme + 15 var; `side` / `surface` = material, `raised` / `control` = material-pop; `bg-image` dựng lại từ bg-a/b/c.
 - Random: nền mist + `mau_vars`; `syn-*` dẫn xuất từ ansi vì well sáng.
 - Dẫn xuất (`derive_tokens`): `*-soft` (alpha 0.12 / 0.14), `selection`, `line-accent`, `hover`, `fill*`, `ink-disabled`, `well-line`, `well-selection`.

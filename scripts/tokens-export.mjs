@@ -63,7 +63,10 @@ export function legacyScheme(rules, id, dark, missing) {
     const name = `--ccm-${key}`
     if (!merged.has(name) && defaults.has(name)) merged.set(name, defaults.get(name))
   }
-  for (const [key, expr] of Object.entries(LEGACY_OVERRIDES)) merged.set(`--ccm-${key}`, expr)
+  for (const [key, expr] of Object.entries(LEGACY_OVERRIDES)) {
+    if (key === 'well-dim' && vars.has('--ccm-well-dim')) continue
+    merged.set(`--ccm-${key}`, expr)
+  }
   const lookup = makeResolver(merged)
   const label = `${id}.${dark ? 'dark' : 'light'}`
   const out = readScheme(lookup, missing, label)

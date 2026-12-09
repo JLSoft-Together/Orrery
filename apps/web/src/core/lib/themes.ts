@@ -38,7 +38,7 @@ export const THEMES: readonly ThemeMeta[] = [
   { id: 'dark', mode: 'dark', name: 'Apple', legacy: true, pair: 'light', descKey: 'themeV96.desc.apple', agents: ['#d97757', '#a49cf0', '#4cc2b8'], swatch: ['#1e1e1e', '#262628', '#0a6cdf', '#0b0b0c'] },
   { id: 'xcode-dark', mode: 'dark', name: 'Xcode', legacy: true, pair: 'xcode-light', swatch: ['#18181c', '#232328', '#0a6cdf', '#1f1f24'] },
   { id: 'github-dark', mode: 'dark', name: 'GitHub', legacy: true, pair: 'github-light', swatch: ['#010409', '#0d1117', '#1f6feb', '#0d1117'] },
-  { id: 'solarized-dark', mode: 'dark', name: 'Solarized', legacy: true, pair: 'solarized-light', swatch: ['#00212b', '#002b36', '#1f6fa8', '#002b36'] },
+  { id: 'solarized-dark', mode: 'dark', name: 'Solarized', legacy: true, pair: 'solarized-light', swatch: ['#00212b', '#002b36', '#2177b4', '#002b36'] },
   { id: 'islands-dark', mode: 'dark', name: 'Islands', legacy: true, pair: 'islands-light', swatch: ['#26282c', '#191a1c', '#3871e1', '#191a1c'] },
   { id: 'monokai', mode: 'dark', name: 'Monokai', legacy: true, swatch: ['#1e1f1c', '#2a2b25', '#66d9ef', '#272822'] },
   { id: 'dracula', mode: 'dark', name: 'Dracula', legacy: true, swatch: ['#1e1f29', '#282a36', '#bd93f9', '#21222c'] },

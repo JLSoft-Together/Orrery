@@ -76,15 +76,10 @@ fn failing_rows() -> (usize, Vec<String>) {
 }
 
 #[test]
-fn theme_contrast_report_24_sets_match_known_failures() {
+fn theme_contrast_report_24_sets_pass() {
     let (sets, bad) = failing_rows();
     assert_eq!(sets, 24);
-    let path = format!("{}/tests/golden/contrast_known.json", env!("CARGO_MANIFEST_DIR"));
-    if std::env::var("CONTRAST_WRITE").is_ok() {
-        std::fs::write(&path, serde_json::to_string_pretty(&bad).unwrap()).unwrap();
-    }
-    let known: Vec<String> = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(bad, known);
+    assert!(bad.is_empty(), "{} failing rows: {bad:?}", bad.len());
 }
 
 #[test]

@@ -4,7 +4,7 @@ ccm:accounts-list	legacy
 ccm:accounts-pick	legacy
 ccm:accounts-relogin	legacy
 ccm:accounts-remove	legacy
-ccm:agent-status-watch	legacy
+ccm:agent-status-watch	typed
 ccm:agentdata-cancel	legacy
 ccm:agentdata-clean	legacy
 ccm:agentdata-delete-original	legacy
@@ -58,7 +58,7 @@ ccm:chat	legacy
 ccm:check-cancel	legacy
 ccm:check-run	legacy
 ccm:checklist	legacy
-ccm:cli-versions	legacy
+ccm:cli-versions	typed
 ccm:clipboard-image	legacy
 ccm:clipboard-image-file	legacy
 ccm:cmdhist-add	typed
@@ -217,11 +217,11 @@ ccm:git-stash	legacy
 ccm:git-undo-commit	legacy
 ccm:git-unstage	legacy
 ccm:grant-folder	legacy
-ccm:hooks-list	legacy
-ccm:hooks-set	legacy
-ccm:hooks-state	legacy
-ccm:hooks-test	legacy
-ccm:hooks-toggle	legacy
+ccm:hooks-list	typed
+ccm:hooks-set	typed
+ccm:hooks-state	typed
+ccm:hooks-test	typed
+ccm:hooks-toggle	typed
 ccm:http-cancel	legacy
 ccm:http-send	legacy
 ccm:i18n-scan	legacy
@@ -358,8 +358,8 @@ ccm:run-toolchain	legacy
 ccm:scripts	legacy
 ccm:search	legacy
 ccm:sensitive-deny	legacy
-ccm:statusline-enable	legacy
-ccm:statusline-state	legacy
+ccm:statusline-enable	typed
+ccm:statusline-state	typed
 ccm:sys-sample	legacy
 ccm:telegram-command	legacy
 ccm:telegram-create-topic	legacy

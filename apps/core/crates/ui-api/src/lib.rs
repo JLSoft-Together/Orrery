@@ -1,6 +1,10 @@
+pub mod agent_status;
 pub mod args;
+pub mod bridge;
+pub mod claude_hooks;
 pub mod cmdhist;
 pub mod error;
+pub mod hostmap;
 pub mod legacy;
 pub mod registry;
 

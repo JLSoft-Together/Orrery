@@ -39,3 +39,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-09 keychain 1 item: `apps/shell/src/secret_store.rs` gộp secret vault + remote vào `orrery-secrets`, migration item cũ, Electron key đọc max 1 lần (shell.md).
 2026-12-09 WP-01.0: thêm crate host-core (khung trait) + layer-rules, module host-core.md
 WP-02.1: crate ui-api (UiError, FromArgs, Legacy, Registry, 2 kênh cmdhist typed), module ui-api.md
+WP-02.4: 9 kênh P4 typed (agent_status, bridge, claude_hooks), ResourceReport ở core-store

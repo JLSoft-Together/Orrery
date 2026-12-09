@@ -1,0 +1,13 @@
+{
+  "args": [null],
+  "output": {
+    "ok": true,
+    "dir": null,
+    "rows": [
+      {"id": "0123456789abcdef01234567", "event": "Stop", "matcher": null, "type": "command", "text": "echo hi", "timeout": 5, "async": false, "source": "user", "orrery": false, "enabled": true, "toggleable": true, "testable": true},
+      {"id": "89abcdef0123456789abcdef", "event": "Notification", "matcher": "x", "type": "http", "text": "http://example.com/h?token=••••", "timeout": null, "async": true, "source": "plugin", "plugin": "demo@market", "pluginEnabled": true, "orrery": false, "enabled": true, "toggleable": false, "testable": false}
+    ],
+    "files": [{"source": "user", "state": "ok"}, {"source": "project", "state": "none"}],
+    "disableAll": false
+  }
+}

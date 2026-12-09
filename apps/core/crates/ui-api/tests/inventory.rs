@@ -61,11 +61,18 @@ fn every_desk_channel_is_in_the_registry() {
 fn typed_channels_match_the_modules_that_register_them() {
     let reg = Registry::standard();
     let typed: BTreeSet<&str> = reg.channels().filter(|(_, s)| *s == ChannelState::Typed).map(|(c, _)| c).collect();
-    let declared: BTreeSet<&str> = ui_api::cmdhist::CHANNELS.iter().copied().collect();
+    let declared: BTreeSet<&str> = [ui_api::cmdhist::CHANNELS, ui_api::agent_status::CHANNELS, ui_api::bridge::CHANNELS, ui_api::claude_hooks::CHANNELS]
+        .into_iter()
+        .flatten()
+        .copied()
+        .collect();
     assert_eq!(typed, declared);
     let env = DeskEnv { data_dir: std::env::temp_dir().join(format!("ui-api-typed-{}", std::process::id())), ..DeskEnv::default() };
     let mut desk = Desk::new();
     ui_api::cmdhist::register(&mut desk, &env);
+    ui_api::agent_status::register(&mut desk, &env);
+    ui_api::bridge::register(&mut desk, &env);
+    ui_api::claude_hooks::register(&mut desk, &env);
     let registered: BTreeSet<String> = desk.channels().into_iter().collect();
     assert_eq!(registered, declared.iter().map(|c| c.to_string()).collect());
 }

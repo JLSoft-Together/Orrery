@@ -15,6 +15,6 @@
 "WP-01.1": {"s":"review","m":"mac","model":"opus","at":"2026-12-09","why":"24 file đã dời; vault/secret_store/legacy chờ WP-01.7 (remote::keys); cfg(windows) chưa biên dịch thử"},
 "WP-EX.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-04.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.4": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-09"},
+"WP-02.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.5": {"s":"doing","m":"mac","model":"opus","at":"2026-12-09"}
 }

@@ -1,0 +1,51 @@
+# PROGRESS: đổi engine UI sang native (GPUI Windows, SwiftUI macOS)
+
+## 09/12/2026
+
+- Vòng grill 1 (chủ nhân trả lời): Windows GPUI; strangler có webview fallback; song song 2 nền tảng; giữ webview lâu dài cho Browser pane, Layout / Flutter preview, Disk treemap; "còn lại bỏ" = Office 3D + Agent Map / Quỹ đạo (chờ xác nhận ở C1).
+- 4 agent khảo sát xong, tổng hợp ở `research/R0-digest.md`.
+- Trang câu hỏi vòng 2 (17 câu): `.planning/site/public/migrate-engine/index.html`, live `https://orrery.jinvu.vn/migrate-engine/`. Deploy: xem `.jin/config.json` `web.deploy`.
+- Chờ chủ nhân dán câu trả lời (text bắt đầu "Orrery đổi engine UI, trả lời câu hỏi duyệt:").
+
+- Nhận câu trả lời 17 câu → `DECISIONS.md`. Viết `PLAN-native-ui.md` bản 1.
+- Đợt 1 spec đang chạy (agent): SPEC-00 + 01 (opus), SPEC-02 (opus), SPEC-03 (opus), SPEC-04 (sonnet).
+- Đợt 2 kế: SPEC-05 Win GPUI, SPEC-06 mac SwiftUI, SPEC-07 webview + strangler, SPEC-09 testing. Đợt 3: SPEC-08 feature port (2 agent chia nhóm), SPEC-10 release + migrate. Rồi review R1 (3 opus), sửa, R2.
+
+## Bước tiếp
+
+1. Nhận câu trả lời, ghi `DECISIONS.md` trong thư mục này.
+2. Viết `PLAN-native-ui.md` (mục tiêu, quyết định, kiến trúc, phase + cổng, rủi ro) và `SPEC-00-architecture.md`.
+3. Chia spec cho agent: host extraction, typed API + core-vm, terminal, design system + i18n + token, app Windows GPUI, app macOS SwiftUI, webview host + strangler, port từng feature (parity matrix), testing + QA, migration + release.
+4. Review 2 đến 3 vòng bằng agent opus độc lập (kiến trúc / rủi ro, test + migrate data, độ phủ so với inventory), sửa theo review.
+
+## Câu hỏi mở gom cho vòng duyệt 3 (từ spec)
+
+- SPEC-04 Q1: "23 theme" thực tế là 7 palette next hiển thị + 15 legacy = 22 (+4 alias nebula, aurora, dawn, console-next). Theme cũ chưa từng chạy trên khung next (`apps/web/index.html:76`): làm mới, chỉ áp màu không áp hình (Q2).
+- SPEC-04: TTF upstream thay woff2 (fontsource không có TTF), dung lượng font ước 5 đến 6 MB.
+- SPEC-03 Q6: repo MIT (`package.json:4`, `LICENSE`) → không chép code GPL của Zed (terminal_view...), chỉ dùng `gpui` Apache-2.0.
+- SPEC-03: client native cần origin riêng trong `init` PTY (`ws.rs:40`, `apps/shell/src/pty.rs:311`).
+- Đã xong: SPEC-03 (516 dòng, 19 WP), SPEC-04 (593 dòng, 12 WP). Đang chạy: SPEC-00/01, 02, 07, 05.
+- SPEC-02 xong (566 dòng, WP-02.1 đến 02.17e). Main tự chốt 7 câu kỹ thuật: (1) tách `core-prefs` riêng: có; (2) type hoá kênh theo phase (JIT): có, P1 chỉ 37 kênh + prefs; (3) prefs > 2 MB: init script nạp phần chính, phần lớn (cache) lấy qua `ccm:prefs-get` lazy; (4) `ccm.http.env:<dir>` có thể chứa secret: chuyển vào vault (keyring) ngay khi migrate, không để trong `prefs.json`; (5) giữ tên key cũ vĩnh viễn, không đổi tên ở P12; (6) golden chỉ lấy test model thuần trong `workspace.test.ts` (split tree, tab, undo), phần UI không; (7) commit file TS sinh từ ts-rs + test kiểm không lệch.
+- Xong thêm: SPEC-00 (313), SPEC-01 (563, 14 WP), SPEC-07 (610, WP-07.0 đến 07.14), SPEC-09 (697, 15 WP). Đang chạy: SPEC-05, SPEC-06, SPEC-10, SPEC-08a (P4 đến P7). Kế: SPEC-08b (P8 đến P11).
+- Câu hỏi vòng 3 thêm: (a) SPEC-07 Q1: Layout preview là ảnh PNG từ preview server, Flutter preview là danh sách + điều khiển device, không cần engine web → đề xuất port native (tiết kiệm 60 đến 150 MB mỗi lần mở), ngược V1-3; (b) SPEC-09 Q1: host-core chung process với UI nên "UI ≤ 250 MB" cần định nghĩa: tổng process app hay trừ phần host; (c) mac Preview bundle id khác thì không đọc localStorage cũ (đã có prefs ở P1 nên chỉ ảnh hưởng nếu migrate chưa chạy).
+- `docs/perf/README.md` nhắc `scripts/perf-bench.mjs` nhưng file không có (WP-09.8 viết lại).
+- SPEC-05 xong (492, WP-05.0 đến 05.14 + 05.U). Câu vòng 3: (d) không pin git rev Zed được như V1-1: gpui-kit 0.13.0 dùng crate `gpui-pre =0.3.16` (snapshot zed@344bcda 06/12/2026) → đề xuất pin cặp gpui-kit 0.13.0 + gpui-pre 0.3.16, vá IME qua `[patch.crates-io]`; (e) toast hiện chỉ có nút, ô reply bằng chữ có thêm không (SPEC-05 Q4); (f) bản chính Windows chưa ký code, có mua cert Authenticode không (Q5). `terminal_view` Zed là GPL-3.0 → không dùng; `cargo deny check licenses` ở WP-05.0.
+- Đang chạy: SPEC-06, SPEC-10, SPEC-08a, SPEC-08b.
+- SPEC-06 xong (699, 22 WP). Câu vòng 3: (g) có tài khoản Apple Developer (Developer ID) chưa (bản mac hiện ký ad-hoc, không notarize, `tauri.release.json:34-37`); (h) STTextView là GPLv3 hoặc thương mại 25 EUR → mua hay tự viết TextKit 2; (i) Preview mac bundle id riêng `dev.ccm.monitor.preview`?; (j) reattach PTY sau sleep/wake (đổi hành vi); (k) feed Sparkle / updater ở orrery.jinvu.vn hay GitHub Releases. Rủi ro: đổi ad-hoc sang Developer ID có thể mất quyền đọc Keychain vault (SPEC-10). Xung đột RAM: 6 pane × 25 MiB + host 100 MB > 250 MB. Đường dẫn Swift lệch giữa SPEC-00/03/04, chốt theo SPEC-06 mục 1.2.
+- SPEC-10 xong (444, 14 WP). Sửa chốt main (4): `ccm.http.env:<dir>` chỉ là tên môi trường (`HttpPanel.vue:32-36,66`), không phải secret → giữ trong `prefs.json`. Phát hiện: updater tự viết hỏi GitHub `releases/latest`; `semver.rs:5-12` cắt `-preview.N` (WP-10.3 sửa trước Preview); updater 4.0/4.1 không kiểm OS tối thiểu → user macOS 11 đến 14 có thể bị nâng lên 5.0 cần macOS 15 (đề xuất 4.2.0 kiểm `minOs` + chờ 45 ngày). Câu vòng 3: (l) ký Windows bằng gì (Azure Trusted Signing / OV / EV); (m) ngưỡng ngày trước khi 5.0.0 thành latest; (n) sau G5 Preview còn dùng thử P6 đến P11 không.
+- R1 kiến trúc xong: `reviews/R1-architecture.md` (36 finding: 9 Cao, 14 TB, 13 Thấp). Top: PTY không sống qua crash UI (`core-pty/src/server.rs:64,98`, `jobs/windows.rs:36`); ranh giới crate bị phá 5 chỗ (đề xuất crate lá `ui-base`); ~15 dịch vụ nền `App.vue:70-117` chưa có phase; `WorkspaceHost` cài 2 lần → 1 `WorkspaceService` Rust; nhiều instance Vue cùng localStorage; C15 đo 3 kiểu. Câu mới cho chủ nhân: giữ terminal khi crash, dời mốc thay bản chính G5 → G7.
+- SPEC-08b xong (1038 dòng, 49 WP; parity P8 136, P9 79, P10 119, P11 90). Settings thật 10 trang (`core/lib/uiTypes.ts:13`). Q8.2 main đã kiểm: hàng đợi prompt chỉ điền, không Enter (`features/workspace/composables/term/useTermQueue.ts:22,29`) → không thêm ngoại lệ. Q9.1 preview A/B chờ chủ nhân (đề xuất B port native).
+- Đang chạy: SPEC-08a, R1 test + dữ liệu. Kế: R1 độ phủ (sau 08a), rồi agent sửa gộp theo R1, rồi trang duyệt vòng 3, rồi R2.
+- SPEC-08a xong (1 671 dòng; parity P4 118, P5 200, P6 186, P7 133; 62 WP; 42 câu hỏi). Lệch cần sửa gộp: SPEC-07 thiếu `embed=view&view=workspace`/`chrome=none`, bridge thiếu `workspace.snapshot`/`menu.queue`, bảng 44 dialog xếp sai phase (AgentChoice, TextCompare, pane log về P7, sót ProjectSwitcher/WorktreeCleanup/WorktreeCompare/DiscardConfirm); SPEC-02 B1 thiếu module P4 đến P7; SPEC-04 thiếu code editor/minimap/code view ảo; SPEC-09 QA-MON-10 sai (share mode chỉ che tooltip, QR, notification); Mission Control không còn trong next (chỉ PaneOverview). Câu chủ nhân: Q4-2 chỗ rename/note session sau khi bỏ AgentMap (đề xuất Sheet chi tiết); Q6-1 ExplorerDrawer P5 hay P6. Đề xuất crate `core-syntax` (tree-sitter Rust).
+- Đang chạy: R1 test + dữ liệu, R1 độ phủ.
+- R1 test + dữ liệu xong: `reviews/R1-testing-data.md` (32 finding: 10 Cao). Main đã kiểm R1B-01: bug có sẵn `apps/shell/src/vault.rs:172-180` (đọc Keychain lỗi → tạo master key mới đè, mất secret `o1:`) → sửa ở 4.2.0.
+- Main viết `reviews/RESOLUTIONS-R1.md` (X1 đến X22) làm chuẩn chung cho vòng sửa. Chờ R1 độ phủ rồi giao 3 agent sửa: A (PLAN, SPEC-00..04), B (SPEC-05, 06, 07, 10), C (SPEC-08a, 08b, 09).
+- R1 độ phủ xong (`reviews/R1-coverage.md`: 392/395 component, 404/404 kênh). RESOLUTIONS thêm X23 đến X26.
+- Đang chạy 3 agent sửa: A (PLAN, SPEC-00..04), B (SPEC-05, 06, 07, 10), C (SPEC-08a, 08b, 09). Ghi kết quả `reviews/R1-applied-{A,B,C}.md`.
+- Trang vòng 3 (21 câu): `.planning/site/public/migrate-engine/r3/index.html`, live `https://orrery.jinvu.vn/migrate-engine/r3/`, text copy bắt đầu "Orrery đổi engine UI, trả lời vòng 3:". Đã báo Telegram.
+- Kế: sửa xong → review vòng 2 (2 agent: kiến trúc + nhất quán, test + độ phủ) → áp câu trả lời vòng 3 → bản cuối.
+- 08a/08b: đường dẫn Swift đổi theo SPEC-06 1.2 (main, sed).
+- Fix A xong (`reviews/R1-applied-A.md`): SPEC-00 bảng phụ thuộc mới (ui-base, core-prefs, term-proto, core-syntax), SPEC-01 WP-01.V vault + WP-01.17 giữ session + mục 13 P4.0 22 dịch vụ, PLAN mục 11 'Chờ chủ nhân'. Đã chuyển 6 điểm khớp cho agent B.
+- Fix B xong (`reviews/R1-applied-B.md`). Main duyệt 4 thay đổi ngoài bảng: app mac nghe socket plugin Tauri `/tmp/dev_ccm_monitor_si.sock`; asset 5.x đổi tên dạng `_` để updater 4.0/4.1 chỉ khớp asset cầu 4.2.N (cả Windows); login item mac giữ LaunchAgent plist (không SMAppService); SPEC-07 1 webview fallback vẽ nhiều vùng pane (`SetWindowRgn` / mask, spike S5.13). Còn lệch cho vòng sau: SPEC-08a `embed=pane` nhiều webview, SPEC-09 thêm lệnh `vm`/`menu`/`status-item`/`answer`/`notify-log` + tên cấu hình E2E vs QA.
+- Chủ nhân bảo sửa bug vault ngay: agent opus đang sửa `apps/shell/src/vault.rs` + test.
+- Review R2 đang chạy: `reviews/R2-consistency.md`, `reviews/R2-testing-coverage.md`. Xong → gom câu hỏi mới vào trang duyệt (chủ nhân dặn) → sửa vòng 2.

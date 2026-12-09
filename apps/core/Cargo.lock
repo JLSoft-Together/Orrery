@@ -720,6 +720,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
+name = "e2e-host"
+version = "0.1.0"
+dependencies = [
+ "core-http",
+ "e2e-proto",
+ "futures-util",
+ "serde_json",
+ "subtle",
+ "tokio",
+ "tokio-tungstenite",
+]
+
+[[package]]
+name = "e2e-proto"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

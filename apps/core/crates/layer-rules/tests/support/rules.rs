@@ -40,6 +40,8 @@ pub const RULES: &[Rule] = &[
     rule("core-prefs", &[], Ext::Only(SER)),
     rule("core-instance", &[], Ext::Only(&["serde", "serde_json", "windows-sys", "libc"])),
     rule("term-proto", &[], Ext::Only(SER)),
+    rule("e2e-proto", &[], Ext::Only(SER)),
+    rule("e2e-host", &["e2e-proto", "core-http"], Ext::Only(&["serde_json", "subtle", "tokio", "tokio-tungstenite", "futures-util"])),
     rule("core-vm", &["ui-base", "core-store", "core-syntax"], Ext::Only(SER)),
     rule("core-syntax", &["ui-base"], Ext::Only(&["tree-sitter*"])),
     rule("term-core", &["term-proto", "ui-base"], Ext::Only(&["tokio", "tokio-tungstenite", "serde_json", "alacritty_terminal"])),
@@ -94,7 +96,7 @@ pub const RULES: &[Rule] = &[
 ];
 
 pub const UI_TOKENS: &[&str] = &["tauri::", "gpui::", "uniffi::", "objc2_app_kit::", "wry::"];
-pub const PURE: &[&str] = &["core-vm", "ui-base", "core-syntax", "term-proto"];
+pub const PURE: &[&str] = &["core-vm", "ui-base", "core-syntax", "term-proto", "e2e-proto"];
 pub const PURE_TOKENS: &[&str] = &["thread::spawn", "tokio::", "std::fs::", "std::net::"];
 pub const INSTANCE_FILES: &[&str] = &["\"instance.lock\"", "\"ctl.sock\"", "\"instance.json\""];
 

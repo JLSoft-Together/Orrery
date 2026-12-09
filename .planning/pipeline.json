@@ -7,7 +7,8 @@
   "phases": [
     {
       "id": "P0",
-      "status": "todo"
+      "status": "running",
+      "at": "2026-12-09T09:17:13.704Z"
     },
     {
       "id": "G0",
@@ -114,5 +115,5 @@
       "status": "todo"
     }
   ],
-  "updatedAt": "2026-12-09T07:56:12.254Z"
+  "updatedAt": "2026-12-09T09:17:13.704Z"
 }

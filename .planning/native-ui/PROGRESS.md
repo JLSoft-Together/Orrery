@@ -66,3 +66,4 @@
 - Còn chờ: C10/C22 mâu thuẫn (crash không giữ terminal / buộc thoát giữ), đã hỏi Telegram kèm nút. Rủi ro: mac ký ad-hoc có thể bị chặn notification (`UNErrorDomain error 1`) nên ô reply mac phải đo ở WP-06.9 trước. Đề xuất chưa chốt: updater mac kiểm thêm Ed25519, feed `latest.json` `darwin-*`.
 - 09/12: Chốt C10/C22: bỏ giữ session PTY (`reviews/C10-C22-applied.md`), bỏ S8 + WP-01.S8, WP-01.17 thu gọn. Không còn câu chờ. 269 WP, 0 lỗi. Pipeline `native-ui` init (27 pha). Bước kế: P0 theo EXECUTION mục 9.
 - [x] 2026-12-09 16:12 Handoff mới: `.planning/HANDOFF-2026-12-09-1612.md` (HANDOFF cũ chuyển `.planning/archive/`).
+- 09/12: P0 bắt đầu (pipeline start P0). Lượt 1 mac đang chạy: WP-06.S6 (opus), WP-03.S2 (sonnet), WP-09.17 (sonnet). Lượt 2: WP-07.0@mac, WP-06.S7, WP-09.8a.

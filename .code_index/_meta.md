@@ -36,3 +36,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-08 v118-WP-0: tách WorkspaceView / TermPane (composables/view, composables/term, components/view, components/term, PaneControls); scene workspace-12*, perf/workspace-mount.mjs.
 - 2026-12-08 v118-WP-1: sửa nhỏ header pane: chữ trạng thái luôn hiện, khung vàng + dòng hỏi (term/PaneAsk), chip +N -M bấm mở turn, menu chung `workspace/lib/paneMenu.ts::canonicalMenu` (tabMenu, rowMenu, paneContextMenu), nút ... RailRow / BoardCard / tab; scene pane-header-states.
 - 2026-12-08 v118-WP-3: Workspace hướng B, chế độ stage (`workspace/lib/stage.ts`, `lib/stageList.ts`, `stores/stage.ts`, `components/stage/*`), `useCanvasLayout.tabBoxes` theo stage; scene ws-stage-*.
+- 2026-12-09 keychain 1 item: `apps/shell/src/secret_store.rs` gộp secret vault + remote vào `orrery-secrets`, migration item cũ, Electron key đọc max 1 lần (shell.md).

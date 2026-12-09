@@ -75,6 +75,7 @@ mod remote;
 mod resources;
 mod serve;
 mod shot;
+mod secret_store;
 mod state;
 mod stdio;
 mod strings;

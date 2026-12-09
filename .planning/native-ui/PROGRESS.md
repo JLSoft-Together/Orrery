@@ -68,3 +68,4 @@
 - [x] 2026-12-09 16:12 Handoff mới: `.planning/HANDOFF-2026-12-09-1612.md` (HANDOFF cũ chuyển `.planning/archive/`).
 - 09/12: P0 bắt đầu (pipeline start P0). Lượt 1 mac đang chạy: WP-06.S6 (opus), WP-03.S2 (sonnet), WP-09.17 (sonnet). Lượt 2: WP-07.0@mac, WP-06.S7, WP-09.8a.
 - WP-09.17 ĐẠT sonnet, test gate.test.mjs 12 pass, G0 --dry đúng (MISSING chờ spike). Spec sai ghi trong report: tên file kết quả theo EXECUTION 6.1; tên CLI e2e/perf là giả định, sửa gates.json khi WP đó xong.
+- 09/12: keychain gộp 1 item (9c061bda) + ký mac cert tự ký (539cab6e), secret GitHub MAC_SIGN_P12_* đã đặt. Lượt 2 P0: WP-07.0@mac, WP-06.S7 đang chạy; WP-09.8a chờ slot.

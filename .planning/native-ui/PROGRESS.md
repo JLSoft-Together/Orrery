@@ -58,3 +58,4 @@
   4. Áp 30 câu trả lời vòng 3 khi chủ nhân gửi.
 - Fix R2 C xong (`reviews/R2-applied-C.md`), Fix R2 B xong (`reviews/R2-applied-B.md`). Chờ Fix R2 A. Việc dồn cho R3: SPEC-09 ghi tên build QA ở 4.5 + cột `applies_embed` trong CSV WP-09.0; câu mới cho chủ nhân: bỏ đường nâng cấp thẳng 4.0/4.1 lên 5.0 (SPEC-10 Q11), `bridgeAgent` (08a/09, có thể trùng câu `e2eAgent`). Vault đã sửa (41545980) → WP-01.V xong.
 - Fix R2 A xong (`reviews/R2-applied-A.md`): SPEC-01 mục 13 D1 đến D25 (cột id camelCase), WP-02.0f khung ffi-swift, façade SPEC-00 5.3. Còn: 08a SVC-004→D23, SVC-007→D24, SVC-020→D25; DECISIONS R2A-24.
+- R3: `reviews/R3-readiness.md` (57 WP chấm, 17 dưới 8, 4 Cao), `WP-INDEX.md` + `wp.json` + `scripts/wp-index.mjs` (267 WP, 31 lỗi). Trang r3 thêm 4 câu (34). `reviews/RESOLUTIONS-R3.md` (Z1 đến Z10). Đang chạy: sửa R3 A/B/C + viết EXECUTION.md.

@@ -56,7 +56,7 @@ pre.out.show{display:block}
 <main class="wrap">
 <header class="hero" id="tom-tat">
   <p class="eyebrow">Đổi engine UI, vòng duyệt 3, 09/12/2026</p>
-  <h1>Orrery native: 30 câu phát sinh khi viết spec và review</h1>
+  <h1>Orrery native: 34 câu phát sinh khi viết spec và review</h1>
   <p class="lede">12 spec đã viết xong và qua review vòng 1 (kiến trúc, test + dữ liệu, độ phủ). Các câu dưới đây là quyết định sản phẩm con không tự chốt được. Chọn, ghi chú nếu cần, bấm Copy và dán lại cho con. Mỗi câu có phương án đề xuất.</p>
   <ul class="facts">
     <li><b>12</b><span>spec, ~7 500 dòng</span></li>
@@ -235,6 +235,18 @@ pre.out.show{display:block}
     { g: 'Thêm sau review vòng 2', id: 'fixtures', t: 'Fixture lấy từ dữ liệu thật (đã ẩn dữ liệu riêng) để ở đâu?', c: '190 key localStorage, thư mục ccm, LevelDB của máy chủ nhân.', o: [
       ['Chỉ giữ trên máy, test đọc đường dẫn ngoài repo', 'Không bao giờ lọt dữ liệu thật vào git.', 1],
       ['Commit vào repo sau khi ẩn', 'Ai clone cũng chạy được test, rủi ro sót dữ liệu riêng.'] ] },
+    { g: 'Thêm sau review vòng 3', id: 'agentBuild', t: 'Ở giai đoạn code, agent có được tự build và chạy E2E trên máy không?', c: 'Rule chung hiện là "không tự build, chủ nhân tự build". Từ P3, điều kiện xong của gói việc cần app mở được + E2E, nên nếu cấm thì agent không tự đóng gói việc được, phải chờ chủ nhân.', o: [
+      ['Cho phép riêng dự án này', 'Agent tự cargo build / xcodebuild / chạy E2E trong giới hạn 90% CPU/RAM, để code-test-review chạy một mạch. Ghi vào config dự án.', 1],
+      ['Không, giữ rule chung', 'Agent chỉ chạy unit / golden / typecheck; build + E2E do chủ nhân chạy ở mỗi cổng.'] ] },
+    { g: 'Thêm sau review vòng 3', id: 'snapshotApprove', t: 'Duyệt ảnh chuẩn (snapshot) của màn native thế nào?', c: 'Đã bỏ so pixel với web; ảnh native đầu tiên phải được chủ nhân duyệt làm chuẩn.', o: [
+      ['Duyệt theo lô mỗi cổng', 'Mỗi cổng 1 trang gom mọi ảnh mới, duyệt 1 lần.', 1],
+      ['Duyệt từng màn khi xong', 'Nhiều lần duyệt nhỏ, phát hiện lệch sớm hơn.'] ] },
+    { g: 'Thêm sau review vòng 3', id: 'buildCleanPhase', t: 'BuildClean (dọn thư mục build) port ở phase nào?', c: 'Đang xếp P11 cùng Disk; dùng nhiều khi làm Run.', o: [
+      ['Dời lên P9 cùng Run', 'Có sớm hơn khi dùng Run native.', 1],
+      ['Giữ P11 cùng Disk', 'Gom cùng nhóm dọn đĩa.'] ] },
+    { g: 'Thêm sau review vòng 3', id: 'gateSplit', t: 'Một nền tảng xong phase trước, nền tảng kia còn dở thì sao?', c: 'Đã chốt làm song song 2 nền tảng mỗi phase.', o: [
+      ['Nền tảng xong trước được làm tiếp phase sau, tối đa lệch 1 phase', 'Không ngồi chờ, nhưng không để lệch quá xa.', 1],
+      ['Chờ cả 2 xong mới qua cổng', 'Hai nền tảng luôn đồng bộ.'] ] },
   ];
   const KEY = 'ccm.migrateEngine.r3';
   let st = {};

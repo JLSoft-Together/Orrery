@@ -1,6 +1,6 @@
 # EXECUTION: vận hành giai đoạn code (native UI)
 
-Bản 1, 09/12/2026. Tài liệu cho main agent (Claude hoặc Codex) chạy pha code **một mạch**: chọn WP, giao subagent code, subagent tự kiểm, agent review, main nghiệm thu, commit + push theo đợt, đóng cổng. Nguồn phạm vi: `PLAN-native-ui.md`; quyết định: `DECISIONS.md`; chốt review: `reviews/RESOLUTIONS-R1.md`, `-R2.md`, `-R3.md` (Z2, Z4, Z7, Z8); danh sách WP máy đọc: `wp.json` (sinh bởi `node scripts/wp-index.mjs`, không sửa tay). Câu trả lời r3 (C1 đến C34) ở `reviews/ANSWERS-R3.md` là chuẩn bắt buộc; chỉ còn nhãn **[chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]** (phần giữ session), giữ nguyên bản đang viết cho tới khi chủ nhân chốt.
+Bản 1, 09/12/2026. Tài liệu cho main agent (Claude hoặc Codex) chạy pha code **một mạch**: chọn WP, giao subagent code, subagent tự kiểm, agent review, main nghiệm thu, commit + push theo đợt, đóng cổng. Nguồn phạm vi: `PLAN-native-ui.md`; quyết định: `DECISIONS.md`; chốt review: `reviews/RESOLUTIONS-R1.md`, `-R2.md`, `-R3.md` (Z2, Z4, Z7, Z8); danh sách WP máy đọc: `wp.json` (sinh bởi `node scripts/wp-index.mjs`, không sửa tay). Câu trả lời r3 (C1 đến C34) ở `reviews/ANSWERS-R3.md` là chuẩn bắt buộc; C10 / C22 đã chốt 09/12/2026: không giữ terminal khi crash lẫn buộc thoát (PTY đóng cùng app, mở lại khôi phục bằng `--resume`); không còn nhãn chờ.
 
 Chuẩn cột WP (Z4, mọi spec): `id | phase | máy | tên | file chạm | bước | test | xong khi (agent / cổng) | phụ thuộc | size`. `máy` ∈ `win`, `mac`, `any`, hoặc `win, mac` (WP hai nửa, `wp.json` ghi `machine: "both"`). EXECUTION đọc theo chuẩn này; spec chưa sửa xong thì lấy `platform` trong `wp.json` và ánh xạ ở mục 1.2.
 
@@ -255,7 +255,7 @@ Trường thêm: `m` máy, `model`, `cross` (`ok` khi máy kia đã chạy `carg
 
 ### 5.2 Chọn WP sẵn sàng
 
-WP sẵn sàng khi đủ cả 5: `s` là `todo`; mọi `deps` đã `done` (dep `both` chỉ cần nửa cùng máy nếu WP này cùng máy, còn lại cần cả 2 nửa); `máy` khớp máy đang chạy; không vướng nhãn **[chờ chủ nhân]** còn lại trong spec của WP (hiện chỉ phần giữ session, C10/C22); `file chạm` không trùng WP đang `doing`. Trong các WP sẵn sàng, ưu tiên WP nằm trên đường găng (`WP-INDEX.md` mục "Đường găng"), rồi WP mở khoá nhiều WP khác (`refs_from` dài), rồi WP nhỏ.
+WP sẵn sàng khi đủ cả 5: `s` là `todo`; mọi `deps` đã `done` (dep `both` chỉ cần nửa cùng máy nếu WP này cùng máy, còn lại cần cả 2 nửa); `máy` khớp máy đang chạy; không vướng nhãn **[chờ chủ nhân]** trong spec của WP (hiện không còn nhãn nào); `file chạm` không trùng WP đang `doing`. Trong các WP sẵn sàng, ưu tiên WP nằm trên đường găng (`WP-INDEX.md` mục "Đường găng"), rồi WP mở khoá nhiều WP khác (`refs_from` dài), rồi WP nhỏ.
 
 Mỗi lượt giao tối đa 3 subagent viết code cùng lúc (giới hạn máy này: `JIN_MAX_SUBAGENTS` = 4, chừa 1 chỗ cho reviewer). WP cỡ L chia thành bước con trong `wp/<id>.md`, mỗi bước 1 lượt subagent, có mục "Nhật ký".
 
@@ -265,7 +265,7 @@ Thang cỡ duy nhất (R3-15), các spec trỏ về đây: **S** ≤ 2 ngày, 1 
 
 Brief ngắn ở `.planning/native-ui/wp/<id>.md` (mục tiêu 1 câu, trỏ spec + mục, phạm vi, hot file cấm, model, lệnh tự kiểm, nhật ký). Prompt trỏ tới brief để agent chết giữa chừng thì giao lại được.
 
-Model: `opus` cho WP chạm vault, prefs migrate, `core-instance`, giữ session PTY, remote, MCP, `WorkspaceService`, biên UniFFI, concurrency host-rt, kiến trúc crate; `sonnet` mặc định (UI, feature, test, script, spike thường); `haiku` cho cập nhật `.code_index/`, script nhỏ cơ học, chạy test rồi báo. Mọi spawn ghi `model` tường minh, không dùng `fork`.
+Model: `opus` cho WP chạm vault, prefs migrate, `core-instance`, PTY đóng cùng app, remote, MCP, `WorkspaceService`, biên UniFFI, concurrency host-rt, kiến trúc crate; `sonnet` mặc định (UI, feature, test, script, spike thường); `haiku` cho cập nhật `.code_index/`, script nhỏ cơ học, chạy test rồi báo. Mọi spawn ghi `model` tường minh, không dùng `fork`.
 
 ```text
 Bạn là subagent làm <id> (<tên>) trong /Users/jin/work/web/Orrery, nhánh feat/new_engine_ui. Main điều phối, bạn chỉ làm gói này.
@@ -352,7 +352,7 @@ node scripts/gate.mjs G4 --os mac --part manual
 | `night` | E2E đầy đủ nhóm, `qa-remote`, `remote-host-real`, `mcp-tools-matrix`, snapshot, soak 1 giờ (G4 đến G11), soak 8 giờ 2 lượt (G5, G12), ma trận instance VM | theo lịch đêm (máy bật, không dùng; gồm E2E `--os-input`, C20); E2E nhóm của WP do agent chạy lúc làm WP (C31); soak 8 giờ và VM do chủ nhân bật |
 | `manual` | QA tay checklist `.planning/native-ui/qa/<nhóm>.md`, duyệt ảnh native, video IME | chủ nhân ký trong file kết quả |
 
-G0 chưa có `gate.mjs`: main ghi tay `docs/qa/native/gates/G0.md` (bảng 8 spike: đạt / phương án / ai duyệt, link `spikes/native/<sN>/REPORT.md`, CSV baseline, CSV mốc E2E 4.1). Cổng chỉ đóng khi đủ 3 phần trên mọi nền tảng cổng đó đòi (mục 1.4).
+G0 chưa có `gate.mjs`: main ghi tay `docs/qa/native/gates/G0.md` (bảng 7 spike: đạt / phương án / ai duyệt, link `spikes/native/<sN>/REPORT.md`, CSV baseline, CSV mốc E2E 4.1). Cổng chỉ đóng khi đủ 3 phần trên mọi nền tảng cổng đó đòi (mục 1.4).
 
 ### 6.2 Khi FAIL
 
@@ -389,9 +389,9 @@ Một pipeline cho dự án ở `.planning/pipeline.json` (file có track trong 
 
 | Pha | Nội dung | Kết thúc khi |
 |---|---|---|
-| `P0` | 8 spike + `WP-01.S8`, baseline Tauri, mốc E2E 4.1 | mọi WP P0 `done` |
+| `P0` | 7 spike, baseline Tauri, mốc E2E 4.1 | mọi WP P0 `done` |
 | `G0` | file `gates/G0.md`, chủ nhân duyệt pin GPUI (C8), editor TextKit 2 (C9), phương án spike hỏng | `pipeline.mjs done G0` sau khi chủ nhân OK |
-| `P1` / `G1` | tách Rust, `ui-api`, `core-prefs`, `core-instance`, giữ session PTY, phát hành 4.2.0 | G1 theo PLAN mục 6 |
+| `P1` / `G1` | tách Rust, `ui-api`, `core-prefs`, `core-instance`, PTY đóng cùng app (`--resume`), phát hành 4.2.0 | G1 theo PLAN mục 6 |
 | `P2` / `G2` | `ui-base`, `core-vm`, pump, `term-core`, `ffi-swift` | G2 |
 | `P3` / `G3` | 2 vỏ native, WebHost, embed, E2E bridge, đóng gói, Preview | G3 |
 | `P4.0`, `P4` / `G4` | dịch vụ nền Rust, Monitor + rail | G4 |
@@ -407,7 +407,7 @@ cd /Users/jin/work/web/Orrery
 node ~/.claude/jin/scripts/pipeline.mjs status --dir .
 node ~/.claude/jin/scripts/pipeline.mjs init native-ui --phases P0,G0,P1,G1,P2,G2,P3,G3,P4.0,P4,G4,P5,G5,P6,G6,P7,G7,P8,G8,P9,G9,P10,G10,P11,G11,P12,G12 --args ".planning/native-ui/EXECUTION.md" --dir .
 node ~/.claude/jin/scripts/pipeline.mjs start P0 --dir .
-node ~/.claude/jin/scripts/pipeline.mjs done P0 "13 WP done (gồm 01.S8, 09.8a, 09.17), xem gates/G0.md" --dir .
+node ~/.claude/jin/scripts/pipeline.mjs done P0 "12 WP done (gồm 09.8a, 09.17), xem gates/G0.md" --dir .
 node ~/.claude/jin/scripts/pipeline.mjs wait G0 "Duyệt G0: pin gpui, editor S7, spike hỏng" --dir .
 node ~/.claude/jin/scripts/pipeline.mjs answer "OK G0" --dir .
 node ~/.claude/jin/scripts/pipeline.mjs fail G3 "mcp-tools-matrix đỏ 2 tool trên mac" --dir .
@@ -436,10 +436,9 @@ Trước khi giao: pipeline cũ `v110-modules` đã `finish`; `init native-ui`, 
 | 10 | WP-03.S2 terminal mac (gồm 06.S2) | mac | không (X8, Z5) | với 9, 11, 12 | sonnet | chọn C ABI hay UniFFI |
 | 11 | WP-07.0 nửa mac (WKWebView, cùng id `WP-07.0@mac`) | mac | không | với 9, 10, 12 | sonnet | |
 | 12 | WP-06.S7 editor mac (L) | mac | không | với 9, 10, 11 | sonnet | editor tự viết trên TextKit 2 (C9), bỏ STTextView; spike chỉ còn TextKit 2 |
-| 13 | WP-01.S8 giữ session PTY (Z1) | any, chạy kịch bản trên cả 2 | không | có | opus | dữ liệu user + process; kết quả quyết WP-01.17; **[chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]** giữ nguyên phần giữ session |
-| 14 | WP-03.S3 IME | win + mac | dùng bản 03.S1 / 03.S2 nếu có, không thì tự dựng ô nhập | sau 5, 10 | sonnet | QA tay + video của chủ nhân |
+| 13 | WP-03.S3 IME | win + mac | dùng bản 03.S1 / 03.S2 nếu có, không thì tự dựng ô nhập | sau 5, 10 | sonnet | QA tay + video của chủ nhân |
 
-Hàng đợi Mac lượt 1: 9, 10, 11 (3 agent); lượt 2: 12, 13, 1. Hàng đợi Windows lượt 1: 4, 2 (đêm); lượt 2: 5, 6, 7; lượt 3: 14 nửa win, 3. Đề xuất thêm (chưa có WP, cần main ghi vào SPEC-05 / 09 trước khi giao): spike nhỏ "E2E bridge GPUI" (API input + chụp ảnh + `#[gpui::test]` có cần GPU) đi cùng 05.0, giảm rủi ro cho WP-09.4. Song song P0, nhánh Rust không phụ thuộc spike được bắt đầu sớm theo X8: WP-01.0, WP-02.1, WP-02.5, WP-02.6, WP-10.3 (đều `any`), và 2 WP công cụ: WP-EX.1 `scripts/wp-next.mjs`, WP-EX.2 `scripts/native-arch-check.mjs` (`haiku` / `sonnet`).
+Hàng đợi Mac lượt 1: 9, 10, 11 (3 agent); lượt 2: 12, 1. Hàng đợi Windows lượt 1: 4, 2 (đêm); lượt 2: 5, 6, 7; lượt 3: 13 nửa win, 3. Đề xuất thêm (chưa có WP, cần main ghi vào SPEC-05 / 09 trước khi giao): spike nhỏ "E2E bridge GPUI" (API input + chụp ảnh + `#[gpui::test]` có cần GPU) đi cùng 05.0, giảm rủi ro cho WP-09.4. Song song P0, nhánh Rust không phụ thuộc spike được bắt đầu sớm theo X8: WP-01.0, WP-02.1, WP-02.5, WP-02.6, WP-10.3 (đều `any`), và 2 WP công cụ: WP-EX.1 `scripts/wp-next.mjs`, WP-EX.2 `scripts/native-arch-check.mjs` (`haiku` / `sonnet`).
 
 ## 10. Rủi ro vận hành
 
@@ -473,5 +472,6 @@ Thứ tự: `haiku` → `sonnet` → `opus`. Chỉ nâng sau 1 vòng sửa fail,
 ## Lịch sử sửa
 
 - 09/12/2026: bản 1 theo Z8 (RESOLUTIONS-R3), R3-readiness mục 3, 4, 6, 7.
-- Đồng bộ cuối, 09/12/2026: cây `apps/win/src/app/{web,overlay}`; luật WP 2 nửa (mục 5.1); id mới WP-01.S8, WP-01.18, WP-09.8a/b, WP-09.17; phase 01.14a P1, 02.6 P2, 03.9 + 03.11 P3; danh sách P0 khớp `WP-INDEX.md`.
+- Đồng bộ cuối, 09/12/2026: cây `apps/win/src/app/{web,overlay}`; luật WP 2 nửa (mục 5.1); id mới 01.S8 (đã bỏ, C10/C22), WP-01.18, WP-09.8a/b, WP-09.17; phase 01.14a P1, 02.6 P2, 03.9 + 03.11 P3; danh sách P0 khớp `WP-INDEX.md`.
 - Áp trả lời R3, 09/12/2026: C31 (mục 4.6 chỉ còn một quyền build, `build.agentBuild`, bỏ nhánh B), C32 (mục 6.3 duyệt từng màn), C13 (G5 dừng Preview), C34, C8, C9, C20; pipeline `v110-modules` đã finish, có thể `init native-ui` ngay; C10 / C22 giữ nhãn chờ. Chi tiết: `reviews/ANSWERS-applied-C.md`.
+- Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): đầu file, luật WP sẵn sàng, model, bảng phase, `pipeline.mjs done P0` 12 WP, bỏ hàng WP-01.S8 khỏi danh sách P0 (đánh số lại, hàng đợi), G0 7 spike.

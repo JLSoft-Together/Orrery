@@ -1,26 +1,5 @@
 [
   {
-    "id": "WP-01.S8",
-    "spec": "SPEC-01",
-    "phase": "P0",
-    "machine": "any",
-    "title": "Spike giữ session PTY (X1, Z1) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]",
-    "size": "M",
-    "platform": "rust",
-    "deps": [],
-    "gate": "G0",
-    "has": {
-      "files": true,
-      "steps": true,
-      "tests": true,
-      "done": true
-    },
-    "refs_from": [
-      "WP-01.17",
-      "WP-06.6"
-    ]
-  },
-  {
     "id": "WP-03.S1",
     "spec": "SPEC-03",
     "phase": "P0",
@@ -639,12 +618,11 @@
     "spec": "SPEC-01",
     "phase": "P1",
     "machine": "any",
-    "title": "Chế độ giữ session PTY (X1, Y2) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]",
-    "size": "M",
+    "title": "PTY đóng cùng app, khôi phục --resume (chốt C10/C22)",
+    "size": "S",
     "platform": "rust",
     "deps": [
-      "WP-01.5",
-      "WP-01.S8"
+      "WP-01.5"
     ],
     "gate": "G1",
     "has": {
@@ -2299,8 +2277,7 @@
     "deps": [
       "WP-06.2",
       "WP-07.4",
-      "WP-01.17",
-      "WP-01.S8"
+      "WP-01.17"
     ],
     "gate": "G3",
     "has": {

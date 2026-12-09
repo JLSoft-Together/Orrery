@@ -38,3 +38,7 @@ Chuẩn bắt buộc cho lượt áp. Câu nào khác mặc định đề xuất
 | C32 | snapshotApprove | **Duyệt từng màn khi xong** | **SPEC-09: mỗi màn native xong thì gửi ảnh duyệt (trang / Telegram), không gom theo cổng** |
 | C33 | buildCleanPhase | Dời lên P9 cùng Run | Như đề xuất |
 | C34 | gateSplit | Lệch max 1 phase | Như đề xuất |
+
+## Chốt C10 / C22 (09/12/2026)
+
+Chủ nhân: **"PTY: không giữ terminal khi crash lẫn khi buộc thoát (bỏ chế độ giữ session)"**. Hệ quả: bỏ spike S8, WP-01.S8, phần grace / adopt của WP-01.17 (`CCM_PTY_GRACE`, `pty-session.json` token cho reattach, `adopt_refuses_other_channel`); PTY server chết theo app như bản Tauri hiện tại (stdin EOF thì đóng mọi PTY). Mở lại app khôi phục bằng `--resume` như 4.1.x. G0 bỏ điều kiện S8. Mọi nhãn `[chờ chủ nhân: C10/C22 ...]` gỡ.

@@ -1,106 +1,118 @@
 {
-  "kind": "v110-modules",
-  "args": "v110: theo .planning/PLAN-v110-modules.md + 3 file AUDIT-v110-*; P1 xoá Electron+collector, P2 Office lazy (= P3 đợt 1), P3 web theo feature đợt 0-12, P4 index + CLAUDE.md gọn, P5 đo lại. Không commit khi chủ nhân chưa bảo.",
-  "dir": "F:\\work\\web\\Orrery",
+  "kind": "native-ui",
+  "args": ".planning/native-ui/EXECUTION.md",
+  "dir": "/Users/jin/work/web/Orrery",
   "status": "running",
-  "startedAt": "2026-11-22T13:37:34.387Z",
+  "startedAt": "2026-12-09T07:56:12.254Z",
   "phases": [
     {
-      "id": "p1",
-      "status": "done",
-      "at": "2026-11-22T13:55:16.432Z",
-      "note": "Electron + collector xoá, E2E sang apps/shell/e2e, version apps/shell/package.json"
+      "id": "P0",
+      "status": "todo"
     },
     {
-      "id": "p2",
-      "status": "done",
-      "at": "2026-11-22T13:54:25.326Z",
-      "note": "Office lazy features/office, chunk chính -33kB, 84 key rời bundle"
+      "id": "G0",
+      "status": "todo"
     },
     {
-      "id": "p3-0",
-      "status": "done",
-      "at": "2026-11-22T13:42:00.492Z",
-      "note": "alias, web-move.mjs, importRules, i18n key snapshot"
+      "id": "P1",
+      "status": "todo"
     },
     {
-      "id": "p3-2",
-      "status": "done",
-      "at": "2026-11-22T14:06:41.771Z",
-      "note": "lô A"
+      "id": "G1",
+      "status": "todo"
     },
     {
-      "id": "p3-3",
-      "status": "done",
-      "at": "2026-11-22T14:06:41.820Z",
-      "note": "lô A"
+      "id": "P2",
+      "status": "todo"
     },
     {
-      "id": "p3-4",
-      "status": "done",
-      "at": "2026-11-22T14:34:26.438Z",
-      "note": "lô B"
+      "id": "G2",
+      "status": "todo"
     },
     {
-      "id": "p3-5",
-      "status": "done",
-      "at": "2026-11-22T14:34:26.509Z",
-      "note": "lô B"
+      "id": "P3",
+      "status": "todo"
     },
     {
-      "id": "p3-6",
-      "status": "done",
-      "at": "2026-11-22T14:48:35.730Z",
-      "note": "lô C"
+      "id": "G3",
+      "status": "todo"
     },
     {
-      "id": "p3-7",
-      "status": "done",
-      "at": "2026-11-22T14:48:35.796Z",
-      "note": "lô C"
+      "id": "P4.0",
+      "status": "todo"
     },
     {
-      "id": "p3-8",
-      "status": "done",
-      "at": "2026-11-22T15:22:43.823Z",
-      "note": "lô D + 10 nhẹ"
+      "id": "P4",
+      "status": "todo"
     },
     {
-      "id": "p3-9",
-      "status": "done",
-      "at": "2026-11-22T15:22:43.908Z",
-      "note": "lô D + 10 nhẹ"
+      "id": "G4",
+      "status": "todo"
     },
     {
-      "id": "p3-10",
-      "status": "done",
-      "at": "2026-11-22T15:22:43.990Z",
-      "note": "lô D + 10 nhẹ"
+      "id": "P5",
+      "status": "todo"
     },
     {
-      "id": "p3-11",
-      "status": "done",
-      "at": "2026-11-22T15:32:13.193Z",
-      "note": "lô 11 nhẹ"
+      "id": "G5",
+      "status": "todo"
     },
     {
-      "id": "p3-12",
-      "status": "done",
-      "at": "2026-11-22T15:47:19.430Z",
-      "note": "lô 12 core/app nhẹ"
+      "id": "P6",
+      "status": "todo"
     },
     {
-      "id": "p4",
-      "status": "done",
-      "at": "2026-11-22T15:56:58.596Z",
-      "note": "index 696→88 KB, CLAUDE.md 25.6→7.3 KB"
+      "id": "G6",
+      "status": "todo"
     },
     {
-      "id": "p5",
-      "status": "done",
-      "at": "2026-11-22T15:57:16.186Z",
-      "note": "đếm dòng xong, gate full chờ máy rảnh"
+      "id": "P7",
+      "status": "todo"
+    },
+    {
+      "id": "G7",
+      "status": "todo"
+    },
+    {
+      "id": "P8",
+      "status": "todo"
+    },
+    {
+      "id": "G8",
+      "status": "todo"
+    },
+    {
+      "id": "P9",
+      "status": "todo"
+    },
+    {
+      "id": "G9",
+      "status": "todo"
+    },
+    {
+      "id": "P10",
+      "status": "todo"
+    },
+    {
+      "id": "G10",
+      "status": "todo"
+    },
+    {
+      "id": "P11",
+      "status": "todo"
+    },
+    {
+      "id": "G11",
+      "status": "todo"
+    },
+    {
+      "id": "P12",
+      "status": "todo"
+    },
+    {
+      "id": "G12",
+      "status": "todo"
     }
   ],
-  "updatedAt": "2026-11-22T15:57:16.187Z"
+  "updatedAt": "2026-12-09T07:56:12.254Z"
 }

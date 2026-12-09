@@ -4,13 +4,12 @@ Sinh tự động bởi `scripts/wp-index.mjs`, không sửa tay. Nguồn: `SPEC
 
 Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác lấy từ cột `phase` của bảng WP, thiếu cột thì suy từ bảng `PHASE_OVERRIDES` trong script. Máy chạy lấy từ cột `máy` (`win`, `mac`, `any`). Nền tảng lấy từ cột "Nửa" hoặc cột `máy`, còn lại theo bảng `PLATFORM_OVERRIDES`.
 
-Tổng: **270** WP, **0** lỗi.
+Tổng: **269** WP, **1** lỗi.
 
-## P0 (13 WP, cổng G0)
+## P0 (12 WP, cổng G0)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
-| WP-01.S8 | SPEC-01 | Spike giữ session PTY (X1, Z1) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi] | M | any | rust | - | G0 | - |
 | WP-03.S1 | SPEC-03 | Spike terminal Windows (S1). Chủ duy nhất của S1 | M | win | win | 05.0 | G0 | - |
 | WP-03.S2 | SPEC-03 | Spike terminal macOS (S2). Chủ duy nhất của S2 | M | mac | mac | - | G0 | - |
 | WP-03.S3 | SPEC-03 | Spike IME (S3), chạy trên cả máy Windows và Mac | S | any | both | - | G0 | - |
@@ -43,7 +42,7 @@ Tổng: **270** WP, **0** lỗi.
 | WP-01.12 | SPEC-01 | Tap monitor có quyền đủ | S | any | rust | 01.5 | G1 | - |
 | WP-01.13 | SPEC-01 | Headless G1 | M | any | rust | 01.11, 01.12 | G1 | - |
 | WP-01.14a | SPEC-01 | Khung RoutedWorkspace (cuối P1, dùng từ P3; R3-17) | S | any | rust | 01.13 | G1 | - |
-| WP-01.17 | SPEC-01 | Chế độ giữ session PTY (X1, Y2) [chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi] | M | any | rust | 01.5, 01.S8 | G1 | - |
+| WP-01.17 | SPEC-01 | PTY đóng cùng app, khôi phục --resume (chốt C10/C22) | S | any | rust | 01.5 | G1 | - |
 | WP-01.V | SPEC-01 | Sửa vault không tạo master key khi đọc Keychain lỗi (X12, R1B-01). Trạng thái kiểm 09/12/2026 (commit 41545980 | S | any | rust | - | G1 | - |
 | WP-02.1 | SPEC-02 | Khung ui-api | M | any | rust | 01.0 | G1 | - |
 | WP-02.2 | SPEC-02 | ts-rs + parity | S | any | rust | 02.1 | G1 | - |
@@ -118,7 +117,7 @@ Tổng: **270** WP, **0** lỗi.
 | WP-06.3 | SPEC-06 | Frame + store | M | mac | mac | 06.2, 02.0f, 02.7 | G3 | - |
 | WP-06.4 | SPEC-06 | ApiGateway | S | mac | mac | 06.2, 02.3, 02.4 | G3 | - |
 | WP-06.5 | SPEC-06 | Single instance + link | M | mac | mac | 06.1, 10.1 | G3 | - |
-| WP-06.6 | SPEC-06 | Shutdown + crash | M | mac | mac | 06.2, 07.4, 01.17, 01.S8 | G3 | - |
+| WP-06.6 | SPEC-06 | Shutdown + crash | M | mac | mac | 06.2, 07.4, 01.17 | G3 | - |
 | WP-06.7 | SPEC-06 | Menu bar | M | mac | mac | 06.1, 04.11 | G3 | - |
 | WP-06.8 | SPEC-06 | Status item + Dock | M | mac | mac | 06.2 | G3 | - |
 | WP-06.9 | SPEC-06 | Notification + login item | M | mac | mac | 06.2, 06.5 | G3 | - |
@@ -348,11 +347,11 @@ Tổng: **270** WP, **0** lỗi.
 
 ## Thống kê
 
-- Mỗi phase: P0: 13; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 19; P5: 32; P6: 16; P7: 18; P8: 12; P9: 11; P10: 15; P11: 13; P12: 3
-- Mỗi spec: SPEC-01: 24; SPEC-02: 27; SPEC-03: 19; SPEC-04: 14; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 63; SPEC-08b: 48; SPEC-09: 19; SPEC-10: 14
-- Mỗi cỡ: M: 154; S: 27; L: 85; (trống): 4
-- Mỗi nền tảng: rust: 60; win: 38; mac: 43; both: 20; tool: 16; (trống): 93
-- Mỗi máy: any: 176; win: 38; mac: 43; both: 13
+- Mỗi phase: P0: 12; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 19; P5: 32; P6: 16; P7: 18; P8: 12; P9: 11; P10: 15; P11: 13; P12: 3
+- Mỗi spec: SPEC-01: 23; SPEC-02: 27; SPEC-03: 19; SPEC-04: 14; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 63; SPEC-08b: 48; SPEC-09: 19; SPEC-10: 14
+- Mỗi cỡ: M: 152; S: 28; L: 85; (trống): 4
+- Mỗi nền tảng: win: 38; mac: 43; both: 20; tool: 16; rust: 59; (trống): 93
+- Mỗi máy: win: 38; mac: 43; any: 175; both: 13
 
 ## Đường găng
 
@@ -365,4 +364,8 @@ Trọng số S=1, M=2, L=4 (thiếu cỡ tính 2). Tính trên đồ thị phụ
 
 ## Lỗi cần sửa
 
-Tổng 0: không có.
+Tổng 1: tham chiếu không tồn tại 1.
+
+| id | spec | loại | chi tiết |
+|---|---|---|---|
+| WP-01.S8 | SPEC-01 | tham chiếu không tồn tại | SPEC-01-host-core.md:720 nhắc WP-01.S8, không có định nghĩa |

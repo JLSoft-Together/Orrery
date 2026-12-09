@@ -28,9 +28,10 @@ Nguồn: chủ nhân trả lời 2 vòng (09/12/2026). Vòng 2 qua trang `https:
 
 Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ chữ trả lời trên notification (ngoại lệ #10 `docs/core-principle.md`, chữ gõ vào pane + Enter qua cùng đường input như nút Send của Inbox); C15 bắt buộc qua 4.2, chờ 45 ngày; C16 hạ về 4.2 không tự động; C21 vault (commit `41545980`) phát hành trong 4.1.x kế tiếp; C24 share mode giữ như 4.1.x; C25 E2E không gõ vào pane Claude / Codex; C27 chip Inbox đầu Monitor + chân rail; C30 fixture chỉ trên máy.
 
-**Còn chờ:** C10 `grace` (không giữ terminal sau crash) mâu thuẫn C22 `forceQuit` (buộc thoát coi như crash, giữ terminal) `[chờ chủ nhân: C10/C22 mâu thuẫn, đã hỏi]`; S8, WP-01.S8, WP-01.17, `CCM_PTY_GRACE` giữ nguyên tới khi chốt.
+**Chốt C10 / C22 (09/12/2026):** C10 `grace` mâu thuẫn C22 `forceQuit`; chủ nhân chốt: **PTY không giữ terminal khi app crash lẫn khi buộc thoát, bỏ hẳn chế độ giữ session**. `orrery-core` chết theo app như bản Tauri hiện tại (stdin EOF thì đóng mọi PTY); mở lại app khôi phục bằng `--resume` như 4.1.x. Bỏ spike S8, 01.S8, `CCM_PTY_GRACE`, `pty-session.json`; WP-01.17 thu gọn thành "PTY đóng cùng app, khôi phục `--resume`". `instance.json` / single instance (`core-instance`) giữ nguyên. Không còn câu chờ.
 
 ## Lịch sử sửa
 
 - R3, 09/12/2026: áp R2A-24 + R3-12 (Z5): thêm cột "Sửa sau review"; V1-1 đổi "pin git rev repo Zed" thành pin cặp phiên bản, trỏ X21 + câu `gpui`; C3 đổi "23 (8 palette next + 15 theme cũ)" thành 7 palette next + 15 theme cũ = 22 + 4 alias, trỏ X26 + câu `themes`, `legacyShape`; C12 trỏ câu `switch`, `previewAfter`; C15 trỏ X7, Y9 + câu `ram`; thêm dấu câu chờ cho V1-3, V1-4, C1, C8, C13, C16, C17.
 - Áp trả lời R3, 09/12/2026: thêm cột "Chốt R3" (C1 đến C34 của `reviews/ANSWERS-R3.md`), đoạn câu ngoài bảng, dòng còn chờ C10 / C22; bỏ nhãn chờ của các câu đã trả lời.
+- Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): đoạn "Còn chờ" thành "Chốt C10 / C22".

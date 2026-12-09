@@ -82,3 +82,4 @@
 - WP-07.0@mac PARTIAL sonnet: harness + 8 test, 11/13 kịch bản có số (S5.1 frame max 16,9 ms, S5.4 overlay SwiftUI đủ, không cần cách a). Chờ lần chạy nền S5.8 invoke p50/p99, S5.10 RAM; cần quyền Screen Recording cho kiểm ảnh, S5.9 cần 2 màn. SPEC SAI SPEC-07 S5.12 cổng 4317 vs 4399.
 - WP-03.S3@mac phần agent ĐẠT sonnet: 21 test, mô phỏng Telex/VNI khớp 100% trên SwiftTerm/TextKit 2/NSTextField; vá 3 lỗi SwiftTerm (unmarkText đổi bộ gõ, mất focus giữa composition, Enter trước preedit) cần port WP-03.10M + PR upstream. Chờ QA tay G0.
 - WP-02.6 phần web ĐẠT sonnet: spike proxy asserted 45/45, truth độc lập precision 97,8%, recall 100%; review sonnet 3 MED đã sửa; golden --check ok, vitest golden 6/6, web 3741 xanh. Còn golden.rs khi có crate core-vm.
+- WP-EX.2 ĐẠT sonnet: scripts/native-arch-check.mjs (8 test), repo 53 file 0 vi phạm; --all 34 vi phạm crate cũ (không sửa). WP-04.1 giao sonnet.

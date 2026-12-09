@@ -869,6 +869,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-prefs"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "core-procs"
 version = "0.1.0"
 dependencies = [
@@ -3592,6 +3600,7 @@ dependencies = [
  "core-desk",
  "core-http",
  "core-monitor",
+ "core-prefs",
  "core-procs",
  "core-remote-proto",
  "core-serve",

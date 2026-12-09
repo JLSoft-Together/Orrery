@@ -46,6 +46,9 @@ fn page(app: &AppHandle, caller: Option<&Webview>) -> Option<Webview> {
 }
 
 pub fn read_local(app: &AppHandle, caller: Option<&Webview>) -> Value {
+    if let Some(local) = crate::prefs::local_snapshot(&app.state::<Shell>().prefs) {
+        return local;
+    }
     page(app, caller).and_then(|w| eval_value(&w, LOCAL_SNAPSHOT_JS, READ_LOCAL)).filter(Value::is_object).unwrap_or_else(|| json!({}))
 }
 

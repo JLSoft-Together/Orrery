@@ -61,6 +61,7 @@ mod preview_serve;
 mod preview_watch;
 mod pty;
 mod power;
+mod prefs;
 mod remote;
 mod serve;
 mod shot;
@@ -147,13 +148,16 @@ fn main() {
         Err(e) => fail(t.start_failed.replace("{reason}", &format!("{e:?}"))),
     };
     let origin = cfg.origin();
+    let prefs = prefs::open(&cfg.data_dir).unwrap_or_else(|e| fail(e));
+    prefs::start_writer(&prefs);
+    prefs::install_panic_hook(prefs.clone());
     let shell = Shell {
         port: cfg.port,
         key: cfg.key.clone(),
         origin: origin.clone(),
         data_dir: cfg.data_dir.clone(),
         webview_dir: cfg.webview_dir.clone(),
-        init_script: webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin)),
+        init_script: webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin, &prefs.boot_value())),
         pty: pty::PtyHost::new(cfg.core_bin.clone(), origin.clone(), config::APP_VERSION.into(), cfg.data_dir.join("pty.log")),
         serve: Mutex::new(Some(serve)),
         serve_cfg: cfg.serve.clone(),
@@ -163,6 +167,7 @@ fn main() {
         quitting: AtomicBool::new(false),
         stopped: AtomicBool::new(false),
         before_stop: Mutex::new(None),
+        prefs,
     };
     let hidden = cfg.hidden;
     let core_bin = cfg.core_bin.clone();

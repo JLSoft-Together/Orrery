@@ -1,0 +1,5 @@
+[1mAllow Codex to run this command?[0m
+
+  $ cargo test -p term-core
+
+  [32m[y][0m yes   [31m[n][0m no   [33m[a][0m always for session

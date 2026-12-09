@@ -1,0 +1,1 @@
+[{"mark":"Cwd(\"/home/jin/work\")","line":0,"col":0},{"mark":"PromptStart","line":0,"col":0},{"mark":"CommandStart","line":0,"col":15},{"mark":"CommandLine { command: \"ls -la\", nonce: None }","line":0,"col":15},{"mark":"Executed","line":1,"col":0},{"mark":"Finished(Some(0))","line":3,"col":0},{"mark":"PromptStart","line":3,"col":0},{"mark":"CommandStart","line":3,"col":15}]

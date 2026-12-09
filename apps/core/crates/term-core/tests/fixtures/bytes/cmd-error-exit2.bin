@@ -1,0 +1,5 @@
+]633;A$ ]633;B]633;E;npx tscnpx tsc
+]633;C[96msrc/a.ts[0m:[93m4[0m:[93m7[0m - [91merror[0m[90m TS2304: [0mCannot find name 'x'.
+
+Found 1 error.
+]633;D;2]633;A$ ]633;B

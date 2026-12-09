@@ -1,0 +1,12 @@
+{
+  "cols": 80,
+  "rows": 24,
+  "scrollback": 3000,
+  "preset": "shell",
+  "steps": [
+    {
+      "op": "feed",
+      "to": 185
+    }
+  ]
+}

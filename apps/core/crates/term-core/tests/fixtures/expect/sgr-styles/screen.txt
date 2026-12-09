@@ -1,0 +1,9 @@
+bold
+italic
+underline
+strike
+inverse
+dim
+all combined
+double underline
+undercurl red

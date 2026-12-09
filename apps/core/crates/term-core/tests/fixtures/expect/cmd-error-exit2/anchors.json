@@ -1,0 +1,1 @@
+[{"mark":"PromptStart","line":0,"col":0},{"mark":"CommandStart","line":0,"col":2},{"mark":"CommandLine { command: \"npx tsc\", nonce: None }","line":0,"col":2},{"mark":"Executed","line":1,"col":0},{"mark":"Finished(Some(2))","line":4,"col":0},{"mark":"PromptStart","line":4,"col":0},{"mark":"CommandStart","line":4,"col":2}]

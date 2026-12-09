@@ -1,0 +1,1 @@
+[{"mark":"Hyperlink { id: Some(\"a\"), uri: Some(\"https://orrery.dev/docs\") }","line":0,"col":4},{"mark":"Hyperlink { id: None, uri: None }","line":0,"col":13},{"mark":"Hyperlink { id: None, uri: Some(\"file:///tmp/a.ts\") }","line":1,"col":8},{"mark":"Hyperlink { id: None, uri: None }","line":1,"col":12}]

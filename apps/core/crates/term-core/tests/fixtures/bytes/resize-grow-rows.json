@@ -1,0 +1,21 @@
+{
+  "cols": 80,
+  "rows": 10,
+  "scrollback": 3000,
+  "preset": null,
+  "steps": [
+    {
+      "op": "feed",
+      "to": 925
+    },
+    {
+      "op": "resize",
+      "cols": 80,
+      "rows": 24
+    },
+    {
+      "op": "feed",
+      "to": 932
+    }
+  ]
+}

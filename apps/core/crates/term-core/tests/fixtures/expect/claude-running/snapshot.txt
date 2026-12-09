@@ -1,0 +1,2 @@
+● Read(src/main.ts)
+  ⎿ Read 120 lines

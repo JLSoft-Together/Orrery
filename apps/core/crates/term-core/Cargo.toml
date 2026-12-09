@@ -1,0 +1,12 @@
+[package]
+name = "term-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+alacritty_terminal = { version = "0.26", default-features = false }
+serde_json = { workspace = true, features = ["preserve_order"] }
+memchr = "2"
+term-proto = { path = "../term-proto" }
+

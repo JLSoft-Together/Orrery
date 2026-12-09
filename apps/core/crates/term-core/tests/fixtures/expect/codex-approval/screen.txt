@@ -1,0 +1,5 @@
+Allow Codex to run this command?
+
+  $ cargo test -p term-core
+
+  [y] yes   [n] no   [a] always for session

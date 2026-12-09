@@ -1,0 +1,4 @@
+jin@mac work % ls -la
+total 8
+drwxr-xr-x  3 jin  staff   96 Dec  9 10:00 .
+jin@mac work %

@@ -14,6 +14,7 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | i18n native (t!, tn!, Catalog) | `apps/core/crates/ui-base/src/i18n/catalog.rs::Catalog`; export + golden `scripts/i18n-export.mjs`; chuỗi cứng `scripts/lint-ui-strings.mjs` |
 | E2E bridge (giao thức, server WS loopback) | `apps/core/crates/e2e-proto/src/lib.rs`, `apps/core/crates/e2e-host/src/lib.rs` |
 | E2E runner Node, stub app, perf | `apps/e2e-native/run.mjs`, `apps/e2e-native/lib/client.mjs`, `apps/e2e-native/lib/stub.mjs::startStub`, `apps/e2e-native/perf/` |
+| Mốc E2E 4.1 (3 lượt, CSV) | `scripts/e2e-baseline.mjs::runOnce`, `sweepLeaks`, `e2eOwned`; kết quả `docs/qa/native/e2e-baseline-4.1-mac.csv` |
 | Chọn WP kế, luật tầng native, cổng G | `scripts/wp-next.mjs`, `scripts/native-arch-check.mjs`, `.planning/native-ui/EXECUTION.md` |
 | Link terminal (file / URL / OSC 8), copy nối dòng wrap | `apps/core/crates/term-core/src/links/mod.rs`, `apps/core/crates/term-core/src/copy.rs` (`term-core-features.md`) |
 | Quét lỗi terminal, tìm trong pane (huỷ, chia lát 2 ms) | `apps/core/crates/term-core/src/problems/mod.rs`, `apps/core/crates/term-core/src/search/mod.rs` (`term-core-features.md`) |

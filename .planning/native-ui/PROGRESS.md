@@ -112,3 +112,8 @@
 - 09/12: WP-02.17e PARTIAL sonnet: 15/66 typed (disk 5, agentdata 9, res-kill 1); 51 kênh shell (diskmap 19, diskmove 10, organize 8, diskclean 6, diskapps 5, diskram 2, sys-sample 1) chờ host-core. 40 kênh desk chưa có WP: ext 9, deepseek 9, backup 4, release 4, build 3, libs 2, awake 2 + 7 tồn WP-02.3 (cmdhist-remove, prompts-get/set/export/import, dirs-exist, run-state). Đề xuất WP-02.17f cho 33 kênh, 7 kênh để WP-02.3.
 - 09/12: WP-02.17f ĐẠT sonnet: 33/33 typed, legacy 155 -> 122 (còn: kênh shell chờ host-core + 7 tồn WP-02.3). Main kiểm: ui-api xanh, ts-gen, arch 0.
 - 09/12: WP-08.P9.2 đánh done, trùng phạm vi WP-02.17c. Hàng đợi mac còn WP-09.0 (đang chạy). Hết gói làm được trước G0.
+- 09/12 21:08: WP-09.0 lượt jobs=3 hỏng: 57 pass / 199 fail, rò 112 process Orrery mồ côi (ppid 1) + agent WP-09.0 tự chạy lại sau khi main dừng (đã TaskStop). Main vá scripts/e2e-baseline.mjs: sweepLeaks sau mỗi lượt (kill theo env CCM_E2E_OUT / CCM_DATA_DIR ccm-e2e, giữ pid có sẵn), test 10/10. Chạy lại --jobs 1, log .jin/logs/e2e-baseline-jobs1.log; CSV cũ ở .jin/logs/e2e-baseline-old/.
+- [x] 2026-12-09 21:20 tạm dừng theo chủ nhân. Handoff .planning/HANDOFF-2026-12-09-2120.md.
+- 09/12 21:42: chạy tiếp WP-09.0 (caffeinate -imsu, jobs 1, --resume, todo 117/129, máy chạy pin). Log .jin/logs/e2e-baseline-jobs1.log.
+- 09/12: chủ nhân dặn: WP-09.0 chạy xong thì commit + push luôn (script, test, CSV, brief, report; không kèm ảnh E2E ghi đè).
+- 10/12 00:31: WP-09.0 mac xong: 129/129 script x3, 169 phút, pass 81 / fail 44 / flaky 4, không rò process. Ảnh E2E ghi đè đã khôi phục. Report wp/WP-09.0-report.md. Hàng đợi mac trước G0 hết.

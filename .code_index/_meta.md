@@ -18,3 +18,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-09 WP-02.17d: telegram + accounts + update typed (30 kênh desk), `ui-api/src/lenient.rs`, index `ui-api-tele.md`.
 - 2026-12-09 WP-02.17e: disk + agent data typed (15 kênh desk), index `ui-api-disk.md`.
 - 2026-12-09 WP-02.17f: ext, deepseek, backup, release, build_clean, libs, power typed (33 kênh desk), index `ui-api-misc.md`.
+- 2026-12-10 WP-09.0 mac: `scripts/e2e-baseline.mjs` mốc E2E 4.1.0, 81 pass / 44 fail / 4 flaky, dòng trong `lookup-native.md`.

@@ -1,0 +1,130 @@
+script,run1,run2,run3,result,applies_embed,reason
+agent-api,pass,pass,pass,pass,yes,
+agent-map,pass,pass,pass,pass,yes,
+browser,pass,pass,pass,pass,yes,
+core-pty,pass,pass,pass,pass,yes,
+csp,pass,pass,pass,pass,no,csp: Tauri webview CSP
+desktop-only,pass,pass,pass,pass,no,"desktop-only: checks the Tauri shim, not applicable to the embedded UI"
+devices,pass,pass,pass,pass,yes,
+diff,pass,pass,pass,pass,yes,
+drawable-preview,pass,pass,pass,pass,yes,
+explorer,pass,pass,pass,pass,yes,
+explorer-menu,fail,fail,fail,fail,yes,FAIL Delete moves the file to the trash
+extensions,pass,pass,fail,flaky,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI; FAIL Esc closes the sheet"
+file-editor,pass,pass,pass,pass,yes,
+flutter-preview,pass,pass,pass,pass,yes,
+github-accounts,fail,fail,fail,fail,yes,FAIL fetch with Git Credential Manager (no system helper) fails — Fetched all remotes.
+layout-speed,pass,pass,pass,pass,yes,
+links,fail,fail,fail,fail,yes,"FAIL OSC 8 in a box: copy — len 377 want 376, first diff at 376: ""xxxxx """
+log,pass,pass,pass,pass,yes,
+loose-kit,pass,pass,pass,pass,yes,
+minimap,pass,pass,pass,pass,yes,
+p2,pass,pass,pass,pass,yes,
+p3,pass,pass,pass,pass,yes,
+p4,pass,pass,pass,pass,yes,
+p5,pass,pass,pass,pass,yes,
+p6,pass,pass,pass,pass,yes,
+pane-drag,pass,pass,pass,pass,yes,
+pane-probe,fail,fail,fail,fail,yes,no PASS line
+prefs,fail,fail,fail,fail,yes,FAIL setItem reaches prefs.json
+project-panes,pass,pass,pass,pass,yes,
+push,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+rail,fail,fail,fail,fail,yes,FAIL Ctrl+Tab held lists the recent tabs of this project
+rail-peek,pass,pass,pass,pass,yes,
+rail-reorder,fail,fail,fail,fail,yes,FAIL [classic] dropping the header on a pane splits the project beside it - src pmxg93b660 tabs 3 -> 3
+readme-shots,fail,fail,fail,fail,yes,FAIL script error — timeout: shells running
+run-pane,fail,fail,fail,fail,yes,FAIL Run without a device opens the device menu with Launch emulator
+shell-agent,pass,pass,pass,pass,yes,
+sidebar,fail,fail,fail,fail,yes,no PASS line
+split,pass,pass,pass,pass,yes,
+split-diff,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+t1,fail,fail,fail,fail,yes,FAIL guest page is visible over CDP (shared data dir)
+tabs-cwd,pass,pass,pass,pass,yes,
+term-ime,fail,fail,fail,fail,yes,"FAIL ASCII keys arrive once — ""(ascii: no line)"""
+tier2,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+v100-menu-bar,pass,pass,pass,pass,yes,
+v100-menu-click,pass,pass,pass,pass,yes,
+v100-menu-queue,pass,pass,pass,pass,yes,
+v100-menu-toast,fail,fail,fail,fail,yes,FAIL minimized app: 2 option menu toasts once with 2 answer buttons and Open - []
+v101-apps-ram,fail,fail,fail,fail,yes,"FAIL fixture registry is listed, system component hidden - [""AltTab"",""Android Studio"",""AppCleaner"",""Chrome Remote Deskto"
+v101-diskclean,fail,fail,fail,fail,yes,FAIL ticked folders of the old project are gone
+v101-diskclean-system,fail,fail,fail,fail,yes,"FAIL categories list the system groups - node_modules,build,xcode,cache,sdk,avd,gradle_dists,ios,docker,temp,browser,cra"
+v101-diskmap-fast,fail,fail,fail,fail,yes,no PASS line
+v101-diskmap-host,fail,fail,fail,fail,yes,"FAIL guard rejects system and relative paths - {""done"":[],""failed"":[{""path"":""C:\\Windows"",""reason"":""relative""},{""path"":"""
+v101-diskmap-ui,fail,fail,fail,fail,yes,FAIL run - timeout: scan done and root opened
+v101-dupes,fail,fail,fail,fail,yes,FAIL run - timeout: scan done
+v101-mcp-disk,fail,fail,fail,fail,yes,"FAIL propose_delete (dev auto-confirm): folder moved - {""ok"":true,""tool"":""disk_propose_delete"",""done"":[],""failed"":[{""pat"
+v101-organize,fail,fail,fail,fail,yes,FAIL run - timeout: plan rows
+v101-projsize,pass,pass,pass,pass,yes,
+v101-qa,fail,fail,fail,fail,yes,FAIL script finished - timeout: scan done
+v101-sdk-move,fail,fail,fail,fail,yes,"FAIL run - eval: {""text"":""TypeError: null is not an object (evaluating 'row.querySelector('[data-move-start]').click')"","
+v101-snap,fail,fail,fail,fail,yes,FAIL snapshot file holds folders and sizes but no file names - 2208 bytes
+v102-next,pass,pass,pass,pass,yes,
+v103-explorer,fail,fail,fail,fail,yes,FAIL canvas padding is released after unpin
+v103-log-diff,fail,fail,fail,fail,yes,FAIL selecting a commit shows the first file diff under the log
+v103-polish,pass,pass,pass,pass,yes,
+v103-rail,fail,fail,fail,fail,yes,exit 1
+v104-clash,pass,pass,pass,pass,yes,
+v104-deepseek-lazy,pass,pass,pass,pass,yes,
+v104-inbox,pass,pass,pass,pass,yes,
+v104-turn-changes,pass,pass,pass,pass,yes,
+v109-chat-view,pass,pass,pass,pass,yes,
+v109-diff-comments,pass,pass,pass,pass,yes,
+v109-footer-sys,pass,pass,pass,pass,yes,
+v109-notify,pass,pass,pass,pass,yes,
+v109-project-menu,fail,pass,pass,flaky,yes,"FAIL [next] run - eval: {""text"":""cdp closed""}"
+v109-secret-guard,pass,pass,pass,pass,yes,
+v109-share-mode,fail,fail,fail,fail,yes,FAIL classic: before: the user name is visible in the UI (test is meaningful) - []
+v109-shell-done,pass,pass,pass,pass,yes,
+v109-shortcuts,fail,fail,fail,fail,yes,FAIL classic: holding Ctrl lists tabs by recent use - []
+v109-term-search,pass,pass,pass,pass,yes,
+v109-themes-all,pass,pass,pass,pass,yes,
+v110-external-open,pass,pass,pass,pass,yes,
+v111-checklist,pass,pass,pass,pass,yes,
+v111-commit-chat,pass,pass,pass,pass,yes,
+v111-export,fail,fail,pass,flaky,yes,FAIL classic: menu closed after the pick
+v111-pick,fail,fail,fail,fail,yes,"FAIL Ctrl+Shift+C (real key event, host focus) starts picking"
+v111-pr,fail,fail,fail,fail,yes,"FAIL Send the error puts the log in the agent prompt - """""
+v111-preview,pass,pass,pass,pass,yes,
+v111-rail-filter,fail,fail,fail,fail,yes,FAIL Ctrl+F inside the rail focuses the filter
+v111-send-selection,fail,fail,fail,fail,yes,"FAIL classic: Ctrl+Shift+L sends the selection - """""
+v111-wt,pass,pass,pass,pass,yes,
+v111q-launch-argv,fail,fail,fail,fail,no,v111q-launch-argv: Tauri launch argv handling; FAIL next: real argv of the spawned claude carries --model opus --permission-mode plan --effort high
+v111q-overview,pass,pass,pass,pass,yes,
+v112-cmdhist,pass,pass,pass,pass,yes,
+v112-header,pass,pass,pass,pass,yes,
+v112-stash,pass,pass,pass,pass,yes,
+v112b-first-run,pass,pass,pass,pass,yes,
+v112c-empty,pass,pass,pass,pass,yes,
+v112d-launch-template,pass,pass,pass,pass,yes,
+v113-connect,pass,pass,pass,pass,yes,
+v114-prompts,pass,pass,pass,pass,yes,
+v118-stage,pass,pass,pass,pass,yes,
+v25,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+v27,pass,pass,pass,pass,yes,
+v49-open,pass,pass,pass,pass,yes,
+v50-groups,pass,pass,pass,pass,yes,
+v51-compact,pass,pass,pass,pass,yes,
+v52-polish,pass,pass,pass,pass,yes,
+v67-ide,pass,pass,pass,pass,yes,
+v69-ide,pass,pass,pass,pass,yes,
+v70-tools,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+v72,pass,pass,pass,pass,yes,
+v73,fail,fail,fail,fail,yes,FAIL tool stats — timeout: tool stats rows
+v76,pass,pass,pass,pass,yes,
+v77b,fail,fail,fail,fail,yes,FAIL no login hint in a dev build (no login item)
+v78,pass,pass,pass,pass,yes,
+v79-shots,fail,fail,fail,fail,yes,FAIL shot 01-monitor-open-vi-dark — text<11px: text-[9px] font-semibold uppercase tracking-wide text-ink-mu | CPU=9; tex
+v80-mcp,pass,pass,pass,pass,yes,
+v80-shots,pass,pass,pass,pass,yes,
+v80-toasts,pass,pass,pass,pass,yes,
+v89-pane,fail,fail,fail,fail,yes,FAIL restart runs claude --resume <session>
+v89-session-tools,fail,fail,fail,fail,yes,exit 1
+v90-bug-report,fail,fail,pass,flaky,yes,exit 1
+v91-themes,fail,fail,fail,fail,yes,no PASS line
+v97-device,fail,fail,fail,fail,yes,timeout
+v97-remote,fail,fail,fail,fail,yes,FAIL run: Error: thiếu binary: /Users/jin/work/web/Orrery/apps/mobile/rust/target/debug/examples/phone_cli
+v98-remote-next,pass,pass,pass,pass,yes,
+whats-new,pass,pass,pass,pass,yes,
+window-restore,fail,fail,fail,fail,no,window-restore: Tauri window state restore; no PASS line
+wp112e-notify,pass,pass,pass,pass,yes,

@@ -106,6 +106,7 @@ let shell = false
 for (const f of changed) {
   const m = f.match(/^apps\/core\/crates\/([^/]+)\//)
   if (m && /\.rs$|Cargo\.toml$|\.json$/.test(f)) crates.add(m[1])
+  if (/(^|\/)Cargo\.(toml|lock)$/.test(f) || /^apps\/core\/crates\/[^/]+\/src\/.*\.rs$/.test(f)) crates.add('layer-rules')
   if (/^apps\/shell\/(src\/.*\.rs$|Cargo\.toml$|build\.rs$|permissions\/)/.test(f)) shell = true
 }
 

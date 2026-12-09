@@ -92,3 +92,4 @@
 | Thêm / chạy E2E | `apps/shell/e2e/cdp.cjs` (hạ tầng), `apps/shell/e2e/run.cjs` (chạy hết) |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |
 | Nguồn dữ liệu, ngoại lệ đã duyệt | `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/core-principle.md` |
+- native: trait vỏ + fake, layer-rules, gate.mjs -> host-core.md

@@ -1,0 +1,135 @@
+pub enum Ext {
+    AnyExcept(&'static [&'static str]),
+    Only(&'static [&'static str]),
+}
+
+pub struct Rule {
+    pub name: &'static str,
+    pub internal: &'static [&'static str],
+    pub ext: Ext,
+}
+
+pub const UI_FORBIDDEN: &[&str] = &["tauri*", "gpui*", "uniffi*", "wry", "objc2-app-kit", "webview2-com"];
+const SER: &[&str] = &["serde", "serde_json"];
+
+const fn rule(name: &'static str, internal: &'static [&'static str], ext: Ext) -> Rule {
+    Rule { name, internal, ext }
+}
+
+const fn today(name: &'static str, internal: &'static [&'static str]) -> Rule {
+    rule(name, internal, Ext::AnyExcept(UI_FORBIDDEN))
+}
+
+pub const RULES: &[Rule] = &[
+    today("core-bin", &["core-desk", "core-disk", "core-procs", "core-pty", "core-serve", "core-transcript"]),
+    today("core-bridge", &[]),
+    today("core-desk", &["core-bridge", "core-procs", "core-sources", "core-transcript"]),
+    today("core-disk", &[]),
+    today("core-http", &["core-store"]),
+    today("core-monitor", &["core-bridge", "core-procs", "core-store", "core-transcript", "core-http"]),
+    today("core-procs", &[]),
+    today("core-pty", &["core-procs", "term-proto"]),
+    today("core-remote-proto", &[]),
+    today("core-remote-wasm", &["core-remote-proto"]),
+    today("core-serve", &["core-http", "core-monitor", "core-procs", "core-sources", "core-store", "core-toast", "core-transcript"]),
+    today("core-sources", &["core-procs", "core-store", "core-transcript"]),
+    today("core-store", &[]),
+    today("core-toast", &["core-store"]),
+    today("core-transcript", &["core-procs"]),
+    rule("ui-base", &[], Ext::Only(&["serde", "serde_json", "unicode-normalization"])),
+    rule("core-prefs", &[], Ext::Only(SER)),
+    rule("core-instance", &[], Ext::Only(&["serde", "serde_json", "windows-sys", "libc"])),
+    rule("term-proto", &[], Ext::Only(SER)),
+    rule("core-vm", &["ui-base", "core-store", "core-syntax"], Ext::Only(SER)),
+    rule("core-syntax", &["ui-base"], Ext::Only(&["tree-sitter*"])),
+    rule("term-core", &["term-proto", "ui-base"], Ext::Only(&["tokio", "tokio-tungstenite", "serde_json", "alacritty_terminal"])),
+    rule(
+        "host-core",
+        &[
+            "core-desk",
+            "core-serve",
+            "core-store",
+            "core-procs",
+            "core-monitor",
+            "core-transcript",
+            "core-remote-proto",
+            "core-http",
+            "core-prefs",
+            "core-instance",
+            "ui-base",
+            "core-vm",
+            "term-core",
+        ],
+        Ext::AnyExcept(UI_FORBIDDEN),
+    ),
+    rule("ui-api", &["host-core", "core-vm", "core-desk", "core-store", "core-prefs", "ui-base"], Ext::AnyExcept(UI_FORBIDDEN)),
+    rule(
+        "ffi-swift",
+        &["host-core", "ui-api", "core-vm", "ui-base", "term-core", "core-syntax"],
+        Ext::AnyExcept(&["tauri*", "gpui*", "wry", "objc2-app-kit", "webview2-com"]),
+    ),
+    rule("layer-rules", &[], Ext::Only(&[])),
+    rule(
+        "apps/shell",
+        &[
+            "host-core",
+            "core-prefs",
+            "core-instance",
+            "ui-base",
+            "core-serve",
+            "core-desk",
+            "core-procs",
+            "core-monitor",
+            "core-store",
+            "core-transcript",
+            "core-remote-proto",
+        ],
+        Ext::AnyExcept(&["gpui*", "uniffi*"]),
+    ),
+    rule(
+        "apps/win",
+        &["ui-api", "core-vm", "ui-base", "term-core", "core-syntax", "core-instance", "host-core"],
+        Ext::AnyExcept(&["tauri*", "uniffi*"]),
+    ),
+];
+
+pub const UI_TOKENS: &[&str] = &["tauri::", "gpui::", "uniffi::", "objc2_app_kit::", "wry::"];
+pub const PURE: &[&str] = &["core-vm", "ui-base", "core-syntax", "term-proto"];
+pub const PURE_TOKENS: &[&str] = &["thread::spawn", "tokio::", "std::fs::", "std::net::"];
+pub const INSTANCE_FILES: &[&str] = &["\"instance.lock\"", "\"ctl.sock\"", "\"instance.json\""];
+
+pub const FACADE: &[&str] = &[
+    "prepare",
+    "attach",
+    "shutdown",
+    "confirm_quit",
+    "mac_adopt_login_shell_path",
+    "appearance_bounds",
+    "set_appearance_bounds",
+    "instance_acquire",
+    "vm",
+    "term_hub",
+    "web_boot",
+    "web_nav",
+    "ipc_dispatch",
+    "tray_state",
+    "flush_prefs",
+    "handle_link",
+    "notice_reply",
+    "login_item_get",
+    "login_item_set",
+    "log_line",
+    "install_panic_hook",
+    "e2e_attach",
+];
+
+pub fn rule_for(name: &str) -> Option<&'static Rule> {
+    RULES.iter().find(|r| r.name == name)
+}
+
+pub fn matches(pattern: &str, name: &str) -> bool {
+    match pattern.strip_suffix('*') {
+        Some(prefix) => name.starts_with(prefix),
+        None => pattern == name,
+    }
+}

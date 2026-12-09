@@ -35,6 +35,7 @@ core-procs = { path = "../core/crates/core-procs" }
 core-monitor = { path = "../core/crates/core-monitor" }
 core-store = { path = "../core/crates/core-store" }
 core-transcript = { path = "../core/crates/core-transcript" }
+host-core = { path = "../core/crates/host-core" }
 keyring = { version = "3", features = ["apple-native", "windows-native"] }
 aes-gcm = "0.10"
 aes = "0.8"

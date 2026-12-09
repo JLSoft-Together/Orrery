@@ -72,3 +72,5 @@
 - WP-03.S2 ĐẠT sonnet (phần agent), bench đủ; đề xuất C ABI + CG + feed trực tiếp IO thread; SPEC SAI SPEC-06 2.5 / SPEC-03 4.2 (gom display link vượt 16 ms), chờ duyệt G0.
 - WP-06.S6 ĐẠT opus, cargo 9 pass, xcodebuild 11 pass, 6/7 kịch bản; huỷ async cần CancelToken (UniFFI 0.33 không drop future); SPEC SAI SPEC-06 2.4, 2.6; chờ duyệt G0. Trace 11 MB không commit.
 - WP-09.8a PARTIAL sonnet: apps/e2e-native/perf (sampler, soak, report), test 15/15, chạy thử 2 phút trên 4.1.x mac host idle 109 MB. Còn: crate perf-probe (sau WP-01.0), soak 1 giờ baseline Win + mac, sampler Windows chạy thật.
+- Hàng đợi mac kế (chủ nhân 09/12: chạy tiếp các gói còn lại): WP-EX.1 wp-next.mjs, WP-EX.2 native-arch-check.mjs, WP-02.6 golden, WP-03.S3@mac IME; sau WP-01.0: WP-02.1, WP-02.5, crate perf-probe (09.8a). Push khi working tree có file agent đang sửa: fetch, kiểm không ahead/behind rồi push thẳng.
+- WP-01.0 ĐẠT opus: crate host-core (HostUi 27 hàm, WorkspaceAction 38) + layer-rules, 22 test, clippy sạch; shell 2 fail có sẵn (shim run_auth, pty_tests) không do WP. Spec sai nhỏ: run.reinstall ở remote/confirm.rs:8; file chạm thiếu host-core/tests, apps/shell/Cargo.lock.

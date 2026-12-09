@@ -1,0 +1,8 @@
+[package]
+name = "layer-rules"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dev-dependencies]
+toml = "1"

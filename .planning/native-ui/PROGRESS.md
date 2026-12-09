@@ -86,3 +86,4 @@
 - WP-01.1 PARTIAL opus: dời 24 file sang host-core, shell 705 + host-core 88 test (= 797 baseline), E2E t1 24/33 bằng baseline. Vault/secret_store/legacy dời ở WP-01.7. Sự cố: commit be2e2b2e (07.0@mac) gom nhầm 24 rename đã stage, HEAD không build tới commit này; từ nay main chạy git diff --cached trước mỗi commit.
 - WP-04.1 ĐẠT sonnet: tokens-export (22 id + 4 alias, 230 khoá x 24 tập), verify CDP 2943 token khớp ±1/255, test 15/15. Spec sai SPEC-04 1.4 (type scale, accent-hi, frame.z/size), script theo CSS. WP-02.5 giao opus.
 - WP-02.4 ĐẠT sonnet: 9 kênh P4 typed (contract_p4 14 test), inventory legacy 393, ResourceReport core-store + parity TS. Glue register + ResourceReport làm response thuộc WP-02.3.
+- [x] 2026-12-09 tối: HANDOFF mới .

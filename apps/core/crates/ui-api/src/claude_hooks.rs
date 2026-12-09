@@ -12,6 +12,7 @@ use std::sync::Arc;
 pub const MODULE: &str = "claudeHooks";
 pub const CHANNELS: &[&str] = &["ccm:hooks-list", "ccm:hooks-toggle", "ccm:hooks-test"];
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum HookSource {
@@ -21,6 +22,7 @@ pub enum HookSource {
     Plugin,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum HookFileState {
@@ -29,6 +31,7 @@ pub enum HookFileState {
     Unreadable,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum HookError {
@@ -47,6 +50,7 @@ pub enum HookError {
     Spawn,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HookRow {
@@ -55,12 +59,15 @@ pub struct HookRow {
     pub matcher: Option<String>,
     pub r#type: String,
     pub text: String,
+    #[cfg_attr(test, ts(type = "number | null"))]
     pub timeout: Option<serde_json::Number>,
     pub r#async: bool,
     pub source: HookSource,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
     pub plugin: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
     pub plugin_enabled: Option<bool>,
     pub orrery: bool,
     pub enabled: bool,
@@ -68,12 +75,14 @@ pub struct HookRow {
     pub testable: bool,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HookFile {
     pub source: HookSource,
     pub state: HookFileState,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HookFailure {
     pub ok: bool,
@@ -86,6 +95,7 @@ impl HookFailure {
     }
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HooksListed {
@@ -96,6 +106,7 @@ pub struct HooksListed {
     pub disable_all: bool,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum HooksListResp {
@@ -103,6 +114,7 @@ pub enum HooksListResp {
     Listed(HooksListed),
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum HookToggleResp {
@@ -110,18 +122,22 @@ pub enum HookToggleResp {
     Done { ok: bool },
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HookRan {
     pub ok: bool,
+    #[cfg_attr(test, ts(type = "number | null"))]
     pub code: Option<i64>,
     pub timed_out: bool,
+    #[cfg_attr(test, ts(type = "number"))]
     pub ms: u64,
     pub stdout: String,
     pub stderr: String,
     pub truncated: bool,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum HookTestResp {

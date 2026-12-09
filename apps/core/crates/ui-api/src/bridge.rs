@@ -14,6 +14,7 @@ pub const STATUSLINE_MODULE: &str = "statusline";
 pub const HOOKS_MODULE: &str = "hooks";
 pub const CHANNELS: &[&str] = &["ccm:statusline-state", "ccm:statusline-enable", "ccm:hooks-state", "ccm:hooks-set"];
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum LineState {
@@ -23,6 +24,7 @@ pub enum LineState {
     Unreadable,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum HooksState {
@@ -32,6 +34,7 @@ pub enum HooksState {
     Unreadable,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum WriteResult {

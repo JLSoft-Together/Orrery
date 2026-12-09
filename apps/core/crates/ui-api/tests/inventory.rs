@@ -8,14 +8,45 @@ fn root() -> PathBuf {
 }
 
 fn shim_channels() -> BTreeSet<String> {
-    let text = std::fs::read_to_string(root().join("apps/shell/shim/preload.ts")).unwrap();
     let mut out = BTreeSet::new();
-    let mut rest = text.as_str();
-    while let Some(i) = rest.find("invoke('") {
-        rest = &rest[i + "invoke('".len()..];
-        if let Some(end) = rest.find('\'') {
-            if rest[..end].starts_with("ccm:") {
-                out.insert(rest[..end].to_string());
+    let dir = root().join("apps/shell/shim");
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "ts"))
+        .collect();
+    files.sort();
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let consts = const_channels(&text);
+        let mut rest = text.as_str();
+        while let Some(i) = rest.find("invoke(") {
+            rest = &rest[i + "invoke(".len()..];
+            if let Some(lit) = rest.strip_prefix('\'') {
+                if let Some(end) = lit.find('\'') {
+                    if lit[..end].starts_with("ccm:") {
+                        out.insert(lit[..end].to_string());
+                    }
+                }
+            } else {
+                let ident: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                if let Some(channel) = consts.get(&ident) {
+                    out.insert(channel.clone());
+                }
+            }
+        }
+    }
+    out
+}
+
+fn const_channels(text: &str) -> std::collections::BTreeMap<String, String> {
+    let mut out = std::collections::BTreeMap::new();
+    for line in text.lines() {
+        let Some(rest) = line.trim_start().strip_prefix("const ") else { continue };
+        let Some((name, value)) = rest.split_once(" = '") else { continue };
+        if let Some(end) = value.find('\'') {
+            if value[..end].starts_with("ccm:") {
+                out.insert(name.trim().to_string(), value[..end].to_string());
             }
         }
     }
@@ -31,12 +62,12 @@ fn lock_max() -> usize {
 fn registry_has_exactly_the_shim_channels() {
     let reg = Registry::standard();
     let shim = shim_channels();
-    assert_eq!(shim.len(), 404);
+    assert_eq!(shim.len(), 406);
     let missing: Vec<_> = shim.iter().filter(|c| !reg.contains(c)).collect();
     let extra: Vec<_> = reg.channels().map(|(c, _)| c).filter(|c| !shim.contains(*c)).collect();
     assert!(missing.is_empty(), "shim channels missing from channels.tsv: {missing:?}");
     assert!(extra.is_empty(), "channels.tsv has channels the shim never calls: {extra:?}");
-    assert_eq!(reg.len(), 404);
+    assert_eq!(reg.len(), 406);
 }
 
 #[test]

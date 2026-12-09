@@ -8,3 +8,6 @@ publish.workspace = true
 core-desk = { path = "../core-desk" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+ts-rs = { version = "11", features = ["serde-json-impl"] }

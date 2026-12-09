@@ -282,6 +282,8 @@ ccm:phone-test	legacy
 ccm:pick-file	legacy
 ccm:pick-files	legacy
 ccm:pick-folder	legacy
+ccm:prefs-apply	legacy
+ccm:prefs-import	legacy
 ccm:preview-url	legacy
 ccm:project-root	legacy
 ccm:prompts-export	legacy

@@ -1,6 +1,6 @@
 # ui-api (native UI, P1)
 
-Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 2 kênh mẫu cmdhist; WP-02.4 thêm 9 kênh P4 (agent_status, bridge, claude_hooks), `typed` = 11, `legacy` = 393. ts-rs và domain khác ở WP-02.2 trở đi.
+Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 2 kênh mẫu cmdhist; WP-02.4 thêm 9 kênh P4 (agent_status, bridge, claude_hooks), `typed` = 11, `legacy` = 395 (406 kênh sau WP-02.2). WP-02.2: ts-rs sinh type TS vào `packages/shared/src/gen/`. Domain khác ở WP-02.3 trở đi.
 
 ## File chính
 
@@ -9,7 +9,7 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 | `apps/core/crates/ui-api/src/error.rs` | `UiError { code, detail }` (alias `ApiError`), `ErrorCode` (camelCase, `#[serde(other)] Unknown`), `scrub` |
 | `apps/core/crates/ui-api/src/args.rs` | `FromArgs` (tham số vị trí `&[Value]`), `nth`, `parse`, `text`, `count` |
 | `apps/core/crates/ui-api/src/legacy.rs` | `Legacy::on(channel, LegacyShape, f)` đăng ký handler typed vào `core_desk::Desk`; `adapt` |
-| `apps/core/crates/ui-api/src/registry.rs` | `Registry::standard()` đọc `apps/core/crates/ui-api/src/channels.tsv` (404 kênh invoke của shim, `typed` / `legacy`) |
+| `apps/core/crates/ui-api/src/registry.rs` | `Registry::standard()` đọc `apps/core/crates/ui-api/src/channels.tsv` (406 kênh invoke của shim, `typed` / `legacy`) |
 | `apps/core/crates/ui-api/src/cmdhist.rs` | domain mẫu: `CmdHistService`, `register_legacy`, `register`, `CHANNELS` |
 | `apps/core/crates/ui-api/src/agent_status.rs` | P4: `ccm:agent-status-watch` (`AgentStatusWatchReq`), `ccm:cli-versions` (`CliVersions`); bọc `core_desk::agent_status` |
 | `apps/core/crates/ui-api/src/bridge.rs` | P4: `ccm:statusline-state/enable`, `ccm:hooks-state/set`; enum `LineState`, `HooksState`, `WriteResult`; `BridgeService` |
@@ -17,10 +17,15 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 | `apps/core/crates/ui-api/src/hostmap.rs` | `from_desk(DeskError) -> UiError`, `typed::<T>(Value)` chuyển kết quả service cũ sang response typed |
 | `apps/core/crates/ui-api/tests/contract_p4.rs`, `tests/common/mod.rs` | contract 9 kênh P4: fixture roundtrip, so handler cũ / typed (ca sai tham số, host từ chối, secret mask, event `ccm:agent-status`) |
 | `apps/core/crates/core-store/src/resources.rs` | `ResourceReport` + `SessionRes`, `ServerRes`, `ResPort`, `ResourceTotals`, `OutsidePort`, `PortConflict`, `DaemonInfo`; parity với `packages/shared/src/resources.ts` ở `core-store/tests/shared_ts.rs` |
-| `apps/core/crates/ui-api/tests/inventory.rs` | shim = registry (404), ratchet `inventory.lock`, kênh `ccm:` của `Desk::standard` đều có, typed khớp module |
+| `apps/core/crates/ui-api/tests/inventory.rs` | shim (`apps/shell/shim/*.ts`, cả `invoke('..')` lẫn `invoke(CONST)`) = registry (406), ratchet `inventory.lock`, kênh `ccm:` của `Desk::standard` đều có, typed khớp module |
 | `apps/core/crates/ui-api/tests/contract.rs` | fixture `tests/contract/*.json` `{args, output}`, `same()`, so handler typed với handler cũ |
+| `scripts/ts-gen.mjs` | `node scripts/ts-gen.mjs` chạy `cargo test -p ui-api --lib export_bindings` với `TS_RS_EXPORT_DIR=packages/shared/src/gen` + sinh `index.ts`; `--check` so với bản commit (qa-fast chạy khi đổi `ui-api/src/*.rs` hoặc `gen/`) |
+| `packages/shared/src/gen/` | type TS sinh (commit, Q7); `index.ts` export dưới namespace `gen` (`import { gen } from '@ccm/shared'`) để không đụng tên type tay |
 
 ## Bất biến
+
+- ts-rs là dev-dependency, derive qua `#[cfg_attr(test, derive(ts_rs::TS), ts(export))]`: không tốn gì ở runtime. Type mới đi qua ranh giới UI thêm dòng này; `u64` / `i64` / `serde_json::Number` phải `ts(type = "number")` (ts-rs mặc định `bigint`); field `skip_serializing_if` thêm `ts(optional)`. Không sửa tay file trong `gen/`.
+- `cargo test -p ui-api` không có `TS_RS_EXPORT_DIR` ghi vào `ui-api/bindings/` (đã `.gitignore`), bỏ qua.
 
 - `detail` của `UiError` đi qua `scrub`: path tuyệt đối thành `<path>`, `KEY=value` thành `KEY=<redacted>`, max 200 ký tự. Dùng `with_detail` / `invalid` / `failed`, không gán field tay.
 - `LegacyShape::Plain`: lỗi thành `DeskError::Failed(<code>)`; `OkError`: `{"ok": false, "error": <code>}` (hình dạng cũ ở `preview/ipc_git.rs`).

@@ -117,3 +117,4 @@
 - 09/12 21:42: chạy tiếp WP-09.0 (caffeinate -imsu, jobs 1, --resume, todo 117/129, máy chạy pin). Log .jin/logs/e2e-baseline-jobs1.log.
 - 09/12: chủ nhân dặn: WP-09.0 chạy xong thì commit + push luôn (script, test, CSV, brief, report; không kèm ảnh E2E ghi đè).
 - 10/12 00:31: WP-09.0 mac xong: 129/129 script x3, 169 phút, pass 81 / fail 44 / flaky 4, không rò process. Ảnh E2E ghi đè đã khôi phục. Report wp/WP-09.0-report.md. Hàng đợi mac trước G0 hết.
+- [x] 2026-12-10 00:48 tắt 3 subagent cũ (06.S7, 04.6, 03.7); wp-status xoá dòng WP-02.5 doing trùng. Handoff mới: .planning/HANDOFF-2026-12-10-0048.md

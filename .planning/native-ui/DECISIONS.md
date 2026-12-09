@@ -2,6 +2,8 @@
 
 Nguồn: chủ nhân trả lời 2 vòng (09/12/2026). Vòng 2 qua trang `https://orrery.jinvu.vn/migrate-engine/`. Cột "Sửa sau review" ghi chỗ review R1 / R2 / R3 đề xuất sửa (R2A-24, R3-12); câu hỏi ở trang `https://orrery.jinvu.vn/migrate-engine/r3/` (34 câu). Vòng 3 chủ nhân đã trả lời (09/12/2026), cột "Chốt R3" ghi số câu C<n> của `reviews/ANSWERS-R3.md`.
 
+**Ưu tiên số 1 (chủ nhân, 09/12/2026): hiệu năng phải nhanh, mượt và ổn định.** Khi phải đánh đổi giữa hiệu năng / ổn định và tính năng, độ giống bản cũ, tốc độ làm hay độ đẹp code thì chọn hiệu năng / ổn định. Cụ thể: không chặn UI thread (IO, parse, diff, git, FFI chậm đều chạy nền); khung hình ổn định 60 fps khi cuộn, resize, gõ phím; gõ phím tới hiện chữ < 16 ms, mở app < 1,5 s; không rò RAM / handle qua soak 8 giờ; không crash, lỗi phải bắt và hồi phục được; mọi WP chạm đường nóng (terminal, list dài, event stream, render) có test hoặc benchmark đo được, hồi quy hiệu năng là lỗi chặn cổng như lỗi chức năng.
+
 | # | Câu hỏi | Chốt | Hệ quả cho plan | Sửa sau review | Chốt R3 (`reviews/ANSWERS-R3.md`) |
 |---|---|---|---|---|---|
 | V1-1 | Engine Windows | **GPUI** + gpui-component, pin theo cặp phiên bản | Rust thuần, gọi crate core trực tiếp | X21: không pin được git rev repo Zed; đề xuất pin cặp **gpui-kit 0.13.0 + `gpui-pre =0.3.16`**, vá IME qua `[patch.crates-io]` (SPEC-05 WP-05.0, `GPUI_PIN.md`). câu `gpui` | C8: pin cặp gpui-kit 0.13.0 + `gpui-pre =0.3.16` |
@@ -35,3 +37,4 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - R3, 09/12/2026: áp R2A-24 + R3-12 (Z5): thêm cột "Sửa sau review"; V1-1 đổi "pin git rev repo Zed" thành pin cặp phiên bản, trỏ X21 + câu `gpui`; C3 đổi "23 (8 palette next + 15 theme cũ)" thành 7 palette next + 15 theme cũ = 22 + 4 alias, trỏ X26 + câu `themes`, `legacyShape`; C12 trỏ câu `switch`, `previewAfter`; C15 trỏ X7, Y9 + câu `ram`; thêm dấu câu chờ cho V1-3, V1-4, C1, C8, C13, C16, C17.
 - Áp trả lời R3, 09/12/2026: thêm cột "Chốt R3" (C1 đến C34 của `reviews/ANSWERS-R3.md`), đoạn câu ngoài bảng, dòng còn chờ C10 / C22; bỏ nhãn chờ của các câu đã trả lời.
 - Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): đoạn "Còn chờ" thành "Chốt C10 / C22".
+- Ưu tiên hiệu năng, 09/12/2026: chủ nhân chốt ưu tiên số 1 là hiệu năng nhanh, mượt, ổn định; thêm đoạn ưu tiên + mục review "Hiệu năng / ổn định".

@@ -4,6 +4,8 @@ Bản 4 (sau review R3, sẵn sàng thực thi), 09/12/2026. Quyết định: `D
 
 ## 1. Mục tiêu và tiêu chí xong
 
+**Ưu tiên số 1 (chủ nhân, 09/12/2026): hiệu năng phải nhanh, mượt và ổn định.** Khi phải đánh đổi giữa hiệu năng / ổn định và tính năng, độ giống bản cũ, tốc độ làm hay độ đẹp code thì chọn hiệu năng / ổn định. Cụ thể: không chặn UI thread (IO, parse, diff, git, FFI chậm đều chạy nền); khung hình ổn định 60 fps khi cuộn, resize, gõ phím; gõ phím tới hiện chữ < 16 ms, mở app < 1,5 s; không rò RAM / handle qua soak 8 giờ; không crash, lỗi phải bắt và hồi phục được; mọi WP chạm đường nóng (terminal, list dài, event stream, render) có test hoặc benchmark đo được, hồi quy hiệu năng là lỗi chặn cổng như lỗi chức năng.
+
 Thay toàn bộ UI Vue + WebView (Tauri 2) bằng UI native: **GPUI trên Windows**, **SwiftUI trên macOS 15+**. Mọi logic nghiệp vụ nằm trong Rust dùng chung; 2 app chỉ vẽ UI và gắn OS.
 
 Xong khi đủ cả 5:
@@ -212,3 +214,4 @@ Không còn câu chờ.
 - R3, 09/12/2026: áp Z1 (S8 có 01.S8 (đã bỏ, C10/C22), mục 4, 5), Z2 + Z4 (mục 4: cột chuẩn bảng WP, tách "xong khi" Agent / Cổng, câu `agentBuild`, `gateSplit`), Z3 (mục 5 bảng spike: WP chủ, máy, thư mục; mục 4 P5 `WorkspaceService` WP-01.14 + 01.18; theme runtime WP-04.2), Z6 (WP-01.14a cuối P1), Z7 (mục 6: `scripts/gate.mjs`, `docs/qa/native/gates.json`, nơi lưu kết quả, ai chạy theo phần fast / night / manual, G0 lưu kết quả), Z10 (mục 11 thành 34 câu, thêm `agentBuild`, `snapshotApprove`, `buildCleanPhase`, `gateSplit`); đầu file trỏ `RESOLUTIONS-R3.md`, `WP-INDEX.md`, `EXECUTION.md`; R3-11, R3-17, R3-20.
 - Áp trả lời R3, 09/12/2026: áp `reviews/ANSWERS-R3.md` C1, C2, C3, C6 (10 ngoại lệ), C8, C9 (webview lâu dài chỉ còn Browser pane; treemap / sunburst, Layout / Drawable / Flutter preview port native; S7 chỉ TextKit 2), C11, C12, C13 (dừng Preview sau G5), C17, C18 (mac giữ updater tự viết, không Sparkle; Windows không ký), C20, C21, C23 (không gắn chéo kênh, đóng terminal cũ, khôi phục `--resume`), C29, C31 (agent tự build debug / QA + E2E nhóm WP), C32, C33, C34; mục 1 tiêu chí xong, mục 2, 4, 5, 6, 7, 8, 9; mục 11 chỉ còn C10 / C22 (nhãn chờ ở S8, WP-01.17, `CCM_PTY_GRACE`).
 - Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): đầu file, mục 1 (tuyệt đối không phá), mục 2 PTY, mục 4 P0 / P1, mục 5 bỏ S8 (7 spike), G0, G1, G5, rủi ro, bảng spec; mục 11 "Không còn câu chờ".
+- Ưu tiên hiệu năng, 09/12/2026: chủ nhân chốt ưu tiên số 1 là hiệu năng nhanh, mượt, ổn định; thêm đoạn ưu tiên + mục review "Hiệu năng / ổn định".

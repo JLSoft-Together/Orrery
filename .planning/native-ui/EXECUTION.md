@@ -6,6 +6,8 @@ Chuẩn cột WP (Z4, mọi spec): `id | phase | máy | tên | file chạm | bư
 
 ## 0. Thứ tự đọc khi mở phiên mới
 
+**Ưu tiên số 1 (chủ nhân, 09/12/2026): hiệu năng phải nhanh, mượt và ổn định.** Khi phải đánh đổi giữa hiệu năng / ổn định và tính năng, độ giống bản cũ, tốc độ làm hay độ đẹp code thì chọn hiệu năng / ổn định. Cụ thể: không chặn UI thread (IO, parse, diff, git, FFI chậm đều chạy nền); khung hình ổn định 60 fps khi cuộn, resize, gõ phím; gõ phím tới hiện chữ < 16 ms, mở app < 1,5 s; không rò RAM / handle qua soak 8 giờ; không crash, lỗi phải bắt và hồi phục được; mọi WP chạm đường nóng (terminal, list dài, event stream, render) có test hoặc benchmark đo được, hồi quy hiệu năng là lỗi chặn cổng như lỗi chức năng. Review mỗi WP có mục bắt buộc "Hiệu năng / ổn định": việc gì chạy trên UI thread, cấp phát trong vòng lặp vẽ, lock giữ lâu, kênh không giới hạn, `unwrap` / `force unwrap` trên đường chạy thật, retain cycle, timer không dừng khi ẩn.
+
 1. File này (mục 5 vòng đời WP, mục 8 pipeline).
 2. `node ~/.claude/jin/scripts/pipeline.mjs status --dir /Users/jin/work/web/Orrery` (phase đang chạy, câu đang chờ).
 3. `.planning/native-ui/wp-status.json` (trạng thái từng WP) và `PROGRESS.md` (tóm tắt hiện tại).
@@ -475,3 +477,4 @@ Thứ tự: `haiku` → `sonnet` → `opus`. Chỉ nâng sau 1 vòng sửa fail,
 - Đồng bộ cuối, 09/12/2026: cây `apps/win/src/app/{web,overlay}`; luật WP 2 nửa (mục 5.1); id mới 01.S8 (đã bỏ, C10/C22), WP-01.18, WP-09.8a/b, WP-09.17; phase 01.14a P1, 02.6 P2, 03.9 + 03.11 P3; danh sách P0 khớp `WP-INDEX.md`.
 - Áp trả lời R3, 09/12/2026: C31 (mục 4.6 chỉ còn một quyền build, `build.agentBuild`, bỏ nhánh B), C32 (mục 6.3 duyệt từng màn), C13 (G5 dừng Preview), C34, C8, C9, C20; pipeline `v110-modules` đã finish, có thể `init native-ui` ngay; C10 / C22 giữ nhãn chờ. Chi tiết: `reviews/ANSWERS-applied-C.md`.
 - Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): đầu file, luật WP sẵn sàng, model, bảng phase, `pipeline.mjs done P0` 12 WP, bỏ hàng WP-01.S8 khỏi danh sách P0 (đánh số lại, hàng đợi), G0 7 spike.
+- Ưu tiên hiệu năng, 09/12/2026: chủ nhân chốt ưu tiên số 1 là hiệu năng nhanh, mượt, ổn định; thêm đoạn ưu tiên + mục review "Hiệu năng / ổn định".

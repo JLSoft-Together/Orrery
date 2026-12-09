@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { desktop } from '../../../core/lib/desktop'
-import { anyDiffers, cliRows, type CliVersions } from '../lib/cliVersion'
+import { anyOutdated, cliRows, type CliVersions } from '../lib/cliVersion'
 
 export const useCliVersionsStore = defineStore('cliVersions', () => {
   const versions = ref<CliVersions | null>(null)
@@ -23,7 +23,7 @@ export const useCliVersionsStore = defineStore('cliVersions', () => {
   }
 
   const rows = computed(() => cliRows(versions.value))
-  const differs = computed(() => anyDiffers(rows.value))
+  const outdated = computed(() => anyOutdated(rows.value))
 
-  return { versions, loading, rows, differs, load }
+  return { versions, loading, rows, outdated, load }
 })

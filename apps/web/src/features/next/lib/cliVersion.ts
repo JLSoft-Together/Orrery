@@ -1,3 +1,7 @@
+import { compareVersions } from '../../../core/lib/version'
+
+export { compareVersions }
+
 export type CliId = 'claude' | 'codex'
 
 export interface CliVersions {
@@ -13,26 +17,8 @@ export interface CliRow {
   id: CliId
   installed: string
   verified: string
-  differs: boolean
-}
-
-function parts(v: string): number[] {
-  return v
-    .trim()
-    .replace(/^v/i, '')
-    .split(/[-+]/)[0]!
-    .split('.')
-    .map((n) => Number.parseInt(n, 10))
-}
-
-export function compareVersions(a: string, b: string): number {
-  const x = parts(a)
-  const y = parts(b)
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    const d = (x[i] || 0) - (y[i] || 0)
-    if (d !== 0) return d < 0 ? -1 : 1
-  }
-  return 0
+  outdated: boolean
+  newer: boolean
 }
 
 export function cliRows(versions: CliVersions | null | undefined): CliRow[] {
@@ -41,12 +27,13 @@ export function cliRows(versions: CliVersions | null | undefined): CliRow[] {
   for (const id of CLI_IDS) {
     const installed = versions[id]
     if (typeof installed !== 'string' || !/\d/.test(installed)) continue
-    rows.push({ id, installed, verified: VERIFIED_CLI[id], differs: compareVersions(installed, VERIFIED_CLI[id]) !== 0 })
+    const cmp = compareVersions(installed, VERIFIED_CLI[id])
+    rows.push({ id, installed, verified: VERIFIED_CLI[id], outdated: cmp < 0, newer: cmp > 0 })
   }
   return rows
 }
 
-export const anyDiffers = (rows: readonly CliRow[]): boolean => rows.some((r) => r.differs)
+export const anyOutdated = (rows: readonly CliRow[]): boolean => rows.some((r) => r.outdated)
 
 export const updateCommand = (id: CliId): string => `${id} update`
 

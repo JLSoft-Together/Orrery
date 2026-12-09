@@ -67,3 +67,4 @@
 - 09/12: Chốt C10/C22: bỏ giữ session PTY (`reviews/C10-C22-applied.md`), bỏ S8 + WP-01.S8, WP-01.17 thu gọn. Không còn câu chờ. 269 WP, 0 lỗi. Pipeline `native-ui` init (27 pha). Bước kế: P0 theo EXECUTION mục 9.
 - [x] 2026-12-09 16:12 Handoff mới: `.planning/HANDOFF-2026-12-09-1612.md` (HANDOFF cũ chuyển `.planning/archive/`).
 - 09/12: P0 bắt đầu (pipeline start P0). Lượt 1 mac đang chạy: WP-06.S6 (opus), WP-03.S2 (sonnet), WP-09.17 (sonnet). Lượt 2: WP-07.0@mac, WP-06.S7, WP-09.8a.
+- WP-09.17 ĐẠT sonnet, test gate.test.mjs 12 pass, G0 --dry đúng (MISSING chờ spike). Spec sai ghi trong report: tên file kết quả theo EXECUTION 6.1; tên CLI e2e/perf là giả định, sửa gates.json khi WP đó xong.

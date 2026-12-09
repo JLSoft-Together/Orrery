@@ -118,3 +118,8 @@
 - 09/12: chủ nhân dặn: WP-09.0 chạy xong thì commit + push luôn (script, test, CSV, brief, report; không kèm ảnh E2E ghi đè).
 - 10/12 00:31: WP-09.0 mac xong: 129/129 script x3, 169 phút, pass 81 / fail 44 / flaky 4, không rò process. Ảnh E2E ghi đè đã khôi phục. Report wp/WP-09.0-report.md. Hàng đợi mac trước G0 hết.
 - [x] 2026-12-10 00:48 tắt 3 subagent cũ (06.S7, 04.6, 03.7); wp-status xoá dòng WP-02.5 doing trùng. Handoff mới: .planning/HANDOFF-2026-12-10-0048.md
+- 10/12: Sửa SPEC SAI: SPEC-02 17a-e tách kênh desk / shell theo handler (17d 85 thành 58), thêm hàng WP-02.17f; SPEC-08b P9.2/P10.2/P11.2; SPEC-09 + EXECUTION 131 thành 129 script, CSV -{mac,win}. wp-index sinh lại.
+- 10/12: G2 contrast ĐẠT sonnet: 58 ô sửa ở nguồn (themes.css 50 giá trị theme cũ, style.css light ink-faint/working, palettes.css mono light 6 syn-*), tokens-export cho theme tự khai well-dim; test ui-base đổi thành 24 tập pass, xoá contrast_known.json. QA 3/3 xanh (cargo ui-base, vitest related, typecheck). Theme đã pass không đổi.
+- 10/12: Giao song song phần còn lại WP review: WP-04.6 owners.json (sonnet), WP-02.5 d/e/restore Replace (opus), WP-09.8a crate perf-probe (sonnet, được thêm member Cargo.toml).
+- 10/12: WP-09.8a crate perf-probe ĐẠT phần agent (sonnet): lib + bin, CSV 18 cột khớp core.mjs, 8 test, clippy sạch; main thêm perf-probe vào SPEC-00 cây thư mục + bảng 3.1. Còn soak 1 giờ 2 OS, nhánh Windows chưa biên dịch.
+- 10/12: WP-04.6 DONE (sonnet): ui-base/i18n/owners.json 198 namespace -> WP (main kiểm: mọi WP id có trong wp.json), test i18n_owners 4. SPEC SAI nhẹ SPEC-04 4.4 dòng 7: owners.json viết tay, không do exporter sinh.

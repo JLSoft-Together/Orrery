@@ -6,13 +6,13 @@
 
 | File | Vai trò |
 |---|---|
-| `src/model.rs::TermModel` | `feed(bytes) -> Vec<MarkAt>` (utf8 hold-back, prescan, advance, đọc con trỏ), `resize`, `take_events`, `snapshot_text`, `screen_text`, `grid_json`, `line_text(abs)` |
-| `src/line_counted.rs::LineCounted` | bọc `Term`, đếm `total_scrolled`; `abs_of(Line)`, `line_of(abs)`, `oldest_abs`, `is_lost` |
-| `src/handler.rs` | `impl vte::ansi::Handler for LineCounted` bằng 3 macro: `forward!` (chuyển thẳng), `settled!` (gọi `settle` sau), `resynced!` (gọi `resync` sau) |
-| `src/prescan.rs::PreScan` | cắt khối byte ở cuối mỗi OSC (BEL hoặc `ESC \`) dùng `term_proto::osc::OscScanner`, trả `(offset, Mark)` |
-| `src/listener.rs` | `Listener` gom `Event` của `Term` thành `ModelEvent` (Title, Bell, Clipboard, PtyWrite); `Platform::Mac` bỏ `PtyWrite` |
-| `src/snapshot.rs`, `src/dump.rs` | `row_text`, `snapshot_text(rows)` (tới hàng con trỏ, bỏ hàng trống cuối), `grid_json` (run theo hàng: `c`, `t`, `fg`, `bg`, `f`) |
-| `src/utf8.rs::incomplete_tail` | số byte cuối khối là mã UTF-8 chưa đủ |
+| `apps/core/crates/term-core/src/model.rs::TermModel` | `feed(bytes) -> Vec<MarkAt>` (utf8 hold-back, prescan, advance, đọc con trỏ), `resize`, `take_events`, `snapshot_text`, `screen_text`, `grid_json`, `line_text(abs)` |
+| `apps/core/crates/term-core/src/line_counted.rs::LineCounted` | bọc `Term`, đếm `total_scrolled`; `abs_of(Line)`, `line_of(abs)`, `oldest_abs`, `is_lost` |
+| `apps/core/crates/term-core/src/handler.rs` | `impl vte::ansi::Handler for LineCounted` bằng 3 macro: `forward!` (chuyển thẳng), `settled!` (gọi `settle` sau), `resynced!` (gọi `resync` sau) |
+| `apps/core/crates/term-core/src/prescan.rs::PreScan` | cắt khối byte ở cuối mỗi OSC (BEL hoặc `ESC \`) dùng `term_proto::osc::OscScanner`, trả `(offset, Mark)` |
+| `apps/core/crates/term-core/src/listener.rs` | `Listener` gom `Event` của `Term` thành `ModelEvent` (Title, Bell, Clipboard, PtyWrite); `Platform::Mac` bỏ `PtyWrite` |
+| `apps/core/crates/term-core/src/snapshot.rs`, `apps/core/crates/term-core/src/dump.rs` | `row_text`, `snapshot_text(rows)` (tới hàng con trỏ, bỏ hàng trống cuối), `grid_json` (run theo hàng: `c`, `t`, `fg`, `bg`, `f`) |
+| `apps/core/crates/term-core/src/utf8.rs::incomplete_tail` | số byte cuối khối là mã UTF-8 chưa đủ |
 
 ## Bất biến
 
@@ -26,9 +26,13 @@
 
 ## Test và đo
 
-- `cargo test --locked -j 4 -p term-core`: unit (`prescan`, `utf8`), `tests/line_counted.rs` (đối chứng `Term` history 1 triệu), `tests/fixtures.rs` (30 fixture + byte-by-byte).
-- Fixture tổng hợp do `tests/support/cases_*.rs` sinh (`cargo test -p term-core --test gen_fixtures -- --ignored`); WP-03.8 thay bằng bản ghi thật. Ghi lại expect: `UPDATE_EXPECT=1 cargo test -p term-core --test fixtures`.
+- `cargo test --locked -j 4 -p term-core`: unit (`prescan`, `utf8`), `apps/core/crates/term-core/tests/line_counted.rs` (đối chứng `Term` history 1 triệu), `apps/core/crates/term-core/tests/fixtures.rs` (30 fixture + byte-by-byte).
+- Fixture tổng hợp do `apps/core/crates/term-core/tests/support/cases_*.rs` sinh (`cargo test -p term-core --test gen_fixtures -- --ignored`); WP-03.8 thay bằng bản ghi thật. Ghi lại expect: `UPDATE_EXPECT=1 cargo test -p term-core --test fixtures`.
 - Bench: `cargo test --release -p term-core --test bench -- --ignored --nocapture`.
+
+## links, copy, problems, search
+
+Xem `term-core-features.md`.
 
 ## Liên kết
 

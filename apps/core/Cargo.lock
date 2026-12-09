@@ -2650,6 +2650,7 @@ version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
  "memchr",
+ "regex",
  "serde_json",
  "term-proto",
  "ui-base",

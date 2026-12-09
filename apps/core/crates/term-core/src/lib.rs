@@ -1,9 +1,15 @@
+pub mod copy;
 pub mod dump;
 pub mod handler;
 pub mod line_counted;
+pub mod links;
 pub mod listener;
 pub mod model;
 pub mod prescan;
+pub mod problems;
+pub mod rows;
+pub mod search;
+pub mod slice;
 pub mod snapshot;
 pub mod utf8;
 

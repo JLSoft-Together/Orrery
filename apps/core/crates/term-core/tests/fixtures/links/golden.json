@@ -1,0 +1,1553 @@
+{
+ "finds": [
+  {
+   "text": "error at C:\\work\\app\\src\\main.ts:42:7 here",
+   "expect": [
+    {
+     "start": 9,
+     "end": 37,
+     "text": "C:\\work\\app\\src\\main.ts:42:7",
+     "target": {
+      "kind": "file",
+      "path": "C:\\work\\app\\src\\main.ts",
+      "line": 42,
+      "col": 7
+     }
+    }
+   ]
+  },
+  {
+   "text": "see /home/me/site/index.html.",
+   "expect": [
+    {
+     "start": 4,
+     "end": 28,
+     "text": "/home/me/site/index.html",
+     "target": {
+      "kind": "file",
+      "path": "/home/me/site/index.html",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "D:/x/y.vue:10",
+   "expect": [
+    {
+     "start": 0,
+     "end": 13,
+     "text": "D:/x/y.vue:10",
+     "target": {
+      "kind": "file",
+      "path": "D:/x/y.vue",
+      "line": 10,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "Wrote src/components/App.vue",
+   "expect": [
+    {
+     "start": 6,
+     "end": 28,
+     "text": "src/components/App.vue",
+     "target": {
+      "kind": "file",
+      "path": "src/components/App.vue",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "./dist/index.html",
+   "expect": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "./dist/index.html",
+     "target": {
+      "kind": "file",
+      "path": "./dist/index.html",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/a.ts(12,5): error TS2322",
+   "expect": [
+    {
+     "start": 0,
+     "end": 14,
+     "text": "src/a.ts(12,5)",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": 12,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/a.ts(12, 5): error",
+   "expect": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "src/a.ts(12, 5)",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": 12,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/a.ts(12,5 broken",
+   "expect": [
+    {
+     "start": 0,
+     "end": 8,
+     "text": "src/a.ts",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/a.ts(12) ok",
+   "expect": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "src/a.ts(12)",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": 12,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "Updated package.json and README.md",
+   "expect": [
+    {
+     "start": 8,
+     "end": 20,
+     "text": "package.json",
+     "target": {
+      "kind": "file",
+      "path": "package.json",
+      "line": null,
+      "col": null
+     }
+    },
+    {
+     "start": 25,
+     "end": 34,
+     "text": "README.md",
+     "target": {
+      "kind": "file",
+      "path": "README.md",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "e.g. version 1.2.3 on example.com",
+   "expect": []
+  },
+  {
+   "text": "Agent.model is node_modules/foo",
+   "expect": []
+  },
+  {
+   "text": "ratio 3/4 and a/b",
+   "expect": []
+  },
+  {
+   "text": "via https://github.com/a/b.js.",
+   "expect": [
+    {
+     "start": 4,
+     "end": 29,
+     "text": "https://github.com/a/b.js",
+     "target": {
+      "kind": "url",
+      "url": "https://github.com/a/b.js"
+     }
+    }
+   ]
+  },
+  {
+   "text": "(see https://www.figma.com/oauth?client_id=x&state=y)",
+   "expect": [
+    {
+     "start": 5,
+     "end": 52,
+     "text": "https://www.figma.com/oauth?client_id=x&state=y",
+     "target": {
+      "kind": "url",
+      "url": "https://www.figma.com/oauth?client_id=x&state=y"
+     }
+    }
+   ]
+  },
+  {
+   "text": "│ http://example.com/a │",
+   "expect": [
+    {
+     "start": 2,
+     "end": 22,
+     "text": "http://example.com/a",
+     "target": {
+      "kind": "url",
+      "url": "http://example.com/a"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Local: http://localhost:5173/, network off",
+   "expect": [
+    {
+     "start": 7,
+     "end": 29,
+     "text": "http://localhost:5173/",
+     "target": {
+      "kind": "url",
+      "url": "http://localhost:5173/"
+     }
+    }
+   ]
+  },
+  {
+   "text": "(open http://127.0.0.1:8080/app?x=1)",
+   "expect": [
+    {
+     "start": 6,
+     "end": 35,
+     "text": "http://127.0.0.1:8080/app?x=1",
+     "target": {
+      "kind": "url",
+      "url": "http://127.0.0.1:8080/app?x=1"
+     }
+    }
+   ]
+  },
+  {
+   "text": "file:///C:/work/a%20b/index.html",
+   "expect": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "file:///C:/work/a%20b/index.html",
+     "target": {
+      "kind": "file",
+      "path": "C:/work/a b/index.html"
+     }
+    }
+   ]
+  },
+  {
+   "text": "file:///home/me/a.html.",
+   "expect": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "file:///home/me/a.html",
+     "target": {
+      "kind": "file",
+      "path": "/home/me/a.html"
+     }
+    }
+   ]
+  },
+  {
+   "text": "file://server/share/a.txt",
+   "expect": [
+    {
+     "start": 0,
+     "end": 25,
+     "text": "file://server/share/a.txt",
+     "target": {
+      "kind": "file",
+      "path": "//server/share/a.txt"
+     }
+    }
+   ]
+  },
+  {
+   "text": "file:///bad%zz/a.txt",
+   "expect": []
+  },
+  {
+   "text": "  src/x.ts:9 ok",
+   "expect": [
+    {
+     "start": 2,
+     "end": 12,
+     "text": "src/x.ts:9",
+     "target": {
+      "kind": "file",
+      "path": "src/x.ts",
+      "line": 9,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/x.ts:0 zero",
+   "expect": [
+    {
+     "start": 0,
+     "end": 8,
+     "text": "src/x.ts",
+     "target": {
+      "kind": "file",
+      "path": "src/x.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/x.ts:12:0 zero col",
+   "expect": [
+    {
+     "start": 0,
+     "end": 13,
+     "text": "src/x.ts:12:0",
+     "target": {
+      "kind": "file",
+      "path": "src/x.ts",
+      "line": 12,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/x.ts:12:3:4",
+   "expect": [
+    {
+     "start": 0,
+     "end": 13,
+     "text": "src/x.ts:12:3",
+     "target": {
+      "kind": "file",
+      "path": "src/x.ts",
+      "line": 12,
+      "col": 3
+     }
+    }
+   ]
+  },
+  {
+   "text": "/etc/hosts",
+   "expect": []
+  },
+  {
+   "text": "/etc/hosts:3",
+   "expect": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "/etc/hosts:3",
+     "target": {
+      "kind": "file",
+      "path": "/etc/hosts",
+      "line": 3,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "/a",
+   "expect": []
+  },
+  {
+   "text": "/ab",
+   "expect": []
+  },
+  {
+   "text": "/ab.c",
+   "expect": [
+    {
+     "start": 0,
+     "end": 5,
+     "text": "/ab.c",
+     "target": {
+      "kind": "file",
+      "path": "/ab.c",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "x/ab.c",
+   "expect": [
+    {
+     "start": 0,
+     "end": 6,
+     "text": "x/ab.c",
+     "target": {
+      "kind": "file",
+      "path": "x/ab.c",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "foo.bar",
+   "expect": []
+  },
+  {
+   "text": "foo.ts",
+   "expect": [
+    {
+     "start": 0,
+     "end": 6,
+     "text": "foo.ts",
+     "target": {
+      "kind": "file",
+      "path": "foo.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "Makefile.mk",
+   "expect": []
+  },
+  {
+   "text": "a.b.c/d.e",
+   "expect": [
+    {
+     "start": 0,
+     "end": 9,
+     "text": "a.b.c/d.e",
+     "target": {
+      "kind": "file",
+      "path": "a.b.c/d.e",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "~/dev/app/main.rs:10:5",
+   "expect": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "~/dev/app/main.rs:10:5",
+     "target": {
+      "kind": "file",
+      "path": "~/dev/app/main.rs",
+      "line": 10,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "text": "a//b.ts",
+   "expect": []
+  },
+  {
+   "text": "../up/file.ts:7",
+   "expect": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "../up/file.ts:7",
+     "target": {
+      "kind": "file",
+      "path": "../up/file.ts",
+      "line": 7,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "C:\\",
+   "expect": []
+  },
+  {
+   "text": "C:\\a",
+   "expect": []
+  },
+  {
+   "text": "C:\\a.b",
+   "expect": [
+    {
+     "start": 0,
+     "end": 6,
+     "text": "C:\\a.b",
+     "target": {
+      "kind": "file",
+      "path": "C:\\a.b",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "xC:\\a\\b.ts",
+   "expect": []
+  },
+  {
+   "text": "user@host.com/path/file.ts",
+   "expect": [
+    {
+     "start": 0,
+     "end": 26,
+     "text": "user@host.com/path/file.ts",
+     "target": {
+      "kind": "file",
+      "path": "user@host.com/path/file.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "http://",
+   "expect": []
+  },
+  {
+   "text": "https://a",
+   "expect": [
+    {
+     "start": 0,
+     "end": 9,
+     "text": "https://a",
+     "target": {
+      "kind": "url",
+      "url": "https://a"
+     }
+    }
+   ]
+  },
+  {
+   "text": "HTTP://upper.case/x",
+   "expect": []
+  },
+  {
+   "text": "see (https://example.com/a(b)c) now",
+   "expect": [
+    {
+     "start": 5,
+     "end": 31,
+     "text": "https://example.com/a(b)c)",
+     "target": {
+      "kind": "url",
+      "url": "https://example.com/a(b)c)"
+     }
+    }
+   ]
+  },
+  {
+   "text": "https://a.dev/x?y=1;",
+   "expect": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "https://a.dev/x?y=1",
+     "target": {
+      "kind": "url",
+      "url": "https://a.dev/x?y=1"
+     }
+    }
+   ]
+  },
+  {
+   "text": "https://a.dev/x.,",
+   "expect": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "https://a.dev/x",
+     "target": {
+      "kind": "url",
+      "url": "https://a.dev/x"
+     }
+    }
+   ]
+  },
+  {
+   "text": "two https://a.dev/one and https://a.dev/two!",
+   "expect": [
+    {
+     "start": 4,
+     "end": 21,
+     "text": "https://a.dev/one",
+     "target": {
+      "kind": "url",
+      "url": "https://a.dev/one"
+     }
+    },
+    {
+     "start": 26,
+     "end": 43,
+     "text": "https://a.dev/two",
+     "target": {
+      "kind": "url",
+      "url": "https://a.dev/two"
+     }
+    }
+   ]
+  },
+  {
+   "text": "src/a.ts:5 src/b.ts:6",
+   "expect": [
+    {
+     "start": 0,
+     "end": 10,
+     "text": "src/a.ts:5",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": 5,
+      "col": null
+     }
+    },
+    {
+     "start": 11,
+     "end": 21,
+     "text": "src/b.ts:6",
+     "target": {
+      "kind": "file",
+      "path": "src/b.ts",
+      "line": 6,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "ok `src/a.ts` ok",
+   "expect": [
+    {
+     "start": 4,
+     "end": 12,
+     "text": "src/a.ts",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "\"src/a.ts\"",
+   "expect": [
+    {
+     "start": 1,
+     "end": 9,
+     "text": "src/a.ts",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "[src/a.ts]",
+   "expect": [
+    {
+     "start": 1,
+     "end": 9,
+     "text": "src/a.ts",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "docs/readme.MD:3:4",
+   "expect": [
+    {
+     "start": 0,
+     "end": 18,
+     "text": "docs/readme.MD:3:4",
+     "target": {
+      "kind": "file",
+      "path": "docs/readme.MD",
+      "line": 3,
+      "col": 4
+     }
+    }
+   ]
+  },
+  {
+   "text": "café src/café/x.ts:2",
+   "expect": [
+    {
+     "start": 5,
+     "end": 20,
+     "text": "src/café/x.ts:2",
+     "target": {
+      "kind": "file",
+      "path": "src/café/x.ts",
+      "line": 2,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "│ src/a.ts:12 │",
+   "expect": [
+    {
+     "start": 2,
+     "end": 13,
+     "text": "src/a.ts:12",
+     "target": {
+      "kind": "file",
+      "path": "src/a.ts",
+      "line": 12,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "tsc src/very/long/path/to/some/deep/component/File.tsx(120,15): error",
+   "expect": [
+    {
+     "start": 4,
+     "end": 62,
+     "text": "src/very/long/path/to/some/deep/component/File.tsx(120,15)",
+     "target": {
+      "kind": "file",
+      "path": "src/very/long/path/to/some/deep/component/File.tsx",
+      "line": 120,
+      "col": 15
+     }
+    }
+   ]
+  },
+  {
+   "text": "a.ts:1",
+   "expect": [
+    {
+     "start": 0,
+     "end": 6,
+     "text": "a.ts:1",
+     "target": {
+      "kind": "file",
+      "path": "a.ts",
+      "line": 1,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "dir\\sub\\file.py:3",
+   "expect": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "dir\\sub\\file.py:3",
+     "target": {
+      "kind": "file",
+      "path": "dir\\sub\\file.py",
+      "line": 3,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "dir\\sub\\noext",
+   "expect": []
+  },
+  {
+   "text": "/tmp/noext",
+   "expect": []
+  },
+  {
+   "text": "/tmp/noext:4",
+   "expect": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "/tmp/noext:4",
+     "target": {
+      "kind": "file",
+      "path": "/tmp/noext",
+      "line": 4,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "/tmp/.hidden",
+   "expect": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "/tmp/.hidden",
+     "target": {
+      "kind": "file",
+      "path": "/tmp/.hidden",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "/tmp/a.",
+   "expect": []
+  },
+  {
+   "text": "/tmp/a..",
+   "expect": []
+  },
+  {
+   "text": "..",
+   "expect": []
+  },
+  {
+   "text": "./",
+   "expect": []
+  },
+  {
+   "text": "name.dockerfile",
+   "expect": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "name.dockerfile",
+     "target": {
+      "kind": "file",
+      "path": "name.dockerfile",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "Dockerfile",
+   "expect": []
+  },
+  {
+   "text": "x.longextension12",
+   "expect": []
+  },
+  {
+   "text": "x/y.longext1234",
+   "expect": []
+  },
+  {
+   "text": "x/y.longext12345",
+   "expect": []
+  },
+  {
+   "text": "port 3000/tcp and v1.0/x.y",
+   "expect": [
+    {
+     "start": 18,
+     "end": 26,
+     "text": "v1.0/x.y",
+     "target": {
+      "kind": "file",
+      "path": "v1.0/x.y",
+      "line": null,
+      "col": null
+     }
+    }
+   ]
+  },
+  {
+   "text": "a:1 b:2",
+   "expect": []
+  },
+  {
+   "text": "file:///a/b.txt:3",
+   "expect": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "file:///a/b.txt:3",
+     "target": {
+      "kind": "file",
+      "path": "/a/b.txt:3"
+     }
+    }
+   ]
+  },
+  {
+   "text": "https://x.dev/a)",
+   "expect": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "https://x.dev/a",
+     "target": {
+      "kind": "url",
+      "url": "https://x.dev/a"
+     }
+    }
+   ]
+  },
+  {
+   "text": "https://x.dev/a(1))",
+   "expect": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "https://x.dev/a(1))",
+     "target": {
+      "kind": "url",
+      "url": "https://x.dev/a(1))"
+     }
+    }
+   ]
+  }
+ ],
+ "joins": [
+  {
+   "sel": "https://www.figma.com/oauth?client_id=ab\n  c123&redirect_uri=http%3A%2F%2Flocalhost\r\n  %3A5555%2Fcallback&state=xyz",
+   "uris": [
+    "https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+   ],
+   "expect": "https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+  },
+  {
+   "sel": "copy this URL manually\n  https://www.figma.com/oauth?client_id=abc123&redir\n  ect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz\nPress Enter",
+   "uris": [
+    "https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+   ],
+   "expect": "copy this URL manually\n  https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz\nPress Enter"
+  },
+  {
+   "sel": "│ https://www.figma.com/oauth?client_id=abc123&redir │\n│ ect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz        │",
+   "uris": [
+    "https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+   ],
+   "expect": "│ https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz        │"
+  },
+  {
+   "sel": "a\nb\r\nc",
+   "uris": [],
+   "expect": "a\nb\r\nc"
+  },
+  {
+   "sel": "https://a.dev/one\nhttps://a.dev/two",
+   "uris": [
+    "https://a.dev/one",
+    "https://a.dev/two"
+   ],
+   "expect": "https://a.dev/one\nhttps://a.dev/two"
+  },
+  {
+   "sel": "https://www.figma.com/oauth?client_id=ab\nc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz",
+   "uris": [],
+   "expect": "https://www.figma.com/oauth?client_id=ab\nc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+  },
+  {
+   "sel": "one\ntwo",
+   "uris": [
+    "https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+   ],
+   "expect": "one\ntwo"
+  },
+  {
+   "sel": "",
+   "uris": [],
+   "expect": ""
+  },
+  {
+   "sel": "\n",
+   "uris": [
+    "https://www.figma.com/oauth?client_id=abc123&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz"
+   ],
+   "expect": "\n"
+  },
+  {
+   "sel": "x\n\ny",
+   "uris": [
+    "xy"
+   ],
+   "expect": "x\n\ny"
+  }
+ ],
+ "screens": [
+  [
+   {
+    "text": "  https://example.com/oauth?client_id=ab",
+    "end": 40,
+    "wrapped": false
+   },
+   {
+    "text": "  cdefghij&state=0123456789",
+    "end": 27,
+    "wrapped": false
+   },
+   {
+    "text": "Press Enter",
+    "end": 11,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "│ https://example.com/oauth?client_id │",
+    "end": 37,
+    "wrapped": false
+   },
+   {
+    "text": "│ =abcdefghij&state=0123456789&more=x │",
+    "end": 37,
+    "wrapped": false
+   },
+   {
+    "text": "│ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx │",
+    "end": 37,
+    "wrapped": false
+   },
+   {
+    "text": "│ xxxxxxxxxxxxxxxxxxxxxxxx            │",
+    "end": 26,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "https://example.com/oauth?client_id=abcd",
+    "end": 40,
+    "wrapped": false
+   },
+   {
+    "text": "efghij&state=0123456789&tail=yyyyyyyyy",
+    "end": 38,
+    "wrapped": true
+   },
+   {
+    "text": "  yyyyyyyyyyyyyyyyyyyyy",
+    "end": 23,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "  https://example.com/",
+    "end": 22,
+    "wrapped": false
+   },
+   {
+    "text": "  oauth?client_id=abcdefghij&state=0123456789",
+    "end": 45,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "this sentence is long enough to reach the",
+    "end": 41,
+    "wrapped": false
+   },
+   {
+    "text": "edge of the row",
+    "end": 15,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "  https://example.com/oauth?client_id=ab",
+    "end": 40,
+    "wrapped": false
+   },
+   {
+    "text": "  https://other.dev/",
+    "end": 20,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "  https://example.com/oauth?client_id=ab",
+    "end": 40,
+    "wrapped": false
+   },
+   {
+    "text": "",
+    "end": 0,
+    "wrapped": false
+   }
+  ],
+  [
+   {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "end": 39,
+    "wrapped": false
+   },
+   {
+    "text": "yyyyyyyyyy",
+    "end": 10,
+    "wrapped": false
+   }
+  ]
+ ],
+ "breaks": [
+  {
+   "screen": 0,
+   "y": 0,
+   "cols": 40,
+   "expect": true
+  },
+  {
+   "screen": 0,
+   "y": 1,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 0,
+   "y": 2,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 1,
+   "y": 0,
+   "cols": 40,
+   "expect": true
+  },
+  {
+   "screen": 1,
+   "y": 1,
+   "cols": 40,
+   "expect": true
+  },
+  {
+   "screen": 1,
+   "y": 2,
+   "cols": 40,
+   "expect": true
+  },
+  {
+   "screen": 1,
+   "y": 3,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 2,
+   "y": 0,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 2,
+   "y": 1,
+   "cols": 40,
+   "expect": true
+  },
+  {
+   "screen": 2,
+   "y": 2,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 3,
+   "y": 0,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 3,
+   "y": 1,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 4,
+   "y": 0,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 4,
+   "y": 1,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 5,
+   "y": 0,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 5,
+   "y": 1,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 6,
+   "y": 0,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 6,
+   "y": 1,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 7,
+   "y": 0,
+   "cols": 40,
+   "expect": false
+  },
+  {
+   "screen": 7,
+   "y": 1,
+   "cols": 40,
+   "expect": false
+  }
+ ],
+ "joinPaths": [
+  {
+   "cwd": "C:\\work\\app",
+   "rel": "./src/../dist/index.html",
+   "expect": "C:\\work\\app\\dist\\index.html"
+  },
+  {
+   "cwd": "/home/me/app",
+   "rel": "src/a.ts",
+   "expect": "/home/me/app/src/a.ts"
+  },
+  {
+   "cwd": "/",
+   "rel": "a/b",
+   "expect": "/a/b"
+  },
+  {
+   "cwd": "/a/b",
+   "rel": "../../../x",
+   "expect": "/x"
+  },
+  {
+   "cwd": "D:/proj",
+   "rel": "x\\y.ts",
+   "expect": "D:\\proj\\x\\y.ts"
+  },
+  {
+   "cwd": "c:\\p",
+   "rel": "..\\q.ts",
+   "expect": "c:\\q.ts"
+  },
+  {
+   "cwd": "/home/me/app/",
+   "rel": "./a//b.ts",
+   "expect": "/home/me/app/a/b.ts"
+  }
+ ],
+ "resolves": [
+  {
+   "text": "src/a.ts:3",
+   "cwd": null,
+   "expect": null
+  },
+  {
+   "text": "src/a.ts:3",
+   "cwd": "/p",
+   "expect": {
+    "kind": "file",
+    "path": "/p/src/a.ts",
+    "line": 3,
+    "col": null
+   }
+  },
+  {
+   "text": "src/a.ts:3",
+   "cwd": "C:\\w",
+   "expect": {
+    "kind": "file",
+    "path": "C:\\w\\src\\a.ts",
+    "line": 3,
+    "col": null
+   }
+  },
+  {
+   "text": "http://localhost:3000",
+   "cwd": null,
+   "expect": {
+    "kind": "url",
+    "url": "http://localhost:3000"
+   }
+  },
+  {
+   "text": "http://localhost:3000",
+   "cwd": "/p",
+   "expect": {
+    "kind": "url",
+    "url": "http://localhost:3000"
+   }
+  },
+  {
+   "text": "http://localhost:3000",
+   "cwd": "C:\\w",
+   "expect": {
+    "kind": "url",
+    "url": "http://localhost:3000"
+   }
+  },
+  {
+   "text": "/abs/a.ts:2:1",
+   "cwd": null,
+   "expect": {
+    "kind": "file",
+    "path": "/abs/a.ts",
+    "line": 2,
+    "col": 1
+   }
+  },
+  {
+   "text": "/abs/a.ts:2:1",
+   "cwd": "/p",
+   "expect": {
+    "kind": "file",
+    "path": "/abs/a.ts",
+    "line": 2,
+    "col": 1
+   }
+  },
+  {
+   "text": "/abs/a.ts:2:1",
+   "cwd": "C:\\w",
+   "expect": {
+    "kind": "file",
+    "path": "/abs/a.ts",
+    "line": 2,
+    "col": 1
+   }
+  },
+  {
+   "text": "C:\\x\\y.ts",
+   "cwd": null,
+   "expect": {
+    "kind": "file",
+    "path": "C:\\x\\y.ts",
+    "line": null,
+    "col": null
+   }
+  },
+  {
+   "text": "C:\\x\\y.ts",
+   "cwd": "/p",
+   "expect": {
+    "kind": "file",
+    "path": "C:\\x\\y.ts",
+    "line": null,
+    "col": null
+   }
+  },
+  {
+   "text": "C:\\x\\y.ts",
+   "cwd": "C:\\w",
+   "expect": {
+    "kind": "file",
+    "path": "C:\\x\\y.ts",
+    "line": null,
+    "col": null
+   }
+  },
+  {
+   "text": "file://server/s/a.txt",
+   "cwd": null,
+   "expect": {
+    "kind": "file",
+    "path": "//server/s/a.txt"
+   }
+  },
+  {
+   "text": "file://server/s/a.txt",
+   "cwd": "/p",
+   "expect": {
+    "kind": "file",
+    "path": "//server/s/a.txt"
+   }
+  },
+  {
+   "text": "file://server/s/a.txt",
+   "cwd": "C:\\w",
+   "expect": {
+    "kind": "file",
+    "path": "//server/s/a.txt"
+   }
+  },
+  {
+   "text": "./b.ts",
+   "cwd": null,
+   "expect": null
+  },
+  {
+   "text": "./b.ts",
+   "cwd": "/p",
+   "expect": {
+    "kind": "file",
+    "path": "/p/b.ts",
+    "line": null,
+    "col": null
+   }
+  },
+  {
+   "text": "./b.ts",
+   "cwd": "C:\\w",
+   "expect": {
+    "kind": "file",
+    "path": "C:\\w\\b.ts",
+    "line": null,
+    "col": null
+   }
+  }
+ ],
+ "fileUrls": [
+  {
+   "url": "file:///home/me/a.html",
+   "expect": "/home/me/a.html"
+  },
+  {
+   "url": "https://x",
+   "expect": null
+  },
+  {
+   "url": "file:///C:/a/b.txt",
+   "expect": "C:/a/b.txt"
+  },
+  {
+   "url": "file://srv/a/b",
+   "expect": "//srv/a/b"
+  },
+  {
+   "url": "file:///a/%E4%BD%A0.txt",
+   "expect": "/a/你.txt"
+  },
+  {
+   "url": "file:///a/../b/./c.txt",
+   "expect": "/b/c.txt"
+  },
+  {
+   "url": "file://localhost/etc/x",
+   "expect": "/etc/x"
+  },
+  {
+   "url": "file:///bad%zz",
+   "expect": null
+  }
+ ],
+ "loopbacks": [
+  {
+   "url": "http://localhost:5173/",
+   "expect": true
+  },
+  {
+   "url": "http://127.0.0.1:8080/x",
+   "expect": true
+  },
+  {
+   "url": "http://[::1]:3000",
+   "expect": true
+  },
+  {
+   "url": "https://www.figma.com/oauth",
+   "expect": false
+  },
+  {
+   "url": "https://localhost.evil.com/",
+   "expect": false
+  },
+  {
+   "url": "not a url",
+   "expect": false
+  },
+  {
+   "url": "http://LOCALHOST/",
+   "expect": true
+  },
+  {
+   "url": "http://user@localhost:1/",
+   "expect": true
+  },
+  {
+   "url": "localhost:5173",
+   "expect": false
+  }
+ ],
+ "oscUris": [
+  {
+   "data": ";https://figma.com/oauth?x=1",
+   "expect": "https://figma.com/oauth?x=1"
+  },
+  {
+   "data": "id=a1;https://a.b/c;d",
+   "expect": "https://a.b/c;d"
+  },
+  {
+   "data": ";",
+   "expect": null
+  },
+  {
+   "data": "",
+   "expect": null
+  },
+  {
+   "data": "noseparator",
+   "expect": null
+  }
+ ]
+}

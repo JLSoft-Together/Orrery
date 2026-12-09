@@ -11,3 +11,4 @@ memchr = "2"
 term-proto = { path = "../term-proto" }
 ui-base = { path = "../ui-base" }
 
+regex = "1"

@@ -8,7 +8,7 @@
 "WP-09.9": {"s":"review","m":"win","model":"main","at":"2026-12-10","wait":"G0","why":"Win: baseline Tauri 4.1.0 qua soak 09.8a, frames CDP --cdp-port, host nhàn 30,2 MB, webview 266,9 MB (docs/perf/native/baseline-4.1*-win); gate G0 fast OK; còn mac"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-10.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.5": {"s":"review","m":"mac","model":"opus","commit":"1e4c4d59","at":"2026-12-10","why":"G0 OK giữ mặc định: Q1 restore không xoá key (code chỉ gửi sets, giữ 4.1), Q2 giữ MAX_LOCAL_CHARS 2 MB; i18n đã khớp (28926136); còn E2E khôi phục backup rồi relaunch (R1A-20)"},
+"WP-02.5": {"s":"done","m":"mac","model":"opus","commit":"08a8d6dd","at":"2026-12-10","why":"G0 giữ mặc định Q1 (restore không xoá key) + Q2 (2 MB); E2E prefs.cjs restore + relaunch 19/19 x3 trên win"},
 "WP-02.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-03.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-09.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"mask_str riêng chờ secretMask của ui-base"},

@@ -144,3 +144,4 @@
 - [x] 2026-12-10 15:30 Handoff mới: .planning/HANDOFF-2026-12-10-1530-win.md (agent opus tối ưu S1 / S5 đang chạy).
 - 10/12 tối: nghiệm thu tối ưu S1/S5 + sửa 8 risk review (HWND từ cửa sổ gpui, lock_wait đủ, rAF, CIM counter), bench lại opt2 không hồi quy (PS gõ p95 1,65 ms, 6 pane 59,9 fps), commit 2c364087. Soak 4.1 win: có fixture slope 71 MB/giờ theo dữ liệu, rảnh đạt hết (0,01 MB/giờ, CPU 0,22%), ed9e5065. Sửa soak.mjs chạy trên Windows + project-panes cleanup EPERM (6632b196), qa-fast glob node --test (58dbbaed).
 - 10/12 22:40: chủ nhân "ok G0" (giữ mọi mặc định ở G0.md mục 4), pipeline P0 + G0 done, mở P1. WP-01.1 done (4dbffaae, phần vault/secret_store/legacy sang 01.7). WP-02.5 Q1/Q2 theo mặc định, i18n khớp (28926136), còn E2E restore relaunch. Giao WP-01.2 (opus, cây chính) + E2E 02.5 (sonnet, worktree).
+- WP-02.5 ĐẠT opus + sonnet (E2E), test prefs.cjs 19/19 x3 win, review main, commit 08a8d6dd

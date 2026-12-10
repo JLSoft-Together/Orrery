@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { parseCsv } from './core.mjs'
 import { evaluate } from './stats.mjs'
 import { parseArgs } from './sampler.mjs'
@@ -56,4 +57,4 @@ function main() {
   console.log(`ok ${result.pass ? 'pass' : 'fail'} -> ${a.html ?? file.replace(/\.csv$/, '.html')}`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

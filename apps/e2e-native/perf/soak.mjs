@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import http from 'node:http'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createSampler, lowPriority, openCsv, osName, parseArgs, sleep, listProcs } from './sampler.mjs'
 import { findRoot } from './core.mjs'
 import { writeReport } from './report.mjs'
@@ -120,4 +120,4 @@ async function main() {
   console.log(`ok ${n} rows -> ${csv} (${result.pass ? 'pass' : 'fail'}, host_idle_mb ${result.summary?.host_idle_mb ?? 'n/a'})`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

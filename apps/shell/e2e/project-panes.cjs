@@ -98,7 +98,7 @@ const norm = (d) => d.replace(/[\\/]+$/, '').replace(/\//g, '\\').toLowerCase()
   } finally {
     app.stop()
     fs.writeFileSync(path.join(OUT, 'results-project-panes.txt'), results.join('\n'))
-    for (const d of [DIR, OTHER]) fs.rmSync(d, { recursive: true, force: true })
+    for (const d of [DIR, OTHER]) try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch {}
     process.exit(0)
   }
 })()

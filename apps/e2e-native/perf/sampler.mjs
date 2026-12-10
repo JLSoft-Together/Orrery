@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { Sampler, classify, csvHeader, csvRow, findRoot, parseFootprint, parseLsofCount, parsePsTable, parsePsThreads, parseWinCsv } from './core.mjs'
 
@@ -126,4 +127,4 @@ async function main() {
   console.log(`ok ${n} rows -> ${a.out}`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

@@ -62,7 +62,7 @@ pub async fn run_all(c: &Ctx) {
         crate::stall_deadline::stage("giua cac kich ban");
     }
     if sel(12) {
-        crate::sc_g::sc12(c).await;
+        crate::sc_profile::sc12(c).await;
         c.flush();
         crate::stall_deadline::stage("giua cac kich ban");
     }

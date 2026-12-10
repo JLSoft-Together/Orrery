@@ -1,7 +1,4 @@
-use std::path::{Path, PathBuf};
-
 use s5core::geom::Rect;
-use s5core::origins::{find_keys, find_origins, has_key, port_of};
 use s5core::stats::{returned_ratio, summarize};
 use s5core::verdict::{RegionMetrics, s5_10, s5_13};
 
@@ -10,7 +7,7 @@ use crate::log::{self, Ev};
 use crate::sc_a::TEAL;
 use crate::sc_c::{hex, near};
 use crate::ui::{COLOR_GAP, Layout};
-use crate::web::{self, HOST, Opts};
+use crate::web::{self, Opts};
 use crate::win32::{self, now_ms};
 
 fn mid(r: &Rect) -> (f64, f64) {
@@ -201,118 +198,10 @@ pub async fn sc11(c: &Ctx) {
     c.verdict_text(sc, if ready.is_some() && t_layer.is_some() { "dat" } else { "khong dat" }, "event Crashed toi, lop loi hien, tai lai duoc");
 }
 
-fn copy_dir(src: &Path, dst: &Path) -> usize {
-    let mut n = 0;
-    let _ = std::fs::create_dir_all(dst);
-    if let Ok(rd) = std::fs::read_dir(src) {
-        for e in rd.flatten() {
-            let (p, q) = (e.path(), dst.join(e.file_name()));
-            if p.is_dir() {
-                n += copy_dir(&p, &q);
-            } else if e.file_name() != "LOCK" && std::fs::copy(&p, &q).is_ok() {
-                n += 1;
-            }
-        }
-    }
-    n
-}
-
-pub async fn sc12(c: &Ctx) {
-    let sc = "S5.12";
-    let src = c.args.profile_src.clone().unwrap_or_else(|| {
-        PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("ccm").join("shell-webview").join("EBWebView")
-    });
-    let dst_root = c.args.out.join("profile-copy");
-    let dst = dst_root.join("EBWebView");
-    let _ = std::fs::remove_dir_all(&dst_root);
-    let ls_src = src.join("Default").join("Local Storage");
-    let mut n = 0;
-    let mut tries = 0;
-    for t in 0..8 {
-        tries = t + 1;
-        let _ = std::fs::remove_dir_all(dst.join("Default"));
-        let before = list_files(&ls_src.join("leveldb"));
-        n = copy_dir(&ls_src, &dst.join("Default").join("Local Storage"));
-        let after = list_files(&ls_src.join("leveldb"));
-        if s5core::origins::stable_snapshot(&before, &after) {
-            break;
-        }
-    }
-    let _ = std::fs::copy(src.join("Local State"), {
-        let _ = std::fs::create_dir_all(&dst);
-        dst.join("Local State")
-    });
-    c.row(sc, "ban sao profile shell-webview (chi Local Storage + Local State)", n as f64, "file", &format!("{}, chup nhat quan sau {tries} lan", src.display()));
-    let ls = dst.join("Default").join("Local Storage").join("leveldb");
-    let mut all = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(&ls) {
-        for e in rd.flatten() {
-            if let Ok(b) = std::fs::read(e.path()) {
-                all.extend_from_slice(&b);
-            }
-        }
-    }
-    let origins = find_origins(&all);
-    let keys = find_keys(&all, "ccm.");
-    c.row(sc, "origin trong localStorage cua ban sao", origins.len() as f64, "origin", &format!("{origins:?}"));
-    c.row(sc, "khoa ccm.* thay trong byte LevelDB cua ban sao", keys.len() as f64, "khoa", &format!("{keys:?}, co ccm.theme: {}", has_key(&all, "ccm.theme")));
-    let mut ctx2 = web::new_context(Some(dst_root.clone()));
-    let mut found: Option<(String, String)> = None;
-    let mut slot_made = false;
-    for (n, origin) in origins.iter().filter(|o| o.starts_with("http://127.0.0.1")).enumerate() {
-        let mut o = Opts::local("dyn.html");
-        o.url = format!("{origin}/s5-profile-probe");
-        o.visible = false;
-        let made = if slot_made { Ok(()) } else { c.make_slot(9, o, Some(&mut ctx2)) };
-        if let Err(e) = made {
-            c.text_row(sc, "tao webview voi profile ban sao", "loi", &e);
-            return;
-        }
-        slot_made = true;
-        let idx = c.slot_index(9).unwrap_or(0);
-        if n == 0 {
-            let stub = {
-                let slots = c.sh.slots.borrow();
-                web::install_origin_stub(&slots[idx], "*://*/s5-profile-probe", "<!doctype html><title>s5 profile</title><body>stub</body>")
-            };
-            c.row(sc, "chan request (WebResourceRequested) de khong cham mang that", stub.is_ok() as u8 as f64, "1 = ok", &format!("{stub:?}"));
-        }
-        let cur = log::mark();
-        let _ = c.sh.slots.borrow()[idx].wv.load_url(&format!("{origin}/s5-profile-probe"));
-        let loaded = c.wait(8000.0, || log::find_where(cur, |r| r.slot == 9 && matches!(&r.ev, Ev::Loaded(u) if u.starts_with(origin.as_str())))).await.is_some();
-        c.sleep(400).await;
-        let v = c.eval_json(idx, "JSON.stringify({o:location.origin,theme:localStorage.getItem('ccm.theme')||localStorage.getItem('ccm.nextTheme'),n:localStorage.length,k:Object.keys(localStorage).slice(0,8)})", 4000.0).await;
-        let port = port_of(origin).unwrap_or(0);
-        c.row(sc, &format!("doc localStorage cua origin {origin} (cong {port})"), loaded as u8 as f64, "1 = trang tai", &format!("{v:?}"));
-        if let Some(t) = v.as_ref().and_then(|x| x["theme"].as_str().map(|s| s.to_string())) {
-            found = Some((origin.clone(), t));
-            break;
-        }
-    }
-    let note = match &found {
-        Some((o, t)) => format!("ccm.theme = {t:?} tai origin {o}, doc tu ban sao trong {}", dst_root.display()),
-        None => format!("khong origin nao tra ccm.theme; khoa ccm.* trong byte: {}", keys.len()),
-    };
-    c.verdict_text(sc, if found.is_some() { "dat" } else { "khong dat" }, &note);
-    c.drop_slot(9);
-    let _ = HOST;
-}
-
 pub async fn sc9(c: &Ctx) {
     let sc = "S5.9";
     let hw = c.hwnd();
     let dpr = c.page_state(0).await.and_then(|v| v["dpr"].as_f64()).unwrap_or(0.0);
     c.row(sc, "DPI cua so chinh luc do", win32::dpi(hw) as f64, "dpi", &format!("scale {:.2}, dpr trang {dpr}, man hinh {} Hz", c.scale(), win32::refresh_hz()));
     c.verdict_text(sc, "cho QA tay", "may chi co 1 man hinh 100%: can 2 man (100% va 150%) hoac doi scale khi app dang chay; chay s5win --manual dpi (xem REPORT)");
-}
-
-fn list_files(dir: &Path) -> Vec<(String, u64)> {
-    let mut v = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(dir) {
-        for e in rd.flatten() {
-            let size = e.metadata().map(|m| m.len()).unwrap_or(0);
-            v.push((e.file_name().to_string_lossy().to_string(), size));
-        }
-    }
-    v
 }

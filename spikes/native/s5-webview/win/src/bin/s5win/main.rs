@@ -11,6 +11,8 @@ mod sc_d;
 mod sc_e;
 mod sc_f;
 mod sc_g;
+mod sc_profile;
+mod sc_tab;
 mod ui;
 mod stall_deadline;
 mod web;
@@ -50,10 +52,11 @@ fn main() {
         windows::Win32::Media::timeBeginPeriod(1);
     }
     let _ = std::fs::create_dir_all(&args.out);
-    let profile = args.out.join("wv-profile");
+    let profile = s5core::profile::absolute(&args.out.join("wv-profile"));
     let app_url = args.app_url.clone();
     gpui_kit::application().with_assets(gpui_kit::assets::Assets).run(move |cx| {
         gpui_kit::init(cx);
+        ui::bind_keys(cx);
         let sh = Shared::new(web::new_context(Some(profile)));
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::new(point(px(80.0), px(40.0)), size(px(1200.0), px(800.0))))),

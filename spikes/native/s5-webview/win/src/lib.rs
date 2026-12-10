@@ -1,9 +1,11 @@
 pub mod batch;
 pub mod csv;
+pub mod focus;
 pub mod geom;
 pub mod gaps;
 pub mod msg;
 pub mod origins;
 pub mod pixels;
+pub mod profile;
 pub mod stats;
 pub mod verdict;

@@ -2,19 +2,18 @@ use crate::ctx::Ctx;
 use crate::log::{self, Ev};
 use crate::sc_a::TEAL;
 use crate::web::{HOST, Opts};
-use crate::win32::{self, now_ms};
 
 fn web_keys(cur: usize, slot: u32) -> usize {
     log::count_page(cur, slot, "keydown")
 }
 
-async fn click_native(c: &Ctx) {
+pub async fn click_native(c: &Ctx) {
     let (x, y) = c.client_to_screen(100.0, 300.0);
     c.click(x, y);
     c.sleep(40).await;
 }
 
-async fn click_web_input(c: &Ctx, slot: usize) {
+pub async fn click_web_input(c: &Ctx, slot: usize) {
     let web = c.expected_web().web;
     let (x, y) = c.screen_of_phys(web.l + 40, web.t + if slot == 0 { 22 } else { 32 });
     c.click(x, y);
@@ -63,50 +62,8 @@ pub async fn sc6(c: &Ctx) {
         c.row(sc, &format!("50 lan chuyen click qua lai ({tag}): go sai cho"), wrong as f64, "/50", &format!("mat ky tu native {lost_n}/25, mat ky tu web {lost_w}/25"));
     }
     c.sh.fix_focus.set(true);
-    tab_tests(c, sc).await;
+    crate::sc_tab::tab_cycle(c, sc).await;
     c.text_row(sc, "IME Telex", "cho QA tay", "xem huong dan trong REPORT (s5win --manual ime)");
-}
-
-async fn tab_tests(c: &Ctx, sc: &str) {
-    c.eval_json(0, "window.__s5set(0,'')", 500.0).await;
-    click_native(c).await;
-    c.focus_native();
-    c.sleep(150).await;
-    let f0 = win32::focus_hwnd();
-    c.sh.actions.borrow_mut().clear();
-    c.chord(&[0x09]);
-    c.sleep(250).await;
-    let f1 = win32::focus_hwnd();
-    let tabbed = c.sh.actions.borrow().iter().any(|a| a == "native:tab");
-    c.type_text("tt");
-    c.sleep(150).await;
-    let got = c.page_state(0).await.and_then(|v| v["input"].as_str().map(|s| s.to_string())).unwrap_or_default();
-    let main = c.sh.hwnd.get();
-    c.row(
-        sc,
-        "Tab tu o native vao trang (native goi wv.focus())",
-        (tabbed && got == "tt") as u8 as f64,
-        "1 = dung",
-        &format!("native thay Tab {tabbed} (cac phim native nhan: {:?}), trang nhan {got:?}; focus HWND truoc {f0} sau {f1}, cua so chinh {main}", c.sh.actions.borrow()),
-    );
-    click_web_input(c, 0).await;
-    let cur = log::mark();
-    let t0 = now_ms();
-    c.chord(&[0x09]);
-    let ev = c.wait(500.0, || log::find_where(cur, |r| matches!(r.ev, Ev::FocusOut(_)))).await;
-    match ev {
-        Some((_, r)) => {
-            c.sh.slots.borrow()[0].wv.focus_parent().ok();
-            c.focus_native();
-            c.sh.native_text.borrow_mut().clear();
-            c.sleep(100).await;
-            c.type_text("zz");
-            c.sleep(150).await;
-            let nt = c.sh.native_text.borrow().clone();
-            c.row(sc, "Tab ra khoi trang (MoveFocusRequested -> native lay focus)", (nt == "zz") as u8 as f64, "1 = dung", &format!("su kien sau {:.1} ms, native nhan '{nt}'", r.at - t0));
-        }
-        None => c.row(sc, "Tab ra khoi trang (MoveFocusRequested)", 0.0, "1 = dung", &format!("khong co su kien MoveFocusRequested trong 500 ms; focus HWND sau Tab {}", win32::focus_hwnd())),
-    }
 }
 
 pub async fn sc7(c: &Ctx) {

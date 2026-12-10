@@ -14,6 +14,14 @@ use wry::WebContext;
 use crate::web::Slot;
 use crate::win32::{self, now_ms};
 
+gpui::actions!(s5, [NativeTab]);
+
+pub const NATIVE_CONTEXT: &str = "S5Native";
+
+pub fn bind_keys(cx: &mut gpui::App) {
+    cx.bind_keys([gpui::KeyBinding::new("tab", NativeTab, Some(NATIVE_CONTEXT))]);
+}
+
 pub const GAP: f64 = 10.0;
 pub const COLOR_GAP: u32 = 0xcc5533;
 pub const COLOR_NATIVE: u32 = 0x2d2f36;
@@ -167,17 +175,17 @@ impl Harness {
             }
             return;
         }
-        if k.key == "tab" {
-            self.sh.actions.borrow_mut().push("native:tab".to_string());
-            if let Some(s) = self.sh.slots.borrow().first() {
-                let _ = s.wv.focus();
-            }
-            return;
-        }
         if let Some(c) = &k.key_char {
             self.sh.native_text.borrow_mut().push_str(c);
             self.sh.native_keys.set(self.sh.native_keys.get() + 1);
             cx.notify();
+        }
+    }
+
+    fn tab_into_web(&self) {
+        self.sh.actions.borrow_mut().push("native:tab".to_string());
+        if let Some(s) = self.sh.slots.borrow().first() {
+            s.move_focus_next();
         }
     }
 
@@ -225,7 +233,8 @@ impl Render for Harness {
             let base = if i == 0 {
                 base.track_focus(&self.focus)
                     .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.key(ev, cx)))
-                    .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| if ev.keystroke.key == "tab" && !ev.keystroke.modifiers.control { this.key(ev, cx) }))
+                    .key_context(NATIVE_CONTEXT)
+                    .on_action(cx.listener(|this, _: &NativeTab, _, _| this.tab_into_web()))
                     .text_color(rgb(0xe8eaed))
                     .child(format!("native field: {text}"))
             } else {

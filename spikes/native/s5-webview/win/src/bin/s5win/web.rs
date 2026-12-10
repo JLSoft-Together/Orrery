@@ -7,7 +7,8 @@ use std::rc::Rc;
 use s5core::geom::IRect;
 use s5core::msg::{Msg, reply_script};
 use webview2_com::Microsoft::Web::WebView2::Win32::{
-    COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN, COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN, ICoreWebView2Controller,
+    COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN, COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN, COREWEBVIEW2_MOVE_FOCUS_REASON_NEXT,
+    ICoreWebView2Controller,
 };
 use webview2_com::{AcceleratorKeyPressedEventHandler, MoveFocusRequestedEventHandler, ProcessFailedEventHandler};
 use windows::Win32::Foundation::HWND;
@@ -138,6 +139,12 @@ impl Slot {
 
     pub fn eval(&self, js: &str) {
         let _ = self.wv.evaluate_script(js);
+    }
+
+    pub fn move_focus_next(&self) {
+        unsafe {
+            let _ = self.controller().MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_NEXT);
+        }
     }
 
     pub fn show(&self, on: bool) {

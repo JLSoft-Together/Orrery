@@ -2,7 +2,7 @@
 "WP-03.S2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","wait":"G0"},
 "WP-06.S6": {"s":"done","m":"mac","model":"opus","at":"2026-12-09","wait":"G0"},
 "WP-09.17": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-07.0": {"win":{"s":"doing","model":"sonnet","at":"2026-12-10"},"mac":{"s":"review","model":"sonnet","at":"2026-12-09","why":"chờ lần chạy nền S5.8/S5.10, ảnh cần quyền Screen Recording, S5.9 cần 2 màn, IME QA tay"}},
+"WP-07.0": {"win":{"s":"review","model":"sonnet","at":"2026-12-10","why":"36 test; S5.3 không đạt (HWND con che overlay), chờ chủ nhân chọn Visual hosting hay (b) popup HWND 43 ms; S5.10 treo khi chạy một mạch, S5.12 theme null, thiếu s5-win.csv: đang sửa"},"mac":{"s":"review","model":"sonnet","at":"2026-12-09","why":"chờ lần chạy nền S5.8/S5.10, ảnh cần quyền Screen Recording, S5.9 cần 2 màn, IME QA tay"}},
 "WP-06.S7": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","wait":"G0","why":"QA tay IME Telex/VNI của chủ nhân"},
 "WP-09.8a": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-10","why":"Node sampler/soak/report + crate perf-probe (8 test) xong; còn soak 1 giờ Win + mac (chủ nhân), nhánh Windows xanh 10/12 (CSV 18 cột đúng); CountingAlloc phải đặt ở binary (core-bin, chạm apps/core/Cargo.toml + layer-rules), chờ main"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},

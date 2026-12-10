@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>s5 dyn</title>
+<style>
+html,body{margin:0;height:100%;background:#1fa57a;font:13px monospace;color:#012;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%}
+#ui{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.0);padding:4px}
+#f{width:160px;background:#118866;color:#cde;border:0}
+#sc{position:absolute;left:8px;top:60px;width:240px;height:140px;overflow:auto;background:#17855f}
+#sc div{height:2000px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"><input id="f" placeholder="web field"> <span id="n"></span></div>
+<div id="sc"><div></div></div>
+<script>
+const post=o=>{try{window.ipc.postMessage(JSON.stringify(o))}catch(e){}};
+const S={raf:0,last:performance.now(),maxGap:0,gaps:[],keys:0,input:'',clicks:0,wheel:0,vis:document.visibilityState,visLog:[],evSeq:[],hidAt:0};
+window.__s5=S;
+const c=document.getElementById('c'),g=c.getContext('2d');
+function frame(t){
+  const gap=t-S.last;S.last=t;S.raf++;
+  if(gap>S.maxGap)S.maxGap=gap;S.gaps.push(gap);if(S.gaps.length>600)S.gaps.shift();
+  if(c.width!==c.clientWidth||c.height!==c.clientHeight){c.width=c.clientWidth;c.height=c.clientHeight}
+  g.fillStyle='#1fa57a';g.fillRect(0,0,c.width,c.height);
+  if(S.probe){g.fillStyle=S.probe;g.fillRect(300,300,60,60)}
+  g.fillStyle='#ffd23f';const x=(t/4)%Math.max(1,c.width);g.fillRect(x,c.height-30,60,20);
+  if(S.firstAfterShow){post({k:'first_frame',t:performance.now(),n:S.raf});S.firstAfterShow=false}
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>{
+  S.vis=document.visibilityState;S.visLog.push([S.vis,performance.now()]);
+  if(S.vis==='visible'){S.firstAfterShow=true}
+  post({k:'vis',v:S.vis,t:performance.now()})
+});
+document.addEventListener('keydown',e=>{S.keys++;post({k:'keydown',key:e.key,ctrl:e.ctrlKey,t:performance.now()})},true);
+document.getElementById('f').addEventListener('input',e=>{S.input=e.target.value;post({k:'input',v:S.input})});
+document.addEventListener('click',()=>{S.clicks++;post({k:'click',n:S.clicks})},true);
+document.addEventListener('wheel',()=>{S.wheel++},{passive:true,capture:true});
+setInterval(()=>{post({k:'raf',n:S.raf,max:S.maxGap,t:performance.now(),vis:S.vis});S.maxGap=0},250);
+window.__s5state=()=>JSON.stringify({scroll:document.getElementById('sc').scrollTop,input:S.input,keys:S.keys,clicks:S.clicks,raf:S.raf,dpr:devicePixelRatio,w:innerWidth,h:innerHeight});
+window.__s5set=(sc,v)=>{document.getElementById('sc').scrollTop=sc;const f=document.getElementById('f');f.value=v;S.input=v};
+window.__s5probe=c=>{S.probe=c};
+window.__s5focus=()=>{document.getElementById('f').focus()};
+window.__s5pending={};
+window.__s5r=id=>{const p=window.__s5pending[id];if(p){delete window.__s5pending[id];p(performance.now())}};
+window.__s5inv=async n=>{
+  const lat=[];
+  for(let i=0;i<n;i++){
+    const id=i;const t0=performance.now();
+    const p=new Promise(r=>{window.__s5pending[id]=r});
+    window.ipc.postMessage(JSON.stringify({k:'inv',id}));
+    const t1=await p;lat.push(t1-t0)
+  }
+  post({k:'inv_done',lat})
+};
+window.__s5ev=a=>{for(const s of a)S.evSeq.push(s)};
+window.__s5evend=()=>{post({k:'ev_res',seqs:S.evSeq});S.evSeq=[]};
+window.__s5evreset=()=>{S.evSeq=[]};
+post({k:'ready',t:performance.now(),dpr:devicePixelRatio,w:innerWidth,h:innerHeight});
+</script></body></html>

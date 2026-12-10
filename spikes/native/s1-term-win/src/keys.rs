@@ -52,7 +52,15 @@ pub fn encode(ks: &Keystroke, app_cursor: bool) -> Option<Vec<u8>> {
         "escape" => Some(vec![0x1b]),
         "backspace" => Some(if mods.control { vec![0x08] } else if mods.alt { vec![0x1b, 0x7f] } else { vec![0x7f] }),
         "tab" => Some(if mods.shift { b"\x1b[Z".to_vec() } else { b"\t".to_vec() }),
-        "space" => Some(if mods.control { vec![0] } else if mods.alt { b"\x1b ".to_vec() } else { b" ".to_vec() }),
+        "space" => {
+            if mods.control {
+                Some(vec![0])
+            } else if mods.alt {
+                Some(b"\x1b ".to_vec())
+            } else {
+                return None;
+            }
+        }
         "up" => Some(csi('A', ks, app_cursor)),
         "down" => Some(csi('B', ks, app_cursor)),
         "right" => Some(csi('C', ks, app_cursor)),
@@ -80,11 +88,11 @@ pub fn encode(ks: &Keystroke, app_cursor: bool) -> Option<Vec<u8>> {
     if named.is_some() {
         return named;
     }
-    let text = ks.key_char.as_deref()?;
-    let mut out = Vec::new();
-    if mods.alt {
-        out.push(0x1b);
+    if !mods.alt {
+        return None;
     }
+    let text = ks.key_char.as_deref()?;
+    let mut out = vec![0x1b];
     out.extend_from_slice(text.as_bytes());
     Some(out)
 }

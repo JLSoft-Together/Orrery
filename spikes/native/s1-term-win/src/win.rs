@@ -44,6 +44,14 @@ fn lparam_xy(x: i32, y: i32) -> LPARAM {
 
 impl Hwnd {
     pub fn key(&self, vk: u16, repeat: bool) {
+        self.vk(vk, repeat);
+    }
+
+    pub fn chr(&self, unit: u16) {
+        unsafe { PostMessageW(self.0, WM_CHAR, unit as usize, 1) };
+    }
+
+    pub fn vk(&self, vk: u16, repeat: bool) {
         let scan = unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::MapVirtualKeyW(vk as u32, 0) };
         let flags = if repeat { 1 | (scan << 16) | (1 << 30) } else { 1 | (scan << 16) };
         unsafe { PostMessageW(self.0, WM_KEYDOWN, vk as usize, flags as LPARAM) };

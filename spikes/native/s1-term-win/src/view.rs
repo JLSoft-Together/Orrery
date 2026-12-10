@@ -1,5 +1,7 @@
+use crate::ime::ImeState;
+use crate::ime_replay::{Fixture, Opts};
 use crate::keys::encode;
-use crate::metrics::Metrics;
+use crate::metrics::{Csv, Metrics};
 use crate::pane::{Geo, Pane, Up};
 use crate::paint::{measure, grid_size, paint_pane, PaintState};
 use crate::select::{abs_at, Selection};
@@ -7,8 +9,8 @@ use crate::util::lock;
 use alacritty_terminal::grid::Scroll;
 use alacritty_terminal::term::TermMode;
 use gpui::{
-    ClipboardItem, Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Window, canvas, div, px,
+    ClipboardItem, Context, ElementInputHandler, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Subscription, Window, canvas, div, px,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -16,22 +18,24 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Instant;
 
-struct PaneUi {
-    pane: Arc<Pane>,
-    paint: Rc<RefCell<PaintState>>,
+pub(crate) struct PaneUi {
+    pub(crate) pane: Arc<Pane>,
+    pub(crate) paint: Rc<RefCell<PaintState>>,
     dragging: bool,
     scroll_rem: f32,
 }
 
 pub struct TermView {
-    focus: FocusHandle,
-    panes: Vec<PaneUi>,
-    active: usize,
+    pub(crate) focus: FocusHandle,
+    pub(crate) panes: Vec<PaneUi>,
+    pub(crate) active: usize,
+    pub(crate) ime: Rc<RefCell<ImeState>>,
+    _subs: Vec<Subscription>,
     metrics: Arc<Metrics>,
 }
 
 impl TermView {
-    pub fn new(panes: Vec<Arc<Pane>>, metrics: Arc<Metrics>, wake: Arc<tokio::sync::Notify>, window: &mut Window, cx: &mut Context<Self>) -> TermView {
+    pub fn new(panes: Vec<Arc<Pane>>, metrics: Arc<Metrics>, wake: Arc<tokio::sync::Notify>, replay: Option<(Vec<Fixture>, Arc<Csv>, Opts)>, window: &mut Window, cx: &mut Context<Self>) -> TermView {
         cx.spawn(async move |this, cx| {
             loop {
                 wake.notified().await;
@@ -43,11 +47,38 @@ impl TermView {
         .detach();
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
+        if crate::ime_rec::enabled() {
+            panes.iter().for_each(|p| *lock(&p.tap) = Some(Vec::new()));
+        }
+        let first = panes.first().cloned();
         let panes = panes
             .into_iter()
             .map(|pane| PaneUi { pane, paint: Rc::new(RefCell::new(PaintState::new())), dragging: false, scroll_rem: 0.0 })
             .collect();
-        TermView { focus, panes, active: 0, metrics }
+        let blur = cx.on_blur(&focus, window, |this, _, cx| this.commit_preedit(cx));
+        let inactive = cx.observe_window_activation(window, |this, window, cx| {
+            if !window.is_window_active() {
+                this.commit_preedit(cx);
+            }
+        });
+        if let (Some((fixtures, csv, opts)), Some(pane)) = (replay, first) {
+            cx.spawn_in(window, async move |this, cx| crate::ime_replay::drive(this, cx, pane, fixtures, csv, opts).await).detach();
+        }
+        TermView { focus, panes, active: 0, ime: Rc::new(RefCell::new(ImeState::default())), _subs: vec![blur, inactive], metrics }
+    }
+
+    pub(crate) fn paste_text(&mut self, text: &str) {
+        let pane = self.panes[self.active].pane.clone();
+        let bracketed = lock(&pane.model).term().mode().contains(TermMode::BRACKETED_PASTE);
+        let mut bytes = Vec::new();
+        if bracketed {
+            bytes.extend_from_slice(b"\x1b[200~");
+        }
+        bytes.extend_from_slice(text.as_bytes());
+        if bracketed {
+            bytes.extend_from_slice(b"\x1b[201~");
+        }
+        pane.input(&bytes);
     }
 
     fn pane_at(&self, window: &Window, pos: gpui::Point<gpui::Pixels>) -> Option<usize> {
@@ -81,8 +112,11 @@ impl TermView {
         if let Some(p) = *lock(&self.metrics.probe) {
             lock(&self.metrics.handler_ms).push((now - p.t0).as_secs_f32() * 1000.0);
         }
-        let i = self.active;
         let ks = &ev.keystroke;
+        if ev.prefer_character_input && ks.key_char.is_some() {
+            return;
+        }
+        let i = self.active;
         let pane = self.panes[i].pane.clone();
         let mods = ks.modifiers;
         let alt_screen = lock(&pane.model).term().mode().contains(TermMode::ALT_SCREEN);
@@ -101,24 +135,18 @@ impl TermView {
         }
         if mods.control && ks.key == "v" {
             if let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) {
-                let bracketed = lock(&pane.model).term().mode().contains(TermMode::BRACKETED_PASTE);
-                let mut bytes = Vec::new();
-                if bracketed {
-                    bytes.extend_from_slice(b"\x1b[200~");
-                }
-                bytes.extend_from_slice(text.as_bytes());
-                if bracketed {
-                    bytes.extend_from_slice(b"\x1b[201~");
-                }
-                pane.input(&bytes);
+                self.commit_preedit(cx);
+                self.paste_text(&text);
             }
             return;
         }
         let app_cursor = lock(&pane.model).term().mode().contains(TermMode::APP_CURSOR);
         if let Some(bytes) = encode(ks, app_cursor) {
+            self.commit_preedit(cx);
             self.panes[i].paint.borrow_mut().selection = None;
             lock(&pane.model).term_mut().scroll_display(Scroll::Bottom);
             pane.input(&bytes);
+            crate::ime_rec::key(&pane, &ks.key);
             cx.notify();
         }
     }
@@ -218,6 +246,7 @@ impl TermView {
 impl Render for TermView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let n = self.panes.len();
+        let active = self.active;
         let per_row = if n <= 1 { 1 } else if n <= 4 { 2 } else { 3 };
         let mut rows: Vec<gpui::Div> = Vec::new();
         for chunk_start in (0..n).step_by(per_row) {
@@ -225,6 +254,7 @@ impl Render for TermView {
             for i in chunk_start..(chunk_start + per_row).min(n) {
                 let ui = &self.panes[i];
                 let (pane, st, metrics) = (ui.pane.clone(), ui.paint.clone(), self.metrics.clone());
+                let (entity, focus, ime) = (cx.entity(), self.focus.clone(), self.ime.clone());
                 let last = n - 1;
                 let cell = div().flex_1().min_w_0().h_full().child(
                     canvas(
@@ -243,6 +273,10 @@ impl Render for TermView {
                             }
                             s.active = true;
                             paint_pane(&mut s, &pane.model, bounds, window, cx);
+                            if i == active {
+                                window.handle_input(&focus, ElementInputHandler::new(bounds, entity.clone()), cx);
+                                crate::ime_view::paint_preedit(window, cx, &s, &ime.borrow(), crate::ime_view::cursor_cell(&pane));
+                            }
                             *lock(&pane.geo) = Geo { x: f32::from(bounds.origin.x), y: f32::from(bounds.origin.y), w: f32::from(bounds.size.width), h: f32::from(bounds.size.height), cell_w: f32::from(s.cell_w), cell_h: f32::from(s.cell_h), scale: window.scale_factor() };
                             if i == last {
                                 metrics.frame_end(pane.feed_seq.load(Ordering::Acquire));

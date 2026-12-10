@@ -2,6 +2,11 @@ mod bench_advance;
 mod core;
 mod ctx;
 mod emit;
+mod ime;
+mod ime_gen;
+mod ime_rec;
+mod ime_replay;
+mod ime_view;
 mod keys;
 mod link;
 mod metrics;
@@ -90,6 +95,11 @@ fn main() {
     if let Some(p) = opt(&args, "--gen-file") {
         return emit::gen_file(&p, num(&args, "--mb", 100)).expect("gen-file");
     }
+    if let Some(i) = args.iter().position(|a| a == "--gen-win-fixtures") {
+        let (src, out) = (args.get(i + 1).cloned().unwrap_or_default(), args.get(i + 2).cloned().unwrap_or_default());
+        ime_gen::generate(std::path::Path::new(&src), std::path::Path::new(&out)).iter().for_each(|l| println!("{l}"));
+        return;
+    }
     std::panic::set_hook(Box::new(|info| {
         scen2::PANICKED.store(true, std::sync::atomic::Ordering::Relaxed);
         eprintln!("PANIC: {info}");
@@ -115,7 +125,11 @@ fn main() {
         run_scenario(&ctx, &name, &args);
         return;
     }
-    let kinds = kinds_for(&name, &args);
+    if let Some(p) = opt(&args, "--ime-record") {
+        ime_rec::enable(std::path::Path::new(&p));
+    }
+    let replay = opt(&args, "--ime-replay").map(|p| (ime_replay::load_all(std::path::Path::new(&p)), ctx.csv.clone(), ime_replay::Opts { pace_ms: num(&args, "--ime-pace-ms", 0), pre: opt(&args, "--ime-pre") }));
+    let kinds = if replay.is_some() && all(&args, "--pane").is_empty() { vec!["cmd".to_owned()] } else { kinds_for(&name, &args) };
     let (cols, rows) = (120u16, 30u16);
     ctx.panes = kinds.iter().enumerate().map(|(i, k)| ctx.new_pane(i, k, cols, rows)).collect();
     let panes = ctx.panes.clone();
@@ -127,13 +141,20 @@ fn main() {
             ..Default::default()
         };
         let (m2, w2) = (metrics.clone(), wake.clone());
-        gpui_kit::open_window(options, cx, move |window, cx| cx.new(|cx| view::TermView::new(panes, m2, w2, window, cx))).detach();
+        gpui_kit::open_window(options, cx, move |window, cx| cx.new(|cx| view::TermView::new(panes, m2, w2, replay, window, cx))).detach();
         if !name.is_empty() {
             let args = args.clone();
             std::thread::spawn(move || {
                 let _keep = &rt;
                 run_scenario(&ctx, &name, &args);
                 std::process::exit(0);
+            });
+        } else {
+            std::thread::spawn(move || {
+                let _keep = (&rt, &ctx);
+                loop {
+                    std::thread::park();
+                }
             });
         }
     });

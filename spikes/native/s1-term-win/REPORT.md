@@ -50,6 +50,7 @@ Baseline Tauri 4.1 (xterm WebGL cùng kịch bản): chưa đo, cần instance r
 - Lệnh: `s1-term-win.exe --pane ps` (PowerShell), `--pane cmd`, `--pane bash` (Git Bash). Không có `--scenario` thì chỉ mở cửa sổ "Orrery S1 term" để gõ tay; nhiều pane thì lặp `--pane`. Tự chạy `orrery-core` release (hoặc `S1_CORE=<exe>`), đóng cửa sổ thì core tắt theo.
 - Build: `cd spikes\native\s1-term-win; $env:CARGO_TARGET_DIR='F:\work\.cargo-target\orrery-gpui'; cargo build --release -j 4`.
 - Điểm móc IME: `src/view.rs` (`TermView`, `on_key` nhận `KeyDownEvent`). Chưa đăng ký `InputHandler` của GPUI (`window.handle_input`); phím đi qua `key_char`. S3 thêm handler trong paint của pane đang focus, cùng `ImmSetCandidateWindow` theo con trỏ (`grid().cursor.point` + `Geo` trong `pane.rs`).
+- Cập nhật 10/12 (WP-03.S3 Windows): `main.rs` giữ `rt` + `ctx` suốt đời tiến trình (trước đó chế độ không `--scenario` làm `orrery-core` bị tắt ngay sau khi mở cửa sổ, shell không nhận phím). IME đã có: `ime.rs`, `ime_view.rs` (xem `../s3-ime/REPORT.md` mục 6); phím in được đi qua `WM_CHAR`, không còn qua `key_char` trong `keys.rs`.
 - Tự động hoá phím: `src/win.rs` `Hwnd::key` (PostMessage), `send_ctrl_c` (SendInput).
 
 ## Spec sai và lệch

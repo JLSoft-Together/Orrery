@@ -41,6 +41,7 @@ pub struct Pane {
     pub pid: AtomicU32,
     pub title: Mutex<String>,
     pub up: OnceLock<UnboundedSender<Up>>,
+    pub tap: Mutex<Option<Vec<u8>>>,
     pub wake: Arc<Notify>,
     wait: Mutex<Wait>,
 }
@@ -59,6 +60,7 @@ impl Pane {
             pid: AtomicU32::new(0),
             title: Mutex::new(String::new()),
             up: OnceLock::new(),
+            tap: Mutex::new(None),
             wake,
             wait: Mutex::new(Wait::default()),
         })
@@ -71,6 +73,9 @@ impl Pane {
     }
 
     pub fn input(&self, bytes: &[u8]) {
+        if let Some(tap) = lock(&self.tap).as_mut() {
+            tap.extend_from_slice(bytes);
+        }
         self.send(Up::Input(bytes.to_vec()));
     }
 

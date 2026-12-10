@@ -141,3 +141,4 @@
 - 10/12: S5 win lượt 3 (opus): S5.12 ĐẠT (lỗi UDF tương đối: std::fs theo cwd, WebView2 theo thư mục exe; đường chuẩn WP-10 %LOCALAPPDATA%\ccm\shell-webview\EBWebView\Default\Local Storage\leveldb, origin 127.0.0.1:4317). S5.6 Tab 2 chiều ĐẠT (key context S5Native + MoveFocus NEXT; MoveFocusRequested). 47 test. Còn S5.3 chờ chủ nhân chọn, CPU S5.1/S5.8 đo lại lúc rảnh.
 - 10/12: WP-09.0 win baseline 123/129 (pass 83, flaky 20, fail 20), Claude Code dừng lệnh nền vì máy thiếu RAM lúc 11:32. Không tự chạy lại. Khôi phục 140 ảnh docs/qa, xoá ảnh mới do E2E tạo.
 - 10/12 chiều: WP-09.0 win DONE: 129/129 x3, pass 98 / fail 19 / flaky 12 sau khi chạy lại 18 script lệch mac lúc máy rảnh. project-panes fail chỉ trên win. Khôi phục 47 ảnh docs/qa.
+- [x] 2026-12-10 15:30 Handoff mới: .planning/HANDOFF-2026-12-10-1530-win.md (agent opus tối ưu S1 / S5 đang chạy).

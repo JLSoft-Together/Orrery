@@ -1,0 +1,124 @@
+script,run1,run2,run3,result,applies_embed,reason
+agent-api,fail,pass,fail,flaky,yes,exit 1
+agent-map,pass,pass,pass,pass,yes,
+browser,pass,pass,pass,pass,yes,
+core-pty,fail,pass,pass,flaky,yes,"FAIL main process killed hard: no orphan core / pane processes — watched 6, still alive 64896"
+csp,pass,pass,fail,flaky,no,csp: Tauri webview CSP; exit 1
+desktop-only,pass,pass,pass,pass,no,"desktop-only: checks the Tauri shim, not applicable to the embedded UI"
+devices,pass,pass,pass,pass,yes,
+diff,pass,pass,pass,pass,yes,
+drawable-preview,pass,pass,pass,pass,yes,
+explorer,pass,pass,pass,pass,yes,
+explorer-menu,pass,pass,pass,pass,yes,
+extensions,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+file-editor,pass,pass,pass,pass,yes,
+flutter-preview,pass,pass,pass,pass,yes,
+github-accounts,fail,fail,fail,fail,yes,FAIL fetch with Git Credential Manager (no system helper) fails — Fetched all remotes.
+layout-speed,pass,pass,pass,pass,yes,
+links,pass,pass,pass,pass,yes,
+log,pass,pass,pass,pass,yes,
+loose-kit,pass,pass,pass,pass,yes,
+minimap,pass,pass,pass,pass,yes,
+p2,pass,pass,fail,flaky,yes,exit 1
+p3,fail,pass,pass,flaky,yes,exit 1
+p4,pass,pass,pass,pass,yes,
+p5,fail,pass,pass,flaky,yes,FAIL run — no app page
+p6,pass,fail,fail,flaky,yes,exit 1
+pane-drag,pass,pass,pass,pass,yes,
+pane-probe,fail,fail,fail,fail,yes,no PASS line
+prefs,fail,fail,fail,fail,yes,FAIL setItem reaches prefs.json
+project-panes,fail,fail,fail,fail,yes,exit 1
+push,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+rail,pass,pass,pass,pass,yes,
+rail-peek,pass,pass,pass,pass,yes,
+rail-reorder,pass,pass,pass,pass,yes,
+readme-shots,pass,pass,pass,pass,yes,
+run-pane,pass,pass,pass,pass,yes,
+shell-agent,pass,pass,pass,pass,yes,
+sidebar,fail,fail,fail,fail,yes,no PASS line
+split,pass,pass,pass,pass,yes,
+split-diff,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+t1,fail,fail,pass,flaky,yes,"FAIL device frame: guest lays out at 390 px under the scaled frame — [[389,0.7770000100135803,303],[303.1279296875,390]]"
+tabs-cwd,pass,pass,pass,pass,yes,
+term-ime,pass,pass,pass,pass,yes,
+tier2,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+v100-menu-bar,pass,pass,pass,pass,yes,
+v100-menu-click,pass,pass,pass,pass,yes,
+v100-menu-queue,pass,pass,pass,pass,yes,
+v100-menu-toast,pass,pass,fail,flaky,yes,exit 1
+v101-apps-ram,fail,fail,pass,flaky,yes,FAIL run - no app page
+v101-diskclean,pass,pass,pass,pass,yes,
+v101-diskclean-system,pass,pass,pass,pass,yes,
+v101-diskmap-fast,pass,pass,pass,pass,yes,
+v101-diskmap-host,pass,pass,pass,pass,yes,
+v101-diskmap-ui,fail,fail,fail,fail,yes,FAIL run - timeout: scan done and root opened
+v101-dupes,fail,fail,fail,fail,yes,FAIL run - timeout: scan done
+v101-mcp-disk,pass,pass,pass,pass,yes,
+v101-organize,fail,fail,fail,fail,yes,FAIL run - timeout: index scan
+v101-projsize,pass,fail,fail,flaky,yes,"FAIL run - UNKNOWN: unknown error, copyfile 'C:\Users\dauph\AppData\Local\Temp\ccm-e2e-baseline\slot0-mxgyn16u\explorer-"
+v101-qa,fail,fail,fail,fail,yes,FAIL script finished - timeout: scan done
+v101-sdk-move,pass,pass,pass,pass,yes,
+v101-snap,pass,pass,pass,pass,yes,
+v102-next,pass,pass,pass,pass,yes,
+v103-explorer,fail,fail,fail,fail,yes,FAIL canvas padding is released after unpin
+v103-log-diff,fail,pass,pass,flaky,yes,FAIL selecting a commit shows the first file diff under the log
+v103-polish,pass,pass,pass,pass,yes,
+v103-rail,pass,pass,pass,pass,yes,
+v104-clash,pass,fail,fail,flaky,yes,exit 1
+v104-deepseek-lazy,pass,pass,pass,pass,yes,
+v104-inbox,pass,fail,pass,flaky,yes,"FAIL run - UNKNOWN: unknown error, copyfile 'C:\Users\dauph\AppData\Local\Temp\ccm-e2e-baseline\slot0-mxgz33y1\desktop-i"
+v104-turn-changes,pass,fail,fail,flaky,yes,exit 1
+v109-chat-view,fail,fail,fail,fail,yes,exit 1
+v109-diff-comments,pass,pass,pass,pass,yes,
+v109-footer-sys,pass,pass,pass,pass,yes,
+v109-notify,pass,pass,pass,pass,yes,
+v109-project-menu,pass,pass,pass,pass,yes,
+v109-secret-guard,pass,pass,pass,pass,yes,
+v109-share-mode,pass,pass,pass,pass,yes,
+v109-shell-done,pass,pass,pass,pass,yes,
+v109-shortcuts,fail,fail,fail,fail,yes,FAIL classic: holding Ctrl lists tabs by recent use - []
+v109-term-search,pass,pass,pass,pass,yes,
+v109-themes-all,pass,pass,pass,pass,yes,
+v110-external-open,pass,pass,pass,pass,yes,
+v111-checklist,pass,pass,pass,pass,yes,
+v111-commit-chat,pass,pass,pass,pass,yes,
+v111-export,fail,pass,fail,flaky,yes,exit 1
+v111-pick,pass,pass,pass,pass,yes,
+v111-pr,fail,fail,fail,fail,yes,"FAIL Send the error puts the log in the agent prompt - """""
+v111-preview,pass,pass,pass,pass,yes,
+v111-rail-filter,pass,pass,pass,pass,yes,
+v111-send-selection,pass,pass,pass,pass,yes,
+v111-wt,pass,pass,pass,pass,yes,
+v111q-launch-argv,fail,fail,fail,fail,no,v111q-launch-argv: Tauri launch argv handling; exit 1
+v111q-overview,pass,pass,fail,flaky,yes,"FAIL script ran - UNKNOWN: unknown error, open 'F:\work\web\Orrery\docs\qa\v111\QA\01-workspace-rail-header-footer.png'"
+v112-cmdhist,pass,pass,pass,pass,yes,
+v112-header,fail,fail,fail,fail,yes,exit 1
+v112-stash,pass,pass,pass,pass,yes,
+v112b-first-run,pass,pass,pass,pass,yes,
+v112c-empty,pass,pass,pass,pass,yes,
+v112d-launch-template,fail,fail,fail,fail,yes,exit 1
+v113-connect,pass,pass,fail,flaky,yes,"FAIL run completed without throwing - UNKNOWN: unknown error, open 'F:\work\web\Orrery\docs\qa\v113\WP-113e2\03-consent."
+v114-prompts,pass,pass,pass,pass,yes,
+v118-stage,pass,pass,pass,pass,yes,
+v25,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+v27,pass,pass,pass,pass,yes,
+v49-open,pass,pass,pass,pass,yes,
+v50-groups,pass,fail,pass,flaky,yes,"FAIL dust runs without long frames (worst gap under 50 ms, at most 2 over 34 ms) — {""most"":24,""frames"":31,""worst"":139,""s"
+v51-compact,pass,pass,pass,pass,yes,
+v52-polish,pass,pass,pass,pass,yes,
+v67-ide,pass,pass,pass,pass,yes,
+v69-ide,pass,pass,pass,pass,yes,
+v70-tools,pass,pass,pass,pass,no,"CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI"
+v72,pass,pass,pass,pass,yes,
+v73,fail,fail,fail,fail,yes,FAIL fixtures — Cannot find module 'F:\work\web\Orrery\node_modules\sql.js'
+v76,pass,pass,pass,pass,yes,
+v77b,pass,fail,pass,flaky,yes,"FAIL crashed — EPERM, Permission denied: \\?\C:\Users\dauph\AppData\Local\Temp\ccm-e2e-v77b-f1L2Zy '\\?\C:\Users\dauph\A"
+v78,pass,pass,pass,pass,yes,
+v79-shots,fail,fail,fail,fail,yes,FAIL shot 01-monitor-open-vi-dark — text<11px: text-[9px] font-semibold uppercase tracking-wide text-ink-mu | CPU=9; tex
+v80-mcp,pass,pass,pass,pass,yes,
+v80-shots,pass,pass,pass,pass,yes,
+v80-toasts,pass,pass,pass,pass,yes,
+v89-pane,pass,pass,pass,pass,yes,
+v89-session-tools,fail,fail,fail,fail,yes,FAIL toggle only changes the draft (no write) — 5 ms
+v90-bug-report,pass,pass,pass,pass,yes,
+v91-themes,fail,fail,fail,fail,yes,no PASS line

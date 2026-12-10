@@ -4,6 +4,7 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { inDirWin, isOrreryWin, listWinProcs, sweepWin, winExeVersion } from './lib/e2e-baseline-win.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const E2E_DIR = path.join(REPO, 'apps/shell/e2e')
@@ -126,7 +127,7 @@ export function jobsFor(requested, env = process.env, cpus = os.cpus().length) {
 }
 
 const platformName = () => ({ darwin: 'mac', win32: 'win' })[process.platform] || process.platform
-const defaultExe = () => (process.platform === 'darwin' ? '/Applications/Orrery.app/Contents/MacOS/Orrery' : null)
+const defaultExe = () => (process.platform === 'darwin' ? '/Applications/Orrery.app/Contents/MacOS/Orrery' : process.platform === 'win32' && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Orrery', 'Orrery.exe') : null)
 const defaultCsv = () => path.join(REPO, 'docs/qa/native', `e2e-baseline-4.1-${platformName()}.csv`)
 
 function sampleRows(names) {
@@ -135,12 +136,20 @@ function sampleRows(names) {
 
 function listProcs() {
   const out = process.platform === 'win32'
-    ? execFileSync('tasklist', ['/fo', 'csv', '/nh'], { encoding: 'utf8' }).split('\n').map((l) => l.replaceAll('"', '').split(',')).filter((c) => c[1]).map((c) => ({ pid: Number(c[1]), cmd: c[0] }))
+    ? listWinProcs().map((p) => ({ pid: p.pid, ppid: p.ppid, cmd: p.name, exe: p.exe }))
     : execFileSync('ps', ['-A', '-o', 'pid=,ppid=,command='], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean).map((m) => ({ pid: Number(m[1]), ppid: Number(m[2]), cmd: m[3] }))
   return out
 }
 
-const isOrrery = (cmd) => (process.platform === 'darwin' ? /\.app\/Contents\/MacOS\/(Orrery|orrery-)/.test(cmd) : /^orrery(-shell|-core|-bridge)?\.exe$/i.test(cmd))
+const isOrrery = (cmd) => (process.platform === 'darwin' ? /\.app\/Contents\/MacOS\/(Orrery|orrery-)/.test(cmd) : isOrreryWin(cmd))
+
+function ownProcs(exe) {
+  const all = listProcs()
+  const own = all.filter((p) => isOrrery(p.cmd) && (process.platform !== 'win32' || inDirWin(p.exe, path.dirname(exe))))
+  const ids = new Set(own.map((p) => p.pid))
+  const roots = own.filter((p) => !ids.has(p.ppid)).map((p) => p.pid)
+  return { own, roots, all }
+}
 
 export function descendants(procs, root) {
   const kids = new Map()
@@ -155,8 +164,8 @@ export function e2eOwned(envCmd, out) {
   return envCmd.includes(`CCM_E2E_OUT=${out}`) || /CCM_DATA_DIR=\S*\/ccm-e2e[^\s/]*\//.test(envCmd)
 }
 
-function sweepLeaks(out, keep) {
-  if (process.platform === 'win32') return 0
+function sweepLeaks(out, keep, rootPid, startMs, exeDir) {
+  if (process.platform === 'win32') return sweepWin({ keep, rootPid, out, self: process.pid, startMs, exeDir })
   const rows = execFileSync('ps', ['-E', '-ww', '-A', '-o', 'pid=,command='], { encoding: 'utf8', maxBuffer: 256 << 20 }).split('\n')
   let n = 0
   for (const l of rows) {
@@ -169,6 +178,7 @@ function sweepLeaks(out, keep) {
   return n
 }
 
+const rmQuiet = (p) => { try { rmSync(p, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 }) } catch {} }
 const alive = (pid) => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const stamp = () => new Date().toTimeString().slice(0, 8)
@@ -182,6 +192,7 @@ function portBusy(port) {
 }
 
 function exeVersion(exe) {
+  if (process.platform === 'win32') return winExeVersion(exe)
   if (process.platform !== 'darwin') return null
   const plist = path.resolve(path.dirname(exe), '..', 'Info.plist')
   if (!existsSync(plist)) return null
@@ -189,8 +200,8 @@ function exeVersion(exe) {
 }
 
 function runOnce(name, slot, n, opts, env) {
-  const out = path.join(os.tmpdir(), 'ccm-e2e-baseline', `slot${slot}`)
-  rmSync(out, { recursive: true, force: true })
+  const out = path.join(os.tmpdir(), 'ccm-e2e-baseline', `slot${slot}-${Date.now().toString(36)}`)
+  rmQuiet(out)
   mkdirSync(out, { recursive: true })
   const t0 = Date.now()
   return new Promise((resolve) => {
@@ -212,12 +223,21 @@ function runOnce(name, slot, n, opts, env) {
     child.on('close', (code) => {
       clearTimeout(timer)
       if (process.platform !== 'win32') { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
-      const swept = sweepLeaks(out, opts.keep)
+      const swept = sweepLeaks(out, opts.keep, child.pid, t0 - 2000, path.dirname(opts.exe))
       if (swept) console.log(`[${stamp()}] ${name} run${n + 1}: swept ${swept} leaked pids`)
-      rmSync(out, { recursive: true, force: true })
+      rmQuiet(out)
       resolve({ ...analyze(buf, code, timedOut), s: ((Date.now() - t0) / 1000).toFixed(1), tail: buf.split('\n').slice(-40).join('\n') })
     })
   })
+}
+
+async function waitPortsFree(slot) {
+  for (const p of [BASE_PORT + slot * 10, BASE_DBG + slot * 10]) {
+    for (let i = 0; i < 60 && (await portBusy(p)); i++) {
+      if (i === 0) console.log(`[${stamp()}] port ${p} still held, waiting`)
+      await sleep(2000)
+    }
+  }
 }
 
 async function waitForLoad() {
@@ -258,12 +278,17 @@ async function main() {
   const rows = new Map()
   if (opts.resume && existsSync(csv)) for (const r of parseCsv(readFileSync(csv, 'utf8'))) rows.set(r.script, r)
   const todo = names.filter((n) => !(opts.resume && isDone(rows.get(n))))
-  const protectedPids = listProcs().filter((p) => isOrrery(p.cmd)).map((p) => p.pid)
+  const startProcs = ownProcs(opts.exe)
+  const staleRoot = path.join(os.tmpdir(), 'ccm-e2e-baseline')
+  if (existsSync(staleRoot)) for (const d of readdirSync(staleRoot)) { try { rmSync(path.join(staleRoot, d), { recursive: true, force: true }) } catch {} }
+  const protectedPids = startProcs.own.map((p) => p.pid)
+  const guardPids = startProcs.roots
   opts.keep = new Set(protectedPids)
   console.log(`[${stamp()}] platform=${platformName()} exe=${opts.exe} version=${ver ?? '?'} jobs=${jobs} todo=${todo.length}/${names.length} protected pids=${protectedPids.join(',') || '-'}`)
+  for (let s = 0; s < jobs; s++) await waitPortsFree(s)
   for (let s = 0; s < jobs; s++) for (const p of [BASE_PORT + s * 10, BASE_DBG + s * 10]) if (await portBusy(p)) throw new Error(`port ${p} busy, stop`)
   let abort = null
-  const guard = () => { const dead = protectedPids.filter((p) => !alive(p)); if (dead.length) abort = `protected Orrery pid died: ${dead.join(',')}` }
+  const guard = () => { const dead = guardPids.filter((p) => !alive(p)); if (dead.length) abort = `protected Orrery pid died: ${dead.join(',')}` }
   const logDir = path.join(REPO, '.jin/logs/e2e-baseline-out')
   mkdirSync(logDir, { recursive: true })
   const T0 = Date.now()
@@ -276,6 +301,7 @@ async function main() {
       const row = rows.get(name) && !isDone(rows.get(name)) ? { ...rows.get(name), runs: ['', '', ''] } : { script: name, runs: ['', '', ''], note: '' }
       for (let n = 0; n < opts.runs && !abort; n++) {
         await waitForLoad()
+        await waitPortsFree(slot)
         const r = await runOnce(name, slot, n, opts, {})
         guard()
         row.runs[n] = r.status
@@ -289,8 +315,9 @@ async function main() {
   }
   await Promise.all(Array.from({ length: jobs }, worker))
   await sleep(5000)
-  const mine = new Set(protectedPids)
-  const leaked = listProcs().filter((p) => isOrrery(p.cmd) && !mine.has(p.pid)).map((p) => p.pid)
+  const end = ownProcs(opts.exe)
+  const mine = new Set([...protectedPids, ...guardPids.flatMap((r) => descendants(end.all, r))])
+  const leaked = end.own.filter((p) => !mine.has(p.pid)).map((p) => p.pid)
   if (abort) console.log(`ABORT: ${abort}`)
   const tally = { pass: 0, fail: 0, flaky: 0 }
   for (const r of rows.values()) if (resultOf(r.runs)) tally[resultOf(r.runs)]++

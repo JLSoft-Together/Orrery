@@ -1,0 +1,34 @@
+{
+  "gate": "G0",
+  "os": "win",
+  "date": "20261210",
+  "parts": {
+    "fast": {
+      "verdict": "OK",
+      "results": [
+        {
+          "id": "spike-reports",
+          "cmd": "files: spikes/native/s1*/REPORT.md spikes/native/s2*/REPORT.md spikes/native/s3*/REPORT.md spikes/native/s4*/REPORT.md spikes/native/s5*/REPORT.md spikes/native/s6*/REPORT.md spikes/native/s7*/REPORT.md",
+          "threshold": "7 REPORT.md co mat",
+          "cwd": "",
+          "status": "OK",
+          "note": "files present",
+          "code": 0,
+          "tests": 0,
+          "ms": 0
+        },
+        {
+          "id": "baseline-csv",
+          "cmd": "files: docs/perf/native/baseline-4.1-<os>.csv",
+          "threshold": "baseline Tauri 4.1.x co CSV (gom host nhan)",
+          "cwd": "",
+          "status": "OK",
+          "note": "files present",
+          "code": 0,
+          "tests": 0,
+          "ms": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+part,id,status,cmd,exit_code,tests,ms,note
+"fast","spike-reports","OK","files: spikes/native/s1*/REPORT.md spikes/native/s2*/REPORT.md spikes/native/s3*/REPORT.md spikes/native/s4*/REPORT.md spikes/native/s5*/REPORT.md spikes/native/s6*/REPORT.md spikes/native/s7*/REPORT.md","0","0","0","files present"
+"fast","baseline-csv","OK","files: docs/perf/native/baseline-4.1-<os>.csv","0","0","0","files present"

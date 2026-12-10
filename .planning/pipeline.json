@@ -7,12 +7,15 @@
   "phases": [
     {
       "id": "P0",
-      "status": "running",
-      "at": "2026-12-09T09:17:13.704Z"
+      "status": "done",
+      "at": "2026-12-10T15:35:06.291Z",
+      "note": "P0 Windows + mac xong phần agent, xem docs/qa/native/gates/G0.md"
     },
     {
       "id": "G0",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-10T15:35:09.508Z",
+      "note": "chủ nhân OK G0 10/12, mặc định giữ"
     },
     {
       "id": "P1",
@@ -115,5 +118,10 @@
       "status": "todo"
     }
   ],
-  "updatedAt": "2026-12-09T09:17:13.704Z"
+  "updatedAt": "2026-12-10T15:35:09.509Z",
+  "answer": {
+    "gate": "G0",
+    "text": "OK G0",
+    "at": "2026-12-10T15:35:06.454Z"
+  }
 }

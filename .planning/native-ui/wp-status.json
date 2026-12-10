@@ -8,7 +8,7 @@
 "WP-09.9": {"s":"review","m":"win","model":"main","at":"2026-12-10","wait":"G0","why":"Win: baseline Tauri 4.1.0 qua soak 09.8a, frames CDP --cdp-port, host nhàn 30,2 MB, webview 266,9 MB (docs/perf/native/baseline-4.1*-win); gate G0 fast OK; còn mac"},
 "WP-01.0": {"s":"done","m":"mac","model":"opus","at":"2026-12-09"},
 "WP-10.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.5": {"s":"review","m":"mac","model":"opus","at":"2026-12-10","why":"d/e/f xong: restore qua prefs Rust (không xoá key, giữ 4.1), toast + Diagnostics key bị giữ, round-trip golden; chờ chủ nhân Q1 xoá key khi restore, Q2 MAX_LOCAL_CHARS 2 MB; E2E relaunch cần build"},
+"WP-02.5": {"s":"review","m":"mac","model":"opus","commit":"1e4c4d59","at":"2026-12-10","why":"G0 OK giữ mặc định: Q1 restore không xoá key (code chỉ gửi sets, giữ 4.1), Q2 giữ MAX_LOCAL_CHARS 2 MB; i18n đã khớp (28926136); còn E2E khôi phục backup rồi relaunch (R1A-20)"},
 "WP-02.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-03.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-09.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"mask_str riêng chờ secretMask của ui-base"},
@@ -36,10 +36,11 @@
 "WP-03.S1": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"tối ưu 10/12 (opt2): #1 0 frame > 100 ms, #3 PS gõ p95 1,65 ms, #7 6 pane 59,9 fps đạt; #2a cuộn p95 17,80 ms (0 frame > 33 ms) chưa đạt ngưỡng 16,7, đề xuất ngưỡng vsync + 1,5 ms chờ chủ nhân; #4/#5 QA tay"},
 "WP-05.1": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"giữ tray-icon 0.28 (R3 không xảy ra), 35 test, kịch bản 1, 2, 7 đo tự động; chờ QA tay 3-6, 8, 9 + DPI (REPORT s4-tray-win)"},
 "WP-03.S3": {"win":{"s":"review","model":"sonnet","at":"2026-12-10","wait":"G0","why":"IME trong ô gõ S1; replay 17/17 fixture mac + 33/33 fixture win; chờ QA tay bộ gõ thật (REPORT s3-ime mục 9, W-1..W-12)"},"mac":{"s":"review","model":"sonnet","at":"2026-12-09","wait":"G0","why":"QA tay IME macOS của chủ nhân (REPORT mục 4)"}},
-"WP-01.1": {"s":"review","m":"mac","model":"opus","at":"2026-12-09","why":"24 file đã dời; vault/secret_store/legacy chờ WP-01.7 (remote::keys); cfg(windows) xanh trên Windows 10/12 (host-core clippy + test, shell 711 pass)"},
+"WP-01.1": {"s":"done","m":"mac","model":"opus","commit":"4dbffaae","cross":"ok","at":"2026-12-10","why":"24 module lá đã dời; vault.rs, secret_store.rs, legacy.rs chuyển sang WP-01.7 (cần remote::keys); win xanh 185d20aa"},
 "WP-EX.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-04.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.14": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-10","why":"host_t / try_t_for hậu tố nền tảng; golden i18n sửa khoá có dấu chấm; khoá host.* để WP-04.7"},
-"WP-05.0": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"pin xanh (deny, build offline mirror, cửa sổ mở); cần Rust >= 1.100; chờ chủ nhân duyệt câu gpui + 5 câu GPUI_PIN.md mục 8"}
+"WP-05.0": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"pin xanh (deny, build offline mirror, cửa sổ mở); cần Rust >= 1.100; chờ chủ nhân duyệt câu gpui + 5 câu GPUI_PIN.md mục 8"},
+"WP-01.2": {"s":"doing","m":"win","model":"opus","at":"2026-12-10"}
 }

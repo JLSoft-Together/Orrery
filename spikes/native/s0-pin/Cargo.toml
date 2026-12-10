@@ -1,0 +1,11 @@
+[package]
+name = "s0-pin"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+gpui-kit = "=0.13.0"
+gpui = { package = "gpui-pre", version = "=0.3.16" }

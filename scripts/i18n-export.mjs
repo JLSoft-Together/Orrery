@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { tsImport } from 'tsx/esm/api'
 import { createI18n } from 'vue-i18n'
 
@@ -68,7 +68,7 @@ export function goldenEntries(locale, flat, translate) {
 }
 
 async function main() {
-  const load = async (f) => (await tsImport(path.join(WEB_I18N, f), import.meta.url)).default
+  const load = async (f) => (await tsImport(pathToFileURL(path.join(WEB_I18N, f)).href, import.meta.url)).default
   const messages = { en: await load('en.ts'), vi: await load('vi.ts') }
   const flats = { en: flatten(messages.en), vi: flatten(messages.vi) }
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: unflatten(flats.en), vi: unflatten(flats.vi) }, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false })

@@ -34,12 +34,24 @@ impl Msg {
     }
 }
 
+pub fn leaked_shortcut(key: &str, ctrl: bool) -> bool {
+    ctrl && !matches!(key, "Control" | "Shift" | "Alt" | "Meta")
+}
+
 pub fn reply_script(id: u64) -> String {
     format!("window.__s5r&&window.__s5r({id})")
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn modifier_keydown_is_not_a_leak() {
+        assert!(!super::leaked_shortcut("Control", true));
+        assert!(!super::leaked_shortcut("k", false));
+        assert!(super::leaked_shortcut("k", true));
+        assert!(super::leaked_shortcut("Tab", true));
+    }
+
     use super::*;
 
     #[test]

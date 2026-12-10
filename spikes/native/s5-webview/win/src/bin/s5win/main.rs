@@ -12,6 +12,7 @@ mod sc_e;
 mod sc_f;
 mod sc_g;
 mod ui;
+mod stall_deadline;
 mod web;
 mod win32;
 
@@ -100,6 +101,8 @@ fn main() {
                 view,
                 refused: std::cell::Cell::new(0),
             };
+            stall_deadline::keep_awake();
+            stall_deadline::spawn(ctx.sh.hwnd.get(), 180);
             ctx.sleep(1500).await;
             run::run_all(&ctx).await;
             ctx.text_row("env", "input bi tu choi (foreground khong phai cua so spike)", &ctx.refused.get().to_string(), "");

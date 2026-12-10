@@ -111,6 +111,10 @@ fn rect_of(r: IRect) -> Rect {
     }
 }
 
+pub fn destroy_all() {
+    VIEWS.with(|v| v.borrow_mut().clear());
+}
+
 pub fn destroy(id: u32) {
     VIEWS.with(|v| v.borrow_mut().remove(&id));
 }

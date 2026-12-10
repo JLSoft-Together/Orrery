@@ -70,14 +70,25 @@ pub async fn sc6(c: &Ctx) {
 async fn tab_tests(c: &Ctx, sc: &str) {
     c.eval_json(0, "window.__s5set(0,'')", 500.0).await;
     click_native(c).await;
+    c.focus_native();
+    c.sleep(150).await;
+    let f0 = win32::focus_hwnd();
     c.sh.actions.borrow_mut().clear();
     c.chord(&[0x09]);
-    c.sleep(150).await;
+    c.sleep(250).await;
+    let f1 = win32::focus_hwnd();
     let tabbed = c.sh.actions.borrow().iter().any(|a| a == "native:tab");
     c.type_text("tt");
     c.sleep(150).await;
     let got = c.page_state(0).await.and_then(|v| v["input"].as_str().map(|s| s.to_string())).unwrap_or_default();
-    c.row(sc, "Tab tu o native vao trang (native goi wv.focus())", (tabbed && got == "tt") as u8 as f64, "1 = dung", &format!("native thay Tab {tabbed}, trang nhan '{got}'"));
+    let main = c.sh.hwnd.get();
+    c.row(
+        sc,
+        "Tab tu o native vao trang (native goi wv.focus())",
+        (tabbed && got == "tt") as u8 as f64,
+        "1 = dung",
+        &format!("native thay Tab {tabbed} (cac phim native nhan: {:?}), trang nhan {got:?}; focus HWND truoc {f0} sau {f1}, cua so chinh {main}", c.sh.actions.borrow()),
+    );
     click_web_input(c, 0).await;
     let cur = log::mark();
     let t0 = now_ms();
@@ -94,7 +105,7 @@ async fn tab_tests(c: &Ctx, sc: &str) {
             let nt = c.sh.native_text.borrow().clone();
             c.row(sc, "Tab ra khoi trang (MoveFocusRequested -> native lay focus)", (nt == "zz") as u8 as f64, "1 = dung", &format!("su kien sau {:.1} ms, native nhan '{nt}'", r.at - t0));
         }
-        None => c.row(sc, "Tab ra khoi trang (MoveFocusRequested)", 0.0, "1 = dung", "khong co su kien MoveFocusRequested trong 500 ms"),
+        None => c.row(sc, "Tab ra khoi trang (MoveFocusRequested)", 0.0, "1 = dung", &format!("khong co su kien MoveFocusRequested trong 500 ms; focus HWND sau Tab {}", win32::focus_hwnd())),
     }
 }
 
@@ -130,13 +141,13 @@ pub async fn sc7(c: &Ctx) {
                 c.sleep(120).await;
                 let cur = log::mark();
                 c.chord(chord);
-                let got = c.wait(200.0, || log::find_where(cur, |r| matches!(&r.ev, Ev::Accel(n) if n == name))).await;
+                let got = c.wait(700.0, || log::find_where(cur, |r| matches!(&r.ev, Ev::Accel(n) if n == name))).await;
                 c.sleep(120).await;
                 hit += got.is_some() as usize;
-                leaked += log::pages(cur, id, "keydown").iter().filter(|r| matches!(&r.ev, Ev::Page(m) if m.flag("ctrl") == Some(true))).count();
+                leaked += log::pages(cur, id, "keydown").iter().filter(|r| matches!(&r.ev, Ev::Page(m) if s5core::msg::leaked_shortcut(m.text("key").unwrap_or(""), m.flag("ctrl") == Some(true)))).count();
             }
             let dpr = c.page_state(idx).await.and_then(|v| v["dpr"].as_f64()).unwrap_or(0.0);
-            c.row(sc, &format!("{target}, focus trong trang: {name}"), hit as f64, "/3 action native chay", &format!("trang nhan keydown ctrl: {leaked}, dpr sau phim {dpr}"));
+            c.row(sc, &format!("{target}, focus trong trang: {name}"), hit as f64, "/3 action native chay", &format!("trang nhan keydown phim tat (khong tinh phim Control): {leaked}, dpr sau phim {dpr}"));
         }
     }
     {

@@ -36,7 +36,18 @@ pub struct Ctx {
 
 impl Ctx {
     pub async fn sleep(&self, ms: u64) {
-        self.acx.background_executor().timer(Duration::from_millis(ms)).await;
+        let mut left = ms;
+        while left > 0 {
+            let step = left.min(1000);
+            self.acx.background_executor().timer(Duration::from_millis(step)).await;
+            crate::stall_deadline::touch();
+            left -= step;
+        }
+    }
+
+    pub fn flush(&self) {
+        let _ = std::fs::write(self.args.out.join("s5-win.csv"), self.rows.borrow().render());
+        let _ = std::fs::write(self.args.out.join("s5-win-verdict.csv"), self.verdicts.borrow().render());
     }
 
     pub fn refresh(&self) {
@@ -80,6 +91,7 @@ impl Ctx {
     }
 
     pub fn row(&self, sc: &str, metric: &str, v: f64, unit: &str, note: &str) {
+        crate::stall_deadline::stage(&format!("{sc} sau dong {metric}"));
         self.rows.borrow_mut().add(vec![sc.into(), metric.into(), fmt(v, 3), unit.into(), note.into()]);
         eprintln!("[{sc}] {metric} = {v:.3} {unit} {note}");
     }
@@ -176,6 +188,7 @@ impl Ctx {
 
 impl Ctx {
     pub fn make_slot(&self, id: u32, opts: crate::web::Opts, own: Option<&mut wry::WebContext>) -> Result<(), String> {
+        crate::stall_deadline::stage(&format!("make_slot {id}"));
         let rect = self.sh.current_placement().web;
         let sh = self.sh.clone();
         let h = self.handle;
@@ -196,8 +209,10 @@ impl Ctx {
     }
 
     pub fn drop_slot(&self, id: u32) {
+        crate::stall_deadline::stage(&format!("drop_slot {id}"));
         self.sh.slots.borrow_mut().retain(|s| s.id != id);
         crate::web::destroy(id);
+        crate::stall_deadline::stage(&format!("drop_slot {id} xong"));
     }
 
     pub fn slot_index(&self, id: u32) -> Option<usize> {

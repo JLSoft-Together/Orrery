@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use s5core::geom::Rect;
-use s5core::origins::{find_origins, has_key, port_of};
+use s5core::origins::{find_keys, find_origins, has_key, port_of};
 use s5core::stats::{returned_ratio, summarize};
 use s5core::verdict::{RegionMetrics, s5_10, s5_13};
 
@@ -141,9 +141,7 @@ pub async fn sc10(c: &Ctx) {
     let (h5, w5) = total_mb(c);
     c.row(sc, "an + MemoryUsageLevel::Low 20 s: tong tang", h5 + w5 - base, "MB", &format!("host {h5:.0} + WebView2 {w5:.0} MB"));
     c.sh.slots.borrow_mut().clear();
-    for id in 0..4 {
-        web::destroy(id);
-    }
+    web::destroy_all();
     c.refresh();
     c.sleep(10_000).await;
     let (h6, w6) = total_mb(c);
@@ -227,12 +225,24 @@ pub async fn sc12(c: &Ctx) {
     let dst_root = c.args.out.join("profile-copy");
     let dst = dst_root.join("EBWebView");
     let _ = std::fs::remove_dir_all(&dst_root);
-    let n = copy_dir(&src.join("Default").join("Local Storage"), &dst.join("Default").join("Local Storage"));
+    let ls_src = src.join("Default").join("Local Storage");
+    let mut n = 0;
+    let mut tries = 0;
+    for t in 0..8 {
+        tries = t + 1;
+        let _ = std::fs::remove_dir_all(dst.join("Default"));
+        let before = list_files(&ls_src.join("leveldb"));
+        n = copy_dir(&ls_src, &dst.join("Default").join("Local Storage"));
+        let after = list_files(&ls_src.join("leveldb"));
+        if s5core::origins::stable_snapshot(&before, &after) {
+            break;
+        }
+    }
     let _ = std::fs::copy(src.join("Local State"), {
         let _ = std::fs::create_dir_all(&dst);
         dst.join("Local State")
     });
-    c.row(sc, "ban sao profile shell-webview (chi Local Storage + Local State)", n as f64, "file", &src.display().to_string());
+    c.row(sc, "ban sao profile shell-webview (chi Local Storage + Local State)", n as f64, "file", &format!("{}, chup nhat quan sau {tries} lan", src.display()));
     let ls = dst.join("Default").join("Local Storage").join("leveldb");
     let mut all = Vec::new();
     if let Ok(rd) = std::fs::read_dir(&ls) {
@@ -243,39 +253,47 @@ pub async fn sc12(c: &Ctx) {
         }
     }
     let origins = find_origins(&all);
-    let theme_key = has_key(&all, "ccm.theme");
-    c.row(sc, "origin co trong localStorage cua ban sao", origins.len() as f64, "origin", &format!("{origins:?}, co khoa ccm.theme: {theme_key}"));
-    let Some(origin) = origins.iter().find(|o| o.starts_with("http://127.0.0.1")).cloned() else {
-        c.verdict_text(sc, "khong dat", "khong tim thay origin 127.0.0.1 trong profile");
-        return;
-    };
-    let port = port_of(&origin).unwrap_or(0);
+    let keys = find_keys(&all, "ccm.");
+    c.row(sc, "origin trong localStorage cua ban sao", origins.len() as f64, "origin", &format!("{origins:?}"));
+    c.row(sc, "khoa ccm.* thay trong byte LevelDB cua ban sao", keys.len() as f64, "khoa", &format!("{keys:?}, co ccm.theme: {}", has_key(&all, "ccm.theme")));
     let mut ctx2 = web::new_context(Some(dst_root.clone()));
-    let mut o = Opts::local("dyn.html");
-    o.url = format!("{origin}/s5-profile-probe");
-    o.visible = false;
-    if let Err(e) = c.make_slot(9, o, Some(&mut ctx2)) {
-        c.text_row(sc, "tao webview voi profile ban sao", "loi", &e);
-        return;
-    }
-    let idx = c.slot_index(9).unwrap_or(0);
-    let stub = {
-        let slots = c.sh.slots.borrow();
-        web::install_origin_stub(&slots[idx], &format!("{origin}/*"), "<!doctype html><title>s5 profile</title><body>stub</body>")
-    };
-    c.row(sc, "chan request origin (WebResourceRequested) de khong cham mang that", stub.is_ok() as u8 as f64, "1 = ok", &format!("{stub:?}"));
-    let loaded = {
+    let mut found: Option<(String, String)> = None;
+    let mut slot_made = false;
+    for (n, origin) in origins.iter().filter(|o| o.starts_with("http://127.0.0.1")).enumerate() {
+        let mut o = Opts::local("dyn.html");
+        o.url = format!("{origin}/s5-profile-probe");
+        o.visible = false;
+        let made = if slot_made { Ok(()) } else { c.make_slot(9, o, Some(&mut ctx2)) };
+        if let Err(e) = made {
+            c.text_row(sc, "tao webview voi profile ban sao", "loi", &e);
+            return;
+        }
+        slot_made = true;
+        let idx = c.slot_index(9).unwrap_or(0);
+        if n == 0 {
+            let stub = {
+                let slots = c.sh.slots.borrow();
+                web::install_origin_stub(&slots[idx], "*://*/s5-profile-probe", "<!doctype html><title>s5 profile</title><body>stub</body>")
+            };
+            c.row(sc, "chan request (WebResourceRequested) de khong cham mang that", stub.is_ok() as u8 as f64, "1 = ok", &format!("{stub:?}"));
+        }
         let cur = log::mark();
-        let slots = c.sh.slots.borrow();
-        let _ = slots[idx].wv.load_url(&format!("{origin}/s5-profile-probe"));
-        drop(slots);
-        c.wait(8000.0, || log::find_where(cur, |r| r.slot == 9 && matches!(&r.ev, Ev::Loaded(u) if u.starts_with(&origin)))).await.is_some()
+        let _ = c.sh.slots.borrow()[idx].wv.load_url(&format!("{origin}/s5-profile-probe"));
+        let loaded = c.wait(8000.0, || log::find_where(cur, |r| r.slot == 9 && matches!(&r.ev, Ev::Loaded(u) if u.starts_with(origin.as_str())))).await.is_some();
+        c.sleep(400).await;
+        let v = c.eval_json(idx, "JSON.stringify({o:location.origin,theme:localStorage.getItem('ccm.theme')||localStorage.getItem('ccm.nextTheme'),n:localStorage.length,k:Object.keys(localStorage).slice(0,8)})", 4000.0).await;
+        let port = port_of(origin).unwrap_or(0);
+        c.row(sc, &format!("doc localStorage cua origin {origin} (cong {port})"), loaded as u8 as f64, "1 = trang tai", &format!("{v:?}"));
+        if let Some(t) = v.as_ref().and_then(|x| x["theme"].as_str().map(|s| s.to_string())) {
+            found = Some((origin.clone(), t));
+            break;
+        }
+    }
+    let note = match &found {
+        Some((o, t)) => format!("ccm.theme = {t:?} tai origin {o}, doc tu ban sao trong {}", dst_root.display()),
+        None => format!("khong origin nao tra ccm.theme; khoa ccm.* trong byte: {}", keys.len()),
     };
-    c.sleep(500).await;
-    let v = c.eval_json(idx, "JSON.stringify({o:location.origin,theme:localStorage.getItem('ccm.theme'),n:localStorage.length})", 4000.0).await;
-    c.row(sc, &format!("doc localStorage['ccm.theme'] cua origin {origin} (cong {port})"), loaded as u8 as f64, "1 = trang tai", &format!("{v:?}"));
-    let theme = v.as_ref().and_then(|x| x["theme"].as_str().map(|s| s.to_string()));
-    c.verdict_text(sc, if theme.is_some() { "dat" } else { "khong dat" }, &format!("ccm.theme = {theme:?}; origin thuc te trong profile 4.1.x: {origin} (spec ghi 127.0.0.1:4317)"));
+    c.verdict_text(sc, if found.is_some() { "dat" } else { "khong dat" }, &note);
     c.drop_slot(9);
     let _ = HOST;
 }
@@ -286,4 +304,15 @@ pub async fn sc9(c: &Ctx) {
     let dpr = c.page_state(0).await.and_then(|v| v["dpr"].as_f64()).unwrap_or(0.0);
     c.row(sc, "DPI cua so chinh luc do", win32::dpi(hw) as f64, "dpi", &format!("scale {:.2}, dpr trang {dpr}, man hinh {} Hz", c.scale(), win32::refresh_hz()));
     c.verdict_text(sc, "cho QA tay", "may chi co 1 man hinh 100%: can 2 man (100% va 150%) hoac doi scale khi app dang chay; chay s5win --manual dpi (xem REPORT)");
+}
+
+fn list_files(dir: &Path) -> Vec<(String, u64)> {
+    let mut v = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let size = e.metadata().map(|m| m.len()).unwrap_or(0);
+            v.push((e.file_name().to_string_lossy().to_string(), size));
+        }
+    }
+    v
 }

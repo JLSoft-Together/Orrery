@@ -154,6 +154,7 @@ impl Harness {
 
     fn key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
         let k = &ev.keystroke;
+        self.sh.actions.borrow_mut().push(format!("key:{}", k.key));
         if k.modifiers.control {
             let name = match k.key.as_str() {
                 "k" => Some("ctrl+k"),
@@ -224,6 +225,7 @@ impl Render for Harness {
             let base = if i == 0 {
                 base.track_focus(&self.focus)
                     .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.key(ev, cx)))
+                    .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| if ev.keystroke.key == "tab" && !ev.keystroke.modifiers.control { this.key(ev, cx) }))
                     .text_color(rgb(0xe8eaed))
                     .child(format!("native field: {text}"))
             } else {

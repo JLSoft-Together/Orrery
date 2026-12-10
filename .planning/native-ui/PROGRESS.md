@@ -142,3 +142,4 @@
 - 10/12: WP-09.0 win baseline 123/129 (pass 83, flaky 20, fail 20), Claude Code dừng lệnh nền vì máy thiếu RAM lúc 11:32. Không tự chạy lại. Khôi phục 140 ảnh docs/qa, xoá ảnh mới do E2E tạo.
 - 10/12 chiều: WP-09.0 win DONE: 129/129 x3, pass 98 / fail 19 / flaky 12 sau khi chạy lại 18 script lệch mac lúc máy rảnh. project-panes fail chỉ trên win. Khôi phục 47 ảnh docs/qa.
 - [x] 2026-12-10 15:30 Handoff mới: .planning/HANDOFF-2026-12-10-1530-win.md (agent opus tối ưu S1 / S5 đang chạy).
+- 10/12 tối: nghiệm thu tối ưu S1/S5 + sửa 8 risk review (HWND từ cửa sổ gpui, lock_wait đủ, rAF, CIM counter), bench lại opt2 không hồi quy (PS gõ p95 1,65 ms, 6 pane 59,9 fps), commit 2c364087. Soak 4.1 win: có fixture slope 71 MB/giờ theo dữ liệu, rảnh đạt hết (0,01 MB/giờ, CPU 0,22%), ed9e5065. Sửa soak.mjs chạy trên Windows + project-panes cleanup EPERM (6632b196), qa-fast glob node --test (58dbbaed).

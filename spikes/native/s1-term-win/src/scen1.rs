@@ -39,6 +39,7 @@ pub fn s1(ctx: &Ctx, kind: &str) {
     let (ui0, core0) = (proc_stats(me), proc_stats(ctx.core.pid));
     let bytes0 = pane.bytes_in.load(Ordering::Relaxed);
     let feed0 = pane.feed_ns.load(Ordering::Relaxed);
+    ctx.metrics.continuous.store(ctx.window, Ordering::Relaxed);
     ctx.metrics.start_collect();
     lock_clear(ctx);
     pane.expect(needle);
@@ -51,7 +52,7 @@ pub fn s1(ctx: &Ctx, kind: &str) {
         if let Some(h) = hwnd {
             let s = t0.elapsed().as_secs_f32();
             if probes < 3 && s > (probes as f32 + 1.0) {
-                *crate::util::lock(&ctx.metrics.probe) = Some(crate::metrics::KeyProbe { t0: Instant::now(), seq: pane.feed_seq.load(Ordering::Acquire) });
+                *crate::util::lock(&ctx.metrics.key_t0) = Some(Instant::now());
                 h.key(0x5A, false);
                 probes += 1;
             }
@@ -60,6 +61,7 @@ pub fn s1(ctx: &Ctx, kind: &str) {
     let end = pane.hit().unwrap_or_else(Instant::now);
     let wall = (end - t0).as_secs_f64();
     let fs = ctx.metrics.stop_collect();
+    ctx.metrics.continuous.store(false, Ordering::Relaxed);
     let (ui1, core1) = (proc_stats(me), proc_stats(ctx.core.pid));
     let cores = |a: &Option<crate::win::ProcStats>, b: &Option<crate::win::ProcStats>| match (a, b) {
         (Some(a), Some(b)) => (b.cpu_ms - a.cpu_ms) / 1000.0 / wall,
@@ -80,8 +82,12 @@ pub fn s1(ctx: &Ctx, kind: &str) {
     ctx.csv.row(&id, "model_feed_share", feed_s / wall * 100.0, "percent", "", "", "thoi gian trong TermModel.feed / thoi gian chay");
     if ctx.window {
         ctx.csv.row(&id, "frames_during", fs.frames as f64, "n", "", "", "");
-        ctx.csv.row(&id, "frame_interval_max", fs.int_max as f64, "ms", "< 100 (khong treo)", pass(fs.int_max < 100.0), "");
+        ctx.csv.row(&id, "frame_interval_max", fs.int_max as f64, "ms", "< 100 (khong treo)", pass(fs.int_max < 100.0), "ve lien tuc (request_animation_frame) trong luc chay: khoang trong = UI thread that su dung");
         ctx.csv.row(&id, "frame_interval_p95", fs.int_p95 as f64, "ms", "", "", "");
+        ctx.csv.row(&id, "frames_over_100ms", fs.over100 as f64, "n", "0", pass(fs.over100 == 0), "");
+        ctx.csv.row(&id, "paint_cpu_max", fs.paint_max as f64, "ms", "", "", "");
+        ctx.csv.row(&id, "lock_wait_max", fs.lock_max as f64, "ms", "", "", "UI cho khoa model lau nhat trong 1 frame");
+        ctx.csv.row(&id, "inactive_frames", fs.inactive as f64, "n", "", "", "");
         ctx.csv.row(&id, "input_to_handler_max", hmax as f64, "ms", "<100", pass(hmax < 100.0), &format!("{} phim chen giua luc chay, WM_KEYDOWN toi on_key_down", handler.len()));
         ctx.csv.row(&id, "input_to_handler_p50", percentile(&handler, 0.5) as f64, "ms", "", "", "");
     }
@@ -90,6 +96,7 @@ pub fn s1(ctx: &Ctx, kind: &str) {
 fn lock_clear(ctx: &Ctx) {
     crate::util::lock(&ctx.metrics.handler_ms).clear();
     *crate::util::lock(&ctx.metrics.probe) = None;
+    *crate::util::lock(&ctx.metrics.key_t0) = None;
 }
 
 pub fn s7(ctx: &Ctx, n: usize, stream_secs: u64) {

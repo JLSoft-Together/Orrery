@@ -1,0 +1,22 @@
+scenario,metric,value,unit,note
+env,man hinh,"60 Hz, DPI cua so 96",,
+S5.1,bg WebView2 mac dinh (trang): lech rect max,0.000,px,"0.0% mau > 1 px, settled 0 px, 253 mau"
+S5.1,bg WebView2 mac dinh (trang): mau co pixel trang/den o mep webview,0.000,mau,"tren 253 mau, moi mau ~ 1 vong lap 2-20 ms"
+S5.1,bg WebView2 dat theo theme: lech rect max,0.000,px,"0.0% mau > 1 px, settled 0 px, 256 mau"
+S5.1,bg WebView2 dat theo theme: mau co pixel trang/den o mep webview,0.000,mau,"tren 256 mau, moi mau ~ 1 vong lap 2-20 ms"
+S5.1,10 s keo (khong lay mau): render frame,611.000,frame,"gap p50 16.2 ms, p95 18.2 ms, max 47.5 ms, > 25 ms: 7"
+S5.1,10 s keo: CPU host Orrery-giong,25.727,% 1 nhan,WebView2 50.7% (tong cac process msedgewebview2)
+S5.1,10 s keo: rAF trang max gap,17.000,ms,tu trang dyn.html moi 250 ms
+S5.1,"10 s keo: tai ca may (moi process, moi nhan)",52.582,%,ngu canh nhieu: agent khac dang build / chay nen
+S5.1,10 s keo khi webview an (chi GPUI + vong dieu khien),26.636,% 1 nhan,chenh lech so voi dong tren = chi phi host do co webview
+S5.8,10 000 invoke noi tiep (JS -> ipc -> native -> evaluate_script -> JS),0.100,ms p50,"p95 0.300, p99 0.400, max 1.400, n=10000, tong 1.5 s"
+S5.8,khong event 10 s (trang chay canvas rAF),16.687,% 1 nhan,host 1.7% + WebView2 15.0%: nen de tru
+S5.8,2000 ev/s gom 60/s (vong 1 ms) 10 s (trang chay canvas rAF),0.000,event mat,"sai thu tu 0, CPU host 2.7% + WebView2 25.4% = 28.1% (1 nhan), tru nen 11.4%"
+S5.8,2000 ev/s moi event 1 evaluate_script 10 s (trang chay canvas rAF),0.000,event mat,"sai thu tu 0, CPU host 10.0% + WebView2 36.1% = 46.1% (1 nhan), tru nen 29.4%"
+S5.8,200 ev/s gom 60/s (vong 1 ms) 10 s (trang chay canvas rAF),0.000,event mat,"sai thu tu 0, CPU host 2.3% + WebView2 17.5% = 19.8% (1 nhan), tru nen 3.1%"
+S5.8,200 ev/s moi event 1 evaluate_script 10 s (trang chay canvas rAF),0.000,event mat,"sai thu tu 0, CPU host 5.5% + WebView2 21.2% = 26.7% (1 nhan), tru nen 10.0%"
+S5.8,khong event 10 s (trang tinh),0.776,% 1 nhan,host 0.8% + WebView2 0.0%: nen de tru
+S5.8,2000 ev/s gom theo frame 10 s (trang tinh),0.000,event mat,"sai thu tu 0, CPU host 3.0% + WebView2 3.0% = 5.9% (1 nhan), tru nen 5.2%"
+S5.8,200 ev/s gom 60/s (vong 1 ms) 10 s (trang tinh),0.000,event mat,"sai thu tu 0, CPU host 3.0% + WebView2 3.0% = 5.9% (1 nhan), tru nen 5.2%"
+S5.8,200 ev/s gom theo frame 10 s (trang tinh),0.000,event mat,"sai thu tu 0, CPU host 2.5% + WebView2 2.0% = 4.5% (1 nhan), tru nen 3.8%"
+env,input bi tu choi (foreground khong phai cua so spike),0,,

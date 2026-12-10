@@ -1,7 +1,4 @@
 ┌ s1 tui ──────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-/ stream 0000213 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
-- stream 0000214 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
-\ stream 0000215 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
 | stream 0000216 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
 / stream 0000217 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
 - stream 0000218 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
@@ -28,5 +25,8 @@
 \ stream 0000239 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
 | stream 0000240 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
 / stream 0000241 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
+- stream 0000242 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
+\ stream 0000243 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
+| stream 0000244 lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
 
 └ 120x32 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

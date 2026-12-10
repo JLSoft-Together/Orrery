@@ -1,0 +1,4 @@
+scenario,verdict,note
+S5.1 bg WebView2 mac dinh (trang),dat,"flash 0 frame, lech max 0 px (0.0% mau > 1 px), CPU 25.7%"
+S5.1 bg WebView2 dat theo theme,dat,"flash 0 frame, lech max 0 px (0.0% mau > 1 px), CPU 25.7%"
+S5.8,dat,"p50 0.100 ms, p99 0.400 ms, mat 0, sai thu tu 0, CPU 200 ev/s 4.5%"

@@ -4,9 +4,45 @@ Máy: Windows 11, 20 luồng, RTX 5070, màn hình 59/60 Hz, 10/12/2026. Build: 
 
 ## Kết luận
 
-Spike build release chạy được, nối PTY WS thật, 8 kịch bản đã chạy tự động. Đạt: 1 (CPU, input), 4 (render), 5 (chọn text), 6, 8, RAM mỗi pane. Chưa đạt ngưỡng spec: 2 và 3 (p95 vượt 16,7 ms / 16 ms vài ms, do nhịp vsync, chưa có PresentMon), 7 (6 pane stream chỉ 38 fps, ngưỡng 50). Baseline Tauri 4.1 chưa đo (chờ chủ nhân). Cổng G0 do chủ nhân duyệt.
+Spike build release chạy được, nối PTY WS thật, 8 kịch bản đã chạy tự động. Sau lượt đo lại sạch + tối ưu 10/12 (mục "Tối ưu 10/12"): đạt 1 (không treo, frame max 19,4 ms), 3 (p95 1,3 ms), 4, 5, 6, 7 (6 pane 59,9 fps), 8, RAM mỗi pane. Còn 2: p95 17,7 ms theo chữ ngưỡng 16,7 ms, 0 frame > 33 ms; phần dư là jitter nhịp vsync của GPUI Windows (cùng mức ở kịch bản không input), đề xuất đổi cách đo (bên dưới). Baseline Tauri 4.1 chưa đo (chờ chủ nhân). Cổng G0 do chủ nhân duyệt.
 
-## Bảng 8 kịch bản
+## Tối ưu 10/12 (đo lại sạch)
+
+Số mới: `bench/s1-2026-12-10-opt.csv` (mỗi lượt có dòng `round,<tên>`; trước mỗi kịch bản có dòng `load-<kịch bản>` = CPU tổng máy trung bình 5 s + RAM trống, `bench/load.ps1`). Máy có tải nền (Defender `MsMpEng`, `dismhost`, Razer Synapse): CPU tổng 22-43% suốt buổi; lượt đầu chờ 10 phút vẫn 35-42%, các kịch bản sau chờ max 60-84 s. Lệnh: `.\bench\run.ps1 -Only "3a","2","1a","7" -Csv <csv> -Load`. Không build song song lúc đo.
+
+| # | Chỉ số | Số cũ (máy bận, E2E + 3 agent) | Baseline sạch (code cũ + đo pha, 15:31-15:49, tải 27,5-42,5%) | Sau tối ưu (15:50-16:08) | Tải máy lúc đo sau |
+|---|---|---|---|---|---|
+| 1 PS | frame max / frame > 100 ms | 534 ms / 1 | 650,6 ms / 1 (vẽ theo notify) | 19,4 ms / 0 (vẽ liên tục) | 25,2% |
+| 1 PS | thời gian 100 MiB, CPU UI | 3,76 s, 0,47 nhân | 4,28 s, 0,50 nhân | 4,22 s, 0,49 nhân | 25,2% |
+| 1 bash | frame max, thời gian | 50,8 ms, 4,10 s | không đo lại | 22,3 ms, 5,53 s | 42,9% (chờ 84 s không xuống) |
+| 2a touchpad | frame p95 / max / > 33 ms | 17,93 / 19,5 / 0 | 18,07 / 26,7 / 0 | 17,74 / 26,2 / 0 | 27,9% |
+| 2a touchpad | paint CPU p95, dòng shape mỗi frame | 1,3 ms, ? | 1,42 ms, 40,9 dòng | 1,10 ms, 11,6 dòng | |
+| 2b PgUp | frame p95 | 17,05 | 17,23 | 16,92 | 27,9% |
+| 3 PS | key tới paint p50 / p95 / max | 4,2 / 18,6 / 36,7 (lần sau 34) | 3,81 / 6,29 / 28,3 | 0,64 / 1,32 / 6,06 | 23,0% |
+| 7 6 pane | fps, frame p95, frame > 33 ms | 37,8, 46,9 ms, 159 | 59,9, 18,04 ms, 0 | 59,9, 18,09 ms, 0 | 28,6% |
+| 7 6 pane | paint CPU p50 / p95, khoá max | 3,5 / 11,4 ms, ? | 3,08 / 4,40 ms, 0,08 ms | 3,06 / 4,37 ms, 0,08 ms | |
+| 7 1 pane | fps | 56,9 | 59,9 | 59,9 | 28,6% |
+| 7 | RAM mỗi pane | 9,1 MiB | 9,8 MiB | 10,2 MiB (cache dòng theo hash) | |
+
+Kết luận từ profile (đo từng pha: chờ khoá model của UI, render() tới paint, số dòng shape, frame vẽ khi cửa sổ không active):
+
+- #3 18,6 / 34 ms không phải hồi quy do IME: đo lại sạch với code cũ ra p95 6,3 ms. Số cũ là nhiễu tải máy.
+- #7 38 fps không phải giới hạn của app: baseline sạch code cũ đã 59,9 fps, khoá model chờ max 0,08 ms, paint p95 4,4 ms, 0 frame inactive. Số cũ là do máy bận (E2E + build).
+- #1 534 / 650 ms không phải treo: kịch bản cũ chỉ vẽ khi có notify, `Get-Content -Raw` đọc hết 100 MiB vào RAM khoảng 0,5 s trước khi in byte đầu tiên nên khoảng giữa 2 frame dài. Đo lại với vẽ liên tục (`request_animation_frame` suốt lúc chạy): frame max 19,4 ms, khoá chờ max 0,002 ms, paint max 3,3 ms.
+- #2 p95 17,7-18,1 ms là jitter của mốc bắt đầu frame trên Windows: kịch bản 7 1 pane (không input, chỉ vẽ liên tục) cũng p95 18,0 ms, p50 16,7 ms. GPUI Windows vẽ khi thread `VSyncProvider` (DwmFlush) gọi `RedrawWindow` rồi `WM_PAINT` tới hàng đợi; paint của spike chỉ 1,1 ms, khoá 0 ms. Không frame nào > 33 ms (không rớt frame).
+
+Các tối ưu (thay đổi, số trước / sau):
+
+1. Cache dòng đã shape theo hash nội dung thay vì theo vị trí (`rowbuild.rs`, `paint.rs`): dòng cuộn lên / xuống vẫn dùng lại `ShapedLine`. 2a: 40,9 xuống 11,6 dòng shape mỗi frame, paint p95 1,42 xuống 1,10 ms, frame p95 18,07 xuống 17,74 ms. 7 6 pane stream nội dung mới mỗi frame nên không đổi (120 dòng / frame). Hash thêm ký tự zero-width (trước thiếu, dấu tổ hợp đổi mà dòng không vẽ lại). Cache giữ max 4 x số dòng, quá thì bỏ dòng không dùng 2 frame.
+2. Giảm giữ khoá model khi vẽ: dưới khoá chỉ tính hash + gom segment cho dòng thiếu + vùng chọn + con trỏ (`snapshot`), shape và paint ngoài khoá. Feed đổi lát 64 KiB xuống 16 KiB và nhường khi UI đang chờ khoá (`Pane::ui_model` bật cờ `ui_wait`, feed `yield_now` max 4 ms). Mọi chỗ UI khoá model (phím, chuột, IME) đi qua `ui_model`. Khoá UI chờ max: 1 PS 0,002 ms, 7 6 pane 0,08 ms (trước 0,08 ms: không phải nút cổ chai trên máy rảnh, giữ để chặn đuôi khi máy bận).
+3. Vẽ ngay khi có echo sau phím (`view.rs` vòng wake + `Hwnd::redraw_now` = `RedrawWindow(RDW_INVALIDATE | RDW_UPDATENOW)`): trong 60 ms sau `Pane::input`, max 3 lần, output về thì vẽ ngay thay vì chờ tick vsync kế. #3 p95 6,29 (tắt bằng `S1_NO_EAGER=1`: 6,51) xuống 1,32 ms, p50 3,8 xuống 0,64 ms. Present vẫn qua DWM nên ảnh hiện ở vblank kế, nhưng không còn chờ thêm 1 tick của app. Stream không gõ phím vẫn theo vsync.
+4. Đo: frame vẽ khi cửa sổ không active được đếm (`inactive_frames`, GPUI mặc định `inactive_frame_interval` 33 ms = 30 fps khi mất focus, nguyên nhân có thể của số 30 fps cũ khi cửa sổ không foreground); #1 bật vẽ liên tục; mốc phím `key_t0` tách khỏi probe độ trễ (trước đó probe bị frame_end xoá trước khi handler đọc nên `input_to_handler` có lúc 0).
+
+Kiểm không hỏng: replay IME S3 `--ime-replay` 18/18 dòng mac (17 fixture + corpus) và 34/34 dòng win đạt, exit 0 (`../s3-ime/win/ime-replay-*-2026-12-10-opt.csv`); gõ 10 ký tự/s trong lúc `cmd` stream: 98 byte khớp (`ime-stream-10cps-2026-12-10-opt.csv`); #5 chọn text model 4/4 + UI 4/4 đạt.
+
+Đề xuất ngưỡng (không tự đổi): SPEC-03 mục 6 S1 #2 và SPEC-05 mục 9.1 "p95 frame <= 16,7 ms" đo bằng mốc CPU không đạt được kể cả khi app không làm gì (jitter vsync Windows ±1,3 ms). Đề xuất: "0 frame rớt (khoảng > 1,5 x vsync) và p95 <= vsync + 1,5 ms" theo mốc app, hoặc p95 `MsBetweenPresents` (PresentMon) <= 1000 / refresh + 0,5 ms.
+
+## Bảng 8 kịch bản (lần đo đầu, máy bận; số mới ở mục "Tối ưu 10/12")
 
 | # | Kịch bản | Số đo (lần chạy cuối của `run.ps1`) | Ngưỡng | Kết quả |
 |---|---|---|---|---|
@@ -31,11 +67,21 @@ Baseline Tauri 4.1 (xterm WebGL cùng kịch bản): chưa đo, cần instance r
 - Cuộn 2b: PgUp / PgDn không modifier cuộn scrollback khi không ở alt screen (PostMessage không đặt được trạng thái Shift).
 - Cửa sổ GPUI được ép lên foreground trước khi đo (khi không foreground, nhịp frame tụt về 30 fps hoặc đứng nhiều giây, đã gặp ở lần chạy đầu).
 
+## Giới hạn đã biết
+
+- `RDW_UPDATENOW` (`Hwnd::redraw_now`) vẽ đồng bộ, re-entrant vào window proc của GPUI. Production phải dùng `window.refresh()` hoặc chứng minh an toàn; số gõ 1,32 ms phụ thuộc vào redraw đồng bộ này.
+- Cửa sổ echo 60 ms coi mọi output là echo: lúc vừa gõ vừa stream có thêm redraw đồng bộ, và echo đến sau burst lớn có thể lỡ cửa sổ 60 ms.
+- `collect_row` vẫn chạy trong khoá model (UI giữ khoá lâu hơn mức tối thiểu).
+- Probe S3 chốt theo `feed_seq` có thể sớm hơn echo thật (một lát feed bất kỳ cũng làm probe hoàn tất).
+- `scen1` không còn đặt `metrics.probe`, chủ ý: #1 chỉ đo `input_to_handler` qua `key_t0` (probe bị `frame_end` xoá trước khi handler đọc, xem mục "Tối ưu 10/12" mục 4).
+- HWND lấy từ `window.window_handle()` của GPUI cho đường redraw trong `TermView`; `find_hwnd` (scenario, replay) lọc thêm class `Zed::Window` + title `Orrery S1`.
+- `bench/load.ps1` ghi dòng `load-<tag>` vào CSV kết quả; không có script verdict / tổng hợp nào trong repo đọc CSV này, nên không cần lọc.
+
 ## Điểm cần xử lý trước G0
 
-1. S7 6 pane 38 fps: đo thời gian `draw` + Present của GPUI, thử giảm số quad / shaped line mỗi frame, gộp wake của 6 pane. 1 pane đạt 57 fps nên giới hạn nằm ở chi phí theo số pane.
-2. S2 và S3 p95: cần PresentMon để có `MsBetweenPresents`. Script hỗ trợ: `bench\run.ps1 -PresentMon <đường dẫn PresentMon.exe>`.
-3. S1 PowerShell có 1 frame 534 ms: chưa rõ là lần vẽ glyph đầu hay nghẽn lock model.
+1. Đã xử lý 10/12: S7 6 pane 59,9 fps (số 38 fps cũ do máy bận).
+2. S2 p95: còn 17,7 ms theo mốc CPU, chờ chủ nhân chọn cách đo (đề xuất ở mục "Tối ưu 10/12") hoặc PresentMon: `bench\run.ps1 -PresentMon <đường dẫn PresentMon.exe>`. S3 đã đạt (p95 1,3 ms).
+3. Đã xử lý 10/12: frame 534 ms của S1 PowerShell là khoảng chờ PowerShell đọc file, không phải treo (vẽ liên tục: max 19,4 ms).
 4. S8: `Listener` dùng `Mutex<Vec>`, thử `try_lock` hoặc kênh không khoá (sửa ở `term-core`, ngoài phạm vi spike).
 
 ## Chờ QA tay
@@ -69,3 +115,7 @@ Baseline Tauri 4.1 (xterm WebGL cùng kịch bản): chưa đo, cần instance r
 ## Duyệt (chủ nhân)
 
 - [ ] G0 S1:
+
+## Đo lại sau sửa review (10/12, `bench/s1-2026-12-10-opt2.csv`)
+
+Máy bận 40-46% CPU (dòng `load-*`). #3 gõ PS key_to_paint p95 1,65 ms (max 5,3 ms), cmd p95 1,28 ms; #2a p95 17,80 ms, 0 frame > 33 ms; #2b p95 17,27 ms đạt; #1 PS/bash 0 frame > 100 ms; #7 1 pane 59,9 fps, 6 pane 59,9 fps. Không hồi quy so với `s1-2026-12-10-opt.csv`.

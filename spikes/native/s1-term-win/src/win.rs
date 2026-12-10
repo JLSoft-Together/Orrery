@@ -19,7 +19,10 @@ unsafe extern "system" fn each(hwnd: HWND, lp: LPARAM) -> i32 {
         let mut buf = [0u16; 128];
         let n = unsafe { GetWindowTextW(hwnd, buf.as_mut_ptr(), 128) } as usize;
         let title = String::from_utf16_lossy(&buf[..n]);
-        if title.starts_with("Orrery S1") {
+        let mut class = [0u16; 32];
+        let cn = unsafe { GetClassNameW(hwnd, class.as_mut_ptr(), 32) } as usize;
+        let class = String::from_utf16_lossy(&class[..cn]);
+        if class == "Zed::Window" && title.starts_with("Orrery S1") {
             find.found = hwnd;
             return 0;
         }
@@ -78,6 +81,11 @@ impl Hwnd {
 
     pub fn move_size(&self, x: i32, y: i32, w: i32, h: i32) {
         unsafe { SetWindowPos(self.0, std::ptr::null_mut(), x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE) };
+    }
+
+    pub fn redraw_now(&self) {
+        use windows_sys::Win32::Graphics::Gdi::{RDW_INVALIDATE, RDW_UPDATENOW, RedrawWindow};
+        unsafe { RedrawWindow(self.0, std::ptr::null(), std::ptr::null_mut(), RDW_INVALIDATE | RDW_UPDATENOW) };
     }
 
     pub fn rect(&self) -> (i32, i32, i32, i32) {

@@ -1,21 +1,23 @@
-  1 use crate::keys::encode;
-  2 use crate::metrics::Metrics;
-  3 use crate::pane::{Geo, Pane, Up};
-  4 use crate::paint::{measure, grid_size, paint_pane, PaintState};
-  5 use crate::select::{abs_at, Selection};
-  6 use crate::util::lock;
-  7 use alacritty_terminal::grid::Scroll;
-  8 use alacritty_terminal::term::TermMode;
-  9 use gpui::{
- 10     ClipboardItem, Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
-     MouseMoveEvent,
- 11     MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Window, canvas, div, px,
- 12 };
- 13 use std::cell::RefCell;
- 14 use std::rc::Rc;
+  1 use crate::ime::ImeState;
+  2 use crate::ime_replay::{Fixture, Opts};
+  3 use crate::keys::encode;
+  4 use crate::metrics::{Csv, Metrics};
+  5 use crate::pane::{Geo, Pane, Up};
+  6 use crate::paint::{measure, grid_size, paint_pane, PaintState};
+  7 use crate::select::{abs_at, Selection};
+  8 use crate::util::lock;
+  9 use alacritty_terminal::grid::Scroll;
+ 10 use alacritty_terminal::term::TermMode;
+ 11 use gpui::{
+ 12     ClipboardItem, Context, ElementInputHandler, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseBu
+    tton, MouseDownEvent, MouseMoveEvent,
+ 13     MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Subscription, Window, canvas, div, px,
+ 14 };
 /f/work/web/Orrery/spikes/native/s1-term-win/src/view.rs
+use crate::ime::ImeState;
+use crate::ime_replay::{Fixture, Opts};
 use crate::keys::encode;
-use crate::metrics::Metrics;
+use crate::metrics::{Csv, Metrics};
 use crate::pane::{Geo, Pane, Up};
 use crate::paint::{measure, grid_size, paint_pane, PaintState};
 use crate::select::{abs_at, Selection};
@@ -23,10 +25,8 @@ use crate::util::lock;
 use alacritty_terminal::grid::Scroll;
 use alacritty_terminal::term::TermMode;
 use gpui::{
-    ClipboardItem, Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, Mou
-seMoveEvent,
-    MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Window, canvas, div, px,
-};
-use std::cell::RefCell;
+    ClipboardItem, Context, ElementInputHandler, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton
+, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Subscription, Window, canvas, div, px,
 /f/work/web/Orrery/spikes/native/s1-term-win/src/view.rs
 :set number

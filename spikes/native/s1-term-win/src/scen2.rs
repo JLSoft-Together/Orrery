@@ -90,6 +90,7 @@ pub fn s3(ctx: &Ctx, kind: &str) {
         let letter = i % 2 == 0;
         let vk: u16 = if letter { 0x41 + ((i / 2) % 26) as u16 } else { 0x08 };
         *lock(&ctx.metrics.probe) = Some(KeyProbe { t0: Instant::now(), seq: pane.feed_seq.load(Ordering::Acquire) });
+        *lock(&ctx.metrics.key_t0) = Some(Instant::now());
         h.key(vk, false);
         let done = ctx.wait(Duration::from_millis(150), || lock(&ctx.metrics.probe).is_none());
         if !done {

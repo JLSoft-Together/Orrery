@@ -2,10 +2,12 @@ param(
     [string]$Exe = "F:\work\.cargo-target\orrery-gpui\release\s1-term-win.exe",
     [string]$Csv = "$PSScriptRoot\s1-2026-12-10.csv",
     [string[]]$Only = @(),
-    [string]$PresentMon = ""
+    [string]$PresentMon = "",
+    [switch]$Load
 )
 
 $ErrorActionPreference = "Stop"
+$script:LoadWait = 600
 $bench = $PSScriptRoot
 New-Item -ItemType Directory -Force "$bench\data" | Out-Null
 if (-not (Test-Path "$bench\data\log100m.txt")) {
@@ -16,6 +18,10 @@ function Run-Scenario {
     param([string]$Name, [string[]]$Extra = @(), [int]$TimeoutSec = 300, [switch]$Gpu)
     if ($Only.Count -gt 0 -and $Only -notcontains $Name) { return }
     Write-Host "== scenario $Name $($Extra -join ' ')"
+    if ($Load) {
+        & "$bench\load.ps1" -Csv $Csv -Tag "$Name$($Extra -join '')" -MaxWaitSec $script:LoadWait | Write-Host
+        $script:LoadWait = 60
+    }
     $out = "$bench\out.tmp"
     $err = "$bench\err.tmp"
     $args = @("--scenario", $Name, "--csv", $Csv) + $Extra
@@ -67,5 +73,6 @@ if ($Only.Count -eq 0 -or $Only -contains "7") {
     }
 }
 
-Add-Content $Csv "baseline,tauri_4_1_xterm_webgl,0,,,cho chu nhan,`"chua do: do tren Orrery 4.1 can instance rieng; khong dung instance cua chu nhan`""
+if ($Only.Count -eq 0) { Add-Content $Csv "baseline,tauri_4_1_xterm_webgl,0,,,cho chu nhan,`"chua do: do tren Orrery 4.1 can instance rieng; khong dung instance cua chu nhan`""
+}
 Write-Host "xong, CSV: $Csv"

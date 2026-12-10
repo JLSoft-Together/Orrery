@@ -1,7 +1,6 @@
 use crate::ime::{cells, ImeState};
 use crate::pane::Pane;
 use crate::paint::{PaintState, FONT_FAMILY, FONT_SIZE};
-use crate::util::lock;
 use crate::view::TermView;
 use alacritty_terminal::grid::Scroll;
 use gpui::{
@@ -12,7 +11,7 @@ use serde_json::{json, Value};
 use std::ops::Range;
 
 pub fn cursor_cell(pane: &Pane) -> (u16, u16) {
-    let m = lock(&pane.model);
+    let m = pane.ui_model();
     let cur = m.term().grid().cursor.point;
     (cur.line.0.max(0) as u16, cur.column.0 as u16)
 }
@@ -47,7 +46,7 @@ impl TermView {
         }
         let ui = &self.panes[self.active];
         ui.paint.borrow_mut().selection = None;
-        lock(&ui.pane.model).term_mut().scroll_display(Scroll::Bottom);
+        ui.pane.ui_model().term_mut().scroll_display(Scroll::Bottom);
         ui.pane.input(&bytes);
         cx.notify();
     }

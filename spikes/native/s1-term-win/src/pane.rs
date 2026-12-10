@@ -37,6 +37,8 @@ pub struct Pane {
     pub feed_ns: AtomicU64,
     pub feed_seq: AtomicU64,
     pub exited: AtomicBool,
+    pub ui_wait: AtomicBool,
+    typed: Mutex<Option<(Instant, u8)>>,
     pub ready: AtomicBool,
     pub pid: AtomicU32,
     pub title: Mutex<String>,
@@ -56,6 +58,8 @@ impl Pane {
             feed_ns: AtomicU64::new(0),
             feed_seq: AtomicU64::new(0),
             exited: AtomicBool::new(false),
+            ui_wait: AtomicBool::new(false),
+            typed: Mutex::new(None),
             ready: AtomicBool::new(false),
             pid: AtomicU32::new(0),
             title: Mutex::new(String::new()),
@@ -76,11 +80,41 @@ impl Pane {
         if let Some(tap) = lock(&self.tap).as_mut() {
             tap.extend_from_slice(bytes);
         }
+        *lock(&self.typed) = Some((Instant::now(), 0));
         self.send(Up::Input(bytes.to_vec()));
     }
 
+    pub fn take_typed(&self) -> bool {
+        let mut t = lock(&self.typed);
+        match *t {
+            Some((at, n)) if at.elapsed().as_millis() < 60 && n < 3 => {
+                *t = Some((at, n + 1));
+                true
+            }
+            _ => {
+                *t = None;
+                false
+            }
+        }
+    }
+
+    pub fn ui_model(&self) -> std::sync::MutexGuard<'_, TermModel> {
+        self.ui_wait.store(true, Ordering::Release);
+        let m = lock(&self.model);
+        self.ui_wait.store(false, Ordering::Release);
+        m
+    }
+
+    fn yield_to_ui(&self) {
+        let t = Instant::now();
+        while self.ui_wait.load(Ordering::Acquire) && t.elapsed().as_micros() < 4000 {
+            std::thread::yield_now();
+        }
+    }
+
     pub fn feed(&self, data: &[u8]) {
-        for chunk in data.chunks(64 * 1024) {
+        for chunk in data.chunks(16 * 1024) {
+            self.yield_to_ui();
             let t = Instant::now();
             let events = {
                 let mut m = lock(&self.model);
@@ -126,11 +160,11 @@ impl Pane {
     }
 
     pub fn screen_text(&self) -> String {
-        lock(&self.model).screen_text()
+        self.ui_model().screen_text()
     }
 
     pub fn resize_model(&self, cols: u16, rows: u16) -> bool {
-        let mut m = lock(&self.model);
+        let mut m = self.ui_model();
         if m.cols() == cols && m.rows() == rows {
             return false;
         }

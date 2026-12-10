@@ -13,6 +13,7 @@ mod metrics;
 mod pane;
 mod paint;
 mod palette;
+mod rowbuild;
 mod scen1;
 mod scen2;
 mod scen3;

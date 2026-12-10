@@ -17,16 +17,17 @@ const S={raf:0,last:performance.now(),maxGap:0,gaps:[],keys:0,input:'',clicks:0,
 window.__s5=S;
 const c=document.getElementById('c'),g=c.getContext('2d');
 function frame(t){
-  const gap=t-S.last;S.last=t;S.raf++;
+  S.rid=0;const gap=t-S.last;S.last=t;S.raf++;
   if(gap>S.maxGap)S.maxGap=gap;S.gaps.push(gap);if(S.gaps.length>600)S.gaps.shift();
   if(c.width!==c.clientWidth||c.height!==c.clientHeight){c.width=c.clientWidth;c.height=c.clientHeight}
   g.fillStyle='#1fa57a';g.fillRect(0,0,c.width,c.height);
   if(S.probe){g.fillStyle=S.probe;g.fillRect(300,300,60,60)}
   g.fillStyle='#ffd23f';const x=(t/4)%Math.max(1,c.width);g.fillRect(x,c.height-30,60,20);
   if(S.firstAfterShow){post({k:'first_frame',t:performance.now(),n:S.raf});S.firstAfterShow=false}
-  requestAnimationFrame(frame)
+  if(S.anim!==false)S.rid=requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame);
+S.rid=requestAnimationFrame(frame);
+window.__s5anim=on=>{S.anim=on;if(!on){if(S.rid){cancelAnimationFrame(S.rid);S.rid=0}}else if(!S.rid){S.last=performance.now();S.rid=requestAnimationFrame(frame)}};
 document.addEventListener('visibilitychange',()=>{
   S.vis=document.visibilityState;S.visLog.push([S.vis,performance.now()]);
   if(S.vis==='visible'){S.firstAfterShow=true}

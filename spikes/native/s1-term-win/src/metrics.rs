@@ -12,6 +12,10 @@ pub struct FrameLog {
     cur_start: Option<Instant>,
     pub intervals_ms: Vec<f32>,
     pub paint_ms: Vec<f32>,
+    pub lock_ms: Vec<f32>,
+    pub pre_ms: Vec<f32>,
+    pub shaped: Vec<f32>,
+    pub inactive: usize,
 }
 
 #[derive(Clone, Copy)]
@@ -31,6 +35,10 @@ pub struct Metrics {
     pub last_copy: Mutex<String>,
     pub selection_text: Mutex<String>,
     pub key_events: AtomicU64,
+    pub lock_ns: AtomicU64,
+    pub shaped: AtomicU64,
+    pub render_at: Mutex<Option<Instant>>,
+    pub key_t0: Mutex<Option<Instant>>,
 }
 
 impl Metrics {
@@ -43,19 +51,39 @@ impl Metrics {
                 f.intervals_ms.push((now - prev).as_secs_f32() * 1000.0);
             }
         }
+        if f.collecting {
+            if let Some(r) = lock(&self.render_at).take() {
+                f.pre_ms.push((now - r).as_secs_f32() * 1000.0);
+            }
+        }
         f.last_start = Some(now);
         f.cur_start = Some(now);
         now
     }
 
-    pub fn frame_end(&self, feed_seq: u64) {
+    pub fn render_mark(&self) {
+        *lock(&self.render_at) = Some(Instant::now());
+    }
+
+    pub fn pane_painted(&self, lock_wait_ns: u64, shaped: u64) {
+        self.lock_ns.fetch_add(lock_wait_ns, Ordering::Relaxed);
+        self.shaped.fetch_add(shaped, Ordering::Relaxed);
+    }
+
+    pub fn frame_end(&self, feed_seq: u64, active: bool) {
         let now = Instant::now();
+        *lock(&self.render_at) = None;
         {
+            let lock_ns = self.lock_ns.swap(0, Ordering::Relaxed);
+            let shaped = self.shaped.swap(0, Ordering::Relaxed);
             let mut f = lock(&self.frame);
             if f.collecting {
                 if let Some(s) = f.cur_start {
                     f.paint_ms.push((now - s).as_secs_f32() * 1000.0);
                 }
+                f.lock_ms.push(lock_ns as f32 / 1e6);
+                f.shaped.push(shaped as f32);
+                f.inactive += usize::from(!active);
             }
         }
         let mut p = lock(&self.probe);
@@ -75,7 +103,14 @@ impl Metrics {
     pub fn stop_collect(&self) -> FrameStats {
         let mut f = lock(&self.frame);
         f.collecting = false;
-        FrameStats::of(&f.intervals_ms, &f.paint_ms)
+        let mut s = FrameStats::of(&f.intervals_ms, &f.paint_ms);
+        let (l, pre) = (sorted(&f.lock_ms), sorted(&f.pre_ms));
+        s.lock_p95 = percentile(&l, 0.95);
+        s.lock_max = l.last().copied().unwrap_or(0.0);
+        s.pre_p95 = percentile(&pre, 0.95);
+        s.shaped_avg = f.shaped.iter().sum::<f32>() / f.shaped.len().max(1) as f32;
+        s.inactive = f.inactive;
+        s
     }
 }
 
@@ -86,9 +121,15 @@ pub struct FrameStats {
     pub int_p99: f32,
     pub int_max: f32,
     pub over33: usize,
+    pub over100: usize,
     pub paint_p50: f32,
     pub paint_p95: f32,
     pub paint_max: f32,
+    pub lock_p95: f32,
+    pub lock_max: f32,
+    pub pre_p95: f32,
+    pub shaped_avg: f32,
+    pub inactive: usize,
 }
 
 impl FrameStats {
@@ -101,9 +142,15 @@ impl FrameStats {
             int_p99: percentile(&i, 0.99),
             int_max: i.last().copied().unwrap_or(0.0),
             over33: intervals.iter().filter(|v| **v > 33.4).count(),
+            over100: intervals.iter().filter(|v| **v > 100.0).count(),
             paint_p50: percentile(&p, 0.5),
             paint_p95: percentile(&p, 0.95),
             paint_max: p.last().copied().unwrap_or(0.0),
+            lock_p95: 0.0,
+            lock_max: 0.0,
+            pre_p95: 0.0,
+            shaped_avg: 0.0,
+            inactive: 0,
         }
     }
 }
@@ -142,5 +189,10 @@ impl Csv {
         self.row(scenario, "paint_cpu_p50", s.paint_p50 as f64, "ms", "", "", "thoi gian build scene tren UI thread");
         self.row(scenario, "paint_cpu_p95", s.paint_p95 as f64, "ms", "", "", "");
         self.row(scenario, "paint_cpu_max", s.paint_max as f64, "ms", "", "", "");
+        self.row(scenario, "lock_wait_p95", s.lock_p95 as f64, "ms", "", "", "tong thoi gian UI cho khoa model trong 1 frame");
+        self.row(scenario, "lock_wait_max", s.lock_max as f64, "ms", "", "", "");
+        self.row(scenario, "render_to_paint_p95", s.pre_p95 as f64, "ms", "", "", "render() toi luc bat dau paint pane dau (layout + prepaint GPUI)");
+        self.row(scenario, "shaped_rows_per_frame", s.shaped_avg as f64, "rows", "", "", "so dong phai dung lai (shape) moi frame, trung binh");
+        self.row(scenario, "inactive_frames", s.inactive as f64, "n", "0", "", "frame ve khi cua so khong active (GPUI mac dinh gioi han 30 fps)");
     }
 }

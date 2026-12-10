@@ -36,11 +36,27 @@ pub struct TermView {
 
 impl TermView {
     pub fn new(panes: Vec<Arc<Pane>>, metrics: Arc<Metrics>, wake: Arc<tokio::sync::Notify>, replay: Option<(Vec<Fixture>, Arc<Csv>, Opts)>, window: &mut Window, cx: &mut Context<Self>) -> TermView {
+        let watched = panes.clone();
+        let eager = std::env::var_os("S1_NO_EAGER").is_none();
+        let own_hwnd = {
+            use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            match window.window_handle().map(|h| h.as_raw()) {
+                Ok(RawWindowHandle::Win32(h)) => Some(crate::win::Hwnd(h.hwnd.get() as windows_sys::Win32::Foundation::HWND)),
+                _ => None,
+            }
+        };
         cx.spawn(async move |this, cx| {
+            let mut hwnd = own_hwnd;
             loop {
                 wake.notified().await;
                 if this.update(cx, |_, cx| cx.notify()).is_err() {
                     break;
+                }
+                if eager && watched.iter().any(|p| p.take_typed()) {
+                    hwnd = hwnd.or_else(|| crate::win::find_hwnd(std::process::id()).map(crate::win::Hwnd));
+                    if let Some(h) = hwnd {
+                        h.redraw_now();
+                    }
                 }
             }
         })
@@ -69,7 +85,7 @@ impl TermView {
 
     pub(crate) fn paste_text(&mut self, text: &str) {
         let pane = self.panes[self.active].pane.clone();
-        let bracketed = lock(&pane.model).term().mode().contains(TermMode::BRACKETED_PASTE);
+        let bracketed = pane.ui_model().term().mode().contains(TermMode::BRACKETED_PASTE);
         let mut bytes = Vec::new();
         if bracketed {
             bytes.extend_from_slice(b"\x1b[200~");
@@ -91,13 +107,13 @@ impl TermView {
         let rel = pos - st.bounds.origin;
         let col = (f32::from(rel.x) / f32::from(st.cell_w)).floor().max(0.0) as u16;
         let row = (f32::from(rel.y) / f32::from(st.cell_h)).floor().max(0.0) as u16;
-        let m = lock(&self.panes[i].pane.model);
+        let m = self.panes[i].pane.ui_model();
         (row.min(m.rows().saturating_sub(1)), col.min(m.cols().saturating_sub(1)))
     }
 
     fn copy_selection(&mut self, i: usize, cx: &mut Context<Self>) -> bool {
         let Some(sel) = self.panes[i].paint.borrow().selection else { return false };
-        let text = sel.text(&lock(&self.panes[i].pane.model));
+        let text = sel.text(&self.panes[i].pane.ui_model());
         if text.is_empty() {
             return false;
         }
@@ -109,8 +125,8 @@ impl TermView {
     fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
         let now = Instant::now();
         self.metrics.key_events.fetch_add(1, Ordering::Relaxed);
-        if let Some(p) = *lock(&self.metrics.probe) {
-            lock(&self.metrics.handler_ms).push((now - p.t0).as_secs_f32() * 1000.0);
+        if let Some(t0) = lock(&self.metrics.key_t0).take() {
+            lock(&self.metrics.handler_ms).push((now - t0).as_secs_f32() * 1000.0);
         }
         let ks = &ev.keystroke;
         if ev.prefer_character_input && ks.key_char.is_some() {
@@ -119,9 +135,9 @@ impl TermView {
         let i = self.active;
         let pane = self.panes[i].pane.clone();
         let mods = ks.modifiers;
-        let alt_screen = lock(&pane.model).term().mode().contains(TermMode::ALT_SCREEN);
+        let alt_screen = pane.ui_model().term().mode().contains(TermMode::ALT_SCREEN);
         if (mods.shift || !alt_screen) && (ks.key == "pageup" || ks.key == "pagedown") {
-            let mut m = lock(&pane.model);
+            let mut m = pane.ui_model();
             m.term_mut().scroll_display(if ks.key == "pageup" { Scroll::PageUp } else { Scroll::PageDown });
             drop(m);
             cx.notify();
@@ -140,11 +156,11 @@ impl TermView {
             }
             return;
         }
-        let app_cursor = lock(&pane.model).term().mode().contains(TermMode::APP_CURSOR);
+        let app_cursor = pane.ui_model().term().mode().contains(TermMode::APP_CURSOR);
         if let Some(bytes) = encode(ks, app_cursor) {
             self.commit_preedit(cx);
             self.panes[i].paint.borrow_mut().selection = None;
-            lock(&pane.model).term_mut().scroll_display(Scroll::Bottom);
+            pane.ui_model().term_mut().scroll_display(Scroll::Bottom);
             pane.input(&bytes);
             crate::ime_rec::key(&pane, &ks.key);
             cx.notify();
@@ -152,7 +168,7 @@ impl TermView {
     }
 
     fn mouse_mode(&self, i: usize) -> bool {
-        lock(&self.panes[i].pane.model).term().mode().intersects(TermMode::MOUSE_MODE)
+        self.panes[i].pane.ui_model().term().mode().intersects(TermMode::MOUSE_MODE)
     }
 
     fn report(&self, i: usize, button: u8, row: u16, col: u16, press: bool) {
@@ -168,7 +184,7 @@ impl TermView {
             self.report(i, 0, row, col, true);
             return;
         }
-        let m = lock(&self.panes[i].pane.model);
+        let m = self.panes[i].pane.ui_model();
         let at = (abs_at(&m, row), col);
         let sel = Selection::start(at, ev.click_count, &m);
         drop(m);
@@ -183,7 +199,7 @@ impl TermView {
             return;
         }
         let (row, col) = self.cell(i, ev.position);
-        let m = lock(&self.panes[i].pane.model);
+        let m = self.panes[i].pane.ui_model();
         let at = (abs_at(&m, row), col);
         drop(m);
         if let Some(sel) = self.panes[i].paint.borrow_mut().selection.as_mut() {
@@ -201,7 +217,7 @@ impl TermView {
         }
         self.panes[i].dragging = false;
         if let Some(sel) = self.panes[i].paint.borrow().selection {
-            *lock(&self.metrics.selection_text) = sel.text(&lock(&self.panes[i].pane.model));
+            *lock(&self.metrics.selection_text) = sel.text(&self.panes[i].pane.ui_model());
         }
         cx.notify();
     }
@@ -220,7 +236,7 @@ impl TermView {
             return;
         }
         ui.scroll_rem -= lines as f32;
-        let mut m = lock(&ui.pane.model);
+        let mut m = ui.pane.ui_model();
         let mode = *m.term().mode();
         if mode.intersects(TermMode::MOUSE_MODE) && !ev.modifiers.shift {
             drop(m);
@@ -245,6 +261,7 @@ impl TermView {
 
 impl Render for TermView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.metrics.render_mark();
         let n = self.panes.len();
         let active = self.active;
         let per_row = if n <= 1 { 1 } else if n <= 4 { 2 } else { 3 };
@@ -272,14 +289,18 @@ impl Render for TermView {
                                 pane.send(Up::Resize(cols, rows));
                             }
                             s.active = true;
-                            paint_pane(&mut s, &pane.model, bounds, window, cx);
+                            let (wait_ns, shaped) = paint_pane(&mut s, &pane, bounds, window, cx);
+                            metrics.pane_painted(wait_ns, shaped);
                             if i == active {
                                 window.handle_input(&focus, ElementInputHandler::new(bounds, entity.clone()), cx);
-                                crate::ime_view::paint_preedit(window, cx, &s, &ime.borrow(), crate::ime_view::cursor_cell(&pane));
+                                let t = Instant::now();
+                                let cur = crate::ime_view::cursor_cell(&pane);
+                                metrics.pane_painted(t.elapsed().as_nanos() as u64, 0);
+                                crate::ime_view::paint_preedit(window, cx, &s, &ime.borrow(), cur);
                             }
                             *lock(&pane.geo) = Geo { x: f32::from(bounds.origin.x), y: f32::from(bounds.origin.y), w: f32::from(bounds.size.width), h: f32::from(bounds.size.height), cell_w: f32::from(s.cell_w), cell_h: f32::from(s.cell_h), scale: window.scale_factor() };
                             if i == last {
-                                metrics.frame_end(pane.feed_seq.load(Ordering::Acquire));
+                                metrics.frame_end(pane.feed_seq.load(Ordering::Acquire), window.is_window_active());
                                 if metrics.continuous.load(Ordering::Relaxed) {
                                     window.request_animation_frame();
                                 }

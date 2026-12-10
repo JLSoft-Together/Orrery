@@ -5989,6 +5989,7 @@ dependencies = [
  "gpui-kit",
  "gpui-pre",
  "memchr",
+ "raw-window-handle",
  "serde_json",
  "term-core",
  "term-proto",

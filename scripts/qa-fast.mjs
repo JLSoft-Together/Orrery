@@ -170,7 +170,7 @@ for (const [w, files] of Object.entries(relatedBy)) checks.push(() => run(`vites
 if (tsGen && !flag('no-cargo')) checks.push(() => run('ts-gen parity', process.execPath, ['scripts/ts-gen.mjs', '--check']))
 if (i18nExport) checks.push(() => run('i18n-export check', process.execPath, ['scripts/i18n-export.mjs', '--check']))
 if (lintUi) checks.push(() => run('lint-ui-strings', process.execPath, ['--test', 'scripts/lint-ui-strings.test.mjs']).then(() => run('lint-ui-strings scan', process.execPath, ['scripts/lint-ui-strings.mjs'])))
-if (e2eNative) checks.push(() => run('e2e-native lib', process.execPath, ['--test', 'lib', 'perf'], { cwd: path.join(REPO, 'apps/e2e-native') }))
+if (e2eNative) checks.push(() => run('e2e-native lib', process.execPath, ['--test', 'lib/*.test.mjs', 'perf/*.test.mjs'], { cwd: path.join(REPO, 'apps/e2e-native') }))
 if (!flag('no-cargo')) {
   if (crates.size) checks.push(() => run(`cargo test ${[...crates].join(' ')}`, 'cargo', ['test', '--no-fail-fast', '-j', String(threads), ...[...crates].flatMap((c) => ['-p', c])], { cwd: path.join(REPO, 'apps/core') }))
   if (shell) checks.push(() => run('cargo test shell', 'cargo', ['test', '--no-fail-fast', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))

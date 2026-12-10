@@ -1,0 +1,32 @@
+  1 use crate::keys::encode;
+  2 use crate::metrics::Metrics;
+  3 use crate::pane::{Geo, Pane, Up};
+  4 use crate::paint::{measure, grid_size, paint_pane, PaintState};
+  5 use crate::select::{abs_at, Selection};
+  6 use crate::util::lock;
+  7 use alacritty_terminal::grid::Scroll;
+  8 use alacritty_terminal::term::TermMode;
+  9 use gpui::{
+ 10     ClipboardItem, Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
+     MouseMoveEvent,
+ 11     MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Window, canvas, div, px,
+ 12 };
+ 13 use std::cell::RefCell;
+ 14 use std::rc::Rc;
+/f/work/web/Orrery/spikes/native/s1-term-win/src/view.rs
+use crate::keys::encode;
+use crate::metrics::Metrics;
+use crate::pane::{Geo, Pane, Up};
+use crate::paint::{measure, grid_size, paint_pane, PaintState};
+use crate::select::{abs_at, Selection};
+use crate::util::lock;
+use alacritty_terminal::grid::Scroll;
+use alacritty_terminal::term::TermMode;
+use gpui::{
+    ClipboardItem, Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, Mou
+seMoveEvent,
+    MouseUpEvent, ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Window, canvas, div, px,
+};
+use std::cell::RefCell;
+/f/work/web/Orrery/spikes/native/s1-term-win/src/view.rs
+:set number

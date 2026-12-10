@@ -23,7 +23,7 @@
 "WP-02.17e": {"s":"partial","m":"mac","model":"sonnet","at":"2026-12-09","why":"15 desk typed; 51 kênh shell disk_* chờ host-core; 40 kênh desk chưa thuộc WP nào"},
 "WP-02.17f": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"WP main lập: 33 kênh desk sót (ext, deepseek, backup, release, build, libs, awake); G11 chưa chạy"},
 "WP-08.P9.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"trùng WP-02.17c (111 kênh desk typed); 2 kênh capture-* shell chờ host-core"},
-"WP-09.0": {"win":{"s":"partial","model":"sonnet","at":"2026-12-10","why":"123/129 script x3: pass 83, flaky 20, fail 20 (máy tải); bị dừng vì thiếu RAM; còn 6 script, chạy tiếp --resume lúc máy rảnh"},"mac":{"s":"done","model":"sonnet","at":"2026-12-10","why":"129 script x3 trên 4.1.0: 81 pass, 44 fail, 4 flaky; CSV docs/qa/native/e2e-baseline-4.1-mac.csv"}},
+"WP-09.0": {"win":{"s":"done","model":"sonnet","at":"2026-12-10","why":"129/129 x3 trên 4.1.0 Windows: pass 98, fail 19, flaky 12 (đã chạy lại 18 script lệch mac lúc máy rảnh); project-panes fail chỉ trên win"},"mac":{"s":"done","model":"sonnet","at":"2026-12-10","why":"129 script x3 trên 4.1.0: 81 pass, 44 fail, 4 flaky; CSV docs/qa/native/e2e-baseline-4.1-mac.csv"}},
 "WP-09.3": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09","why":"chưa chạy exe thật (chưa có shell native); --cdp-embed và lib/fixtures.mjs thuộc WP khác"},
 "WP-04.6": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-10","why":"owners.json 198 namespace + test i18n_owners; namespace gán chưa chắc ghi trong report, duyệt khi port"},
 "WP-10.13": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"lượt P1 xong (index updater 4.2); docs/env.md chờ WP-10.4/10.5; mở lại ở P3, G5, P12"},

@@ -140,6 +140,10 @@ fn sent_texts(w: &World) -> Vec<String> {
     w.http.calls.lock().unwrap().iter().filter(|(m, _)| m == "sendMessage").map(|(_, b)| b["text"].as_str().unwrap_or("").to_string()).collect()
 }
 
+fn last_sent(w: &World) -> Value {
+    w.http.calls.lock().unwrap().iter().rev().find(|(m, _)| m == "sendMessage").unwrap().1.clone()
+}
+
 fn setup(w: &World, receiving: bool) {
     let p = super::sanitize::sanitize_patch(&json!({"token": TOKEN, "enabled": true})).unwrap();
     assert_eq!(w.tg.set(&p)["ok"], true);
@@ -301,12 +305,12 @@ fn episodes_go_to_the_topic_with_buttons_only_when_receiving() {
     let e = json!({"type": "telegram", "episode": "e1", "reason": "permission", "terminalId": "t1", "name": "app", "cwd": proj("/p/app/src"), "since": 5, "tool": "Bash"});
     assert!(w.tg.handle(&e));
     assert!(!w.tg.handle(&e));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert_eq!(last["text"], "🔐 <b>app</b> needs approval: Bash");
     assert!(last.get("reply_markup").is_none());
     w.tg.lock().receiving = true;
     assert!(w.tg.handle(&json!({"type": "telegram", "episode": "e2", "reason": "permission", "terminalId": "t1", "name": "app", "cwd": proj("/p/app"), "since": 5, "tool": "ExitPlanMode"})));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert_eq!(last["reply_markup"]["inline_keyboard"][0][0]["text"], "✅ Approve plan");
     assert_eq!(last["message_thread_id"], 5);
     w.tg.stop();
@@ -318,19 +322,19 @@ fn pane_link_button_only_when_the_shell_returns_a_valid_link() {
     setup(&w, false);
     let ep = |id: &str| json!({"type": "telegram", "episode": id, "reason": "done", "terminalId": "t1", "name": "app", "cwd": proj("/p/app"), "worked": 600_000});
     assert!(w.tg.handle(&ep("l0")));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert!(last.get("reply_markup").is_none());
     *w.link.lock().unwrap() = json!({"url": "https://evil.dev/x"});
     assert!(w.tg.handle(&ep("l1")));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert!(last.get("reply_markup").is_none());
     *w.link.lock().unwrap() = json!({"url": "https://r.dev/o/abcdefghijklmnop/p1"});
     assert!(w.tg.handle(&ep("l2")));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert_eq!(last["reply_markup"]["inline_keyboard"], json!([[{"text": "Open on phone", "url": "https://r.dev/o/abcdefghijklmnop/p1"}]]));
     w.tg.lock().receiving = true;
     assert!(w.tg.handle(&ep("l3")));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     let rows = last["reply_markup"]["inline_keyboard"].as_array().unwrap();
     assert!(rows.len() >= 2);
     assert_eq!(rows[rows.len() - 1][0]["url"], "https://r.dev/o/abcdefghijklmnop/p1");
@@ -357,7 +361,7 @@ fn ci_done_goes_to_the_project_topic_with_an_open_pr_button() {
     setup(&w, false);
     let ev = json!({"type": "ci.done", "root": proj("/p/app"), "branch": "feat/<x>", "sha": "abc1234", "pr": 42, "state": "failure", "failed": ["build"], "url": "https://github.com/o/r/pull/42"});
     assert!(w.tg.ci_done(&ev));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert_eq!(last["message_thread_id"], 5);
     assert_eq!(last["text"], "❌ CI failed: <b>feat/&lt;x&gt;</b> #42 (app)\nbuild");
     assert_eq!(last["reply_markup"]["inline_keyboard"], json!([[{"text": "Open PR", "url": "https://github.com/o/r/pull/42"}]]));
@@ -365,7 +369,7 @@ fn ci_done_goes_to_the_project_topic_with_an_open_pr_button() {
     assert!(!w.tg.ci_done(&other));
     let evil = json!({"root": proj("/p/app"), "branch": "b", "state": "success", "url": "javascript:alert(1)"});
     assert!(w.tg.ci_done(&evil));
-    let last = w.http.calls.lock().unwrap().last().unwrap().1.clone();
+    let last = last_sent(&w);
     assert!(last.get("reply_markup").is_none());
     w.tg.stop();
 }

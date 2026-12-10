@@ -16,7 +16,7 @@ pub struct World {
 pub fn world() -> &'static World {
     static W: OnceLock<World> = OnceLock::new();
     W.get_or_init(|| {
-        let base = std::env::temp_dir().canonicalize().unwrap().join(format!("ui-api-rd-{}", std::process::id()));
+        let base = PathBuf::from(core_desk::claude::strip_verbatim(&std::env::temp_dir().canonicalize().unwrap())).join(format!("ui-api-rd-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (proj, android, bin) = (base.join("proj"), base.join("droid"), base.join("bin"));
         for d in [&proj, &android, &bin, &base.join("home"), &base.join("data")] {
@@ -37,6 +37,9 @@ pub fn world() -> &'static World {
         std::fs::write(android.join("app/src/main/AndroidManifest.xml"), "<manifest package=\"com.ex\"><application><activity android:name=\".Main\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/><category android:name=\"android.intent.category.LAUNCHER\"/></intent-filter></activity></application></manifest>\n").unwrap();
         std::env::set_var("HOME", base.join("home"));
         std::env::set_var("USERPROFILE", base.join("home"));
+        std::env::set_var("LOCALAPPDATA", base.join("home").join("AppData").join("Local"));
+        std::env::set_var("APPDATA", base.join("home").join("AppData").join("Roaming"));
+        std::env::set_var("ProgramFiles", base.join("home").join("ProgramFiles"));
         std::env::set_var("PATH", &bin);
         for k in ["ANDROID_HOME", "ANDROID_SDK_ROOT", "ANDROID_AVD_HOME", "FLUTTER_ROOT", "JAVA_HOME", "FLUTTER_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME"] {
             std::env::remove_var(k);
@@ -131,7 +134,8 @@ pub fn under(text: &str) -> String {
 }
 
 pub fn with_base(text: &str) -> String {
-    text.replace("<BASE>", &world().base.to_string_lossy())
+    let base = serde_json::to_string(&*world().base.to_string_lossy()).unwrap();
+    text.replace("<BASE>", &base[1..base.len() - 1])
 }
 
 pub fn mask(v: &mut Value) {
@@ -155,16 +159,89 @@ pub fn mask(v: &mut Value) {
     }
 }
 
+#[cfg(unix)]
+const ADB_NAME: &str = "adb";
+#[cfg(windows)]
+const ADB_NAME: &str = "adb.cmd";
+
+#[cfg(unix)]
+const ADB_SCRIPT: &str = "#!/bin/sh
+case \"$1\" in
+  version) printf 'Android Debug Bridge version 1.0.41\n';;
+  start-server|kill-server) ;;
+  devices) printf 'List of devices attached\nFAKE123\tdevice product:fakeprod model:Fake_Model device:fakedev transport_id:1\n\n';;
+  mdns) printf 'List of discovered mdns services\n';;
+  -s) shift; shift
+    case \"$1\" in
+      shell) shift
+        case \"$*\" in
+          *\"dumpsys package\"*) printf 'versionCode=7 minSdk=21\n  versionName=1.2.3\n';;
+          *\"wm density\"*) printf 'Physical density: 420\n';;
+          *) ;;
+        esac;;
+      install) printf 'Performing Streamed Install\nSuccess\n';;
+      *) ;;
+    esac;;
+esac
+exit 0
+";
+
+#[cfg(windows)]
+const ADB_SCRIPT: &str = "@echo off
+setlocal
+if \"%1\"==\"version\" goto version
+if \"%1\"==\"devices\" goto devices
+if \"%1\"==\"mdns\" goto mdns
+if \"%1\"==\"-s\" goto serial
+exit /b 0
+:version
+echo Android Debug Bridge version 1.0.41
+exit /b 0
+:devices
+echo List of devices attached
+echo FAKE123	device product:fakeprod model:Fake_Model device:fakedev transport_id:1
+echo.
+exit /b 0
+:mdns
+echo List of discovered mdns services
+exit /b 0
+:serial
+if \"%3\"==\"install\" goto install
+if \"%3\"==\"shell\" goto shell
+exit /b 0
+:install
+echo Performing Streamed Install
+echo Success
+exit /b 0
+:shell
+echo %* | findstr /C:\"dumpsys package\" >nul && goto pkg
+echo %* | findstr /C:\"wm density\" >nul && goto density
+exit /b 0
+:pkg
+echo versionCode=7 minSdk=21
+echo   versionName=1.2.3
+exit /b 0
+:density
+echo Physical density: 420
+exit /b 0
+";
+
 pub fn fake_adb(on: bool) {
-    let file = world().bin.join("adb");
+    let file = world().bin.join(ADB_NAME);
     if !on {
         let _ = std::fs::remove_file(&file);
         return;
     }
-    let script = "#!/bin/sh\ncase \"$1\" in\n  version) printf 'Android Debug Bridge version 1.0.41\\n';;\n  start-server|kill-server) ;;\n  devices) printf 'List of devices attached\\nFAKE123\\tdevice product:fakeprod model:Fake_Model device:fakedev transport_id:1\\n\\n';;\n  mdns) printf 'List of discovered mdns services\\n';;\n  -s) shift; shift\n    case \"$1\" in\n      shell) shift\n        case \"$*\" in\n          *\"dumpsys package\"*) printf 'versionCode=7 minSdk=21\\n  versionName=1.2.3\\n';;\n          *\"wm density\"*) printf 'Physical density: 420\\n';;\n          *) ;;\n        esac;;\n      install) printf 'Performing Streamed Install\\nSuccess\\n';;\n      *) ;;\n    esac;;\nesac\nexit 0\n";
+    #[cfg(windows)]
+    let script = ADB_SCRIPT.replace("\n", "\r\n");
+    #[cfg(unix)]
+    let script = ADB_SCRIPT;
     std::fs::write(&file, script).unwrap();
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
 }
 
 pub struct Step {

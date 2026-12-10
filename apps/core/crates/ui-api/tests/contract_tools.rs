@@ -35,8 +35,21 @@ fn serve(times: usize) -> u16 {
     std::thread::spawn(move || {
         for _ in 0..times {
             let Ok((mut s, _)) = listener.accept() else { return };
+            let mut got: Vec<u8> = Vec::new();
             let mut buf = [0u8; 2048];
-            let _ = s.read(&mut buf);
+            loop {
+                let Ok(n) = s.read(&mut buf) else { break };
+                if n == 0 {
+                    break;
+                }
+                got.extend_from_slice(&buf[..n]);
+                let Some(end) = got.windows(4).position(|w| w == b"\r\n\r\n") else { continue };
+                let head = String::from_utf8_lossy(&got[..end]).to_ascii_lowercase();
+                let want = head.lines().find_map(|l| l.strip_prefix("content-length:")).and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(0);
+                if got.len() >= end + 4 + want {
+                    break;
+                }
+            }
             let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
         }
     });

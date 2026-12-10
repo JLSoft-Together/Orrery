@@ -1,1 +1,3 @@
 *.dart text eol=lf
+crates/*/tests/fixtures/** -text
+crates/*/tests/golden/** -text

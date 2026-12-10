@@ -23,7 +23,8 @@ pub struct Outcome {
 }
 
 pub fn play(desk: &Desk, repo: &Repo, steps: &[Step], io: &Io) -> Vec<Outcome> {
-    let subs = [(repo.base.to_string_lossy().to_string(), "<B>")];
+    let base_str = repo.base.to_string_lossy().to_string();
+    let subs = [(base_str.clone(), "<B>"), (base_str.replace("\\", "/"), "<B>")];
     let mut out = Vec::new();
     for step in steps {
         match step {

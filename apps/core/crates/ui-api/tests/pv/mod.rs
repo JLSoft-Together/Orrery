@@ -15,7 +15,7 @@ pub fn world() -> &'static World {
         let base = tmp("pv");
         std::fs::create_dir_all(base.join("home")).unwrap();
         std::fs::create_dir_all(base.join("claude")).unwrap();
-        let base = std::fs::canonicalize(&base).unwrap();
+        let base = PathBuf::from(core_desk::claude::strip_verbatim(&std::fs::canonicalize(&base).unwrap()));
         let w = World { root: base.join("proj"), data: base.join("data") };
         std::env::set_var("HOME", base.join("home"));
         std::env::set_var("CLAUDE_CONFIG_DIR", base.join("claude"));
@@ -124,7 +124,8 @@ pub fn under_root(text: &str) -> String {
 }
 
 pub fn with_root(text: &str) -> String {
-    text.replace("<ROOT>", &world().root.to_string_lossy())
+    let root = serde_json::to_string(&*world().root.to_string_lossy()).unwrap();
+    text.replace("<ROOT>", &root[1..root.len() - 1])
 }
 
 pub fn run(desk: &Desk, confirm: bool, channel: &str, args: &Value) -> Result<Value, DeskError> {

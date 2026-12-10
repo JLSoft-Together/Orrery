@@ -150,7 +150,7 @@ fn sandbox_rules() {
     assert_eq!(verify_sandbox(&dir.join("missing"), &tmp), Err(SandboxError::NoDataDir));
     let other = sandbox();
     assert_eq!(verify_sandbox(&other, &dir), Err(SandboxError::OutsideTemp));
-    let home = std::env::var_os("HOME").map(PathBuf::from).expect("HOME");
+    let home = home();
     assert_eq!(verify_sandbox(&home, &tmp), Err(SandboxError::OutsideTemp));
 }
 
@@ -160,7 +160,7 @@ async fn start_refuses_unsandboxed_data_dir() {
     std::fs::remove_file(dir.join(SANDBOX_MARKER)).expect("rm");
     let r = start(Config::new(TOKEN, &dir), Arc::new(Fake)).await;
     assert!(r.is_err());
-    let mut cfg = Config::new(TOKEN, std::env::var_os("HOME").map(PathBuf::from).expect("HOME"));
+    let mut cfg = Config::new(TOKEN, home());
     cfg.port = 0;
     assert!(start(cfg, Arc::new(Fake)).await.is_err());
 }
@@ -213,4 +213,9 @@ async fn events_reach_the_connected_client() {
     };
     assert_eq!(got, json!({"event":"frame","seq":7,"t":9}));
     srv.stop().await;
+}
+
+fn home() -> PathBuf {
+    let key = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    std::env::var_os(key).map(PathBuf::from).expect("home dir")
 }

@@ -40,7 +40,7 @@ pub struct Repo {
 impl Repo {
     pub fn new(name: &str) -> Repo {
         init_env();
-        let base = std::env::temp_dir().canonicalize().unwrap().join(format!("ui-api-git-{name}-{}", std::process::id()));
+        let base = PathBuf::from(core_desk::claude::strip_verbatim(&std::env::temp_dir().canonicalize().unwrap())).join(format!("ui-api-git-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (root, wt, origin) = (base.join("main"), base.join("wt"), base.join("origin.git"));
         std::fs::create_dir_all(&root).unwrap();

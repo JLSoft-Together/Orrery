@@ -18,6 +18,18 @@ export const SEEN_KEY = 'ccm.whatsNew.seen'
 // Summaries of `git log <prev tag>..<tag>` and the matching .planning plans; newest first.
 export const CHANGELOG: Release[] = [
   {
+    version: '4.1.1',
+    date: '2026-12-14',
+    items: [
+      { en: 'Telegram: receiving commands is on by default and kept after restart', vi: 'Telegram: nhận lệnh mặc định bật và giữ sau khi mở lại app' },
+      { en: 'Telegram: messages reach the session even before the Workspace tab opens', vi: 'Telegram: tin nhắn tới session ngay cả khi chưa mở tab Workspace' },
+      { en: 'Phone: scan the QR to pair, no approve dialog; the code lasts 10 minutes', vi: 'Điện thoại: quét QR là ghép, không cần duyệt; mã sống 10 phút' },
+      { en: 'Phone: the pane list no longer shows up empty after pairing', vi: 'Điện thoại: danh sách pane không còn trống sau khi ghép' },
+      { en: 'Phone APK comes from the signed GitHub Release on every machine', vi: 'APK điện thoại lấy từ GitHub Release đã ký trên mọi máy' },
+      { en: 'Terminals redraw when you come back, no more black or torn panes', vi: 'Terminal vẽ lại khi quay lại, hết bị đen hoặc xé hình' },
+    ],
+  },
+  {
     version: '4.1.0',
     date: '2026-12-08',
     items: [

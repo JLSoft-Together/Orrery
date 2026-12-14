@@ -1,6 +1,6 @@
 {
   "name": "@ccm/shell",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "private": true,
   "description": "Orrery desktop app (Tauri shell, Windows, macOS)",
   "scripts": {

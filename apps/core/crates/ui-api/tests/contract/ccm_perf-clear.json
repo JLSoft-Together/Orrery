@@ -1,0 +1,10 @@
+{
+  "args": [
+    "com.ex"
+  ],
+  "output": {
+    "ok": true,
+    "pkg": "com.ex",
+    "samples": []
+  }
+}

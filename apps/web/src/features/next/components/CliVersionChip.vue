@@ -30,7 +30,7 @@ const doctor = (id: CliId): void => typeIn(doctorCommand(id))
 </script>
 
 <template>
-  <span v-if="cli.differs" class="inline-flex shrink-0" data-cli-version>
+  <span v-if="cli.outdated" class="inline-flex shrink-0" data-cli-version>
     <button
       type="button"
       class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-1.5 py-0.5 font-semibold text-warning outline-none transition-colors duration-(--ccm-dur-instant) hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-accent"
@@ -57,10 +57,10 @@ const doctor = (id: CliId): void => typeIn(doctorCommand(id))
             <RefreshCw :size="11" :class="cli.loading ? 'animate-spin' : ''" aria-hidden="true" />{{ cli.loading ? t('v117.cli.checking') : t('v117.cli.refresh') }}
           </button>
         </h3>
-        <div v-for="r in cli.rows" :key="r.id" class="flex items-baseline gap-2 tabular-nums" :data-cli-row="r.id" :data-differs="r.differs || undefined">
+        <div v-for="r in cli.rows" :key="r.id" class="flex items-baseline gap-2 tabular-nums" :data-cli-row="r.id" :data-outdated="r.outdated || undefined">
           <span class="font-medium">{{ r.id }}</span>
-          <b class="font-semibold" :class="r.differs ? 'text-warning' : 'text-ink'">{{ r.installed }}</b>
-          <span class="ml-auto text-2xs text-ink-muted">{{ r.differs ? t('v117.cli.verified', { v: r.verified }) : t('v117.cli.matches') }}</span>
+          <b class="font-semibold" :class="r.outdated ? 'text-warning' : 'text-ink'">{{ r.installed }}</b>
+          <span class="ml-auto text-2xs text-ink-muted">{{ r.outdated || r.newer ? t('v117.cli.verified', { v: r.verified }) : t('v117.cli.matches') }}</span>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button v-for="r in cli.rows" :key="`u-${r.id}`" type="button" class="ccm-btn text-2xs" :data-cli-update="r.id" @click="update(r.id)">{{ t('v117.cli.update', { cli: r.id }) }}</button>

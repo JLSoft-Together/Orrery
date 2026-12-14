@@ -1,0 +1,9 @@
+{
+  "args": [
+    ""
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid-project"
+  }
+}

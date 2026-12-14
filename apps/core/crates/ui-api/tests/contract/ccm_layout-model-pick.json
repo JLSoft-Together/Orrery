@@ -1,0 +1,23 @@
+{
+  "args": [
+    {
+      "file": "<BASE>/droid/app/src/main/res/layout/a.xml",
+      "module": ":app"
+    }
+  ],
+  "output": {
+    "target": {
+      "root": "<BASE>/droid",
+      "module": ":app",
+      "name": "droid"
+    },
+    "state": {
+      "state": "error",
+      "code": "sdk-missing",
+      "at": 0
+    },
+    "hasModel": false,
+    "themes": [],
+    "codeChanged": false
+  }
+}

@@ -1,0 +1,171 @@
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use core_serve::config::ServeConfig;
+
+use crate::appearance;
+use crate::ask::AskTable;
+use crate::effects::UiEffects;
+use crate::strings::{strings, Strings};
+use crate::sync::lock;
+use crate::ui::{HostUi, NullUi};
+use crate::workspace::{NullWorkspace, WorkspaceHost};
+
+pub const APPEARANCE_FILE: &str = "shell-appearance.json";
+const LINKS_PER_WINDOW: usize = 10;
+const LINK_WINDOW: Duration = Duration::from_secs(60);
+
+type Hook = Box<dyn FnOnce() + Send>;
+
+pub struct HostConfig {
+    pub version: String,
+    pub serve: ServeConfig,
+    pub data_dir: PathBuf,
+    pub core_bin: PathBuf,
+    pub port: u16,
+    pub app_key: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BootError {
+    PortInUse,
+    Start(String),
+}
+
+impl std::fmt::Display for BootError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            BootError::PortInUse => f.write_str("port in use"),
+            BootError::Start(why) => write!(f, "start failed: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for BootError {}
+
+pub enum ShellKind {
+    Page(Arc<dyn WorkspaceHost>),
+    Native(Arc<dyn UiEffects>),
+}
+
+pub struct HostCore {
+    pub version: String,
+    pub serve_cfg: ServeConfig,
+    pub data_dir: PathBuf,
+    pub core_bin: PathBuf,
+    pub port: u16,
+    pub key: String,
+    pub origin: String,
+    pub look: Mutex<appearance::Store>,
+    pub quitting: AtomicBool,
+    pub stopped: AtomicBool,
+    asks: AskTable,
+    link_times: Mutex<Vec<Instant>>,
+    ui: OnceLock<Arc<dyn HostUi>>,
+    workspace: OnceLock<Arc<dyn WorkspaceHost>>,
+    effects: OnceLock<Arc<dyn UiEffects>>,
+    before_stop: Mutex<Vec<Hook>>,
+    at_stop: Mutex<Vec<Hook>>,
+}
+
+impl HostCore {
+    pub fn prepare(cfg: HostConfig) -> Result<Arc<HostCore>, BootError> {
+        let _ = std::fs::create_dir_all(&cfg.data_dir);
+        crate::log::install(&cfg.data_dir, &cfg.version);
+        let look = appearance::Store::open(cfg.data_dir.join(APPEARANCE_FILE));
+        Ok(Arc::new(HostCore {
+            origin: format!("http://127.0.0.1:{}", cfg.port),
+            version: cfg.version,
+            serve_cfg: cfg.serve,
+            data_dir: cfg.data_dir,
+            core_bin: cfg.core_bin,
+            port: cfg.port,
+            key: cfg.app_key,
+            look: Mutex::new(look),
+            quitting: AtomicBool::new(false),
+            stopped: AtomicBool::new(false),
+            asks: AskTable::default(),
+            link_times: Mutex::new(Vec::new()),
+            ui: OnceLock::new(),
+            workspace: OnceLock::new(),
+            effects: OnceLock::new(),
+            before_stop: Mutex::new(Vec::new()),
+            at_stop: Mutex::new(Vec::new()),
+        }))
+    }
+
+    pub fn attach(self: &Arc<Self>, ui: Arc<dyn HostUi>, shell: ShellKind) {
+        if self.ui.set(ui).is_err() {
+            eprintln!("[host] attach: ui already attached");
+            return;
+        }
+        match shell {
+            ShellKind::Page(workspace) => {
+                let _ = self.workspace.set(workspace);
+            }
+            ShellKind::Native(effects) => {
+                let _ = self.effects.set(effects);
+            }
+        }
+    }
+
+    pub fn ui(&self) -> Arc<dyn HostUi> {
+        self.ui.get().cloned().unwrap_or_else(|| Arc::new(NullUi))
+    }
+
+    pub fn workspace(&self) -> Arc<dyn WorkspaceHost> {
+        self.workspace.get().cloned().unwrap_or_else(|| Arc::new(NullWorkspace))
+    }
+
+    pub fn effects(&self) -> Option<Arc<dyn UiEffects>> {
+        self.effects.get().cloned()
+    }
+
+    pub fn asks(&self) -> &AskTable {
+        &self.asks
+    }
+
+    pub fn t(&self) -> &'static Strings {
+        strings(lock(&self.look).locale())
+    }
+
+    pub fn take_link_slot(&self, now: Instant) -> bool {
+        take_slot(&mut lock(&self.link_times), now, LINKS_PER_WINDOW, LINK_WINDOW)
+    }
+
+    pub fn before_stop(&self, hook: impl FnOnce() + Send + 'static) {
+        lock(&self.before_stop).push(Box::new(hook));
+    }
+
+    pub fn at_stop(&self, step: impl FnOnce() + Send + 'static) {
+        lock(&self.at_stop).push(Box::new(step));
+    }
+
+    pub fn shutdown(&self) {
+        if self.stopped.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let hooks = std::mem::take(&mut *lock(&self.before_stop));
+        for hook in hooks {
+            hook();
+        }
+        let steps = std::mem::take(&mut *lock(&self.at_stop));
+        for step in steps {
+            step();
+        }
+    }
+}
+
+pub fn take_slot(times: &mut Vec<Instant>, now: Instant, max: usize, window: Duration) -> bool {
+    times.retain(|t| now.duration_since(*t) < window);
+    if times.len() >= max {
+        return false;
+    }
+    times.push(now);
+    true
+}
+
+#[cfg(test)]
+mod tests;

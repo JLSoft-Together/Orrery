@@ -1,0 +1,1 @@
+{"args":[{"method":"get","url":"ftp://x","headers":[]}],"output":{"ok":false,"error":"bad-request"}}

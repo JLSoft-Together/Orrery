@@ -1,4 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
+import { installPrefs } from './prefs'
+
+installPrefs()
 
 function subscribe(channel: string, handler: (payload: unknown) => void): () => void {
   const listener = (_event: IpcRendererEvent, payload: unknown): void => handler(payload)

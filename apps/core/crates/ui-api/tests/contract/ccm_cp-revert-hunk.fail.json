@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "path": "a.txt",
+      "patch": "@@ -1 +1 @@\n-x\n+y\n"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "stale",
+    "detail": "error: patch failed: a.txt:1\nerror: a.txt: patch does not apply"
+  }
+}

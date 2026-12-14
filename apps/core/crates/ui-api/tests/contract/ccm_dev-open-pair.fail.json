@@ -1,0 +1,10 @@
+{
+  "args": [
+    "abc",
+    "WIFI:T:ADB;S:x;P:1;;"
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "output": {
+    "flutter": {
+      "mode": "debug",
+      "flavor": "",
+      "args": ""
+    },
+    "android": {
+      "variant": "debug",
+      "args": ""
+    }
+  }
+}

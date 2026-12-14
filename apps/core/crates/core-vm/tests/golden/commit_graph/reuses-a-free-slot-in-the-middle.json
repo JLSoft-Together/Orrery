@@ -1,0 +1,164 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "extendGraph",
+  "case": "reuses-a-free-slot-in-the-middle",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:50",
+  "sourceHash": "sha256:c932a1e9dad09f35f8eaefa19e58244017fb2e9ec507529ed2edcf118d25b95f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "colors": [],
+      "lanes": [],
+      "next": 0
+    },
+    [
+      {
+        "hash": "O",
+        "parents": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      {
+        "hash": "B",
+        "parents": []
+      },
+      {
+        "hash": "Z",
+        "parents": [
+          "Q"
+        ]
+      }
+    ]
+  ],
+  "output": {
+    "rows": [
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 0,
+            "half": "bottom",
+            "to": 1
+          },
+          {
+            "color": 2,
+            "from": 0,
+            "half": "bottom",
+            "to": 2
+          }
+        ],
+        "lane": 0,
+        "width": 3
+      },
+      {
+        "color": 1,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 1
+          },
+          {
+            "color": 2,
+            "from": 2,
+            "half": "top",
+            "to": 2
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 2,
+            "from": 2,
+            "half": "bottom",
+            "to": 2
+          }
+        ],
+        "lane": 1,
+        "width": 3
+      },
+      {
+        "color": 3,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 2,
+            "from": 2,
+            "half": "top",
+            "to": 2
+          },
+          {
+            "color": 3,
+            "from": 1,
+            "half": "bottom",
+            "to": 1
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 2,
+            "from": 2,
+            "half": "bottom",
+            "to": 2
+          }
+        ],
+        "lane": 1,
+        "width": 3
+      }
+    ],
+    "state": {
+      "colors": [
+        0,
+        3,
+        2
+      ],
+      "lanes": [
+        "A",
+        "Q",
+        "C"
+      ],
+      "next": 4
+    }
+  },
+  "asserted": [
+    "rows[2].lane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

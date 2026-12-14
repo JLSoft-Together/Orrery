@@ -1,0 +1,8 @@
+{
+  "args": [
+    "<BASE>/proj",
+    "view",
+    true
+  ],
+  "output": true
+}

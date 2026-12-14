@@ -1,0 +1,17 @@
+{
+  "args": [
+    [
+      {
+        "agent": "0123abcd-0000-4000-8000-00000000abcd",
+        "pane": "p1",
+        "terminal": "t1",
+        "name": "Main",
+        "cwd": "<BASE>/proj"
+      },
+      {
+        "agent": "bad"
+      }
+    ]
+  ],
+  "output": true
+}

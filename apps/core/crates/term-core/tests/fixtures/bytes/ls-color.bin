@@ -1,0 +1,4 @@
+$ ls --color
+[01;34mapps[0m  [01;34mdocs[0m  [01;32mrun.sh[0m  [01;31mbackup.tar.gz[0m  notes.txt
+[01;36mlink -> apps[0m  [30;42mtmpdir[0m  [34;42msticky[0m
+$ 

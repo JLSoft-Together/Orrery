@@ -1,0 +1,36 @@
+{
+  "args": [
+    {
+      "queries": [
+        {
+          "eco": "npm",
+          "name": "left-pad",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "ok": true,
+    "results": [
+      {
+        "eco": "npm",
+        "name": "left-pad",
+        "version": "1.0.0",
+        "ok": true,
+        "vulns": [
+          {
+            "id": "GHSA-test-0001",
+            "aliases": [
+              "CVE-2000-0001"
+            ],
+            "summary": "demo advisory",
+            "severity": "high",
+            "fixed": "1.1.0"
+          }
+        ],
+        "checkedAt": 0
+      }
+    ]
+  }
+}

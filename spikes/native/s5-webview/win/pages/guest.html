@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>s5 guest</title>
+<style>html,body{margin:0;height:100%;background:#3a6ea5;font:13px monospace;color:#fff}input{margin:20px;width:200px}</style></head><body>
+<input id="f" placeholder="guest field"><div id="log"></div>
+<script>
+const post=o=>{try{window.ipc.postMessage(JSON.stringify(o))}catch(e){}};
+const S={keys:0,input:''};window.__s5=S;
+document.addEventListener('keydown',e=>{S.keys++;post({k:'keydown',key:e.key,ctrl:e.ctrlKey,t:performance.now()})},true);
+document.getElementById('f').addEventListener('input',e=>{S.input=e.target.value;post({k:'input',v:S.input})});
+window.__s5state=()=>JSON.stringify({input:S.input,keys:S.keys,dpr:devicePixelRatio});
+window.__s5focus=()=>{document.getElementById('f').focus()};
+post({k:'ready',t:performance.now()});
+</script></body></html>

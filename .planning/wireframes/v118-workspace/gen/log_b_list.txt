@@ -1,0 +1,467 @@
+Reading prompt from stdin...
+OpenAI Codex v0.169.0
+--------
+workdir: F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2514f-dee8-7012-a10d-caf6efed39bd
+--------
+user
+Desktop app UI mockup, landscape 16:10, 1440x900, for "Orrery", a desktop app that monitors AI coding agent sessions. Match EXACTLY the art style of the attached reference screenshots (the first one is the target layout): light "mist" developer tool, very soft pastel mint-to-peach background wash behind floating white rounded panels (14px radius), hairline light-gray borders, very soft shadows, deep teal accent #2B7A99, small clean sans-serif text, thin line icons, calm and dense, dark navy terminal panes, no gradients inside panels, amber only for waiting states, green for done. No real brand logos, English UI text only. Layout: left sidebar 300px is a list of agents. At the very top of the list a full-width outline button "+ Add project" and a small filter field. Below it a pinned amber-tinted group "Needs you 2" with two rows; each row shows an amber clock icon plus the word "Waiting", the agent name "Claude", the project name, and a short one-line question in small text ("Allow npm test?", "Which branch?"). Then project groups: each project header shows the project name, a count, and a small "+" icon button right next to the name (to open a new agent there). Rows under projects: status icon plus word ("Working" with teal spinner, "Done" green check, "Idle" gray ring), agent name, last activity line, and a small diff chip "+86 -12" on the right. Non-agent panes sit in a small subgroup "Other" under each project with icons for Shell, Browser, Files, Git. The selected row is highlighted teal. Rows have small number badges 1 to 9 at the left edge (shown while holding Alt). The right side shows ONE large dark terminal pane with a slim header: status "Working", name "Claude, poker-trainer", a clickable chip "+86 -12", and at the top right of the main area a small always-visible segmented control "1 pane | 2 side by side | Grid".
+
+Save the final PNG to this exact path: F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/b_list.png
+
+warning: Codex is ignoring 2 unrecognized configuration settings. Check for typos or deprecated settings.
+  user (C:\Users\dauph\.codex\config.toml): `features.rmcp_client` is ignored.
+  user (C:\Users\dauph\.codex\config.toml): `features.suppress_unstable_features_warning` is ignored.
+warning: Codex is ignoring 2 unrecognized configuration settings. Check for typos or deprecated settings.
+  user (C:\Users\dauph\.codex\config.toml): `features.rmcp_client` is ignored.
+  user (C:\Users\dauph\.codex\config.toml): `features.suppress_unstable_features_warning` is ignored.
+2026-12-07T16:22:02.913931Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8080/mcp)")))
+2026-12-07T16:22:05.723377Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8080/mcp)")))
+codex
+Con sẽ dùng skill `jin` để theo đúng quy trình tạo mockup, rồi xuất PNG vào đường dẫn chủ nhân chỉ định.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content 'C:/Users/dauph/.agents/skills/jin/SKILL.md'" in F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+ succeeded in 95ms:
+---
+name: jin
+description: Bá»™ Ä‘iá»u phá»‘i quy trÃ¬nh lÃ m viá»‡c cá»§a chá»§ nhÃ¢n (Jin VÅ©) â€” Ä‘á»c TRÆ¯á»šC má»i task code / thiáº¿t káº¿ / fix bug / lÃ m game / lÃ m web / clone app / viáº¿t tÃ i liá»‡u trÃªn báº¥t ká»³ project nÃ o. Nháº­n loáº¡i project (Flutter, Android, web, Python, Unityâ€¦) + loáº¡i task, rá»“i chá»‰ ra chuá»—i skill pháº£i gá»i theo thá»© tá»±, model cho subagent, khi nÃ o grill trÆ°á»›c, khi nÃ o hand-off, vÃ  cÃ¡c rule khÃ´ng Ä‘Æ°á»£c vi pháº¡m (git, build, comment, ads). Trigger khi chá»§ nhÃ¢n gÃµ "/jin" hoáº·c giao báº¥t ká»³ viá»‡c gÃ¬: "lÃ m", "thÃªm", "sá»­a", "fix", "lá»—i", "crash", "mÃ n má»›i", "gáº¯n ads", "lÃ m game", "lÃ m web", "clone app", "refactor", "review", "lÃ m tiáº¿p", "Ä‘á»c handoff". KhÃ´ng cáº§n gá»i tÃªn skill â€” chá»§ Ä‘á»™ng Ã¡p dá»¥ng.
+---
+
+# jin â€” Ä‘iá»u phá»‘i quy trÃ¬nh
+
+Äá»c file nÃ y xong má»›i chá»n skill khÃ¡c. Rule cÃ¡ nhÃ¢n (xÆ°ng hÃ´, git, build, comment, Figma) náº±m
+trong `~/.claude/CLAUDE.md` (Codex: `~/.codex/AGENTS.md`) vÃ  luÃ´n tháº¯ng.
+
+Äang cháº¡y trong **Codex**: bá» qua pháº§n Agent tool / model / hook / plugin cá»§a Claude Code (Â§4),
+tá»± lÃ m tuáº§n tá»±; skill nÃ o gá»i MCP khÃ´ng cÃ³ thÃ¬ lÃ m pháº§n cÃ²n láº¡i vÃ  bÃ¡o chá»§ nhÃ¢n.
+
+## 1. Nháº­n diá»‡n project
+
+| Dáº¥u hiá»‡u | Loáº¡i |
+|---|---|
+| `pubspec.yaml` | Flutter |
+| `settings.gradle(.kts)` | Android |
+| `package.json` / `index.html` khÃ´ng framework | Web |
+| `ProjectSettings/` + `Assets/` | Unity |
+| `pyproject.toml` / `requirements.txt` | Python |
+| `project.yml` (XcodeGen) / `*.xcodeproj` | iOS (SwiftUI) |
+| `Cargo.toml` (ká»ƒ cáº£ khi cÃ³ thÃªm `package.json`, vd Tauri) | Rust |
+
+Project chÆ°a cÃ³ `.planning/` láº«n `.code_index/` â†’ gá»£i Ã½ chá»§ nhÃ¢n `/jin-init` (1 dÃ²ng, khÃ´ng tá»±
+cháº¡y) rá»“i váº«n lÃ m task bÃ¬nh thÆ°á»ng.
+
+CÃ³ `.jin/config.json` â†’ Ä‘á»c trÆ°á»›c khi lÃ m (format ads, capping, timeout, key remote config, mÃ n khÃ´ng
+show ad, IAP, rule riÃªng). GiÃ¡ trá»‹ trong Ä‘Ã³ tháº¯ng giÃ¡ trá»‹ máº·c Ä‘á»‹nh cá»§a skill; Ä‘á»«ng há»i láº¡i chá»§ nhÃ¢n
+Ä‘iá»u Ä‘Ã£ ghi. Chá»§ nhÃ¢n chá»‘t thÃªm Ä‘iá»u gÃ¬ vá» ads/IAP/rule cá»§a project â†’ cáº­p nháº­t file nÃ y.
+
+CÃ³ `scripts/jin-scripts.json` â†’ Ä‘á»c trÆ°á»›c; viá»‡c náº±m trong `covers` cá»§a script nÃ o thÃ¬ cháº¡y script Ä‘Ã³
+(1 lá»‡nh, tÃ³m táº¯t â‰¤ 20 dÃ²ng, log á»Ÿ `.jin/logs/`) thay vÃ¬ cháº¡y tá»«ng lá»‡nh rá»i. Chá»‰ má»Ÿ log khi FAIL.
+
+Project Android Jetpack Compose (module cÃ³ `kotlin.compose`), chá»‰ loáº¡i nÃ y, khÃ´ng gáº¯n cho Flutter / web / Unity:
+- ChÆ°a cÃ³ `.claude/skills/navigation-3` â†’ `node ~/.claude/jin/scripts/link-android-skills.mjs <project>` (gáº¯n 6 skill
+  Google tá»« `claude/skills-android/`: Glance widget x2, Navigation 3, AGP 9, ANR, intent security; tá»± loáº¡i project khÃ´ng Compose).
+- CÃ³ plugin `com.github.skydoves.compose.hotswan.compiler` â†’ sá»­a UI xong dÃ¹ng HotSwan (MCP `hotswan` scope local, hoáº·c
+  `java -jar ~/.hotswan/cli/<ver>/hotswan-cli.jar reload|screenshot|ui tree`) Ä‘á»ƒ kiá»ƒm trÃªn mÃ¡y thay vÃ¬ build + cÃ i láº¡i.
+  Äá»•i resource, superclass / interface váº«n pháº£i cÃ i láº¡i. Gáº¯n HotSwan cho project má»›i chá»‰ khi chá»§ nhÃ¢n báº£o.
+
+CÃ³ `.planning/HANDOFF*.md` hoáº·c `.planning/PROGRESS*.md` má»›i â†’ Ä‘á»c trÆ°á»›c (skill `hand-off`
+cháº¿ Ä‘á»™ resume), lÃ m tiáº¿p Ä‘Ãºng bÆ°á»›c ghi trong Ä‘Ã³. CÃ³ `.planning/pipeline.json` cÃ²n dá»Ÿ â†’ hook
+`resume-pipeline` Ä‘Ã£ bÃ¡o pha káº¿: lÃ m tiáº¿p theo `node ~/.claude/jin/scripts/pipeline.mjs prompt`.
+
+Viá»‡c dÃ i nhiá»u pha (clone, migrate, chuá»—i mÃ n) â†’ ghi pha báº±ng `pipeline.mjs` (init/start/done) Ä‘á»ƒ session
+sau, job ná»n hoáº·c Codex (khi Claude háº¿t quota) lÃ m tiáº¿p Ä‘Æ°á»£c mÃ  khÃ´ng há»i láº¡i.
+
+## 2. Task mÆ¡ há»“ â†’ grill trÆ°á»›c
+
+MÆ¡ há»“ khi **má»™t** Ä‘iá»u sau Ä‘Ãºng: thiáº¿u pháº¡m vi / tiÃªu chÃ­ xong / hÃ nh vi UI-flow; cÃ³ â‰¥ 2 cÃ¡ch
+hiá»ƒu dáº«n tá»›i code khÃ¡c nhau; yÃªu cáº§u lá»›n kiá»ƒu "lÃ m háº¿t", "thÃªm tÃ­nh nÄƒng X" chÆ°a rÃµ chi tiáº¿t.
+â†’ gá»i `grilling`, há»i theo vÃ²ng tá»›i khi chá»‘t, lÆ°u `.planning/PLAN-*.md`, chá»§ nhÃ¢n xÃ¡c nháº­n má»›i
+code. Bá» qua khi task rÃµ / nhá» hoáº·c chá»§ nhÃ¢n nÃ³i "lÃ m luÃ´n", "khá»i há»i". Dá»¯ kiá»‡n tra Ä‘Æ°á»£c trong
+code thÃ¬ tá»± tra, khÃ´ng há»i.
+
+## 3. Chuá»—i skill theo task
+
+Hook `jin-route` Ä‘Ã£ chÃ¨n chuá»—i skill gá»£i Ã½ vÃ o má»—i prompt (dÃ²ng `jin-route (...)`) theo báº£ng dÆ°á»›i. LÃ m theo
+chuá»—i Ä‘Ã³; báº£ng dÆ°á»›i lÃ  nguá»“n gá»‘c khi gá»£i Ã½ thiáº¿u hoáº·c lá»‡ch. Sá»­a báº£ng nÃ y thÃ¬ sá»­a `RULES` trong
+`claude/hooks/jin-route.js` + thÃªm case vÃ o `scripts/eval/routing.jsonl`.
+
+| Task | Flutter | Android | KhÃ¡c |
+|---|---|---|---|
+| Má»i task code | `flutter-code-indexer` (Ä‘á»c trÆ°á»›c, update sau) â†’ `flutter-tips-tricks` | `android-code-indexer` (Ä‘á»c trÆ°á»›c, update sau) | iOS: `ios-swiftui-conventions` TRÆ¯á»šC khi code + `.code_index/` cá»§a project; tÃ­nh nÄƒng phá»• biáº¿n `lib.mjs find <tá»«> --platform ios`; bug â†’ `bug-feedback-memory` |
+| MÃ n má»›i, inset, nav, text UI / Ä‘a ngá»¯ | `flutter-tips-tricks` | `android-compose-conventions` | â€” |
+| Code Rust (crate, cargo, tokio, Tauri command, FFI / uniffi, axum, MCP rmcp, gá»i binary ngoÃ i, test tokio flaky) | `rust-conventions` | nhÆ° trÃ¡i | `rust-conventions` TRÆ¯á»šC khi code; helper `lib.mjs find <tá»«> --platform rust`; bug â†’ thÃªm `bug-feedback-memory` |
+| Ads, UMP, IAP, premium, paywall, nháº¡c quanh ad (ká»ƒ cáº£ task nhá») | `flutter-monetization` TRÆ¯á»šC khi code | `android-ads-hardening` TRÆ¯á»šC khi code | â€” |
+| Splash cÃ³ ads, UMP / consent, ATT, init SDK ads, AOA cold start (Flutter, Android, iOS) | `ads-splash-flow` + `flutter-monetization` | `ads-splash-flow` + `android-ads-hardening` | `ads-splash-flow` (iOS) |
+| Báº£n dev xem log ads, soÃ¡t ká»‹ch báº£n ads trÃªn mÃ¡y | `ads-log-debug-ui` (module `flutter/ads-flow-log`) | `ads-log-debug-ui` (lÃ m theo khuÃ´n, chÆ°a cÃ³ module) | â€” |
+| Fix bug / crash / build fail / stacktrace | `flutter-bug-pool` | `android-bug-pool` | `bug-feedback-memory` (cÃ¹ng `bug_pool/` + `signatures.tsv`) |
+| LÃ m game / mÃ n game / UI-feedback game | `frontend-design` â†’ `ui-ux-pro-max` â†’ `game-feel` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| NhÃ¢n váº­t 2D tá»« Mixamo/3D, sprite 8 hÆ°á»›ng, survival io / horde | `game-feel` (`references/character_motion.md`) + module `flutter/game-character-2d`, `tools/character-bake-pipeline` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Level design (wave, Ä‘á»™ khÃ³, nhá»‹p, mÃ n dáº¡y cÆ¡ cháº¿) | `game-feel` (`references/level_design.md`, `scripts/wave_curve.py`) â†’ `.planning/LEVEL_DESIGN.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Art bible (chá»‘t style, palette, thang size, soÃ¡t asset) | `game-feel` (`references/art_bible.md`, `scripts/art_check.py`) â†’ `.planning/ART_BIBLE.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| CÃ¢n báº±ng chá»‰ sá»‘, tinh chá»‰nh Ä‘á»™ khÃ³, kinh táº¿ game | `game-feel` (`references/balance.md`, `scripts/stat_curve.py`) â†’ `.planning/BALANCE.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Game: FPS, dung lÆ°á»£ng, RAM áº£nh, tÆ°Æ¡ng thÃ­ch mÃ¡y | `game-feel` (`references/device_compat.md`, `scripts/asset_budget.py`, module `flutter/perf-fps`) â†’ `.planning/PERF_BUDGET.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| GDD / thiáº¿t káº¿ game | `gdd-game` | `gdd-game` | `gdd-game` |
+| Web 1 file / bÃ¡o cÃ¡o HTML | â€” | â€” | `web-design` (máº·c Ä‘á»‹nh); `web-frontend-defaults` khi web app nhiá»u trang cÃ³ framework |
+| Trang Ä‘á» xuáº¥t update app (HTML + Codex gen áº£nh demo + popup Chi tiáº¿t + Chá»‘t xuáº¥t .md) | `app-update-proposal` (chá»“ng lÃªn `web-design`, theme theo tá»«ng app) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Figma â†’ code | `figma:figma-design-to-code`; táº£i nhiá»u asset â†’ `figma-assets.mjs export` (REST; token lÆ°u 1 láº§n / mÃ¡y báº±ng `/jin-figma`) / `fetch` (URL tá»« `download_assets`) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| App Flutter má»›i (chÆ°a cÃ³ project) | `/jin-new-app` â†’ `/jin-init` | â€” | â€” |
+| Clone tá»« app máº«u (gá»­i APK / link CH Play / video) | cháº¡y quy trÃ¬nh `/jin-clone` má»™t máº¡ch tá»›i MVP: `clone-app-re` + tool `gdd-game` + `manager-work-agent` + `/jin-new-app` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| MÃ´ táº£ app / landing / marketing | `project-describer` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Build APK/AAB/IPA script | `app-build-scripts` | nhÆ° trÃ¡i | â€” |
+| LÃªn store / release / TestFlight / internal testing | `release-check` (trÆ°á»›c khi build) â†’ `/jin-release` (bump, release notes, build, gá»­i file) | nhÆ° trÃ¡i | â€” |
+| QA trÃªn mÃ¡y / so áº£nh vá»›i app gá»‘c / soÃ¡t ads báº±ng log | `jin-qa` (`qa-do.mjs`, `qa-log.mjs`, `ui-compare.py`, `ads-audit.mjs`) | nhÆ° trÃ¡i | â€” |
+| Äiá»ƒm láº¡i má»i project | `/jin-digest` (chá»‰ khi chá»§ nhÃ¢n gá»i) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Há»“ sÆ¡ store (listing, áº£nh store, Data safety, App Privacy, privacy policy) | `/jin-store` | nhÆ° trÃ¡i | â€” |
+| TÃ­nh nÄƒng phá»• biáº¿n (ads, consent, IAP, remote config, logger, UI kit, tool Pythonâ€¦) / code generic vá»«a viáº¿t xong | `/jin-lib`: `lib.mjs find <tá»«> --platform <p>` TRÆ¯á»šC khi code (gáº·p exception: `find --error "<dÃ²ng lá»—i>"`; biáº¿t tÃªn hÃ m/class: `sym <TÃªn>`); hook `lib-suggest` tá»± nháº¯c tá»‘i Ä‘a 3 module â†’ pháº£i `show <id>` trÆ°á»›c khi viáº¿t; `find` khá»›p â†’ `add`; xong thÃ¬ Ä‘á» xuáº¥t `lib.mjs save` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Agent cháº¡y láº·p nhiá»u lá»‡nh / tá»‘n token / gom thÃ nh script / bÃ¡o cÃ¡o jin-learn | `jin-learn` (`scan.mjs` â†’ báº£ng Ä‘á» xuáº¥t â†’ chá»§ nhÃ¢n duyá»‡t â†’ script + `jin-scripts.json`) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| RE APK (tá»•ng quan, tÃ¬m class, nÆ¡i gá»i) | `node ~/.claude/jin/scripts/rea/apk-overview.mjs <apk>` Â· `apk-find.mjs <apk> <tÃªn1> [tÃªn2 â€¦] [--refs]` (nhiá»u tÃªn 1 lá»‡nh) Â· `apk-dump.mjs <apk>` (jadx 1 láº§n, cache `~/.jin/rea-cache`, rá»“i `rg` trÃªn `<dir>/sources`) TRÆ¯á»šC khi gá»i tá»«ng tool REA MCP | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Re-check project, soÃ¡t nguy cÆ¡ crash / bug theo library | `jin-recheck` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Há»c bug cá»§a project thÃ nh rule / library | `jin-bug-learn` (`bug-learn.mjs` â†’ haiku rÃºt pattern â†’ chá»§ nhÃ¢n duyá»‡t â†’ rule / module / skill) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Viá»‡c lá»›n, nhiá»u gÃ³i (xem tiÃªu chÃ­ dÆ°á»›i) | `manager-work-agent` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+
+**Khi nÃ o tá»± báº­t `manager-work-agent`** (khÃ´ng cáº§n chá»§ nhÃ¢n gÃµ) â€” chá»‰ cáº§n **má»™t** Ä‘iá»u Ä‘Ãºng:
+- plan cÃ³ â‰¥ 3 bÆ°á»›c lÃ m Ä‘á»™c láº­p Ä‘Æ°á»£c (giao song song hoáº·c ná»‘i tiáº¿p cho subagent);
+- cháº¡m â‰¥ 2 module / feature, hoáº·c Æ°á»›c tÃ­nh sá»­a > ~15 file;
+- chá»§ nhÃ¢n nÃ³i "lÃ m háº¿t", "lÃ m cáº£", "cháº¡y liÃªn tá»¥c", "Ä‘á»ƒ con cháº¡y", "chia viá»‡c";
+- clone app / port cáº£ mÃ n tá»« app máº«u.
+
+NgÆ°á»£c láº¡i (fix 1 bug, thÃªm 1 mÃ n nhá», sá»­a vÃ i file) â†’ tá»± lÃ m, khÃ´ng má»Ÿ subagent cho tá»‘n token.
+Báº­t thÃ¬ bÃ¡o 1 dÃ²ng "Cháº¿ Ä‘á»™ manager: N gÃ³i" rá»“i láº­p Báº£ng WP. Ã‰p tay: `/jin ! <viá»‡c>` luÃ´n báº­t,
+`/jin - <viá»‡c>` khÃ´ng báº­t.
+
+**Thá»© tá»± task code (khÃ´ng lan man, khÃ´ng sá»­a nháº§m):** `index-check` â†’ `lookup.md` (task â†’
+`path::Symbol`) â†’ verify-before-edit (`git grep` symbol) â†’ reuse-before-write (lookup + `core/` +
+`lib.mjs find`) â†’ code â†’ script check (bÆ°á»›c `arch`: táº§ng, file > 400 dÃ²ng) â†’ update slice + dÃ²ng lookup.
+Lookup Ä‘Ã£ cÃ³ entry thÃ¬ khÃ´ng grep mÃ² cáº£ repo. Chi tiáº¿t: Â§0 + Â§7 cá»§a skill indexer, má»¥c "Cáº¥u trÃºc code"
+trong CLAUDE.md.
+
+**Thá»© tá»± fix bug:** index-check + lookup â†’ bug-pool ASSESS â†’ SEARCH (`rg -i` trong `bug_pool/signatures.tsv`
+trÆ°á»›c má»i INDEX; khÃ´ng tháº¥y â†’ `/jin-bugs <lá»—i>` tra bug_pool cá»§a má»i project khÃ¡c) â†’ (skill chuyÃªn máº£ng, vd ads) â†’ FIX â†’ indexer update â†’ MAP + 1 dÃ²ng
+signatures.tsv (chá»‰ sau khi chá»§ nhÃ¢n confirm OK).
+
+**Ads má»i platform:** await-then-act (ad Ä‘Ã³ng/skip rá»“i má»›i lÃ m action); khÃ´ng show ad á»Ÿ system
+back / gesture back, khÃ´ng show á»Ÿ má»i Ä‘Æ°á»ng vÃ o mÃ n Premium. Ad full-screen (`Inter`, `AOA`,
+`Native Full`, `Reward`) Ä‘ang show thÃ¬ **pause má»i audio cá»§a app** (nháº¡c ná»n + SFX), ad Ä‘Ã³ng / show fail
+má»›i phÃ¡t láº¡i; format full-screen má»›i cÅ©ng pháº£i Ä‘i qua audio gate (Android `AdAudioGate`, Flutter `AdAudioDuck`).
+
+**Review sau khi code:** Flutter â†’ agent `flutter-reviewer`; TS/JS â†’ `typescript-reviewer`;
+Python â†’ `python-reviewer`; Kotlin â†’ `/code-review`; Rust â†’ `/code-review` + má»¥c Review
+cá»§a `rust-conventions`.
+
+## 4. Subagent â€” luÃ´n set `model`
+
+| Loáº¡i viá»‡c | `model` |
+|---|---|
+| Äá»c/quÃ©t nhiá»u file, tÃ¬m chá»— dÃ¹ng, tÃ³m táº¯t, sá»­a cÆ¡ há»c (rename, Ä‘á»•i string, xoÃ¡ comment) | `haiku` |
+| Viáº¿t/sá»­a code theo spec rÃµ, gÃ³i viá»‡c thÆ°á»ng, test, review diff nhá»â€“vá»«a | `sonnet` |
+| Kiáº¿n trÃºc, bug khÃ³ nhiá»u táº§ng, review sÃ¢u (ads/IAP, concurrency), spec mÆ¡ há»“ | `opus` |
+
+- KhÃ´ng cháº¯c â†’ `sonnet`; subagent káº¹t/sai â†’ nÃ¢ng `opus` giao láº¡i.
+- **Song song â‰¤ `JIN_MAX_SUBAGENTS`** (90% CPU/RAM cá»§a mÃ¡y, xem CLAUDE.md "TÃ i nguyÃªn mÃ¡y"); dÆ° gÃ³i thÃ¬
+  chia lÆ°á»£t. Prompt subagent cháº¡y tool náº·ng pháº£i ghi cá» giá»›i háº¡n luá»“ng (`-j $JIN_MAX_THREADS`â€¦).
+- Hook `require-subagent-model` cháº·n lá»‡nh Agent thiáº¿u `model` (trá»« `fork`).
+- Prompt subagent Ä‘á»c file: tráº£ tÃ³m táº¯t kÃ¨m `file:line`, khÃ´ng dÃ¡n nguyÃªn file. Ghi rÃµ rule
+  comment trong CLAUDE.md khi giao viá»‡c code.
+- Subagent khÃ´ng tháº¥y CLAUDE.md cá»§a main â†’ prompt luÃ´n dáº·n: tÃ¬m kiáº¿m báº±ng `rg` / tool Grep (khÃ´ng
+  `grep -r`), vÃ  cÃ¡c cáº·p tá»« cáº¥m trong GLOSSARY (`tráº§n` â†’ `max`, `watchdog` â†’ `deadline chá» â€¦`).
+- Äá»c 1â€“2 file Ä‘Ã£ biáº¿t Ä‘Æ°á»ng dáº«n â†’ tá»± Ä‘á»c. Nghiá»‡m thu + tráº£ lá»i chá»§ nhÃ¢n do main agent lÃ m.
+
+## 5. LÆ°u váº¿t
+
+- Plan â†’ `.planning/PLAN-*.md` cá»§a project.
+- Viá»‡c dÃ i: má»Ÿ `.planning/PROGRESS.md`, append sau má»—i bÆ°á»›c (â‰¤ ~150 dÃ²ng, phiÃªn cÅ© chuyá»ƒn sang
+  `.planning/progress/PROGRESS-<ngÃ y>.md`).
+- **HANDOFF chá»‰ viáº¿t Ä‘Ãºng má»‘c:** sáº¯p `/clear` / compact, háº¿t Ä‘á»£t viá»‡c, chá»§ nhÃ¢n Ä‘i ngá»§ / háº¿t
+  quota. KhÃ´ng viáº¿t sau má»—i bÆ°á»›c láº».
+- Hook `handoff-snapshot` tá»± ghi snapshot cÆ¡ há»c lÃºc compact / `/clear` (`~/.jin/handoff/<project>/`) vÃ  nháº¯c á»Ÿ
+  phiÃªn sau â†’ viá»‡c 1 phiÃªn khÃ´ng cÃ³ quyáº¿t Ä‘á»‹nh má»›i thÃ¬ khÃ´ng cáº§n `/hand-off` tay.
+
+## 5b. Tá»« ngá»¯ (GLOSSARY)
+
+- Chá»§ nhÃ¢n sá»­a cÃ¡ch gá»i ("Ä‘á»«ng viáº¿t X, viáº¿t Y") â†’ ghi ngay:
+  `node ~/.claude/jin/scripts/glossary.mjs add <lÄ©nh vá»±c> "X" "Y" "<lÃ½ do>"` (thÃªm `--strict` khi
+  chá»§ nhÃ¢n nháº¥n máº¡nh / Ä‘Ã£ nháº¯c láº§n 2 â†’ hook Stop sáº½ cháº·n cÃ¢u tráº£ lá»i dÃ¹ng X). Rá»“i commit repo.
+- TrÆ°á»›c khi giao plan / HTML / bÃ¡o cÃ¡o dÃ i: `glossary.mjs check <file> --all`.
+- KhÃ´ng cháº¯c má»™t tá»« Ä‘Ã£ chá»‘t chÆ°a: `glossary.mjs find <tá»«>`.
+
+## 6. Káº¿t thÃºc task
+
+1. BÃ¡o ngáº¯n: Ä‘Ã£ sá»­a file nÃ o, cÃ²n gÃ¬ treo.
+2. KhÃ´ng tá»± build verify, khÃ´ng tá»± commit/push (trá»« khi chá»§ nhÃ¢n cho phÃ©p trong phiÃªn Ä‘Ã³).
+3. Bug Ä‘Ã£ fix vÃ  chá»§ nhÃ¢n confirm OK â†’ ghi `bug_pool/` + `signatures.tsv` (`.bug_feedback/` cÅ© â†’ `bugs.mjs migrate`).
+4. Hook `notify-long-task` tá»± bÃ¡o Telegram khi lÆ°á»£t lÃ m viá»‡c dÃ i (â‰¥ N phÃºt, cáº¥u hÃ¬nh `/jin-tele`) â€”
+   nÃªn cÃ¢u káº¿t pháº£i tá»± Ä‘á»c hiá»ƒu Ä‘Æ°á»£c khi chá»‰ xem trÃªn Ä‘iá»‡n thoáº¡i: xong gÃ¬, cÃ²n gÃ¬, cáº§n chá»§ nhÃ¢n lÃ m gÃ¬.
+5. **Cháº¡y trong Orrery** (env `ORRERY_API`, MCP `orrery`): viá»‡c dÃ i xong â†’ gá»i `telegram_send` 1 láº§n (xong gÃ¬, káº¿t
+   quáº£, cáº§n chá»§ nhÃ¢n gÃ¬; kÃ¨m file APK / bÃ¡o cÃ¡o náº¿u cÃ³) â€” Orrery bá» tin "xong" cá»§a nÃ³ cho lÆ°á»£t Ä‘Ã³. Cáº§n chá»§ nhÃ¢n
+   quyáº¿t giá»¯a chá»«ng â†’ cÃ³ pipeline thÃ¬ `pipeline.mjs wait <gate> "<cÃ¢u há»i>"` (tá»± gá»­i Telegram kÃ¨m nÃºt OK / Sá»­a, chá»§ nhÃ¢n báº¥m lÃ 
+   tin gÃµ tháº³ng vÃ o pane), khÃ´ng cÃ³ thÃ¬ `notify_owner` level `attention`; rá»“i káº¿t thÃºc lÆ°á»£t; chá»§ nhÃ¢n reply tin bÃ¡o trÃªn Telegram
+   lÃ  tin vÃ o tháº³ng session. Má»Ÿ session phá»¥ thÃ¬ dÃ¹ng `open_session` (khÃ´ng má»Ÿ terminal ngoÃ i). GÃ³i viá»‡c dÃ i â†’
+   pane riÃªng qua `wp-pane.mjs` (worktree nhÃ¡nh `wp/*`, xem `manager-work-agent`). Hook Stop tá»± má»Ÿ diff file vá»«a sá»­a
+   (`open-diff`) vÃ  nháº¯c port bá» quÃªn (`ports-check`); hook `edit-guard` há»i láº¡i khi pane khÃ¡c Ä‘ang sá»­a cÃ¹ng file.
+6. Viá»‡c giao tá»« bot Telegram riÃªng cá»§a jin cháº¡y `claude -p` khÃ´ng cÃ³ ngÆ°á»i ngá»“i mÃ¡y: khÃ´ng `AskUserQuestion`; cáº§n chá»§
+   nhÃ¢n chá»‘t â†’ `pipeline.mjs wait <gate> "<cÃ¢u há»i>"` rá»“i káº¿t thÃºc lÆ°á»£t (bot gá»­i nÃºt OK / Sá»­a); chÆ°a cÃ³ pipeline
+   thÃ¬ `pipeline.mjs init jin --phases work --args "<viá»‡c gá»‘c>"` trÆ°á»›c.
+7. Viáº¿t code generic dÃ¹ng láº¡i Ä‘Æ°á»£c (khÃ´ng id / key / text riÃªng cá»§a app) â†’ Ä‘á» xuáº¥t 1 dÃ²ng lÆ°u vÃ o jin-library
+   (`lib.mjs save â€¦ --id <platform>/<tÃªn>`). Project cÃ³ `.jin/lib.json` â†’ `lib.mjs status` bÃ¡o module cÃ³ báº£n má»›i.
+8. LÃ m xong thá»© má»›i Ä‘Ã¡ng giá»¯ â†’ Ä‘á» xuáº¥t 1 dÃ²ng thÃªm vÃ o **jin-library** (code generic), **jin-workflow** (rule,
+   skill, hook, script quy trÃ¬nh) hoáº·c **jin-tools** (tool mÃ¡y thÃ nh lá»‡nh MCP); chá»§ nhÃ¢n Ä‘á»“ng Ã½ má»›i lÃ m.
+9. LÃ m web / docs HTML (skill `web-design`): lÃ m local trÆ°á»›c, xong há»i deploy lÃªn Ä‘Ã¢u; domain chá»§ nhÃ¢n Ä‘Æ°a lÆ°u vÃ o
+   `.jin/config.json` (`web.deploy`) Ä‘á»ƒ láº§n sau deploy tháº³ng. Máº·c Ä‘á»‹nh font Google Sans, dark/light mode, style theo
+   project, dÃ¹ng háº¿t bá» ngang, mobile khÃ´ng ghim header.
+
+**Äá»‹nh ká»³:** Ä‘áº§u tuáº§n chá»§ nhÃ¢n gÃµ `/jin-retro` (bug láº·p â†’ rule cho skill); Task Scheduler
+`jin-learn-weekly` tá»± ghi bÃ¡o cÃ¡o `~/.jin/learn/` (thá»© 2, 9:00), hook nháº¯c á»Ÿ phiÃªn Ä‘áº§u tiÃªn sau Ä‘Ã³. ChÆ°a cháº¡y trÃªn 7 ngÃ y mÃ 
+chá»§ nhÃ¢n Ä‘ang há»i vá» quy trÃ¬nh â†’ nháº¯c 1 dÃ²ng.
+
+2026-12-07T16:22:08.768564Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8080/mcp)")))
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content 'C:/Users/dauph/.agents/skills/web-design/SKILL.md'" in F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+ succeeded in 102ms:
+---
+name: web-design
+description: 'Style + quy trÃ¬nh lÃ m trang web tÄ©nh 1 file HTML (má»Ÿ tháº³ng báº±ng trÃ¬nh duyá»‡t, khÃ´ng build, offline) theo style project Ä‘ang lÃ m (map mÃ u / font / tone vÃ o biáº¿n CSS), dark + light theo há»‡ thá»‘ng cÃ³ nÃºt chuyá»ƒn, clean, dá»… Ä‘á»c, khÃ´ng cuá»™n ngang, header mobile gá»n. DÃ¹ng cho bÃ¡o cÃ¡o, tÃ i liá»‡u tá»•ng há»£p, spec, flow, so sÃ¡nh, audit, checklist, káº¿t quáº£ Ä‘iá»u tra, hÆ°á»›ng dáº«n, trang giá»›i thiá»‡u Ä‘Æ¡n giáº£n. CÃ³ template dá»±ng sáºµn (nav tab dÃ­nh + scrollspy, báº£ng thÃ nh tháº» dá»c trÃªn mobile, key/value, pill, timeline, callout), script nhÃºng font offline vÃ  script tá»± chá»¥p desktop/mobile x dark/light + Ä‘o trÃ n ngang + kiá»ƒm font + kiá»ƒm header. LUÃ”N dÃ¹ng khi muá»‘n lÃ m 1 trang/file HTML ("lÃ m file html", "trang html tá»•ng há»£p", "web report", "trang tÃ i liá»‡u", "html tÃ³m táº¯t/so sÃ¡nh", "/web-design"), ká»ƒ cáº£ khi chá»‰ nÃ³i "lÃ m 1 trang cho dá»… Ä‘á»c". Project game dÃ¹ng game style (references/game_style.md). LÃ m local trÆ°á»›c, xong há»i chá»§ nhÃ¢n deploy Ä‘Ã¢u (.jin/config.json, key web.deploy). KhÃ´ng dÃ¹ng cho web app nhiá»u trang cÃ³ framework/build.'
+---
+
+# Web design â€” trang HTML 1 file, style theo project, dark / light
+
+Äáº§u ra: **má»™t file `.html` duy nháº¥t** (CSS + JS + font nhÃºng inline), gá»­i qua chat/mail rá»“i má»Ÿ offline
+váº«n Ä‘Ãºng font, Ä‘á»c tá»‘t trÃªn desktop láº«n Ä‘iá»‡n thoáº¡i. Ná»™i dung lÃ  thÃ´ng tin tháº­t láº¥y tá»« nguá»“n
+(code, tÃ i liá»‡u, dá»¯ liá»‡u ngÆ°á»i dÃ¹ng Ä‘Æ°a), khÃ´ng bá»‹a.
+
+**Project lÃ  game â†’ dÃ¹ng biáº¿n thá»ƒ "game style"** (navy / hudBlue / gold, khung viá»n dÃ y bÃ³ng cá»©ng, bá»™ mÃ u 2 mode): Ä‘á»c `references/game_style.md`. Bá»‘ cá»¥c vÃ  yÃªu cáº§u cá»©ng bÃªn dÆ°á»›i váº«n Ã¡p. Docs chá»§ yáº¿u lÃ m cho game / app.
+
+## YÃªu cáº§u cá»©ng
+
+1. **Ngáº¯n gá»n, dá»… hiá»ƒu.** Má»—i section má»Ÿ báº±ng 1 cÃ¢u nÃ³i nÃ³ lÃ  gÃ¬; sau Ä‘Ã³ lÃ  báº£ng / danh sÃ¡ch, khÃ´ng
+   Ä‘oáº¡n vÄƒn dÃ i. CÃ¢u ngáº¯n, chá»§ Ä‘á»™ng, khÃ´ng thá»«a chá»¯. Cáº¯t má»i thá»© khÃ´ng giÃºp ngÆ°á»i Ä‘á»c.
+2. **Bá»‘ cá»¥c clean, rÃµ tá»«ng pháº§n.** Má»—i pháº§n 1 section riÃªng: tiÃªu Ä‘á» + 1 tab trÃªn nav. NhÃ³m con dÃ¹ng
+   nhÃ£n nhÃ³m UPPERCASE nhá». KhÃ´ng trang trÃ­ thá»«a.
+3. **PhÃ¢n loáº¡i theo trá»¥c ngÆ°á»i dÃ¹ng yÃªu cáº§u** (theo loáº¡i, theo mÃ n, theo moduleâ€¦): má»—i loáº¡i 1 mÃ u,
+   dÃ¹ng nháº¥t quÃ¡n á»Ÿ pill, cháº¥m tiÃªu Ä‘á», lane timeline.
+4. **Dark + light mode:** máº·c Ä‘á»‹nh theo `prefers-color-scheme`, cÃ³ nÃºt chuyá»ƒn trÃªn nav (lÆ°u `localStorage` trong try/catch, thuá»™c tÃ­nh `data-theme` trÃªn `<html>`). Má»i mÃ u Ä‘i qua biáº¿n CSS (khÃ´ng hex cá»©ng trong rule), kiá»ƒm contrast cáº£ 2 mode (`check.py` chá»¥p vÃ  Ä‘o cáº£ hai).
+5. **Font máº·c Ä‘á»‹nh Google Sans** (chá»¯, OFL, báº£n variable 400-700) + **Google Sans Code** (key/id/code, 500), khi chá»§ nhÃ¢n khÃ´ng nÃ³i gÃ¬. **NhÃºng vÃ o file** báº±ng `scripts/embed_fonts.py` (font Ä‘Ã³ng sáºµn trong `assets/fonts/`, subset latin + latin-ext + vietnamese, file náº·ng thÃªm ~130 KB). KhÃ´ng Ä‘á»ƒ system stack tráº§n, trÃªn Windows rÆ¡i vá» Segoe UI nhÃ¬n xáº¥u. Chá»§ nhÃ¢n hoáº·c style project chá»‰ Ä‘á»‹nh font khÃ¡c thÃ¬ tá»± nhÃºng font Ä‘Ã³ vÃ  cháº¡y `check.py --font "<tÃªn>"`.
+6. **Cá»¡ chá»¯ khÃ´ng nhá»:** body 17px/1.6, báº£ng & key/value 16px, nhÃ£n phá»¥ â‰¥ 12px, H2 30px.
+7. **Táº­n dá»¥ng chiá»u ngang:** `.wrap{width:min(1600px,100% - 2*var(--gutter))}`, gutter 16px mobile, 24px tá»« 900px, 32px tá»« 1280px. Báº£ng / grid giÃ£n theo bá» ngang thay vÃ¬ xuá»‘ng dÃ²ng hay scroll ngang: grid card dÃ¹ng `repeat(auto-fit,minmax(min(100%,Npx),1fr))`, báº£ng nhiá»u cá»™t trÃªn desktop Ä‘á»ƒ `width:100%`, khÃ´ng bá»c vÃ¹ng scroll ngang khi mÃ n Ä‘á»§ rá»™ng. Äoáº¡n vÄƒn váº«n giá»›i háº¡n ~960px cho dá»… Ä‘á»c.
+8. **Tuyá»‡t Ä‘á»‘i khÃ´ng cuá»™n ngang** â€” cáº£ trang láº«n tá»«ng khá»‘i (báº£ng, nav). Mobile (<= 768px): báº£ng thÃ nh tháº» dá»c
+   (nhÃ£n cá»™t láº¥y tá»± Ä‘á»™ng tá»« `<thead>`).
+8b. **Mobile: header khÃ´ng chiáº¿m chá»—.** <= 768px nav cao 44px, tá»± áº©n khi cuá»™n xuá»‘ng, hiá»‡n khi cuá»™n lÃªn; má»¥c lá»¥c thu vÃ o nÃºt menu (dropdown). Header ghim khÃ´ng quÃ¡ 12% chiá»u cao viewport (`check.py` Ä‘o). Desktop giá»¯ sticky + scrollspy.
+9. **Báº£ng dÃ i tá»± thu gá»n:** > 10 dÃ²ng thÃ¬ hiá»‡n 8 dÃ²ng Ä‘áº§u + nÃºt "Xem thÃªm N dÃ²ng" / "Thu gá»n"
+   (template tá»± lÃ m; Ä‘á»•i sá»‘ dÃ²ng giá»¯ láº¡i báº±ng `<table data-keep="12">`).
+10. **Footer báº£n quyá»n:** dÃ²ng nguá»“n + `Â© <nÄƒm> Jin VÅ©. All rights reserved.` â€” **nÄƒm luÃ´n lÃ  nÄƒm
+    hiá»‡n táº¡i**, khÃ´ng gÃµ cá»©ng: `<span id="yr">` ghi sáºµn nÄƒm lÃºc táº¡o file lÃ m dá»± phÃ²ng, JS Ä‘áº·t láº¡i báº±ng
+    `new Date().getFullYear()` khi má»Ÿ trang (template Ä‘Ã£ cÃ³).
+11. **KhÃ´ng dÃ¹ng `â€”` (em dash) vÃ  `Â·` (cháº¥m giá»¯a)** trong text hiá»ƒn thá»‹, ká»ƒ cáº£ `<title>`, meta, nhÃ£n,
+    footer. Thay linh hoáº¡t: liá»‡t kÃª dÃ¹ng `,`, ngÄƒn 2 pháº§n dÃ¹ng `-` (vd "Ká»¹ sÆ° CNTT - HaUI").
+12. **Trang con vá» Ä‘Æ°á»£c trang tá»•ng quan:** bá»™ tÃ i liá»‡u nhiá»u trang (GD Ä‘á»c nhanh / chi tiáº¿t, spec,
+    wireframeâ€¦ cÃ¹ng `index.html` má»¥c lá»¥c) thÃ¬ logo + tÃªn app á»Ÿ gÃ³c trÃ¡i nav cá»§a **má»i trang con** lÃ 
+    link vá» trang tá»•ng quan: `<a class="home" href="index.html" aria-label="Vá» trang tá»•ng quan"><img
+    src="img/logo.webp" alt=""><b>TÃªn app</b></a>` (href tÆ°Æ¡ng Ä‘á»‘i `index.html` Ä‘á»ƒ cháº¡y cáº£ offline láº«n
+    khi deploy). KhÃ´ng Ä‘á»ƒ logo/tÃªn app lÃ  chá»¯ cháº¿t. Chá»§ nhÃ¢n yÃªu cáº§u 19/11/2026.
+
+## 0. Skill thiáº¿t káº¿ Ä‘i kÃ¨m
+
+Náº¿u mÃ¡y cÃ³ thÃ¬ gá»i trÆ°á»›c khi dá»±ng (Skill tool) vÃ  Ã¡p nguyÃªn táº¯c cá»§a chÃºng; **yÃªu cáº§u cá»©ng á»Ÿ trÃªn
+luÃ´n tháº¯ng**:
+- `frontend-design` â€” chá»‘t token + **má»™t** Ä‘iá»ƒm nháº¥n (signature), tá»± pháº£n biá»‡n Ä‘á»ƒ trÃ¡nh layout
+  "template AI".
+- `ui-ux-pro-max:ui-ux-pro-max` â€” checklist UX: contrast â‰¥ 4.5:1, focus ring, khÃ´ng emoji lÃ m icon,
+  tabular numbers, reduced-motion.
+
+KhÃ´ng cÃ³ thÃ¬ lÃ m theo file nÃ y â€” Ä‘Ã£ gom Ä‘á»§.
+
+**áº¢nh UI sáº£n pháº©m â†’ `stageshow`.** Trang cáº§n hÃ¬nh minh hoáº¡ app/sáº£n pháº©m (hero giá»›i thiá»‡u app,
+feature card, mÃ´ táº£ 1 mÃ n / 1 flow, so sÃ¡nh UI trÆ°á»›câ€“sau) thÃ¬ gá»i skill `stageshow` dá»±ng faux UI
+thay vÃ¬ chÃ¨n screenshot thÃ´ hay váº½ khá»‘i xÃ¡m:
+- LÃ m trong `~/.claude/skills/stageshow/` (Ä‘Ã£ `npm install`): copy gold gáº§n nháº¥t sang
+  `examples/_work-<slug>/`, `npm run dev`, chá»‰nh theo SKILL.md cá»§a stageshow, Ä‘áº·t token mÃ u khá»›p
+  má»¥c 2 (ná»n `--bg`/`--surface`, `--accent`, font Google Sans).
+- Xuáº¥t áº£nh tÄ©nh: `node ~/.claude/skills/stageshow/scripts/film.mjs "<preview>/?capture=_work-<slug>" --select '#example' --still --out <thÆ°_má»¥c>/<tÃªn>.png`
+  (`--width 480` cho báº£n mobile náº¿u cáº§n).
+- NhÃºng PNG vÃ o HTML dáº¡ng `data:image/png;base64,â€¦` (giá»¯ trang 1 file, offline); `alt` mÃ´ táº£
+  Ä‘Ãºng ná»™i dung. áº¢nh > ~400 KB thÃ¬ chuyá»ƒn WebP.
+- Chá»‰ áº£nh tÄ©nh: web-design khÃ´ng build nÃªn khÃ´ng nhÃºng Ä‘Æ°á»£c stage React Ä‘á»™ng. Cáº§n animation thÃ¬
+  bÃ¡o chá»§ nhÃ¢n â€” lÃ m trang React riÃªng, ngoÃ i pháº¡m vi skill nÃ y.
+- Xong xoÃ¡ `examples/_work-<slug>/` khá»i thÆ° má»¥c skill. KhÃ´ng dÃ¹ng logo/thÆ°Æ¡ng hiá»‡u bÃªn thá»© ba
+  trong áº£nh trá»« khi trang nÃ³i vá» chÃ­nh sáº£n pháº©m Ä‘Ã³.
+
+## 1. Quy trÃ¬nh
+
+1. **Láº¥y style project trÆ°á»›c:** Ä‘á»c file theo báº£ng dÆ°á»›i, ghi láº¡i mÃ u chá»§ Ä‘áº¡o, font, Ä‘á»™ bo, tone (vui / nghiÃªm / tá»‘i giáº£n), rá»“i map vÃ o biáº¿n CSS `--accent`, `--bg`, `--surface`, `--ink`, `--c1..--c6` cá»§a cáº£ 2 mode (light + dark). KhÃ´ng cÃ³ file style thÃ¬ dÃ¹ng token má»¥c 2.
+
+   | Loáº¡i project | Äá»c á»Ÿ Ä‘Ã¢u |
+   |---|---|
+   | Flutter | `lib/**/theme*.dart` hoáº·c `app_theme.dart` (`ThemeData`, `ColorScheme`), `AppColors` / `*_colors.dart`, `pubspec.yaml` (má»¥c fonts) |
+   | Android (Compose) | `ui/theme/Color.kt`, `Theme.kt`, `Type.kt` |
+   | Android (XML) | `res/values/colors.xml`, `themes.xml`, `res/values-night/` |
+   | iOS | `Assets.xcassets` (AccentColor), file theme Swift |
+   | Game | `references/game_style.md` + `docs/design/WEB_STYLE.md` (náº¿u cÃ³), theme game (vd `game_theme.dart`), mÃ u art chá»§ Ä‘áº¡o, icon app (láº¥y mÃ u ná»•i nháº¥t lÃ m `--accent`) |
+   | Web cÃ³ sáºµn | `:root{}` trong CSS, `tailwind.config`, logo |
+
+   MÃ u láº¥y tá»« app pháº£i qua kiá»ƒm contrast (chá»¯ >= 4.5:1 trÃªn `--surface`); khÃ´ng Ä‘áº¡t thÃ¬ Ä‘áº­m lÃªn á»Ÿ light, sÃ¡ng lÃªn á»Ÿ dark, giá»¯ nguyÃªn hue.
+2. **Gom nguá»“n, viáº¿t sau.** Äá»c tÃ i liá»‡u / code / dá»¯ liá»‡u liÃªn quan, ghi láº¡i sá»‘ liá»‡u, tÃªn,
+   Ä‘iá»u kiá»‡n. KhÃ´ng cháº¯c thÃ¬ ghi "chÆ°a rÃµ", khÃ´ng Ä‘oÃ¡n. Footer ghi nguá»“n.
+3. **Chá»n trá»¥c phÃ¢n loáº¡i** thÃ nh danh sÃ¡ch section + mÃ u (tá»‘i Ä‘a 6 mÃ u `--c1..--c6`).
+4. **Chá»n signature:** Ä‘Ãºng má»™t thá»© Ä‘Ã¡ng nhá»›, mÃ£ hoÃ¡ thÃ´ng tin tháº­t cá»§a chá»§ Ä‘á». Gá»£i Ã½: dÃ²ng thá»i
+   gian theo lane (sá»± kiá»‡n theo thá»i gian), ma tráº­n so sÃ¡nh (so phiÃªn báº£n / phÆ°Æ¡ng Ã¡n), sÆ¡ Ä‘á»“ bÆ°á»›c
+   (flow), tháº» giÃ¡ (gÃ³i / sáº£n pháº©m). KhÃ´ng dÃ¹ng "sá»‘ to + nhÃ£n nhá» + gradient" trá»« khi Ä‘Ãºng lÃ  cÃ¡ch
+   tá»‘t nháº¥t.
+5. **Copy `assets/template.html`** sang nÆ¡i lÆ°u, thay ná»™i dung, thay token mÃ u theo bÆ°á»›c 1 (cáº£ 3 khá»‘i: `:root`, `prefers-color-scheme`, `[data-theme="dark"]`), xoÃ¡ component
+   khÃ´ng dÃ¹ng, sá»­a tab nav khá»›p section.
+   Cáº§n hÃ¬nh minh hoáº¡ UI app thÃ¬ dá»±ng báº±ng `stageshow` (má»¥c 0) rá»“i nhÃºng base64.
+6. **NhÃºng font:** `python scripts/embed_fonts.py <file.html>` (cháº¡y láº¡i Ä‘Æ°á»£c nhiá»u láº§n, tá»± thay khá»‘i cÅ©).
+7. **Kiá»ƒm tra:** `python scripts/check.py <file.html>` (má»¥c 5), xem áº£nh báº±ng máº¯t (Ã­t nháº¥t dark mobile + light desktop), sá»­a, cháº¡y láº¡i tá»›i
+   khi `Äáº T`.
+8. **Deploy:** sau khi xong local, theo má»¥c 7 (há»i chá»§ nhÃ¢n, hoáº·c Ä‘á»c `web.deploy`).
+9. BÃ¡o ngÆ°á»i dÃ¹ng: Ä‘Æ°á»ng dáº«n file, cÃ¡c section, Ä‘iá»ƒm thiáº¿u nguá»“n.
+
+## 2. Token
+
+Máº·c Ä‘á»‹nh (khi project khÃ´ng cÃ³ style riÃªng), light / dark:
+
+| Token | Light | Dark | DÃ¹ng cho |
+|---|---|---|---|
+| `--bg` | `#F5F5F7` | `#0F0F12` | ná»n trang |
+| `--surface` | `#FFFFFF` | `#1C1C20` | card, báº£ng |
+| `--ink` / `--ink-2` / `--ink-3` | `#1D1D1F` / `#6E6E73` / `#707075` | `#F5F5F7` / `#A8A8B0` / `#9C9CA5` | chá»¯ chÃ­nh / phá»¥ / chÃº thÃ­ch |
+| `--hair-soft` | `#E8E8ED` | `#2C2C32` | Ä‘Æ°á»ng káº» giá»¯a hÃ ng |
+| `--accent` | `#0066CC` | `#4DA3FF` | link, focus, nÃºt "Xem thÃªm" |
+| `--c1..--c6` | `#C93400` `#1F7A35` `#5856D6` `#8944AB` `#0E7C86` `#0066CC` | `#FF8A5B` `#4FD06B` `#A3A1FF` `#CB92EA` `#4FC9D4` `#4DA3FF` | mÃ u phÃ¢n loáº¡i; `-bg` lÃ  ná»n nháº¡t (light) / ná»n tá»‘i cÃ¹ng tÃ´ng (dark) cho pill |
+| phá»¥: `--nav-bg` `--seg-bg` `--seg-on` `--th-bg` `--diff-bg` `--off` `--off-bg` `--pin-ring` `--focus` `--sel` | xem template | xem template | thÃ nh pháº§n cÃ³ ná»n riÃªng |
+
+CÆ¡ cháº¿: `:root` = light; `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){...}}` = dark theo há»‡ thá»‘ng; `:root[data-theme="dark"]{...}` = dark do ngÆ°á»i dÃ¹ng chá»n. Script nhá» trong `<head>` Ä‘á»c `localStorage.theme` Ä‘áº·t `data-theme` trÆ°á»›c khi váº½ (khÃ´ng nhÃ¡y). Äá»•i báº£ng mÃ u thÃ¬ sá»­a cáº£ 3 khá»‘i.
+
+- H1 `clamp(34px,5.4vw,52px)` 700 tracking âˆ’0.025em Â· lede 20px Â· H2 30px 700 Â· nhÃ£n nhÃ³m 14px
+  UPPERCASE `--ink-2`.
+- Card bo 18px, khÃ´ng viá»n, khÃ´ng bÃ³ng; tÃ¡ch hÃ ng báº±ng hairline. Sá»‘ `tabular-nums`, cá»™t sá»‘ cÄƒn pháº£i.
+- Chá»¯ mÃ u phÃ¢n loáº¡i dÃ¹ng Ä‘Ãºng cÃ¡c giÃ¡ trá»‹ Ä‘áº­m á»Ÿ trÃªn (Ä‘á»§ contrast), khÃ´ng dÃ¹ng mÃ u system sÃ¡ng
+  (`#34C759`, `#FF9500`) cho chá»¯.
+- KhÃ´ng emoji, khÃ´ng gradient trang trÃ­. Äá»§ rule á»Ÿ má»¥c 6.
+
+## 3. Component trong template
+
+| Component | Class | Khi nÃ o |
+|---|---|---|
+| Nav + segmented control + nÃºt sÃ¡ng/tá»‘i + nÃºt menu | `.nav` `.seg` `.tools` `#theme` `#menu` | luÃ´n cÃ³; 1 tab / section; desktop sticky + scrollspy, mobile 44px tá»± áº©n khi cuá»™n xuá»‘ng + dropdown; trang con cá»§a bá»™ nhiá»u trang: brand trÃ¡i lÃ  `a.home` â†’ `index.html` (yÃªu cáº§u cá»©ng 12) |
+| Hero | `header.hero` `.eyebrow` `h1` `.lede` `.src` | chá»§ Ä‘á» + 1â€“2 cÃ¢u káº¿t luáº­n chÃ­nh + nguá»“n |
+| DÃ²ng thá»i gian theo lane | `.tl` `.lane` `.track` `.pin` `.span` `.ticks` | sá»± kiá»‡n theo thá»i gian; `left: t/tMax %`; pin á»Ÿ mÃ©p dÃ¹ng `.start` / `.end` |
+| Báº£ng | `.card.tw > table` | so sÃ¡nh nhiá»u thuá»™c tÃ­nh; tá»± thu gá»n khi dÃ i, mobile tá»± thÃ nh tháº»; cá»™t phá»¥ `.hide-sm` |
+| Key/value | `.card > ul.rows > li > .k + .v` | thÃ´ng sá»‘ má»™t Ä‘á»‘i tÆ°á»£ng |
+| BÆ°á»›c Ä‘Ã¡nh sá»‘ | `ol.steps` (`.c6` Ä‘á»•i mÃ u) | **chá»‰** khi thá»© tá»± cÃ³ nghÄ©a |
+| Chip | `.chips > .chip` | danh sÃ¡ch giÃ¡ trá»‹ ngáº¯n |
+| Pill | `.pill.p-c1..p-c6`, `.p-off`; `.yes` / `.no` | nhÃ£n loáº¡i / tráº¡ng thÃ¡i (luÃ´n kÃ¨m chá»¯, khÃ´ng chá»‰ mÃ u) |
+| Tháº» giÃ¡ / grid card | `.price > .pc`, `.grid2` | sáº£n pháº©m / gÃ³i / phÆ°Æ¡ng Ã¡n; tá»± `auto-fit` theo bá» ngang |
+| Callout | `.callout` (`.diff` ná»n xanh nháº¡t) | lÆ°u Ã½, khÃ¡c biá»‡t, quyáº¿t Ä‘á»‹nh |
+| Footer | `footer > p + p.copy` | nguá»“n + báº£n quyá»n |
+
+## 4. Báº«y Ä‘Ã£ gáº·p (báº¯t buá»™c trÃ¡nh)
+
+1. **Trang khÃ´ng cuá»™n Ä‘Æ°á»£c vÃ¬ scrollspy.** KhÃ´ng gá»i `el.scrollIntoView()` Ä‘á»ƒ Ä‘Æ°a tab active vÃ o
+   táº§m nhÃ¬n: nÃ³ cuá»™n cáº£ document, tranh vá»›i ngÆ°á»i dÃ¹ng (náº·ng hÆ¡n khi `scroll-behavior:smooth`).
+   Chá»‰ chá»‰nh `seg.scrollLeft` (template Ä‘Ã£ lÃ m Ä‘Ãºng).
+2. **TrÃ n ngang:** flex/grid item máº·c Ä‘á»‹nh `min-width:auto` â†’ ná»™i dung dÃ i kÃ©o rá»™ng trang. DÃ¹ng
+   `min-width:0` cho flex item, `minmax(0,1fr)` thay `1fr`, `overflow-wrap:break-word` cho `code`/Ã´
+   báº£ng. KhÃ´ng che báº±ng `body{overflow-x:hidden}`. KhÃ´ng dÃ¹ng `overflow-x:auto` cho báº£ng/nav.
+3. **Báº£ng tháº» dá»c trÃªn mobile:** nhÃ£n cá»™t báº±ng `td::before` **absolute** + `padding-left`; khÃ´ng
+   biáº¿n `td` thÃ nh grid/flex â€” chá»¯ láº«n `<span>`/`<code>` bá»‹ tÃ¡ch má»—i máº£nh má»™t dÃ²ng, pill bá»‹ kÃ©o full
+   ngang.
+4. **áº¢nh headless bÃ¡o trÃ n giáº£:** Chrome/Edge headless Ã©p viewport tá»‘i thiá»ƒu ~480â€“500 px; chá»¥p á»Ÿ
+   390 px ra áº£nh bá»‹ cáº¯t dÃ¹ trang khÃ´ng trÃ n. Chá»¥p mobile 480 px, tin sá»‘ Ä‘o cá»§a `check.py`.
+5. Nav cao thay Ä‘á»•i (desktop xuá»‘ng dÃ²ng, mobile 44px) â†’ `scroll-padding-top` theo chiá»u cao nav tháº­t (template Ä‘áº·t báº±ng JS khi
+   load + resize), káº»o tiÃªu Ä‘á» section bá»‹ nav che khi báº¥m tab.
+6. NhÃ£n trá»¥c / nhÃ£n pin â†’ `white-space:nowrap`.
+7. **CSS há»ng im láº·ng:** láº·p tháº» `<style>` hoáº·c dÃ­nh rÃ¡c trÆ°á»›c `:root{` lÃ m cáº£ khá»‘i biáº¿n máº¥t, trang
+   rÆ¡i vá» Times New Roman. `check.py` báº¯t Ä‘Æ°á»£c qua dÃ²ng `font: â€¦ MISSING`.
+
+## 5. Kiá»ƒm tra
+
+```
+python scripts/embed_fonts.py <file.html>
+python scripts/check.py <file.html> [thÆ°_má»¥c_áº£nh] [--font "<tÃªn>"|any]
+```
+
+Windows: thÃªm `-X utf8` (`python -X utf8 scripts/check.py ...`), khÃ´ng thÃ¬ console cp1252 lá»—i
+`UnicodeEncodeError` khi in tiáº¿ng Viá»‡t.
+
+TrÆ°á»›c khi má»Ÿ trÃ¬nh duyá»‡t, `check.py` cháº¡y `[lint]` trÃªn mÃ£ nguá»“n theo má»¥c 6 (âœ— lÃ  lá»—i, Â· lÃ  lÆ°u Ã½), gá»“m: thiáº¿u dark mode lÃ  lá»—i; thiáº¿u nÃºt chuyá»ƒn sÃ¡ng/tá»‘i hoáº·c max-width nhá» lÃ  lÆ°u Ã½.
+
+`check.py` tá»± tÃ¬m Chrome/Edge (Windows/macOS/Linux; ghi Ä‘Ã¨ báº±ng biáº¿n `BROWSER_BIN`). Cháº¡y 4 lÆ°á»£t: light vÃ  dark x desktop 1280 vÃ  mobile 480 (Ã©p `data-theme`). Má»—i lÆ°á»£t in: `viewport | scrollWidth`; pháº§n tá»­ lÃ²i ra pháº£i **hoáº·c cÃ³ vÃ¹ng cuá»™n ngang
+bÃªn trong**; káº¿t quáº£ thá»­ cuá»™n (vá»‹ trÃ­ pháº£i giá»¯ nguyÃªn sau khi scrollspy cháº¡y); font chá»¯ chÃ­nh pháº£i Ä‘Ãºng tÃªn (máº·c Ä‘á»‹nh `Google Sans`, Ä‘á»•i báº±ng `--font`) vÃ  Ä‘Ã£ táº£i tháº­t, cáº£ font code; contrast tá»«ng Ä‘oáº¡n chá»¯ theo mode Ä‘ang chá»¥p, chá»¯ < 12px, card lá»“ng card; riÃªng mobile (viewport <= 768) Ä‘o header sticky/fixed chiáº¿m bao nhiÃªu % chiá»u cao viewport (pháº£i <= 12%); Ä‘Æ°á»ng dáº«n áº£nh PNG (`<tÃªn>_<light|dark>_<desktop|mobile>.png`) Ä‘á»ƒ Read áº£nh xem. áº¢nh desktop chá»‰ chá»¥p ~4200 px Ä‘áº§u; pháº§n dÆ°á»›i kiá»ƒm
+báº±ng sá»‘ Ä‘o cá»§a script.
+
+Äáº¡t khi script in `Äáº T` **vÃ ** nhÃ¬n áº£nh khÃ´ng vá»¡ layout, chá»¯ Ä‘á»c Ä‘Æ°á»£c á»Ÿ 480 px, cáº£ 2 mode.
+
+## 6. SoÃ¡t UI kiá»ƒu "AI template"
+
+Nhá»¯ng thÃ³i quen lÃ m trang nhÃ¬n nhÆ° AI dá»±ng sáºµn. Ã tÆ°á»Ÿng láº¥y tá»« `pbakaus/impeccable` (craft-floor,
+Apache 2.0), Ä‘Ã£ chá»‰nh cho há»£p style nÃ y. âœ“ = `check.py` tá»± báº¯t; cÃ²n láº¡i tá»± soÃ¡t báº±ng máº¯t khi xem áº£nh.
+
+**Cáº¥m (lá»—i):**
+
+| Rule | Báº¯t |
+|---|---|
+| Contrast chá»¯ thÆ°á»ng â‰¥ 4.5:1, chá»¯ lá»›n (â‰¥ 24px, hoáº·c â‰¥ 18.66px Ä‘áº­m) â‰¥ 3:1, tÃ­nh trÃªn ná»n tháº­t | âœ“ |
+| Chá»¯ < 12px | âœ“ |
+| Card lá»“ng card (`.card` / `.pc` / `.callout` trong nhau) | âœ“ |
+| Chá»¯ gradient (`background-clip:text`) â€” nháº¥n báº±ng Ä‘á»™ Ä‘áº­m hoáº·c cá»¡ chá»¯ | âœ“ |
+| Glass / `backdrop-filter` Ä‘á»ƒ trang trÃ­; chá»‰ nav dÃ­nh Ä‘Æ°á»£c dÃ¹ng | âœ“ |
+| BÃ³ng lá»‡ch cá»©ng blur 0 (`4px 4px 0`) vÃ  glow 0 offset (`0 0 24px <mÃ u>`); ring `0 0 0 1px` thÃ¬ Ä‘Æ°á»£c | âœ“ |
+| Viá»n trÃ¡i/pháº£i mÃ u > 1px lÃ m Ä‘iá»ƒm nháº¥n cho card, callout, list â†’ dÃ¹ng ná»n tint cÃ¹ng tÃ´ng | âœ“ |
+| `letter-spacing` < âˆ’0.04em (âˆ’0.02 Ä‘áº¿n âˆ’0.03em Ä‘á»c Ä‘áº¹p hÆ¡n) | âœ“ |
+| Font template Inter / Roboto / Poppins lÃ m font trang | âœ“ |
+| Emoji hoáº·c kÃ½ tá»± Unicode thay icon â€” icon lÃ  SVG cÃ¹ng nÃ©t | âœ“ |
+| CÃ²n chá»¯ máº«u (`lorem ipsum`, `{{â€¦}}` cá»§a template) | âœ“ |
+
+**TrÃ¡nh (lÆ°u Ã½):**
+
+- Eyebrow chá»‰ á»Ÿ hero; khÃ´ng Ä‘áº·t nhÃ£n nhá» phÃ­a trÃªn má»—i H2 (âœ“ cáº£nh bÃ¡o khi > 1).
+- `::selection` theo mÃ u trang (âœ“ cáº£nh bÃ¡o khi thiáº¿u); focus ring Ä‘Ã£ cÃ³ trong template.
+- Bá»‘ cá»¥c toÃ n tháº» cÃ¹ng cá»¡ "icon + tiÃªu Ä‘á» + 1 cÃ¢u": chá»‰ dÃ¹ng khi cÃ¡c má»¥c tháº­t sá»± ngang hÃ ng.
+- Hero kiá»ƒu "sá»‘ to + nhÃ£n nhá» + dÃ£y chá»‰ sá»‘": chá»‰ khi con sá»‘ lÃ  káº¿t luáº­n chÃ­nh cá»§a trang.
+- ÄÃ¡nh sá»‘ 01/02/03 chá»‰ khi thá»© tá»± cÃ³ nghÄ©a (giá»‘ng `ol.steps`).
+- Monospace chá»‰ cho code / id / sá»‘ Ä‘o, khÃ´ng lÃ m "trang trÃ­ ká»¹ thuáº­t".
+- Sparkline, vÃ²ng tiáº¿n Ä‘á»™, khá»‘i xÃ¡m bo gÃ³c Ä‘á»©ng thay ná»™i dung tháº­t â†’ bá» hoáº·c thay báº±ng dá»¯ liá»‡u.
+- Chá»¯ phá»¥ trÃªn ná»n mÃ u: láº¥y tÃ´ng cá»§a ná»n hoáº·c mÃ u chá»¯ chÃ­nh, khÃ´ng dÃ¹ng xÃ¡m.
+- Khoáº£ng tráº¯ng phÃ­a trÃªn heading lá»›n hÆ¡n phÃ­a dÆ°á»›i; Ä‘oáº¡n vÄƒn dÃ i â‰¤ ~75 kÃ½ tá»± / dÃ²ng.
+- NÃºt vÃ  link gá»i Ä‘Ãºng hÃ nh Ä‘á»™ng ("Xem thÃªm 12 dÃ²ng", khÃ´ng "Báº¥m vÃ o Ä‘Ã¢y"); sá»‘ liá»‡u, kháº³ng Ä‘á»‹nh láº¥y
+  tá»« nguá»“n â€” giÃ¡ trá»‹ minh hoáº¡ thÃ¬ ghi rÃµ lÃ  minh hoáº¡.
+
+Rule trong brief cá»§a chá»§ nhÃ¢n (mÃ u, font, phong cÃ¡ch Ä‘Ã£ chá»‘t) tháº¯ng má»¥c "TrÃ¡nh"; má»¥c "Cáº¥m" chá»‰ bá»
+khi chá»§ nhÃ¢n yÃªu cáº§u rÃµ.
+
+## 7. Deploy
+
+Luáº­t: **lÃ m HTML local trÆ°á»›c; xong thÃ¬ Há»ŽI chá»§ nhÃ¢n deploy lÃªn Ä‘Ã¢u.** KhÃ´ng tá»± deploy.
+
+1. Äá»c `.jin/config.json` cá»§a project, key `web.deploy` = `{ "domain", "path", "tool", "lastUrl" }`.
+   - **CÃ³ sáºµn:** deploy tháº³ng báº±ng `tool` Ä‘Ã£ lÆ°u, khÃ´ng há»i láº¡i; cáº­p nháº­t `lastUrl` sau khi xong, bÃ¡o URL.
+   - **ChÆ°a cÃ³:** há»i chá»§ nhÃ¢n deploy lÃªn Ä‘Ã¢u (domain nÃ o, Ä‘Æ°á»ng dáº«n nÃ o). Chá»§ nhÃ¢n Ä‘Æ°a domain thÃ¬ ghi vÃ o config (merge, khÃ´ng ghi Ä‘Ã¨ key khÃ¡c trong file) rá»“i deploy.
+2. Tool hiá»‡n cÃ³: MCP jin-tools `publish` (tham sá»‘ chÃ­nh: `source` = Ä‘Æ°á»ng dáº«n tuyá»‡t Ä‘á»‘i file HTML hoáº·c thÆ° má»¥c, `site` = `{type:"new",name}` | `{type:"existing",name}` | `{type:"site",id}` láº¥y tá»« `publish_sites`, `subdomain`, `mode` `dedicated` hoáº·c `shared` + `slug`, `entry` náº¿u thÆ° má»¥c khÃ´ng cÃ³ `index.html`). Gá»i `publish_wait` vá»›i `run_id` Ä‘á»ƒ láº¥y káº¿t quáº£. Vá»›i `game.jinvu.vn` kiá»ƒu nhiá»u trang thÃ¬ xem skill `app-update-proposal`, má»¥c Deploy (repo Cloudflare Pages `game-app-document`, URL bá» `.html`). Tool khÃ¡c (git push, scp) cÅ©ng ghi vÃ o `tool`.
+3. VÃ­ dá»¥ config: `{"web":{"deploy":{"domain":"game.jinvu.vn","path":"/document/<app>/<slug>","tool":"jin-tools publish","lastUrl":"https://game.jinvu.vn/document/<app>/<slug>"}}}`.
+4. Khi tool deploy lÃ  git: chá»‰ chuáº©n bá»‹ file rá»“i há»i chá»§ nhÃ¢n, khÃ´ng tá»± commit / push.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'C:/Users/dauph/.codex/generated_images/01a2514f-dee8-7012-a10d-caf6efed39bd' | Select-Object -ExpandProperty FullName" in F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+ succeeded in 164ms:
+C:\Users\dauph\.codex\generated_images\01a2514f-dee8-7012-a10d-caf6efed39bd\exec-f8220f0b-a630-435a-8f14-431fa62e0cac.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:/Users/dauph/.codex/generated_images/01a2514f-dee8-7012-a10d-caf6efed39bd/exec-f8220f0b-a630-435a-8f14-431fa62e0cac.png' -Destination 'F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/b_list.png'; Get-Item 'F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/b_list.png' | Select-Object FullName,Length" in F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+ succeeded in 163ms:
+
+FullName                                                                   Length
+--------                                                                   ------
+F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen\out\b_list.png 1666467
+
+
+
+codex
+Chủ nhân, con đã tạo mockup và lưu PNG tại [b_list.png](F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/b_list.png).
+tokens used
+36,193
+Chủ nhân, con đã tạo mockup và lưu PNG tại [b_list.png](F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/b_list.png).

@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_sort",
+  "fn": "sortSessions",
+  "case": "does-not-reorder-on-activity-inside-the-same-minute",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:18",
+  "sourceHash": "sha256:14d36d4c46168bbc1a7a45e3122879d8a12a2985d2ef1c3bbff83dfb7fbcb429",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "a",
+        "lastActivityAt": "2026-10-08T10:00:05.000Z",
+        "status": "working",
+        "title": "a"
+      },
+      {
+        "id": "b",
+        "lastActivityAt": "2026-10-08T10:00:50.000Z",
+        "status": "working",
+        "title": "b"
+      }
+    ],
+    "activity"
+  ],
+  "output": [
+    {
+      "id": "a",
+      "lastActivityAt": "2026-10-08T10:00:05.000Z",
+      "status": "working",
+      "title": "a"
+    },
+    {
+      "id": "b",
+      "lastActivityAt": "2026-10-08T10:00:50.000Z",
+      "status": "working",
+      "title": "b"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

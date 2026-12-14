@@ -1,0 +1,11 @@
+{
+  "args": [
+    "0123456789abcdef",
+    "t",
+    0
+  ],
+  "output": {
+    "ok": false,
+    "error": "gone"
+  }
+}

@@ -2890,4 +2890,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apkErrRelay =>
       'Could not reach the computer through the relay. Try again.';
+
+  @override
+  String get chatManageMachines => 'Manage computers';
+
+  @override
+  String get chatReplyOpen => 'Reply';
 }

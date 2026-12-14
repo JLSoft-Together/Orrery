@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../remote/last_machine.dart';
 import '../remote/providers.dart';
 import 'machine_api.dart';
 import 'model/pane_facts.dart';
@@ -37,14 +40,28 @@ final paneFactsProvider = Provider.family<PaneFacts, (String, String?)>((
   return PaneFacts.of(snapshot, args.$2);
 });
 
+final lastMachineStoreProvider = Provider<LastMachineStore>(
+  (ref) => MemoryLastMachineStore(),
+);
+
+final launchMachineProvider = Provider<String?>((ref) => null);
+
 class ActiveMachine extends Notifier<String?> {
   @override
   String? build() {
+    final launch = ref.read(launchMachineProvider);
+    if (launch != null) return launch;
     final machines = ref.read(machinesProvider);
     return machines.isEmpty ? null : machines.first.id;
   }
 
-  void select(String? id) => state = id;
+  void select(String? id) {
+    state = id;
+    if (id == null) return;
+    unawaited(
+      ref.read(lastMachineStoreProvider).write(id).catchError((Object _) {}),
+    );
+  }
 }
 
 final activeMachineProvider = NotifierProvider<ActiveMachine, String?>(

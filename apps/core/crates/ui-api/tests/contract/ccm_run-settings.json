@@ -1,0 +1,10 @@
+{
+  "args": [],
+  "output": {
+    "flutterSdk": null,
+    "androidSdk": null,
+    "jdk": null,
+    "flutterSdkProjects": {},
+    "layoutAutoCompile": true
+  }
+}

@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>s5 badge</title></head><body>
+<script>
+const post=o=>window.ipc.postMessage(JSON.stringify(o));
+const native=!!(window.__ccmShell&&window.__ccmShell.native&&window.__ccmShell.native.badge);
+const sources=[];
+if(!native){sources.push('web');post({k:'badge',source:'web'})}
+post({k:'badge_state',native,sources:sources.length});
+</script></body></html>

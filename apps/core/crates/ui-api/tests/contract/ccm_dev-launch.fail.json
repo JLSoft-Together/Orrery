@@ -1,0 +1,14 @@
+{
+  "args": [
+    "abc",
+    {
+      "kind": "uri",
+      "uri": "http://x",
+      "pkg": null
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

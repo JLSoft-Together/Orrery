@@ -11,7 +11,12 @@ import '../model/workspace_model.dart';
 import '../theme/orrery_shape.dart';
 import '../widgets/common.dart';
 import 'chat_glyph.dart';
+import 'chat_plain.dart' show sameName;
 import 'reconnect_strip.dart' show slowLatencyMs;
+
+const int contextRingMin = 70;
+
+bool showContextRing(int? pct) => pct != null && pct >= contextRingMin;
 
 class ChatHeader extends ConsumerWidget {
   const ChatHeader({
@@ -19,8 +24,6 @@ class ChatHeader extends ConsumerWidget {
     required this.machineId,
     required this.pane,
     required this.project,
-    required this.termMode,
-    required this.onToggleTerm,
     required this.onMore,
     this.contextPct,
   });
@@ -28,8 +31,6 @@ class ChatHeader extends ConsumerWidget {
   final String machineId;
   final PaneInfo pane;
   final String project;
-  final bool termMode;
-  final VoidCallback? onToggleTerm;
   final VoidCallback onMore;
   final int? contextPct;
 
@@ -43,13 +44,14 @@ class ChatHeader extends ConsumerWidget {
     final look = railLook(context, pane.rail);
     final tone = look.tone.resolve(context);
     final sub = TextStyle(fontSize: 12.5, color: c.inkMuted);
-    final pct = contextPct;
+    final pct = showContextRing(contextPct) ? contextPct : null;
+    final side = pct == null ? 52.0 : 96.0;
     return SizedBox(
       height: 56,
       child: Row(
         children: [
           SizedBox(
-            width: 96,
+            width: side,
             child: Row(
               children: [
                 IconButton(
@@ -58,19 +60,6 @@ class ChatHeader extends ConsumerWidget {
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.chevron_left_rounded, size: 26),
                 ),
-                if (onToggleTerm != null)
-                  IconButton(
-                    key: const ValueKey('chat-term-toggle'),
-                    tooltip: termMode ? l.chatViewChat : l.chatViewTerminal,
-                    isSelected: termMode,
-                    onPressed: onToggleTerm,
-                    icon: Icon(
-                      termMode
-                          ? Icons.chat_bubble_outline_rounded
-                          : Icons.terminal_rounded,
-                      size: 22,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -117,14 +106,15 @@ class ChatHeader extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                     ],
-                    Flexible(
-                      child: Text(
-                        project,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: sub,
+                    if (project.isNotEmpty && !sameName(project, pane.title))
+                      Flexible(
+                        child: Text(
+                          project,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sub,
+                        ),
                       ),
-                    ),
                     if (!online) ...[
                       const SizedBox(width: 8),
                       Icon(Icons.cloud_off_rounded, size: 12, color: c.waiting),
@@ -163,7 +153,7 @@ class ChatHeader extends ConsumerWidget {
             ),
           ),
           SizedBox(
-            width: 96,
+            width: side,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [

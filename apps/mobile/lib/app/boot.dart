@@ -14,6 +14,7 @@ abstract final class BootCaps {
   static const Duration host = Duration(seconds: 10);
   static const Duration lock = Duration(seconds: 5);
   static const Duration push = Duration(seconds: 3);
+  static const Duration launch = Duration(seconds: 3);
   static const Duration startHost = Duration(seconds: 60);
 }
 

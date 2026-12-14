@@ -1,0 +1,3 @@
+scenario,metric,value,unit,threshold,pass,note
+ime-replay,win-sendkeys-telex-sentence,9878.424,ms,,dat,"98 byte khop, output nhan trong luc go 11944797 byte (tong 14220683 byte), echo man hinh: khong thay man hinh='6789\nline 103826 abcdefghijklmnopqrstuvwxyz0123456789\nline 103827 abcdefghijklmnopqrstuvwxyz0123456789\nline 103828 abcdefghijklmnopqrstuvwxyz0123456789\nline 103829 abcdefghijklmnopqrstuvwxyz0123456789'"
+ime-replay,tong,1.000,fixture,,dat,"0 fixture sai"

@@ -1,0 +1,12 @@
+{
+  "args": [
+    "Pixel_7",
+    "adb"
+  ],
+  "output": {
+    "ok": false,
+    "error": {
+      "code": "emulator-missing"
+    }
+  }
+}

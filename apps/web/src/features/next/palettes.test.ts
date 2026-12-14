@@ -100,7 +100,9 @@ describe('next palettes', () => {
       const sel = `:root[data-ui='next'][data-next-theme='mono']${s === 'dark' ? '.dark' : ':not(.dark)'}`
       const css = blocks(palettesCss, sel)
       const want = Object.fromEntries(Object.entries(mauVars(MAU_MONO[s], s)).map(([k, v]) => [k.slice(6), v]))
-      expect(css, s).toEqual(want)
+      const synKeys = Object.keys(css).filter((k) => k.startsWith('syn-'))
+      expect(synKeys.length, s).toBe(s === 'light' ? 6 : 0)
+      expect(Object.fromEntries(Object.entries(css).filter(([k]) => !k.startsWith('syn-'))), s).toEqual(want)
       expect(css['bg-image']).toBe('none')
       expect(css['glass-blur']).toBe('none')
       const p = NEXT_PALETTES.find((x) => x.id === 'mono')!.preview[s]!

@@ -1,0 +1,46 @@
+{
+  "args": [
+    {
+      "op": "scan",
+      "roots": [
+        "<B>/main"
+      ],
+      "sessions": [
+        {
+          "cwd": "<B>/wt",
+          "at": 0
+        }
+      ],
+      "busy": []
+    }
+  ],
+  "output": {
+    "ok": true,
+    "repos": [
+      {
+        "root": "<B>/main",
+        "base": "main",
+        "worktrees": [
+          {
+            "root": "<B>/main",
+            "path": "<B>/wt",
+            "branch": "feature",
+            "base": "main",
+            "mergedInto": "main",
+            "clean": true,
+            "lastCommit": {
+              "sha": "<hex>",
+              "at": 0,
+              "subject": "feature work"
+            },
+            "lastSession": 0,
+            "idleDays": 1073.0,
+            "eligible": true,
+            "reasons": []
+          }
+        ]
+      }
+    ],
+    "idleDays": 14.0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "output": {
+    "ok": true,
+    "file": "<BASE>/export-out.json",
+    "sections": [
+      {
+        "id": "appearance",
+        "count": 1,
+        "missingPaths": []
+      }
+    ]
+  }
+}

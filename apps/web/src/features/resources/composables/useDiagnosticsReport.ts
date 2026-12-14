@@ -4,6 +4,7 @@ import { now, relativeTime } from '../../../core/lib/format'
 import { useConnectionStore } from '../../../app/stores/connection'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { useTerminalsStore } from '../../../core/stores/terminals'
+import { prefsHeld } from '../lib/prefsHeld'
 
 export type DiagLevel = 'ok' | 'warn' | 'off'
 
@@ -66,11 +67,22 @@ export function useDiagnosticsReport() {
           ]
         : []),
       { key: 'dataDir', level: 'ok' as DiagLevel, value: d.dataDir, detail: t('diag.dataDirHint') },
-    ]
+      ...(prefsHeld.value.length
+        ? [
+            {
+              key: 'prefs',
+              label: t('resources.prefsHeldRow'),
+              level: 'warn' as DiagLevel,
+              value: t('resources.prefsHeldValue', { n: prefsHeld.value.length, keys: prefsHeld.value.join(', ') }, prefsHeld.value.length),
+              detail: t('resources.prefsHeldDetail'),
+            },
+          ]
+        : []),
+    ].map((r: { key: string; label?: string; level: DiagLevel; value: string; detail: string }) => ({ ...r, label: r.label ?? t(`diag.row.${r.key}`) }))
   })
 
   function report(): string {
-    return rows.value.map((r) => `${t(`diag.row.${r.key}`)}: ${r.value}${r.detail ? ` (${r.detail})` : ''}`).join('\n')
+    return rows.value.map((r) => `${r.label}: ${r.value}${r.detail ? ` (${r.detail})` : ''}`).join('\n')
   }
 
   return { rows, report }

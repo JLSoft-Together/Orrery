@@ -37,7 +37,7 @@ mod install_page;
 mod install_pair;
 mod install_release;
 mod install_tickets;
-mod keys;
+pub(crate) mod keys;
 mod lan;
 mod loopback;
 mod limits;

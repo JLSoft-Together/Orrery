@@ -181,6 +181,10 @@ impl Caller {
         self.0.write().unwrap().insert(channel.to_string(), Arc::new(handler));
     }
 
+    pub fn handler(&self, channel: &str) -> Option<Arc<Handler>> {
+        self.0.read().unwrap().get(channel).cloned()
+    }
+
     pub fn call(&self, ctx: &Ctx, channel: &str, args: Value) -> Result<Value, DeskError> {
         let handler = self.0.read().unwrap().get(channel).cloned().ok_or_else(|| DeskError::UnknownChannel(channel.to_string()))?;
         let list = match args {
@@ -256,7 +260,11 @@ impl Desk {
     {
         self.handlers.insert(channel, Box::new(handler));
         match self.modules.iter_mut().find(|(m, _)| m == module) {
-            Some((_, list)) => list.push(channel.to_string()),
+            Some((_, list)) => {
+                if !list.iter().any(|c| c == channel) {
+                    list.push(channel.to_string());
+                }
+            }
             None => self.modules.push((module.to_string(), vec![channel.to_string()])),
         }
     }

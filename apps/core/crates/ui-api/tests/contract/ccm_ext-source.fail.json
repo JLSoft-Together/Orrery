@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "type": "marketplace",
+      "repo": "owner/repo"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "code": "noCli"
+  }
+}

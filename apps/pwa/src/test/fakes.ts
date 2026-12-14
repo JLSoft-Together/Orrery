@@ -218,7 +218,7 @@ export class MemoryMachines implements MachineStore {
 export const IDENTITY: DeviceIdentity = { privateKey: new Uint8Array(32).fill(7), deviceId: 'pwa-test' }
 
 export function testConfig(overrides: Partial<ConnectionConfig> = {}): ConnectionConfig {
-  return { ...DEFAULT_CONFIG, lanBudgetMs: 50, handshakeTimeoutMs: 200, backoffMs: [100, 200, 400], ...overrides }
+  return { ...DEFAULT_CONFIG, lanBudgetMs: 50, handshakeTimeoutMs: 200, pairTimeoutMs: 200, pairRetryMs: 10, backoffMs: [100, 200, 400], ...overrides }
 }
 
 export function connectionDeps(net: FakeNetwork, machines: MachineStore, overrides: Partial<ConnectionDeps> = {}): ConnectionDeps {

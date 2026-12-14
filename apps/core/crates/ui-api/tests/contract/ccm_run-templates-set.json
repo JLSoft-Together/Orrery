@@ -1,0 +1,26 @@
+{
+  "args": [
+    {
+      "flutter": {
+        "mode": "release",
+        "flavor": "dev",
+        "args": "--x"
+      },
+      "android": {
+        "variant": "release",
+        "args": ""
+      }
+    }
+  ],
+  "output": {
+    "flutter": {
+      "mode": "release",
+      "flavor": "dev",
+      "args": "--x"
+    },
+    "android": {
+      "variant": "release",
+      "args": ""
+    }
+  }
+}

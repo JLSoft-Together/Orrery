@@ -1,6 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod appearance;
 mod attention;
 mod badge;
 mod bug_report;
@@ -10,12 +9,10 @@ mod chat_ipc;
 mod collector;
 mod config;
 mod desk;
-mod desk_text;
 mod disk_guard;
 mod disk_host;
 mod disk_map;
 mod disk_move;
-mod disk_move_text;
 mod disk_move_tree;
 mod disk_apps;
 mod disk_apps_left;
@@ -34,7 +31,6 @@ mod disk_organize_log;
 mod disk_organize_rules;
 mod disk_pick;
 mod disk_snap;
-mod disk_text;
 mod drop_paths;
 mod e2e_cdp;
 mod episodes;
@@ -49,9 +45,6 @@ mod hosts;
 mod legacy;
 mod lifecycle;
 mod links;
-mod log;
-mod mac_env;
-mod mem_log;
 mod mac_menu;
 mod mac_move;
 mod mac_note;
@@ -59,30 +52,24 @@ mod mcp;
 mod menu_toast;
 mod native;
 mod notice;
-mod presets;
 mod preview_access;
 mod preview_files;
 mod preview_grants;
 mod preview_host;
 mod preview_ipc;
 mod preview_serve;
-mod preview_text;
 mod preview_watch;
 mod pty;
 mod power;
-mod pty_branch;
+mod prefs;
 mod remote;
-mod resources;
 mod serve;
 mod shot;
+mod secret_store;
 mod state;
-mod stdio;
-mod strings;
 mod toast;
 mod tray;
 mod tray_icons;
-mod tray_state;
-mod tray_theme;
 mod tray_waiting;
 mod update_host;
 mod vault;
@@ -90,10 +77,12 @@ mod wake;
 mod web_gate;
 mod webstorage;
 mod window;
-mod worktree;
-mod wtcopy;
-mod shim;
-mod shell_init;
+
+use host_core::agent_env::{presets, shell_init, shim};
+use host_core::pty::branch as pty_branch;
+use host_core::text::{desk as desk_text, disk as disk_text, disk_move as disk_move_text, preview as preview_text};
+use host_core::tray_state::theme as tray_theme;
+use host_core::{appearance, log, mac_env, mem_log, stdio, strings, tray_state, worktree};
 
 use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
@@ -153,7 +142,7 @@ fn main() {
     let t = strings::strings(appearance.locale());
     let _ = std::fs::create_dir_all(&cfg.data_dir);
     log::install(&cfg.data_dir, config::APP_VERSION);
-    mem_log::spawn();
+    mem_log::spawn(disk_ram::memory);
     let desk = desk::boot(&desk::env_for(&cfg.data_dir, config::APP_VERSION));
     let serve = match Serve::start(cfg.serve.clone()) {
         Ok(s) => s,
@@ -161,13 +150,16 @@ fn main() {
         Err(e) => fail(t.start_failed.replace("{reason}", &format!("{e:?}"))),
     };
     let origin = cfg.origin();
+    let prefs = prefs::open(&cfg.data_dir).unwrap_or_else(|e| fail(e));
+    prefs::start_writer(&prefs);
+    prefs::install_panic_hook(prefs.clone());
     let shell = Shell {
         port: cfg.port,
         key: cfg.key.clone(),
         origin: origin.clone(),
         data_dir: cfg.data_dir.clone(),
         webview_dir: cfg.webview_dir.clone(),
-        init_script: webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin)),
+        init_script: webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin, &prefs.boot_value())),
         pty: pty::PtyHost::new(cfg.core_bin.clone(), origin.clone(), config::APP_VERSION.into(), cfg.data_dir.join("pty.log")),
         serve: Mutex::new(Some(serve)),
         serve_cfg: cfg.serve.clone(),
@@ -178,6 +170,7 @@ fn main() {
         quitting: AtomicBool::new(false),
         stopped: AtomicBool::new(false),
         before_stop: Mutex::new(None),
+        prefs,
     };
     let hidden = cfg.hidden;
     let core_bin = cfg.core_bin.clone();

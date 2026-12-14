@@ -1,0 +1,15 @@
+{
+  "args": [
+    "FAKE123",
+    {
+      "kind": "sdcard"
+    },
+    "/sdcard"
+  ],
+  "output": {
+    "ok": true,
+    "path": "/sdcard",
+    "entries": [],
+    "skipped": 0
+  }
+}

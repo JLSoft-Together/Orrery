@@ -1,0 +1,24 @@
+# RESOLUTIONS R2: main chốt trước vòng sửa 2
+
+Nguồn: `R2-consistency.md` (R2A), `R2-testing-coverage.md` (R2B). Vẫn giữ mọi dòng của `RESOLUTIONS-R1.md`. Mục **[chờ chủ nhân]** đang ở trang `https://orrery.jinvu.vn/migrate-engine/r3/` (30 câu); spec viết theo đề xuất mặc định và đánh dấu.
+
+| # | Vấn đề | Chốt | Spec |
+|---|---|---|---|
+| Y1 | P4.0 có 2 nguồn (R2A-01, R2A-02, R2B-03) | **SPEC-01 mục 13 là nguồn duy nhất** (D1 đến D22, chủ module, nhóm, WP-01.14 đến 01.16). SPEC-08a P4.0 chỉ còn bảng parity hiển thị, mỗi dòng SVC trỏ đúng 1 id D (thêm dòng cho D7, D22), không tự đặt module / nhóm / WP riêng; WP-08.P4.0a đến e gộp vào WP-01.14 đến 01.16 hoặc thành WP UI thuần. Toast CI theo D8 (Rust ở P4.0). Một tên cờ: `__ccmShell.native.<service>` (bỏ `hostGlobals`). SPEC-07 trỏ cột id D | SPEC-01, 07, 08a |
+| Y2 | `instance.json` 2 bên ghi (R2A-03, R2B) | Tách file: `instance.json` do `core-instance` (app) ghi; token gắn lại PTY nằm ở **`pty-session.json`** do `orrery-core` ghi (quyền 0600, ghi nguyên tử). Gắn chéo kênh theo câu `crossAttach` [chờ chủ nhân], mặc định cho gắn | SPEC-00, 01, 03, 10 |
+| Y3 | `embed=app` hết đầu P4 hay P5 (R2A-04) | **Suốt P4 vẫn là `embed=app`** (mount `App.vue` đầy đủ, chạy dịch vụ), chỉ ẩn chrome web bằng `chrome=none`. `EmbedRoot` (không chạy dịch vụ) chỉ dùng từ P5, khi mọi dịch vụ nhóm A + B đã native. Từng dịch vụ tắt riêng bằng cờ khi native nhận | SPEC-07, PLAN, 08a |
+| Y4 | 1 instance Vue đổi route làm unmount workspace (R2A-05) | Instance fallback giữ workspace web **luôn mount** (kiểu `v-show`) tới khi workspace native xong ở P5; đổi view không unmount workspace; nhiều vùng pane vẽ từ cùng instance (thiết kế `SetWindowRgn` / mask của SPEC-07, spike S5.13) | SPEC-07, 08a |
+| Y5 | 08a / 08b còn `embed=pane` nhiều webview (R2A-06) | Đổi thành "vùng pane trong instance fallback duy nhất" ở mọi chỗ (PNK-001, PNK-002, bảng route...) | 08a, 08b |
+| Y6 | Không WP tạo khung `ffi-swift`, mac P3 chờ trọn G2 (R2A-08) | Thêm WP sớm ở P2 (vd WP-02.0f) tạo khung `ffi-swift` + `host-core::facade` tối thiểu (boot, frame stream rỗng, `web_boot`); WP-06.3 chỉ phụ thuộc WP này + API nó thật sự cần | SPEC-02, 06, PLAN |
+| Y7 | Bảng crate / cạnh phụ thuộc (R2A-07 và lệch khác) | Thêm `core-instance` vào SPEC-00 3.1; `URGENT_EVENTS` dời sang `ui-base`; cho phép cạnh `core-vm → core-syntax` (ghi vào bảng); façade liệt kê đủ hàm SPEC-06 gọi; một chữ ký `attach` (SPEC-00 là chuẩn) | SPEC-00, 02, 05, 06 |
+| Y8 | `qa-remote` không chạm app desktop (R2B-01) | Viết lại: chạy host thật (`host-core` + remote) với điện thoại giả ở phía kia; bộ lọc cargo đổi theo WP-01.7; **0 test khớp = FAIL**. Có thêm bản chạy điện thoại thật theo câu `machines` | SPEC-09, SPEC-01 |
+| Y9 | Soak bản release không có bridge (R2B-02) | Soak chạy 2 lượt: bản **QA** (tối ưu như release + feature `e2e`) chấm độ trễ gõ, nội dung pane, A1; bản release chấm RAM A (đối chiếu chênh lệch QA / release ghi trong báo cáo) | SPEC-09 |
+| Y10 | `mcp-tools-matrix` 12 / 15 / 25 tool (R2B-04) | **25 tool**, chạy từ **G3** trở đi ở mọi cổng | SPEC-09, 01, 08a |
+| Y11 | Lệch nhỏ cần đồng bộ (R2A) | Một quy ước đường dẫn Windows theo SPEC-05; 08b đặt feature mac ở `Sources/Feature<X>`; id QA tay trong 08a đổi tiền tố để không trùng SPEC-09 (`QA-MON-*` là của SPEC-09); 08b `AgentChoice` về P5 (trỏ 08a); share mode theo câu `shareMode` [chờ chủ nhân], mặc định giữ 4.1.x; SET-021 dùng LaunchAgent; socket Tauri mac: kiểm uid người gọi + chỉ nhận đối số deep link / `--hidden`; mỗi việc chỉ 1 WP (bỏ WP trùng giữa SPEC-02 và 08a, SPEC-05/06 và 09/10, giữ ở spec sở hữu) | 05, 06, 08a, 08b, 09, 10 |
+| Y12 | Prefs `rev` chung cả file, panic hook treo (R2B) | `rev` theo từng key (merge theo key); panic hook dùng `try_lock` có deadline 200 ms, không chờ khoá vô hạn | SPEC-02, 10 |
+| Y13 | Golden cho module viết mới + múi giờ (R2B) | Module không có test gốc: case golden viết tay theo hành vi web, review như code, đánh dấu `source: handwritten`; mọi case cố định TZ / now / locale | SPEC-02, 09 |
+| Y14 | Mã E2E 08a theo tên kịch bản, 08b theo test id (R2B) | Một quy ước: cột "kiểm bằng" ghi **tên kịch bản E2E** (`e2e/<nhóm>/<tên>`); test id phần tử ghi riêng; `e2e-coverage.mjs` ánh xạ id parity → kịch bản | 08a, 08b, 09 |
+| Y15 | Thời gian chạy (R2B) | Bộ **nhanh** mỗi commit ≤ 10 phút (L0 crate đổi, L1, L2, ~20 E2E smoke); bộ **đầy đủ** mỗi cổng chạy đêm, 2 đến 3,5 giờ mỗi nền tảng; bảng thời gian theo cổng | SPEC-09 |
+| Y16 | Dữ liệu D5 sessionStorage, D8 profile WebView2 chung, D12 đường dẫn exe trong config Codex / DeepSeek (R2B) | Thêm kế hoạch + test cho 3 dòng này | SPEC-10, 09 |
+| Y17 | 5 dòng parity không có cách kiểm (EXT-011, EXG-007, FPN-025, FPN-030, ICO-005), ZMH-001 trỏ sai kịch bản (R2B) | Bổ sung cách kiểm, sửa ZMH-001 | 08a, 08b |
+| Y18 | Còn lại của R2A / R2B mức TB / Thấp | Áp nếu thuộc file mình; không áp thì ghi lý do | mọi spec |

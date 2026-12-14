@@ -1,0 +1,19 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "op": "list"
+    }
+  ],
+  "output": {
+    "items": [],
+    "check": {
+      "script": "",
+      "state": "idle",
+      "at": 0,
+      "head": ""
+    },
+    "ok": true,
+    "head": "<hex>"
+  }
+}

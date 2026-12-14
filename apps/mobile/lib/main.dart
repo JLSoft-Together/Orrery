@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:orrery_remote/app/boot.dart';
@@ -22,12 +23,15 @@ import 'package:orrery_remote/security/app_lock.dart';
 import 'package:orrery_remote/security/device_auth.dart';
 import 'package:orrery_remote/security/lock_gate.dart';
 import 'package:orrery_remote/security/privacy_screen.dart';
+import 'package:orrery_remote/remote/chat_last.dart';
+import 'package:orrery_remote/remote/last_machine.dart';
 import 'package:orrery_remote/remote/secure_kv.dart';
 import 'package:orrery_remote/l10n/app_localizations.dart';
 import 'package:orrery_remote/update/update_controller.dart';
 import 'package:orrery_remote/ui/away/away_controller.dart';
 import 'package:orrery_remote/ui/multi_machine_providers.dart';
 import 'package:orrery_remote/ui/theme/orrery_theme.dart';
+import 'package:orrery_remote/ui/workspace/workspace_page.dart';
 import 'package:orrery_remote/ui/ui_providers.dart';
 import 'package:orrery_remote/remote/providers.dart';
 import 'package:orrery_remote/remote/remote_host.dart';
@@ -46,8 +50,10 @@ Future<void> launchApp() async {
   RemoteHost? host;
   AppLock? lock;
   PushService? push;
+  String? launch;
   int version = 0;
   var echoedBytes = 0;
+  final lastStore = KvLastMachineStore(FlutterSecureKv());
   final failed = await runBootSteps([
     BootStep('rust', BootCaps.rust, () async {
       try {
@@ -77,6 +83,18 @@ Future<void> launchApp() async {
     BootStep('push', BootCaps.push, () async {
       push = await buildPushService(host!);
     }, required: false),
+    BootStep('launch', BootCaps.launch, () async {
+      final ready = host!;
+      final last = await lastStore.read();
+      final pick = launchMachineId(ready.machines.all, last);
+      if (pick == null) return;
+      await ready.bundle(pick).store.restoreFromCache();
+      launch = launchMachineId(
+        ready.machines.all,
+        last,
+        chatReady: (id) => ready.bundle(id).store.view.chatEnabled,
+      );
+    }, required: false),
   ]);
   final readyHost = host;
   final readyLock = lock;
@@ -96,10 +114,13 @@ Future<void> launchApp() async {
       overrides: [
         remoteHostProvider.overrideWithValue(readyHost),
         pushServiceProvider.overrideWithValue(readyPush),
+        lastMachineStoreProvider.overrideWithValue(lastStore),
+        launchMachineProvider.overrideWithValue(launch),
       ],
       child: OrreryRemoteApp(
         rustStatus: 'proto_version = $version, echo = $echoedBytes bytes',
         host: readyHost,
+        launchMachineId: launch,
         push: readyPush,
         lock: readyLock,
         linkSource: MergedLinkSource([const AppLinksSource(), ?readyPush]),
@@ -125,6 +146,7 @@ class OrreryRemoteApp extends StatefulWidget {
     required this.rustStatus,
     this.terminal,
     this.host,
+    this.launchMachineId,
     this.push,
     this.lock,
     this.linkSource = const AppLinksSource(),
@@ -133,6 +155,7 @@ class OrreryRemoteApp extends StatefulWidget {
   final String rustStatus;
   final Terminal? terminal;
   final RemoteHost? host;
+  final String? launchMachineId;
   final PushService? push;
   final AppLock? lock;
   final LinkSource linkSource;
@@ -267,7 +290,12 @@ class _OrreryRemoteAppState extends State<OrreryRemoteApp>
                 ? content
                 : LockGate(lock: lock, child: content);
           },
-          home: HomePage(onOpenSpike: _openSpike, lock: widget.lock),
+          home: widget.launchMachineId != null
+              ? WorkspacePage(machineId: widget.launchMachineId!)
+              : HomePage(
+                  onOpenSpike: kDebugMode ? _openSpike : null,
+                  lock: widget.lock,
+                ),
         );
       },
     );

@@ -9,13 +9,18 @@ import '../theme/orrery_shape.dart';
 import '../queue/queue_model.dart';
 import '../queue/queue_page.dart';
 import '../ui_providers.dart';
+import '../multi_machine_providers.dart';
 import '../widgets/common.dart';
 import '../workspace/machine_switch.dart';
 import '../workspace/pane_actions.dart';
 import 'chat_home_row.dart';
 import 'chat_live.dart' show MinuteTicker;
+import 'chat_home_search.dart';
 import 'chat_home_sheets.dart';
+import 'chat_machine_sheet.dart';
 import 'chat_nav.dart';
+import 'chat_row_menu.dart';
+import 'chat_row_reply.dart';
 import 'chat_rows.dart';
 import 'reconnect_strip.dart';
 
@@ -29,11 +34,25 @@ class ChatHomePage extends ConsumerStatefulWidget {
 }
 
 class _ChatHomePageState extends ConsumerState<ChatHomePage> {
-  bool _search = false;
   final TextEditingController _query = TextEditingController();
+  final ScrollController _scroll = ScrollController();
+  bool _searchHidden = false;
+
+  void _hideSearch() {
+    if (_searchHidden) return;
+    _searchHidden = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients || _query.text.isNotEmpty) return;
+      final target = _scroll.position.maxScrollExtent;
+      if (_scroll.offset == 0 && target > 0) {
+        _scroll.jumpTo(target < inboxSearchHeight ? target : inboxSearchHeight);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _scroll.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -52,24 +71,54 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
     final online = ref.watch(
       linkProvider(id).select((s) => s.status == LinkStatus.ready),
     );
+    final machineName =
+        ref.watch(machineLabelsProvider)[id] ??
+        ref
+            .watch(machinesProvider)
+            .where((m) => m.id == id)
+            .firstOrNull
+            ?.displayName ??
+        '';
     final awayIds = ref.watch(awayIdsProvider(id));
-    final groups = groupChatRows(
-      buildChatRows(model, snapshot, lasts)
-          .where((r) => awayIds == null || awayIds.contains(r.pane.terminalId))
-          .toList(),
-      _query.text,
-    );
+    final all = buildChatRows(model, snapshot, lasts)
+        .where((r) => awayIds == null || awayIds.contains(r.pane.terminalId))
+        .toList();
+    final groups = groupChatRows(all, _query.text);
+    final searchable = showInboxSearch(all.length, _query.text);
+    if (searchable) _hideSearch();
     Widget rowOf(ChatRow row) => MinuteTicker(
       key: ValueKey('chat-row-tick-${row.pane.key}'),
       builder: (context, now) => Consumer(
-        builder: (context, ref, _) => ChatInboxRow(
-          row: row,
-          facts: ref.watch(paneFactsProvider((id, row.pane.terminalId))),
-          now: now,
-          onTap: () => openSession(context, ref, id, row.tab, row.pane),
-          onLongPress: () =>
-              showTabActions(context, ref, id, model, row.tab, row.pane),
-        ),
+        builder: (context, ref, _) {
+          final plan = row.waiting ? rowMenuPlan(row.pane) : null;
+          void open() => openSession(context, ref, id, row.tab, row.pane);
+          return ChatInboxRow(
+            row: row,
+            facts: ref.watch(paneFactsProvider((id, row.pane.terminalId))),
+            now: now,
+            onTap: open,
+            onLongPress: () =>
+                showTabActions(context, ref, id, model, row.tab, row.pane),
+            footer: plan == null
+                ? null
+                : RowMenuReply(
+                    key: ValueKey('row-reply-${row.pane.key}'),
+                    plan: plan,
+                    enabled: online,
+                    onOpen: open,
+                    onAnswer: (menu, item) async {
+                      await ref.read(machineApiProvider(id)).command(
+                        'ws.menu',
+                        {
+                          'paneKey': row.pane.key,
+                          'sig': menu.sig,
+                          'index': item.index,
+                        },
+                      );
+                    },
+                  ),
+          );
+        },
       ),
     );
     final label = TextStyle(
@@ -86,37 +135,19 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
               height: 56,
               child: Row(
                 children: [
-                  IconButton(
-                    key: const ValueKey('home-machine'),
-                    tooltip: MaterialLocalizations.of(context)
-                        .backButtonTooltip,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: MachineSwipe(
                       machineId: id,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: MachineSwitchChip(machineId: id),
+                        child: _MachinePill(
+                          name: machineName,
+                          online: online,
+                          onTap: () => showMachineSheet(context, ref, id),
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('home-search'),
-                    tooltip: l.chatSearch,
-                    isSelected: _search,
-                    onPressed: () => setState(() {
-                      _search = !_search;
-                      if (!_search) _query.clear();
-                    }),
-                    icon: const Icon(Icons.search_rounded),
-                  ),
-                  IconButton(
-                    key: const ValueKey('home-new-shell'),
-                    tooltip: l.chatNewShell,
-                    onPressed: online ? () => newShell(context, ref, id) : null,
-                    icon: const Icon(Icons.terminal_rounded),
                   ),
                   IconButton(
                     key: const ValueKey('home-more'),
@@ -140,45 +171,15 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
             Expanded(
               child: ListView(
                 key: const ValueKey('chat-home-list'),
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-                    child: Text(
-                      l.chatInbox,
-                      style: TextStyle(
-                        fontSize: 30,
-                        height: 1.2,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.6,
-                        color: c.ink,
-                      ),
+                  if (searchable)
+                    InboxSearchField(
+                      controller: _query,
+                      onChanged: (_) => setState(() {}),
                     ),
-                  ),
                   AwaySlot(machineId: id),
-                  if (_search)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 4),
-                      child: TextField(
-                        key: const ValueKey('home-search-input'),
-                        controller: _query,
-                        autofocus: true,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          hintText: l.chatSearchHint,
-                          prefixIcon: const Icon(
-                            Icons.search_rounded,
-                            size: 20,
-                          ),
-                          filled: true,
-                          fillColor: c.raised,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-                    ),
                   if (groups.waiting.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 22, 4, 8),
@@ -236,6 +237,69 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MachinePill extends StatelessWidget {
+  const _MachinePill({
+    required this.name,
+    required this.online,
+    required this.onTap,
+  });
+
+  final String name;
+  final bool online;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.orrery;
+    return Material(
+      color: c.raised,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('home-machine'),
+        onTap: onTap,
+        child: SizedBox(
+          height: 44,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: online ? c.done : null,
+                    border: online
+                        ? null
+                        : Border.all(color: c.waiting, width: 1.5),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.expand_more_rounded, size: 18, color: c.inkMuted),
+              ],
+            ),
+          ),
         ),
       ),
     );

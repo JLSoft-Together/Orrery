@@ -860,5 +860,7 @@
   "apkViaWifi": "Qua Wi-Fi",
   "apkViaRelay": "Qua relay",
   "apkVersionLine": "Phiên bản {v}",
-  "apkErrRelay": "Không nối được máy tính qua relay. Thử lại."
+  "apkErrRelay": "Không nối được máy tính qua relay. Thử lại.",
+  "chatManageMachines": "Quản lý máy",
+  "chatReplyOpen": "Trả lời"
 }

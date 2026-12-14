@@ -1,9 +1,10 @@
 use super::viewers::attach_mode;
-use super::{text, Control, Event, Frame, Hub};
+use super::{say, Control, Event, Frame, Hub};
 use crate::control::CoreToMain;
 use crate::owners::{self, Ask, Lookup};
 use crate::session::clamp_dim;
 use serde_json::{json, Value};
+use term_proto::message::ServerMsg;
 use std::collections::HashMap;
 
 impl<C: Control> Hub<C> {
@@ -68,7 +69,7 @@ impl<C: Control> Hub<C> {
                             c.session = Some(k);
                         }
                     }
-                    None => self.send(Some(conn), text(json!({ "t": "gone" }))),
+                    None => self.send(Some(conn), say(ServerMsg::Gone)),
                 }
                 return;
             }
@@ -85,7 +86,7 @@ impl<C: Control> Hub<C> {
                 }
             }
             "cwd" => match msg.get("cwd").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-                None => self.send(Some(conn), text(json!({ "t": "cwd", "cwd": null }))),
+                None => self.send(Some(conn), say(ServerMsg::Cwd(None))),
                 Some(cwd) => {
                     let Some(id) = self.sessions.get(&key).map(|s| s.id.clone()) else { return };
                     let rid = self.rid('c');
@@ -101,13 +102,13 @@ impl<C: Control> Hub<C> {
         let pids = owners::wanted_pids(pids);
         let roots: HashMap<u64, String> = self.sessions.values().filter(|s| s.known && s.exit_code.is_none() && s.pid > 0).map(|s| (s.pid as u64, s.id.clone())).collect();
         if pids.is_empty() || roots.is_empty() {
-            return self.send(Some(conn), text(json!({ "t": "owners", "owners": {} })));
+            return self.send(Some(conn), say(ServerMsg::Owners(json!({}))));
         }
         let now = self.now();
         match self.tables.lookup(now, Ask { conn, pids, roots }) {
             (Lookup::Ready(table), Some(ask)) => {
                 let owners = owners::answer(&ask, table.as_deref());
-                self.send(Some(conn), text(json!({ "t": "owners", "owners": owners })));
+                self.send(Some(conn), say(ServerMsg::Owners(json!(owners))));
             }
             (Lookup::Scan, _) => {
                 let events = self.events.clone();

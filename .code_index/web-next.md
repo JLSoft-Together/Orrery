@@ -24,6 +24,8 @@
 - Phụ thuộc vòng: next -> workspace, next -> rail; workspace / rail import ngược `lib/next/*`.
 - Test đọc file ngoài feature bằng đường tương đối (`apps/web/src/features/next/palettes.test.ts`, `apps/web/src/features/next/lib/mau.test.ts`): dời cây thì đếm lại `../`.
 
+- Chip CLI cũ (`components/CliVersionChip.vue`, `stores/cliVersions.ts::outdated`, `lib/cliVersion.ts::cliRows` có `outdated` / `newer`): chỉ hiện khi CLI cài cũ hơn `VERIFIED_CLI`; mới hơn thì không báo (bug 09/12).
+
 ## Liên kết
 
 - i18n: `apps/web/src/features/next/i18n/`. Plan: `.planning/PLAN-v102-mist-redesign.md`, `SPEC-v102-mist-ui.md`, `DECISION-v108-colors.md`. E2E: `v102-next`, `ui-gen`, `v109-themes-all`. Style: `docs/visual-style.md`.

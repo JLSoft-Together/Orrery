@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_sort",
+  "fn": "sortSessions",
+  "case": "keeps-the-given-sort-inside-each-group",
+  "source": "apps/web/src/features/monitor/lib/sessionGroups.test.ts:28",
+  "sourceHash": "sha256:950556769f6a73013771b693627ad1ec5bdfd5e51494e89356f63d66a99f9e4d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "old",
+            "lastActivityAt": "2026-11-03T09:00:00Z",
+            "startedAt": "2026-11-03T09:00:00Z",
+            "status": "working",
+            "title": "old"
+          },
+          {
+            "id": "new",
+            "lastActivityAt": "2026-11-03T11:00:00Z",
+            "startedAt": "2026-11-03T11:00:00Z",
+            "status": "working",
+            "title": "new"
+          },
+          {
+            "id": "w",
+            "lastActivityAt": "2026-11-03T10:00:00Z",
+            "startedAt": "2026-11-03T10:00:00Z",
+            "status": "waiting",
+            "title": "w"
+          }
+        ],
+        "activity"
+      ],
+      "output": [
+        {
+          "id": "new",
+          "lastActivityAt": "2026-11-03T11:00:00Z",
+          "startedAt": "2026-11-03T11:00:00Z",
+          "status": "working",
+          "title": "new"
+        },
+        {
+          "id": "w",
+          "lastActivityAt": "2026-11-03T10:00:00Z",
+          "startedAt": "2026-11-03T10:00:00Z",
+          "status": "waiting",
+          "title": "w"
+        },
+        {
+          "id": "old",
+          "lastActivityAt": "2026-11-03T09:00:00Z",
+          "startedAt": "2026-11-03T09:00:00Z",
+          "status": "working",
+          "title": "old"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "old",
+            "lastActivityAt": "2026-11-03T09:00:00Z",
+            "startedAt": "2026-11-03T09:00:00Z",
+            "status": "working",
+            "title": "old"
+          },
+          {
+            "id": "new",
+            "lastActivityAt": "2026-11-03T11:00:00Z",
+            "startedAt": "2026-11-03T11:00:00Z",
+            "status": "working",
+            "title": "new"
+          },
+          {
+            "id": "w",
+            "lastActivityAt": "2026-11-03T10:00:00Z",
+            "startedAt": "2026-11-03T10:00:00Z",
+            "status": "waiting",
+            "title": "w"
+          }
+        ],
+        "name"
+      ],
+      "output": [
+        {
+          "id": "new",
+          "lastActivityAt": "2026-11-03T11:00:00Z",
+          "startedAt": "2026-11-03T11:00:00Z",
+          "status": "working",
+          "title": "new"
+        },
+        {
+          "id": "old",
+          "lastActivityAt": "2026-11-03T09:00:00Z",
+          "startedAt": "2026-11-03T09:00:00Z",
+          "status": "working",
+          "title": "old"
+        },
+        {
+          "id": "w",
+          "lastActivityAt": "2026-11-03T10:00:00Z",
+          "startedAt": "2026-11-03T10:00:00Z",
+          "status": "waiting",
+          "title": "w"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].status",
+    "[1].id",
+    "[1].status",
+    "[2].id",
+    "[2].status"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

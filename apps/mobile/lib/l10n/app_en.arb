@@ -1733,5 +1733,7 @@
       }
     }
   },
-  "apkErrRelay": "Could not reach the computer through the relay. Try again."
+  "apkErrRelay": "Could not reach the computer through the relay. Try again.",
+  "chatManageMachines": "Manage computers",
+  "chatReplyOpen": "Reply"
 }

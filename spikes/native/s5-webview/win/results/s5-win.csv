@@ -1,0 +1,97 @@
+scenario,metric,value,unit,note
+env,man hinh,"60 Hz, DPI cua so 96",,
+S5.1,bg WebView2 mac dinh (trang): lech rect max,0.000,px,"0.0% mau > 1 px, settled 0 px, 237 mau"
+S5.1,bg WebView2 mac dinh (trang): mau co pixel trang/den o mep webview,0.000,mau,"tren 237 mau, moi mau ~ 1 vong lap 2-20 ms"
+S5.1,bg WebView2 dat theo theme: lech rect max,0.000,px,"0.0% mau > 1 px, settled 0 px, 233 mau"
+S5.1,bg WebView2 dat theo theme: mau co pixel trang/den o mep webview,0.000,mau,"tren 233 mau, moi mau ~ 1 vong lap 2-20 ms"
+S5.1,10 s keo (khong lay mau): render frame,613.000,frame,"gap p50 16.3 ms, p95 18.8 ms, max 47.4 ms, > 25 ms: 8"
+S5.1,10 s keo: CPU host Orrery-giong,26.822,% 1 nhan,WebView2 55.4% (tong cac process msedgewebview2)
+S5.1,10 s keo: rAF trang max gap,17.000,ms,tu trang dyn.html moi 250 ms
+S5.1,"10 s keo: tai ca may (moi process, moi nhan)",71.248,%,ngu canh nhieu: agent khac dang build / chay nen
+S5.1,10 s keo khi webview an (chi GPUI + vong dieu khien),31.047,% 1 nhan,chenh lech so voi dong tren = chi phi host do co webview
+S5.2,A SetIsVisible (wry set_visible): show -> pixel dau co noi dung,20.522,ms p50,"p95 29.5, max 413.6, n=78"
+S5.2,A SetIsVisible (wry set_visible): show -> rAF dau cua trang,20.679,ms p50,"p95 31.0, max 34.1, n=100"
+S5.2,A SetIsVisible (wry set_visible): visibilitychange,100.000,hidden,"visible 100, trang thai giu true"
+S5.2,A SetIsVisible (wry set_visible): nhay trang/den,0.000,/100,
+S5.2,B dat bounds ngoai vung nhin: show -> pixel dau co noi dung,47.214,ms p50,"p95 51.8, max 52.7, n=9"
+S5.2,B dat bounds ngoai vung nhin: visibilitychange,0.000,hidden,"visible 0, trang thai giu true"
+S5.2,B dat bounds ngoai vung nhin: nhay trang/den,0.000,/100,
+S5.2,C ShowWindow tren HWND cha cua controller: show -> pixel dau co noi dung,16.078,ms p50,"p95 23.6, max 2085.8, n=96"
+S5.2,C ShowWindow tren HWND cha cua controller: visibilitychange,0.000,hidden,"visible 0, trang thai giu true"
+S5.2,C ShowWindow tren HWND cha cua controller: nhay trang/den,0.000,/100,
+S5.3,1920x1080 (webview 1560x1080): CapturePreview PNG,108.905,ms p50,"p95 125.3, max 125.8, n=10, 9 KB"
+S5.3,1920x1080 (webview 1560x1080): CapturePreview JPEG,100.433,ms p50,"p95 242.5, max 352.1, n=10, 13 KB"
+S5.3,1920x1080 (webview 1560x1080): PrintWindow(PW_RENDERFULLCONTENT) + cat vung webview,34.377,ms p50,"p95 43.9, max 48.9, pixel giua vung la webview true"
+S5.3,"3840x2160 (4K: webview vuot cua so, man hinh that 3440x1440): CapturePreview PNG",203.480,ms p50,"p95 221.2, max 224.6, n=10, 30 KB"
+S5.3,"3840x2160 (4K: webview vuot cua so, man hinh that 3440x1440): CapturePreview JPEG",155.694,ms p50,"p95 182.6, max 192.1, n=10, 51 KB"
+S5.3,"3840x2160 (4K: webview vuot cua so, man hinh that 3440x1440): PrintWindow tren HWND con cua controller",63.527,ms,"pixel (3800,2100) = (0, 0, 0), phan vuot cua so duoc ve false"
+S5.3,"doi chung: overlay GPUI chong len webview dang hien, pixel tam overlay",0.000,1 = webview che overlay,"pixel (24, 35, 43)"
+S5.3,(a1) CapturePreview PNG: chup xong,120.924,ms p50,max 125.8
+S5.3,"(a1) CapturePreview PNG: chup xong -> an webview (cho 2 frame GPUI ve anh, Debug)",34.104,ms p50,max 80.4
+S5.3,(a1) CapturePreview PNG: bat dau chup -> an webview,156.789,ms p50,"max 202.4, n=10"
+S5.3,(a1) CapturePreview PNG: thoi gian diem do chua thay anh sau khi an,1500.000,ms p50,"max 1500.0, co thung 10/10"
+S5.3,(a1) CapturePreview PNG: pixel tam overlay GPUI dung mau overlay khi webview an,0.000,/10,
+S5.3,"(a1) CapturePreview PNG: dong overlay, scroll + input + mau probe khoi phuc",0.000,1 = dung,
+S5.3,"(a2) PrintWindow cua so chinh + cat vung webview, BMP: chup xong",39.031,ms p50,max 56.8
+S5.3,"(a2) PrintWindow cua so chinh + cat vung webview, BMP: chup xong -> an webview (cho 2 frame GPUI ve anh, Debug)",28.846,ms p50,max 38.8
+S5.3,"(a2) PrintWindow cua so chinh + cat vung webview, BMP: bat dau chup -> an webview",69.488,ms p50,"max 81.3, n=10"
+S5.3,"(a2) PrintWindow cua so chinh + cat vung webview, BMP: thoi gian diem do chua thay anh sau khi an",1500.000,ms p50,"max 1500.0, co thung 8/10"
+S5.3,"(a2) PrintWindow cua so chinh + cat vung webview, BMP: pixel tam overlay GPUI dung mau overlay khi webview an",3.000,/10,
+S5.3,"(a2) PrintWindow cua so chinh + cat vung webview, BMP: dong overlay, scroll + input + mau probe khoi phuc",0.000,1 = dung,
+S5.5,trang dyn.html khi chua mo overlay,60.319,rAF/s,
+S5.5,"(c) popup HWND, mo lan dau (cold): Ctrl+K -> pixel palette",170.654,ms,"Ctrl+K -> handler 4.4 ms, handler -> pixel 166.3 ms"
+S5.5,(c) trang dyn.html khi popup dang mo,59.407,rAF/s,rAF gap max 16.9 ms trong cua so 250 ms
+S5.5,(c) popup nhan focus + go phim,1.000,1 = foreground la popup,go 'ab' -> popup nhan 'ab'
+S5.5,(c) dong popup: foreground tro lai cua so chinh,11.690,ms,Esc dong: true
+S5.5,(c) sau khi dong: go 'xy' ngay vao trang (khong focus lai),0.000,1 = trang nhan,"input = '', focus HWND 122163532 cua so chinh 122163532"
+S5.5,(c) popup tao moi moi lan (10 lan): Ctrl+K -> pixel palette,130.430,ms p50,"p95 151.8, max 157.0, n=10"
+S5.5,"(c) popup tao san, an bang ShowWindow: Ctrl+K -> pixel palette",50.208,ms p50,"p95 60.5, max 64.8, n=10, nhay false"
+S5.5,(a) CapturePreview PNG: Ctrl+K -> pixel palette,195.975,ms p50,"max 214.3, n=5; gom chup + ve anh + an webview, trang dung hinh tu luc chup"
+S5.5,(a) PrintWindow + BMP: Ctrl+K -> pixel palette,120.688,ms p50,"max 136.8, n=4; gom chup + ve anh + an webview, trang dung hinh tu luc chup"
+S5.6,50 lan chuyen click qua lai (khong gi them): go sai cho,23.000,/50,"mat ky tu native 0/25, mat ky tu web 0/25"
+S5.6,50 lan chuyen click qua lai (co focus_parent khi click pane native): go sai cho,0.000,/50,"mat ky tu native 0/25, mat ky tu web 0/25"
+S5.6,Tab tu o native vao trang (native goi wv.focus()),0.000,1 = dung,"native thay Tab false (cac phim native nhan: [""key:t"", ""key:t""]), trang nhan """"; focus HWND truoc 122163532 sau 122163532, cua so chinh 122163532"
+S5.6,Tab ra khoi trang (MoveFocusRequested),0.000,1 = dung,khong co su kien MoveFocusRequested trong 500 ms; focus HWND sau Tab 57357702
+S5.6,IME Telex,cho QA tay,,xem huong dan trong REPORT (s5win --manual ime)
+S5.7,"App (dyn.html), focus trong trang: ctrl+k",3.000,/3 action native chay,"trang nhan keydown phim tat (khong tinh phim Control): 0, dpr sau phim 1"
+S5.7,"App (dyn.html), focus trong trang: ctrl+tab",3.000,/3 action native chay,"trang nhan keydown phim tat (khong tinh phim Control): 0, dpr sau phim 1"
+S5.7,"App (dyn.html), focus trong trang: ctrl+=",3.000,/3 action native chay,"trang nhan keydown phim tat (khong tinh phim Control): 0, dpr sau phim 1"
+S5.7,"Guest (guest.html), focus trong trang: ctrl+k",3.000,/3 action native chay,"trang nhan keydown phim tat (khong tinh phim Control): 0, dpr sau phim 1"
+S5.7,"Guest (guest.html), focus trong trang: ctrl+tab",3.000,/3 action native chay,"trang nhan keydown phim tat (khong tinh phim Control): 0, dpr sau phim 1"
+S5.7,"Guest (guest.html), focus trong trang: ctrl+=",3.000,/3 action native chay,"trang nhan keydown phim tat (khong tinh phim Control): 0, dpr sau phim 1"
+S5.7,focus trong o native: ctrl+k,1.000,1 = action native chay,
+S5.7,focus trong o native: ctrl+tab,1.000,1 = action native chay,
+S5.7,focus trong o native: ctrl+=,1.000,1 = action native chay,
+S5.8,10 000 invoke noi tiep (JS -> ipc -> native -> evaluate_script -> JS),0.200,ms p50,"p95 0.300, p99 0.700, max 2.800, n=10000, tong 1.8 s"
+S5.8,2000 ev/s gom 60/s 10 s,0.000,event mat,"sai thu tu 0, CPU host 3.4% + WebView2 15.3% (1 nhan)"
+S5.8,2000 ev/s moi event 1 evaluate_script 10 s,0.000,event mat,"sai thu tu 0, CPU host 12.2% + WebView2 49.4% (1 nhan)"
+S5.8,200 ev/s gom 60/s 10 s,0.000,event mat,"sai thu tu 0, CPU host 2.8% + WebView2 20.5% (1 nhan)"
+S5.8,200 ev/s moi event 1 evaluate_script 10 s,0.000,event mat,"sai thu tu 0, CPU host 4.8% + WebView2 23.0% (1 nhan)"
+S5.9,DPI cua so chinh luc do,96.000,dpi,"scale 1.00, dpr trang 1, man hinh 60 Hz"
+S5.11,process renderer cua app tim thay,1.000,process,[55952]
+S5.11,kill renderer -> su kien ProcessFailed toi native,39.298,ms,"kind 1 (1 = RENDER_PROCESS_EXITED, 2 = UNRESPONSIVE)"
+S5.11,su kien -> lop loi native hien (pixel),-1.000,ms,
+S5.11,reload() -> trang san sang (ipc ready),110.668,ms,reload Ok(())
+S5.11,sau reload: trang chay lai (rAF tang),1.000,1 = chay,"27 -> 58, app khong crash"
+S5.12,ban sao profile shell-webview (chi Local Storage + Local State),6.000,file,"C:\Users\dauph\AppData\Local\ccm\shell-webview\EBWebView, chup nhat quan sau 1 lan"
+S5.12,origin trong localStorage cua ban sao,5.000,origin,"[""http://127.0.0.1:4317"", ""http://127.0.0.1:58749"", ""http://127.0.0.1:61360"", ""https://game.jinvu.vn"", ""https://jinvu.vn""]"
+S5.12,khoa ccm.* thay trong byte LevelDB cua ban sao,13.000,khoa,"[""ccm.next"", ""ccm.nextTheme"", ""ccm.review.seen.v1"", ""ccm.settings.page"", ""ccm.workspace.last"", ""ccm.workspace.loginHintOff"", ""ccm.workspace.projectMru"", ""ccm.workspace.railOrder"", ""ccm.workspace.recent"", ""ccm.workspace.restoreMode"", ""ccm.workspace.sideCollapsed"", ""ccm.workspace.sidebar"", ""ccm.ws.stageCount""], co ccm.theme: false"
+S5.12,chan request (WebResourceRequested) de khong cham mang that,1.000,1 = ok,Ok(())
+S5.12,doc localStorage cua origin http://127.0.0.1:4317 (cong 4317),1.000,1 = trang tai,"Some(Object {""o"": String(""http://127.0.0.1:4317""), ""theme"": Null, ""n"": Number(0), ""k"": Array []})"
+S5.12,doc localStorage cua origin http://127.0.0.1:58749 (cong 58749),1.000,1 = trang tai,"Some(Object {""o"": String(""http://127.0.0.1:58749""), ""theme"": Null, ""n"": Number(0), ""k"": Array []})"
+S5.12,doc localStorage cua origin http://127.0.0.1:61360 (cong 61360),1.000,1 = trang tai,"Some(Object {""o"": String(""http://127.0.0.1:61360""), ""theme"": Null, ""n"": Number(0), ""k"": Array []})"
+S5.13,6 diem o khe native: chuot toi native (khong lot xuong webview),6.000,/6,pixel khe dung mau native 5/6
+S5.13,4 diem trong 3 vung web: chuot toi webview,4.000,/4,
+S5.13,doi vung (SetBounds + SetWindowRgn) 100 lan,1.360,ms p50,"p99 4.46, max 15.77; 1 frame = 16.7 ms (60 Hz)"
+S5.13,100 lan doi tab/vung: khe native va vung web nhat quan (pixel),100.000,/100,
+S5.14,co __ccmShell.native.badge = true: nguon badge cua trang,0.000,nguon,native flag trang thay true
+S5.14,co __ccmShell.native.badge = false: nguon badge cua trang,1.000,nguon,native flag trang thay false
+S5.10,0 webview: host private,305.031,MB,"WebView2 -0 MB, 0 process"
+S5.10,1 webview App: tong tang,167.945,MB,"host +0, WebView2 168 MB, 6 process, trang dyn.html"
+S5.10,App + 1 Guest: tong tang,199.332,MB,"WebView2 199 MB, 7 process"
+S5.10,App + 3 Guest: tong tang,246.586,MB,"WebView2 246 MB, 9 process"
+S5.10,an tat ca 60 s: tong tang,222.273,MB,host 306 + WebView2 222 MB
+S5.10,an: CPU host + WebView2,1.728,% 1 nhan,
+S5.10,an + MemoryUsageLevel::Low 20 s: tong tang,222.082,MB,host 306 + WebView2 221 MB
+S5.10,sau destroy: tra lai,99.907,% cua phan da tang,"host 305 + WebView2 -0 MB, 0 process con lai"
+env,input bi tu choi (foreground khong phai cua so spike),0,,

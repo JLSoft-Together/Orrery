@@ -128,7 +128,7 @@ onBeforeUnmount(() => window.clearInterval(poll))
               <component :is="ICON[r.level]" :size="18" class="mt-0.5 shrink-0" :class="TONE[r.level]" aria-hidden="true" />
               <div class="min-w-0 flex-1">
                 <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                  <span class="font-medium text-ink">{{ t(`diag.row.${r.key}`) }}</span>
+                  <span class="font-medium text-ink">{{ r.label }}</span>
                   <span class="sr-only">{{ t(`diag.level.${r.level}`) }}</span>
                   <span class="min-w-0 break-all text-ink-muted tabular">{{ r.value }}</span>
                 </p>

@@ -17,6 +17,7 @@
 | `apps/web/src/app/stores/connection.ts::useConnectionStore` | WebSocket client: snapshot, event, resync, reconnect, đánh dấu stale |
 | `apps/web/src/core/stores/connectionEvents.ts` | registry handler event cho feature |
 | `apps/web/src/core/lib/desktop.ts` | client IPC `window.ccmDesktop` (kênh `ccm:*`) |
+| `apps/web/src/core/lib/version.ts::compareVersions`, `isOlderVersion` | so version CLI; dùng ở chip CLI (`features/next/lib/cliVersion.ts`) và cảnh báo thẻ session (`features/monitor/components/SessionCardHeader.vue::versionWarning`) |
 | `apps/web/src/core/lib/patch.ts` | áp ops của snapshot / patch |
 | `apps/web/src/core/stores/settings.ts::useSettingsStore` | setting lưu `ccm.*` (localStorage) |
 | `apps/web/src/core/stores/ui.ts` | trạng thái UI chung (tab, dialog) |

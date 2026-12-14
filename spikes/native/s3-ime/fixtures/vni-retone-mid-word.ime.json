@@ -1,0 +1,121 @@
+{
+  "expect" : {
+    "terminal" : "toạn viễt ",
+    "text" : "toạn viễt "
+  },
+  "keys" : [
+    "t",
+    "o",
+    "a",
+    "n",
+    "1",
+    "3",
+    "5",
+    "<SP>",
+    "v",
+    "i",
+    "e",
+    "6",
+    "t",
+    "5",
+    "1",
+    "4",
+    "<SP>"
+  ],
+  "mode" : "vni",
+  "name" : "vni-retone-mid-word",
+  "note" : "doi dau giua tu: toan1 -> 3 -> 5",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "t"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "to"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "toa"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "toan"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "toán"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "toản"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "toạn"
+    },
+    {
+      "op" : "insert",
+      "text" : "toạn"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "v"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "vi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "vie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "việt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viết"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viễt"
+    },
+    {
+      "op" : "insert",
+      "text" : "viễt"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

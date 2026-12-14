@@ -1,0 +1,13 @@
+{
+  "args": [
+    "abc",
+    {
+      "kind": "sdcard"
+    },
+    "/sdcard"
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

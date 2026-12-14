@@ -1,0 +1,25 @@
+{
+  "args": [],
+  "output": {
+    "current": "1.0.0",
+    "kind": "mac",
+    "canDownload": true,
+    "phase": "available",
+    "release": {
+      "version": "2.5.0",
+      "name": "Rel",
+      "date": "2026-01-02T03:04:05Z",
+      "notes": "notes",
+      "url": "http://127.0.0.1:58272/page",
+      "asset": {
+        "name": "Orrery-2.5.0-arm64.dmg",
+        "size": 17.0
+      }
+    },
+    "checkedAt": 0,
+    "progress": null,
+    "error": null,
+    "autoCheck": false,
+    "skipped": null
+  }
+}

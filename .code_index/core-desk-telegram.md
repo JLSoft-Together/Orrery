@@ -40,7 +40,7 @@ Phía vỏ: `apps/shell/src/episodes.rs` (episode Telegram / phone), `host_teleg
 - G26 cách S: chỉ sửa mô tả `mcp/tools.json` `telegram_send` (ví dụ cổng duyệt OK / Sửa / Dừng) + câu trả về của tool (`mcp/t_telegram.rs`). Orrery không tự gắn nút.
 - Web: `features/telegram/components/TelegramBrief.vue` trong tab Report, i18n `tgBrief.*` ở `telegram-v120.ts`, kiểu `TelegramBrief` / `parseTelegramBrief` ở `packages/shared/src/telegram.ts`.
 
-## Mẫu trả lời + đã gặp (2026-12-15, đợt 2 G25 / G27, ngoại lệ 14)
+## Mẫu trả lời + đã gặp (2026-12-15, đợt 2 G25 / G27, ngoại lệ 15)
 
 - G25: setting `templates` (max 8, nhãn max 24, nội dung max 200, id 1-8 chữ số / chữ) trong `telegram.json`, thuần ở `templates.rs` (`read_templates` lỏng, `sanitize_templates` chặt, `offers`, `still_waiting`, `rows`). Web: `TelegramTemplates.vue` ở tab Receive, logic `features/telegram/lib/templates.ts`, kiểu `packages/shared/src/telegramTemplates.ts`.
 - Tin `question` không phải menu (không `ask.options`) hoặc `waiting`, có `since`: `episodes.rs::episode_keys` gọi `template_run.rs::template_rows` thêm nút `tp:<key 12>` (2 nút / hàng, group `tp:<terminal>:<since>`). Permission không có nút.

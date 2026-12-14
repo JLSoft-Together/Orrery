@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "branch": "feature",
+      "mode": "ff",
+      "keep": true
+    }
+  ],
+  "output": {
+    "ok": true,
+    "mode": "ff",
+    "hash": "<hex>"
+  }
+}

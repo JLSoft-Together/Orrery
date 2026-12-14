@@ -1,0 +1,19 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "exists": false,
+    "path": "<B>/main/.orrery/worktree.json",
+    "copy": null,
+    "setup": [],
+    "cleanup": [],
+    "errors": [],
+    "setupApproved": true,
+    "cleanupApproved": true,
+    "suggest": []
+  }
+}

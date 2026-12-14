@@ -1,0 +1,554 @@
+Reading prompt from stdin...
+OpenAI Codex v0.169.0
+--------
+workdir: F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2513f-0c06-7370-a111-920280cbe684
+--------
+user
+Desktop app UI mockup, landscape 16:10, 1440x900, for "Orrery", a desktop app that monitors AI coding agent sessions in terminal panes. Match EXACTLY the art style of the attached reference screenshots: light "mist" developer tool, very soft pastel mint-to-peach background wash behind floating white rounded panels (14px radius), hairline light-gray borders, very soft shadows, deep teal accent #2B7A99, small clean sans-serif text, thin line icons, calm and dense, dark navy terminal panes, no gradients inside panels, amber only for waiting states. No real brand logos, English UI text only. Concept "Keyboard first": almost no chrome, no left sidebar; two dark terminal panes side by side fill the window. Centered over them is a pane switcher overlay (like a window switcher, opened with Ctrl+Tab): a white rounded panel showing a row of 5 small thumbnails of terminal panes, each thumbnail labelled with a number key "1".."5", project name and a status word ("Waiting" in amber with icon, "Working", "Done" green). Above the thumbnails a single command field with typed text "new claude in poker" and a suggestion row "Open Claude in poker-trainer  Enter". At the very bottom of the window a thin hint bar shows key hints: "Ctrl+Tab switch", "Ctrl+Alt+W next waiting", "Ctrl+D diff", "Ctrl+\ split".
+
+Save the final PNG to this exact path: F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/ws_d.png
+
+warning: Codex is ignoring 2 unrecognized configuration settings. Check for typos or deprecated settings.
+  user (C:\Users\dauph\.codex\config.toml): `features.rmcp_client` is ignored.
+  user (C:\Users\dauph\.codex\config.toml): `features.suppress_unstable_features_warning` is ignored.
+warning: Codex is ignoring 2 unrecognized configuration settings. Check for typos or deprecated settings.
+  user (C:\Users\dauph\.codex\config.toml): `features.rmcp_client` is ignored.
+  user (C:\Users\dauph\.codex\config.toml): `features.suppress_unstable_features_warning` is ignored.
+2026-12-07T16:03:39.986549Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8080/mcp)")))
+2026-12-07T16:03:42.286706Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8080/mcp)")))
+codex
+Con đang đọc skill `jin` và `imagegen` theo workflow của chủ nhân, sau đó sẽ tạo mockup PNG đúng đường dẫn đã chỉ định.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content 'C:/Users/dauph/.agents/skills/jin/SKILL.md'; Get-Content 'C:/Users/dauph/.codex/skills/.system/imagegen/SKILL.md'" in F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+ succeeded in 134ms:
+---
+name: jin
+description: Bá»™ Ä‘iá»u phá»‘i quy trÃ¬nh lÃ m viá»‡c cá»§a chá»§ nhÃ¢n (Jin VÅ©) â€” Ä‘á»c TRÆ¯á»šC má»i task code / thiáº¿t káº¿ / fix bug / lÃ m game / lÃ m web / clone app / viáº¿t tÃ i liá»‡u trÃªn báº¥t ká»³ project nÃ o. Nháº­n loáº¡i project (Flutter, Android, web, Python, Unityâ€¦) + loáº¡i task, rá»“i chá»‰ ra chuá»—i skill pháº£i gá»i theo thá»© tá»±, model cho subagent, khi nÃ o grill trÆ°á»›c, khi nÃ o hand-off, vÃ  cÃ¡c rule khÃ´ng Ä‘Æ°á»£c vi pháº¡m (git, build, comment, ads). Trigger khi chá»§ nhÃ¢n gÃµ "/jin" hoáº·c giao báº¥t ká»³ viá»‡c gÃ¬: "lÃ m", "thÃªm", "sá»­a", "fix", "lá»—i", "crash", "mÃ n má»›i", "gáº¯n ads", "lÃ m game", "lÃ m web", "clone app", "refactor", "review", "lÃ m tiáº¿p", "Ä‘á»c handoff". KhÃ´ng cáº§n gá»i tÃªn skill â€” chá»§ Ä‘á»™ng Ã¡p dá»¥ng.
+---
+
+# jin â€” Ä‘iá»u phá»‘i quy trÃ¬nh
+
+Äá»c file nÃ y xong má»›i chá»n skill khÃ¡c. Rule cÃ¡ nhÃ¢n (xÆ°ng hÃ´, git, build, comment, Figma) náº±m
+trong `~/.claude/CLAUDE.md` (Codex: `~/.codex/AGENTS.md`) vÃ  luÃ´n tháº¯ng.
+
+Äang cháº¡y trong **Codex**: bá» qua pháº§n Agent tool / model / hook / plugin cá»§a Claude Code (Â§4),
+tá»± lÃ m tuáº§n tá»±; skill nÃ o gá»i MCP khÃ´ng cÃ³ thÃ¬ lÃ m pháº§n cÃ²n láº¡i vÃ  bÃ¡o chá»§ nhÃ¢n.
+
+## 1. Nháº­n diá»‡n project
+
+| Dáº¥u hiá»‡u | Loáº¡i |
+|---|---|
+| `pubspec.yaml` | Flutter |
+| `settings.gradle(.kts)` | Android |
+| `package.json` / `index.html` khÃ´ng framework | Web |
+| `ProjectSettings/` + `Assets/` | Unity |
+| `pyproject.toml` / `requirements.txt` | Python |
+| `project.yml` (XcodeGen) / `*.xcodeproj` | iOS (SwiftUI) |
+| `Cargo.toml` (ká»ƒ cáº£ khi cÃ³ thÃªm `package.json`, vd Tauri) | Rust |
+
+Project chÆ°a cÃ³ `.planning/` láº«n `.code_index/` â†’ gá»£i Ã½ chá»§ nhÃ¢n `/jin-init` (1 dÃ²ng, khÃ´ng tá»±
+cháº¡y) rá»“i váº«n lÃ m task bÃ¬nh thÆ°á»ng.
+
+CÃ³ `.jin/config.json` â†’ Ä‘á»c trÆ°á»›c khi lÃ m (format ads, capping, timeout, key remote config, mÃ n khÃ´ng
+show ad, IAP, rule riÃªng). GiÃ¡ trá»‹ trong Ä‘Ã³ tháº¯ng giÃ¡ trá»‹ máº·c Ä‘á»‹nh cá»§a skill; Ä‘á»«ng há»i láº¡i chá»§ nhÃ¢n
+Ä‘iá»u Ä‘Ã£ ghi. Chá»§ nhÃ¢n chá»‘t thÃªm Ä‘iá»u gÃ¬ vá» ads/IAP/rule cá»§a project â†’ cáº­p nháº­t file nÃ y.
+
+CÃ³ `scripts/jin-scripts.json` â†’ Ä‘á»c trÆ°á»›c; viá»‡c náº±m trong `covers` cá»§a script nÃ o thÃ¬ cháº¡y script Ä‘Ã³
+(1 lá»‡nh, tÃ³m táº¯t â‰¤ 20 dÃ²ng, log á»Ÿ `.jin/logs/`) thay vÃ¬ cháº¡y tá»«ng lá»‡nh rá»i. Chá»‰ má»Ÿ log khi FAIL.
+
+Project Android Jetpack Compose (module cÃ³ `kotlin.compose`), chá»‰ loáº¡i nÃ y, khÃ´ng gáº¯n cho Flutter / web / Unity:
+- ChÆ°a cÃ³ `.claude/skills/navigation-3` â†’ `node ~/.claude/jin/scripts/link-android-skills.mjs <project>` (gáº¯n 6 skill
+  Google tá»« `claude/skills-android/`: Glance widget x2, Navigation 3, AGP 9, ANR, intent security; tá»± loáº¡i project khÃ´ng Compose).
+- CÃ³ plugin `com.github.skydoves.compose.hotswan.compiler` â†’ sá»­a UI xong dÃ¹ng HotSwan (MCP `hotswan` scope local, hoáº·c
+  `java -jar ~/.hotswan/cli/<ver>/hotswan-cli.jar reload|screenshot|ui tree`) Ä‘á»ƒ kiá»ƒm trÃªn mÃ¡y thay vÃ¬ build + cÃ i láº¡i.
+  Äá»•i resource, superclass / interface váº«n pháº£i cÃ i láº¡i. Gáº¯n HotSwan cho project má»›i chá»‰ khi chá»§ nhÃ¢n báº£o.
+
+CÃ³ `.planning/HANDOFF*.md` hoáº·c `.planning/PROGRESS*.md` má»›i â†’ Ä‘á»c trÆ°á»›c (skill `hand-off`
+cháº¿ Ä‘á»™ resume), lÃ m tiáº¿p Ä‘Ãºng bÆ°á»›c ghi trong Ä‘Ã³. CÃ³ `.planning/pipeline.json` cÃ²n dá»Ÿ â†’ hook
+`resume-pipeline` Ä‘Ã£ bÃ¡o pha káº¿: lÃ m tiáº¿p theo `node ~/.claude/jin/scripts/pipeline.mjs prompt`.
+
+Viá»‡c dÃ i nhiá»u pha (clone, migrate, chuá»—i mÃ n) â†’ ghi pha báº±ng `pipeline.mjs` (init/start/done) Ä‘á»ƒ session
+sau, job ná»n hoáº·c Codex (khi Claude háº¿t quota) lÃ m tiáº¿p Ä‘Æ°á»£c mÃ  khÃ´ng há»i láº¡i.
+
+## 2. Task mÆ¡ há»“ â†’ grill trÆ°á»›c
+
+MÆ¡ há»“ khi **má»™t** Ä‘iá»u sau Ä‘Ãºng: thiáº¿u pháº¡m vi / tiÃªu chÃ­ xong / hÃ nh vi UI-flow; cÃ³ â‰¥ 2 cÃ¡ch
+hiá»ƒu dáº«n tá»›i code khÃ¡c nhau; yÃªu cáº§u lá»›n kiá»ƒu "lÃ m háº¿t", "thÃªm tÃ­nh nÄƒng X" chÆ°a rÃµ chi tiáº¿t.
+â†’ gá»i `grilling`, há»i theo vÃ²ng tá»›i khi chá»‘t, lÆ°u `.planning/PLAN-*.md`, chá»§ nhÃ¢n xÃ¡c nháº­n má»›i
+code. Bá» qua khi task rÃµ / nhá» hoáº·c chá»§ nhÃ¢n nÃ³i "lÃ m luÃ´n", "khá»i há»i". Dá»¯ kiá»‡n tra Ä‘Æ°á»£c trong
+code thÃ¬ tá»± tra, khÃ´ng há»i.
+
+## 3. Chuá»—i skill theo task
+
+Hook `jin-route` Ä‘Ã£ chÃ¨n chuá»—i skill gá»£i Ã½ vÃ o má»—i prompt (dÃ²ng `jin-route (...)`) theo báº£ng dÆ°á»›i. LÃ m theo
+chuá»—i Ä‘Ã³; báº£ng dÆ°á»›i lÃ  nguá»“n gá»‘c khi gá»£i Ã½ thiáº¿u hoáº·c lá»‡ch. Sá»­a báº£ng nÃ y thÃ¬ sá»­a `RULES` trong
+`claude/hooks/jin-route.js` + thÃªm case vÃ o `scripts/eval/routing.jsonl`.
+
+| Task | Flutter | Android | KhÃ¡c |
+|---|---|---|---|
+| Má»i task code | `flutter-code-indexer` (Ä‘á»c trÆ°á»›c, update sau) â†’ `flutter-tips-tricks` | `android-code-indexer` (Ä‘á»c trÆ°á»›c, update sau) | iOS: `ios-swiftui-conventions` TRÆ¯á»šC khi code + `.code_index/` cá»§a project; tÃ­nh nÄƒng phá»• biáº¿n `lib.mjs find <tá»«> --platform ios`; bug â†’ `bug-feedback-memory` |
+| MÃ n má»›i, inset, nav, text UI / Ä‘a ngá»¯ | `flutter-tips-tricks` | `android-compose-conventions` | â€” |
+| Code Rust (crate, cargo, tokio, Tauri command, FFI / uniffi, axum, MCP rmcp, gá»i binary ngoÃ i, test tokio flaky) | `rust-conventions` | nhÆ° trÃ¡i | `rust-conventions` TRÆ¯á»šC khi code; helper `lib.mjs find <tá»«> --platform rust`; bug â†’ thÃªm `bug-feedback-memory` |
+| Ads, UMP, IAP, premium, paywall, nháº¡c quanh ad (ká»ƒ cáº£ task nhá») | `flutter-monetization` TRÆ¯á»šC khi code | `android-ads-hardening` TRÆ¯á»šC khi code | â€” |
+| Splash cÃ³ ads, UMP / consent, ATT, init SDK ads, AOA cold start (Flutter, Android, iOS) | `ads-splash-flow` + `flutter-monetization` | `ads-splash-flow` + `android-ads-hardening` | `ads-splash-flow` (iOS) |
+| Báº£n dev xem log ads, soÃ¡t ká»‹ch báº£n ads trÃªn mÃ¡y | `ads-log-debug-ui` (module `flutter/ads-flow-log`) | `ads-log-debug-ui` (lÃ m theo khuÃ´n, chÆ°a cÃ³ module) | â€” |
+| Fix bug / crash / build fail / stacktrace | `flutter-bug-pool` | `android-bug-pool` | `bug-feedback-memory` (cÃ¹ng `bug_pool/` + `signatures.tsv`) |
+| LÃ m game / mÃ n game / UI-feedback game | `frontend-design` â†’ `ui-ux-pro-max` â†’ `game-feel` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| NhÃ¢n váº­t 2D tá»« Mixamo/3D, sprite 8 hÆ°á»›ng, survival io / horde | `game-feel` (`references/character_motion.md`) + module `flutter/game-character-2d`, `tools/character-bake-pipeline` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Level design (wave, Ä‘á»™ khÃ³, nhá»‹p, mÃ n dáº¡y cÆ¡ cháº¿) | `game-feel` (`references/level_design.md`, `scripts/wave_curve.py`) â†’ `.planning/LEVEL_DESIGN.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Art bible (chá»‘t style, palette, thang size, soÃ¡t asset) | `game-feel` (`references/art_bible.md`, `scripts/art_check.py`) â†’ `.planning/ART_BIBLE.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| CÃ¢n báº±ng chá»‰ sá»‘, tinh chá»‰nh Ä‘á»™ khÃ³, kinh táº¿ game | `game-feel` (`references/balance.md`, `scripts/stat_curve.py`) â†’ `.planning/BALANCE.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Game: FPS, dung lÆ°á»£ng, RAM áº£nh, tÆ°Æ¡ng thÃ­ch mÃ¡y | `game-feel` (`references/device_compat.md`, `scripts/asset_budget.py`, module `flutter/perf-fps`) â†’ `.planning/PERF_BUDGET.md` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| GDD / thiáº¿t káº¿ game | `gdd-game` | `gdd-game` | `gdd-game` |
+| Web 1 file / bÃ¡o cÃ¡o HTML | â€” | â€” | `web-design` (máº·c Ä‘á»‹nh); `web-frontend-defaults` khi web app nhiá»u trang cÃ³ framework |
+| Trang Ä‘á» xuáº¥t update app (HTML + Codex gen áº£nh demo + popup Chi tiáº¿t + Chá»‘t xuáº¥t .md) | `app-update-proposal` (chá»“ng lÃªn `web-design`, theme theo tá»«ng app) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Figma â†’ code | `figma:figma-design-to-code`; táº£i nhiá»u asset â†’ `figma-assets.mjs export` (REST; token lÆ°u 1 láº§n / mÃ¡y báº±ng `/jin-figma`) / `fetch` (URL tá»« `download_assets`) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| App Flutter má»›i (chÆ°a cÃ³ project) | `/jin-new-app` â†’ `/jin-init` | â€” | â€” |
+| Clone tá»« app máº«u (gá»­i APK / link CH Play / video) | cháº¡y quy trÃ¬nh `/jin-clone` má»™t máº¡ch tá»›i MVP: `clone-app-re` + tool `gdd-game` + `manager-work-agent` + `/jin-new-app` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| MÃ´ táº£ app / landing / marketing | `project-describer` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Build APK/AAB/IPA script | `app-build-scripts` | nhÆ° trÃ¡i | â€” |
+| LÃªn store / release / TestFlight / internal testing | `release-check` (trÆ°á»›c khi build) â†’ `/jin-release` (bump, release notes, build, gá»­i file) | nhÆ° trÃ¡i | â€” |
+| QA trÃªn mÃ¡y / so áº£nh vá»›i app gá»‘c / soÃ¡t ads báº±ng log | `jin-qa` (`qa-do.mjs`, `qa-log.mjs`, `ui-compare.py`, `ads-audit.mjs`) | nhÆ° trÃ¡i | â€” |
+| Äiá»ƒm láº¡i má»i project | `/jin-digest` (chá»‰ khi chá»§ nhÃ¢n gá»i) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Há»“ sÆ¡ store (listing, áº£nh store, Data safety, App Privacy, privacy policy) | `/jin-store` | nhÆ° trÃ¡i | â€” |
+| TÃ­nh nÄƒng phá»• biáº¿n (ads, consent, IAP, remote config, logger, UI kit, tool Pythonâ€¦) / code generic vá»«a viáº¿t xong | `/jin-lib`: `lib.mjs find <tá»«> --platform <p>` TRÆ¯á»šC khi code (gáº·p exception: `find --error "<dÃ²ng lá»—i>"`; biáº¿t tÃªn hÃ m/class: `sym <TÃªn>`); hook `lib-suggest` tá»± nháº¯c tá»‘i Ä‘a 3 module â†’ pháº£i `show <id>` trÆ°á»›c khi viáº¿t; `find` khá»›p â†’ `add`; xong thÃ¬ Ä‘á» xuáº¥t `lib.mjs save` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Agent cháº¡y láº·p nhiá»u lá»‡nh / tá»‘n token / gom thÃ nh script / bÃ¡o cÃ¡o jin-learn | `jin-learn` (`scan.mjs` â†’ báº£ng Ä‘á» xuáº¥t â†’ chá»§ nhÃ¢n duyá»‡t â†’ script + `jin-scripts.json`) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| RE APK (tá»•ng quan, tÃ¬m class, nÆ¡i gá»i) | `node ~/.claude/jin/scripts/rea/apk-overview.mjs <apk>` Â· `apk-find.mjs <apk> <tÃªn1> [tÃªn2 â€¦] [--refs]` (nhiá»u tÃªn 1 lá»‡nh) Â· `apk-dump.mjs <apk>` (jadx 1 láº§n, cache `~/.jin/rea-cache`, rá»“i `rg` trÃªn `<dir>/sources`) TRÆ¯á»šC khi gá»i tá»«ng tool REA MCP | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Re-check project, soÃ¡t nguy cÆ¡ crash / bug theo library | `jin-recheck` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Há»c bug cá»§a project thÃ nh rule / library | `jin-bug-learn` (`bug-learn.mjs` â†’ haiku rÃºt pattern â†’ chá»§ nhÃ¢n duyá»‡t â†’ rule / module / skill) | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+| Viá»‡c lá»›n, nhiá»u gÃ³i (xem tiÃªu chÃ­ dÆ°á»›i) | `manager-work-agent` | nhÆ° trÃ¡i | nhÆ° trÃ¡i |
+
+**Khi nÃ o tá»± báº­t `manager-work-agent`** (khÃ´ng cáº§n chá»§ nhÃ¢n gÃµ) â€” chá»‰ cáº§n **má»™t** Ä‘iá»u Ä‘Ãºng:
+- plan cÃ³ â‰¥ 3 bÆ°á»›c lÃ m Ä‘á»™c láº­p Ä‘Æ°á»£c (giao song song hoáº·c ná»‘i tiáº¿p cho subagent);
+- cháº¡m â‰¥ 2 module / feature, hoáº·c Æ°á»›c tÃ­nh sá»­a > ~15 file;
+- chá»§ nhÃ¢n nÃ³i "lÃ m háº¿t", "lÃ m cáº£", "cháº¡y liÃªn tá»¥c", "Ä‘á»ƒ con cháº¡y", "chia viá»‡c";
+- clone app / port cáº£ mÃ n tá»« app máº«u.
+
+NgÆ°á»£c láº¡i (fix 1 bug, thÃªm 1 mÃ n nhá», sá»­a vÃ i file) â†’ tá»± lÃ m, khÃ´ng má»Ÿ subagent cho tá»‘n token.
+Báº­t thÃ¬ bÃ¡o 1 dÃ²ng "Cháº¿ Ä‘á»™ manager: N gÃ³i" rá»“i láº­p Báº£ng WP. Ã‰p tay: `/jin ! <viá»‡c>` luÃ´n báº­t,
+`/jin - <viá»‡c>` khÃ´ng báº­t.
+
+**Thá»© tá»± task code (khÃ´ng lan man, khÃ´ng sá»­a nháº§m):** `index-check` â†’ `lookup.md` (task â†’
+`path::Symbol`) â†’ verify-before-edit (`git grep` symbol) â†’ reuse-before-write (lookup + `core/` +
+`lib.mjs find`) â†’ code â†’ script check (bÆ°á»›c `arch`: táº§ng, file > 400 dÃ²ng) â†’ update slice + dÃ²ng lookup.
+Lookup Ä‘Ã£ cÃ³ entry thÃ¬ khÃ´ng grep mÃ² cáº£ repo. Chi tiáº¿t: Â§0 + Â§7 cá»§a skill indexer, má»¥c "Cáº¥u trÃºc code"
+trong CLAUDE.md.
+
+**Thá»© tá»± fix bug:** index-check + lookup â†’ bug-pool ASSESS â†’ SEARCH (`rg -i` trong `bug_pool/signatures.tsv`
+trÆ°á»›c má»i INDEX; khÃ´ng tháº¥y â†’ `/jin-bugs <lá»—i>` tra bug_pool cá»§a má»i project khÃ¡c) â†’ (skill chuyÃªn máº£ng, vd ads) â†’ FIX â†’ indexer update â†’ MAP + 1 dÃ²ng
+signatures.tsv (chá»‰ sau khi chá»§ nhÃ¢n confirm OK).
+
+**Ads má»i platform:** await-then-act (ad Ä‘Ã³ng/skip rá»“i má»›i lÃ m action); khÃ´ng show ad á»Ÿ system
+back / gesture back, khÃ´ng show á»Ÿ má»i Ä‘Æ°á»ng vÃ o mÃ n Premium. Ad full-screen (`Inter`, `AOA`,
+`Native Full`, `Reward`) Ä‘ang show thÃ¬ **pause má»i audio cá»§a app** (nháº¡c ná»n + SFX), ad Ä‘Ã³ng / show fail
+má»›i phÃ¡t láº¡i; format full-screen má»›i cÅ©ng pháº£i Ä‘i qua audio gate (Android `AdAudioGate`, Flutter `AdAudioDuck`).
+
+**Review sau khi code:** Flutter â†’ agent `flutter-reviewer`; TS/JS â†’ `typescript-reviewer`;
+Python â†’ `python-reviewer`; Kotlin â†’ `/code-review`; Rust â†’ `/code-review` + má»¥c Review
+cá»§a `rust-conventions`.
+
+## 4. Subagent â€” luÃ´n set `model`
+
+| Loáº¡i viá»‡c | `model` |
+|---|---|
+| Äá»c/quÃ©t nhiá»u file, tÃ¬m chá»— dÃ¹ng, tÃ³m táº¯t, sá»­a cÆ¡ há»c (rename, Ä‘á»•i string, xoÃ¡ comment) | `haiku` |
+| Viáº¿t/sá»­a code theo spec rÃµ, gÃ³i viá»‡c thÆ°á»ng, test, review diff nhá»â€“vá»«a | `sonnet` |
+| Kiáº¿n trÃºc, bug khÃ³ nhiá»u táº§ng, review sÃ¢u (ads/IAP, concurrency), spec mÆ¡ há»“ | `opus` |
+
+- KhÃ´ng cháº¯c â†’ `sonnet`; subagent káº¹t/sai â†’ nÃ¢ng `opus` giao láº¡i.
+- **Song song â‰¤ `JIN_MAX_SUBAGENTS`** (90% CPU/RAM cá»§a mÃ¡y, xem CLAUDE.md "TÃ i nguyÃªn mÃ¡y"); dÆ° gÃ³i thÃ¬
+  chia lÆ°á»£t. Prompt subagent cháº¡y tool náº·ng pháº£i ghi cá» giá»›i háº¡n luá»“ng (`-j $JIN_MAX_THREADS`â€¦).
+- Hook `require-subagent-model` cháº·n lá»‡nh Agent thiáº¿u `model` (trá»« `fork`).
+- Prompt subagent Ä‘á»c file: tráº£ tÃ³m táº¯t kÃ¨m `file:line`, khÃ´ng dÃ¡n nguyÃªn file. Ghi rÃµ rule
+  comment trong CLAUDE.md khi giao viá»‡c code.
+- Subagent khÃ´ng tháº¥y CLAUDE.md cá»§a main â†’ prompt luÃ´n dáº·n: tÃ¬m kiáº¿m báº±ng `rg` / tool Grep (khÃ´ng
+  `grep -r`), vÃ  cÃ¡c cáº·p tá»« cáº¥m trong GLOSSARY (`tráº§n` â†’ `max`, `watchdog` â†’ `deadline chá» â€¦`).
+- Äá»c 1â€“2 file Ä‘Ã£ biáº¿t Ä‘Æ°á»ng dáº«n â†’ tá»± Ä‘á»c. Nghiá»‡m thu + tráº£ lá»i chá»§ nhÃ¢n do main agent lÃ m.
+
+## 5. LÆ°u váº¿t
+
+- Plan â†’ `.planning/PLAN-*.md` cá»§a project.
+- Viá»‡c dÃ i: má»Ÿ `.planning/PROGRESS.md`, append sau má»—i bÆ°á»›c (â‰¤ ~150 dÃ²ng, phiÃªn cÅ© chuyá»ƒn sang
+  `.planning/progress/PROGRESS-<ngÃ y>.md`).
+- **HANDOFF chá»‰ viáº¿t Ä‘Ãºng má»‘c:** sáº¯p `/clear` / compact, háº¿t Ä‘á»£t viá»‡c, chá»§ nhÃ¢n Ä‘i ngá»§ / háº¿t
+  quota. KhÃ´ng viáº¿t sau má»—i bÆ°á»›c láº».
+- Hook `handoff-snapshot` tá»± ghi snapshot cÆ¡ há»c lÃºc compact / `/clear` (`~/.jin/handoff/<project>/`) vÃ  nháº¯c á»Ÿ
+  phiÃªn sau â†’ viá»‡c 1 phiÃªn khÃ´ng cÃ³ quyáº¿t Ä‘á»‹nh má»›i thÃ¬ khÃ´ng cáº§n `/hand-off` tay.
+
+## 5b. Tá»« ngá»¯ (GLOSSARY)
+
+- Chá»§ nhÃ¢n sá»­a cÃ¡ch gá»i ("Ä‘á»«ng viáº¿t X, viáº¿t Y") â†’ ghi ngay:
+  `node ~/.claude/jin/scripts/glossary.mjs add <lÄ©nh vá»±c> "X" "Y" "<lÃ½ do>"` (thÃªm `--strict` khi
+  chá»§ nhÃ¢n nháº¥n máº¡nh / Ä‘Ã£ nháº¯c láº§n 2 â†’ hook Stop sáº½ cháº·n cÃ¢u tráº£ lá»i dÃ¹ng X). Rá»“i commit repo.
+- TrÆ°á»›c khi giao plan / HTML / bÃ¡o cÃ¡o dÃ i: `glossary.mjs check <file> --all`.
+- KhÃ´ng cháº¯c má»™t tá»« Ä‘Ã£ chá»‘t chÆ°a: `glossary.mjs find <tá»«>`.
+
+## 6. Káº¿t thÃºc task
+
+1. BÃ¡o ngáº¯n: Ä‘Ã£ sá»­a file nÃ o, cÃ²n gÃ¬ treo.
+2. KhÃ´ng tá»± build verify, khÃ´ng tá»± commit/push (trá»« khi chá»§ nhÃ¢n cho phÃ©p trong phiÃªn Ä‘Ã³).
+3. Bug Ä‘Ã£ fix vÃ  chá»§ nhÃ¢n confirm OK â†’ ghi `bug_pool/` + `signatures.tsv` (`.bug_feedback/` cÅ© â†’ `bugs.mjs migrate`).
+4. Hook `notify-long-task` tá»± bÃ¡o Telegram khi lÆ°á»£t lÃ m viá»‡c dÃ i (â‰¥ N phÃºt, cáº¥u hÃ¬nh `/jin-tele`) â€”
+   nÃªn cÃ¢u káº¿t pháº£i tá»± Ä‘á»c hiá»ƒu Ä‘Æ°á»£c khi chá»‰ xem trÃªn Ä‘iá»‡n thoáº¡i: xong gÃ¬, cÃ²n gÃ¬, cáº§n chá»§ nhÃ¢n lÃ m gÃ¬.
+5. **Cháº¡y trong Orrery** (env `ORRERY_API`, MCP `orrery`): viá»‡c dÃ i xong â†’ gá»i `telegram_send` 1 láº§n (xong gÃ¬, káº¿t
+   quáº£, cáº§n chá»§ nhÃ¢n gÃ¬; kÃ¨m file APK / bÃ¡o cÃ¡o náº¿u cÃ³) â€” Orrery bá» tin "xong" cá»§a nÃ³ cho lÆ°á»£t Ä‘Ã³. Cáº§n chá»§ nhÃ¢n
+   quyáº¿t giá»¯a chá»«ng â†’ cÃ³ pipeline thÃ¬ `pipeline.mjs wait <gate> "<cÃ¢u há»i>"` (tá»± gá»­i Telegram kÃ¨m nÃºt OK / Sá»­a, chá»§ nhÃ¢n báº¥m lÃ 
+   tin gÃµ tháº³ng vÃ o pane), khÃ´ng cÃ³ thÃ¬ `notify_owner` level `attention`; rá»“i káº¿t thÃºc lÆ°á»£t; chá»§ nhÃ¢n reply tin bÃ¡o trÃªn Telegram
+   lÃ  tin vÃ o tháº³ng session. Má»Ÿ session phá»¥ thÃ¬ dÃ¹ng `open_session` (khÃ´ng má»Ÿ terminal ngoÃ i). GÃ³i viá»‡c dÃ i â†’
+   pane riÃªng qua `wp-pane.mjs` (worktree nhÃ¡nh `wp/*`, xem `manager-work-agent`). Hook Stop tá»± má»Ÿ diff file vá»«a sá»­a
+   (`open-diff`) vÃ  nháº¯c port bá» quÃªn (`ports-check`); hook `edit-guard` há»i láº¡i khi pane khÃ¡c Ä‘ang sá»­a cÃ¹ng file.
+6. Viá»‡c giao tá»« bot Telegram riÃªng cá»§a jin cháº¡y `claude -p` khÃ´ng cÃ³ ngÆ°á»i ngá»“i mÃ¡y: khÃ´ng `AskUserQuestion`; cáº§n chá»§
+   nhÃ¢n chá»‘t â†’ `pipeline.mjs wait <gate> "<cÃ¢u há»i>"` rá»“i káº¿t thÃºc lÆ°á»£t (bot gá»­i nÃºt OK / Sá»­a); chÆ°a cÃ³ pipeline
+   thÃ¬ `pipeline.mjs init jin --phases work --args "<viá»‡c gá»‘c>"` trÆ°á»›c.
+7. Viáº¿t code generic dÃ¹ng láº¡i Ä‘Æ°á»£c (khÃ´ng id / key / text riÃªng cá»§a app) â†’ Ä‘á» xuáº¥t 1 dÃ²ng lÆ°u vÃ o jin-library
+   (`lib.mjs save â€¦ --id <platform>/<tÃªn>`). Project cÃ³ `.jin/lib.json` â†’ `lib.mjs status` bÃ¡o module cÃ³ báº£n má»›i.
+8. LÃ m xong thá»© má»›i Ä‘Ã¡ng giá»¯ â†’ Ä‘á» xuáº¥t 1 dÃ²ng thÃªm vÃ o **jin-library** (code generic), **jin-workflow** (rule,
+   skill, hook, script quy trÃ¬nh) hoáº·c **jin-tools** (tool mÃ¡y thÃ nh lá»‡nh MCP); chá»§ nhÃ¢n Ä‘á»“ng Ã½ má»›i lÃ m.
+9. LÃ m web / docs HTML (skill `web-design`): lÃ m local trÆ°á»›c, xong há»i deploy lÃªn Ä‘Ã¢u; domain chá»§ nhÃ¢n Ä‘Æ°a lÆ°u vÃ o
+   `.jin/config.json` (`web.deploy`) Ä‘á»ƒ láº§n sau deploy tháº³ng. Máº·c Ä‘á»‹nh font Google Sans, dark/light mode, style theo
+   project, dÃ¹ng háº¿t bá» ngang, mobile khÃ´ng ghim header.
+
+**Äá»‹nh ká»³:** Ä‘áº§u tuáº§n chá»§ nhÃ¢n gÃµ `/jin-retro` (bug láº·p â†’ rule cho skill); Task Scheduler
+`jin-learn-weekly` tá»± ghi bÃ¡o cÃ¡o `~/.jin/learn/` (thá»© 2, 9:00), hook nháº¯c á»Ÿ phiÃªn Ä‘áº§u tiÃªn sau Ä‘Ã³. ChÆ°a cháº¡y trÃªn 7 ngÃ y mÃ 
+chá»§ nhÃ¢n Ä‘ang há»i vá» quy trÃ¬nh â†’ nháº¯c 1 dÃ²ng.
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural â€” candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup â€” product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup â€” app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram â€” diagrams/infographics with structured layout and text.
+- scientific-educational â€” classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing â€” campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual â€” slide, chart, workflow, and data-heavy business visuals.
+- logo-brand â€” logo/mark exploration, vector-friendly.
+- illustration-story â€” comics, childrenâ€™s book art, narrative scenes.
+- stylized-concept â€” style-driven concept art, 3D/stylized renders.
+- historical-scene â€” period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization â€” translate/replace in-image text, preserve layout.
+- identity-preserve â€” try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit â€” remove/replace a specific element (including interior swaps).
+- lighting-weather â€” time-of-day/season/atmosphere changes only.
+- background-extraction â€” transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer â€” apply reference style while changing subject/scene.
+- compositing â€” multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render â€” drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+2026-12-07T16:03:45.329064Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8080/mcp)")))
+codex
+Ảnh đã tạo xong. Con đang chép PNG vào đúng thư mục `gen/out/ws_d.png` và sẽ xác nhận kích thước file.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "New-Item -ItemType Directory -Force -Path 'F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out' | Out-Null; Copy-Item -LiteralPath 'C:/Users/dauph/.codex/generated_images/01a2513f-0c06-7370-a111-920280cbe684/exec-5e201647-9366-4f30-ba1f-f19037101a93.png' -Destination 'F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/ws_d.png' -Force; Get-Item -LiteralPath 'F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/ws_d.png' | Select-Object FullName,Length" in F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen
+ succeeded in 185ms:
+
+FullName                                                                 Length
+--------                                                                 ------
+F:\work\web\Orrery\.planning\wireframes\v118-workspace\gen\out\ws_d.png 1388584
+
+
+
+codex
+Con đã tạo mockup và lưu tại [ws_d.png](F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/ws_d.png). PNG có dung lượng 1.39 MB.
+tokens used
+29,211
+Con đã tạo mockup và lưu tại [ws_d.png](F:/work/web/Orrery/.planning/wireframes/v118-workspace/gen/out/ws_d.png). PNG có dung lượng 1.39 MB.

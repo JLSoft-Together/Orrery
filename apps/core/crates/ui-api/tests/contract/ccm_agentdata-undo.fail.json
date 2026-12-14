@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "agent": "claude"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "not-moved"
+  }
+}

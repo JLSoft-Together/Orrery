@@ -9,7 +9,8 @@
 | `apps/pwa/src/remote/noise.ts` | Noise qua wasm `core-remote-wasm` |
 | `apps/pwa/src/remote/session.ts` | `RemoteSession`: request / event / keepalive |
 | `apps/pwa/src/remote/connection.ts` | `MachineConnection`: backoff, nền / trước, `4401` -> thu hồi |
-| `apps/pwa/src/remote/pairing.ts` | pair QR |
+| `apps/pwa/src/remote/pairing.ts` | pair QR: LAN song song, thử lại 3 lần khi hỏng tạm |
+| `apps/pwa/src/remote/wsWatch.ts` | `WorkspaceWatch`: chưa có `ws.snapshot` sau hello thì gửi `ws.get` |
 | `apps/pwa/src/remote/hub.ts` | `RemoteHub`: nhiều máy, nhiều kết nối |
 | `apps/pwa/src/storage/keyStore.ts` | khoá AES-GCM (hook WebAuthn) |
 | `apps/pwa/src/storage/repos.ts` | `MachineRepo`, cache snapshot IndexedDB |

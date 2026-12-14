@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "dir": "<BASE>/proj",
+      "kind": "plugin",
+      "name": "c@m",
+      "enabled": false
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

@@ -12,6 +12,7 @@ use crate::flow::{Credit, Gate, Meter, CONN_MAX};
 use crate::owners::{self, PidTable, TableCache};
 use crate::ring::Ring;
 use crate::session::{Force, PtyEvent, PtyProc};
+use term_proto::message::ServerMsg;
 use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -159,6 +160,10 @@ fn text(v: Value) -> Out {
     Out::Text(v.to_string())
 }
 
+fn say(m: ServerMsg) -> Out {
+    text(m.to_value())
+}
+
 pub fn early_exit_note(preset: &str, code: i64, signal: Option<&str>, ms: u128, killed: bool) -> String {
     let hex = if !(0..=0x7fff_ffff).contains(&code) { format!(" (0x{:X})", code as u32) } else { String::new() };
     let sig = signal.map(|s| format!(" signal={s}")).unwrap_or_default();
@@ -266,13 +271,13 @@ impl<C: Control> Hub<C> {
                 let (table, asks) = self.tables.scanned(started, table);
                 for ask in asks {
                     let owners = owners::answer(&ask, table.as_deref());
-                    self.send(Some(ask.conn), text(json!({ "t": "owners", "owners": owners })));
+                    self.send(Some(ask.conn), say(ServerMsg::Owners(json!(owners))));
                 }
             }
             Event::ResolveTimeout { rid } => {
                 if let Some(r) = self.resolving.remove(&rid) {
                     eprintln!("orrery-core: resolve timeout");
-                    self.send(Some(r.conn), text(json!({ "t": "error", "message": "spawn" })));
+                    self.send(Some(r.conn), say(ServerMsg::Error { message: "spawn".into() }));
                     self.settle(r.conn, None);
                 }
             }

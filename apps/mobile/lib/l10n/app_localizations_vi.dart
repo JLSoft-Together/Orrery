@@ -2757,4 +2757,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get apkErrRelay => 'Không nối được máy tính qua relay. Thử lại.';
+
+  @override
+  String get chatManageMachines => 'Quản lý máy';
+
+  @override
+  String get chatReplyOpen => 'Trả lời';
 }

@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "minDays": 30
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "nothing"
+  }
+}

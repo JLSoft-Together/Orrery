@@ -10,6 +10,9 @@ use zeroize::Zeroizing;
 pub const NOISE_SECRET: &str = "orrery-remote-noise";
 pub const RELAY_SECRET: &str = "orrery-remote-relay";
 pub const SIGN_SECRET: &str = "orrery-remote-sign";
+pub use super::fcm_files::MASTER_SECRET as FCM_MASTER_SECRET;
+pub use super::relay_setup::TOKEN_SECRET as CF_TOKEN_SECRET;
+pub use super::webpush::VAPID_SECRET;
 const KEY_LEN: usize = 32;
 
 pub enum Read {
@@ -45,10 +48,7 @@ impl KeyStore for OsKeyring {
     }
 
     fn delete(&self, name: &str) -> bool {
-        match keyring::Entry::new(&self.service, name).map(|e| e.delete_credential()) {
-            Ok(Ok(())) | Ok(Err(keyring::Error::NoEntry)) => true,
-            _ => false,
-        }
+        matches!(keyring::Entry::new(&self.service, name).map(|e| e.delete_credential()), Ok(Ok(()) | Err(keyring::Error::NoEntry)))
     }
 }
 
@@ -70,10 +70,7 @@ impl KeyStore for crate::vault::FileSecrets {
 }
 
 pub fn store() -> Box<dyn KeyStore> {
-    match crate::vault::e2e_file_store() {
-        Some(path) => Box::new(crate::vault::FileSecrets::new(path)),
-        None => Box::new(OsKeyring { service: crate::legacy::keyring_service() }),
-    }
+    Box::new(crate::secret_store::shared())
 }
 
 pub struct Keys {

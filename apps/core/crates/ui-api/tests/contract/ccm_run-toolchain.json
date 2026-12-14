@@ -1,0 +1,14 @@
+{
+  "args": [
+    "<BASE>/proj",
+    "flutter"
+  ],
+  "output": {
+    "kind": "flutter",
+    "checks": [],
+    "error": {
+      "code": "flutter-missing"
+    },
+    "at": 0
+  }
+}

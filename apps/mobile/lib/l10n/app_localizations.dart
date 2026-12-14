@@ -4993,6 +4993,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not reach the computer through the relay. Try again.'**
   String get apkErrRelay;
+
+  /// No description provided for @chatManageMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage computers'**
+  String get chatManageMachines;
+
+  /// No description provided for @chatReplyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatReplyOpen;
 }
 
 class _AppLocalizationsDelegate

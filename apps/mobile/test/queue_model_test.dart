@@ -62,7 +62,10 @@ void main() {
 
   test('a pane that arrives later goes to the end of the run', () {
     final flow = QueueFlow();
-    flow.sync(modelOf([paneOf('a', since: '2026-11-27T10:00:00Z')]), live: true);
+    flow.sync(
+      modelOf([paneOf('a', since: '2026-11-27T10:00:00Z')]),
+      live: true,
+    );
     flow.sync(
       modelOf([
         paneOf('a', since: '2026-11-27T10:00:00Z'),
@@ -87,7 +90,11 @@ void main() {
     expect([for (final s in flow.open) s.key], ['ok']);
     expect(
       queueCount(
-        modelOf([paneOf('a'), paneOf('b', snoozed: true), paneOf('c', rail: 'working')]),
+        modelOf([
+          paneOf('a'),
+          paneOf('b', snoozed: true),
+          paneOf('c', rail: 'working'),
+        ]),
       ),
       1,
     );
@@ -96,7 +103,10 @@ void main() {
   test('offline sync changes nothing', () {
     final flow = QueueFlow();
     flow.sync(modelOf([paneOf('a')]), live: true);
-    final changed = flow.sync(modelOf([paneOf('b', rail: 'idle')]), live: false);
+    final changed = flow.sync(
+      modelOf([paneOf('b', rail: 'idle')]),
+      live: false,
+    );
     expect(changed, isFalse);
     expect(flow.slot('a')!.phase, QueuePhase.ready);
   });
@@ -161,20 +171,32 @@ void main() {
     expect(flow.slot('a')!.phase, QueuePhase.stale);
   });
 
-  test('a snoozed card ignores the desktop and a late snoozed flag after undo', () {
-    final flow = QueueFlow();
-    flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
-    flow.begin('a', QueuePhase.snoozed);
-    flow.sync(modelOf([paneOf('a', menuSig: 's1', snoozed: true)]), live: true);
-    expect(flow.slot('a')!.phase, QueuePhase.snoozed);
-    flow.slot('a')!.phase = QueuePhase.sending;
-    flow.resume('a', afterUnsnooze: true);
-    flow.sync(modelOf([paneOf('a', menuSig: 's1', snoozed: true)]), live: true);
-    expect(flow.slot('a')!.phase, QueuePhase.ready);
-    flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
-    flow.sync(modelOf([paneOf('a', menuSig: 's1', snoozed: true)]), live: true);
-    expect(flow.slot('a')!.phase, QueuePhase.gone);
-  });
+  test(
+    'a snoozed card ignores the desktop and a late snoozed flag after undo',
+    () {
+      final flow = QueueFlow();
+      flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
+      flow.begin('a', QueuePhase.snoozed);
+      flow.sync(
+        modelOf([paneOf('a', menuSig: 's1', snoozed: true)]),
+        live: true,
+      );
+      expect(flow.slot('a')!.phase, QueuePhase.snoozed);
+      flow.slot('a')!.phase = QueuePhase.sending;
+      flow.resume('a', afterUnsnooze: true);
+      flow.sync(
+        modelOf([paneOf('a', menuSig: 's1', snoozed: true)]),
+        live: true,
+      );
+      expect(flow.slot('a')!.phase, QueuePhase.ready);
+      flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
+      flow.sync(
+        modelOf([paneOf('a', menuSig: 's1', snoozed: true)]),
+        live: true,
+      );
+      expect(flow.slot('a')!.phase, QueuePhase.gone);
+    },
+  );
 
   test('skip hides a card for the run and review brings it back', () {
     final flow = QueueFlow();
@@ -206,30 +228,39 @@ void main() {
     expect(flow.total, 2);
   });
 
-  test('a snoozed card retired by the driver is replaced when the pane returns', () {
-    final flow = QueueFlow();
-    flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
-    final first = flow.slot('a')!;
-    flow.begin('a', QueuePhase.snoozed);
-    flow.remove('a');
-    flow.sync(modelOf([paneOf('a', menuSig: 's1', snoozed: true)]), live: true);
-    expect(flow.slot('a'), same(first));
-    flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
-    expect(flow.slot('a'), isNot(same(first)));
-    expect(flow.current!.key, 'a');
-    expect(flow.current!.phase, QueuePhase.ready);
-  });
+  test(
+    'a snoozed card retired by the driver is replaced when the pane returns',
+    () {
+      final flow = QueueFlow();
+      flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
+      final first = flow.slot('a')!;
+      flow.begin('a', QueuePhase.snoozed);
+      flow.remove('a');
+      flow.sync(
+        modelOf([paneOf('a', menuSig: 's1', snoozed: true)]),
+        live: true,
+      );
+      expect(flow.slot('a'), same(first));
+      flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
+      expect(flow.slot('a'), isNot(same(first)));
+      expect(flow.current!.key, 'a');
+      expect(flow.current!.phase, QueuePhase.ready);
+    },
+  );
 
-  test('a card retired while sending is replaced when the pane is a candidate', () {
-    final flow = QueueFlow();
-    flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
-    final first = flow.slot('a')!;
-    flow.begin('a', QueuePhase.sending);
-    flow.remove('a');
-    flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
-    expect(flow.slot('a'), isNot(same(first)));
-    expect(flow.current!.phase, QueuePhase.ready);
-  });
+  test(
+    'a card retired while sending is replaced when the pane is a candidate',
+    () {
+      final flow = QueueFlow();
+      flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
+      final first = flow.slot('a')!;
+      flow.begin('a', QueuePhase.sending);
+      flow.remove('a');
+      flow.sync(modelOf([paneOf('a', menuSig: 's1')]), live: true);
+      expect(flow.slot('a'), isNot(same(first)));
+      expect(flow.current!.phase, QueuePhase.ready);
+    },
+  );
 
   test('an unsure card waits for the desktop to settle', () {
     final flow = QueueFlow();

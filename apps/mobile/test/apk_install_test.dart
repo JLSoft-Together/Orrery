@@ -226,21 +226,24 @@ void main() {
       },
     );
 
-    test('cancel while the installer runs keeps the file and the state', () async {
-      final source = FakeSource((_) async => okBody(bytes));
-      final installer = FakeInstaller()..hold = Completer<void>();
-      final flow = flowOf(offerOf(), source, installer);
-      final running = flow.start();
-      while (installer.installed.isEmpty) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
-      await flow.cancel();
-      expect(File(installer.installed.single).existsSync(), isTrue);
-      expect(flow.state.phase, ApkPhase.installing);
-      installer.hold!.complete();
-      await running;
-      expect(flow.state.phase, ApkPhase.started);
-    });
+    test(
+      'cancel while the installer runs keeps the file and the state',
+      () async {
+        final source = FakeSource((_) async => okBody(bytes));
+        final installer = FakeInstaller()..hold = Completer<void>();
+        final flow = flowOf(offerOf(), source, installer);
+        final running = flow.start();
+        while (installer.installed.isEmpty) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+        await flow.cancel();
+        expect(File(installer.installed.single).existsSync(), isTrue);
+        expect(flow.state.phase, ApkPhase.installing);
+        installer.hold!.complete();
+        await running;
+        expect(flow.state.phase, ApkPhase.started);
+      },
+    );
 
     test('an expired ticket fails without touching the network', () async {
       final past = DateTime.now().add(const Duration(hours: 1));

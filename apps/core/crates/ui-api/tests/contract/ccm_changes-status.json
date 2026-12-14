@@ -1,0 +1,35 @@
+{
+  "args": [
+    "<B>/main"
+  ],
+  "output": {
+    "ok": true,
+    "root": "<B>/main",
+    "branch": "main",
+    "upstream": "origin/main",
+    "ahead": 0,
+    "behind": 0,
+    "entries": [
+      {
+        "path": "a.txt",
+        "x": ".",
+        "y": "M",
+        "kind": "modified",
+        "staged": false,
+        "added": 1,
+        "removed": 0,
+        "binary": false
+      },
+      {
+        "path": "u.txt",
+        "x": "?",
+        "y": "?",
+        "kind": "untracked",
+        "staged": false,
+        "added": 1,
+        "binary": false
+      }
+    ],
+    "truncated": false
+  }
+}

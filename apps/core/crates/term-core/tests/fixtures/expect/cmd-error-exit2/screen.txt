@@ -1,0 +1,5 @@
+$ npx tsc
+src/a.ts:4:7 - error TS2304: Cannot find name 'x'.
+
+Found 1 error.
+$

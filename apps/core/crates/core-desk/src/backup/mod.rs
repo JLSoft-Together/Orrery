@@ -64,7 +64,29 @@ fn apply(svc: &BackupService, ctx: &Ctx, args: &[Value]) -> Result<Value, DeskEr
         return Ok(json!({"ok": false, "error": "cancelled"}));
     }
     let current = local(ctx);
-    Ok(svc.stage(token, &picked, &current, &github(ctx)))
+    let out = svc.stage(token, &picked, &current, &github(ctx));
+    Ok(restore_local(ctx, out))
+}
+
+fn restore_local(ctx: &Ctx, mut out: Value) -> Value {
+    if out["ok"] != Value::Bool(true) {
+        return out;
+    }
+    let req = json!({"sets": out["local"]});
+    let Some(reply) = ctx.host("backup.restoreLocal", req).ok().filter(|v| v["ok"] == Value::Bool(true)) else {
+        return out;
+    };
+    let rejected: Vec<&str> = reply["rejected"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let kept: serde_json::Map<String, Value> = out["local"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| rejected.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    out["local"] = Value::Object(kept);
+    out["stored"] = Value::Bool(true);
+    out
 }
 
 pub fn register(desk: &mut Desk, env: &DeskEnv) {

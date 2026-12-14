@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "op": "add",
+      "text": ""
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "text"
+  }
+}

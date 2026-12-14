@@ -1,0 +1,182 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "extendGraph",
+  "case": "opens-a-lane-for-the-second-parent-of-a-merge-and-joins-it-back--extendgraph",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:19",
+  "sourceHash": "sha256:6cf6819fbcdd5bfcf2b189291b25f39d4df6379a920030368169a6ff57e23d50",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "colors": [],
+      "lanes": [],
+      "next": 0
+    },
+    [
+      {
+        "hash": "M",
+        "parents": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "hash": "A",
+        "parents": [
+          "C"
+        ]
+      },
+      {
+        "hash": "B",
+        "parents": [
+          "C"
+        ]
+      },
+      {
+        "hash": "C",
+        "parents": []
+      }
+    ]
+  ],
+  "output": {
+    "rows": [
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 0,
+            "half": "bottom",
+            "to": 1
+          }
+        ],
+        "lane": 0,
+        "width": 2
+      },
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 1
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "bottom",
+            "to": 1
+          }
+        ],
+        "lane": 0,
+        "width": 2
+      },
+      {
+        "color": 1,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 1
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "bottom",
+            "to": 1
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          }
+        ],
+        "lane": 1,
+        "width": 2
+      },
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 1,
+            "from": 1,
+            "half": "top",
+            "to": 0
+          }
+        ],
+        "lane": 0,
+        "width": 2
+      }
+    ],
+    "state": {
+      "colors": [],
+      "lanes": [],
+      "next": 2
+    }
+  },
+  "asserted": [
+    "rows[0].edges[0].color",
+    "rows[0].edges[0].from",
+    "rows[0].edges[0].half",
+    "rows[0].edges[0].to",
+    "rows[0].edges[1].color",
+    "rows[0].edges[1].from",
+    "rows[0].edges[1].half",
+    "rows[0].edges[1].to",
+    "rows[0].lane",
+    "rows[1].lane",
+    "rows[2].color",
+    "rows[2].lane",
+    "rows[3].edges[0].color",
+    "rows[3].edges[0].from",
+    "rows[3].edges[0].half",
+    "rows[3].edges[0].to",
+    "rows[3].edges[1].color",
+    "rows[3].edges[1].from",
+    "rows[3].edges[1].half",
+    "rows[3].edges[1].to",
+    "rows[3].lane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

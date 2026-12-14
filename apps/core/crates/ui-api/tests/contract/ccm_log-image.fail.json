@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "hash": "<hex>",
+      "path": "a.txt",
+      "side": "new"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "unsupported"
+  }
+}

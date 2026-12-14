@@ -15,8 +15,8 @@ const en = {
       line: 'command palette',
     },
     cli: {
-      chip: 'CLI differs',
-      chipTip: 'Installed CLI differs from the version Orrery was verified against',
+      chip: 'CLI outdated',
+      chipTip: 'Installed CLI is older than the version Orrery was verified against',
       title: 'CLI versions',
       verified: 'verified {v}',
       matches: 'matches',
@@ -47,8 +47,8 @@ const vi = {
       line: 'palette lệnh',
     },
     cli: {
-      chip: 'CLI lệch bản',
-      chipTip: 'CLI cài trên máy khác bản Orrery đã verify',
+      chip: 'CLI cũ',
+      chipTip: 'CLI cài trên máy cũ hơn bản Orrery đã verify',
       title: 'Version CLI',
       verified: 'đã verify {v}',
       matches: 'khớp',

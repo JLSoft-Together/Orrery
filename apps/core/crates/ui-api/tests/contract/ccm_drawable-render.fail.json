@@ -1,0 +1,19 @@
+{
+  "args": [
+    {
+      "file": "<BASE>/droid/app/src/main/res/drawable/d.xml",
+      "width": 64,
+      "height": 64,
+      "density": 160,
+      "states": [
+        "pressed"
+      ],
+      "night": false,
+      "text": null
+    }
+  ],
+  "output": {
+    "ok": false,
+    "code": "jar-missing"
+  }
+}

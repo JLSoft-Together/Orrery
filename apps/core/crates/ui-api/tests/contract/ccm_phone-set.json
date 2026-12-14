@@ -1,0 +1,20 @@
+{
+  "args": [
+    {
+      "enabled": true,
+      "idleMinutes": 10
+    }
+  ],
+  "output": {
+    "ok": true,
+    "state": {
+      "enabled": true,
+      "channel": "ntfy",
+      "idleMinutes": 10,
+      "configured": false,
+      "host": null,
+      "keychain": false,
+      "lastError": null
+    }
+  }
+}

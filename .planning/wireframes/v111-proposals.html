@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orrery đề xuất 23/11</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--line:#d2d2d7;--wf:#fafafa;--bar:#d9d9de;--acc:#e8702a;--acc-s:#fde9dc;--ok:#1f9d55;--ok-s:#dcf3e5;--warn:#b7791f;--warn-s:#fbefd5;--err:#d64545;--err-s:#fbe1e1;--sel:#e7f0ff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--line:#38383a;--wf:#141416;--bar:#3a3a3e;--acc:#f08a4b;--acc-s:#3a2516;--ok:#4cc77f;--ok-s:#143222;--warn:#e0a84a;--warn-s:#3a2c12;--err:#ff6b6b;--err-s:#3d1717;--sel:#1b2a44}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:var(--ink2);margin:0 0 12px;font-size:14px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0;overflow-x:auto}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+h2{font-size:18px;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.head{display:flex;gap:8px;align-items:flex-start}
+.id{flex:none;font-weight:700;color:var(--acc);font-size:13px;padding-top:2px}
+.t{font-weight:600;font-size:16px;flex:1}
+.prob{color:var(--ink2);font-size:14px;margin:4px 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--bg);border:1px solid var(--line)}
+.tag b{font-weight:700}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba>div>p{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ink2)}
+.ba>div:last-child>p{color:var(--acc)}
+.wf{background:var(--wf);border:1px dashed var(--line);border-radius:10px;padding:8px;font-size:10px;line-height:1.35;min-height:118px;overflow:hidden}
+.ln{height:6px;border-radius:3px;background:var(--bar);margin:5px 0}
+.row{display:flex;align-items:center;gap:4px;margin:3px 0;min-width:0}
+.row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;border-radius:999px;padding:1px 6px;background:var(--bar);font-size:9px;white-space:nowrap}
+.acc{background:var(--acc-s);color:var(--acc)}
+.ok{background:var(--ok-s);color:var(--ok)}
+.warn{background:var(--warn-s);color:var(--warn)}
+.err{background:var(--err-s);color:var(--err)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--bar);flex:none;display:inline-block}
+.dot.g{background:var(--ok)}.dot.r{background:var(--err)}.dot.a{background:var(--acc)}
+.mi{padding:3px 5px;border-radius:4px}
+.mi.h{background:var(--acc-s);color:var(--acc);font-weight:600}
+.sep{border-top:1px solid var(--line);margin:3px 0}
+.toast{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 6px;margin:3px 0}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.sel{background:var(--sel)}
+.box{border:1px solid var(--line);border-radius:6px;padding:4px 5px;background:var(--card);margin:3px 0}
+.btn{display:inline-block;border-radius:5px;padding:1px 6px;border:1px solid var(--line);background:var(--card);font-size:9px}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fade{opacity:.45}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.pick button{font:inherit;font-size:14px;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.pick button[aria-pressed=true][data-v=lam]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pick button[aria-pressed=true][data-v=sau]{background:var(--warn);border-color:var(--warn);color:#fff}
+.pick button[aria-pressed=true][data-v=bo]{background:var(--err);border-color:var(--err);color:#fff}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;z-index:9}
+.foot span{font-size:13px;color:var(--ink2)}
+.foot button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+.foot button.g{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.legend{font-size:13px;color:var(--ink2)}
+.tb{display:flex;gap:6px;align-items:flex-end;background:var(--bar);border-radius:6px;padding:6px;margin-top:20px}
+.ico{position:relative;width:22px;height:22px;border-radius:5px;background:var(--card);border:1px solid var(--line)}
+.ico.o{background:var(--acc)}
+.badge{position:absolute;right:-5px;bottom:-5px;background:var(--err);color:#fff;border-radius:999px;font-size:9px;padding:0 4px;font-weight:700}
+.tabsw{display:flex;gap:2px}
+.tabsw span{flex:1;text-align:center;border:1px solid var(--line);border-radius:4px;padding:2px 0;background:var(--card)}
+.tabsw span.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.bub{background:var(--acc-s);border-radius:8px 8px 2px 8px;padding:3px 6px;margin:3px 0 3px 20%}
+.q{height:6px;border-radius:3px;background:var(--bar);overflow:hidden;margin:3px 0}
+.q i{display:block;height:100%;background:var(--acc)}
+.q i.w{background:var(--warn)}
+</style>
+.ins{outline:2px solid var(--acc);outline-offset:1px;border-radius:3px}
+.pop{border:1px solid var(--acc);background:var(--card);border-radius:7px;padding:4px 6px;margin:4px 0;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Orrery: 7 đề xuất mới</h1>
+<p class="sub">Mỗi mục: Trước / Sau, công sức, giá trị. Bấm Làm, Để sau hoặc Bỏ rồi Chép lựa chọn.</p>
+<p class="legend">S dưới 1 ngày, M 1 đến 3 ngày, L trên 3 ngày. Không tốn token, mọi thứ chạy local. Mục nào đưa chữ sang agent chỉ điền sẵn, không tự Enter.</p>
+<nav class="tabs" aria-label="Nhóm"><a href="#g-g">Git và PR</a><a href="#g-p">Preview</a><a href="#g-s">Session</a></nav>
+<div id="list"></div>
+</div>
+<div class="foot"><span id="count">0/7 đã chọn</span><button type="button" class="g" id="reset">Xoá chọn</button><button type="button" id="copy">Chép lựa chọn</button></div>
+<script>
+var G={g:'Git và PR',p:'Preview',s:'Session'};
+var ITEMS=[
+{id:'G1',g:'g',t:'Tạo PR và xem CI ngay trong Orrery',p:'Push xong phải mở GitHub để tạo PR, CI đỏ cũng phải vào web mới biết.',e:'M-L',v:'Không rời app',
+b:'<div class="row"><b>Push</b><span class="chip ok">xong</span></div><div class="fade">mở trình duyệt, tạo PR tay</div><div class="ln" style="width:70%"></div><div class="fade">CI ra sao: không biết</div>',
+a:'<div class="row"><b>feat/login</b><span class="chip ok">PR #42</span></div><div class="row"><span class="dot g"></span><span>typecheck</span></div><div class="row"><span class="dot r"></span><span>test</span><span class="chip err">lỗi</span></div><div class="box mono">FAIL auth.test.ts:31</div><div class="row"><span class="btn p">Gửi lỗi cho agent</span><span class="btn">Mở PR</span></div>'},
+{id:'G2',g:'g',t:'Worktree tự setup và tự dọn',p:'Worktree mới thiếu .env, chưa npm install; merge xong worktree và nhánh còn nằm đó.',e:'S-M',v:'Worktree dùng được ngay',
+b:'<div class="row"><b>+ Worktree</b></div><div class="mono err">Error: .env not found</div><div class="fade">tự copy .env, tự npm install</div><div class="sep"></div><div class="fade">sau merge: 6 worktree cũ</div>',
+a:'<div class="row"><b>+ Worktree</b></div><div class="row"><span class="dot g"></span><span>copy .env*</span></div><div class="row"><span class="dot a"></span><span>npm install</span><span class="chip">12s</span></div><div class="sep"></div><div class="pop">Merge xong. Xoá worktree + nhánh? <span class="btn p">Xoá</span> <span class="btn">Giữ</span></div>'},
+{id:'G3',g:'g',t:'Checklist trước khi merge',p:'Merge worktree lúc test chưa chạy, việc dặn agent còn dở mà quên.',e:'S',v:'Ít merge hỏng',
+b:'<div class="row"><b>Merge vào master</b></div><div class="btn p">Merge</div><div class="fade" style="margin-top:6px">không nhắc gì</div>',
+a:'<div class="row"><span class="dot g"></span><span>npm run qa</span><span class="chip ok">pass</span></div><div class="row"><span class="dot"></span><span>Sửa text i18n</span></div><div class="row"><span class="dot g"></span><span>Thêm test login</span></div><div class="row"><span class="btn fade">Merge</span><span class="chip warn">còn 1 việc</span></div><div class="fade">agent thêm việc qua MCP</div>'},
+{id:'G4',g:'g',t:'Commit này do session nào làm',p:'Đọc Git Log không biết commit đến từ lượt nào, agent nào, prompt gì.',e:'M',v:'Truy vết nhanh',
+b:'<div class="row mono"><span>a1b2</span><span>fix login</span></div><div class="row mono"><span>c3d4</span><span>add test</span></div><div class="row mono"><span>e5f6</span><span>refactor</span></div><div class="fade">không biết ai làm</div>',
+a:'<div class="row mono"><span>a1b2</span><span>fix login</span><span class="chip acc">Claude api</span></div><div class="row mono"><span>c3d4</span><span>add test</span><span class="chip acc">Codex</span></div><div class="row mono"><span>e5f6</span><span>refactor</span><span class="chip">tay</span></div><div class="fade">bấm chip mở Chat view đúng lượt. Không ghi gì vào commit.</div>'},
+{id:'W1',g:'p',t:'Nhận dev server, mở preview 1 chạm',p:'Agent chạy npm run dev, phải tự chép localhost:5173 sang Browser pane.',e:'S',v:'Bớt 3 thao tác',
+b:'<div class="mono">VITE ready</div><div class="mono">Local: http://localhost:5173</div><div class="ln" style="width:60%"></div><div class="fade">chép link, mở Browser pane, dán</div>',
+a:'<div class="row"><b>shell web</b><span class="chip acc">localhost:5173 ↗</span></div><div class="mono">VITE ready</div><div class="mono">Local: http://localhost:5173</div><div class="fade">bấm chip: mở Browser pane cạnh bên</div>'},
+{id:'W2',g:'p',t:'Chọn phần tử trên preview, gửi cho agent',p:'Muốn agent sửa 1 nút trên trang phải tả bằng chữ hoặc chụp ảnh tay.',e:'M',v:'Sửa UI đúng chỗ',
+b:'<div class="box">Browser localhost:5173</div><div class="ln" style="width:80%"></div><div class="btn">Đăng nhập</div><div class="fade" style="margin-top:6px">gõ tay: nút xanh ở giữa...</div>',
+a:'<div class="row"><span class="chip acc">Chọn phần tử</span></div><div class="ln" style="width:80%"></div><span class="btn ins">Đăng nhập</span><div class="pop mono">button.login<br>LoginForm.vue<br><span class="btn p">Gửi cho agent</span></div>'},
+{id:'S1',g:'s',t:'Xuất session thành Markdown',p:'Muốn lưu, gửi Telegram hay dán vào PR những gì agent đã làm thì phải chép tay.',e:'S',v:'Làm body PR, lưu vết',
+b:'<div class="bub">sửa login</div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div><div class="fade">chỉ xem, không xuất</div>',
+a:'<div class="row"><b>Chat view</b><span class="btn p">Xuất ▾</span></div><div class="pop"><div class="mi">Chép Markdown</div><div class="mi">Lưu file .md</div><div class="mi">Gửi Telegram</div><div class="mi">Dùng làm body PR</div></div><div class="fade">tự che secret, path</div>'}
+];
+var KEY='orrery.p2311.picks',L={lam:'Làm',sau:'Để sau',bo:'Bỏ'},picks={};
+try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){picks={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var html='',last='';
+ITEMS.forEach(function(it){
+ if(it.g!==last){html+='<h2 id="g-'+it.g+'">'+G[it.g]+'</h2>';last=it.g}
+ html+='<article class="card" data-id="'+it.id+'"><div class="head"><span class="id">'+it.id+'</span><span class="t">'+esc(it.t)+'</span></div>'+
+ '<p class="prob">'+esc(it.p)+'</p><div class="tags"><span class="tag">Công sức <b>'+it.e+'</b></span><span class="tag">'+esc(it.v)+'</span></div>'+
+ '<div class="ba"><div><p>Trước</p><div class="wf">'+it.b+'</div></div><div><p>Sau</p><div class="wf">'+it.a+'</div></div></div>'+
+ '<div class="pick" role="group" aria-label="Chọn cho '+it.id+'">'+['lam','sau','bo'].map(function(v){return '<button type="button" data-v="'+v+'" aria-pressed="'+(picks[it.id]===v)+'">'+L[v]+'</button>'}).join('')+'</div></article>';
+});
+document.getElementById('list').innerHTML=html;
+function count(){var n=ITEMS.filter(function(i){return picks[i.id]}).length;document.getElementById('count').textContent=n+'/'+ITEMS.length+' đã chọn'}
+count();
+document.getElementById('list').addEventListener('click',function(e){
+ var b=e.target.closest('.pick button');if(!b)return;
+ var card=b.closest('.card'),id=card.getAttribute('data-id'),v=b.getAttribute('data-v');
+ if(picks[id]===v)delete picks[id];else picks[id]=v;
+ card.querySelectorAll('.pick button').forEach(function(x){x.setAttribute('aria-pressed',String(picks[id]===x.getAttribute('data-v')))});
+ save();count();
+});
+document.getElementById('reset').addEventListener('click',function(){picks={};save();document.querySelectorAll('.pick button').forEach(function(x){x.setAttribute('aria-pressed','false')});count()});
+function summary(){
+ var out=['Orrery đề xuất 23/11, lựa chọn:'];
+ ['lam','sau','bo'].forEach(function(v){
+  var l=ITEMS.filter(function(i){return picks[i.id]===v}).map(function(i){return i.id+' '+i.t+' ('+i.e+')'});
+  if(l.length)out.push(L[v]+': '+l.join('; '));
+ });
+ var none=ITEMS.filter(function(i){return !picks[i.id]}).map(function(i){return i.id});
+ if(none.length)out.push('Chưa chọn: '+none.join(', '));
+ return out.join('\n');
+}
+document.getElementById('copy').addEventListener('click',function(){
+ var txt=summary(),btn=this;
+ function done(){btn.textContent='Đã chép';setTimeout(function(){btn.textContent='Chép lựa chọn'},1600)}
+ function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){prompt('Chép đoạn này:',txt)}document.body.removeChild(ta)}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,fallback)}else fallback();
+});
+</script>
+</body>
+</html>

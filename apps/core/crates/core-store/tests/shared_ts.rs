@@ -12,6 +12,7 @@ use core_store::model::{
     ActivityData, ActivityEvent, ActivityKind, Agent, AgentPatch, AgentRole, AgentStatus, CacheTtl, LimitHit, PeerLink, PeerLinkDir, PeerLinkKind,
     PeerLinkPatch, Provider, TerminalPatch, TerminalSession, TerminalStatus,
 };
+use core_store::resources::{DaemonInfo, DaemonType, OutsidePort, PortConflict, PortHolder, ResKind, ResPort, ResourceReport, ResourceTotals, ServerRes, SessionRes};
 use core_store::{MonitorEvent, PROTOCOL_VERSION, SUPPORTED_CLAUDE_VERSION};
 
 fn shared(file: &str) -> String {
@@ -207,4 +208,41 @@ fn constants_match_shared() {
     let lines: Vec<&str> = status.lines().map(str::trim_end).collect();
     assert!(lines.contains(&format!("export const PROTOCOL_VERSION = {PROTOCOL_VERSION}").as_str()));
     assert!(lines.contains(&format!("export const SUPPORTED_CLAUDE_VERSION = '{SUPPORTED_CLAUDE_VERSION}'").as_str()));
+}
+
+#[test]
+fn resource_report_matches_shared_resources() {
+    let src = shared("resources.ts");
+    let checks: &[(&str, &[&str])] = &[
+        ("DaemonInfo", DaemonInfo::FIELDS),
+        ("ResPort", ResPort::FIELDS),
+        ("SessionRes", SessionRes::FIELDS),
+        ("ServerRes", ServerRes::FIELDS),
+        ("ResourceTotals", ResourceTotals::FIELDS),
+        ("OutsidePort", OutsidePort::FIELDS),
+        ("PortConflict", PortConflict::FIELDS),
+        ("ResourceReport", ResourceReport::FIELDS),
+    ];
+    for (name, fields) in checks {
+        assert_eq!(rust_fields(fields), ts_fields(&src, name), "{name}");
+    }
+    assert_eq!(strs(ResKind::ALL), ts_union(&src, "ResKind"));
+    assert_eq!(strs(DaemonType::ALL), ts_union(&src, "DaemonType"));
+    assert_eq!(rust_fields(PortHolder::FIELDS), strs(&["pid", "name", "sessionId"]));
+}
+
+#[test]
+fn resource_report_roundtrips_a_full_payload() {
+    let v = serde_json::json!({
+        "at": "2026-12-09T00:00:00.000Z", "idleMinutes": 30, "cores": 8,
+        "sessions": [{"sessionId": "s1", "pid": 10, "start": "x", "name": "claude", "ramBytes": 1024, "cpuPct": 1.5, "idleSinceMs": null, "forgotten": false}],
+        "servers": [{"pid": 11, "start": "y", "kind": "daemon", "name": "java", "cmd": "java -jar", "ports": [{"port": 8080, "address": "127.0.0.1", "established": 0}],
+            "ramBytes": null, "cpuPct": null, "idleSinceMs": null, "lastBusyAt": 5, "forgotten": true, "sessionId": null, "orphan": false,
+            "daemon": {"type": "gradle", "version": "8.5"}}],
+        "totals": {"ramBytes": 1024, "cpuPct": 1.5, "forgotten": 1, "forgottenRamBytes": 0},
+        "outside": [{"pid": 12, "name": "node", "ports": []}],
+        "conflicts": [{"port": 3000, "sessionId": "s1", "at": 9, "holder": {"pid": 12, "name": "node", "sessionId": null}}]
+    });
+    let typed: ResourceReport = serde_json::from_value(v.clone()).unwrap();
+    assert_eq!(serde_json::to_value(typed).unwrap(), v);
 }

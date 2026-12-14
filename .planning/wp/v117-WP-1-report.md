@@ -1,0 +1,11 @@
+## v117-WP-1 — DONE
+- Đã đổi: HistoryView.vue (ô tìm đầu trang, bảng session ngay dưới, Stats xuống cuối, ResumeNote trong ô session, Resume hiện khi hover dòng); PromptSearchCard.vue (placeholder mới); mới: components/HistoryStats.vue (khối thu gọn, key `ccm.history.statsOpen`, try/catch), components/ResumeNote.vue, lib/resumeAction.ts + test, i18n/history-v117.ts, dev/scenes/history-search.scene.ts.
+- Thiết kế F4: 1 ô duy nhất (`promptSearch.query`) lọc bảng session ngay khi gõ, Enter chạy tìm prompt như cũ; autofocus lúc mở; ô lọc thứ 2 trong bảng đã bỏ. Dữ liệu và biểu đồ giữ nguyên.
+- Tiêu chí 5/5: ô tìm đầu + autofocus; Stats thu gọn nhớ trạng thái; running elsewhere -> "Tới pane" (workspace.activate + setView, tìm pane qua terminalId); thiếu folder -> "Chọn thư mục..." (desktop.pickFolder) rồi resume tiếp; logic resume giữ nguyên.
+- Audit: không đụng LaunchPicker, TermPane, accounts, next, i18n gốc; không comment.
+- Review: rỗng/không khớp dùng lại empty state có "Clear search" (xoá cả query dùng chung); không có pane tương ứng thì chỉ hiện lý do, không nút; pickFolder huỷ thì không resume; chặn bấm đôi khi đang chọn.
+- Test: `npm test -w @ccm/web -- src/features/history` -> 8 file, 37 passed (có 9 test mới resumeAction); `npm run typecheck -w @ccm/web` -> sạch.
+- Nhìn: docs/qa/v117/shots/history-search--dark--1280.png (và --light--); ui-shots 2 NEW, 0 OVERFLOW, 0 CONSOLE. CHƯA KIỂM: bấm thật "Tới pane" / "Chọn thư mục" trên app (cần shell thật).
+- Hot file cần thêm: `src/i18n/en.ts`: `import historyV117 from '../features/history/i18n/history-v117'` + `...historyV117.en,`; `src/i18n/vi.ts`: cùng import + `...historyV117.vi,`. Chưa gắn thì placeholder ô tìm và nhãn nút hiện key; có thể cần cập nhật snapshot `i18n/__snapshots__/keys.*.txt`.
+- Ngoài phạm vi: `shortPath(undefined)` hiện ", main" ở session thiếu folder (có từ trước); cập nhật `features/history/README.md` chưa làm.
+- Commit message đề xuất: feat(history): search-first History with collapsible stats and actionable resume blocks

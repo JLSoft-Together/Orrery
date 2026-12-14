@@ -1,0 +1,127 @@
+{
+  "kind": "native-ui",
+  "args": ".planning/native-ui/EXECUTION.md",
+  "dir": "/Users/jin/work/web/Orrery",
+  "status": "running",
+  "startedAt": "2026-12-09T07:56:12.254Z",
+  "phases": [
+    {
+      "id": "P0",
+      "status": "done",
+      "at": "2026-12-10T15:35:06.291Z",
+      "note": "P0 Windows + mac xong phần agent, xem docs/qa/native/gates/G0.md"
+    },
+    {
+      "id": "G0",
+      "status": "done",
+      "at": "2026-12-10T15:35:09.508Z",
+      "note": "chủ nhân OK G0 10/12, mặc định giữ"
+    },
+    {
+      "id": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "G1",
+      "status": "todo"
+    },
+    {
+      "id": "P2",
+      "status": "todo"
+    },
+    {
+      "id": "G2",
+      "status": "todo"
+    },
+    {
+      "id": "P3",
+      "status": "todo"
+    },
+    {
+      "id": "G3",
+      "status": "todo"
+    },
+    {
+      "id": "P4.0",
+      "status": "todo"
+    },
+    {
+      "id": "P4",
+      "status": "todo"
+    },
+    {
+      "id": "G4",
+      "status": "todo"
+    },
+    {
+      "id": "P5",
+      "status": "todo"
+    },
+    {
+      "id": "G5",
+      "status": "todo"
+    },
+    {
+      "id": "P6",
+      "status": "todo"
+    },
+    {
+      "id": "G6",
+      "status": "todo"
+    },
+    {
+      "id": "P7",
+      "status": "todo"
+    },
+    {
+      "id": "G7",
+      "status": "todo"
+    },
+    {
+      "id": "P8",
+      "status": "todo"
+    },
+    {
+      "id": "G8",
+      "status": "todo"
+    },
+    {
+      "id": "P9",
+      "status": "todo"
+    },
+    {
+      "id": "G9",
+      "status": "todo"
+    },
+    {
+      "id": "P10",
+      "status": "todo"
+    },
+    {
+      "id": "G10",
+      "status": "todo"
+    },
+    {
+      "id": "P11",
+      "status": "todo"
+    },
+    {
+      "id": "G11",
+      "status": "todo"
+    },
+    {
+      "id": "P12",
+      "status": "todo"
+    },
+    {
+      "id": "G12",
+      "status": "todo"
+    }
+  ],
+  "updatedAt": "2026-12-10T15:35:09.509Z",
+  "answer": {
+    "gate": "G0",
+    "text": "OK G0",
+    "at": "2026-12-10T15:35:06.454Z"
+  }
+}

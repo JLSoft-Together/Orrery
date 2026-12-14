@@ -1,0 +1,9 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "on": true
+    }
+  ],
+  "output": true
+}

@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "hash": "<hex>"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "hash": "<hex>",
+    "message": "second amended",
+    "subject": "second amended"
+  }
+}

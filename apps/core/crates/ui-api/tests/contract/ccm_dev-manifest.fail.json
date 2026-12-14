@@ -1,0 +1,9 @@
+{
+  "args": [
+    "/outside"
+  ],
+  "output": {
+    "ok": false,
+    "error": "denied"
+  }
+}

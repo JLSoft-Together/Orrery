@@ -1,0 +1,82 @@
+{
+  "duration_s": 3606.1,
+  "warmup_s": 360,
+  "rows": 361,
+  "clean_rows": 317,
+  "mode": "short",
+  "summary": {
+    "host_idle_mb": 78.7,
+    "webview_mb": 272.9,
+    "core_mb": 1.4,
+    "children_mb": 1.2,
+    "cpu_app_pct_mean": 3.51,
+    "cpu_core_pct_mean": 0,
+    "app_private_max_mb": 106.7
+  },
+  "checks": [
+    {
+      "id": "1-app-max-mb",
+      "status": "pass",
+      "value": 106.7,
+      "limit": "<= 350",
+      "note": ""
+    },
+    {
+      "id": "1-a1-max-mb",
+      "status": "na",
+      "value": null,
+      "limit": "<= 250",
+      "note": "no host_core_mb (release run)"
+    },
+    {
+      "id": "2-slope-mb-per-hour",
+      "status": "fail",
+      "value": 71.33,
+      "limit": "<= 4",
+      "note": ""
+    },
+    {
+      "id": "2-handles-growth",
+      "status": "pass",
+      "value": 0,
+      "limit": "<= 0.10 (last vs first quarter)",
+      "note": ""
+    },
+    {
+      "id": "3-cpu-mean-pct",
+      "status": "fail",
+      "value": 3.51,
+      "limit": "< 1",
+      "note": "all rows (no window_state)"
+    },
+    {
+      "id": "3-cpu-hour-max-pct",
+      "status": "fail",
+      "value": 4.86,
+      "limit": "< 1.5",
+      "note": ""
+    },
+    {
+      "id": "4-wake-latency",
+      "status": "na",
+      "value": null,
+      "limit": "",
+      "note": "WP-09.8b / Q run"
+    },
+    {
+      "id": "5-no-crash",
+      "status": "na",
+      "value": null,
+      "limit": "",
+      "note": "WP-09.8b / Q run"
+    },
+    {
+      "id": "6-panes-alive",
+      "status": "na",
+      "value": null,
+      "limit": "",
+      "note": "WP-09.8b / Q run"
+    }
+  ],
+  "pass": false
+}

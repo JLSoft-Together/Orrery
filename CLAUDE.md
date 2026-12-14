@@ -10,15 +10,15 @@ Guidance for Claude Code in this repo. Scope source of truth: `PLAN.md`. Verifie
 
 npm workspaces (no pnpm). From repo root:
 
-- `npm install`; `npm test` (Vitest; one file: `npm test -w @ccm/web -- <path>`); `npm run typecheck` (`tsc` / `vue-tsc`; no linter, typecheck + tests are the check).
+- `npm install`; `npm test` (Vitest; one file: `npm test -w @ccm/web -- <path>`); `npm run typecheck` (`tsc` / `vue-tsc`; no linter).
 - `npm run qa`: fast check from `git diff` (`scripts/qa-fast.mjs`: typecheck, `vitest related`, touched crates, mapped E2E). Flags `--dry`, `--no-e2e`, `--no-cargo`, `--base=<ref>`.
 - `npm run dev`: `orrery-core serve --dev` (`127.0.0.1:4317`, no app key, no terminals) + Vite (`127.0.0.1:5173`). Give it its own `CCM_DATA_DIR`.
 - `npm run shell:dev`: build web, generate the shim (`scripts/gen-desk-shim.mjs`), run the Tauri shell (debug: port 4419, temp data dir).
 - `npm run dist` (host OS only: `dist:win` NSIS, `dist:mac` dmg, via `scripts/dist-tauri.mjs`).
 - E2E (CDP): `npm run e2e -w @ccm/shell` or `node apps/shell/e2e/<name>.cjs`, after building web, shim, shell.
 - Rust: `cargo test --locked -j 4` in `apps/core` and in `apps/shell` (PowerShell on Windows; Git Bash `link` shadows `link.exe`).
-- Phone check: `node scripts/qa-remote.mjs`. Fake sessions: `node scripts/demo-fixture.mjs` (flags in `docs/env.md`). Index check: `node scripts/index-check.mjs`.
-- Env vars: `docs/env.md`. The app only serves when started by the shell (`CCM_APP_KEY`) or with `--dev`.
+- Phone check: `node scripts/qa-remote.mjs`. Fake sessions: `node scripts/demo-fixture.mjs` (flags in `docs/env.md`).
+- Env vars: `docs/env.md`. The app serves only when the shell starts it (`CCM_APP_KEY`) or with `--dev`.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 
 ## Core principle and owner-approved exceptions
 
-**Observe, Normalize, Broadcast, Render.** Monitoring never sends prompts to Claude Code, never calls the Claude API, never spawns another LLM agent (zero extra tokens). Exceptions, all owner-approved, full text in `docs/core-principle.md` (do not add one without recording it there first):
+**Observe, Normalize, Broadcast, Render.** Monitoring never sends prompts to Claude Code, never calls the Claude API, never spawns another LLM agent (zero extra tokens). Owner-approved exceptions, full text in `docs/core-principle.md` (record a new one there first):
 
 1. v51 Compact: one handoff prompt into an idle pane the owner picked, then `/compact` + resume line (§11x).
 2. v81 DeepSeek `hand_back` submits one fixed prompt into the pane that opened it (§11am).
@@ -46,24 +46,25 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 6. v100 click menu: an owner click (button bar, queue chip, toast, push button, Inbox row) on a Claude / Codex choice menu types the chosen key; the app never answers a menu by itself (§11as).
 7. v97 Orrery Remote: paired, end-to-end encrypted phone may open / close panes, type, edit files, run git / commands; prompts submit immediately; off by default; QR pairs with no dialog; v120 role per phone (view / chat / full), only full writes or sends `!`; secrets never leave the machine (§11au).
 8. v98 push: notifications carry agent, session, project and the pending question, masked, max 120 characters; per-phone "Include content"; v113 adds masked choice labels, waiting count, pane labels (`remote-integration.md` §7.6).
-9. v117 Review with Codex: the ChangesPane button opens a Codex pane running `codex review` on uncommitted changes, only on the owner's click.
-10. v120 F18 read-only share link `/app/g#<code>` for chosen panes, 30 min to 24 h, one-time ticket, key only in the fragment; guest sees pane list, status, masked chat, never terminals, paths, env or writes; expiry / Revoke closes it.
-11. v120 G14: Run pane builds a release APK / AAB only when the owner clicks, after a green preflight.
-12. v120 G16: an APK / AAB the owner picks is shared to a paired phone over LAN or relay with a one-time, expiring token.
-13. v120 G21: a paired `full` phone controls the desktop's adb test devices (5 actions, snapshot); wipe / reinstall confirm.
-14. v120 G25: a tap on an owner-written Telegram reply template types it into the pane, only while that turn still waits, never on a permission prompt.
+9. v117 Review with Codex: ChangesPane button opens a Codex pane running `codex review` on uncommitted changes, only on the owner's click.
+10. Native UI toast reply (2026-12-09): text the owner types in a waiting pane's OS notification and sends is written into that pane plus Enter.
+11. v120 F18 read-only share link `/app/g#<code>` for chosen panes (30 min to 24 h, one-time ticket, key only in the fragment); guest sees only pane list, status, masked chat; expiry / Revoke closes it.
+12. v120 G14: Run pane builds a release APK / AAB only on the owner's click, after a green preflight.
+13. v120 G16: an owner-picked APK / AAB goes to a paired phone over LAN or relay with a one-time, expiring token.
+14. v120 G21: a paired `full` phone controls desktop adb test devices (5 actions, snapshot); wipe / reinstall confirm.
+15. v120 G25: tapping an owner-written Telegram reply template types it into the pane only while that turn waits, never on a permission prompt.
 
 ## Hard rules
 
 - Never show token counts without reliable data; never invent values.
-- Never expose session contents, env, secrets or raw tool arguments to the frontend or logs without sanitizing. Exception: `tool.span` carries absolute `path` + `access` of Edit / Write / MultiEdit / NotebookEdit / Read only (§11ar).
+- Sanitize session contents, env, secrets and raw tool arguments before the frontend or logs. Exception: `tool.span` carries absolute `path` + `access` of Edit / Write / MultiEdit / NotebookEdit / Read only (§11ar).
 - No horizontal page scroll (`overflow-x-hidden`).
 - All UI strings via vue-i18n (`en`, `vi`); all colors via theme tokens (dark / light); status = icon + text + color, never color alone. Rules: `.planning/COLOR-SYSTEM.md`.
 - Shape tokens (`--radius-*`, `--ccm-*` in `style.css` / `themes.css`) and utilities (`ccm-panel`, `ccm-chip`, `ccm-seg`...): never branch on the theme id in a component.
 - Design system Apple (macOS HIG), spec `.planning/AUDIT-v18-deck-reference.md` §4. Themes: `orrery-light` / `orrery-dark`, `galaxy` (dark default); older themes behind "View all". Details: `docs/visual-style.md`.
 - Fonts: bundled (`fonts.css`), never from the network.
-- Visual style: dense but calm developer tool, no gradients, no `backdrop-filter`. Exceptions: faint static Galaxy stars (`ccm.stars*`) and the mist background under `:root[data-ui='next']`. No blur anywhere (Mist panels are solid, `data-glass='reduced'`; blur froze resizing).
-- Before frontend work load skills `frontend-design:frontend-design` and `ui-ux-pro-max:ui-ux-pro-max`; for new UI or features make an HTML wireframe first.
+- Visual style: dense, calm dev tool; no gradients, no `backdrop-filter`, no blur (Mist panels solid, `data-glass='reduced'`; blur froze resizing). Exceptions: faint static Galaxy stars (`ccm.stars*`), mist background under `:root[data-ui='next']`.
+- Frontend work: load skills `frontend-design:frontend-design` and `ui-ux-pro-max:ui-ux-pro-max`; new UI / features start with an HTML wireframe.
 - No comments in code (owner rule). "Why" / invariant notes go to `.code_index/`, `.planning/` or `bug_pool/`.
 
 ## Code index

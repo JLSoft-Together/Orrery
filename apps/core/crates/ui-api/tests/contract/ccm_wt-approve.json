@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "kind": "setup"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "commands": [
+      "echo hi"
+    ]
+  }
+}

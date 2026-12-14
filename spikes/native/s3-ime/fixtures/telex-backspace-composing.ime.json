@@ -1,0 +1,157 @@
+{
+  "expect" : {
+    "terminal" : "xin chao ",
+    "text" : "xin chao "
+  },
+  "keys" : [
+    "v",
+    "i",
+    "e",
+    "e",
+    "t",
+    "j",
+    "<BS>",
+    "<BS>",
+    "t",
+    "<BS>",
+    "<BS>",
+    "<BS>",
+    "<BS>",
+    "<BS>",
+    "x",
+    "i",
+    "n",
+    "<SP>",
+    "c",
+    "h",
+    "a",
+    "o",
+    "<SP>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-backspace-composing",
+  "note" : "backspace trong composition: setMarked ngan di, het thi setMarked rong",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "v"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "vi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "vie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "việt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "vie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "vi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "v"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 0,
+      "text" : ""
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "x"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "xi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "xin"
+    },
+    {
+      "op" : "insert",
+      "text" : "xin"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "c"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "ch"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "cha"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "chao"
+    },
+    {
+      "op" : "insert",
+      "text" : "chao"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

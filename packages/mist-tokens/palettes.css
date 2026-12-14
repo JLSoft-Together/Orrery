@@ -93,6 +93,12 @@
   --ccm-ansi-13: #73318a;
   --ccm-ansi-14: #0b5d63;
   --ccm-ansi-15: #3a3a3a;
+  --ccm-syn-keyword: #8a3fa0;
+  --ccm-syn-string: #1b6e37;
+  --ccm-syn-number: #7a5a00;
+  --ccm-syn-comment: #636363;
+  --ccm-syn-type: #0f6f76;
+  --ccm-syn-func: #1f5fbf;
 }
 
 :root[data-ui='next'][data-next-theme='mono'].dark {

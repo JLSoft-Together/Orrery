@@ -1,0 +1,9 @@
+{
+  "args": [
+    "FAKE123",
+    "desk phone"
+  ],
+  "output": {
+    "ok": true
+  }
+}

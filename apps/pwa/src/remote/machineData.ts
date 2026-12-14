@@ -3,6 +3,7 @@ import { withRole } from '../lib/role'
 import { applyJsonPatch, deepCopy, PatchError } from './jsonPatch'
 import { applyMonitorEvent, type MonitorSnapshot } from './monitorReducer'
 import type { JsonMap, LinkState } from './types'
+import { WorkspaceWatch } from './wsWatch'
 
 export interface ConfirmAsk {
   cid: string
@@ -67,6 +68,7 @@ export interface MachineDataOptions {
   now?: () => number
   saveDelayMs?: number
   confirmTtlMs?: number
+  wsWaitMs?: readonly number[]
 }
 
 export const EMPTY_VIEW: MachineView = {
@@ -113,6 +115,7 @@ export class MachineData {
   private wsGetPending = false
   private saveTimer: ReturnType<typeof setTimeout> | null = null
   private readonly confirmTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  private readonly wsWatch: WorkspaceWatch
 
   constructor(options: MachineDataOptions) {
     this.machineId = options.machineId
@@ -121,6 +124,7 @@ export class MachineData {
     this.now = options.now ?? Date.now
     this.saveDelayMs = options.saveDelayMs ?? 2000
     this.confirmTtlMs = options.confirmTtlMs ?? 60_000
+    this.wsWatch = new WorkspaceWatch(() => this.commander('ws.get'), options.wsWaitMs)
   }
 
   get view(): MachineView {
@@ -139,6 +143,7 @@ export class MachineData {
   }
 
   onLink(link: LinkState): void {
+    if (link.status !== 'ready') this.wsWatch.stop()
     if (link.status === 'ready' || this.current.stale) return
     void this.flush()
     this.set({ stale: true })
@@ -149,6 +154,7 @@ export class MachineData {
       case 'hello': {
         const { re: _re, ok: _ok, ...rest } = event
         this.set({ hello: rest })
+        this.wsWatch.start()
         break
       }
       case 'snapshot':
@@ -228,6 +234,7 @@ export class MachineData {
   private onWsSnapshot(event: JsonMap): void {
     if (typeof event.rev !== 'number') return
     this.wsGetPending = false
+    this.wsWatch.received()
     const { t: _t, ...rest } = event
     this.set({ workspace: deepCopy(rest) as WorkspaceDoc, wsRev: event.rev, updatedAt: this.now() })
   }
@@ -316,6 +323,7 @@ export class MachineData {
   }
 
   dispose(): void {
+    this.wsWatch.stop()
     if (this.saveTimer) clearTimeout(this.saveTimer)
     this.saveTimer = null
     for (const timer of this.confirmTimers.values()) clearTimeout(timer)

@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "name": "topic",
+      "base": "refs/heads/main",
+      "checkout": false
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "exists",
+    "detail": "fatal: a branch named 'topic' already exists"
+  }
+}

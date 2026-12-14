@@ -1,0 +1,1 @@
+{"args":["<ROOT>/a.txt"],"output":{"kind":"text","path":"<ROOT>/a.txt","size":12,"mtimeMs":0,"lang":"txt","text":"hello\nworld\n","bom":false,"eol":"lf"}}

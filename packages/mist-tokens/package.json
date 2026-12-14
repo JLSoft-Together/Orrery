@@ -8,6 +8,8 @@
   "exports": {
     ".": "./palettes.ts",
     "./tokens.css": "./tokens.css",
-    "./palettes.css": "./palettes.css"
+    "./palettes.css": "./palettes.css",
+    "./dist/themes.json": "./dist/themes.json",
+    "./dist/themes.schema.json": "./dist/themes.schema.json"
   }
 }

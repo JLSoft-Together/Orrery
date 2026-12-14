@@ -6,9 +6,9 @@ const iso = (offsetMs: number): string => new Date(Date.now() + offsetMs).toISOS
 
 export default defineScene({
   id: 'cli-version-chip',
-  title: 'Footer chip for a CLI that differs from the verified version, popover open',
+  title: 'Footer chip for a CLI older than the verified version, popover open',
   covers: ['features/next/components/CliVersionChip', 'features/next/lib/cliVersion', 'features/next/stores/cliVersions', 'features/next/i18n'],
-  desktop: { cliVersions: { claude: '2.1.332', codex: '0.169.0' } },
+  desktop: { cliVersions: { claude: '2.1.200', codex: '0.150.0' } },
   setup: async ({ pinia }) => {
     const [{ default: NextQuotaBar }, { useExtrasStore }, { i18n }, { default: v117 }] = await Promise.all([
       import('../../features/next/components/NextQuotaBar.vue'),

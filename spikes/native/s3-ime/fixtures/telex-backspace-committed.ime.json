@@ -1,0 +1,110 @@
+{
+  "expect" : {
+    "terminal" : "xin chao nay ",
+    "text" : "xin chanay "
+  },
+  "keys" : [
+    "x",
+    "i",
+    "n",
+    "<SP>",
+    "c",
+    "h",
+    "a",
+    "o",
+    "<SP>",
+    "<BS>",
+    "<BS>",
+    "n",
+    "a",
+    "y",
+    "<SP>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-backspace-committed",
+  "note" : "backspace sau commit xoa ky tu da chot (deleteBackward:)",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "x"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "xi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "xin"
+    },
+    {
+      "op" : "insert",
+      "text" : "xin"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "c"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "ch"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "cha"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "chao"
+    },
+    {
+      "op" : "insert",
+      "text" : "chao"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "command",
+      "text" : "deleteBackward:"
+    },
+    {
+      "op" : "command",
+      "text" : "deleteBackward:"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "n"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "na"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "nay"
+    },
+    {
+      "op" : "insert",
+      "text" : "nay"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

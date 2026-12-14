@@ -1,0 +1,278 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_sort",
+  "fn": "sortSessions",
+  "case": "orders-by-latest-activity-keeps-ended-sessions-last",
+  "source": "apps/web/src/features/usage/stores/usage.test.ts:257",
+  "sourceHash": "sha256:4240e35bff922e9bffbb9326344c3067e722604a4b66c8d419c40f2b72fb6e44",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-10-07T09:00:00Z",
+            "startedAt": "2026-10-07T08:00:00Z",
+            "status": "idle",
+            "title": "a"
+          },
+          {
+            "id": "b",
+            "lastActivityAt": "2026-10-07T10:00:00Z",
+            "startedAt": "2026-10-07T07:00:00Z",
+            "status": "working",
+            "title": "b"
+          },
+          {
+            "id": "c",
+            "lastActivityAt": "2026-10-07T12:00:00Z",
+            "startedAt": "2026-10-07T11:00:00Z",
+            "status": "stale",
+            "title": "c"
+          },
+          {
+            "id": "d",
+            "startedAt": "2026-10-07T06:00:00Z",
+            "status": "waiting",
+            "title": "d"
+          }
+        ],
+        "activity"
+      ],
+      "output": [
+        {
+          "id": "b",
+          "lastActivityAt": "2026-10-07T10:00:00Z",
+          "startedAt": "2026-10-07T07:00:00Z",
+          "status": "working",
+          "title": "b"
+        },
+        {
+          "id": "a",
+          "lastActivityAt": "2026-10-07T09:00:00Z",
+          "startedAt": "2026-10-07T08:00:00Z",
+          "status": "idle",
+          "title": "a"
+        },
+        {
+          "id": "d",
+          "startedAt": "2026-10-07T06:00:00Z",
+          "status": "waiting",
+          "title": "d"
+        },
+        {
+          "id": "c",
+          "lastActivityAt": "2026-10-07T12:00:00Z",
+          "startedAt": "2026-10-07T11:00:00Z",
+          "status": "stale",
+          "title": "c"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-10-07T09:00:00Z",
+            "startedAt": "2026-10-07T08:00:00Z",
+            "status": "idle",
+            "title": "a"
+          },
+          {
+            "id": "b",
+            "lastActivityAt": "2026-10-07T10:00:00Z",
+            "startedAt": "2026-10-07T07:00:00Z",
+            "status": "working",
+            "title": "b"
+          },
+          {
+            "id": "c",
+            "lastActivityAt": "2026-10-07T12:00:00Z",
+            "startedAt": "2026-10-07T11:00:00Z",
+            "status": "stale",
+            "title": "c"
+          },
+          {
+            "id": "d",
+            "startedAt": "2026-10-07T06:00:00Z",
+            "status": "waiting",
+            "title": "d"
+          }
+        ],
+        "started"
+      ],
+      "output": [
+        {
+          "id": "a",
+          "lastActivityAt": "2026-10-07T09:00:00Z",
+          "startedAt": "2026-10-07T08:00:00Z",
+          "status": "idle",
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "lastActivityAt": "2026-10-07T10:00:00Z",
+          "startedAt": "2026-10-07T07:00:00Z",
+          "status": "working",
+          "title": "b"
+        },
+        {
+          "id": "d",
+          "startedAt": "2026-10-07T06:00:00Z",
+          "status": "waiting",
+          "title": "d"
+        },
+        {
+          "id": "c",
+          "lastActivityAt": "2026-10-07T12:00:00Z",
+          "startedAt": "2026-10-07T11:00:00Z",
+          "status": "stale",
+          "title": "c"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-10-07T09:00:00Z",
+            "startedAt": "2026-10-07T08:00:00Z",
+            "status": "idle",
+            "title": "a"
+          },
+          {
+            "id": "b",
+            "lastActivityAt": "2026-10-07T10:00:00Z",
+            "startedAt": "2026-10-07T07:00:00Z",
+            "status": "working",
+            "title": "b"
+          },
+          {
+            "id": "c",
+            "lastActivityAt": "2026-10-07T12:00:00Z",
+            "startedAt": "2026-10-07T11:00:00Z",
+            "status": "stale",
+            "title": "c"
+          },
+          {
+            "id": "d",
+            "startedAt": "2026-10-07T06:00:00Z",
+            "status": "waiting",
+            "title": "d"
+          }
+        ],
+        "status"
+      ],
+      "output": [
+        {
+          "id": "d",
+          "startedAt": "2026-10-07T06:00:00Z",
+          "status": "waiting",
+          "title": "d"
+        },
+        {
+          "id": "b",
+          "lastActivityAt": "2026-10-07T10:00:00Z",
+          "startedAt": "2026-10-07T07:00:00Z",
+          "status": "working",
+          "title": "b"
+        },
+        {
+          "id": "a",
+          "lastActivityAt": "2026-10-07T09:00:00Z",
+          "startedAt": "2026-10-07T08:00:00Z",
+          "status": "idle",
+          "title": "a"
+        },
+        {
+          "id": "c",
+          "lastActivityAt": "2026-10-07T12:00:00Z",
+          "startedAt": "2026-10-07T11:00:00Z",
+          "status": "stale",
+          "title": "c"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-10-07T09:00:00Z",
+            "startedAt": "2026-10-07T08:00:00Z",
+            "status": "idle",
+            "title": "a"
+          },
+          {
+            "id": "b",
+            "lastActivityAt": "2026-10-07T10:00:00Z",
+            "startedAt": "2026-10-07T07:00:00Z",
+            "status": "working",
+            "title": "b"
+          },
+          {
+            "id": "c",
+            "lastActivityAt": "2026-10-07T12:00:00Z",
+            "startedAt": "2026-10-07T11:00:00Z",
+            "status": "stale",
+            "title": "c"
+          },
+          {
+            "id": "d",
+            "startedAt": "2026-10-07T06:00:00Z",
+            "status": "waiting",
+            "title": "d"
+          }
+        ],
+        "name"
+      ],
+      "output": [
+        {
+          "id": "a",
+          "lastActivityAt": "2026-10-07T09:00:00Z",
+          "startedAt": "2026-10-07T08:00:00Z",
+          "status": "idle",
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "lastActivityAt": "2026-10-07T10:00:00Z",
+          "startedAt": "2026-10-07T07:00:00Z",
+          "status": "working",
+          "title": "b"
+        },
+        {
+          "id": "d",
+          "startedAt": "2026-10-07T06:00:00Z",
+          "status": "waiting",
+          "title": "d"
+        },
+        {
+          "id": "c",
+          "lastActivityAt": "2026-10-07T12:00:00Z",
+          "startedAt": "2026-10-07T11:00:00Z",
+          "status": "stale",
+          "title": "c"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id",
+    "[3].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

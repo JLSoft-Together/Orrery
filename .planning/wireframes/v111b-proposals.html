@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orrery đề xuất 23/11 đợt 2</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--line:#d2d2d7;--wf:#fafafa;--bar:#d9d9de;--acc:#e8702a;--acc-s:#fde9dc;--ok:#1f9d55;--ok-s:#dcf3e5;--warn:#b7791f;--warn-s:#fbefd5;--err:#d64545;--err-s:#fbe1e1;--sel:#e7f0ff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--line:#38383a;--wf:#141416;--bar:#3a3a3e;--acc:#f08a4b;--acc-s:#3a2516;--ok:#4cc77f;--ok-s:#143222;--warn:#e0a84a;--warn-s:#3a2c12;--err:#ff6b6b;--err-s:#3d1717;--sel:#1b2a44}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:var(--ink2);margin:0 0 12px;font-size:14px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0;overflow-x:auto}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+h2{font-size:18px;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.head{display:flex;gap:8px;align-items:flex-start}
+.id{flex:none;font-weight:700;color:var(--acc);font-size:13px;padding-top:2px}
+.t{font-weight:600;font-size:16px;flex:1}
+.prob{color:var(--ink2);font-size:14px;margin:4px 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--bg);border:1px solid var(--line)}
+.tag b{font-weight:700}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba>div>p{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ink2)}
+.ba>div:last-child>p{color:var(--acc)}
+.wf{background:var(--wf);border:1px dashed var(--line);border-radius:10px;padding:8px;font-size:10px;line-height:1.35;min-height:118px;overflow:hidden}
+.ln{height:6px;border-radius:3px;background:var(--bar);margin:5px 0}
+.row{display:flex;align-items:center;gap:4px;margin:3px 0;min-width:0}
+.row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;border-radius:999px;padding:1px 6px;background:var(--bar);font-size:9px;white-space:nowrap}
+.acc{background:var(--acc-s);color:var(--acc)}
+.ok{background:var(--ok-s);color:var(--ok)}
+.warn{background:var(--warn-s);color:var(--warn)}
+.err{background:var(--err-s);color:var(--err)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--bar);flex:none;display:inline-block}
+.dot.g{background:var(--ok)}.dot.r{background:var(--err)}.dot.a{background:var(--acc)}
+.mi{padding:3px 5px;border-radius:4px}
+.mi.h{background:var(--acc-s);color:var(--acc);font-weight:600}
+.sep{border-top:1px solid var(--line);margin:3px 0}
+.toast{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 6px;margin:3px 0}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.sel{background:var(--sel)}
+.box{border:1px solid var(--line);border-radius:6px;padding:4px 5px;background:var(--card);margin:3px 0}
+.btn{display:inline-block;border-radius:5px;padding:1px 6px;border:1px solid var(--line);background:var(--card);font-size:9px}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fade{opacity:.45}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.pick button{font:inherit;font-size:14px;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.pick button[aria-pressed=true][data-v=lam]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pick button[aria-pressed=true][data-v=sau]{background:var(--warn);border-color:var(--warn);color:#fff}
+.pick button[aria-pressed=true][data-v=bo]{background:var(--err);border-color:var(--err);color:#fff}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;z-index:9}
+.foot span{font-size:13px;color:var(--ink2)}
+.foot button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+.foot button.g{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.legend{font-size:13px;color:var(--ink2)}
+.tb{display:flex;gap:6px;align-items:flex-end;background:var(--bar);border-radius:6px;padding:6px;margin-top:20px}
+.ico{position:relative;width:22px;height:22px;border-radius:5px;background:var(--card);border:1px solid var(--line)}
+.ico.o{background:var(--acc)}
+.badge{position:absolute;right:-5px;bottom:-5px;background:var(--err);color:#fff;border-radius:999px;font-size:9px;padding:0 4px;font-weight:700}
+.tabsw{display:flex;gap:2px}
+.tabsw span{flex:1;text-align:center;border:1px solid var(--line);border-radius:4px;padding:2px 0;background:var(--card)}
+.tabsw span.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.bub{background:var(--acc-s);border-radius:8px 8px 2px 8px;padding:3px 6px;margin:3px 0 3px 20%}
+.q{height:6px;border-radius:3px;background:var(--bar);overflow:hidden;margin:3px 0}
+.q i{display:block;height:100%;background:var(--acc)}
+.q i.w{background:var(--warn)}
+
+.ins{outline:2px solid var(--acc);outline-offset:1px;border-radius:3px}
+.pop{border:1px solid var(--acc);background:var(--card);border-radius:7px;padding:4px 6px;margin:4px 0;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Orrery: 17 đề xuất đợt 2</h1>
+<p class="sub">Mỗi mục: Trước / Sau, công sức, giá trị. A, B, C do Claude tìm, X do Codex tìm. Bấm Làm, Để sau hoặc Bỏ rồi Chép lựa chọn.</p>
+<p class="legend">S dưới 1 ngày, M 1 đến 3 ngày, L trên 3 ngày. Không tốn token, mọi thứ chạy local. Mục nào đưa chữ sang agent chỉ điền sẵn, không tự Enter.</p>
+<nav class="tabs" aria-label="Nhóm"><a href="#g-u">UI/UX</a><a href="#g-e">Nâng cấp</a><a href="#g-n">Mới</a></nav>
+<div id="list"></div>
+</div>
+<div class="foot"><span id="count">0/17 đã chọn</span><button type="button" class="g" id="reset">Xoá chọn</button><button type="button" id="copy">Chép lựa chọn</button></div>
+<script>
+var G={u:'UI/UX',e:'Nâng cấp',n:'Mới'};
+var ITEMS=[
+{id:'A1',g:'u',t:'Header pane gọn: 10 nút còn 4',p:'Header 1 pane agent có 10 nút, pane hẹp là chật.',e:'M',v:'Bớt ngộp',
+b:'<div class="row"><b>api</b><span class="chip ok">chạy</span></div><div class="row"><span class="btn">⎇</span><span class="btn">📎</span><span class="btn">💬</span><span class="btn">⚙</span><span class="btn">cmp</span><span class="btn">⤢</span><span class="btn">▭</span><span class="btn">✕</span></div><div class="fade">10 nút luôn hiện</div>',
+a:'<div class="row"><b>api</b><span class="chip ok">chạy</span><span class="btn">⤢</span><span class="btn">⋯</span><span class="btn">✕</span></div><div class="pop"><div class="mi">Đính kèm</div><div class="mi">Chat</div><div class="mi">Compact</div><div class="mi">Split</div></div><div class="fade">hover: hiện đủ</div>'},
+{id:'A2',g:'u',t:'Footer chỉ hiện chip cần chú ý',p:'Footer dồn 8 số, đa số chỉ để xem, không có việc phải làm.',e:'S',v:'Bớt thông tin',
+b:'<div class="row"><span class="chip">3 chạy</span><span class="chip warn">1 chờ</span><span class="chip">:5173</span><span class="chip">main</span><span class="chip">ctx 40%</span><span class="chip">1.2M</span></div><div class="fade">8 chip luôn hiện</div>',
+a:'<div class="row"><span class="chip">3 chạy</span><span class="chip warn">1 chờ</span><span class="chip">Trạng thái ▾</span></div><div class="pop"><div class="row"><span>main</span><span class="chip">:5173</span></div><div class="row"><span>ctx 40%</span><span class="chip">1.2M</span></div></div><div class="row"><span class="chip err">ctx 92%</span><span class="fade">tự nổi khi bất thường</span></div>'},
+{id:'A3',g:'u',t:'Empty state có việc tiếp theo',p:'Board, Inbox, Changes trống chỉ có chữ, không biết bấm gì.',e:'S',v:'Biết làm gì tiếp',
+b:'<div class="box fade" style="text-align:center;padding:14px 4px">Chưa có session nào</div><div class="box fade" style="text-align:center">Không có gì chờ</div>',
+a:'<div class="box" style="text-align:center;padding:8px 4px"><b>Chưa có session</b><div class="row" style="justify-content:center"><span class="btn p">Mở session</span></div><div class="row mono"><span>api</span><span class="chip">Resume</span></div><div class="row mono"><span>web</span><span class="chip">Resume</span></div></div>'},
+{id:'A4',g:'u',t:'Launcher: Enter mở ngay việc gần nhất',p:'Mở session phải chọn agent, chọn thư mục, rồi mới Enter.',e:'S-M',v:'1 phím thay 3 lần chọn',
+b:'<div class="row"><span class="chip">Claude</span><span class="chip">Codex</span></div><div class="mi">api</div><div class="mi">web</div><div class="mi">mobile</div><div class="fade">chọn tay từng lần</div>',
+a:'<div class="mi h">Tiếp tục: api (Claude, 12 phút) ⏎</div><div class="mi">Session mới cùng project</div><div class="sep"></div><div class="mi fade">web</div><div class="mi fade">mobile</div>'},
+{id:'A5',g:'u',t:'Tray: danh sách chờ bạn',p:'Thu app vào tray thì không biết agent nào đang chờ.',e:'S',v:'Nhảy thẳng tới pane',
+b:'<div class="pop"><div class="mi">Mở Orrery</div><div class="mi">Compact</div><div class="mi">Mở khi đăng nhập</div><div class="mi">Thoát</div></div>',
+a:'<div class="pop"><div class="mi h">api: chạy migration?</div><div class="mi h">web: chọn 1 hay 2</div><div class="sep"></div><div class="mi">Mở Orrery</div><div class="mi">Thoát</div></div>'},
+{id:'A6',g:'u',t:'Tắt thông báo theo project',p:'Tắt hết thì lỡ việc quan trọng, bật hết thì project thử nghiệm làm ồn.',e:'S',v:'Bớt ồn, không lỡ',
+b:'<div class="row"><span class="dot g"></span><b>api</b></div><div class="row"><span class="dot g"></span><b>lab</b><span class="chip warn">ồn</span></div><div class="fade">chỉ tắt được cả app</div>',
+a:'<div class="row"><span class="dot g"></span><b>api</b><span class="btn">🔔</span></div><div class="row fade"><span class="dot"></span><b>lab</b><span class="btn">🔕</span></div><div class="fade">Inbox vẫn có, hết 24 giờ tự bật</div>'},
+{id:'X1',g:'u',t:'Rail: lọc session thật, gọn 1 hàng',p:'Ô tìm trên rail chỉ mở Ctrl+K, hàng Nhóm chiếm thêm 1 dòng, rail thu gọn không tìm được.',e:'S',v:'Codex. Tìm session ngay trên rail',
+b:'<div class="box">Tìm... <span class="fade">mở Ctrl+K</span> <span class="btn">+</span></div><div class="row"><span class="chip">Nhóm</span><span class="chip acc">Project</span><span class="chip">Status</span></div><div class="ln" style="width:80%"></div><div class="ln" style="width:70%"></div>',
+a:'<div class="row"><span class="box" style="flex:1">api</span><span class="btn">Nhóm ▾</span><span class="btn">+</span></div><div class="row"><span class="dot a"></span><b>Claude api</b></div><div class="row"><span class="dot g"></span><b>Codex api-test</b></div><div class="fade">rail thu gọn: nút tìm mở popover nhỏ</div>'},
+{id:'X2',g:'u',t:'Rail chế độ Gọn',p:'Mỗi session cao 48px, 12 session là phải cuộn.',e:'S',v:'Codex. Thấy gấp đôi session',
+b:'<div class="box"><b>Claude api</b><div class="fade">Edit auth.ts, 3 phút</div></div><div class="box"><b>Codex web</b><div class="fade">Bash npm test, 1 phút</div></div><div class="box"><b>Claude docs</b><div class="fade">chờ bạn</div></div>',
+a:'<div class="row"><span class="dot a"></span><b>Claude api</b></div><div class="row"><span class="dot g"></span><b>Codex web</b></div><div class="row"><span class="dot r"></span><b>Claude docs</b></div><div class="row"><span class="dot"></span><b>Claude app</b></div><div class="row"><span class="dot"></span><b>Shell</b></div><div class="fade">chi tiết khi hover, Settings: Thoáng / Gọn</div>'},
+{id:'X3',g:'u',t:'Tab chỉ 1 tín hiệu ưu tiên',p:'1 tab có thể mang 4-5 chấm: agent, Telegram, chưa lưu, zoom, chờ.',e:'M',v:'Codex. Nhìn tab là biết việc gấp',
+b:'<div class="tabsw"><span>api ● ✈ • ⤢</span><span>web ● ?</span><span>docs •</span></div>',
+a:'<div class="tabsw"><span>api <b style="color:var(--err)">!</b></span><span class="on">web ?</span><span>docs</span></div><div class="fade">thứ tự: chờ bạn, lỗi, đang chạy. Phần còn lại trong tooltip</div>'},
+{id:'X4',g:'u',t:'Onboarding không chặn',p:'Lần đầu mở app: modal 6 mục cấu hình, tour chờ modal đóng.',e:'M',v:'Codex. Dùng được ngay',
+b:'<div class="pop"><b>Quick Setup</b><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><span class="btn">Later</span> <span class="btn p">Done</span></div>',
+a:'<div class="box"><b>Chọn project</b> <span class="btn p">Mở</span></div><div class="fade">Workspace dùng được ngay</div><div class="row"><span class="chip warn">3 việc cài đặt còn lại</span></div><div class="fade">checklist trong Settings, mở lại được</div>'},
+{id:'B1',g:'e',t:'Git: Stash và hoàn tác commit cuối',p:'UI bảo "commit hoặc stash" nhưng không có nút stash.',e:'S-M',v:'Khỏi ra terminal',
+b:'<div class="mono err">Còn thay đổi chưa commit. Commit hoặc stash trước.</div><div class="fade">ra terminal gõ git stash</div>',
+a:'<div class="row"><span class="btn p">Stash</span><span class="chip">3 file</span></div><div class="row mono"><span>stash@{0}</span><span class="btn">Pop</span><span class="btn">Drop</span></div><div class="row mono"><span>a1b2 fix login</span><span class="btn">Hoàn tác</span></div>'},
+{id:'B2',g:'e',t:'Mẫu khởi chạy agent',p:'Mở Claude ở plan mode hay model rẻ phải gõ cờ tay mỗi lần.',e:'M',v:'Mở đúng chế độ 1 chạm',
+b:'<div class="row"><span class="chip">Claude</span><span class="chip">Codex</span></div><div class="fade">preset trơn, không có tham số</div>',
+a:'<div class="row"><span class="chip acc">Review</span><span class="chip">plan, opus</span></div><div class="row"><span class="chip acc">Việc nhỏ</span><span class="chip">sonnet, low</span></div><div class="box mono">prompt đầu điền sẵn, không Enter</div>'},
+{id:'X5',g:'e',t:'Agent mặc định theo project',p:'Mỗi lần mở project phải chọn lại Claude / Codex.',e:'S',v:'Codex. Gộp được với A4, B2',
+b:'<div class="row"><b>api</b></div><div class="row"><span class="btn">Claude</span><span class="btn">Codex</span><span class="btn">Shell</span></div><div class="fade">chọn lại mỗi lần</div>',
+a:'<div class="row"><b>api</b><span class="chip acc">mặc định Codex</span></div><div class="row"><b>web</b><span class="chip acc">mặc định Claude</span></div><div class="fade">Enter mở ngay, đổi được trước khi mở</div>'},
+{id:'X6',g:'e',t:'Lịch sử Run và so sánh 2 lần chạy',p:'Run log chỉ giữ 5000 dòng trong RAM, reload là mất, không so được với lỗi trước khi sửa.',e:'M',v:'Codex. Biết sửa xong có hết lỗi',
+b:'<div class="mono">... 5000 dòng</div><div class="fade">reload: log cũ mất</div>',
+a:'<div class="row"><b>Lịch sử Run</b></div><div class="row mono"><span>09:20 build</span><span class="chip ok">exit 0</span></div><div class="row mono"><span>09:14 app</span><span class="chip err">exit 1</span></div><div class="row"><span class="btn p">So sánh</span><span class="fade">exit 1 → 0, 12 dòng khác</span></div>'},
+{id:'C1',g:'n',t:'Lịch sử lệnh shell, chạy lại 1 chạm',p:'Lệnh gradlew dài gõ lại ở mỗi pane.',e:'M',v:'Khỏi gõ lại',
+b:'<div class="mono">$ ./gradlew :app:assembleRelease ...</div><div class="fade">gõ lại, hoặc ↑ ở đúng pane đó</div>',
+a:'<div class="box mono">&gt; gradlew</div><div class="mi h mono">gradlew :app:assembleRelease <span class="chip ok">0</span></div><div class="mi mono">flutter pub get <span class="chip ok">0</span></div><div class="fade">chọn = điền vào shell, không Enter</div>'},
+{id:'C2',g:'n',t:'Gửi đoạn code đang chọn cho agent',p:'Muốn agent sửa 1 hàm phải tả bằng chữ hoặc chép path + dòng.',e:'S',v:'Chỉ đúng chỗ',
+b:'<div class="mono">fun login() {</div><div class="mono">&nbsp;&nbsp;...</div><div class="fade">chép path, đếm dòng, dán</div>',
+a:'<div class="mono sel">fun login() {</div><div class="mono sel">&nbsp;&nbsp;...</div><div class="pop"><div class="mi h">Gửi cho agent</div></div><div class="box mono">@src/Auth.kt:12-30</div>'},
+{id:'X7',g:'n',t:'Bookmark trong terminal',p:'Output dài, lỗi build hay dòng server ready phải cuộn tìm lại.',e:'M',v:'Codex. Nhảy thẳng tới dòng',
+b:'<div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:85%"></div><div class="fade">cuộn tìm lại bằng tay</div>',
+a:'<div class="row"><span class="chip acc">build error</span><span class="chip acc">server ready</span></div><div class="mono sel">FAILURE: Build failed</div><div class="fade">bấm mốc để nhảy tới dòng</div>'},
+];
+var KEY='orrery.p2311b.picks',L={lam:'Làm',sau:'Để sau',bo:'Bỏ'},picks={};
+try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){picks={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var html='',last='';
+ITEMS.forEach(function(it){
+ if(it.g!==last){html+='<h2 id="g-'+it.g+'">'+G[it.g]+'</h2>';last=it.g}
+ html+='<article class="card" data-id="'+it.id+'"><div class="head"><span class="id">'+it.id+'</span><span class="t">'+esc(it.t)+'</span></div>'+
+ '<p class="prob">'+esc(it.p)+'</p><div class="tags"><span class="tag">Công sức <b>'+it.e+'</b></span><span class="tag">'+esc(it.v)+'</span></div>'+
+ '<div class="ba"><div><p>Trước</p><div class="wf">'+it.b+'</div></div><div><p>Sau</p><div class="wf">'+it.a+'</div></div></div>'+
+ '<div class="pick" role="group" aria-label="Chọn cho '+it.id+'">'+['lam','sau','bo'].map(function(v){return '<button type="button" data-v="'+v+'" aria-pressed="'+(picks[it.id]===v)+'">'+L[v]+'</button>'}).join('')+'</div></article>';
+});
+document.getElementById('list').innerHTML=html;
+function count(){var n=ITEMS.filter(function(i){return picks[i.id]}).length;document.getElementById('count').textContent=n+'/'+ITEMS.length+' đã chọn'}
+count();
+document.getElementById('list').addEventListener('click',function(e){
+ var b=e.target.closest('.pick button');if(!b)return;
+ var card=b.closest('.card'),id=card.getAttribute('data-id'),v=b.getAttribute('data-v');
+ if(picks[id]===v)delete picks[id];else picks[id]=v;
+ card.querySelectorAll('.pick button').forEach(function(x){x.setAttribute('aria-pressed',String(picks[id]===x.getAttribute('data-v')))});
+ save();count();
+});
+document.getElementById('reset').addEventListener('click',function(){picks={};save();document.querySelectorAll('.pick button').forEach(function(x){x.setAttribute('aria-pressed','false')});count()});
+function summary(){
+ var out=['Orrery đề xuất 23/11 đợt 2, lựa chọn:'];
+ ['lam','sau','bo'].forEach(function(v){
+  var l=ITEMS.filter(function(i){return picks[i.id]===v}).map(function(i){return i.id+' '+i.t+' ('+i.e+')'});
+  if(l.length)out.push(L[v]+': '+l.join('; '));
+ });
+ var none=ITEMS.filter(function(i){return !picks[i.id]}).map(function(i){return i.id});
+ if(none.length)out.push('Chưa chọn: '+none.join(', '));
+ return out.join('\n');
+}
+document.getElementById('copy').addEventListener('click',function(){
+ var txt=summary(),btn=this;
+ function done(){btn.textContent='Đã chép';setTimeout(function(){btn.textContent='Chép lựa chọn'},1600)}
+ function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){prompt('Chép đoạn này:',txt)}document.body.removeChild(ta)}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,fallback)}else fallback();
+});
+</script>
+</body>
+</html>

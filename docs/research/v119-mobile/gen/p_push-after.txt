@@ -1,0 +1,3 @@
+Generate a single high-fidelity image of an Android 14 notification shade (portrait, 1080x1400, dark system theme, no device frame). One expanded notification from app "Orrery Remote" with a small orange orbit-like app icon. Title: "api đang hỏi". Body: "Do you want to proceed?". Under it three action buttons in a row as plain text buttons: "YES", "NO", "TRẢ LỜI". Above it, a collapsed second notification from the same app: "web-ui đã xong lượt". Flat, realistic Android Material You dark notification style with muted dark grey cards, small orange accent on the app icon only. No other apps.
+
+Save the final PNG to this exact path: /f/work/web/Orrery/docs/research/v119-mobile/gen/out/push-after.png

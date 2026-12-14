@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery v116 - đề xuất update</title>
+<style>
+:root{
+  --bg:#F3F6F7;--surface:#FFFFFF;--ink:#1D1D1F;--ink-2:#565B60;--ink-3:#5F6368;
+  --hair:#D2D7DA;--hair-soft:#E4E9EC;--accent:#1F6E8C;--on-accent:#FFFFFF;
+  --amber:#8A4B00;--amber-bg:#FFF1E0;--ok:#1F6B33;--ok-bg:#E9F7EC;--teal-bg:#E3F1F6;--warn:#A12D2D;--warn-bg:#FDECEC;
+  --seg:#E1E7EA;--navbg:rgba(243,246,247,.94);
+  --font:"Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --mono:"Google Sans Code",ui-monospace,Consolas,monospace;
+  --r-lg:18px;--r-md:12px;
+  --pp-accent:var(--accent);--pp-accent-ink:var(--on-accent);--pp-ok:#0E7A34;--pp-radius:20px;--pp-font:var(--font);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12181B;--surface:#1B2327;--ink:#EEF2F3;--ink-2:#A9B3B8;--ink-3:#9AA5AA;
+  --hair:#34434A;--hair-soft:#2A363C;--accent:#6CB8D6;--on-accent:#0B1A20;
+  --amber:#F0B25E;--amber-bg:#3A2C14;--ok:#7FD39A;--ok-bg:#1B3023;--teal-bg:#1B3038;--warn:#F29C9C;--warn-bg:#3A1E1E;
+  --seg:#232D32;--navbg:rgba(18,24,27,.94);--pp-ok:#1B7A3C;
+}}
+:root[data-theme="dark"]{
+  --bg:#12181B;--surface:#1B2327;--ink:#EEF2F3;--ink-2:#A9B3B8;--ink-3:#9AA5AA;
+  --hair:#34434A;--hair-soft:#2A363C;--accent:#6CB8D6;--on-accent:#0B1A20;
+  --amber:#F0B25E;--amber-bg:#3A2C14;--ok:#7FD39A;--ok-bg:#1B3023;--teal-bg:#1B3038;--warn:#F29C9C;--warn-bg:#3A1E1E;
+  --seg:#232D32;--navbg:rgba(18,24,27,.94);--pp-ok:#1B7A3C;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:var(--accent);color:var(--on-accent)}
+code{font:500 .86em/1.4 var(--mono);background:var(--hair-soft);padding:.18em .42em;border-radius:6px;overflow-wrap:break-word}
+.wrap{max-width:min(1400px,100% - 44px);margin:0 auto}
+.nav{position:sticky;top:0;z-index:10;background:var(--navbg);border-bottom:1px solid var(--hair-soft)}
+.nav .wrap{min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
+.nav b{font-size:15px;font-weight:600;white-space:nowrap}
+.seg{min-width:0;display:flex;gap:2px;background:var(--seg);padding:2px;border-radius:9px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.seg a{font-size:14px;font-weight:500;color:var(--ink);padding:5px 11px;border-radius:7px;white-space:nowrap;text-decoration:none}
+.seg a.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tg{flex:none;font:600 14px/1 var(--font);padding:8px 12px;border-radius:9px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);cursor:pointer}
+header.hero{padding:52px 0 18px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 0 12px}
+.lede{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:820px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--surface);border-radius:var(--r-md);padding:12px 16px}
+.stat b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-2)}
+.legend{margin-top:16px;font-size:14px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+section{padding:36px 0 6px}
+h2{font-size:28px;letter-spacing:-.02em;line-height:1.15;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sub{color:var(--ink-2);margin:0 0 16px;max-width:860px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.item{background:var(--surface);border-radius:var(--r-lg);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:start}
+.item h3{font-size:19px;line-height:1.3;font-weight:700;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.item .dt-btn{margin:0;align-self:start;white-space:nowrap}
+.item .b{grid-column:1/-1;margin:8px 0 10px;color:var(--ink-2);font-size:16px}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.gal{display:none}
+.tag{display:inline-block;font:700 13px/1 var(--mono);color:var(--on-accent);background:var(--accent);padding:6px 9px;border-radius:8px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--hair-soft);color:var(--ink)}
+.im-h{background:var(--ok-bg);color:var(--ok)}
+.im-m{background:var(--teal-bg);color:var(--accent)}
+.im-l{background:var(--hair-soft);color:var(--ink-2)}
+.fl{background:var(--warn-bg);color:var(--warn)}
+.tw{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:12px 16px;border-bottom:1px solid var(--hair-soft)}
+td{padding:12px 16px;border-top:1px solid var(--hair-soft);vertical-align:top;overflow-wrap:break-word}
+.callout{background:var(--teal-bg);border-radius:var(--r-md);padding:14px 18px;font-size:16px;margin:0 0 16px}
+#chot{padding-top:44px}
+#chot h2{font-size:28px}
+#chot h3{font-size:14px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 8px}
+footer{padding:44px 0 52px;margin-top:36px;color:var(--ink-3);font-size:14px;border-top:1px solid var(--hair-soft)}
+footer p{margin:0 0 6px}
+@media (max-width:900px){.list{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .nav b{display:none}
+  .seg{margin-left:0;justify-content:flex-start}
+  header.hero{padding:34px 0 14px}
+  .lede{font-size:17px}
+  .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}
+  .tw thead{display:none}
+  .tw tr{padding:10px 16px;border-top:1px solid var(--hair-soft)}
+  .tw tr:first-child{border-top:0}
+  .tw td{border:0;padding:3px 0}
+  .tw td::before{content:attr(data-label) ": ";color:var(--ink-3);font-size:13px;font-weight:600}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<style>
+:root{--pp-surface:var(--surface,#fff);--pp-ink:var(--ink,#1D1D1F);--pp-ink-2:var(--ink-2,#6E6E73);--pp-line:var(--hair-soft,#E8E8ED);--pp-soft:var(--bg,#F5F5F7);--pp-accent:var(--accent,#0066CC);--pp-accent-ink:#fff;--pp-ok:#0E7A34;--pp-ok-ink:#fff;--pp-scrim:rgba(0,0,0,.45);--pp-radius:22px;--pp-font:inherit}
+.dt-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 16px;border-radius:999px;border:2px solid var(--pp-accent);background:var(--pp-surface);color:var(--pp-accent);font:700 14px/1.2 var(--pp-font);cursor:pointer}
+.dt-btn:active{transform:translateY(1px) scale(.98)}
+.dt-btn.on{background:var(--pp-ok);color:var(--pp-ok-ink);border-color:var(--pp-ok)}
+.dt-btn:focus-visible,.dt-x:focus-visible,.ck input:focus-visible,#dt textarea:focus-visible,#chot textarea:focus-visible,.chot-act button:focus-visible,.dt-nav button:focus-visible{outline:3px solid var(--pp-accent);outline-offset:2px}
+#dt{border:none;padding:0;border-radius:var(--pp-radius);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--pp-surface);color:var(--pp-ink);box-shadow:0 24px 60px rgba(0,0,0,.25);display:none}
+#dt[open]{display:flex;flex-direction:column;animation:dtIn .2s ease-out}
+#dt::backdrop{background:var(--pp-scrim)}
+@keyframes dtIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.dt-in{flex:1;min-height:0;padding:22px 24px 26px;overflow:auto}
+.dt-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;position:sticky;top:-22px;background:var(--pp-surface);padding:4px 0 10px;margin-top:-4px;z-index:1}
+#dt-h{margin:0;font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dt-x{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--pp-line);background:var(--pp-soft);color:var(--pp-ink);cursor:pointer;display:grid;place-items:center}
+.dt-x svg{width:20px;height:20px}
+.dt-d{margin:6px 0 0;font-size:16px;line-height:1.55}
+.dt-s{margin:20px 0 8px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--pp-ink-2)}
+.dt-f,.dt-l{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
+.dt-f li,.dt-l li{margin:3px 0}
+.dt-a{width:100%;border-collapse:collapse;font-size:15px}
+.dt-a th{text-align:left;font-size:13px;color:var(--pp-ink-2);padding:6px 8px;border-bottom:2px solid var(--pp-line)}
+.dt-a td{padding:8px;border-bottom:1px solid var(--pp-line);vertical-align:top}
+.dt-k{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--pp-soft);color:var(--pp-ink)}
+.dt-k.new{background:var(--pp-accent);color:var(--pp-accent-ink)}
+.dt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:4px 0 14px}
+.dt-g.one{grid-template-columns:minmax(0,1fr);justify-items:center}
+.dt-g figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.dt-g img{display:block;width:100%;max-width:420px;max-height:62vh;object-fit:contain;border-radius:16px;border:2px solid var(--pp-line);background:var(--pp-soft)}
+.dt-g figcaption{font-size:14px;color:var(--pp-ink-2)}
+.dt-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 24px;border-top:2px solid var(--pp-line);background:var(--pp-surface)}
+.dt-nav button{display:inline-flex;align-items:center;gap:6px;font:700 15px/1.2 var(--pp-font);padding:9px 16px;border-radius:999px;border:2px solid var(--pp-accent);background:var(--pp-accent);color:var(--pp-accent-ink);cursor:pointer}
+.dt-nav button svg{width:18px;height:18px}
+.dt-nav button:disabled{opacity:.45;cursor:default}
+#dt-pos{font-size:15px;color:var(--pp-ink-2);text-align:center}
+#dt-pos b{color:var(--pp-ink)}
+.dt-pick{margin-top:22px;padding:16px;border-radius:18px;background:var(--pp-soft);display:flex;flex-direction:column;gap:8px}
+.dt-nl{font-size:14px;font-weight:700;color:var(--pp-ink-2)}
+#dt textarea,#chot textarea{width:100%;box-sizing:border-box;font:15px/1.45 var(--pp-font);color:var(--pp-ink);border:2px solid var(--pp-line);border-radius:12px;padding:8px 10px;background:var(--pp-surface);resize:vertical}
+.ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;cursor:pointer;min-width:0}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--pp-ok);cursor:pointer}
+.ck > span{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:wrap}
+.ck-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ck-row{background:var(--pp-surface);border:2px solid var(--pp-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.chot-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.chot-act button{font:700 15px/1.2 var(--pp-font);padding:11px 20px;border-radius:999px;border:2px solid var(--pp-accent);cursor:pointer;background:var(--pp-surface);color:var(--pp-accent)}
+.chot-act .go{background:var(--pp-ok);color:var(--pp-ok-ink);border-color:var(--pp-ok)}
+.chot-act button:active,.dt-nav button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+#chot-msg{font-size:15px;color:var(--pp-ink-2)}
+@media (max-width:640px){.ck-list{grid-template-columns:minmax(0,1fr)}.dt-in{padding:18px 16px 20px}#dt-h{font-size:19px}.dt-a th:nth-child(3),.dt-a td:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){#dt[open]{animation:none}}
+</style>
+<style>
+#dt{width:min(980px,calc(100vw - 32px))}
+.dt-g.one img{max-width:100%;max-height:none}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Mục lục">
+  <div class="wrap">
+    <b>Orrery v116, đề xuất</b>
+    <div class="seg" id="seg">
+      <a href="#de-dung">Dễ dùng</a>
+      <a href="#moi">Chức năng mới</a>
+      <a href="#hieu-nang">Hiệu năng</a>
+      <a href="#chot">Chốt</a>
+    </div>
+    <button type="button" class="tg" id="theme" aria-label="Đổi sáng / tối">Sáng / tối</button>
+  </div>
+</nav>
+
+<main class="wrap">
+<header class="hero">
+  <h1>13 chỗ khó dùng, 12 chức năng mới, 3 việc nhẹ máy</h1>
+  <p class="lede">Bấm "Chi tiết" để xem ảnh, flow và số liệu. Tick mục muốn làm, cuối trang xuất file .md giao việc.</p>
+  <div class="stats">
+    <div class="stat"><b>13</b><span>mục "Dễ dùng hơn"</span></div>
+    <div class="stat"><b>12</b><span>mục "Chức năng mới"</span></div>
+    <div class="stat"><b>3</b><span>việc "Hiệu năng" (phương án A)</span></div>
+    <div class="stat"><b>3</b><span>mục chạm nguyên tắc không tự gửi prompt (N8, N10, N11)</span></div>
+  </div>
+  <p class="legend"><span class="pill">Công S / M / L</span><span class="pill im-h">Tác động cao</span><span class="pill fl">Chạm nguyên tắc</span>Ảnh là mockup Codex, chưa phải art cuối.</p>
+</header>
+
+<section id="de-dung" aria-labelledby="h-f">
+  <h2 id="h-f"><span class="dot" style="background:var(--accent)"></span>Dễ dùng hơn</h2>
+  <p class="sub">F1, F3, F7 cần thiết kế; F2, F4, F5, F6, F13 làm ngay được.</p>
+  <div class="list">
+  <div class="item" id="i-F1">
+    <h3><span class="tag">F1</span>Trả lời agent ngay trong Inbox</h3>
+    <p class="b">Bấm Yes / No hoặc chọn phương án ngay trên dòng Inbox, khỏi mở terminal.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-h">Tác động cao</span><span class="pill fl">Dùng ngoại lệ có sẵn (v100 click menu)</span></div>
+    <div class="gal"><figure><img src="img/ux_f1.webp" alt="Trả lời agent ngay trong Inbox"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-F2">
+    <h3><span class="tag">F2</span>Phím mở palette dùng được trong terminal</h3>
+    <p class="b">Ctrl+K bị xterm nuốt nên đang ở terminal thì không mở được palette.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-h">Tác động cao</span></div>
+    
+  </div>
+  <div class="item" id="i-F3">
+    <h3><span class="tag">F3</span>Xem và commit sau mỗi turn</h3>
+    <p class="b">Một nút &quot;Xem và commit&quot; từ toast xong, mở sẵn review với commit message điền sẵn.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-h">Tác động cao</span></div>
+    <div class="gal"><figure><img src="img/ux_f3.webp" alt="Xem và commit sau mỗi turn"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-F4">
+    <h3><span class="tag">F4</span>Tìm session cũ ngay đầu History</h3>
+    <p class="b">Một ô tìm ở trên cùng, bảng session ngay dưới, biểu đồ thu vào tab Thống kê.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-h">Tác động cao</span></div>
+    <div class="gal"><figure><img src="img/ux_f4.webp" alt="Tìm session cũ ngay đầu History"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-F5">
+    <h3><span class="tag">F5</span>Resume nói rõ phải làm gì</h3>
+    <p class="b">Khi không resume được, hiện nút &quot;Tới pane đang chạy&quot; hoặc &quot;Chọn thư mục&quot; thay vì chỉ có chữ.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-F6">
+    <h3><span class="tag">F6</span>Thanh quota ngừng watch sâu</h3>
+    <p class="b">Đổi watch sâu byHome sang watch nông theo bộ đếm version.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-F7">
+    <h3><span class="tag">F7</span>Popover quota có chi phí và ETA</h3>
+    <p class="b">Bấm chip quota thấy chi phí hôm nay, tốc độ dùng và còn bao lâu tới limit.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-m">Tác động vừa</span></div>
+    <div class="gal"><figure><img src="img/ux_f7.webp" alt="Popover quota có chi phí và ETA"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-F8">
+    <h3><span class="tag">F8</span>Mở session nhanh bằng Enter</h3>
+    <p class="b">Enter mở agent + project lần trước; menu &quot;...&quot; luôn thấy để forget.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-F9">
+    <h3><span class="tag">F9</span>Tách file quá dài (workspace nhiều pane)</h3>
+    <p class="b">WorkspaceView, TermPane, CommandPalette, ChangesPane tách theo trách nhiệm cho mượt hơn khi 12 pane.</p>
+    <div class="meta"><span class="pill sz">Công L</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-F10">
+    <h3><span class="tag">F10</span>Trang bị ẩn nói rõ vì sao</h3>
+    <p class="b">Trang chưa dùng được hiện mờ kèm 1 dòng lý do, checklist thành chip footer.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-F11">
+    <h3><span class="tag">F11</span>Màn trống nào cũng có nút hành động</h3>
+    <p class="b">Soát mọi màn trống (Run, Devices...) phải có 1 nút làm tiếp.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-l">Tác động thấp</span></div>
+    
+  </div>
+  <div class="item" id="i-F12">
+    <h3><span class="tag">F12</span>Mọi thao tác chuột phải có lối khác</h3>
+    <p class="b">Mỗi hành động chuột phải có lệnh palette và nút &quot;...&quot; khi focus bàn phím.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-F13">
+    <h3><span class="tag">F13</span>Bớt chữ, dùng InfoHint</h3>
+    <p class="b">Bỏ đoạn gợi ý dài ở History, Usage, Cài đặt; chuyển vào InfoHint có sẵn.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+
+  </div>
+</section>
+
+<section id="moi" aria-labelledby="h-n">
+  <h2 id="h-n"><span class="dot" style="background:var(--amber)"></span>Chức năng mới</h2>
+  <p class="sub">Làm trước: N1, N2, N3. Làm kèm nếu còn chỗ: N4, N12.</p>
+  <div class="list">
+  <div class="item" id="i-N1">
+    <h3><span class="tag">N1</span>Fork session</h3>
+    <p class="b">Thử 2 hướng từ cùng ngữ cảnh bằng menu &quot;Fork&quot;.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-h">Tác động cao</span></div>
+    <div class="gal"><figure><img src="img/ux_n1.webp" alt="Fork session"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-N2">
+    <h3><span class="tag">N2</span>Gửi log CI hỏng cho agent</h3>
+    <p class="b">Một nút trong PrPanel đưa log check đỏ hoặc comment review vào prompt (chỉ điền, chưa gửi).</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-h">Tác động cao</span></div>
+    <div class="gal"><figure><img src="img/ux_n2.webp" alt="Gửi log CI hỏng cho agent"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-N3">
+    <h3><span class="tag">N3</span>Mở việc từ GitHub issue</h3>
+    <p class="b">Chọn issue, ra worktree + pane agent điền sẵn nội dung issue.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-h">Tác động cao</span></div>
+    <div class="gal"><figure><img src="img/ux_n3.webp" alt="Mở việc từ GitHub issue"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-N4">
+    <h3><span class="tag">N4</span>Cảnh báo lệch version CLI</h3>
+    <p class="b">Footer báo khi claude / codex khác bản đã verify, kèm nút update và doctor.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-N5">
+    <h3><span class="tag">N5</span>Dọn worktree hàng loạt</h3>
+    <p class="b">Quét mọi project, liệt kê worktree đã merge, sạch, lâu không mở, xoá một lần.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-N6">
+    <h3><span class="tag">N6</span>Mini board nổi</h3>
+    <p class="b">Cửa sổ nhỏ luôn nổi liệt kê pane đang chờ bạn, bấm nhảy tới pane.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-m">Tác động vừa</span></div>
+    <div class="gal"><figure><img src="img/ux_n6.webp" alt="Mini board nổi"><figcaption>Mockup Codex, chưa phải art cuối; thanh bên do Codex tự vẽ</figcaption></figure></div>
+  </div>
+  <div class="item" id="i-N7">
+    <h3><span class="tag">N7</span>Phím toàn hệ thống</h3>
+    <p class="b">Một phím gọi Orrery lên đúng palette &quot;mở agent ở project gần nhất&quot;.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-N8">
+    <h3><span class="tag">N8</span>Review diff bằng CLI khác</h3>
+    <p class="b">Nút &quot;Review bằng Codex&quot; mở pane chạy codex review --uncommitted.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span><span class="pill fl">Chạm nguyên tắc: ghi vào core-principle</span></div>
+    
+  </div>
+  <div class="item" id="i-N9">
+    <h3><span class="tag">N9</span>Đặt tên session bằng -n</h3>
+    <p class="b">Pane mở với --name để thấy tên trên Board, History, Telegram.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-l">Tác động thấp</span></div>
+    
+  </div>
+  <div class="item" id="i-N10">
+    <h3><span class="tag">N10</span>Giữ phiên Codex khi hết quota</h3>
+    <p class="b">Hết quota: một nút xếp tin vào session Codex đang có bằng codex queue.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span><span class="pill fl">Chạm nguyên tắc: gửi tin vào session</span></div>
+    
+  </div>
+  <div class="item" id="i-N11">
+    <h3><span class="tag">N11</span>Lịch chạy prompt định kỳ</h3>
+    <p class="b">Đặt &quot;mỗi sáng 8:00 chạy prompt X ở project Y&quot;.</p>
+    <div class="meta"><span class="pill sz">Công L</span><span class="pill im-m">Tác động vừa</span><span class="pill fl">Chạm nguyên tắc: tự gửi prompt, cần exception mới</span></div>
+    
+  </div>
+  <div class="item" id="i-N12">
+    <h3><span class="tag">N12</span>Cảnh báo hết hạn đăng nhập</h3>
+    <p class="b">Chip trong Accounts khi loginExpiresAt còn dưới 24 giờ.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-l">Tác động thấp</span></div>
+    
+  </div>
+
+  </div>
+</section>
+
+<section id="hieu-nang" aria-labelledby="h-p">
+  <h2 id="h-p"><span class="dot" style="background:var(--ok)"></span>Hiệu năng</h2>
+  <p class="sub">Đề xuất phương án A: giữ webview, tối ưu 3 việc, đo trước / sau từng việc (2-3 tuần).</p>
+  <div class="tw"><table><thead><tr><th>Phương án</th><th>Thời gian</th><th>Rủi ro</th><th>Kết luận</th></tr></thead><tbody><tr><td data-label="Phương án"><b>A. Giữ webview, tối ưu</b></td><td data-label="Thời gian">2-3 tuần</td><td data-label="Rủi ro">Thấp, không mất tính năng nào</td><td data-label="Kết luận">Đề xuất</td></tr><tr><td data-label="Phương án"><b>B. Lai (một phần native)</b></td><td data-label="Thời gian">6-10 tuần</td><td data-label="Rủi ro">Vừa, 2 hệ UI cùng sống</td><td data-label="Kết luận">Chưa cần, chỉ xét nếu A xong mà số vẫn cao</td></tr><tr><td data-label="Phương án"><b>C. Viết lại native</b></td><td data-label="Thời gian">9-15 tháng</td><td data-label="Rủi ro">Rất cao</td><td data-label="Kết luận">Không đề xuất</td></tr></tbody></table></div>
+  <p class="callout">Tham khảo: rustyfiles dùng GPUI (148.742 dòng UI Rust cho Windows; macOS viết riêng bằng Swift, 23.178 dòng), nên B lai 6-10 tuần và C viết lại 9-15 tháng không đề xuất. Số đo Orrery lần này chưa có (app không chạy lúc nghiên cứu); số cũ: WebView2 725 MB, ~38% 1 nhân sau 6,5 giờ ẩn tray.</p>
+  <div class="list">
+  <div class="item" id="i-P1">
+    <h3><span class="tag">P1</span>Bỏ cờ chống throttling khi bật Remote</h3>
+    <p class="b">Giữ kết nối remote bằng Rust, để webview được giảm tải khi ẩn.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-h">Tác động cao</span></div>
+    
+  </div>
+  <div class="item" id="i-P2">
+    <h3><span class="tag">P2</span>Sao Galaxy không chạy 60fps khi không đổi</h3>
+    <p class="b">Tắt twinkle mặc định hoặc chỉ animate 1 layer, dừng khi cửa sổ ẩn.</p>
+    <div class="meta"><span class="pill sz">Công S</span><span class="pill im-m">Tác động vừa</span></div>
+    
+  </div>
+  <div class="item" id="i-P3">
+    <h3><span class="tag">P3</span>Webview và browser pane giảm tải khi ẩn tray</h3>
+    <p class="b">IsVisible=false, MemoryUsageTargetLevel=Low, TrySuspend, không huỷ webview.</p>
+    <div class="meta"><span class="pill sz">Công M</span><span class="pill im-h">Tác động cao</span></div>
+    
+  </div>
+
+  </div>
+</section>
+
+
+
+<section id="chot" aria-labelledby="h-ch">
+  <h2 id="h-ch">Chốt việc cần update</h2>
+  <p class="sub">Tick mục muốn làm, thêm ghi chú (sửa được cả trong popup Chi tiết), rồi xuất 1 file .md làm prompt giao việc. Đã chọn: <b id="chot-n">0</b> mục. Lựa chọn lưu trong trình duyệt này.</p>
+  <div id="chot-list"></div>
+  <h3>Ghi chú chung</h3>
+  <textarea id="chot-note" rows="4" placeholder="Ưu tiên, deadline, thứ tự làm..."></textarea>
+  <div class="chot-act"><button type="button" class="go" id="chot-export">Xuất file .md</button><button type="button" id="chot-copy">Copy nội dung</button><button type="button" id="chot-clear">Bỏ chọn hết</button><span id="chot-msg" aria-live="polite"></span></div>
+</section>
+
+<dialog id="dt" aria-labelledby="dt-h">
+  <div class="dt-in">
+    <div class="dt-top"><h3 id="dt-h"></h3><button type="button" class="dt-x" id="dt-x" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div id="dt-b"></div>
+  </div>
+  <div class="dt-nav"><button type="button" id="dt-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Trước</button><span id="dt-pos" aria-live="polite"></span><button type="button" id="dt-next">Sau<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</dialog>
+
+
+</main>
+
+<footer>
+  <div class="wrap"><p>Orrery v116, trang đề xuất. Nguồn: <code>.planning/RESEARCH-v116-*.md</code>.</p><p id="copy"></p></div>
+</footer>
+
+<script>
+window.PROP = {"key": "orrery-v116-ux-v1", "file": "orrery-v116-ux", "title": "Orrery v116: đề xuất dễ dùng, chức năng mới, hiệu năng", "context": ["Bối cảnh: Orrery (Tauri 2 + Rust core + Vue web), giao diện Mist, local-only. Nguồn: .planning/RESEARCH-v116-ux-friction.md, RESEARCH-v116-feature-ideas.md, RESEARCH-v116-native-ui.md.", "", "Yêu cầu khi làm:", "- Không comment trong code; chuỗi UI qua vue-i18n (en, vi); màu qua theme token; trạng thái = icon + chữ + màu.", "- Mục chạm core principle chỉ làm sau khi ghi exception vào docs/core-principle.md.", "- Wireframe HTML local trước khi làm UI mới; không tự commit."], "groups": [["Dễ dùng hơn", ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13"]], ["Chức năng mới", ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12"]], ["Hiệu năng", ["P1", "P2", "P3"]]], "items": {"F1": {"t": "Trả lời agent ngay trong Inbox", "d": "Inbox hiện chỉ liệt kê, vẫn phải vào terminal để trả lời. Mỗi dòng loại menu, permission, question có nút Yes / No hoặc từng lựa chọn; bấm là gửi đúng phím vào pty. Nâng cấp ý A5 của RESEARCH-2311b.", "f": ["Agent chờ: dòng Inbox hiện nút theo loại (Yes / No, 1 / 2 / 3, ô gõ + Send)", "Bấm nút: gửi phím tương ứng vào pty của pane đó", "Dòng biến mất khỏi Inbox khi agent chạy tiếp", "\"Open pane\" vẫn có để xem ngữ cảnh"], "n": ["Chỉ gửi phím cho menu / permission / question mà agent đang hỏi, không gõ chữ tự do cho câu hỏi dạng mở (có ô gõ riêng)", "Phím tắt Ctrl+Alt+Q hiện ngay cạnh chip Inbox, không chỉ ở tooltip"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F2": {"t": "Phím mở palette dùng được trong terminal", "d": "Hiện ~45 phím tắt lệch nhau (Ctrl+Shift+P và Alt+Shift+P). Ctrl+K tắt trong xterm (CommandPalette.vue:862). Đề xuất phím an toàn trong terminal, vd Ctrl+Shift+K, và hiện nó ở màn trống + footer.", "f": ["Chọn phím không đụng xterm", "Đăng ký ở shortcuts/defaults.ts, hiện hint ở footer và màn trống", "Giữ phím cũ ngoài terminal"], "n": ["Phím mới: Ctrl+Shift+K [tự chốt]"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F3": {"t": "Xem và commit sau mỗi turn", "d": "Lối vào rải rác (TurnReview, useTurnChanges, ChangesPane 1207 dòng, CommitBox, ExplorerChanges, checkpoints), không có 1 luồng. Thêm nút \"Xem và commit\" trên toast xong và dòng Inbox xong, mở TurnReview có footer commit điền sẵn từ tóm tắt cuối của agent.", "f": ["Agent xong turn: toast / dòng Inbox có nút \"Review and commit\"", "Mở TurnReview: danh sách file + diff", "Footer commit điền sẵn message từ tóm tắt cuối của agent (sửa được)", "Commit hoặc Commit and push"], "n": ["Message gợi ý lấy từ tóm tắt đã có, không gọi LLM thêm [tự chốt]", "Không tự commit: phải bấm nút"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F4": {"t": "Tìm session cũ ngay đầu History", "d": "Bảng session đã xong đang là khối thứ 5 của HistoryView (~110-150), nằm dưới tìm prompt, timeline, heatmap, thống kê tool. Đưa 1 ô tìm (prompt + session) lên đầu, bảng ngay dưới, biểu đồ vào mục \"Thống kê\" thu gọn.", "f": ["Mở History: con trỏ ở ô tìm", "Gõ: lọc prompt + session cùng lúc", "Bảng ngay dưới, nút Resume ở dòng hover", "Thống kê thu gọn, mở khi cần"], "n": ["Giữ nguyên dữ liệu và biểu đồ, chỉ đổi thứ tự"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F5": {"t": "Resume nói rõ phải làm gì", "d": "resumeBlock() (HistoryView.vue ~95) chỉ trả lý do bằng chữ. Khi runningElsewhere thì có nút tới pane đang chạy; khi thiếu folder thì có nút chọn thư mục.", "f": ["Resume bị chặn: hiện lý do + 1 nút hành động", "runningElsewhere: nhảy tới pane đó", "Thiếu folder: mở chọn thư mục rồi resume tiếp"], "n": ["Không đổi logic resume, chỉ thêm đường thoát"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F6": {"t": "Thanh quota ngừng watch sâu", "d": "NextQuotaBar.vue:30-31 watch sâu byHome (code mới của v116-WP-11) nên render lại nhiều. Dùng bộ đếm version, kiểm lại sau WP-11. Sửa ngay trong v116.", "f": ["Thêm version counter vào store quota", "Watch counter thay cho byHome", "Đo số lần render footer trước / sau"], "n": ["Đo: số lần render NextQuotaBar trong 1 phút, trước / sau"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F7": {"t": "Popover quota có chi phí và ETA", "d": "Quota ở footer, chi phí và token ở UsageView; không có chỗ nào nói \"còn bao lâu tới limit\". Popover của chip quota hiện: chi phí hôm nay, tốc độ dùng, ETA tới limit, giờ reset, link sang Usage.", "f": ["Bấm chip quota ở footer", "Popover theo từng account: thanh %, cost today, burn rate, ETA, reset", "Link \"Open Usage\""], "n": ["ETA = còn lại / tốc độ 60 phút gần nhất; thiếu dữ liệu thì ẩn, không bịa [tự chốt]", "Chỉ hiện số có dữ liệu thật (luật: không bịa token / cost)"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F8": {"t": "Mở session nhanh bằng Enter", "d": "LaunchPicker nhiều khối; \"forget\" / \"delete\" chỉ hiện khi hover hoặc phím (~:315). Enter = mở agent và project lần trước; menu \"...\" luôn thấy cho forget. Gần A4, C7.", "f": ["Mở picker: dòng đầu là lựa chọn lần trước", "Enter: mở luôn", "Menu \"...\": forget / delete luôn hiển thị"], "n": ["Không đổi dữ liệu recent, chỉ đổi lối vào"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F9": {"t": "Tách file quá dài (workspace nhiều pane)", "d": "WorkspaceView.vue 2446 dòng / 55 watch-computed, TermPane.vue 1984 / 80, CommandPalette.vue 1093, ChangesPane.vue 1207. Tách theo trách nhiệm (header chip, tab strip trước), đo workspace 12 pane trước / sau.", "f": ["Đo workspace 12 pane: thời gian mở, RAM, số watch", "Tách header chip và tab strip trước", "Đo lại, rồi tách tiếp"], "n": ["Mục tiêu mỗi file ≤ ~400 dòng (luật repo)", "Làm dần, không làm 1 lần"], "a": [["Không có giao diện mới", "code", "refactor"]], "ads": "-"}, "F10": {"t": "Trang bị ẩn nói rõ vì sao", "d": "Trang Cài đặt bị ẩn theo hasRun, hasDisk, hasRemote... không nói vì sao; SetupChecklist chỉ nằm trong trang Chung. Hiện mờ + 1 dòng lý do; checklist thành chip footer tới khi xong.", "f": ["Trang không dùng được: hiện mờ + lý do ngắn", "Checklist cài đặt ở chip footer", "Hết việc thì chip biến mất"], "n": ["Wireframe nhẹ trước khi làm"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F11": {"t": "Màn trống nào cũng có nút hành động", "d": "OnboardingTour nạp sớm ở App.vue:23 và tự mở. Soát mọi màn \"trống + nút hành động\", Run và Devices chưa kiểm.", "f": ["Liệt kê màn trống", "Mỗi màn 1 câu + 1 nút", "Cân nhắc nạp tour lười"], "n": ["Gộp với minh hoạ màn trống của v115 U5"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F12": {"t": "Mọi thao tác chuột phải có lối khác", "d": "21 component dùng contextmenu (RailRow, BoardCard, TabRenameInput, ExplorerTree...). Mỗi hành động chuột phải có lệnh palette và nút \"...\" hiện khi focus bàn phím, để người dùng bàn phím và trackpad vẫn thấy.", "f": ["Liệt kê hành động chuột phải", "Thêm lệnh palette tương ứng", "Nút \"...\" hiện khi focus"], "n": ["Làm theo nhóm component, bắt đầu RailRow và BoardCard"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "F13": {"t": "Bớt chữ, dùng InfoHint", "d": "History mỗi khối 1 đoạn gợi ý; UsageInfo; mô tả dài ở Cài đặt. Bỏ đoạn gợi ý, dùng InfoHint (đã có trong core/components).", "f": ["Danh sách đoạn gợi ý", "Đổi sang InfoHint", "Soát i18n en / vi"], "n": ["Giữ nội dung, chỉ đổi cách hiện"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N1": {"t": "Fork session", "d": "Menu Fork trên Board / History: mở session mới từ ngữ cảnh cũ. Dùng claude --resume <id> --fork-session, codex fork <id>. Hạ tầng cờ resume đã có (presets.rs, pty.rs), thêm vào LaunchPicker.", "f": ["Chuột phải session trong Board / History / sidebar", "Chọn \"Fork session\"", "Pane mới mở với cờ fork, tên có hậu tố \"(fork)\""], "n": ["Cờ khác nhau theo version, kiểm trên 2 CLI trước khi làm"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N2": {"t": "Gửi log CI hỏng cho agent", "d": "Đóng vòng PR đang có (PrPanel + ci_watch + diffComments). Nút \"Send log to agent\" cạnh check đỏ: điền prompt vào pane, người dùng tự bấm Enter.", "f": ["PrPanel hiện check đỏ", "Bấm \"Send log to agent\"", "Prompt \"Fix failing check ...\" điền sẵn vào pane, chưa submit", "Người dùng đọc, sửa, Enter"], "n": ["Log cắt gọn, qua secrets.rs mask [tự chốt]", "Chú ý rate limit gh"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N3": {"t": "Mở việc từ GitHub issue", "d": "Đầu vào của cả ngày làm việc: chọn issue, tự tạo worktree + branch, mở pane agent điền sẵn nội dung. Thêm issues.rs vào core-desk/github, tái dùng wtconfig và LaunchPicker.", "f": ["Mở \"Open from GitHub issue\"", "Chọn issue, xem preview", "Tạo worktree + branch", "Pane agent điền sẵn prompt, chưa submit"], "n": ["Phụ thuộc gh đã đăng nhập", "Body issue có thể chứa secret / prompt injection: hiện rõ, không tự submit"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N4": {"t": "Cảnh báo lệch version CLI", "d": "Docs verify (2.1.289 / 0.162.0) đã cũ so với máy (2.1.332 / 0.169.0). Footer báo lệch, nút mở pane shell chạy claude update / codex update, và hàng claude doctor / codex doctor. Chỉ chạy doctor khi bấm.", "f": ["Phát hiện version khác bản verify", "Chip footer", "Nút mở pane shell chạy update / doctor"], "n": ["Doctor có thể chậm, chỉ chạy khi bấm"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N5": {"t": "Dọn worktree hàng loạt", "d": "Quét mọi project, liệt kê worktree đã merge, sạch, lâu không có session; xoá hàng loạt. Dry-run + chứng cứ merge + xác nhận native.", "f": ["Quét", "Danh sách có chứng cứ (đã merge, sạch, lâu không mở)", "Chọn, xác nhận native, xoá"], "n": ["Rủi ro mất data: dry-run, kiểm junction"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N6": {"t": "Mini board nổi", "d": "Cửa sổ thứ 2 always-on-top (màn 2) liệt kê pane chờ bạn, bấm nhảy tới pane. Dùng lại store, không thêm polling; cần đo hiệu năng multi-window Tauri vì chủ nhân ưu tiên mượt.", "f": ["Bật mini board từ tray / palette", "Danh sách pane chờ", "Bấm 1 dòng: mở Orrery tới đúng pane"], "n": ["Không thêm polling, dùng chung store", "Đo CPU / RAM thêm của window thứ 2"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N7": {"t": "Phím toàn hệ thống", "d": "Global shortcut ở apps/shell mở palette. Rủi ro trùng phím app khác, Windows / macOS khác quyền.", "f": ["Đặt phím trong Cài đặt", "Bấm ở bất kỳ app nào: Orrery lên, palette mở"], "n": ["Cho đổi phím, báo khi bị trùng"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N8": {"t": "Review diff bằng CLI khác", "d": "Nút trong Git ChangesPane tạo pane chạy codex review --uncommitted hoặc codex exec review. Người dùng bấm tạo pane, nhưng nên ghi 1 dòng vào core-principle.md. claude ultrareview tốn credit nên chỉ đặt codex review mặc định.", "f": ["Bấm \"Review bằng Codex\" trong ChangesPane", "Pane mới chạy codex review", "Xem kết quả trong pane"], "n": ["Cần ghi 1 dòng vào docs/core-principle.md trước khi làm", "ultrareview: không đặt mặc định"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N9": {"t": "Đặt tên session bằng -n", "d": "claude -n/--name <tên>: thấy trên Board, History, Telegram, /resume. Chưa xác minh tên có nằm trong transcript hoặc sessions json hay không.", "f": ["LaunchPicker có ô tên (tuỳ chọn)", "Mở pane với --name", "core-monitor đọc tên"], "n": ["Cần thử trước khi lên plan"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N10": {"t": "Giữ phiên Codex khi hết quota", "d": "Nút cạnh LimitResumeChip: codex queue --thread <id> --message ... xếp tin vào session đang có. Cờ mới, chưa dùng ở docs, chưa xác minh hành vi khi pane Codex đang mở.", "f": ["Hết quota Codex", "Nút xếp tin vào session", "Tới giờ Codex xử lý"], "n": ["Cần thử codex queue khi pane đang mở"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N11": {"t": "Lịch chạy prompt định kỳ", "d": "Tổng quát hoá resumeSchedule thành lịch chạy prompt (review PR, cập nhật deps), spawn pane hoặc claude --bg. Phải thêm exception mới vào core-principle.md; tắt mặc định, bắt buộc --permission-mode plan và --max-budget-usd.", "f": ["Tạo lịch (giờ, project, prompt)", "Tới giờ: mở pane / claude --bg", "Báo kết quả"], "n": ["Tốn token ngầm", "Mặc định tắt; plan mode + budget bắt buộc"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "N12": {"t": "Cảnh báo hết hạn đăng nhập", "d": "claude auth status --json có loginExpiresAt. Chip trong v116 Accounts khi còn dưới 24 giờ. Chỉ đọc, ít rủi ro.", "f": ["Đọc loginExpiresAt", "Còn < 24 giờ: chip vàng + nút đăng nhập lại"], "n": ["Chỉ đọc"], "a": [["Giao diện", "code", "dùng token Mist sẵn có"]], "ads": "-"}, "P1": {"t": "Bỏ cờ chống throttling khi bật Remote", "d": "Khi bật Remote, 3 cờ (--disable-background-timer-throttling, --disable-renderer-backgrounding, --disable-backgrounding-occluded-windows) làm Chromium không hạ ưu tiên, nên mọi nguồn tốn CPU chạy full 24/7. Core / shell đã giữ socket, webview không cần thức. Vị trí: apps/shell/src/remote/awake.rs:7-8, window.rs:122-123, guest.rs:129-132.", "f": ["Đo trước: CPU WebView khi app ẩn tray, remote on, 1 giờ", "Bỏ 3 cờ, kiểm luồng remote nào còn phụ thuộc JS chạy nền", "Đo sau: cùng điều kiện"], "n": ["Số cũ: WebView2 725 MB, ~38% 1 nhân sau 6,5 giờ ẩn tray (bản 4.0.11)", "Ước tính sau: 20-35% 1 nhân xuống dưới 3% [ước tính, cần đo]", "Công: 2-3 ngày"], "a": [["Không có giao diện mới", "code", "sửa shell"]], "ads": "-"}, "P2": {"t": "Sao Galaxy không chạy 60fps khi không đổi", "d": "Mặc định starsFx = twinkle (settings.ts:121). style.css:428-431 (root twinkle 3,4s full cửa sổ), :797-806 (.ccm-panel::before, .ccm-sky-well::before twinkle + background-attachment: fixed), :439-444 + :773 (meteors). Mỗi panel 1 layer animate nên compositor và raster chạy liên tục dù không có gì đổi.", "f": ["Đo trước: GPU process, 1 nhân %, khi mở cửa sổ yên 5 phút", "Mặc định off hoặc 1 layer root; bỏ fixed trên panel; dừng khi hidden / mất focus lâu", "Đo sau"], "n": ["Ước tính: giảm 5-15% 1 nhân khi mở cửa sổ [cần đo]", "Công: 1 ngày", "Phải giữ ngoại lệ stars trong CLAUDE.md (faint, static)"], "a": [["Không có giao diện mới", "code", "sửa CSS + setting mặc định"]], "ads": "-"}, "P3": {"t": "Webview và browser pane giảm tải khi ẩn tray", "d": "Shell gọi ICoreWebView2Controller.IsVisible = false khi ẩn tray, ICoreWebView2_3.TrySuspend cho browser pane ẩn, MemoryUsageTargetLevel = Low khi ẩn. wry chưa expose nên gọi COM qua with_webview. Ràng buộc: chủ nhân đã chốt không huỷ WebView khi ẩn tray (02/12/2026), việc này chỉ giảm tải.", "f": ["Đo trước: RAM renderer khi ẩn tray", "Gắn 3 lệnh COM ở shell khi hide / show", "Đo sau, kiểm mở lại cửa sổ không giật"], "n": ["Ước tính: RAM renderer giảm 100-300 MB khi ẩn [cần đo]", "Công: 3-4 ngày"], "a": [["Không có giao diện mới", "code", "sửa shell"]], "ads": "-"}}};
+document.getElementById('copy').textContent = '© ' + new Date().getFullYear() + ' Orrery';
+(() => {
+  const r = document.documentElement, b = document.getElementById("theme");
+  try { const t = localStorage.getItem('orrery-v116-theme'); if (t) r.setAttribute('data-theme', t); } catch (e) {}
+  b.addEventListener('click', () => {
+    const dark = r.getAttribute('data-theme') ? r.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const n = dark ? 'light' : 'dark';
+    r.setAttribute('data-theme', n);
+    try { localStorage.setItem('orrery-v116-theme', n); } catch (e) {}
+  });
+  const links = [...document.querySelectorAll('#seg a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const upd = () => {
+    let cur = 0;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 120) cur = i; });
+    links.forEach((a, i) => a.classList.toggle('on', i === cur));
+  };
+  addEventListener('scroll', upd, {passive: true});
+})();
+</script>
+<script>
+(() => {
+  const P = window.PROP || {};
+  const D = P.items || {};
+  const FIX = P.fixed || {};
+  const FIXED = Object.keys(FIX);
+  const GROUPS = P.groups || [['Mục', Object.keys(D).filter(id => !FIXED.includes(id))]];
+  const LB = P.labels || {};
+  const KEY = P.key || 'proposal-v1';
+  const ART = {'mới': 'Cần gen', 'có sẵn': 'Có sẵn', 'code': 'Code vẽ'};
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const st = id => S[id] || (S[id] = {sel: false, note: ''});
+  const label = id => LB[id] || id;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const arr = v => Array.isArray(v) ? v : [];
+  const dlg = document.getElementById('dt');
+  const body = document.getElementById('dt-b');
+  const btns = {};
+  let opener = null, cur = null, ORDER = [];
+  const sec = (h, inner) => inner ? `<h4 class="dt-s">${h}</h4>${inner}` : '';
+  const count = () => {
+    const el = document.getElementById('chot-n');
+    if (el) el.textContent = Object.keys(D).filter(id => !FIXED.includes(id) && st(id).sel).length;
+  };
+  const refresh = id => {
+    if (FIXED.includes(id)) return;
+    (btns[id] || []).forEach(b => { b.classList.toggle('on', st(id).sel); b.textContent = st(id).sel ? 'Chi tiết (đã chọn)' : 'Chi tiết'; });
+    const row = document.querySelector(`#chot-list [data-id="${id}"]`);
+    if (row) {
+      row.querySelector('input[type=checkbox]').checked = st(id).sel;
+      const ta = row.querySelector('textarea'); if (document.activeElement !== ta) ta.value = st(id).note;
+    }
+    count();
+  };
+  const open = (id, btn) => {
+    const x = D[id]; if (!x) return;
+    opener = btn; cur = id;
+    document.getElementById('dt-h').innerHTML = `<span class="tag">${esc(label(id))}</span>${esc(x.t)}`;
+    const box = btn && btn.closest('.fc, .gp, .item, .mt, section');
+    const pics = box ? [...box.querySelectorAll('img')].filter(im => im.getAttribute('src')) : [];
+    const cap = im => { const f = im.closest('figure'); const c = f && f.querySelector('figcaption'); return c ? c.textContent.trim() : ''; };
+    const gal = pics.length ? `<div class="dt-g${pics.length === 1 ? ' one' : ''}">${pics.map(im => `<figure><img src="${im.getAttribute('src')}" alt="${esc(im.alt)}">${cap(im) ? `<figcaption>${esc(cap(im))}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
+    body.innerHTML = gal + `<p class="dt-d">${esc(x.d)}</p>`
+      + sec('Flow', arr(x.f).length ? `<ol class="dt-f">${x.f.map(v => `<li>${esc(v)}</li>`).join('')}</ol>` : '')
+      + sec('Số đề xuất', arr(x.n).length ? `<ul class="dt-l">${x.n.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : '')
+      + sec('Event cần log', arr(x.e).length ? `<ul class="dt-l">${x.e.map(v => `<li><code>${esc(v)}</code></li>`).join('')}</ul>` : '')
+      + sec('Art', arr(x.a).length ? `<table class="dt-a"><thead><tr><th>Thứ</th><th>Loại</th><th>Ghi chú</th></tr></thead><tbody>${x.a.map(([w, k, g]) => `<tr><td>${esc(w)}</td><td><span class="dt-k${k === 'mới' ? ' new' : ''}">${ART[k] || esc(k)}</span></td><td>${esc(g || '-')}</td></tr>`).join('')}</tbody></table>` : '')
+      + sec('Ads', x.ads && x.ads !== '-' ? `<p class="dt-d">${esc(x.ads)}</p>` : '')
+      + (FIXED.includes(id) ? `<div class="dt-pick"><b>Chắc chắn làm</b><span>Không cần chọn, đã nằm trong plan.</span></div>` : `<div class="dt-pick"><label class="ck"><input type="checkbox" id="dt-sel"${st(id).sel ? ' checked' : ''}><span>Chọn update mục này</span></label><label class="dt-nl" for="dt-note">Ghi chú</label><textarea id="dt-note" rows="3" placeholder="Sửa số, đổi ý, ưu tiên...">${esc(st(id).note)}</textarea></div>`);
+    if (!FIXED.includes(id)) {
+      document.getElementById('dt-sel').addEventListener('change', ev => { st(id).sel = ev.target.checked; save(); refresh(id); });
+      document.getElementById('dt-note').addEventListener('input', ev => { st(id).note = ev.target.value; if (ev.target.value.trim()) st(id).sel = true; document.getElementById('dt-sel').checked = st(id).sel; save(); refresh(id); });
+    }
+    const i = ORDER.indexOf(id);
+    document.getElementById('dt-pos').innerHTML = `<b>${esc(label(id))}</b> - step ${i + 1} / ${ORDER.length}`;
+    document.getElementById('dt-prev').disabled = i <= 0;
+    document.getElementById('dt-next').disabled = i >= ORDER.length - 1;
+    document.querySelector('#dt .dt-in').scrollTop = 0;
+    if (!dlg.open) dlg.showModal();
+  };
+  const go = step => { const i = ORDER.indexOf(cur) + step; if (i < 0 || i >= ORDER.length) return; const nid = ORDER[i]; const keep = opener; open(nid, btns[nid][0]); opener = keep; };
+  dlg.addEventListener('close', () => { if (opener) opener.focus(); cur = null; });
+  document.getElementById('dt-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+  const mk = id => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dt-btn'; b.textContent = 'Chi tiết';
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => open(id, b));
+    (btns[id] = btns[id] || []).push(b);
+    return b;
+  };
+  document.querySelectorAll('h3 .tag, h4 .tag').forEach(tag => {
+    const id = tag.textContent.trim();
+    if (!D[id]) return;
+    const h = tag.closest('h3, h4');
+    if (h.closest('#chot') || h.closest('#dt')) return;
+    h.insertAdjacentElement('afterend', mk(id));
+  });
+  FIXED.forEach(id => { const h = document.getElementById(FIX[id]); if (h && D[id]) h.insertAdjacentElement('afterend', mk(id)); });
+  ORDER = Object.keys(btns).sort((a, b) => btns[a][0].compareDocumentPosition(btns[b][0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  document.getElementById('dt-prev').addEventListener('click', () => go(-1));
+  document.getElementById('dt-next').addEventListener('click', () => go(1));
+  dlg.addEventListener('keydown', ev => { if (ev.target.closest('textarea')) return; if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } });
+
+  const list = document.getElementById('chot-list');
+  if (list) {
+    list.innerHTML = GROUPS.map(([g, ids]) => `<h3>${esc(g)}</h3><div class="ck-list">${ids.filter(id => D[id] && !FIXED.includes(id)).map(id => `<div class="ck-row" data-id="${id}"><label class="ck"><input type="checkbox"><span><span class="tag">${esc(label(id))}</span>${esc(D[id].t)}</span></label><textarea rows="1" aria-label="Ghi chú ${esc(label(id))}" placeholder="Ghi chú"></textarea></div>`).join('')}</div>`).join('');
+    list.querySelectorAll('.ck-row').forEach(row => {
+      const id = row.dataset.id;
+      row.querySelector('input').addEventListener('change', ev => { st(id).sel = ev.target.checked; save(); refresh(id); });
+      row.querySelector('textarea').addEventListener('input', ev => { st(id).note = ev.target.value; if (ev.target.value.trim()) st(id).sel = true; save(); refresh(id); });
+    });
+  }
+  const gen = document.getElementById('chot-note');
+  if (gen) { gen.value = (S._general && S._general.note) || ''; gen.addEventListener('input', () => { S._general = {note: gen.value}; save(); }); }
+  Object.keys(D).forEach(refresh);
+
+  const md = () => {
+    const ids = GROUPS.flatMap(([, ids]) => ids).filter(id => D[id] && !FIXED.includes(id) && st(id).sel);
+    const L = [`# ${P.title || 'Việc đã chốt'} (${localDay()})`, '', ...arr(P.context), '', `## Việc cần làm (${ids.length})`, ''];
+    ids.forEach(id => {
+      const x = D[id];
+      L.push(`### ${label(id)}. ${x.t}`, '', x.d || '', '');
+      if (arr(x.f).length) { L.push('Flow:'); x.f.forEach((v, i) => L.push(`${i + 1}. ${v}`)); L.push(''); }
+      if (arr(x.n).length) { L.push('Số đề xuất:'); x.n.forEach(v => L.push(`- ${v}`)); L.push(''); }
+      if (arr(x.e).length) { L.push('Event cần log:'); x.e.forEach(v => L.push(`- \`${v}\``)); L.push(''); }
+      if (arr(x.a).length) { L.push('Art:'); x.a.forEach(([w, k, g]) => L.push(`- [${ART[k] || k}] ${w}${g ? `: ${g}` : ''}`)); L.push(''); }
+      if (x.ads && x.ads !== '-') L.push(`Ads: ${x.ads}`, '');
+      if (st(id).note.trim()) L.push('**Ghi chú chủ nhân:**', '', st(id).note.trim(), '');
+    });
+    const need = ids.flatMap(id => arr(D[id].a).filter(([, k]) => k === 'mới').map(([w, , g]) => `- ${label(id)}: ${w}${g ? ` (${g})` : ''}`));
+    if (need.length) L.push('## Art cần gen', '', ...need, '');
+    if (gen && gen.value.trim()) L.push('## Ghi chú chung', '', gen.value.trim(), '');
+    return L.join('\n');
+  };
+  const msg = t => { const m = document.getElementById('chot-msg'); if (m) m.textContent = t; };
+  const any = () => Object.keys(D).some(id => !FIXED.includes(id) && st(id).sel);
+  const ex = document.getElementById('chot-export');
+  if (ex) ex.addEventListener('click', () => {
+    if (!any()) { msg('Chưa chọn mục nào.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md()], {type: 'text/markdown;charset=utf-8'}));
+    a.download = `${P.file || 'update'}-${localDay()}.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg('Đã xuất file .md.');
+  });
+  const cp = document.getElementById('chot-copy');
+  if (cp) cp.addEventListener('click', async () => {
+    if (!any()) { msg('Chưa chọn mục nào.'); return; }
+    try { await navigator.clipboard.writeText(md()); msg('Đã copy nội dung .md.'); } catch (e) { msg('Trình duyệt chặn copy, dùng nút Xuất file .md.'); }
+  });
+  const clr = document.getElementById('chot-clear');
+  if (clr) clr.addEventListener('click', () => { Object.keys(D).forEach(id => { st(id).sel = false; }); save(); Object.keys(D).forEach(refresh); msg('Đã bỏ chọn hết, ghi chú vẫn giữ.'); });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "args": [
+    "abc",
+    "com.ex",
+    "p.xml",
+    {
+      "key": "k",
+      "type": "string",
+      "before": "a",
+      "after": "b"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

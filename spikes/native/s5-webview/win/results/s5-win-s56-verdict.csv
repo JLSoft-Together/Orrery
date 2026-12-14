@@ -1,0 +1,2 @@
+scenario,verdict,note
+S5.6 Tab,dat,"native -> web true, web -> native true (Tab thu Some(2))"

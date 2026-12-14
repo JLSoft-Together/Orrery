@@ -62,6 +62,7 @@ const E2E_MAP = [
   [/CmdHistoryPicker|cmdHistory|termBookmarks|useTermBookmarks|core-desk[\\/]src[\\/]cmdhist/, ['v112-cmdhist']],
   [/StashDialog|StashMenu|preview[\\/]stash|lib[\\/]stash/, ['v112-stash']],
   [/EmptyState|InboxPanel|SessionBoard|ChangesPane/, ['v112c-empty']],
+  [/apps[\\/]shell[\\/](src[\\/]prefs\.rs|shim[\\/]prefs\.ts)|core-prefs/, ['prefs']],
   [/features[\\/]shortcuts[\\/]|workspaceKeys|paletteKey|lib[\\/]shortcuts|ShortcutsDialog|MruSwitcher/, ['v109-shortcuts']],
   [/footerSys|sys_sample|NextQuotaBar|WorkspaceFooter/, ['v109-footer-sys']],
   [/features[\\/]shellDone[\\/]|useShellMarks|shellMarks|core-pty[\\/]src[\\/](marks|hub)|apps[\\/]shell[\\/]src[\\/](shell_init|presets|pty)\.rs|core-toast[\\/]src[\\/]toaster[\\/]shell/, ['v109-shell-done']],
@@ -106,9 +107,14 @@ let shell = false
 for (const f of changed) {
   const m = f.match(/^apps\/core\/crates\/([^/]+)\//)
   if (m && /\.rs$|Cargo\.toml$|\.json$/.test(f)) crates.add(m[1])
+  if (/(^|\/)Cargo\.(toml|lock)$/.test(f) || /^apps\/core\/crates\/[^/]+\/src\/.*\.rs$/.test(f)) crates.add('layer-rules')
   if (/^apps\/shell\/(src\/.*\.rs$|Cargo\.toml$|build\.rs$|permissions\/)/.test(f)) shell = true
 }
 
+const tsGen = changed.some((f) => /^apps\/core\/crates\/ui-api\/src\/.*\.rs$|^packages\/shared\/src\/gen\/|^scripts\/ts-gen\.mjs$/.test(f))
+const i18nExport = changed.some((f) => /^apps\/web\/src\/(.*\/)?i18n\/|^apps\/core\/crates\/ui-base\/(i18n\/|tests\/golden\/i18n)|^scripts\/i18n-export\.mjs$/.test(f))
+const lintUi = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources\/.*\.swift$|^apps\/core\/crates\/ui-base\/i18n\/|^scripts\/lint-ui-strings\./.test(f))
+const e2eNative = changed.some((f) => /^apps\/e2e-native\/(lib|perf)\//.test(f))
 const e2e = new Set(opt('e2e')?.split(',').map((s) => s.trim()).filter(Boolean) ?? [])
 if (!flag('no-e2e')) for (const f of changed) for (const [re, list] of E2E_MAP) if (re.test(f)) list.forEach((x) => e2e.add(x))
 for (const f of changed) {
@@ -127,6 +133,8 @@ const plan = [
   `typecheck: ${typecheckWs.map((w) => WS[w]).join(', ') || '-'}`,
   `vitest related: ${Object.entries(relatedBy).map(([w, l]) => `${WS[w]} (${l.length})`).join(', ') || '-'}`,
   `cargo test: ${flag('no-cargo') ? 'bỏ' : [...[...crates].map((c) => `-p ${c}`), shell ? 'apps/shell' : ''].filter(Boolean).join(', ') || '-'}`,
+  `ts-gen parity: ${tsGen && !flag('no-cargo') ? 'ui-api -> packages/shared/src/gen' : '-'}`,
+  `native checks: ${[i18nExport && 'i18n-export', lintUi && 'lint-ui-strings', e2eNative && 'e2e-native lib'].filter(Boolean).join(', ') || '-'}`,
   `E2E (tauri, ${jobs} song song): ${[...e2e].join(', ') || '-'}${e2e.size && webChanged ? ' · vite build' : ''}${needShellBuild ? ' · cargo build shell' : ''}`,
 ]
 console.log(plan.join('\n'))
@@ -159,9 +167,13 @@ const T0 = Date.now()
 const checks = []
 for (const w of typecheckWs) checks.push(() => run(`typecheck ${WS[w]}`, npm, ['run', 'typecheck', '-w', WS[w]]))
 for (const [w, files] of Object.entries(relatedBy)) checks.push(() => run(`vitest related ${WS[w]}`, npx, ['vitest', 'related', '--run', '--passWithNoTests', '--retry=1', ...files], { cwd: path.join(REPO, w) }))
+if (tsGen && !flag('no-cargo')) checks.push(() => run('ts-gen parity', process.execPath, ['scripts/ts-gen.mjs', '--check']))
+if (i18nExport) checks.push(() => run('i18n-export check', process.execPath, ['scripts/i18n-export.mjs', '--check']))
+if (lintUi) checks.push(() => run('lint-ui-strings', process.execPath, ['--test', 'scripts/lint-ui-strings.test.mjs']).then(() => run('lint-ui-strings scan', process.execPath, ['scripts/lint-ui-strings.mjs'])))
+if (e2eNative) checks.push(() => run('e2e-native lib', process.execPath, ['--test', 'lib/*.test.mjs', 'perf/*.test.mjs'], { cwd: path.join(REPO, 'apps/e2e-native') }))
 if (!flag('no-cargo')) {
-  if (crates.size) checks.push(() => run(`cargo test ${[...crates].join(' ')}`, 'cargo', ['test', '-j', String(threads), ...[...crates].flatMap((c) => ['-p', c])], { cwd: path.join(REPO, 'apps/core') }))
-  if (shell) checks.push(() => run('cargo test shell', 'cargo', ['test', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))
+  if (crates.size) checks.push(() => run(`cargo test ${[...crates].join(' ')}`, 'cargo', ['test', '--no-fail-fast', '-j', String(threads), ...[...crates].flatMap((c) => ['-p', c])], { cwd: path.join(REPO, 'apps/core') }))
+  if (shell) checks.push(() => run('cargo test shell', 'cargo', ['test', '--no-fail-fast', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))
 }
 if (e2e.size && webChanged) checks.push(() => run('vite build web', npx, ['vite', 'build'], { cwd: path.join(REPO, 'apps/web') }))
 if (needShellBuild) checks.push(() => run('cargo build shell', 'cargo', ['build', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))

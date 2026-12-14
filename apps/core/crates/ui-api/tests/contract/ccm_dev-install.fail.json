@@ -1,0 +1,10 @@
+{
+  "args": [
+    "abc",
+    "<BASE>/x.apk"
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

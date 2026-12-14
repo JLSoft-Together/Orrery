@@ -59,3 +59,9 @@
 - 2026-11-20 - Changes theo session: luôn hiện nhóm "Không rõ", giữ tập file lượt cuối tới khi đánh dấu đã xem, notify `done` có nút "Xem thay đổi" - chủ nhân chốt
 - 2026-11-20 - DeepSeek không xoá, tách phần web thành module lazy `apps/web/src/features/deepseek/` - chủ nhân chốt
 - 2026-11-20 - Triển khai v104 chế độ manager; mỗi gói nghiệm thu xong commit + push lên `feat/v98-pwa`, không trailer attribution - chủ nhân cho phép riêng đợt này
+
+## 2026-12-08 (chủ nhân trước khi đi ngủ): release 4.1.0
+- Git: làm trọn gói: commit, fast-forward master, tag v4.1.0, push master + tag, chạy workflow release (notes = phần Tiếng Việt).
+- Test lỗi: release được nếu chỉ còn test flaky (chạy riêng từng file pass); lỗi thật thì dừng, ghi handoff, báo Telegram.
+- P13 (webview tray): vào 4.1.0 chỉ khi đạt (số đo tốt, test pass, review sạch); không đạt thì để bản sau.
+- Workspace: giao diện mới (stage, danh sách agent bên trái) là mặc định cho mọi người, lưới cũ là chế độ phụ.

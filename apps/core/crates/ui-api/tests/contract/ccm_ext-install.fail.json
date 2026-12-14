@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "id": "figma",
+      "values": {},
+      "scope": "user"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "code": "noCli"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "args": [
+    {
+      "queries": [
+        {
+          "eco": "npm",
+          "name": "left-pad"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "ok": true,
+    "results": [
+      {
+        "eco": "npm",
+        "name": "left-pad",
+        "ok": true,
+        "registry": "npm",
+        "stable": "1.1.0",
+        "pre": "2.0.0-beta.1",
+        "checkedAt": 0
+      }
+    ]
+  }
+}

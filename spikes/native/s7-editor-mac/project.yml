@@ -1,0 +1,65 @@
+name: S7Editor
+options:
+  bundleIdPrefix: dev.ccm.spike.s7
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  QA: release
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    QA:
+      SWIFT_OPTIMIZATION_LEVEL: -O
+      ENABLE_TESTABILITY: YES
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: QA
+targets:
+  EditorKit:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Sources/EditorKit
+  S7App:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/S7App
+    dependencies:
+      - target: EditorKit
+    settings:
+      base:
+        PRODUCT_NAME: S7Editor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.spike.s7.app
+  S7Tests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/S7Tests
+    dependencies:
+      - target: EditorKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  S7:
+    build:
+      targets:
+        S7App: all
+        S7Tests: [test]
+    test:
+      config: Debug
+      targets:
+        - S7Tests
+    run:
+      config: QA

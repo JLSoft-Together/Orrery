@@ -1,0 +1,10 @@
+{
+  "args": [
+    "figma",
+    "<BASE>/proj"
+  ],
+  "output": {
+    "ok": false,
+    "code": "noCli"
+  }
+}

@@ -1,0 +1,8 @@
+scenario,metric,value,unit,note
+env,man hinh,"60 Hz, DPI cua so 96",,
+S5.6,50 lan chuyen click qua lai (khong gi them): go sai cho,25.000,/50,"mat ky tu native 0/25, mat ky tu web 0/25"
+S5.6,50 lan chuyen click qua lai (co focus_parent khi click pane native): go sai cho,1.000,/50,"mat ky tu native 0/25, mat ky tu web 0/25"
+S5.6,Tab native -> trang (action NativeTab + MoveFocus(NEXT)),1.000,1 = dung,"native thay Tab true, activeElement 'f' hasFocus true, trang nhan 'tt'; GetFocus truoc 13307512:Zed::Window sau 467013450:Chrome_WidgetWin_1"
+S5.6,Tab trang -> native (MoveFocusRequested NEXT -> focus_parent + focus native),1.000,1 = dung,"Tab 1: activeElement 'sc' hasFocus true, GetFocus 467013450:Chrome_WidgetWin_1; Tab 2: MoveFocusRequested NEXT sau 430.2 ms, GetFocus 467013450:Chrome_WidgetWin_1; native nhan 'zz', activeElement trang sau 'BODY', GetFocus 13307512:Zed::Window"
+S5.6,IME Telex,cho QA tay,,xem huong dan trong REPORT (s5win --manual ime)
+env,input bi tu choi (foreground khong phai cua so spike),0,,

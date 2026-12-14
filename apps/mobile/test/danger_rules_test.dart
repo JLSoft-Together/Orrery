@@ -137,11 +137,8 @@ void main() {
         DangerVerdict.safe,
       );
       expect(calls, 0);
-      Future<DangerVerdict> run(AuthOutcome o) => guardDanger(
-        rules: rules,
-        text: 'rm -rf x',
-        authenticate: answer(o),
-      );
+      Future<DangerVerdict> run(AuthOutcome o) =>
+          guardDanger(rules: rules, text: 'rm -rf x', authenticate: answer(o));
       expect(await run(AuthOutcome.success), DangerVerdict.authed);
       expect(await run(AuthOutcome.notAvailable), DangerVerdict.authed);
       expect(await run(AuthOutcome.cancelled), DangerVerdict.cancelled);
@@ -279,31 +276,32 @@ void main() {
       expect(field.controller!.text, 'rm -rf build');
     });
 
-    testWidgets('a second tap while auth is open sends once and keeps later typing', (
-      tester,
-    ) async {
-      final api = FakeMachineApi();
-      final auth = await pumpChat(
-        tester,
-        dangerHarness(api),
-        AuthOutcome.success,
-      );
-      final gate = Completer<AuthOutcome>();
-      auth.hold = gate;
-      final input = find.byKey(const ValueKey('chat-input'));
-      await tester.enterText(input, 'rm -rf build');
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('chat-send')));
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('chat-send')));
-      await tester.pump();
-      await tester.enterText(input, 'rm -rf build and more');
-      gate.complete(AuthOutcome.success);
-      await tester.pumpAndSettle();
-      expect(sends(api).length, 1);
-      final field = tester.widget<TextField>(input);
-      expect(field.controller!.text, 'rm -rf build and more');
-    });
+    testWidgets(
+      'a second tap while auth is open sends once and keeps later typing',
+      (tester) async {
+        final api = FakeMachineApi();
+        final auth = await pumpChat(
+          tester,
+          dangerHarness(api),
+          AuthOutcome.success,
+        );
+        final gate = Completer<AuthOutcome>();
+        auth.hold = gate;
+        final input = find.byKey(const ValueKey('chat-input'));
+        await tester.enterText(input, 'rm -rf build');
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('chat-send')));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('chat-send')));
+        await tester.pump();
+        await tester.enterText(input, 'rm -rf build and more');
+        gate.complete(AuthOutcome.success);
+        await tester.pumpAndSettle();
+        expect(sends(api).length, 1);
+        final field = tester.widget<TextField>(input);
+        expect(field.controller!.text, 'rm -rf build and more');
+      },
+    );
 
     testWidgets('a crash draft for the pane fills the composer once, unsent', (
       tester,

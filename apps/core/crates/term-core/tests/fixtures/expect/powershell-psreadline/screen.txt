@@ -1,0 +1,3 @@
+PS C:\work> git stat
+On branch main
+PS C:\work>

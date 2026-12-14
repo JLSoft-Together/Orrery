@@ -1,0 +1,89 @@
+config,scenario,metric,value,unit,note
+Debug,1.open20k,to_text_median,68.169,ms,repo apps/web/src *.ts (1255 files, loops 245)
+Debug,1.open20k,to_text_max,72.460,ms,
+Debug,1.open20k,highlight_after_text_median,34.393,ms,
+Debug,1.open20k,highlight_after_text_max,42.596,ms,
+Debug,2.typing,plain_p50,6.870,ms,repo apps/web/src *.ts (1255 files, loops 245)
+Debug,2.typing,plain_p95,11.405,ms,
+Debug,2.typing,plain_max,15.421,ms,
+Debug,2.typing,plain_insert_only_p95,6.472,ms,
+Debug,2.typing,plain_layout_draw_p95,5.734,ms,
+Debug,2.typing,with_newline_p50,7.014,ms,
+Debug,2.typing,with_newline_p95,17.050,ms,
+Debug,2.typing,with_newline_max,79.558,ms,
+Debug,2.typing,open_close_comment_p50,5.885,ms,
+Debug,2.typing,open_close_comment_p95,8.224,ms,
+Debug,2.typing,open_close_comment_max,15.053,ms,
+Debug,3.scroll,scroll_layout_p95,2.751,ms,
+Debug,3.scroll,display_p95,0.856,ms,
+Debug,3.scroll,runloop_highlight_p95,3.666,ms,
+Debug,3.scroll,final_doc_height,294223.000,px,
+Debug,3.scroll,frames,245.000,count,step 1200px, docHeight 575592px, repo apps/web/src *.ts (1255 files, loops 245)
+Debug,3.scroll,p50,5.240,ms,
+Debug,3.scroll,p95,7.169,ms,
+Debug,3.scroll,p99,9.556,ms,
+Debug,3.scroll,max,14.183,ms,
+Debug,3.scroll,frames_over_16.7,0.000,count,
+Debug,3.scroll,frames_over_33,0.000,count,
+Debug,3.scroll,smooth60px_p95,12.213,ms,
+Debug,3.scroll,smooth60px_max,18.864,ms,
+Debug,4.ime,sim_200_words_ms,5536.220,ms,NSTextInputClient marked/insert simulation; manual Telex/VNI QA is the gate
+Debug,5.edit,undo500_ms,817.994,ms,repo apps/web/src *.ts (1255 files, loops 245)
+Debug,5.edit,redo500_ms,843.421,ms,
+Debug,5.edit,regex_find_20k_ms,6.300,ms,2826 matches
+Debug,5.edit,regex_replace_20k_ms,116.470,ms,2826 replaced, 1 undo group
+Debug,5.edit,undo_replace_ms,99.292,ms,
+Debug,5.edit,multicursor_50_type_ms,7.185,ms,
+Debug,6.gutter,draw_p50,0.673,ms,lines drawn 48
+Debug,6.gutter,draw_p95,0.748,ms,
+Debug,7.ram,baseline_footprint,276.502,MB,10 files x 5000 lines = 2065 KB source
+Debug,7.ram,A_10_editors_10_windows_delta,230.797,MB,worst case, each editor has its own 1000x700 window
+Debug,7.ram,A_per_editor,23.080,MB,
+Debug,7.ram,A_after_release_delta,-96.656,MB,EditorView deallocated: true
+Debug,7.ram,B_10_editors_1_window_delta,69.547,MB,tab model, 10 EditorView loaded, only last attached, all viewport-laid-out once
+Debug,7.ram,B_per_editor,6.955,MB,
+Debug,7.ram,B_after_release_delta,69.156,MB,
+QA,1.open20k,to_text_median,9.070,ms,repo apps/web/src *.ts (1255 files, loops 245)
+QA,1.open20k,to_text_max,15.838,ms,
+QA,1.open20k,highlight_after_text_median,13.679,ms,
+QA,1.open20k,highlight_after_text_max,23.261,ms,
+QA,2.typing,plain_p50,4.529,ms,repo apps/web/src *.ts (1255 files, loops 245)
+QA,2.typing,plain_p95,5.832,ms,
+QA,2.typing,plain_max,7.711,ms,
+QA,2.typing,plain_insert_only_p95,2.999,ms,
+QA,2.typing,plain_layout_draw_p95,2.807,ms,
+QA,2.typing,with_newline_p50,2.836,ms,
+QA,2.typing,with_newline_p95,3.246,ms,
+QA,2.typing,with_newline_max,4.245,ms,
+QA,2.typing,open_close_comment_p50,4.638,ms,
+QA,2.typing,open_close_comment_p95,7.298,ms,
+QA,2.typing,open_close_comment_max,11.380,ms,
+QA,3.scroll,scroll_layout_p95,4.984,ms,
+QA,3.scroll,display_p95,1.286,ms,
+QA,3.scroll,runloop_highlight_p95,5.135,ms,
+QA,3.scroll,final_doc_height,294223.000,px,
+QA,3.scroll,frames,245.000,count,step 1200px, docHeight 575592px, repo apps/web/src *.ts (1255 files, loops 245)
+QA,3.scroll,p50,5.932,ms,
+QA,3.scroll,p95,10.065,ms,
+QA,3.scroll,p99,12.535,ms,
+QA,3.scroll,max,13.790,ms,
+QA,3.scroll,frames_over_16.7,0.000,count,
+QA,3.scroll,frames_over_33,0.000,count,
+QA,3.scroll,smooth60px_p95,11.967,ms,
+QA,3.scroll,smooth60px_max,20.541,ms,
+QA,4.ime,sim_200_words_ms,5400.513,ms,NSTextInputClient marked/insert simulation; manual Telex/VNI QA is the gate
+QA,5.edit,undo500_ms,220.458,ms,repo apps/web/src *.ts (1255 files, loops 245)
+QA,5.edit,redo500_ms,223.920,ms,
+QA,5.edit,regex_find_20k_ms,5.207,ms,2826 matches
+QA,5.edit,regex_replace_20k_ms,27.650,ms,2826 replaced, 1 undo group
+QA,5.edit,undo_replace_ms,11.443,ms,
+QA,5.edit,multicursor_50_type_ms,1.725,ms,
+QA,6.gutter,draw_p50,0.583,ms,lines drawn 48
+QA,6.gutter,draw_p95,0.596,ms,
+QA,7.ram,baseline_footprint,267.142,MB,10 files x 5000 lines = 2065 KB source
+QA,7.ram,A_10_editors_10_windows_delta,247.516,MB,worst case, each editor has its own 1000x700 window
+QA,7.ram,A_per_editor,24.752,MB,
+QA,7.ram,A_after_release_delta,-83.875,MB,EditorView deallocated: true
+QA,7.ram,B_10_editors_1_window_delta,69.453,MB,tab model, 10 EditorView loaded, only last attached, all viewport-laid-out once
+QA,7.ram,B_per_editor,6.945,MB,
+QA,7.ram,B_after_release_delta,66.188,MB,

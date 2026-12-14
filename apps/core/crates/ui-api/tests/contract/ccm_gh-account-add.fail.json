@@ -1,0 +1,9 @@
+{
+  "args": [
+    "short"
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

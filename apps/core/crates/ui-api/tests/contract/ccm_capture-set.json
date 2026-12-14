@@ -1,0 +1,17 @@
+{
+  "args": [
+    {
+      "asFile": false
+    }
+  ],
+  "output": {
+    "config": {
+      "dir": null,
+      "asFile": false,
+      "keepDays": 7,
+      "maxGb": 2
+    },
+    "active": null,
+    "problem": null
+  }
+}

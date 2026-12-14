@@ -156,6 +156,7 @@ describe('qr input', () => {
     expect(pairErrorKey('noRoute')).toBe('noRoute')
     expect(pairErrorKey('4429')).toBe('blocked')
     expect(pairErrorKey('4401')).toBe('expired')
+    expect(pairErrorKey('4503')).toBe('desktopOff')
     expect(pairErrorKey('noise')).toBe('failed')
   })
 

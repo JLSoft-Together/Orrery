@@ -317,9 +317,9 @@ fn engine_runs_dupes_in_background() {
     let engine = Engine::new(None, Arc::new(move |e, p| sink.lock().unwrap().push((e.to_string(), p))));
     let root = t.0.to_string_lossy().to_string();
     assert!(engine.dispatch("disk.dupes", &json!({"minSize": 1000})).is_err());
-    engine.dispatch("disk.scan", &json!({"roots": [root], "level": "light"})).unwrap();
+    engine.dispatch("disk.scan", &json!({"roots": [root], "level": "max"})).unwrap();
     wait(&engine);
-    let r = engine.dispatch("disk.dupes", &json!({"under": [root], "minSize": 1000, "level": "light"})).unwrap();
+    let r = engine.dispatch("disk.dupes", &json!({"under": [root], "minSize": 1000, "level": "max"})).unwrap();
     assert_eq!(r["started"], json!(true));
     assert!(engine.dispatch("disk.dupes", &json!({"under": [root]})).is_err());
     wait_done(&events, 1);

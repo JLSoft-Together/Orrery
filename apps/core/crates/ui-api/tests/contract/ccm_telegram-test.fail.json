@@ -1,0 +1,10 @@
+{
+  "args": [
+    "<BASE>/proj",
+    null
+  ],
+  "output": {
+    "ok": false,
+    "error": "config"
+  }
+}

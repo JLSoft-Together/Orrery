@@ -1,0 +1,17 @@
+scenario,verdict,note
+S5.1 bg WebView2 mac dinh (trang),dat,"flash 0 frame, lech max 0 px (0.0% mau > 1 px), CPU 26.8%"
+S5.1 bg WebView2 dat theo theme,dat,"flash 0 frame, lech max 0 px (0.0% mau > 1 px), CPU 26.8%"
+S5.2 A SetIsVisible (wry set_visible),khong dat,"show p95 29.5 ms, nhay 0 lan"
+S5.2 B dat bounds ngoai vung nhin,khong dat,"show p95 51.8 ms, nhay 0 lan"
+S5.2 C ShowWindow tren HWND cha cua controller,khong dat,"show p95 23.6 ms, nhay 0 lan"
+S5.3 (a1) CapturePreview PNG,khong dat,"chup toi an 202.4 ms, thung 10 diem, trang thai khoi phuc false"
+"S5.3 (a2) PrintWindow cua so chinh + cat vung webview, BMP",khong dat,"chup toi an 81.3 ms, thung 8 diem, trang thai khoi phuc false"
+S5.5 (c) popup tao san,khong dat,"mo 60.5 ms, trang dung hinh max 0.0 ms, focus dung true, nhay false"
+S5.5 (c) popup tao moi (cold va warm),khong dat,"mo 170.7 ms, trang dung hinh max 16.9 ms, focus dung true, nhay false"
+S5.8,khong dat,"p50 0.200 ms, p99 0.700 ms, mat 0, sai thu tu 0, CPU 200 ev/s 23.3%"
+S5.9,cho QA tay,may chi co 1 man hinh 100%: can 2 man (100% va 150%) hoac doi scale khi app dang chay; chay s5win --manual dpi (xem REPORT)
+S5.11,khong dat,"event Crashed toi, lop loi hien, tai lai duoc"
+S5.12,khong dat,khong origin nao tra ccm.theme; khoa ccm.* trong byte: 13
+S5.13,dat,"gap toi native 6/6, vung web 4/4, doi vung max 15.77 ms, nhat quan 100/100"
+S5.14,dat co che,cong tac WKUserScript tuong duong: with_initialization_script chay truoc script trang; kiem voi App.vue that o WP-07.5
+S5.10,khong dat,"1 webview App tang 168 MB, tra lai 100% sau destroy"

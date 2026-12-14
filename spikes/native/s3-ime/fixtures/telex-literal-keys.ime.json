@@ -1,0 +1,127 @@
+{
+  "expect" : {
+    "terminal" : "as ư ương azz ",
+    "text" : "as ư ương azz "
+  },
+  "keys" : [
+    "a",
+    "s",
+    "s",
+    "<SP>",
+    "w",
+    "<SP>",
+    "u",
+    "w",
+    "o",
+    "w",
+    "n",
+    "g",
+    "<SP>",
+    "a",
+    "z",
+    "z",
+    "<SP>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-literal-keys",
+  "note" : "go lap phim dau (ss) ra chu s, w dau tu ra u horn, zz",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "a"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "á"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "as"
+    },
+    {
+      "op" : "insert",
+      "text" : "as"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "ư"
+    },
+    {
+      "op" : "insert",
+      "text" : "ư"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "u"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "ư"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "ưo"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "ươ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "ươn"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "ương"
+    },
+    {
+      "op" : "insert",
+      "text" : "ương"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "a"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "az"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "azz"
+    },
+    {
+      "op" : "insert",
+      "text" : "azz"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

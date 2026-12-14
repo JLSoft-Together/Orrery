@@ -1,0 +1,34 @@
+{
+  "args": [
+    [
+      "<BASE>/proj"
+    ]
+  ],
+  "output": [
+    {
+      "root": "<BASE>/proj",
+      "git": false,
+      "dirs": [
+        {
+          "rel": "node_modules",
+          "name": "node_modules",
+          "kind": "node",
+          "bytes": 10.0,
+          "files": 1.0,
+          "newestMs": 1796823714209.8752,
+          "reinstall": true
+        },
+        {
+          "rel": "build",
+          "name": "build",
+          "kind": "flutter",
+          "bytes": 10.0,
+          "files": 1.0,
+          "newestMs": 1796823714209.7131,
+          "reinstall": false
+        }
+      ],
+      "bytes": 20.0
+    }
+  ]
+}

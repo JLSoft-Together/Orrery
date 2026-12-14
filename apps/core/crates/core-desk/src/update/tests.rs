@@ -260,3 +260,80 @@ fn dev_kind_reveals_instead_of_installing() {
     let _ = DeskError::Failed(String::new());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn feed_tag(tag: &str, name: &str) -> Server {
+    let body = bytes();
+    let digest = format!("sha256:{}", sha(&body));
+    let (tag, name) = (tag.to_string(), name.to_string());
+    serve(move |port| vec![("/asset".into(), body.clone(), 0), ("/feed".into(), release(port, &tag, &body, &name, &digest), 0)])
+}
+
+#[test]
+fn native_asset_name_is_picked_from_version_5() {
+    let srv = feed_tag("v5.0.0", "Orrery_Setup_5.0.0.exe");
+    let dir = tmp("native");
+    let (core, _, _) = mk(srv.port, "nsis", &dir, "4.2.0", true, json!({"ok": true}));
+    let s = core.check();
+    assert_eq!((s["phase"].clone(), s["error"].clone(), s["release"]["asset"]["name"].clone()), (json!("available"), Value::Null, json!("Orrery_Setup_5.0.0.exe")));
+}
+
+#[test]
+fn preview_asset_name_is_never_picked() {
+    let srv = feed_tag("v5.0.0", "Orrery_Preview_Setup_5.0.0.exe");
+    let dir = tmp("preview-asset");
+    let (core, _, _) = mk(srv.port, "nsis", &dir, "4.2.0", true, json!({"ok": true}));
+    let s = core.check();
+    assert_eq!((s["phase"].clone(), s["error"].clone()), (json!("available"), json!("no-asset")));
+    assert!(s["release"]["asset"].is_null());
+}
+
+#[test]
+fn bridge_asset_is_not_reinstalled_for_a_5x_release() {
+    let srv = feed_tag("v5.0.0", "Orrery-Setup-4.2.3.exe");
+    let dir = tmp("bridge");
+    let (core, _, _) = mk(srv.port, "nsis", &dir, "4.2.3", true, json!({"ok": true}));
+    let s = core.check();
+    assert_eq!(s["error"], "no-asset");
+}
+
+#[test]
+fn prerelease_tag_on_the_main_feed_is_ignored() {
+    let srv = feed_tag("v5.0.0-preview.1", "Orrery_Setup_5.0.0.exe");
+    let dir = tmp("pre-tag");
+    let (core, _, _) = mk(srv.port, "nsis", &dir, "4.2.0", true, json!({"ok": true}));
+    let s = core.check();
+    assert_eq!(s["phase"], "none");
+    assert!(s["release"].is_null());
+}
+
+#[test]
+fn stable_is_newer_than_the_same_prerelease_but_not_the_reverse() {
+    let srv = feed_tag("v5.0.0", "Orrery_Setup_5.0.0.exe");
+    let dir = tmp("pre-current");
+    let (core, _, _) = mk(srv.port, "nsis", &dir, "5.0.0-preview.9", true, json!({"ok": true}));
+    assert_eq!(core.check()["phase"], "available");
+    let dir = tmp("pre-current-same");
+    let (core, _, _) = mk(srv.port, "nsis", &dir, "5.0.0", true, json!({"ok": true}));
+    assert_eq!(core.check()["phase"], "none");
+}
+
+#[test]
+fn min_os_gate_blocks_only_lower_mac() {
+    use super::core::blocked_by_min_os as b;
+    assert!(b("mac", Some(15), Some(14)));
+    assert!(!b("mac", Some(15), Some(15)));
+    assert!(!b("mac", Some(15), Some(26)));
+    assert!(!b("mac", None, Some(14)));
+    assert!(b("mac", Some(15), None));
+    assert!(!b("nsis", Some(15), Some(14)));
+}
+
+#[test]
+fn macos_version_parses_and_garbage_fails_closed() {
+    use super::core::{blocked_by_min_os, parse_major};
+    assert_eq!(parse_major("15.1.2\0"), Some(15));
+    assert_eq!(parse_major("26.0\n"), Some(26));
+    assert_eq!(parse_major(""), None);
+    assert_eq!(parse_major("abc"), None);
+    assert!(blocked_by_min_os("mac", Some(15), parse_major("garbage")));
+}

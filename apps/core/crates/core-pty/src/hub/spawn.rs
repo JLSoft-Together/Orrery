@@ -1,9 +1,10 @@
-use super::{text, Control, Event, FrameQueue, Hub, Mode, Out, Resolving, Session, MAX_LIVE, QUEUE_MAX};
+use super::{say, text, Control, Event, FrameQueue, Hub, Mode, Out, Resolving, Session, MAX_LIVE, QUEUE_MAX};
 use crate::control::{CoreToMain, Resolved, RESOLVE_TIMEOUT_MS};
 use crate::flow::Gate;
 use crate::ring::Ring;
 use crate::session::{clamp_dim, PtyEvent, PtyProc, Sink, SpawnSpec};
 use serde_json::{json, Map, Value};
+use term_proto::message::ServerMsg;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -16,7 +17,7 @@ impl<C: Control> Hub<C> {
         };
         let conn = req.conn;
         let refuse = |hub: &mut Hub<C>, message: &str, removed: bool| {
-            hub.send(Some(conn), text(json!({ "t": "error", "message": message })));
+            hub.send(Some(conn), say(ServerMsg::Error { message: message.to_owned() }));
             if removed {
                 hub.control.send(CoreToMain::Removed { id: r.id.clone() });
             }
@@ -114,16 +115,16 @@ impl<C: Control> Hub<C> {
             outs.extend(self.size_note(key));
         }
         if let Some(l) = &s.live_cwd {
-            outs.push(text(json!({ "t": "cwd", "cwd": l })));
+            outs.push(say(ServerMsg::Cwd(Some(l.clone()))));
         }
         if replay && !s.ring.is_empty() {
             outs.push(Out::Binary(s.ring.snapshot()));
         }
         if let Some(b) = &s.branch {
-            outs.push(text(json!({ "t": "branch", "branch": b })));
+            outs.push(say(ServerMsg::Branch(Some(b.clone()))));
         }
         if let Some(code) = s.exit_code {
-            outs.push(text(json!({ "t": "exit", "code": code })));
+            outs.push(say(ServerMsg::Exit { code }));
         }
         for old in replaced {
             self.send(Some(old), Out::Close(4000, "replaced"));
@@ -148,7 +149,7 @@ impl<C: Control> Hub<C> {
 
     pub(super) fn request_spawn(&mut self, conn: u64, msg: Map<String, Value>) {
         if self.closing {
-            return self.send(Some(conn), text(json!({ "t": "error", "message": "spawn" })));
+            return self.send(Some(conn), say(ServerMsg::Error { message: "spawn".into() }));
         }
         let preset = match msg.get("preset") {
             Some(Value::String(s)) => s.clone(),

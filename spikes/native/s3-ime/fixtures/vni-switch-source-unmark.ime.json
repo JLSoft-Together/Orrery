@@ -1,0 +1,74 @@
+{
+  "expect" : {
+    "terminal" : "toánđi ",
+    "text" : "toánđi "
+  },
+  "keys" : [
+    "t",
+    "o",
+    "a",
+    "1",
+    "n",
+    "<SWITCHU>",
+    "d",
+    "9",
+    "i",
+    "<SP>"
+  ],
+  "mode" : "vni",
+  "name" : "vni-switch-source-unmark",
+  "note" : "nhu tren, VNI",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "t"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "to"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "toa"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "toá"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "toán"
+    },
+    {
+      "op" : "unmark"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "d"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "đ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "đi"
+    },
+    {
+      "op" : "insert",
+      "text" : "đi"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

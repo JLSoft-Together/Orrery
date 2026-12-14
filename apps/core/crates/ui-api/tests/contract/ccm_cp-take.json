@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "label": "turn"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "id": "<hex>"
+  }
+}

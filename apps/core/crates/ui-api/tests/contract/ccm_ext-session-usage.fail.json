@@ -1,0 +1,9 @@
+{
+  "args": [
+    "../etc"
+  ],
+  "output": {
+    "ok": false,
+    "code": "badArg"
+  }
+}

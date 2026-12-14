@@ -1,0 +1,8 @@
+Which features?
+
+❯ [x] Telegram bot
+  [ ] Phone app
+  [x] Disk manager
+  [ ] Run pane
+
+  Space to select · Enter to confirm · Esc to cancel

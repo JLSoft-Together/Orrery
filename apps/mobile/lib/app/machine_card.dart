@@ -42,9 +42,14 @@ class MachineIcon extends StatelessWidget {
 }
 
 class MachineCard extends ConsumerWidget {
-  const MachineCard({super.key, required this.machine});
+  const MachineCard({
+    super.key,
+    required this.machine,
+    this.replaceStack = false,
+  });
 
   final Machine machine;
+  final bool replaceStack;
 
   Future<void> _rename(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
@@ -108,11 +113,15 @@ class MachineCard extends ConsumerWidget {
         onLongPress: () => _rename(context, ref),
         onTap: () {
           ref.read(activeMachineProvider.notifier).select(machine.id);
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => WorkspacePage(machineId: machine.id),
-            ),
+          final route = MaterialPageRoute<void>(
+            builder: (_) => WorkspacePage(machineId: machine.id),
           );
+          final nav = Navigator.of(context);
+          if (replaceStack) {
+            nav.pushAndRemoveUntil(route, (_) => false);
+          } else {
+            nav.push(route);
+          }
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

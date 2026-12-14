@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "usage",
+  "fn": "change",
+  "case": "computes-cache-hit-rate-and-change--change",
+  "source": "apps/web/src/features/usage/stores/usage.test.ts:46",
+  "sourceHash": "sha256:49d87e46145226f473a9d3e4a9e7bf0a298b85f4e9e37a77f0e3fc4632002b55",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        150,
+        100
+      ],
+      "output": 0.5
+    },
+    {
+      "input": [
+        5,
+        0
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -7,6 +7,7 @@ import { openAppKey } from '../../../core/lib/platform'
 import { useInlineEdit } from '../../../core/composables/useInlineEdit'
 import { useRevealInWorkspace } from '../../workspace/composables/useRevealInWorkspace'
 import { badgeOf } from '../../../core/lib/provider'
+import { isOlderVersion } from '../../../core/lib/version'
 import { statusMeta } from '../../../core/lib/status'
 import { displayTitle, isAutoNamed } from '../../../core/lib/title'
 import { useConnectionStore } from '../../../app/stores/connection'
@@ -49,7 +50,7 @@ const renameTip = computed(() => (autoNamed.value ? [t('terminal.rename'), t('te
 const versionWarning = computed(() => {
   const supported = connection.supportedClaudeVersion
   const actual = props.terminal.claudeVersion
-  if (!supported || !actual || supported === actual) return null
+  if (!supported || !actual || !isOlderVersion(actual, supported)) return null
   return t('connection.versionMismatch', { supported, actual })
 })
 

@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "ref": "refs/heads/topic"
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

@@ -1,19 +1,14 @@
-use super::{early_exit_note, text, Control, Hub, Out, Session, EARLY_EXIT, EXITED_TTL};
+use super::{early_exit_note, say, text, Control, Hub, Out, Session, EARLY_EXIT, EXITED_TTL};
 use crate::control::{CoreToMain, MainToCore};
 use crate::marks::CmdEvent;
 use crate::session::PtyEvent;
 use serde_json::{json, Map, Value};
+use term_proto::message::ServerMsg;
 
-pub(super) fn cmd_json(c: &CmdEvent) -> Value {
+pub(super) fn cmd_msg(c: &CmdEvent) -> ServerMsg {
     match c {
-        CmdEvent::Started { command } => json!({ "t": "cmd", "phase": "start", "command": command }),
-        CmdEvent::Finished { command, code, ms, cwd } => {
-            let mut o = json!({ "t": "cmd", "phase": "end", "command": command, "code": code, "ms": ms });
-            if let Some(dir) = cwd {
-                o["cwd"] = json!(dir);
-            }
-            o
-        }
+        CmdEvent::Started { command } => ServerMsg::CmdStart { command: command.clone() },
+        CmdEvent::Finished { command, code, ms, cwd } => ServerMsg::CmdEnd { command: command.clone(), code: *code, ms: *ms, cwd: cwd.clone() },
     }
 }
 
@@ -24,17 +19,17 @@ impl<C: Control> Hub<C> {
             MainToCore::Resolved(r) => self.on_resolved(r),
             MainToCore::ResolveFailed { rid, message } => {
                 let Some(r) = self.resolving.remove(&rid) else { return };
-                self.send(Some(r.conn), text(json!({ "t": "error", "message": if self.closing { "spawn" } else { message.as_str() } })));
+                self.send(Some(r.conn), say(ServerMsg::Error { message: if self.closing { "spawn".into() } else { message } }));
                 self.settle(r.conn, None);
             }
             MainToCore::CwdOk { rid, cwd } => {
                 let Some((conn, id)) = self.cwd_waits.remove(&rid) else { return };
-                self.send(Some(conn), text(json!({ "t": "cwd", "cwd": cwd })));
+                self.send(Some(conn), say(ServerMsg::Cwd(cwd.clone())));
                 let Some(key) = self.ids.get(&id).copied() else { return };
                 if let (Some(cwd), Some(s)) = (cwd, self.sessions.get_mut(&key)) {
                     if Some(&cwd) != s.live_cwd.as_ref().or(Some(&s.cwd)) {
                         s.live_cwd = Some(cwd.clone());
-                        self.fanout(key, Some(conn), text(json!({ "t": "cwd", "cwd": cwd })));
+                        self.fanout(key, Some(conn), say(ServerMsg::Cwd(Some(cwd.clone()))));
                     }
                 }
             }
@@ -47,7 +42,7 @@ impl<C: Control> Hub<C> {
                 let Some(key) = self.ids.get(&id).copied() else { return };
                 let Some(s) = self.sessions.get_mut(&key) else { return };
                 s.branch = branch.clone();
-                self.fanout(key, None, text(json!({ "t": "branch", "branch": branch })));
+                self.fanout(key, None, say(ServerMsg::Branch(branch.clone())));
             }
             MainToCore::Census => {
                 let sessions = self.census();
@@ -91,7 +86,7 @@ impl<C: Control> Hub<C> {
         let pending: Vec<String> = self.resolving.keys().cloned().collect();
         for rid in pending {
             if let Some(r) = self.resolving.remove(&rid) {
-                self.send(Some(r.conn), text(json!({ "t": "error", "message": "spawn" })));
+                self.send(Some(r.conn), say(ServerMsg::Error { message: "spawn".into() }));
                 if let Some(c) = self.conns.get_mut(&r.conn) {
                     c.queue = None;
                 }
@@ -157,7 +152,7 @@ impl<C: Control> Hub<C> {
                 s.ring.push(&d);
                 self.fanout(key, None, Out::Binary(d));
                 for c in cmds {
-                    self.fanout(key, None, text(cmd_json(&c)));
+                    self.fanout(key, None, say(cmd_msg(&c)));
                 }
             }
             PtyEvent::Draining => s.gate.drain(),
@@ -174,7 +169,7 @@ impl<C: Control> Hub<C> {
                 }
                 s.exit_code = Some(code);
                 let (known, id) = (s.known, s.id.clone());
-                self.fanout(key, None, text(json!({ "t": "exit", "code": code })));
+                self.fanout(key, None, say(ServerMsg::Exit { code }));
                 if known {
                     self.control.send(CoreToMain::Exited { id, code });
                 } else {

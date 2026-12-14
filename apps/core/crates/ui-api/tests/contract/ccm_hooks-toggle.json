@@ -1,0 +1,4 @@
+{
+  "args": [{"dir": null, "id": "0123456789abcdef01234567", "on": false}],
+  "output": {"ok": false, "error": "notFound"}
+}

@@ -12,7 +12,7 @@
 | `apps/relay/src/pair.ts`, `token.ts`, `sign.ts` | pair, token, chữ ký |
 | `apps/relay/src/web-bundle.ts` | phục vụ PWA (`scripts/relay-web.mjs`, `relay-bundle.mjs`) |
 
-Bất biến: relay không giải mã nội dung (Noise end-to-end); test `apps/relay/test/*.test.ts`. Docs `docs/remote-integration.md`.
+Bất biến: relay không giải mã nội dung (Noise end-to-end); vé ghép dùng lại tới `pair.close` / hết hạn, `MAX_PER_IP` 12, cùng thiết bị thì thay socket cũ; test `apps/relay/test/*.test.ts`. Docs `docs/remote-integration.md`.
 
 ## apps/layout-daemon (Kotlin + Gradle)
 

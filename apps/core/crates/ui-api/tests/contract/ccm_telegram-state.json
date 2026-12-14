@@ -1,0 +1,55 @@
+{
+  "args": [],
+  "output": {
+    "receiving": false,
+    "owner": null,
+    "pairCode": null,
+    "pairUntil": null,
+    "ignored": 0,
+    "receiveInstalled": false,
+    "enabled": false,
+    "configured": false,
+    "keychain": true,
+    "bot": null,
+    "includeReply": false,
+    "digest": false,
+    "waiting": true,
+    "doneMinutes": 1,
+    "routes": [],
+    "commandInstalled": false,
+    "lastError": null,
+    "pollConflict": false,
+    "quiet": {
+      "enabled": false,
+      "from": "23:00",
+      "to": "07:00"
+    },
+    "summary": {
+      "enabled": false,
+      "at": "21:00"
+    },
+    "alerts": true,
+    "pinStatus": false,
+    "topicIcons": false,
+    "health": {
+      "lastSentAt": null,
+      "lastReceivedAt": null,
+      "lastPollAt": null,
+      "sentToday": 0,
+      "errorsToday": 0
+    },
+    "userAccount": null,
+    "bigFiles": {
+      "enabled": false,
+      "apiId": null,
+      "hasHash": false
+    },
+    "sessionRoutes": [],
+    "stranger": {
+      "enabled": true,
+      "text": ""
+    },
+    "members": [],
+    "recentStrangers": []
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "expect" : {
+    "terminal" : "Tiếng Việt có dấu, người ở được ",
+    "text" : "Tiếng Việt có dấu, người ở được "
+  },
+  "keys" : [
+    "T",
+    "i",
+    "e",
+    "e",
+    "n",
+    "g",
+    "s",
+    "<SP>",
+    "V",
+    "i",
+    "e",
+    "e",
+    "t",
+    "j",
+    "<SP>",
+    "c",
+    "o",
+    "s",
+    "<SP>",
+    "d",
+    "a",
+    "a",
+    "u",
+    "s",
+    ",",
+    "<SP>",
+    "n",
+    "g",
+    "u",
+    "w",
+    "o",
+    "w",
+    "i",
+    "f",
+    "<SP>",
+    "o",
+    "w",
+    "r",
+    "<SP>",
+    "d",
+    "d",
+    "u",
+    "w",
+    "o",
+    "w",
+    "c",
+    "j",
+    "<SP>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-sentence",
+  "note" : "S3 mac kich ban 1: cau mau, dau go cuoi tu",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "T"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "Ti"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "Tie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "Tiê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "Tiên"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 5,
+      "text" : "Tiêng"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 5,
+      "text" : "Tiếng"
+    },
+    {
+      "op" : "insert",
+      "text" : "Tiếng"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "V"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "Vi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "Vie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "Viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "Viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "Việt"
+    },
+    {
+      "op" : "insert",
+      "text" : "Việt"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "c"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "co"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "có"
+    },
+    {
+      "op" : "insert",
+      "text" : "có"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "d"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "da"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "dâ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "dâu"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "dấu"
+    },
+    {
+      "op" : "insert",
+      "text" : "dấu"
+    },
+    {
+      "op" : "insert",
+      "text" : ","
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "n"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "ng"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "ngu"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "ngư"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "ngưo"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "ngươ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 5,
+      "text" : "ngươi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 5,
+      "text" : "người"
+    },
+    {
+      "op" : "insert",
+      "text" : "người"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "o"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "ơ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "ở"
+    },
+    {
+      "op" : "insert",
+      "text" : "ở"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "d"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "đ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "đu"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "đư"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "đưo"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "đươ"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "đươc"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "được"
+    },
+    {
+      "op" : "insert",
+      "text" : "được"
+    },
+    {
+      "op" : "insert",
+      "text" : " "
+    }
+  ]
+}

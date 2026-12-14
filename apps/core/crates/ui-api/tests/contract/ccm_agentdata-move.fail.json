@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "agent": "codex"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "not-found"
+  }
+}

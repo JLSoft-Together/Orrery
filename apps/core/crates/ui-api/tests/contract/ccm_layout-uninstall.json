@@ -1,0 +1,17 @@
+{
+  "args": [],
+  "output": {
+    "ok": true,
+    "status": {
+      "available": false,
+      "installed": false,
+      "version": null,
+      "pinnedVersion": null,
+      "sizeBytes": 0,
+      "downloadBytes": 174475805,
+      "bundle": {
+        "state": "missing"
+      }
+    }
+  }
+}

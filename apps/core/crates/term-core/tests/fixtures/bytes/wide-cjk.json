@@ -1,0 +1,12 @@
+{
+  "cols": 80,
+  "rows": 24,
+  "scrollback": 3000,
+  "preset": null,
+  "steps": [
+    {
+      "op": "feed",
+      "to": 217
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "commit_graph|commitGraph.test.ts|keeps-a-linear-history-on-lane-0|extendGraph": ["rows[].lane", "rows[].edges[].from", "rows[].edges[].to", "rows[].edges[].color", "rows[].edges[].half"],
+  "commit_graph|commitGraph.test.ts|opens-a-lane-for-the-second-parent-of-a-merge-and-joins-it-back--extendgraph|extendGraph": ["rows[].lane", "rows[].color", "rows[].edges[].from", "rows[].edges[].to", "rows[].edges[].color", "rows[].edges[].half"],
+  "commit_graph|commitGraph.test.ts|opens-a-lane-for-the-second-parent-of-a-merge-and-joins-it-back--graphwidth|graphWidth": ["$"],
+  "commit_graph|commitGraph.test.ts|starts-a-new-lane-for-a-second-branch-tip|extendGraph": ["rows[].lane", "rows[].edges[].from", "rows[].edges[].to", "rows[].edges[].color", "rows[].edges[].half"],
+  "commit_graph|commitGraph.test.ts|fans-out-an-octopus-merge|extendGraph": ["rows[].edges[].from", "rows[].edges[].to", "rows[].edges[].color", "rows[].edges[].half"],
+  "commit_graph|commitGraph.test.ts|reuses-a-free-slot-in-the-middle|extendGraph": ["rows[].lane"],
+  "commit_graph|commitGraph.test.ts|gives-the-same-rows-when-fed-page-by-page|extendGraph": ["rows[].lane", "rows[].color", "rows[].width", "rows[].edges[].from", "rows[].edges[].to", "rows[].edges[].color", "rows[].edges[].half", "state.lanes", "state.colors", "state.next"],
+  "commit_graph|commitGraph.test.ts|clamps-lanes-past-the-cap-and-builds-flat-rows--clamplane|clampLane": ["$"],
+  "commit_graph|commitGraph.test.ts|clamps-lanes-past-the-cap-and-builds-flat-rows--flatrows|flatRows": ["[].lane", "[].color", "[].edges", "[].width"],
+  "session_sort|lib.test.ts|puts-pinned-first-and-ended-last|sortSessions": ["[].id"],
+  "session_sort|lib.test.ts|does-not-reorder-on-activity-inside-the-same-minute|sortSessions": ["[].id"],
+  "session_sort|sessionGroups.test.ts|keeps-the-given-sort-inside-each-group|sortSessions": ["[].id", "[].status"],
+  "session_sort|usage.test.ts|orders-by-latest-activity-keeps-ended-sessions-last|sortSessions": ["[].id"],
+  "usage|usage.test.ts|computes-cache-hit-rate-and-change--cachehitrate|cacheHitRate": ["$"],
+  "usage|usage.test.ts|computes-cache-hit-rate-and-change--change|change": ["$"],
+  "usage|usage.test.ts|lists-every-project-with-drive-days-and-models-ignoring-the-project-filter|driveOf": ["$"]
+}

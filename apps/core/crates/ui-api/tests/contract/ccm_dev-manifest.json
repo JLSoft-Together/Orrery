@@ -1,0 +1,19 @@
+{
+  "args": [
+    "<BASE>/droid"
+  ],
+  "output": {
+    "ok": true,
+    "manifest": "app/src/main/AndroidManifest.xml",
+    "pkg": "com.ex",
+    "activities": [
+      {
+        "activity": "com.ex.Main",
+        "exported": true,
+        "launcher": true,
+        "links": []
+      }
+    ],
+    "locales": []
+  }
+}

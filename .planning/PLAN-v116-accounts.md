@@ -13,6 +13,10 @@ Wireframe: `.planning/wireframes/v116-accounts.html`. Vị trí code lấy từ 
 | K4 | Hiện email đầy đủ, không che (desktop) |
 | K5 | Làm C1 (hết quota 1 click chuyển), C2 (phím tắt + palette), C3 ("Tự chọn"); C4 (tự gửi) để sau |
 | K6 | Đổi account bằng `CLAUDE_CONFIG_DIR` / `CODEX_HOME` theo từng pane |
+| K7 | Chip account: **email đầy đủ mọi nơi** (tab, header pane, footer, Board); màn hẹp thì ẩn chip, không cắt email |
+| K8 | Tab pane: **luôn hiện** account (kể cả khi chỉ 1 account) |
+| K10 | Chốt wireframe `v116-ui-extras` (07/12 20:47, `.planning/wireframes/v116-ui-extras-chot.md`): **bỏ** account trên tab pane (K8 huỷ), **bỏ** `PaneChip` + chip account trên header (U1 huỷ), **bỏ** đổi Board card (U6 + bỏ legacy huỷ). **Duyệt**: menu "Tiếp tục bằng" (U11), popover hết quota (U2 + C1), `LaunchPicker` (U7), thanh quota (U4, U5), chip footer (U3) |
+| K9 | Làm thêm trong v116 (audit `.planning/RESEARCH-v116-ui-audit.md`): U2, U3, U4, U5, U6, U11 + U1 `PaneChip` dùng chung + U7 tách `LaunchPicker` + bỏ nhánh UI legacy của Board card |
 
 ## 1. Đã xác minh trên máy (07/12)
 

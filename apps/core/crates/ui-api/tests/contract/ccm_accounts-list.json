@@ -1,0 +1,29 @@
+{
+  "args": [],
+  "output": {
+    "claude": {
+      "pick": "system",
+      "list": [
+        {
+          "id": "system",
+          "email": null,
+          "plan": null,
+          "loggedIn": false,
+          "homeKey": "d237c418d0aa"
+        }
+      ]
+    },
+    "codex": {
+      "pick": "system",
+      "list": [
+        {
+          "id": "system",
+          "email": null,
+          "plan": null,
+          "loggedIn": false,
+          "homeKey": "3f3e73ce3a31"
+        }
+      ]
+    }
+  }
+}

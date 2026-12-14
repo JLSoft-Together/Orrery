@@ -1,0 +1,1 @@
+{"args":[{"query":{"q":"needle"},"dir":"<ROOT>/"}],"output":{"ok":false,"error":"not-repo"}}

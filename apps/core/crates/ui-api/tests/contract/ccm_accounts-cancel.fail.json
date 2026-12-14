@@ -1,0 +1,10 @@
+{
+  "args": [
+    "claude",
+    null
+  ],
+  "output": {
+    "ok": false,
+    "error": "args"
+  }
+}

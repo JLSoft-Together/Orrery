@@ -11,7 +11,7 @@ fn command(ctx: &Ctx, method: &str) -> Result<Option<String>, DeskError> {
     Ok(ctx.host(method, Value::Null)?.as_str().filter(|s| !s.is_empty()).map(str::to_string))
 }
 
-fn statusline_enable(ctx: &Ctx, file: &std::path::Path) -> Result<Value, DeskError> {
+pub fn statusline_enable(ctx: &Ctx, file: &std::path::Path) -> Result<Value, DeskError> {
     let Some(bridge) = command(ctx, "statusline.command")? else { return Ok(json!("failed")) };
     let read = read_settings(file);
     let (state, current) = settings::status_state(&read);
@@ -30,7 +30,7 @@ fn statusline_enable(ctx: &Ctx, file: &std::path::Path) -> Result<Value, DeskErr
     Ok(json!(settings::write_status_line(file, &bridge)))
 }
 
-fn hooks_set(ctx: &Ctx, file: &std::path::Path, on: &Value) -> Result<Value, DeskError> {
+pub fn hooks_set(ctx: &Ctx, file: &std::path::Path, on: &Value) -> Result<Value, DeskError> {
     let Value::Bool(on) = on else { return Ok(json!("failed")) };
     let Some(bridge) = command(ctx, "hooks.command")? else { return Ok(json!("failed")) };
     let read = read_settings(file);

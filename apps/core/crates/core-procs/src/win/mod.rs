@@ -105,7 +105,7 @@ pub fn unicode_string_text(b: &[u8]) -> Option<String> {
     if len % 2 != 0 || UNICODE_STRING_SIZE + len > b.len() {
         return None;
     }
-    let units: Vec<u16> = b[UNICODE_STRING_SIZE..UNICODE_STRING_SIZE + len].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+    let units: Vec<u16> = b[UNICODE_STRING_SIZE..UNICODE_STRING_SIZE + len].as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
     Some(String::from_utf16_lossy(&units))
 }
 

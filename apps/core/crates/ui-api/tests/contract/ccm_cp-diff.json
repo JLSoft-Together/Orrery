@@ -1,0 +1,20 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "id": "<hex>",
+      "to": "<hex>"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "files": [
+      {
+        "path": "a.txt",
+        "status": "M",
+        "added": 1,
+        "removed": 1
+      }
+    ]
+  }
+}

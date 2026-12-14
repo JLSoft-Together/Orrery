@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "project": "<BASE>/proj",
+      "link": "https://evil.example/c/1"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid-link"
+  }
+}

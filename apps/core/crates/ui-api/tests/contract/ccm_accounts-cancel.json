@@ -1,0 +1,9 @@
+{
+  "args": [
+    "claude",
+    "missing"
+  ],
+  "output": {
+    "ok": true
+  }
+}

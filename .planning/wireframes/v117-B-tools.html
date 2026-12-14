@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v117 B cài đặt và công cụ</title>
+<style>
+
+:root{--canvas:#f3f3f6;--surface:#fff;--raised:#ececf1;--line:rgba(23,23,28,.09);--line2:rgba(23,23,28,.18);--ink:#17171c;--mute:#55555f;--faint:#61616c;--accent:#bd5128;--accent-ink:#b04a24;--on-accent:#fff;--warn:#b02f00;--wait:#7f5500;--done:#1b6f30;--err:#c4001a;--claude:#c15f3c;--codex:#6a4fc9;--well:#18181c;--well-ink:#e5e5ea;--soft:color-mix(in srgb,var(--accent) 13%,transparent);--warn-soft:color-mix(in srgb,var(--warn) 12%,transparent);--ok-soft:color-mix(in srgb,var(--done) 12%,transparent);--ava:#0b5cad;--avb:#6a4fc9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--canvas:#000;--surface:#08080a;--raised:#0d0d10;--line:#1c1c21;--line2:#2a2a30;--ink:#ececf1;--mute:#a6a6b0;--faint:#85858f;--accent:#e8835d;--accent-ink:#f0946f;--on-accent:#1a110d;--warn:#f5a524;--wait:#f7d046;--done:#4cc38a;--err:#ff6b6b;--claude:#d97757;--codex:#9d8cf8;--well:#030304;--well-ink:#e5e5ea;--ava:#6ea8fe;--avb:#9d8cf8}}
+:root[data-theme="dark"]{--canvas:#000;--surface:#08080a;--raised:#0d0d10;--line:#1c1c21;--line2:#2a2a30;--ink:#ececf1;--mute:#a6a6b0;--faint:#85858f;--accent:#e8835d;--accent-ink:#f0946f;--on-accent:#1a110d;--warn:#f5a524;--wait:#f7d046;--done:#4cc38a;--err:#ff6b6b;--claude:#d97757;--codex:#9d8cf8;--well:#030304;--well-ink:#e5e5ea;--ava:#6ea8fe;--avb:#9d8cf8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--canvas);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line2);padding:8px 16px}
+.top .r1{display:flex;align-items:center;gap:10px}
+.top h1{font-size:15px;margin:0;flex:1;min-width:0}
+.top nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.top nav a{font-size:12px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:1px 8px;background:var(--canvas)}
+.top nav a:hover,.top nav a:focus-visible{color:var(--ink);border-color:var(--accent);outline:none}
+.btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:7px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section.blk{margin:0 0 28px}
+section.blk>h2{font-size:15px;margin:0 0 2px}
+section.blk>p.sub{margin:0 0 10px;color:var(--mute);font-size:12px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.ba{grid-template-columns:1fr}}
+.cell{min-width:0;background:var(--surface);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.cell>.lbl{display:flex;align-items:center;gap:6px;padding:5px 12px;font-size:12px;font-weight:600;border-bottom:1px solid var(--line);background:var(--raised);color:var(--mute)}
+.cell.after>.lbl{color:var(--accent-ink)}
+.cell>.in{padding:12px;min-width:0}
+.note{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.note b{color:var(--ink)}
+.cap{font-size:11px;color:var(--faint);margin:10px 0 4px}
+.cap:first-child{margin-top:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;min-width:20px;max-width:100%;border-radius:6px;padding:0 6px;font-size:11px;font-weight:500;white-space:nowrap;background:var(--raised);color:var(--mute)}
+.chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chip.acc{background:var(--soft);color:var(--accent-ink)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.ok{background:var(--ok-soft);color:var(--done)}
+.chip .sep{border-left:1px solid var(--line2);padding-left:4px}
+.av{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;font-size:9px;font-weight:700;color:var(--on-accent);flex:none}
+.av.a{background:var(--ava)}
+.av.b{background:var(--avb)}
+.strip{display:flex;gap:2px;align-items:center;padding:4px 6px;background:var(--raised);border-radius:8px;min-width:0;overflow:hidden}
+.tab{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 8px;border-radius:6px;font-size:12px;color:var(--mute);min-width:0;flex:0 1 auto;position:relative}
+.tab.on{background:var(--surface);color:var(--ink)}
+.tab .mono{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;background:var(--raised);font-size:10px;font-weight:700;flex:none}
+.tab .mono i{position:absolute;right:-2px;bottom:-2px;width:6px;height:6px;border-radius:50%;border:1px solid var(--surface)}
+.tab .nm{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .x{color:var(--faint);font-size:11px;flex:none}
+.tab .chip{flex:0 1 auto}
+.tip{position:absolute;top:32px;left:0;z-index:2;background:var(--ink);color:var(--surface);font-size:11px;border-radius:6px;padding:3px 7px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.wrapx{position:relative;padding-bottom:30px}
+.phead{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+.phead .ttl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;min-width:0;flex:1 1 auto;overflow:hidden}
+.phead .ttl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phead .ttl em{font-style:normal;color:var(--faint);font-weight:400}
+.phead .more{width:24px;height:20px;display:inline-grid;place-items:center;border-radius:6px;color:var(--mute);background:var(--raised);flex:none}
+.phead .chip{flex:0 1 auto}
+.w300{width:min(300px,100%)}
+.w320{width:min(320px,100%)}
+.menu{background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;width:min(270px,100%)}
+.it{display:flex;align-items:center;gap:8px;min-height:28px;padding:3px 8px;border-radius:6px;font-size:12px}
+.it .ic{width:14px;text-align:center;color:var(--mute);flex:none}
+.it .k{margin-left:auto;font-size:11px;color:var(--faint);white-space:nowrap}
+.it.cur{background:var(--soft)}
+.it.cur .ic{color:var(--accent-ink);font-weight:700}
+.it.dis{color:var(--faint)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.gh{font-size:11px;font-weight:600;color:var(--faint);padding:4px 8px 2px}
+.pop{background:var(--surface);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;width:min(340px,100%)}
+.pop h4{margin:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.pop p{margin:0}
+.field{display:block;width:100%;height:28px;border:1px solid var(--line2);border-radius:6px;background:var(--canvas);color:var(--ink);font:12px ui-monospace,Consolas,monospace;padding:0 8px;line-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fl{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--faint)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;border-radius:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:12px;padding:0 10px;white-space:nowrap}
+.b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.b.full{width:100%}
+.b.off{opacity:.5}
+.b.sm{height:24px;font-size:11px;padding:0 8px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.divx{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:11px}
+.divx:before,.divx:after{content:"";flex:1;border-top:1px solid var(--line)}
+.picker{border:1px solid var(--line2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface);font-size:12px}
+.ag{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:8px;padding:6px 3px;text-align:center;min-width:0;background:transparent}
+.ag b{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag small{font-size:10px;color:var(--faint);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag .gl{font-size:15px;line-height:1}
+.ag.sel{border-color:var(--claude);background:color-mix(in srgb,var(--claude) 14%,transparent);box-shadow:0 0 0 2px var(--claude)}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gfit{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+.tpl{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pill{display:inline-flex;align-items:center;height:20px;border:1px solid var(--line2);border-radius:99px;padding:0 8px;font-size:11px;color:var(--mute);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pill.on{border-color:var(--claude);background:color-mix(in srgb,var(--claude) 14%,transparent);color:var(--ink)}
+.formbox{border:1px solid var(--line2);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.accrow{display:flex;flex-direction:column;gap:4px}
+.accrow .opts{display:flex;flex-wrap:wrap;gap:4px}
+.card{border-radius:10px;background:var(--surface);border:1px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.14);padding:10px 12px 10px 14px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;outline:1px solid var(--line)}
+.card:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--claude)}
+.card .hd{display:flex;align-items:center;gap:10px;min-width:0}
+.card .mo{width:28px;height:28px;border-radius:8px;background:var(--raised);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.card .tt{min-width:0;display:flex;flex-direction:column;flex:1}
+.card .tt b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sl{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:5px;min-width:0}
+.card .sl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.card .sl .gl{color:var(--claude);flex:none}
+.card .sl .em{color:var(--ink)}
+.card .more{font-size:11px;color:var(--faint);border-top:1px dashed var(--line2);padding-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.foot{display:flex;align-items:center;gap:12px;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-size:11px;color:var(--mute);min-width:0;overflow:hidden}
+.foot .q{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:2px 4px;border-radius:5px;flex:none;font-variant-numeric:tabular-nums}
+.foot .q .tk{width:40px;height:4px;border-radius:2px;background:var(--line2);overflow:hidden;display:inline-block}
+.foot .q .tk i{display:block;height:100%;background:var(--done)}
+.foot .q .tk.h{display:none}
+.foot.after .q .tk{height:2px}
+.foot .q b{color:var(--ink)}
+.foot .q.w b{color:var(--warn)}
+.foot .q.c b{color:var(--err)}
+.foot .q.w .tk i{background:var(--warn)}
+.foot .q.c .tk i{background:var(--err)}
+.foot .q .lv{font-weight:600}
+.foot .q.w .lv{color:var(--warn)}
+.foot .q.c .lv{color:var(--err)}
+.foot .sp{margin-left:auto}
+.qp{background:var(--surface);border:1px solid var(--line2);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px;font-size:11px;width:min(300px,100%)}
+.qp h5{margin:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.qr .em{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:flex;align-items:center;gap:5px}
+.qr .nums{display:flex;gap:8px;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.qr .nums b{color:var(--ink)}
+.qr .nums .w{color:var(--warn)}
+.qr .nums .c{color:var(--err)}
+.qr .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line2);overflow:hidden}
+.qr .bar i{display:block;height:100%;background:var(--done)}
+.qr .bar.c i{background:var(--err)}
+.qr .bar.w i{background:var(--warn)}
+.qr .nd{grid-column:1/-1;color:var(--faint);font-size:11px}
+.qr.cur .em{font-weight:600}
+.qs{border-bottom:1px solid var(--line);padding-bottom:6px;display:flex;flex-direction:column;gap:6px}
+.qs:last-child{border:0;padding-bottom:0}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--faint);font-weight:600;font-size:11px}
+.tw{overflow:hidden}
+code{font:11px ui-monospace,Consolas,monospace;background:var(--raised);padding:1px 4px;border-radius:4px}
+.dec{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--mute)}
+.dec b{color:var(--ink)}
+.dec ul{margin:4px 0 0;padding-left:18px}
+.stat{display:inline-flex;align-items:center;gap:4px}
+.t-warn{color:var(--warn)}
+.t-err{color:var(--err)}
+.t-ok{color:var(--done)}
+.t-acc{color:var(--accent-ink)}
+.sw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top .r2{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--mute)}
+.top .r2 b{color:var(--ink)}
+.top nav a{display:inline-flex;align-items:center;gap:4px}
+.dot{display:inline-grid;place-items:center;min-width:14px;height:14px;border-radius:7px;font-size:10px;font-weight:700;line-height:1;color:var(--faint);padding:0 2px}
+.dot.ok{color:var(--done)}
+.dot.fix{color:var(--warn)}
+.dot.no{color:var(--err)}
+.rv,.dr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rv{margin-top:12px;background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.dr{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)}
+.rvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.rvh b{font-size:12px}
+.rvh .st{color:var(--faint)}
+.rvh .st.ok{color:var(--done)}
+.rvh .st.fix{color:var(--warn)}
+.rvh .st.no{color:var(--err)}
+.seg{display:flex;max-width:380px;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;border-right:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;min-height:30px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--raised)}
+.seg button:focus-visible,.btn:focus-visible,.cf button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seg button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 -3px 0 currentColor}
+.seg button.ok[aria-pressed="true"]{background:var(--ok-soft);color:var(--done)}
+.seg button.fix[aria-pressed="true"]{background:var(--warn-soft);color:var(--warn)}
+.seg button.no[aria-pressed="true"]{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+.nt{display:block;width:100%;min-height:34px;resize:none;overflow:hidden;border:1px solid var(--line2);border-radius:6px;background:var(--canvas);color:var(--ink);font:inherit;font-size:12px;padding:6px 8px}
+.nt:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.nt.need{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hint{display:none;font-size:11px;color:var(--warn)}
+.need+.hint{display:block}
+.chot{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.chot .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.chot details{border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+.chot summary{cursor:pointer;padding:6px 10px;font-size:12px;color:var(--mute)}
+.chot pre{margin:0;padding:8px 10px;max-height:280px;overflow:auto;font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.msg{font-size:12px;color:var(--mute);min-height:18px}
+.cf{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.cf[hidden]{display:none}
+.cf .bx{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:16px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cf p{margin:0;font-size:13px}
+.cf button{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.cf button.dg{background:var(--err);border-color:var(--err);color:var(--on-accent);font-weight:600}
+
+.kbd{display:inline-block;font:11px ui-monospace,Consolas,monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--mute);white-space:nowrap}
+.ib{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);min-width:0}
+.ib .t{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
+.ib .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ib .q{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib .a{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dim{opacity:.5}
+.empty{border:1px dashed var(--line2);border-radius:10px;padding:16px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+.empty .ico{font-size:22px;line-height:1}
+.empty b{color:var(--ink);font-size:13px}
+.meter{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;display:block}
+.meter i{display:block;height:100%;background:var(--done)}
+.meter.w i{background:var(--warn)}
+.meter.c i{background:var(--err)}
+.diffx{border:1px solid var(--line);border-radius:8px;background:var(--well);color:var(--well-ink);font:11px/1.6 ui-monospace,Consolas,monospace;padding:6px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.diffx .p{color:#4cc38a}
+.diffx .m{color:#ff6b6b}
+.sheet{border:1px solid var(--line2);border-radius:12px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;padding:10px;font-size:12px;width:min(420px,100%)}
+.sheet h4{margin:0;font-size:13px;display:flex;align-items:center;gap:6px}
+.fileline{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0;padding:2px 4px;border-radius:6px}
+.fileline span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.fileline .pm{font:11px ui-monospace,Consolas,monospace;color:var(--faint);flex:none}
+.tbx{display:flex;align-items:center;gap:6px;height:30px;border:1px solid var(--line2);border-radius:8px;background:var(--canvas);padding:0 10px;font-size:12px;color:var(--mute);min-width:0}
+.tbx.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink)}
+.tbx .caret{width:1px;height:14px;background:var(--accent);display:inline-block}
+.tbx .k{margin-left:auto}
+.hrow{display:flex;align-items:center;gap:8px;min-height:30px;padding:3px 8px;border-radius:6px;font-size:12px;min-width:0;border:1px solid transparent}
+.hrow .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .m{color:var(--faint);font-size:11px;white-space:nowrap}
+.hrow.hv{background:var(--raised);border-color:var(--line)}
+.fold{border:1px solid var(--line);border-radius:8px;background:var(--raised);padding:6px 10px;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tog{display:inline-block;width:30px;height:16px;border-radius:8px;background:var(--line2);position:relative;flex:none;vertical-align:middle}
+.tog:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--surface)}
+.tog.on{background:var(--accent)}
+.tog.on:after{left:16px}
+.set{display:flex;align-items:center;gap:8px;min-height:30px;padding:3px 8px;font-size:12px;border-radius:6px;min-width:0}
+.set .n{flex:1;min-width:0}
+.set .n small{display:block;font-size:11px;color:var(--faint)}
+.side{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.win{border:1px solid var(--line2);border-radius:10px;background:var(--canvas);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12px;min-width:0}
+.win .tb{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--raised);border-bottom:1px solid var(--line);font-weight:600;font-size:12px}
+.win .bd{padding:6px;display:flex;flex-direction:column;gap:4px}
+.pin{margin-left:auto;font-size:11px;color:var(--faint);font-weight:400}
+.warnbox{border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:12px;display:flex;gap:6px;align-items:flex-start}
+.warnbox .ic{color:var(--warn);flex:none}
+.focusring{outline:2px solid var(--accent);outline-offset:1px}
+.inline{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hint-i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line2);font-size:10px;color:var(--mute);flex:none}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.cols2{grid-template-columns:1fr}}
+.statehd{font-size:11px;font-weight:600;color:var(--faint);margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.statehd:first-child{margin-top:0}
+.statehd:after{content:"";flex:1;border-top:1px dashed var(--line2)}
+.lbl2{font-size:11px;color:var(--faint)}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chot textarea.nt{min-height:60px}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="r1">
+    <h1>v117 B: cài đặt và công cụ, Trước / Sau</h1>
+    <button class="btn" id="theme" type="button">Sáng / Tối</button>
+  </div>
+  <div class="r2" aria-live="polite"><span id="cnt"></span></div>
+  <nav aria-label="Mục lục"><a href="#dec">Điểm tự quyết</a><a href="#chot">Chốt</a></nav>
+</div>
+<main>
+<section class="blk" id="b1" data-i="F2 Palette">
+  <h2>F2. Phím palette dùng được trong terminal</h2>
+  <p class="sub">Ctrl+K bị xterm nuốt. Phím mới Ctrl+Shift+K (tự chốt), hiện ở footer và màn trống. Phím cũ giữ ngoài terminal.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="q"><span>5h</span><b>31%</b></span></div>
+      <div class="empty"><b>No pane open</b><span>Open a session to start.</span><span class="b sm pri">New session</span></div>
+      <p class="note">Không có gợi ý phím palette, trong terminal Ctrl+K không chạy.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="q"><span>Palette</span><span class="kbd">Ctrl+Shift+K</span></span><span class="q"><span>5h</span><b>31%</b></span></div>
+      <div class="empty"><b>No pane open</b><span>Open a session to start.</span><span class="b sm pri">New session</span><span><span class="kbd">Ctrl+Shift+K</span> command palette</span></div>
+      <div class="statehd">State</div>
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="q"><span class="kbd">Ctrl+Shift+K</span></span></div>
+      <p class="note">Footer hẹp: chỉ còn phím, chữ Palette ẩn. macOS hiện Cmd+Shift+K.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b2" data-i="F10 Trang ẩn">
+  <h2>F10. Trang Cài đặt bị ẩn nói rõ vì sao</h2>
+  <p class="sub">Trang không dùng được hiện mờ + 1 dòng lý do. SetupChecklist thành chip footer tới khi xong.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="side"><div class="set"><span class="n">General</span></div><div class="set"><span class="n">Appearance</span></div><div class="set"><span class="n">Telegram</span></div></div>
+      <p class="note">Run, Disk, Remote biến mất khỏi danh sách (hasRun, hasDisk, hasRemote), không biết vì sao. Checklist chỉ nằm trong trang General.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="side">
+        <div class="set"><span class="n">General</span></div>
+        <div class="set"><span class="n">Appearance</span></div>
+        <div class="set dim"><span class="n">Run<small>Needs a run config. Add one in a project.</small></span></div>
+        <div class="set dim"><span class="n">Disk<small>Enable Disk manager in General.</small></span></div>
+        <div class="set dim"><span class="n">Remote<small>Pair a phone to unlock.</small></span></div>
+      </div>
+      <div class="statehd">Chip checklist ở footer</div>
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="chip acc">Setup 2/5</span></div>
+      <div class="sheet" style="width:min(300px,100%)"><h4>Setup <span class="chip">2/5</span></h4><div class="fileline"><span class="t-ok">✓</span><span class="n">Connect Claude</span></div><div class="fileline"><span class="t-ok">✓</span><span class="n">Open a project</span></div><div class="fileline"><span class="t-warn">○</span><span class="n">Pair a phone</span><span class="b sm">Go</span></div></div>
+      <div class="statehd">State</div>
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="lbl2">chip biến mất khi đủ 5/5</span></div>
+      <p class="note">Mờ nhưng vẫn bấm được: mở trang với lý do và nút hành động.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b3" data-i="F11 Màn trống">
+  <h2>F11. Màn trống nào cũng có nút hành động</h2>
+  <p class="sub">Mỗi màn trống 1 câu + 1 nút. Run và Devices chưa kiểm, gộp với minh hoạ màn trống v115 U5.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="cols2"><div class="empty"><b>Run</b><span>No commands.</span></div><div class="empty"><b>Devices</b><span>No devices.</span></div></div>
+      <p class="note">Chỉ có chữ, người dùng không biết bước tiếp theo.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="cols2">
+        <div class="empty"><span class="ico">▶</span><b>No run commands yet</b><span>Add the command you run most, like npm run dev.</span><span class="b sm pri">Add command</span></div>
+        <div class="empty"><span class="ico">▭</span><b>No devices connected</b><span>Plug in a phone or start an emulator.</span><span class="b sm pri">Refresh devices</span></div>
+      </div>
+      <div class="statehd">State</div>
+      <div class="empty"><span class="ico">...</span><b>Looking for devices</b><span>adb is scanning.</span></div>
+      <div class="empty"><span class="ico">!</span><b>adb not found</b><span>Install platform-tools to use Devices.</span><span class="b sm">Open guide</span></div>
+      <p class="note">OnboardingTour cân nhắc nạp lười (không nạp sớm ở App.vue).</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b4" data-i="F12 Nút ...">
+  <h2>F12. Nút "..." hiện khi focus bàn phím</h2>
+  <p class="sub">Mọi hành động chuột phải có lệnh palette và nút "..." khi focus. Bắt đầu RailRow và BoardCard.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="hrow"><span class="t-ok">●</span><span class="n">orrery</span></div>
+      <div class="hrow focusring"><span class="t-warn">●</span><span class="n">launcher (focus)</span></div>
+      <p class="note">Chỉ chuột phải mới ra menu, bàn phím và trackpad không thấy.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="cap">RailRow</div>
+      <div class="hrow"><span class="t-ok">●</span><span class="n">orrery</span></div>
+      <div class="hrow focusring"><span class="t-warn">●</span><span class="n">launcher (focus)</span><span class="b sm" style="height:20px">...</span></div>
+      <div class="menu" style="width:min(200px,100%);margin-left:auto"><div class="it">Rename<span class="k">F2</span></div><div class="it">Fork session</div><div class="it t-err">Close</div></div>
+      <div class="cap">BoardCard</div>
+      <div class="card focusring"><div class="hd"><span class="mo">o</span><span class="tt"><b>orrery</b><span class="sl">Claude, working</span></span><span class="b sm" style="height:20px">...</span></div></div>
+      <div class="statehd">State</div>
+      <div class="row"><span class="lbl2">Không focus: nút ẩn, không chiếm chỗ. Cùng hành động có trong palette:</span><span class="kbd">Ctrl+Shift+K</span></div>
+      <p class="note">Làm theo nhóm component.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b5" data-i="F13 InfoHint">
+  <h2>F13. Bớt chữ, dùng InfoHint</h2>
+  <p class="sub">Bỏ đoạn gợi ý dưới mỗi khối, dùng InfoHint có sẵn (History, UsageInfo, Cài đặt). Giữ nội dung, chỉ đổi cách hiện.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="fold" style="flex-direction:column;align-items:flex-start"><b style="color:var(--ink)">Tool usage</b><span>Counts every tool call across finished sessions in the selected range. Sessions still running are not included until they end.</span></div>
+      <p class="note">Mỗi khối 1 đoạn chữ dài.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="fold"><b style="color:var(--ink)">Tool usage</b><span class="hint-i">i</span></div>
+      <div class="tip" style="position:static;white-space:normal;max-width:300px">Counts every tool call across finished sessions in the range. Running sessions are not included.</div>
+      <div class="statehd">State</div>
+      <div class="fold"><b style="color:var(--ink)">Tool usage</b><span class="hint-i focusring">i</span><span class="lbl2">focus bàn phím cũng mở tip, Esc đóng</span></div>
+      <p class="note">Soát lại i18n en / vi cho từng đoạn.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b6" data-i="N3 GitHub issue">
+  <h2>N3. Open from GitHub issue</h2>
+  <p class="sub">Chọn issue, tạo worktree + branch, mở pane agent điền sẵn prompt, chưa submit. Cần gh đã đăng nhập.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="picker"><div class="fl">Folder<span class="field">F:\work\web\Orrery</span></div><span class="b pri full">Open</span></div>
+      <p class="note">Phải tự tạo worktree và gõ lại nội dung issue.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="sheet">
+        <h4>Open from GitHub issue</h4>
+        <div class="hrow hv"><span class="n">#231 Quota bar re-renders</span><span class="m">bug</span></div>
+        <div class="hrow"><span class="n">#229 Fork session menu</span><span class="m">feature</span></div>
+        <div class="cap">Preview</div>
+        <div class="diffx" style="white-space:normal">Quota bar re-renders on every poll...</div>
+        <div class="warnbox"><span class="ic">!</span><span>Issue body is untrusted text. Review it before submitting.</span></div>
+        <div class="fl">Branch<span class="field">fix/231-quota-bar</span></div>
+        <div class="row end"><span class="b">Cancel</span><span class="b pri">Create worktree and open</span></div>
+      </div>
+      <div class="statehd">State</div>
+      <div class="empty" style="padding:8px"><b>gh is not signed in</b><span>Run gh auth login in a shell pane.</span><span class="b sm">Open shell</span></div>
+      <p class="note">Pane điền sẵn prompt, không tự submit.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b7" data-i="N4 Lệch CLI">
+  <h2>N4. Chip lệch version CLI</h2>
+  <p class="sub">Footer báo lệch với bản đã verify. Nút mở pane shell chạy update / doctor. Doctor chỉ chạy khi bấm.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="q"><span>5h</span><b>31%</b></span></div>
+      <p class="note">Không biết CLI đã lệch bản mà app đã verify.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="chip warn">CLI differs</span><span class="q"><span>5h</span><b>31%</b></span></div>
+      <div class="sheet" style="width:min(340px,100%)">
+        <h4>CLI versions</h4>
+        <div class="qr"><span class="em">claude</span><span class="nums"><b>2.1.332</b><span>verified 2.1.289</span></span></div>
+        <div class="qr"><span class="em">codex</span><span class="nums"><b>0.169.0</b><span>verified 0.162.0</span></span></div>
+        <div class="row"><span class="b sm">Update claude</span><span class="b sm">Update codex</span></div>
+        <div class="row"><span class="b sm">Run claude doctor</span><span class="b sm">Run codex doctor</span></div>
+        <span class="lbl2">Mỗi nút mở pane shell và chạy lệnh. Doctor chậm, chỉ chạy khi bấm.</span>
+      </div>
+      <div class="statehd">State</div>
+      <div class="row"><span class="chip ok">CLI matches</span><span class="lbl2">chip ẩn khi trùng bản</span></div>
+      <p class="note">Docs verify 2.1.289 / 0.162.0 đã cũ so với máy 2.1.332 / 0.169.0.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b8" data-i="N5 Dọn worktree">
+  <h2>N5. Dọn worktree hàng loạt</h2>
+  <p class="sub">Quét mọi project, liệt kê worktree đã merge + sạch + lâu không mở. Dry-run, có chứng cứ, xác nhận native.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="hrow"><span class="n">orrery/wt-fix-tabs</span></div>
+      <div class="hrow"><span class="n">orrery/wt-quota</span></div>
+      <p class="note">Xoá từng cái bằng tay, không biết cái nào đã merge.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="sheet" style="width:100%">
+        <h4>Clean up worktrees <span class="chip">dry-run</span></h4>
+        <div class="fileline"><span>☑</span><span class="n">orrery/wt-fix-tabs</span><span class="chip ok">merged</span><span class="chip ok">clean</span><span class="pm">34d idle</span></div>
+        <div class="fileline"><span>☑</span><span class="n">launcher/wt-ui</span><span class="chip ok">merged</span><span class="chip ok">clean</span><span class="pm">51d idle</span></div>
+        <div class="fileline dim"><span>☐</span><span class="n">orrery/wt-quota</span><span class="chip warn">not merged</span><span class="pm">locked</span></div>
+        <div class="fileline dim"><span>☐</span><span class="n">api/wt-link</span><span class="chip warn">junction</span><span class="pm">skipped</span></div>
+        <div class="row end"><span class="b">Cancel</span><span class="b pri">Delete 2...</span></div>
+      </div>
+      <div class="statehd">State</div>
+      <div class="empty" style="padding:8px"><b>Nothing to clean</b><span>No merged, clean, idle worktree found.</span></div>
+      <p class="note">Bấm Delete mở hộp xác nhận native. Kiểm junction để không xoá nhầm data.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b9" data-i="N6 Mini board">
+  <h2>N6. Mini board nổi</h2>
+  <p class="sub">Cửa sổ thứ 2 always-on-top liệt kê pane đang chờ. Bấm 1 dòng mở Orrery tới đúng pane. Dùng chung store, không thêm polling.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="foot"><span>Ready</span><span class="sp"></span><span class="chip">Inbox 3</span></div>
+      <p class="note">Phải mở cửa sổ chính mới thấy pane nào chờ.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="win" style="width:min(260px,100%)">
+        <div class="tb">Waiting<span class="pin">pinned</span></div>
+        <div class="bd">
+          <div class="hrow hv"><span class="t-warn">●</span><span class="n">orrery</span><span class="m">Permission</span></div>
+          <div class="hrow"><span class="t-warn">●</span><span class="n">launcher</span><span class="m">Menu</span></div>
+          <div class="hrow"><span class="t-ok">●</span><span class="n">api-gateway</span><span class="m">Done</span></div>
+        </div>
+      </div>
+      <div class="statehd">State</div>
+      <div class="win" style="width:min(260px,100%)"><div class="tb">Waiting<span class="pin">pinned</span></div><div class="bd"><div class="empty" style="padding:8px"><b>No pane is waiting</b></div></div></div>
+      <p class="note">Bật từ tray hoặc palette. Cần đo CPU / RAM thêm của window thứ 2 vì ưu tiên mượt.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b10" data-i="N7 Phím global">
+  <h2>N7. Phím toàn hệ thống trong Cài đặt</h2>
+  <p class="sub">Đặt phím để Orrery lên và mở palette từ bất kỳ app nào. Cho đổi phím, báo khi trùng.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="set"><span class="n">Command palette<small>Only inside Orrery</small></span><span class="kbd">Ctrl+Shift+K</span></div>
+      <p class="note">Phải bấm vào cửa sổ Orrery trước.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="set"><span class="n">Global shortcut<small>Open Orrery and the palette from any app</small></span><span class="tog on"></span></div>
+      <div class="set"><span class="n">Key</span><span class="kbd">Ctrl+Alt+Space</span><span class="b sm">Change</span></div>
+      <div class="statehd">State</div>
+      <div class="warnbox"><span class="ic">!</span><span>Ctrl+Alt+Space is used by another app. Pick a different key.</span></div>
+      <div class="warnbox"><span class="ic">!</span><span>macOS: allow Orrery in Accessibility to use a global key.</span></div>
+      <p class="note">Mặc định tắt. Rủi ro trùng phím app khác, Windows / macOS khác quyền.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b11" data-i="N8 Review Codex">
+  <h2>N8. Nút Review bằng Codex trong ChangesPane</h2>
+  <p class="sub">Bấm tạo pane chạy <code>codex review --uncommitted</code>. Cần ghi 1 dòng vào core-principle.md trước khi làm. ultrareview không đặt mặc định.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="phead"><span class="ttl"><span>Changes</span><span class="chip">4 files</span></span><span class="b sm">Stage all</span></div>
+      <p class="note">Muốn Codex review phải tự mở pane và gõ lệnh.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="phead"><span class="ttl"><span>Changes</span><span class="chip">4 files</span></span><span class="b sm">Stage all</span><span class="b sm pri">Review with Codex</span></div>
+      <div class="cap">Pane mới</div>
+      <div class="diffx">$ codex review --uncommitted<br>Reviewing 4 files...</div>
+      <div class="statehd">State</div>
+      <div class="phead"><span class="ttl"><span>Changes</span><span class="chip">0 files</span></span><span class="b sm pri off">Review with Codex</span></div>
+      <div class="warnbox"><span class="ic">!</span><span>Codex CLI not found. Install it to use review.</span></div>
+      <p class="note">Người dùng bấm nút mới tạo pane, kết quả xem trong pane.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="b12" data-i="N11 Lịch prompt">
+  <h2>N11. Lịch chạy prompt định kỳ</h2>
+  <p class="sub">Tổng quát hoá resumeSchedule: giờ, project, prompt. Tới giờ mở pane hoặc <code>claude --bg</code>. Mặc định tắt, plan mode + budget bắt buộc.</p>
+  <div class="ba">
+    <div class="cell"><div class="lbl">Trước</div><div class="in stack">
+      <div class="set"><span class="n">Resume schedule<small>Resume a session after the limit resets</small></span><span class="tog on"></span></div>
+      <p class="note">Chỉ có lịch resume sau khi hết quota.</p>
+    </div></div>
+    <div class="cell after"><div class="lbl">Sau</div><div class="in stack">
+      <div class="set"><span class="n">Scheduled prompts<small>Off by default. Runs use tokens in the background.</small></span><span class="tog"></span></div>
+      <div class="sheet" style="width:100%">
+        <h4>New schedule</h4>
+        <div class="fl">Prompt<span class="field">Review open PRs and list risks</span></div>
+        <div class="cols2"><div class="fl">Project<span class="field">orrery</span></div><div class="fl">Time<span class="field">Mon-Fri 09:00</span></div></div>
+        <div class="cols2"><div class="fl">Permission mode<span class="field">plan (locked)</span></div><div class="fl">Max budget (USD)<span class="field">2.00</span></div></div>
+        <div class="row end"><span class="b">Cancel</span><span class="b pri">Save schedule</span></div>
+      </div>
+      <div class="statehd">State</div>
+      <div class="row"><span class="chip ok">Last run 09:00 ok</span><span class="chip warn">Budget hit $2.00</span></div>
+      <div class="warnbox"><span class="ic">!</span><span>Max budget is required. Save stays disabled until it is set.</span></div>
+      <p class="note">Phải thêm exception vào core-principle.md trước. Báo kết quả qua toast.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="blk" id="dec">
+  <h2>Điểm tự quyết</h2>
+  <p class="sub">Các điểm đã tự chốt trong đề xuất, xác nhận lại hoặc đổi.</p>
+  <div class="dec"><ul style="list-style:none;padding:0">
+    <li style="margin-bottom:10px"><b>Phím palette (F2):</b> Ctrl+Shift+K, giữ phím cũ ngoài terminal.</li>
+    <li style="margin-bottom:10px"><b>Trang bị ẩn (F10):</b> mờ + lý do thay vì biến mất, checklist là chip footer tới khi xong.</li>
+    <li style="margin-bottom:10px"><b>Doctor CLI (N4):</b> chỉ chạy khi bấm, không chạy nền.</li>
+    <li style="margin-bottom:10px"><b>Dọn worktree (N5):</b> dry-run trước, xác nhận native, bỏ qua junction.</li>
+    <li style="margin-bottom:10px"><b>Lịch prompt (N11):</b> mặc định tắt, plan mode + max budget bắt buộc, cần exception trong core-principle.md.</li>
+    <li style="margin-bottom:10px"><b>Review bằng Codex (N8):</b> chỉ codex review, ultrareview không đặt mặc định.</li>
+  </ul></div>
+</section>
+
+<section class="blk" id="chot">
+  <h2>Chốt</h2>
+  <p class="sub">Xuất file .md rồi gửi lại cho con. Bấm Duyệt / Góp ý / Bỏ ở từng mục phía trên.</p>
+  <div class="chot">
+    <div class="fl">Góp ý chung<textarea class="nt" id="gen" rows="2" placeholder="Góp ý chung..."></textarea></div>
+    <div class="row">
+      <button class="btn" id="all" type="button">Duyệt hết mục chưa xem</button>
+      <button class="btn pri" id="exp" type="button">Xuất file .md</button>
+      <button class="btn" id="cpy" type="button">Copy</button>
+      <button class="btn" id="clr" type="button">Xoá lựa chọn</button>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <details id="prev"><summary>Xem trước nội dung xuất</summary><pre id="mdpre"></pre></details>
+  </div>
+</section>
+</main>
+<div class="cf" id="cf" hidden role="dialog" aria-modal="true" aria-label="Xoá lựa chọn">
+  <div class="bx"><p>Xoá toàn bộ lựa chọn và góp ý?</p><div class="row end"><button type="button" id="cfno">Giữ lại</button><button type="button" class="dg" id="cfyes">Xoá</button></div></div>
+</div>
+<script>window.WF={"key":"v117-B-tools-review","title":"v117 B cài đặt và công cụ","file":"v117-B-tools-chot.md"};</script>
+<script>
+document.getElementById('theme').addEventListener('click',function(){var r=document.documentElement;var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'});
+(function(){
+var CFG=window.WF;
+var S={i:{},d:{},g:''};
+try{var raw=localStorage.getItem(CFG.key);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.i=p.i||{};S.d=p.d||{};S.g=typeof p.g==='string'?p.g:''}}}catch(e){}
+function save(){try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}}
+var IO=[{k:'ok',t:'✓ Duyệt'},{k:'fix',t:'✎ Góp ý'},{k:'no',t:'✕ Bỏ'}];
+var DO=[{k:'ok',t:'✓ Đồng ý'},{k:'fix',t:'✎ Đổi'},{k:'no',t:'✕ Bỏ'}];
+var MD={ok:'Duyệt',fix:'Góp ý',no:'Bỏ'},DD={ok:'Đồng ý',fix:'Đổi',no:'Bỏ'};
+var GLY={ok:'✓',fix:'✎',no:'✕'};
+var items=[],decs=[];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function grow(t){t.style.height='auto';t.style.height=Math.max(34,t.scrollHeight+2)+'px'}
+function bar(store,id,title,opts,cls,ph){
+  var box=el('div',cls);
+  var h=el('div','rvh');
+  h.appendChild(el('b','',cls==='rv'?'Duyệt mục này':'Chốt điểm này'));
+  var st=el('span','st','Chưa xem');
+  h.appendChild(st);
+  var seg=el('div','seg');seg.setAttribute('role','group');seg.setAttribute('aria-label',title);
+  var btns={};
+  opts.forEach(function(o){
+    var b=el('button',o.k,o.t);b.type='button';b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){
+      var cur=store[id]||(store[id]={d:'',n:''});
+      cur.d=cur.d===o.k?'':o.k;
+      refresh();
+    });
+    btns[o.k]=b;seg.appendChild(b);
+  });
+  var ta=el('textarea','nt');ta.rows=1;ta.placeholder=ph;ta.setAttribute('aria-label','Góp ý: '+title);
+  ta.addEventListener('input',function(){
+    var cur=store[id]||(store[id]={d:'',n:''});
+    cur.n=ta.value;grow(ta);refresh();
+  });
+  var hint=el('span','hint','▲ Nên ghi rõ cần sửa gì');
+  box.appendChild(h);box.appendChild(seg);box.appendChild(ta);box.appendChild(hint);
+  return {id:id,title:title,store:store,opts:opts,st:st,btns:btns,ta:ta,box:box};
+}
+var nav=document.querySelector('.top nav');
+var navs={};
+document.querySelectorAll('section.blk[data-i]').forEach(function(sec){
+  var id=sec.id;
+  var ttl=sec.querySelector('h2').textContent;
+  var o=bar(S.i,id,ttl,IO,'rv','Góp ý cho mục này...');
+  sec.appendChild(o.box);items.push(o);
+  var a=el('a');a.href='#'+id;
+  var d=el('span','dot','○');d.setAttribute('aria-hidden','true');
+  a.appendChild(d);a.appendChild(document.createTextNode(sec.dataset.i));
+  a.title=ttl;
+  navs[id]={a:a,d:d,t:ttl};
+  nav.insertBefore(a,nav.querySelector('[href="#dec"]'));
+});
+var lis=document.querySelectorAll('#dec li');
+for(var j=0;j<lis.length;j++){
+  var bt=lis[j].querySelector('b').textContent.replace(/:\s*$/,'');
+  var dd=bar(S.d,'d'+(j+1),bt,DO,'dr','Góp ý cho điểm này...');
+  lis[j].appendChild(dd.box);decs.push(dd);
+}
+var n9=document.querySelector('.top nav [href="#dec"]');
+var n9d=el('span','dot','0');n9.insertBefore(n9d,n9.firstChild);
+var gen=document.getElementById('gen');
+function val(store,id){return store[id]||{d:'',n:''}}
+function esc(s){return String(s).replace(/\|/g,'\\|').replace(/\r?\n/g,'<br>')}
+function buildMd(){
+  var L=[];
+  L.push('# Chốt '+CFG.title);
+  L.push('');
+  L.push('Ngày giờ: '+new Date().toLocaleString('vi-VN'));
+  L.push('');
+  L.push('## Các mục');
+  L.push('');
+  L.push('| Mục | Quyết định | Góp ý |');
+  L.push('|---|---|---|');
+  items.forEach(function(o){var v=val(S.i,o.id);L.push('| '+esc(o.title)+' | '+(MD[v.d]||'Chưa xem')+' | '+esc(v.n.trim())+' |')});
+  L.push('');
+  L.push('## Điểm tự quyết');
+  L.push('');
+  L.push('| Điểm | Quyết định | Góp ý |');
+  L.push('|---|---|---|');
+  decs.forEach(function(o){var v=val(S.d,o.id);L.push('| '+esc(o.title)+' | '+(DD[v.d]||'Chưa xem')+' | '+esc(v.n.trim())+' |')});
+  L.push('');
+  L.push('## Góp ý chung');
+  L.push('');
+  L.push(S.g.trim()||'(không có)');
+  L.push('');
+  return L.join('\n');
+}
+function paint(o,map){
+  var v=val(o.store,o.id);
+  o.opts.forEach(function(x){o.btns[x.k].setAttribute('aria-pressed',v.d===x.k?'true':'false')});
+  var s=map[v.d];
+  o.st.textContent=s?(GLY[v.d]+' '+s):'○ Chưa xem';
+  o.st.className='st'+(v.d?' '+v.d:'');
+  o.ta.classList.toggle('need',v.d==='fix'&&!v.n.trim());
+}
+function refresh(){
+  var okc=0,fixc=0,noc=0;
+  items.forEach(function(o){
+    paint(o,{ok:'Đã duyệt',fix:'Có góp ý',no:'Bỏ'});
+    var d=val(S.i,o.id).d;
+    if(d==='ok')okc++;
+    if(d==='fix')fixc++;
+    if(d==='no')noc++;
+    var nv=navs[o.id];
+    nv.d.textContent=d?GLY[d]:'○';
+    nv.d.className='dot'+(d?' '+d:'');
+    nv.a.setAttribute('aria-label',nv.t+', '+(d?MD[d]:'chưa xem'));
+  });
+  var dc=0;
+  decs.forEach(function(o){paint(o,{ok:'Đồng ý',fix:'Đổi',no:'Bỏ'});if(val(S.d,o.id).d)dc++});
+  n9d.textContent=dc+'/'+decs.length;
+  n9d.className='dot'+(dc===decs.length?' ok':'');
+  document.getElementById('cnt').innerHTML='Duyệt <b>'+okc+'/'+items.length+'</b>, góp ý <b>'+fixc+'</b>, bỏ <b>'+noc+'</b>';
+  document.getElementById('mdpre').textContent=buildMd();
+  save();
+}
+function render(){
+  items.concat(decs).forEach(function(o){o.ta.value=val(o.store,o.id).n;grow(o.ta)});
+  gen.value=S.g;grow(gen);
+  refresh();
+}
+gen.addEventListener('input',function(){S.g=gen.value;grow(gen);refresh()});
+var msg=document.getElementById('msg');
+function say(t){msg.textContent=t}
+document.getElementById('all').addEventListener('click',function(){
+  var c=0;
+  items.forEach(function(o){var v=S.i[o.id]||(S.i[o.id]={d:'',n:''});if(!v.d){v.d='ok';c++}});
+  decs.forEach(function(o){var v=S.d[o.id]||(S.d[o.id]={d:'',n:''});if(!v.d){v.d='ok';c++}});
+  refresh();say('Đã duyệt thêm '+c+' mục còn lại.');
+});
+document.getElementById('exp').addEventListener('click',function(){
+  try{
+    var b=new Blob([buildMd()],{type:'text/markdown;charset=utf-8'});
+    var u=URL.createObjectURL(b);
+    var a=document.createElement('a');a.href=u;a.download=CFG.file;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},1000);
+    say('Đã xuất '+CFG.file+'.');
+  }catch(e){say('Không xuất được file, hãy dùng nút Copy.')}
+});
+function fallback(){
+  document.getElementById('prev').open=true;
+  var pre=document.getElementById('mdpre');
+  try{var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}
+  say('Chưa copy tự động được. Nội dung đã được chọn sẵn, bấm Ctrl+C để copy.');
+}
+document.getElementById('cpy').addEventListener('click',function(){
+  var t=buildMd();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){say('Đã copy vào clipboard.')},fallback);
+  }else fallback();
+});
+var cf=document.getElementById('cf'),lastF=null;
+function openCf(){lastF=document.activeElement;cf.hidden=false;document.getElementById('cfno').focus()}
+function closeCf(){cf.hidden=true;if(lastF&&lastF.focus)lastF.focus()}
+document.getElementById('clr').addEventListener('click',openCf);
+document.getElementById('cfno').addEventListener('click',closeCf);
+document.getElementById('cfyes').addEventListener('click',function(){
+  S.i={};S.d={};S.g='';
+  items.forEach(function(o){o.store=S.i});
+  decs.forEach(function(o){o.store=S.d});
+  try{localStorage.removeItem(CFG.key)}catch(e){}
+  render();closeCf();say('Đã xoá toàn bộ lựa chọn.');
+});
+cf.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeCf();return}
+  if(e.key==='Tab'){
+    var f=[document.getElementById('cfno'),document.getElementById('cfyes')];
+    var i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[1].focus()}
+    else if(!e.shiftKey&&i===1){e.preventDefault();f[0].focus()}
+  }
+});
+render();
+})();
+
+</script>
+</body>
+</html>

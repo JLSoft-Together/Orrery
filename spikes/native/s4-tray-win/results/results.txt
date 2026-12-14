@@ -1,0 +1,13 @@
+s1 S1_REBUILD_DONE rebuilds=100 avg_ms=1 max_ms=19 gdi 51->51 user 27->26 handles 519->519
+s2 S2_GATE changes=30 over_ms=3269 applied=3 min_gap_ms=1088 at=[0, 1090, 2178]
+s3 TOAST_SHOW rows=1 label=s3-five-actions tag=f966be33c4f424c1 actions=5 ok=true health=ok history=Some(2) ms=34
+s3 protocol-launch latency_ms (ShellExecute to LINK_RX in primary) = 216,159,172,157,174
+s4 cold link handled: 1027 ms after ShellExecute; orrery-s4://menu/?pane=pane-b&key=1 parsed=Some(Menu { pane: "pane-b", key: "1" }) ms_after_ui_ready=371
+s5 was_registered=true removed=true now_registered=false
+s5 label=s5-aumid-missing tag=de12ede13c95f831 actions=6 ok=true health=ok history=Some(4) ms=31
+s5 label=s5-aumid-present tag=f46a5e22daa402a0 actions=6 ok=true health=ok history=Some(5) ms=20
+s5 ok=true now_registered=true
+s6 S6_LEAK gdi 46->46 user 18->18
+s7 second exe exit=True code=0 elapsed_to_rx_ms=109 first_pid=61292 rx_pid=61292
+s7 forwarded by pid 65384
+cleanup aumid=true protocol=true toasts=Ok(())

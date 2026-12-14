@@ -655,5 +655,7 @@
   "awayCompact": "Compact {n}",
   "awaySeen": "Đã xem",
   "awayPartial": "Số liệu có thể thiếu",
-  "queueMaybeSent": "Có thể đã gửi. Chỉ gửi lại nếu chưa tới."
+  "queueMaybeSent": "Có thể đã gửi. Chỉ gửi lại nếu chưa tới.",
+  "chatManageMachines": "Quản lý máy",
+  "chatReplyOpen": "Trả lời"
 }

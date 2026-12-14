@@ -29,66 +29,90 @@ void main() {
       expect(out.kind, ImageKind.jpeg);
     });
 
-    test('an image with a side over 2048 px goes through the shrinker', () async {
-      var asked = false;
-      final out = await prepareImage(
-        jpeg(4032, 3024),
-        shrink: (b, w, h, [side = 2048]) async {
-          asked = true;
-          expect((w, h), (4032, 3024));
-          return png(2048, 1536);
-        },
-      );
-      expect(asked, isTrue);
-      expect(out.kind, ImageKind.png);
-    });
-
-    test('a shrunk png still over the byte limit is retried on a smaller side', () async {
-      final sides = <int>[];
-      final out = await prepareImage(
-        jpeg(4032, 3024),
-        shrink: (b, w, h, [side = 2048]) async {
-          sides.add(side);
-          return side > 1536
-              ? Uint8List(maxImageBytes + 10)
-              : png(side, 1000);
-        },
-      );
-      expect(sides, [2048, 1536]);
-      expect(out.kind, ImageKind.png);
-      await expectLater(
-        prepareImage(
+    test(
+      'an image with a side over 2048 px goes through the shrinker',
+      () async {
+        var asked = false;
+        final out = await prepareImage(
           jpeg(4032, 3024),
-          shrink: (b, w, h, [side = 2048]) async => Uint8List(maxImageBytes + 10),
-        ),
-        throwsA(
-          isA<PrepFailure>().having((e) => e.error, 'error', PrepError.tooLarge),
-        ),
-      );
-    });
+          shrink: (b, w, h, [side = 2048]) async {
+            asked = true;
+            expect((w, h), (4032, 3024));
+            return png(2048, 1536);
+          },
+        );
+        expect(asked, isTrue);
+        expect(out.kind, ImageKind.png);
+      },
+    );
+
+    test(
+      'a shrunk png still over the byte limit is retried on a smaller side',
+      () async {
+        final sides = <int>[];
+        final out = await prepareImage(
+          jpeg(4032, 3024),
+          shrink: (b, w, h, [side = 2048]) async {
+            sides.add(side);
+            return side > 1536
+                ? Uint8List(maxImageBytes + 10)
+                : png(side, 1000);
+          },
+        );
+        expect(sides, [2048, 1536]);
+        expect(out.kind, ImageKind.png);
+        await expectLater(
+          prepareImage(
+            jpeg(4032, 3024),
+            shrink: (b, w, h, [side = 2048]) async =>
+                Uint8List(maxImageBytes + 10),
+          ),
+          throwsA(
+            isA<PrepFailure>().having(
+              (e) => e.error,
+              'error',
+              PrepError.tooLarge,
+            ),
+          ),
+        );
+      },
+    );
 
     test('unknown bytes and oversized results are refused', () async {
       await expectLater(
         prepareImage(Uint8List.fromList(List.filled(40, 9))),
         throwsA(
-          isA<PrepFailure>().having((e) => e.error, 'error', PrepError.unsupported),
+          isA<PrepFailure>().having(
+            (e) => e.error,
+            'error',
+            PrepError.unsupported,
+          ),
         ),
       );
       await expectLater(
         prepareImage(jpeg(100, 100, extra: maxImageBytes)),
         throwsA(
-          isA<PrepFailure>().having((e) => e.error, 'error', PrepError.tooLarge),
+          isA<PrepFailure>().having(
+            (e) => e.error,
+            'error',
+            PrepError.tooLarge,
+          ),
         ),
       );
       await expectLater(
-        prepareImage(png(5000, 5000), shrink: (b, w, h, [side = 2048]) async => throw StateError('x')),
+        prepareImage(
+          png(5000, 5000),
+          shrink: (b, w, h, [side = 2048]) async => throw StateError('x'),
+        ),
         throwsA(
           isA<PrepFailure>().having((e) => e.error, 'error', PrepError.failed),
         ),
       );
     });
 
-    testWidgets('the real shrinker brings a wide png to 2048 px', (tester) async {
+    testWidgets('the real shrinker brings a wide png to 2048 px', (
+      tester,
+    ) async {
       final out = await tester.runAsync(() async {
         final image = await createTestImage(width: 3000, height: 60);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -111,21 +135,29 @@ void main() {
       expect(splitChunks(Uint8List(chunkBytes)).length, 1);
     });
 
-    test('putImage sends ordered chunks with one id and flags only the last', () async {
-      final call = FakeCall();
-      final data = Uint8List.fromList(List.generate(chunkBytes + 10, (i) => i % 251));
-      final result = await putImage(call.call, 'D:\\proj', data, up: 'abc');
-      expect(result.name, '20260101-000000.jpg');
-      final puts = call.of('fs.put');
-      expect(puts.map((p) => p['seq']), [0, 1]);
-      expect(puts.map((p) => p['last']), [false, true]);
-      expect(puts.every((p) => p['up'] == 'abc' && p['root'] == 'D:\\proj'), isTrue);
-      final joined = [
-        ...base64Decode(puts[0]['b64'] as String),
-        ...base64Decode(puts[1]['b64'] as String),
-      ];
-      expect(joined, data);
-    });
+    test(
+      'putImage sends ordered chunks with one id and flags only the last',
+      () async {
+        final call = FakeCall();
+        final data = Uint8List.fromList(
+          List.generate(chunkBytes + 10, (i) => i % 251),
+        );
+        final result = await putImage(call.call, 'D:\\proj', data, up: 'abc');
+        expect(result.name, '20260101-000000.jpg');
+        final puts = call.of('fs.put');
+        expect(puts.map((p) => p['seq']), [0, 1]);
+        expect(puts.map((p) => p['last']), [false, true]);
+        expect(
+          puts.every((p) => p['up'] == 'abc' && p['root'] == 'D:\\proj'),
+          isTrue,
+        );
+        final joined = [
+          ...base64Decode(puts[0]['b64'] as String),
+          ...base64Decode(puts[1]['b64'] as String),
+        ];
+        expect(joined, data);
+      },
+    );
 
     test('two uploads get different ids', () async {
       final call = FakeCall();
@@ -135,7 +167,10 @@ void main() {
       ]);
       final ids = call.of('fs.put').map((p) => p['up']).toSet();
       expect(ids.length, 2);
-      expect(ids.every((i) => RegExp(r'^[a-z0-9]+$').hasMatch(i as String)), isTrue);
+      expect(
+        ids.every((i) => RegExp(r'^[a-z0-9]+$').hasMatch(i as String)),
+        isTrue,
+      );
     });
 
     test('a failure in the middle stops sending and maps the code', () async {
@@ -144,7 +179,9 @@ void main() {
         ..failAt = const RemoteCommandException('timeout');
       await expectLater(
         putImage(call.call, 'r', Uint8List(chunkBytes * 3)),
-        throwsA(isA<PutFailure>().having((e) => e.error, 'error', PutError.offline)),
+        throwsA(
+          isA<PutFailure>().having((e) => e.error, 'error', PutError.offline),
+        ),
       );
       expect(call.of('fs.put').length, 2);
     });
@@ -155,7 +192,9 @@ void main() {
         ..failAt = const RemoteCommandException('denied');
       await expectLater(
         putImage(call.call, 'r', jpeg(10, 10)),
-        throwsA(isA<PutFailure>().having((e) => e.error, 'error', PutError.denied)),
+        throwsA(
+          isA<PutFailure>().having((e) => e.error, 'error', PutError.denied),
+        ),
       );
     });
 
@@ -180,10 +219,15 @@ void main() {
 
     test('empty and over 8 MB inputs never reach the desktop', () async {
       final call = FakeCall();
-      await expectLater(putImage(call.call, 'r', Uint8List(0)), throwsA(isA<PutFailure>()));
+      await expectLater(
+        putImage(call.call, 'r', Uint8List(0)),
+        throwsA(isA<PutFailure>()),
+      );
       await expectLater(
         putImage(call.call, 'r', Uint8List(maxImageBytes + 1)),
-        throwsA(isA<PutFailure>().having((e) => e.error, 'e', PutError.tooLarge)),
+        throwsA(
+          isA<PutFailure>().having((e) => e.error, 'e', PutError.tooLarge),
+        ),
       );
       expect(call.calls, isEmpty);
     });
@@ -215,7 +259,12 @@ void main() {
     test('an existing file keeps its text, eol and base mtime', () async {
       final call = FakeCall()
         ..replies['fs.read'] = const ViewerReply(
-          data: {'kind': 'text', 'text': 'node_modules\r\n', 'eol': 'crlf', 'mtimeMs': 5},
+          data: {
+            'kind': 'text',
+            'text': 'node_modules\r\n',
+            'eol': 'crlf',
+            'mtimeMs': 5,
+          },
         );
       call.replies['fs.write'] = const ViewerReply(pending: true);
       expect(await addInboxIgnore(call.call, '/p'), IgnoreResult.waiting);
@@ -236,7 +285,10 @@ void main() {
     test('an unreadable .gitignore is never overwritten', () async {
       final call = FakeCall()
         ..replies['fs.read'] = const ViewerReply(data: {'kind': 'binary'});
-      await expectLater(addInboxIgnore(call.call, '/p'), throwsA(isA<ViewerFailure>()));
+      await expectLater(
+        addInboxIgnore(call.call, '/p'),
+        throwsA(isA<ViewerFailure>()),
+      );
       expect(call.of('fs.write'), isEmpty);
     });
   });

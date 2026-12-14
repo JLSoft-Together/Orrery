@@ -1,0 +1,132 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/droid",
+      "app": "<BASE>/droid/app"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "root": "<BASE>/droid",
+    "apps": [
+      {
+        "kind": "android",
+        "dir": "<BASE>/droid/app",
+        "name": ":app",
+        "version": {
+          "code": null,
+          "name": null
+        },
+        "released": {
+          "code": null,
+          "name": null,
+          "at": 0
+        },
+        "cert": null,
+        "findings": [
+          {
+            "rule": "version-code",
+            "section": "version",
+            "status": "fail",
+            "detail": "missing",
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": null
+          },
+          {
+            "rule": "version-name",
+            "section": "version",
+            "status": "warn",
+            "detail": "missing",
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": null
+          },
+          {
+            "rule": "minify",
+            "section": "build",
+            "status": "warn",
+            "detail": "missing",
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": 1
+          },
+          {
+            "rule": "shrink",
+            "section": "build",
+            "status": "warn",
+            "detail": "missing",
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": 1
+          },
+          {
+            "rule": "debuggable",
+            "section": "build",
+            "status": "ok",
+            "detail": "off",
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": 1
+          },
+          {
+            "rule": "signing",
+            "section": "build",
+            "status": "warn",
+            "detail": "none",
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": 1
+          },
+          {
+            "rule": "target-sdk",
+            "section": "sdk",
+            "status": "fail",
+            "detail": "missing",
+            "params": {
+              "need": 36,
+              "since": "2026-08-31"
+            },
+            "file": "<BASE>/droid/app/build.gradle",
+            "line": 1
+          },
+          {
+            "rule": "cleartext",
+            "section": "manifest",
+            "status": "ok",
+            "detail": "off",
+            "file": "<BASE>/droid/app/src/main/AndroidManifest.xml",
+            "line": 1
+          },
+          {
+            "rule": "manifest-debuggable",
+            "section": "manifest",
+            "status": "ok",
+            "detail": "off",
+            "file": "<BASE>/droid/app/src/main/AndroidManifest.xml",
+            "line": 1
+          },
+          {
+            "rule": "exported",
+            "section": "manifest",
+            "status": "ok",
+            "detail": "none",
+            "file": "<BASE>/droid/app/src/main/AndroidManifest.xml",
+            "line": 1
+          },
+          {
+            "rule": "permission",
+            "section": "manifest",
+            "status": "ok",
+            "detail": "none",
+            "file": "<BASE>/droid/app/src/main/AndroidManifest.xml",
+            "line": 1
+          },
+          {
+            "rule": "cert",
+            "section": "signing",
+            "status": "unknown",
+            "detail": "notVerified",
+            "file": null,
+            "line": null
+          }
+        ]
+      }
+    ],
+    "checkedAt": 0
+  }
+}

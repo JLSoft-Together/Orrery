@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { concat } from "../src/bytes";
 import { ticketHash } from "../src/pair";
 import { STRIKE_MAX } from "../src/guard";
+import { MAX_PAIRING } from "../src/room";
 import { issueToken } from "../src/token";
 import {
   bytesOf,
@@ -53,7 +54,7 @@ async function pairPhone(r: Rig, ticket: string, from: { ip?: string; country?: 
   return openSocket(`/p/${r.machine}?pt=${ticket}`, from);
 }
 
-describe("pairing over the relay with a one-time ticket", () => {
+describe("pairing over the relay with a ticket", () => {
   it("opens a marked conn with ip and country and forwards both ways without a token", async () => {
     const r = await rig();
     const ticket = newTicket();
@@ -67,19 +68,23 @@ describe("pairing over the relay with a one-time ticket", () => {
     expect(Array.from(bytesOf(await p.next()))).toEqual([9]);
   });
 
-  it("a ticket opens one conn only: reuse and a second socket are closed 4401", async () => {
+  it("a ticket stays usable for a retry until the desktop sends pair.close", async () => {
     const r = await rig();
     const ticket = newTicket();
     await arm(r, ticket);
     const first = await pairPhone(r, ticket);
     expect(first.status).toBe(101);
     await r.desktop.next();
-    const again = (await pairPhone(r, ticket)).socket!;
-    expect(await again.closed()).toEqual({ code: 4401, reason: "bad ticket" });
     first.socket!.ws.close(1000, "bye");
     expect(Array.from(bytesOf(await r.desktop.next()))).toEqual(Array.from(controlFrame("close", 1)));
+    const again = (await pairPhone(r, ticket)).socket!;
+    expect(controlOf(await r.desktop.next())).toMatchObject({ t: "open", pairing: true });
+    again.ws.close(1000, "bye");
+    await r.desktop.next();
+    r.desktop.sendBinary(pairCloseFrame());
+    await r.desktop.idle(50);
     const later = (await pairPhone(r, ticket)).socket!;
-    expect((await later.closed()).code).toBe(4401);
+    expect(await later.closed()).toEqual({ code: 4401, reason: "bad ticket" });
     expect(await r.desktop.idle()).toBe(true);
   });
 
@@ -118,18 +123,16 @@ describe("pairing over the relay with a one-time ticket", () => {
     expect(await r.desktop.idle()).toBe(true);
   });
 
-  it("two sockets racing with the same ticket: exactly one wins", async () => {
-    for (let round = 0; round < 2; round++) {
-      const r = await rig();
-      const ticket = newTicket();
-      await arm(r, ticket);
-      const pair = await Promise.all([pairPhone(r, ticket), pairPhone(r, ticket), pairPhone(r, ticket)]);
-      const verdicts = await Promise.all(pair.map((p) => p.socket!.closed().then((c) => c.code, () => "open")));
-      expect(verdicts.filter((v) => v === "open")).toHaveLength(1);
-      expect(verdicts.filter((v) => v === 4401)).toHaveLength(2);
+  it(`at most ${MAX_PAIRING} pairing sockets are open at once, the next is closed 4429`, async () => {
+    const r = await rig();
+    const ticket = newTicket();
+    await arm(r, ticket);
+    for (let i = 0; i < MAX_PAIRING; i++) {
+      expect((await pairPhone(r, ticket)).status).toBe(101);
       expect(controlOf(await r.desktop.next())).toMatchObject({ t: "open", pairing: true });
-      expect(await r.desktop.idle()).toBe(true);
     }
+    expect(await (await pairPhone(r, ticket)).socket!.closed()).toEqual({ code: 4429, reason: "too many" });
+    expect(await r.desktop.idle()).toBe(true);
   }, 20_000);
 
   it("a phone cannot arm a ticket: its bytes reach the desktop as data, never as control", async () => {

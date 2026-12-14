@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "ref": "main"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "denied"
+  }
+}

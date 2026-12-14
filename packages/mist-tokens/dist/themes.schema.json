@@ -1,0 +1,1141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "orrery/mist-tokens/themes.schema.json",
+  "title": "Orrery theme tokens",
+  "type": "object",
+  "required": [
+    "schema",
+    "frame",
+    "themes",
+    "aliases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "radius",
+        "space",
+        "type",
+        "motion",
+        "ease",
+        "z",
+        "size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "type": "object",
+          "required": [
+            "window",
+            "card",
+            "control",
+            "inner",
+            "pill"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "window": {
+              "type": "number"
+            },
+            "card": {
+              "type": "number"
+            },
+            "control": {
+              "type": "number"
+            },
+            "inner": {
+              "type": "number"
+            },
+            "pill": {
+              "type": "number"
+            }
+          }
+        },
+        "space": {
+          "type": "object",
+          "required": [
+            "gap_shell",
+            "pane_ring_w"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "gap_shell": {
+              "type": "number"
+            },
+            "pane_ring_w": {
+              "type": "number"
+            }
+          }
+        },
+        "type": {
+          "type": "object",
+          "required": [
+            "2xs",
+            "xs",
+            "sm",
+            "base",
+            "lg",
+            "xl"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "2xs": {
+              "type": "object",
+              "required": [
+                "size",
+                "line"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "number"
+                }
+              }
+            },
+            "xs": {
+              "type": "object",
+              "required": [
+                "size",
+                "line"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "number"
+                }
+              }
+            },
+            "sm": {
+              "type": "object",
+              "required": [
+                "size",
+                "line"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "number"
+                }
+              }
+            },
+            "base": {
+              "type": "object",
+              "required": [
+                "size",
+                "line"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "number"
+                }
+              }
+            },
+            "lg": {
+              "type": "object",
+              "required": [
+                "size",
+                "line"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "number"
+                }
+              }
+            },
+            "xl": {
+              "type": "object",
+              "required": [
+                "size",
+                "line"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "required": [
+            "instant",
+            "press",
+            "fast",
+            "base",
+            "slow",
+            "signal",
+            "stagger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "instant": {
+              "type": "number"
+            },
+            "press": {
+              "type": "number"
+            },
+            "fast": {
+              "type": "number"
+            },
+            "base": {
+              "type": "number"
+            },
+            "slow": {
+              "type": "number"
+            },
+            "signal": {
+              "type": "number"
+            },
+            "stagger": {
+              "type": "number"
+            }
+          }
+        },
+        "ease": {
+          "type": "object",
+          "required": [
+            "standard",
+            "enter",
+            "exit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "standard": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            },
+            "enter": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            },
+            "exit": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "z": {
+          "type": "object",
+          "required": [
+            "chrome",
+            "drawer",
+            "popover",
+            "dialog",
+            "toast",
+            "tooltip"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "chrome": {
+              "type": "number"
+            },
+            "drawer": {
+              "type": "number"
+            },
+            "popover": {
+              "type": "number"
+            },
+            "dialog": {
+              "type": "number"
+            },
+            "toast": {
+              "type": "number"
+            },
+            "tooltip": {
+              "type": "number"
+            }
+          }
+        },
+        "size": {
+          "type": "object",
+          "required": [
+            "row",
+            "tab",
+            "tabstrip",
+            "pane_head",
+            "rail",
+            "rail_avatar"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "row": {
+              "type": "number"
+            },
+            "tab": {
+              "type": "number"
+            },
+            "tabstrip": {
+              "type": "number"
+            },
+            "pane_head": {
+              "type": "number"
+            },
+            "rail": {
+              "type": "number"
+            },
+            "rail_avatar": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "themes": {
+      "type": "object",
+      "minProperties": 22,
+      "maxProperties": 22,
+      "additionalProperties": {
+        "$ref": "#/definitions/theme"
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "minProperties": 4,
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "definitions": {
+    "scheme": {
+      "type": "object",
+      "required": [
+        "canvas",
+        "bg-a",
+        "bg-b",
+        "bg-c",
+        "bg-image",
+        "side",
+        "surface",
+        "raised",
+        "control",
+        "material",
+        "material-pop",
+        "glass-edge",
+        "ink",
+        "ink-muted",
+        "ink-faint",
+        "ink-disabled",
+        "line",
+        "line-strong",
+        "hover",
+        "fill",
+        "fill-strong",
+        "accent",
+        "accent-ink",
+        "accent-hi",
+        "on-accent",
+        "accent-soft",
+        "focus",
+        "selection",
+        "line-accent",
+        "working",
+        "waiting",
+        "idle",
+        "done",
+        "error",
+        "stale",
+        "working-soft",
+        "waiting-soft",
+        "error-soft",
+        "done-soft",
+        "warning",
+        "warning-soft",
+        "favorite",
+        "peer",
+        "peer-soft",
+        "diff-add",
+        "diff-del",
+        "diff-mod",
+        "diff-add-soft",
+        "diff-del-soft",
+        "diff-mod-soft",
+        "diff-add-well",
+        "diff-del-well",
+        "diff-mod-well",
+        "agent-claude",
+        "agent-claude-ink",
+        "agent-codex",
+        "agent-shell-mark",
+        "agent-deepseek",
+        "agent-browser",
+        "agent-file",
+        "well",
+        "well-clear",
+        "well-ink",
+        "well-dim",
+        "well-selection",
+        "well-line",
+        "ansi-0",
+        "ansi-1",
+        "ansi-2",
+        "ansi-3",
+        "ansi-4",
+        "ansi-5",
+        "ansi-6",
+        "ansi-7",
+        "ansi-8",
+        "ansi-9",
+        "ansi-10",
+        "ansi-11",
+        "ansi-12",
+        "ansi-13",
+        "ansi-14",
+        "ansi-15",
+        "syn-keyword",
+        "syn-string",
+        "syn-number",
+        "syn-comment",
+        "syn-type",
+        "syn-func",
+        "syn-var",
+        "cat-1",
+        "cat-2",
+        "cat-3",
+        "cat-4",
+        "cat-5",
+        "cat-6",
+        "cat-7",
+        "cat-8",
+        "model-1",
+        "model-2",
+        "model-3",
+        "model-4",
+        "model-5",
+        "model-6",
+        "model-7",
+        "model-8",
+        "shadow",
+        "shadow-control",
+        "shadow-pop",
+        "shadow-accent",
+        "scrim",
+        "drawer-scrim",
+        "grid",
+        "flow-dot",
+        "edge",
+        "panel-bg",
+        "panel-edge",
+        "chrome-line",
+        "chrome-fill",
+        "tab-on-bg",
+        "tab-on-shadow",
+        "tab-on-bar",
+        "tab-rail",
+        "chip-fill",
+        "pane-ring",
+        "pane-ring-mix",
+        "pane-bar",
+        "pane-head-tint",
+        "dim-inactive",
+        "seg-track",
+        "seg-thumb",
+        "seg-thumb-shadow",
+        "seg-on-ink"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canvas": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "bg-a": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "bg-b": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "bg-c": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "bg-image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "raised": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "control": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "material": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "material-pop": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "glass-edge": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ink-muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ink-faint": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ink-disabled": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "line": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "line-strong": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "hover": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "fill": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "fill-strong": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "accent-ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "accent-hi": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "on-accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "accent-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "focus": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "selection": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "line-accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "working": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "waiting": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "idle": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "done": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "error": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "stale": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "working-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "waiting-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "error-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "done-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "warning-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "favorite": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "peer": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "peer-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-add": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-del": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-mod": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-add-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-del-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-mod-soft": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-add-well": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-del-well": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "diff-mod-well": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-claude": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-claude-ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-codex": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-shell-mark": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-deepseek": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-browser": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "agent-file": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "well": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "well-clear": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "well-ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "well-dim": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "well-selection": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "well-line": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-0": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-1": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-2": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-3": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-4": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-5": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-6": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-7": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-8": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-9": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-10": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-11": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-12": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-13": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-14": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "ansi-15": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-keyword": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-string": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-number": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-comment": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-type": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-func": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "syn-var": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-1": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-2": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-3": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-4": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-5": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-6": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-7": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "cat-8": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-1": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-2": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-3": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-4": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-5": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-6": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-7": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "model-8": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "shadow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shadow-control": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shadow-pop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shadow-accent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scrim": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "drawer-scrim": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "grid": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "flow-dot": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "edge": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "panel-bg": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "panel-edge": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chrome-line": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "chrome-fill": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "tab-on-bg": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "tab-on-shadow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tab-on-bar": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tab-rail": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "chip-fill": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pane-ring": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "pane-ring-mix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pane-bar": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pane-head-tint": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "dim-inactive": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seg-track": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "seg-thumb": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        },
+        "seg-thumb-shadow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seg-on-ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+        }
+      }
+    },
+    "sky": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "tiles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "size",
+              "layers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "stars",
+                  "twinkle"
+                ]
+              },
+              "size": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "layers": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": [
+        "kind",
+        "schemes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "palette",
+            "legacy",
+            "generated"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_key": {
+          "type": "string"
+        },
+        "pair": {
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "stars": {
+          "type": "boolean"
+        },
+        "schemes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          }
+        },
+        "sky": {
+          "$ref": "#/definitions/sky"
+        },
+        "shape": {
+          "type": "object"
+        },
+        "light": {
+          "$ref": "#/definitions/scheme"
+        },
+        "dark": {
+          "$ref": "#/definitions/scheme"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "palette"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "name_key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "legacy"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

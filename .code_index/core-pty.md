@@ -10,14 +10,14 @@
 | `apps/core/crates/core-pty/src/hub/spawn.rs` | resolve, attach, settle, `request_spawn` |
 | `apps/core/crates/core-pty/src/hub/viewers.rs` | viewer `Own` / `View`, `input_owner`, claim, size |
 | `apps/core/crates/core-pty/src/hub/frames.rs` | khung WS, owners |
-| `apps/core/crates/core-pty/src/control.rs::MainToCore` | hợp đồng NDJSON main <-> core (khớp `packages/shared/src/ptyControl.ts`) |
+| `apps/core/crates/core-pty/src/control.rs` | re-export `term-proto::control` (`MainToCore`, hợp đồng NDJSON main <-> core, khớp `packages/shared/src/ptyControl.ts`) + test fixture |
 | `apps/core/crates/core-pty/src/ws.rs` | `/pty`: Host, Origin, subprotocol `ccm.pty.<token>` (so sánh hằng thời gian) |
 | `apps/core/crates/core-pty/src/pty_win.rs` | ConPTY trực tiếp bằng `windows-sys` (không `portable-pty`) |
 | `apps/core/crates/core-pty/src/pty_unix.rs` | `portable-pty` cho macOS / Linux |
 | `apps/core/crates/core-pty/src/jobs/windows.rs` | Job object `KILL_ON_JOB_CLOSE`, `adopt_self`, `descendants` |
 | `apps/core/crates/core-pty/src/ring.rs::Ring` | ring 256 KiB cho replay |
 | `apps/core/crates/core-pty/src/flow.rs::Gate` | backpressure (credit) cho PTY reader |
-| `apps/core/crates/core-pty/src/marks.rs::OscScanner` | OSC 633 / 133 (shell integration, lệnh xong / lỗi) |
+| `apps/core/crates/core-pty/src/marks.rs::Marks` | `CommandClock` trên `term-proto::osc::OscScanner` (OSC 633 / 133, lệnh xong / lỗi) |
 | `apps/core/crates/core-pty/src/owners.rs` | pid -> owner qua `core_procs` |
 
 ## Bất biến

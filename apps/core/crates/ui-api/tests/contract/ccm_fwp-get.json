@@ -1,0 +1,16 @@
+{
+  "args": [],
+  "output": {
+    "state": "failed",
+    "root": "<BASE>/proj",
+    "deviceId": "emulator-5554",
+    "appId": null,
+    "current": "a#b",
+    "progress": null,
+    "error": {
+      "code": "flutter-missing"
+    },
+    "entries": [],
+    "log": []
+  }
+}

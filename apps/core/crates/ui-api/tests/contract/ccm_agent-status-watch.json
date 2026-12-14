@@ -1,0 +1,4 @@
+{
+  "args": ["claude:s1", "/work/app"],
+  "output": true
+}

@@ -1,0 +1,9 @@
+{
+  "args": [
+    "1.2.3.4:5555"
+  ],
+  "output": {
+    "ok": false,
+    "error": "adb-missing"
+  }
+}

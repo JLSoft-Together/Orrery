@@ -1,0 +1,4 @@
+{
+  "args": [{"dir": null, "id": "0123456789abcdef01234567"}],
+  "output": {"ok": true, "code": 0, "timedOut": false, "ms": 12, "stdout": "hi\n", "stderr": "", "truncated": false}
+}

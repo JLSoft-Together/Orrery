@@ -1,0 +1,70 @@
+{
+  "expect" : {
+    "terminal" : "xinchao\r",
+    "text" : "xinchao\n"
+  },
+  "keys" : [
+    "x",
+    "i",
+    "n",
+    "<CRC>",
+    "c",
+    "h",
+    "a",
+    "o",
+    "<CRC>",
+    "<CR>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-enter-consumed",
+  "note" : "Enter khi dang composing: IME nuot Enter (chi insertText), Enter thu 2 la that",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "x"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "xi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "xin"
+    },
+    {
+      "op" : "insert",
+      "text" : "xin"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "c"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "ch"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "cha"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "chao"
+    },
+    {
+      "op" : "insert",
+      "text" : "chao"
+    },
+    {
+      "op" : "command",
+      "text" : "insertNewline:"
+    }
+  ]
+}

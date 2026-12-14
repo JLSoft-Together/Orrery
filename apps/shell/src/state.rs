@@ -31,6 +31,7 @@ pub struct Shell {
     pub quitting: AtomicBool,
     pub stopped: AtomicBool,
     pub before_stop: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    pub prefs: std::sync::Arc<core_prefs::Prefs>,
 }
 
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -76,6 +77,9 @@ impl Shell {
         }
         if let Some(f) = lock(&self.before_stop).take() {
             f();
+        }
+        if let Err(e) = self.prefs.flush() {
+            eprintln!("[shell] prefs flush: {e}");
         }
         self.pty.stop();
         if let Some(mut serve) = lock(&self.serve).take() {

@@ -1,0 +1,20 @@
+{
+  "args": [
+    {
+      "file": "<BASE>/droid/app/src/main/res/layout/a.xml"
+    }
+  ],
+  "output": {
+    "target": {
+      "root": "<BASE>/droid",
+      "module": ":app",
+      "name": "droid"
+    },
+    "state": {
+      "state": "none"
+    },
+    "hasModel": false,
+    "themes": [],
+    "codeChanged": false
+  }
+}

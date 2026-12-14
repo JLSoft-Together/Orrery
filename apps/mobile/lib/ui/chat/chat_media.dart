@@ -160,14 +160,11 @@ class _PhotoButtonState extends State<PhotoButton> {
     try {
       final result = await widget.flow.acceptIgnore();
       if (!mounted) return;
-      toast(
-        context,
-        switch (result) {
-          IgnoreResult.added => l.mediaIgnoreDone,
-          IgnoreResult.already => l.mediaIgnoreAlready,
-          IgnoreResult.waiting => l.vWaitConfirm,
-        },
-      );
+      toast(context, switch (result) {
+        IgnoreResult.added => l.mediaIgnoreDone,
+        IgnoreResult.already => l.mediaIgnoreAlready,
+        IgnoreResult.waiting => l.vWaitConfirm,
+      });
     } on Object catch (error) {
       if (mounted) toast(context, errorText(l, error));
     }
@@ -248,7 +245,9 @@ class _MicButtonState extends State<MicButton> {
     _held = true;
     final l = context.l10n;
     final base = widget.getText();
-    final locale = speechLocaleFor(Localizations.localeOf(context).languageCode);
+    final locale = speechLocaleFor(
+      Localizations.localeOf(context).languageCode,
+    );
     setState(() => _live = true);
     final fail = await widget.dictation.start(
       localeId: locale,

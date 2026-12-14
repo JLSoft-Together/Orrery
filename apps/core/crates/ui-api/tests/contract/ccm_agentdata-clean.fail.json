@@ -1,0 +1,15 @@
+{
+  "args": [
+    {
+      "agent": "claude",
+      "groups": [
+        "debugLogs"
+      ],
+      "olderDays": 0
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "cancelled"
+  }
+}

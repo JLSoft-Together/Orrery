@@ -14,7 +14,7 @@ export function checkQrText(raw: string): { ok: true; text: string } | { ok: fal
   return { ok: true, text }
 }
 
-export function pairErrorKey(code: string): 'denied' | 'expired' | 'badCode' | 'noRoute' | 'blocked' | 'failed' {
+export function pairErrorKey(code: string): 'denied' | 'expired' | 'badCode' | 'noRoute' | 'blocked' | 'desktopOff' | 'failed' {
   switch (code) {
     case 'denied':
       return 'denied'
@@ -23,6 +23,8 @@ export function pairErrorKey(code: string): 'denied' | 'expired' | 'badCode' | '
       return 'expired'
     case '4429':
       return 'blocked'
+    case '4503':
+      return 'desktopOff'
     case 'badQr':
     case 'badToken':
     case 'badKey':

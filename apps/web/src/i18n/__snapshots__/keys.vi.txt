@@ -4307,6 +4307,12 @@ resources.open
 resources.openForgotten
 resources.openUrl
 resources.openUrlTitle
+resources.prefsHeldDetail
+resources.prefsHeldOpen
+resources.prefsHeldRow
+resources.prefsHeldText
+resources.prefsHeldTitle
+resources.prefsHeldValue
 resources.result.busy
 resources.result.cancelled
 resources.result.failed

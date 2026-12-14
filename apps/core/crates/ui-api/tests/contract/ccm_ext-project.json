@@ -1,0 +1,34 @@
+{
+  "args": [
+    "<BASE>/proj",
+    null
+  ],
+  "output": {
+    "ok": true,
+    "dir": "<BASE>/proj",
+    "mcp": [
+      {
+        "name": "figma",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "loc",
+        "scope": "local",
+        "enabled": true
+      }
+    ],
+    "plugins": [
+      {
+        "name": "a@m",
+        "enabled": true,
+        "scope": "user"
+      },
+      {
+        "name": "c@m",
+        "enabled": true,
+        "scope": "project"
+      }
+    ]
+  }
+}

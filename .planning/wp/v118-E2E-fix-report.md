@@ -1,0 +1,14 @@
+# v118-E2E-fix report (08/12/2026)
+- Gốc chung: stage mode là mặc định nên script cũ không thấy rail/header lưới. Sửa `apps/shell/e2e/cdp.cjs`: launch đặt `ccm.ws.layoutMode` (mặc định `grid`, đổi bằng `opts.wsMode` hoặc env `CCM_E2E_WS_MODE`, `none` = không đụng) rồi reload.
+- tier2, project-panes, v50-groups, v51-compact, v52-polish, v78, tabs-cwd, pane-drag, shell-agent: test cũ (selector rail / header lưới), pass sau khi seed grid. shell-agent pass luôn (header mới không cần sửa gì thêm trong grid).
+- agent-map "session card hit-testable": test cũ, không phải app. Esc (bước 6) đóng session tab (v115, `useMonitorKeys`), card unmount. Sửa: `openSessionTab(terminalId)` trước bước 6. Thêm chi tiết chẩn đoán vào check.
+- tabs-cwd "no app page": không tái hiện (pass 17/17), do app không lên lúc chạy chung với máy tải.
+- p3, rail: test cũ, Ctrl+Tab nay mở pane overview (v115, `[data-overview-card]`, commit khi thả Ctrl); sửa selector + thả Control.
+- v25: guide chỉ tự mở khi đã có tab; mở shell trước, thêm sleep sau Esc.
+- explorer-menu, v77b, v78 (Shift+Del): flaky theo thời gian, pass khi chạy lẻ; explorer-menu thêm chờ focus menu.
+- v79-shots (30 FAIL): `text-[9px]` CPU/RAM trong FooterSysChip.vue có từ commit 4573ebcd (v109), trước tag v4.0.11, có từ trước, không sửa.
+- v73 (1): thiếu `node_modules/sql.js`, môi trường.
+- Mới: `apps/shell/e2e/v118-stage.cjs` (19 PASS: mặc định stage, + Thêm project, chọn agent/chip focus vào pane, 1 và 2 pane, lưới và về stage, xterm giữ nguyên phần tử). Đăng ký trong run.cjs. Lưu ý: pane shell hiện là chip, không phải row agent; chưa test row agent thật.
+- Không có lỗi app thật, không sửa gì trong apps/web.
+- Kết quả `npm run e2e -w @ccm/shell` lần cuối: 1163 PASS, 32 FAIL (30 v79-shots có từ trước, 1 v73 môi trường, 1 v77b flaky, pass khi chạy lẻ). Không còn app chạy, đã xoá data tạm.
+- Commit đề xuất: test(e2e): default E2E to grid workspace mode, update stale selectors and Ctrl+Tab overview checks, add v118 stage mode script

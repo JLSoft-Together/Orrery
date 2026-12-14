@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "op": "status",
+      "root": "<B>/main",
+      "sha": "abc"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "denied"
+  }
+}

@@ -1,0 +1,1 @@
+{"args":["<ROOT>/"],"output":{"ok":true,"commands":[{"name":"deploy","description":"deploy the thing","scope":"project"}]}}

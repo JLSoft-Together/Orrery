@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "dir": "<BASE>/proj",
+      "kind": "mcp",
+      "name": "orrery",
+      "enabled": false
+    }
+  ],
+  "output": {
+    "ok": false,
+    "code": "locked"
+  }
+}

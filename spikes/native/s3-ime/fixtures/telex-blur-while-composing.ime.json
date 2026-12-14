@@ -1,0 +1,53 @@
+{
+  "expect" : {
+    "terminal" : "việt",
+    "text" : "việt"
+  },
+  "keys" : [
+    "v",
+    "i",
+    "e",
+    "e",
+    "t",
+    "j",
+    "<BLUR>"
+  ],
+  "mode" : "telex",
+  "name" : "telex-blur-while-composing",
+  "note" : "mat focus giua luc soan: chu phai duoc chot",
+  "steps" : [
+    {
+      "op" : "setMarked",
+      "sel" : 1,
+      "text" : "v"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 2,
+      "text" : "vi"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "vie"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 3,
+      "text" : "viê"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "viêt"
+    },
+    {
+      "op" : "setMarked",
+      "sel" : 4,
+      "text" : "việt"
+    },
+    {
+      "op" : "blur"
+    }
+  ]
+}

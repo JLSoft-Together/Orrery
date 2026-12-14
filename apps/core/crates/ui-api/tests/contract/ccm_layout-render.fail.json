@@ -1,0 +1,22 @@
+{
+  "args": [
+    {
+      "file": "<BASE>/droid/app/src/main/res/layout/a.xml",
+      "device": {
+        "width": 1080,
+        "height": 1920,
+        "density": 420
+      },
+      "theme": null,
+      "locale": null,
+      "night": false,
+      "scale": 1,
+      "slot": 0,
+      "text": null
+    }
+  ],
+  "output": {
+    "ok": false,
+    "code": "jar-missing"
+  }
+}

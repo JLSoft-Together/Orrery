@@ -10,7 +10,11 @@
       "flags": "--dry · --no-e2e · --no-cargo · --e2e=a,b · --base=<ref> · --jobs=<n>",
       "covers": [
         "npm run typecheck",
-        "npm test"
+        "npm test",
+        "node scripts/ts-gen.mjs --check",
+        "node scripts/i18n-export.mjs --check",
+        "node --test scripts/lint-ui-strings.test.mjs",
+        "node --test apps/e2e-native/lib"
       ],
       "created": "2026-11-13",
       "estSaveTokens": 22000

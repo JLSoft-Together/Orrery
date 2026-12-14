@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "chatId": "-1001234567",
+      "project": "<BASE>/proj",
+      "name": "Build"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "config"
+  }
+}

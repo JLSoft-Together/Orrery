@@ -1,5 +1,3 @@
-#[path = "host_extra_text.rs"]
-mod text;
 #[path = "host_telegram.rs"]
 mod telegram;
 #[cfg(test)]
@@ -12,6 +10,8 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, Webview};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
+
+use host_core::text::host_extra as text;
 
 use crate::desk_text::desk_text;
 use crate::hosts::{confirm, locale};

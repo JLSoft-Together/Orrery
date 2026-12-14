@@ -79,10 +79,7 @@ void main() {
       final mark = AwayMark(leftAt: plus(100), ref: plus(0));
       final items = [ev('terminal.ended', plus(5))];
       expect(summarizeActivity(items, mark).ended, 1);
-      expect(
-        summarizeActivity([ev('terminal.ended', plus(0))], mark).ended,
-        0,
-      );
+      expect(summarizeActivity([ev('terminal.ended', plus(0))], mark).ended, 0);
     });
 
     test('ignores malformed items', () {
@@ -277,11 +274,8 @@ void main() {
     late Map<String, AwayFeed> feeds;
     late MemoryAwayStore store;
 
-    AwayTracker make() => AwayTracker(
-      store: store,
-      source: () => feeds,
-      now: () => clock,
-    );
+    AwayTracker make() =>
+        AwayTracker(store: store, source: () => feeds, now: () => clock);
 
     final leaving = snap(
       terminals: [term('a', 'working')],
@@ -312,18 +306,21 @@ void main() {
       expect(store.marks, isEmpty);
     });
 
-    test('back after 30 minutes with a fresh snapshot shows the card', () async {
-      final t = make();
-      await t.leave();
-      clock = plus(80);
-      feeds = {'m1': AwayFeed(snapshot: returning, fresh: true)};
-      expect(await t.back(), isTrue);
-      final s = t.summaries['m1']!;
-      expect(s.done, ['a']);
-      expect(s.compactions, 1);
-      expect(s.since, t0);
-      expect(store.marks, isEmpty);
-    });
+    test(
+      'back after 30 minutes with a fresh snapshot shows the card',
+      () async {
+        final t = make();
+        await t.leave();
+        clock = plus(80);
+        feeds = {'m1': AwayFeed(snapshot: returning, fresh: true)};
+        expect(await t.back(), isTrue);
+        final s = t.summaries['m1']!;
+        expect(s.done, ['a']);
+        expect(s.compactions, 1);
+        expect(s.since, t0);
+        expect(store.marks, isEmpty);
+      },
+    );
 
     test('app killed in background: new tracker reads the mark', () async {
       await make().leave();
@@ -412,19 +409,22 @@ void main() {
       expect(t.dismiss('m1'), isFalse);
     });
 
-    test('leaving again before the machine was fresh keeps the old mark', () async {
-      await make().leave();
-      clock = plus(45);
-      feeds = {'m1': AwayFeed(snapshot: returning, fresh: false)};
-      final t = make();
-      await t.back();
-      expect(t.pendingIds, {'m1'});
-      clock = plus(50);
-      await t.leave();
-      final mark = store.marks['m1']!;
-      expect(mark.leftAt, t0);
-      expect(mark.statuses, {'a': 'working'});
-    });
+    test(
+      'leaving again before the machine was fresh keeps the old mark',
+      () async {
+        await make().leave();
+        clock = plus(45);
+        feeds = {'m1': AwayFeed(snapshot: returning, fresh: false)};
+        final t = make();
+        await t.back();
+        expect(t.pendingIds, {'m1'});
+        clock = plus(50);
+        await t.leave();
+        final mark = store.marks['m1']!;
+        expect(mark.leftAt, t0);
+        expect(mark.statuses, {'a': 'working'});
+      },
+    );
 
     test('leaving with an unseen card makes it pending again', () async {
       final t = make();

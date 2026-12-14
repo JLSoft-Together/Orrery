@@ -1,0 +1,82 @@
+name: S6UniFFI
+options:
+  bundleIdPrefix: dev.ccm.spike.s6
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  QA: release
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_INCLUDE_PATHS: $(SRCROOT)/gen/include
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    QA:
+      SWIFT_OPTIMIZATION_LEVEL: -O
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: QA
+targets:
+  OrreryFFI:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: gen/swift
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        PRODUCT_NAME: OrreryFFI
+  S6Kit:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Sources/S6Kit
+    dependencies:
+      - target: OrreryFFI
+    settings:
+      base:
+        PRODUCT_NAME: S6Kit
+  s6bench:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/s6bench
+    dependencies:
+      - target: S6Kit
+      - target: OrreryFFI
+    settings:
+      base:
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/gen/lib
+        OTHER_LDFLAGS: -ls6ffi
+  S6KitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/S6KitTests
+    dependencies:
+      - target: S6Kit
+      - target: OrreryFFI
+    settings:
+      base:
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/gen/lib
+        OTHER_LDFLAGS: -ls6ffi
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  S6:
+    build:
+      targets:
+        s6bench: all
+        S6KitTests: [test]
+    test:
+      config: Debug
+      targets:
+        - S6KitTests
+    run:
+      config: QA

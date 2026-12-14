@@ -1,0 +1,9 @@
+{
+  "args": [
+    "nope"
+  ],
+  "output": {
+    "ok": false,
+    "error": "failed"
+  }
+}

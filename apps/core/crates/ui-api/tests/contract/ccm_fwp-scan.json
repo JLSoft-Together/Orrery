@@ -1,0 +1,11 @@
+{
+  "args": [
+    "<BASE>/proj",
+    true
+  ],
+  "output": {
+    "flutter": true,
+    "root": "<BASE>/proj",
+    "entries": []
+  }
+}

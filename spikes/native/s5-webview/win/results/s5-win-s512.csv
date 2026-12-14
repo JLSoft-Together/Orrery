@@ -1,0 +1,11 @@
+scenario,metric,value,unit,note
+env,man hinh,"60 Hz, DPI cua so 96",,
+S5.12,ban sao profile shell-webview (chi Local Storage + Local State),7.000,file,"C:\Users\dauph\AppData\Local\ccm\shell-webview\EBWebView, chup nhat quan sau 1 lan, file: [""000984.ldb"", ""000985.log"", ""000986.ldb"", ""CURRENT"", ""LOG"", ""LOG.old"", ""MANIFEST-000001""]"
+S5.12,origin trong localStorage cua ban sao,5.000,origin,"[""http://127.0.0.1:4317"", ""http://127.0.0.1:58749"", ""http://127.0.0.1:61360"", ""https://game.jinvu.vn"", ""https://jinvu.vn""]"
+S5.12,khoa ccm.* thay trong byte LevelDB cua ban sao,13.000,khoa,"[""ccm.next"", ""ccm.nextTheme"", ""ccm.review.seen.v1"", ""ccm.settings.page"", ""ccm.workspace.last"", ""ccm.workspace.loginHintOff"", ""ccm.workspace.projectMru"", ""ccm.workspace.railOrder"", ""ccm.workspace.recent"", ""ccm.workspace.restoreMode"", ""ccm.workspace.sideCollapsed"", ""ccm.workspace.sidebar"", ""ccm.ws.stageCount""], co ccm.theme: false"
+S5.12,duong dan UDF dua cho wry,C:\Users\dauph\AppData\Local\Temp\claude\s\222628505687\scratchpad\r12\profile-copy,,tuong doi truoc day: C:\Users\dauph\AppData\Local\Temp\claude\s\222628505687\scratchpad\r12\profile-copy (cwd F:\work\web\Orrery\spikes\native\s5-webview\win)
+S5.12,--user-data-dir thuc cua msedgewebview2 (con cua spike),1.000,1 = trung ban sao,"[""C:\\Users\\dauph\\AppData\\Local\\Temp\\claude\\s\\222628505687\\scratchpad\\r12\\wv-profile\\EBWebView"", ""C:\\Users\\dauph\\AppData\\Local\\Temp\\claude\\s\\222628505687\\scratchpad\\r12\\profile-copy\\EBWebView""], can C:\Users\dauph\AppData\Local\Temp\claude\s\222628505687\scratchpad\r12\profile-copy\EBWebView"
+S5.12,chan request (WebResourceRequested) de khong cham mang that,1.000,1 = ok,Ok(())
+S5.12,doc localStorage cua origin http://127.0.0.1:4317 (cong 4317),1.000,1 = trang tai,"Some(Object {""o"": String(""http://127.0.0.1:4317""), ""theme"": String(""random""), ""n"": Number(84), ""k"": Number(83)})"
+S5.12,file .ldb cua ban sao con nguyen sau khi WebView2 mo,1.000,1 = con,"sau: [""000984.ldb"", ""000985.log"", ""000986.ldb"", ""CURRENT"", ""LOCK"", ""LOG"", ""LOG.old"", ""MANIFEST-000001""]"
+env,input bi tu choi (foreground khong phai cua so spike),0,,

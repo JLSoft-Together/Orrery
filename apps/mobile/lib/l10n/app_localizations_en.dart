@@ -2322,4 +2322,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get queueMaybeSent =>
       'It may have been sent. Send again only if it did not arrive.';
+
+  @override
+  String get chatManageMachines => 'Manage computers';
+
+  @override
+  String get chatReplyOpen => 'Reply';
 }

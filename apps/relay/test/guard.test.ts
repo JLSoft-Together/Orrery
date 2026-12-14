@@ -150,11 +150,17 @@ describe("ip blocking on the relay", () => {
   it(`max ${MAX_PER_IP} phone sockets per ip, the next is closed 4429`, async () => {
     const r = await rig();
     const ip = newIp();
-    for (let i = 0; i < MAX_PER_IP; i++) {
+    const first = await tokenPhone(r, ip, "dev-0");
+    expect(first.status).toBe(101);
+    await r.desktop.next();
+    for (let i = 1; i < MAX_PER_IP; i++) {
       expect((await tokenPhone(r, ip, `dev-${i}`)).status).toBe(101);
       await r.desktop.next();
     }
     expect(await (await tokenPhone(r, ip, "dev-x")).socket!.closed()).toEqual({ code: 4429, reason: "too many" });
+    expect((await tokenPhone(r, ip, "dev-0")).status).toBe(101);
+    expect(await first.socket!.closed()).toEqual({ code: 4409, reason: "replaced" });
+    expect(controlOf(await r.desktop.next())).toEqual({ t: "close", conn: 1 });
     expect((await tokenPhone(r, newIp(), "dev-y")).status).toBe(101);
   });
 

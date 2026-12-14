@@ -16,10 +16,11 @@ import 'machine_card.dart';
 import 'pair_page.dart';
 
 class HomePage extends ConsumerWidget {
-  const HomePage({super.key, this.onOpenSpike, this.lock});
+  const HomePage({super.key, this.onOpenSpike, this.lock, this.manage = false});
 
   final VoidCallback? onOpenSpike;
   final AppLock? lock;
+  final bool manage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,7 +71,8 @@ class HomePage extends ConsumerWidget {
                   AnimatedItems<Machine>(
                     items: groups.primary,
                     keyOf: (m) => m.id,
-                    builder: (context, m) => MachineCard(machine: m),
+                    builder: (context, m) =>
+                        MachineCard(machine: m, replaceStack: manage),
                   ),
                   if (groups.duplicates.isNotEmpty) ...[
                     SectionLabel(

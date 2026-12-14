@@ -35,13 +35,16 @@ void main() {
       return (fail, texts);
     }
 
-    test('a refused microphone reports denied, no permission means no listen', () async {
-      final engine = FakeEngine()
-        ..initOk = false
-        ..permission = false;
-      expect((await run(engine, memPrefs())).$1, DictationFail.denied);
-      expect(engine.listens, 0);
-    });
+    test(
+      'a refused microphone reports denied, no permission means no listen',
+      () async {
+        final engine = FakeEngine()
+          ..initOk = false
+          ..permission = false;
+        expect((await run(engine, memPrefs())).$1, DictationFail.denied);
+        expect(engine.listens, 0);
+      },
+    );
 
     test('no recognizer at all reports unavailable', () async {
       final engine = FakeEngine()..initOk = false;
@@ -59,28 +62,34 @@ void main() {
       expect(texts, ['xin chao']);
     });
 
-    test('without a pack it asks once, remembers yes and never asks again', () async {
-      final prefs = memPrefs();
-      final asked = <int>[];
-      final first = await run(FakeEngine(), prefs, asked: asked);
-      expect(first.$1, isNull);
-      final engine = FakeEngine();
-      final second = await run(engine, prefs, asked: asked);
-      expect(second.$1, isNull);
-      expect(asked.length, 1);
-      expect(engine.lastOnDevice, isFalse);
-    });
+    test(
+      'without a pack it asks once, remembers yes and never asks again',
+      () async {
+        final prefs = memPrefs();
+        final asked = <int>[];
+        final first = await run(FakeEngine(), prefs, asked: asked);
+        expect(first.$1, isNull);
+        final engine = FakeEngine();
+        final second = await run(engine, prefs, asked: asked);
+        expect(second.$1, isNull);
+        expect(asked.length, 1);
+        expect(engine.lastOnDevice, isFalse);
+      },
+    );
 
-    test('saying no keeps the microphone off and asks again next time', () async {
-      final prefs = memPrefs();
-      final asked = <int>[];
-      final engine = FakeEngine();
-      final out = await run(engine, prefs, answer: false, asked: asked);
-      expect(out.$1, DictationFail.onlineRefused);
-      expect(engine.listens, 0);
-      await run(FakeEngine(), prefs, answer: false, asked: asked);
-      expect(asked.length, 2);
-    });
+    test(
+      'saying no keeps the microphone off and asks again next time',
+      () async {
+        final prefs = memPrefs();
+        final asked = <int>[];
+        final engine = FakeEngine();
+        final out = await run(engine, prefs, answer: false, asked: asked);
+        expect(out.$1, DictationFail.onlineRefused);
+        expect(engine.listens, 0);
+        await run(FakeEngine(), prefs, answer: false, asked: asked);
+        expect(asked.length, 2);
+      },
+    );
 
     test('an engine that throws reports failed and can start again', () async {
       final engine = FakeEngine()
@@ -100,22 +109,25 @@ void main() {
       expect(dictation.listening, isFalse);
     });
 
-    test('cancel while the online question is open never starts listening', () async {
-      final engine = FakeEngine();
-      final dictation = Dictation(engine, memPrefs());
-      final gate = Completer<bool>();
-      final pending = dictation.start(
-        localeId: 'vi_VN',
-        askOnline: () => gate.future,
-        onText: (_, _) {},
-      );
-      await Future<void>.delayed(Duration.zero);
-      await dictation.cancel();
-      gate.complete(true);
-      expect(await pending, isNull);
-      expect(engine.listens, 0);
-      expect(dictation.listening, isFalse);
-    });
+    test(
+      'cancel while the online question is open never starts listening',
+      () async {
+        final engine = FakeEngine();
+        final dictation = Dictation(engine, memPrefs());
+        final gate = Completer<bool>();
+        final pending = dictation.start(
+          localeId: 'vi_VN',
+          askOnline: () => gate.future,
+          onText: (_, _) {},
+        );
+        await Future<void>.delayed(Duration.zero);
+        await dictation.cancel();
+        gate.complete(true);
+        expect(await pending, isNull);
+        expect(engine.listens, 0);
+        expect(dictation.listening, isFalse);
+      },
+    );
 
     test('joins dictated words after the existing draft', () {
       expect(joinDictated('', 'hello'), 'hello');
@@ -139,29 +151,40 @@ void main() {
       expect(f.sending, isFalse);
     });
 
-    test('a picked photo is prepared and uploaded, a second tap meanwhile is busy', () async {
-      final call = FakeCall();
-      final f = flow(call, (_) async {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        return jpeg(800, 600, extra: 500);
-      });
-      final first = f.sendImage(PickSource.camera);
-      await expectLater(
-        f.sendImage(PickSource.camera),
-        throwsA(isA<MediaFailure>().having((e) => e.error, 'e', MediaError.busy)),
-      );
-      final sent = await first;
-      expect(sent!.path, endsWith('20260101-000000.jpg'));
-      expect(call.of('fs.put').length, 1);
-      expect(f.sending, isFalse);
-    });
+    test(
+      'a picked photo is prepared and uploaded, a second tap meanwhile is busy',
+      () async {
+        final call = FakeCall();
+        final f = flow(call, (_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          return jpeg(800, 600, extra: 500);
+        });
+        final first = f.sendImage(PickSource.camera);
+        await expectLater(
+          f.sendImage(PickSource.camera),
+          throwsA(
+            isA<MediaFailure>().having((e) => e.error, 'e', MediaError.busy),
+          ),
+        );
+        final sent = await first;
+        expect(sent!.path, endsWith('20260101-000000.jpg'));
+        expect(call.of('fs.put').length, 1);
+        expect(f.sending, isFalse);
+      },
+    );
 
     test('an unsupported file never reaches the desktop', () async {
       final call = FakeCall();
       final f = flow(call, (_) async => Uint8List.fromList(List.filled(50, 3)));
       await expectLater(
         f.sendImage(PickSource.gallery),
-        throwsA(isA<MediaFailure>().having((e) => e.error, 'e', MediaError.unsupported)),
+        throwsA(
+          isA<MediaFailure>().having(
+            (e) => e.error,
+            'e',
+            MediaError.unsupported,
+          ),
+        ),
       );
       expect(call.calls, isEmpty);
       expect(f.sending, isFalse);
@@ -174,7 +197,13 @@ void main() {
       final f = flow(call, (_) async => jpeg(10, 10));
       await expectLater(
         f.sendImage(PickSource.gallery),
-        throwsA(isA<MediaFailure>().having((e) => e.error, 'e', MediaError.interrupted)),
+        throwsA(
+          isA<MediaFailure>().having(
+            (e) => e.error,
+            'e',
+            MediaError.interrupted,
+          ),
+        ),
       );
       expect(f.sending, isFalse);
     });
@@ -189,7 +218,10 @@ void main() {
     test('the path is added to the message, quoted when it has spaces', () {
       expect(insertPath('', '/a/b.jpg'), '/a/b.jpg ');
       expect(insertPath('look', '/a/b.jpg'), 'look /a/b.jpg ');
-      expect(insertPath('look ', 'C:\\my dir\\b.jpg'), 'look "C:\\my dir\\b.jpg" ');
+      expect(
+        insertPath('look ', 'C:\\my dir\\b.jpg'),
+        'look "C:\\my dir\\b.jpg" ',
+      );
     });
   });
 
@@ -231,7 +263,9 @@ void main() {
       return key.currentState!;
     }
 
-    testWidgets('holding the mic fills the box and never sends', (tester) async {
+    testWidgets('holding the mic fills the box and never sends', (
+      tester,
+    ) async {
       final engine = FakeEngine()..offline = true;
       final sent = <String>[];
       await pumpComposer(
@@ -249,7 +283,10 @@ void main() {
       engine.result!('the login bug', false);
       await tester.pump();
       expect(
-        tester.widget<TextField>(find.byKey(const ValueKey('chat-input'))).controller!.text,
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('chat-input')))
+            .controller!
+            .text,
         'fix the login bug',
       );
       await gesture.up();
@@ -290,32 +327,35 @@ void main() {
       expect(find.textContaining('Microphone access is off'), findsOneWidget);
     });
 
-    testWidgets('the photo adds its path, then the gitignore write waits for the tap', (tester) async {
-      final call = FakeCall()
-        ..replies['fs.read'] = const ViewerReply(data: {'kind': 'missing'})
-        ..replies['fs.write'] = const ViewerReply(data: {'ok': true});
-      final f = MediaFlow(
-        call: call.call,
-        root: 'D:\\proj',
-        prefs: memPrefs(),
-        pick: (_) async => jpeg(100, 100, extra: 10),
-      );
-      final sent = <String>[];
-      final state = await pumpComposer(tester, ComposerMedia(photo: f), sent);
-      await tester.tap(find.byKey(const ValueKey('chat-photo')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('photo-gallery')));
-      await tester.pumpAndSettle();
-      expect(state.draft, contains('20260101-000000.jpg'));
-      expect(find.text('Add .orrery/inbox/ to .gitignore?'), findsOneWidget);
-      expect(call.of('fs.write'), isEmpty);
-      await tester.tap(find.byKey(const ValueKey('ignore-skip')));
-      await tester.pumpAndSettle();
-      expect(call.of('fs.write'), isEmpty);
-      expect(call.of('fs.read'), isEmpty);
-      expect(await f.shouldOfferIgnore(), isFalse);
-      expect(sent, isEmpty);
-    });
+    testWidgets(
+      'the photo adds its path, then the gitignore write waits for the tap',
+      (tester) async {
+        final call = FakeCall()
+          ..replies['fs.read'] = const ViewerReply(data: {'kind': 'missing'})
+          ..replies['fs.write'] = const ViewerReply(data: {'ok': true});
+        final f = MediaFlow(
+          call: call.call,
+          root: 'D:\\proj',
+          prefs: memPrefs(),
+          pick: (_) async => jpeg(100, 100, extra: 10),
+        );
+        final sent = <String>[];
+        final state = await pumpComposer(tester, ComposerMedia(photo: f), sent);
+        await tester.tap(find.byKey(const ValueKey('chat-photo')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('photo-gallery')));
+        await tester.pumpAndSettle();
+        expect(state.draft, contains('20260101-000000.jpg'));
+        expect(find.text('Add .orrery/inbox/ to .gitignore?'), findsOneWidget);
+        expect(call.of('fs.write'), isEmpty);
+        await tester.tap(find.byKey(const ValueKey('ignore-skip')));
+        await tester.pumpAndSettle();
+        expect(call.of('fs.write'), isEmpty);
+        expect(call.of('fs.read'), isEmpty);
+        expect(await f.shouldOfferIgnore(), isFalse);
+        expect(sent, isEmpty);
+      },
+    );
 
     testWidgets('tapping Add writes the gitignore line', (tester) async {
       final call = FakeCall()
@@ -337,7 +377,9 @@ void main() {
       expect(call.of('fs.write').single['text'], '.orrery/inbox/\n');
     });
 
-    testWidgets('a second photo in the same project does not ask again', (tester) async {
+    testWidgets('a second photo in the same project does not ask again', (
+      tester,
+    ) async {
       final call = FakeCall();
       final prefs = memPrefs();
       await prefs.markIgnoreAsked('D:\\proj');
@@ -355,7 +397,9 @@ void main() {
       expect(find.text('Add .orrery/inbox/ to .gitignore?'), findsNothing);
     });
 
-    testWidgets('an upload error is shown and the draft stays empty', (tester) async {
+    testWidgets('an upload error is shown and the draft stays empty', (
+      tester,
+    ) async {
       final call = FakeCall()
         ..failOn = 0
         ..failAt = const RemoteCommandException('denied');

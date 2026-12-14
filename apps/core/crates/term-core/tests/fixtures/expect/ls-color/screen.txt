@@ -1,0 +1,4 @@
+$ ls --color
+apps  docs  run.sh  backup.tar.gz  notes.txt
+link -> apps  tmpdir  sticky
+$

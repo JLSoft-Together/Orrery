@@ -1,0 +1,38 @@
+pub mod agent_data;
+pub mod agent_status;
+pub mod args;
+pub mod bridge;
+pub mod claude_hooks;
+pub mod cmdhist;
+pub mod error;
+pub mod git;
+pub mod files;
+pub mod devices;
+pub mod disk;
+pub mod extensions;
+pub mod deepseek;
+pub mod backup;
+pub mod release;
+pub mod build_clean;
+pub mod libs;
+pub mod power;
+pub mod hostmap;
+pub mod legacy;
+pub mod lenient;
+pub mod pos;
+pub mod preview;
+pub mod registry;
+pub mod run;
+pub mod accounts;
+pub mod telegram;
+pub mod tools;
+pub mod update;
+pub mod wire;
+pub mod worktree;
+
+pub use args::FromArgs;
+pub use error::{ApiError, ErrorCode, UiError};
+pub use legacy::{Legacy, LegacyShape};
+pub use registry::{ChannelState, Registry};
+
+pub const UI_API_VERSION: u32 = 1;

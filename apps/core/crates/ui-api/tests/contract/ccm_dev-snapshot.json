@@ -1,0 +1,22 @@
+{
+  "args": [],
+  "output": {
+    "adb": null,
+    "devices": [
+      {
+        "id": "FAKE123",
+        "state": "offline",
+        "transport": "usb",
+        "model": "Fake Model",
+        "product": null,
+        "device": null,
+        "transportId": null,
+        "alias": null,
+        "name": "Fake Model",
+        "online": false,
+        "lastSeen": 0
+      }
+    ],
+    "autoConnect": false
+  }
+}

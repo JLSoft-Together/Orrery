@@ -1,0 +1,32 @@
+{
+  "args": [
+    {
+      "root": "<B>/main",
+      "hash": "<hex>"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "hash": "<hex>",
+    "parents": [
+      "<hex>"
+    ],
+    "author": "Tester",
+    "email": "t@example.com",
+    "authorTime": 0,
+    "committer": "Tester",
+    "committerEmail": "t@example.com",
+    "commitTime": 0,
+    "message": "second amended",
+    "files": [
+      {
+        "path": "a.txt",
+        "kind": "modified",
+        "added": 1,
+        "removed": 0,
+        "binary": false
+      }
+    ],
+    "truncated": false
+  }
+}

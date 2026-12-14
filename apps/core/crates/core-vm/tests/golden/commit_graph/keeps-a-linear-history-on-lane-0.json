@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_graph",
+  "fn": "extendGraph",
+  "case": "keeps-a-linear-history-on-lane-0",
+  "source": "apps/web/src/features/git/lib/commitGraph.test.ts:8",
+  "sourceHash": "sha256:7e88a0fca1da740d65a7022cfde23b28e9db35b48315363bf76036428dcda24e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "colors": [],
+      "lanes": [],
+      "next": 0
+    },
+    [
+      {
+        "hash": "A",
+        "parents": [
+          "B"
+        ]
+      },
+      {
+        "hash": "B",
+        "parents": [
+          "C"
+        ]
+      },
+      {
+        "hash": "C",
+        "parents": []
+      }
+    ]
+  ],
+  "output": {
+    "rows": [
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          }
+        ],
+        "lane": 0,
+        "width": 1
+      },
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          },
+          {
+            "color": 0,
+            "from": 0,
+            "half": "bottom",
+            "to": 0
+          }
+        ],
+        "lane": 0,
+        "width": 1
+      },
+      {
+        "color": 0,
+        "edges": [
+          {
+            "color": 0,
+            "from": 0,
+            "half": "top",
+            "to": 0
+          }
+        ],
+        "lane": 0,
+        "width": 1
+      }
+    ],
+    "state": {
+      "colors": [],
+      "lanes": [],
+      "next": 1
+    }
+  },
+  "asserted": [
+    "rows[0].edges[0].color",
+    "rows[0].edges[0].from",
+    "rows[0].edges[0].half",
+    "rows[0].edges[0].to",
+    "rows[0].lane",
+    "rows[1].edges[0].color",
+    "rows[1].edges[0].from",
+    "rows[1].edges[0].half",
+    "rows[1].edges[0].to",
+    "rows[1].edges[1].color",
+    "rows[1].edges[1].from",
+    "rows[1].edges[1].half",
+    "rows[1].edges[1].to",
+    "rows[1].lane",
+    "rows[2].edges[0].color",
+    "rows[2].edges[0].from",
+    "rows[2].edges[0].half",
+    "rows[2].edges[0].to",
+    "rows[2].lane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -12,7 +12,7 @@ use crate::tray;
 use crate::window::{open_external, set_background_all, set_zoom_all, window_action};
 
 #[cfg(test)]
-const LOCAL: [&str; 46] = [
+const LOCAL: [&str; 48] = [
     "ccm:window",
     "ccm:pty-endpoint",
     "ccm:editor-dirty",
@@ -59,6 +59,8 @@ const LOCAL: [&str; 46] = [
     "ccm:menu-toast-sync",
     "ccm:badge",
     "ccm:tray-waiting",
+    "ccm:prefs-apply",
+    "ccm:prefs-import",
 ];
 
 fn arg(args: &[Value], i: usize) -> &Value {
@@ -269,6 +271,10 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             let names: Vec<String> = arg(&args, 0).as_array().map(|a| a.iter().map(|v| v.as_str().unwrap_or("").to_owned()).collect()).unwrap_or_default();
             let handle = app.clone();
             Ok(json!(blocking(move || crate::drop_paths::for_names(&handle, names)).await?))
+        }
+        c if crate::prefs::handles(c) => {
+            let (handle, label, channel) = (app.clone(), webview.label().to_owned(), c.to_owned());
+            blocking(move || crate::prefs::dispatch(&handle, &label, &channel, &args)).await?
         }
         c if crate::files_ipc::handles(c) => {
             let (handle, channel) = (app.clone(), c.to_owned());

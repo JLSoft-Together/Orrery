@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "source": ".planning/native-ui/SPEC-09-testing-qa.md#76",
+  "gates": {
+    "G0": {
+      "owner": "agent (fast); chu nhan (manual)",
+      "machine": "win+mac",
+      "out": "docs/qa/native/gates/G0-<os>-<yyyymmdd>.md",
+      "spikes": [
+        {"id": "S1", "glob": "spikes/native/s1*/REPORT.md"},
+        {"id": "S2", "glob": "spikes/native/s2*/REPORT.md"},
+        {"id": "S3", "glob": "spikes/native/s3*/REPORT.md"},
+        {"id": "S4", "glob": "spikes/native/s4*/REPORT.md"},
+        {"id": "S5", "glob": "spikes/native/s5*/REPORT.md"},
+        {"id": "S6", "glob": "spikes/native/s6*/REPORT.md"},
+        {"id": "S7", "glob": "spikes/native/s7*/REPORT.md"}
+      ],
+      "parts": {
+        "fast": [
+          {"id": "spike-reports", "files": ["spikes/native/s1*/REPORT.md", "spikes/native/s2*/REPORT.md", "spikes/native/s3*/REPORT.md", "spikes/native/s4*/REPORT.md", "spikes/native/s5*/REPORT.md", "spikes/native/s6*/REPORT.md", "spikes/native/s7*/REPORT.md"], "threshold": "7 REPORT.md co mat"},
+          {"id": "baseline-csv", "files": ["docs/perf/native/baseline-4.1-<os>.csv"], "threshold": "baseline Tauri 4.1.x co CSV (gom host nhan)"}
+        ],
+        "night": [],
+        "manual": [
+          {"id": "s3-ime", "checklist": "S3 IME co video, chu nhan duyet", "threshold": "IME co video"},
+          {"id": "s4-tray", "checklist": "S4 tray / notification duyet bang qa-do", "threshold": "7 spike dat hoac co phuong an thay duoc duyet"}
+        ]
+      }
+    },
+    "G1": {
+      "owner": "agent (fast); night theo lich dem",
+      "machine": "mac (Rust chung), win (E2E CDP)",
+      "out": "docs/qa/native/gates/G1-<os>-<yyyymmdd>.md",
+      "parts": {
+        "fast": [
+          {"id": "cargo-core", "cmd": "cargo test --locked -j 4", "cwd": "apps/core", "threshold": "0 test do"},
+          {"id": "cargo-shell", "cmd": "cargo test --locked -j 4", "cwd": "apps/shell", "threshold": "0 test do"},
+          {"id": "npm-test", "cmd": "npm test", "threshold": "0 test do, so test khong giam"},
+          {"id": "host-core-headless", "cmd": "cargo test --locked -j 4 -p host-core --test headless", "cwd": "apps/core", "threshold": "xanh"},
+          {"id": "ui-api-contract", "cmd": "cargo test --locked -j 4 -p ui-api --test inventory --test contract", "cwd": "apps/core", "threshold": "xanh"},
+          {"id": "core-pty-eof", "cmd": "cargo test --locked -j 4 -p core-pty stdin_eof_closes_all_sessions no_orphan_after_host_kill", "cwd": "apps/core", "threshold": "PTY dong cung app"}
+        ],
+        "night": [
+          {"id": "e2e-vs-baseline", "cmd": "node scripts/e2e-baseline-compare.mjs", "threshold": "tap script pass chua tap pass o moc 4.1", "os": ["win"]}
+        ],
+        "manual": []
+      }
+    },
+    "G2": {
+      "owner": "agent",
+      "machine": "mac+win",
+      "out": "docs/qa/native/gates/G2-<os>-<yyyymmdd>.md",
+      "parts": {
+        "fast": [
+          {"id": "core-vm-golden", "cmd": "cargo test --locked -j 4 -p core-vm --test golden", "cwd": "apps/core", "threshold": "golden xanh"},
+          {"id": "term-core", "cmd": "cargo test --locked -j 4 -p term-core", "cwd": "apps/core", "threshold": "xanh"},
+          {"id": "ui-api", "cmd": "cargo test --locked -j 4 -p ui-api", "cwd": "apps/core", "threshold": "xanh"},
+          {"id": "store-replay", "cmd": "cargo test --locked -j 4 -p core-store --test replay", "cwd": "apps/core", "threshold": "xanh"},
+          {"id": "golden-check", "cmd": "node scripts/golden-export.mjs --check", "threshold": "golden.lock khop"},
+          {"id": "i18n-parity", "cmd": "npm test -w @ccm/web -- i18n", "threshold": "i18n 8452 x 2 du"},
+          {"id": "contrast", "cmd": "npm test -w @ccm/web -- contrast", "threshold": "contrast pass, ratchet Legacy khong tang"}
+        ],
+        "night": [],
+        "manual": []
+      }
+    },
+    "G3": {
+      "owner": "night theo lich dem; chu nhan manual",
+      "machine": "win, mac, 3 VM sach",
+      "out": "docs/qa/native/gates/G3-<os>-<yyyymmdd>.md",
+      "parts": {
+        "fast": [
+          {"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"},
+          {"id": "e2e-coverage", "cmd": "node scripts/e2e-coverage.mjs", "threshold": "ids_coverage xanh"}
+        ],
+        "night": [
+          {"id": "smoke-shell", "cmd": "node apps/e2e-native/run.mjs --group shell", "threshold": "smoke xanh 2 nen tang"},
+          {"id": "cdp-embed", "cmd": "node apps/e2e-native/run.mjs --cdp-embed", "threshold": "tap script applies_embed=yes pass"},
+          {"id": "instance-matrix", "cmd": "node scripts/instance-matrix.mjs", "threshold": "ma tran instance 4 ban xanh"},
+          {"id": "shell-crash-recover", "cmd": "node apps/e2e-native/run.mjs shell-crash-recover", "threshold": "xanh"},
+          {"id": "qa-remote", "cmd": "node scripts/qa-remote.mjs", "threshold": "xanh"},
+          {"id": "remote-host-real", "cmd": "node apps/e2e-native/run.mjs remote-host-real", "threshold": "xanh"},
+          {"id": "mcp-tools-matrix", "cmd": "node apps/e2e-native/run.mjs mcp-tools-matrix", "threshold": "25 tool xanh"},
+          {"id": "services-always-on", "cmd": "node apps/e2e-native/run.mjs services-always-on", "threshold": "xanh"},
+          {"id": "perf-first", "cmd": "node perf/budget.mjs --first", "threshold": "RAM / CPU an do lan dau co CSV"}
+        ],
+        "manual": [
+          {"id": "install-update", "checklist": "cai + update tu Preview cu len moi", "threshold": "xanh (tu Preview thu hai)"}
+        ]
+      }
+    },
+    "G4": {
+      "owner": "agent fast; chu nhan manual (QA-MON)",
+      "machine": "win, mac",
+      "out": "docs/qa/native/gates/G4-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/monitor.md",
+      "parts": {
+        "fast": [
+          {"id": "golden-derive", "cmd": "cargo test --locked -j 4 -p core-vm derive", "cwd": "apps/core", "threshold": "golden derive xanh"},
+          {"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "parity 100%, khong trung id"},
+          {"id": "e2e-coverage", "cmd": "node scripts/e2e-coverage.mjs", "threshold": "ma may cham du"}
+        ],
+        "night": [
+          {"id": "group-monitor", "cmd": "node apps/e2e-native/run.mjs --group monitor", "threshold": "E2E xanh 2 nen tang"},
+          {"id": "budget-monitor", "cmd": "node perf/budget.mjs --group monitor", "threshold": "RAM nhom <= ngan sach"},
+          {"id": "qa-remote", "cmd": "node scripts/qa-remote.mjs", "threshold": "xanh"},
+          {"id": "remote-host-real", "cmd": "node apps/e2e-native/run.mjs remote-host-real", "threshold": "xanh"},
+          {"id": "mcp-tools-matrix", "cmd": "node apps/e2e-native/run.mjs mcp-tools-matrix", "threshold": "xanh"},
+          {"id": "services-always-on", "cmd": "node apps/e2e-native/run.mjs services-always-on", "threshold": "xanh"}
+        ],
+        "manual": [
+          {"id": "qa-mon", "checklist": ".planning/native-ui/qa/monitor.md", "threshold": "QA-MON xong"}
+        ]
+      }
+    },
+    "G5": {
+      "owner": "agent fast; chu nhan bat night va manual",
+      "machine": "win, mac, 3 VM",
+      "out": "docs/qa/native/gates/G5-<os>-<yyyymmdd>.md",
+      "perfNote": "docs/qa/native/g5-perf.md",
+      "parts": {
+        "fast": [
+          {"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}
+        ],
+        "night": [
+          {"id": "group-workspace", "cmd": "node apps/e2e-native/run.mjs --group workspace", "threshold": "xanh"},
+          {"id": "group-terminal", "cmd": "node apps/e2e-native/run.mjs --group terminal", "threshold": "xanh"},
+          {"id": "term-parity", "cmd": "node apps/e2e-native/run.mjs term-parity", "threshold": "30 case"},
+          {"id": "latency-key", "cmd": "node perf/latency.mjs --key", "threshold": "go p95 < 16 ms"},
+          {"id": "throughput", "cmd": "node perf/throughput.mjs", "threshold": "dat"},
+          {"id": "soak-q", "cmd": "node perf/soak.mjs --hours 8 --run Q", "threshold": "A1 <= 250 MB"},
+          {"id": "soak-r", "cmd": "node perf/soak.mjs --hours 8 --run R", "threshold": "A <= 350 MB"},
+          {"id": "instance-matrix-5", "cmd": "node scripts/instance-matrix.mjs --with-5", "threshold": "ma tran 5 ban xanh"},
+          {"id": "app-open", "cmd": "node perf/latency.mjs --open", "threshold": "mo app < 1,5 s"},
+          {"id": "remote-host-real-native", "cmd": "node apps/e2e-native/run.mjs remote-host-real --route native", "threshold": "xanh"},
+          {"id": "telegram-native", "cmd": "node apps/e2e-native/run.mjs telegram", "threshold": "xanh"}
+        ],
+        "manual": [
+          {"id": "qa-full", "checklist": ".planning/native-ui/qa/workspace.md", "threshold": "QA tay + 5 ngay dogfood"}
+        ]
+      }
+    },
+    "G6": {
+      "owner": "agent fast; night theo lich dem; chu nhan manual",
+      "machine": "win, mac",
+      "out": "docs/qa/native/gates/G6-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/files.md",
+      "parts": {
+        "fast": [
+          {"id": "golden-files", "cmd": "cargo test --locked -j 4 -p core-vm golden", "cwd": "apps/core", "threshold": "golden fileLinks, jsonTree, markdown xanh"},
+          {"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}
+        ],
+        "night": [
+          {"id": "group-files", "cmd": "node apps/e2e-native/run.mjs --group files", "threshold": "xanh"},
+          {"id": "budget-files", "cmd": "node perf/budget.mjs --group files", "threshold": "RAM nhom <= ngan sach"},
+          {"id": "editor-20k", "cmd": "node perf/latency.mjs --editor-20k", "threshold": "mo 20k dong < 300 ms, go < 16 ms"}
+        ],
+        "manual": [{"id": "qa-files", "checklist": ".planning/native-ui/qa/files.md", "threshold": "QA tay xong"}]
+      }
+    },
+    "G7": {
+      "owner": "agent fast; night theo lich dem; chu nhan manual",
+      "machine": "win, mac",
+      "out": "docs/qa/native/gates/G7-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/git.md",
+      "parts": {
+        "fast": [
+          {"id": "golden-git", "cmd": "cargo test --locked -j 4 -p core-vm golden", "cwd": "apps/core", "threshold": "golden diff, commitGraph xanh"},
+          {"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}
+        ],
+        "night": [
+          {"id": "group-git", "cmd": "node apps/e2e-native/run.mjs --group git", "threshold": "conflict 3 chieu va 10 diff khop golden"},
+          {"id": "budget-git", "cmd": "node perf/budget.mjs --group git", "threshold": "RAM nhom <= ngan sach"}
+        ],
+        "manual": [{"id": "qa-git", "checklist": ".planning/native-ui/qa/git.md", "threshold": "QA tay xong"}]
+      }
+    },
+    "G8": {
+      "owner": "agent fast; night theo lich dem; chu nhan manual",
+      "machine": "win, mac",
+      "out": "docs/qa/native/gates/G8-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/agent.md",
+      "parts": {
+        "fast": [{"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}],
+        "night": [
+          {"id": "group-agent", "cmd": "node apps/e2e-native/run.mjs --group agent", "threshold": "xanh"},
+          {"id": "group-chat", "cmd": "node apps/e2e-native/run.mjs --group chat", "threshold": "xanh"},
+          {"id": "group-mcp", "cmd": "node apps/e2e-native/run.mjs --group mcp", "threshold": "xanh"},
+          {"id": "core-principle-exceptions", "cmd": "node apps/e2e-native/run.mjs core-principle-1-5-6", "threshold": "phim chi go khi chu nhan bam"},
+          {"id": "budget-agent", "cmd": "node perf/budget.mjs --group agent", "threshold": "RAM nhom <= ngan sach"}
+        ],
+        "manual": [{"id": "qa-agent", "checklist": ".planning/native-ui/qa/agent.md", "threshold": "QA tay xong"}]
+      }
+    },
+    "G9": {
+      "owner": "agent fast; night theo lich dem; chu nhan manual",
+      "machine": "win, mac",
+      "out": "docs/qa/native/gates/G9-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/run-devices.md",
+      "parts": {
+        "fast": [{"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}],
+        "night": [
+          {"id": "group-run", "cmd": "node apps/e2e-native/run.mjs --group run", "threshold": "xanh"},
+          {"id": "group-devices", "cmd": "node apps/e2e-native/run.mjs --group devices", "threshold": "xanh, gom preview native"},
+          {"id": "overlay-webview", "cmd": "node apps/e2e-native/run.mjs overlay-webview", "threshold": "overlay tren webview xu ly dung theo SPEC-07"},
+          {"id": "budget-run", "cmd": "node perf/budget.mjs --group run", "threshold": "RAM nhom <= ngan sach"}
+        ],
+        "manual": [{"id": "qa-run-devices", "checklist": ".planning/native-ui/qa/run-devices.md", "threshold": "QA tay xong"}]
+      }
+    },
+    "G10": {
+      "owner": "agent fast; night theo lich dem; chu nhan manual (dien thoai that)",
+      "machine": "win, mac, dien thoai that",
+      "out": "docs/qa/native/gates/G10-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/settings-remote.md",
+      "parts": {
+        "fast": [{"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}],
+        "night": [
+          {"id": "group-settings", "cmd": "node apps/e2e-native/run.mjs --group settings", "threshold": "xanh"},
+          {"id": "group-remote", "cmd": "node apps/e2e-native/run.mjs --group remote", "threshold": "xanh"},
+          {"id": "qa-remote", "cmd": "node scripts/qa-remote.mjs", "threshold": "xanh"},
+          {"id": "remote-host-real", "cmd": "node apps/e2e-native/run.mjs remote-host-real", "threshold": "xanh"},
+          {"id": "migrate-prefs", "cmd": "node apps/e2e-native/run.mjs migrate-prefs", "threshold": "pairing dien thoai giu nguyen sau migrate"}
+        ],
+        "manual": [{"id": "qa-settings-remote", "checklist": ".planning/native-ui/qa/settings-remote.md", "threshold": "QA tay thiet bi xong"}]
+      }
+    },
+    "G11": {
+      "owner": "agent fast; night theo lich dem; chu nhan manual",
+      "machine": "win, mac",
+      "out": "docs/qa/native/gates/G11-<os>-<yyyymmdd>.md",
+      "checklist": ".planning/native-ui/qa/disk-usage-history.md",
+      "parts": {
+        "fast": [{"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"}],
+        "night": [
+          {"id": "group-disk", "cmd": "node apps/e2e-native/run.mjs --group disk", "threshold": "xanh, treemap / sunburst native"},
+          {"id": "group-usage", "cmd": "node apps/e2e-native/run.mjs --group usage", "threshold": "xanh"},
+          {"id": "group-history", "cmd": "node apps/e2e-native/run.mjs --group history", "threshold": "xanh"},
+          {"id": "soak-total", "cmd": "node perf/soak.mjs --total", "threshold": "A1 <= 250 MB va A <= 350 MB (2 luot)"}
+        ],
+        "manual": [{"id": "qa-disk-usage-history", "checklist": ".planning/native-ui/qa/disk-usage-history.md", "threshold": "toan bo anh theme du"}]
+      }
+    },
+    "G12": {
+      "owner": "agent fast; chu nhan night va manual",
+      "machine": "win, mac, 3 VM, may that cho migrate",
+      "out": "docs/qa/native/gates/G12-<os>-<yyyymmdd>.md",
+      "checklist": "docs/qa/native/g12.md",
+      "parts": {
+        "fast": [
+          {"id": "parity-ids", "cmd": "node scripts/parity-ids-check.mjs", "threshold": "khong trung id"},
+          {"id": "e2e-coverage", "cmd": "node scripts/e2e-coverage.mjs", "threshold": "ma may cham du"},
+          {"id": "index-check", "cmd": "node scripts/index-check.mjs", "threshold": "xanh"}
+        ],
+        "night": [
+          {"id": "check-no-bridge", "cmd": "node scripts/check-no-bridge.mjs", "threshold": "khong con bridge trong ban release"},
+          {"id": "cargo-tree-tauri", "cmd": "cargo tree -i tauri", "cwd": "apps/win", "expectFail": true, "threshold": "khong con dependency Tauri"},
+          {"id": "migrate-4x", "cmd": "node apps/e2e-native/run.mjs --group migrate", "threshold": "migrate sach tu 4.1.x va 4.2.x"},
+          {"id": "soak-q", "cmd": "node perf/soak.mjs --hours 8 --run Q", "threshold": "A1 <= 250 MB"},
+          {"id": "soak-r", "cmd": "node perf/soak.mjs --hours 8 --run R", "threshold": "A <= 350 MB"},
+          {"id": "qa-remote", "cmd": "node scripts/qa-remote.mjs", "threshold": "xanh"},
+          {"id": "remote-host-real", "cmd": "node apps/e2e-native/run.mjs remote-host-real", "threshold": "xanh"},
+          {"id": "mcp-tools-matrix", "cmd": "node apps/e2e-native/run.mjs mcp-tools-matrix", "threshold": "xanh"},
+          {"id": "instance-matrix", "cmd": "node scripts/instance-matrix.mjs --with-5", "threshold": "ma tran instance xanh"}
+        ],
+        "manual": [{"id": "qa-full", "checklist": "docs/qa/native/g12.md", "threshold": "QA tay full checklist"}]
+      }
+    }
+  }
+}

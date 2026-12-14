@@ -20,10 +20,10 @@ pub fn deepseek_feature(value: Option<&str>) -> bool {
     value == Some("1")
 }
 
-pub fn init_script(origin: &str) -> String {
+pub fn init_script(origin: &str, prefs: &serde_json::Value) -> String {
     let platform = if cfg!(windows) { "win32" } else { "darwin" };
     let deepseek = deepseek_feature(std::env::var("CCM_DEEPSEEK_FEATURE").ok().as_deref());
-    let shell = json!({ "platform": platform, "origin": origin, "sync": { "ccm:core-serve": "rust", "ccm:deepseek-enabled": deepseek } });
+    let shell = json!({ "platform": platform, "origin": origin, "sync": { "ccm:core-serve": "rust", "ccm:deepseek-enabled": deepseek }, "prefs": prefs });
     format!("(function(){{const __ccmShell={shell};if(location.origin!==__ccmShell.origin)return;\n{SHIM};\n{HEADER};\n{WEBVIEW};\n}})();")
 }
 
@@ -383,12 +383,13 @@ mod tests {
 
     #[test]
     fn the_init_script_ends_every_part_with_a_semicolon() {
-        let script = init_script("http://127.0.0.1:4419");
+        let script = init_script("http://127.0.0.1:4419", &json!({ "mode": "import", "values": {} }));
         for part in [SHIM, HEADER, WEBVIEW] {
             assert!(script.contains(&format!("{part};\n")));
         }
         assert!(script.contains("Document.prototype.createElement"));
         assert!(script.contains("\"origin\":\"http://127.0.0.1:4419\""));
+        assert!(script.contains("\"prefs\":{\"mode\":\"import\""));
     }
 
     #[test]

@@ -124,6 +124,23 @@ export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTML
     }
   }
 
+  let repaintFrame = 0
+
+  function repaint(): void {
+    if (repaintFrame) return
+    repaintFrame = requestAnimationFrame(() => {
+      repaintFrame = 0
+      const t = h.term
+      if (!t || !props.visible || document.hidden || !host.value?.offsetWidth) return
+      if (webgl) t.clearTextureAtlas()
+      t.refresh(0, t.rows - 1)
+    })
+  }
+
+  function onPageShown(): void {
+    if (!document.hidden) repaint()
+  }
+
   function loadFit(term: Terminal): void {
     fit = new FitAddon()
     term.loadAddon(fit)
@@ -138,11 +155,17 @@ export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTML
       }, 150)
     })
     resizeObserver.observe(el)
+    document.addEventListener('visibilitychange', onPageShown)
+    window.addEventListener('focus', onPageShown)
   }
 
   function stopObserving(): void {
     resizeObserver?.disconnect()
     if (refitTimer) clearTimeout(refitTimer)
+    document.removeEventListener('visibilitychange', onPageShown)
+    window.removeEventListener('focus', onPageShown)
+    if (repaintFrame) cancelAnimationFrame(repaintFrame)
+    repaintFrame = 0
   }
 
   function releaseOutput(): void {
@@ -162,5 +185,5 @@ export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTML
 
   watch(() => [settings.codeFont, settings.codeFontSize, uiGen.isNext] as const, () => void applyCodeFont())
 
-  return { output, showBacklog, skyWell, theme, setRenderer, dropRenderer, applyCodeFont, refit, loadFit, observe, stopObserving, releaseOutput }
+  return { output, showBacklog, skyWell, theme, setRenderer, dropRenderer, applyCodeFont, refit, repaint, loadFit, observe, stopObserving, releaseOutput }
 }

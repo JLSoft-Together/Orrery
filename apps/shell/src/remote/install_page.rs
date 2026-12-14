@@ -22,7 +22,7 @@ const EN: PageText = PageText {
     download: "Download APK",
     pair: "Open and pair",
     step1: "1. Download and install the app. Android may ask you to allow installs from this browser.",
-    step2: "2. Come back to this page and tap Open and pair. Your computer asks you to allow this phone.",
+    step2: "2. Come back to this page and tap Open and pair. The phone pairs right away.",
 };
 
 const VI: PageText = PageText {
@@ -33,7 +33,7 @@ const VI: PageText = PageText {
     download: "Tải APK",
     pair: "Mở và ghép đôi",
     step1: "1. Tải và cài app. Android có thể hỏi cho phép cài từ trình duyệt này.",
-    step2: "2. Quay lại trang này, bấm Mở và ghép đôi. Máy tính sẽ hỏi bạn cho phép điện thoại này.",
+    step2: "2. Quay lại trang này, bấm Mở và ghép đôi. Điện thoại ghép xong ngay.",
 };
 
 const STYLE: &str = "body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f}main{max-width:420px;margin:0 auto;padding:32px 20px}h1{font-size:24px;margin:0 0 4px}.meta{color:#6e6e73;margin:0 0 24px}.btn{display:block;text-align:center;padding:14px;border-radius:12px;background:#0a84ff;color:#fff;text-decoration:none;font-weight:600;margin:12px 0}.alt{background:#fff;color:#0a84ff;border:1px solid #d2d2d7}p{margin:8px 0}@media(prefers-color-scheme:dark){body{background:#000;color:#f5f5f7}.meta{color:#a1a1a6}.alt{background:#1c1c1e;border-color:#3a3a3c}}";

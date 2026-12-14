@@ -2,16 +2,15 @@ use std::collections::HashMap;
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use core_remote_proto::pair::{LanAddr, PairCode, PairResponder, PairTicket, QrPayload, MAX_LAN};
 use core_remote_proto::Error;
 use serde_json::{json, Value};
 use tokio::sync::watch;
-use tokio::time::{timeout, timeout_at, Instant};
+use tokio::time::{timeout_at, Instant};
 
 use super::config::now_secs;
-use super::ctx::{Ctx, PairAsk};
+use super::ctx::Ctx;
 use super::devices::Device;
 use super::guard_hooks::link_ip;
 use super::guard_ip::key;
@@ -19,11 +18,10 @@ use super::link::{Link, Out, Peer, Secure, CLOSE_DEVICE, CLOSE_HANDSHAKE, CLOSE_
 pub use super::pair_meta::{PairMeta, Via};
 use crate::state::lock;
 
-pub const PAIR_TTL: u64 = 120;
-pub const MAX_PAIR_FAILS: usize = 5;
-pub const MAX_QR_FAILS: usize = 20;
+pub const PAIR_TTL: u64 = 600;
+pub const MAX_PAIR_FAILS: usize = 20;
+pub const MAX_QR_FAILS: usize = 100;
 pub const MAX_NAME: usize = 40;
-pub const CONFIRM_TIMEOUT: Duration = Duration::from_secs(120);
 const PAIR_MSG1_LEN: usize = 2 + 32 + 16;
 
 pub type Armed = Option<([u8; 32], u64)>;
@@ -106,10 +104,6 @@ impl Pairing {
 
     pub fn holds_non_lan(&self, now: u64) -> bool {
         lock(&self.slot).as_ref().is_some_and(|s| now < s.exp && s.meta.via != Via::Lan)
-    }
-
-    pub fn deny(&self) {
-        *lock(&self.ended) = Some("denied");
     }
 
     pub fn ended(&self) -> Option<&'static str> {
@@ -239,20 +233,6 @@ fn merge(base: &mut Value, extra: Option<Value>) {
     }
 }
 
-fn ask_for(link: &Link, name: &str, platform: Option<&str>, meta: &PairMeta) -> PairAsk {
-    PairAsk {
-        source: meta.via.name(),
-        name: name.to_owned(),
-        platform: platform.unwrap_or("").to_owned(),
-        ip: link.origin.ip.clone(),
-        country: link.origin.country.clone(),
-        via: match link.peer {
-            Peer::Lan(_) => "lan",
-            Peer::Relay(_) => "relay",
-        },
-    }
-}
-
 pub fn source(link: &Link) -> String {
     let ip = link_ip(link).map_or_else(|| "?".to_owned(), key);
     match link.peer {
@@ -306,17 +286,7 @@ pub async fn run(ctx: Arc<Ctx>, mut link: Link, msg1: Vec<u8>, deadline: Instant
         sec.json(&json!({ "t": "pair.denied", "error": "limit" })).await;
         return sec.close(CLOSE_NORMAL, "denied").await;
     }
-    let host = ctx.host.clone();
     let name = clean_name(&paired.name);
-    let ask = ask_for(&link, &name, paired.platform.as_deref(), &ticket.meta);
-    let asked = timeout(CONFIRM_TIMEOUT, tokio::task::spawn_blocking(move || host.confirm_pair(&ask))).await;
-    if !matches!(asked, Ok(Ok(true))) {
-        ctx.record(&link, "denied", "confirm", Some(&name));
-        ctx.pairing.deny();
-        ctx.changed();
-        sec.json(&json!({ "t": "pair.denied" })).await;
-        return sec.close(CLOSE_NORMAL, "denied").await;
-    }
     let now = now_secs();
     let added = {
         let mut devices = lock(&ctx.devices);

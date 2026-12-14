@@ -169,7 +169,6 @@ fn log_whys(r: &super::test_util::Rig) -> Vec<Value> {
 #[test]
 fn the_pair_route_only_mints_a_code_for_the_ip_that_fetched_and_only_once() {
     let r = rig("inst-pair", "", false);
-    r.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     r.remote.enable(true);
     assert!(r.remote.set_apk(&apk("inst-pair-apk")));
     let started = r.remote.install_call(&json!({ "op": "start" }));
@@ -204,7 +203,7 @@ fn the_pair_route_only_mints_a_code_for_the_ip_that_fetched_and_only_once() {
     let refused = runtime().block_on(pair(r.addr(), &bound, &Phone::new("p-other-ip")));
     assert_eq!(refused.err(), Some(Some(4401)));
     assert!(log_whys(&r).contains(&json!("pair_ip")));
-    assert_eq!(lock(&r.host.asked).len(), 1);
+    assert_eq!(super::devices::Devices::load(&r.dir).list().len(), 1);
     r.remote.enable(false);
 }
 
@@ -235,7 +234,6 @@ fn the_pair_route_never_replaces_a_running_usb_or_qr_pairing() {
 #[test]
 fn a_code_bound_to_the_phone_ip_pairs_from_that_ip() {
     let r = rig("inst-bound", "", false);
-    r.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     r.remote.enable(true);
     let ctx = r.remote.ctx().unwrap();
     let started = ctx.start_pair(PairMeta::lan(ip("127.0.0.1"))).unwrap();
@@ -244,8 +242,6 @@ fn a_code_bound_to_the_phone_ip_pairs_from_that_ip() {
     let qr = super::test_util::decode_qr(&started);
     let reply = runtime().block_on(pair(r.addr(), &qr, &Phone::new("p-lan"))).unwrap();
     assert_eq!(reply["t"], "pair.ok");
-    let asks = lock(&r.host.pair_asks).clone();
-    assert_eq!(asks[0].source, "lan");
     let dev = &r.remote.status()["devices"][0];
     assert_eq!(dev["pairedVia"], "lan");
     assert!(dev.get("adbSerialHash").is_none());

@@ -278,6 +278,52 @@ fn the_apk_source_order_is_custom_then_bundled_then_dev() {
 }
 
 #[test]
+fn the_signed_release_apk_wins_over_a_dev_build_on_every_machine() {
+    use super::install::pick_with;
+    let custom = named("rel-custom", "mine.apk");
+    let bundled = named("rel-bundled", "orrery-remote.apk");
+    let dev = named("rel-dev", "app-release.apk");
+    let rel = named("rel-cache", "orrery-remote-4.1.0.apk");
+    let r = || Some((rel.clone(), "4.1.0".to_owned()));
+    assert_eq!(pick_with("", None, r(), Some(dev.clone())).unwrap().source, Source::Release);
+    assert_eq!(pick_with("", None, r(), None).unwrap().version, "4.1.0");
+    assert_eq!(pick_with("", Some((bundled.clone(), "4.1.0".into())), r(), Some(dev.clone())).unwrap().source, Source::Bundled);
+    assert_eq!(pick_with(&custom.to_string_lossy(), None, r(), Some(dev.clone())).unwrap().source, Source::Custom);
+    assert_eq!(pick_with("", None, Some((temp_dir("rel-none").join("x.apk"), "1".into())), Some(dev.clone())).unwrap().source, Source::Dev);
+    assert_eq!(Source::Release.name(), "release");
+}
+
+#[test]
+fn the_release_cache_and_tag_pick_follow_the_version() {
+    use super::install_release::{cached, download_url, file_name, is_zip, latest_tag, version_of};
+    let data = temp_dir("rel-data");
+    let dir = data.join("apk");
+    std::fs::create_dir_all(&dir).unwrap();
+    assert_eq!(file_name("4.1.0"), "orrery-remote-4.1.0.apk");
+    assert_eq!(version_of(&dir.join("orrery-remote-4.0.11.apk")), "4.0.11");
+    assert_eq!(download_url("4.1.0"), "https://github.com/JLSoft-Together/Orrery/releases/download/remote-apk-v4.1.0/orrery-remote.apk");
+    assert_eq!(cached(&data, "4.1.0"), None);
+    std::fs::write(dir.join("orrery-remote-4.0.9.apk"), b"PK").unwrap();
+    std::fs::write(dir.join("orrery-remote-4.0.11.apk"), b"PK").unwrap();
+    assert_eq!(cached(&data, "4.1.0").map(|(_, v)| v), Some("4.0.11".into()));
+    std::fs::write(dir.join("orrery-remote-4.1.0.apk"), b"PK").unwrap();
+    assert_eq!(cached(&data, "4.1.0").map(|(_, v)| v), Some("4.1.0".into()));
+    let list = json!([
+        { "tag_name": "v4.1.0", "assets": [{ "name": "Orrery.exe" }] },
+        { "tag_name": "remote-apk-v4.0.11", "assets": [{ "name": "orrery-remote.apk" }] },
+        { "tag_name": "remote-apk-v4.0.9", "assets": [{ "name": "orrery-remote.apk" }] },
+        { "tag_name": "remote-apk-v4.2.0", "draft": true, "assets": [{ "name": "orrery-remote.apk" }] },
+        { "tag_name": "remote-apk-v4.1.5", "assets": [] }
+    ]);
+    assert_eq!(latest_tag(&list).as_deref(), Some("4.0.11"));
+    assert!(is_zip(b"PK\x03\x04rest") && !is_zip(b"<html>"));
+    use super::install_release::{may_retry, RETRY_AFTER_SECS};
+    assert!(may_retry(1_000, 0));
+    assert!(!may_retry(1_000 + RETRY_AFTER_SECS - 1, 1_000));
+    assert!(may_retry(1_000 + RETRY_AFTER_SECS, 1_000));
+}
+
+#[test]
 fn get_and_start_share_the_same_apk_source() {
     let r = rig("inst-src", "", false);
     let bundled = named("inst-src-b", "orrery-remote.apk");

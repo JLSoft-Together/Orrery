@@ -3,7 +3,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::config::now_secs;
-use super::install::{is_apk, page_path, pick_source, save_name, suggestion, url_path, valid_url, ApkSource, TicketKind, MAX_URL};
+use super::install_release as release;
+use super::install::{is_apk, page_path, pick_with, save_name, suggestion, url_path, valid_url, ApkSource, TicketKind, MAX_URL};
 use super::Remote;
 use crate::state::lock;
 
@@ -27,7 +28,13 @@ impl Remote {
     }
 
     pub(crate) fn apk_source(&self, custom: &str) -> Option<ApkSource> {
-        pick_source(custom, self.host.bundled_apk(), suggestion())
+        let bundled = self.host.bundled_apk().filter(|(p, _)| is_apk(p));
+        let want = crate::config::APP_VERSION;
+        let release = release::cached(&self.dir, want);
+        if !cfg!(test) && bundled.is_none() && release.as_ref().is_none_or(|(_, v)| v != want) {
+            release::ensure(self.dir.clone(), want.to_owned());
+        }
+        pick_with(custom, bundled, release, suggestion())
     }
 
     fn install_state(&self) -> Value {
@@ -45,6 +52,7 @@ impl Remote {
             "suggested": suggested.as_deref().map(file_json),
             "url": cfg.apk_url,
             "running": lock(&self.running).is_some(),
+            "fetching": release::busy(),
         })
     }
 

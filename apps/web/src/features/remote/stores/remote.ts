@@ -41,6 +41,7 @@ export const useRemoteStore = defineStore('remote', () => {
 
   function askPair(): void {
     pairWanted.value = true
+    if (status.value && !enabled.value) void setEnabled(true)
   }
 
   function stop(): void {

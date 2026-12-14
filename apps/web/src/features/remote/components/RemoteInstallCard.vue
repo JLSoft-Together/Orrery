@@ -80,6 +80,10 @@ watch(
   { immediate: true },
 )
 
+const FETCH_POLL_MS = 3000
+let fetchTimer: ReturnType<typeof setTimeout> | null = null
+let gone = false
+
 function apply(out: InstallReply<InstallState>): void {
   if (out.ok) {
     state.value = out.value
@@ -87,6 +91,8 @@ function apply(out: InstallReply<InstallState>): void {
   } else {
     error.value = out.error
   }
+  if (fetchTimer) clearTimeout(fetchTimer)
+  fetchTimer = out.ok && out.value.fetching && !gone ? setTimeout(() => void installGet().then(apply), FETCH_POLL_MS) : null
 }
 
 async function act(fn: () => Promise<InstallReply<InstallState>>): Promise<void> {
@@ -146,6 +152,9 @@ onMounted(async () => {
   saved.value = false
 })
 onBeforeUnmount(() => {
+  gone = true
+  if (fetchTimer) clearTimeout(fetchTimer)
+  fetchTimer = null
   run++
   if (ticket.value) void installStop()
 })
@@ -197,7 +206,7 @@ onBeforeUnmount(() => {
                 {{ state.apk.name }} <span class="text-xs text-ink-muted">{{ formatSize(state.apk.size) }}</span>
               </p>
               <p v-else class="min-w-0 flex-1 text-xs" :class="state?.missing ? 'text-warning' : 'text-ink-muted'">
-                {{ state?.missing ? t('v106Install.wifi.missing') : t('v106Install.wifi.none') }}
+                {{ state?.fetching ? t('v106Install.wifi.fetching') : state?.missing ? t('v106Install.wifi.missing') : t('v106Install.wifi.none') }}
               </p>
               <button type="button" class="ccm-btn shrink-0" :disabled="busy" data-remote-install-pick @click="act(installPick)">
                 {{ state?.apk ? t('v106Install.wifi.change') : t('v106Install.wifi.pick') }}

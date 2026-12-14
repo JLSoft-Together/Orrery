@@ -51,7 +51,7 @@ describe('RemotePairPanel QR v2', () => {
     expect(panel.get('[data-remote-pair-route]').text()).toBe('LAN only: the phone must be on the same Wi-Fi')
   })
 
-  it('shows the approve step when the code is used and the cancel after 5 wrong tries', async () => {
+  it('shows the finishing step when the code is used and the cancel after too many wrong tries', async () => {
     const panel = await mountPanel(true)
     const remote = useRemoteStore()
     remote.status = status({ pairing: { exp: 1, relay: true }, pairEnded: null })
@@ -59,22 +59,22 @@ describe('RemotePairPanel QR v2', () => {
     expect(panel.get('[data-remote-pair-status]').text()).toContain('Waiting for the phone')
     remote.status = status({ pairing: null, pairEnded: null })
     await flushPromises()
-    expect(panel.get('[data-remote-pair-status]').text()).toContain('Approve the phone in the dialog on this computer')
+    expect(panel.get('[data-remote-pair-status]').text()).toContain('Finishing the pairing')
     panel.unmount()
     w = null
     const again = await mountPanel(true)
     useRemoteStore().status = status({ pairing: null, pairEnded: 'tries' })
     await flushPromises()
-    expect(again.get('[data-remote-pair-status]').text()).toContain('Code cancelled after 5 wrong tries')
+    expect(again.get('[data-remote-pair-status]').text()).toContain('Code cancelled after too many wrong tries')
     expect(again.find('[data-remote-pair-retry]').exists()).toBe(true)
   })
 
-  it('refusing the phone in the native dialog ends the approve step with a retry', async () => {
+  it('a refused pairing ends the finishing step with a retry', async () => {
     const panel = await mountPanel(true)
     const remote = useRemoteStore()
     remote.status = status({ pairing: null, pairEnded: null })
     await flushPromises()
-    expect(panel.get('[data-remote-pair-status]').text()).toContain('Approve the phone')
+    expect(panel.get('[data-remote-pair-status]').text()).toContain('Finishing the pairing')
     remote.status = status({ pairing: null, pairEnded: 'denied' })
     await flushPromises()
     expect(panel.get('[data-remote-pair-status]').text()).toContain('You refused the phone')

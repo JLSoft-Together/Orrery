@@ -103,6 +103,10 @@ pub fn reply_of(id: &str, v: &Value) -> Value {
     }
 }
 
+pub fn is_summary(v: &Value) -> bool {
+    v["tabs"].is_array() && serde_json::to_vec(v).is_ok_and(|b| b.len() <= super::MAX_SUMMARY)
+}
+
 pub fn rid_of(nonce: &str, id: &str, confirmed: bool) -> String {
     let hex: String = id.bytes().map(|b| format!("{b:02x}")).collect();
     format!("{nonce}.{}{hex}", if confirmed { "c." } else { "" })
@@ -193,15 +197,33 @@ impl Phone {
     }
 
     async fn ws_get(&mut self, id: &str) -> bool {
-        if self.ctx.summary().is_some() {
-            self.x.ws_rev = None;
-            return self.sec.json(&json!({ "re": id, "ok": true })).await && self.send_ws_snapshot().await;
-        }
         self.call(id, SUMMARY_GET, json!({}), false).await
+    }
+
+    pub(super) async fn refresh_summary(&mut self) -> bool {
+        self.call("", SUMMARY_GET, json!({}), false).await
+    }
+
+    async fn summary_done(&mut self, id: &str, got: Option<Value>) -> bool {
+        if let Some(v) = got {
+            self.ctx.publish(v);
+        } else if id.is_empty() {
+            return true;
+        } else if self.ctx.summary().is_none() {
+            return self.sec.json(&error(Value::from(id), "offline")).await;
+        }
+        if id.is_empty() {
+            return self.send_ws_snapshot().await;
+        }
+        self.x.ws_rev = None;
+        self.sec.json(&json!({ "re": id, "ok": true })).await && self.send_ws_snapshot().await
     }
 
     async fn call(&mut self, id: &str, action: &str, cmd: Value, confirmed: bool) -> bool {
         if self.x.in_flight >= MAX_IN_FLIGHT {
+            if id.is_empty() {
+                return true;
+            }
             return self.sec.json(&error(Value::from(id), "busy")).await;
         }
         self.x.in_flight += 1;
@@ -232,18 +254,14 @@ impl Phone {
         self.x.in_flight = self.x.in_flight.saturating_sub(1);
         self.viewer_settle(&done.action, &done.cmd);
         let id = done.id.as_str();
+        if done.action == SUMMARY_GET {
+            let got = done.result.ok().filter(is_summary);
+            return self.summary_done(id, got).await;
+        }
         let v = match done.result {
             Ok(v) => v,
             Err(code) => return self.sec.json(&error(Value::from(id), code)).await,
         };
-        if done.action == SUMMARY_GET {
-            if !v.is_object() || serde_json::to_vec(&v).map_or(true, |b| b.len() > super::MAX_SUMMARY) {
-                return self.sec.json(&error(Value::from(id), "offline")).await;
-            }
-            self.ctx.publish(v);
-            self.x.ws_rev = None;
-            return self.sec.json(&json!({ "re": id, "ok": true })).await && self.send_ws_snapshot().await;
-        }
         let viewer = lookup(&done.action).is_some();
         if viewer {
             self.viewer_after(&done.action, &done.cmd, &v);

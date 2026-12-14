@@ -283,6 +283,7 @@ watch(
     await written
     if (!props.visible) return
     view.refit()
+    view.repaint()
   },
 )
 

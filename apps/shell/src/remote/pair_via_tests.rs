@@ -2,11 +2,9 @@ use std::net::Ipv4Addr;
 
 use serde_json::json;
 
-use super::ctx::PairAsk;
 use super::devices::Devices;
 use super::pair_meta::{adb_hash, PairMeta, Via};
 use super::test_util::{decode_qr, pair, rig, runtime, Phone};
-use crate::state::lock;
 
 #[test]
 fn web_pair_options_are_cleaned() {
@@ -32,7 +30,6 @@ fn web_pair_options_are_cleaned() {
 #[test]
 fn a_usb_pairing_puts_loopback_first_and_stores_the_serial_hash() {
     let r = rig("pair-usb", "", false);
-    r.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     r.remote.enable(true);
     let started = r.remote.call("ccm:remote-pair-start", &[json!({ "via": "usb", "extraLan": ["127.0.0.1"], "adbSerialHash": "0123456789ABCDEF" })]).unwrap();
     assert_eq!(started["via"], "usb");
@@ -41,7 +38,6 @@ fn a_usb_pairing_puts_loopback_first_and_stores_the_serial_hash() {
     assert_eq!(qr.lan[0].port, r.addr().port());
     let reply = runtime().block_on(pair(r.addr(), &qr, &Phone::new("p-usb"))).unwrap();
     assert_eq!(reply["t"], "pair.ok");
-    assert_eq!(lock(&r.host.pair_asks)[0].source, "usb");
     let dev = &r.remote.status()["devices"][0];
     assert_eq!((dev["pairedVia"].as_str(), dev["adbSerialHash"].as_str()), (Some("usb"), Some("0123456789abcdef")));
     let saved = Devices::load(&r.dir);
@@ -55,21 +51,4 @@ fn a_usb_pairing_puts_loopback_first_and_stores_the_serial_hash() {
     let qr_dev = saved.find("p-qr").unwrap();
     assert_eq!((qr_dev.paired_via.as_str(), qr_dev.adb_serial_hash.as_str()), ("qr", ""));
     r.remote.enable(false);
-}
-
-#[test]
-fn the_confirm_title_names_where_the_code_came_from() {
-    let vi = super::text::remote_text("vi");
-    let en = super::text::remote_text("en");
-    let mut ask = PairAsk { name: "A33".into(), platform: "android".into(), ip: Some("127.0.0.1".into()), country: None, via: "lan", source: "usb" };
-    assert_eq!(vi.pair_title(&ask), "Ghép qua cáp USB từ IP 127.0.0.1: điện thoại android «A33»?");
-    assert_eq!(en.pair_title(&ask), "Pair over USB cable from IP 127.0.0.1: android phone “A33”?");
-    ask.source = "lan";
-    ask.ip = Some("192.168.1.20".into());
-    assert_eq!(vi.pair_title(&ask), "Ghép qua trang cài từ IP 192.168.1.20: điện thoại android «A33»?");
-    assert_eq!(en.pair_title(&ask), "Pair via the install page from IP 192.168.1.20: android phone “A33”?");
-    ask.source = "qr";
-    ask.via = "relay";
-    assert_eq!(vi.pair_title(&ask), "Ghép qua mã QR (relay) từ IP 192.168.1.20: điện thoại android «A33»?");
-    assert_eq!(en.pair_title(&ask), "Pair via QR code (relay) from IP 192.168.1.20: android phone “A33”?");
 }

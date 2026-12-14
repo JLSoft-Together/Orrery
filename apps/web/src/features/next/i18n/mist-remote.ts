@@ -15,7 +15,7 @@ const en = {
     palette: {
       pair: 'Pair a phone',
       pairSub: 'Show the QR code in Settings, Remote control',
-      pairOff: 'Turn on remote control first',
+      pairOff: 'Turns on remote control and shows the QR code',
       devices: 'Paired phones',
       devicesSub: '{n} of {total} connected',
     },
@@ -39,7 +39,7 @@ const vi: typeof en = {
     palette: {
       pair: 'Ghép điện thoại',
       pairSub: 'Hiện mã QR trong Cài đặt, Điều khiển từ xa',
-      pairOff: 'Bật điều khiển từ xa trước',
+      pairOff: 'Bật điều khiển từ xa và hiện mã QR',
       devices: 'Thiết bị đã ghép',
       devicesSub: '{n}/{total} đang nối',
     },

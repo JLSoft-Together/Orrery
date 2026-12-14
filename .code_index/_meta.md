@@ -19,3 +19,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-09 WP-02.17e: disk + agent data typed (15 kênh desk), index `ui-api-disk.md`.
 - 2026-12-09 WP-02.17f: ext, deepseek, backup, release, build_clean, libs, power typed (33 kênh desk), index `ui-api-misc.md`.
 - 2026-12-10 WP-09.0 mac: `scripts/e2e-baseline.mjs` mốc E2E 4.1.0, 81 pass / 44 fail / 4 flaky, dòng trong `lookup-native.md`.
+- 2026-12-14 remote giảm guard: ghép không hộp duyệt, mã 10 phút, không strike IP LAN nhà; gateway tự lấy summary khi Board trống, web publish không đói debounce + thử lại, index `shell-remote.md`.
+- 2026-12-14 telegram nhận lệnh mặc định bật + lưu (Shape.receive), handler cài ở App.vue; APK điện thoại nguồn Release chung (`remote/install_release.rs`); terminal vẽ lại khi pane hiện lại (`useTermView.ts` repaint).

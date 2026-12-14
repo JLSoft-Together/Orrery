@@ -186,6 +186,7 @@ fn checklist_ops_force_the_op_and_take_only_a_worktree_path_a_short_id_and_a_boo
 fn a_check_run_asks_the_phone_first_then_hands_the_worktree_to_the_page_once() {
     let rig = rig("viewer-check", "", false);
     rig.remote.enable(true);
+    assert!(rig.remote.publish(&json!({ "rev": 1, "tabs": [], "closedCount": 0 })));
     *lock(&rig.host.viewer) = Some(Box::new(|_, c, a, _| {
         assert_eq!(c, "ccm:checklist");
         assert_eq!(a[0]["op"], "list");

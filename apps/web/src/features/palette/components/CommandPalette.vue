@@ -681,8 +681,8 @@ const localMatches = computed<Item[]>(() => {
 })
 
 function openPhone(pair: boolean): void {
-  if (pair && remote.enabled) remote.askPair()
-  openSetting('remote', pair ? (remote.enabled ? 'remoteAdd' : 'remote') : 'remoteDevices')
+  if (pair) remote.askPair()
+  openSetting('remote', pair ? 'remoteAdd' : 'remoteDevices')
 }
 
 function openSetting(page: SettingsPage, id: string): void {

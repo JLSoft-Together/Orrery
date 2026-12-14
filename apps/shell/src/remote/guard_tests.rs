@@ -260,7 +260,6 @@ fn twenty_bad_lan_handshakes_block_the_ip_alert_once_and_the_desktop_can_always_
 #[test]
 fn a_new_pairing_alerts_the_desktop_and_telegram_without_the_code() {
     let rig = rig("guard-paired", "", false);
-    rig.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     rig.remote.enable(true);
     let qr = decode_qr(&rig.remote.pair_start().unwrap());
     let reply = runtime().block_on(pair(rig.addr(), &qr, &Phone::new("p-new"))).unwrap();

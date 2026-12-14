@@ -13,6 +13,8 @@ import { installRemoteAwake } from './useRemoteAwake'
 import { usePaneInfo } from '../../workspace/composables/usePaneInfo'
 
 let installed = false
+export const REMOTE_PUBLISH_RETRY_MS = 1000
+export const REMOTE_PUBLISH_RETRIES = 5
 
 export function installRemoteSummary(): void {
   if (installed) return
@@ -63,11 +65,24 @@ export function installRemoteSummary(): void {
     return snap
   }
 
-  function publish(): void {
+  let retries = 0
+
+  function schedule(ms: number): void {
+    if (!timer) timer = setTimeout(() => void publish(), ms)
+  }
+
+  async function publish(): Promise<void> {
     timer = null
     if (remote.connected === 0) return
     if (!hashed.value || hashed.value === lastHash) return
-    void remotePublish(current())
+    if (await remotePublish(current())) {
+      retries = 0
+      return
+    }
+    lastHash = ''
+    if (retries >= REMOTE_PUBLISH_RETRIES) return
+    retries += 1
+    schedule(REMOTE_PUBLISH_RETRY_MS)
   }
 
   watch(hashed, (hash) => {
@@ -76,14 +91,16 @@ export function installRemoteSummary(): void {
       timer = null
       return
     }
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(publish, REMOTE_SUMMARY_DEBOUNCE_MS)
+    schedule(REMOTE_SUMMARY_DEBOUNCE_MS)
   })
 
   watch(
     () => remote.connected,
     (now, before) => {
-      if (now > 0 && !before) lastHash = ''
+      if (now <= (before ?? 0)) return
+      lastHash = ''
+      retries = 0
+      schedule(REMOTE_SUMMARY_DEBOUNCE_MS)
     },
   )
 

@@ -10,7 +10,7 @@ use tauri::{AppHandle, Listener, Manager};
 use super::text::extra_text;
 use crate::state::{lock, Shell};
 
-const ASK_TIMEOUT: Duration = Duration::from_secs(5);
+const ASK_TIMEOUT: Duration = Duration::from_secs(15);
 const LOG_LINES: usize = 200;
 const LOG_SESSIONS: usize = 20;
 const SHOT_KEEP: Duration = Duration::from_secs(600);

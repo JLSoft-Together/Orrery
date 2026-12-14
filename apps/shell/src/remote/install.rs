@@ -49,6 +49,7 @@ pub fn suggestion() -> Option<PathBuf> {
 pub enum Source {
     Custom,
     Bundled,
+    Release,
     Dev,
 }
 
@@ -57,6 +58,7 @@ impl Source {
         match self {
             Self::Custom => "custom",
             Self::Bundled => "bundled",
+            Self::Release => "release",
             Self::Dev => "dev",
         }
     }
@@ -70,6 +72,15 @@ pub struct ApkSource {
 }
 
 pub fn pick_source(custom: &str, bundled: Option<(PathBuf, String)>, dev: Option<PathBuf>) -> Option<ApkSource> {
+    pick_with(custom, bundled, None, dev)
+}
+
+pub fn pick_with(custom: &str, bundled: Option<(PathBuf, String)>, release: Option<(PathBuf, String)>, dev: Option<PathBuf>) -> Option<ApkSource> {
+    let release = release.filter(|(p, _)| is_apk(p)).map(|(path, version)| ApkSource { path, source: Source::Release, version });
+    pick_core(custom, bundled, dev).filter(|f| f.source != Source::Dev || release.is_none()).or(release)
+}
+
+fn pick_core(custom: &str, bundled: Option<(PathBuf, String)>, dev: Option<PathBuf>) -> Option<ApkSource> {
     let custom_path = Some(PathBuf::from(custom)).filter(|p| !custom.is_empty() && is_apk(p));
     if let Some(path) = custom_path {
         return Some(ApkSource { path, source: Source::Custom, version: String::new() });

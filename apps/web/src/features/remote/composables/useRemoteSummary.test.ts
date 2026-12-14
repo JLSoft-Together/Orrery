@@ -86,6 +86,36 @@ describe('workspace summary for phones', () => {
     expect(publish).not.toHaveBeenCalled()
   })
 
+  it('still publishes while the workspace keeps changing faster than the debounce', async () => {
+    remote.status = status([device('connected')])
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(REMOTE_SUMMARY_DEBOUNCE_MS + 10)
+    publish.mockClear()
+    for (let i = 0; i < 10; i++) {
+      ws.open('shell', `C:\\work\\P${i}`)
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(REMOTE_SUMMARY_DEBOUNCE_MS / 2)
+    }
+    expect(publish.mock.calls.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('retries a publish the gateway dropped and publishes again when another phone connects', async () => {
+    const { REMOTE_PUBLISH_RETRY_MS } = await import('./useRemoteSummary')
+    publish.mockResolvedValueOnce(false)
+    remote.status = status([device('connected')])
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(REMOTE_SUMMARY_DEBOUNCE_MS + 10)
+    expect(publish).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(REMOTE_PUBLISH_RETRY_MS + 10)
+    expect(publish).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(REMOTE_PUBLISH_RETRY_MS * 3)
+    expect(publish).toHaveBeenCalledTimes(2)
+    remote.status = status([device('connected'), { ...device('connected'), deviceId: 'd2' }])
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(REMOTE_SUMMARY_DEBOUNCE_MS + 10)
+    expect(publish).toHaveBeenCalledTimes(3)
+  })
+
   it('answers the gateway with the current summary even with no phone connected, bumping the revision only on a change', async () => {
     const a = ask() as { rev: number; tabs: unknown[] }
     const same = ask() as { rev: number }

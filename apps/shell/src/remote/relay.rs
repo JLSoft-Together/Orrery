@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use core_remote_proto::relay::{decode, decode_notice, encode_close, encode_data, encode_good, encode_pair_close, encode_pair_open, encode_strike, Control as RelayControl, ControlKind, Envelope, Notice};
+use core_remote_proto::relay::{decode, decode_notice, encode_close, encode_data, encode_good, encode_pair_close, encode_pair_open, encode_strike, MAX_PAIR_TTL, Control as RelayControl, ControlKind, Envelope, Notice};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use tokio::net::TcpStream;
@@ -286,7 +286,7 @@ fn route(ctx: &Arc<Ctx>, conns: &mut Conns, out: &mpsc::Sender<(u16, u64, Out)>,
 }
 
 fn arm_bytes(armed: Armed) -> Vec<u8> {
-    let left = armed.and_then(|(hash, exp)| exp.checked_sub(now_secs()).filter(|t| *t > 0).map(|t| (hash, t)));
+    let left = armed.and_then(|(hash, exp)| exp.checked_sub(now_secs()).filter(|t| *t > 0).map(|t| (hash, t.min(MAX_PAIR_TTL))));
     let bytes = match left {
         Some((hash, ttl)) => encode_pair_open(&hash, ttl),
         None => encode_pair_close(),
@@ -335,6 +335,10 @@ async fn connection(ctx: &Arc<Ctx>, ws: Ws, stop: &mut watch::Receiver<bool>) ->
             }
             _ = ping.tick() => {
                 if sink.send(Message::Text("ping".into())).await.is_err() {
+                    return None;
+                }
+                let held = *armed.borrow();
+                if held.is_some() && sink.send(Message::Binary(arm_bytes(held).into())).await.is_err() {
                     return None;
                 }
             }

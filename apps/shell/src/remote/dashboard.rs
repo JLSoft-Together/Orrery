@@ -267,6 +267,9 @@ impl Phone {
     }
 
     async fn workspace(&mut self) -> bool {
+        if self.ctx.summary().is_none() {
+            return self.refresh_summary().await;
+        }
         self.send_ws_snapshot().await
     }
 

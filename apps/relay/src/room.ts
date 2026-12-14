@@ -14,7 +14,8 @@ import { verifyToken } from "./token";
 const MAX_PHONES = 64;
 const MAX_REVOKE_BATCH = 64;
 const MAX_BODY = 8192;
-export const MAX_PER_IP = 4;
+export const MAX_PER_IP = 12;
+export const MAX_PAIRING = 4;
 export const FIRST_FRAME_MS = 5000;
 const DESKTOP_CLOSE: ReadonlyMap<number, string> = new Map([
   [CLOSE_BAD_FRAME, "bad frame"],
@@ -247,20 +248,33 @@ export class Room extends DurableObject<Env> {
     if (this.guard.autoBlocked(ipk, nowSec()) && !this.guard.vouched(ipk, verdict.deviceId, Date.now())) return this.rejectSocket(CLOSE_RATE, "blocked");
     const desktop = this.desktop();
     if (!desktop) return this.rejectSocket(CLOSE_GATEWAY_OFF, "gateway off");
-    const full = this.full(ipk, info.ip);
+    const full = this.full(ipk, info.ip, verdict.deviceId);
     if (full !== null) return full;
     const conn = this.allocConn();
     if (conn === 0) return this.rejectSocket(CLOSE_RATE, "too many");
     return this.acceptPhone(desktop, conn, verdict.deviceId, info, ipk);
   }
 
-  private full(ipk: string | null, ip: string | undefined): Response | null {
+  private full(ipk: string | null, ip: string | undefined, device = ""): Response | null {
     if (this.ctx.getWebSockets("p").length >= MAX_PHONES) return this.rejectSocket(CLOSE_RATE, "too many");
     if (ipk === null || this.guard.trusted(ip)) return null;
-    const open = this.ctx.getWebSockets(`ip:${ipk}`).filter((ws) => this.attachment(ws)?.closing === false).length;
-    if (open < MAX_PER_IP) return null;
-    this.strike(ipk, ip, "rate");
+    const open = this.ctx.getWebSockets(`ip:${ipk}`).filter((ws) => this.attachment(ws)?.closing === false);
+    if (open.length < MAX_PER_IP) return null;
+    const own = device === "" ? [] : open.filter((ws) => this.attachment(ws)?.device === device);
+    const oldest = own.sort((a, b) => (this.attachment(a)?.at ?? 0) - (this.attachment(b)?.at ?? 0))[0];
+    const att = oldest ? this.attachment(oldest) : null;
+    if (oldest && att) {
+      this.dropPhone(oldest, att, CLOSE_REPLACED, "replaced");
+      return null;
+    }
     return this.rejectSocket(CLOSE_RATE, "too many");
+  }
+
+  private pairingOpen(): number {
+    return this.ctx.getWebSockets("p").filter((ws) => {
+      const att = this.attachment(ws);
+      return att !== null && !att.closing && att.pairing === true;
+    }).length;
   }
 
   private acceptPhone(desktop: WebSocket, conn: number, device: string, info: OpenInfo, ipk: string | null): Response {
@@ -280,18 +294,18 @@ export class Room extends DurableObject<Env> {
     const stored = this.getMeta("pair_h");
     const exp = Number(this.getMeta("pair_exp") ?? "0");
     const valid = hashed !== null && stored !== null && sameText(hashed, stored);
-    if (!valid || nowSec() >= exp) {
+    if (!valid) {
       this.strike(ipk, info.ip, "ticket");
-      return this.rejectSocket(CLOSE_DEVICE, valid ? "expired" : "bad ticket");
+      return this.rejectSocket(CLOSE_DEVICE, "bad ticket");
     }
+    if (nowSec() >= exp) return this.rejectSocket(CLOSE_DEVICE, "expired");
     const desktop = this.desktop();
     if (!desktop) return this.rejectSocket(CLOSE_GATEWAY_OFF, "gateway off");
+    if (this.pairingOpen() >= MAX_PAIRING) return this.rejectSocket(CLOSE_RATE, "too many");
     const full = this.full(ipk, info.ip);
     if (full !== null) return full;
     const conn = this.allocConn();
     if (conn === 0) return this.rejectSocket(CLOSE_RATE, "too many");
-    this.dropMeta("pair_h");
-    this.dropMeta("pair_exp");
     return this.acceptPhone(desktop, conn, "", { ...info, pairing: true }, ipk);
   }
 

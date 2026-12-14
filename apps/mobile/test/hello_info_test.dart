@@ -25,15 +25,27 @@ void main() {
   });
 
   test('desktop caps parse the welcome list and tolerate a missing field', () {
-    expect(desktopCaps({'caps': ['devinfo', 'clip', 5, '']}), {
-      'devinfo',
-      'clip',
-    });
+    expect(
+      desktopCaps({
+        'caps': ['devinfo', 'clip', 5, ''],
+      }),
+      {'devinfo', 'clip'},
+    );
     expect(desktopCaps(null), isEmpty);
     expect(desktopCaps({'name': 'Studio'}), isEmpty);
     expect(desktopCaps({'caps': 'devinfo'}), isEmpty);
-    expect(hasDesktopCap({'caps': ['devinfo']}, 'devinfo'), isTrue);
-    expect(hasDesktopCap({'caps': ['devinfo']}, 'clip'), isFalse);
+    expect(
+      hasDesktopCap({
+        'caps': ['devinfo'],
+      }, 'devinfo'),
+      isTrue,
+    );
+    expect(
+      hasDesktopCap({
+        'caps': ['devinfo'],
+      }, 'clip'),
+      isFalse,
+    );
   });
 
   test('machine view exposes hasCap from the stored welcome', () {

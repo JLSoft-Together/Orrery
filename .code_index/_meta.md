@@ -21,3 +21,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-10 WP-09.0 mac: `scripts/e2e-baseline.mjs` mốc E2E 4.1.0, 81 pass / 44 fail / 4 flaky, dòng trong `lookup-native.md`.
 - 2026-12-14 remote giảm guard: ghép không hộp duyệt, mã 10 phút, không strike IP LAN nhà; gateway tự lấy summary khi Board trống, web publish không đói debounce + thử lại, index `shell-remote.md`.
 - 2026-12-14 telegram nhận lệnh mặc định bật + lưu (Shape.receive), handler cài ở App.vue; APK điện thoại nguồn Release chung (`remote/install_release.rs`); terminal vẽ lại khi pane hiện lại (`useTermView.ts` repaint).
+- 2026-12-14 PWA + relay giảm guard: vé ghép relay dùng lại tới pair.close, MAX_PER_IP 12 + thay socket cũ cùng thiết bị, PWA ghép LAN song song + thử lại 3 lần, `ws.get` khi chưa có workspace (`wsWatch.ts`), index `pwa.md`, `relay.md`.
+- 2026-12-14 mobile v119: mở thẳng Hộp thư (máy cuối + pill đổi máy), trả lời ngay trên dòng Chờ bạn (≤3 nút + Hoàn tác 3 s, `ws.menu`), header Hộp thư 2 nút, dòng sạch, header chat gọn, spike chỉ debug; index `apps/mobile/.code_index/mobile-inbox.md`.

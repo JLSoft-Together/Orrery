@@ -228,8 +228,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               machineId: id,
               pane: pane,
               project: project,
-              termMode: _termMode,
-              onToggleTerm: canChat ? _toggle : null,
               contextPct: pane.isAgent ? pct : null,
               onMore: () => showChatSessionSheet(
                 context,

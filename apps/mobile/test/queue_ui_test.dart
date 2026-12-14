@@ -36,9 +36,8 @@ Map<String, dynamic> asked(
   return p;
 }
 
-Map<String, dynamic> wsOf(List<Map<String, dynamic>> panes) => workspace([
-  tab('t1', panes, project: 'C:\\work\\api'),
-]);
+Map<String, dynamic> wsOf(List<Map<String, dynamic>> panes) =>
+    workspace([tab('t1', panes, project: 'C:\\work\\api')]);
 
 Harness harness(
   List<Map<String, dynamic>> panes, {
@@ -50,7 +49,9 @@ Harness harness(
   fake.responder ??= (type, fields) {
     if (type == 'ws.snooze') {
       final m = fields?['minutes'];
-      return m == null ? {'ok': true, 'minutes': null} : {'ok': true, 'minutes': m};
+      return m == null
+          ? {'ok': true, 'minutes': null}
+          : {'ok': true, 'minutes': m};
     }
     return {};
   };
@@ -158,40 +159,41 @@ void main() {
     expect(find.byKey(const ValueKey('queue-open-pane')), findsOneWidget);
   });
 
-  testWidgets('a changed menu while open shows stale, reload shows the new one', (
-    tester,
-  ) async {
-    final h = harness([asked('a', menu: menuOf('s1'))]);
-    await pumpPage(h, tester);
-    h.viewNotifier.emit(
-      view(
-        ws: wsOf([asked('a', menu: menuOf('s2', question: 'Other?'))]),
-        hello: {
-          'caps': ['queue'],
-        },
-      ),
-    );
-    await tester.pump();
-    expect(find.byKey(const ValueKey('queue-stale')), findsOneWidget);
-    expect(find.byKey(const ValueKey('queue-menu-1')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('queue-reload')));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Other?'), findsOneWidget);
-    expect(find.byKey(const ValueKey('queue-menu-1')), findsOneWidget);
-  });
+  testWidgets(
+    'a changed menu while open shows stale, reload shows the new one',
+    (tester) async {
+      final h = harness([asked('a', menu: menuOf('s1'))]);
+      await pumpPage(h, tester);
+      h.viewNotifier.emit(
+        view(
+          ws: wsOf([asked('a', menu: menuOf('s2', question: 'Other?'))]),
+          hello: {
+            'caps': ['queue'],
+          },
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('queue-stale')), findsOneWidget);
+      expect(find.byKey(const ValueKey('queue-menu-1')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('queue-reload')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Other?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('queue-menu-1')), findsOneWidget);
+    },
+  );
 
   testWidgets('a pane answered on the desktop shows gone and leaves in 1.5 s', (
     tester,
   ) async {
-    final h = harness([asked('a', menu: menuOf('s1')), asked('b', menu: menuOf('s2'))]);
+    final h = harness([
+      asked('a', menu: menuOf('s1')),
+      asked('b', menu: menuOf('s2')),
+    ]);
     await pumpPage(h, tester);
     h.viewNotifier.emit(
       view(
-        ws: wsOf([
-          asked('a', rail: 'working'),
-          asked('b', menu: menuOf('s2')),
-        ]),
+        ws: wsOf([asked('a', rail: 'working'), asked('b', menu: menuOf('s2'))]),
         hello: {
           'caps': ['queue'],
         },
@@ -211,7 +213,10 @@ void main() {
   testWidgets('skip moves on, the end offers to review skipped cards', (
     tester,
   ) async {
-    final h = harness([asked('a', menu: menuOf('s1')), asked('b', menu: menuOf('s2'))]);
+    final h = harness([
+      asked('a', menu: menuOf('s1')),
+      asked('b', menu: menuOf('s2')),
+    ]);
     await pumpPage(h, tester);
     await tester.tap(find.byKey(const ValueKey('queue-skip')));
     await tester.pump();
@@ -232,14 +237,23 @@ void main() {
   testWidgets('swipe left skips and swipe right snoozes 15 minutes', (
     tester,
   ) async {
-    final h = harness([asked('a', menu: menuOf('s1')), asked('b', menu: menuOf('s2'))]);
+    final h = harness([
+      asked('a', menu: menuOf('s1')),
+      asked('b', menu: menuOf('s2')),
+    ]);
     await pumpPage(h, tester);
-    await tester.drag(find.byKey(const ValueKey('queue-card')), const Offset(-400, 0));
+    await tester.drag(
+      find.byKey(const ValueKey('queue-card')),
+      const Offset(-400, 0),
+    );
     await tester.pump();
     await tester.pump();
     expect(find.text('pane b'), findsOneWidget);
     expect(h.api.commands, isEmpty);
-    await tester.drag(find.byKey(const ValueKey('queue-card')), const Offset(400, 0));
+    await tester.drag(
+      find.byKey(const ValueKey('queue-card')),
+      const Offset(400, 0),
+    );
     await tester.pump();
     await tester.pump();
     final call = sent(h, 'ws.snooze').single;
@@ -249,7 +263,10 @@ void main() {
   testWidgets('snooze sends ws.snooze, shows undo 5 s, then moves on', (
     tester,
   ) async {
-    final h = harness([asked('a', menu: menuOf('s1')), asked('b', menu: menuOf('s2'))]);
+    final h = harness([
+      asked('a', menu: menuOf('s1')),
+      asked('b', menu: menuOf('s2')),
+    ]);
     await pumpPage(h, tester);
     await tester.tap(find.byKey(const ValueKey('queue-snooze')));
     await tester.pump();
@@ -351,7 +368,10 @@ void main() {
   ) async {
     final h = harness([asked('a', question: 'Run?')], danger: ['rm -rf']);
     await pumpPage(h, tester);
-    await tester.enterText(find.byKey(const ValueKey('queue-reply')), 'rm -rf /');
+    await tester.enterText(
+      find.byKey(const ValueKey('queue-reply')),
+      'rm -rf /',
+    );
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('queue-send')));
     await tester.pump();
@@ -444,7 +464,10 @@ void main() {
   ) async {
     final h = harness([asked('a', question: 'Run?')], danger: ['rm -rf']);
     await pumpPage(h, tester);
-    await tester.enterText(find.byKey(const ValueKey('queue-reply')), 'rm -rf /');
+    await tester.enterText(
+      find.byKey(const ValueKey('queue-reply')),
+      'rm -rf /',
+    );
     await tester.pump();
     final send = find.byKey(const ValueKey('queue-send'));
     await tester.tap(send);
@@ -543,7 +566,10 @@ void main() {
     await tester.pump();
     expect(find.text('Which file?'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byKey(const ValueKey('queue-reply'))).controller!.text,
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('queue-reply')))
+          .controller!
+          .text,
       'draft',
     );
   });
@@ -567,20 +593,21 @@ void main() {
     expect(find.byKey(const ValueKey('queue-menu-1')), findsOneWidget);
   });
 
-  testWidgets('a menu with only checkbox and other items has no choice buttons', (
-    tester,
-  ) async {
-    final menu = menuOf('s1');
-    menu['items'] = [
-      {'index': 1, 'label': 'A', 'checked': false},
-      {'index': 2, 'label': 'Other', 'other': true},
-    ];
-    final h = harness([asked('a', menu: menu)]);
-    await pumpPage(h, tester);
-    expect(find.byKey(const ValueKey('queue-menu-1')), findsNothing);
-    expect(find.text('Choose in the pane'), findsOneWidget);
-    expect(find.byKey(const ValueKey('queue-reply')), findsNothing);
-  });
+  testWidgets(
+    'a menu with only checkbox and other items has no choice buttons',
+    (tester) async {
+      final menu = menuOf('s1');
+      menu['items'] = [
+        {'index': 1, 'label': 'A', 'checked': false},
+        {'index': 2, 'label': 'Other', 'other': true},
+      ];
+      final h = harness([asked('a', menu: menu)]);
+      await pumpPage(h, tester);
+      expect(find.byKey(const ValueKey('queue-menu-1')), findsNothing);
+      expect(find.text('Choose in the pane'), findsOneWidget);
+      expect(find.byKey(const ValueKey('queue-reply')), findsNothing);
+    },
+  );
 
   testWidgets('an empty queue says all done and goes back', (tester) async {
     final h = harness([asked('a', rail: 'idle')]);
@@ -592,7 +619,12 @@ void main() {
   testWidgets('buttons are at least 48 dp tall', (tester) async {
     final h = harness([asked('a', menu: menuOf('s1'))]);
     await pumpPage(h, tester);
-    for (final key in ['queue-menu-1', 'queue-skip', 'queue-open-pane', 'queue-snooze']) {
+    for (final key in [
+      'queue-menu-1',
+      'queue-skip',
+      'queue-open-pane',
+      'queue-snooze',
+    ]) {
       expect(
         tester.getSize(find.byKey(ValueKey(key))).height,
         greaterThanOrEqualTo(48),
@@ -644,10 +676,14 @@ void main() {
     await tester.pump();
     final button = find.byKey(const ValueKey('queue-menu-1'));
     expect(button, findsOneWidget);
-    expect(tester.widget<AnimatedOpacity>(find.descendant(
-      of: button,
-      matching: find.byType(AnimatedOpacity),
-    )).opacity, 0.45);
+    expect(
+      tester
+          .widget<AnimatedOpacity>(
+            find.descendant(of: button, matching: find.byType(AnimatedOpacity)),
+          )
+          .opacity,
+      0.45,
+    );
     await tester.tap(button, warnIfMissed: false);
     await tester.pump();
     expect(find.byKey(const ValueKey('queue-pending')), findsNothing);
@@ -702,7 +738,11 @@ void main() {
       h,
       tester,
       home: const Scaffold(
-        body: QueueNudge(machineId: 'm1', paneKey: 'a', child: SizedBox.expand()),
+        body: QueueNudge(
+          machineId: 'm1',
+          paneKey: 'a',
+          child: SizedBox.expand(),
+        ),
       ),
     );
     expect(find.text('2 more waiting'), findsOneWidget);
@@ -720,7 +760,11 @@ void main() {
       h,
       tester,
       home: const Scaffold(
-        body: QueueNudge(machineId: 'm1', paneKey: 'a', child: SizedBox.expand()),
+        body: QueueNudge(
+          machineId: 'm1',
+          paneKey: 'a',
+          child: SizedBox.expand(),
+        ),
       ),
     );
     expect(find.byKey(const ValueKey('queue-nudge')), findsNothing);

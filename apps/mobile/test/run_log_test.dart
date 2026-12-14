@@ -363,9 +363,7 @@ void main() {
   test('a restarted run with lower numbering replaces the buffer', () {
     RunLogChunk chunk(List<int> ns, int last) => RunLogChunk(
       known: true,
-      lines: [
-        for (final n in ns) RunLogLine(n: n, stream: 'app', text: 'l$n'),
-      ],
+      lines: [for (final n in ns) RunLogLine(n: n, stream: 'app', text: 'l$n')],
       last: last,
       gap: false,
       more: false,

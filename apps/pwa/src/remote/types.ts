@@ -73,6 +73,8 @@ export interface ConnectionConfig {
   lanBudgetMs: number
   relayConnectTimeoutMs: number
   handshakeTimeoutMs: number
+  pairTimeoutMs: number
+  pairRetryMs: number
   backgroundGraceMs: number
   keepaliveMs: number
   deadAfterMs: number
@@ -88,6 +90,8 @@ export const DEFAULT_CONFIG: ConnectionConfig = {
   lanBudgetMs: 3000,
   relayConnectTimeoutMs: 8000,
   handshakeTimeoutMs: 5000,
+  pairTimeoutMs: 15_000,
+  pairRetryMs: 1500,
   backgroundGraceMs: 30_000,
   keepaliveMs: 30_000,
   deadAfterMs: 75_000,

@@ -238,7 +238,9 @@ void main() {
 
         await c.save(const PromptDraft(id: 'a', title: 'A2', body: 'x'));
         expect(
-          api.commands.any((e) => e.$1 == 'prompts.save' && e.$2!['promptId'] == 'a'),
+          api.commands.any(
+            (e) => e.$1 == 'prompts.save' && e.$2!['promptId'] == 'a',
+          ),
           true,
         );
         await c.remove('b');
@@ -293,7 +295,9 @@ void main() {
 
   group('controller writes that the desktop did not finish', () {
     for (final reply in <JsonMap>[
-      {'confirm': {'id': 'c1'}},
+      {
+        'confirm': {'id': 'c1'},
+      },
       {'cancelled': true},
     ]) {
       test('save and remove fail on $reply', () async {

@@ -2202,4 +2202,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get queueMaybeSent => 'Có thể đã gửi. Chỉ gửi lại nếu chưa tới.';
+
+  @override
+  String get chatManageMachines => 'Quản lý máy';
+
+  @override
+  String get chatReplyOpen => 'Trả lời';
 }

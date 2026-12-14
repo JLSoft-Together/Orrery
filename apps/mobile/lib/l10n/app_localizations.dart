@@ -4033,6 +4033,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It may have been sent. Send again only if it did not arrive.'**
   String get queueMaybeSent;
+
+  /// No description provided for @chatManageMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage computers'**
+  String get chatManageMachines;
+
+  /// No description provided for @chatReplyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatReplyOpen;
 }
 
 class _AppLocalizationsDelegate

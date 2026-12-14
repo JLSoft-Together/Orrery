@@ -18,7 +18,8 @@
 | `apps/shell/src/remote/chat.rs`, `chat_src.rs` | chat điện thoại: đọc transcript Claude / Codex |
 | `apps/shell/src/remote/pty_bridge.rs`, `phone_pty.rs`, `fit.rs` | terminal bytes + resize claim |
 | `apps/shell/src/remote/workspace.rs`, `patch.rs`, `dashboard.rs` | state workspace / dashboard gửi điện thoại |
-| `apps/shell/src/remote/install.rs`, `install_ops.rs` | cài app điện thoại (APK) |
+| `apps/shell/src/remote/install.rs`, `install_ops.rs` | cài app điện thoại (APK); `pick_with`: Custom > Bundled > Release > Dev |
+| `apps/shell/src/remote/install_release.rs` | APK ký sẵn từ GitHub Release `remote-apk-v<ver>`, cache `<remote dir>/apk/`, tải nền (`ensure`, `busy`), fallback tag mới nhất (`latest_tag`) |
 | `apps/shell/src/remote/scope.rs`, `limits.rs`, `confirm.rs` | quyền theo nguồn, giới hạn, xác nhận |
 
 ## Bất biến
@@ -27,6 +28,8 @@
 - Hành động nguy hiểm xác nhận trên điện thoại (`remote/confirm.rs`); prompt từ điện thoại submit ngay (ngoại lệ docs §11au).
 - Push mang nội dung đã mask secret, bỏ ký tự điều khiển / bidi, cắt 120 ký tự; cảnh báo bảo mật không bao giờ mang IP hay tên.
 - Phone chỉ nhận FCM có nội dung khi đã chứng minh giải mã được trong 48 giờ gần nhất.
+- Ghép không hộp duyệt (14/12/2026, giảm guard): quét QR hợp lệ là ghép, `PAIR_TTL` 600 s, relay `ttl` max 300 nên `relay.rs` gửi lại `pair.open` mỗi ping; lỗi ghép (`guard_hooks.rs` `PAIR_WHYS`) và IP LAN nhà (`is_home_lan`) không bị strike / chặn tự động.
+- Danh sách pane: Board trống lúc hello → `phone_ws.rs` `refresh_summary` hỏi page `remote.summary.get`; `ws.get` luôn hỏi page, lỗi thì dùng cache; chỉ publish giá trị có `tabs` (`is_summary`).
 
 ## Liên kết
 

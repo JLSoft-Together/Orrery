@@ -106,7 +106,9 @@ pub async fn accept_with(ctx: Arc<Ctx>, listener: std::net::TcpListener, mut sto
         tokio::select! {
             got = listener.accept() => {
                 let Ok((stream, peer)) = got else { continue };
-                if !ctx.guard.admits(peer.ip(), super::config::now_secs()) {
+                let now = super::config::now_secs();
+                let home = super::guard_hooks::is_home_lan(peer.ip());
+                if (home && ctx.guard.manual_blocked(peer.ip(), now)) || (!home && !ctx.guard.admits(peer.ip(), now)) {
                     drop(stream);
                     continue;
                 }

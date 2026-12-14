@@ -156,6 +156,29 @@ fn setup(w: &World, receiving: bool) {
 }
 
 #[test]
+fn receiving_is_on_by_default_and_the_choice_is_kept() {
+    let w = world();
+    setup(&w, false);
+    assert!(w.tg.lock().data.receive);
+    let on = super::sanitize::sanitize_patch(&json!({"receiving": true})).unwrap();
+    w.tg.set(&on);
+    assert!(w.tg.lock().receiving);
+    let off = super::sanitize::sanitize_patch(&json!({"receiving": false})).unwrap();
+    w.tg.set(&off);
+    let st = w.tg.lock();
+    assert!(!st.receiving && !st.data.receive);
+    assert_eq!(st.data.to_value()["receiving"], false);
+    let dir = std::env::temp_dir().join(format!("tg-receive-{}", crate::util::uuid()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("telegram.json");
+    std::fs::write(&file, json!({"receiving": false}).to_string()).unwrap();
+    assert!(!super::shape::read(Some(&file)).receive);
+    std::fs::write(&file, json!({}).to_string()).unwrap();
+    assert!(super::shape::read(Some(&file)).receive);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn settings_validate_token_and_keychain() {
     let w = world();
     let bad = super::sanitize::sanitize_patch(&json!({"token": "nope"})).unwrap();

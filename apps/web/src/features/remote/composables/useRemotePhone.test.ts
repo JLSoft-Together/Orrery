@@ -25,6 +25,8 @@ describe('phone commands (ws.* with source phone)', () => {
     const store = await import('../../workspace/stores/workspace')
     const uiStore = await import('../../../core/stores/ui')
     const remoteStore = await import('../stores/remote')
+    localStorage.clear()
+    sessionStorage.clear()
     phone.installRemotePhone()
     const call = (action: string, cmd: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
       orrery.runOrrery(action, { device: 'Pixel', cmd: { t: action, ...cmd }, ...extra }, { source: 'phone' }) as Promise<Record<string, unknown>>

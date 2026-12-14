@@ -204,6 +204,7 @@ pub fn outgoing(method: &str) -> bool {
 impl Tg {
     pub fn new(deps: Deps) -> Arc<Tg> {
         let data = super::shape::read(deps.file.as_deref());
+        let receiving = data.receive && data.token.is_some() && data.owner.is_some();
         let now = (deps.clock)();
         let st = St {
             data,
@@ -214,7 +215,7 @@ impl Tg {
             reported_at: HashMap::new(),
             last_error: None,
             bot_id: None,
-            receiving: false,
+            receiving,
             poll_run: 0,
             poll_conflict: false,
             commands_busy: false,

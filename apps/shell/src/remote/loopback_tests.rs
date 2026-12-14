@@ -9,6 +9,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio_tungstenite::tungstenite::Message;
 
 use super::super::config::{new_machine_id, now_secs, Config};
+use super::super::devices::Devices;
 use super::super::link::CLOSE_DEVICE;
 use super::super::pair::{PairMeta, PAIR_TTL};
 use super::super::test_util::{close_code, connect, decode_qr, pair, runtime, session, temp_dir, MemSecrets, Phone, Rig, TestHost};
@@ -62,7 +63,6 @@ fn log_whys(r: &Rig) -> Vec<Value> {
 #[test]
 fn the_loopback_listener_lives_only_while_a_usb_code_is_valid() {
     let (r, port) = usb_rig("loop-life");
-    r.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     r.remote.enable(true);
     assert!(r.remote.bound().is_empty());
     assert!(!up(port));
@@ -77,7 +77,7 @@ fn the_loopback_listener_lives_only_while_a_usb_code_is_valid() {
     assert_eq!((qr.lan[0].host.as_str(), qr.lan[0].port), ("127.0.0.1", port));
     let reply = runtime().block_on(pair(at(port), &qr, &Phone::new("p-usb"))).unwrap();
     assert_eq!(reply["t"], "pair.ok");
-    assert_eq!(lock(&r.host.pair_asks)[0].source, "usb");
+    assert_eq!(Devices::load(&r.dir).find("p-usb").map(|d| d.paired_via.clone()).as_deref(), Some("usb"));
     assert!(becomes(port, false), "pairing done closes the loopback listener");
 
     r.remote.call("ccm:remote-pair-start", &[usb()]).unwrap();
@@ -117,7 +117,6 @@ fn an_expired_usb_code_closes_the_listener_within_two_seconds() {
 #[test]
 fn a_loopback_link_only_pairs_with_the_usb_code() {
     let (r, port) = usb_rig("loop-only");
-    r.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     r.remote.enable(true);
     let started = r.remote.call("ccm:remote-pair-start", &[usb()]).unwrap();
     assert!(becomes(port, true));
@@ -146,7 +145,7 @@ fn a_loopback_link_only_pairs_with_the_usb_code() {
     });
     assert_eq!(code, Some(CLOSE_DEVICE));
     assert!(log_whys(&r).contains(&json!("loopback")), "{:?}", log_whys(&r));
-    assert!(lock(&r.host.pair_asks).is_empty());
+    assert!(Devices::load(&r.dir).list().is_empty());
     assert!(becomes(port, false));
     r.remote.enable(false);
 }

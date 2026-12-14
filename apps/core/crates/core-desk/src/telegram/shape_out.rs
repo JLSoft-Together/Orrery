@@ -56,6 +56,7 @@ impl Shape {
         m.insert("topicIcons".into(), json!(self.topic_icons));
         m.insert("pins".into(), Value::Object(self.pins.iter().map(|(k, (c, id))| (k.clone(), json!({"chatId": c, "messageId": id}))).collect()));
         m.insert("bigFiles".into(), json!(self.big_files));
+        m.insert("receiving".into(), json!(self.receive));
         m.insert("sessionRoutes".into(), Value::Array(self.session_routes.iter().map(|r| Value::Object(session_value(r))).collect()));
         let health: Map<String, Value> = self
             .topic_health

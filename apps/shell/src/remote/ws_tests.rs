@@ -288,6 +288,41 @@ fn workspace_commands_are_rate_limited_per_device() {
 }
 
 #[test]
+fn a_phone_on_an_empty_board_gets_the_page_summary_and_ws_get_always_asks_the_page() {
+    let rig = rig("ws-pull", "", false);
+    rig.remote.enable(true);
+    let phone = Phone::new("p");
+    paired(&rig, &phone);
+    let rev = Arc::new(AtomicUsize::new(3));
+    let r = rev.clone();
+    answer(&rig, move |action, _| {
+        (action == SUMMARY_GET).then(|| match r.load(Ordering::SeqCst) {
+            0 => json!({ "ok": false, "error": "unavailable" }),
+            n => summary(n as u64, vec![pane("p1", "s1", "running")]),
+        })
+    });
+    let desktop = rig.desktop_key();
+    runtime().block_on(async {
+        let (mut ws, mut t) = session(rig.addr(), &desktop, &phone).await.unwrap();
+        assert_eq!(hello(&mut ws, &mut t).await["ok"], true);
+        let snap = until_json(&mut ws, &mut t, |v| v["t"] == "ws.snapshot").await;
+        assert_eq!((snap["rev"].as_u64(), snap["tabs"][0]["panes"][0]["key"].as_str()), (Some(3), Some("p1")));
+        rev.store(4, Ordering::SeqCst);
+        send_json(&mut ws, &mut t, json!({ "id": "g1", "t": "ws.get" })).await;
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["re"] == "g1").await["ok"], true);
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["t"] == "ws.snapshot").await["rev"], 4);
+        rev.store(0, Ordering::SeqCst);
+        send_json(&mut ws, &mut t, json!({ "id": "g2", "t": "ws.get" })).await;
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["re"] == "g2").await["ok"], true);
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["t"] == "ws.snapshot").await["rev"], 4);
+    });
+    let kept = rig.remote.ctx().unwrap().summary().unwrap();
+    assert_eq!((kept["rev"].as_u64(), kept["tabs"].is_array()), (Some(4), true));
+    assert!(lock(&rig.host.asks).iter().filter(|(a, _)| a == SUMMARY_GET).count() >= 3);
+    rig.remote.enable(false);
+}
+
+#[test]
 fn a_fresh_summary_is_awaited_after_a_connect_then_the_pane_is_refused() {
     let board = Arc::new(Board::default());
     board.publish(summary(1, vec![pane("p1", "s1", "running")]));

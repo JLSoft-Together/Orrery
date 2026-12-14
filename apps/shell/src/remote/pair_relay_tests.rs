@@ -11,7 +11,7 @@ use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::WebSocketStream;
 
 use super::config::now_secs;
-use super::ctx::{Ctx, PairAsk};
+use super::ctx::Ctx;
 use super::devices::{Device, Devices};
 use super::test_util::*;
 use crate::state::lock;
@@ -86,7 +86,6 @@ fn a_phone_off_the_lan_pairs_through_the_relay_with_the_one_time_ticket() {
     let listener = rt.block_on(TcpListener::bind("127.0.0.1:0")).unwrap();
     let port = listener.local_addr().unwrap().port();
     let rig = rig("pair-relay", &format!("http://127.0.0.1:{port}"), true);
-    rig.host.answer.store(true, std::sync::atomic::Ordering::SeqCst);
     let ctx = rig.remote.ctx().unwrap();
     rig.remote.enable(true);
     rt.block_on(async {
@@ -99,7 +98,7 @@ fn a_phone_off_the_lan_pairs_through_the_relay_with_the_one_time_ticket() {
         assert_eq!(qr.relay.as_deref(), Some(format!("http://127.0.0.1:{port}").as_str()));
         let armed = ctl(&mut ws, |v| v["t"] == "pair.open").await;
         assert_eq!(armed["h"], ticket.hash_text());
-        assert!((118..=120).contains(&armed["ttl"].as_u64().unwrap()), "{armed}");
+        assert!((298..=300).contains(&armed["ttl"].as_u64().unwrap()), "{armed}");
         assert!(armed.get("exp").is_none());
         assert!(!armed.to_string().contains(ticket.as_str()));
         assert_eq!(rig.remote.status()["pairing"]["relay"], true);
@@ -122,8 +121,7 @@ fn a_phone_off_the_lan_pairs_through_the_relay_with_the_one_time_ticket() {
         assert_eq!((closed["conn"].as_u64(), closed["code"].as_u64()), (Some(5), Some(1000)));
         assert!(ctls.iter().any(|v| v["t"] == "pair.close"), "{ctls:?}");
     });
-    let ask = PairAsk { name: "Pixel Test".into(), platform: "android".into(), ip: Some("203.0.113.7".into()), country: Some("VN".into()), via: "relay", source: "qr" };
-    assert_eq!(lock(&rig.host.pair_asks).as_slice(), [ask]);
+    assert_eq!(Devices::load(&rig.dir).list()[0].name, "Pixel Test");
     assert_eq!(Devices::load(&rig.dir).list()[0].device_id, "phone-r");
     rig.remote.enable(false);
 }

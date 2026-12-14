@@ -218,7 +218,14 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     for channel in CHANNELS {
         let (cell, deps) = (cell.clone(), deps.clone());
         desk.on(MODULE, channel, move |_ctx, args| {
-            let tg = cell.get_or_init(|| Tg::new(deps.clone()));
+            let mut fresh = false;
+            let tg = cell.get_or_init(|| {
+                fresh = true;
+                Tg::new(deps.clone())
+            });
+            if fresh {
+                tg.sync_poll(false);
+            }
             Ok::<Value, DeskError>(handle(tg, channel, args))
         });
     }

@@ -65,6 +65,7 @@ impl Tg {
         if let Some(r) = give("receiving").and_then(Value::as_bool) {
             let configured = self.token().is_some();
             let mut st = self.lock();
+            st.data.receive = r;
             st.receiving = r && configured && st.data.owner.is_some();
         }
         {
@@ -136,6 +137,10 @@ impl Tg {
             self.spawn(|tg| {
                 tg.who_am_i();
             });
+        }
+        if new_token && give("receiving").is_none() {
+            let mut st = self.lock();
+            st.receiving = st.data.receive && st.data.owner.is_some();
         }
         let receive_on = give("receiving") == Some(&Value::Bool(true));
         self.sync_poll(receive_on || new_token);

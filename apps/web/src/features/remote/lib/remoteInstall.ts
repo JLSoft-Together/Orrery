@@ -8,7 +8,7 @@ export interface InstallFile {
   size: number
 }
 
-export type InstallSource = 'custom' | 'bundled' | 'dev'
+export type InstallSource = 'custom' | 'bundled' | 'release' | 'dev'
 
 export interface InstallState {
   apk: InstallFile | null
@@ -18,6 +18,7 @@ export interface InstallState {
   suggested: InstallFile | null
   url: string
   running: boolean
+  fetching: boolean
 }
 
 export interface InstallTicket {
@@ -34,7 +35,7 @@ export type InstallReply<T> = { ok: true; value: T } | { ok: false; error: Insta
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const ERRORS: readonly InstallError[] = ['off', 'apk', 'url', 'rng', 'invalid', 'unavailable', 'save', 'cancel']
-const SOURCES: readonly InstallSource[] = ['custom', 'bundled', 'dev']
+const SOURCES: readonly InstallSource[] = ['custom', 'bundled', 'release', 'dev']
 
 export const hasInstall = typeof desktop?.remoteInstall === 'function'
 
@@ -60,6 +61,7 @@ export function parseState(v: unknown): InstallReply<InstallState> {
       suggested: parseFile(v.suggested),
       url: typeof v.url === 'string' ? v.url : '',
       running: v.running === true,
+      fetching: v.fetching === true,
     },
   }
 }

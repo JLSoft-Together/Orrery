@@ -27,8 +27,8 @@ use super::workspace::Board;
 use crate::state::lock;
 
 const UNKNOWN_NOTICE_GAP: Duration = Duration::from_secs(600);
-pub const MAX_PAIR_TRIES: usize = 5;
-pub const MAX_RELAY_PAIR_TRIES: usize = 20;
+pub const MAX_PAIR_TRIES: usize = 20;
+pub const MAX_RELAY_PAIR_TRIES: usize = 60;
 pub const RENEW_BEFORE: u64 = 7 * 86_400;
 const PAIR_WINDOW: Duration = Duration::from_secs(60);
 pub const PUSH_SETTLE: Duration = Duration::from_millis(1200);
@@ -57,18 +57,7 @@ pub struct PtyEndpoint {
     pub protocol: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PairAsk {
-    pub name: String,
-    pub platform: String,
-    pub ip: Option<String>,
-    pub country: Option<String>,
-    pub via: &'static str,
-    pub source: &'static str,
-}
-
 pub trait Host: Send + Sync + 'static {
-    fn confirm_pair(&self, ask: &PairAsk) -> bool;
     fn notify(&self, title: &str, body: &str);
     fn telegram(&self, _text: &str) {}
     fn tap(&self) -> Option<StoreTap>;

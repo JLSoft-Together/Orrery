@@ -24,7 +24,8 @@ describe('remoteInstall', () => {
 
   it('parses the install state defensively', () => {
     const ok = parseState({ ok: true, apk: { path: 'C:/a/app.apk', name: 'app.apk', size: 10 }, suggested: null, url: 'https://x.y/a', running: true, missing: false })
-    expect(ok).toEqual({ ok: true, value: { apk: { path: 'C:/a/app.apk', name: 'app.apk', size: 10 }, source: null, version: '', suggested: null, url: 'https://x.y/a', running: true, missing: false } })
+    expect(ok).toEqual({ ok: true, value: { apk: { path: 'C:/a/app.apk', name: 'app.apk', size: 10 }, source: null, version: '', suggested: null, url: 'https://x.y/a', running: true, missing: false, fetching: false } })
+    expect(parseState({ ok: true, source: 'release', fetching: true }).ok && (parseState({ ok: true, source: 'release', fetching: true }) as { value: { source: string; fetching: boolean } }).value).toMatchObject({ source: 'release', fetching: true })
     const bundled = parseState({ ok: true, apk: { path: 'C:/r/orrery-remote.apk', name: 'orrery-remote.apk', size: 5 }, source: 'bundled', version: '4.0.10', suggested: null, url: '', running: false, missing: false })
     expect(bundled.ok && [bundled.value.source, bundled.value.version]).toEqual(['bundled', '4.0.10'])
     const odd = parseState({ ok: true, source: 'cloud', version: 7 })

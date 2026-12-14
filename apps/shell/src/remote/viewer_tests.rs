@@ -349,7 +349,6 @@ fn branch_delete_asks_the_sending_phone_and_never_a_native_box() {
         assert_eq!(no["cancelled"], true);
         assert_eq!(std::fs::read_to_string(repo.join("f.txt")).unwrap(), "2");
     });
-    assert!(lock(&rig.host.asked).is_empty());
     let views = lock(&rig.host.views).clone();
     assert!(views.iter().all(|(owner, ..)| owner.starts_with("remote:git-phone:")));
     assert!(views.iter().filter(|(_, c, ..)| c == "ccm:git-branch-delete").all(|(.., acc)| acc.len() <= 1));

@@ -3,8 +3,17 @@ use std::net::IpAddr;
 use super::config::now_secs;
 use super::ctx::Ctx;
 use super::guard::Entry;
-use super::guard_ip::parse_ip;
+use super::guard_ip::{norm, parse_ip};
 use super::link::{Link, Out, Peer};
+
+pub const PAIR_WHYS: [&str; 4] = ["pairing", "loopback", "pair_ip", "code"];
+
+pub fn is_home_lan(ip: IpAddr) -> bool {
+    match norm(ip) {
+        IpAddr::V4(v4) => v4.is_private() || v4.is_link_local() || (v4.octets()[0] == 100 && (v4.octets()[1] & 0xC0) == 64),
+        IpAddr::V6(v6) => (v6.segments()[0] & 0xFE00) == 0xFC00 || (v6.segments()[0] & 0xFFC0) == 0xFE80,
+    }
+}
 
 pub fn link_ip(link: &Link) -> Option<IpAddr> {
     match link.peer {
@@ -48,6 +57,9 @@ impl Ctx {
     }
 
     pub fn strike_lan(&self, ip: IpAddr, why: &'static str) {
+        if is_home_lan(ip) {
+            return;
+        }
         if let Some(row) = self.guard.strike(ip, why, now_secs()) {
             self.record_lan(ip, "blocked", why);
             self.alert_blocked(&row.k, "lan");
@@ -58,6 +70,7 @@ impl Ctx {
     pub async fn refuse(&self, link: &Link, code: u16, reason: &'static str, why: &'static str) {
         self.record(link, "fail", why, None);
         match link.peer {
+            _ if PAIR_WHYS.contains(&why) => {}
             Peer::Lan(ip) => self.strike_lan(ip, why),
             Peer::Relay(_) => {
                 let _ = link.out.send(Out::Strike(why)).await;

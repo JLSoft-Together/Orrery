@@ -6176,6 +6176,7 @@ v106Install.wifi.change
 v106Install.wifi.clear
 v106Install.wifi.expired
 v106Install.wifi.failed
+v106Install.wifi.fetching
 v106Install.wifi.hide
 v106Install.wifi.intro
 v106Install.wifi.left

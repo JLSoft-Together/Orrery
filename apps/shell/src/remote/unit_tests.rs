@@ -53,7 +53,6 @@ fn the_real_listener_lists_only_lan_addresses() {
 #[test]
 fn private_keys_never_land_in_a_json_file() {
     let rig = rig("keys", "", false);
-    rig.host.answer.store(true, Ordering::SeqCst);
     rig.remote.enable(true);
     let qr = decode_qr(&rig.remote.pair_start().unwrap());
     assert_eq!(runtime().block_on(pair(rig.addr(), &qr, &Phone::new("k"))).unwrap()["t"], "pair.ok");

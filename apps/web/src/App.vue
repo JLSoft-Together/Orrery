@@ -42,6 +42,7 @@ import { useRevealInWorkspace } from './features/workspace/composables/useReveal
 import { handleOrrery, installOrreryApi } from './core/composables/useOrreryApi'
 import { installRemotePhone } from '@features/remote'
 import { installRemoteSummary } from '@features/remote'
+import { installTelegramInbound } from '@features/telegram'
 import { useInboxGlobal } from './features/click-menu/composables/useInboxGlobal'
 import ShareBar from './features/shareMode/ShareBar.vue'
 import { useShareModeKey } from './features/shareMode/useShareModeKey'
@@ -113,7 +114,10 @@ if (hasTerminals && !ui.compact) {
   installRemotePhone()
   installChecklistRun()
   installRemoteSummary()
+  installTelegramInbound()
   watch(() => remote.connected > 0, (phone) => phone && (workspaceOpened.value = true), { immediate: true })
+  const panes = useWorkspaceStore()
+  watch(() => panes.panes.length > 0, (has) => has && (workspaceOpened.value = true), { immediate: true })
 }
 const diskCleanOn = hasDiskClean && hasDiskMap
 watch(

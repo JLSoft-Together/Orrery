@@ -29,6 +29,7 @@ mod install_http;
 mod install_ops;
 mod install_page;
 mod install_pair;
+mod install_release;
 mod install_tickets;
 mod keys;
 mod lan;
@@ -140,7 +141,7 @@ use serde_json::{json, Value};
 use tokio::runtime::Runtime;
 use tokio::sync::watch;
 
-pub use ctx::{Asked, Control, Host, PairAsk, PtyEndpoint, Welcome};
+pub use ctx::{Asked, Control, Host, PtyEndpoint, Welcome};
 pub use viewer_events::VEvent;
 
 use config::{now_secs, port_override, Config};

@@ -36,3 +36,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-08 v118-WP-0: tách WorkspaceView / TermPane (composables/view, composables/term, components/view, components/term, PaneControls); scene workspace-12*, perf/workspace-mount.mjs.
 - 2026-12-08 v118-WP-1: sửa nhỏ header pane: chữ trạng thái luôn hiện, khung vàng + dòng hỏi (term/PaneAsk), chip +N -M bấm mở turn, menu chung `workspace/lib/paneMenu.ts::canonicalMenu` (tabMenu, rowMenu, paneContextMenu), nút ... RailRow / BoardCard / tab; scene pane-header-states.
 - 2026-12-08 v118-WP-3: Workspace hướng B, chế độ stage (`workspace/lib/stage.ts`, `lib/stageList.ts`, `stores/stage.ts`, `components/stage/*`), `useCanvasLayout.tabBoxes` theo stage; scene ws-stage-*.
+- 2026-12-14 remote giảm guard: ghép không hộp duyệt, mã 10 phút, không strike IP LAN nhà; gateway tự lấy summary khi Board trống, web publish thử lại, index `shell-remote.md`.
+- 2026-12-14 telegram nhận lệnh mặc định bật + lưu (Shape.receive), handler cài ở App.vue; APK điện thoại nguồn Release chung (`remote/install_release.rs`); terminal vẽ lại khi pane hiện lại (`useTermView.ts` repaint).

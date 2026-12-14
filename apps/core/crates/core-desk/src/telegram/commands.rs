@@ -56,9 +56,14 @@ impl Tg {
             st.strangers.retain(|(id, _)| *id != msg.from_id);
             st.pair_code = None;
             st.pair_until = None;
+            st.receiving = st.data.receive;
         }
         self.commit(false);
         self.reply(msg, &paired(vi, &msg.from_name), None);
+        if self.lock().receiving {
+            self.sync_poll(true);
+            self.spawn(|tg| tg.sync_commands());
+        }
     }
 
     pub fn on_message(self: &Arc<Self>, msg: &TgMessage, more_files: Vec<TgFile>) {

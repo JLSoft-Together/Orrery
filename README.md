@@ -85,7 +85,7 @@ Các biến còn lại (chọn core Rust / Node, DeepSeek, test): `CLAUDE.md`.
 - [Habblaud](https://github.com/marmottajr/habblaud) (MIT): Office pixel-art, vendored trong `packages/habblaud`.
 - [GramJS](https://github.com/gram-js/gramjs) (MIT): gửi file lớn qua Telegram MTProto.
 - [Atom Material Icons](https://github.com/AtomMaterialUI/iconGenerator) (MIT): icon file / thư mục.
-- [escrcpy](https://github.com/viarotel-org/escrcpy) (Apache-2.0): tham khảo cho tab Thiết bị, bản sao trong `src/escrcpy`, không build vào app.
+- [escrcpy](https://github.com/viarotel-org/escrcpy) (Apache-2.0): tham khảo cho tab Thiết bị, không build vào app.
 - Font mở kèm app: SIL OFL / Ubuntu Font Licence, xem `apps/web/public/fonts-LICENSES.txt`.
 
 ## Giấy phép

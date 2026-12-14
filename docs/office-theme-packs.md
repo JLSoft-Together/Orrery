@@ -130,7 +130,7 @@ Exactly the `RoomTheme` shape from `packages/habblaud/client/src/art/api.ts`:
 
 ### 5.1 Recipe (`specs.json`)
 
-Use the upstream schema from `src/habblaud/scripts/assets/specs.json` (read it and its `README.md` first):
+Use the upstream schema from `scripts/assets/specs.json` of upstream Habblaud 1.0.3 (https://github.com/marmottajr/habblaud) (read it and its `README.md` first):
 `defaultModel`, `styles` (shared prompt blocks), `assets[]` with `id`, `group`, `kind`, `title`, `variant`
 (posters), `aspect`, `styles`, `prompt`, `post`, `out`. Per pack:
 
@@ -159,7 +159,7 @@ Optional `darkBias` (−1…1) and `saturation` per asset, as upstream uses for 
 3. Reduce with the upstream post-processor, which is deterministic and free to re-run. It resolves its inputs next
    to the script, so run a copy per pack:
    ```sh
-   cp src/habblaud/scripts/assets/{postprocess.py,pixelops.py,pixelart.py} assets-src/office-themes/<pack-id>/
+   cp <habblaud-1.0.3>/scripts/assets/{postprocess.py,pixelops.py,pixelart.py} assets-src/office-themes/<pack-id>/
    python3 -E assets-src/office-themes/<pack-id>/postprocess.py --out apps/web/public/assets/themes/<pack-id>
    ```
    (Windows: `py -3 -E …`; needs Pillow and numpy.) Then delete the outputs a pack must not ship: `brand/` and

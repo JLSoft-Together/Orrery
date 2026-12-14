@@ -1,6 +1,6 @@
 # Upstream: Habblaud 1.0.3
 
-Source: https://github.com/marmottajr/habblaud (MIT, see `LICENSE`), copied from `src/habblaud/` of the Orrery checkout.
+Source: https://github.com/marmottajr/habblaud (MIT, see `LICENSE`), copied from tag 1.0.3 (the full copy under `src/habblaud/` was removed 2026-12-15, last kept in commit 9d3ba775; asset scripts: upstream `scripts/assets/`).
 Files are byte-for-byte upstream except the patches and the shim listed below. Do not edit them otherwise; to update, re-copy.
 
 ## Copied paths (same relative paths)

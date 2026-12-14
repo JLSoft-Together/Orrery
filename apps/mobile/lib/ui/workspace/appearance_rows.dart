@@ -7,18 +7,20 @@ import '../monitor/view_prefs.dart';
 import '../theme/orrery_shape.dart';
 import '../widgets/common.dart';
 
-String languageLabel(AppLocalizations l, String v) => switch (v) {
-  'vi' => 'Tiếng Việt',
-  'en' => 'English',
-  _ => l.settingsFollowsMachine,
-};
+String languageLabel(AppLocalizations l, String v, {bool follow = false}) =>
+    switch (v) {
+      'vi' => 'Tiếng Việt',
+      'en' => 'English',
+      _ => follow ? l.settingsFollowsMachine : l.settingsFollowsPhone,
+    };
 
-String themeLabel(AppLocalizations l, String v) => switch (v) {
-  'system' => l.settingsThemeSystem,
-  'light' => l.settingsThemeLight,
-  'dark' => l.settingsThemeDark,
-  _ => l.settingsFollowsMachine,
-};
+String themeLabel(AppLocalizations l, String v, {bool follow = false}) =>
+    switch (v) {
+      'system' => l.settingsThemeSystem,
+      'light' => l.settingsThemeLight,
+      'dark' => l.settingsThemeDark,
+      _ => follow ? l.settingsFollowsMachine : l.settingsFollowsPhone,
+    };
 
 class AppearanceRows extends ConsumerWidget {
   const AppearanceRows({super.key});
@@ -82,13 +84,17 @@ class AppearanceRows extends ConsumerWidget {
             key: const ValueKey('settings-language'),
             icon: Icons.language_rounded,
             label: l.settingsLanguage,
-            value: languageLabel(l, prefs.language),
+            value: languageLabel(
+              l,
+              prefs.language,
+              follow: prefs.followDesktop,
+            ),
             onTap: () => _pick(
               context,
               title: l.settingsLanguage,
               options: ViewPrefs.languages,
               current: prefs.language,
-              label: (v) => languageLabel(l, v),
+              label: (v) => languageLabel(l, v, follow: prefs.followDesktop),
               onPick: notifier.setLanguage,
             ),
           ),
@@ -97,15 +103,30 @@ class AppearanceRows extends ConsumerWidget {
             key: const ValueKey('settings-theme'),
             icon: Icons.dark_mode_outlined,
             label: l.settingsTheme,
-            value: themeLabel(l, prefs.theme),
+            value: themeLabel(l, prefs.theme, follow: prefs.followDesktop),
             onTap: () => _pick(
               context,
               title: l.settingsTheme,
               options: ViewPrefs.themes,
               current: prefs.theme,
-              label: (v) => themeLabel(l, v),
+              label: (v) => themeLabel(l, v, follow: prefs.followDesktop),
               onPick: notifier.setTheme,
             ),
+          ),
+          Divider(height: 1, color: c.line),
+          SwitchListTile(
+            key: const ValueKey('settings-follow-desktop'),
+            secondary: Icon(Icons.desktop_windows_outlined, color: c.accentInk),
+            title: Text(
+              l.settingsFollowDesktop,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            subtitle: Text(
+              l.settingsFollowDesktopHint,
+              style: TextStyle(fontSize: 12, color: c.inkMuted),
+            ),
+            value: prefs.followDesktop,
+            onChanged: notifier.setFollowDesktop,
           ),
         ],
       ),

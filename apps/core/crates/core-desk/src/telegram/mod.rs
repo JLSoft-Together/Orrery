@@ -7,9 +7,14 @@ pub mod commands;
 pub mod base;
 pub mod base_io;
 pub mod base_more;
+pub mod board;
+pub mod board_run;
+pub mod brief;
+pub mod brief_run;
 pub mod discover;
 pub mod doc;
 pub mod episodes;
+pub mod fast;
 pub mod files;
 pub mod html;
 pub mod inbound;
@@ -30,10 +35,21 @@ pub mod shape_out;
 pub mod text;
 pub mod text_act;
 pub mod text_more;
+pub mod text_board;
+pub mod template_run;
+pub mod templates;
 pub mod ticks;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_fast;
+#[cfg(test)]
+mod tests_pair;
+#[cfg(test)]
+mod tests_board;
+#[cfg(test)]
+mod tests_templates;
 
 use self::base::{Deps, Tg, RECEIVE_COMMAND, SEND_COMMAND};
 use crate::claude::Sys;

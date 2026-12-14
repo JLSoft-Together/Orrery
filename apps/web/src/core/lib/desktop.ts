@@ -187,6 +187,7 @@ interface DesktopBridge {
   remoteCheck?: (deviceId: string) => Promise<unknown>
   onRemoteInstallFetched?: (handler: (event: { ip?: unknown }) => void) => () => void
   remoteDeviceRename?: (deviceId: string, name: string) => Promise<boolean>
+  remoteDeviceRole?: (deviceId: string, role: string) => Promise<boolean>
   remotePushDevice?: (deviceId: string, on: boolean) => Promise<unknown>
   remoteSendPane?: (paneKey: string) => Promise<unknown>
   remoteOfferApk?: (sessionId: string) => Promise<unknown>
@@ -194,6 +195,7 @@ interface DesktopBridge {
   remoteRevokeAll?: () => Promise<boolean>
   remotePublish?: (summary: RemoteWorkspaceSnapshot) => Promise<boolean>
   remoteGuard?: (op: RemoteGuardOp) => Promise<RemoteGuardReply | null>
+  remoteGuest?: (op: unknown) => Promise<unknown>
   remoteInstall?: (op: { op: string; url?: string }) => Promise<unknown>
   promptsGet?: () => Promise<unknown>
   promptsSet?: (req: unknown) => Promise<unknown>

@@ -86,6 +86,8 @@ mod tray_theme;
 mod tray_waiting;
 mod update_host;
 mod vault;
+mod wake;
+mod web_gate;
 mod webstorage;
 mod window;
 mod worktree;
@@ -171,6 +173,7 @@ fn main() {
         serve_cfg: cfg.serve.clone(),
         look: Mutex::new(appearance),
         replies: Mutex::new(HashMap::new()),
+        gate: state::WebGate::default(),
         link_times: Mutex::new(Vec::new()),
         quitting: AtomicBool::new(false),
         stopped: AtomicBool::new(false),

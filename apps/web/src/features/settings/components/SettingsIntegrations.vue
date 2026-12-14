@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, CircleAlert, CircleCheck, Copy } from 'lucide-vue-next'
@@ -44,7 +45,8 @@ async function copySnippet(): Promise<void> {
         </div>
         <div class="ccm-group">
           <div class="px-3 py-2">
-            <p class="mb-2 text-2xs leading-relaxed text-ink-faint">{{ extras.limits ? t('limits.setupActive') : t('limits.setupHint') }}</p>
+            <p v-if="extras.limits" class="mb-2 text-2xs leading-relaxed text-ink-faint">{{ t('limits.setupActive') }}</p>
+            <SettingHint v-else class="mb-2 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.statusLine')" :info="t('limits.setupHint')" />
             <div class="relative">
               <pre class="max-h-36 overflow-auto rounded-inner bg-fill p-3 pr-11 font-mono text-2xs whitespace-pre-wrap break-all text-ink-muted">{{ snippet }}</pre>
               <button

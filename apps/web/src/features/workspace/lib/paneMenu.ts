@@ -91,12 +91,19 @@ export interface PaneContextCtx {
   zoomed: boolean
   zoomKeys: string
   split: boolean
+  job?: { set: boolean }
+  compare?: boolean
 }
 
 export function paneContextMenu(ctx: PaneContextCtx, t: T): MenuEntry[] {
   const entries: MenuEntry[] = []
   if (ctx.split) entries.push({ id: 'split', label: '' })
   if (ctx.multi || ctx.zoomed) entries.push({ id: ctx.zoomed ? 'unzoom' : 'zoom', label: '', shortcut: ctx.zoomKeys })
+  if (ctx.job) {
+    entries.push({ id: 'job', label: t(ctx.job.set ? 'jobF6.menu.edit' : 'jobF6.menu.set') })
+    if (ctx.job.set) entries.push({ id: 'job-clear', label: t('jobF6.menu.clear') })
+  }
+  if (ctx.compare) entries.push({ id: 'compare', label: t('compareF7.menuPane') })
   entries.push({ id: 'close', label: t('workspace.close') })
   return canonicalMenu(entries, t)
 }

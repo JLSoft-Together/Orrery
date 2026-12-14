@@ -5,6 +5,8 @@ import '../../app/app_lock_scope.dart';
 import '../../push/push_providers.dart';
 import '../../remote/providers.dart';
 import '../../security/lock_settings_page.dart';
+import '../../sleep/sleep_tile.dart';
+import '../../update/update_tile.dart';
 import '../clip/clip_ui.dart';
 import '../kit/kit.dart';
 import '../theme/orrery_shape.dart';
@@ -51,10 +53,14 @@ class SettingsBody extends ConsumerWidget {
                 style: TextStyle(fontSize: 12, color: context.orrery.inkFaint),
               ),
             ),
+            const SizedBox(height: 12),
+            const SleepTile(),
           ],
           ClipTile(machineId: machineId),
           SectionLabel(l.settingsAppearance),
           const AppearanceRows(),
+          SectionLabel(l.updTitle),
+          const UpdateTile(),
           SectionLabel(l.settingsAbout),
           OrreryCard(
             padding: EdgeInsets.zero,

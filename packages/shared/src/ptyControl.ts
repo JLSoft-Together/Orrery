@@ -13,6 +13,8 @@ export type PtyResolved =
   | { t: 'resolved'; rid: string; ok: true; id: string; file: string; args: string[]; env: Record<string, string>; cwd: string; agentSession?: string; si?: string }
   | { t: 'resolved'; rid: string; ok: false; message: PtySpawnError }
 
+export const PTY_INPUT_MAX = 64 * 1024
+
 export type PtyMainToCore =
   | { t: 'init'; token: string; origins: string[]; appVersion: string }
   | PtyResolved
@@ -20,6 +22,7 @@ export type PtyMainToCore =
   | { t: 'wt-reply'; rid: string; reply: PtyWorktreeReply }
   | { t: 'branch'; id: string; branch: string | null }
   | { t: 'census' }
+  | { t: 'input'; id: string; data: string }
   | { t: 'kill-all' }
   | { t: 'shutdown' }
 
@@ -104,6 +107,8 @@ export function parseMainToCore(raw: unknown): PtyMainToCore | null {
       return isId(raw.rid) && isObj(raw.reply) && isStr(raw.reply.t) && raw.reply.t.startsWith('wt.') ? { t: 'wt-reply', rid: raw.rid, reply: raw.reply as PtyWorktreeReply } : null
     case 'branch':
       return isId(raw.id) && (raw.branch === null || isStr(raw.branch)) ? { t: 'branch', id: raw.id, branch: raw.branch } : null
+    case 'input':
+      return isId(raw.id) && isStr(raw.data) && raw.data.length > 0 && utf8Bytes(raw.data) <= PTY_INPUT_MAX ? { t: 'input', id: raw.id, data: raw.data } : null
     case 'census':
     case 'kill-all':
     case 'shutdown':

@@ -23,6 +23,8 @@ import { useInboxStore } from '@features/click-menu'
 import { useRemoteStore } from '../stores/remote'
 import { isTerm, presetOf, useWorkspaceStore, workCwd, type Pane } from '../../workspace/stores/workspace'
 import { useCompact } from '../../agent-tools/composables/useCompact'
+import { loadHandoffs } from '../../agent-tools/lib/handoffBridge'
+import { handoffPrompt } from '../../agent-tools/lib/handoffMove'
 import { handleOrrery, hasOrrery } from '../../../core/composables/useOrreryApi'
 import { usePaneInfo } from '../../workspace/composables/usePaneInfo'
 import { useSessionActions, type ActFail } from '../../monitor/composables/useSessionActions'
@@ -174,6 +176,20 @@ export function installRemotePhone(): void {
     return { ok: true }
   }
 
+  async function handoff(call: RemotePhoneCall<'ws.handoff'>): Promise<PhoneResult> {
+    const pane = agentPane(call.cmd.paneKey)
+    const dir = pane && (workCwd(pane) ?? pane.cwd)
+    if (!pane || !dir) return fail('notFound')
+    if (!(await loadHandoffs(dir)).some((h) => h.name === call.cmd.name)) return fail('notFound')
+    const now = paneOf(pane.key)
+    if (!now || now.prefill || now.compact) return fail('busy')
+    const text = cleanPanePrompt(handoffPrompt(call.cmd.name))
+    if (!text) return fail('invalid')
+    workspace.update(pane.key, { prefill: text })
+    log(call.device, 'handoff', { name: nameOf(pane), file: call.cmd.name }, pane)
+    return { ok: true, prefilled: true }
+  }
+
   function send(call: RemotePhoneCall<'ws.send'>): PhoneResult {
     const pane = agentPane(call.cmd.paneKey)
     if (!pane) return fail('notFound')
@@ -299,6 +315,7 @@ export function installRemotePhone(): void {
   handleOrrery('ws.move', (call) => onceByRid(recent, call.rid, () => move(call)))
   handleOrrery('ws.reopen', (call) => onceByRid(recent, call.rid, () => reopen(call)))
   handleOrrery('ws.compact', (call) => onceByRid(recent, call.rid, () => compact(call)))
+  handleOrrery('ws.handoff', (call) => onceByRid(recent, call.rid, () => handoff(call)))
   handleOrrery('ws.send', (call) => onceByRid(recent, call.rid, () => send(call)))
   handleOrrery('ws.keys', (call) => onceByRid(recent, call.rid, () => keys(call)))
   handleOrrery('ws.menu', (call) => onceByRid(recent, call.rid, () => menu(call)))

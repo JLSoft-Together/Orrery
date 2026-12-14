@@ -605,6 +605,32 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pushActionOpen => 'Mở';
 
   @override
+  String get pushActionStop => 'Dừng (Esc)';
+
+  @override
+  String get pushStoppedTitle => 'Đã dừng';
+
+  @override
+  String get pushStoppedBody => 'Đã gửi Esc vào pane.';
+
+  @override
+  String get stopConfirmTitle => 'Dừng agent này?';
+
+  @override
+  String stopConfirmBody(String pane) {
+    return 'Gửi Esc vào $pane. Việc đang chạy sẽ bị ngắt.';
+  }
+
+  @override
+  String get stopConfirmAction => 'Dừng';
+
+  @override
+  String get stopOffline => 'Chưa nối được máy tính, chưa gửi Esc';
+
+  @override
+  String get stopNotRunning => 'Agent không còn chạy, chưa gửi gì';
+
+  @override
   String get pushMenuStale => 'Câu hỏi đã đổi, mở pane để xem';
 
   @override
@@ -1390,6 +1416,45 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsFollowsMachine => 'Theo máy tính';
+
+  @override
+  String get switchMachineTitle => 'Đổi máy';
+
+  @override
+  String get switchMachineTooltip => 'Đổi máy';
+
+  @override
+  String get switchMachineCurrent => 'Đang xem';
+
+  @override
+  String get settingsFollowDesktop => 'Theo desktop';
+
+  @override
+  String get settingsFollowDesktopHint =>
+      'Dùng theme và ngôn ngữ của máy tính đang xem. Tắt thì giữ theo điện thoại.';
+
+  @override
+  String get settingsFollowsPhone => 'Theo điện thoại';
+
+  @override
+  String allWaitingStrip(int count) {
+    return '$count việc chờ bạn';
+  }
+
+  @override
+  String get allInboxTitle => 'Việc chờ bạn';
+
+  @override
+  String get allInboxStale => 'Dữ liệu cũ, mở pane để cập nhật';
+
+  @override
+  String get allInboxOpenPane => 'Mở pane';
+
+  @override
+  String get allInboxMore => 'Xem thêm';
+
+  @override
+  String get allInboxLess => 'Thu gọn';
 
   @override
   String get settingsAbout => 'Về app';
@@ -2202,4 +2267,494 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get queueMaybeSent => 'Có thể đã gửi. Chỉ gửi lại nếu chưa tới.';
+
+  @override
+  String connPhoneOffline(String name) {
+    return '$name: điện thoại đang mất mạng.';
+  }
+
+  @override
+  String connLinkDown(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String connUnreachable(String name) {
+    return 'Không kết nối được $name.';
+  }
+
+  @override
+  String connSilent(String name) {
+    return '$name đã nhận kết nối nhưng không phản hồi lệnh. Mở cửa sổ Orrery trên máy đó.';
+  }
+
+  @override
+  String offlineRetryIn(int seconds, int attempt) {
+    return 'Nối lại sau $seconds giây, lần thứ $attempt';
+  }
+
+  @override
+  String get offlineReconnecting => 'Đang nối lại...';
+
+  @override
+  String offlineDataAge(String age) {
+    return 'Dữ liệu cũ $age';
+  }
+
+  @override
+  String pushTitleWithMachine(String machine, String title) {
+    return '$machine: $title';
+  }
+
+  @override
+  String get readOpen => 'Đọc';
+
+  @override
+  String get readOpenHint => 'Đọc output dạng văn bản';
+
+  @override
+  String get readTitle => 'Chế độ Đọc';
+
+  @override
+  String get readBack => 'Về terminal';
+
+  @override
+  String get readSearch => 'Tìm';
+
+  @override
+  String get readNoMatch => 'Không thấy';
+
+  @override
+  String get readPrev => 'Kết quả trước';
+
+  @override
+  String get readNext => 'Kết quả sau';
+
+  @override
+  String get readJumpError => 'Tới dòng lỗi';
+
+  @override
+  String get readNoError => 'Không có dòng lỗi';
+
+  @override
+  String get readCopyAll => 'Chép hết';
+
+  @override
+  String get readCopied => 'Đã chép';
+
+  @override
+  String get readEmpty => 'Chưa có gì để đọc';
+
+  @override
+  String readLastLines(int n) {
+    return '$n dòng cuối';
+  }
+
+  @override
+  String readMatchCount(int i, int n) {
+    return '$i trên $n';
+  }
+
+  @override
+  String get termKeysLabel => 'Phím terminal';
+
+  @override
+  String get shareTitle => 'Chia sẻ vào session';
+
+  @override
+  String get sharePreview => 'Xem trước';
+
+  @override
+  String get shareMachine => 'Máy tính';
+
+  @override
+  String get sharePane => 'Session';
+
+  @override
+  String get shareOffline => 'Offline';
+
+  @override
+  String get shareConnecting => 'Đang nối';
+
+  @override
+  String get shareNoMachine => 'Chưa ghép máy nào';
+
+  @override
+  String get shareNoPane => 'Máy này chưa có session để chèn';
+
+  @override
+  String get shareInsert => 'Chèn';
+
+  @override
+  String get shareHint => 'Chèn vào ô nhập, chưa gửi.';
+
+  @override
+  String get shareInserted => 'Đã chèn, chưa gửi';
+
+  @override
+  String get shareImage => 'Ảnh';
+
+  @override
+  String get shareNoUpload => 'Máy này chưa nhận được ảnh';
+
+  @override
+  String shareSecretFound(int n) {
+    return 'Thấy $n chỗ có vẻ là secret';
+  }
+
+  @override
+  String get shareSecretDrop => 'Bỏ';
+
+  @override
+  String shareTruncated(int kb) {
+    return 'Đã cắt còn $kb KB';
+  }
+
+  @override
+  String get shareTooLarge => 'Quá lớn để chia sẻ';
+
+  @override
+  String get shareUnsupported => 'Chưa hỗ trợ loại nội dung này';
+
+  @override
+  String get shareEmpty => 'Không có gì để chia sẻ';
+
+  @override
+  String get reviewHint => 'Ghi chú ngắn cho agent';
+
+  @override
+  String reviewLineTitle(int line) {
+    return 'Dòng $line';
+  }
+
+  @override
+  String reviewOldLineTitle(int line) {
+    return 'Dòng cũ $line';
+  }
+
+  @override
+  String get reviewSave => 'Lưu';
+
+  @override
+  String get reviewRemove => 'Xoá comment';
+
+  @override
+  String reviewCount(int count) {
+    return '$count comment';
+  }
+
+  @override
+  String get reviewSend => 'Gửi cho agent';
+
+  @override
+  String get reviewNotSent => 'Chưa gửi, bấm gửi để giao agent.';
+
+  @override
+  String get reviewPromptHead => 'Xử lý các góp ý review sau:';
+
+  @override
+  String get reviewMark => 'Đánh dấu đã xem';
+
+  @override
+  String get reviewUnmark => 'Bỏ đánh dấu đã xem';
+
+  @override
+  String get reviewSeen => 'Đã xem';
+
+  @override
+  String reviewPage(int index, int total) {
+    return '$index / $total';
+  }
+
+  @override
+  String reviewHunkShow(int count) {
+    return 'Hiện $count dòng';
+  }
+
+  @override
+  String get reviewNoChat => 'Agent này chưa có khung chat. Mở chat trước.';
+
+  @override
+  String reviewLeft(int count) {
+    return 'Còn $count comment cho lần gửi sau';
+  }
+
+  @override
+  String get reviewPickAgent => 'Gửi review cho agent nào?';
+
+  @override
+  String get reviewHasComment => 'Có comment';
+
+  @override
+  String get sleepTitle => 'Chế độ đi ngủ';
+
+  @override
+  String get sleepHint => 'Ban đêm báo im lặng, vẫn được ghi lại.';
+
+  @override
+  String get sleepStart => 'Bắt đầu';
+
+  @override
+  String get sleepEnd => 'Kết thúc';
+
+  @override
+  String get sleepKeepWaiting => 'Vẫn báo khi chờ quyền';
+
+  @override
+  String get sleepKeepError => 'Vẫn báo khi lỗi';
+
+  @override
+  String get sleepQuietChannel => 'Thông báo im lặng';
+
+  @override
+  String get sleepDigestChannel => 'Bản tin sáng';
+
+  @override
+  String get sleepDigestTitle => 'Bản tin sáng';
+
+  @override
+  String sleepDigestBody(String parts) {
+    return 'Đêm qua: $parts';
+  }
+
+  @override
+  String sleepPartDone(int count) {
+    return '$count xong';
+  }
+
+  @override
+  String sleepPartError(int count) {
+    return '$count lỗi';
+  }
+
+  @override
+  String sleepPartWaiting(int count) {
+    return '$count chờ bạn';
+  }
+
+  @override
+  String get updTitle => 'Cập nhật';
+
+  @override
+  String updVersion(String v) {
+    return 'Phiên bản $v';
+  }
+
+  @override
+  String get updCheck => 'Kiểm tra cập nhật';
+
+  @override
+  String get updChecking => 'Đang kiểm tra';
+
+  @override
+  String get updUpToDate => 'Bạn đang dùng bản mới nhất.';
+
+  @override
+  String get updOffline => 'Không có mạng. Thử lại.';
+
+  @override
+  String get updFailed => 'Không kiểm tra được. Thử lại.';
+
+  @override
+  String updAvailable(String v) {
+    return 'Có bản $v';
+  }
+
+  @override
+  String get updInstall => 'Tải và cài';
+
+  @override
+  String get updNoApk => 'Bản này chưa có file Android.';
+
+  @override
+  String get updNoDigest => 'File này chưa có mã kiểm tra nên không cài.';
+
+  @override
+  String updDownloading(int percent) {
+    return 'Đang tải $percent%';
+  }
+
+  @override
+  String get updErrNetwork => 'Không tải được từ GitHub. Thử lại.';
+
+  @override
+  String get updDismiss => 'Ẩn';
+
+  @override
+  String get qdTitle => 'Máy test';
+
+  @override
+  String get qdNoAdb => 'Máy tính chưa có adb.';
+
+  @override
+  String get qdNoDevices =>
+      'Chưa có máy test nào online. Cắm cáp USB hoặc kết nối trong Devices trên máy tính.';
+
+  @override
+  String get qdNoApps =>
+      'Chưa có bản build. Chạy app một lần từ Run trên máy tính.';
+
+  @override
+  String get qdApp => 'Bản build';
+
+  @override
+  String get qdOnline => 'Online';
+
+  @override
+  String get qdNotReady => 'Chưa sẵn sàng';
+
+  @override
+  String get qdEmulator => 'Emulator';
+
+  @override
+  String get qdInstall => 'Cài bản mới nhất';
+
+  @override
+  String get qdLaunch => 'Mở app';
+
+  @override
+  String get qdShot => 'Chụp';
+
+  @override
+  String get qdClear => 'Xoá dữ liệu';
+
+  @override
+  String get qdReinstall => 'Cài lại';
+
+  @override
+  String get qdLog => 'Run log';
+
+  @override
+  String get qdLocked =>
+      'Chỉ điện thoại có quyền Toàn quyền mới điều khiển được máy test. Đổi trong Settings, Remote trên máy tính.';
+
+  @override
+  String get qdNoShot => 'Chưa có ảnh chụp';
+
+  @override
+  String qdShotAt(String time) {
+    return 'Chụp lúc $time';
+  }
+
+  @override
+  String qdShotLabel(String device) {
+    return 'Ảnh chụp gần nhất của $device';
+  }
+
+  @override
+  String get qdOpened => 'Đã mở app';
+
+  @override
+  String get qdDone => 'Xong';
+
+  @override
+  String get qdAuthFailed => 'Chưa xác nhận trên điện thoại.';
+
+  @override
+  String qdActionOn(String action, String device) {
+    return '$action, $device';
+  }
+
+  @override
+  String get qdErrNotConnected => 'Thiết bị chưa kết nối.';
+
+  @override
+  String get qdErrNoApk => 'Bản build này không có APK để cài.';
+
+  @override
+  String get qdErrNoLauncher => 'App không có màn mở.';
+
+  @override
+  String get qdErrLaunch => 'App không mở được.';
+
+  @override
+  String get qdErrSecure => 'Màn hình đang được bảo vệ, không chụp được.';
+
+  @override
+  String get qdErrCapture => 'Không chụp được màn hình.';
+
+  @override
+  String get qdErrSignature => 'Chữ ký khác app đang cài. Dùng Cài lại.';
+
+  @override
+  String get qdErrStorage => 'Thiết bị hết dung lượng.';
+
+  @override
+  String get qdErrDowngrade => 'Bản đang cài mới hơn. Dùng Cài lại.';
+
+  @override
+  String get qdErrUnauthorized => 'Cho phép USB debugging trên thiết bị trước.';
+
+  @override
+  String get qdErrAdb => 'Máy tính chưa có adb.';
+
+  @override
+  String qdErrAction(String code) {
+    return 'Thao tác thất bại ($code).';
+  }
+
+  @override
+  String get bootFailedTitle => 'Không khởi động được';
+
+  @override
+  String get bootFailedBody =>
+      'Orrery Remote chưa khởi động xong. Hãy thử lại.';
+
+  @override
+  String get bootRetry => 'Thử lại';
+
+  @override
+  String get msTitle => 'Trạng thái các máy';
+
+  @override
+  String get msNoMachines => 'Chưa ghép máy nào.';
+
+  @override
+  String get msNoProjects => 'Máy này chưa mở project nào.';
+
+  @override
+  String msAhead(int count) {
+    return '$count commit chưa push';
+  }
+
+  @override
+  String msBehind(int count) {
+    return '$count commit chưa pull';
+  }
+
+  @override
+  String msHandoffLine(String name, String time) {
+    return '$name, $time trước';
+  }
+
+  @override
+  String msPipeline(int count) {
+    return 'Pipeline còn $count phase';
+  }
+
+  @override
+  String get msOpenHandoff => 'Mở handoff trên máy này';
+
+  @override
+  String get msNeedFull => 'Cần quyền Toàn quyền cho điện thoại này.';
+
+  @override
+  String get msPickPane => 'Chọn pane';
+
+  @override
+  String get msPrefilled => 'Đã điền sẵn trên máy, bấm Enter trên máy để chạy.';
+
+  @override
+  String get apkViaWifi => 'Qua Wi-Fi';
+
+  @override
+  String get apkViaRelay => 'Qua relay';
+
+  @override
+  String apkVersionLine(String v) {
+    return 'Phiên bản $v';
+  }
+
+  @override
+  String get apkErrRelay => 'Không nối được máy tính qua relay. Thử lại.';
 }

@@ -251,7 +251,7 @@ class MachineConnection {
         delay = Duration.zero;
       }
       if (delay > Duration.zero) {
-        _emit(_state.copyWith(retryIn: delay));
+        _emit(_state.copyWith(retryIn: delay, retrySetAt: clock.now()));
         await _delay(delay);
         if (generation != _generation) return;
       }

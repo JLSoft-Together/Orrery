@@ -76,7 +76,7 @@ export function useAppToasts(): void {
             label: t('telegram.openSettings'),
             run: () => {
               toasts.dismiss(TELEGRAM_ID, 'close')
-              ui.settingsPage = 'notify'
+              ui.settingsPage = 'telegram'
               ui.settingsOpen = true
             },
           },

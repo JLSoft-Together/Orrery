@@ -213,6 +213,42 @@ fn a_failed_handshake_over_the_relay_tells_the_relay_to_close_that_phone_with_th
 }
 
 #[test]
+fn a_phone_that_leaves_before_its_first_frame_is_not_struck() {
+    let rt = runtime();
+    let listener = rt.block_on(TcpListener::bind("127.0.0.1:0")).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let rig = rig("relay-probe", &format!("http://127.0.0.1:{port}"), true);
+    rig.remote.enable(true);
+    rt.block_on(async {
+        let (stream, _) = tokio::time::timeout(Duration::from_secs(10), listener.accept()).await.unwrap().unwrap();
+        let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+        ws.send(Message::Binary(encode_control(&Control::new(ControlKind::Open, 5)).unwrap().into())).await.unwrap();
+        ws.send(Message::Binary(encode_control(&Control::new(ControlKind::Close, 5)).unwrap().into())).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        ws.send(Message::Binary(encode_control(&Control::new(ControlKind::Open, 3)).unwrap().into())).await.unwrap();
+        let mut junk = vec![0u8, 1];
+        junk.extend_from_slice(&[7u8; 78]);
+        ws.send(Message::Binary(encode_data(3, &junk).unwrap().into())).await.unwrap();
+        let mut seen = Vec::new();
+        loop {
+            let msg = tokio::time::timeout(Duration::from_secs(10), ws.next()).await.unwrap().unwrap().unwrap();
+            if let Message::Binary(b) = msg {
+                if b.len() > 2 && b[0] == 0 && b[1] == 0 {
+                    let v = serde_json::from_slice::<Value>(&b[2..]).unwrap();
+                    if v["t"] == "close" && v["conn"] == 3 {
+                        break;
+                    }
+                    seen.push(v);
+                }
+            }
+        }
+        assert!(seen.iter().all(|v| v["conn"] != 5), "{seen:?}");
+        assert_eq!(seen.last(), Some(&json!({ "t": "strike", "conn": 3, "why": "handshake" })), "{seen:?}");
+    });
+    rig.remote.enable(false);
+}
+
+#[test]
 fn the_relay_backoff_doubles_up_to_fifteen_seconds() {
     let mut d = FIRST_BACKOFF;
     let mut seen = vec![d];

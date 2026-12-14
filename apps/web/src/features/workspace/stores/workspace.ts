@@ -61,10 +61,12 @@ import type { LaunchOptions } from '../lib/launchTemplates'
 import { useAccountsStore } from '@features/accounts/stores/accounts'
 import { canFork, forkName } from '../lib/forkSession'
 import { accountProviderOf, launchAccountId, sanitizeAccount } from '../lib/paneAccount'
+import { parseJob } from '../lib/jobLabel'
 import { gateDeepSeek } from '../../deepseek'
 import { dirKey } from '../../../core/stores/favorites'
 import { openedLinkId, usePeersStore } from '../../../core/stores/peers'
 import { useTerminalsStore } from '../../../core/stores/terminals'
+import { useSleepStore } from './sleep'
 
 export type PaneState = 'parked' | 'starting' | 'running' | 'exited' | 'gone' | 'error'
 
@@ -140,6 +142,9 @@ export interface Pane {
   fork?: boolean
   sessionName?: string
   account?: string
+  job?: string
+  /** G3: epoch ms when the owner moved this pane's work to a fresh pane. Runtime only, never persisted. */
+  handedOffAt?: number
   prefill?: string
   prefillSubmit?: boolean
   prefillNow?: boolean
@@ -192,6 +197,7 @@ export interface ClosedPane {
   name: string
   openedBy?: string
   account?: string
+  job?: string
 }
 
 export interface ClosedAnchor {
@@ -296,6 +302,7 @@ interface LastPane extends ViewFields {
   project?: string
   resume?: string
   account?: string
+  job?: string
 }
 
 export const isTerm = (p: Pick<Pane, 'kind'>): boolean => !p.kind || p.kind === 'term'
@@ -436,7 +443,7 @@ function loadLast(): LastWorkspace | null {
     const panes = raw.panes
       .map(cleanPane)
       .filter((p): p is LastPane => !!p)
-      .map((p) => ({ ...p, home: isAbs(p.home) && p.home !== p.cwd ? p.home : undefined }))
+      .map((p) => ({ ...p, home: isAbs(p.home) && p.home !== p.cwd ? p.home : undefined, job: parseJob(p.job) }))
     const known = new Set(panes.map((p) => p.key))
     const tabs = raw.tabs
       .filter((t) => t && isLayout(t.root) && leaves(t.root).every((k) => known.has(k)))
@@ -490,6 +497,7 @@ interface SavedPane extends ViewFields {
   command?: string
   openedBy?: string
   account?: string
+  job?: string
   parked?: boolean
 }
 
@@ -520,6 +528,7 @@ function loadSaved(): Saved {
         command: typeof p.command === 'string' ? p.command.slice(0, 300) : undefined,
         openedBy: typeof p.openedBy === 'string' && p.openedBy && p.openedBy !== p.key ? p.openedBy.slice(0, 64) : undefined,
         account: isTerm(p) && p.preset !== 'shell' ? sanitizeAccount(p.account) : undefined,
+        job: parseJob(p.job),
         parked: isTerm(p) && !p.sessionId && p.parked === true ? true : undefined,
       }))
     const known = new Set(panes.map((p) => p.key))
@@ -594,7 +603,7 @@ export function reopenAs(p: Pick<Pane, 'kind' | 'preset' | 'agent' | 'agentSessi
 
 function closedPane(p: Pane, name: string): ClosedPane {
   const { preset, cwd, resume } = reopenAs(p)
-  return { key: p.key, ...viewOf(p), preset, cwd, resume, name, ...(p.openedBy ? { openedBy: p.openedBy } : {}), ...(p.project ? { project: p.project } : {}), ...(p.account ? { account: p.account } : {}) }
+  return { key: p.key, ...viewOf(p), preset, cwd, resume, name, ...(p.openedBy ? { openedBy: p.openedBy } : {}), ...(p.project ? { project: p.project } : {}), ...(p.account ? { account: p.account } : {}), ...(p.job ? { job: p.job } : {}) }
 }
 
 export type InsertRequest = { id: number; paneKey: string; text: string; image?: undefined } | { id: number; paneKey: string; image: true; text?: undefined }
@@ -654,6 +663,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         command: p.command,
         openedBy: p.openedBy,
         account: p.account,
+        job: p.job,
         parked: p.state === 'parked' || undefined,
         ...viewOf(p),
       })),
@@ -672,7 +682,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       panes: panes.value.map((p) => {
         // As closedPane: a resumed agent must start where its session lives; a shell comes back where it was.
         const { preset: kind, cwd, resume } = reopenAs(p)
-        return { key: p.key, preset: kind, cwd, home: cwd !== p.cwd ? p.cwd : undefined, project: p.project, resume, account: p.account, ...viewOf(p) }
+        return { key: p.key, preset: kind, cwd, home: cwd !== p.cwd ? p.cwd : undefined, project: p.project, resume, account: p.account, job: p.job, ...viewOf(p) }
       }),
       tabs: tabs.value,
     }
@@ -838,17 +848,38 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const insertRequest = shallowRef<InsertRequest | null>(null)
   let insertSeq = 0
   function insertInto(paneKey: string, text: string): void {
-    insertRequest.value = { id: ++insertSeq, paneKey, text }
-    activate(paneKey)
+    sendInsert({ id: ++insertSeq, paneKey, text })
+  }
+  function sendInsert(req: InsertRequest): void {
+    const sleep = useSleepStore()
+    if (sleep.isPending(req.paneKey)) {
+      sleep.defer(req.paneKey, { insert: req })
+      sleep.wake([req.paneKey])
+    } else insertRequest.value = req
+    activate(req.paneKey)
   }
   const restartRequest = shallowRef<{ id: number; paneKey: string } | null>(null)
   function requestRestart(paneKey: string): void {
-    restartRequest.value = { id: ++insertSeq, paneKey }
+    const req = { id: ++insertSeq, paneKey }
+    const sleep = useSleepStore()
+    if (sleep.isPending(paneKey)) {
+      sleep.defer(paneKey, { restart: req })
+      sleep.wake([paneKey])
+    } else restartRequest.value = req
   }
   function insertImage(paneKey: string): void {
-    insertRequest.value = { id: ++insertSeq, paneKey, image: true }
-    activate(paneKey)
+    sendInsert({ id: ++insertSeq, paneKey, image: true })
   }
+  function deliverDeferred(paneKey: string): void {
+    const d = useSleepStore().takeDeferred(paneKey)
+    if (!d) return
+    if (d.insert) insertRequest.value = { ...d.insert }
+    if (d.restart) restartRequest.value = { ...d.restart }
+  }
+  watch(
+    () => panes.value.map((p) => p.key).join('\0'),
+    () => useSleepStore().prune(new Set(panes.value.map((p) => p.key))),
+  )
 
   /** Find in Files asked for from outside the workspace (device inspector); WorkspaceView runs it. */
   const searchRequest = shallowRef<{ id: number; query: SearchQuery; root: string | null } | null>(null)
@@ -1053,6 +1084,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const origin = paneOf(caller.openedBy)
     if (!origin || !isTerm(origin) || origin.state !== 'running' || !HAND_BACK_TO.has(presetOf(origin))) return 'caller'
     if (origin.prefill || origin.compact) return 'limit'
+    useSleepStore().wake([origin.key])
     origin.prefill = prompt
     origin.prefillSubmit = true
     return origin
@@ -1086,6 +1118,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const pane = resolveTarget(target)
     if (typeof pane === 'string') return pane
     if (pane.prefill || pane.compact) return { busy: pane }
+    useSleepStore().wake([pane.key])
     pane.prefill = prompt
     pane.prefillSubmit = true
     pane.prefillNow = true
@@ -1096,6 +1129,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const pane = resolveTarget(target)
     if (typeof pane === 'string') return pane
     if (pane.typeKeys) return 'busy'
+    useSleepStore().wake([pane.key])
     pane.typeKeys = keys
     return pane
   }
@@ -1305,6 +1339,16 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     last.value = null
     writeLocal(LAST_KEY, 'null')
     if (!snap) return
+    materialize(snap, run, gone)
+  }
+
+  function reopenInterrupted(snap: LastWorkspace, commands: Readonly<Record<string, string>>, gone?: ReadonlySet<string>): void {
+    last.value = null
+    writeLocal(LAST_KEY, 'null')
+    materialize(snap, undefined, gone, commands)
+  }
+
+  function materialize(snap: LastWorkspace, run?: ReadonlySet<string>, gone?: ReadonlySet<string>, commands?: Readonly<Record<string, string>>): void {
     const sleeping = new Set<string>()
     if (run) for (const tab of snap.tabs) if (!run.has(projectKey(lastTabProject(snap, tab)))) for (const k of leaves(tab.root)) sleeping.add(k)
     const keys = new Map<string, string>()
@@ -1312,11 +1356,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       if (!isTerm(p)) {
         const view = addView(viewOf(p), p.cwd)
         if (p.project) view.project = p.project
+        if (p.job) view.job = p.job
         keys.set(p.key, view.key)
         continue
       }
-      const pane = addPane(p.preset, p.home && p.cwd && gone?.has(p.cwd) ? p.home : p.cwd, p.resume, { account: sanitizeAccount(p.account) })
+      const command = commands?.[p.key]
+      const pane = addPane(p.preset, p.home && p.cwd && gone?.has(p.cwd) ? p.home : p.cwd, p.resume, { account: sanitizeAccount(p.account), ...(command ? { prefill: command } : {}) })
       if (p.project) pane.project = p.project
+      if (p.job) pane.job = p.job
       if (sleeping.has(p.key)) update(pane.key, { state: 'parked' })
       keys.set(p.key, pane.key)
     }
@@ -1500,6 +1547,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       if (c.resume && panes.value.some((p) => p.agentSessionId === c.resume && (p.state === 'running' || p.state === 'starting'))) return null
       const pane = isTerm(c) ? addPane(c.preset, c.cwd, c.resume, { account: sanitizeAccount(c.account), ...(c.openedBy ? { openedBy: c.openedBy } : {}) }) : addView(viewOf(c), c.cwd)
       if (c.project) pane.project = c.project
+      if (c.job) pane.job = c.job
       map.set(c.key, pane.key)
       from.push(c.key)
       return pane
@@ -1849,6 +1897,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     activate(key)
   }
 
+  function setJob(key: string, raw: string): string | undefined {
+    const pane = panes.value.find((p) => p.key === key)
+    if (!pane) return undefined
+    pane.job = parseJob(raw)
+    return pane.job
+  }
+
   function renameTab(tabKey: string, name: string): void {
     const tab = tabs.value.find((t) => t.key === tabKey)
     if (tab) tab.name = cleanTabName(name)
@@ -2021,6 +2076,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     openLog,
     openRun,
     insertRequest,
+    deliverDeferred,
     insertInto,
     insertImage,
     restartRequest,
@@ -2045,6 +2101,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     resumeSession,
     forkSession,
     restoreLast,
+    reopenInterrupted,
     lastMovedDirs,
     lastProjects,
     wake,
@@ -2067,6 +2124,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     swapWith,
     mergeTab,
     detachPane,
+    setJob,
     renameTab,
     moveTab,
     setFolded,

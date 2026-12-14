@@ -12,23 +12,27 @@ class ViewPrefs {
     this.workspace = ViewMode.primary,
     this.language = 'auto',
     this.theme = 'auto',
+    this.followDesktop = false,
   });
 
   final ViewMode monitor;
   final ViewMode workspace;
   final String language;
   final String theme;
+  final bool followDesktop;
 
   ViewPrefs copyWith({
     ViewMode? monitor,
     ViewMode? workspace,
     String? language,
     String? theme,
+    bool? followDesktop,
   }) => ViewPrefs(
     monitor: monitor ?? this.monitor,
     workspace: workspace ?? this.workspace,
     language: language ?? this.language,
     theme: theme ?? this.theme,
+    followDesktop: followDesktop ?? this.followDesktop,
   );
 
   Map<String, Object?> toJson() => {
@@ -36,6 +40,7 @@ class ViewPrefs {
     'workspace': workspace.name,
     'language': language,
     'theme': theme,
+    'followDesktop': followDesktop,
   };
 
   static const languages = ['auto', 'vi', 'en'];
@@ -53,6 +58,7 @@ class ViewPrefs {
           workspace: _mode(raw['workspace']),
           language: _pick(raw['language'], languages),
           theme: _pick(raw['theme'], themes),
+          followDesktop: raw['followDesktop'] == true,
         )
       : const ViewPrefs();
 }
@@ -122,6 +128,9 @@ class ViewPrefsNotifier extends Notifier<ViewPrefs> {
   void setLanguage(String value) => _set(state.copyWith(language: value));
 
   void setTheme(String value) => _set(state.copyWith(theme: value));
+
+  void setFollowDesktop(bool value) =>
+      _set(state.copyWith(followDesktop: value));
 
   void _set(ViewPrefs next) {
     _touched = true;

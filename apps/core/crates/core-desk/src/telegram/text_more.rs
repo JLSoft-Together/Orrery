@@ -28,6 +28,7 @@ pub fn label(vi: bool, kind: &str) -> &'static str {
         ("bx", false) => "🗑 Skip",
         ("bx", true) => "🗑 Bỏ qua",
         ("qa", _) => "🔹",
+        ("tp", _) => "✉",
         ("ul", false) => "✂️ Disconnect",
         ("ul", true) => "✂️ Ngắt",
         ("es", _) => "⎋ Esc",
@@ -36,11 +37,11 @@ pub fn label(vi: bool, kind: &str) -> &'static str {
         ("cl", true) => "🗑 Đóng",
         ("fc", false) => "🪟 Focus",
         ("fc", true) => "🪟 Mở",
-        _ => "",
+        _ => super::text_board::board_label(vi, kind),
     }
 }
 
-pub const KINDS: [&str; 23] = ["ap", "dn", "go", "ts", "df", "st", "rs", "rn", "nw", "np", "lt", "tl", "lk", "lp", "bg", "bx", "qa", "ul", "es", "cp", "cl", "fc", "pj"];
+pub const KINDS: [&str; 30] = ["tp", "ap", "dn", "go", "ts", "df", "st", "rs", "rn", "nw", "np", "lt", "tl", "lk", "lp", "bg", "bx", "qa", "ul", "es", "cp", "cl", "fc", "pj", "dp", "wq", "bt", "bs", "bm", "bp"];
 
 pub fn tail_button(vi: bool) -> &'static str {
     if vi { "20 dòng cuối" } else { "last 20 lines" }

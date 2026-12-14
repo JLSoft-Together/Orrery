@@ -19,10 +19,11 @@ List<(TabInfo, PaneInfo)> agentPanesFor(WorkspaceModel model, String cwd) => [
         (tab, pane),
 ];
 
-Future<(TabInfo, PaneInfo)?> _pick(
+Future<(TabInfo, PaneInfo)?> pickAgentPane(
   BuildContext context,
-  List<(TabInfo, PaneInfo)> panes,
-) {
+  List<(TabInfo, PaneInfo)> panes, [
+  String? title,
+]) {
   final l = context.l10n;
   return showModalBottomSheet<(TabInfo, PaneInfo)>(
     context: context,
@@ -36,7 +37,7 @@ Future<(TabInfo, PaneInfo)?> _pick(
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                l.runLogPickAgent,
+                title ?? l.runLogPickAgent,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -70,7 +71,9 @@ Future<bool> sendCrashToAgent(
     toast(context, l.runLogNoAgent);
     return false;
   }
-  final target = panes.length == 1 ? panes.first : await _pick(context, panes);
+  final target = panes.length == 1
+      ? panes.first
+      : await pickAgentPane(context, panes);
   if (target == null || !context.mounted) return false;
   final text = '${l.runLogCrashPrompt}\n\n```\n$crash\n```';
   ref.read(crashDraftProvider.notifier).put(target.$2.key, text);

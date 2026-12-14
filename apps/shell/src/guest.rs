@@ -126,12 +126,7 @@ fn builder(app: &AppHandle, id: u64, url: Url) -> WebviewBuilder<tauri::Wry> {
     let shell = app.state::<Shell>();
     let origin = shell.origin.clone();
     let (nav_origin, pop_app, load_app, title_app) = (origin.clone(), app.clone(), app.clone(), app.clone());
-    let browser_args = crate::remote::awake::browser_args(app);
-    let b = WebviewBuilder::new(label(id), WebviewUrl::External(url));
-    let b = match browser_args {
-        Some(args) => b.additional_browser_args(args),
-        None => b,
-    };
+    let b = WebviewBuilder::new(label(id), WebviewUrl::External(url)).additional_browser_args(crate::remote::awake::browser_args());
     #[cfg(target_os = "macos")]
     let b = match crate::config::webview_store_id() {
         Some(store) => b.data_store_identifier(store),

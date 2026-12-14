@@ -163,6 +163,20 @@ fn editor_line(e: &Value) -> String {
     format!("- {} ({}{status}; {where_}{active}{when})", quote(e["name"].as_str().unwrap_or("")), agent(e["agent"].as_str().unwrap_or("")))
 }
 
+fn cross_lines(list: &[Value]) -> String {
+    if list.is_empty() {
+        return String::new();
+    }
+    let lines: Vec<String> = list
+        .iter()
+        .map(|e| {
+            let at = e["editedAt"].as_str().unwrap_or("");
+            format!("- {} ({}; project {}, edited {at})", quote(e["name"].as_str().unwrap_or("")), agent(e["agent"].as_str().unwrap_or("")), quote(e["project"].as_str().unwrap_or("")))
+        })
+        .collect();
+    format!("\nSessions in other folders that edited the same physical file (same real path) in the last 10 minutes:\n{}", lines.join("\n"))
+}
+
 pub fn who_is_editing(args: &Args, host: &dyn ToolHost) -> Value {
     if !host.take("who", WHO_RATE_MAX, 60_000) {
         return fail(who_error, "rate");
@@ -183,12 +197,14 @@ pub fn who_is_editing(args: &Args, host: &dyn ToolHost) -> Value {
     let name = base(&path);
     let editors: Vec<Value> = list.iter().map(|e| with_mtime(e, &name, &roots)).collect();
     let repo = res["repo"] == json!(true);
-    let out = json!({ "ok": true, "path": path, "repo": res["repo"].clone(), "editors": editors });
+    let cross: Vec<Value> = res["crossProject"].as_array().cloned().unwrap_or_default();
+    let out = json!({ "ok": true, "path": path, "repo": res["repo"].clone(), "editors": editors, "crossProject": cross });
+    let cross_note = cross_lines(&cross);
     if !repo {
-        return tool_result(&format!("{path} is not in a git repository, so Orrery cannot tell which sessions changed it."), out, false);
+        return tool_result(&format!("{path} is not in a git repository, so Orrery cannot tell which sessions changed it.{cross_note}"), out, false);
     }
     if editors.is_empty() {
-        return tool_result(&format!("No other Orrery agent session has an unmerged change to {path}."), out, false);
+        return tool_result(&format!("No other Orrery agent session has an unmerged change to {path}.{cross_note}"), out, false);
     }
     let shared = if editors.iter().any(|e| e["sameCheckout"] == json!(true)) {
         "\nSessions in the same folder share one working tree: the file has uncommitted changes there, but which of them made them cannot be told."
@@ -196,7 +212,7 @@ pub fn who_is_editing(args: &Args, host: &dyn ToolHost) -> Value {
         ""
     };
     let lines: Vec<String> = editors.iter().map(editor_line).collect();
-    tool_result(&format!("Other Orrery sessions with unmerged changes to {path}:\n{}{shared}", lines.join("\n")), out, false)
+    tool_result(&format!("Other Orrery sessions with unmerged changes to {path}:\n{}{shared}{cross_note}", lines.join("\n")), out, false)
 }
 
 pub fn hand_back(args: &Args, host: &dyn ToolHost) -> Value {

@@ -13,6 +13,7 @@ import { useUiStore, type Panel } from '../../../core/stores/ui'
 import { AwaySummary } from '@features/history'
 import { PortConflictBar } from '@features/resources'
 import AgentMap from '../../map/components/AgentMap.vue'
+import AgentTimeline from '../../map/components/AgentTimeline.vue'
 import CommandPanel from './CommandPanel.vue'
 import ModeBar from './ModeBar.vue'
 import SessionBoard from '../../map/components/SessionBoard.vue'
@@ -42,6 +43,13 @@ watch(stage, (el, old) => {
   if (el) observer.observe(el)
 })
 onBeforeUnmount(() => observer.disconnect())
+
+const MAP_VIEWS = ['tree', 'time'] as const
+const mapView = ref<(typeof MAP_VIEWS)[number]>('tree')
+watch(
+  () => ui.sessionTab,
+  () => (mapView.value = 'tree'),
+)
 
 const tabTerminal = computed(() => (ui.sessionTab ? terminals.byId[ui.sessionTab] : undefined))
 
@@ -99,6 +107,20 @@ function panelTransition(p: Panel): string {
         <button type="button" class="ccm-btn h-7 gap-1.5 px-2.5 text-xs" :aria-label="t('monitorV88.backTo', { view: backLabel })" :title="t('monitorV88.backTo', { view: backLabel })" aria-keyshortcuts="Escape" data-monitor-back @click="ui.openSessionTab(null)">
           <ArrowLeft :size="14" aria-hidden="true" />{{ backLabel }}
         </button>
+        <div class="ccm-seg ml-auto inline-flex gap-0.5 rounded-control p-0.5" role="group" :aria-label="t('timelineG9.view')" data-map-view>
+          <button
+            v-for="v in MAP_VIEWS"
+            :key="v"
+            type="button"
+            :aria-pressed="mapView === v"
+            :data-map-view-value="v"
+            class="inline-flex h-6 shrink-0 cursor-pointer items-center rounded-inner px-2 text-2xs font-medium whitespace-nowrap transition-colors duration-(--ccm-dur-fast) ease-out-quint"
+            :class="mapView === v ? 'ccm-seg-thumb ccm-seg-on' : 'text-ink-muted hover:text-ink'"
+            @click="mapView = v"
+          >
+            {{ t(`timelineG9.${v === 'tree' ? 'tree' : 'time'}`) }}
+          </button>
+        </div>
       </div>
     </Transition>
 
@@ -152,7 +174,8 @@ function panelTransition(p: Panel): string {
         </aside>
       </Transition>
 
-      <AgentMap :key="ui.sessionTab ?? 'all'" :terminal-id="ui.sessionTab" data-tour="map" class="min-w-0 flex-1" />
+      <AgentTimeline v-if="mapView === 'time' && ui.sessionTab" :key="ui.sessionTab" :terminal-id="ui.sessionTab" class="min-w-0 flex-1" />
+      <AgentMap v-else :key="ui.sessionTab ?? 'all'" :terminal-id="ui.sessionTab" data-tour="map" class="min-w-0 flex-1" />
     </div>
 
     <CommandPanel />

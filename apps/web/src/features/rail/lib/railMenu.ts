@@ -36,6 +36,7 @@ export interface ProjectMenuCtx {
   buildClean?: boolean
   ghIssue?: boolean
   wtSweep?: boolean
+  handoffAgo?: string
   /** Desktop `ccm:reveal` exists (OS file manager). */
   reveal: boolean
   canUp: boolean
@@ -69,6 +70,7 @@ export function projectMenu(ctx: ProjectMenuCtx, t: T): MenuEntry[] {
   const entries: MenuEntry[] = []
   if (ctx.dir || ctx.home) entries.push({ id: 'new', label: t(`${M}newTab`), children: newKids })
   if (ctx.run && ctx.dir) entries.push({ id: 'run', label: t('run.open') })
+  if (ctx.handoffAgo && ctx.dir) entries.push({ id: 'handoff', label: t('handoffMoveV122.menu', { ago: ctx.handoffAgo }) })
   const mobile = ctx.kind == null || ctx.kind === 'android' || ctx.kind === 'flutter'
   const tools: MenuEntry[] = []
   if (ctx.dir) {

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { CmdEntry } from './cmdHistory'
-import { FREQ_HIDDEN_MAX, FREQ_PINS_MAX, clearHidden, emptyPrefs, hideCmd, isChipCommand, isSecretCommand, parseStore, rankCommands, stripVisible, togglePin, withPrefs } from './freqCommands'
+import { FREQ_HIDDEN_MAX, FREQ_KEY, FREQ_LEGACY_KEY, FREQ_PINS_MAX, clearHidden, emptyPrefs, hideCmd, isChipCommand, isSecretCommand, parseStore, pickStoreRaw, rankCommands, stripVisible, togglePin, withPrefs } from './freqCommands'
+
+describe('storage key', () => {
+  it('is versioned and falls back to the legacy value once', () => {
+    expect(FREQ_KEY).not.toBe(FREQ_LEGACY_KEY)
+    expect(pickStoreRaw('{"a":1}', '{"b":2}')).toBe('{"a":1}')
+    expect(pickStoreRaw(null, '{"b":2}')).toBe('{"b":2}')
+    expect(pickStoreRaw(null, null)).toBeNull()
+  })
+})
 
 const h = (cmd: string, n = 1, at = 1): CmdEntry[] => Array.from({ length: n }, (_, i) => ({ cmd, code: 0, ms: 1, at: at + i }))
 
@@ -31,11 +40,12 @@ describe('secret filter', () => {
 })
 
 describe('rankCommands', () => {
-  it('ranks by count then recency, needs 2 runs, caps at 5', () => {
-    const hist = [...h('npm test', 3), ...h('npm run qa', 5), ...h('git pull', 1), ...h('a1', 2), ...h('a2', 2), ...h('a3', 2), ...h('a4', 2)]
+  it('ranks by count then recency, needs 2 runs, caps at 8', () => {
+    const many = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'].flatMap((c) => h(c, 2))
+    const hist = [...h('npm test', 3), ...h('npm run qa', 5), ...h('git pull', 1), ...many]
     const out = rankCommands(hist, emptyPrefs())
     expect(out.map((c) => c.cmd).slice(0, 2)).toEqual(['npm run qa', 'npm test'])
-    expect(out).toHaveLength(5)
+    expect(out).toHaveLength(8)
     expect(out.find((c) => c.cmd === 'git pull')).toBeUndefined()
   })
 

@@ -216,7 +216,7 @@ const braced = (v: string): string => `{${v}}`
           <input
             ref="input"
             v-model="query"
-            class="h-8 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint"
+            class="h-8 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none ccm-focus-inset placeholder:text-ink-faint"
             :placeholder="t('workspace.prompts.search')"
             :aria-label="t('workspace.prompts.search')"
             role="combobox"

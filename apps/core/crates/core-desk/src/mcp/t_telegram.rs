@@ -196,6 +196,6 @@ pub fn telegram_send(args: &Args, host: &dyn ToolHost) -> Value {
     } else {
         "report".to_string()
     };
-    let tap = if n_buttons > 0 { " The user's tap arrives here as your next prompt." } else { "" };
+    let tap = if n_buttons > 0 { " The user's tap arrives here as your next prompt; end your turn now and wait for it." } else { "" };
     tool_result(&format!("Sent the {what} to Telegram topic {topic}.{tap}"), res.clone(), false)
 }

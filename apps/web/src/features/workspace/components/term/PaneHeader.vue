@@ -1,26 +1,33 @@
 <script setup lang="ts">
 import { computed, inject, ref, type PropType, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowUpRight, Blocks, FileText, FolderOpen, GitBranch, GitCompareArrows, Globe, LoaderCircle, MessageSquareText, Network, Paperclip, SquareTerminal, TriangleAlert } from 'lucide-vue-next'
+import { ArrowUpRight, Blocks, Briefcase, FileText, FolderOpen, GitBranch, GitCompareArrows, Globe, LoaderCircle, MessageSquareText, Network, Paperclip, SquareTerminal, TriangleAlert } from 'lucide-vue-next'
 import { devUrlLabel } from '@features/resources'
 import { RemotePhoneChip } from '@features/remote'
-import { shown } from '../../../../core/lib/shareMode'
+import { isAgentPane } from '../../../git/lib/agentCompare'
+import { useGitToolsStore } from '../../../git/stores/gitTools'
+import { hasWtMerge } from '../../../../core/lib/preview'
+import { shown, shownName } from '../../../../core/lib/shareMode'
 import { retireOverlay } from '../../../../core/lib/motion'
 import { isMac } from '../../../../core/lib/platform'
 import ContextMenu from '../../../../core/components/ui/ContextMenu.vue'
 import StatusIcon from '../../../../core/components/StatusIcon.vue'
 import NextPaneHeader from '../../../next/components/ui/PaneHeader.vue'
 import ClashChip from '../../../agent-tools/components/ClashChip.vue'
+import HandedOffChip from '../../../agent-tools/components/HandedOffChip.vue'
 import OverlapChip from '../../../agent-tools/components/OverlapChip.vue'
 import PromptQueueButton from '../../../agent-tools/components/PromptQueueButton.vue'
 import LimitResumeChip from '../../../agent-tools/components/LimitResumeChip.vue'
 import ContextGauge from '../../../monitor/components/ContextGauge.vue'
 import ContextTokens from '../../../monitor/components/ContextTokens.vue'
+import SessionLoadChip from './SessionLoadChip.vue'
 import WorktreeMenu from '../../../git/components/WorktreeMenu.vue'
 import type { LinkOpenOptions, LinkTarget } from '../../../files/lib/fileLinks'
 import { headMode, isHeadBlank, zoomKeys } from '../../lib/paneHead'
 import { useHeadContext } from '../../composables/term/useHeadContext'
-import type { Pane, SplitChoice } from '../../stores/workspace'
+import { useWorkspaceStore, type Pane, type SplitChoice } from '../../stores/workspace'
+import { jobSuggestions } from '../../lib/jobLabel'
+import JobPopover from '../JobPopover.vue'
 import type { TermHeadVm } from '../../composables/term/headVm'
 import FileHoverPreview from '../FileHoverPreview.vue'
 import PaneControls from '../PaneControls.vue'
@@ -98,7 +105,26 @@ function closeMenus(): void {
   more.value?.close()
 }
 
-const headCtx = useHeadContext({ multi: () => props.multi, zoomed: () => props.zoomed, split: () => toggleSplit(more.value?.button ?? undefined), zoom: () => emit('zoom'), close: () => emit('close') })
+const workspace = useWorkspaceStore()
+const jobAt = ref<DOMRect | null>(null)
+const jobList = computed(() => jobSuggestions(workspace.panes.map((p) => p.job)))
+const headCtx = useHeadContext({
+  multi: () => props.multi,
+  zoomed: () => props.zoomed,
+  split: () => toggleSplit(more.value?.button ?? undefined),
+  zoom: () => emit('zoom'),
+  close: () => emit('close'),
+  job: { set: () => !!props.pane.job, edit: (at) => (jobAt.value = at), clear: () => workspace.setJob(props.pane.key, '') },
+  compare: { show: () => hasWtMerge && isAgentPane(props.pane), open: () => useGitToolsStore().openCompare([props.pane.key]) },
+})
+function saveJob(raw: string): void {
+  workspace.setJob(props.pane.key, raw)
+  jobAt.value = null
+}
+function clearJob(): void {
+  workspace.setJob(props.pane.key, '')
+  jobAt.value = null
+}
 
 function onHeadDblClick(e: MouseEvent): void {
   if (!(props.multi || props.zoomed) || !isHeadBlank(e.target, e.currentTarget as Element)) return
@@ -146,6 +172,15 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
       >
         <FolderOpen :size="11" class="shrink-0" aria-hidden="true" /><span class="truncate">{{ vm.ownProject }}</span>
       </span>
+      <span
+        v-if="pane.job"
+        class="inline-flex min-w-0 shrink items-center gap-1 text-2xs font-medium text-ink-muted @max-[360px]:hidden"
+        :title="t('jobF6.chip', { label: shownName(pane.job) })"
+        data-pane-job
+        data-pane-chip
+      >
+        <Briefcase :size="11" class="shrink-0" aria-hidden="true" /><span class="truncate">{{ shownName(pane.job) }}</span>
+      </span>
       <Transition name="ccm-fade">
         <component
           :is="pane.terminalId ? 'button' : 'span'"
@@ -170,6 +205,9 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
         </Transition>
         <ContextMenu v-if="headCtx.open.value" :at="headCtx.open.value.at" :entries="headCtx.entries.value" :label="t('workspace.paneHead.more')" :trigger="headCtx.open.value.trigger" @pick="headCtx.pick" @close="headCtx.open.value = null" />
         <Transition name="ccm-menu" @before-leave="retireOverlay">
+          <JobPopover v-if="jobAt" :at="jobAt" :value="pane.job ?? ''" :suggestions="jobList" @save="saveJob" @clear="clearJob" @close="jobAt = null" />
+        </Transition>
+        <Transition name="ccm-menu" @before-leave="retireOverlay">
           <WorktreeMenu v-if="wtAnchor && vm.cwd" :cwd="vm.cwd" :anchor="wtAnchor" :trigger="wtButton ?? more?.button" @close="closeWorktrees" />
         </Transition>
       </Teleport>
@@ -177,9 +215,11 @@ defineExpose({ toggleWorktrees, toggleSplit, openQueue, closeMenus })
         <span v-if="vm.isNext" class="inline-flex min-w-0 items-center empty:hidden" :class="REVEAL" data-pane-reveal><RemotePhoneChip :pane-key="pane.key" /></span>
         <RemotePhoneChip v-else :pane-key="pane.key" />
         <ClashChip v-if="vm.isNext && pane.terminalId" :terminal-id="pane.terminalId" :can-worktree="!!vm.cwd && pane.state === 'running'" @worktree="wtAnchor || toggleWorktrees()" />
+        <HandedOffChip v-if="pane.handedOffAt" :pane-key="pane.key" />
         <SubagentOrbit v-if="vm.isClaude" :agents="vm.orbitAgents" :flat="vm.isNext" data-pane-chip />
         <ContextGauge v-if="vm.context && vm.gaugeShown" class="w-24 shrink-0 @max-[600px]:hidden" :class="inBar ? 'max-lg:hidden' : ''" :tokens="vm.context.tokens" :window="vm.context.window" :pct="vm.context.pct" compact data-pane-chip />
         <ContextTokens v-if="!vm.isNext" class="@max-[600px]:hidden" :class="inBar ? 'max-lg:hidden' : ''" :tokens="vm.mainAgent?.contextTokens" data-pane-chip />
+        <SessionLoadChip v-if="vm.isClaude && pane.terminalId && pane.state === 'running'" :terminal-id="pane.terminalId" :class="inBar ? 'max-lg:hidden' : ''" />
         <button
           v-if="vm.cwd && pane.state === 'running' && !vm.demoted.includes('worktree')"
           ref="wtButton"

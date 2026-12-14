@@ -17,10 +17,12 @@ describe('sysPct', () => {
 })
 
 describe('sysLevel', () => {
-  it('warns from 85 percent', () => {
-    expect(sysLevel(84)).toBe('ok')
-    expect(sysLevel(85)).toBe('warn')
-    expect(sysLevel(100)).toBe('warn')
+  it('warns from 70 percent and goes high from 90', () => {
+    expect(sysLevel(69)).toBe('ok')
+    expect(sysLevel(70)).toBe('warn')
+    expect(sysLevel(89)).toBe('warn')
+    expect(sysLevel(90)).toBe('high')
+    expect(sysLevel(100)).toBe('high')
     expect(sysLevel(null)).toBe('ok')
   })
 })

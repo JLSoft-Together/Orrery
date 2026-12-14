@@ -20,6 +20,7 @@ import '../remote/network_watcher.dart';
 import '../remote/remote_host.dart';
 import '../remote/secure_kv.dart';
 import '../remote/wire.dart';
+import '../sleep/local_digest.dart';
 
 Future<PushService?> buildPushService(RemoteHost host) async {
   try {
@@ -33,7 +34,10 @@ Future<PushService?> buildPushService(RemoteHost host) async {
       resumed: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       machineKey: pairedMachineKeys(kv),
+      machineLabel: pairedMachineLabels(kv),
       waiting: ChannelWaitingSink(),
+      reach: (id, then) => host.peek(id, onFresh: then),
+      digest: LocalDigestScheduler(),
     );
     await service.init();
     return service;

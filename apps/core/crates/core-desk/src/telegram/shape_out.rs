@@ -91,6 +91,18 @@ impl Shape {
         opt(&mut m, "userSession", &self.user_session);
         opt(&mut m, "userName", &self.user_name);
         opt(&mut m, "summaryDay", &self.summary_day);
+        m.insert("brief".into(), self.brief.clone());
+        if let Some(n) = self.brief_mark {
+            m.insert("briefMark".into(), json!(n));
+        }
+        opt(&mut m, "briefDay", &self.brief_day);
+        if let Some(n) = self.brief_at {
+            m.insert("briefAt".into(), json!(n));
+        }
+        opt(&mut m, "briefSig", &self.brief_sig);
+        if !self.templates.is_empty() {
+            m.insert("templates".into(), super::templates::templates_value(&self.templates));
+        }
         if let Some((id, name)) = &self.owner {
             m.insert("owner".into(), json!({"id": id, "name": name}));
         }

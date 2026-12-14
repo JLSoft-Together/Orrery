@@ -374,7 +374,7 @@ const ACTION = 'inline-flex size-[18px] shrink-0 cursor-pointer items-center jus
     </p>
     <div
       ref="scroller"
-      class="ccm-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto outline-none"
+      class="ccm-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto outline-none ccm-focus-inset"
       role="tree"
       :aria-label="t('workspace.explorer.tree', { name: rows[0]?.name ?? '' })"
       data-explorer-tree

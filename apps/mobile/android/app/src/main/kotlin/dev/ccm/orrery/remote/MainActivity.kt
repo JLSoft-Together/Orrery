@@ -20,6 +20,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var waitingChannel: MethodChannel? = null
     private var waitingReady = false
     private var pausePending = false
+    private var shareChannel: MethodChannel? = null
+    private var sharePending: Map<String, Any?>? = null
+    private var shareReady = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -32,6 +35,20 @@ class MainActivity : FlutterFragmentActivity() {
                         pairReady = true
                         val pending = pairPending
                         pairPending = null
+                        result.success(pending)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        shareReady = false
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHARE_CHANNEL).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "ready" -> {
+                        shareReady = true
+                        val pending = sharePending
+                        sharePending = null
                         result.success(pending)
                     }
                     else -> result.notImplemented()
@@ -104,6 +121,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (savedInstanceState == null) {
             takePairIntent(intent)
             takePauseIntent(intent)
+            takeShareIntent(intent)
         }
     }
 
@@ -112,6 +130,26 @@ class MainActivity : FlutterFragmentActivity() {
         setIntent(intent)
         takePairIntent(intent)
         takePauseIntent(intent)
+        takeShareIntent(intent)
+    }
+
+    private fun takeShareIntent(intent: Intent?) {
+        if (intent == null || !ShareIntentReader.isShare(intent)) return
+        val shared = Intent(intent)
+        intent.action = Intent.ACTION_MAIN
+        intent.removeExtra(Intent.EXTRA_STREAM)
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        Thread {
+            val payload = ShareIntentReader.read(contentResolver, shared)
+            runOnUiThread {
+                val channel = shareChannel
+                if (shareReady && channel != null) {
+                    channel.invokeMethod("share", payload)
+                } else {
+                    sharePending = payload
+                }
+            }
+        }.start()
     }
 
     private fun takePauseIntent(intent: Intent?) {
@@ -161,6 +199,7 @@ class MainActivity : FlutterFragmentActivity() {
         const val ATTENTION_CHANNEL = "attention"
         const val PRIVACY_CHANNEL = "dev.ccm.orrery.remote/privacy"
         const val PAIR_CHANNEL = "dev.ccm.orrery.remote/pair"
+        const val SHARE_CHANNEL = "dev.ccm.orrery.remote/share"
         const val WAITING_CHANNEL = "dev.ccm.orrery.remote/waiting"
         const val TILE_PREFERENCES_ACTION = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
         const val PAIR_EXTRA = "pairQr"

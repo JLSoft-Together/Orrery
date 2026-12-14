@@ -89,4 +89,4 @@ async function boot(): Promise<void> {
   }
 }
 
-void boot()
+if (route.value.name !== 'guest') void boot()

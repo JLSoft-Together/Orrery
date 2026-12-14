@@ -35,3 +35,83 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - 23/11 gate full v110 ĐẠT: typecheck; vitest web 2937, pwa 306, habblaud 538; cargo core 1019, shell 603; build web + shell debug; E2E lô C/D/11/12 32/33 ĐẠT (4 SKIP do UI next).
 - 23/11 sửa `v100-menu-toast`: minimize trên Windows thu webview còn 144x19, TermPane refit resize PTY còn 1 cột làm mất màn → `viewportFits` (`features/workspace/lib/splitLayout.ts`) chặn refit ở TermPane + DropTerminal; E2E giờ ĐẠT.
 - 23/11 sửa test `v97-remote` [12] F2: điện thoại giả ghép platform `android` nên hàng hiện "Android"; check đọc đúng hàng thiết bị. Còn FAIL [10] relay (E2E cô lập không có relay), `v101-diskmap-ui` / `v101-dupes` / `v101-organize` timeout scan đĩa thật, `v97-device` treo vì không có thiết bị: phụ thuộc môi trường.
+
+## 14/12/2026 v120 đề xuất (pipeline `v120-de-xuat`, plan `.planning/PLAN-v120-de-xuat.md`)
+
+- Desktop: cờ chống throttle WebView2 luôn gắn (`remote/awake.rs`, `window.rs`, `guest.rs`), sửa điện thoại báo máy 2 offline; cargo check sạch. Test shell `run_auth` + `pty_tests::a_typing_phone` fail có sẵn, không do đợt này.
+- Trang đề xuất 1: `.planning/proposal-1412/de-xuat-1412.html`; chủ nhân chốt 21 mục (`chot-2026-12-14.md`, bỏ F2, F15).
+- Wireframe Settings / Telegram: `.planning/proposal-1412/settings-gon.html` (chờ chủ nhân duyệt).
+- Đợt 1 code xong: U1, F13 (mobile, đã sửa review, 137 test pass), U4 (web a11y, 120 test), F8 (rail cất session merged, 37 test). Chờ review web U4 + F8.
+- 7 file mobile chỉ đổi format (waiting_sink, away_controller, chat_media, workspace_model, queue/*): loại khỏi commit.
+- Đang chạy: Telegram "chưa sẵn sàng" (opus), trang đề xuất đợt 2 (research2/), U5, F1, U3+F9.
+- Không commit khi chủ nhân chưa bảo.
+- [x] 2026-12-15 00:10 Handoff mới: .planning/HANDOFF-2026-12-15-0010.md (Telegram fix xong; đang chạy U3F9 review, ST-A, F3, F4, F14+F17)
+- [x] 2026-12-15 ST-A xong (S2 S3 S4): vitest 458 pass, vue-tsc sạch, index-check ok. Quiet gộp về Notify (`useQuietSync`, marker `ccm.quiet.v2`), Awake về Chung, fold Nâng cao `SettingAdvanced`.
+- [x] 2026-12-15 U3+F9 review xong: live set serialize, `RemoteHost.peek`, push waiting `push.waiting.v1`, LastTabs persist, conn_message_test hết flaky. analyze sạch, 88/88 pass. `away_controller.dart` giờ có sửa thật: KHÔNG còn nằm trong nhóm format-only loại khỏi commit.
+- [~] 2026-12-15 Giao ST-B (opus) và review độc lập bản sửa Telegram (opus).
+- [x] 2026-12-15 F4 xong: chip "Nặng" + dialog Ngủ / giảm scrollback 500 / đóng; vitest 688 pass, vue-tsc sạch. MB giải phóng là ước lượng.
+- [~] 2026-12-15 Giao review F4 (sonnet): request tới pane ngủ phải tự thức, killById khi đóng pane ngủ.
+- [x] 2026-12-15 Index mobile cập nhật: apps/mobile/.code_index/mobile.md 7.9 KB (bản cũ ở archive/mobile-full-v97-v114.md), index-check ok.
+- [~] 2026-12-15 Giao U2 (sonnet, mobile): thanh phím cố định + chụm phóng chữ + chế độ Đọc.
+- [x] 2026-12-15 F4 review xong: request tới pane ngủ defer + thức + phát 1 lần (`sleep.defer`, `workspace.deliverDeferred`), prune theo key store, a11y dialog. vitest 659 + 985 pass, vue-tsc sạch.
+- [~] 2026-12-15 Giao F6 gắn việc (sonnet).
+- [x] 2026-12-15 Review Telegram fix: sửa lệnh quá hạn chạy muộn (`expires` 66s, host_telegram.rs ask_payload + preload.ts), shell 794 pass / 2 fail sẵn. Giao sửa tiếp finding 2 (fast path chọn pane khi có pane chưa link) + 3 (reload chạy 2 lần).
+- [x] 2026-12-15 F3 xong: tìm trong transcript (`>t ` palette), core-sources prompt_search/transcript/, cargo pass, vitest 3872 pass. Con thêm transcriptSearch.progress/done vào DESKTOP_ONLY (dashboard_msg.rs), compile ok.
+- [x] 2026-12-15 F14+F17 xong: role view/chat/full (`apps/shell/src/remote/role.rs` NEEDS, role_gate.rs), relay bounce 302 cho iOS/desktop, PWA chờ pane 20s. shell remote 400 pass / 1 fail sẵn, PWA 197, relay 66, web 244. Chờ review bảo mật (bị chặn do CPU 100%, giao lại khi rảnh). App Android chưa đọc role.
+- [x] 2026-12-15 Telegram finding 2+3 sửa: fast path chỉ chạy khi mọi PTY agent của project đã link (host `telegram.ptys` census); preload dedup `ccm.orreryRan` + lỗi `dup`. core-desk telegram 61 pass, shell 796 / 2 fail sẵn. qa thấy fail `preview::exec::tests::runs_git_and_caps_output` (chưa rõ, cần kiểm).
+- [x] 2026-12-15 U2 xong: thanh phím cố định, chụm phóng chữ (`term.font.v1.<paneKey>`), chế độ Đọc (read_text.dart). 93 test pass. Key arb `termKeysLabel` thừa.
+- [~] 2026-12-15 Giao F11 (sonnet, mobile diff góp ý).
+- [x] 2026-12-15 F6 xong: `Pane.job`, popover Gắn việc, rail nhóm Theo việc, toast việc xong (≥ 2 pane). vitest 1102 pass.
+- [~] 2026-12-15 Giao F7 (opus, so 2 agent).
+- [x] 2026-12-15 ST-B xong: /start <mã> ghép, token tự getMe + lưu + bật, wizard 4 bước + QR, 10 mục Nâng cao, 11 entry tìm kiếm, trang Telegram riêng (PageTelegram.vue), quiet chỉ ở Notify. core-desk telegram 61, vitest 246, vue-tsc sạch. Chưa kiểm thật startgroup / start link.
+- [x] 2026-12-15 Review F14: sửa revoke bị rơi khi hàng control đầy (`Ctx::nudge`), chặn `!` shell prompt cho role khác full (`role::runs_shell`). remote 403 pass / 1 sẵn. Con ghi luật role vào exception 7 (CLAUDE.md + docs/core-principle.md). Treo: chat có được gửi slash command không.
+- [x] 2026-12-15 Con thêm `ccm-focus` cho JobPopover.vue (a11yScan 7 pass).
+- [x] 2026-12-15 F10 xong: share intent native (ShareIntentReader.kt, MethodChannel), lib/share/*, lọc secret client, chèn draft không submit. 23 test pass. Kotlin chưa compile, chưa thử thật.
+- [x] 2026-12-15 Ghi ngoại lệ 10 (F18 link xem chỉ-đọc) vào CLAUDE.md + docs/core-principle.md. F18 chờ F16 xong (cùng apps/shell/src/remote).
+- [~] 2026-12-15 Giao F16 (opus), F12 (sonnet), r2a: G1 (sonnet), G4+G5+G6 (sonnet). Đang chạy: F11, F7, F16, F12, G1, G4-6.
+- [x] 2026-12-15 Chủ nhân chốt: role chat VẪN gửi được slash command (ghi docs/remote-integration.md §5.3). Đừng đề xuất chặn lại.
+- [x] 2026-12-15 F11 xong: review diff mobile (diff_model, review_model, DiffPager, ReviewBar), draft `review.draft.v1.<machine>|<root>`, 51 test pass.
+- [~] 2026-12-15 Giao r2b Telegram G2+G24+G26 cách S (opus). Còn r2b: G7, G29.
+- [x] 2026-12-15 G1 xong: WaitQueuePanel (click-menu), dùng inbox store, Cmd+J / Ctrl+Alt+J (Ctrl+J trần là xuống dòng terminal), waitDays.v1 14 ngày. 914 test pass. Con rút gọn CLAUDE.md exception 6-8,10 cho index-check (7.5 KB).
+- [x] 2026-12-15 F12 xong: lib/sleep/*, kênh attention_quiet, bản tin 07:00 zonedSchedule, timezone thành direct dep (0.11.2 không đổi). 29 + 40 test pass. Hạn chế: FCM có notification payload thì hệ thống tự kêu, không im được; lịch inexact, mất khi reboot.
+- [x] 2026-12-15 G4/G5/G6 xong: origin mine/machine (core-store origin.rs), tab Nhịp 7x24, chip context/chi phí (costWarnUsd $5). 970 test pass. G4 phần ước lượng từ kích thước transcript chưa làm (thiếu transcriptBytes). Cảnh báo hạn mức cũ chưa gỡ.
+- [x] 2026-12-15 Con sửa shared_ts.rs số event 43 -> 45 (2 event transcriptSearch của F3), 5/5 pass.
+- [x] 2026-12-15 F7 xong (web only): AgentCompareDialog, chạy test qua shell pane + OSC 633, Giữ A qua wtMerge + xác nhận xoá worktree. 1323 test pass. Chưa thử repo thật.
+- [~] 2026-12-15 Giao r2c G3+G10, G8+G9; r2d G15+G20 (sonnet). Chờ: G22+G23, F18 (sau F16), r2e (ghi ngoại lệ G14/G16/G21/G25 trước; CLAUDE.md sát 7.5 KB, cần dời bớt), r2f, r2g.
+- [x] 2026-12-15 G7+G29 xong: FooterSysChip slot Agent n/cap (slotCap giống limits.mjs), ngưỡng vàng 70% đỏ 90%; lệnh hay dùng top 8 + Shift+bấm chạy, key freqCmds.v2. 952 test pass. /load Telegram chưa làm.
+- [x] 2026-12-15 Ghi ngoại lệ 11-14 (G14 build release khi bấm, G16 gửi APK LAN/relay token 1 lần, G21 phone full điều khiển adb, G25 mẫu trả lời Telegram) vào CLAUDE.md + docs/core-principle.md. Rút gọn CLAUDE.md còn 7574 B, dời 5 dòng _meta v115 sang archive. index-check 0 lỗi.
+- [~] 2026-12-15 Giao r2f G11+G28 (sonnet). Thứ tự còn lại: F18 (sau F16), G22+G23+G14+G16 (sau G15/G20, cùng Run/Release), G25 (sau Telegram r2b), G27, G12, G13 (sau cùng), G17/G18/G19, G21.
+- [x] 2026-12-15 F16 xong: access_log.rs vòng 500 dòng persist `<data>/remote/access.json`, gộp trùng 600s, dòng không dev max 300, "Không phải tôi" = revoke + chặn IP vĩnh viễn, PWA `access.mine` 20 dòng IP che. remote 409 pass / 1 sẵn, web 245, PWA 185, relay 66.
+- [~] 2026-12-15 Giao F18 (opus).
+- [x] 2026-12-15 Telegram G2 (/dem bản tin, brief morning/hours) + G24 (/board sửa tại chỗ 60s, tắt tiếng 2h RAM) + G26 cách S (mô tả telegram_send) xong. core-desk telegram 75 pass, vitest 167. Chưa ghim bảng, chưa thử Telegram thật.
+- [x] 2026-12-15 G15+G20 xong: core-desk build_check/ (AXML parse, quét test ad id, cert SHA-256, lịch sử 30 bản, delta), kênh ccm:build-*, chặn nút Gửi chỉ ở web. build_check 12 pass, vitest 209. Chưa thử APK thật.
+- [ ] 2026-12-15 Bug mới: Windows 4.1.1 bản cài, 3 nút cửa sổ (min/max/close) bấm không ăn, chỗ khác bấm được. Đang điều tra.
+- [x] 2026-12-15 Bug nút cửa sổ Windows: bugreport page-errors `[unhandledrejection] no window`. Nguyên nhân: `ccm:window` / `shell:window` dùng `app.get_webview_window(webview.label())`, trả None khi cửa sổ có webview con (pane Browser, Tauri 2 multiwebview). Sửa: `webview.window()` + `window_action(&tauri::Window)` (ccm.rs, window.rs). cargo check chỉ còn lỗi của F18 đang làm (relay.rs `guest`). Chờ chủ nhân xác nhận trên bản mới rồi mới ghi bug_pool.
+- [x] 2026-12-15 G11+G28 xong: bộ project (`ccm.projectSets.v1`), palette `lib <từ>`, GlossaryBar trong ChangesPane (jin_kit.rs). core-desk 671, vitest 819.
+- [x] 2026-12-15 G3+G10 xong: HandoffMoveDialog (handoff.rs, prefill không submit), crossTouch realpath 10 phút, who_is_editing crossProject. vitest 1569. Push cảnh báo đụng file chưa làm (cần sửa push*.rs).
+- [x] 2026-12-15 G8+G9 xong: features/pipeline (Bảng Pipeline Ctrl+K, merge gói chỉ điền sẵn), AgentTimeline trong MonitorView + findTurnAt. vitest 249, vue-tsc sạch. Phone chưa làm. lookup.md 8190/8192.
+- [~] 2026-12-15 Chủ nhân yêu cầu: APK gán logo Orrery (đang icon Flutter) + kiểm tra cập nhật trong app giống desktop (asset Orrery-Remote-<v>.apk trên GitHub release). Giao agent sonnet.
+- [x] 2026-12-15 F18 xong: guest link (guest_link/guest_filter/guest/guest_ops.rs), relay guest.ts 4401, PWA /g GuestView, web RemoteShareView. remote 418 pass / 1 sẵn, relay 73, PWA 222, web 259. Cần 'Cập nhật relay' mới chạy thật. Shell test tạm chưa compile do gói Run/Release đang dở (release_build).
+- [~] 2026-12-15 Giao review bảo mật F18 (opus) + G21 (opus). Còn chờ: G12, G17/G18/G19, G13 (cuối). Test shell cho bản sửa nút cửa sổ chạy lại khi gói Run/Release compile được.
+- [x] 2026-12-15 APK logo (mipmap + adaptive + monochrome từ favicon.svg) + kiểm cập nhật (lib/update/*, GitHub releases/latest, dùng lại ApkInstallFlow, RedirectApkSource). 25 test pass. Giao tiếp: kiểm versionName APK release (pubspec 4.0.11 vs release 4.1.1, nguy cơ báo cập nhật mãi), banner Home + chấm Settings, rút mobile.md.
+- [x] 2026-12-15 G25 (mẫu trả lời tp:, telegram.json templates, kiểm since + không permission) + G27 (errseen.rs chữ ký sha256 16 hex, error-seen.json, chip Đã gặp N lần, dòng Telegram) xong. core-desk 684 pass, vitest 494. Chưa thử bot thật; shell test chờ compile.
+- [x] 2026-12-15 Vòng lặp cập nhật APK: có thật (APK release mang versionName 4.0.11, commit 149bd4c2). App ghi nhớ bản đã cài (update.pending/installed.v1, effectiveVersion). Banner Home + chấm Settings (update.found/dismissed.v1). mobile.md 5.7 KB. 61 test pass. Đề xuất: bump pubspec cùng version desktop khi phát hành APK.
+- [x] 2026-12-15 Chủ nhân bảo sửa script release: `scripts/dist-tauri.mjs` thêm `phoneVersionCode` (maj*10000+min*100+patch), `syncPubspecVersion`, `buildRemoteApk` / `verifyApk` / `desktopVersion`; build APK luôn đặt pubspec = version desktop; dùng ORRERY_APK lệch thì cảnh báo. Script mới `scripts/remote-apk.mjs` (`npm run remote:apk`): build + ký + kiểm cert, in lệnh `gh release create remote-apk-v<ver>` (không tự chạy). Test `scripts/dist-tauri.test.mjs` 4 pass.
+- [x] 2026-12-15 Review F18: sửa 4 bug (thu hồi giữa bắt tay và hello, mask trước scrub, scrub path Windows/file:///@/dấu cách, spend vé nguyên tử ở relay) + rate limit log PTY guest. remote 420 pass / 1 sẵn. Giao tiếp: revoke_all cắt guest, chỉ cho pane terminal, index + docs.
+- [~] 2026-12-15 /jin: soát app mobile dùng lại module jin-library (114 module flutter). Giao khảo sát chỉ đọc (sonnet); thay sau khi G21 (đang sửa mobile) xong.
+- [x] 2026-12-15 Khảo sát jin-library cho mobile: chỉ flutter/app-bootstrap đáng gắn (main.dart await không max, chưa có FlutterError/PlatformDispatcher.onError). Còn lại giữ bản app (connectivity, pty coalesce, update, deep link, push mã hoá, kit UI). Giao gắn app-bootstrap + thay 3 spinner bằng shimmer (sonnet). Upstream ngược đề xuất: deep_link_host hoãn theo khoá, update pending/installed.
+- [ ] 2026-12-15 Chủ nhân đồng ý upstream vào jin-library: mở rộng flutter/deep-link (cổng hoãn link) + module mới flutter/github-apk-update. Chưa giao được (CPU 100%), giao lại khi rảnh.
+- [x] 2026-12-15 F18 tiếp: revoke_all cắt guest, chỉ share pane claude/codex/shell (lỗi kind), index + docs §5.4. remote 431 pass; fail lạ do gói khác dở: run_log/prompts SPECS 41 (viewer_map.rs), desk shim, pty_branch: kiểm lại khi G21 + Run/Release xong.
+- [x] 2026-12-15 G14/G16/G22/G23 xong (release_build/, qa_checklist/, ReleaseToolsDialog 3 tab). core-desk 705 pass, web 4085 pass. Còn G16 phần remote (offer_apk {root,path}, relay khác LAN): làm sau G21.
+- [x] 2026-12-15 Shell test toàn bộ: 828 pass / 3 fail (2 sẵn + desk shim thiếu `ccm:dev-open-app` do G21 đang thêm). Bản sửa nút cửa sổ compile + test ok.
+- [x] 2026-12-15 Gắn jin-library cho mobile: app-bootstrap@1.0.0 (3 file lib/core/bootstrap/) + motion-kit shimmer.dart, lib/app/boot.dart (BootCaps 10/10/5/3s, push tuỳ chọn, startAll nền 60s, error hooks), skeleton thay 3 spinner. boot_test 9/9, analyze sạch. lib.json ghi tay (status báo sửa tay).
+- [x] 2026-12-15 G21 xong: qa.devices/qa.shot/qa.act (qa_dev.rs, qa_rules.rs, qa_shot.rs), desk ccm:dev-open-app/clear-data/reinstall (qa_actions.rs), trang Máy test Android (lib/ui/testdev/). remote 433 pass / 1 sẵn. PWA chưa làm.
+- [x] 2026-12-15 Con thêm 3 kênh G21 (dev-open-app/clear-data/reinstall) vào preload.ts + sinh lại shim. Shell 829 pass / 2 fail sẵn. Chủ nhân hỏi TS còn nhiều ở đâu: giao khảo sát haiku.
+- [~] 2026-12-15 Giao G16-remote + G12 (opus), G17+G18+G19 (opus). Còn G13 (cuối).
+- [x] 2026-12-15 Khảo sát TS: 481k dòng (361k code, 120k test) vs Rust 201k, Dart 71k. Lớn: apps/web 162k, src/habblaud 100k (bản sao upstream, không ai import), packages/habblaud 44k, pwa 21k, src/escrcpy 16k (không ai import). Ứng viên bỏ ~110k: src/escrcpy + src/habblaud; thêm 6 component orphan ~0.9k, classic UI quá hạn 4.1.0, spike-v98 1.3k. Chờ chủ nhân quyết.
+- [x] 2026-12-15 Upstream jin-library xong + push: flutter/deep-link 1.1.0 (DeepLinkGate, commit 9ed77df), flutter/github-apk-update 1.0.0 (commit ddd87c2). 65/65 test ở 2 project tạm.
+- [x] 2026-12-15 Dọn src/escrcpy + src/habblaud (1109 file xoá). Script asset chuyển assets-src/habblaud-assets/, sửa docs/office-theme-packs.md, README, UPSTREAM.md (gốc ở commit 9d3ba775).
+- [x] 2026-12-15 Xoá luôn assets-src/habblaud-assets (chủ nhân), docs trỏ upstream Habblaud 1.0.3 scripts/assets/. Merge feat/new_engine_ui (chủ nhân OK, hướng gpui) trong worktree ../Orrery-merge nhánh merge/new-engine-ui = dec9f77c (3 xung đột doc lấy bản nhánh). master CHƯA cập nhật vì cây master đang dirty v120 + 2 agent chạy. Khi đưa v120 vào: ngoại lệ v120 đánh lại 11-15 (nhánh đã có Tenth = trả lời từ thông báo OS).
+- [ ] 2026-12-15 Chủ nhân OK: sau khi 2 agent (G16r+G12, G17-19) xong thì commit v120 lên master (loại trừ: format-only mobile waiting_sink/chat_media/workspace_model/queue/*, .planning/proposal-1412/gen*/, untracked ui-api + spikes/native), rồi merge merge/new-engine-ui vào master, đánh lại ngoại lệ v120 11-15, chạy test.
+- [x] 2026-12-15 G16 remote + G12 xong: offer_file + apk.chunk qua Noise (apk_relay.rs, vé 600s), machine.state + ws.handoff (prefill), mobile MachinesStatePage + RelayApkSource. shell 837 pass / 2 sẵn, web 465, mobile 186 liên quan. Chờ G17-19 rồi commit + merge.
+- [x] 2026-12-15 G17/G18/G19 xong (core-desk qa_lab/, web features/qalab/). core-desk 723, shell 837/2 sẵn, vitest 343. Bắt đầu commit v120 + merge.

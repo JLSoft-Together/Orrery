@@ -1,5 +1,6 @@
 import { useI18n } from 'vue-i18n'
 import { isUnder, relPath, type Clash } from '../lib/clash'
+import { crossMessage, safePeerName } from '../lib/crossTouch'
 import { UNDO_MS } from '../../next/lib/railLive'
 import { useAgentTouchesStore } from '../stores/agentTouches'
 import { useTerminalsStore } from '../../../core/stores/terminals'
@@ -67,5 +68,21 @@ export function useClashActions() {
     })
   }
 
-  return { viewDiff, ignore, fileName }
+  function messageTarget(c: Clash): { paneKey: string; text: string } | null {
+    const [latest, earlier] = c.peers
+    if (!latest || !earlier) return null
+    const pane = workspace.paneByTerminal.get(latest.terminalId)
+    if (!pane) return null
+    return { paneKey: pane.key, text: crossMessage(fileName(c, latest.terminalId), safePeerName(earlier.name)) }
+  }
+
+  function messagePeer(c: Clash): boolean {
+    const target = messageTarget(c)
+    if (!target) return false
+    workspace.insertInto(target.paneKey, target.text)
+    ui.setView('workspace')
+    return true
+  }
+
+  return { viewDiff, ignore, fileName, messagePeer, messageTarget }
 }

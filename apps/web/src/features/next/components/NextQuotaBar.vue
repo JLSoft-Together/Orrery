@@ -15,6 +15,8 @@ import PaletteHint from './PaletteHint.vue'
 import { QUOTA_TONE_CLASS, quotaAgents, resetLabel, resetRelative, type QuotaAgent, type QuotaAgentId } from '../lib/quotaBar'
 import { useQuotaForecastStore } from '../../quota/quotaForecast'
 import FooterSysChip from '../../footerSys/FooterSysChip.vue'
+import HeavyChip from '../../workspace/components/HeavyChip.vue'
+import { useAgentSlots } from '../../workspace/composables/useAgentSlots'
 import ShareModeChip from '../../shareMode/ShareModeChip.vue'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { BRAND_ICONS } from '@features/extensions'
@@ -26,6 +28,7 @@ const WARN_AT = 100 - LIMIT_WARN_LEFT
 const CRITICAL_AT = 100 - LIMIT_ALERT_LEFT
 
 const { t, locale } = useI18n()
+const slots = useAgentSlots()
 const extras = useExtrasStore()
 const forecast = useQuotaForecastStore()
 const samples = useAccountSamplesStore()
@@ -191,7 +194,8 @@ function pick(id: QuotaAgentId): void {
     <CliVersionChip />
     <PaletteHint />
     <ShareModeChip />
-    <FooterSysChip />
+    <HeavyChip />
+    <FooterSysChip :slots-used="slots.used.value" :slot-projects="slots.projects.value" />
   </footer>
 </template>
 

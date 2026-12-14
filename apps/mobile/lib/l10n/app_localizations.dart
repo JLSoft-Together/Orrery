@@ -1190,6 +1190,54 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get pushActionOpen;
 
+  /// No description provided for @pushActionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop (Esc)'**
+  String get pushActionStop;
+
+  /// No description provided for @pushStoppedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get pushStoppedTitle;
+
+  /// No description provided for @pushStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc was sent to the pane.'**
+  String get pushStoppedBody;
+
+  /// No description provided for @stopConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this agent?'**
+  String get stopConfirmTitle;
+
+  /// No description provided for @stopConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends Esc to {pane}. The work in progress is interrupted.'**
+  String stopConfirmBody(String pane);
+
+  /// No description provided for @stopConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopConfirmAction;
+
+  /// No description provided for @stopOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the computer, Esc was not sent'**
+  String get stopOffline;
+
+  /// No description provided for @stopNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent is no longer running, nothing was sent'**
+  String get stopNotRunning;
+
   /// No description provided for @pushMenuStale.
   ///
   /// In en, this message translates to:
@@ -2618,6 +2666,78 @@ abstract class AppLocalizations {
   /// **'Follows the computer'**
   String get settingsFollowsMachine;
 
+  /// No description provided for @switchMachineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch computer'**
+  String get switchMachineTitle;
+
+  /// No description provided for @switchMachineTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch computer'**
+  String get switchMachineTooltip;
+
+  /// No description provided for @switchMachineCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get switchMachineCurrent;
+
+  /// No description provided for @settingsFollowDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the computer'**
+  String get settingsFollowDesktop;
+
+  /// No description provided for @settingsFollowDesktopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the theme and language of the computer you are viewing. Off keeps the phone own settings.'**
+  String get settingsFollowDesktopHint;
+
+  /// No description provided for @settingsFollowsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone default'**
+  String get settingsFollowsPhone;
+
+  /// No description provided for @allWaitingStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting on you'**
+  String allWaitingStrip(int count);
+
+  /// No description provided for @allInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on you'**
+  String get allInboxTitle;
+
+  /// No description provided for @allInboxStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Old data, open the pane to refresh'**
+  String get allInboxStale;
+
+  /// No description provided for @allInboxOpenPane.
+  ///
+  /// In en, this message translates to:
+  /// **'Open pane'**
+  String get allInboxOpenPane;
+
+  /// No description provided for @allInboxMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get allInboxMore;
+
+  /// No description provided for @allInboxLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get allInboxLess;
+
   /// No description provided for @settingsAbout.
   ///
   /// In en, this message translates to:
@@ -4033,6 +4153,846 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It may have been sent. Send again only if it did not arrive.'**
   String get queueMaybeSent;
+
+  /// No description provided for @connPhoneOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: this phone has no network.'**
+  String connPhoneOffline(String name);
+
+  /// No description provided for @connLinkDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {reason}'**
+  String connLinkDown(String name, String reason);
+
+  /// No description provided for @connUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach {name}.'**
+  String connUnreachable(String name);
+
+  /// No description provided for @connSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted the connection but is not answering commands. Open the Orrery window on that computer.'**
+  String connSilent(String name);
+
+  /// No description provided for @offlineRetryIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting in {seconds}s, attempt {attempt}'**
+  String offlineRetryIn(int seconds, int attempt);
+
+  /// No description provided for @offlineReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting...'**
+  String get offlineReconnecting;
+
+  /// No description provided for @offlineDataAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is {age} old'**
+  String offlineDataAge(String age);
+
+  /// No description provided for @pushTitleWithMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'{machine}: {title}'**
+  String pushTitleWithMachine(String machine, String title);
+
+  /// No description provided for @readOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get readOpen;
+
+  /// No description provided for @readOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the output as plain text'**
+  String get readOpenHint;
+
+  /// No description provided for @readTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read mode'**
+  String get readTitle;
+
+  /// No description provided for @readBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to terminal'**
+  String get readBack;
+
+  /// No description provided for @readSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get readSearch;
+
+  /// No description provided for @readNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No match'**
+  String get readNoMatch;
+
+  /// No description provided for @readPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get readPrev;
+
+  /// No description provided for @readNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get readNext;
+
+  /// No description provided for @readJumpError.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to error'**
+  String get readJumpError;
+
+  /// No description provided for @readNoError.
+  ///
+  /// In en, this message translates to:
+  /// **'No error line'**
+  String get readNoError;
+
+  /// No description provided for @readCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get readCopyAll;
+
+  /// No description provided for @readCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get readCopied;
+
+  /// No description provided for @readEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to read yet'**
+  String get readEmpty;
+
+  /// No description provided for @readLastLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {n} lines'**
+  String readLastLines(int n);
+
+  /// No description provided for @readMatchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{i} of {n}'**
+  String readMatchCount(int i, int n);
+
+  /// No description provided for @termKeysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal keys'**
+  String get termKeysLabel;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share to a session'**
+  String get shareTitle;
+
+  /// No description provided for @sharePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sharePreview;
+
+  /// No description provided for @shareMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer'**
+  String get shareMachine;
+
+  /// No description provided for @sharePane.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sharePane;
+
+  /// No description provided for @shareOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get shareOffline;
+
+  /// No description provided for @shareConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get shareConnecting;
+
+  /// No description provided for @shareNoMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired computer yet'**
+  String get shareNoMachine;
+
+  /// No description provided for @shareNoPane.
+  ///
+  /// In en, this message translates to:
+  /// **'No session to insert into on this computer'**
+  String get shareNoPane;
+
+  /// No description provided for @shareInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get shareInsert;
+
+  /// No description provided for @shareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into the input box. Nothing is sent.'**
+  String get shareHint;
+
+  /// No description provided for @shareInserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserted, not sent'**
+  String get shareInserted;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get shareImage;
+
+  /// No description provided for @shareNoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer cannot receive images'**
+  String get shareNoUpload;
+
+  /// No description provided for @shareSecretFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} possible secrets found'**
+  String shareSecretFound(int n);
+
+  /// No description provided for @shareSecretDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get shareSecretDrop;
+
+  /// No description provided for @shareTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut to {kb} KB'**
+  String shareTruncated(int kb);
+
+  /// No description provided for @shareTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to share'**
+  String get shareTooLarge;
+
+  /// No description provided for @shareUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This content type is not supported'**
+  String get shareUnsupported;
+
+  /// No description provided for @shareEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to share'**
+  String get shareEmpty;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short note for the agent'**
+  String get reviewHint;
+
+  /// No description provided for @reviewLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}'**
+  String reviewLineTitle(int line);
+
+  /// No description provided for @reviewOldLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Old line {line}'**
+  String reviewOldLineTitle(int line);
+
+  /// No description provided for @reviewSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get reviewSave;
+
+  /// No description provided for @reviewRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove comment'**
+  String get reviewRemove;
+
+  /// No description provided for @reviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
+  String reviewCount(int count);
+
+  /// No description provided for @reviewSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to agent'**
+  String get reviewSend;
+
+  /// No description provided for @reviewNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet. Press send to give it to the agent.'**
+  String get reviewNotSent;
+
+  /// No description provided for @reviewPromptHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Please address these review comments:'**
+  String get reviewPromptHead;
+
+  /// No description provided for @reviewMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as reviewed'**
+  String get reviewMark;
+
+  /// No description provided for @reviewUnmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reviewed mark'**
+  String get reviewUnmark;
+
+  /// No description provided for @reviewSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get reviewSeen;
+
+  /// No description provided for @reviewPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {total}'**
+  String reviewPage(int index, int total);
+
+  /// No description provided for @reviewHunkShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} lines'**
+  String reviewHunkShow(int count);
+
+  /// No description provided for @reviewNoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent has no chat view. Open its chat first.'**
+  String get reviewNoChat;
+
+  /// No description provided for @reviewLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left for the next send'**
+  String reviewLeft(int count);
+
+  /// No description provided for @reviewPickAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the review to which agent?'**
+  String get reviewPickAgent;
+
+  /// No description provided for @reviewHasComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Has comment'**
+  String get reviewHasComment;
+
+  /// No description provided for @sleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep mode'**
+  String get sleepTitle;
+
+  /// No description provided for @sleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet alerts at night, still recorded.'**
+  String get sleepHint;
+
+  /// No description provided for @sleepStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get sleepStart;
+
+  /// No description provided for @sleepEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get sleepEnd;
+
+  /// No description provided for @sleepKeepWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Still alert on permission waits'**
+  String get sleepKeepWaiting;
+
+  /// No description provided for @sleepKeepError.
+  ///
+  /// In en, this message translates to:
+  /// **'Still alert on errors'**
+  String get sleepKeepError;
+
+  /// No description provided for @sleepQuietChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet alerts'**
+  String get sleepQuietChannel;
+
+  /// No description provided for @sleepDigestChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning digest'**
+  String get sleepDigestChannel;
+
+  /// No description provided for @sleepDigestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning digest'**
+  String get sleepDigestTitle;
+
+  /// No description provided for @sleepDigestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night: {parts}'**
+  String sleepDigestBody(String parts);
+
+  /// No description provided for @sleepPartDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String sleepPartDone(int count);
+
+  /// No description provided for @sleepPartError.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String sleepPartError(int count);
+
+  /// No description provided for @sleepPartWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for you'**
+  String sleepPartWaiting(int count);
+
+  /// No description provided for @updTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updTitle;
+
+  /// No description provided for @updVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v}'**
+  String updVersion(String v);
+
+  /// No description provided for @updCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updCheck;
+
+  /// No description provided for @updChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get updChecking;
+
+  /// No description provided for @updUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get updUpToDate;
+
+  /// No description provided for @updOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again.'**
+  String get updOffline;
+
+  /// No description provided for @updFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check. Try again.'**
+  String get updFailed;
+
+  /// No description provided for @updAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v} is available'**
+  String updAvailable(String v);
+
+  /// No description provided for @updInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updInstall;
+
+  /// No description provided for @updNoApk.
+  ///
+  /// In en, this message translates to:
+  /// **'This release has no Android file.'**
+  String get updNoApk;
+
+  /// No description provided for @updNoDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no checksum, so it is not installed.'**
+  String get updNoDigest;
+
+  /// No description provided for @updDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String updDownloading(int percent);
+
+  /// No description provided for @updErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach GitHub. Try again.'**
+  String get updErrNetwork;
+
+  /// No description provided for @updDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get updDismiss;
+
+  /// No description provided for @qdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test devices'**
+  String get qdTitle;
+
+  /// No description provided for @qdNoAdb.
+  ///
+  /// In en, this message translates to:
+  /// **'adb is not set up on the computer.'**
+  String get qdNoAdb;
+
+  /// No description provided for @qdNoDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No test device online. Plug one in over USB or connect it in Devices on the computer.'**
+  String get qdNoDevices;
+
+  /// No description provided for @qdNoApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No build yet. Run the app once from Run on the computer.'**
+  String get qdNoApps;
+
+  /// No description provided for @qdApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get qdApp;
+
+  /// No description provided for @qdOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get qdOnline;
+
+  /// No description provided for @qdNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get qdNotReady;
+
+  /// No description provided for @qdEmulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Emulator'**
+  String get qdEmulator;
+
+  /// No description provided for @qdInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install latest'**
+  String get qdInstall;
+
+  /// No description provided for @qdLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get qdLaunch;
+
+  /// No description provided for @qdShot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get qdShot;
+
+  /// No description provided for @qdClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data'**
+  String get qdClear;
+
+  /// No description provided for @qdReinstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Reinstall'**
+  String get qdReinstall;
+
+  /// No description provided for @qdLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Run log'**
+  String get qdLog;
+
+  /// No description provided for @qdLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a phone with Full access can control test devices. Change it in Settings, Remote on the computer.'**
+  String get qdLocked;
+
+  /// No description provided for @qdNoShot.
+  ///
+  /// In en, this message translates to:
+  /// **'No screenshot yet'**
+  String get qdNoShot;
+
+  /// No description provided for @qdShotAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken at {time}'**
+  String qdShotAt(String time);
+
+  /// No description provided for @qdShotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest screenshot of {device}'**
+  String qdShotLabel(String device);
+
+  /// No description provided for @qdOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'App opened'**
+  String get qdOpened;
+
+  /// No description provided for @qdDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get qdDone;
+
+  /// No description provided for @qdAuthFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed on this phone.'**
+  String get qdAuthFailed;
+
+  /// No description provided for @qdActionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{action}, {device}'**
+  String qdActionOn(String action, String device);
+
+  /// No description provided for @qdErrNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The device is not connected.'**
+  String get qdErrNotConnected;
+
+  /// No description provided for @qdErrNoApk.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no APK to install.'**
+  String get qdErrNoApk;
+
+  /// No description provided for @qdErrNoLauncher.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no launch screen.'**
+  String get qdErrNoLauncher;
+
+  /// No description provided for @qdErrLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'The app did not open.'**
+  String get qdErrLaunch;
+
+  /// No description provided for @qdErrSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen is protected and cannot be captured.'**
+  String get qdErrSecure;
+
+  /// No description provided for @qdErrCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take a screenshot.'**
+  String get qdErrCapture;
+
+  /// No description provided for @qdErrSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature differs from the installed app. Use Reinstall.'**
+  String get qdErrSignature;
+
+  /// No description provided for @qdErrStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The device is out of storage.'**
+  String get qdErrStorage;
+
+  /// No description provided for @qdErrDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'The installed version is newer. Use Reinstall.'**
+  String get qdErrDowngrade;
+
+  /// No description provided for @qdErrUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow USB debugging on the device first.'**
+  String get qdErrUnauthorized;
+
+  /// No description provided for @qdErrAdb.
+  ///
+  /// In en, this message translates to:
+  /// **'adb is not available on the computer.'**
+  String get qdErrAdb;
+
+  /// No description provided for @qdErrAction.
+  ///
+  /// In en, this message translates to:
+  /// **'The action failed ({code}).'**
+  String qdErrAction(String code);
+
+  /// No description provided for @bootFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start'**
+  String get bootFailedTitle;
+
+  /// No description provided for @bootFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orrery Remote did not finish starting. Try again.'**
+  String get bootFailedBody;
+
+  /// No description provided for @bootRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get bootRetry;
+
+  /// No description provided for @msTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine status'**
+  String get msTitle;
+
+  /// No description provided for @msNoMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired machine.'**
+  String get msNoMachines;
+
+  /// No description provided for @msNoProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No project open on this machine.'**
+  String get msNoProjects;
+
+  /// No description provided for @msAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} commits ahead'**
+  String msAhead(int count);
+
+  /// No description provided for @msBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} commits behind'**
+  String msBehind(int count);
+
+  /// No description provided for @msHandoffLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {time} ago'**
+  String msHandoffLine(String name, String time);
+
+  /// No description provided for @msPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline: {count} phases left'**
+  String msPipeline(int count);
+
+  /// No description provided for @msOpenHandoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Open handoff on this machine'**
+  String get msOpenHandoff;
+
+  /// No description provided for @msNeedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Full access for this phone.'**
+  String get msNeedFull;
+
+  /// No description provided for @msPickPane.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a pane'**
+  String get msPickPane;
+
+  /// No description provided for @msPrefilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in on the computer. Press Enter there to run.'**
+  String get msPrefilled;
+
+  /// No description provided for @apkViaWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Via Wi-Fi'**
+  String get apkViaWifi;
+
+  /// No description provided for @apkViaRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Via relay'**
+  String get apkViaRelay;
+
+  /// No description provided for @apkVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v}'**
+  String apkVersionLine(String v);
+
+  /// No description provided for @apkErrRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the computer through the relay. Try again.'**
+  String get apkErrRelay;
 }
 
 class _AppLocalizationsDelegate

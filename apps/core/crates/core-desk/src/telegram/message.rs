@@ -47,6 +47,8 @@ pub enum Command {
     Screen(Option<String>),
     Send(String),
     File(TgFile, String),
+    Brief,
+    Board,
 }
 
 impl Command {
@@ -69,6 +71,8 @@ impl Command {
             Command::Screen(_) => "screen",
             Command::Send(_) => "send",
             Command::File(..) => "file",
+            Command::Brief => "dem",
+            Command::Board => "board",
         }
     }
 }
@@ -204,8 +208,16 @@ pub fn command_of(msg: &TgMessage, bot: &str) -> Option<Command> {
     };
     let h = head.as_deref();
     let no_rest = rest.is_empty();
-    if h == Some("pair") && rest.len() == 6 && rest.bytes().all(|b| b.is_ascii_digit()) {
+    let code = rest.len() == 6 && rest.bytes().all(|b| b.is_ascii_digit());
+    if h == Some("pair") && code {
         return Some(Command::Pair(rest));
+    }
+    if h == Some("start") && !no_rest {
+        return match msg.chat_type.as_str() {
+            "private" if code => Some(Command::Pair(rest)),
+            "private" => None,
+            _ => Some(Command::Help),
+        };
     }
     if matches!(h, Some("status") | Some("list")) && no_rest {
         return Some(Command::Status);
@@ -230,6 +242,8 @@ pub fn command_of(msg: &TgMessage, bot: &str) -> Option<Command> {
         (Some("run"), _) => return Some(Command::Run(slice(&rest, 80))),
         (Some("all"), _) => return Some(if no_rest { Command::Help } else { Command::All(rest) }),
         (Some("last"), true) => return Some(Command::Last),
+        (Some("dem") | Some("brief"), true) => return Some(Command::Brief),
+        (Some("board"), true) => return Some(Command::Board),
         _ => {}
     }
     if h == Some("tail") && rest.len() <= 4 && rest.bytes().all(|b| b.is_ascii_digit()) {
@@ -263,6 +277,9 @@ mod tests {
         assert_eq!(command_of(&msg("@MyBot new do x"), "MyBot"), Some(Command::New("do x".into())));
         assert_eq!(command_of(&msg("@MyBot fix the bug"), "MyBot"), Some(Command::Send("fix the bug".into())));
         assert_eq!(command_of(&msg("@MyBot all"), "MyBot"), Some(Command::Help));
+        assert_eq!(command_of(&msg("/dem"), "MyBot"), Some(Command::Brief));
+        assert_eq!(command_of(&msg("/board"), "MyBot"), Some(Command::Board));
+        assert_eq!(command_of(&msg("@MyBot board now"), "MyBot"), Some(Command::Send("board now".into())));
         assert_eq!(command_of(&msg("@MyBot pair 123456"), "MyBot"), Some(Command::Pair("123456".into())));
         assert_eq!(command_of(&msg("@MyBot screen emulator-5554"), "MyBot"), Some(Command::Screen(Some("emulator-5554".into()))));
         let doc = read_message(&json!({"message": {"message_id": 1, "chat": {"id": -1, "type": "group"}, "from": {"id": 2}, "caption": "@b x", "document": {"file_id": "F", "file_name": "../a b.txt", "file_size": 3}}}), None).unwrap();

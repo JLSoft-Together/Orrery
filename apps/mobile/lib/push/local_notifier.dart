@@ -9,9 +9,11 @@ import 'push_notice.dart';
 
 const String attentionChannel = 'attention';
 const String runningChannel = 'running';
+const String quietChannel = 'attention_quiet';
 const String notificationIcon = 'ic_stat_orrery';
 const Color notificationAccent = Color(0xFFE8835D);
 const Duration runningTimeout = Duration(hours: 6);
+const Duration stoppedTimeout = Duration(minutes: 1);
 
 abstract class PushNotifier {
   Future<bool> init({void Function(String? payload)? onTap});
@@ -27,7 +29,10 @@ String? payloadWithAction(String? payload, String? actionId) {
   final data = pushTapData(payload);
   if (data == null) return payload;
   return jsonEncode(
-    tapDataWithInstall(tapDataWithAction(data, actionId), actionId),
+    tapDataWithStop(
+      tapDataWithInstall(tapDataWithAction(data, actionId), actionId),
+      actionId,
+    ),
   );
 }
 
@@ -35,7 +40,19 @@ List<AndroidNotificationAction> noticeActions(
   PushNotice notice,
   String openLabel, [
   String installLabel = '',
+  String stopLabel = '',
 ]) {
+  if (notice.ongoing) {
+    if (notice.machine == null || notice.pane == null) return const [];
+    return [
+      AndroidNotificationAction(
+        stopActionId,
+        stopLabel,
+        showsUserInterface: true,
+        cancelNotification: false,
+      ),
+    ];
+  }
   if (notice.apk != null) {
     return [
       AndroidNotificationAction(
@@ -75,7 +92,28 @@ AndroidNotificationDetails noticeDetails(
   required String channelName,
   required String openLabel,
   String installLabel = '',
+  String stopLabel = '',
+  String quietChannelName = '',
 }) {
+  if (notice.kind == stoppedKind) {
+    return AndroidNotificationDetails(
+      runningChannel,
+      channelName,
+      icon: notificationIcon,
+      color: notificationAccent,
+      importance: Importance.low,
+      priority: Priority.low,
+      visibility: NotificationVisibility.public,
+      category: AndroidNotificationCategory.status,
+      autoCancel: true,
+      onlyAlertOnce: true,
+      playSound: false,
+      enableVibration: false,
+      timeoutAfter: stoppedTimeout.inMilliseconds,
+      tag: notice.tag,
+      styleInformation: BigTextStyleInformation(notice.body),
+    );
+  }
   if (notice.ongoing) {
     return AndroidNotificationDetails(
       runningChannel,
@@ -96,6 +134,24 @@ AndroidNotificationDetails noticeDetails(
       usesChronometer: notice.startedAt != null,
       timeoutAfter: runningTimeout.inMilliseconds,
       tag: notice.tag,
+      actions: noticeActions(notice, openLabel, installLabel, stopLabel),
+      styleInformation: BigTextStyleInformation(notice.body),
+    );
+  }
+  if (notice.quiet) {
+    return AndroidNotificationDetails(
+      quietChannel,
+      quietChannelName.isEmpty ? channelName : quietChannelName,
+      icon: notificationIcon,
+      color: notificationAccent,
+      importance: Importance.low,
+      priority: Priority.low,
+      visibility: NotificationVisibility.public,
+      category: AndroidNotificationCategory.message,
+      playSound: false,
+      enableVibration: false,
+      tag: notice.tag,
+      actions: noticeActions(notice, openLabel, installLabel),
       styleInformation: BigTextStyleInformation(notice.body),
     );
   }
@@ -180,6 +236,8 @@ class LocalPushNotifier implements PushNotifier {
               : channelName,
           openLabel: strings.pushActionOpen,
           installLabel: strings.pushActionInstall,
+          stopLabel: strings.pushActionStop,
+          quietChannelName: strings.sleepQuietChannel,
         ),
       ),
     );

@@ -4,6 +4,7 @@ import { createRunCalls } from '../../features/run/lib/mcpRun'
 import { rootKey, type CheckoutChanges } from '../../features/agent-tools/lib/overlap'
 import { hasOverlap, overlapFiles } from '../../core/lib/preview'
 import { whoIsEditing, type EditorPane } from '../../features/agent-tools/lib/whoIsEditing'
+import { useAgentTouchesStore } from '../../features/agent-tools/stores/agentTouches'
 import { useInboxStore } from '@features/click-menu'
 import { useRunStore } from '../../features/run/stores/run'
 import { useToastsStore } from '../../core/stores/toasts'
@@ -95,7 +96,8 @@ export function installMcpCalls(): void {
     const results = await Promise.all([...dirs.values()].map((d) => overlapFiles(d)))
     const checkouts: CheckoutChanges[] = []
     for (const r of results) if (r.ok && !checkouts.some((c) => rootKey(c.root) === rootKey(r.root))) checkouts.push({ root: r.root, common: r.common, branch: r.branch, files: r.files })
-    return { ok: true, tool: 'who_is_editing', ...whoIsEditing(call.path, callerDir, others, checkouts) }
+    const crossProject = await useAgentTouchesStore().crossEditors(call.path, { terminalId: caller.terminalId, cwd: callerDir })
+    return { ok: true, tool: 'who_is_editing', ...whoIsEditing(call.path, callerDir, others, checkouts), ...(crossProject.length ? { crossProject } : {}) }
   }
 
   const fromCaller =

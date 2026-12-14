@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { EyeOff, FileDiff, FileWarning, GitBranch } from 'lucide-vue-next'
+import { EyeOff, FileDiff, FileWarning, GitBranch, MessageSquarePlus } from 'lucide-vue-next'
 import { useClashActions } from '../composables/useClashActions'
 import { othersOf, summarize } from '../lib/clash'
 import { useAgentTouchesStore } from '../stores/agentTouches'
@@ -19,6 +19,7 @@ const list = computed(() => touches.clashesOf.get(props.terminalId) ?? [])
 const rows = computed(() =>
   list.value.map((c) => ({ clash: c, file: actions.fileName(c, props.terminalId), peers: othersOf(c, props.terminalId).map((p) => p.name).join(', ') })),
 )
+const cross = computed(() => list.value.some((c) => c.cross))
 const label = computed(() => (list.value.length > 1 ? t('v104.clash.chipN', { n: list.value.length }) : t('v104.clash.chip')))
 const tip = computed(() => {
   const { shown, more } = summarize(rows.value)
@@ -76,7 +77,8 @@ function worktree(): void {
     <button
       ref="button"
       type="button"
-      class="inline-flex h-5 max-w-full min-w-6 cursor-pointer items-center gap-1 rounded-inner bg-warning-soft px-1.5 text-2xs font-medium whitespace-nowrap text-warning transition-colors duration-(--ccm-dur-fast) ease-out-quint hover:text-ink"
+      class="inline-flex h-5 max-w-full min-w-6 cursor-pointer items-center gap-1 rounded-inner px-1.5 text-2xs font-medium whitespace-nowrap transition-colors duration-(--ccm-dur-fast) ease-out-quint hover:text-ink"
+      :class="cross ? 'bg-st-error-soft text-st-error' : 'bg-warning-soft text-warning'"
       :title="tip"
       :aria-label="`${label}. ${tip}`"
       aria-haspopup="dialog"
@@ -110,7 +112,7 @@ function worktree(): void {
             <li v-for="r in rows" :key="r.clash.fileKey" class="flex min-w-0 items-center gap-2 rounded-inner px-1.5 py-1 hover:bg-fill" :data-clash-row="r.clash.fileKey">
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-mono text-2xs text-ink" :title="r.clash.path">{{ r.file }}</span>
-                <span class="block truncate text-2xs text-ink-muted" :title="r.peers">{{ r.peers }}</span>
+                <span class="block truncate text-2xs text-ink-muted" :title="r.peers">{{ r.peers }}<template v-if="r.clash.crossProject"> ({{ t('v122.cross.otherFolder') }})</template></span>
               </span>
               <button
                 type="button"
@@ -121,6 +123,17 @@ function worktree(): void {
                 @click="actions.viewDiff(r.clash, terminalId); close()"
               >
                 <FileDiff :size="13" aria-hidden="true" />
+              </button>
+              <button
+                v-if="r.clash.cross"
+                type="button"
+                class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-inner text-ink-muted transition-colors duration-(--ccm-dur-fast) hover:bg-fill-strong hover:text-ink"
+                :title="t('v122.cross.messageHint')"
+                :aria-label="`${t('v122.cross.message')}: ${r.file}`"
+                data-clash-message
+                @click="actions.messagePeer(r.clash); close()"
+              >
+                <MessageSquarePlus :size="13" aria-hidden="true" />
               </button>
               <button
                 type="button"

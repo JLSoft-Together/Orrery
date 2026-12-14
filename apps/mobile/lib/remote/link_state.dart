@@ -31,6 +31,7 @@ class LinkState {
     this.reason = LinkReason.none,
     this.attempt = 0,
     this.retryIn,
+    this.retrySetAt,
     this.minProto,
   });
 
@@ -39,6 +40,7 @@ class LinkState {
   final LinkReason reason;
   final int attempt;
   final Duration? retryIn;
+  final DateTime? retrySetAt;
   final int? minProto;
 
   bool get isTerminal =>
@@ -50,6 +52,7 @@ class LinkState {
     LinkReason? reason,
     int? attempt,
     Duration? retryIn,
+    DateTime? retrySetAt,
     int? minProto,
     bool clearRoute = false,
     bool clearRetry = false,
@@ -59,6 +62,7 @@ class LinkState {
     reason: reason ?? this.reason,
     attempt: attempt ?? this.attempt,
     retryIn: clearRetry ? null : (retryIn ?? this.retryIn),
+    retrySetAt: clearRetry ? null : (retrySetAt ?? this.retrySetAt),
     minProto: minProto ?? this.minProto,
   );
 
@@ -70,11 +74,19 @@ class LinkState {
       other.reason == reason &&
       other.attempt == attempt &&
       other.retryIn == retryIn &&
+      other.retrySetAt == retrySetAt &&
       other.minProto == minProto;
 
   @override
-  int get hashCode =>
-      Object.hash(status, route, reason, attempt, retryIn, minProto);
+  int get hashCode => Object.hash(
+    status,
+    route,
+    reason,
+    attempt,
+    retryIn,
+    retrySetAt,
+    minProto,
+  );
 
   @override
   String toString() =>

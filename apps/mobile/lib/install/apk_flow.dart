@@ -18,6 +18,8 @@ enum ApkPhase {
   failed,
 }
 
+enum ApkRoute { wifi, relay }
+
 const Duration apkIdleTimeout = Duration(seconds: 15);
 const Duration apkExpiryGrace = Duration(minutes: 2);
 const int apkSpaceMargin = 16 * 1024 * 1024;
@@ -80,12 +82,17 @@ class ApkInstallFlow extends ChangeNotifier {
     required this.source,
     required this.installer,
     required this.dir,
+    this.relay,
     this.idle = apkIdleTimeout,
     DateTime Function()? now,
   }) : _now = now ?? (() => clock.now());
 
   final ApkOffer offer;
   final ApkSource source;
+  final ApkRelay? relay;
+  ApkRoute? _route;
+
+  ApkRoute? get route => _route;
   final ApkInstaller installer;
   final Directory dir;
   final Duration idle;
@@ -127,6 +134,7 @@ class ApkInstallFlow extends ChangeNotifier {
     } finally {
       if (_cancelled) await _discard();
       source.close();
+      relay?.close();
       _busy = false;
     }
   }
@@ -135,6 +143,7 @@ class ApkInstallFlow extends ChangeNotifier {
     if (!_busy || _state.phase == ApkPhase.installing) return;
     _cancelled = true;
     source.close();
+    relay?.close();
     await _discard();
     _set(const ApkInstallState(ApkPhase.idle));
   }
@@ -205,11 +214,15 @@ class ApkInstallFlow extends ChangeNotifier {
 
   Future<ApkResponse> _connect() async {
     var reached = false;
+    final canRelay = offer.ticket != null && relay != null;
     for (final url in offer.urls) {
       if (_cancelled) throw const ApkFailure(ApkError.interrupted);
       try {
         final response = await source.open(url);
-        if (response.status == 200) return response;
+        if (response.status == 200) {
+          _route = ApkRoute.wifi;
+          return response;
+        }
         reached = true;
         if (expiredStatuses.contains(response.status)) {
           throw const ApkFailure(ApkError.expired);
@@ -220,7 +233,12 @@ class ApkInstallFlow extends ChangeNotifier {
         continue;
       }
     }
-    throw ApkFailure(reached ? ApkError.interrupted : ApkError.lan);
+    if (reached) throw const ApkFailure(ApkError.interrupted);
+    if (!canRelay) throw const ApkFailure(ApkError.lan);
+    if (_cancelled) throw const ApkFailure(ApkError.interrupted);
+    _route = ApkRoute.relay;
+    if (!_disposed) notifyListeners();
+    return relay!.open(offer.ticket!, offer.size);
   }
 
   Future<String> _save(ApkResponse response, File file) async {

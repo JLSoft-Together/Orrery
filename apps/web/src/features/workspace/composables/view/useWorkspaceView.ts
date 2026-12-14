@@ -35,6 +35,7 @@ import { useTabState } from './useTabState'
 import { useLaunchMenu } from './useLaunchMenu'
 import { useWorkspaceOpeners } from './useWorkspaceOpeners'
 import { useStartLayouts } from './useStartLayouts'
+import { useProjectSetTracker } from '../useProjectSets'
 import { useTabStrip } from './useTabStrip'
 import { useGroupActions } from './useGroupActions'
 import { useWorkspaceDrag } from './useWorkspaceDrag'
@@ -85,6 +86,7 @@ export function useWorkspaceView(props: { visible: boolean }) {
     closePanes: (keys, opts) => close.closePanes(keys, opts),
   })
   const start = useStartLayouts({ paneOf, paneProject: openers.paneProject, closeMenu: launch.closeMenu, showNotice: openers.showNotice })
+  useProjectSetTracker()
   const close = useCloseFlow({ canvas: layout.canvas, visible, shownKeys: () => layout.tabBoxes.value, paneOf, focusActivePane: layout.focusActivePane, announce, adoptNew: start.adoptNew })
   const { closePanes } = close
   const strip = useTabStrip({

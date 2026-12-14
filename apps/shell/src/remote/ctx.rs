@@ -32,7 +32,7 @@ pub const MAX_RELAY_PAIR_TRIES: usize = 60;
 pub const RENEW_BEFORE: u64 = 7 * 86_400;
 const PAIR_WINDOW: Duration = Duration::from_secs(60);
 pub const PUSH_SETTLE: Duration = Duration::from_millis(1200);
-pub const DESKTOP_CAPS: [&str; 6] = ["devinfo", "checklist", "clip", "fsput", "queue", "prompts"];
+pub const DESKTOP_CAPS: [&str; 7] = ["devinfo", "checklist", "clip", "fsput", "queue", "prompts", "qadev"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Admit {
@@ -90,6 +90,7 @@ pub enum Control {
     Restarting,
     Held,
     Probe,
+    Role,
 }
 
 struct Live {
@@ -130,6 +131,8 @@ pub struct Ctx {
     pub chat: super::chat_src::Hub,
     pub hold: super::revoke::Hold,
     pub probes: super::check::Probes,
+    pub guests: super::guest_link::Guests,
+    pub apk_relay: super::apk_relay::Book,
 }
 
 impl Ctx {
@@ -170,6 +173,8 @@ impl Ctx {
             chat: super::chat_src::Hub::default(),
             hold: super::revoke::Hold::default(),
             probes: super::check::Probes::default(),
+            guests: super::guest_link::Guests::default(),
+            apk_relay: super::apk_relay::Book::default(),
         }
     }
 
@@ -198,6 +203,16 @@ impl Ctx {
         Ok(id)
     }
 
+    pub fn admit_guest(&self, id: &str, ctl: mpsc::Sender<Control>) -> Result<u64, Admit> {
+        let mut live = lock(&self.live);
+        if live.len() >= MAX_SESSIONS {
+            return Err(Admit::Full);
+        }
+        let n = self.next.fetch_add(1, Ordering::SeqCst);
+        live.insert(n, Live { device: id.to_owned(), via: "relay", ctl });
+        Ok(n)
+    }
+
     pub fn take_pair_try(&self, keys: &[(String, usize)], now: Instant) -> bool {
         let mut map = lock(&self.pair_tries);
         map.retain(|_, times| times.iter().any(|t| now.duration_since(*t) < PAIR_WINDOW));
@@ -221,6 +236,12 @@ impl Ctx {
 
     pub fn kick(&self, devices: &[String], ctl: Control) {
         for live in lock(&self.live).values().filter(|l| devices.contains(&l.device)) {
+            let _ = live.ctl.try_send(ctl);
+        }
+    }
+
+    pub fn nudge(&self, devices: &[String], ctl: Control) {
+        for live in lock(&self.live).values().filter(|l| devices.contains(&l.device) && l.ctl.capacity() > 1) {
             let _ = live.ctl.try_send(ctl);
         }
     }
@@ -280,6 +301,7 @@ impl Ctx {
         let mut out = shape.json(&cfg, lock(&self.devices).list(), &online);
         out["error"] = if running && lan.is_empty() { Value::from("lan") } else { Value::Null };
         out["guardRev"] = Value::from(self.guard.rev());
+        out["guestRev"] = Value::from(self.guests.rev());
         out["installFetched"] = self.install.fetched_json();
         super::check::mark_held(&mut out, &self.hold.ids());
         out
@@ -315,7 +337,10 @@ impl Ctx {
             let token = issue_token(&self.keys.relay, &cfg.machine_id, device, exp).ok()?;
             (cfg.relay.url.clone(), token, exp)
         };
-        lock(&self.devices).set_token_exp(device, exp);
+        let mut devices = lock(&self.devices);
+        devices.find(device)?;
+        devices.set_token_exp(device, exp);
+        drop(devices);
         Some(json!({ "relay": url, "relayToken": token, "relayExp": exp }))
     }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SettingHint } from '@features/settings'
 import { computed, onBeforeUnmount, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, CircleAlert, CircleCheck, CircleDashed, CircleOff, Copy, ExternalLink, LoaderCircle, Zap } from 'lucide-vue-next'
@@ -66,7 +67,7 @@ onBeforeUnmount(() => {
       </Transition>
       <div class="min-w-0 flex-1">
         <p class="text-sm font-medium" data-relay-state>{{ t(`remoteV97.relaySetup.state.${r.state.value}`) }}</p>
-        <p v-if="r.state.value === 'none' || r.state.value === 'error'" class="mt-0.5 text-xs text-ink-muted">{{ t('remoteV97.relaySetup.intro') }}</p>
+        <SettingHint v-if="r.state.value === 'none' || r.state.value === 'error'" class="mt-0.5 text-xs text-ink-muted" :text="t('stHint.relayIntro')" :info="t('remoteV97.relaySetup.intro')" />
       </div>
     </div>
 
@@ -119,7 +120,7 @@ onBeforeUnmount(() => {
           <CircleAlert :size="14" class="mt-0.5 shrink-0" aria-hidden="true" />
           {{ t('remoteV97.relaySetup.ready.healthWarn') }}
         </p>
-        <p class="text-2xs text-ink-faint">{{ t('remoteV97.relaySetup.ready.repair') }}</p>
+        <SettingHint class="text-2xs text-ink-faint" :text="t('stHint.relayRepair')" :info="t('remoteV97.relaySetup.ready.repair')" />
         <p v-if="r.status.value?.updateAvailable" class="text-xs text-ink-muted" data-relay-update-note>
           {{ t('remoteV97.relaySetup.ready.updateAvail') }}
           <span v-if="r.updating.value">{{ t('remoteV97.relaySetup.ready.updatePaste') }}</span>

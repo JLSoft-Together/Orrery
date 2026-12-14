@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../push/push_providers.dart';
 import '../remote/link_state.dart';
 import '../remote/machines.dart';
@@ -10,6 +11,9 @@ import '../security/app_lock.dart';
 import '../security/lock_settings_page.dart';
 import '../ui/kit/kit.dart';
 import '../ui/widgets/common.dart';
+import '../ui/multi_machine_providers.dart';
+import '../update/update_banner.dart';
+import 'all_waiting_strip.dart';
 import 'home_duplicates.dart';
 import 'home_groups.dart';
 import 'machine_card.dart';
@@ -29,6 +33,7 @@ class HomePage extends ConsumerWidget {
         if (ref.watch(linkProvider(m.id)).status == LinkStatus.ready) m.id,
     };
     final groups = groupMachines(machines, ready);
+    final labels = ref.watch(machineLabelsProvider);
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
@@ -58,31 +63,11 @@ class HomePage extends ConsumerWidget {
           const SizedBox(width: 4),
         ],
       ),
-      body: AnimatedSwitcher(
-        duration: motion(context),
-        child: machines.isEmpty
-            ? const _EmptyMachines(key: ValueKey('empty'))
-            : ListView(
-                key: const ValueKey('list'),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                children: [
-                  SectionLabel(l.homeConnected, count: groups.primary.length),
-                  AnimatedItems<Machine>(
-                    items: groups.primary,
-                    keyOf: (m) => m.id,
-                    builder: (context, m) => MachineCard(machine: m),
-                  ),
-                  if (groups.duplicates.isNotEmpty) ...[
-                    SectionLabel(
-                      l.homeDuplicates,
-                      count: groups.duplicates.length,
-                    ),
-                    HomeDuplicates(machines: groups.duplicates),
-                  ],
-                  const SizedBox(height: 10),
-                  const PushTile(),
-                ],
-              ),
+      body: Column(
+        children: [
+          const UpdateBanner(),
+          Expanded(child: _body(context, machines, groups, labels, l)),
+        ],
       ),
       floatingActionButton: machines.isEmpty
           ? null
@@ -90,6 +75,43 @@ class HomePage extends ConsumerWidget {
               onPressed: () => _pair(context),
               icon: const Icon(Icons.add_rounded),
               label: Text(l.pairMachine),
+            ),
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    List<Machine> machines,
+    MachineGroups groups,
+    Map<String, String> labels,
+    AppLocalizations l,
+  ) {
+    return AnimatedSwitcher(
+      duration: motion(context),
+      child: machines.isEmpty
+          ? const _EmptyMachines(key: ValueKey('empty'))
+          : ListView(
+              key: const ValueKey('list'),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              children: [
+                const AllWaitingStrip(),
+                SectionLabel(l.homeConnected, count: groups.primary.length),
+                AnimatedItems<Machine>(
+                  items: groups.primary,
+                  keyOf: (m) => m.id,
+                  builder: (context, m) =>
+                      MachineCard(machine: m, label: labels[m.id]),
+                ),
+                if (groups.duplicates.isNotEmpty) ...[
+                  SectionLabel(
+                    l.homeDuplicates,
+                    count: groups.duplicates.length,
+                  ),
+                  HomeDuplicates(machines: groups.duplicates),
+                ],
+                const SizedBox(height: 10),
+                const PushTile(),
+              ],
             ),
     );
   }

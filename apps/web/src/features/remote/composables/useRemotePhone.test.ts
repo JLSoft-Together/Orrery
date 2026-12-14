@@ -233,6 +233,24 @@ describe('phone commands (ws.* with source phone)', () => {
     expect(await call('ws.compact', { paneKey: a.key })).toEqual({ ok: false, error: 'busy' })
   })
 
+  it('handoff only prefills the read line of a listed handoff into an agent pane, never submits', async () => {
+    const list = vi.fn(async (_cwd: string) => [{ name: 'HANDOFF-2026-12-15.md', modifiedAt: 5, bytes: 1 }])
+    ;(window as unknown as { ccmDesktop: Record<string, unknown> }).ccmDesktop.handoffList = list
+    const a = pane('claude', 'C:\\work\\A', 'a')
+    const s = pane('shell', 'C:\\work\\S', 's')
+    expect(await call('ws.handoff', { paneKey: a.key, name: 'HANDOFF-2026-12-15.md' })).toEqual({ ok: true, prefilled: true })
+    const now = ws.panes.find((p) => p.key === a.key)!
+    expect(now.prefill).toBe('Read .planning/HANDOFF-2026-12-15.md and continue the work from where it stops.')
+    expect(now.prefillSubmit).toBeUndefined()
+    expect(list).toHaveBeenCalledWith('C:\\work\\A')
+    expect(await call('ws.handoff', { paneKey: a.key, name: 'HANDOFF-2026-12-15.md' })).toEqual({ ok: false, error: 'busy' })
+    ws.update(a.key, { prefill: undefined })
+    expect(await call('ws.handoff', { paneKey: a.key, name: 'HANDOFF-other.md' })).toEqual({ ok: false, error: 'notFound' })
+    expect(await call('ws.handoff', { paneKey: s.key, name: 'HANDOFF-2026-12-15.md' })).toEqual({ ok: false, error: 'notFound' })
+    expect(await call('ws.handoff', { paneKey: a.key, name: '../HANDOFF.md' })).toEqual({ ok: false, error: 'args' })
+    expect(remote.log[0]?.text).toContain('HANDOFF-2026-12-15.md')
+  })
+
   it('ws.menu answers the live menu through the desktop picker once per rid', async () => {
     const a = pane('claude', 'C:\work\A', 'a')
     const { useMenuQueueStore } = await import('@features/click-menu')

@@ -148,6 +148,22 @@ impl Text {
                     ask(format!("Measure a cold start of {pkg}?"), "The app is stopped first (unsaved state in it is lost), then its launcher activity is started and the start time is read.".into(), "Stop and start app")
                 }
             }
+            "clear-data" => {
+                let pkg = t("pkg");
+                if vi {
+                    ask(format!("Xoá dữ liệu của {pkg}?"), "Ứng dụng bị dừng, mọi dữ liệu, cài đặt và tài khoản đăng nhập trong app trên thiết bị này bị xoá. Không hoàn tác được.".into(), "Xoá dữ liệu")
+                } else {
+                    ask(format!("Clear the data of {pkg}?"), "The app is stopped and all its data, settings and signed in accounts on this device are erased. This cannot be undone.".into(), "Clear data")
+                }
+            }
+            "reinstall" => {
+                let pkg = t("pkg");
+                if vi {
+                    ask(format!("Cài lại {pkg}?"), "Ứng dụng bị gỡ cùng toàn bộ dữ liệu, rồi bản build mới nhất được cài lại. Không hoàn tác được.".into(), "Gỡ và cài lại")
+                } else {
+                    ask(format!("Reinstall {pkg}?"), "The app is uninstalled with all its data, then the latest build is installed again. This cannot be undone.".into(), "Uninstall and reinstall")
+                }
+            }
             "pref-write" => {
                 let (pkg, file, key) = (t("pkg"), t("file"), t("key"));
                 let change = format!("{file}\n{key}: {} → {}", clip(&t("before")), clip(&t("after")));

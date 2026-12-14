@@ -39,7 +39,7 @@ void main() {
     expect(find.byKey(const ValueKey('lock-switch')), findsOneWidget);
     expect(find.byKey(const ValueKey('lock-timeout-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('lock-timeout-3')), findsOneWidget);
-    expect(find.text('Follows the computer'), findsNWidgets(2));
+    expect(find.text('Phone default'), findsNWidgets(2));
     lock.dispose();
   });
 

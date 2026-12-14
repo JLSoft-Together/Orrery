@@ -171,6 +171,7 @@ pub struct St {
     pub agent_of_terminal: HashMap<String, String>,
     pub terminal_of_agent: HashMap<String, String>,
     pub open_sessions: Vec<(String, String, String)>,
+    pub links: Vec<Value>,
     pub ended_topics: HashMap<String, String>,
     pub panes_seen: bool,
     pub swept: bool,
@@ -180,6 +181,10 @@ pub struct St {
     pub unsealed: HashMap<String, Option<String>>,
     pub uploads: HashMap<u64, Arc<dyn Fn(f64) + Send + Sync>>,
     pub upload_next: u64,
+    pub boards: Vec<super::board::Board>,
+    pub muted: Vec<(String, i64)>,
+    pub brief_checked: i64,
+    pub brief_busy: bool,
 }
 
 pub struct Tg {
@@ -263,6 +268,7 @@ impl Tg {
             agent_of_terminal: HashMap::new(),
             terminal_of_agent: HashMap::new(),
             open_sessions: Vec::new(),
+            links: Vec::new(),
             ended_topics: HashMap::new(),
             panes_seen: false,
             swept: false,
@@ -272,6 +278,10 @@ impl Tg {
             unsealed: HashMap::new(),
             uploads: HashMap::new(),
             upload_next: 1,
+            boards: Vec::new(),
+            muted: Vec::new(),
+            brief_checked: 0,
+            brief_busy: false,
         };
         let mt = super::mt::service::Service::new(deps.file.as_deref());
         Arc::new(Tg { deps, st: Mutex::new(st), heavy: Condvar::new(), light: Mutex::new(None), mt })

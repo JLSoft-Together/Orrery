@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, onMounted, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bug, CircleAlert, FileText, HardDrive, LoaderCircle, Save } from 'lucide-vue-next'
@@ -75,7 +76,7 @@ async function save(): Promise<void> {
 
 <template>
   <SettingSection id="bugReport" :title="t('bugReport.section')" data-bug-report data-setting-row="bugReport">
-    <p class="px-3 py-2 text-2xs text-ink-muted">{{ t('bugReport.hint') }}</p>
+    <SettingHint class="px-3 py-2 text-2xs text-ink-muted" :text="t('stHint.bugReport')" :info="t('bugReport.hint')" />
 
     <div class="border-t border-line" data-bug-report-list>
       <p v-if="!loaded" class="flex items-center gap-2 px-3 py-2 text-2xs text-ink-muted" role="status">
@@ -115,11 +116,11 @@ async function save(): Promise<void> {
     </div>
 
     <div class="border-t border-line px-3">
-      <ToggleSwitch v-model="dumps" :label="t('bugReport.dumps')" :hint="t('bugReport.dumpsHint')" data-bug-report-dumps />
+      <ToggleSwitch v-model="dumps" :label="t('bugReport.dumps')" :hint="t('stHint.bugDumps')" :info="t('bugReport.dumpsHint')" data-bug-report-dumps />
     </div>
 
     <div class="border-t border-line px-3">
-      <ToggleSwitch v-model="settings.bugReportNudge" :label="t('bugReport.nudge')" :hint="t('bugReport.nudgeHint')" data-setting-row="bugReportNudge" data-bug-report-nudge />
+      <ToggleSwitch v-model="settings.bugReportNudge" :label="t('bugReport.nudge')" :hint="t('stHint.bugNudge')" :info="t('bugReport.nudgeHint')" data-setting-row="bugReportNudge" data-bug-report-nudge />
     </div>
 
     <div class="flex justify-end border-t border-line px-3 py-2">

@@ -57,7 +57,7 @@ function nudge(delta: number): void {
     :aria-valuenow="ui.panelSize[size]"
     :aria-valuemin="PANEL_LIMITS[size][0]"
     :aria-valuemax="max ?? PANEL_LIMITS[size][1]"
-    class="group absolute z-20 flex touch-none items-center justify-center outline-none"
+    class="group absolute z-20 flex touch-none items-center justify-center outline-none ccm-focus"
     :class="axis === 'x' ? 'w-4 cursor-col-resize' : 'h-4 cursor-row-resize'"
     @pointerdown.prevent="start"
     @dblclick="ui.resetPanelSize(size)"

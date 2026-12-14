@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BREAK_MINUTES, breakAnchor, nextBreakAt } from '../../../core/lib/breaks'
 import { clampContextWarn } from '@features/agent-tools'
+import { clampCostWarn } from '../../../core/lib/settingLimits'
 import { now } from '../../../core/lib/format'
 import { useConnectionStore } from '../../../app/stores/connection'
 import { useExtrasStore } from '../../../core/stores/extras'
@@ -26,16 +27,16 @@ function setStuck(minutes: number): void {
 // The hint carries live times (anchor of the day, next break), so it stays inline.
 const breakHint = computed(() => {
   const anchor = breakAnchor(extras.dayStartedAt, now.value)
-  if (anchor === null) return t('settings.breakHint', { n: BREAK_MINUTES })
+  if (anchor === null) return t('stHint.breakEvery', { n: BREAK_MINUTES })
   const fmt = new Intl.DateTimeFormat(settings.locale, { hour: '2-digit', minute: '2-digit', hour12: false })
-  return t('settings.breakHintAt', { n: BREAK_MINUTES, since: fmt.format(anchor), next: fmt.format(nextBreakAt(anchor, now.value)) })
+  return t('stHint.breakEveryAt', { n: BREAK_MINUTES, since: fmt.format(anchor), next: fmt.format(nextBreakAt(anchor, now.value)) })
 })
 </script>
 
 <template>
   <div>
     <SettingSection id="reminders">
-      <ToggleSwitch v-model="settings.breakReminder" :label="t('settings.breakReminder')" :hint="breakHint" class="px-3" data-setting-row="break" />
+      <ToggleSwitch v-model="settings.breakReminder" :label="t('settings.breakReminder')" :hint="breakHint" :info="t('settings.breakHint', { n: BREAK_MINUTES })" class="px-3" data-setting-row="break" />
       <SettingRow :label="t('settings.stuck')" :info="t('settings.stuckHint')" stacked data-setting-row="stuck">
         <SegmentedControl :model-value="settings.stuckMinutes" :options="stuckOptions" :label="t('settings.stuck')" fill class="w-full" @update:model-value="setStuck" />
       </SettingRow>
@@ -56,6 +57,24 @@ const breakHint = computed(() => {
             />
           </div>
           <span class="text-2xs text-ink-faint">{{ t('settings.contextWarnUnit') }}</span>
+        </div>
+      </SettingRow>
+      <SettingRow :label="t('sessionChipV121.settingCostWarn')" label-for="set-cost-warn" :info="t('sessionChipV121.settingCostWarnHint')" data-setting-row="costWarn">
+        <div class="flex shrink-0 items-center gap-1.5">
+          <div class="ccm-field flex w-24 items-center gap-1">
+            <span class="text-ink-muted" aria-hidden="true">$</span>
+            <input
+              id="set-cost-warn"
+              :value="settings.costWarnUsd || ''"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              :placeholder="t('settings.off')"
+              class="ccm-bare-input h-full min-w-0 flex-1 bg-transparent tabular outline-none placeholder:text-ink-faint"
+              @change="settings.costWarnUsd = clampCostWarn(Number(($event.target as HTMLInputElement).value) || 0)"
+            />
+          </div>
         </div>
       </SettingRow>
       <SettingRow :label="t('settings.budget')" label-for="set-budget" :info="t('settings.budgetHint')" data-setting-row="budget">

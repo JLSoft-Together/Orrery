@@ -6,7 +6,8 @@ use tokio_tungstenite::tungstenite::Message;
 
 use super::alerts::{blocked_text, paired_text, place_text};
 use super::devices::{Device, Devices};
-use super::guard::{Guard, BLOCK_SECS, LOG_MAX, STRIKE_MAX};
+use super::access_log::{Entry, ACCESS_MAX, NOISE_MAX};
+use super::guard::{Guard, BLOCK_SECS, STRIKE_MAX};
 use super::guard_ip::{key, Cidr};
 use super::limits::{Gate, Refused, MAX_PENDING_PER_IP, MAX_PENDING_TOTAL};
 use super::test_util::*;
@@ -140,15 +141,14 @@ fn the_relay_sync_sends_trust_manual_pending_removes_and_asks_for_the_list() {
 }
 
 #[test]
-fn the_access_log_keeps_the_last_200_lines_and_block_alerts_are_merged_hourly() {
+fn the_access_log_keeps_failures_within_their_share_and_block_alerts_are_merged_hourly() {
     let g = Guard::load(&temp_dir("guard-log"));
-    for i in 0..LOG_MAX + 20 {
-        let e = super::guard::Entry { at: i as u64, ip: format!("10.0.0.{}", i % 250), via: "lan", country: None, device: None, result: "fail", why: "code" };
-        g.log(e);
+    for i in 0..ACCESS_MAX + 20 {
+        g.log(Entry::row(i as u64, format!("10.0.{}.{}", i / 250, i % 250), "lan", "fail", "code"));
     }
     let log = g.json(0)["log"].as_array().unwrap().clone();
-    assert_eq!(log.len(), LOG_MAX);
-    assert_eq!(log[0]["at"], (LOG_MAX + 19) as u64);
+    assert_eq!(log.len(), NOISE_MAX);
+    assert_eq!(log[0]["at"], (ACCESS_MAX + 19) as u64);
     assert_eq!(g.alert_gate(5_000), Some(0));
     assert_eq!(g.alert_gate(5_100), None);
     assert_eq!(g.alert_gate(6_000), None);

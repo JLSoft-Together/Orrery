@@ -43,64 +43,136 @@ class ExtraKeysRow extends StatelessWidget {
     );
   }
 
-  Widget _build(BuildContext context) {
-    final keys = <(Object, String, VoidCallback, ModState?)>[
-      ('Esc', 'esc', () => _tap(TerminalKey.escape), null),
-      ('Tab', 'tab', () => _tap(TerminalKey.tab), null),
-      ('Ctrl', 'ctrl', () => _mod(mods.toggleCtrl), mods.ctrl),
-      ('Alt', 'alt', () => _mod(mods.toggleAlt), mods.alt),
-      (
-        'Shift+Tab',
-        'shift-tab',
-        () => _tap(TerminalKey.tab, shift: true),
-        null,
+  static const double _gap = 6;
+  static const double _arrowGap = 4;
+  static const double _side = 8;
+  static const double _arrowWidth = 44;
+
+  static double _widthOf(Object label) {
+    if (label is! String) return 44;
+    final w = (label.length * 8.4 + 14).ceilToDouble();
+    return w < 44 ? 44 : w;
+  }
+
+  Widget _key(_Key k, {double? width}) {
+    return SizedBox(
+      width: width ?? _widthOf(k.label),
+      child: _KeyButton(
+        id: k.id,
+        label: k.label,
+        mod: k.mod,
+        onTap: enabled ? k.action : null,
       ),
-      ('^C', 'ctrl-c', () => _tap(TerminalKey.keyC, ctrl: true), null),
-      (Icons.arrow_upward_rounded, 'up', () => _tap(TerminalKey.arrowUp), null),
-      (
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final scrolling = <_Key>[
+      _Key('Esc', 'esc', () => _tap(TerminalKey.escape)),
+      _Key('Tab', 'tab', () => _tap(TerminalKey.tab)),
+      _Key('Ctrl', 'ctrl', () => _mod(mods.toggleCtrl), mods.ctrl),
+      _Key('Alt', 'alt', () => _mod(mods.toggleAlt), mods.alt),
+      _Key('Shift+Tab', 'shift-tab', () => _tap(TerminalKey.tab, shift: true)),
+      _Key('^C', 'ctrl-c', () => _tap(TerminalKey.keyC, ctrl: true)),
+    ];
+    final fixed = <_Key>[
+      _Key(Icons.arrow_upward_rounded, 'up', () => _tap(TerminalKey.arrowUp)),
+      _Key(
         Icons.arrow_downward_rounded,
         'down',
         () => _tap(TerminalKey.arrowDown),
-        null,
       ),
-      (
-        Icons.arrow_back_rounded,
-        'left',
-        () => _tap(TerminalKey.arrowLeft),
-        null,
-      ),
-      (
+      _Key(Icons.arrow_back_rounded, 'left', () => _tap(TerminalKey.arrowLeft)),
+      _Key(
         Icons.arrow_forward_rounded,
         'right',
         () => _tap(TerminalKey.arrowRight),
-        null,
       ),
-      (
+      _Key(
         Icons.keyboard_return_rounded,
         'enter',
         () => _tap(TerminalKey.enter),
-        null,
       ),
     ];
+    final fixedWidth =
+        fixed.length * _arrowWidth + (fixed.length - 1) * _arrowGap;
+    final c = context.orrery;
     return SizedBox(
       height: 52,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        itemCount: keys.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final (label, id, action, mod) = keys[index];
-          return _KeyButton(
-            id: id,
-            label: label,
-            mod: mod,
-            onTap: enabled ? action : null,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final total = scrolling.fold<double>(
+            0,
+            (sum, k) => sum + _widthOf(k.label),
+          );
+          final allWidth = total + (scrolling.length - 1) * _gap;
+          final room = box.maxWidth - _side * 2 - fixedWidth;
+          var listWidth = allWidth;
+          var more = false;
+          if (allWidth + _side > room) {
+            more = true;
+            final avail = room - 22;
+            var count = 0;
+            listWidth = 0;
+            for (final k in scrolling) {
+              final w = _widthOf(k.label) + (count > 0 ? _gap : 0);
+              if (listWidth + w > avail) break;
+              listWidth += w;
+              count++;
+            }
+            if (count == 0) listWidth = _widthOf(scrolling.first.label);
+          }
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _side, vertical: 4),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: listWidth,
+                  child: SingleChildScrollView(
+                    key: const ValueKey('keys-scroll'),
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < scrolling.length; i++) ...[
+                          if (i > 0) const SizedBox(width: _gap),
+                          _key(scrolling[i]),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (more)
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      width: 22,
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: c.inkFaint,
+                      ),
+                    ),
+                  ),
+                const Spacer(),
+                for (var i = 0; i < fixed.length; i++) ...[
+                  if (i > 0) const SizedBox(width: _arrowGap),
+                  _key(fixed[i], width: _arrowWidth),
+                ],
+              ],
+            ),
           );
         },
       ),
     );
   }
+}
+
+class _Key {
+  const _Key(this.label, this.id, this.action, [this.mod]);
+
+  final Object label;
+  final String id;
+  final VoidCallback action;
+  final ModState? mod;
 }
 
 class _KeyButton extends StatefulWidget {
@@ -159,6 +231,9 @@ class _KeyButtonState extends State<_KeyButton> {
           decoration: BoxDecoration(
             color: fill,
             borderRadius: context.shape.controlRadius,
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: context.shape.controlRadius,
             border: Border.all(color: edge, width: armed ? 1.5 : 1),
           ),
           clipBehavior: Clip.antiAlias,
@@ -169,19 +244,23 @@ class _KeyButtonState extends State<_KeyButton> {
               onTap: widget.onTap,
               onHighlightChanged: (v) => setState(() => _down = v),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Center(
                     child: label is IconData
                         ? Icon(label, size: 20, color: fg)
-                        : Text(
-                            label as String,
-                            style: TextStyle(
-                              fontFamily: 'OrreryMono',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: fg,
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label as String,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontFamily: 'OrreryMono',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: fg,
+                              ),
                             ),
                           ),
                   ),

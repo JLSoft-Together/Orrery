@@ -65,6 +65,22 @@ export function pubspecVersionName(text) {
   return m ? m[1] : null
 }
 
+export function phoneVersionCode(version) {
+  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(version).trim())
+  if (!m) return null
+  const [maj, min, pat] = m.slice(1).map(Number)
+  if (min > 99 || pat > 99) return null
+  return maj * 10000 + min * 100 + pat
+}
+
+export function syncPubspecVersion(text, version) {
+  const code = phoneVersionCode(version)
+  if (code === null) return null
+  const line = `version: ${version}+${code}`
+  if (!/^version:.*$/m.test(text)) return null
+  return text.replace(/^version:.*$/m, line)
+}
+
 export function normCert(text) {
   return String(text).replace(/[^0-9a-fA-F]/g, '').toLowerCase()
 }
@@ -100,13 +116,26 @@ function fail(message) {
   process.exit(1)
 }
 
-export function stageApk(j) {
-  const fromEnv = process.env.ORRERY_APK
-  let source = fromEnv ? path.resolve(fromEnv) : null
-  if (!source) {
-    run('flutter', ['build', 'apk', '--release', '--target-platform', 'android-arm64'], { cwd: MOBILE, env: { ...process.env, GRADLE_OPTS: `${process.env.GRADLE_OPTS ?? ''} -Dorg.gradle.workers.max=${j}`.trim() } })
-    source = path.join(MOBILE, 'build', 'app', 'outputs', 'flutter-apk', 'app-release.apk')
+export function desktopVersion() {
+  return JSON.parse(readFileSync(path.join(SHELL, 'package.json'), 'utf8')).version
+}
+
+export function buildRemoteApk(j, version) {
+  const pubspecPath = path.join(MOBILE, 'pubspec.yaml')
+  const current = readFileSync(pubspecPath, 'utf8')
+  const synced = syncPubspecVersion(current, version)
+  if (synced === null) fail(`cannot set Orrery Remote version to ${version} in apps/mobile/pubspec.yaml`)
+  if (synced !== current) {
+    writeFileSync(pubspecPath, synced)
+    console.log(`dist-tauri: Orrery Remote version set to ${version}`)
   }
+  run('flutter', ['build', 'apk', '--release', '--target-platform', 'android-arm64'], { cwd: MOBILE, env: { ...process.env, GRADLE_OPTS: `${process.env.GRADLE_OPTS ?? ''} -Dorg.gradle.workers.max=${j}`.trim() } })
+  const source = path.join(MOBILE, 'build', 'app', 'outputs', 'flutter-apk', 'app-release.apk')
+  verifyApk(source)
+  return source
+}
+
+export function verifyApk(source) {
   if (!existsSync(source) || statSync(source).size === 0) fail(`APK not found: ${source}`)
   const signer = findApksigner()
   if (!signer) fail('apksigner not found: set ANDROID_HOME or ANDROID_SDK_ROOT with build-tools installed')
@@ -115,8 +144,16 @@ export function stageApk(j) {
   const r = spawnSync(process.platform === 'win32' ? `"${signer}"` : signer, ['verify', '--print-certs', process.platform === 'win32' ? `"${source}"` : source], { encoding: 'utf8', shell: process.platform === 'win32' })
   if (r.status !== 0) fail(`apksigner verify failed for ${source}`)
   if (!certMatches(r.stdout, readFileSync(certFile, 'utf8'))) fail('APK signing certificate does not match apps/mobile/android/cert.sha256')
+}
+
+export function stageApk(j, desktopVersion) {
+  const fromEnv = process.env.ORRERY_APK
+  const source = fromEnv ? path.resolve(fromEnv) : buildRemoteApk(j, desktopVersion)
+  if (fromEnv) verifyApk(source)
   const version = pubspecVersionName(readFileSync(path.join(MOBILE, 'pubspec.yaml'), 'utf8'))
   if (!version) fail('cannot read versionName from apps/mobile/pubspec.yaml')
+  if (!fromEnv && version !== desktopVersion) fail(`Orrery Remote ${version} does not match desktop ${desktopVersion}`)
+  if (fromEnv && version !== desktopVersion) console.warn(`dist-tauri: ORRERY_APK is used as is; pubspec says ${version}, desktop is ${desktopVersion}`)
   mkdirSync(APK_DIR, { recursive: true })
   copyFileSync(source, path.join(APK_DIR, 'orrery-remote.apk'))
   writeFileSync(path.join(APK_DIR, 'version.txt'), `${version}
@@ -166,12 +203,12 @@ function main() {
     console.error(`dist-tauri: unsupported platform "${process.platform}" (Windows or macOS only)`)
     process.exit(1)
   }
-  const version = JSON.parse(readFileSync(path.join(ROOT, 'apps', 'shell', 'package.json'), 'utf8')).version
+  const version = desktopVersion()
   const j = jobs(process.env, os.cpus().length)
   run('npm', ['run', 'build', '-w', '@ccm/web'], { cwd: ROOT })
   run('node', [path.join(ROOT, 'scripts', 'gen-desk-shim.mjs')])
   daemonKit()
-  stageApk(j)
+  stageApk(j, version)
   rmSync(OUT, { recursive: true, force: true })
   mkdirSync(OUT, { recursive: true })
   for (const step of TARGETS[which]) {

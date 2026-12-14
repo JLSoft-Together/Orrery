@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { RemoteDeviceRole } from '@ccm/shared'
 import { SettingEmbed, SettingSection } from '@features/settings'
 import EmptyState from '../../../core/components/EmptyState.vue'
 import EmptyPhoneArt from '../../../core/components/illustrations/EmptyPhoneArt.vue'
@@ -13,6 +14,7 @@ import RemoteAdvanced from './RemoteAdvanced.vue'
 import RemoteDeviceRow from './RemoteDeviceRow.vue'
 import RemoteHeroCard from './RemoteHeroCard.vue'
 import RemotePushBell from './RemotePushBell.vue'
+import RemoteShareView from './RemoteShareView.vue'
 
 const { t } = useI18n()
 const remote = useRemoteStore()
@@ -27,6 +29,10 @@ const open = computed(() => isWizardOpen(wizard.name.value))
 
 async function revoke(deviceId: string): Promise<void> {
   await remote.revoke(deviceId)
+}
+
+async function setRole(deviceId: string, role: RemoteDeviceRole): Promise<void> {
+  await remote.setDeviceRole(deviceId, role)
 }
 
 async function renameDevice(deviceId: string, name: string): Promise<void> {
@@ -74,7 +80,7 @@ onMounted(() => {
     <SettingEmbed id="remoteDevices">
       <SettingSection id="remote-devices" :title="t('remoteV97.devices.title')">
         <TransitionGroup v-if="devices.length" tag="div" name="ccm-list" class="ccm-list-inflow relative divide-y divide-line" data-remote-devices>
-          <RemoteDeviceRow v-for="d in devices" :key="d.deviceId" :device="d" @revoke="revoke" @rename="renameDevice" />
+          <RemoteDeviceRow v-for="d in devices" :key="d.deviceId" :device="d" @revoke="revoke" @rename="renameDevice" @role="setRole" />
         </TransitionGroup>
         <Transition v-else name="ccm-fade" appear>
         <div class="grid place-items-center" data-remote-empty role="status">
@@ -101,6 +107,8 @@ onMounted(() => {
         </template>
       </SettingSection>
     </SettingEmbed>
+
+    <RemoteShareView />
 
     <RemoteAdvanced />
   </div>

@@ -7,7 +7,7 @@ import ContextMenu from '../../../core/components/ui/ContextMenu.vue'
 import type { FreqChip } from '../lib/freqCommands'
 
 const props = defineProps<{ chips: FreqChip[]; hiddenCount: number }>()
-const emit = defineEmits<{ fill: [cmd: string]; pin: [cmd: string]; hide: [cmd: string]; showHidden: [] }>()
+const emit = defineEmits<{ fill: [cmd: string, run: boolean]; pin: [cmd: string]; hide: [cmd: string]; showHidden: [] }>()
 
 const { t } = useI18n()
 const menu = ref<{ at: Rect; chip: FreqChip; trigger: HTMLElement } | null>(null)
@@ -71,7 +71,7 @@ function close(): void {
       data-freq-chip
       :data-pinned="c.pinned || undefined"
       @mousedown.prevent
-      @click="emit('fill', c.cmd)"
+      @click="emit('fill', c.cmd, $event.shiftKey)"
       @contextmenu="onContext($event, c)"
       @keydown="onKey($event, c)"
     >

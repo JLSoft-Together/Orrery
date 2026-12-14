@@ -115,7 +115,7 @@ onMounted(() => input.value?.focus())
     <input
       ref="input"
       v-model="query"
-      class="h-9 shrink-0 border-b border-line bg-transparent px-3 text-sm text-ink outline-none placeholder:text-ink-faint"
+      class="h-9 shrink-0 border-b border-line bg-transparent px-3 text-sm text-ink outline-none ccm-focus-inset placeholder:text-ink-faint"
       :placeholder="t('workspace.nav.search')"
       :aria-label="t('workspace.nav.search')"
       role="combobox"

@@ -1,5 +1,6 @@
 import type { WaitReason } from '@ccm/shared'
 import type { RailCluster, RailRow, RailState } from '../../rail/lib/railModel'
+import { groupByJob } from '../../rail/lib/jobGroups'
 
 export type AttnKind = 'permission' | 'question' | 'error'
 export type StatusGroup = 'failed' | 'working' | 'done' | 'idle'
@@ -19,6 +20,7 @@ export interface LiveExtras {
   stateText: string | null
   title: string
   clash?: RowClash | null
+  job?: string
 }
 
 export interface RowClash {
@@ -49,6 +51,9 @@ export interface LiveRow {
   src: RailRow
   clash?: RowClash
   branch?: string
+  dir?: string
+  worktree?: boolean
+  job?: string
 }
 
 export interface LayoutSection {
@@ -158,7 +163,9 @@ export function buildLiveRows(clusters: readonly RailCluster[], extrasOf: (row: 
           focused: r.focused,
           src: r,
           ...(k.branch ? { branch: k.branch } : {}),
+          ...(k.path ? { dir: k.path, worktree: k.tag === 'worktree' } : {}),
           ...(x.clash ? { clash: x.clash } : {}),
+          ...(x.job ? { job: x.job } : {}),
         })
       }
   }
@@ -187,8 +194,12 @@ export function timeLabel(r: Pick<LiveRow, 'since'>, nowMs: number): string {
   return r.since > 0 ? compactElapsed(nowMs - r.since) : ''
 }
 
-export function layoutOf(rows: readonly LiveRow[], mode: 'project' | 'status', clusterOrder: readonly string[]): LayoutSection[] {
+export function layoutOf(rows: readonly LiveRow[], mode: 'project' | 'status' | 'job', clusterOrder: readonly string[]): LayoutSection[] {
   const sections: LayoutSection[] = []
+  if (mode === 'job') {
+    for (const g of groupByJob(rows)) sections.push({ id: `j:${g.key}`, keys: recentFirst(g.items).map((r) => r.key) })
+    return sections
+  }
   if (mode === 'project') {
     for (const key of clusterOrder) {
       const keys = rows.filter((r) => r.clusterKey === key).map((r) => r.key)

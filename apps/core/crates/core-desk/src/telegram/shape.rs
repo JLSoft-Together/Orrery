@@ -77,6 +77,12 @@ pub struct Shape {
     pub mt_session: Option<String>,
     pub user_session: Option<String>,
     pub user_name: Option<String>,
+    pub brief: Value,
+    pub brief_mark: Option<i64>,
+    pub brief_day: Option<String>,
+    pub brief_at: Option<i64>,
+    pub brief_sig: Option<String>,
+    pub templates: Vec<super::templates::Template>,
 }
 
 pub fn default_quiet() -> Value {
@@ -132,6 +138,12 @@ impl Default for Shape {
             mt_session: None,
             user_session: None,
             user_name: None,
+            brief: super::brief::default_brief(),
+            brief_mark: None,
+            brief_day: None,
+            brief_at: None,
+            brief_sig: None,
+            templates: Vec::new(),
         }
     }
 }
@@ -328,6 +340,12 @@ pub fn read(file: Option<&Path>) -> Shape {
         mt_session: str_under(&raw, "mtSession", 8192),
         user_session: str_under(&raw, "userSession", 8192),
         user_name: s(&raw, "userName").map(|n| slice(n, 64)),
+        brief: super::brief::read_brief(&raw["brief"]),
+        brief_mark: raw.get("briefMark").and_then(int_of).filter(|n| *n > 0),
+        brief_day: s(&raw, "briefDay").filter(|d| d.len() == 10).map(str::to_string),
+        brief_at: raw.get("briefAt").and_then(int_of).filter(|n| *n > 0),
+        brief_sig: s(&raw, "briefSig").filter(|h| h.len() <= 32).map(str::to_string),
+        templates: super::templates::read_templates(&raw["templates"]),
     }
 }
 

@@ -16,7 +16,8 @@ import { useUiGenStore } from '../../next/stores/uiGen'
 import { useTipsStore } from '@features/update'
 import { installReplacementIme } from '../lib/termIme'
 import { parseOsc7, parseOsc9 } from '../lib/shellCwd'
-import { TERM_SCROLLBACK } from '../lib/termBuffer'
+import { termScrollback } from '../lib/heavyLoad'
+import { useSleepStore } from '../stores/sleep'
 import { presetOf, useWorkspaceStore, workCwd, type Pane, type SplitChoice } from '../stores/workspace'
 import ChatView from '../../chat/ChatView.vue'
 import AttachmentsPanel from '../../agent-tools/components/AttachmentsPanel.vue'
@@ -54,6 +55,7 @@ const settings = useSettingsStore()
 const uiGen = useUiGenStore()
 const isNext = computed(() => uiGen.isNext)
 const tips = useTipsStore()
+const sleep = useSleepStore()
 
 const host = ref<HTMLElement | null>(null)
 const rootEl = ref<HTMLElement | null>(null)
@@ -195,7 +197,7 @@ onMounted(() => {
     fontFamily: termFontStack(fontEntry('code', 'system')),
     fontSize: settings.codeFontSize,
     lineHeight: 1.25,
-    scrollback: TERM_SCROLLBACK,
+    scrollback: termScrollback(sleep.isLean(props.pane.key)),
     smoothScrollDuration: 0,
     // CLIs paint with ANSI black/dim colours that vanish on the dark well; xterm lifts them per cell.
     minimumContrastRatio: 4.5,
@@ -297,6 +299,13 @@ watch(
     if (req.image) attach.insertImage()
     else h.term?.paste(req.text)
     h.term?.focus()
+  },
+)
+
+watch(
+  () => sleep.isLean(props.pane.key),
+  (lean) => {
+    if (h.term) h.term.options.scrollback = termScrollback(lean)
   },
 )
 

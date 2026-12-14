@@ -16,11 +16,13 @@ import ShortcutTip from '../ShortcutTip.vue'
 import AgentChoiceDialog from './AgentChoiceDialog.vue'
 import CloseConfirmDialog from './CloseConfirmDialog.vue'
 import RunCloseDialog from './RunCloseDialog.vue'
+import { useHandoffMoveStore } from '../../../agent-tools/stores/handoffMove'
 
 const PromptPicker = defineAsyncComponent(() => import('../../../agent-tools/components/PromptPicker.vue'))
 const NavPicker = defineAsyncComponent(() => import('../../../files/components/NavPicker.vue'))
 const NotesPanel = defineAsyncComponent(() => import('../../../agent-tools/components/NotesPanel.vue'))
 const PlanBoard = defineAsyncComponent(() => import('../../../agent-tools/components/PlanBoard.vue'))
+const HandoffMoveDialog = defineAsyncComponent(() => import('../../../agent-tools/components/HandoffMoveDialog.vue'))
 const EnvCheckDialog = defineAsyncComponent(() => import('../../../run/components/EnvCheckDialog.vue'))
 const I18nScanDialog = defineAsyncComponent(() => import('../../../run/components/I18nScanDialog.vue'))
 const PermAdvisorDialog = defineAsyncComponent(() => import('../../../agent-tools/components/PermAdvisorDialog.vue'))
@@ -34,6 +36,7 @@ const TelegramLinkDialog = defineAsyncComponent(() => import('../../../telegram/
 const swapKeyName = isMac ? '⌘' : 'Ctrl'
 
 const { t } = useI18n()
+const handoffMove = useHandoffMoveStore()
 const ctx = inject(WS_VIEW)!
 const {
   workspace,
@@ -139,6 +142,7 @@ const visible = computed(() => ctx.props.visible)
 <PromptPicker v-if="prompts.open && visible" @close="prompts.open = false" />
 <NavPicker v-if="nav.picker && visible" @close="nav.picker = null" />
 <NotesPanel v-if="notesRoot !== undefined && visible" :root="notesRoot" @close="notesRoot = undefined" />
+<HandoffMoveDialog v-if="handoffMove.request && visible" />
 <PlanBoard v-if="ui.planBoard && visible" :root="planRoot" @close="ui.planBoard = null" />
 <EnvCheckDialog v-if="ui.envCheck && visible" :root="envRoot" @close="ui.envCheck = null" />
 <I18nScanDialog v-if="ui.i18nScan && visible" :root="i18nRoot" @close="ui.i18nScan = null" />

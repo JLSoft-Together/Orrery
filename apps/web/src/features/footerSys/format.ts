@@ -1,4 +1,5 @@
-export const SYS_WARN_AT = 85
+export const SYS_WARN_AT = 70
+export const SYS_HIGH_AT = 90
 export const SYS_POLL_MS = 3000
 export const SYS_GB = 1024 ** 3
 
@@ -10,7 +11,7 @@ export interface SysSample {
   threads: number
 }
 
-export type SysLevel = 'ok' | 'warn'
+export type SysLevel = 'ok' | 'warn' | 'high'
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
@@ -28,7 +29,8 @@ export function sysPct(value: number | null): number | null {
 }
 
 export function sysLevel(pct: number | null): SysLevel {
-  return pct !== null && pct >= SYS_WARN_AT ? 'warn' : 'ok'
+  if (pct === null) return 'ok'
+  return pct >= SYS_HIGH_AT ? 'high' : pct >= SYS_WARN_AT ? 'warn' : 'ok'
 }
 
 export function sysChanged(prev: SysSample | null, next: SysSample): boolean {

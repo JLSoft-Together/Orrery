@@ -22,6 +22,12 @@ abstract class ApkSource {
   void close();
 }
 
+abstract class ApkRelay {
+  Future<ApkResponse> open(String ticket, int size);
+
+  void close();
+}
+
 class HttpApkSource implements ApkSource {
   HttpClient? _client;
 

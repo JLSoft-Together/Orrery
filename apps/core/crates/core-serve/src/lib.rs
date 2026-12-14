@@ -113,7 +113,7 @@ fn serve(cfg: ServeConfig, emit: Emit, embedded: bool, on_tap: Option<TapSink>, 
         Some(c) => Arc::new(HostDeps::new(c.clone())),
         None => Arc::new(NativeDeps::new(picker)),
     };
-    let host = Arc::new(HostOps::new(deps.clone(), cfg.monitor.claude_root.join("projects"), tx.clone()));
+    let host = Arc::new(HostOps::new(deps.clone(), cfg.monitor.claude_root.join("projects"), cfg.monitor.codex_home.as_ref().map(|h| h.join("sessions")), tx.clone()));
     let sampling = Sampling::start(cfg.res_fixture.clone(), handle.clone(), alerts.clone(), emit.clone());
     sampling.sync(lock(&alerts).toaster.idle_watch());
     let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {

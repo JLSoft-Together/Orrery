@@ -185,6 +185,8 @@ impl Tg {
             "pollConflict": st.poll_conflict,
             "quiet": d.quiet,
             "summary": d.summary,
+            "brief": d.brief,
+            "templates": super::templates::templates_value(&d.templates),
             "alerts": d.alerts,
             "pinStatus": d.pin_status,
             "topicIcons": d.topic_icons,

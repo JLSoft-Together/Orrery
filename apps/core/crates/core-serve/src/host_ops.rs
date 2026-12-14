@@ -6,6 +6,7 @@ use core_http::ClientContext;
 use core_monitor::monitor::{LaunchMode, TerminalApp};
 use core_monitor::Deps;
 use core_sources::prompt_search::searcher::{PromptSearchRequest, PromptSearcher, SearcherDeps};
+use core_sources::prompt_search::transcript::{TranscriptSearcher, TsDeps, TsRequest};
 use core_store::event::{FocusResult, FocusWindowResult, FolderPickResult, FolderPicked, MonitorEvent, OpenApp, OpenResult, TerminalOpenResult};
 use serde_json::Value;
 use tokio::sync::oneshot;
@@ -15,6 +16,7 @@ use crate::runtime::Cmd;
 pub struct HostOps {
     deps: Arc<dyn Deps>,
     searcher: Arc<PromptSearcher>,
+    transcripts: Arc<TranscriptSearcher>,
     back: Mutex<Sender<Cmd>>,
 }
 
@@ -38,10 +40,11 @@ pub fn focus_of(deps: &dyn Deps, pid: Option<u32>) -> FocusWindowResult {
 }
 
 impl HostOps {
-    pub fn new(deps: Arc<dyn Deps>, projects: PathBuf, back: Sender<Cmd>) -> HostOps {
+    pub fn new(deps: Arc<dyn Deps>, projects: PathBuf, codex_sessions: Option<PathBuf>, back: Sender<Cmd>) -> HostOps {
         let open = deps.clone();
         let searcher_deps = SearcherDeps { open_folder: Some(Box::new(move |dir: &str, _app: &str| open.open_folder(dir, OpenApp::Explorer).unwrap_or(OpenResult::Unsupported).as_str())), ..SearcherDeps::default() };
-        HostOps { deps, searcher: Arc::new(PromptSearcher::new(projects, searcher_deps)), back: Mutex::new(back) }
+        let transcripts = Arc::new(TranscriptSearcher::new(projects.clone(), codex_sessions, TsDeps::default()));
+        HostOps { deps, searcher: Arc::new(PromptSearcher::new(projects, searcher_deps)), transcripts, back: Mutex::new(back) }
     }
 
     pub fn pick(&self, request_id: String, ctx: ClientContext) {
@@ -107,7 +110,19 @@ impl HostOps {
         });
     }
 
+    pub fn transcript_search(&self, client: u64, req: TsRequest, ctx: ClientContext) {
+        let transcripts = self.transcripts.clone();
+        spawn("transcript-search", move || {
+            transcripts.start(client, &req, &mut |v| reply_value(&ctx, v));
+        });
+    }
+
+    pub fn transcript_cancel(&self, client: u64, search_id: &str) {
+        self.transcripts.cancel(client, Some(search_id));
+    }
+
     pub fn drop_client(&self, client: u64) {
         self.searcher.drop_client(client);
+        self.transcripts.drop_client(client);
     }
 }

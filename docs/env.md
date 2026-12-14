@@ -45,5 +45,6 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 ## Khác
 
 - `CCM_DOCUMENTS_DIR`, `CCM_USER_DATA`, `CCM_APP_VERSION`, `CCM_LIBS_REGISTRY`, `CCM_OSV_URL`, `CCM_GH_API`, `CCM_TELEGRAM_URL_OVERRIDE`, `CCM_PHONE_URL_OVERRIDE`, `CCM_VIDEOS_DIR`, `CCM_AGENT_DATA_RECOVER`: `apps/core/crates/core-desk/src/lib.rs` và module tương ứng (chủ yếu cho test / E2E).
+- `JIN_MAX_THREADS`, `JIN_MAX_MEM_MB`: build release Android (G14) thêm `--max-workers=<n>` và `-Dorg.gradle.jvmargs=-Xmx<mb>m` khi có (`core-desk/src/release_build/plan.rs::Limits`); build Flutter không truyền được.
 - E2E: `CCM_E2E_PORT` (4399), `CCM_E2E_DBG` (9333), `CCM_E2E_OUT`, `CCM_E2E_SHELL_EXE`, `CCM_E2E_CONFIRM=ok|cancel`: `apps/shell/e2e/cdp.cjs`.
 - Dev: `npm run dev` chạy `orrery-core serve --dev` (cổng `127.0.0.1:4317`, không app key, không terminal). Đặt `CCM_DATA_DIR` riêng để timeline demo không lẫn vào dữ liệu thật.

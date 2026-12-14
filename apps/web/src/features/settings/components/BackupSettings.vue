@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleAlert, CircleCheck, Download, FolderX, KeyRound, LoaderCircle, Upload, X } from 'lucide-vue-next'
@@ -98,7 +99,7 @@ function dismissReminder(): void {
     <h3 id="set-backup" class="mb-1.5 px-3 text-2xs font-semibold text-ink-muted">{{ t('backup.section') }}</h3>
     <div class="ccm-group overflow-hidden">
       <div class="px-3 py-2">
-        <p class="text-xs leading-relaxed text-ink-muted">{{ t('backup.hint') }}</p>
+        <SettingHint class="text-xs leading-relaxed text-ink-muted" :text="t('stHint.backup')" :info="t('backup.hint')" />
         <div class="mt-2 flex flex-wrap items-center gap-2">
           <button type="button" class="ccm-btn" :disabled="!!busy" :aria-busy="busy === 'export'" data-backup-export @click="doExport">
             <LoaderCircle v-if="busy === 'export'" :size="13" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -174,6 +175,6 @@ function dismissReminder(): void {
         </div>
       </div>
     </div>
-    <p class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint">{{ t('backup.autoHint') }}</p>
+    <SettingHint class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.backupAuto')" :info="t('backup.autoHint')" />
   </section>
 </template>

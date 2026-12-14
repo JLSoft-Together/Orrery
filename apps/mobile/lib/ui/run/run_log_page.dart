@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/protocol.dart';
+import '../kit/skeleton.dart';
 import '../theme/orrery_theme.dart';
 import '../viewers/async_panel.dart';
 import '../viewers/viewer_api.dart';
@@ -170,7 +171,9 @@ class _RunLogPageState extends ConsumerState<RunLogPage> {
         onRetry: () => _pull(first: true),
       );
     }
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const SkeletonLines(count: 14, lineHeight: 11, gap: 10);
+    }
     final lines = _visible;
     if (lines.isEmpty) {
       return EmptyState(icon: Icons.subject_rounded, text: l.runLogEmpty);

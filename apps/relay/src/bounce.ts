@@ -42,12 +42,32 @@ export function androidIntent(machineId: string, paneKey: string): string {
   return `intent://m/${encodeURIComponent(machineId)}/p/${encodeURIComponent(paneKey)}#Intent;scheme=${APP_SCHEME};package=${ANDROID_PACKAGE};end`;
 }
 
+export function webAppPath(machineId: string, paneKey: string): string {
+  return `/app/m/${encodeURIComponent(machineId)}/p/${encodeURIComponent(paneKey)}`;
+}
+
+export function isAndroid(userAgent: string | null): boolean {
+  return /android/i.test(userAgent ?? "");
+}
+
+function toWebApp(machineId: string, paneKey: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: webAppPath(machineId, paneKey),
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+      vary: "User-Agent",
+    },
+  });
+}
+
 export function bouncePage(machineId: string, paneKey: string, acceptLanguage: string | null, userAgent: string | null): Response {
+  if (!isAndroid(userAgent)) return toWebApp(machineId, paneKey);
   const s = pickStrings(acceptLanguage);
-  const android = /android/i.test(userAgent ?? "");
   const link = escapeHtml(appLink(machineId, paneKey));
-  const primary = android ? escapeHtml(androidIntent(machineId, paneKey)) : link;
-  const secondary = android ? `<p><a class="alt" href="${link}">${escapeHtml(s.store)}</a></p>` : "";
+  const primary = escapeHtml(androidIntent(machineId, paneKey));
+  const secondary = `<p><a class="alt" href="${link}">${escapeHtml(s.store)}</a></p>`;
   const html = `<!doctype html>
 <html lang="${s.lang}">
 <head>

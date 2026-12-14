@@ -13,7 +13,7 @@ use std::sync::Arc;
 const PAIR_TRIES: u32 = 5;
 const PAIR_TRIES_TOTAL: u32 = 50;
 const SESSION_BOUND: [&str; 8] = ["send", "file", "stop", "last", "tail", "compact", "close", "focus"];
-const READ_COMMANDS: [&str; 5] = ["status", "last", "tail", "help", "where"];
+const READ_COMMANDS: [&str; 6] = ["status", "last", "tail", "help", "where", "dem"];
 
 fn is_image(f: &TgFile) -> bool {
     let low = f.name.to_lowercase();
@@ -117,7 +117,7 @@ impl Tg {
             }
             return;
         }
-        if kind == "close" && role != "owner" {
+        if (kind == "close" || kind == "board") && role != "owner" {
             if limited(self) {
                 self.reply(msg, act(vi, "notAllowed"), None);
             }
@@ -127,6 +127,13 @@ impl Tg {
         let (session, route) = self.route_of(msg, kind == "resume");
         if kind == "where" {
             return self.where_reply(msg, role == "owner", session.as_ref(), route.as_ref());
+        }
+        if kind == "dem" || kind == "board" {
+            if !self.take_inbound(&msg.chat_id) {
+                self.reply(msg, inbound(vi, "rate"), None);
+                return;
+            }
+            return if kind == "dem" { self.brief_reply(msg) } else { self.open_board(msg) };
         }
         let new_text = if let Command::New(t) = &cmd { t.clone() } else { String::new() };
         let choices = if kind == "new" && session.is_none() { self.project_choices(msg) } else { Vec::new() };

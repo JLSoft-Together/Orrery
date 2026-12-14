@@ -55,6 +55,12 @@ impl Phone {
     }
 
     pub(super) async fn pty_input(&mut self, stream: u32, bytes: Vec<u8>) -> bool {
+        if !self.x.attaches.contains_key(&stream) {
+            return true;
+        }
+        if !self.allowed(super::role::PTY_INPUT) {
+            return true;
+        }
         let entered = bytes.iter().any(|b| matches!(b, 13 | 10));
         let Some(a) = self.x.attaches.get(&stream) else { return true };
         if a.tx.try_send(ToHub::Input(bytes)).is_ok() {

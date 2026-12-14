@@ -58,6 +58,15 @@ const fileIconStyles = computed(() => [
         data-setting-row="agentShim"
       />
       <ToggleSwitch
+        v-if="uiGen.isNext"
+        v-model="settings.foldMerged"
+        :label="t('railV92.foldSetting')"
+        :info="t('railV92.foldSettingHint')"
+        class="px-3"
+        data-setting="fold-merged"
+        data-setting-row="foldMerged"
+      />
+      <ToggleSwitch
         v-model="settings.devPreviewAutoOpen"
         :label="t('workspace.devServer.autoOpen')"
         :info="t('workspace.devServer.autoOpenHint')"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SettingHint } from '@features/settings'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, ShieldCheck, X } from 'lucide-vue-next'
@@ -27,7 +28,7 @@ function remove(rule: string): void {
 
 <template>
   <div data-remote-guard-trust>
-    <p class="px-3 py-2 text-2xs text-ink-muted">{{ t('remoteV98.guard.trusted.hint') }}</p>
+    <SettingHint class="px-3 py-2 text-2xs text-ink-muted" :text="t('stHint.trusted')" :info="t('remoteV98.guard.trusted.hint')" />
     <ul v-if="trusted.length" class="divide-y divide-line border-t border-line" data-remote-guard-trust-list>
       <li v-for="rule in trusted" :key="rule" class="flex items-center gap-2 px-3 py-1.5" :data-remote-guard-trusted="rule">
         <ShieldCheck :size="14" class="shrink-0 text-success" aria-hidden="true" />

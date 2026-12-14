@@ -55,9 +55,12 @@ import {
   QrCode,
   SmartphoneNfc,
   EyeOff,
+  Hourglass,
+  Workflow,
   Share,
 } from 'lucide-vue-next'
 import { DEV_TOOLS } from '@features/resources'
+import { useActivityFeedStore } from '@features/activity'
 import { retireOverlay, withViewTransition } from '../../../core/lib/motion'
 import { desktop, hasExtensions, hasTerminals } from '../../../core/lib/desktop'
 import { hasDevices } from '@features/devices'
@@ -88,7 +91,7 @@ import { useSettingsEnv } from '@features/settings'
 import { isMac } from '../../../core/lib/platform'
 import { isPaletteKey } from '../lib/paletteKey'
 import { keyCombo, shortcutText } from '../../shortcuts/lib/shortcuts'
-import { CircleDot, FolderGit2, Rows3, TextSearch } from 'lucide-vue-next'
+import { CircleDot, FolderGit2, ListTree, Rows3, TextSearch } from 'lucide-vue-next'
 import { hasGhIssues, hasWtSweep, useGitToolsStore } from '@features/git'
 import { DENSITIES } from '../../../core/lib/density'
 import { openTermSearch } from '../../termSearch/registry'
@@ -120,7 +123,9 @@ import { useConnectionStore } from '../../../app/stores/connection'
 import { useFavoritesStore } from '../../../core/stores/favorites'
 import { usePromptsStore } from '@features/agent-tools'
 import { usePalettePrompts } from '@features/prompts'
-import { useInboxStore } from '@features/click-menu'
+import { usePaletteJinLib } from '../composables/usePaletteJinLib'
+import { useInboxStore, useWaitQueueStore } from '@features/click-menu'
+import { usePipelineBoardStore } from '@features/pipeline'
 import { useTurnEditsStore } from '@features/agent-tools'
 import { useTurnChanges } from '@features/git'
 import { useClipToPhone, useRemoteStore } from '@features/remote'
@@ -133,6 +138,11 @@ import { hasChatView, paneChatTarget, runExport, type ExportHow } from '../../ch
 import { useTelegramStore } from '@features/telegram'
 import { useToastsStore } from '../../../core/stores/toasts'
 import ArtImage from '../../../core/components/ArtImage.vue'
+import TranscriptResults from './TranscriptResults.vue'
+import TranscriptChatDialog from './TranscriptChatDialog.vue'
+import { useTranscriptSearch } from '../composables/useTranscriptSearch'
+import { parseTranscriptQuery, resumeCommand, type TranscriptChatRequest, type TranscriptRow } from '../lib/transcriptSearch'
+import { TRANSCRIPT_SEARCH_PREFIX } from '@ccm/shared'
 import StatusIcon from '../../../core/components/StatusIcon.vue'
 
 type Group = NextGroup
@@ -171,6 +181,7 @@ interface MoreRow {
 
 const { t, locale } = useI18n()
 const ui = useUiStore()
+const activityFeed = useActivityFeedStore()
 const workspace = useWorkspaceStore()
 const gitTools = useGitToolsStore()
 const turnEdits = useTurnEditsStore()
@@ -196,6 +207,8 @@ const connection = useConnectionStore()
 const prompts = usePromptsStore()
 const focusMode = useFocusMode()
 const inbox = useInboxStore()
+const waitQueue = useWaitQueueStore()
+const pipelineBoard = usePipelineBoardStore()
 const remote = useRemoteStore()
 const rail = useRail()
 const projectMru = useProjectMru()
@@ -224,9 +237,15 @@ const MODES = computed<(PaletteMode | NextPrefixMode)[]>(() => (isNext.value ? [
 const inScope = (g: Group, s: Scope) => (isNext.value ? inNextScope(g, s as (typeof NEXT_SCOPES)[number]) : classicInScope(g, s))
 const prefixFor = (m: PaletteMode | NextPrefixMode): string => (isNext.value ? nextPrefixOf(m as NextPrefixMode) : prefixOf(m as PaletteMode))
 
+const transcriptQuery = computed(() => (ui.paletteOpen ? parseTranscriptQuery(query.value) : null))
+const inTranscript = computed(() => transcriptQuery.value !== null)
+const transcript = useTranscriptSearch(transcriptQuery)
+const transcriptChat = ref<TranscriptChatRequest | null>(null)
+
 const parsed = computed<{ mode: PaletteMode | NextPrefixMode | null; text: string }>(() => (isNext.value ? parseNextPrefix(query.value) : parsePrefix(query.value)))
 const text = computed(() => parsed.value.text)
 const promptItems = usePalettePrompts(() => (parsed.value.mode === 'prompts' ? text.value : null), (q) => (query.value = q))
+const libItems = usePaletteJinLib(() => query.value)
 const scopeNow = computed<Scope>(() =>
   parsed.value.mode ? (isNext.value ? scopeOfMode(parsed.value.mode as NextPrefixMode) : MODE_SCOPE[parsed.value.mode as PaletteMode]) : scope.value,
 )
@@ -654,6 +673,8 @@ const items = computed<Item[]>(() => {
     { id: 'c:lang', group: 'prefs', label: t('palette.language'), sub: settings.locale === 'vi' ? 'Tiếng Việt → English' : 'English → Tiếng Việt', icon: Languages, run: () => settings.toggleLocale() },
     { id: 'c:settings', group: 'help', label: t('palette.openSettings'), icon: Settings2, run: () => (ui.settingsOpen = true) },
     { id: 'c:shareMode', group: 'actions' as const, label: t(shareOn.value ? 'shareMode.paletteOn' : 'shareMode.palette'), sub: isMac ? '⌃⌥H' : 'Ctrl+Alt+H', icon: EyeOff, run: toggleShareMode },
+    { id: 'c:pipelineBoard', group: 'actions' as const, label: t('pipelineG8.palette'), sub: t('pipelineG8.paletteSub'), icon: Workflow, on: pipelineBoard.open, run: () => pipelineBoard.toggle() },
+    { id: 'c:waitQueue', group: 'actions' as const, label: t('waitQueue.palette'), icon: Hourglass, on: waitQueue.open, run: () => waitQueue.toggle() },
     ...accountCommands.value,
     { id: 'c:whatsNew', group: 'help', label: t('whatsNew.open'), sub: APP_VERSION, icon: Sparkles, run: () => (ui.whatsNewOpen = true) },
     { id: 'c:keys', group: 'help', label: t('keys.title'), sub: '?', icon: Keyboard, run: () => (ui.shortcutsOpen = true) },
@@ -664,6 +685,7 @@ const items = computed<Item[]>(() => {
           { id: 'c:tips', group: 'prefs' as const, label: t('tips.setting'), icon: Lightbulb, on: !tips.state.off, run: () => tips.setOff(!tips.state.off) },
         ]
       : []),
+    { id: 'c:activity', group: 'nav', label: t('actFeed.palette'), sub: t('actFeed.paletteHint'), icon: ListTree, run: () => activityFeed.show('all') },
     { id: 'c:diag', group: 'help', label: t('diag.title'), icon: Stethoscope, run: () => (ui.diagnosticsOpen = true) },
     ...(desktop ? [{ id: 'c:setup', group: 'help' as const, label: t('setup.open'), sub: t('setup.openHint'), icon: ListChecks, run: () => openSetting('general', 'setup') }] : []),
   ]
@@ -734,7 +756,7 @@ const fileItems = computed<Item[]>(() => {
 })
 
 const matched = computed<Item[]>(() => {
-  const all = [...localMatches.value, ...fileItems.value, ...settingItems.value, ...promptItems.value]
+  const all = [...localMatches.value, ...fileItems.value, ...settingItems.value, ...promptItems.value, ...libItems.value]
   if (!isNext.value) return all
   const hasText = !!text.value
   return all.map((x) => (x.bucket ? { ...x, group: groupOfSession(x.bucket, hasText) } : x))
@@ -764,6 +786,7 @@ const groups = computed(() => {
   })
 })
 const flat = computed(() => groups.value.flatMap((g) => g.items))
+const navCount = computed(() => (inTranscript.value ? transcript.rows.value.length : flat.value.length))
 
 const fileNote = computed(() => {
   if (scopeNow.value !== 'files') return null
@@ -803,7 +826,7 @@ watch([query, scope], () => {
   expanded.value = new Set()
 })
 watch(
-  () => flat.value.length,
+  () => navCount.value,
   (n) => {
     if (active.value > n - 1) active.value = Math.max(0, n - 1)
   },
@@ -824,8 +847,37 @@ function choose(item: Row | undefined, alt: boolean): void {
   void nextTick(() => (alt && item.alt ? item.alt() : item.run()))
 }
 
+function resumeTranscript(row: TranscriptRow): void {
+  const s = row.session
+  const open_ = workspace.panes.find((p) => p.agentSessionId === s.sessionId && (p.state === 'running' || p.state === 'starting'))
+  const cmd = resumeCommand(s)
+  if (!open_ && (!hasTerminals || !cmd)) {
+    toasts.push({ id: 'transcript-resume', kind: 'info', text: t('paletteF3.noResume'), timeoutMs: 4000 })
+    return
+  }
+  ui.setView('workspace')
+  if (open_) workspace.activate(open_.key)
+  else if (cmd) workspace.runScript(s.cwd, cmd, { typeOnly: true })
+}
+
+function chooseTranscript(index: number, alt: boolean): void {
+  const row = transcript.rows.value[index]
+  if (!row) return
+  close()
+  void nextTick(() => {
+    if (alt || !hasChatView) resumeTranscript(row)
+    else transcriptChat.value = { session: row.session, turn: row.hit.turn }
+  })
+}
+
+function openChatFile(path: string): void {
+  transcriptChat.value = null
+  ui.setView('workspace')
+  workspace.openFile(path)
+}
+
 function move(delta: number): void {
-  const n = flat.value.length
+  const n = navCount.value
   if (!n) return
   active.value = (active.value + delta + n) % n
   void nextTick(() => list.value?.querySelector(`[data-index="${active.value}"]`)?.scrollIntoView({ block: 'nearest' }))
@@ -855,6 +907,11 @@ function clearQuery(): void {
   input.value?.focus()
 }
 
+function startTranscript(): void {
+  query.value = TRANSCRIPT_SEARCH_PREFIX
+  input.value?.focus()
+}
+
 function startMode(mode: PaletteMode | NextPrefixMode): void {
   query.value = prefixFor(mode)
   input.value?.focus()
@@ -869,7 +926,8 @@ function onKey(e: KeyboardEvent): void {
     move(-1)
   } else if (e.key === 'Enter') {
     e.preventDefault()
-    choose(flat.value[active.value], e.shiftKey)
+    if (inTranscript.value) chooseTranscript(active.value, e.shiftKey)
+    else choose(flat.value[active.value], e.shiftKey)
   } else if (e.key === 'Escape') {
     e.preventDefault()
     if (query.value) query.value = ''
@@ -924,7 +982,7 @@ watch(
 onMounted(() => document.addEventListener('keydown', onGlobalKey))
 onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKey))
 
-const activeId = computed(() => (flat.value[active.value] ? `palette-opt-${active.value}` : undefined))
+const activeId = computed(() => (active.value < navCount.value ? `palette-opt-${active.value}` : undefined))
 const emptyText = computed(() => fileNote.value ?? (query.value ? t('palette.emptyFor', { q: query.value }) : t('palette.empty')))
 const HINTS = [
   { key: 'move', keys: '↑ ↓' },
@@ -977,7 +1035,8 @@ const HINTS = [
             <kbd v-else-if="!isNext" class="hidden shrink-0 rounded-inner bg-fill px-1.5 py-0.5 font-sans text-2xs text-ink-faint sm:inline">Esc</kbd>
           </div>
 
-          <div class="flex gap-4 border-b border-line px-5" role="radiogroup" :aria-label="isNext ? t('mist.cmdk.scopeLabel') : t('palette.scopeLabel')" @keydown="onScopeKey">
+          <div v-if="inTranscript" class="flex h-9 items-center border-b border-line px-5 text-xs font-medium text-ink" data-palette-transcript-mode>{{ t('paletteF3.mode') }}</div>
+          <div v-else class="flex gap-4 border-b border-line px-5" role="radiogroup" :aria-label="isNext ? t('mist.cmdk.scopeLabel') : t('palette.scopeLabel')" @keydown="onScopeKey">
             <button
               v-for="s in SCOPES"
               :key="s"
@@ -997,6 +1056,20 @@ const HINTS = [
           </div>
 
           <div id="palette-list" ref="list" role="listbox" :aria-label="t('palette.title')" class="ccm-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-1 pb-3">
+            <TranscriptResults
+              v-if="inTranscript"
+              :query="transcriptQuery ?? ''"
+              :groups="transcript.grouped.value.groups"
+              :count="transcript.rows.value.length"
+              :active="active"
+              :status="transcript.status.value"
+              :files-done="transcript.filesDone.value"
+              :files-total="transcript.filesTotal.value"
+              :chat="hasChatView"
+              @hover="(i) => (active = i)"
+              @choose="chooseTranscript"
+            />
+            <template v-else>
             <div v-if="!flat.length" class="flex flex-col items-center gap-2 px-6 py-12 text-center">
               <ArtImage name="empty-project-search" class="w-28" />
               <p class="text-sm font-medium" :role="fileNote ? 'status' : undefined">{{ emptyText }}</p>
@@ -1087,6 +1160,7 @@ const HINTS = [
               </div>
             </div>
             <p v-if="scopeNow === 'files' && files?.truncated && flat.length" class="px-3 pt-3 text-2xs text-ink-faint">{{ t('paletteV80.files.truncated', { n: files.files.length }) }}</p>
+            </template>
           </div>
 
           <div v-if="!isNext" class="hidden flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-5 py-3 text-2xs text-ink-faint sm:flex">
@@ -1105,10 +1179,14 @@ const HINTS = [
               >
                 <kbd class="rounded-inner bg-fill px-1.5 py-px font-sans text-ink-muted">{{ prefixFor(m) }}</kbd>{{ isNext ? t(`mist.cmdk.prefix.${m}`) : t(`paletteV80.prefix.${m}`) }}
               </button>
+              <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 hover:text-ink-muted" data-palette-mode="transcript" @mousedown.prevent @click="startTranscript">
+                <kbd class="rounded-inner bg-fill px-1.5 py-px font-sans text-ink-muted">{{ TRANSCRIPT_SEARCH_PREFIX.trim() }}</kbd>{{ t('paletteF3.mode') }}
+              </button>
             </span>
           </div>
         </div>
       </div>
     </Transition>
   </Teleport>
+  <TranscriptChatDialog :request="transcriptChat" @close="transcriptChat = null" @open-file="openChatFile" />
 </template>

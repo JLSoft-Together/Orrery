@@ -74,10 +74,11 @@ export function selectionFacts(panes: readonly string[], tabOf: (paneKey: string
 
 type T = (key: string, params?: Record<string, unknown>, plural?: number) => string
 
-export function selectionMenu(ctx: { count: number; group: boolean; ungroup: boolean }, t: T): MenuEntry[] {
+export function selectionMenu(ctx: { count: number; group: boolean; ungroup: boolean; compare?: boolean }, t: T): MenuEntry[] {
   return [
     { id: 'sel-group', label: t('railSelect.group'), disabled: !ctx.group },
     { id: 'sel-ungroup', label: t('railSelect.ungroup'), disabled: !ctx.ungroup },
+    ...(ctx.compare === undefined ? [] : [{ id: 'sel-compare', label: t('compareF7.menu'), disabled: !ctx.compare }]),
     { separator: true },
     { id: 'sel-close', label: t('railSelect.close', { n: ctx.count }, ctx.count) },
     { separator: true },

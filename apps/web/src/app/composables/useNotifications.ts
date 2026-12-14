@@ -388,11 +388,12 @@ export function useNotifications(): void {
         if (!first || !rest.length || !projectNotify.allows(terminals.byId[first.terminalId]?.cwd, 'clash')) continue
         const file = clashActions.fileName(c, first.terminalId)
         const title = t('v104.clash.toastTitle', { a: first.name, b: rest.map((p) => p.name).join(', '), file })
+        const detail = t(c.crossProject ? 'v122.cross.toastDetailProject' : 'v104.clash.toastDetail')
         toasts.push({
           id: clashToastId(c.fileKey),
           kind: 'warning',
           text: title,
-          detail: t('v104.clash.toastDetail'),
+          detail,
           icon: FileWarning,
           timeoutMs: CLASH_TOAST_MS,
           attrs: { 'data-clash-toast': c.fileKey },
@@ -406,10 +407,22 @@ export function useNotifications(): void {
                 clashActions.viewDiff(c, first.terminalId)
               },
             },
+            ...(c.cross
+              ? [
+                  {
+                    label: t('v122.cross.message'),
+                    attrs: { 'data-clash-toast-message': '' },
+                    run: () => {
+                      toasts.remove(clashToastId(c.fileKey))
+                      clashActions.messagePeer(c)
+                    },
+                  },
+                ]
+              : []),
             { label: t('v104.clash.ignore'), attrs: { 'data-clash-toast-ignore': '' }, run: () => clashActions.ignore(c, first.terminalId) },
           ],
         })
-        notify(null, 'clash', title, t('v104.clash.toastDetail'), `clash-${c.fileKey}`)
+        notify(null, 'clash', title, detail, `clash-${c.fileKey}`)
       }
     },
   )

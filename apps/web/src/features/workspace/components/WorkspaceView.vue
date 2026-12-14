@@ -16,6 +16,7 @@ import StageDropZone from './stage/StageDropZone.vue'
 import WorkspaceEmpty from './view/WorkspaceEmpty.vue'
 import WorkspaceOverlays from './view/WorkspaceOverlays.vue'
 import WorkspaceTabBar from './view/WorkspaceTabBar.vue'
+import InterruptedBanner from './InterruptedBanner.vue'
 
 const DropTerminal = defineAsyncComponent(() => import('./DropTerminal.vue'))
 
@@ -92,6 +93,7 @@ const { hint: splitHint } = nextLayout
       @pointerdown="onDragDown"
     >
     <WorkspaceTabBar />
+    <InterruptedBanner />
 
     <Transition name="ccm-fade">
       <WorkspaceEmpty v-if="!workspace.tabs.length" />

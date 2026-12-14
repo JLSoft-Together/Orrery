@@ -73,7 +73,7 @@ const toggle = computed({
       </div>
     </div>
     <div class="border-t border-line">
-      <ToggleSwitch v-model="toggle" class="px-3" :label="t('remoteV97.enable')" :hint="t('remoteV97.enableHint')" data-remote-enable />
+      <ToggleSwitch v-model="toggle" class="px-3" :label="t('remoteV97.enable')" :hint="t('stHint.remoteEnable')" :info="t('remoteV97.enableHint')" data-remote-enable />
     </div>
   </div>
 </template>

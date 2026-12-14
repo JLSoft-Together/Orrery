@@ -1,4 +1,5 @@
 import { SECRET_FILE_GLOBS } from './sensitive'
+import { parseTelegramTemplates, type TelegramTemplate } from './telegramTemplates'
 
 export const TELEGRAM_REASONS = ['done', 'waiting', 'question', 'permission'] as const
 export type TelegramReason = (typeof TELEGRAM_REASONS)[number]
@@ -102,6 +103,8 @@ export interface TelegramState {
   pollConflict: boolean
   quiet: TelegramQuiet
   summary: TelegramSummary
+  brief?: TelegramBrief
+  templates?: TelegramTemplate[]
   alerts: boolean
   pinStatus: boolean
   /** Forum topic icon follows its sessions: working / waiting / idle. */
@@ -206,8 +209,24 @@ export interface TelegramSummary {
   at: string
 }
 
+export const TELEGRAM_BRIEF_HOURS = [0, 1, 2, 4] as const
+export type TelegramBriefHours = (typeof TELEGRAM_BRIEF_HOURS)[number]
+
+export interface TelegramBrief {
+  morning: boolean
+  hours: TelegramBriefHours
+}
+
 export const DEFAULT_TELEGRAM_QUIET: TelegramQuiet = { enabled: false, from: '23:00', to: '07:00' }
 export const DEFAULT_TELEGRAM_SUMMARY: TelegramSummary = { enabled: false, at: '21:00' }
+export const DEFAULT_TELEGRAM_BRIEF: TelegramBrief = { morning: false, hours: 0 }
+
+export function parseTelegramBrief(raw: unknown): TelegramBrief | null {
+  if (!raw || typeof raw !== 'object') return null
+  const b = raw as Record<string, unknown>
+  if (typeof b.morning !== 'boolean' || !(TELEGRAM_BRIEF_HOURS as readonly unknown[]).includes(b.hours)) return null
+  return { morning: b.morning, hours: b.hours as TelegramBriefHours }
+}
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 export const isHhmm = (v: unknown): v is string => typeof v === 'string' && HHMM.test(v)
@@ -232,6 +251,8 @@ export interface TelegramPatch {
   doneMinutes?: number
   quiet?: TelegramQuiet
   summary?: TelegramSummary
+  brief?: TelegramBrief
+  templates?: TelegramTemplate[]
   alerts?: boolean
   pinStatus?: boolean
   topicIcons?: boolean
@@ -382,6 +403,16 @@ export function sanitizeTelegramPatch(raw: unknown): TelegramPatch | null {
     const s = r.summary as Record<string, unknown> | null
     if (!s || typeof s.enabled !== 'boolean' || !isHhmm(s.at)) return null
     out.summary = { enabled: s.enabled, at: s.at }
+  }
+  if (r.brief !== undefined) {
+    const b = parseTelegramBrief(r.brief)
+    if (!b) return null
+    out.brief = b
+  }
+  if (r.templates !== undefined) {
+    const list = parseTelegramTemplates(r.templates)
+    if (!list) return null
+    out.templates = list
   }
   return out
 }
@@ -701,7 +732,13 @@ export interface TelegramPaneLink {
   /** Shown on the bot's "connect this topic" buttons. */
   name?: string
   cwd?: string
+  preset?: TelegramPanePreset
+  busy?: true
 }
+
+export const TELEGRAM_PANE_PRESETS = ['claude', 'codex', 'deepseek', 'shell'] as const
+export type TelegramPanePreset = (typeof TELEGRAM_PANE_PRESETS)[number]
+export const isTelegramPanePreset = (v: unknown): v is TelegramPanePreset => typeof v === 'string' && (TELEGRAM_PANE_PRESETS as readonly string[]).includes(v)
 
 export function sanitizeSessionRouteInput(raw: unknown): TelegramSessionRouteInput | null {
   if (!raw || typeof raw !== 'object') return null
@@ -729,6 +766,6 @@ export function sanitizePaneLinks(raw: unknown): TelegramPaneLink[] | null {
     const terminal = id(o.terminal)
     const name = typeof o.name === 'string' ? o.name.replace(/[\x00-\x1f\x7f]+/g, ' ').trim().slice(0, 80) : ''
     const cwd = typeof o.cwd === 'string' && o.cwd && o.cwd.length <= 4096 && !/[\0\r\n]/.test(o.cwd) ? o.cwd : ''
-    return [{ agent: o.agent.toLowerCase(), ...(pane ? { pane } : {}), ...(terminal ? { terminal } : {}), ...(name ? { name } : {}), ...(cwd ? { cwd } : {}) }]
+    return [{ agent: o.agent.toLowerCase(), ...(pane ? { pane } : {}), ...(terminal ? { terminal } : {}), ...(name ? { name } : {}), ...(cwd ? { cwd } : {}), ...(isTelegramPanePreset(o.preset) ? { preset: o.preset } : {}), ...(o.busy === true ? { busy: true as const } : {}) }]
   })
 }

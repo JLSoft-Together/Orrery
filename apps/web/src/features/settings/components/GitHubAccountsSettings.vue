@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ExternalLink, LoaderCircle, Trash2, TriangleAlert } from 'lucide-vue-next'
@@ -99,7 +100,7 @@ const initial = (login: string): string => login.slice(0, 1).toUpperCase()
           <Trash2 :size="14" aria-hidden="true" />
         </button>
       </div>
-      <p v-if="!accounts.length" class="px-3 py-2.5 text-xs text-ink-muted" data-github-empty>{{ t('github.empty') }}</p>
+      <SettingHint v-if="!accounts.length" class="px-3 py-2.5 text-xs text-ink-muted" data-github-empty :text="t('stHint.githubEmpty')" :info="t('github.empty')" />
     </div>
 
     <form class="ccm-group mt-3 overflow-hidden" novalidate data-github-add @submit.prevent="add">
@@ -131,6 +132,6 @@ const initial = (login: string): string => login.slice(0, 1).toUpperCase()
         </button>
       </div>
     </form>
-    <p id="set-github-hint" class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint">{{ t('github.hint') }}</p>
+    <SettingHint id="set-github-hint" class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.githubHint')" :info="t('github.hint')" />
   </section>
 </template>

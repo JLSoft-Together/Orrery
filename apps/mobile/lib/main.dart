@@ -1,23 +1,32 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:orrery_remote/app/boot.dart';
 import 'package:orrery_remote/app/bootstrap.dart';
+import 'package:orrery_remote/core/bootstrap/boot_failed_app.dart';
+import 'package:orrery_remote/core/bootstrap/boot_retry.dart';
 import 'package:orrery_remote/app/deep_link_host.dart';
 import 'package:orrery_remote/app/home_page.dart';
 import 'package:orrery_remote/app/link_source.dart';
 import 'package:orrery_remote/install/apk_install_host.dart';
 import 'package:orrery_remote/push/pause_prompt.dart';
+import 'package:orrery_remote/share/share_host.dart';
 import 'package:orrery_remote/push/push_providers.dart';
 import 'package:orrery_remote/push/push_service.dart';
+import 'package:orrery_remote/sleep/sleep_providers.dart';
 import 'package:orrery_remote/security/app_lock.dart';
 import 'package:orrery_remote/security/device_auth.dart';
 import 'package:orrery_remote/security/lock_gate.dart';
 import 'package:orrery_remote/security/privacy_screen.dart';
 import 'package:orrery_remote/remote/secure_kv.dart';
 import 'package:orrery_remote/l10n/app_localizations.dart';
+import 'package:orrery_remote/update/update_controller.dart';
 import 'package:orrery_remote/ui/away/away_controller.dart';
+import 'package:orrery_remote/ui/multi_machine_providers.dart';
 import 'package:orrery_remote/ui/theme/orrery_theme.dart';
 import 'package:orrery_remote/ui/ui_providers.dart';
 import 'package:orrery_remote/remote/providers.dart';
@@ -29,33 +38,82 @@ import 'package:xterm/xterm.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await RustLib.init();
-  final version = protoVersion();
-  final echoed = echo(bytes: utf8.encode('Tiếng Việt ⬛'));
-  final host = await buildRemoteHost();
-  final lock = AppLock(
-    auth: LocalDeviceAuth(),
-    kv: FlutterSecureKv(),
-    elapsedRealtime: const PrivacyScreen().elapsedRealtime,
-    reason: () =>
-        lookupAppLocalizations(PlatformDispatcher.instance.locale).lockReason,
-  );
-  await lock.load();
-  await host.setLocked(lock.locked);
-  final push = await buildPushService(host);
-  await host.startAll();
+  installBootErrorHooks();
+  await launchApp();
+}
+
+Future<void> launchApp() async {
+  RemoteHost? host;
+  AppLock? lock;
+  PushService? push;
+  int version = 0;
+  var echoedBytes = 0;
+  final failed = await runBootSteps([
+    BootStep('rust', BootCaps.rust, () async {
+      try {
+        await RustLib.init();
+      } on StateError {
+        await Future<void>.value();
+      }
+      version = protoVersion();
+      echoedBytes = echo(bytes: utf8.encode('Tiếng Việt ⬛')).length;
+    }),
+    BootStep('host', BootCaps.host, () async {
+      host = await buildRemoteHost();
+    }),
+    BootStep('lock', BootCaps.lock, () async {
+      final built = AppLock(
+        auth: LocalDeviceAuth(),
+        kv: FlutterSecureKv(),
+        elapsedRealtime: const PrivacyScreen().elapsedRealtime,
+        reason: () =>
+            lookupAppLocalizations(PlatformDispatcher.instance.locale)
+                .lockReason,
+      );
+      await built.load();
+      await host!.setLocked(built.locked);
+      lock = built;
+    }),
+    BootStep('push', BootCaps.push, () async {
+      push = await buildPushService(host!);
+    }, required: false),
+  ]);
+  final readyHost = host;
+  final readyLock = lock;
+  if (failed != null || readyHost == null || readyLock == null) {
+    runApp(
+      BootFailedApp(
+        onRetry: launchApp,
+        texts: bootFailedTexts(),
+        theme: buildOrreryTheme(RemoteTheme.fallback, Brightness.dark),
+      ),
+    );
+    return;
+  }
+  final readyPush = push;
   runApp(
     ProviderScope(
       overrides: [
-        remoteHostProvider.overrideWithValue(host),
-        pushServiceProvider.overrideWithValue(push),
+        remoteHostProvider.overrideWithValue(readyHost),
+        pushServiceProvider.overrideWithValue(readyPush),
       ],
       child: OrreryRemoteApp(
-        rustStatus: 'proto_version = $version, echo = ${echoed.length} bytes',
-        host: host,
-        push: push,
-        lock: lock,
-        linkSource: MergedLinkSource([const AppLinksSource(), ?push]),
+        rustStatus: 'proto_version = $version, echo = $echoedBytes bytes',
+        host: readyHost,
+        push: readyPush,
+        lock: readyLock,
+        linkSource: MergedLinkSource([const AppLinksSource(), ?readyPush]),
+      ),
+    ),
+  );
+  unawaited(
+    runCapped(
+      readyHost.startAll,
+      cap: BootCaps.startHost,
+      onError: (error, stack) => developer.log(
+        'host start failed: ${error.runtimeType}',
+        name: 'orrery.boot',
+        stackTrace: stack,
       ),
     ),
   );
@@ -94,7 +152,12 @@ class _OrreryRemoteAppState extends State<OrreryRemoteApp>
     widget.lock?.addListener(_onLockChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.host == null) return;
-      ProviderScope.containerOf(context, listen: false).read(awayProvider);
+      final container = ProviderScope.containerOf(context, listen: false);
+      container.read(awayProvider);
+      container.read(liveSyncProvider);
+      container.read(pushedWaitingProvider);
+      container.read(sleepProvider);
+      unawaited(container.read(updateProvider.notifier).checkOnLaunch());
     });
   }
 
@@ -121,9 +184,17 @@ class _OrreryRemoteAppState extends State<OrreryRemoteApp>
     switch (state) {
       case AppLifecycleState.resumed:
         away.back();
+        ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(pushedWaitingProvider.notifier).reload();
         widget.lock?.appResumed();
         host.setForeground(true);
         widget.push?.refreshPermission();
+        ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(sleepProvider.notifier).sync();
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
@@ -183,7 +254,11 @@ class _OrreryRemoteAppState extends State<OrreryRemoteApp>
                   navigatorKey: _navigator,
                   source: widget.linkSource,
                   lock: widget.lock,
-                  child: child ?? const SizedBox.shrink(),
+                  child: ShareHost(
+                    navigatorKey: _navigator,
+                    lock: widget.lock,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             );

@@ -78,3 +78,24 @@ describe('RemoteDeviceRow platform', () => {
     expect(mountRow(device({ platform: 'web' })).text()).toContain('Web app')
   })
 })
+
+describe('RemoteDeviceRow role', () => {
+  it('shows full for a device paired before roles existed and emits a new role', async () => {
+    const row = mountRow(device())
+    const on = row.get('[data-remote-role-value="full"]')
+    expect(on.attributes('aria-checked')).toBe('true')
+    await on.trigger('click')
+    expect(row.emitted('role')).toBeUndefined()
+    await row.get('[data-remote-role-value="chat"]').trigger('click')
+    expect(row.emitted('role')).toEqual([['p1', 'chat']])
+  })
+
+  it('marks the current role and explains it', () => {
+    i18n.global.locale.value = 'vi'
+    w = mount(RemoteDeviceRow, { props: { device: device({ role: 'view' }) }, attachTo: document.body, global: { plugins: [i18n] } })
+    expect(w.get('[data-remote-role-value="view"]').attributes('aria-checked')).toBe('true')
+    expect(w.get('[data-remote-role-value="view"]').text()).toBe('Chỉ xem')
+    expect(w.get('[data-remote-role-hint]').text()).toContain('Không gửi được gì')
+    i18n.global.locale.value = 'en'
+  })
+})

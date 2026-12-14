@@ -1,3 +1,5 @@
+mod access_log;
+mod apk_relay;
 mod alerts;
 pub mod awake;
 mod cf_api;
@@ -23,6 +25,10 @@ mod guard;
 mod guard_hooks;
 mod guard_ip;
 mod guard_ops;
+mod guest;
+mod guest_filter;
+mod guest_link;
+mod guest_ops;
 pub mod host;
 mod install;
 mod install_http;
@@ -45,6 +51,7 @@ pub mod pane_link;
 mod patch;
 mod phone_pty;
 mod push;
+mod renew;
 mod push_setup;
 mod push_watch;
 mod push_content;
@@ -58,6 +65,8 @@ pub mod scope;
 mod relay;
 mod relay_setup;
 mod revoke;
+mod role;
+mod role_gate;
 mod session;
 mod status;
 mod text;
@@ -85,6 +94,8 @@ mod unit_tests;
 #[cfg(test)]
 mod device_info_tests;
 #[cfg(test)]
+mod renew_tests;
+#[cfg(test)]
 mod ws_tests;
 #[cfg(test)]
 mod danger_tests;
@@ -111,6 +122,8 @@ mod relay_setup_tests;
 #[cfg(test)]
 mod guard_tests;
 #[cfg(test)]
+mod access_log_tests;
+#[cfg(test)]
 mod webpush_tests;
 #[cfg(test)]
 mod push_web_tests;
@@ -130,6 +143,10 @@ mod install_page_tests;
 mod pair_via_tests;
 #[cfg(test)]
 mod revoke_tests;
+#[cfg(test)]
+mod role_tests;
+#[cfg(test)]
+mod guest_tests;
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
@@ -153,7 +170,7 @@ use keys::KeyStore;
 
 pub const CHANGED: &str = "ccm:remote-changed";
 pub const MAX_SUMMARY: usize = 1 << 20;
-pub const CHANNELS: [&str; 28] = [
+pub const CHANNELS: [&str; 30] = [
     "ccm:remote-publish",
     "ccm:remote-status",
     "ccm:remote-enable",
@@ -162,6 +179,7 @@ pub const CHANNELS: [&str; 28] = [
     "ccm:remote-revoke",
     "ccm:remote-revoke-all",
     "ccm:remote-device-rename",
+    "ccm:remote-device-role",
     "ccm:remote-keep-awake",
     "ccm:remote-relay-status",
     "ccm:remote-relay-token",
@@ -176,6 +194,7 @@ pub const CHANNELS: [&str; 28] = [
     "ccm:remote-push-remove",
     "ccm:remote-push-device",
     "ccm:remote-guard",
+    "ccm:remote-guest",
     "ccm:remote-install",
     "ccm:remote-check",
     "ccm:remote-revoke-undo",
@@ -352,6 +371,7 @@ impl Remote {
             c.running.store(false, Ordering::SeqCst);
             c.set_lan(Vec::new());
             c.set_relay_state("off");
+            c.apk_relay.clear();
             if lock(&c.config).keep_awake {
                 self.host.awake(false);
             }
@@ -437,6 +457,7 @@ impl Remote {
             "ccm:remote-revoke-undo" => Ok(self.revoke_undo(arg)),
             "ccm:remote-check" => Ok(self.remote_check(arg)),
             "ccm:remote-device-rename" => Ok(self.rename_device(arg).unwrap_or(json!(false))),
+            "ccm:remote-device-role" => Ok(self.set_device_role(arg).unwrap_or(json!(false))),
             "ccm:remote-revoke-all" => Ok(self.revoke_all().unwrap_or(json!(false))),
             "ccm:remote-publish" => Ok(json!(self.publish(arg))),
             "ccm:remote-keep-awake" => Ok(self.keep_awake(arg.as_bool().unwrap_or(true))),
@@ -453,6 +474,7 @@ impl Remote {
             "ccm:remote-push-remove" => Ok(self.push_remove()),
             "ccm:remote-push-device" => Ok(self.push_device(arg)),
             "ccm:remote-guard" => Ok(self.guard_call(arg)),
+            "ccm:remote-guest" => Ok(self.guest_call(arg)),
             "ccm:remote-install" => Ok(self.install_call(arg)),
             "ccm:remote-send-pane" => Ok(self.send_pane(arg)),
             "ccm:remote-offer-apk" => Ok(self.offer_apk(arg)),

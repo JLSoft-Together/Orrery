@@ -10,7 +10,9 @@ import '../monitor/view_prefs.dart';
 import '../theme/orrery_shape.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
+import '../multi_machine_providers.dart';
 import 'machine_scope.dart';
+import 'machine_switch.dart';
 import 'mission_page.dart';
 import 'offline_notice.dart';
 import 'open_pane_page.dart';
@@ -32,6 +34,12 @@ class _WorkspaceBodyState extends ConsumerState<WorkspaceBody> {
   PageController? _pages;
 
   @override
+  void initState() {
+    super.initState();
+    _tabKey = ref.read(lastTabsProvider).of(widget.machineId);
+  }
+
+  @override
   void dispose() {
     _pages?.dispose();
     super.dispose();
@@ -49,6 +57,7 @@ class _WorkspaceBodyState extends ConsumerState<WorkspaceBody> {
 
   void _selectTab(TabInfo tab) {
     if (tab.key == _tabKey) return;
+    ref.read(lastTabsProvider.notifier).remember(widget.machineId, tab.key);
     setState(() {
       _tabKey = tab.key;
       _paneKey = null;
@@ -85,6 +94,9 @@ class _WorkspaceBodyState extends ConsumerState<WorkspaceBody> {
     final l = context.l10n;
     final c = context.orrery;
     final id = widget.machineId;
+    ref.listen(lastTabsProvider.select((t) => t.of(id)), (_, next) {
+      if (_tabKey == null && next != null) setState(() => _tabKey = next);
+    });
     final link = ref.watch(linkProvider(id));
     final view = ref.watch(machineViewProvider(id));
     final model = ref.watch(workspaceModelProvider(id));
@@ -107,54 +119,55 @@ class _WorkspaceBodyState extends ConsumerState<WorkspaceBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l.wsTitle,
-                      style: TextStyle(
-                        fontSize: 28,
-                        height: 34 / 28,
-                        fontWeight: FontWeight.w700,
-                        color: c.ink,
+            MachineSwipe(
+              machineId: id,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: MachineSwitchChip(machineId: id),
                       ),
                     ),
-                  ),
-                  ViewModeButton(
-                    key: const ValueKey('workspace-view-mode'),
-                    alternate: alternate,
-                    primaryIcon: Icons.grid_view_rounded,
-                    alternateIcon: Icons.view_carousel_outlined,
-                    tooltip: alternate ? l.viewModeToSingle : l.viewModeToGrid,
-                    onPressed: () =>
-                        ref.read(viewPrefsProvider.notifier).toggleWorkspace(),
-                  ),
-                  IconButton(
-                    key: const ValueKey('workspace-add'),
-                    tooltip: l.openPane,
-                    icon: Icon(Icons.add_rounded, color: c.ink),
-                    onPressed: _openPanePage,
-                  ),
-                  PopupMenuButton<String>(
-                    tooltip: l.more,
-                    onSelected: (value) {
-                      if (value == 'reopen') {
-                        runCommand(context, ref, id, 'ws.reopen');
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'reopen',
-                        enabled:
-                            model.closedCount > 0 &&
-                            link.status == LinkStatus.ready,
-                        child: Text(l.reopenPane(model.closedCount)),
-                      ),
-                    ],
-                  ),
-                ],
+                    ViewModeButton(
+                      key: const ValueKey('workspace-view-mode'),
+                      alternate: alternate,
+                      primaryIcon: Icons.grid_view_rounded,
+                      alternateIcon: Icons.view_carousel_outlined,
+                      tooltip: alternate
+                          ? l.viewModeToSingle
+                          : l.viewModeToGrid,
+                      onPressed: () => ref
+                          .read(viewPrefsProvider.notifier)
+                          .toggleWorkspace(),
+                    ),
+                    IconButton(
+                      key: const ValueKey('workspace-add'),
+                      tooltip: l.openPane,
+                      icon: Icon(Icons.add_rounded, color: c.ink),
+                      onPressed: _openPanePage,
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: l.more,
+                      onSelected: (value) {
+                        if (value == 'reopen') {
+                          runCommand(context, ref, id, 'ws.reopen');
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'reopen',
+                          enabled:
+                              model.closedCount > 0 &&
+                              link.status == LinkStatus.ready,
+                          child: Text(l.reopenPane(model.closedCount)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             OfflineNotice(

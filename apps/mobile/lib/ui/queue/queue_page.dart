@@ -11,6 +11,7 @@ import '../chat/chat_nav.dart';
 import '../chat/reconnect_strip.dart';
 import '../danger_guard.dart';
 import '../kit/buttons.dart';
+import '../kit/skeleton.dart';
 import '../theme/orrery_shape.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
@@ -119,7 +120,10 @@ class _QueuePageState extends ConsumerState<QueuePage> {
     final id = widget.machineId;
     ref.listen(workspaceModelProvider(id), (_, _) => _sync());
     ref.listen(linkProvider(id).select((s) => s.status), (_, _) => _sync());
-    ref.listen(machineViewProvider(id).select((v) => v.stale), (_, _) => _sync());
+    ref.listen(
+      machineViewProvider(id).select((v) => v.stale),
+      (_, _) => _sync(),
+    );
     final l = context.l10n;
     final live = ref.watch(
       linkProvider(id).select((s) => s.status == LinkStatus.ready),
@@ -181,13 +185,8 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                       driver: _driver,
                       showHint: !_hintSeen,
                       onSeen: _seen,
-                      onOpen: () => openSession(
-                        context,
-                        ref,
-                        id,
-                        slot.tab,
-                        slot.pane,
-                      ),
+                      onOpen: () =>
+                          openSession(context, ref, id, slot.tab, slot.pane),
                     ),
             ),
           ),
@@ -214,7 +213,7 @@ class _Done extends StatelessWidget {
     final c = context.orrery;
     final l = context.l10n;
     if (!synced) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonRows();
     }
     return Center(
       child: Padding(

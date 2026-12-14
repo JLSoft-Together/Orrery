@@ -1,6 +1,19 @@
 const HIDDEN_ROWS = new Set(['disk', 'phone'])
 const ADVANCED_ROWS = new Set(['office'])
-export const REMOTE_ADVANCED_ROWS = new Set(['remoteInstall', 'remoteRelay', 'remotePush', 'remoteAwake', 'remoteBlocked', 'remoteTrusted', 'remoteAccess', 'remoteLog'])
+const FOLD_BODY = '[data-advanced-body]'
+
+export function foldToggleOf(row: HTMLElement, root: ParentNode = document): HTMLElement | null {
+  const panel = row.closest<HTMLElement>('[data-setting-tab]')
+  if (panel && panel.style.display === 'none') {
+    const [bar, value] = (panel.dataset.settingTab ?? '').split(':')
+    const tab = bar && value ? root.querySelector<HTMLElement>(`[data-setting-tabbar="${bar}"] [data-value="${value}"]`) : null
+    if (tab) return tab
+  }
+  const body = row.closest<HTMLElement>(FOLD_BODY)
+  if (!body || !body.id || body.style.display !== 'none') return null
+  return root.querySelector<HTMLElement>(`[aria-controls="${body.id}"][aria-expanded="false"]`)
+}
+export const REMOTE_ADVANCED_ROWS = new Set(['remoteInstall', 'remoteRelay', 'remotePush', 'remoteBlocked', 'remoteTrusted', 'remoteAccess', 'remoteLog'])
 const REMINDER_ROWS = new Set(['break', 'stuck', 'contextWarn', 'budget'])
 const TRIES = 25
 const EVERY_MS = 40
@@ -36,6 +49,12 @@ export function flashSettingRow(id: string, root: ParentNode = document): void {
     if (REMINDER_ROWS.has(id)) root.querySelector<HTMLElement>('[data-reminders-more][aria-expanded="false"]')?.click()
     const row = root.querySelector<HTMLElement>(`[data-setting-row="${id}"]`)
     if (!row) {
+      if (++tries < TRIES) window.setTimeout(look, EVERY_MS)
+      return
+    }
+    const toggle = foldToggleOf(row, root)
+    if (toggle) {
+      toggle.click()
       if (++tries < TRIES) window.setTimeout(look, EVERY_MS)
       return
     }

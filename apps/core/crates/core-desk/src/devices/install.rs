@@ -120,7 +120,7 @@ pub fn package_version(adb: &Adb, id: &str, package: &str) -> Value {
     }
 }
 
-fn guarded(m: &DeviceManager, id: &Value, run: impl FnOnce(&Adb, &str) -> Value) -> Value {
+pub(super) fn guarded(m: &DeviceManager, id: &Value, run: impl FnOnce(&Adb, &str) -> Value) -> Value {
     if !is_id(id) {
         return denied();
     }
@@ -167,4 +167,5 @@ pub fn register(desk: &mut Desk, m: &Arc<DeviceManager>) {
         })
     });
     super::variants::register(desk, m);
+    super::qa_actions::register(desk, m);
 }

@@ -10,6 +10,7 @@ import '../push/push_service.dart';
 import 'apk_flow.dart';
 import 'apk_install_sheet.dart';
 import 'apk_io.dart';
+import 'apk_relay_link.dart';
 
 const String apkDirName = 'apk_offer';
 
@@ -22,6 +23,7 @@ Future<void> showApkInstall(
   ApkSource? source,
   ApkInstaller? installer,
   Directory? dir,
+  ApkRelay? relay,
 }) async {
   final target = dir ?? await apkDirectory();
   if (!context.mounted) return;
@@ -31,6 +33,7 @@ Future<void> showApkInstall(
     source: source ?? HttpApkSource(),
     installer: real,
     dir: target,
+    relay: relay ?? relayFor(context, tap.offer),
   );
   await showModalBottomSheet<void>(
     context: context,

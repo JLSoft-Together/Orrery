@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
       <div v-if="empty && canWrite" class="chips" role="group" :aria-label="t('chat.chipsLabel')">
         <button v-for="c in chips" :key="c" type="button" class="chip" :disabled="!online" :data-testid="`chat-chip-${c}`" @click="send(t(`chat.chips.${c}`))">{{ t(`chat.chips.${c}`) }}</button>
       </div>
-      <p v-if="viewOnly" class="ro" role="status">{{ t('term.viewOnly') }}</p>
+      <p v-if="viewOnly" class="ro" role="status">{{ hub.roleOf(machine) === 'view' ? t('role.viewHint') : t('term.viewOnly') }}</p>
       <form v-else class="compose-row" @submit.prevent="submit">
         <textarea ref="input" v-model="draft" rows="1" :placeholder="t('chat.message', { agent: agentName })" :aria-label="t('chat.messageLabel')" :maxlength="MAX_TEXT" data-testid="chat-input" @input="resize" @keydown="onKey" />
         <button type="submit" class="send" :class="{ stopping }" :disabled="!stopping && (draft.trim() === '' || !canWrite)" :aria-label="stopping ? t('chat.stop') : t('chat.send')" data-testid="chat-send" :data-mode="stopping ? 'stop' : 'send'">

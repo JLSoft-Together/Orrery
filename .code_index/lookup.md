@@ -22,6 +22,7 @@
 | Viewer / owner input, claim | `apps/core/crates/core-pty/src/hub/viewers.rs` |
 | Lệnh shell xong / lỗi (OSC 633) | `apps/core/crates/core-pty/src/marks.rs::OscScanner`, `apps/web/src/features/shellDone/useShellDone.ts` |
 | Tổng quan pane Ctrl+Tab (cards, lọc, chọn) | `apps/web/src/features/workspace/composables/usePaneOverview.ts`, `lib/paneOverview.ts`, `components/PaneOverview.vue` |
+| Panel Hoạt động (timeline sự kiện) | `apps/web/src/features/activity/stores/feed.ts` |
 | Dev server URL -> preview, chip header | `apps/web/src/features/workspace/lib/devServerUrl.ts`, `lib/devChipGate.ts` |
 | Lịch sử lệnh (Ctrl+R), mốc terminal | `apps/core/crates/core-desk/src/cmdhist.rs`, `apps/web/src/features/workspace/lib/cmdHistory.ts`, `lib/termBookmarks.ts` |
 | Nhận diện session, transcript, usage | `apps/core/crates/core-monitor/src/monitor/reconcile.rs`, `core-transcript/src/tracker/mod.rs`, `core-monitor/src/usage.rs` |
@@ -49,6 +50,7 @@
 | Chuỗi i18n | `apps/web/src/i18n/en.ts`, `apps/web/src/i18n/vi.ts` (hoặc `i18n/` của feature) |
 | Menu Claude / Codex trên terminal | `features/click-menu/lib/termMenu.ts::parseTermMenu` |
 | Ctrl+K, Agent Map, UI next | `features/palette/components/CommandPalette.vue`, `features/map/components/AgentMap.vue`, `features/next/components/NextShell.vue` |
+| Timeline subagent (G9), bảng Pipeline (G8) | `features/map/lib/subTimeline.ts`, `features/pipeline/lib/pipelineBoard.ts` |
 | Dời file web, sửa import | `scripts/web-move.mjs`; luật tầng `apps/web/src/importRules.test.ts` |
 
 ## Git, PR, worktree, chat
@@ -57,12 +59,12 @@
 |---|---|
 | Diff / Changes / Git Log | `features/git/components/ChangesPane.vue`, `features/git/components/log/LogPane.vue` |
 | Git (changes, log, commit, branch) | `apps/core/crates/core-desk/src/preview/ipc_git.rs`; gate `preview/gate.rs`; chặn token `preview/secrets.rs::scan_staged` |
-| PR / CI / merge trong Git Log | `core-desk/src/github/` (`ipc.rs`, `pulls.rs`, `ci_watch.rs`, `api.rs`); `features/git/components/PrPanel.vue`, `lib/prView.ts`, `stores/ci.ts` |
+| PR / CI / merge trong Git Log | `core-desk/src/github/` `ipc.rs`, `pulls.rs`, `ci_watch.rs`; `features/git/components/PrPanel.vue`, `stores/ci.ts` |
 | CI xong gửi Telegram | `apps/core/crates/core-desk/src/telegram/ci.rs` |
 | Stash, hoàn tác commit cuối | `core-desk/src/preview/stash.rs`, `features/git/lib/stash.ts`, `components/StashDialog.vue`, `log/StashMenu.vue` |
 | Worktree setup / dọn sau merge | `core-desk/src/preview/wtconfig.rs`, `features/git/lib/worktreeFlow.ts::cleanupWorktree`, `lib/askCleanup.ts` |
-| Mở việc từ GitHub issue (N3), dọn worktree hàng loạt (N5) | `core-desk/src/github/issues.rs` (`gh` CLI, `ccm:gh-issues`), `preview/wt_sweep.rs` (`ccm:wt-sweep`, confirm `run/wtsweep`); `features/git/components/IssueOpenDialog.vue`, `WorktreeSweepDialog.vue`, `GitToolsHost.vue`, `stores/gitTools.ts` |
-| Checklist trước merge, todo MCP | `core-desk/src/preview/checklist.rs`, `mcp/t_todo.rs`, `features/git/components/WorktreeChecklist.vue`, `lib/checklist.ts::runCheck` |
+| Mở việc từ GitHub issue (N3), dọn worktree hàng loạt (N5) | `core-desk/src/github/issues.rs`, `preview/wt_sweep.rs` (`ccm:wt-sweep`); `features/git/components/IssueOpenDialog.vue`, `WorktreeSweepDialog.vue`, `stores/gitTools.ts` |
+| Checklist trước merge, todo MCP | `core-desk/src/preview/checklist.rs`, `mcp/t_todo.rs`, `lib/checklist.ts` |
 | Commit -> session (chip Git Log) | `features/chat/commitSessions.ts`, `features/chat/CommitChips.vue`, `core-transcript/src/chat/edits.rs` |
 | Xuất session ra Markdown | `core-transcript/src/chat/export.rs::export`, `features/chat/export.ts::runExport`, `ChatExportMenu.vue` |
 
@@ -70,7 +72,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Run Android / Flutter, lịch sử log Run | `core-desk/src/run/manager.rs`, `run/history.rs::RunHistory`, `apps/web/src/features/run/components/RunHistoryDialog.vue` |
+| Run Android / Flutter, lịch sử log Run, kiểm APK/AAB build | `core-desk/src/run/manager.rs`, `run/history.rs::RunHistory`, `apps/web/src/features/run/components/RunHistoryDialog.vue`, `build_check/` |
 | XML Layout preview | `core-desk/src/layout/daemon.rs`, `apps/layout-daemon/README.md` |
 | adb / thiết bị | `core-desk/src/devices/manager.rs::DeviceManager` |
 | Telegram nhận lệnh | `core-desk/src/telegram/inbound.rs` |

@@ -6,3 +6,6 @@ export { useCommitSessions, chipTarget, parseCommitSessions } from './commitSess
 export type { ChatDialogRequest, CommitRef, CommitSessionsApi } from './commitSessions'
 export { default as CommitChips } from './CommitChips.vue'
 export { default as ChatDialog } from './ChatDialog.vue'
+export { default as ChatView } from './ChatView.vue'
+export type { ChatTarget } from './feed'
+export { findTurnAt, pickTurn } from './turnAt'

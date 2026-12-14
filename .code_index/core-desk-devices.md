@@ -14,6 +14,7 @@
 | `apps/core/crates/core-desk/src/devices/devfs.rs`, `files.rs` | file trên máy (pull / push / xoá) |
 | `apps/core/crates/core-desk/src/devices/appdata.rs`, `sqlguard.rs` | dữ liệu app (SQLite chỉ đọc an toàn) |
 | `apps/core/crates/core-desk/src/devices/perf.rs`, `ui_tester.rs`, `uidump.rs` | perf, UI test, dump giao diện |
+| `apps/core/crates/core-desk/src/devices/qa_actions.rs` | G21: `ccm:dev-open-app` (resolve launcher + `am start`), `ccm:dev-clear-data` (`pm clear`, confirm `clear-data`), `ccm:dev-reinstall` (uninstall, app chưa cài coi như xong, rồi install; confirm `reinstall`); test `qa_actions_tests.rs` |
 | `apps/core/crates/core-desk/src/apk/analyze.rs` | APK size, manifest (`axml.rs`) |
 | `apps/core/crates/core-desk/src/capture/mod.rs` | thư mục lưu ảnh / video, `capture.json` |
 | `apps/core/crates/core-desk/src/phone/send.rs` | gửi push tới điện thoại (episode) |
@@ -29,3 +30,17 @@ Phía vỏ: `apps/shell/src/host_devices.rs` (`devices.confirm`, `devices.owner`
 ## Liên kết
 
 - Web: `web-devices.md`. Plan: `.planning/PLAN-v61-adb-devices.md`. E2E: `devices`, `v97-device`, `v101-*` không liên quan.
+
+## QA lab: kịch bản, case, theo dõi crash (G17, G18, G19)
+
+`apps/core/crates/core-desk/src/qa_lab/` (module `qaLab`, đăng ký từ `devices/ipc.rs::register` vì cần `DeviceManager`; event `ccm:qa-lab-event` với `kind` scenario / case / watch):
+
+| File | Vai trò |
+|---|---|
+| `apps/core/crates/core-desk/src/qa_lab/crash_sig.rs` | thuần: `row_of` (threadtime / brief / epoch), `crashes` (Android FATAL, ANR, Flutter unhandled), `key_of` = cùng chuỗi với `features/run/lib/runCrash.ts::keyOf` (loại + exception + 3 frame), `top_lines`, `group`, `split_carry` |
+| `apps/core/crates/core-desk/src/qa_lab/scenario.rs`, `scn_run.rs` | G17: liệt kê `.jin/qa/*.yaml|yml|json` (bỏ `checklist.*`), chạy `~/.claude/jin/scripts/qa-run.mjs` qua `node -e DRIVER` (import `runFlow`, không viết lại engine, argv[1] = đường node để `main()` của script không tự chạy), PATH thêm thư mục adb; kết quả che secret, `orrery-run.json` trong `.jin/qa/runs/<stamp>/`, giữ 5 lần chạy có marker; `ccm:qa-scn-image` chỉ PNG trong `.jin/qa`; `ccm:qa-scn-export` ghi `.planning/qa/<ngày>/QA.md` (có rồi thì `QA-<stamp>.md`) |
+| `apps/core/crates/core-desk/src/qa_lab/case_plan.rs`, `case_rec.rs` | G18: screenrecord đoạn 180 s nối tiếp (max 10 đoạn), logcat threadtime vào ring 60 000 dòng (giờ máy tính), `gfxinfo reset` lúc Ghi + `parse_gfxinfo` lúc Stop, `dumpsys package` lấy version; Stop ghi `.jin/qa/cases/<stamp>/` `video-N.mp4`, `log.txt` (che secret), `case.json`, `case.md`; max 2 case cùng lúc; `ccm:qa-case-send` = `desk:tg-report` với `case.md` |
+| `apps/core/crates/core-desk/src/qa_lab/watch_state.rs`, `watch.rs` | G19: `adb logcat -v threadtime -T 1 *:E` mỗi máy chỉ khi bật (max 4), gom 1.5 s, chữ ký lưu `CCM_DATA_DIR/crash-watch.json` (max 100, đếm + tên máy, dòng đã che); push qua `desk:phone-episode` reason `note` (`PushGate`: max 1 tin / 60 s gộp nhiều chữ ký, 1 chữ ký / 30 phút), tên máy từ trang, không gửi serial |
+
+- Bất biến: không tự bật watch (không lưu trạng thái bật, app thoát / rút máy là dừng); không đọc ảnh bằng AI (diff pixel của `qa-run.mjs`); "Gửi cho agent" chỉ `run.fillAgent` (điền sẵn).
+- Test `qa_lab/tests.rs` (fixture logcat), web `features/qalab/lib/qaLab.test.ts` (cùng fixture, khớp key).

@@ -44,4 +44,13 @@ impl Tg {
         let c = &found[0];
         self.start_run(project, c["id"].as_str().unwrap_or(""), c["name"].as_str().unwrap_or(""), &msg.chat_id, msg.thread_id);
     }
+
+    pub fn note_seen(&self, session: &Value) -> Option<(i64, i64)> {
+        let dir = self.deps.file.as_ref()?.parent()?.to_path_buf();
+        let failure = &session["failure"];
+        let text = crate::errseen::run_text(failure["code"].as_str().unwrap_or(""), failure["detail"].as_str().unwrap_or(""));
+        let now = self.now();
+        let hit = crate::errseen::note_file(&crate::errseen::file_in(&dir), session["cwd"].as_str()?, "run", &text, session["id"].as_str()?, &self.day_key(now), now)?;
+        (hit.count >= 2).then_some((hit.count, hit.prev?))
+    }
 }

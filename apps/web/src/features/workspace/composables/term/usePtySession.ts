@@ -10,6 +10,7 @@ import { BOOT_MAX_MS, bootDone, shouldBoot } from '../../lib/paneBoot'
 import { PtyConnection, type PtyStart } from '../../lib/ptyClient'
 import { bufferLines } from '../../lib/terminalProblems'
 import type { HiddenOutput } from '../../lib/termBuffer'
+import { useSleepStore } from '../../stores/sleep'
 import { presetOf, reopenAs, resumeIdOf, useWorkspaceStore } from '../../stores/workspace'
 import { useSettingsStore } from '../../../../core/stores/settings'
 import type { TermHandles, TermPaneProps } from './types'
@@ -44,6 +45,8 @@ export function usePtySession(props: TermPaneProps, h: TermHandles, o: PtyHooks)
   const remote = useRemoteStore()
   const settings = useSettingsStore()
   const compactFlow = useCompact()
+  const sleep = useSleepStore()
+  const connected = ref(false)
   let restoredOnMount = false
   let ticket: SpawnTicket | null = null
   const queued = o.queued
@@ -188,7 +191,9 @@ export function usePtySession(props: TermPaneProps, h: TermHandles, o: PtyHooks)
         if (h.term) h.conn?.resize(h.term.cols, h.term.rows)
         if (props.pane.pendingCommand && !msg.replay) pendingTimer = setTimeout(sendPending, PENDING_GRACE_MS)
         if (!msg.replay && props.pane.openTicket) workspace.update(key, { openTicket: undefined })
-        if (!msg.replay && props.pane.prefill) armPrefill()
+        if (props.pane.prefill && (!msg.replay || !prefillTimer)) armPrefill()
+        connected.value = true
+        workspace.deliverDeferred(key)
         if (props.visible && props.focused) h.term?.focus()
         break
       case 'pid':
@@ -229,6 +234,7 @@ export function usePtySession(props: TermPaneProps, h: TermHandles, o: PtyHooks)
 
   async function connect(start: PtyStart): Promise<void> {
     const own = ticket
+    connected.value = false
     h.conn?.close()
     o.output.clear()
     if (shouldBoot(start)) startBoot()
@@ -242,6 +248,7 @@ export function usePtySession(props: TermPaneProps, h: TermHandles, o: PtyHooks)
       },
       onMessage,
       onClose: () => {
+        connected.value = false
         stopBoot()
         own?.release(false)
         if (props.pane.state === 'running' || props.pane.state === 'starting')
@@ -366,7 +373,7 @@ export function usePtySession(props: TermPaneProps, h: TermHandles, o: PtyHooks)
   )
 
   watch(
-    () => [props.pane.typeKeys, o.menuBusy()] as const,
+    () => [props.pane.typeKeys, o.menuBusy(), connected.value] as const,
     ([keys, menuBusy]) => {
       if (!keys || menuBusy || !h.conn?.isOpen || props.pane.state !== 'running') return
       h.conn.write(keys)
@@ -381,6 +388,7 @@ export function usePtySession(props: TermPaneProps, h: TermHandles, o: PtyHooks)
     (state) => {
       if (state !== 'exited' && state !== 'error' && state !== 'gone') return
       stopPrefill()
+      sleep.dropDeferred(props.pane.key)
       if (props.pane.prefill || props.pane.openTicket) workspace.update(props.pane.key, { prefill: undefined, openTicket: undefined })
     },
   )

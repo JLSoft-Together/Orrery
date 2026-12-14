@@ -1,12 +1,7 @@
 import { nextTick } from 'vue'
+import { readReducedMotion } from '../composables/useReducedMotion'
 
-export function reducedMotion(): boolean {
-  try {
-    return matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return true
-  }
-}
+export const reducedMotion = readReducedMotion
 
 /** Animation length for camera moves and other JS-driven motion; 0 when the user asked for less motion. */
 export function motionMs(ms: number): number {

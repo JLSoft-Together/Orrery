@@ -10,6 +10,8 @@ export type Route =
   | { name: 'workspace'; machine: string; pane?: string }
   | { name: 'settings' }
   | { name: 'debug' }
+  | { name: 'status' }
+  | { name: 'guest' }
   | { name: 'notfound' }
 
 export type Direction = 'push' | 'pop' | 'none'
@@ -24,6 +26,8 @@ export function parsePath(path: string): Route {
   if (!head) return { name: 'home' }
   if (head === 'pair' && parts.length === 1) return { name: 'pair' }
   if (head === 'settings' && parts.length === 1) return { name: 'settings' }
+  if (head === 'status' && parts.length === 1) return { name: 'status' }
+  if (head === 'g' && parts.length === 1) return { name: 'guest' }
   if (head === 'settings' && id === 'debug' && parts.length === 2) return { name: 'debug' }
   if (head === 'm' && id) {
     if (!sub && parts.length === 2) return { name: 'chats', machine: id }
@@ -48,6 +52,10 @@ export function toPath(route: Route): string {
       return '/settings'
     case 'debug':
       return '/settings/debug'
+    case 'status':
+      return '/status'
+    case 'guest':
+      return '/g'
     case 'chats':
       return `/m/${enc(route.machine)}`
     case 'chat':

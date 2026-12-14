@@ -144,7 +144,7 @@ function onKey(e: KeyboardEvent): void {
         v-if="width"
         :width="width"
         :height="HEIGHT"
-        class="usage-chart block max-w-full outline-none"
+        class="usage-chart block max-w-full outline-none ccm-focus"
         :data-instant="instant ? '' : undefined"
         role="img"
         tabindex="0"

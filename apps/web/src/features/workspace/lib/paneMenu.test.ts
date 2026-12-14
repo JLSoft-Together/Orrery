@@ -46,6 +46,20 @@ describe('paneContextMenu', () => {
     expect(ids(paneContextMenu({ multi: true, zoomed: false, zoomKeys: 'K', split: true }, t))).toEqual(['split', 'zoom', '-', 'close'])
     expect(ids(paneContextMenu({ multi: true, zoomed: true, zoomKeys: 'K', split: true }, t))).toEqual(['split', 'unzoom', '-', 'close'])
   })
+  it('offers Gắn việc, plus Bỏ gắn việc once a job is set, between zoom and close', () => {
+    const base = { multi: true, zoomed: false, zoomKeys: 'K', split: true }
+    expect(ids(paneContextMenu({ ...base, job: { set: false } }, t))).toEqual(['split', 'zoom', '-', 'job', '-', 'close'])
+    const set = paneContextMenu({ ...base, job: { set: true } }, t)
+    expect(ids(set)).toEqual(['split', 'zoom', '-', 'job', 'job-clear', '-', 'close'])
+    expect(label(set, 'job')).toBe('jobF6.menu.edit')
+  })
+  it('offers Compare with another agent after the job entries when asked', () => {
+    const base = { multi: false, zoomed: false, zoomKeys: 'K', split: true }
+    const menu = paneContextMenu({ ...base, job: { set: false }, compare: true }, t)
+    expect(ids(menu)).toEqual(['split', '-', 'job', 'compare', '-', 'close'])
+    expect(label(menu, 'compare')).toBe('compareF7.menuPane')
+    expect(ids(paneContextMenu({ ...base, compare: false }, t))).toEqual(['split', '-', 'close'])
+  })
   it('carries the zoom shortcut', () => {
     const z = paneContextMenu({ multi: true, zoomed: false, zoomKeys: 'Ctrl+Shift+Enter', split: false }, t).find((e) => !isSeparator(e) && e.id === 'zoom') as MenuAction
     expect(z.shortcut).toBe('Ctrl+Shift+Enter')

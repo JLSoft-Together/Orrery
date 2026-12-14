@@ -36,7 +36,7 @@ pub struct Phone {
     pub(super) alive: Option<Liveness>,
     pub(super) via: &'static str,
     pub(super) pings: std::collections::VecDeque<std::time::Instant>,
-    hello: bool,
+    pub(super) hello: bool,
     feed: Option<Feed>,
     last_seq: u64,
     rate: Rate,
@@ -45,6 +45,8 @@ pub struct Phone {
     push_rx: watch::Receiver<Value>,
     pub(super) caps: Vec<String>,
     pub(super) x: Extra,
+    pub(super) ip: Option<std::net::IpAddr>,
+    pub(super) guest: Option<super::guest::Scope>,
 }
 
 async fn next_event(feed: &mut Option<Feed>) -> Option<Arc<str>> {
@@ -59,7 +61,7 @@ impl Phone {
         let (direct_tx, direct_rx) = mpsc::channel(32);
         let x = Extra::new(ctx.board.subscribe(), &device);
         let push_rx = ctx.push_cfg.subscribe();
-        Phone { ctx, sec, device, reasm: Reassembler::new(), alive: None, via: "lan", pings: std::collections::VecDeque::new(), hello: false, feed: None, last_seq: 0, rate: Rate::default(), direct_tx, direct_rx, push_rx, x, caps: Vec::new() }
+        Phone { ctx, sec, device, reasm: Reassembler::new(), alive: None, via: "lan", pings: std::collections::VecDeque::new(), hello: false, feed: None, last_seq: 0, rate: Rate::default(), direct_tx, direct_rx, push_rx, x, caps: Vec::new(), ip: None, guest: None }
     }
 
     pub fn first_hello(&mut self, msg: &[u8]) -> Option<(String, Value)> {
@@ -106,6 +108,12 @@ impl Phone {
                         }
                         continue;
                     }
+                    if c == Some(Control::Role) {
+                        if self.hello && self.guest.is_none() && !self.send_role().await {
+                            break;
+                        }
+                        continue;
+                    }
                     self.control(c).await;
                     break;
                 }
@@ -147,7 +155,11 @@ impl Phone {
                         break;
                     }
                 }
-                Ok(()) = self.push_rx.changed(), if self.hello => {
+                _ = super::guest::until(&self.guest) => {
+                    self.control(Some(Control::Revoked)).await;
+                    break;
+                }
+                Ok(()) = self.push_rx.changed(), if self.hello && self.guest.is_none() => {
                     let event = self.push_rx.borrow_and_update().clone();
                     if !self.sec.json(&event).await {
                         break;
@@ -168,7 +180,7 @@ impl Phone {
             Some(Control::Revoked) => (Some("device.revoked"), CLOSE_DEVICE, "revoked"),
             Some(Control::Restarting) => (Some("machine.restarting"), CLOSE_OFF, "restarting"),
             Some(Control::Held) => (None, CLOSE_OFF, "held"),
-            Some(Control::Off | Control::Probe) | None => (Some("remote.off"), CLOSE_OFF, "off"),
+            Some(Control::Off | Control::Probe | Control::Role) | None => (Some("remote.off"), CLOSE_OFF, "off"),
         };
         if let Some(event) = event {
             self.sec.json(&json!({ "t": event })).await;
@@ -195,6 +207,12 @@ impl Phone {
         match message.kind {
             Kind::Json => self.command(&message.payload).await,
             Kind::Ping => self.pong().await,
+            Kind::PtyIn if self.guest.is_some() => {
+                if self.rate.take(std::time::Instant::now(), MAX_COMMANDS_PER_MINUTE) {
+                    self.guest_denied();
+                }
+                true
+            }
             Kind::PtyIn => self.pty_input(message.stream, message.payload).await,
             Kind::PtyOut => true,
         }
@@ -208,9 +226,13 @@ impl Phone {
         if !self.rate.take(std::time::Instant::now(), MAX_COMMANDS_PER_MINUTE) {
             return self.sec.json(&error(Value::from(id), "rate")).await;
         }
+        if self.guest.is_some() {
+            return self.guest_command(&id, &t, &v).await;
+        }
         match t.as_str() {
             "hello" => self.hello(&id, &v).await,
             _ if !self.hello => self.sec.json(&error(Value::from(id), "invalid")).await,
+            k if !self.allowed(k) => self.refuse(&id, k).await,
             "resync" => self.resync(&id).await,
             k if DASHBOARD.contains(&k) => self.tap(&id, k, &v).await,
             k => self.extra(&id, k, &v).await,
@@ -218,6 +240,9 @@ impl Phone {
     }
 
     async fn hello(&mut self, id: &str, v: &Value) -> bool {
+        if self.guest.is_some() {
+            return self.guest_hello(id, v).await;
+        }
         let proto = v.get("proto").and_then(Value::as_u64).unwrap_or(0);
         if proto < u64::from(MIN_PROTO) {
             let mut reply = error(Value::from(id), "proto");
@@ -234,7 +259,8 @@ impl Phone {
         self.hello = true;
         self.set_chat_cap();
         self.clip_attach();
-        let welcome = self.ctx.welcome(id);
+        let mut welcome = self.ctx.welcome(id);
+        welcome["role"] = Value::from(self.role().as_str());
         if !self.sec.json(&welcome).await {
             return false;
         }

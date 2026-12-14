@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleAlert, Send } from 'lucide-vue-next'
 import AppSelect from '../../../core/components/AppSelect.vue'
-import { DEFAULT_IDLE_MINUTES, DEFAULT_QUIET, IDLE_CHOICES, isHm, type QuietHours, type ToastKind } from '@ccm/shared'
+import { DEFAULT_IDLE_MINUTES, IDLE_CHOICES, isHm, type ToastKind } from '@ccm/shared'
 import { desktop, hasTerminals } from '../../../core/lib/desktop'
 import { hasPhone } from '@features/remote'
+import { hasTelegram, useTelegramStore } from '@features/telegram'
 import { isMac } from '../../../core/lib/platform'
 import { playChime } from '../../../core/lib/sound'
 import { useConnectionStore } from '../../../app/stores/connection'
@@ -15,17 +16,23 @@ import { useUiStore } from '../../../core/stores/ui'
 import { PhoneSettings } from '@features/remote'
 import ToggleSwitch from '../../../core/components/ToggleSwitch.vue'
 import InfoHint from '../../../core/components/InfoHint.vue'
+import SettingAdvanced from './SettingAdvanced.vue'
 import SettingEmbed from './SettingEmbed.vue'
 import SettingsReminders from './SettingsReminders.vue'
 import SettingRow from './SettingRow.vue'
 import SettingSection from './SettingSection.vue'
 import { NOTIFY_ROWS } from './index'
+import { useOpenSetting } from '../composables/useOpenSetting'
+import { useQuietSync } from '../composables/useQuietSync'
+import { telegramKinds } from '../lib/quietSync'
 
 const { t } = useI18n()
 const settings = useSettingsStore()
 const extras = useExtrasStore()
 const connection = useConnectionStore()
 const ui = useUiStore()
+const telegram = useTelegramStore()
+const openSetting = useOpenSetting()
 
 const hasBadge = typeof desktop?.taskbarBadge === 'function'
 const offline = computed(() => connection.state !== 'connected')
@@ -49,8 +56,6 @@ const sound = computed({
   },
 })
 
-const moreOpen = ref(false)
-const remindersOpen = ref(false)
 const rows = computed(() => NOTIFY_ROWS.filter((r) => toastAvailable.value || r.inApp))
 const toastDisabled = computed(() => !toast.value || offline.value)
 const notifyDisabled = computed(() => !settings.notifyEnabled)
@@ -60,10 +65,9 @@ function setKind(kind: ToastKind, on: boolean): void {
   connection.updateNotify({ kinds: { [kind]: on } })
 }
 
-const quiet = computed(() => extras.notify?.quiet ?? DEFAULT_QUIET)
-function setQuiet(patch: Partial<QuietHours>): void {
-  connection.updateNotify({ quiet: { ...quiet.value, ...patch } })
-}
+const { quiet, setQuiet, shared: quietShared } = useQuietSync()
+const tgKinds = computed(() => telegramKinds(telegram.state))
+const tgSummary = computed(() => (tgKinds.value.length ? t('stSet.tgOn', { kinds: tgKinds.value.map((k) => t(`stSet.tgKind.${k}`)).join(', ') }) : t('stSet.tgOff')))
 function onTime(field: 'from' | 'to', e: Event): void {
   const input = e.target as HTMLInputElement
   if (isHm(input.value)) setQuiet({ [field]: input.value })
@@ -128,6 +132,13 @@ onBeforeUnmount(() => extras.setToastTest(null))
         class="px-3"
         data-setting-row="notifyEnable"
       />
+      <div v-if="hasTelegram && telegram.ready" class="flex items-center gap-3 border-t-[0.5px] border-line px-3 py-(--ccm-density-set-py)" data-notify-telegram-summary>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm">{{ t('stSet.tgChannel') }}</p>
+          <p class="mt-0.5 text-2xs text-ink-faint">{{ tgSummary }}</p>
+        </div>
+        <button type="button" class="ccm-btn" data-notify-telegram-edit @click="openSetting('telegram', 'telegram')">{{ t('stSet.editInTelegram') }}</button>
+      </div>
       <ToggleSwitch
         v-if="hasBadge"
         v-model="settings.taskbarBadge"
@@ -230,6 +241,7 @@ onBeforeUnmount(() => extras.setToastTest(null))
             />
           </button>
         </div>
+        <p v-if="quietShared" class="px-3 pb-2 text-2xs text-ink-faint" data-notify-quiet-shared>{{ t('stSet.quietShared') }}</p>
         <SettingRow :label="t('resources.idleSetting')" :info="t('resources.idleSettingHint')" data-setting-row="idle">
           <AppSelect
             :model-value="idleMinutes"
@@ -243,33 +255,11 @@ onBeforeUnmount(() => extras.setToastTest(null))
       </template>
     </SettingSection>
 
-    <SettingSection v-if="hasPhone" id="more">
-      <div class="flex items-center gap-3 px-3 py-2" data-notify-more-row>
-        <div class="min-w-0 flex-1">
-          <p class="text-sm">{{ t('settingsV79.moreAlerts') }}</p>
-          <p class="mt-0.5 text-2xs text-ink-faint">{{ t('settingsV79.moreAlertsHint') }}</p>
-        </div>
-        <button type="button" class="ccm-btn" :aria-expanded="moreOpen" aria-controls="notify-more" data-notify-more @click="moreOpen = !moreOpen">
-          {{ moreOpen ? t('settingsV79.moreClose') : t('settingsV79.moreOpen') }}
-        </button>
+    <SettingAdvanced page="notify" :title="t('stSet.advancedTitle')" :hint="t('stSet.notifyAdvancedHint')" data-notify-more>
+      <div data-reminders-body>
+        <SettingsReminders />
       </div>
-    </SettingSection>
-    <SettingSection id="reminders-toggle" :title="t('v104.settings.reminders')">
-      <div class="flex items-center gap-3 px-3 py-2" data-reminders-row>
-        <div class="min-w-0 flex-1">
-          <p class="text-sm">{{ t('v104.settings.reminders') }}</p>
-          <p class="mt-0.5 text-2xs text-ink-faint">{{ t('settings.section.reminders') }}</p>
-        </div>
-        <button type="button" class="ccm-btn" :aria-expanded="remindersOpen" aria-controls="notify-reminders" data-reminders-more @click="remindersOpen = !remindersOpen">
-          {{ remindersOpen ? t('v104.settings.remindersClose') : t('v104.settings.remindersOpen') }}
-        </button>
-      </div>
-    </SettingSection>
-    <div v-show="remindersOpen" id="notify-reminders" class="mt-4" data-reminders-body>
-      <SettingsReminders />
-    </div>
-    <div v-show="moreOpen" id="notify-more" class="mt-4">
-      <SettingEmbed v-if="hasPhone" id="phone"><PhoneSettings :open="ui.settingsOpen" /></SettingEmbed>
-    </div>
+      <SettingEmbed v-if="hasPhone" id="phone" class="mt-4"><PhoneSettings :open="ui.settingsOpen" /></SettingEmbed>
+    </SettingAdvanced>
   </div>
 </template>

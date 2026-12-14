@@ -12,7 +12,7 @@ use crate::tray;
 use crate::window::{open_external, set_background_all, set_zoom_all, window_action};
 
 #[cfg(test)]
-const LOCAL: [&str; 46] = [
+const LOCAL: [&str; 47] = [
     "ccm:window",
     "ccm:pty-endpoint",
     "ccm:editor-dirty",
@@ -25,6 +25,7 @@ const LOCAL: [&str; 46] = [
     "ccm:locale",
     "ccm:login-item",
     "ccm:orrery-reply",
+    "ccm:orrery-ready",
     "ccm:focus-reply",
     "shell:window",
     "shell:guest",
@@ -198,6 +199,12 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             }
             Ok(Value::Null)
         }
+        "ccm:orrery-ready" => {
+            if answers_asks(webview.label()) {
+                shell.gate.set_ready(true);
+            }
+            Ok(Value::Null)
+        }
         "ccm:menu-toast-sync" => {
             if answers_asks(webview.label()) {
                 let (handle, data) = (app.clone(), arg(&args, 0).clone());
@@ -225,14 +232,14 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             Ok(Value::Null)
         }
         "shell:window" => {
-            let window = app.get_webview_window(webview.label()).ok_or("no window")?;
+            let window = webview.window();
             Ok(window_action(&window, arg(&args, 0).as_str().unwrap_or("")))
         }
         "ccm:window" => {
             if !cfg!(windows) {
                 return Ok(Value::Null);
             }
-            let window = app.get_webview_window(webview.label()).ok_or("no window")?;
+            let window = webview.window();
             let action = match arg(&args, 0).as_str() {
                 Some("state") => return Ok(json!(window.is_maximized().unwrap_or(false))),
                 Some("minimize") => "min",

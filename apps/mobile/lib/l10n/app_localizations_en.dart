@@ -632,6 +632,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushActionOpen => 'Open';
 
   @override
+  String get pushActionStop => 'Stop (Esc)';
+
+  @override
+  String get pushStoppedTitle => 'Stopped';
+
+  @override
+  String get pushStoppedBody => 'Esc was sent to the pane.';
+
+  @override
+  String get stopConfirmTitle => 'Stop this agent?';
+
+  @override
+  String stopConfirmBody(String pane) {
+    return 'Sends Esc to $pane. The work in progress is interrupted.';
+  }
+
+  @override
+  String get stopConfirmAction => 'Stop';
+
+  @override
+  String get stopOffline => 'No connection to the computer, Esc was not sent';
+
+  @override
+  String get stopNotRunning =>
+      'The agent is no longer running, nothing was sent';
+
+  @override
   String get pushMenuStale => 'The question changed, open the pane to see it';
 
   @override
@@ -1451,6 +1478,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFollowsMachine => 'Follows the computer';
+
+  @override
+  String get switchMachineTitle => 'Switch computer';
+
+  @override
+  String get switchMachineTooltip => 'Switch computer';
+
+  @override
+  String get switchMachineCurrent => 'Current';
+
+  @override
+  String get settingsFollowDesktop => 'Follow the computer';
+
+  @override
+  String get settingsFollowDesktopHint =>
+      'Use the theme and language of the computer you are viewing. Off keeps the phone own settings.';
+
+  @override
+  String get settingsFollowsPhone => 'Phone default';
+
+  @override
+  String allWaitingStrip(int count) {
+    return '$count waiting on you';
+  }
+
+  @override
+  String get allInboxTitle => 'Waiting on you';
+
+  @override
+  String get allInboxStale => 'Old data, open the pane to refresh';
+
+  @override
+  String get allInboxOpenPane => 'Open pane';
+
+  @override
+  String get allInboxMore => 'Show more';
+
+  @override
+  String get allInboxLess => 'Show less';
 
   @override
   String get settingsAbout => 'About';
@@ -2322,4 +2388,506 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get queueMaybeSent =>
       'It may have been sent. Send again only if it did not arrive.';
+
+  @override
+  String connPhoneOffline(String name) {
+    return '$name: this phone has no network.';
+  }
+
+  @override
+  String connLinkDown(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String connUnreachable(String name) {
+    return 'Cannot reach $name.';
+  }
+
+  @override
+  String connSilent(String name) {
+    return '$name accepted the connection but is not answering commands. Open the Orrery window on that computer.';
+  }
+
+  @override
+  String offlineRetryIn(int seconds, int attempt) {
+    return 'Reconnecting in ${seconds}s, attempt $attempt';
+  }
+
+  @override
+  String get offlineReconnecting => 'Reconnecting...';
+
+  @override
+  String offlineDataAge(String age) {
+    return 'Data is $age old';
+  }
+
+  @override
+  String pushTitleWithMachine(String machine, String title) {
+    return '$machine: $title';
+  }
+
+  @override
+  String get readOpen => 'Read';
+
+  @override
+  String get readOpenHint => 'Read the output as plain text';
+
+  @override
+  String get readTitle => 'Read mode';
+
+  @override
+  String get readBack => 'Back to terminal';
+
+  @override
+  String get readSearch => 'Search';
+
+  @override
+  String get readNoMatch => 'No match';
+
+  @override
+  String get readPrev => 'Previous match';
+
+  @override
+  String get readNext => 'Next match';
+
+  @override
+  String get readJumpError => 'Jump to error';
+
+  @override
+  String get readNoError => 'No error line';
+
+  @override
+  String get readCopyAll => 'Copy all';
+
+  @override
+  String get readCopied => 'Copied';
+
+  @override
+  String get readEmpty => 'Nothing to read yet';
+
+  @override
+  String readLastLines(int n) {
+    return 'Last $n lines';
+  }
+
+  @override
+  String readMatchCount(int i, int n) {
+    return '$i of $n';
+  }
+
+  @override
+  String get termKeysLabel => 'Terminal keys';
+
+  @override
+  String get shareTitle => 'Share to a session';
+
+  @override
+  String get sharePreview => 'Preview';
+
+  @override
+  String get shareMachine => 'Computer';
+
+  @override
+  String get sharePane => 'Session';
+
+  @override
+  String get shareOffline => 'Offline';
+
+  @override
+  String get shareConnecting => 'Connecting';
+
+  @override
+  String get shareNoMachine => 'No paired computer yet';
+
+  @override
+  String get shareNoPane => 'No session to insert into on this computer';
+
+  @override
+  String get shareInsert => 'Insert';
+
+  @override
+  String get shareHint => 'Goes into the input box. Nothing is sent.';
+
+  @override
+  String get shareInserted => 'Inserted, not sent';
+
+  @override
+  String get shareImage => 'Image';
+
+  @override
+  String get shareNoUpload => 'This computer cannot receive images';
+
+  @override
+  String shareSecretFound(int n) {
+    return '$n possible secrets found';
+  }
+
+  @override
+  String get shareSecretDrop => 'Remove';
+
+  @override
+  String shareTruncated(int kb) {
+    return 'Cut to $kb KB';
+  }
+
+  @override
+  String get shareTooLarge => 'Too large to share';
+
+  @override
+  String get shareUnsupported => 'This content type is not supported';
+
+  @override
+  String get shareEmpty => 'Nothing to share';
+
+  @override
+  String get reviewHint => 'Short note for the agent';
+
+  @override
+  String reviewLineTitle(int line) {
+    return 'Line $line';
+  }
+
+  @override
+  String reviewOldLineTitle(int line) {
+    return 'Old line $line';
+  }
+
+  @override
+  String get reviewSave => 'Save';
+
+  @override
+  String get reviewRemove => 'Remove comment';
+
+  @override
+  String reviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewSend => 'Send to agent';
+
+  @override
+  String get reviewNotSent =>
+      'Not sent yet. Press send to give it to the agent.';
+
+  @override
+  String get reviewPromptHead => 'Please address these review comments:';
+
+  @override
+  String get reviewMark => 'Mark as reviewed';
+
+  @override
+  String get reviewUnmark => 'Remove reviewed mark';
+
+  @override
+  String get reviewSeen => 'Reviewed';
+
+  @override
+  String reviewPage(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String reviewHunkShow(int count) {
+    return 'Show $count lines';
+  }
+
+  @override
+  String get reviewNoChat =>
+      'This agent has no chat view. Open its chat first.';
+
+  @override
+  String reviewLeft(int count) {
+    return '$count left for the next send';
+  }
+
+  @override
+  String get reviewPickAgent => 'Send the review to which agent?';
+
+  @override
+  String get reviewHasComment => 'Has comment';
+
+  @override
+  String get sleepTitle => 'Sleep mode';
+
+  @override
+  String get sleepHint => 'Quiet alerts at night, still recorded.';
+
+  @override
+  String get sleepStart => 'Starts';
+
+  @override
+  String get sleepEnd => 'Ends';
+
+  @override
+  String get sleepKeepWaiting => 'Still alert on permission waits';
+
+  @override
+  String get sleepKeepError => 'Still alert on errors';
+
+  @override
+  String get sleepQuietChannel => 'Quiet alerts';
+
+  @override
+  String get sleepDigestChannel => 'Morning digest';
+
+  @override
+  String get sleepDigestTitle => 'Morning digest';
+
+  @override
+  String sleepDigestBody(String parts) {
+    return 'Last night: $parts';
+  }
+
+  @override
+  String sleepPartDone(int count) {
+    return '$count done';
+  }
+
+  @override
+  String sleepPartError(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String sleepPartWaiting(int count) {
+    return '$count waiting for you';
+  }
+
+  @override
+  String get updTitle => 'Updates';
+
+  @override
+  String updVersion(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get updCheck => 'Check for updates';
+
+  @override
+  String get updChecking => 'Checking';
+
+  @override
+  String get updUpToDate => 'You have the latest version.';
+
+  @override
+  String get updOffline => 'No connection. Try again.';
+
+  @override
+  String get updFailed => 'Could not check. Try again.';
+
+  @override
+  String updAvailable(String v) {
+    return 'Version $v is available';
+  }
+
+  @override
+  String get updInstall => 'Download and install';
+
+  @override
+  String get updNoApk => 'This release has no Android file.';
+
+  @override
+  String get updNoDigest =>
+      'This file has no checksum, so it is not installed.';
+
+  @override
+  String updDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get updErrNetwork => 'Could not reach GitHub. Try again.';
+
+  @override
+  String get updDismiss => 'Dismiss';
+
+  @override
+  String get qdTitle => 'Test devices';
+
+  @override
+  String get qdNoAdb => 'adb is not set up on the computer.';
+
+  @override
+  String get qdNoDevices =>
+      'No test device online. Plug one in over USB or connect it in Devices on the computer.';
+
+  @override
+  String get qdNoApps =>
+      'No build yet. Run the app once from Run on the computer.';
+
+  @override
+  String get qdApp => 'Build';
+
+  @override
+  String get qdOnline => 'Online';
+
+  @override
+  String get qdNotReady => 'Not ready';
+
+  @override
+  String get qdEmulator => 'Emulator';
+
+  @override
+  String get qdInstall => 'Install latest';
+
+  @override
+  String get qdLaunch => 'Open app';
+
+  @override
+  String get qdShot => 'Screenshot';
+
+  @override
+  String get qdClear => 'Clear data';
+
+  @override
+  String get qdReinstall => 'Reinstall';
+
+  @override
+  String get qdLog => 'Run log';
+
+  @override
+  String get qdLocked =>
+      'Only a phone with Full access can control test devices. Change it in Settings, Remote on the computer.';
+
+  @override
+  String get qdNoShot => 'No screenshot yet';
+
+  @override
+  String qdShotAt(String time) {
+    return 'Taken at $time';
+  }
+
+  @override
+  String qdShotLabel(String device) {
+    return 'Latest screenshot of $device';
+  }
+
+  @override
+  String get qdOpened => 'App opened';
+
+  @override
+  String get qdDone => 'Done';
+
+  @override
+  String get qdAuthFailed => 'Not confirmed on this phone.';
+
+  @override
+  String qdActionOn(String action, String device) {
+    return '$action, $device';
+  }
+
+  @override
+  String get qdErrNotConnected => 'The device is not connected.';
+
+  @override
+  String get qdErrNoApk => 'This build has no APK to install.';
+
+  @override
+  String get qdErrNoLauncher => 'The app has no launch screen.';
+
+  @override
+  String get qdErrLaunch => 'The app did not open.';
+
+  @override
+  String get qdErrSecure => 'The screen is protected and cannot be captured.';
+
+  @override
+  String get qdErrCapture => 'Could not take a screenshot.';
+
+  @override
+  String get qdErrSignature =>
+      'Signature differs from the installed app. Use Reinstall.';
+
+  @override
+  String get qdErrStorage => 'The device is out of storage.';
+
+  @override
+  String get qdErrDowngrade => 'The installed version is newer. Use Reinstall.';
+
+  @override
+  String get qdErrUnauthorized => 'Allow USB debugging on the device first.';
+
+  @override
+  String get qdErrAdb => 'adb is not available on the computer.';
+
+  @override
+  String qdErrAction(String code) {
+    return 'The action failed ($code).';
+  }
+
+  @override
+  String get bootFailedTitle => 'Could not start';
+
+  @override
+  String get bootFailedBody =>
+      'Orrery Remote did not finish starting. Try again.';
+
+  @override
+  String get bootRetry => 'Try again';
+
+  @override
+  String get msTitle => 'Machine status';
+
+  @override
+  String get msNoMachines => 'No paired machine.';
+
+  @override
+  String get msNoProjects => 'No project open on this machine.';
+
+  @override
+  String msAhead(int count) {
+    return '$count commits ahead';
+  }
+
+  @override
+  String msBehind(int count) {
+    return '$count commits behind';
+  }
+
+  @override
+  String msHandoffLine(String name, String time) {
+    return '$name, $time ago';
+  }
+
+  @override
+  String msPipeline(int count) {
+    return 'Pipeline: $count phases left';
+  }
+
+  @override
+  String get msOpenHandoff => 'Open handoff on this machine';
+
+  @override
+  String get msNeedFull => 'Needs Full access for this phone.';
+
+  @override
+  String get msPickPane => 'Pick a pane';
+
+  @override
+  String get msPrefilled =>
+      'Filled in on the computer. Press Enter there to run.';
+
+  @override
+  String get apkViaWifi => 'Via Wi-Fi';
+
+  @override
+  String get apkViaRelay => 'Via relay';
+
+  @override
+  String apkVersionLine(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get apkErrRelay =>
+      'Could not reach the computer through the relay. Try again.';
 }

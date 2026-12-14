@@ -34,6 +34,7 @@
     { "t": "branch", "id": "6f1c1d2e-0000-4000-8000-000000000001", "branch": "main" },
     { "t": "branch", "id": "6f1c1d2e-0000-4000-8000-000000000001", "branch": null },
     { "t": "census" },
+    { "t": "input", "id": "6f1c1d2e-0000-4000-8000-000000000001", "data": "hi\r" },
     { "t": "kill-all" },
     { "t": "shutdown" }
   ],
@@ -63,6 +64,8 @@
     { "t": "wt-reply", "rid": "w-9", "reply": { "t": "ready" } },
     { "t": "branch", "id": "", "branch": "main" },
     { "t": "spawn" },
+    { "t": "input", "id": "6f1c1d2e-0000-4000-8000-000000000001", "data": "" },
+    { "t": "input", "id": "", "data": "x" },
     null,
     "census"
   ],

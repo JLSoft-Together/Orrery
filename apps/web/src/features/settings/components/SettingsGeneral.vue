@@ -11,6 +11,7 @@ import { useUiStore } from '../../../core/stores/ui'
 import AwakeSettings from './AwakeSettings.vue'
 import ToggleSwitch from '../../../core/components/ToggleSwitch.vue'
 import SegmentedControl from '../../../core/components/ui/SegmentedControl.vue'
+import SettingAdvanced from './SettingAdvanced.vue'
 import SettingEmbed from './SettingEmbed.vue'
 import SetupChecklist from './SetupChecklist.vue'
 import SettingRow from './SettingRow.vue'
@@ -20,7 +21,6 @@ const { t } = useI18n()
 const settings = useSettingsStore()
 const tips = useTipsStore()
 const ui = useUiStore()
-const advancedOpen = ref(false)
 const tipsOn = computed({ get: () => !tips.state.off, set: (on: boolean) => tips.setOff(!on) })
 
 const loginItem = ref<boolean | null>(null)
@@ -70,22 +70,13 @@ const terminalApps = computed(() => (['terminal', 'iterm'] as const).map((app) =
 
     <SettingEmbed v-if="hasAwake" id="awake"><AwakeSettings /></SettingEmbed>
 
-    <SettingSection id="advanced-toggle">
-      <div class="flex items-center gap-3 px-3 py-2" data-general-more-row>
-        <div class="min-w-0 flex-1">
-          <p class="text-sm">{{ t('v107gon.settings.advanced') }}</p>
-          <p class="mt-0.5 text-2xs text-ink-faint">{{ t('v107gon.settings.advancedHint') }}</p>
-        </div>
-        <button type="button" class="ccm-btn" :aria-expanded="advancedOpen" aria-controls="general-advanced" data-general-more @click="advancedOpen = !advancedOpen">
-          {{ advancedOpen ? t('v107gon.settings.advancedClose') : t('v107gon.settings.advancedOpen') }}
-        </button>
+    <SettingAdvanced page="general" :title="t('stSet.advancedTitle')" :hint="t('stSet.generalAdvancedHint')" data-general-more>
+      <div data-general-advanced>
+        <SettingSection id="advanced">
+          <ToggleSwitch v-model="settings.officeEnabled" :label="t('settings.office')" :info="t('settings.officeHint')" class="px-3" data-setting-row="office" />
+          <p v-if="settings.officeEnabled && officeNeedsNode" role="status" class="px-3 py-1 text-sm text-ink-muted" data-office-needs-node>{{ t('settings.officeNeedsNode') }}</p>
+        </SettingSection>
       </div>
-    </SettingSection>
-    <div v-show="advancedOpen" id="general-advanced" class="mt-4" data-general-advanced>
-      <SettingSection id="advanced">
-        <ToggleSwitch v-model="settings.officeEnabled" :label="t('settings.office')" :info="t('settings.officeHint')" class="px-3" data-setting-row="office" />
-        <p v-if="settings.officeEnabled && officeNeedsNode" role="status" class="px-3 py-1 text-sm text-ink-muted" data-office-needs-node>{{ t('settings.officeNeedsNode') }}</p>
-      </SettingSection>
-    </div>
+    </SettingAdvanced>
   </div>
 </template>

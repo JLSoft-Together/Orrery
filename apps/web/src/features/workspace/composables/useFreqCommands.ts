@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { loadCmdHistory, type CmdEntry } from '../lib/cmdHistory'
-import { FREQ_KEY, clearHidden, emptyPrefs, hideCmd, parseStore, rankCommands, togglePin, withPrefs, type FreqPrefs } from '../lib/freqCommands'
+import { FREQ_KEY, FREQ_LEGACY_KEY, clearHidden, emptyPrefs, hideCmd, parseStore, pickStoreRaw, rankCommands, togglePin, withPrefs, type FreqPrefs } from '../lib/freqCommands'
 
 export interface FreqHost {
   project: () => string
@@ -9,7 +9,7 @@ export interface FreqHost {
 
 function readStore(): ReturnType<typeof parseStore> {
   try {
-    return parseStore(localStorage.getItem(FREQ_KEY))
+    return parseStore(pickStoreRaw(localStorage.getItem(FREQ_KEY), localStorage.getItem(FREQ_LEGACY_KEY)))
   } catch {
     return {}
   }

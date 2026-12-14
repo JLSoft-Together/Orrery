@@ -43,8 +43,10 @@ class PushNotice {
     this.startedAt,
     this.labels = const [],
     this.apk,
+    this.quiet = false,
   });
 
+  final bool quiet;
   final ApkOffer? apk;
   final String? machine;
   final String kind;
@@ -57,6 +59,22 @@ class PushNotice {
   final List<String> labels;
 
   bool get ongoing => kind == 'running';
+
+  PushNotice withQuiet(bool value) => quiet == value
+      ? this
+      : PushNotice(
+          machine: machine,
+          kind: kind,
+          title: title,
+          body: body,
+          sealed: sealed,
+          pane: pane,
+          menu: menu,
+          startedAt: startedAt,
+          labels: labels,
+          apk: apk,
+          quiet: value,
+        );
 
   String get tag => '${machine ?? 'orrery'}:${pane ?? kind}';
 
@@ -113,11 +131,20 @@ DateTime? _startedAt(String? raw) {
   return DateTime.fromMillisecondsSinceEpoch(ms);
 }
 
+String pushTitleWithMachine(
+  AppLocalizations l,
+  String title,
+  String? machine,
+) => machine == null || machine.isEmpty
+    ? title
+    : l.pushTitleWithMachine(machine, title);
+
 Future<PushNotice> pushNotice(
   Map<String, String> data, {
   required Future<Uint8List?> Function() key,
   required Future<Uint8List?> Function(String machineId) machineKey,
   required AppLocalizations strings,
+  Future<String?> Function(String machineId)? machineLabel,
 }) async {
   final fixed = fixedPushNotice(data, strings);
   final machine = fixed.machine;
@@ -146,10 +173,16 @@ Future<PushNotice> pushNotice(
     sealed: sealed,
   );
   if (open == null) return fixed;
+  String? label;
+  try {
+    label = await machineLabel?.call(machine);
+  } on Object {
+    label = null;
+  }
   return PushNotice(
     machine: machine,
     kind: fixed.kind,
-    title: open.title,
+    title: pushTitleWithMachine(strings, open.title, label),
     body: open.body,
     sealed: true,
     pane: open.pane,

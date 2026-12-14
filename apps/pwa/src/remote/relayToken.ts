@@ -42,3 +42,30 @@ export function lanUrl(host: string, port: number): string {
   const bracketed = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host
   return `wss://${bracketed}:${port}/remote`
 }
+
+export const TOKEN_SOON_DAYS = 3
+export const RENEW_RETRY_MS = 10 * 60_000
+
+const DAY = 86_400
+const HOUR = 3600
+const MINUTE = 60
+
+export type TokenLife = { state: 'none' } | { state: 'expired' } | { state: 'soon' | 'ok'; days: number; hours: number; minutes: number }
+
+export function tokenLife(exp: number | undefined, token: string | undefined, nowMs: number): TokenLife {
+  if (!token || exp === undefined) return { state: 'none' }
+  const left = exp - Math.floor(nowMs / 1000)
+  if (left <= 0) return { state: 'expired' }
+  const days = Math.floor(left / DAY)
+  const hours = Math.floor((left % DAY) / HOUR)
+  const minutes = Math.floor((left % HOUR) / MINUTE)
+  return { state: left < TOKEN_SOON_DAYS * DAY ? 'soon' : 'ok', days, hours, minutes }
+}
+
+export function renewDue(machine: { relayToken?: string; relayTokenExp?: number; relayUrl?: string }, nowMs: number, lastTryMs: number | null): boolean {
+  if (!machine.relayUrl) return false
+  if (lastTryMs !== null && nowMs - lastTryMs < RENEW_RETRY_MS) return false
+  const life = tokenLife(machine.relayTokenExp, machine.relayToken, nowMs)
+  return life.state === 'soon' || life.state === 'expired'
+}
+

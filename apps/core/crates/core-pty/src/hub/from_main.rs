@@ -53,6 +53,15 @@ impl<C: Control> Hub<C> {
                 let sessions = self.census();
                 self.control.send(CoreToMain::CensusReply { sessions });
             }
+            MainToCore::Input { id, data } => {
+                let Some(key) = self.ids.get(&id).copied() else { return };
+                if let Some(s) = self.sessions.get_mut(&key) {
+                    if s.exit_code.is_none() && !s.proc.write(data.as_bytes()) && !s.input_dropped {
+                        s.input_dropped = true;
+                        eprintln!("orrery-core: input dropped, write queue full id={}", s.id);
+                    }
+                }
+            }
             MainToCore::KillAll => {
                 let keys: Vec<u64> = self.ids.values().copied().collect();
                 for k in keys {

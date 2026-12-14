@@ -287,6 +287,7 @@ class Harness {
     this.id = 'm1',
     this.machines,
     this.extraLinks = const {},
+    this.extraOverrides = const [],
     ViewPrefsStore? prefsStore,
   }) : prefs = prefsStore ?? MemoryViewPrefsStore();
 
@@ -298,6 +299,7 @@ class Harness {
   final String id;
   final List<Machine>? machines;
   final Map<String, LinkState> extraLinks;
+  final List<Override> extraOverrides;
   late ProviderContainer container;
 
   FakeViewNotifier get viewNotifier =>
@@ -308,6 +310,7 @@ class Harness {
 
   List<Override> get overrides => [
     viewPrefsStoreProvider.overrideWithValue(prefs),
+    ...extraOverrides,
     awayStoreProvider.overrideWithValue(MemoryAwayStore()),
     machineApiProvider(id).overrideWithValue(api),
     machineViewProvider(id).overrideWith(() => FakeViewNotifier(id, viewState)),

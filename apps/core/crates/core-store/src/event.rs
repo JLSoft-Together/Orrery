@@ -157,6 +157,10 @@ pub enum MonitorEvent {
     PromptSearchDone(Value),
     #[serde(rename = "promptSearch.openResult")]
     PromptSearchOpenResult(PromptOpenResult),
+    #[serde(rename = "transcriptSearch.progress")]
+    TranscriptSearchProgress(Value),
+    #[serde(rename = "transcriptSearch.done")]
+    TranscriptSearchDone(Value),
     #[serde(rename = "terminal.openResult")]
     TerminalOpenResult(TerminalOpenResult),
     #[serde(rename = "diagnostics.data")]

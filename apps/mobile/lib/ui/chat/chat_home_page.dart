@@ -10,6 +10,7 @@ import '../queue/queue_model.dart';
 import '../queue/queue_page.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
+import '../workspace/machine_switch.dart';
 import '../workspace/pane_actions.dart';
 import 'chat_home_row.dart';
 import 'chat_live.dart' show MinuteTicker;
@@ -51,10 +52,6 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
     final online = ref.watch(
       linkProvider(id).select((s) => s.status == LinkStatus.ready),
     );
-    final machine = ref
-        .watch(machinesProvider)
-        .where((m) => m.id == id)
-        .firstOrNull;
     final awayIds = ref.watch(awayIdsProvider(id));
     final groups = groupChatRows(
       buildChatRows(model, snapshot, lasts)
@@ -89,13 +86,19 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
               height: 56,
               child: Row(
                 children: [
-                  const SizedBox(width: 8),
+                  IconButton(
+                    key: const ValueKey('home-machine'),
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
                   Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: _MachinePill(
-                        name: machine?.displayName ?? '',
-                        online: online,
+                    child: MachineSwipe(
+                      machineId: id,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: MachineSwitchChip(machineId: id),
                       ),
                     ),
                   ),
@@ -233,64 +236,6 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MachinePill extends StatelessWidget {
-  const _MachinePill({required this.name, required this.online});
-
-  final String name;
-  final bool online;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.orrery;
-    return Material(
-      color: c.raised,
-      shape: const StadiumBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('home-machine'),
-        onTap: () => Navigator.of(context).maybePop(),
-        child: SizedBox(
-          height: 44,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: online ? c.done : null,
-                    border: online
-                        ? null
-                        : Border.all(color: c.waiting, width: 1.5),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: c.ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.expand_more_rounded, size: 18, color: c.inkMuted),
-              ],
-            ),
-          ),
         ),
       ),
     );

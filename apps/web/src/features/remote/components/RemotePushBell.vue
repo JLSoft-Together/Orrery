@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SettingHint } from '@features/settings'
 import { computed, nextTick, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell, BellOff, BellRing, ChevronDown, CircleDashed, Smartphone } from 'lucide-vue-next'
@@ -69,7 +70,7 @@ async function close(): Promise<void> {
     </button>
     <Transition name="ccm-fade">
       <div v-if="open" id="remote-push-phones" class="ccm-group mt-2 overflow-hidden" role="group" :aria-label="t('remoteV98.push.bell')" data-remote-push-list>
-        <p class="border-b border-line px-3 py-2 text-2xs text-ink-faint">{{ t('remoteV98.push.hint') }}</p>
+        <SettingHint class="border-b border-line px-3 py-2 text-2xs text-ink-faint" :text="t('stHint.pushBell')" :info="t('remoteV98.push.hint')" />
         <div v-if="!devices.length" class="px-3 py-3 text-sm text-ink-muted">{{ t('remoteV98.push.empty') }}</div>
         <div v-for="d in devices" :key="d.deviceId" class="flex min-h-11 items-center gap-3 border-t border-line px-3 py-2 first-of-type:border-t-0" :data-remote-push-device="d.deviceId" :data-push-state="stateOf(d)">
           <Smartphone :size="16" class="shrink-0 text-ink-muted" aria-hidden="true" />

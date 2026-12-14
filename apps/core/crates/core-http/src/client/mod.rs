@@ -96,6 +96,10 @@ pub enum ClientMessage {
     PromptSearchCancel { search_id: String },
     #[serde(rename = "promptSearch.open")]
     PromptSearchOpen { search_id: String, session_id: String },
+    #[serde(rename = "transcriptSearch.start")]
+    TranscriptSearchStart { search_id: String, query: String },
+    #[serde(rename = "transcriptSearch.cancel")]
+    TranscriptSearchCancel { search_id: String },
     #[serde(rename = "terminal.open")]
     TerminalOpen { terminal_id: String, app: OpenApp },
     #[serde(rename = "diagnostics.get")]
@@ -264,6 +268,11 @@ pub fn parse_client_message(raw: &Value) -> Option<ClientMessage> {
             search_id: f.string("searchId").filter(|s| is_search_id(s))?,
             session_id: f.string("sessionId").filter(|s| is_session_id(s))?,
         },
+        "transcriptSearch.start" => ClientMessage::TranscriptSearchStart {
+            search_id: f.string("searchId").filter(|s| is_search_id(s))?,
+            query: f.string("query").filter(|q| !crate::js::trim(q).is_empty() && len16(q) <= 200)?,
+        },
+        "transcriptSearch.cancel" => ClientMessage::TranscriptSearchCancel { search_id: f.string("searchId").filter(|s| is_search_id(s))? },
         "toolSpans.get" => {
             let since = f.optional_string("since")?;
             if since.as_deref().is_some_and(|s| len16(s) > 40 || !date_parse_ok(s)) {

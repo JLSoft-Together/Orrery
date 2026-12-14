@@ -146,6 +146,7 @@ impl Remote {
         let ctx = self.ctx().map_err(str::to_owned)?;
         let ids = lock(&ctx.devices).ids();
         ctx.revoke(&ids);
+        ctx.guest_revoke_all();
         Ok(json!(true))
     }
 
@@ -159,6 +160,22 @@ impl Remote {
         }
         ctx.changed();
         Ok(json!(true))
+    }
+
+    pub fn set_device_role(&self, arg: &Value) -> Result<Value, String> {
+        let id = arg.get("deviceId").and_then(Value::as_str).filter(|s| !s.is_empty() && s.len() <= MAX_ID).ok_or("device")?;
+        let role = arg.get("role").and_then(Value::as_str).and_then(super::role::Role::parse).ok_or("role")?;
+        let ctx = self.ctx().map_err(str::to_owned)?;
+        let changed = lock(&ctx.devices).set_role(id, role);
+        match changed {
+            None => Ok(json!(false)),
+            Some(false) => Ok(json!(true)),
+            Some(true) => {
+                ctx.nudge(&[id.to_owned()], Control::Role);
+                ctx.changed();
+                Ok(json!(true))
+            }
+        }
     }
 
     pub(super) fn flush_revokes(&self) {

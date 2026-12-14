@@ -1384,7 +1384,7 @@ const regionLabel = computed(() => t(ui.mapView === 'office' ? 'officeV60.view' 
           ref="findInput"
           v-model="query"
           type="text"
-          class="h-7 min-w-0 flex-1 bg-transparent px-1 text-sm text-ink outline-none placeholder:text-ink-faint"
+          class="h-7 min-w-0 flex-1 bg-transparent px-1 text-sm text-ink outline-none ccm-focus-inset placeholder:text-ink-faint"
           :placeholder="t('map.find.placeholder')"
           :aria-label="t('map.find.label')"
           spellcheck="false"

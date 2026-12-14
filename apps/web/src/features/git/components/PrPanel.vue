@@ -26,6 +26,7 @@ import { askCleanupWorktree } from '../lib/askCleanup'
 import { loadPrBody } from '../lib/prAgent'
 import { canMerge, ciLook, elapsedMs, elapsedParts, panelState, permissionLabel, runLook, type MergeOutcome } from '../lib/prView'
 import { useCiStore } from '../stores/ci'
+import { useMergedStore } from '../stores/merged'
 import { useGhErrorText, usePrSendLog } from '../composables/usePrSendLog'
 import PrCreateDialog from './PrCreateDialog.vue'
 import PrMergeDialog from './PrMergeDialog.vue'
@@ -39,6 +40,7 @@ const terminals = useTerminalsStore()
 const toasts = useToastsStore()
 const ui = useUiStore()
 const ciStore = useCiStore()
+const mergedStore = useMergedStore()
 const ghErrorText = useGhErrorText()
 const rootRef = computed(() => props.root)
 const { pick, busy: sendBusy, agentName, deliver, sendFetched } = usePrSendLog(rootRef)
@@ -105,6 +107,8 @@ async function load(): Promise<void> {
     fail.value = null
     const kept = found.pr ? undefined : mergedPrs.get(key.value)
     pr.value = found.pr ?? kept ?? null
+    if (pr.value?.state === 'merged') mergedStore.set(props.root, props.branch, true, true)
+    else if (pr.value && props.branch) mergedStore.set(props.root, props.branch, false)
     if (kept) {
       ci.value = null
       store()
@@ -230,6 +234,7 @@ async function merged(out: MergeOutcome): Promise<void> {
     if (mergedPrs.size > 40) mergedPrs.delete(mergedPrs.keys().next().value as string)
     pr.value = done
     ci.value = null
+    if (props.branch) mergedStore.set(props.root, props.branch, true, true)
   } else void load()
   emit('changed')
   if (!out.merged || !target) return

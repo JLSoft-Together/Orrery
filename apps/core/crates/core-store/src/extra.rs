@@ -178,6 +178,7 @@ record! {
             cost_usd: JsNum,
             working_ms: JsNum,
             waiting_ms: JsNum,
+            origin: String,
         }
     }
 }

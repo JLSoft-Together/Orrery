@@ -358,7 +358,7 @@ defineExpose({ focus: () => searchInput.value?.focus() })
                 :aria-valuenow="widthOf(c.key)"
                 :aria-valuemin="minWidth(c.key)"
                 :title="t('projects.resizeColumn', { col: c.label })"
-                class="group absolute inset-y-0 -right-1.5 z-10 flex w-3 cursor-col-resize touch-none justify-center outline-none"
+                class="group absolute inset-y-0 -right-1.5 z-10 flex w-3 cursor-col-resize touch-none justify-center outline-none ccm-focus"
                 @pointerdown.prevent.stop="startColumnResize(c.key, $event)"
                 @click.stop
                 @dblclick.stop="resetWidth(c.key)"

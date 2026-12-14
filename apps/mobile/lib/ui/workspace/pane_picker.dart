@@ -105,7 +105,7 @@ Future<void> showPaneSheet(
                     for (var i = 0; i < tab.panes.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: _PaneRow(
+                        child: PaneRow(
                           pane: tab.panes[i],
                           selected: tab.panes[i].key == currentKey,
                           onTap: () {
@@ -125,8 +125,9 @@ Future<void> showPaneSheet(
   );
 }
 
-class _PaneRow extends StatelessWidget {
-  const _PaneRow({
+class PaneRow extends StatelessWidget {
+  const PaneRow({
+    super.key,
     required this.pane,
     required this.selected,
     required this.onTap,

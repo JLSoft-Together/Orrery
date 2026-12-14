@@ -14,6 +14,8 @@ export interface Clash {
   fileKey: string
   path: string
   peers: ClashPeer[]
+  cross?: boolean
+  crossProject?: boolean
 }
 
 export interface IgnoredFile {

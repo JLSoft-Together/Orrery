@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleAlert, Info, LoaderCircle, Plus, UserRound } from 'lucide-vue-next'
-import { SettingEmbed, flashSettingRow } from '@features/settings'
+import { SettingEmbed, flashSettingRow, SettingHint } from '@features/settings'
 import type { Rect } from '../../../core/lib/menu'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { useUiStore } from '../../../core/stores/ui'
@@ -77,7 +77,7 @@ const failedText = (reason: string | null): string => (reason === 'listener' ? t
     <SettingEmbed id="accountsList">
      <div>
       <h3 class="text-sm font-semibold text-ink">{{ t('accounts.title') }}</h3>
-      <p class="mt-0.5 text-xs text-ink-muted">{{ t('accounts.intro') }}</p>
+      <SettingHint class="mt-0.5 text-xs text-ink-muted" :text="t('stHint.accounts')" :info="t('accounts.intro')" />
 
       <div v-if="store.loadFailed" class="mt-3 flex flex-wrap items-center gap-2 rounded-control bg-warning-soft px-3 py-2 text-xs text-warning" role="alert" data-accounts-error>
         <CircleAlert :size="14" class="shrink-0" aria-hidden="true" />

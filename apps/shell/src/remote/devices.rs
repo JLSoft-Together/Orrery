@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use super::config::{write_json, DEVICES_FILE};
 use super::pair::is_hidden;
+use super::role::Role;
 
 pub const EXPIRE_SECS: u64 = 30 * 86_400;
 pub const MAX_DEVICES: usize = 32;
@@ -59,6 +60,8 @@ pub struct Device {
     pub paired_via: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub adb_serial_hash: String,
+    #[serde(default, skip_serializing_if = "super::role::is_full")]
+    pub role: Role,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -111,6 +114,7 @@ impl Device {
             os: None,
             paired_via: String::new(),
             adb_serial_hash: String::new(),
+            role: Role::Full,
         }
     }
 
@@ -267,6 +271,20 @@ impl Devices {
 
     pub(super) fn update(&mut self, id: &str, change: impl FnOnce(&mut Device) -> bool) -> bool {
         self.list.iter_mut().find(|d| d.device_id == id).is_some_and(change)
+    }
+
+    pub fn set_role(&mut self, id: &str, role: Role) -> Option<bool> {
+        let d = self.list.iter_mut().find(|d| d.device_id == id)?;
+        if d.role == role {
+            return Some(false);
+        }
+        d.role = role;
+        self.save();
+        Some(true)
+    }
+
+    pub fn role_of(&self, id: &str) -> Role {
+        self.find(id).map_or(Role::View, |d| d.role)
     }
 
     pub fn set_token_exp(&mut self, id: &str, exp: u64) {

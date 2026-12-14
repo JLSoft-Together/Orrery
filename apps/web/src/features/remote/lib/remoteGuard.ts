@@ -1,4 +1,4 @@
-import type { RemoteGuardOp, RemoteGuardReply, RemoteGuardState } from '@ccm/shared'
+import type { RemoteGuardLogLine, RemoteGuardOp, RemoteGuardReply, RemoteGuardState } from '@ccm/shared'
 import { desktop } from '../../../core/lib/desktop'
 
 export const hasRemoteGuard = typeof desktop?.remoteGuard === 'function'
@@ -22,6 +22,15 @@ export function looksLikeRule(text: string): boolean {
   if (bits === undefined) return true
   const n = Number(bits)
   return v6 ? n >= 16 && n <= 128 : n >= 8 && n <= 32
+}
+
+const LOOPBACK = /^(127\.|::1$|0\.0\.0\.0$|::$)/
+
+export function notMeOp(line: Pick<RemoteGuardLogLine, 'dev' | 'ip'>): Extract<RemoteGuardOp, { op: 'not-me' }> | null {
+  const ip = looksLikeRule(line.ip) && !line.ip.includes('/') && !LOOPBACK.test(line.ip) ? line.ip : undefined
+  const device = line.dev || undefined
+  if (!device && !ip) return null
+  return { op: 'not-me', ...(device ? { device } : {}), ...(ip ? { ip } : {}) }
 }
 
 export function splitRules(text: string): string[] {

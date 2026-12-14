@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import type { RemoteGuardBlock, RemoteStatus } from '@ccm/shared'
+import type { RemoteDeviceRole, RemoteGuardBlock, RemoteStatus } from '@ccm/shared'
 import { hasRemoteGuard, remoteGuard } from '../lib/remoteGuard'
-import { hasRemote, isConnected, onRemoteChanged, remoteDeviceRename, remoteEnable, remoteKeepAwake, remotePushDevice, remoteRevoke, remoteRevokeAll, remoteStatus, REMOTE_LOG_MAX, REMOTE_TOUCH_MS, type RemoteLogLine } from '../lib/remote'
+import { hasRemote, isConnected, onRemoteChanged, remoteDeviceRename, remoteDeviceRole, remoteEnable, remoteKeepAwake, remotePushDevice, remoteRevoke, remoteRevokeAll, remoteStatus, REMOTE_LOG_MAX, REMOTE_TOUCH_MS, type RemoteLogLine } from '../lib/remote'
 
 let seq = 0
 
@@ -68,6 +68,12 @@ export const useRemoteStore = defineStore('remote', () => {
     return ok
   }
 
+  async function setDeviceRole(deviceId: string, role: RemoteDeviceRole): Promise<boolean> {
+    const ok = await remoteDeviceRole(deviceId, role)
+    if (ok) apply(await remoteStatus())
+    return ok
+  }
+
   async function setDevicePush(deviceId: string, on: boolean): Promise<boolean> {
     const ok = await remotePushDevice(deviceId, on)
     if (ok) apply(await remoteStatus())
@@ -101,5 +107,5 @@ export const useRemoteStore = defineStore('remote', () => {
     return sized.value[paneKey] ? (devices.value.find(isConnected)?.name ?? '') : null
   }
 
-  return { status, log, touched, sized, blocked, pairWanted, supported, enabled, devices, connected, start, stop, loadGuard, askPair, setEnabled, setKeepAwake, revoke, renameDevice, setDevicePush, revokeAll, record, setSized, watching }
+  return { status, log, touched, sized, blocked, pairWanted, supported, enabled, devices, connected, start, stop, loadGuard, askPair, setEnabled, setKeepAwake, revoke, renameDevice, setDeviceRole, setDevicePush, revokeAll, record, setSized, watching }
 })

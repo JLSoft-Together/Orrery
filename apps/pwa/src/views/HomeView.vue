@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, Laptop, Plus, QrCode, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import { Ban, Laptop, Plus, QrCode, SlidersHorizontal, Trash2, TriangleAlert, WifiOff } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LinkChip from '../components/LinkChip.vue'
@@ -8,6 +8,7 @@ import OrbitArt from '../components/OrbitArt.vue'
 import { askConfirm } from '../lib/confirm'
 import { useNow } from '../lib/useNow'
 import { groupMachines } from '../lib/machineGroups'
+import { expiringMachines } from '../lib/statusModel'
 import { navigate } from '../router'
 import { useHubStore } from '../stores/hub'
 import { usePrefsStore } from '../stores/prefs'
@@ -21,6 +22,8 @@ const groups = computed(() => groupMachines(hub.machines, new Set(hub.machines.f
 const connected = computed(() => groups.value.primary.filter((m) => hub.linkOf(m.id).status === 'ready'))
 const others = computed(() => groups.value.primary.filter((m) => hub.linkOf(m.id).status !== 'ready'))
 const total = computed(() => hub.machines.length)
+const offline = computed(() => total.value > 0 && !hub.machines.some((m) => !m.revoked && hub.linkOf(m.id).status === 'ready'))
+const expiring = computed(() => expiringMachines(hub.machines, (id) => hub.linkOf(id).status, now.value))
 
 function date(ms: number): string {
   return new Intl.DateTimeFormat(locale.value, { day: '2-digit', month: '2-digit' }).format(ms)
@@ -46,6 +49,9 @@ async function cleanOld(): Promise<void> {
     <header class="top glass-bar">
       <span class="logo" aria-hidden="true">O</span>
       <h1 class="title">{{ t('machines.title') }}</h1>
+      <button v-if="offline" type="button" class="off-chip" data-testid="home-offline" @click="navigate({ name: 'status' })">
+        <WifiOff :size="14" :stroke-width="2.2" aria-hidden="true" />{{ t('link.offline') }}
+      </button>
       <button type="button" class="icon-btn" :aria-label="t('tabs.settings')" data-testid="home-settings" @click="navigate({ name: 'settings' })">
         <SlidersHorizontal :size="22" :stroke-width="2" aria-hidden="true" />
       </button>
@@ -63,6 +69,10 @@ async function cleanOld(): Promise<void> {
     </div>
 
     <template v-else>
+      <button v-if="expiring.length" type="button" class="warn-line" data-testid="home-token-soon" @click="navigate({ name: 'status' })">
+        <TriangleAlert :size="18" :stroke-width="2.2" aria-hidden="true" />
+        <span>{{ t('home.tokenSoon', { name: expiring[0]!.alias ?? expiring[0]!.name, n: expiring.length }) }}</span>
+      </button>
       <h2 v-if="connected.length" class="label group">{{ t('machines.connected', { n: connected.length }) }}</h2>
       <TransitionGroup name="mlist" tag="div" class="stack">
         <MachineCard v-for="m in connected" :key="m.id" :machine="m" :link="hub.linkOf(m.id)" :view="hub.viewOf(m.id)" :rtt="hub.rtt[m.id]" :bell="prefs.bell(m.id)" :now="now" @open="openMachine(m.id)" @policy="hub.setPolicy(m.id, $event)" @bell="prefs.setBell(m.id, $event)" />
@@ -145,6 +155,34 @@ async function cleanOld(): Promise<void> {
   border: 0;
   background: transparent;
   color: var(--ccm-ink);
+}
+
+.off-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: color-mix(in srgb, var(--ccm-idle) 14%, transparent);
+  color: var(--ccm-idle);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.warn-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--ccm-warning) 14%, transparent);
+  color: var(--ccm-warning);
+  font-weight: 600;
+  text-align: left;
 }
 
 .pair-btn {

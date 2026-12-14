@@ -11,14 +11,21 @@ impl Tg {
         json!({"ok": false, "error": self.fail(error)})
     }
 
+    pub fn check_token(&self, token: &str) -> Result<(i64, String), &'static str> {
+        let me = super::api::tg_call(&*self.deps.http, &self.deps.base, token, "getMe", &super::api::Body::Json(Map::new()), super::base::TIMEOUT_MS);
+        if let Some(e) = me.error() {
+            return Err(e);
+        }
+        bot_of(&me.result()).ok_or("status")
+    }
+
     pub fn who_am_i(&self) -> Value {
         let me = self.call_json("getMe", json!({}));
         if let Some(e) = me.error() {
             return self.failed(e);
         }
-        let r = me.result();
-        let (Some(id), Some(name)) = (r["id"].as_f64().filter(|_| r["id"].is_number()), r["username"].as_str()) else { return self.failed("status") };
-        let id = id as i64;
+        let Some((id, name)) = bot_of(&me.result()) else { return self.failed("status") };
+        let name = name.as_str();
         let changed = {
             let mut st = self.lock();
             st.bot_id = Some(id);
@@ -279,4 +286,10 @@ impl Tg {
             failed
         }
     }
+}
+
+fn bot_of(r: &Value) -> Option<(i64, String)> {
+    let id = r["id"].as_f64().filter(|_| r["id"].is_number())?;
+    let name = r["username"].as_str()?;
+    Some((id as i64, name.to_string()))
 }

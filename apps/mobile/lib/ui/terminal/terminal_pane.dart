@@ -25,6 +25,10 @@ import 'pane_header.dart';
 import 'pane_notice.dart';
 import 'permission_bar.dart';
 import 'pty_snapshot.dart';
+import 'read_button.dart';
+import 'read_page.dart';
+import 'read_text.dart';
+import 'terminal_zoom.dart';
 import 'sticky_modifiers.dart';
 import 'terminal_surface.dart';
 import 'wp26_probe.dart';
@@ -74,6 +78,7 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
   int _deskCols = 80;
   int _deskRows = 24;
   int _queued = 0;
+  double? _savedFont;
 
   late final MachineApi _api;
 
@@ -82,6 +87,7 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
     super.initState();
     _api = ref.read(machineApiProvider(widget.machineId));
     _terminal.onOutput = _onOutput;
+    unawaited(_loadFont());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _attach();
     });
@@ -119,6 +125,10 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
     _exitCode = null;
     _exited = false;
     _error = null;
+    if (old.pane.key != widget.pane.key) {
+      _savedFont = null;
+      unawaited(_loadFont());
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _attach();
     });
@@ -244,6 +254,30 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
     if (changed && mounted) setState(() {});
   }
 
+  Future<void> _loadFont() async {
+    final key = widget.pane.key;
+    final font = await ref.read(terminalFontPrefsProvider).read(key);
+    if (!mounted || widget.pane.key != key) return;
+    setState(() => _savedFont = font);
+  }
+
+  void _saveFont(double? font) {
+    _savedFont = font;
+    unawaited(ref.read(terminalFontPrefsProvider).write(widget.pane.key, font));
+  }
+
+  void _openRead() {
+    final raw = _handle?.tail ?? _api.cachedTail(widget.pane.key);
+    final doc = raw == null
+        ? const ReadDoc([], [])
+        : buildReadDocFromBytes(raw, cols: _deskCols);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReadPage(doc: doc, title: widget.pane.title),
+      ),
+    );
+  }
+
   void _beginTyping() {
     _typingTimer?.cancel();
     if (!_typing) setState(() => _typing = true);
@@ -305,13 +339,27 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
           ),
         ),
         Expanded(
-          child: TerminalSurface(
-            terminal: _terminal,
-            controller: _controller,
-            direct: _direct,
-            deskCols: _deskCols,
-            deskRows: _deskRows,
-            overlay: _overlay(l, pane),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: TerminalSurface(
+                  terminal: _terminal,
+                  controller: _controller,
+                  direct: _direct,
+                  deskCols: _deskCols,
+                  deskRows: _deskRows,
+                  overlay: _overlay(l, pane),
+                  initialFont: _savedFont,
+                  onFontSaved: _saveFont,
+                ),
+              ),
+              if (pane.canAttach)
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: ReadButton(onPressed: _openRead),
+                ),
+            ],
           ),
         ),
         if (widget.showInput && _keysFit(context))

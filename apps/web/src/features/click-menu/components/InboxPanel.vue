@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, Clock, FileDiff, GitCommitHorizontal, Inbox } from 'lucide-vue-next'
+import { Check, Clock, FileDiff, GitCommitHorizontal, Hourglass, Inbox } from 'lucide-vue-next'
 import { useDismiss } from '../../../core/composables/useDismiss'
 import { usePaneInfo } from '../../workspace/composables/usePaneInfo'
 import { useTurnChanges } from '@features/git'
@@ -11,6 +11,7 @@ import { duration, now } from '../../../core/lib/format'
 import { folderName } from '../../rail/lib/sidebarRows'
 import { displayTitle } from '../../../core/lib/title'
 import { useInboxStore } from '../stores/inbox'
+import { useWaitQueueStore } from '../stores/waitQueue'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useToastsStore } from '../../../core/stores/toasts'
 import { useWorkspaceStore, workCwd } from '../../workspace/stores/workspace'
@@ -23,6 +24,7 @@ const props = defineProps<{ anchor: DOMRect; trigger?: HTMLElement | null }>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const inbox = useInboxStore()
+const waitQueue = useWaitQueueStore()
 const terminals = useTerminalsStore()
 const workspace = useWorkspaceStore()
 const toasts = useToastsStore()
@@ -164,6 +166,9 @@ onMounted(() => {
     <p class="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2 text-xs font-semibold text-ink">
       <Inbox :size="14" class="text-ink-muted" aria-hidden="true" />{{ t('inbox.title') }}
       <span class="ml-auto truncate text-2xs font-normal text-ink-faint transition-opacity duration-(--ccm-dur-fast)" :class="showKeys ? '' : 'opacity-0 group-hover/inbox:opacity-100'" data-inbox-keys>{{ t('v104.inbox.keys') }}</span>
+      <button type="button" class="ccm-btn-plain h-6 shrink-0 gap-1 px-1.5 text-2xs" :class="waitQueue.open ? 'text-ink' : 'text-ink-muted'" :aria-pressed="waitQueue.open" :title="t('waitQueue.palette')" tabindex="-1" data-inbox-waitqueue @click.stop="waitQueue.toggle()">
+        <Hourglass :size="12" aria-hidden="true" />{{ t('waitQueue.open') }}
+      </button>
     </p>
     <div class="ccm-scroll min-h-0 flex-1 overflow-y-auto py-1">
       <section v-for="s in sections" :key="s.group" :data-inbox-group="s.group" :aria-labelledby="`inbox-g-${s.group}`">

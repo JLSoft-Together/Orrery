@@ -1,13 +1,18 @@
 import { maskSecrets } from '@ccm/shared'
 import type { CmdEntry } from './cmdHistory'
 
-export const FREQ_SHOWN_MAX = 5
+export const FREQ_SHOWN_MAX = 8
 export const FREQ_MIN_COUNT = 2
 export const FREQ_CMD_MAX = 200
 export const FREQ_PINS_MAX = 10
 export const FREQ_HIDDEN_MAX = 50
 export const FREQ_PROJECTS_MAX = 40
-export const FREQ_KEY = 'ccm.freqCmds'
+export const FREQ_KEY = 'ccm.freqCmds.v2'
+export const FREQ_LEGACY_KEY = 'ccm.freqCmds'
+
+export function pickStoreRaw(current: string | null, legacy: string | null): string | null {
+  return current ?? legacy
+}
 
 export interface FreqPrefs {
   pins: string[]

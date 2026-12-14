@@ -1,7 +1,7 @@
 import { nextTick, watch } from 'vue'
-import { cleanNoteText, cleanPanePrompt, isSessionId, type SessionTarget, type TelegramPaneLink, type TelegramInbound, type TelegramInboundResult, type TelegramResumeItem, type TerminalSession, type SessionOpenError } from '@ccm/shared'
+import { cleanNoteText, cleanPanePrompt, isSessionId, isTelegramPanePreset, type SessionTarget, type TelegramPaneLink, type TelegramInbound, type TelegramInboundResult, type TelegramResumeItem, type TerminalSession, type SessionOpenError } from '@ccm/shared'
 import { i18n } from '../../../i18n'
-import { telegramPanes } from '../lib/telegram'
+import { onTelegram, telegramPanes, type TelegramTyped } from '../lib/telegram'
 import { baseName } from '../../../core/lib/preview'
 import { isImagePath } from '../../agent-tools/lib/promptAttachments'
 import { fromPath, useAttachmentsStore } from '../../agent-tools/stores/attachments'
@@ -210,6 +210,14 @@ export function installTelegramInbound(): void {
   handleOrrery('session.resume', resume)
   handleOrrery('session.answer', answer)
 
+  onTelegram((e) => {
+    if (!('typed' in e)) return
+    const t: TelegramTyped = e.typed
+    const pane = workspace.panes.find((p) => isTerm(p) && p.sessionId === t.pane)
+    if (pane) log(pane, t.from, t.text)
+    toast(pane ? nameOf(pane) : t.name, t.text)
+  })
+
   // Main routes a session's reports and its topic's commands by Claude session id; only the page knows which pane runs it.
   watch(
     () => paneLinks(workspace.panes, nameOf),
@@ -224,6 +232,8 @@ export function paneLinks(panes: readonly Pane[], nameOf?: (p: Pane) => string):
   return panes.flatMap((p): TelegramPaneLink[] => {
     if (!isTerm(p) || !isSessionId(p.agentSessionId) || !agentLive(p)) return []
     const cwd = workCwd(p)
-    return [{ agent: p.agentSessionId.toLowerCase(), ...(p.sessionId ? { pane: p.sessionId } : {}), ...(p.terminalId ? { terminal: p.terminalId } : {}), ...(nameOf ? { name: nameOf(p) } : {}), ...(cwd ? { cwd } : {}) }]
+    const preset = presetOf(p)
+    const busy = !!(p.prefill || p.compact || p.typeKeys)
+    return [{ agent: p.agentSessionId.toLowerCase(), ...(p.sessionId ? { pane: p.sessionId } : {}), ...(p.terminalId ? { terminal: p.terminalId } : {}), ...(nameOf ? { name: nameOf(p) } : {}), ...(cwd ? { cwd } : {}), ...(isTelegramPanePreset(preset) ? { preset } : {}), ...(busy ? { busy: true as const } : {}) }]
   })
 }

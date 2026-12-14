@@ -228,3 +228,17 @@ async fn a_session_without_marks_sends_no_cmd_frames() {
     assert!(drain(&mut orx).iter().all(|o| matches!(o, Out::Binary(_))));
     hub.handle(Event::Control(Some(MainToCore::KillAll)));
 }
+
+#[tokio::test]
+async fn main_input_reaches_a_live_session_and_ignores_unknown_ids() {
+    let (tx, _rx) = unbounded_channel();
+    let log = Log::default();
+    let mut hub = Hub::new(log.clone(), tx);
+    let (otx, _orx) = unbounded_channel();
+    hub.handle(Event::Open { conn: 1, tx: otx, meter: Meter::new() });
+    let key = spawn_long(&mut hub, &log, 1, "IN1");
+    hub.handle(Event::Control(Some(MainToCore::Input { id: "nope".into(), data: "x".into() })));
+    hub.handle(Event::Control(Some(MainToCore::Input { id: "IN1".into(), data: "hello\r".into() })));
+    assert!(!hub.sessions.get(&key).unwrap().input_dropped);
+    hub.handle(Event::Control(Some(MainToCore::KillAll)));
+}

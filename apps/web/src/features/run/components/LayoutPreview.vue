@@ -7,6 +7,7 @@ import SegmentedControl, { type Segment } from '../../../core/components/ui/Segm
 import LayoutBoxes from './LayoutBoxes.vue'
 import { desktop } from '../../../core/lib/desktop'
 import { isMac } from '../../../core/lib/platform'
+import { reducedMotion } from '../../../core/lib/motion'
 import { keyCombo } from '../../shortcuts/lib/shortcuts'
 import {
   DENSITIES,
@@ -145,7 +146,6 @@ let busyTimer: ReturnType<typeof setTimeout> | null = null
 let prevTimer: ReturnType<typeof setTimeout> | null = null
 const BUSY_DELAY_MS = 150
 const CROSSFADE_MS = 160
-const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const ready = computed(() => !!status.value && status.value.jar && status.value.jdk.ok && status.value.bundle.state === 'ready')
 const device = computed(() => withDensity(deviceFor(opts.value.device, opts.value.landscape), opts.value.density))

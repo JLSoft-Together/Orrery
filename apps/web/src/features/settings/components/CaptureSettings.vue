@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FolderOpen, TriangleAlert } from 'lucide-vue-next'
@@ -73,17 +74,17 @@ const set = async (patch: Partial<CaptureConfig>): Promise<void> => took(await c
         <TriangleAlert :size="13" class="mt-px shrink-0" aria-hidden="true" />{{ t(status.problem === 'missing' ? 'capture.missing' : 'capture.notWritable') }}
       </p>
       <template v-if="cfg.dir">
-        <ToggleSwitch :model-value="cfg.asFile" :label="t('capture.asFile')" :hint="t('capture.asFileHint')" class="px-3" data-capture-as-file @update:model-value="(on: boolean) => set({ asFile: on })" />
+        <ToggleSwitch :model-value="cfg.asFile" :label="t('capture.asFile')" :hint="t('stHint.captureAsFile')" :info="t('capture.asFileHint')" class="px-3" data-capture-as-file @update:model-value="(on: boolean) => set({ asFile: on })" />
         <div class="px-3 py-2">
           <p class="text-sm">{{ t('capture.keep') }}</p>
-          <p class="mt-0.5 text-2xs text-ink-faint">{{ t('capture.keepHint') }}</p>
+          <SettingHint class="mt-0.5 text-2xs text-ink-faint" :text="t('stHint.captureKeep')" :info="t('capture.keepHint')" />
           <SegmentedControl :model-value="cfg.keepDays" :options="dayOptions" :label="t('capture.keep')" fill class="mt-2 w-full" data-capture-keep @update:model-value="(n: number) => set({ keepDays: n })" />
           <p class="mt-2 text-2xs text-ink-muted">{{ t('capture.maxSize') }}</p>
           <SegmentedControl :model-value="cfg.maxGb" :options="gbOptions" :label="t('capture.maxSize')" fill class="mt-1 w-full" data-capture-max @update:model-value="(n: number) => set({ maxGb: n })" />
         </div>
       </template>
     </div>
-    <p class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint">{{ t('capture.folderHint') }}</p>
+    <SettingHint class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.captureFolder')" :info="t('capture.folderHint')" />
     <p v-if="failed" class="mt-1 px-3 text-2xs text-st-error" role="alert">{{ t('capture.failed') }}</p>
   </section>
 </template>

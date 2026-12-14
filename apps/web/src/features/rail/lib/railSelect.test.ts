@@ -83,4 +83,11 @@ describe('selectionMenu', () => {
     expect(actions[1]!.disabled).toBe(false)
     expect(actions[2]!.label).toBe('railSelect.close:{"n":3}')
   })
+  it('adds Compare agents only when the caller passes compare', () => {
+    const on = selectionMenu({ count: 2, group: true, ungroup: false, compare: true }, t).filter((e) => !isSeparator(e)) as Array<{ id: string; disabled?: boolean }>
+    expect(on.map((a) => a.id)).toEqual(['sel-group', 'sel-ungroup', 'sel-compare', 'sel-close', 'sel-clear'])
+    expect(on[2]!.disabled).toBe(false)
+    const off = selectionMenu({ count: 4, group: true, ungroup: false, compare: false }, t).filter((e) => !isSeparator(e)) as Array<{ id: string; disabled?: boolean }>
+    expect(off.find((a) => a.id === 'sel-compare')?.disabled).toBe(true)
+  })
 })

@@ -117,7 +117,7 @@ function onKey(e: KeyboardEvent): void {
           :aria-disabled="it.disabled || undefined"
           :aria-checked="it.checked === undefined ? undefined : it.checked"
           :tabindex="active === i ? 0 : -1"
-          class="flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 text-left text-xs font-medium outline-none transition-colors duration-(--ccm-dur-instant) aria-disabled:cursor-default aria-disabled:text-ink-faint"
+          class="flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 text-left text-xs font-medium outline-none ccm-focus-inset transition-colors duration-(--ccm-dur-instant) aria-disabled:cursor-default aria-disabled:text-ink-faint"
           :class="[active === i && !it.disabled ? 'bg-accent-soft' : '', it.danger ? 'text-st-error' : '']"
           @mouseenter="!it.disabled && (active = i)"
           @focus="active = i"

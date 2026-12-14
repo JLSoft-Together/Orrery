@@ -10,8 +10,10 @@ class NavItem {
     required this.selectedIcon,
     required this.label,
     this.badge = 0,
+    this.dot = false,
   });
 
+  final bool dot;
   final String id;
   final IconData icon;
   final IconData selectedIcon;
@@ -101,8 +103,8 @@ class _NavTile extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Badge(
-                      isLabelVisible: item.badge > 0,
-                      label: Text('${item.badge}'),
+                      isLabelVisible: item.badge > 0 || item.dot,
+                      label: item.badge > 0 ? Text('${item.badge}') : null,
                       backgroundColor: c.waiting,
                       textColor: c.onAccent,
                       child: AnimatedSwitcher(

@@ -68,6 +68,15 @@ fn editor(v: &Value) -> Option<Value> {
     Some(Value::Object(out))
 }
 
+fn cross_editor(v: &Value) -> Option<Value> {
+    let o = v.as_object()?;
+    let name = name_of(o.get("name"))?;
+    let project = name_of(o.get("project"))?;
+    let edited = iso(o.get("editedAt"))?;
+    let agent = o.get("agent").and_then(Value::as_str).filter(|a| is_preset(a))?;
+    Some(json!({ "name": name, "agent": agent, "project": project, "editedAt": edited }))
+}
+
 fn session_ref(v: &Value) -> Option<Value> {
     let o = v.as_object()?;
     let session_id = str_of(o.get("sessionId"), 200).filter(|s| !s.is_empty())?;
@@ -144,7 +153,14 @@ pub fn parse_mcp_page_result(raw: &Value, tool: &str) -> Value {
             Some(k) => json!({ "ok": true, "tool": tool, "paneKey": k, "reused": r.get("reused") == Some(&json!(true)) }),
             None => failed(),
         },
-        _ => json!({ "ok": true, "tool": tool, "repo": r.get("repo") == Some(&json!(true)), "editors": list(r, "editors", EDITORS_MAX, editor) }),
+        _ => {
+            let mut out = json!({ "ok": true, "tool": tool, "repo": r.get("repo") == Some(&json!(true)), "editors": list(r, "editors", EDITORS_MAX, editor) });
+            let cross = list(r, "crossProject", EDITORS_MAX, cross_editor);
+            if !cross.is_empty() {
+                out["crossProject"] = Value::Array(cross);
+            }
+            out
+        }
     }
 }
 
@@ -159,6 +175,12 @@ mod tests {
         assert_eq!(s["sessions"], json!([{ "sessionId": "p1", "name": "Ab", "agent": "codex", "status": "idle", "self": false, "openedByYou": false, "limit": {}, "idleSince": "2026-11-10T01:02:03.000Z" }]));
         let e = parse_mcp_page_result(&json!({ "ok": true, "repo": true, "editors": [{ "name": "x", "agent": "claude", "root": "/r", "file": "/r/a", "branch": "-x" }] }), "who_is_editing");
         assert_eq!(e["editors"][0]["branch"], Value::Null);
+        assert!(e.get("crossProject").is_none());
+        let c = parse_mcp_page_result(
+            &json!({ "ok": true, "repo": true, "editors": [], "crossProject": [{ "name": "b", "agent": "codex", "project": "lib", "editedAt": "2026-12-15T10:00:00.000Z" }, { "name": "x", "agent": "nope", "project": "p", "editedAt": "2026-12-15T10:00:00.000Z" }, { "name": "y", "agent": "claude", "project": "p", "editedAt": "bad" }] }),
+            "who_is_editing",
+        );
+        assert_eq!(c["crossProject"], json!([{ "name": "b", "agent": "codex", "project": "lib", "editedAt": "2026-12-15T10:00:00.000Z" }]));
         assert_eq!(parse_mcp_page_result(&json!({ "ok": true, "name": "" }), "notify_owner"), failed());
     }
 }

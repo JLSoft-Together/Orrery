@@ -110,6 +110,24 @@ describe('RemoteAccessLog', () => {
     await w.get('[data-remote-access-refresh]').trigger('click')
     expect(w.emitted('refresh')).toHaveLength(1)
   })
+
+  it('asks before Not me, then revokes the device and blocks its ip', async () => {
+    const log: RemoteGuardLogLine[] = [
+      { at: 1_900_000_200, ip: '203.0.113.9', via: 'relay', country: 'VN', device: 'Pixel 9', dev: 'd1', result: 'closed', why: 'session_end', n: 4 },
+      { at: 1_900_000_100, ip: '127.0.0.1', via: 'lan', result: 'fail', why: 'code' },
+    ]
+    w = mount(RemoteAccessLog, { props: { log, busy: false }, global: { plugins: [i18n] } })
+    const lines = w.findAll('[data-result]')
+    expect(lines[0]!.text()).toContain('Closed')
+    expect(lines[0]!.text()).toContain('4 times')
+    expect(lines[1]!.find('[data-remote-access-not-me]').exists()).toBe(false)
+    await lines[0]!.get('[data-remote-access-not-me]').trigger('click')
+    expect(w.emitted('run')).toBeUndefined()
+    expect(w.get('[data-remote-access-ask]').text()).toContain('Revoke this phone and block its IP?')
+    await w.get('[data-remote-access-not-me-yes]').trigger('click')
+    expect(w.emitted('run')).toEqual([[{ op: 'not-me', device: 'd1', ip: '203.0.113.9' }]])
+    expect(w.find('[data-remote-access-ask]').exists()).toBe(false)
+  })
 })
 
 describe('useRemoteGuard', () => {

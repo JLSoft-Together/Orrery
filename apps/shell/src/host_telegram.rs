@@ -8,9 +8,13 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Listener, Manager};
 
 use super::text::extra_text;
-use crate::state::{lock, Shell};
+use crate::state::{lock, Answer, Shell};
 
-const ASK_TIMEOUT: Duration = Duration::from_secs(15);
+const ASK_FIRST: Duration = Duration::from_secs(6);
+const ASK_REST: Duration = Duration::from_secs(60);
+const SUBMIT_DELAY: Duration = Duration::from_millis(200);
+const TERMINALS_MAX: usize = 32;
+const PTYS_WAIT: Duration = Duration::from_millis(1500);
 const LOG_LINES: usize = 200;
 const LOG_SESSIONS: usize = 20;
 const SHOT_KEEP: Duration = Duration::from_secs(600);
@@ -47,10 +51,92 @@ pub fn ask_request(id: &str, req: &Value) -> Option<Value> {
     Some(json!({ "id": id, "action": action, "args": req, "caller": { "source": "telegram" } }))
 }
 
+pub fn ask_payload(id: &str, req: &Value, now_ms: u64) -> Option<Value> {
+    let mut out = ask_request(id, req)?;
+    out["expires"] = json!(now_ms + (ASK_FIRST + ASK_REST).as_millis() as u64);
+    Some(out)
+}
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+pub fn answer_value(id: &str, a: Answer) -> Value {
+    match a {
+        Answer::Reply(v) => v,
+        Answer::Slow => json!({ "ok": false, "error": "slow", "ask": id }),
+        Answer::Failed(m) => fail(m.code()),
+    }
+}
+
 fn ask(app: &AppHandle, p: &Value) -> Value {
     let id = crate::config::uuid();
-    let Some(req) = p.get("req").filter(|r| r.is_object()).and_then(|r| ask_request(&id, r)) else { return fail("unavailable") };
-    app.state::<Shell>().ask(app, &id, "ccm:orrery", req, ASK_TIMEOUT).unwrap_or_else(|| fail("unavailable"))
+    let Some(req) = p.get("req").filter(|r| r.is_object()).and_then(|r| ask_payload(&id, r, now_ms())) else { return fail("unavailable") };
+    answer_value(&id, app.state::<Shell>().ask_page(app, &id, "ccm:orrery", req, ASK_FIRST, true))
+}
+
+fn ask_wait(app: &AppHandle, p: &Value) -> Value {
+    let id = text(p, "ask");
+    if id.is_empty() || id.len() > 64 {
+        return fail("noReply");
+    }
+    app.state::<Shell>().resume_page(app, id, "ccm:orrery", ASK_REST).unwrap_or_else(|m| fail(m.code()))
+}
+
+pub fn terminal_row(id: &str, t: Option<&Value>) -> Value {
+    let Some(t) = t else { return json!({ "id": id, "status": "unknown" }) };
+    let mut row = json!({ "id": id, "status": t["status"].as_str().unwrap_or("unknown") });
+    if let Some(ms) = t["statusSince"].as_str().and_then(core_transcript::time::parse_iso) {
+        row["since"] = json!(ms);
+    }
+    if let Some(w) = t.get("waitingFor").filter(|w| !w.is_null()) {
+        row["waitingFor"] = w.clone();
+    }
+    row
+}
+
+fn terminals(app: &AppHandle, p: &Value) -> Value {
+    let tap = lock(&app.state::<Shell>().serve).as_ref().and_then(crate::serve::Serve::tap);
+    let ids = p.get("ids").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).filter(|s| !s.is_empty() && s.len() <= 128).take(TERMINALS_MAX).collect::<Vec<_>>()).unwrap_or_default();
+    let Some(tap) = tap else { return json!([]) };
+    Value::Array(ids.into_iter().map(|id| terminal_row(id, tap.terminal(id).as_ref())).collect())
+}
+
+pub fn type_args(p: &Value) -> Option<(&str, &str, bool)> {
+    let pane = p.get("pane").and_then(Value::as_str).filter(|s| !s.is_empty() && s.len() <= 128)?;
+    let data = p.get("data").and_then(Value::as_str).filter(|d| !d.is_empty() && d.len() <= core_desk::telegram::fast::TYPE_MAX)?;
+    Some((pane, data, p.get("submit") == Some(&Value::Bool(true))))
+}
+
+pub fn pty_rows(census: Option<Vec<Value>>) -> Value {
+    let Some(rows) = census else { return Value::Null };
+    Value::Array(
+        rows.iter()
+            .filter(|r| r["alive"] == true)
+            .filter_map(|r| {
+                let id = r["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 128)?;
+                let cwd = r["liveCwd"].as_str().filter(|s| !s.is_empty()).or_else(|| r["cwd"].as_str())?;
+                Some(json!({ "id": id, "preset": r["preset"].as_str().unwrap_or(""), "cwd": cwd }))
+            })
+            .collect(),
+    )
+}
+
+fn ptys(app: &AppHandle) -> Value {
+    pty_rows(app.state::<Shell>().pty.census(PTYS_WAIT))
+}
+
+fn type_into(app: &AppHandle, p: &Value) -> Value {
+    let Some((pane, data, submit)) = type_args(p) else { return json!(false) };
+    let shell = app.state::<Shell>();
+    if !shell.pty.input(pane, data) {
+        return json!(false);
+    }
+    if submit {
+        std::thread::sleep(SUBMIT_DELAY);
+        return json!(shell.pty.input(pane, "\r"));
+    }
+    json!(true)
 }
 
 pub fn pick_device(snapshot: &Value, serial: Option<&str>) -> Option<(String, String)> {
@@ -235,6 +321,10 @@ pub fn call(app: &AppHandle, method: &str, p: &Value) -> Option<Result<Value, St
     let v = match method {
         "telegram.locale" => json!(if crate::hosts::locale(app) == "en" { "en" } else { "vi" }),
         "telegram.ask" => ask(app, p),
+        "telegram.askWait" => ask_wait(app, p),
+        "telegram.terminals" => terminals(app, p),
+        "telegram.type" => type_into(app, p),
+        "telegram.ptys" => ptys(app),
         "telegram.focus" => {
             crate::window::show_main(app);
             json!(true)

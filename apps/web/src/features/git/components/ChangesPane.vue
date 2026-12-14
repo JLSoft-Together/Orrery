@@ -43,6 +43,7 @@ import type { MenuEntry } from '../../../core/lib/menu'
 import DiffView from './DiffView.vue'
 import DiffCommentBar from '../../diffComments/DiffCommentBar.vue'
 import DiscardConfirm from './DiscardConfirm.vue'
+import GlossaryBar from './GlossaryBar.vue'
 import StashDialog from './StashDialog.vue'
 import { defaultStashName, stashErrorKey } from '../lib/stash'
 import PaneMore from '../../workspace/components/PaneMore.vue'
@@ -962,6 +963,8 @@ function pickHead(id: string): void {
         <CheckCheck :size="12" aria-hidden="true" />{{ t('linksV80.markSeen') }}
       </button>
     </div>
+
+    <GlossaryBar v-if="repoRoot && entries.length && !loading && !statusError" :root="repoRoot" :entries="entries" @select="select($event, false)" />
 
     <div v-if="!hasChanges || statusError" class="grid min-h-0 flex-1 place-items-center p-6">
       <div class="flex max-w-sm flex-col items-center gap-2 text-center">

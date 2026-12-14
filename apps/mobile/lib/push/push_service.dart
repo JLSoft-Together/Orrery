@@ -4,10 +4,12 @@ import 'dart:typed_data';
 
 import '../app/link_source.dart';
 import '../remote/secure_kv.dart';
+import '../sleep/sleep_digest.dart';
 import 'push_apk.dart';
 import 'push_config.dart';
 import 'push_gateway.dart';
 import 'push_host.dart';
+import 'push_menu.dart';
 import 'push_notice.dart';
 import 'push_present.dart';
 import 'push_pause.dart';
@@ -25,7 +27,10 @@ class PushService implements LinkSource {
     required this.localeCode,
     this.resumed = _alwaysResumed,
     this.machineKey = _noMachine,
+    this.machineLabel,
     this.waiting = const NoWaitingSink(),
+    this.reach,
+    this.digest,
   });
 
   static bool _alwaysResumed() => true;
@@ -39,13 +44,17 @@ class PushService implements LinkSource {
   final String Function() localeCode;
   final bool Function() resumed;
   final Future<Uint8List?> Function(String machineId) machineKey;
+  final Future<String?> Function(String machineId)? machineLabel;
   final WaitingSink waiting;
+  final Future<void> Function(String machineId, Future<void> Function() then)?
+  reach;
+  final DigestScheduler? digest;
   late final PushPause _pause = PushPause(
     kv: kv,
     sink: waiting,
     onChange: () {
       _notify();
-      unawaited(_syncAll());
+      unawaited(_syncAll(wake: true));
     },
   );
   late final PushPresenter _presenter = PushPresenter(
@@ -55,11 +64,17 @@ class PushService implements LinkSource {
     resumed: resumed,
     localeCode: localeCode,
     machineKey: machineKey,
+    machineLabel: machineLabel,
+    onRecorded: () {
+      if (!_waitingChanges.isClosed) _waitingChanges.add(null);
+    },
     waiting: waiting,
     paused: _pause.check,
+    digest: digest,
   );
 
   final StreamController<void> _changes = StreamController.broadcast();
+  final StreamController<void> _waitingChanges = StreamController.broadcast();
   final StreamController<Uri> _taps = StreamController.broadcast();
   final List<StreamSubscription<Object?>> _subs = [];
   final Map<String, PushConfig?> _configs = {};
@@ -86,7 +101,7 @@ class PushService implements LinkSource {
     _content = on;
     _notify();
     await kv.write(pushContentKey, on ? 'on' : 'off');
-    await _syncAll();
+    await _syncAll(wake: true);
   }
 
   bool wants(String group) => !_mute.contains(group);
@@ -97,10 +112,31 @@ class PushService implements LinkSource {
     if (!on) _mute.add(group);
     _notify();
     await kv.write(pushMuteKey, jsonEncode(_mute.toList()));
-    await _syncAll();
+    await _syncAll(wake: true);
+  }
+
+  Future<void> showStopped(String machine, String pane) async {
+    final strings = pushStrings(localeCode());
+    try {
+      await gateway.show(
+        PushNotice(
+          machine: machine,
+          kind: stoppedKind,
+          title: strings.pushStoppedTitle,
+          body: strings.pushStoppedBody,
+          sealed: false,
+          pane: pane,
+        ),
+        channelName: strings.pushRunningChannel,
+      );
+    } on Object {
+      return;
+    }
   }
 
   DateTime? get pausedUntil => _pause.until;
+
+  Stream<void> get waitingChanges => _waitingChanges.stream;
 
   Stream<void> get pauseRequests => waiting.pauseRequests;
 
@@ -188,6 +224,7 @@ class PushService implements LinkSource {
     await gateway.dispose();
     await host.dispose();
     await _changes.close();
+    await _waitingChanges.close();
     await _taps.close();
     await _apkTaps.close();
   }
@@ -387,9 +424,15 @@ class PushService implements LinkSource {
     }
   }
 
-  Future<void> _syncAll() async {
-    for (final machineId in _sessions.keys.toList()) {
-      await _register(machineId);
+  Future<void> _syncAll({bool wake = false}) async {
+    final open = {for (final s in host.readyNow) s.machineId};
+    final reach = this.reach;
+    for (final machineId in {..._sessions.keys, ..._configs.keys}) {
+      if (!wake || reach == null || open.contains(machineId)) {
+        await _register(machineId);
+      } else {
+        unawaited(reach(machineId, () => _register(machineId)));
+      }
     }
   }
 

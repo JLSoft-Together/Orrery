@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RotateCcw, SunMedium, Palette } from 'lucide-vue-next'
@@ -45,7 +46,7 @@ function seedFrom(id: string): void {
         <template #icon><SunMedium :size="12" aria-hidden="true" /></template>
       </NextChip>
     </div>
-    <p class="px-0.5 text-2xs text-ink-muted">{{ t('mist.custom.hint') }}</p>
+    <SettingHint class="px-0.5 text-2xs text-ink-muted" :text="t('stHint.customTheme')" :info="t('mist.custom.hint')" />
 
     <div class="mist-ctb-row" data-custom-row="accent">
       <div class="min-w-0 flex-1">

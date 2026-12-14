@@ -84,7 +84,7 @@ export interface SettingsEntry {
   needs?: keyof SettingsEnv
 }
 
-const PAGE_NEEDS: Partial<Record<SettingsPage, readonly (keyof SettingsEnv)[]>> = { remote: ['remote'], devices: ['devices', 'remote'] }
+const PAGE_NEEDS: Partial<Record<SettingsPage, readonly (keyof SettingsEnv)[]>> = { telegram: ['telegram'], remote: ['remote'], devices: ['devices', 'remote'] }
 
 export const pageVisible = (page: SettingsPage, env: SettingsEnv): boolean => {
   const need = PAGE_NEEDS[page]
@@ -160,6 +160,19 @@ const rawEntries = (mac: boolean): RawEntry[] => [
   { page: 'notify', id: 'idle', labelKey: 'resources.idleSetting', hintKey: 'resources.idleSettingHint', needs: 'notifyData' },
   { page: 'notify', id: 'phone', labelKey: 'phone.section', needs: 'phone' },
   { page: 'telegram', id: 'telegram', labelKey: 'telegram.section', hintKey: 'telegram.enable', needs: 'telegram' },
+  { page: 'telegram', id: 'tgToken', labelKey: 'tgSetup.search.token', hintKey: 'tgSetup.bot.hint', needs: 'telegram' },
+  { page: 'telegram', id: 'tgPair', labelKey: 'tgSetup.search.pair', hintKey: 'tgSetup.pair.hint', needs: 'telegram' },
+  { page: 'telegram', id: 'tgGroup', labelKey: 'tgSetup.search.group', hintKey: 'tgSetup.group.hint', needs: 'telegram' },
+  { page: 'telegram', id: 'tgTopicsAll', labelKey: 'tgSetup.search.topicsAll', hintKey: 'tgSetup.topics.all', needs: 'telegram' },
+  { page: 'telegram', id: 'tgReceive', labelKey: 'tgSetup.search.receive', hintKey: 'telegram.receive.switch', needs: 'telegram' },
+  { page: 'telegram', id: 'tgQuiet', labelKey: 'tgSetup.search.quiet', hintKey: 'tgSetup.quiet.title', needs: 'telegram' },
+  { page: 'telegram', id: 'tgDigest', labelKey: 'tgSetup.search.digest', hintKey: 'telegram.digest', needs: 'telegram' },
+  { page: 'telegram', id: 'tgSummary', labelKey: 'tgSetup.search.summary', hintKey: 'telegram.summary', needs: 'telegram' },
+  { page: 'telegram', id: 'tgBrief', labelKey: 'tgSetup.search.brief', hintKey: 'tgBrief.title', needs: 'telegram' },
+  { page: 'telegram', id: 'tgTemplates', labelKey: 'tgSetup.search.templates', hintKey: 'tgTemplates.title', needs: 'telegram' },
+  { page: 'telegram', id: 'tgBigFiles', labelKey: 'tgSetup.search.bigFiles', hintKey: 'telegram.big.title', needs: 'telegram' },
+  { page: 'telegram', id: 'tgMembers', labelKey: 'tgSetup.search.members', hintKey: 'telegram.members.title', needs: 'telegram' },
+  { page: 'telegram', id: 'tgStranger', labelKey: 'tgSetup.search.stranger', hintKey: 'telegram.stranger.title', needs: 'telegram' },
 
   { page: 'remote', id: 'remoteConnect', labelKey: 'v113Connect.hero.connect', hintKey: 'v113Connect.hero.none.hint', needs: 'remote' },
   { page: 'remote', id: 'remote', labelKey: 'remoteV97.enable', hintKey: 'remoteV97.enableHint', needs: 'remote' },
@@ -168,7 +181,7 @@ const rawEntries = (mac: boolean): RawEntry[] => [
   { page: 'remote', id: 'remoteDevices', labelKey: 'remoteV97.devices.title', needs: 'remote' },
   { page: 'remote', id: 'remoteRelay', labelKey: 'remoteV97.relaySetup.title', hintKey: 'remoteV97.relaySetup.intro', needs: 'remote' },
   { page: 'remote', id: 'remotePush', labelKey: 'remoteV97.pushSetup.title', hintKey: 'remoteV97.pushSetup.intro', needs: 'remote' },
-  { page: 'remote', id: 'remoteAwake', labelKey: 'remoteV97.awake', hintKey: 'remoteV97.awakeHint', needs: 'remote' },
+  { page: 'general', id: 'remoteAwake', labelKey: 'remoteV97.awake', hintKey: 'remoteV97.awakeHint', needs: 'remote' },
   { page: 'remote', id: 'remoteLog', labelKey: 'remoteV97.log.title', needs: 'remote' },
   { page: 'remote', id: 'remoteBlocked', labelKey: 'remoteV98.guard.blockedTitle', hintKey: 'remoteV98.guard.selfHint', needs: 'remote' },
   { page: 'remote', id: 'remoteTrusted', labelKey: 'remoteV98.guard.trustedTitle', hintKey: 'remoteV98.guard.trusted.hint', needs: 'remote' },

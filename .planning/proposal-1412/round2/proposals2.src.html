@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery: đề xuất đợt 2 (14/12/2026)</title>
+<script>try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')document.documentElement.setAttribute('data-theme',s)}catch(e){}</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ECEEF2;--surface:#FFFFFF;--raised:#F5F6F9;--ink:#0F1320;--ink-2:#454C5E;--ink-3:#596073;--line:#DCE0E7;--line-2:#C9CFD9;
+  --shadow:0 1px 2px rgba(15,19,32,.06),0 8px 24px -12px rgba(15,19,32,.12);
+  --focus:rgba(189,81,40,.55);--sel:rgba(189,81,40,.18);
+  --accent:#BD5128;--accent-t:#A63F1C;--on-accent:#FFFFFF;
+  --desk:#1864AB;--phone:#2F9E44;--relay:#7048E8;--ux:#C2255C;--tg:#0B7285;
+  --ok:#2F9E44;--warn:#B35C00;--bad:#C92A2A;
+  --font:"Google Sans","Google Sans Flex",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"Google Sans Code",ui-monospace,Consolas,monospace;
+  --gutter:16px;--r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0C0F16;--surface:#151A24;--raised:#1B2130;--ink:#EEF1F7;--ink-2:#B0B8C9;--ink-3:#959DB0;--line:#252C3B;--line-2:#323B4E;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.6);
+    --focus:rgba(232,131,93,.7);--sel:rgba(232,131,93,.3);
+    --accent:#E8835D;--accent-t:#E8835D;--on-accent:#1A0E08;
+    --desk:#339AF0;--phone:#37B24D;--relay:#845EF7;--ux:#F06595;--tg:#3BC9DB;
+    --ok:#40C057;--warn:#FFA94D;--bad:#FF6B6B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0C0F16;--surface:#151A24;--raised:#1B2130;--ink:#EEF1F7;--ink-2:#B0B8C9;--ink-3:#959DB0;--line:#252C3B;--line-2:#323B4E;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.6);
+  --focus:rgba(232,131,93,.7);--sel:rgba(232,131,93,.3);
+  --accent:#E8835D;--accent-t:#E8835D;--on-accent:#1A0E08;
+  --desk:#339AF0;--phone:#37B24D;--relay:#845EF7;--ux:#F06595;--tg:#3BC9DB;
+  --ok:#40C057;--warn:#FFA94D;--bad:#FF6B6B;
+}
+@media (min-width:900px){:root{--gutter:24px}}
+@media (min-width:1280px){:root{--gutter:32px}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+::selection{background:var(--sel)}
+code{font:500 .84em/1.4 var(--mono);background:var(--raised);border:1px solid var(--line);padding:.08em .4em;border-radius:6px;overflow-wrap:anywhere}
+.c-tg{--c:var(--tg)}.c-desk{--c:var(--desk)}.c-phone{--c:var(--phone)}.c-relay{--c:var(--relay)}.c-ux{--c:var(--ux)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.lab{font:500 12.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+
+.shell{width:min(1600px,100% - 2*var(--gutter));margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+.side{position:sticky;top:0;height:100vh;padding:32px 0 24px;display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .lg{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.brand .lg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:15px;line-height:1.25}
+.brand small{display:block;font:500 12px var(--mono);color:var(--ink-3)}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink-2);font-size:15px;font-weight:500;transition:background .15s,color .15s}
+.toc a:hover{background:var(--surface);color:var(--ink)}
+.toc a.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.toc a .sw{background:var(--c,var(--line-2))}
+.ib{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side .ib{margin-top:auto}
+.mbar,.mmenu{display:none}
+
+main{min-width:0;padding-bottom:40px}
+.hero{padding:48px 0 0;max-width:1500px}
+.hero-l{display:flex;flex-direction:column;gap:22px;min-width:0}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font:500 13px var(--mono);color:var(--ink-2);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:99px;align-self:flex-start}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(34px,4.4vw,56px);line-height:1.04;letter-spacing:-.035em;margin:0;font-weight:700}
+h1 em{font-style:normal;color:var(--ink-3)}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);margin:0;max-width:600px}
+.insp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.insp a{display:flex;flex-direction:column;gap:2px;padding:14px 18px;text-decoration:none}
+.insp a+a{border-left:1px solid var(--line)}
+@media (max-width:760px){.insp{grid-template-columns:repeat(2,minmax(0,1fr))}.insp a:nth-child(n+3){border-top:1px solid var(--line)}.insp a:nth-child(3){border-left:0}}
+.insp a:hover{background:var(--raised)}
+.insp b{font:600 30px/1.1 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
+.insp b .sw{width:8px;height:22px;border-radius:3px}
+.insp span{font-size:14px;color:var(--ink-2)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;min-width:0;box-shadow:var(--shadow)}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.ptitle b{font-size:16px;font-weight:600}
+
+.map{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:8px 10px;align-items:start}
+.map .mh{font:500 12px var(--mono);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
+.map .ln{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;padding-top:10px}
+.map .cell{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:48px;padding:6px;border:1px dashed var(--line-2);border-radius:10px;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 10px 4px 8px;border:1px solid var(--line-2);border-radius:8px;background:color-mix(in srgb,var(--c) 10%,var(--surface));text-decoration:none;font-size:14px;color:var(--ink);max-width:100%}
+.chip b{font:600 12px var(--mono);color:var(--ink-2)}
+.chip .sw{width:8px;height:8px}
+.chip.ux{border-style:dashed}
+.chip:hover{background:var(--surface);box-shadow:var(--shadow)}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2);margin-top:14px}
+.leg>span{display:inline-flex;gap:8px;align-items:center}
+
+section{padding:88px 0 0;max-width:1500px}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line-2)}
+.shead .lab{display:flex;gap:8px;align-items:center;grid-column:1/-1}
+h2{font-size:clamp(28px,3vw,36px);line-height:1.12;letter-spacing:-.03em;margin:0;font-weight:700}
+.shead p,.sub{margin:0;color:var(--ink-2);max-width:520px;font-size:16px;line-height:1.5}
+h3{margin:0 0 10px;font-size:20px;line-height:1.3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font:600 12px var(--mono);padding:4px 10px;border-radius:6px;white-space:nowrap;background:var(--raised);border:1px solid var(--line);color:var(--ink-2)}
+
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.item{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.item .dt-btn{margin:0 0 12px}
+.vh{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15.5px;line-height:1.5}
+.vh dt{font:500 12px/1.9 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.vh dd{margin:0;color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;gap:7px;align-items:center;font:600 12px var(--mono);padding:4px 10px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink);background:var(--raised)}
+.pill.c-desk,.pill.c-phone,.pill.c-relay,.pill.c-tg{border-color:color-mix(in srgb,var(--c) 55%,var(--surface));background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.pill.warn{border-color:color-mix(in srgb,var(--warn) 55%,var(--surface));background:color-mix(in srgb,var(--warn) 14%,var(--surface))}
+.nt{margin:12px 0 0;font-size:14.5px;color:var(--ink-2);background:color-mix(in srgb,var(--warn) 12%,var(--surface));border-radius:8px;padding:8px 12px}
+figure{margin:16px 0 0}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--raised)}
+figure.ph{display:flex;flex-direction:column;align-items:center}
+figure.ph img{width:auto;max-width:100%;max-height:560px}
+figcaption{font-size:13.5px;color:var(--ink-3);margin-top:8px}
+.wf{display:grid;gap:6px;padding:10px;border:1px dashed var(--line-2);border-radius:12px;background:var(--raised)}
+.wr{display:flex;gap:6px}
+.wf .b{border:1px solid var(--line-2);background:var(--surface);border-radius:6px;padding:7px 9px;font:500 12.5px/1.35 var(--mono);color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.wf .b.hi{border-color:var(--accent);color:var(--ink)}
+
+.todo{list-style:none;margin:0;padding:0;counter-reset:n}
+.todo li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:16px}
+.todo li:first-child{border-top:0;padding-top:0}
+.todo li::before{counter-increment:n;content:counter(n);width:30px;height:30px;border-radius:9px;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;font:600 13px var(--mono);color:var(--ink-2)}
+.note{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:15px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.note svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note b{color:var(--ink)}
+footer{margin-top:88px;padding:24px 0 48px;border-top:1px solid var(--line-2);color:var(--ink-3);font-size:14px}
+footer p{margin:4px 0}
+footer code{font-size:13px}
+
+@media (max-width:960px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{display:none}
+  .mbar{display:flex;position:sticky;top:0;z-index:20;height:44px;align-items:center;gap:8px;padding:0 var(--gutter);background:var(--bg);border-bottom:1px solid var(--line);transition:transform .25s}
+  .mbar.hide{transform:translateY(-100%)}
+  .mbar b{flex:1;font-size:15px}
+  .mbar .ib{width:40px;height:40px;border:0;background:transparent}
+  .mmenu{position:fixed;top:44px;left:0;right:0;z-index:19;background:var(--surface);border-bottom:1px solid var(--line);padding:8px var(--gutter) 12px;display:none}
+  .mmenu.open{display:block}
+  html{scroll-padding-top:56px}
+  section{padding-top:64px}
+  .shead{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .map{grid-template-columns:minmax(0,1fr)}
+  .map .mh{display:none}
+  .map .ln{padding-top:14px}
+  .map .cell::before{content:attr(data-s);flex:0 0 100%;font:500 12px var(--mono);color:var(--ink-3)}
+}
+@media (max-width:640px){
+  .hero{padding-top:20px}
+  .insp b{font-size:26px}
+  .panel{padding:18px}
+  .todo li{grid-template-columns:36px minmax(0,1fr)}
+  .todo .tag{grid-column:2;justify-self:start}
+  .vh{grid-template-columns:minmax(0,1fr)}
+  .vh dt{line-height:1.3}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="mbar" id="mbar">
+  <b>Orrery: đề xuất đợt 2</b>
+  <button type="button" class="ib" data-theme-btn aria-label="Chuyển sáng / tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button type="button" class="ib" id="menu" aria-label="Mở mục lục" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<nav class="mmenu" id="mmenu" aria-label="Mục lục"></nav>
+
+<div class="shell">
+<aside class="side">
+  <div class="brand"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4.5"/></svg></span><span><b>Orrery</b><small>đề xuất đợt 2</small></span></div>
+  <ul class="toc" id="toc"><li><a href="#tong-quan"><span class="sw"></span>Tổng quan</a></li><li><a href="#dem"><span class="sw"></span>Làm việc đêm và chờ duyệt</a></li><li><a href="#dieu-phoi"><span class="sw"></span>Điều phối nhiều agent</a></li><li><a href="#release"><span class="sw"></span>Release và QA</a></li><li><a href="#telegram"><span class="sw"></span>Telegram</a></li><li><a href="#tri-thuc"><span class="sw"></span>Tri thức và tra cứu</a></li><li><a href="#thu-tu"><span class="sw"></span>Thứ tự làm</a></li><li><a href="#chot"><span class="sw"></span>Chốt</a></li></ul>
+  <button type="button" class="ib" id="theme" data-theme-btn aria-label="Chuyển sáng / tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</aside>
+
+<main>
+<header class="hero" id="tong-quan">
+  <div class="hero-l">
+    <span class="eyebrow"><i></i>Đề xuất đợt 2, 14/12/2026</span>
+    <h1>Agent chờ bạn lâu hơn thời gian agent làm, <em>76% session bắt đầu từ 22h đến 1h</em></h1>
+    <p class="lede">29 mục mới, rút từ nhịp dùng thật. Số chờ chủ nhân chỉ có ở 9 session, nên coi là gợi ý. Bấm Chi tiết để xem flow.</p>
+    <div class="insp">
+      <a href="#dem"><b>76%</b><span>session bắt đầu 22h đến 1h</span></a>
+      <a href="#g1"><b>19 giờ</b><span>chờ bạn, so với 16,3 giờ agent làm</span></a>
+      <a href="#g6"><b>347 / 377</b><span>session dưới 2 phút (phần lớn là máy)</span></a>
+      <a href="#thu-tu"><b>5</b><span>mục cần ngoại lệ (G26 chỉ nếu chọn cách M)</span></a>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><b>Bản đồ 29 mục</b><span class="lab">mảng x công sức</span></div>
+      <div class="map" role="group" aria-label="Bản đồ 29 mục theo mảng và công sức"><span class="mh"></span><span class="mh">S nhỏ</span><span class="mh">M vừa</span><span class="mh">L lớn</span><span class="ln c-desk"><span class="sw"></span>Desktop</span><div class="cell" data-s="Desktop S"><a class="chip c-desk" href="#g1"><span class="sw"></span><b>G1</b><span>Hàng chờ</span></a><a class="chip c-desk" href="#g4"><span class="sw"></span><b>G4</b><span>Context và chi phí</span></a><a class="chip c-desk" href="#g5"><span class="sw"></span><b>G5</b><span>Nhịp dùng</span></a><a class="chip c-desk" href="#g6"><span class="sw"></span><b>G6</b><span>Session máy</span></a><a class="chip c-desk" href="#g7"><span class="sw"></span><b>G7</b><span>Tài nguyên, slot</span></a><a class="chip c-desk" href="#g23"><span class="sw"></span><b>G23</b><span>Review store</span></a></div><div class="cell" data-s="Desktop M"><a class="chip c-desk" href="#g3"><span class="sw"></span><b>G3</b><span>Handoff</span></a><a class="chip c-desk" href="#g8"><span class="sw"></span><b>G8</b><span>Pipeline</span></a><a class="chip c-desk" href="#g9"><span class="sw"></span><b>G9</b><span>Subagent Gantt</span></a><a class="chip c-desk" href="#g10"><span class="sw"></span><b>G10</b><span>Đụng file</span></a><a class="chip c-desk" href="#g11"><span class="sw"></span><b>G11</b><span>Bộ project</span></a><a class="chip c-desk ux" href="#g14"><span class="sw"></span><b>G14</b><span>Build release</span></a><a class="chip c-desk" href="#g15"><span class="sw"></span><b>G15</b><span>Kiểm file build</span></a><a class="chip c-desk" href="#g18"><span class="sw"></span><b>G18</b><span>Phiên QA</span></a><a class="chip c-desk" href="#g20"><span class="sw"></span><b>G20</b><span>So 2 build</span></a><a class="chip c-desk" href="#g27"><span class="sw"></span><b>G27</b><span>Lỗi đã gặp</span></a><a class="chip c-desk" href="#g28"><span class="sw"></span><b>G28</b><span>Thư viện, từ cấm</span></a></div><div class="cell" data-s="Desktop L"><a class="chip c-desk" href="#g13"><span class="sw"></span><b>G13</b><span>Bảng Release</span></a><a class="chip c-desk" href="#g17"><span class="sw"></span><b>G17</b><span>Kịch bản QA</span></a></div><span class="ln c-phone"><span class="sw"></span>Điện thoại</span><div class="cell" data-s="Điện thoại S"><a class="chip c-phone" href="#g22"><span class="sw"></span><b>G22</b><span>Checklist QA</span></a></div><div class="cell" data-s="Điện thoại M"><a class="chip c-phone" href="#g19"><span class="sw"></span><b>G19</b><span>Crash nền</span></a></div><div class="cell" data-s="Điện thoại L"><a class="chip c-phone" href="#g12"><span class="sw"></span><b>G12</b><span>Xem máy kia</span></a><a class="chip c-phone ux" href="#g21"><span class="sw"></span><b>G21</b><span>Máy test từ xa</span></a></div><span class="ln c-tg"><span class="sw"></span>Telegram</span><div class="cell" data-s="Telegram S"><a class="chip c-tg" href="#g2"><span class="sw"></span><b>G2</b><span>Bản tin đêm</span></a><a class="chip c-tg ux" href="#g25"><span class="sw"></span><b>G25</b><span>Mẫu trả lời</span></a><a class="chip c-tg ux" href="#g26"><span class="sw"></span><b>G26</b><span>Duyệt pipeline</span></a></div><div class="cell" data-s="Telegram M"><a class="chip c-tg ux" href="#g16"><span class="sw"></span><b>G16</b><span>Gửi file build</span></a><a class="chip c-tg" href="#g24"><span class="sw"></span><b>G24</b><span>Bảng Telegram</span></a></div><div class="cell" data-s="Telegram L"></div><span class="ln c-relay"><span class="sw"></span>Relay web</span><div class="cell" data-s="Relay web S"><a class="chip c-relay" href="#g29"><span class="sw"></span><b>G29</b><span>Lệnh hay chạy</span></a></div><div class="cell" data-s="Relay web M"></div><div class="cell" data-s="Relay web L"></div></div>
+      <div class="leg"><span>S nhỏ, M vừa, L lớn (theo research)</span><span>Viền nét đứt là mục cần ngoại lệ nguyên tắc</span><span>Bấm chip để nhảy tới mục</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="dem" aria-labelledby="h-dem"><div class="shead"><span class="lab"><span class="sw" style="--c:var(--accent)"></span>Làm việc đêm và chờ duyệt</span><h2 id="h-dem">Làm việc đêm và chờ duyệt</h2><p>Chủ nhân làm đêm, agent hay phải chờ bạn trả lời.</p></div><div class="items"><article class="item c-desk" id="g1"><h3><span class="tag">G1</span>Hàng chờ chủ nhân</h3><dl class="vh"><dt>Vì sao</dt><dd>Thời gian chờ chủ nhân khoảng 19 giờ (9 session có số), nhiều hơn thời gian agent làm (16,3 giờ); đỉnh 5 session chạy cùng lúc.</dd><dt>Hướng sửa</dt><dd>Một danh sách mọi pane đang chờ, xếp theo chờ lâu nhất, có phím nhảy tới pane kế tiếp.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div><figure class="ls"><img src="img/g1.webp" alt="Mockup G1: Hàng chờ chủ nhân" loading="lazy" width="1600" height="900"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-tg" id="g2"><h3><span class="tag">G2</span>Bản tin ca đêm và theo giờ</h3><dl class="vh"><dt>Vì sao</dt><dd>76% session bắt đầu từ 22h đến 1h sáng; sáng ra phải đọc lại mới biết đêm qua xong gì.</dd><dt>Hướng sửa</dt><dd>Lệnh /dem và bản tin theo giờ (1, 2 hoặc 4 giờ, mặc định tắt): chỉ gửi khi có đổi, im khi không đổi.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-tg"><span class="sw"></span>Telegram</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div></article><article class="item c-desk" id="g3"><h3><span class="tag">G3</span>Handoff một chạm</h3><dl class="vh"><dt>Vì sao</dt><dd>132 file HANDOFF trên 5 project; /clear 34 lần, /hand-off 11 lần, /compact 8 lần gõ tay; 1 transcript Orrery đã khoảng 50 MB.</dd><dt>Hướng sửa</dt><dd>Mục Làm tiếp liệt kê handoff mới nhất; bấm là mở pane mới đúng thư mục và điền sẵn câu đọc handoff (không tự gửi).</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div><figure class="ls"><img src="img/g3.webp" alt="Mockup G3: Handoff một chạm" loading="lazy" width="1600" height="900"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-desk" id="g4"><h3><span class="tag">G4</span>Cảnh báo context nặng và chi phí phiên</h3><dl class="vh"><dt>Vì sao</dt><dd>1 transcript khoảng 50 MB; chi phí tối thiểu $516 trên 66 session; Opus chiếm 62% message; hạn mức chưa từng quá 15%.</dd><dt>Hướng sửa</dt><dd>Chip trên pane hiện context và chi phí phiên (chỉ khi có số thật), vượt ngưỡng thì gợi ý Chuyển phiên (G3).</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-desk" id="g5"><h3><span class="tag">G5</span>Nhịp theo giờ và ngày</h3><dl class="vh"><dt>Vì sao</dt><dd>202 / 377 session bắt đầu lúc 23h; cuối tuần chiếm khoảng 78%; chưa có chỗ nhìn nhịp của chính mình.</dd><dt>Hướng sửa</dt><dd>Tab Nhịp trong Usage: bảng nhiệt giờ x thứ, working so với waiting, công tắc ẩn session dưới 2 phút.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-desk" id="g6"><h3><span class="tag">G6</span>Tách session thật khỏi session máy</h3><dl class="vh"><dt>Vì sao</dt><dd>347 / 377 session dưới 2 phút (median 0,1 phút), phần lớn là E2E, subagent và pane gói việc; jin-workflow có 273 session.</dd><dt>Hướng sửa</dt><dd>Gắn nhãn nguồn (của tôi, subagent, E2E, gói việc) và mặc định ẩn nhãn máy khỏi History và Usage.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-desk" id="g7"><h3><span class="tag">G7</span>Đồng hồ tài nguyên và slot agent</h3><dl class="vh"><dt>Vì sao</dt><dd>Máy giữ max 90% CPU / RAM và max số subagent chạy song song; Orrery chưa cho thấy còn mấy slot hay vì sao agent đứng im.</dd><dt>Hướng sửa</dt><dd>Dải 3 đồng hồ ở title bar: CPU, RAM, agent 7 / 10 slot; pane bị chặn vì tài nguyên ghi Chờ tài nguyên.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill c-tg"><span class="sw"></span>Telegram</span></div></article></div></section><section id="dieu-phoi" aria-labelledby="h-dieu-phoi"><div class="shead"><span class="lab"><span class="sw" style="--c:var(--accent)"></span>Điều phối nhiều agent</span><h2 id="h-dieu-phoi">Điều phối nhiều agent</h2><p>Nhiều project, nhiều pane, 2 máy cùng lúc.</p></div><div class="items"><article class="item c-desk" id="g8"><h3><span class="tag">G8</span>Bảng Pipeline và gói việc</h3><dl class="vh"><dt>Vì sao</dt><dd>Pipeline v120-de-xuat chạy nhiều giờ; chip trên pane chỉ có 1 dòng nên không thấy tổng: gói nào xong, gói nào chờ chủ nhân.</dd><dt>Hướng sửa</dt><dd>Tab Pipeline đọc pipeline.json và worktree wp/*: pha, gói, pane, kết quả; cổng chờ chủ nhân nổi lên đầu.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div><figure class="ls"><img src="img/g8.webp" alt="Mockup G8: Bảng Pipeline và gói việc" loading="lazy" width="1600" height="900"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-desk" id="g9"><h3><span class="tag">G9</span>Subagent theo thời gian</h3><dl class="vh"><dt>Vì sao</dt><dd>144 subagent nhưng chỉ 10 session dùng; Map chỉ là ảnh tức thời, không cho biết cái nào chạy lâu hay chạy chồng.</dd><dt>Hướng sửa</dt><dd>Dạng Gantt: mỗi subagent một thanh theo thời gian, thanh dài bất thường tô cảnh báo.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-desk" id="g10"><h3><span class="tag">G10</span>Cảnh báo đụng file xuyên project</h3><dl class="vh"><dt>Vì sao</dt><dd>who_is_editing chỉ so pane cùng repo; 2 agent ở 2 project cùng sửa 1 thư viện dùng chung vẫn đạp nhau mà không ai biết.</dd><dt>Hướng sửa</dt><dd>So theo đường dẫn thật (realpath): chip đỏ trên cả 2 pane và nút mở 2 diff cạnh nhau.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div><figure class="ls"><img src="img/g10.webp" alt="Mockup G10: Cảnh báo đụng file xuyên project" loading="lazy" width="1600" height="900"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-desk" id="g11"><h3><span class="tag">G11</span>Mở project theo bộ</h3><dl class="vh"><dt>Vì sao</dt><dd>4 project chiếm hầu hết việc (Orrery, jin-workflow, idol-clicker, poseme); đỉnh 5 pane cùng lúc; mỗi ngày mở lại cùng nhóm.</dd><dt>Hướng sửa</dt><dd>Lưu bộ project; 1 chạm mở đủ pane đúng thư mục và nhánh; git pull chỉ khi chủ nhân bật.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-phone" id="g12"><h3><span class="tag">G12</span>Chuyển máy Mac / Windows có trạng thái</h3><dl class="vh"><dt>Vì sao</dt><dd>Cùng project nằm ở /Users/jin/work (Mac) và F:\work (Windows); handoff ghi riêng MacBook và Windows.</dd><dt>Hướng sửa</dt><dd>Điện thoại xem từng máy: pane, commit chưa push, handoff mới nhất, pipeline dở; gửi câu đọc handoff điền sẵn vào máy chọn.</dd></dl><div class="pills"><span class="pill">Công sức L</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div><figure class="ph"><img src="img/g12.webp" alt="Mockup G12: Chuyển máy Mac / Windows có trạng thái" loading="lazy" width="900" height="1600"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article></div></section><section id="release" aria-labelledby="h-release"><div class="shead"><span class="lab"><span class="sw" style="--c:var(--accent)"></span>Release và QA</span><h2 id="h-release">Release và QA</h2><p>Từ check, build, gửi file đến test trên máy thật.</p></div><div class="items"><article class="item c-desk" id="g13"><h3><span class="tag">G13</span>Bảng Release</h3><dl class="vh"><dt>Vì sao</dt><dd>Chuỗi /jin-release (check, bump, ghi chú, build, gửi) nằm rải ngoài app; Orrery chỉ có hộp Release check cho bước 1.</dd><dt>Hướng sửa</dt><dd>Tab Release trong Run pane: version, tag gần nhất, commit từ tag, 5 bước ok / warn / fail; không tự commit hay tag.</dd></dl><div class="pills"><span class="pill">Công sức L</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div><figure class="ls"><img src="img/g13.webp" alt="Mockup G13: Bảng Release" loading="lazy" width="1600" height="900"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-desk" id="g14"><h3><span class="tag">G14</span>Build AAB / APK release</h3><dl class="vh"><dt>Vì sao</dt><dd>Run chỉ build debug; muốn build AAB phải mở Build.html ngoài app.</dd><dt>Hướng sửa</dt><dd>Nút Build release chạy bundleRelease / assembleRelease với giới hạn máy, ra build/out kèm SHA-256 và size; chỉ chạy khi chủ nhân bấm.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill warn">Cần ngoại lệ</span></div></article><article class="item c-desk" id="g15"><h3><span class="tag">G15</span>Kiểm file đã build</h3><dl class="vh"><dt>Vì sao</dt><dd>Release check hiện chỉ đọc nguồn; lỗi như test App ID AdMob, debuggable, ký debug key chỉ lộ ở file AAB / APK cuối.</dd><dt>Hướng sửa</dt><dd>Quét file .apk / .aab: manifest gộp, chuỗi test App ID, SHA-256 chứng chỉ, versionCode so với bản trước.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-tg" id="g16"><h3><span class="tag">G16</span>Gửi APK / AAB nhanh</h3><dl class="vh"><dt>Vì sao</dt><dd>Gửi file hiện nhờ agent gọi telegram_send; file trên 50 MB thì Telegram từ chối nên chỉ báo đường dẫn.</dd><dt>Hướng sửa</dt><dd>Nút Gửi cạnh file build: Telegram (tới 50 MB), điện thoại qua link LAN dùng một lần, hoặc cài thẳng lên máy đang cắm.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-tg"><span class="sw"></span>Telegram</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill warn">Cần ngoại lệ</span></div></article><article class="item c-desk" id="g17"><h3><span class="tag">G17</span>Chạy kịch bản QA trong Orrery</h3><dl class="vh"><dt>Vì sao</dt><dd>Kịch bản .jin/qa/*.yaml chạy bằng script ngoài; Orrery có uidump, ui_tester, recorder nhưng không có chỗ xem tiến độ và ảnh diff.</dd><dt>Hướng sửa</dt><dd>Panel QA: chọn máy, chạy từng bước, tick xanh / đỏ, log quanh [QA], ảnh baseline so ảnh hiện tại; xuất QA.md.</dd></dl><div class="pills"><span class="pill">Công sức L</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-desk" id="g18"><h3><span class="tag">G18</span>Phiên QA gói thành một case</h3><dl class="vh"><dt>Vì sao</dt><dd>Quay màn hình, logcat, perf là 3 công cụ rời; khi ra lỗi phải chụp và copy tay.</dd><dt>Hướng sửa</dt><dd>Nút Ghi QA: quay, logcat, perf cùng lúc, nút Mark đánh dấu lỗi; Stop gom thành thư mục case.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-phone" id="g19"><h3><span class="tag">G19</span>Theo dõi crash nền từ máy test</h3><dl class="vh"><dt>Vì sao</dt><dd>Crash chỉ được gom khi đang Run; máy test dùng thật cả ngày không ai nghe logcat.</dd><dt>Hướng sửa</dt><dd>Công tắc Theo dõi cho máy đã nhớ (mặc định tắt): gom crash / ANR theo chữ ký, push điện thoại khi có chữ ký mới.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div><figure class="ph"><img src="img/g19.webp" alt="Mockup G19: Theo dõi crash nền từ máy test" loading="lazy" width="900" height="1600"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-desk" id="g20"><h3><span class="tag">G20</span>So 2 build trong một màn</h3><dl class="vh"><dt>Vì sao</dt><dd>Size, log, perf mỗi thứ có lịch sử riêng, không trả lời được câu bản mới có nặng hơn, chậm hơn, nhiều crash hơn không.</dd><dt>Hướng sửa</dt><dd>Bảng bản A so bản B: size, quyền, cold start, jank, PSS, crash mới; thiếu số thì để trống.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-phone" id="g21"><h3><span class="tag">G21</span>Điều khiển máy test từ điện thoại</h3><dl class="vh"><dt>Vì sao</dt><dd>QA hay đi ra xa bàn cầm máy thật, nhưng điện thoại chưa thấy được thiết bị adb của máy tính.</dd><dt>Hướng sửa</dt><dd>Tab Máy: chụp màn, cài bản mới nhất, mở app, xoá dữ liệu, quay, xem 200 dòng logcat; thao tác phá huỷ xác nhận trên điện thoại.</dd></dl><div class="pills"><span class="pill">Công sức L</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span><span class="pill warn">Cần ngoại lệ</span></div><figure class="ph"><img src="img/g21.webp" alt="Mockup G21: Điều khiển máy test từ điện thoại" loading="lazy" width="900" height="1600"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-phone" id="g22"><h3><span class="tag">G22</span>Checklist QA theo màn</h3><dl class="vh"><dt>Vì sao</dt><dd>Đã có checklist chung nhưng chưa có checklist từng màn của app (ads, IAP, consent) gắn với version đang test.</dd><dt>Hướng sửa</dt><dd>Checklist theo màn, mỗi mục Pass / Fail / Skip gắn build và máy; Fail tạo todo và xuất QA.md.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span></div><figure class="ph"><img src="img/g22.webp" alt="Mockup G22: Checklist QA theo màn" loading="lazy" width="900" height="1600"><figcaption>Mockup Codex, chưa phải thiết kế cuối</figcaption></figure></article><article class="item c-desk" id="g23"><h3><span class="tag">G23</span>Trạng thái review store (nhập tay)</h3><dl class="vh"><dt>Vì sao</dt><dd>Chủ nhân hay quên bản nào đang In review; Orrery không đọc được store nếu không thêm khoá dịch vụ.</dd><dt>Hướng sửa</dt><dd>Ô trạng thái nhập tay mỗi bản (Đã upload, In review, Đã duyệt, Rollout), nhắc sau N ngày; chưa gọi API store.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article></div></section><section id="telegram" aria-labelledby="h-telegram"><div class="shead"><span class="lab"><span class="sw" style="--c:var(--accent)"></span>Telegram</span><h2 id="h-telegram">Telegram</h2><p>Điều khiển và duyệt việc khi rời bàn.</p></div><div class="items"><article class="item c-tg" id="g24"><h3><span class="tag">G24</span>Bảng nhiều project trên Telegram</h3><dl class="vh"><dt>Vì sao</dt><dd>Tin ghim mỗi topic chỉ là chữ; chưa có chỗ nhìn mọi project cùng lúc rồi bấm hành động.</dd><dt>Hướng sửa</dt><dd>Lệnh /board: 1 tin sống, mỗi project 1 hàng (trạng thái, số pane, phase) với nút Tail, Mở, Stop, Tắt tiếng 2 giờ.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-tg"><span class="sw"></span>Telegram</span></div></article><article class="item c-tg" id="g25"><h3><span class="tag">G25</span>Mẫu trả lời nhanh</h3><dl class="vh"><dt>Vì sao</dt><dd>Khi agent hỏi tự do, chủ nhân phải gõ lại ok tiếp, chạy test đi trên điện thoại cho từng project.</dd><dt>Hướng sửa</dt><dd>3 đến 6 mẫu ngắn tự soạn thành nút dưới tin waiting; bấm là gõ nội dung vào pane đó.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-tg"><span class="sw"></span>Telegram</span><span class="pill c-phone"><span class="sw"></span>Điện thoại</span><span class="pill warn">Cần ngoại lệ</span></div></article><article class="item c-tg" id="g26"><h3><span class="tag">G26</span>Duyệt pipeline qua bot Orrery</h3><dl class="vh"><dt>Vì sao</dt><dd>pipeline.mjs wait gửi nút OK / Sửa bằng bot riêng của jin; hai bot dùng chung token thì đụng nhau (lỗi 409).</dd><dt>Hướng sửa</dt><dd>Cách S (đề xuất): agent gọi telegram_send kèm nút OK / Sửa / Dừng qua bot Orrery. Cách M (Orrery tự gắn nút) cần ngoại lệ.</dd></dl><div class="pills"><span class="pill">Công sức S (cách S), M (cách M)</span><span class="pill c-tg"><span class="sw"></span>Telegram</span><span class="pill warn">Cách M cần ngoại lệ</span></div></article></div></section><section id="tri-thuc" aria-labelledby="h-tri-thuc"><div class="shead"><span class="lab"><span class="sw" style="--c:var(--accent)"></span>Tri thức và tra cứu</span><h2 id="h-tri-thuc">Tri thức và tra cứu</h2><p>Dùng lại bug đã gặp, thư viện và lệnh quen.</p></div><div class="items"><article class="item c-desk" id="g27"><h3><span class="tag">G27</span>Nhắc lỗi này đã gặp</h3><dl class="vh"><dt>Vì sao</dt><dd>bug_pool/signatures.tsv đã có chữ ký lỗi và cách sửa 1 dòng, nhưng chỉ hook của Claude tra; Orrery thấy lỗi lặp lại mà không nối được.</dd><dt>Hướng sửa</dt><dd>Khi lỗi khớp chữ ký thì hiện chip Đã gặp 3 lần kèm cách sửa 1 dòng; bấm mở file bug.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span><span class="pill c-tg"><span class="sw"></span>Telegram</span></div></article><article class="item c-desk" id="g28"><h3><span class="tag">G28</span>Tra thư viện và từ cấm của jin</h3><dl class="vh"><dt>Vì sao</dt><dd>lib.mjs find và glossary.mjs check chỉ chạy từ dòng lệnh, chưa nối với palette và ChangesPane.</dd><dt>Hướng sửa</dt><dd>Palette Tra thư viện jin điền sẵn lệnh show; ChangesPane có chip Từ cấm cho file .md và i18n vi đang đổi.</dd></dl><div class="pills"><span class="pill">Công sức M</span><span class="pill c-desk"><span class="sw"></span>Desktop</span></div></article><article class="item c-relay" id="g29"><h3><span class="tag">G29</span>Lệnh hay chạy cho pane shell</h3><dl class="vh"><dt>Vì sao</dt><dd>Chủ nhân gõ lại git pull, git checkout, claude mỗi ngày trên 2 máy (mẫu nhỏ: 14 lệnh trong 3 file).</dd><dt>Hướng sửa</dt><dd>Top 8 lệnh theo project, bấm để dán (không chạy), đồng bộ 2 máy qua relay, bỏ lệnh có secret.</dd></dl><div class="pills"><span class="pill">Công sức S</span><span class="pill c-relay"><span class="sw"></span>Relay web</span></div></article></div></section>
+
+<section id="thu-tu" aria-labelledby="h-tt">
+  <div class="shead"><span class="lab"><span class="sw" style="--c:var(--accent)"></span>Thứ tự làm</span><h2 id="h-tt">Làm theo thứ tự này</h2><p>Đề xuất của con, chủ nhân đổi được ở khối Chốt.</p></div>
+  <div class="panel"><ol class="todo"><li><span>Hàng chờ chủ nhân</span><span class="tag">G1</span></li><li><span>Handoff một chạm</span><span class="tag">G3</span></li><li><span>Bản tin ca đêm và theo giờ</span><span class="tag">G2</span></li><li><span>Duyệt pipeline qua bot Orrery (cách S)</span><span class="tag">G26</span></li><li><span>Đồng hồ tài nguyên và slot agent</span><span class="tag">G7</span></li><li><span>Cảnh báo context nặng và chi phí phiên</span><span class="tag">G4</span></li><li><span>Tách session thật khỏi session máy</span><span class="tag">G6</span></li><li><span>Nhịp theo giờ và ngày</span><span class="tag">G5</span></li><li><span>Kiểm file đã build</span><span class="tag">G15</span></li><li><span>Checklist QA theo màn</span><span class="tag">G22</span></li><li><span>Theo dõi crash nền từ máy test</span><span class="tag">G19</span></li><li><span>Bảng Pipeline và gói việc</span><span class="tag">G8</span></li><li><span>Bảng nhiều project trên Telegram</span><span class="tag">G24</span></li><li><span>Nhắc lỗi này đã gặp</span><span class="tag">G27</span></li><li><span>Còn lại sau: G9, G10, G11, G12, G13, G14, G16, G17, G18, G20, G21, G23, G25, G28, G29</span><span class="tag">sau</span></li></ol></div>
+  <div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Không mục nào gọi LLM</b>, không tốn token thêm. <b>Cần ngoại lệ:</b> G14, G16, G21, G25 (và G26 nếu chọn cách M). Ghi vào <code>docs/core-principle.md</code> trước khi làm. G26: con đề xuất cách S, không cần ngoại lệ.</span></div>
+</section>
+
+<section id="chot" aria-labelledby="h-ch">
+  <h2 id="h-ch">Chốt việc cần update</h2>
+  <p class="sub">Tick mục muốn làm, thêm ghi chú (sửa được cả trong popup Chi tiết), rồi xuất 1 file .md làm prompt giao việc. Đã chọn: <b id="chot-n">0</b> mục. Lựa chọn lưu trong trình duyệt này.</p>
+  <div id="chot-list"></div>
+  <h3>Ghi chú chung</h3>
+  <textarea id="chot-note" rows="4" placeholder="Ưu tiên, deadline, thứ tự làm..."></textarea>
+  <div class="chot-act"><button type="button" class="go" id="chot-export">Xuất file .md</button><button type="button" id="chot-copy">Copy nội dung</button><button type="button" id="chot-clear">Bỏ chọn hết</button><span id="chot-msg" aria-live="polite"></span></div>
+</section>
+
+<footer><p>Nguồn: <code>R2-usage.md</code> <code>R2-release-qa.md</code> <code>R2-power.md</code> trong <code>.planning/proposal-1412/research2</code> và code Orrery.</p><p>&copy; <span id="yr">2026</span> Jin Vũ. All rights reserved.</p></footer>
+</main>
+</div>
+
+<script>
+window.PROP={"key": "orrery-prop-1412b", "file": "orrery-de-xuat-dot2", "title": "Orrery: việc đã chốt từ đề xuất đợt 2", "context": ["Bối cảnh: đề xuất đợt 2 ngày 14/12/2026 cho Orrery gồm 29 chức năng mới (làm việc đêm, điều phối nhiều agent, release và QA, Telegram, tri thức). Chi tiết nguồn ở .planning/proposal-1412/research2 (mã U2-x, R-x, P-x).", "", "Yêu cầu khi làm:", "- Không viết comment trong code (mọi loại).", "- Không gọi LLM, không tốn token thêm (Observe, Normalize, Broadcast, Render).", "- Hiệu năng là ưu tiên số 1: frame đầu không chờ network, shimmer đúng chỗ.", "- i18n đủ en và vi; màu qua theme token, không branch theo theme id.", "- Mục cần ngoại lệ (G14, G16, G21, G25, và G26 nếu chọn cách M) phải ghi vào docs/core-principle.md trước khi làm.", "- Mockup Codex chỉ là minh hoạ, chưa phải thiết kế cuối."], "groups": [["Làm việc đêm và chờ duyệt", ["G1", "G2", "G3", "G4", "G5", "G6", "G7"]], ["Điều phối nhiều agent", ["G8", "G9", "G10", "G11", "G12"]], ["Release và QA", ["G13", "G14", "G15", "G16", "G17", "G18", "G19", "G20", "G21", "G22", "G23"]], ["Telegram", ["G24", "G25", "G26"]], ["Tri thức và tra cứu", ["G27", "G28", "G29"]]], "items": {"G1": {"t": "Hàng chờ chủ nhân", "d": "Panel bên phải liệt kê pane đang waiting kèm project, câu hỏi đã mask và số phút đã chờ. Phím Cmd/Ctrl+J nhảy tới pane chờ lâu nhất. Cuối ngày hiện tổng thời gian chờ theo project.", "f": ["Agent chuyển sang waiting", "Pane vào hàng chờ, đồng hồ chờ bắt đầu đếm", "Bấm Cmd/Ctrl+J nhảy tới pane chờ lâu nhất", "Trả lời xong thì pane rời hàng", "Cuối ngày hiện tổng thời gian chờ theo project"], "n": ["Công sức: S", "Nguồn: U2-2 (research2/R2-usage.md)", "Dữ liệu có sẵn: trạng thái waiting trong core-monitor, timeline.json, history.json (waitingMs), Inbox", "Rủi ro: chỉ quan sát; câu hỏi qua bộ mask secret hiện có", "Lưu ý số liệu: waitingMs chỉ có ở 9 session, nên coi là gợi ý"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G2": {"t": "Bản tin ca đêm và theo giờ", "d": "Một tin ngắn: số session, project, thời gian working và waiting, file đã sửa, pane còn dang dở, pane đang chờ. Bản theo giờ chỉ gửi khi số đếm đổi so với lần trước, cách nhau tối thiểu 1 giờ, theo giờ yên lặng của Telegram. Khác F12 (đã chốt, tắt push ban đêm trên điện thoại) ở chỗ chỉ tổng kết, không điều khiển.", "f": ["Mở app buổi sáng hoặc gõ /dem", "Orrery gom history.json và timeline.json từ mốc lần trước", "Gửi 1 tin ngắn, tối đa 8 dòng, gom theo project", "Tin có nút Mở pane đang dở và Việc chờ tôi", "Bản theo giờ: im lặng nếu số đếm không đổi"], "n": ["Công sức: S (U2-3 S, P-7 S)", "Nguồn: U2-3 (R2-usage.md), P-7 (R2-power.md); đã gộp vì cùng là bản tin", "Dữ liệu có sẵn: history.json, timeline.json, day-start.json, ticks.rs, report.rs, episodes.rs, quiet hours trong telegram.json", "Rủi ro: không đọc nội dung prompt, chỉ số đếm và tên session đã mask; không tốn token LLM; không cần ngoại lệ"], "a": [["Tin Telegram", "code", "dùng nút inline có sẵn"]], "ads": "Không liên quan"}, "G3": {"t": "Handoff một chạm", "d": "Pane có chip khi context nặng. Bấm Chuyển phiên (hoặc Làm tiếp ở rail project) thì Orrery tìm 5 handoff mới nhất theo giờ sửa, cho xem trước 15 dòng đầu đã mask, rồi mở pane Claude mới cùng thư mục và điền sẵn dòng đọc handoff. Chủ nhân tự bấm Enter. Pane cũ gắn nhãn Đã chuyển và giữ 1 giờ.", "f": ["Pane hiện chip Context nặng hoặc rail hiện Có handoff 2 giờ trước", "Bấm Chuyển phiên, xem danh sách 5 handoff với giờ sửa", "Chọn 1 handoff, xem trước 15 dòng đầu (đã mask)", "Mở pane mới cùng thư mục, điền sẵn câu đọc handoff", "Chủ nhân sửa câu nếu muốn rồi bấm Enter"], "n": ["Công sức: M (U2-1 M, P-4 S)", "Nguồn: U2-1 (R2-usage.md), P-4 (R2-power.md); đã gộp vì cùng là chuyển phiên bằng handoff", "Dữ liệu có sẵn: .planning/HANDOFF*.md, ~/.jin/handoff/<project>/, kích thước transcript, workspace.openSession (§11ao)", "Rủi ro: chỉ đọc; file ngoài thư mục handoff bị từ chối; chỉ điền sẵn, không submit, nên không cần ngoại lệ"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G4": {"t": "Cảnh báo context nặng và chi phí phiên", "d": "Thay cảnh báo hạn mức (ít giá trị vì chưa từng sát hạn) bằng cảnh báo context và chi phí. Chip xanh, vàng, đỏ theo ngưỡng chủ nhân đặt. Số suy từ kích thước file ghi rõ là ước lượng.", "f": ["Core đọc costUsd và kích thước transcript", "Chip đổi màu theo ngưỡng", "Bấm chip mở chi tiết 3 dòng", "Gợi ý nút Chuyển phiên (G3)", "Tổng chi phí ngày hiện ở Usage"], "n": ["Công sức: S", "Nguồn: U2-8 (R2-usage.md)", "Dữ liệu có sẵn: history.json (costUsd, compactions), usage-index.json, limit-history.json", "Rủi ro: tuyệt đối không hiện số khi thiếu dữ liệu tin cậy (Hard rule); ghi Ước lượng khi suy từ kích thước file"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G5": {"t": "Nhịp theo giờ và ngày", "d": "Lưới 7 hàng (thứ) x 24 cột (giờ), màu theo cường độ. Chọn 1 ô thì liệt kê session. Công tắc ẩn session dưới 2 phút để bỏ nhiễu E2E và subagent.", "f": ["Mở Usage, chọn tab Nhịp", "Thấy bảng nhiệt 7 x 24", "Chọn 1 ô để xem danh sách session", "Bật Ẩn dưới 2 phút để bỏ nhiễu", "Gợi ý: đỉnh của bạn là 23h"], "n": ["Công sức: S", "Nguồn: U2-4 (R2-usage.md)", "Dữ liệu có sẵn: history.json (startedAt, endedAt, workingMs, waitingMs), usage-index.json", "Rủi ro: chỉ số có thật; thiếu costUsd thì ghi Không có số; múi giờ UTC+7 là ước lượng"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G6": {"t": "Tách session thật khỏi session máy", "d": "History và Usage lẫn rác nên số liệu khó dùng. Core đánh nhãn theo thư mục tạm, tên session và nhánh wp/*. Chip lọc Tất cả, Của tôi, Máy. Không xoá gì, chỉ phân loại.", "f": ["Core đánh nhãn theo cwd tạm, tên, nhánh wp/*", "History mặc định ẩn nhãn Máy", "Chip lọc Tất cả / Của tôi / Máy", "Tuỳ chọn dọn nhãn Máy cũ hơn 7 ngày"], "n": ["Công sức: S", "Nguồn: U2-5 (R2-usage.md)", "Dữ liệu có sẵn: history.json (cwd, title, gitBranch, subagents)", "Rủi ro: nhận diện theo cwd và tên, cần test để không ẩn nhầm session thật"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G7": {"t": "Đồng hồ tài nguyên và slot agent", "d": "Chỉ hiển thị và giải thích, không hành động (khác F4 là ngủ pane khi nặng). Đổi màu ở 70% (vàng) và 90% (đỏ). Telegram có lệnh /load trả 1 dòng CPU, RAM, slot.", "f": ["Đọc cap từ limits.mjs --json một lần khi mở app", "Lấy CPU / RAM từ Resources store có sẵn", "Đếm pane agent đang working", "Thanh đổi màu ở 70% và 90%, tooltip chia theo project", "Tuỳ chọn /load trên Telegram"], "n": ["Công sức: S", "Nguồn: P-5 (R2-power.md)", "Dữ liệu có sẵn: features/resources/stores/resources.ts, ~/.claude/jin/scripts/limits.mjs, ~/.jin/machine.json", "Rủi ro: dùng chung 1 timer UI, không thêm polling; cần xác minh hook resource-guard có để lại log đọc được, nếu không thì chỉ suy Chờ tài nguyên từ ngưỡng"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G8": {"t": "Bảng Pipeline và gói việc", "d": "Bảng kiểu Kanban: cột là pha (todo, running, waiting, done), thẻ là gói việc có pane và vạch tiến độ. Hàng waiting nổi lên đầu kèm lý do. Nút Merge gói n chỉ điền sẵn lệnh vào shell pane, chủ nhân tự Enter. Điện thoại chỉ xem.", "f": ["Collector đọc .planning/pipeline.json khi file đổi (watch, không polling)", "Nối mỗi wp/<n> với pane có cwd là worktree đó", "Bảng hiện Pha, Đợt, Pane, Trạng thái, Diff stat, Kết quả", "Cổng wait chuyển sang hàng chờ (G1) và báo", "Bấm hàng thì focus pane; Merge gói n điền sẵn lệnh"], "n": ["Công sức: M (U2-7 M, P-1 M)", "Nguồn: U2-7 (R2-usage.md), P-1 (R2-power.md); đã gộp vì cùng là bảng pipeline", "Dữ liệu có sẵn: .planning/pipeline.json, ~/.jin/state/pipelines.json, agentStatus.ts, worktree store", "Rủi ro: chỉ đọc; args có thể chứa đường dẫn riêng nên qua maskSecrets, cắt 200 ký tự, file lớn hơn 64 KB bỏ qua; field lạ bỏ qua; không tự chạy merge"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G9": {"t": "Subagent theo thời gian", "d": "Trục thời gian ngang, mỗi main agent một làn, subagent là thanh con màu theo trạng thái. Hover hiện thời lượng, số tool call, file đã chạm. Bấm thanh nhảy tới lượt đó trong transcript.", "f": ["Chọn session trong Map, đổi sang Thời gian", "Thanh chạy realtime theo tool.span của Task / Agent", "Hover xem tóm tắt thời lượng, tool, file", "Bấm thanh nhảy tới lượt trong transcript viewer"], "n": ["Công sức: M", "Nguồn: P-2 (R2-power.md)", "Dữ liệu có sẵn: core-transcript tracker/view.rs, tool.span (§11ar), AgentMap.vue", "Rủi ro: không hiện token nếu thiếu số tin cậy; ảo hoá khi hơn 200 thanh để giữ hiệu năng"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G10": {"t": "Cảnh báo đụng file xuyên project", "d": "Mở rộng agentTouches theo realpath: cùng file vật lý, cùng module dùng chung hoặc cùng thư mục symlink. Pane B chạm file mà pane A vừa sửa trong 10 phút thì bật cảnh báo. Chỉ cảnh báo, không khoá file. Điện thoại nhận push.", "f": ["tool.span Edit / Write của pane A ghi vào agentTouches theo realpath", "Pane B chạm cùng realpath trong 10 phút thì bật cảnh báo", "Toast và chip đỏ hiện trên cả 2 pane", "Nút Diff cạnh nhau, nút Nhắn pane B điền sẵn (không gửi)", "MCP who_is_editing có thêm trường crossProject"], "n": ["Công sức: M", "Nguồn: P-3 (R2-power.md)", "Dữ liệu có sẵn: agentTouches.ts, whoIsEditing.ts, core-desk mcp/t_files.rs, tool.span", "Rủi ro: đường dẫn tuyệt đối đã là ngoại lệ có sẵn (§11ar); không lộ nội dung file"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G11": {"t": "Mở project theo bộ", "d": "Orrery thấy 2 project hay mở cùng ngày thì gợi ý Lưu thành bộ. Lần sau chọn bộ trên Home, mở pane theo layout đã lưu, hiện nhánh và trạng thái git từng pane.", "f": ["Orrery thấy 2 project mở cùng nhau từ 3 ngày", "Gợi ý Lưu thành bộ", "Lần sau chọn bộ trên Home", "Mở pane theo layout đã lưu", "Hiện nhánh và trạng thái git của từng pane"], "n": ["Công sức: M", "Nguồn: U2-6 (R2-usage.md)", "Dữ liệu có sẵn: history.json (cwd, startedAt), layout Workspace, cmdhist", "Rủi ro: không tự submit prompt; git pull chỉ khi chủ nhân bật tuỳ chọn"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G12": {"t": "Chuyển máy Mac / Windows có trạng thái", "d": "Khác U3 (chuyển máy nhanh, đã chốt) ở chỗ cho xem trạng thái máy kia. Mỗi máy một thẻ với số pane, git ahead / behind, handoff mới nhất, pipeline dở. Nút Mở handoff trên máy này điền sẵn vào pane, chủ nhân bấm Enter trên máy.", "f": ["Điện thoại liệt kê 2 máy đã ghép", "Mỗi máy hiện project và git ahead / behind", "Chọn handoff mới nhất", "Gửi câu điền sẵn tới pane máy đó qua kênh Remote có sẵn", "Chủ nhân bấm Enter trên máy"], "n": ["Công sức: L", "Nguồn: U2-9 (R2-usage.md)", "Dữ liệu có sẵn: Orrery Remote (§11au), list_sessions, git state trong ChangesPane, HANDOFF*.md", "Rủi ro: remote control mặc định tắt; chỉ điền sẵn, không submit; không gửi nội dung handoff, chỉ tên file và giờ"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G13": {"t": "Bảng Release", "d": "Một màn cho cả chuỗi: thấy 1.4.2+37 và 12 commit từ tag (gom feat / fix), bấm Check, Bump, Build, Gửi lần lượt. Bump ghi đè file version nên có xác nhận native và không commit. Gói lại G14, G15, G16, nên làm sau cùng.", "f": ["Chọn project, thấy version hiện tại và commit từ tag", "Bấm Check (rule v75 có sẵn)", "Bấm Bump patch, xem diff pubspec / gradle", "Bấm Build (G14)", "Bấm Gửi (G16)"], "n": ["Công sức: L", "Nguồn: R-1 (R2-release-qa.md)", "Dữ liệu có sẵn: release_check/mod.rs, rules.rs (parse_pubspec_version, parse_gradle_app), core-desk git.rs, ReleaseCheckDialog.vue", "Rủi ro: ghi đè file version, cần confirm native; trùng skill release.mjs nên dùng chung quy ước store/release-notes/<version>.md"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G14": {"t": "Build AAB / APK release", "d": "Chọn variant (release, NO ADS), preflight xanh mới cho bấm, log realtime, kết quả có file, size, SHA-256 và so size với bản trước. Đúng rule không tự build vì chỉ chạy khi chủ nhân bấm, nhưng đây là việc Orrery tự khởi chạy build nên phải ghi ngoại lệ.", "f": ["Chọn variant (release, NO ADS)", "Preflight G15 xanh mới cho bấm", "Build chạy, log realtime", "Hiện file, size, SHA-256, so size với bản trước", "Mở thư mục hoặc chuyển sang Gửi (G16)"], "n": ["Công sức: M", "Nguồn: R-2 (R2-release-qa.md)", "Cần ngoại lệ nguyên tắc: Orrery chạy build release do chủ nhân bấm. Ghi vào docs/core-principle.md trước khi làm", "Dữ liệu có sẵn: run/android/runner.rs, run/flutter/mod.rs, apk/analyze.rs, apk/history.rs", "Rủi ro: tốn RAM (cần cờ JIN_MAX_MEM_MB); mật khẩu keystore không được vào log"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G15": {"t": "Kiểm file đã build", "d": "Kéo file vào hoặc chạy sau build. Orrery đọc manifest, tìm ca-app-pub-3940256099942544, so SHA-256 chứng chỉ với lần trước. Kết quả ok / warn / fail có đường dẫn. Fail chặn nút Gửi, có thể bỏ qua kèm ghi nhớ. Thiếu bundletool hoặc apksigner thì báo unknown, không đoán.", "f": ["Build xong hoặc kéo file vào", "Orrery giải nén, đọc manifest và chuỗi", "Bảng ok / warn / fail, có cột Nguồn và File build", "Fail chặn nút Gửi, cho bỏ qua kèm ghi nhớ"], "n": ["Công sức: M", "Nguồn: R-3 (R2-release-qa.md)", "Dữ liệu có sẵn: apk/{analyze,axml,zip}.rs, release_check/sign.rs, rules.rs", "Rủi ro: AAB không phải zip APK thuần; chỉ quét chuỗi và dùng tool có sẵn, thiếu thì báo unknown"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G16": {"t": "Gửi APK / AAB nhanh", "d": "Chọn file ở bảng Release rồi chọn đích. Kèm SHA-256, version và changelog. Điện thoại nhận push APK mới, bấm là cài. File lớn dùng link LAN hoặc relay có token một lần và hết hạn.", "f": ["Chọn file ở bảng Release", "Chọn đích: Telegram, điện thoại, máy cắm USB", "Hiện tiến độ, caption có SHA-256 và changelog", "Điện thoại nhận push APK mới, bấm để cài"], "n": ["Công sức: M", "Nguồn: R-4 (R2-release-qa.md)", "Cần ngoại lệ nguyên tắc: chia sẻ APK trên LAN cho điện thoại. Ghi vào docs/core-principle.md trước khi làm", "Dữ liệu có sẵn: telegram/doc.rs, remote/install_release.rs, devices/install.rs, apk/history.rs", "Rủi ro: link LAN phải có token một lần và hết hạn; không bao giờ gửi keystore"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G17": {"t": "Chạy kịch bản QA trong Orrery", "d": "Danh sách kịch bản của project bên trái, timeline bước và ảnh nhỏ bên phải. Chỉ xem diff ảnh cho mục fail (không dùng LLM đọc ảnh). Fail thì có nút Gửi cho agent (đường sẵn có từ crash_send.dart).", "f": ["Mở panel QA, thấy các kịch bản", "Chọn máy, bấm Chạy", "Từng bước tick xanh hoặc đỏ, log đánh dấu bên cạnh", "Fail thì xem diff, bấm Gửi cho agent", "Xuất QA.md vào .planning/qa/<ngày>/"], "n": ["Công sức: L", "Nguồn: R-5 (R2-release-qa.md)", "Dữ liệu có sẵn: devices/{uidump,ui_tester}.rs, capture/, run/sessions.rs, .jin/qa/*.yaml", "Rủi ro: phải chốt schema yaml cùng skill jin-qa; chạy script có sẵn qua process thay vì viết lại engine; ảnh tạm xoá sau khi chạy"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G18": {"t": "Phiên QA gói thành một case", "d": "Case gồm video, log đã che secret, crash gom nhóm, jank, ghi chú, build và máy. Timeline có vạch đỏ cho crash và mốc bug. Gửi case bằng G16 hoặc đưa cho agent.", "f": ["Chọn máy và app, bấm Ghi", "Dùng máy bình thường, bấm Mark khi thấy lỗi", "Stop thì gom thành thư mục case", "Case hiện timeline với mốc và crash cùng giờ", "Gửi case hoặc đưa cho agent"], "n": ["Công sức: M", "Nguồn: R-6 (R2-release-qa.md)", "Dữ liệu có sẵn: devices/recorder.rs, run/history.rs, devices/perf.rs, runCrash.ts, capture/", "Rủi ro: screenrecord max 3 phút mỗi đoạn nên phải nối đoạn; video nằm trong ngân sách thư mục capture"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G19": {"t": "Theo dõi crash nền từ máy test", "d": "Chạy 1 process logcat nền nhẹ, chữ ký = loại + exception + 3 frame đầu (keyOf có sẵn), đếm lần và máy. Push 3 dòng đã mask. Bấm mở Run log rồi gửi cho agent.", "f": ["Bật Theo dõi ở thẻ máy", "App crash trên máy", "Orrery gom theo chữ ký, tăng đếm", "Push điện thoại kèm 3 dòng đã mask", "Bấm mở Run log, gửi cho agent"], "n": ["Công sức: M", "Nguồn: R-7 (R2-release-qa.md)", "Dữ liệu có sẵn: runCrash.ts (keyOf), run/parse.rs, remote/run_log.rs, phone/send.rs, host_devices.rs", "Rủi ro: tránh polling cao tần (1 process stream); mặc định tắt; pin máy test tăng nhẹ"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G20": {"t": "So 2 build trong một màn", "d": "Chọn 2 bản trong lịch sử, bảng delta tô đậm mục xấu đi, bấm dòng xem chi tiết (diff manifest, file mới). Chỉ so cùng máy vì số perf phụ thuộc máy.", "f": ["Chọn hai bản trong lịch sử", "Bảng delta, mục xấu đi tô đậm", "Bấm dòng xem chi tiết", "Đưa vào ghi chú release"], "n": ["Công sức: M", "Nguồn: R-8 (R2-release-qa.md)", "Dữ liệu có sẵn: apk/history.rs, devices/perf.rs, run/history.rs, apk.ts, devPerf.ts", "Rủi ro: không bịa số, thiếu thì để trống; gắn nhãn máy"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G21": {"t": "Điều khiển máy test từ điện thoại", "d": "Danh sách thiết bị adb của máy tính, mỗi thiết bị có 5 nút hành động và ảnh chụp gần nhất. Xoá dữ liệu và cài lại dùng đường xác nhận sẵn có (devices.confirm). Không stream video liên tục.", "f": ["Mở tab Máy, thấy Pixel 7 online", "Bấm Cài bản mới nhất, xác nhận trên điện thoại", "Bấm Mở app, log đổ về", "Bấm Chụp, ảnh về điện thoại", "Có crash thì sang Run log, gửi agent"], "n": ["Công sức: L", "Nguồn: R-9 (R2-release-qa.md)", "Cần ngoại lệ nguyên tắc: điều khiển máy test từ xa qua điện thoại (mở rộng §11au). Ghi vào docs/core-principle.md trước khi làm", "Dữ liệu có sẵn: remote/run_log.rs, devices/ipc.rs, host_devices.rs, run_log_page.dart", "Rủi ro: remote control mặc định tắt; ảnh chụp đi qua kênh mã hoá"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G22": {"t": "Checklist QA theo màn", "d": "File .jin/qa/checklist.md hoặc json (màn, bước, kỳ vọng). Mục ads / IAP lấy mẫu từ android-ads-hardening (no-fill, offline, đang premium không thấy ads). Fail thì chụp, ghi 1 dòng và tạo todo qua todo_add.", "f": ["Mở checklist của build 1.4.3", "Đi từng màn trên máy thật, tick", "Fail thì chụp và ghi 1 dòng", "Cuối phiên xuất QA.md, báo số fail"], "n": ["Công sức: S", "Nguồn: R-10 (R2-release-qa.md)", "Dữ liệu có sẵn: apps/mobile/lib/ui/checklist/*, MCP todo_*, capture/, run/history.rs", "Rủi ro: định dạng file cần chốt cùng skill jin-qa; i18n đủ en và vi"], "a": [["Ảnh mockup Codex", "có sẵn", "chưa phải thiết kế cuối"], ["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G23": {"t": "Trạng thái review store (nhập tay)", "d": "Chip trạng thái cạnh mỗi version trong bảng Release, ví dụ Bản 1.4.2 In review 3 ngày. Ghi rõ nguồn là Nhập tay. Khi Approved thì đánh dấu tag.", "f": ["Upload xong, bấm Đã upload", "Chọn trạng thái", "Nhắc sau N ngày nếu chưa đổi", "Khi Approved, đánh dấu tag"], "n": ["Công sức: S", "Nguồn: R-11 (R2-release-qa.md)", "Dữ liệu có sẵn: core-desk git.rs (tag), lưu cùng file cài đặt project", "Rủi ro: dữ liệu nhập tay có thể lệch, nên ghi rõ nguồn"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G24": {"t": "Bảng nhiều project trên Telegram", "d": "Tin được sửa tại chỗ theo nhịp 60 giây. Tail trả 30 dòng cuối đã mask, Stop dùng nút xác nhận có sẵn, Tắt tiếng 2 giờ chặn thông báo done / waiting của project nhưng vẫn báo lỗi. Max 8 hàng mỗi tin, vượt thì chia trang.", "f": ["Gõ /board ở General (hoặc bật ghim)", "Bot gửi 1 tin, sửa tại chỗ mỗi 60 giây", "Bấm Tail nhận 30 dòng cuối đã mask", "Bấm Stop thì hiện xác nhận", "Bấm Tắt tiếng 2 giờ"], "n": ["Công sức: M", "Nguồn: P-6 (R2-power.md)", "Dữ liệu có sẵn: telegram/buttons.rs, ticks.rs, commands.rs, callback.rs", "Rủi ro: không ngoại lệ mới, nút dùng lại hành động đã cho phép; chỉ owner; callback_data tối đa 64 byte"], "a": [["Tin Telegram", "code", "dùng nút inline có sẵn"]], "ads": "Không liên quan"}, "G25": {"t": "Mẫu trả lời nhanh", "d": "Settings, Telegram, Mẫu trả lời: thêm nhãn và nội dung (max 200 ký tự). Bấm nút thì kiểm pane còn đúng lượt chờ rồi gõ nội dung, báo Đã gửi. Hết hạn thì báo Không còn hợp lệ. Không gửi khi pane đang chờ permission.", "f": ["Thêm mẫu: nhãn OK tiếp, nội dung ok, tiếp tục", "Session waiting kiểu hỏi tự do, tin có hàng nút mẫu", "Bấm nút, kiểm pane còn đúng lượt chờ", "Gõ nội dung vào pane, báo Đã gửi", "Hết hạn thì trả Không còn hợp lệ"], "n": ["Công sức: S", "Nguồn: P-8 (R2-power.md)", "Cần ngoại lệ nguyên tắc mới: chạm nút mẫu do chủ nhân tự soạn thì gõ nội dung vào pane (mở rộng ngoại lệ 4, vốn chỉ phủ nút do agent đính kèm). Ghi vào docs/core-principle.md trước khi làm", "Dữ liệu có sẵn: telegram/buttons.rs, callback.rs, text_act.rs, session.answer (§11an-k)", "Rủi ro: chỉ owner; không tự gửi khi chờ permission"], "a": [["Tin Telegram", "code", "dùng nút inline có sẵn"]], "ads": "Không liên quan"}, "G26": {"t": "Duyệt pipeline qua bot Orrery", "d": "Khuyến nghị cách S: không cần ngoại lệ, vì nút do agent đính kèm đã nằm trong ngoại lệ 5. Cách M: Orrery tự gắn nút khi pipeline.json chuyển waiting, tiện hơn nhưng phải ghi ngoại lệ trước. Chủ nhân cần chốt: bỏ bot riêng của jin, hay chỉ dùng bot Orrery khi app đang chạy.", "f": ["Agent chạy pipeline.mjs wait gate, rồi gọi telegram_send với nút OK / Sửa / Dừng", "Chủ nhân bấm OK trên điện thoại", "Orrery gõ giá trị nút vào pane như hôm nay", "Agent chạy pipeline.mjs answer", "Chip trên pane đổi từ chờ chủ nhân sang phase kế"], "n": ["Công sức: S (cách S) hoặc M (cách M)", "Nguồn: P-9 (R2-power.md); đề xuất cách S", "Cách S không cần ngoại lệ; cách M cần ghi ngoại lệ trước khi làm", "Lưu ý bot (lỗi 409): tele-bot.mjs của jin và bot Orrery cùng token sẽ cùng gọi getUpdates và đụng nhau; Orrery đã có banner pollConflict (§11an-g). Dùng 2 bot khác nhau thì chủ nhân có 2 chỗ nhận tin. Cách S dùng thẳng bot Orrery nên tránh được", "Dữ liệu có sẵn: ~/.claude/jin/scripts/pipeline.mjs, tele-bot.mjs, telegram/callback.rs, .orrery/status.json"], "a": [["Tin Telegram", "code", "dùng nút inline có sẵn"]], "ads": "Không liên quan"}, "G27": {"t": "Nhắc lỗi này đã gặp", "d": "Quét chỉ khi có sự kiện lỗi (run failed, tool error, 20 dòng cuối pane), không quét liên tục. Đếm số lần theo project, chữ ký, ngày. Telegram: tin run failure thêm 1 dòng đã gặp. Chỉ gợi ý, không tự sửa.", "f": ["Nạp signatures.tsv của project và bug-sig-index.json", "Quét khi có sự kiện lỗi", "Khớp thì tăng bộ đếm và hiện chip", "Bấm chip mở bug_pool/<file>.md trong Workspace"], "n": ["Công sức: M", "Nguồn: P-10 (R2-power.md)", "Dữ liệu có sẵn: bug_pool/signatures.tsv, ~/.jin/state/bug-sig-index.json, telegram/runs.rs, ci.rs, paneSnapshots.ts", "Rủi ro: dữ liệu qua maskSecrets; regex cần timeout và giới hạn độ dài (chống ReDoS)"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G28": {"t": "Tra thư viện và từ cấm của jin", "d": "(a) Gõ từ khoá trong palette, hiện module khớp (id, nền tảng, mô tả), chọn thì điền sẵn lệnh lib.mjs show <id> vào shell pane. (b) ChangesPane quét file đổi với bảng glossary, hiện từng chỗ kèm từ thay thế.", "f": ["Mở palette, gõ lib và từ khoá", "Kết quả đọc từ chỉ mục local của lib-search.mjs", "Chọn module, điền sẵn lệnh lib.mjs show <id>", "ChangesPane quét file đổi với glossary/*.tsv, hiện danh sách"], "n": ["Công sức: M", "Nguồn: P-11 (R2-power.md)", "Dữ liệu có sẵn: lib-search.mjs, lib-synonyms.json, glossary/*.tsv, ChangesPane", "Rủi ro: chỉ đọc local; bỏ qua phần trong backtick và ngoặc kép như glossary.mjs check; format chỉ mục đổi thì bỏ qua lặng lẽ"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}, "G29": {"t": "Lệnh hay chạy cho pane shell", "d": "Gom cmdhist theo project, lọc secret bằng bộ mask, hiện 8 lệnh hay dùng nhất trong pane shell. Bấm là dán, Enter do chủ nhân. Máy kia lấy cùng danh sách qua relay.", "f": ["Core gom cmdhist theo project", "Lọc secret bằng bộ mask", "Hiện top 8 lệnh trong pane shell", "Bấm thì dán, Enter do chủ nhân", "Máy khác lấy cùng danh sách qua relay"], "n": ["Công sức: S", "Nguồn: U2-10 (R2-usage.md)", "Dữ liệu có sẵn: ccm/cmdhist/*.json, sensitive.json", "Rủi ro: không đồng bộ lệnh có biến môi trường hoặc token; chỉ dán, không chạy; mẫu rất nhỏ nên coi là gợi ý"], "a": [["UI mới trong app", "code", "theo theme token"]], "ads": "Không liên quan"}}};
+</script>
+<style>
+:root{--pp-surface:var(--surface,#fff);--pp-ink:var(--ink,#1D1D1F);--pp-ink-2:var(--ink-2,#6E6E73);--pp-line:var(--hair-soft,#E8E8ED);--pp-soft:var(--bg,#F5F5F7);--pp-accent:var(--accent,#0066CC);--pp-accent-ink:#fff;--pp-ok:#0E7A34;--pp-ok-ink:#fff;--pp-scrim:rgba(0,0,0,.45);--pp-radius:22px;--pp-font:inherit}
+.dt-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 16px;border-radius:999px;border:2px solid var(--pp-accent);background:var(--pp-surface);color:var(--pp-accent);font:700 14px/1.2 var(--pp-font);cursor:pointer}
+.dt-btn:active{transform:translateY(1px) scale(.98)}
+.dt-btn.on{background:var(--pp-ok);color:var(--pp-ok-ink);border-color:var(--pp-ok)}
+.dt-btn:focus-visible,.dt-x:focus-visible,.ck input:focus-visible,#dt textarea:focus-visible,#chot textarea:focus-visible,.chot-act button:focus-visible,.dt-nav button:focus-visible{outline:3px solid var(--pp-accent);outline-offset:2px}
+#dt{border:none;padding:0;border-radius:var(--pp-radius);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--pp-surface);color:var(--pp-ink);box-shadow:0 24px 60px rgba(0,0,0,.25);display:none}
+#dt[open]{display:flex;flex-direction:column;animation:dtIn .2s ease-out}
+#dt::backdrop{background:var(--pp-scrim)}
+@keyframes dtIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.dt-in{flex:1;min-height:0;padding:22px 24px 26px;overflow:auto}
+.dt-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;position:sticky;top:-22px;background:var(--pp-surface);padding:4px 0 10px;margin-top:-4px;z-index:1}
+#dt-h{margin:0;font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dt-x{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--pp-line);background:var(--pp-soft);color:var(--pp-ink);cursor:pointer;display:grid;place-items:center}
+.dt-x svg{width:20px;height:20px}
+.dt-d{margin:6px 0 0;font-size:16px;line-height:1.55}
+.dt-s{margin:20px 0 8px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--pp-ink-2)}
+.dt-f,.dt-l{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
+.dt-f li,.dt-l li{margin:3px 0}
+.dt-a{width:100%;border-collapse:collapse;font-size:15px}
+.dt-a th{text-align:left;font-size:13px;color:var(--pp-ink-2);padding:6px 8px;border-bottom:2px solid var(--pp-line)}
+.dt-a td{padding:8px;border-bottom:1px solid var(--pp-line);vertical-align:top}
+.dt-k{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--pp-soft);color:var(--pp-ink)}
+.dt-k.new{background:var(--pp-accent);color:var(--pp-accent-ink)}
+.dt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:4px 0 14px}
+.dt-g.one{grid-template-columns:minmax(0,1fr);justify-items:center}
+.dt-g figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.dt-g img{display:block;width:100%;max-width:420px;max-height:62vh;object-fit:contain;border-radius:16px;border:2px solid var(--pp-line);background:var(--pp-soft)}
+.dt-g figcaption{font-size:14px;color:var(--pp-ink-2)}
+.dt-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 24px;border-top:2px solid var(--pp-line);background:var(--pp-surface)}
+.dt-nav button{display:inline-flex;align-items:center;gap:6px;font:700 15px/1.2 var(--pp-font);padding:9px 16px;border-radius:999px;border:2px solid var(--pp-accent);background:var(--pp-accent);color:var(--pp-accent-ink);cursor:pointer}
+.dt-nav button svg{width:18px;height:18px}
+.dt-nav button:disabled{opacity:.45;cursor:default}
+#dt-pos{font-size:15px;color:var(--pp-ink-2);text-align:center}
+#dt-pos b{color:var(--pp-ink)}
+.dt-pick{margin-top:22px;padding:16px;border-radius:18px;background:var(--pp-soft);display:flex;flex-direction:column;gap:8px}
+.dt-nl{font-size:14px;font-weight:700;color:var(--pp-ink-2)}
+#dt textarea,#chot textarea{width:100%;box-sizing:border-box;font:15px/1.45 var(--pp-font);color:var(--pp-ink);border:2px solid var(--pp-line);border-radius:12px;padding:8px 10px;background:var(--pp-surface);resize:vertical}
+.ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;cursor:pointer;min-width:0}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--pp-ok);cursor:pointer}
+.ck > span{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:wrap}
+.ck-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ck-row{background:var(--pp-surface);border:2px solid var(--pp-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.chot-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.chot-act button{font:700 15px/1.2 var(--pp-font);padding:11px 20px;border-radius:999px;border:2px solid var(--pp-accent);cursor:pointer;background:var(--pp-surface);color:var(--pp-accent)}
+.chot-act .go{background:var(--pp-ok);color:var(--pp-ok-ink);border-color:var(--pp-ok)}
+.chot-act button:active,.dt-nav button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+#chot-msg{font-size:15px;color:var(--pp-ink-2)}
+@media (max-width:640px){.ck-list{grid-template-columns:minmax(0,1fr)}.dt-in{padding:18px 16px 20px}#dt-h{font-size:19px}.dt-a th:nth-child(3),.dt-a td:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){#dt[open]{animation:none}}
+</style>
+
+
+
+<dialog id="dt" aria-labelledby="dt-h">
+  <div class="dt-in">
+    <div class="dt-top"><h3 id="dt-h"></h3><button type="button" class="dt-x" id="dt-x" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div id="dt-b"></div>
+  </div>
+  <div class="dt-nav"><button type="button" id="dt-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Trước</button><span id="dt-pos" aria-live="polite"></span><button type="button" id="dt-next">Sau<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</dialog>
+
+<script>
+(() => {
+  const P = window.PROP || {};
+  const D = P.items || {};
+  const FIX = P.fixed || {};
+  const FIXED = Object.keys(FIX);
+  const GROUPS = P.groups || [['Mục', Object.keys(D).filter(id => !FIXED.includes(id))]];
+  const LB = P.labels || {};
+  const KEY = P.key || 'proposal-v1';
+  const ART = {'mới': 'Cần gen', 'có sẵn': 'Có sẵn', 'code': 'Code vẽ'};
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const st = id => S[id] || (S[id] = {sel: false, note: ''});
+  const label = id => LB[id] || id;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const arr = v => Array.isArray(v) ? v : [];
+  const dlg = document.getElementById('dt');
+  const body = document.getElementById('dt-b');
+  const btns = {};
+  let opener = null, cur = null, ORDER = [];
+  const sec = (h, inner) => inner ? `<h4 class="dt-s">${h}</h4>${inner}` : '';
+  const count = () => {
+    const el = document.getElementById('chot-n');
+    if (el) el.textContent = Object.keys(D).filter(id => !FIXED.includes(id) && st(id).sel).length;
+  };
+  const refresh = id => {
+    if (FIXED.includes(id)) return;
+    (btns[id] || []).forEach(b => { b.classList.toggle('on', st(id).sel); b.textContent = st(id).sel ? 'Chi tiết (đã chọn)' : 'Chi tiết'; });
+    const row = document.querySelector(`#chot-list [data-id="${id}"]`);
+    if (row) {
+      row.querySelector('input[type=checkbox]').checked = st(id).sel;
+      const ta = row.querySelector('textarea'); if (document.activeElement !== ta) ta.value = st(id).note;
+    }
+    count();
+  };
+  const open = (id, btn) => {
+    const x = D[id]; if (!x) return;
+    opener = btn; cur = id;
+    document.getElementById('dt-h').innerHTML = `<span class="tag">${esc(label(id))}</span>${esc(x.t)}`;
+    const box = btn && btn.closest('.fc, .gp, .item, .mt, section');
+    const pics = box ? [...box.querySelectorAll('img')].filter(im => im.getAttribute('src')) : [];
+    const cap = im => { const f = im.closest('figure'); const c = f && f.querySelector('figcaption'); return c ? c.textContent.trim() : ''; };
+    const gal = pics.length ? `<div class="dt-g${pics.length === 1 ? ' one' : ''}">${pics.map(im => `<figure><img src="${im.getAttribute('src')}" alt="${esc(im.alt)}">${cap(im) ? `<figcaption>${esc(cap(im))}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
+    body.innerHTML = gal + `<p class="dt-d">${esc(x.d)}</p>`
+      + sec('Flow', arr(x.f).length ? `<ol class="dt-f">${x.f.map(v => `<li>${esc(v)}</li>`).join('')}</ol>` : '')
+      + sec('Số đề xuất', arr(x.n).length ? `<ul class="dt-l">${x.n.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : '')
+      + sec('Event cần log', arr(x.e).length ? `<ul class="dt-l">${x.e.map(v => `<li><code>${esc(v)}</code></li>`).join('')}</ul>` : '')
+      + sec('Art', arr(x.a).length ? `<table class="dt-a"><thead><tr><th>Thứ</th><th>Loại</th><th>Ghi chú</th></tr></thead><tbody>${x.a.map(([w, k, g]) => `<tr><td>${esc(w)}</td><td><span class="dt-k${k === 'mới' ? ' new' : ''}">${ART[k] || esc(k)}</span></td><td>${esc(g || '-')}</td></tr>`).join('')}</tbody></table>` : '')
+      + sec('Ads', x.ads && x.ads !== '-' ? `<p class="dt-d">${esc(x.ads)}</p>` : '')
+      + (FIXED.includes(id) ? `<div class="dt-pick"><b>Chắc chắn làm</b><span>Không cần chọn, đã nằm trong plan.</span></div>` : `<div class="dt-pick"><label class="ck"><input type="checkbox" id="dt-sel"${st(id).sel ? ' checked' : ''}><span>Chọn update mục này</span></label><label class="dt-nl" for="dt-note">Ghi chú</label><textarea id="dt-note" rows="3" placeholder="Sửa số, đổi ý, ưu tiên...">${esc(st(id).note)}</textarea></div>`);
+    if (!FIXED.includes(id)) {
+      document.getElementById('dt-sel').addEventListener('change', ev => { st(id).sel = ev.target.checked; save(); refresh(id); });
+      document.getElementById('dt-note').addEventListener('input', ev => { st(id).note = ev.target.value; if (ev.target.value.trim()) st(id).sel = true; document.getElementById('dt-sel').checked = st(id).sel; save(); refresh(id); });
+    }
+    const i = ORDER.indexOf(id);
+    document.getElementById('dt-pos').innerHTML = `<b>${esc(label(id))}</b> - step ${i + 1} / ${ORDER.length}`;
+    document.getElementById('dt-prev').disabled = i <= 0;
+    document.getElementById('dt-next').disabled = i >= ORDER.length - 1;
+    document.querySelector('#dt .dt-in').scrollTop = 0;
+    if (!dlg.open) dlg.showModal();
+  };
+  const go = step => { const i = ORDER.indexOf(cur) + step; if (i < 0 || i >= ORDER.length) return; const nid = ORDER[i]; const keep = opener; open(nid, btns[nid][0]); opener = keep; };
+  dlg.addEventListener('close', () => { if (opener) opener.focus(); cur = null; });
+  document.getElementById('dt-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+  const mk = id => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dt-btn'; b.textContent = 'Chi tiết';
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => open(id, b));
+    (btns[id] = btns[id] || []).push(b);
+    return b;
+  };
+  document.querySelectorAll('h3 .tag, h4 .tag').forEach(tag => {
+    const id = tag.textContent.trim();
+    if (!D[id]) return;
+    const h = tag.closest('h3, h4');
+    if (h.closest('#chot') || h.closest('#dt')) return;
+    h.insertAdjacentElement('afterend', mk(id));
+  });
+  FIXED.forEach(id => { const h = document.getElementById(FIX[id]); if (h && D[id]) h.insertAdjacentElement('afterend', mk(id)); });
+  ORDER = Object.keys(btns).sort((a, b) => btns[a][0].compareDocumentPosition(btns[b][0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  document.getElementById('dt-prev').addEventListener('click', () => go(-1));
+  document.getElementById('dt-next').addEventListener('click', () => go(1));
+  dlg.addEventListener('keydown', ev => { if (ev.target.closest('textarea')) return; if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } });
+
+  const list = document.getElementById('chot-list');
+  if (list) {
+    list.innerHTML = GROUPS.map(([g, ids]) => `<h3>${esc(g)}</h3><div class="ck-list">${ids.filter(id => D[id] && !FIXED.includes(id)).map(id => `<div class="ck-row" data-id="${id}"><label class="ck"><input type="checkbox"><span><span class="tag">${esc(label(id))}</span>${esc(D[id].t)}</span></label><textarea rows="1" aria-label="Ghi chú ${esc(label(id))}" placeholder="Ghi chú"></textarea></div>`).join('')}</div>`).join('');
+    list.querySelectorAll('.ck-row').forEach(row => {
+      const id = row.dataset.id;
+      row.querySelector('input').addEventListener('change', ev => { st(id).sel = ev.target.checked; save(); refresh(id); });
+      row.querySelector('textarea').addEventListener('input', ev => { st(id).note = ev.target.value; if (ev.target.value.trim()) st(id).sel = true; save(); refresh(id); });
+    });
+  }
+  const gen = document.getElementById('chot-note');
+  if (gen) { gen.value = (S._general && S._general.note) || ''; gen.addEventListener('input', () => { S._general = {note: gen.value}; save(); }); }
+  Object.keys(D).forEach(refresh);
+
+  const md = () => {
+    const ids = GROUPS.flatMap(([, ids]) => ids).filter(id => D[id] && !FIXED.includes(id) && st(id).sel);
+    const L = [`# ${P.title || 'Việc đã chốt'} (${localDay()})`, '', ...arr(P.context), '', `## Việc cần làm (${ids.length})`, ''];
+    ids.forEach(id => {
+      const x = D[id];
+      L.push(`### ${label(id)}. ${x.t}`, '', x.d || '', '');
+      if (arr(x.f).length) { L.push('Flow:'); x.f.forEach((v, i) => L.push(`${i + 1}. ${v}`)); L.push(''); }
+      if (arr(x.n).length) { L.push('Số đề xuất:'); x.n.forEach(v => L.push(`- ${v}`)); L.push(''); }
+      if (arr(x.e).length) { L.push('Event cần log:'); x.e.forEach(v => L.push(`- \`${v}\``)); L.push(''); }
+      if (arr(x.a).length) { L.push('Art:'); x.a.forEach(([w, k, g]) => L.push(`- [${ART[k] || k}] ${w}${g ? `: ${g}` : ''}`)); L.push(''); }
+      if (x.ads && x.ads !== '-') L.push(`Ads: ${x.ads}`, '');
+      if (st(id).note.trim()) L.push('**Ghi chú chủ nhân:**', '', st(id).note.trim(), '');
+    });
+    const need = ids.flatMap(id => arr(D[id].a).filter(([, k]) => k === 'mới').map(([w, , g]) => `- ${label(id)}: ${w}${g ? ` (${g})` : ''}`));
+    if (need.length) L.push('## Art cần gen', '', ...need, '');
+    if (gen && gen.value.trim()) L.push('## Ghi chú chung', '', gen.value.trim(), '');
+    return L.join('\n');
+  };
+  const msg = t => { const m = document.getElementById('chot-msg'); if (m) m.textContent = t; };
+  const any = () => Object.keys(D).some(id => !FIXED.includes(id) && st(id).sel);
+  const ex = document.getElementById('chot-export');
+  if (ex) ex.addEventListener('click', () => {
+    if (!any()) { msg('Chưa chọn mục nào.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md()], {type: 'text/markdown;charset=utf-8'}));
+    a.download = `${P.file || 'update'}-${localDay()}.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg('Đã xuất file .md.');
+  });
+  const cp = document.getElementById('chot-copy');
+  if (cp) cp.addEventListener('click', async () => {
+    if (!any()) { msg('Chưa chọn mục nào.'); return; }
+    try { await navigator.clipboard.writeText(md()); msg('Đã copy nội dung .md.'); } catch (e) { msg('Trình duyệt chặn copy, dùng nút Xuất file .md.'); }
+  });
+  const clr = document.getElementById('chot-clear');
+  if (clr) clr.addEventListener('click', () => { Object.keys(D).forEach(id => { st(id).sel = false; }); save(); Object.keys(D).forEach(refresh); msg('Đã bỏ chọn hết, ghi chú vẫn giữ.'); });
+})();
+</script>
+
+<style>
+:root{--pp-surface:var(--surface);--pp-ink:var(--ink);--pp-ink-2:var(--ink-2);--pp-line:var(--line-2);--pp-soft:var(--raised);--pp-accent:var(--accent-t);--pp-accent-ink:var(--on-accent);--pp-radius:var(--r);--pp-font:var(--font)}
+#chot .sub{margin:0 0 16px}
+#chot h3{margin:24px 0 10px}
+</style>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById("yr").textContent=new Date().getFullYear();
+  document.querySelectorAll("[data-theme-btn]").forEach(function(b){b.addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+    var nx=cur==="dark"?"light":"dark";root.setAttribute("data-theme",nx);try{localStorage.setItem("theme",nx)}catch(e){}
+  })});
+  var toc=document.getElementById("toc"),mm=document.getElementById("mmenu"),menu=document.getElementById("menu");
+  mm.innerHTML='<ul class="toc">'+toc.innerHTML+'</ul>';
+  menu.addEventListener("click",function(){var o=mm.classList.toggle("open");menu.setAttribute("aria-expanded",o)});
+  mm.addEventListener("click",function(e){if(e.target.closest("a")){mm.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
+  var mbar=document.getElementById("mbar"),ly=scrollY;
+  addEventListener("scroll",function(){var y=scrollY;if(!mm.classList.contains("open"))mbar.classList.toggle("hide",y>ly&&y>80);ly=y},{passive:true});
+  var links=[].slice.call(document.querySelectorAll(".toc a"));
+  var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-40% 0px -55% 0px"});
+  document.querySelectorAll("#tong-quan,section[id]").forEach(function(s){spy.observe(s)});
+})();
+</script>
+</body>
+</html>

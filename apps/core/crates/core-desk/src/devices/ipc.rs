@@ -144,4 +144,5 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, settings: Arc<crate::run::settin
     });
     super::ipc_ext::register(desk, &m, &env.data_dir);
     super::install::register(desk, &m);
+    crate::qa_lab::register(desk, &m, env);
 }

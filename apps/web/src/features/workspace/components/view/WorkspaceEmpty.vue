@@ -6,6 +6,7 @@ import PaletteHint from '../../../next/components/PaletteHint.vue'
 import { restoreMode, uncleanExit } from '../../lib/workspaceRestore'
 import { WS_VIEW } from '../../composables/view/useWorkspaceView'
 import LaunchPicker from '../LaunchPicker.vue'
+import ProjectSets from '../ProjectSets.vue'
 import RestorePicker from '../RestorePicker.vue'
 
 const { t } = useI18n()
@@ -42,6 +43,7 @@ const lastSummary = computed(() => {
       @restore="restoreLast"
       @dismiss="workspace.dismissLast()"
     />
+    <ProjectSets />
     <div class="ccm-group p-2">
       <LaunchPicker ref="emptyPicker" data-tour="ws-new" @launch="launch" @browser="openBrowserTab" @open-file="openFileTab" />
     </div>

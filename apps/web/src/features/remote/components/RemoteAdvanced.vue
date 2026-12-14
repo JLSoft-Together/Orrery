@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, type Component } from 'vue'
+import { computed, onMounted, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, CircleAlert, CircleCheck, CircleOff, LoaderCircle, Settings2 } from 'lucide-vue-next'
+import { CircleAlert, CircleCheck, CircleOff, LoaderCircle } from 'lucide-vue-next'
 import type { RemoteStatus } from '@ccm/shared'
-import { SettingEmbed, SettingSection } from '@features/settings'
-import ToggleSwitch from '../../../core/components/ToggleSwitch.vue'
+import { SettingAdvanced, SettingEmbed, SettingHint, SettingSection, useOpenSetting } from '@features/settings'
 import { hasPushSetup, hasRelaySetup } from '../composables/useRemoteSetupIpc'
 import { useRemoteGuard } from '../composables/useRemoteGuard'
 import { hasRemoteGuard } from '../lib/remoteGuard'
@@ -20,7 +19,7 @@ import RemoteRelaySetup from './RemoteRelaySetup.vue'
 const { t } = useI18n()
 const remote = useRemoteStore()
 const guard = useRemoteGuard()
-const open = ref(false)
+const openSetting = useOpenSetting()
 
 const status = computed(() => remote.status)
 const enabled = computed(() => !!status.value?.enabled)
@@ -40,10 +39,7 @@ const RELAY_TONE: Record<RemoteStatus['relay'], Tone> = {
 const listen = computed(() => LISTEN_TONE[status.value?.listening ? 'on' : 'off'])
 const relay = computed(() => RELAY_TONE[status.value?.relay ?? 'off'])
 
-const awake = computed({
-  get: () => status.value?.keepAwake ?? true,
-  set: (on: boolean) => void remote.setKeepAwake(on),
-})
+const awakeOn = computed(() => status.value?.keepAwake ?? true)
 
 onMounted(() => {
   if (hasRemoteGuard) void guard.refresh()
@@ -51,23 +47,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mt-4" data-remote-advanced>
-    <button
-      type="button"
-      class="ccm-group flex w-full items-center gap-2.5 px-3 py-2.5 text-left"
-      :aria-expanded="open"
-      aria-controls="remote-advanced-body"
-      data-remote-more
-      @click="open = !open"
-    >
-      <Settings2 :size="15" class="shrink-0 text-ink-muted" aria-hidden="true" />
-      <span class="min-w-0 flex-1 text-sm font-semibold">{{ t('v113Connect.advanced.title') }}</span>
-      <span class="hidden min-w-0 truncate text-xs text-ink-muted sm:block">{{ t('v113Connect.advanced.tag') }}</span>
-      <ChevronDown :size="15" class="shrink-0 text-ink-muted transition-transform duration-(--ccm-dur-base)" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
-    </button>
-
-    <Transition name="ccm-fade">
-      <div v-show="open" id="remote-advanced-body" class="mt-4" data-remote-advanced-body>
+  <div data-remote-advanced>
+    <SettingAdvanced page="remote" :title="t('v113Connect.advanced.title')" :hint="t('v113Connect.advanced.tag')" data-remote-more>
+      <div data-remote-advanced-body>
         <SettingSection id="remote-port">
           <div class="flex items-start gap-2 px-3 py-2 text-sm" data-remote-listener :data-state="status?.listening ? 'on' : 'off'">
             <component :is="listen.icon" :size="16" class="mt-0.5 shrink-0" :class="listen.cls" aria-hidden="true" />
@@ -80,7 +62,7 @@ onMounted(() => {
             <component :is="relay.icon" :size="16" class="shrink-0" :class="[relay.cls, relay.spin ? 'animate-spin' : '']" aria-hidden="true" />
             <p class="min-w-0 flex-1">{{ t(`remoteV97.relay.${status?.relay ?? 'off'}`) }}</p>
           </div>
-          <p class="border-t border-line px-3 py-2 text-2xs text-ink-faint" data-remote-firewall>{{ t('remoteV97.firewall', { port: status?.port ?? '' }) }}</p>
+          <SettingHint class="border-t border-line px-3 py-2 text-2xs text-ink-faint" data-remote-firewall :text="t('stHint.firewall', { port: status?.port ?? '' })" :info="t('remoteV97.firewall', { port: status?.port ?? '' })" :what="t('v113Connect.advanced.title')" />
         </SettingSection>
 
         <SettingEmbed id="remoteInstall">
@@ -101,11 +83,12 @@ onMounted(() => {
           </SettingSection>
         </SettingEmbed>
 
-        <SettingEmbed id="remoteAwake">
-          <SettingSection id="remote-awake">
-            <ToggleSwitch v-model="awake" class="px-3" :label="t('remoteV97.awake')" :hint="t('remoteV97.awakeHint')" :disabled="!enabled" data-remote-awake />
-          </SettingSection>
-        </SettingEmbed>
+        <SettingSection id="remote-awake">
+          <div class="flex items-center gap-3 px-3 py-(--ccm-density-set-py)" data-remote-awake-summary>
+            <p class="min-w-0 flex-1 text-sm">{{ t('stSet.remoteAwake', { state: awakeOn ? t('stSet.remoteAwakeOn') : t('stSet.remoteAwakeOff') }) }}</p>
+            <button type="button" class="ccm-btn" data-remote-awake-edit @click="openSetting('general', 'remoteAwake')">{{ t('stSet.editInGeneral') }}</button>
+          </div>
+        </SettingSection>
 
         <template v-if="hasRemoteGuard">
           <SettingEmbed id="remoteBlocked">
@@ -122,7 +105,7 @@ onMounted(() => {
 
           <SettingEmbed id="remoteAccess">
             <SettingSection id="remote-access" :title="t('remoteV98.guard.logTitle')">
-              <RemoteAccessLog :log="guard.state.value.log" :busy="guard.busy.value" @refresh="guard.refresh" />
+              <RemoteAccessLog :log="guard.state.value.log" :busy="guard.busy.value" @refresh="guard.refresh" @run="guard.run" />
             </SettingSection>
           </SettingEmbed>
         </template>
@@ -133,6 +116,6 @@ onMounted(() => {
           </SettingSection>
         </SettingEmbed>
       </div>
-    </Transition>
+    </SettingAdvanced>
   </div>
 </template>

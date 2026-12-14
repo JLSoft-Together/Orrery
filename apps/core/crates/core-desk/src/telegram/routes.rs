@@ -175,6 +175,7 @@ impl Tg {
                     st.terminal_of_agent.insert(agent, t.into());
                 }
             }
+            st.links = links.to_vec();
             st.panes_seen = true;
             let followed = Tg::follow_sessions(&mut st, links, &before, &mut after);
             let ended = Tg::drop_ended(&mut st, links, &before, &mut after);
@@ -312,10 +313,10 @@ impl Tg {
         if !nested.is_empty() {
             req["nested"] = json!(nested);
         }
-        match (self.deps.host)("telegram.ask", json!({"req": req})) {
-            Ok(v) => super::sanitize::parse_inbound_result(&v),
-            Err(_) => json!({"ok": false, "error": "unavailable"}),
+        if let Some(v) = self.answer_here(&req) {
+            return super::sanitize::parse_inbound_result(&v);
         }
+        self.ask_page(req)
     }
 
     pub fn req(action: &str, project: &str) -> Value {

@@ -160,9 +160,9 @@ describe('remembered page', () => {
     expect(pageAvailable('general', all, false)).toBe(true)
   })
 
-  it('has 10 pages with Remote and Devices on their own and old page ids resolve to the merged page', () => {
-    expect([...SETTINGS_PAGES]).toEqual(['general', 'appearance', 'workspace', 'notify', 'remote', 'devices', 'accounts', 'integrations', 'data', 'about'])
-    const old = { editor: 'workspace', telegram: 'notify', github: 'integrations', deepseek: 'integrations', access: 'data', disk: 'data' }
+  it('has 11 pages with Telegram, Remote and Devices on their own and old page ids resolve to the merged page', () => {
+    expect([...SETTINGS_PAGES]).toEqual(['general', 'appearance', 'workspace', 'notify', 'telegram', 'remote', 'devices', 'accounts', 'integrations', 'data', 'about'])
+    const old = { editor: 'workspace', github: 'integrations', deepseek: 'integrations', access: 'data', disk: 'data' }
     for (const [from, to] of Object.entries(old)) expect(resolvePage(from)).toBe(to)
     expect(resolvePage('nope')).toBeNull()
     localStorage.setItem('ccm.settings.page', 'remote')
@@ -190,7 +190,8 @@ describe('remembered page', () => {
   it('every entry sits on a current page and keeps its id', () => {
     const find = (id: string) => entries(false).find((e) => e.id === id)?.page
     expect(find('remoteRelay')).toBe('remote')
-    expect(find('telegram')).toBe('notify')
+    expect(find('telegram')).toBe('telegram')
+    expect(find('tgPair')).toBe('telegram')
     expect(find('github')).toBe('integrations')
     expect(find('dsKey')).toBe('integrations')
     expect(find('sensitive')).toBe('data')
@@ -212,5 +213,16 @@ describe('remembered page', () => {
       const { te } = translator(locale)
       expect(list.flatMap((e) => [e.labelKey, e.hintKey].filter((k): k is string => !!k && !te(k)))).toEqual([])
     }
+  })
+})
+
+describe('telegram settings search', () => {
+  it('finds each Telegram option on the Telegram page, and hides them without Telegram', () => {
+    for (const [locale, q, id] of [['en', 'pair', 'tgPair'], ['en', 'token', 'tgToken'], ['en', 'digest', 'tgDigest'], ['en', 'big files', 'tgBigFiles'], ['vi', 'ghép', 'tgPair'], ['vi', 'giờ yên lặng telegram', 'tgQuiet']] as const) {
+      const { t } = translator(locale)
+      expect(searchSettings(q, entries(false), all, t).find((h) => h.id === id)?.page).toBe('telegram')
+      expect(searchSettings(q, entries(false), { ...all, telegram: false }, t).some((h) => h.id === id)).toBe(false)
+    }
+    expect(pageVisible('telegram', { ...all, telegram: false })).toBe(false)
   })
 })

@@ -52,6 +52,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) -> Arc<SettingsStore> {
     on_env(desk, &m);
     on_process(desk, &m);
     on_history(desk, &m);
+    crate::release_build::register(desk, env, &m);
     settings
 }
 

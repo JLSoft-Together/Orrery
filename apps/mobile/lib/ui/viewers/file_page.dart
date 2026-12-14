@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/protocol.dart';
 import '../commands.dart';
+import '../kit/skeleton.dart';
 import '../model/workspace_model.dart' show baseName;
 import '../widgets/common.dart';
 import 'async_panel.dart';
@@ -252,7 +253,7 @@ class _FilePageState extends ConsumerState<FilePage> {
           onRetry: _load,
         );
       }
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonLines(count: 16);
     }
     final notice = switch (file.kind) {
       'binary' => l.vFileBinary,

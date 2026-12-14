@@ -2,6 +2,8 @@ const int pushMenuMax = 3;
 const int pushMenuLabelMax = 24;
 const String menuActionPrefix = 'menu:';
 const String openActionId = 'open';
+const String stopActionId = 'stop';
+const String stoppedKind = 'stopped';
 final RegExp pushSigPattern = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
 
 class PushMenuItem {
@@ -80,3 +82,10 @@ Map<String, String> tapDataWithAction(
   if (sig == null || !pushSigPattern.hasMatch(sig)) return data;
   return {...data, 'a': 'menu', 'i': '$index'};
 }
+
+Map<String, String> tapDataWithStop(
+  Map<String, String> data,
+  String? actionId,
+) => actionId == stopActionId && data['p'] != null
+    ? {...data, 'a': stopActionId}
+    : data;

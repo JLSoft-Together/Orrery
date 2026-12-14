@@ -6,6 +6,7 @@ import { ipKey } from "./cidr";
 import { encodeControl, encodeData, encodeNotice, GUARD_CONTROL_MAX, MAX_CONN, MAX_ENVELOPE, NOISE_MAX, readConn, type OpenInfo } from "./envelope";
 import { Guard, RECENT_CONNS, RECENT_MS, type StrikeWhy } from "./guard";
 import { guardControl } from "./guard-control";
+import { guestTag, GuestTickets, parseGuestSet } from "./guest";
 import { validDeviceId, validMachineId } from "./ids";
 import { cleanCountry, cleanIp, parsePairOpen, sameText, ticketHash, validTicket } from "./pair";
 import { MACHINE_DOMAIN, REGISTER_DOMAIN, signedMessage, tsFresh, verifyEd25519 } from "./sign";
@@ -35,6 +36,7 @@ interface Attachment {
   at?: number;
   fed?: boolean;
   good?: boolean;
+  gexp?: number;
 }
 
 function json(status: number, body: Record<string, unknown>): Response {
@@ -50,6 +52,7 @@ function nowSec(): number {
 
 export class Room extends DurableObject<Env> {
   readonly guard: Guard;
+  readonly guests: GuestTickets;
   private recent = new Map<number, { key: string | null | undefined; ip: string | undefined; at: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -57,6 +60,7 @@ export class Room extends DurableObject<Env> {
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS revoked (device_id TEXT PRIMARY KEY)");
     this.guard = new Guard(ctx.storage.sql);
+    this.guests = new GuestTickets(ctx.storage.sql);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -210,6 +214,7 @@ export class Room extends DurableObject<Env> {
     if (ts <= this.lastTs("machine_ts")) return json(409, { error: "replay" });
     this.setMeta("machine_ts", String(ts));
     this.pairClose();
+    this.guests.clear();
 
     for (const ws of this.ctx.getWebSockets("m")) {
       const att = this.attachment(ws);
@@ -237,6 +242,7 @@ export class Room extends DurableObject<Env> {
     const ipk = ipKey(info.ip);
     if (this.guard.manualBlocked(info.ip, nowSec())) return this.rejectSocket(CLOSE_RATE, "blocked");
     if (url.searchParams.has("pt")) return this.connectPairing(url.searchParams.get("pt") ?? "", info, ipk);
+    if (url.searchParams.has("gt")) return this.connectGuest(url.searchParams.get("gt") ?? "", info, ipk);
     const verdict = await verifyToken(key, machineId, url.searchParams.get("t") ?? "", nowSec());
     const bad = !verdict.ok ? (verdict.reason === "expired" ? "expired" : "bad token") : this.isRevoked(verdict.deviceId) ? "revoked" : null;
     if (bad !== null || !verdict.ok) {
@@ -263,12 +269,14 @@ export class Room extends DurableObject<Env> {
     return this.rejectSocket(CLOSE_RATE, "too many");
   }
 
-  private acceptPhone(desktop: WebSocket, conn: number, device: string, info: OpenInfo, ipk: string | null): Response {
+  private acceptPhone(desktop: WebSocket, conn: number, device: string, info: OpenInfo, ipk: string | null, guest?: { h: string; exp: number }): Response {
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
-    this.ctx.acceptWebSocket(server, ipk === null ? ["p", `p:${conn}`] : ["p", `p:${conn}`, `ip:${ipk}`]);
-    const att: Attachment = { role: "p", conn, device, closing: false, pairing: info.pairing === true, key: ipk, ip: info.ip, at: Date.now(), good: false };
+    const tags = ipk === null ? ["p", `p:${conn}`] : ["p", `p:${conn}`, `ip:${ipk}`];
+    if (guest) tags.push(guestTag(guest.h));
+    this.ctx.acceptWebSocket(server, tags);
+    const att: Attachment = { role: "p", conn, device, closing: false, pairing: info.pairing === true, key: ipk, ip: info.ip, at: Date.now(), good: false, gexp: guest?.exp };
     server.serializeAttachment(att);
     desktop.send(encodeControl("open", conn, info));
     return new Response(null, { status: 101, webSocket: client });
@@ -293,6 +301,37 @@ export class Room extends DurableObject<Env> {
     this.dropMeta("pair_h");
     this.dropMeta("pair_exp");
     return this.acceptPhone(desktop, conn, "", { ...info, pairing: true }, ipk);
+  }
+
+  private async connectGuest(ticket: string, info: OpenInfo, ipk: string | null): Promise<Response> {
+    if (this.guard.autoBlocked(ipk, nowSec())) return this.rejectSocket(CLOSE_RATE, "blocked");
+    const verdict = await this.guests.check(ticket, nowSec());
+    if (!verdict.ok) {
+      this.strike(ipk, info.ip, "ticket");
+      return this.rejectSocket(CLOSE_DEVICE, verdict.reason);
+    }
+    const desktop = this.desktop();
+    if (!desktop) return this.rejectSocket(CLOSE_GATEWAY_OFF, "gateway off");
+    const full = this.full(ipk, info.ip);
+    if (full !== null) return full;
+    const conn = this.allocConn();
+    if (conn === 0) return this.rejectSocket(CLOSE_RATE, "too many");
+    if (!this.guests.spend(verdict.h, nowSec())) {
+      this.strike(ipk, info.ip, "ticket");
+      return this.rejectSocket(CLOSE_DEVICE, "used");
+    }
+    return this.acceptPhone(desktop, conn, "", { ...info, guest: true }, ipk, verdict);
+  }
+
+  private guestSet(fields: Record<string, unknown>): void {
+    const rows = parseGuestSet(fields, nowSec());
+    if (!rows) return;
+    for (const h of this.guests.set(rows)) {
+      for (const ws of this.ctx.getWebSockets(guestTag(h))) {
+        const att = this.attachment(ws);
+        if (att && !att.closing) this.dropPhone(ws, att, CLOSE_DEVICE, "revoked");
+      }
+    }
   }
 
   private liveGood(ipk: string): boolean {
@@ -425,6 +464,7 @@ export class Room extends DurableObject<Env> {
     const fields = value as Record<string, unknown>;
     if (fields.t === "pair.open") return this.pairOpen(fields);
     if (fields.t === "pair.close") return this.pairClose();
+    if (fields.t === "guest.set") return this.guestSet(fields);
     if (guardControl(this, fields, nowSec())) return;
     const { t, conn, code } = fields;
     if (t !== "close" || typeof conn !== "number" || typeof code !== "number") return;
@@ -451,6 +491,10 @@ export class Room extends DurableObject<Env> {
   }
 
   private fromPhone(ws: WebSocket, att: Attachment, message: ArrayBuffer): void {
+    if (att.gexp !== undefined && nowSec() >= att.gexp) {
+      this.dropPhone(ws, att, CLOSE_DEVICE, "expired");
+      return;
+    }
     if (message.byteLength > NOISE_MAX) {
       this.dropPhone(ws, att, CLOSE_BAD_FRAME, "too large");
       this.strike(att.key, att.ip, "frame");

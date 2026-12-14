@@ -79,6 +79,8 @@ fn simple_messages_round_trip_and_wrong_shapes_are_dropped() {
         json!({"type": "sensitive.ignore", "project": "p", "rule": "rm-rf", "on": true}),
         json!({"type": "shell.done", "paneKey": "k1", "name": "shell api", "command": "npm run build", "code": -1, "ms": 133000}),
         json!({"type": "promptSearch.cancel", "searchId": "s-1"}),
+        json!({"type": "transcriptSearch.start", "searchId": "t-1", "query": "paywall"}),
+        json!({"type": "transcriptSearch.cancel", "searchId": "t-1"}),
         json!({"type": "notify.test"}),
     ];
     for m in ok {
@@ -108,6 +110,9 @@ fn simple_messages_round_trip_and_wrong_shapes_are_dropped() {
         json!({"type": "shell.done", "paneKey": "k", "name": "n", "command": "c", "code": 1.5, "ms": 1}),
         json!({"type": "shell.done", "paneKey": "k", "name": "n", "command": "c", "code": 0, "ms": -1}),
         json!({"type": "promptSearch.cancel", "searchId": "has space"}),
+        json!({"type": "transcriptSearch.start", "searchId": "t-1", "query": "  "}),
+        json!({"type": "transcriptSearch.start", "searchId": "t-1", "query": "q".repeat(201)}),
+        json!({"type": "transcriptSearch.cancel", "searchId": "has space"}),
         json!({"type": "nope"}),
         json!({"type": 5}),
         json!({}),

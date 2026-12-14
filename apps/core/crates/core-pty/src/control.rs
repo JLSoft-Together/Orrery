@@ -3,6 +3,7 @@ use serde_json::{json, Map, Value};
 pub const LINE_MAX: usize = 1024 * 1024;
 pub const RESOLVE_TIMEOUT_MS: u64 = 15_000;
 pub const SPAWN_ERRORS: [&str; 4] = ["preset", "cwd", "limit", "spawn"];
+pub const INPUT_MAX: usize = 64 * 1024;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Resolved {
@@ -26,6 +27,7 @@ pub enum MainToCore {
     WtReply { rid: String, reply: Value },
     Branch { id: String, branch: Option<String> },
     Census,
+    Input { id: String, data: String },
     KillAll,
     Shutdown,
 }
@@ -97,6 +99,7 @@ pub fn parse_value(raw: &Value) -> Option<MainToCore> {
         }
         "branch" => Some(MainToCore::Branch { id: id_of(o.get("id"))?, branch: str_or_null(o.get("branch"))? }),
         "census" => Some(MainToCore::Census),
+        "input" => Some(MainToCore::Input { id: id_of(o.get("id"))?, data: str_of(o.get("data")).filter(|d| !d.is_empty() && d.len() <= INPUT_MAX)? }),
         "kill-all" => Some(MainToCore::KillAll),
         "shutdown" => Some(MainToCore::Shutdown),
         _ => None,

@@ -71,6 +71,17 @@ Future<Uint8List?> pairedMachineKey(
   return machine.mkey.length == _keyLen ? machine.mkey : null;
 }
 
+Future<String?> machineLabelFor(
+  MachineRepository machines,
+  String machineId,
+) async {
+  await machines.load();
+  final live = machines.all.where((m) => !m.revoked).toList();
+  if (live.length < 2) return null;
+  final machine = machines.get(machineId);
+  return machine == null || machine.revoked ? null : machine.displayName;
+}
+
 Future<List<int>> _agree(SimpleKeyPair pair, List<int> peer) async =>
     (await const DartX25519().sharedSecretKey(
       keyPair: pair,

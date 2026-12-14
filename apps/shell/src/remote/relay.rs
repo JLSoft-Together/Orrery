@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use core_remote_proto::relay::{decode, decode_notice, encode_close, encode_data, encode_good, encode_pair_close, encode_pair_open, encode_strike, MAX_PAIR_TTL, Control as RelayControl, ControlKind, Envelope, Notice};
+use core_remote_proto::relay::{decode, decode_notice, encode_close, encode_data, encode_good, encode_guest_set, encode_pair_close, encode_pair_open, encode_strike, MAX_PAIR_TTL, Control as RelayControl, ControlKind, Envelope, Notice};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use tokio::net::TcpStream;
@@ -249,7 +249,7 @@ impl Conns {
 
 fn route(ctx: &Arc<Ctx>, conns: &mut Conns, out: &mpsc::Sender<(u16, u64, Out)>, bytes: &[u8]) {
     match decode(bytes) {
-        Ok(Envelope::Control(RelayControl { t: ControlKind::Open, conn, ip, country, pairing })) => {
+        Ok(Envelope::Control(RelayControl { t: ControlKind::Open, conn, ip, country, pairing, guest })) => {
             if pairing && ctx.pairing.spend_relay() {
                 ctx.changed();
             }
@@ -263,6 +263,10 @@ fn route(ctx: &Arc<Ctx>, conns: &mut Conns, out: &mpsc::Sender<(u16, u64, Out)>,
                     c.record(&link, "blocked", "manual", None);
                     link.out.close(CLOSE_RATE, "blocked").await;
                 });
+                return;
+            }
+            if guest {
+                tokio::spawn(super::guest::serve(ctx.clone(), link, Instant::now() + HANDSHAKE));
                 return;
             }
             tokio::spawn(session::serve(ctx.clone(), link, None, Instant::now() + HANDSHAKE));
@@ -294,6 +298,10 @@ fn arm_bytes(armed: Armed) -> Vec<u8> {
     bytes.unwrap_or_default()
 }
 
+pub fn guest_bytes(ctx: &Ctx) -> Vec<u8> {
+    encode_guest_set(&ctx.guests.tickets(now_secs())).unwrap_or_default()
+}
+
 async fn connection(ctx: &Arc<Ctx>, ws: Ws, stop: &mut watch::Receiver<bool>) -> Option<u16> {
     let (mut sink, mut stream) = ws.split();
     let (out_tx, mut out_rx) = mpsc::channel::<(u16, u64, Out)>(OUTBOX);
@@ -310,6 +318,11 @@ async fn connection(ctx: &Arc<Ctx>, ws: Ws, stop: &mut watch::Receiver<bool>) ->
             return None;
         }
     }
+    let mut guests = ctx.guests.subscribe();
+    guests.borrow_and_update();
+    if !ctx.guests.tickets(now_secs()).is_empty() && sink.send(Message::Binary(guest_bytes(ctx).into())).await.is_err() {
+        return None;
+    }
     loop {
         tokio::select! {
             _ = stop.changed() => {
@@ -319,6 +332,12 @@ async fn connection(ctx: &Arc<Ctx>, ws: Ws, stop: &mut watch::Receiver<bool>) ->
             Ok(()) = armed.changed() => {
                 let now = *armed.borrow_and_update();
                 if sink.send(Message::Binary(arm_bytes(now).into())).await.is_err() {
+                    return None;
+                }
+            }
+            Ok(()) = guests.changed() => {
+                guests.borrow_and_update();
+                if sink.send(Message::Binary(guest_bytes(ctx).into())).await.is_err() {
                     return None;
                 }
             }

@@ -6,6 +6,7 @@ import 'link_state.dart';
 import 'machines.dart';
 import 'pairing.dart';
 import 'remote_host.dart';
+import '../ui/ui_providers.dart' show activeMachineProvider;
 import 'store.dart';
 
 final remoteHostProvider = Provider<RemoteHost>(
@@ -22,6 +23,7 @@ class MachinesNotifier extends Notifier<List<Machine>> {
     final machine = await ref
         .read(remoteHostProvider)
         .pairWithQr(qrText, onRoute: onRoute);
+    ref.read(activeMachineProvider.notifier).select(machine.id);
     refresh();
     return machine;
   }

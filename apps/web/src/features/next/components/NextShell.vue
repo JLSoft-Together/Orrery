@@ -12,6 +12,7 @@ import {
   HardDrive,
   History,
   Keyboard,
+  ListTree,
   Maximize2,
   Minimize2,
   PanelLeft,
@@ -38,6 +39,7 @@ import { useInboxStore } from '@features/click-menu'
 import { useRemoteStore } from '@features/remote'
 import { useResourcesStore } from '@features/resources'
 import { useSettingsStore } from '../../../core/stores/settings'
+import { useActivityFeedStore } from '@features/activity'
 import { useUiStore, type View } from '../../../core/stores/ui'
 import { useUiGenStore } from '../stores/uiGen'
 import { useUpdateStore } from '@features/update'
@@ -195,6 +197,8 @@ watch(
   (o) => (inboxAt.value = o ? inboxAnchor() : null),
 )
 
+const activityFeed = useActivityFeedStore()
+const activityLabel = computed(() => (activityFeed.unseen ? t('actFeed.openUnseen', { n: activityFeed.unseen }, activityFeed.unseen) : t('actFeed.title')))
 const updateVersion = computed(() => update.state?.release?.version ?? '')
 const splitTab = computed(() => ui.view === 'workspace' && !!workspace.activeTab && leaves(workspace.activeTab.root).length > 1)
 
@@ -348,6 +352,13 @@ const iconBtn =
               <button type="button" :class="[footBtn, ui.view === 'history' ? 'bg-accent-soft text-accent-ink' : '']" :aria-label="t('nav.history')" :aria-current="ui.view === 'history' ? 'page' : undefined" data-view-switch="history" @click="ui.setView('history')">
                 <History :size="16" class="shrink-0" aria-hidden="true" />
                 <span v-if="!footIcons" class="max-w-full min-w-0 truncate" data-foot-label>{{ t('nav.history') }}</span>
+              </button>
+            </GlassTooltip>
+            <GlassTooltip :text="t('actFeed.title')" :delay="0" :disabled="!footIcons" :class="footIcons ? '' : 'min-w-0 flex-1'">
+              <button type="button" :class="[footBtn, activityFeed.open ? 'bg-fill text-ink' : '']" :aria-label="activityLabel" aria-haspopup="dialog" :aria-expanded="activityFeed.open" data-next-activity @click="activityFeed.show('all')">
+                <ListTree :size="16" class="shrink-0" aria-hidden="true" />
+                <span v-if="!footIcons" class="max-w-full min-w-0 truncate" data-foot-label>{{ t('actFeed.title') }}</span>
+                <span v-if="activityFeed.unseen" class="absolute top-0.5 right-0.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-st-waiting px-1 text-[10px] leading-none font-semibold text-on-accent tabular" aria-hidden="true" data-activity-badge>{{ activityFeed.unseen > 9 ? '9+' : activityFeed.unseen }}</span>
               </button>
             </GlassTooltip>
             <GlassTooltip :text="t('settings.title')" :delay="0" :disabled="!footIcons" :class="footIcons ? '' : 'min-w-0 flex-1'">

@@ -59,7 +59,7 @@ fn private_keys_never_land_in_a_json_file() {
     rig.remote.enable(false);
     let secrets: Vec<String> = lock(&rig.secrets.0).values().cloned().collect();
     assert_eq!(secrets.len(), 4);
-    for name in ["config.json", "devices.json"] {
+    for name in ["config.json", "devices.json", "access.json"] {
         let text = std::fs::read_to_string(rig.dir.join(name)).unwrap();
         for s in &secrets {
             assert!(!text.contains(s.as_str()), "{name}");
@@ -68,7 +68,7 @@ fn private_keys_never_land_in_a_json_file() {
         assert!(!text.to_ascii_lowercase().contains("private"), "{name}");
     }
     let names: Vec<String> = std::fs::read_dir(&rig.dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
-    assert!(names.iter().all(|n| n == "config.json" || n == "devices.json"), "{names:?}");
+    assert!(names.iter().all(|n| n == "config.json" || n == "devices.json" || n == "access.json"), "{names:?}");
 }
 
 #[test]

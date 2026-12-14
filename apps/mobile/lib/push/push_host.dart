@@ -34,6 +34,9 @@ const String pushMuteKey = 'push.mute';
 const List<String> pushGroups = ['waiting', 'done', 'error'];
 
 Uri? pushLink(Map<String, String> data) {
+  if (data['k'] == 'sleep') {
+    return Uri(scheme: appLinkScheme, host: 'sleep');
+  }
   final machine = data['m'];
   final pane = data['p'];
   if (machine == null) return null;
@@ -55,6 +58,10 @@ Uri? pushLink(Map<String, String> data) {
     scheme: appLinkScheme,
     host: 'm',
     pathSegments: [machine, 'p', pane],
-    queryParameters: menu ? {'menu': sig, 'i': '$index'} : null,
+    queryParameters: menu
+        ? {'menu': sig, 'i': '$index'}
+        : data['a'] == stopActionId
+        ? {'stop': '1'}
+        : null,
   );
 }

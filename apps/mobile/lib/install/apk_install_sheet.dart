@@ -7,6 +7,7 @@ import 'apk_offer.dart';
 String apkErrorText(AppLocalizations l, ApkError error) => switch (error) {
   ApkError.expired => l.apkErrExpired,
   ApkError.lan => l.apkErrLan,
+  ApkError.relay => l.apkErrRelay,
   ApkError.interrupted => l.apkErrInterrupted,
   ApkError.space => l.apkErrSpace,
   ApkError.size => l.apkErrSize,
@@ -121,7 +122,52 @@ class _ApkInstallSheetState extends State<ApkInstallSheet>
               [if (name.isNotEmpty) name, apkSizeText(offer.size)].join(', '),
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
+            if (offer.version.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l.apkVersionLine(offer.version),
+                  key: const ValueKey('apk-version'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            if (offer.notes.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  offer.notes,
+                  key: const ValueKey('apk-notes'),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: scheme.onSurface),
+                ),
+              ),
             const SizedBox(height: 16),
+            if (_flow.route != null && (s.busy || s.phase == ApkPhase.failed))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  key: const ValueKey('apk-route'),
+                  children: [
+                    Icon(
+                      _flow.route == ApkRoute.relay
+                          ? Icons.cloud_outlined
+                          : Icons.wifi_rounded,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _flow.route == ApkRoute.relay
+                          ? l.apkViaRelay
+                          : l.apkViaWifi,
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
             if (s.busy)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

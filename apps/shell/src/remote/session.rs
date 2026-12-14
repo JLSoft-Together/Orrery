@@ -28,8 +28,10 @@ pub fn try_keys(link: &Link) -> Vec<(String, usize)> {
 }
 
 pub async fn serve(ctx: Arc<Ctx>, mut link: Link, pending: Option<Pending>, deadline: Instant) {
-    let Ok(Some(msg1)) = timeout_at(deadline, link.rx.recv()).await else {
-        return ctx.refuse(&link, CLOSE_HANDSHAKE, "timeout", "timeout").await;
+    let msg1 = match timeout_at(deadline, link.rx.recv()).await {
+        Ok(Some(msg1)) => msg1,
+        Ok(None) => return,
+        Err(_) => return ctx.refuse(&link, CLOSE_HANDSHAKE, "timeout", "timeout").await,
     };
     if link.origin.pairing && !pair::is_pair_msg1(&msg1) {
         return ctx.refuse(&link, CLOSE_HANDSHAKE, "pairing", "pairing").await;
@@ -90,6 +92,7 @@ pub async fn serve(ctx: Arc<Ctx>, mut link: Link, pending: Option<Pending>, dead
         Err(Admit::Held) => return link.out.close(CLOSE_OFF, "held").await,
     };
     phone.via = via;
+    phone.ip = link_ip(&link);
     link.budget.open();
     let _ = link.out.send(Out::Good).await;
     ctx.board.mark_connect();
@@ -99,10 +102,10 @@ pub async fn serve(ctx: Arc<Ctx>, mut link: Link, pending: Option<Pending>, dead
         let t = remote_text(&ctx.host.welcome().locale);
         ctx.host.notify(t.connected_title, &t.connected_body(&name));
     }
-    let ip = ctx.session_opened(&link, &device);
+    let seen = ctx.session_opened(&link, &device);
     ctx.changed();
     phone.start(&id, &hello, link.rx, ctl_rx).await;
-    ctx.session_closed(ip);
+    ctx.session_closed(seen);
     ctx.drop_live(live);
     ctx.changed();
 }

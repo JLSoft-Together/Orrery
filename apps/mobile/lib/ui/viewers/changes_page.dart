@@ -5,7 +5,9 @@ import '../widgets/common.dart';
 import '../workspace/machine_scope.dart';
 import 'async_panel.dart';
 import 'changes_widgets.dart';
-import 'diff_page.dart';
+import 'diff_pager.dart';
+import 'review_bar.dart';
+import 'review_state.dart';
 import 'viewer_actions.dart';
 import 'viewer_api.dart';
 import 'viewer_models.dart';
@@ -72,16 +74,21 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
     if (mounted) setState(() => _committing = false);
   }
 
-  void _openDiff(ChangeEntry entry) {
+  void _openDiff(ChangeEntry entry, ChangesStatus status) {
+    final seen = <String>{};
+    final all = [
+      for (final e in [...status.staged, ...status.unstaged])
+        if (seen.add(e.path)) e,
+    ];
+    final index = all.indexWhere((e) => e.path == entry.path);
     Navigator.of(context).push(
       machineRoute<void>(
         widget.machineId,
-        (_) => DiffPage(
+        (_) => DiffPager(
           machineId: widget.machineId,
-          path: entry.path,
-          type: 'git.diff',
-          fields: {'root': widget.root, 'path': entry.path},
           root: widget.root,
+          entries: all,
+          initial: index < 0 ? 0 : index,
         ),
       ),
     );
@@ -108,6 +115,9 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
     final scheme = Theme.of(context).colorScheme;
     final staged = status.staged;
     final unstaged = status.unstaged;
+    final reviewed = ref.watch(
+      reviewProvider((widget.machineId, widget.root)).select((d) => d.reviewed),
+    );
     final canCommit = staged.isNotEmpty && _message.text.trim().isNotEmpty;
     return Column(
       children: [
@@ -145,7 +155,8 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                         ChangesFileRow(
                           entry: e,
                           staged: true,
-                          onTap: () => _openDiff(e),
+                          reviewed: reviewed.contains(e.path),
+                          onTap: () => _openDiff(e, status),
                           onToggle: () =>
                               _stage('git.unstage', [e.path], reload),
                         ),
@@ -161,7 +172,8 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                         ChangesFileRow(
                           entry: e,
                           staged: false,
-                          onTap: () => _openDiff(e),
+                          reviewed: reviewed.contains(e.path),
+                          onTap: () => _openDiff(e, status),
                           onToggle: () => _stage('git.stage', [e.path], reload),
                           onDiscard: () => _discard(e, reload),
                         ),
@@ -174,6 +186,7 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                   ),
           ),
         ),
+        ReviewBar(machineId: widget.machineId, root: widget.root),
         Material(
           color: scheme.surface,
           elevation: 2,

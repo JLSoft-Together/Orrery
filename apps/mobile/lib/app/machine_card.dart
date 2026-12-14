@@ -7,6 +7,7 @@ import '../remote/providers.dart';
 import '../ui/kit/kit.dart';
 import '../ui/model/workspace_model.dart';
 import '../ui/theme/orrery_shape.dart';
+import '../ui/multi_machine_providers.dart';
 import '../ui/ui_providers.dart';
 import '../ui/widgets/common.dart';
 import '../ui/widgets/name_dialog.dart';
@@ -42,9 +43,10 @@ class MachineIcon extends StatelessWidget {
 }
 
 class MachineCard extends ConsumerWidget {
-  const MachineCard({super.key, required this.machine});
+  const MachineCard({super.key, required this.machine, this.label});
 
   final Machine machine;
+  final String? label;
 
   Future<void> _rename(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
@@ -68,7 +70,7 @@ class MachineCard extends ConsumerWidget {
     final c = context.orrery;
     final at = view.updatedAt;
     final stale = view.snapshot != null && view.stale;
-    final needs = model.panes.where((p) => p.needsUser).length;
+    final needs = ref.watch(machineWaitingProvider(machine.id));
     final working = model.panes
         .where(
           (p) => p.rail == RailState.working || p.rail == RailState.subagents,
@@ -126,7 +128,7 @@ class MachineCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AnimatedRename(
-                        text: machine.displayName,
+                        text: label ?? machine.displayName,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Text(

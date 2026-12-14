@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SettingHint } from '@features/settings'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BellRing, CircleAlert, CircleCheck, CircleDashed, ExternalLink, FileJson, LoaderCircle, X } from 'lucide-vue-next'
@@ -52,7 +53,7 @@ async function remove(): Promise<void> {
   <div data-push-setup :data-state="p.configured.value ? 'ready' : 'none'">
     <div class="flex items-start gap-2 px-3 py-2.5">
       <BellRing :size="16" class="mt-0.5 shrink-0" :class="p.configured.value ? 'text-success' : 'text-ink-muted'" aria-hidden="true" />
-      <p class="min-w-0 flex-1 text-xs text-ink-muted">{{ t('remoteV97.pushSetup.intro') }}</p>
+      <SettingHint class="min-w-0 flex-1 text-xs text-ink-muted" :text="t('stHint.pushIntro')" :info="t('remoteV97.pushSetup.intro')" />
     </div>
 
     <Transition name="ccm-fade">

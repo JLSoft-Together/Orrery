@@ -5,7 +5,8 @@ import { LoaderCircle, Smartphone } from 'lucide-vue-next'
 import type { RunSession } from '@ccm/shared'
 import { hasPushPhone, useRemoteStore } from '@features/remote'
 import { offerSession } from '../lib/apkOffer'
-import { apkOf, autoApkOn, setAutoApk } from '../lib/runApk'
+import { apkOf, apkPathOf, autoApkOn, setAutoApk } from '../lib/runApk'
+import { isBlocked } from '../lib/buildCheck'
 
 const props = defineProps<{ session: RunSession | null; root: string }>()
 const { t } = useI18n()
@@ -14,9 +15,11 @@ const apk = computed(() => apkOf(props.session))
 const available = computed(() => hasPushPhone(remote.devices))
 const sending = ref(false)
 const auto = computed(() => autoApkOn(props.root))
+const blocked = computed(() => isBlocked(apkPathOf(props.session)))
+const aab = computed(() => /\.aab$/i.test(apkPathOf(props.session) ?? ''))
 
 async function send(): Promise<void> {
-  if (!props.session || sending.value) return
+  if (!props.session || sending.value || blocked.value) return
   sending.value = true
   try {
     await offerSession(props.session.id)
@@ -28,7 +31,7 @@ async function send(): Promise<void> {
 
 <template>
   <div v-if="available" class="flex shrink-0 items-center gap-2" data-run-apk>
-    <button v-if="apk" type="button" class="ccm-btn-plain shrink-0" :disabled="sending" :title="t('runApk.send')" :aria-label="t('runApk.send')" data-run-apk-send @click="send">
+    <button v-if="apk && !aab" type="button" class="ccm-btn-plain shrink-0" :disabled="sending || blocked" :title="blocked ? t('buildCheck.blocked') : t('runApk.send')" :aria-label="t('runApk.send')" data-run-apk-send @click="send">
       <LoaderCircle v-if="sending" :size="13" class="ccm-spin" aria-hidden="true" />
       <Smartphone v-else :size="13" aria-hidden="true" />
       <span class="hidden text-xs @2xl:inline">{{ t('runApk.send') }}</span>

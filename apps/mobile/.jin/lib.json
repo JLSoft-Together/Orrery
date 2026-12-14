@@ -1,0 +1,28 @@
+{
+  "modules": {
+    "flutter/app-bootstrap": {
+      "version": "1.0.0",
+      "files": {
+        "lib/core/bootstrap/boot_retry.dart": "926c2184b3c1b314ef9ac309fa2f1d6e736c5bbf8a77b341c513c196d71fab0e",
+        "lib/core/bootstrap/boot_errors.dart": "c389d60728c6cc272602581d32d4b60407e3668f19d4e73b6ecfc2835220dc9f",
+        "lib/core/bootstrap/boot_failed_app.dart": "b49c6c23f34e58f22da4e72fe66cd6005b122e67a81d8cfefb3d17f9fe049cc4"
+      },
+      "installed": "2026-12-14",
+      "updated": "2026-12-14",
+      "libCommit": "365dffae68fd0407c677b9d1956b677ffc313bca"
+    },
+    "flutter/motion-kit": {
+      "version": "0.2.0",
+      "files": {
+        "lib/ui/kit/shimmer.dart": "5b0d2645e1a67c0c5e7b61ded700c0ab9bd199e631f2cdcf6c1f942baab03ad1"
+      },
+      "installed": "2026-12-14",
+      "updated": "2026-12-14",
+      "libCommit": "365dffae68fd0407c677b9d1956b677ffc313bca"
+    }
+  },
+  "vars": {
+    "libDir": "lib",
+    "libImport": "package:orrery_remote"
+  }
+}

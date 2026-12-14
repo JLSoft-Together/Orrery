@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/chat_last.dart';
 import '../../remote/providers.dart';
+import '../../update/update_controller.dart';
 import '../chat/chat_home_page.dart';
 import '../chat/chat_nav.dart';
 import '../clip/clip_ui.dart';
@@ -114,6 +115,7 @@ class _ShellState extends ConsumerState<WorkspaceShell> {
             icon: Icons.tune_rounded,
             selectedIcon: Icons.tune_rounded,
             label: l.navSettings,
+            dot: ref.watch(updateProvider.select((u) => u.hasUpdate)),
           ),
         ],
       ),

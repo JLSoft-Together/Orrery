@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../model/inbox_model.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
+import '../widgets/expandable_text.dart';
 import '../chat/chat_nav.dart';
 import '../queue/queue_model.dart';
 import '../queue/queue_page.dart';
@@ -170,10 +171,9 @@ class _InboxTile extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    ExpandableText(
                       '${row.tab.displayName}, ${inboxReasonLabel(l, row)}$age',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      collapsedLines: 2,
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   ],

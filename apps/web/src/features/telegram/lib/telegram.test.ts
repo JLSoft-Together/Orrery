@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countdown, projectChoices, projectLabel, suggestTopic, suggestTopics, topicText, topicUrl } from './telegram'
+import { countdown, groupLink, pairLink, projectChoices, projectLabel, suggestTopic, suggestTopics, topicText, topicUrl } from './telegram'
 
 describe('telegram helpers', () => {
   it('labels a project by its folder name', () => {
@@ -62,5 +62,21 @@ describe('suggestTopics', () => {
       ['D:/a/app', 2],
       ['D:/site', 3],
     ])
+  })
+})
+
+describe('telegram setup links', () => {
+  it('builds the pair deep link only from a bot name and a 6 digit code', () => {
+    expect(pairLink('OrreryBot', '012345')).toBe('https://t.me/OrreryBot?start=012345')
+    expect(pairLink('OrreryBot', '12345')).toBeNull()
+    expect(pairLink('Orrery Bot', '123456')).toBeNull()
+    expect(pairLink(null, '123456')).toBeNull()
+    expect(pairLink('OrreryBot', null)).toBeNull()
+  })
+
+  it('builds the add to group link with admin rights', () => {
+    expect(groupLink('OrreryBot')).toBe('https://t.me/OrreryBot?startgroup=orrery&admin=manage_topics+pin_messages+delete_messages')
+    expect(groupLink('a/b')).toBeNull()
+    expect(groupLink(undefined)).toBeNull()
   })
 })

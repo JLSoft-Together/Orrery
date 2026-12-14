@@ -90,7 +90,10 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
             if webview.label() == MAIN {
                 let app_page = webview.app_handle().state::<Shell>().is_app_url(payload.url());
                 match payload.event() {
-                    PageLoadEvent::Started => crate::links::page_started(webview.app_handle()),
+                    PageLoadEvent::Started => {
+                        webview.app_handle().state::<Shell>().gate.page_started();
+                        crate::links::page_started(webview.app_handle());
+                    }
                     PageLoadEvent::Finished if app_page => {
                         crate::links::page_ready(webview.app_handle());
                         crate::e2e_cdp::page_loaded(webview.app_handle());
@@ -119,9 +122,7 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
     {
         b = b.decorations(false).shadow(true);
     }
-    if let Some(args) = crate::remote::awake::browser_args(app) {
-        b = b.additional_browser_args(args);
-    }
+    b = b.additional_browser_args(crate::remote::awake::browser_args());
     #[cfg(target_os = "macos")]
     if let Some(id) = crate::config::webview_store_id() {
         b = b.data_store_identifier(id);
@@ -139,6 +140,7 @@ pub fn create_main(app: &AppHandle, hidden: bool) -> Result<WebviewWindow, Strin
     }
     let win = b.build().map_err(|e| e.to_string())?;
     crate::drop_paths::attach(&win);
+    crate::wake::keep_running(&win);
     if let Some(s) = saved.filter(|s| s.width >= 420 && s.height >= 480) {
         if on_screen(&win, &s) {
             let _ = win.set_position(PhysicalPosition::new(s.x, s.y));
@@ -310,7 +312,7 @@ pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
     }
 }
 
-pub fn window_action(window: &WebviewWindow, action: &str) -> serde_json::Value {
+pub fn window_action(window: &tauri::Window, action: &str) -> serde_json::Value {
     match action {
         "min" => {
             let _ = window.minimize();

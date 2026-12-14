@@ -2,6 +2,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Mutex, MutexGuard};
+
+pub use crate::web_gate::{Answer, Miss, WebGate};
 use std::time::{Duration, Instant};
 
 use core_serve::config::ServeConfig;
@@ -27,6 +29,7 @@ pub struct Shell {
     pub serve_cfg: ServeConfig,
     pub look: Mutex<appearance::Store>,
     pub replies: Mutex<HashMap<String, mpsc::Sender<Value>>>,
+    pub gate: WebGate,
     pub link_times: Mutex<Vec<Instant>>,
     pub quitting: AtomicBool,
     pub stopped: AtomicBool,
@@ -54,16 +57,26 @@ impl Shell {
     }
 
     pub fn ask(&self, app: &AppHandle, id: &str, event: &str, payload: Value, timeout: Duration) -> Option<Value> {
-        app.get_webview_window(MAIN)?;
-        let (tx, rx) = mpsc::channel();
-        lock(&self.replies).insert(id.to_owned(), tx);
-        if app.emit_to(MAIN, event, payload).is_err() {
-            lock(&self.replies).remove(id);
-            return None;
+        match self.ask_page(app, id, event, payload, timeout, false) {
+            Answer::Reply(v) => Some(v),
+            _ => None,
         }
-        let got = rx.recv_timeout(timeout).ok();
-        lock(&self.replies).remove(id);
-        got
+    }
+
+    pub fn ask_page(&self, app: &AppHandle, id: &str, event: &str, payload: Value, wait: Duration, park: bool) -> Answer {
+        if app.get_webview_window(MAIN).is_none() {
+            return Answer::Failed(Miss::NoWindow);
+        }
+        let _awake = crate::wake::Activity::begin();
+        let emit = |p: Value| app.emit_to(MAIN, event, p).is_ok();
+        self.gate.ask(&self.replies, id, payload, wait, park, &emit)
+    }
+
+    pub fn resume_page(&self, app: &AppHandle, id: &str, event: &str, wait: Duration) -> Result<Value, Miss> {
+        let _awake = crate::wake::Activity::begin();
+        crate::wake::keep_main_running(app);
+        let emit = |p: Value| app.get_webview_window(MAIN).is_some() && app.emit_to(MAIN, event, p).is_ok();
+        self.gate.resume(&self.replies, id, wait, &emit)
     }
 
     pub fn take_link_slot(&self, now: Instant) -> bool {

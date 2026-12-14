@@ -1,4 +1,5 @@
 export { useInboxStore, INBOX_SNOOZE_MIN } from './stores/inbox'
+export { useWaitQueueStore } from './stores/waitQueue'
 export { useMenuQueueStore, nextInQueue } from './stores/menuQueue'
 export type { MenuEntry, MenuPicker } from './stores/menuQueue'
 export { menuSig } from './lib/menuToast'

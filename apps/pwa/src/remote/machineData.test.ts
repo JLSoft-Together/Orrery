@@ -35,6 +35,14 @@ beforeEach(() => {
 const snapshot = (seq = 1) => ({ t: 'snapshot', seq, data: { terminals: [{ id: 't1', status: 'idle' }] } })
 
 describe('MachineData monitor', () => {
+  it('a device.role event changes the role kept in hello', () => {
+    data.handleEvent({ t: 'hello', re: 'h1', ok: true, name: 'PC', role: 'full' })
+    data.handleEvent({ t: 'device.role', role: 'view' })
+    expect(data.view.hello).toEqual({ t: 'hello', name: 'PC', role: 'view' })
+    data.handleEvent({ t: 'device.role', role: 'nope' })
+    expect(data.view.hello?.role).toBe('view')
+  })
+
   it('takes a snapshot and marks it fresh', () => {
     data.handleEvent(snapshot())
     expect(data.view.stale).toBe(false)

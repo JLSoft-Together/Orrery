@@ -7,29 +7,49 @@ import { displayTitle } from '../../../core/lib/title'
 import { useAwayStore } from '../stores/away'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore } from '../../../core/stores/ui'
+import { shownName } from '../../../core/lib/shareMode'
+import { useWorkspaceStore } from '../../workspace/stores/workspace'
+import { groupByJob, NO_JOB } from '../../rail/lib/jobGroups'
 
 const { t } = useI18n()
 const away = useAwayStore()
 const terminals = useTerminalsStore()
 const ui = useUiStore()
+const workspace = useWorkspaceStore()
 
 const s = computed(() => away.summary)
 const awayFor = computed(() => (s.value ? (duration(new Date(s.value.since).toISOString(), s.value.until) ?? '') : ''))
+
+const jobOf = computed(() => {
+  const map = new Map<string, string>()
+  for (const p of workspace.panes) if (p.job && p.terminalId) map.set(p.terminalId, p.job)
+  return map
+})
 
 const sessionsOf = (ids: string[]) =>
   ids
     .map((id) => terminals.byId[id])
     .filter((x) => x !== undefined)
-    .map((x) => ({ id: x.id, title: displayTitle(x), waited: x.status === 'waiting' && x.statusSince ? duration(x.statusSince, now.value) : null }))
+    .map((x) => ({ id: x.id, job: jobOf.value.get(x.id), title: displayTitle(x), waited: x.status === 'waiting' && x.statusSince ? duration(x.statusSince, now.value) : null }))
+
+type Item = ReturnType<typeof sessionsOf>[number]
+type Group = { key: string; icon: typeof Hand; cls: string; label: string; items: Item[] }
+
+function byJob(g: Group, jobKey: 'awayDone' | 'awayWaiting', base: (n: number) => string): Group[] {
+  const parts = groupByJob(g.items)
+  if (!parts.some((x) => x.key !== NO_JOB)) return [g]
+  return parts.map((x) => (x.key === NO_JOB ? { ...g, label: base(x.items.length), items: x.items } : { ...g, key: `${g.key}:${x.key}`, label: t(`jobF6.${jobKey}`, { job: shownName(x.label), n: x.items.length }), items: x.items }))
+}
 
 const groups = computed(() => {
   const v = s.value
   if (!v) return []
-  return [
-    { key: 'waiting', icon: Hand, cls: 'text-st-waiting', label: t('away.waiting', { n: v.waiting.length }), items: sessionsOf(v.waiting) },
-    { key: 'done', icon: CheckCheck, cls: 'text-st-done', label: t('away.done', { n: v.done.length }), items: sessionsOf(v.done) },
+  const list: Group[] = [
+    ...byJob({ key: 'waiting', icon: Hand, cls: 'text-st-waiting', label: t('away.waiting', { n: v.waiting.length }), items: sessionsOf(v.waiting) }, 'awayWaiting', (n) => t('away.waiting', { n })),
+    ...byJob({ key: 'done', icon: CheckCheck, cls: 'text-st-done', label: t('away.done', { n: v.done.length }), items: sessionsOf(v.done) }, 'awayDone', (n) => t('away.done', { n })),
     { key: 'loops', icon: Repeat, cls: 'text-warning', label: t('away.loops', { n: v.loops.length }), items: sessionsOf(v.loops) },
-  ].filter((g) => g.items.length)
+  ]
+  return list.filter((g) => g.items.length)
 })
 
 const facts = computed(() => {

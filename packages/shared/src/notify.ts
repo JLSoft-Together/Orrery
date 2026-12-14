@@ -84,25 +84,30 @@ export interface ErrorLoop {
   calls: number
   tool: string | null
   since: string
+  error: string | null
 }
 
 export const LOOP_WINDOW_MS = 5 * 60_000
 export const LOOP_MIN_FAILURES = 5
 
 export function errorLoops(items: Iterable<ActivityEvent>, nowMs: number): Map<string, ErrorLoop> {
-  const acc = new Map<string, { failures: number; calls: number; tools: Map<string, number>; since: string }>()
+  const acc = new Map<string, { failures: number; calls: number; tools: Map<string, number>; since: string; error: string; last: string }>()
   for (const e of items) {
     if (!e.terminalId || (e.kind !== 'tool.started' && e.kind !== 'tool.failed')) continue
     const at = Date.parse(e.at)
     if (!Number.isFinite(at) || nowMs - at > LOOP_WINDOW_MS) continue
     let a = acc.get(e.terminalId)
-    if (!a) acc.set(e.terminalId, (a = { failures: 0, calls: 0, tools: new Map(), since: '' }))
+    if (!a) acc.set(e.terminalId, (a = { failures: 0, calls: 0, tools: new Map(), since: '', error: '', last: '' }))
     if (e.kind === 'tool.started') {
       a.calls++
       continue
     }
     a.failures++
     if (!a.since || e.at < a.since) a.since = e.at
+    if (e.data?.error && e.at >= a.last) {
+      a.error = e.data.error
+      a.last = e.at
+    }
     const tool = e.data?.tool ?? ''
     a.tools.set(tool, (a.tools.get(tool) ?? 0) + 1)
   }
@@ -110,7 +115,7 @@ export function errorLoops(items: Iterable<ActivityEvent>, nowMs: number): Map<s
   for (const [id, a] of acc) {
     if (a.failures < LOOP_MIN_FAILURES || a.failures * 2 < a.calls) continue
     const top = [...a.tools].sort((x, y) => y[1] - x[1])[0]?.[0]
-    out.set(id, { failures: a.failures, calls: Math.max(a.calls, a.failures), tool: top || null, since: a.since })
+    out.set(id, { failures: a.failures, calls: Math.max(a.calls, a.failures), tool: top || null, since: a.since, error: a.error || null })
   }
   return out
 }

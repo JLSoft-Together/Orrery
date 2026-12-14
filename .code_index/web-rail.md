@@ -20,3 +20,16 @@
 ## Liên kết
 
 - i18n: `apps/web/src/features/rail/i18n/`. UI next: `web-next.md`. E2E: `rail`, `rail-reorder`, `v103-rail`.
+
+## F8 nhóm "Đã xong" (2026-12-14)
+
+- `lib/finishedRows.ts` (thuần): row `idle`/`done` có dir + branch mà `merged(dir, branch) === true` -> `splitFinished`. Chưa biết trạng thái merge (undefined) thì không cất; asked/failed/working/starting/ended/parked không bao giờ cất. Session chạy lại thì state đổi nên tự ra.
+- `LiveRail.vue`: `shownRows` bỏ hàng đã xong, section `data-rail-finished` thu gọn ở cuối (đang lọc thì không gom). Probe `wtCompare` mỗi 2 phút cho row worktree. `LiveRow` thêm `dir`, `worktree`.
+- Công tắc `settings.foldMerged` (`ccm.rail.foldMerged`, mặc định bật) trong Settings > Workspace; i18n `railV92.finished*`, `railV92.foldSetting*`.
+- Nguồn merge: `features/git/stores/merged.ts` (xem `web-git.md`).
+
+## F6 nhóm "Theo việc" (2026-12-15)
+
+- `lib/jobGroups.ts` (thuần): `groupByJob` (key không phân biệt hoa thường, "Chưa gắn" cuối), `allDone` (việc >= 2 pane agent, bỏ shell), `newlyDone` (cạnh chuyển sang xong hết; lần đầu thấy không toast), `stateDone` (done | idle).
+- `composables/useJobDone.ts` (gọi trong `LiveRail.vue`): toast `jobF6.toastDone` "<việc>: 2/2 xong" đúng 1 lần mỗi lần chuyển.
+- `RailGroup` thêm `job` (`core/lib/uiGeneration.ts`); `railLive.ts::layoutOf` mode `job` (section `j:<key>`, đếm `xong/tổng`); menu Nhóm có "Theo việc". Nhóm "Đã xong" tách theo việc khi có nhãn; `history/components/AwaySummary.vue` chia done / waiting theo việc. i18n `rail/i18n/job-f6.ts`.

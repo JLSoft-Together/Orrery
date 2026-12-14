@@ -18,6 +18,9 @@ import { useWorkspaceStore } from '../../workspace/stores/workspace'
 import { useForkMenu } from '../../workspace/composables/useForkMenu'
 import ContextMenu from '../../../core/components/ui/ContextMenu.vue'
 import ArtImage from '../../../core/components/ArtImage.vue'
+import OriginChips from '../../../core/components/OriginChips.vue'
+import { countByOrigin, filterByOrigin, originOf } from '../../../core/lib/sessionOrigin'
+import { useOriginFilterStore } from '../../../core/stores/originFilter'
 import Pager from '../../../core/components/Pager.vue'
 import HistoryStats from './HistoryStats.vue'
 import ResumeNote from './ResumeNote.vue'
@@ -32,6 +35,7 @@ const ui = useUiStore()
 const terminals = useTerminalsStore()
 const workspace = useWorkspaceStore()
 const forkMenu = useForkMenu()
+const origin = useOriginFilterStore()
 
 const PAGE_SIZE = 20
 
@@ -73,14 +77,16 @@ const query = computed({
 const page = ref(0)
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }))
 
-const filtered = computed(() => filterSessions(history.sessions, query.value))
+const originCounts = computed(() => countByOrigin(history.sessions, origin.purgedBefore))
+const filtered = computed(() => filterSessions(filterByOrigin(history.sessions, origin.history, origin.purgedBefore), query.value))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)))
-watch(query, () => (page.value = 0))
+watch([query, () => origin.history], () => (page.value = 0))
 watch(pages, (n) => page.value > n - 1 && (page.value = n - 1))
 
 const rows = computed(() =>
   filtered.value.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE).map((r) => ({
     ...r,
+    machine: originOf(r) === 'machine',
     ended: Number.isFinite(Date.parse(r.endedAt)) ? dateFormat.value.format(Date.parse(r.endedAt)) : '-',
     endedAgo: relativeTime(r.endedAt, locale.value, now.value) ?? '',
     ran: r.startedAt ? (duration(r.startedAt, Date.parse(r.endedAt)) ?? '-') : '-',
@@ -183,6 +189,7 @@ const rangeLabel = computed(() => {
         <div class="min-w-0">
           <h3 id="ended-title" class="inline-flex items-center gap-1 font-semibold">{{ t('history.ended') }}<InfoHint :text="t('history.endedHint')" :what="t('history.ended')" /></h3>
         </div>
+        <OriginChips v-model="origin.history" :counts="history.loaded ? originCounts : null" allow-purge />
       </div>
       <p v-if="!history.loaded" class="px-5 py-8 text-center text-sm text-ink-muted">{{ t('history.loading') }}</p>
       <div v-else-if="!rows.length" class="flex flex-col items-center gap-3 px-5 py-8 text-center">
@@ -216,9 +223,9 @@ const rangeLabel = computed(() => {
             </tr>
           </thead>
           <TransitionGroup tag="tbody" name="ccm-list" class="ccm-list-inflow relative divide-y divide-line">
-            <tr v-for="r in rows" :key="r.id" class="group/row align-top" @contextmenu="forkMenu.open($event, { preset: 'claude', cwd: r.cwd, sessionId: r.sessionId, title: r.title })">
+            <tr v-for="r in rows" :key="r.id" class="group/row align-top" :class="r.machine ? 'opacity-60' : ''" :data-origin="r.machine ? 'machine' : 'mine'" @contextmenu="forkMenu.open($event, { preset: 'claude', cwd: r.cwd, sessionId: r.sessionId, title: r.title })">
               <td class="min-w-0 px-4 py-2.5 sm:px-5">
-                <p class="truncate font-medium" :title="r.title">{{ r.title }}</p>
+                <p class="truncate font-medium" :title="r.title"><span v-if="r.machine" class="mr-1.5 rounded-inner bg-fill px-1.5 text-2xs font-normal text-ink-muted">{{ t('originV121.machine') }}</span>{{ r.title }}</p>
                 <p class="truncate font-mono text-2xs text-ink-faint" :title="r.cwd">
                   {{ shortPath(r.cwd) }}<template v-if="r.gitBranch">, {{ r.gitBranch }}</template>
                 </p>

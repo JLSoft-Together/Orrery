@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingHint from './SettingHint.vue'
 import { computed, onBeforeUnmount, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleAlert, CircleCheck, CircleHelp, HardDriveDownload, History, KeyRound, Link2, Package, Trash2, Undo2 } from 'lucide-vue-next'
@@ -154,7 +155,7 @@ const backupName = (p: AgentDataPlace): string => p.move?.backup.split(/[\\/]/).
     <h3 id="set-agentdata" class="mb-1.5 px-3 text-2xs font-semibold text-ink-muted">{{ t('agentData.section') }}</h3>
     <div class="ccm-group divide-y divide-line overflow-hidden">
       <div class="flex min-w-0 items-center gap-2 px-3 py-2">
-        <p class="min-w-0 flex-1 text-2xs leading-relaxed text-ink-faint">{{ t('agentData.hint') }}</p>
+        <SettingHint class="min-w-0 flex-1 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.agentData')" :info="t('agentData.hint')" />
         <button type="button" class="ccm-btn shrink-0" :disabled="!!running" data-agentdata-measure @click="measure">
           {{ sizes ? t('agentData.measureAgain') : t('agentData.measure') }}
         </button>
@@ -269,7 +270,7 @@ const backupName = (p: AgentDataPlace): string => p.move?.backup.split(/[\\/]/).
             <Link2 :size="12" class="shrink-0" aria-hidden="true" /><span class="min-w-0 truncate" :title="p.linkTarget">{{ t('agentData.linkedByHand', { path: p.linkTarget }) }}</span>
           </p>
           <div v-else-if="p.exists" class="flex items-center gap-2">
-            <p class="min-w-0 flex-1 text-2xs leading-relaxed text-ink-faint">{{ t('agentData.moveHint', { agent: agentName(p.agent) }) }}</p>
+            <SettingHint class="min-w-0 flex-1 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.agentMove', { agent: agentName(p.agent) })" :info="t('agentData.moveHint', { agent: agentName(p.agent) })" />
             <button type="button" class="ccm-btn shrink-0" :disabled="!!running" data-agentdata-move @click="act('move', p.agent)">
               <HardDriveDownload :size="13" aria-hidden="true" />{{ t('agentData.move') }}
             </button>
@@ -278,7 +279,7 @@ const backupName = (p: AgentDataPlace): string => p.move?.backup.split(/[\\/]/).
 
         <details v-if="p.agent === 'claude' && p.exists" class="mt-2 border-t border-line pt-2" data-agentdata-strip>
           <summary class="cursor-pointer text-2xs font-medium text-ink-muted">{{ t('agentData.strip.title') }}</summary>
-          <p class="mt-1 text-2xs leading-relaxed text-ink-faint">{{ t('agentData.strip.hint') }}</p>
+          <SettingHint class="mt-1 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.agentStrip')" :info="t('agentData.strip.hint')" />
           <p class="mt-2 text-2xs text-ink-muted">{{ t('agentData.strip.olderThan') }}</p>
           <SegmentedControl v-model="stripDays" :options="stripOptions" :label="t('agentData.strip.olderThan')" fill class="mt-1 w-full" data-agentdata-strip-age />
           <button type="button" class="ccm-btn mt-2" :disabled="!!running" data-agentdata-strip-run @click="strip">{{ t('agentData.strip.run') }}</button>

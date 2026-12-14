@@ -3,7 +3,7 @@ import { computed, h, ref, type VNode } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { parseMarkdown, type Block, type Inline } from '../lib/markdown'
 
-const props = defineProps<{ text: string }>()
+const props = defineProps<{ text: string; noCopy?: boolean }>()
 const { t } = useI18n()
 const blocks = computed(() => parseMarkdown(props.text))
 const copied = ref<number | null>(null)
@@ -47,7 +47,7 @@ function block(b: Block, index: number): VNode {
       return h('div', { class: 'code', 'data-testid': 'chat-code' }, [
         h('div', { class: 'code-head' }, [
           h('span', b.lang || t('chat.code')),
-          h('button', { type: 'button', onClick: () => void copy(index, b.text) }, copied.value === index ? t('chat.copied') : t('chat.copy')),
+          ...(props.noCopy ? [] : [h('button', { type: 'button', onClick: () => void copy(index, b.text) }, copied.value === index ? t('chat.copied') : t('chat.copy'))]),
         ]),
         h('pre', [h('code', b.text)]),
       ])

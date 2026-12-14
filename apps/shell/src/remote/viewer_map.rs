@@ -9,6 +9,12 @@ pub mod fs_put;
 #[path = "prompts.rs"]
 pub mod prompts;
 
+#[path = "qa_dev.rs"]
+pub mod qa_dev;
+
+#[path = "machine_state.rs"]
+pub mod machine_state;
+
 pub const MAX_PATH: usize = 4096;
 pub const FAST: u64 = 15;
 pub const SLOW: u64 = 60;
@@ -28,6 +34,7 @@ pub enum Arg {
     RunLog,
     Put,
     Prompts,
+    Qa,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -86,7 +93,7 @@ impl Spec {
     }
 }
 
-pub const SPECS: [Spec; 41] = [
+pub const SPECS: [Spec; 45] = [
     s("fs.list", "ccm:list-dir", Arg::Obj),
     s("fs.files", "ccm:list-files", Arg::Str("root")),
     s("fs.read", "ccm:read-file", Arg::Str("path")),
@@ -128,6 +135,10 @@ pub const SPECS: [Spec; 41] = [
     s("prompts.list", prompts::LIST, Arg::Prompts),
     s("prompts.save", prompts::SAVE, Arg::Prompts).write(),
     s("prompts.delete", prompts::DELETE, Arg::Prompts).write(),
+    s("qa.devices", qa_dev::LIST, Arg::Qa),
+    s("qa.shot", qa_dev::SHOT, Arg::Qa),
+    s("qa.act", qa_dev::ACT, Arg::Qa).slow(),
+    s("machine.state", machine_state::STATE, Arg::None).slow(),
 ];
 
 pub fn lookup(t: &str) -> Option<&'static Spec> {
@@ -226,6 +237,7 @@ pub fn build_args(spec: &Spec, cmd: &Value) -> Option<Value> {
         Arg::RunLog => run_log_args(cmd)?,
         Arg::Put => put_args(cmd)?,
         Arg::Prompts => prompts::args(spec.t, cmd)?,
+        Arg::Qa => qa_dev::rules::args(spec.t, cmd)?,
         Arg::Write => {
             let path = text(cmd, "path")?;
             let body = cmd.get("text").and_then(Value::as_str)?;

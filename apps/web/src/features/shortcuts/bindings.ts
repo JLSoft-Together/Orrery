@@ -18,6 +18,7 @@ export const COMMANDS: Record<string, CommandAction> = {
   wsZoom: { t: 'zoom' },
   wsAttention: { t: 'attention' },
   wsAsked: { t: 'asked' },
+  wsOldestWait: { t: 'oldestWait' },
   wsMru: { t: 'mru', step: 1 },
   wsQuickOpen: { t: 'quickOpen' },
   wsExplorer: { t: 'explorer' },

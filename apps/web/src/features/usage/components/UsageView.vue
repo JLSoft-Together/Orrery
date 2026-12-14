@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Boxes, ChevronDown, FolderSearch, X } from 'lucide-vue-next'
 import { baseName } from '../../../core/lib/format'
@@ -7,9 +7,13 @@ import { useConnectionStore } from '../../../app/stores/connection'
 import { useUsageStore, type UsageMetric, type UsageRange } from '../stores/usage'
 import AppSelect from '../../../core/components/AppSelect.vue'
 import SegmentedControl from '../../../core/components/ui/SegmentedControl.vue'
+import OriginChips from '../../../core/components/OriginChips.vue'
+import { useOriginFilterStore } from '../../../core/stores/originFilter'
 import ArtImage from '../../../core/components/ArtImage.vue'
 import LottieArt from '../../../core/components/LottieArt.vue'
 import UsageHero from './UsageHero.vue'
+import UsageDayCost from './UsageDayCost.vue'
+import UsageRhythm from './UsageRhythm.vue'
 import UsageInfo from './UsageInfo.vue'
 import UsageModels from './UsageModels.vue'
 import ProjectPickerDialog from './ProjectPickerDialog.vue'
@@ -18,6 +22,13 @@ import UsageProjects from './UsageProjects.vue'
 const { t } = useI18n()
 const usage = useUsageStore()
 const connection = useConnectionStore()
+const origin = useOriginFilterStore()
+const tab = ref<'overview' | 'rhythm'>('overview')
+const tabs = computed(() => [
+  { value: 'overview' as const, label: t('rhythmV121.tabOverview') },
+  { value: 'rhythm' as const, label: t('rhythmV121.tabRhythm') },
+])
+onMounted(() => connection.loadHistory())
 
 const ranges = computed<{ value: UsageRange; label: string }[]>(() => [
   { value: 'today', label: t('usage.range.today') },
@@ -82,6 +93,8 @@ onBeforeUnmount(() => usage.selectDay(null))
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <SegmentedControl v-model="tab" :options="tabs" :label="t('rhythmV121.tabs')" data-usage-tabs />
+        <OriginChips v-model="origin.usage" />
         <SegmentedControl v-model="usage.range" :options="ranges" :label="t('usage.rangeLabel')" />
         <SegmentedControl v-model="usage.metric" :options="metrics" :label="t('usage.metricLabel')" />
         <div class="max-w-[240px] min-w-0">
@@ -122,7 +135,11 @@ onBeforeUnmount(() => usage.selectDay(null))
     </Transition>
 
     <Transition name="ccm-fade" mode="out-in">
-      <div v-if="waiting" key="wait" class="mt-4 grid gap-4" aria-busy="true">
+      <div v-if="tab === 'rhythm'" key="rhythm">
+        <UsageRhythm />
+      </div>
+
+      <div v-else-if="waiting" key="wait" class="mt-4 grid gap-4" aria-busy="true">
         <p class="sr-only">{{ connection.state === 'connected' ? t('usage.loading') : t('sessions.loading') }}</p>
         <div class="ccm-shimmer h-[384px] rounded-card bg-surface" />
         <div class="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -139,6 +156,7 @@ onBeforeUnmount(() => usage.selectDay(null))
 
       <div v-else key="data" class="mt-4 space-y-4">
         <UsageHero />
+        <UsageDayCost />
         <div class="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <UsageProjects @see-all="openPicker('all', $event)" />
           <UsageModels />

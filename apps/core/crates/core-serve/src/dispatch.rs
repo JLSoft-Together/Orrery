@@ -1,6 +1,7 @@
 use core_http::client::{Locale, OpenApp as WireApp};
 use core_http::{ClientContext, ClientMessage};
 use core_sources::prompt_search::searcher::PromptSearchRequest;
+use core_sources::prompt_search::transcript::TsRequest;
 use core_store::event::{MonitorEvent, NotifyTestResult, OpenApp};
 use core_store::extra::{QuietHours, ToolStats, UsageHeatmap};
 use core_store::persist::notify_file::ToastLocale;
@@ -99,6 +100,8 @@ pub fn client(rt: &mut Runtime, s: &mut Store, m: ClientMessage, ctx: &ClientCon
         }
         ClientMessage::PromptSearchCancel { search_id } => rt.host.search_cancel(ctx.client_id, &search_id),
         ClientMessage::PromptSearchOpen { search_id, session_id } => rt.host.search_open(ctx.client_id, search_id, session_id, ctx.clone()),
+        ClientMessage::TranscriptSearchStart { search_id, query } => rt.host.transcript_search(ctx.client_id, TsRequest { search_id, query }, ctx.clone()),
+        ClientMessage::TranscriptSearchCancel { search_id } => rt.host.transcript_cancel(ctx.client_id, &search_id),
         ClientMessage::OfficeEnable { on: true } => {
             if !rt.office_noted {
                 rt.office_noted = true;

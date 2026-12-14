@@ -3,7 +3,7 @@ import { Emitter } from './emitter'
 import { runSessionHandshake } from './handshake'
 import { classifyClose, helloFailure, linkState } from './linkRules'
 import type { NoiseLink, NoiseSuite } from './noise'
-import { parseRelayToken } from './relayToken'
+import { parseRelayToken, renewDue } from './relayToken'
 import { RemoteSession, type PtyChunk } from './session'
 import type { WireConnector } from './wire'
 import { backoffFor, isTerminal, RemoteCommandError, type ConnectionConfig, type JsonMap, type LinkReason, type LinkState, type Machine } from './types'
@@ -55,6 +55,8 @@ export class MachineConnection {
   private backgroundTimer: ReturnType<typeof setTimeout> | null = null
   private backoffTimer: ReturnType<typeof setTimeout> | null = null
   private backoffWake: (() => void) | null = null
+  private lastRenewTry: number | null = null
+  private renewUnsupported = false
 
   constructor(machineId: string, deps: ConnectionDeps) {
     this.machineId = machineId
@@ -327,7 +329,22 @@ export class MachineConnection {
         return
       }
       session.sendKeepalive()
+      void this.renewIfDue(session)
     }, this.deps.config.keepaliveMs)
+  }
+
+  private async renewIfDue(session: RemoteSession): Promise<void> {
+    if (this.renewUnsupported || session.isClosed) return
+    const machine = this.deps.machines.get(this.machineId)
+    const now = this.deps.now()
+    if (!machine || !renewDue(machine, now, this.lastRenewTry)) return
+    this.lastRenewTry = now
+    try {
+      const reply = await session.request('relay.renew')
+      if (typeof reply.relayToken === 'string') await this.storeRelayToken(reply.relayToken)
+    } catch (error) {
+      if (error instanceof RemoteCommandError && (error.code === 'denied' || error.code === 'no_relay')) this.renewUnsupported = true
+    }
   }
 
   private onSessionEvent(event: JsonMap): void {

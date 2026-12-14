@@ -235,6 +235,49 @@ describe('MachineConnection', () => {
     conn.disconnect()
   })
 
+  it('renews a token that ends soon once per ten minutes and keeps the old one on refusal', async () => {
+    const soonExp = Math.floor(Date.now() / 1000) + 86_400
+    machines.byId.set('m1', sampleMachine({ relayTokenExp: soonExp }))
+    let asked = 0
+    relayRoute({
+      onJson: (message, socket) => {
+        if (message.t !== 'relay.renew') return false
+        asked += 1
+        socket.serverJson({ re: message.id, ok: false, error: 'rate' })
+        return true
+      },
+    })
+    const conn = make(vi.fn(), testConfig({ keepaliveMs: 1000, deadAfterMs: 3_600_000 }))
+    conn.connect()
+    for (let i = 0; i < 5; i++) {
+      sockets[0]!.lastActivity = Date.now()
+      await tick(1000)
+    }
+    expect(asked).toBe(1)
+    expect(machines.byId.get('m1')).toMatchObject({ relayToken: 'tok', relayTokenExp: soonExp })
+    conn.disconnect()
+  })
+
+  it('stores the token a relay.renew reply carries', async () => {
+    machines.byId.set('m1', sampleMachine({ relayTokenExp: Math.floor(Date.now() / 1000) + 3600 }))
+    const bytes = new Uint8Array(61)
+    new DataView(bytes.buffer).setBigUint64(21, BigInt(2_000_000_000))
+    const token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    relayRoute({
+      onJson: (message, socket) => {
+        if (message.t !== 'relay.renew') return false
+        socket.serverJson({ re: message.id, ok: true, relay: 'https://relay.example', relayToken: token, relayExp: 2_000_000_000 })
+        return true
+      },
+    })
+    const conn = make(vi.fn(), testConfig({ keepaliveMs: 1000 }))
+    conn.connect()
+    await tick(1100)
+    await tick(10)
+    expect(machines.byId.get('m1')).toMatchObject({ relayToken: token, relayTokenExp: 2_000_000_000 })
+    conn.disconnect()
+  })
+
   it('treats a device.revoked event like a revoke close', async () => {
     relayRoute()
     const revoked = vi.fn()

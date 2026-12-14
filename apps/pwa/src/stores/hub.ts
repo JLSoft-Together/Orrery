@@ -4,6 +4,7 @@ import { randomHex } from '../remote/bytes'
 import type { LogEntry } from '../remote/hub'
 import { EMPTY_VIEW, type MachineView } from '../remote/machineData'
 import { deniedAfterHello, viewOnlyFrom } from '../lib/paneActions'
+import { canChat as chatAllowed, canFull as fullAllowed, deniedByRole, roleOf as helloRole, type Role } from '../lib/role'
 import { linkState } from '../remote/linkRules'
 import { RemoteCommandError, type JsonMap, type LinkState, type Machine, type RoutePolicy } from '../remote/types'
 import type { PtyStreams } from '../terminal/ptyStreams'
@@ -37,6 +38,18 @@ export const useHubStore = defineStore('hub', () => {
 
   function isViewOnly(id: string): boolean {
     return viewOnlyFrom(viewOf(id).hello, viewOnly.value[id] === true)
+  }
+
+  function roleOf(id: string): Role {
+    return helloRole(viewOf(id).hello)
+  }
+
+  function canChat(id: string): boolean {
+    return chatAllowed(roleOf(id), isViewOnly(id))
+  }
+
+  function canFull(id: string): boolean {
+    return fullAllowed(roleOf(id), isViewOnly(id))
   }
 
   function syncAll(hub: Runtime['hub']) {
@@ -139,7 +152,7 @@ export const useHubStore = defineStore('hub', () => {
       const reply = await session.request(type, fields, timeoutMs)
       return reply
     } catch (error) {
-      if (error instanceof RemoteCommandError && error.code === 'denied') viewOnly.value = { ...viewOnly.value, [id]: true }
+      if (error instanceof RemoteCommandError && error.code === 'denied' && !deniedByRole(error)) viewOnly.value = { ...viewOnly.value, [id]: true }
       throw error
     }
   }
@@ -180,5 +193,5 @@ export const useHubStore = defineStore('hub', () => {
     runtime?.hub.note(text)
   }
 
-  return { ready, bootError, machines, links, views, rtt, log, notices, viewOnly, ptyFor, command, events, onDevice, pushKey, answerConfirm, linkOf, viewOf, isViewOnly, start, pair, setPolicy, forget, rename, refresh, wipeAll, foreground, background, dismiss, note }
+  return { ready, bootError, machines, links, views, rtt, log, notices, viewOnly, ptyFor, command, events, onDevice, pushKey, answerConfirm, linkOf, viewOf, isViewOnly, roleOf, canChat, canFull, start, pair, setPolicy, forget, rename, refresh, wipeAll, foreground, background, dismiss, note }
 })

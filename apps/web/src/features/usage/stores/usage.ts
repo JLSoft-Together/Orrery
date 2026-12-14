@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
+import { useOriginFilterStore } from '../../../core/stores/originFilter'
+import { isMachineCwd, matchesOrigin } from '../../../core/lib/sessionOrigin'
 import { estimateCost, type UsageBucket, type UsageScan, type UsageSnapshot, type UsageTotals } from '@ccm/shared'
 
 export type UsageRange = 'today' | '7d' | '30d' | 'all'
@@ -127,6 +129,8 @@ export const useUsageStore = defineStore('usage', () => {
   const received = ref(false)
 
   const roots = reactive<Record<string, string>>({})
+  const originFilter = useOriginFilterStore()
+  const originOk = (b: UsageBucket): boolean => matchesOrigin(isMachineCwd(b.project) ? 'machine' : 'mine', originFilter.usage)
   const saved = readJson<{ range?: UsageRange; metric?: UsageMetric; hidden?: SeriesKey[]; groupRepos?: boolean }>('ccm.usage', {})
   const groupRepos = ref(saved.groupRepos !== false)
   const range = ref<UsageRange>(saved.range && saved.range in RANGE_DAYS ? saved.range : '7d')
@@ -180,7 +184,7 @@ export const useUsageStore = defineStore('usage', () => {
   const all = computed(() => Object.values(buckets))
 
   const models = computed(() => [...new Set(all.value.map((b) => b.model))].sort())
-  const projects = computed(() => [...new Set(all.value.map((b) => projectOf(b.project)))].sort())
+  const projects = computed(() => [...new Set(all.value.filter(originOk).map((b) => projectOf(b.project)))].sort())
 
   /** Color follows the model, not its rank: slot comes from the stable sorted list of every model seen. */
   const modelSlot = computed(() => {
@@ -202,6 +206,7 @@ export const useUsageStore = defineStore('usage', () => {
       (b) =>
         b.day >= startDay.value &&
         b.day <= today.value &&
+        originOk(b) &&
         (project.value === null || projectOf(b.project) === project.value) &&
         (model.value === null || b.model === model.value),
     ),
@@ -239,6 +244,7 @@ export const useUsageStore = defineStore('usage', () => {
     let any = false
     for (const b of all.value) {
       if (b.day < from || b.day > to) continue
+      if (!originOk(b)) continue
       if (project.value !== null && projectOf(b.project) !== project.value) continue
       if (model.value !== null && b.model !== model.value) continue
       addBucket(agg, b)
@@ -297,7 +303,7 @@ export const useUsageStore = defineStore('usage', () => {
   const projectRows = computed<ProjectRow[]>(() => {
     const map = new Map<string, ProjectRow & { modelSet: Set<string>; daySet: Set<string>; folderSet: Set<string> }>()
     for (const b of all.value) {
-      if (b.day < startDay.value || b.day > today.value || (model.value !== null && b.model !== model.value)) continue
+      if (b.day < startDay.value || b.day > today.value || (model.value !== null && b.model !== model.value) || !originOk(b)) continue
       const id = projectOf(b.project)
       let row = map.get(id)
       if (!row) {

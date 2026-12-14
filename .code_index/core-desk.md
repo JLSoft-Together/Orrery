@@ -20,6 +20,7 @@ Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts
 | `build_clean/`, `release_check/`, `libs/` | dọn build, kiểm phát hành, kiểm phiên bản lib | tại thư mục |
 | `claude_hooks/`, `extensions/`, `bridge/`, `agent_status/`, `agent_data/`, `deepseek/` | cài hook / MCP / plugin, statusline, dữ liệu agent | `web-settings.md` (phía trang) |
 | `github/` | tài khoản GitHub (token niêm phong qua `keychain.rs`); issue qua `gh` CLI `ccm:gh-issues` (`github/issues.rs`, lỗi `gh.login` / `gh.missing` / `no-remote`); PR / CI `ccm:gh-pr`, `ccm:gh-ci` (`github/ipc.rs`), API ghi `github/api.rs::send`, theo dõi CI nền `github/ci_watch.rs::CiWatch` (30s, max 60 phút, max 8) -> `ccm:gh-event` + `desk:tg-ci` + `desk:phone-episode` | `web-settings.md`, `web-git.md` |
+| `errseen.rs` | G27 đếm lỗi đã gặp theo project + chữ ký + ngày local; kênh `ccm:error-seen` `{project, kind run|tool|pane, text, id, day}` -> `{count, prev}`; chữ ký = 20 dòng cuối chuẩn hoá (bỏ số, path, hash, ANSI) rồi sha256 16 hex, file `error-seen.json` `v:1` chỉ chứa hash (max 400 key, 60 ngày, 200 id chống đếm lặp) | tại file, `core-desk-telegram.md` |
 | `cmdhist.rs` | lịch sử lệnh shell theo project, max 200, che secret; kênh `ccm:cmdhist-*` | tại file |
 | `update/`, `power/`, `resources.rs`, `pages.rs`, `editors.rs`, `layouts.rs` | cập nhật, keep awake, Resources, trang phụ | tại file |
 
@@ -32,5 +33,6 @@ Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts
 
 ## Liên kết
 
+- `handoff.rs` (G3 / G10): kênh `ccm:handoff-list`, `ccm:handoff-preview`, `ccm:real-paths`; chỉ đọc, mask secret, không symlink.
 - Thêm kênh: viết handler trong module, `register` ở `Desk::standard`, thêm vào danh sách kênh của vỏ nếu vỏ tự xử lý (`apps/shell/src/ccm.rs`), type phía web ở `packages/shared/src/*.ts` và `apps/web/src/core/lib/desktop.ts`.
 - Plan: `.planning/PLAN-v87-step6-*.md`. Test: `apps/core/crates/core-desk/tests/`.

@@ -8,14 +8,20 @@ import { Bot, Camera, CircleAlert, CirclePlay, CircleSlash, CircleStop, CircleX,
 import { isRunLive, type EnvIssue, type RunSession, type RunState } from '@ccm/shared'
 import { desktop, type RunSdkKey } from '../../../core/lib/desktop'
 import { hasDeviceCapture } from '@features/devices'
-import { baseName } from '../../../core/lib/preview'
+import { baseName, pathsForFiles } from '../../../core/lib/preview'
+import { buildUi, hasBuildCheck, isBuildFile, openBuildCheck } from '../lib/buildCheck'
 import { issueKey, projectMark, runStep, tidyIssueText } from '../lib/runUi'
 import { dirKey } from '../../../core/stores/favorites'
 import { useRunStore } from '../stores/run'
 import { useUiStore } from '../../../core/stores/ui'
 import { DeviceCaptureDialog } from '@features/devices'
 import AppSelect from '../../../core/components/AppSelect.vue'
+import ErrorSeenChip from '../../../core/components/ErrorSeenChip.vue'
+import { runSeenText } from '../../../core/lib/errorSeen'
+import BuildCheckDialog from './BuildCheckDialog.vue'
+import ReleaseToolsButton from './ReleaseToolsButton.vue'
 import RunApkOffer from './RunApkOffer.vue'
+import RunBuildCheck from './RunBuildCheck.vue'
 import RunBar from './RunBar.vue'
 import RunConfigsDialog from './RunConfigsDialog.vue'
 import RunHistoryDialog from './RunHistoryDialog.vue'
@@ -181,6 +187,24 @@ async function chooseSdk(target: SdkTarget): Promise<void> {
 }
 
 const configsOpen = ref(false)
+
+function hasFiles(e: DragEvent): boolean {
+  return hasBuildCheck && !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')
+}
+
+function onDragOver(e: DragEvent): void {
+  if (hasFiles(e)) e.preventDefault()
+}
+
+async function onDrop(e: DragEvent): Promise<void> {
+  if (!hasFiles(e)) return
+  const files = Array.from(e.dataTransfer?.files ?? []).filter((f) => isBuildFile(f.name))
+  if (!files.length) return
+  e.preventDefault()
+  e.stopPropagation()
+  const [path] = (await pathsForFiles(files)).filter((p) => p && isBuildFile(p))
+  openBuildCheck(props.root, path ?? null)
+}
 const noAgent = ref(false)
 watch(
   () => props.root,
@@ -210,7 +234,7 @@ function sessionLabel(s: RunSession): string {
 </script>
 
 <template>
-  <section class="@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card outline-none" :class="isNext ? 'ccm-next-viewer' : ''" tabindex="-1" :aria-label="t('run.titleIn', { name: baseName(root) })" data-run-pane>
+  <section class="@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card outline-none" :class="isNext ? 'ccm-next-viewer' : ''" tabindex="-1" :aria-label="t('run.titleIn', { name: baseName(root) })" data-run-pane @dragover="onDragOver" @drop="onDrop">
     <component
       :is="isNext ? PaneHeader : 'div'"
       class="select-none"
@@ -239,6 +263,7 @@ function sessionLabel(s: RunSession): string {
         <History :size="14" aria-hidden="true" />
         <span class="hidden text-xs @2xl:inline">{{ t('runHistory.button') }}</span>
       </button>
+      <ReleaseToolsButton v-if="runnable" :root="root" />
       <PaneLayoutMore :pane-key="paneKey" />
       <slot name="end" />
     </component>
@@ -279,6 +304,7 @@ function sessionLabel(s: RunSession): string {
         <span v-else-if="session && !isRunLive(session.state) && session.failure" class="min-w-0 truncate text-ink-muted" :title="issueText(session.failure, ['fail', 'env'])" data-run-failure>
           {{ issueText(session.failure, ['fail', 'env']) }}
         </span>
+        <ErrorSeenChip v-if="session && session.state === 'failed' && session.failure && !session.progress" :id="session.id" :project="session.cwd" kind="run" :text="runSeenText(session.failure.code, session.failure.detail)" />
         <span class="min-w-0 flex-1" />
         <AppSelect
           v-if="live.length > 1"
@@ -291,6 +317,7 @@ function sessionLabel(s: RunSession): string {
           @update:model-value="(v) => run.focusSession(root, v)"
         />
         <span v-else-if="session" class="hidden min-w-0 truncate text-2xs text-ink-faint @md:inline" :title="session.cwd">{{ sessionLabel(session) }}</span>
+        <RunBuildCheck :session="session" :root="root" />
         <RunApkOffer :session="session" :root="root" />
         <button
           v-if="androidDevice"
@@ -360,6 +387,7 @@ function sessionLabel(s: RunSession): string {
     </template>
     <RunConfigsDialog :open="configsOpen" :root="root" @close="configsOpen = false" />
     <RunHistoryDialog :open="historyOpen" :root="root" @close="historyOpen = false" />
+    <BuildCheckDialog v-if="hasBuildCheck && buildUi.open && buildUi.root === root" />
     <RunShotsDialog :open="multiOpen" :root="root" @close="multiOpen = false" />
     <RunToolchainDialog :open="toolchainOpen" :root="root" :config="config" @close="toolchainOpen = false" />
     <DeviceCaptureDialog :open="captureOpen" :device-id="androidDevice?.id ?? null" :device-name="androidDevice?.name ?? ''" :root="root" @close="captureOpen = false" />

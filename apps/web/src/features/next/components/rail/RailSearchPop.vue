@@ -122,7 +122,7 @@ function openPalette(): void {
               ref="input"
               v-model="query"
               type="text"
-              class="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-faint"
+              class="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none ccm-focus-inset placeholder:text-ink-faint"
               :placeholder="t('v106rail.filter.placeholder')"
               :aria-label="t('v106rail.filter.label')"
               autocomplete="off"

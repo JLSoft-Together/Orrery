@@ -10,7 +10,7 @@
 | `apps/core/crates/core-pty/src/hub/spawn.rs` | resolve, attach, settle, `request_spawn` |
 | `apps/core/crates/core-pty/src/hub/viewers.rs` | viewer `Own` / `View`, `input_owner`, claim, size |
 | `apps/core/crates/core-pty/src/hub/frames.rs` | khung WS, owners |
-| `apps/core/crates/core-pty/src/control.rs::MainToCore` | hợp đồng NDJSON main <-> core (khớp `packages/shared/src/ptyControl.ts`) |
+| `apps/core/crates/core-pty/src/control.rs::MainToCore` | hợp đồng NDJSON main <-> core (khớp `packages/shared/src/ptyControl.ts`); `input {id, data}` (max 64 KiB) để vỏ gõ thẳng vào session (Telegram, `apps/shell/src/pty.rs::PtyHost::input`) |
 | `apps/core/crates/core-pty/src/ws.rs` | `/pty`: Host, Origin, subprotocol `ccm.pty.<token>` (so sánh hằng thời gian) |
 | `apps/core/crates/core-pty/src/pty_win.rs` | ConPTY trực tiếp bằng `windows-sys` (không `portable-pty`) |
 | `apps/core/crates/core-pty/src/pty_unix.rs` | `portable-pty` cho macOS / Linux |

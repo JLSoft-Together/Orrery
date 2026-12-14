@@ -9,6 +9,7 @@ import PaneActionsSheet from '../components/PaneActionsSheet.vue'
 import PaneCard from '../components/PaneCard.vue'
 import PaneChips from '../components/PaneChips.vue'
 import PaneGrid from '../components/PaneGrid.vue'
+import RoleChip from '../components/RoleChip.vue'
 import SendSheet from '../components/SendSheet.vue'
 import UndoBar from '../components/UndoBar.vue'
 import { preferChat } from '../lib/chatInbox'
@@ -50,6 +51,8 @@ const index = computed(() => (pane.value ? panes.value.indexOf(pane.value) : -1)
 const closed = computed(() => closedCount(view.value.workspace))
 const grid = computed(() => prefs.local.workspaceMode === 'grid')
 const viewOnly = computed(() => hub.isViewOnly(props.machine))
+const role = computed(() => hub.roleOf(props.machine))
+const full = computed(() => hub.canFull(props.machine))
 
 watch(
   () => undoOffer.value.seq,
@@ -183,8 +186,8 @@ async function send(text: string): Promise<void> {
         </button>
       </template>
     </PageBar>
-    <p class="machine mono">{{ name }}</p>
-    <p v-if="viewOnly" class="note" role="status" data-testid="view-only">{{ t('term.viewOnly') }}</p>
+    <div class="machine-row"><p class="machine mono">{{ name }}</p><RoleChip :role="role" /></div>
+    <p v-if="viewOnly && role !== 'view'" class="note" role="status" data-testid="view-only">{{ t('term.viewOnly') }}</p>
 
     <div v-if="tabs.length === 0" class="empty" data-testid="ws-empty">
       <SquareTerminal :size="32" :stroke-width="1.8" aria-hidden="true" />
@@ -203,15 +206,15 @@ async function send(text: string): Promise<void> {
           <div class="actions">
             <button type="button" class="btn btn-primary full" :disabled="!pane.canAttach" data-testid="ws-open" @click="open(pane.key)"><SquareTerminal :size="20" :stroke-width="2" aria-hidden="true" />{{ t('workspace.openFull') }}</button>
             <button type="button" class="btn sendbtn" :disabled="lost || viewOnly" :aria-label="t('send.title')" data-testid="ws-send" @click="((sendOpen = true), (fail = null))"><Send :size="20" :stroke-width="2" aria-hidden="true" /></button>
-            <button type="button" class="btn sendbtn" :disabled="lost || viewOnly" :aria-label="t('paneActions.title')" data-testid="ws-more" @click="openActions(pane.key)"><Ellipsis :size="20" :stroke-width="2" aria-hidden="true" /></button>
+            <button type="button" class="btn sendbtn" :disabled="lost || !full" :aria-label="t('paneActions.title')" data-testid="ws-more" @click="openActions(pane.key)"><Ellipsis :size="20" :stroke-width="2" aria-hidden="true" /></button>
           </div>
           <p class="hint">{{ t('workspace.swipeHint', { n: panes.length }) }}</p>
         </div>
       </template>
 
-      <PaneGrid v-else :panes="panes" :groups="tab?.groups" :lost="lost" :view-only="viewOnly" :selected="selected" :recent="recentOf" :answering="answers.pending.value?.paneKey ?? null" @open="open" @actions="openActions" @answer="answer" />
+      <PaneGrid v-else :panes="panes" :groups="tab?.groups" :lost="lost" :view-only="viewOnly" :can-manage="full" :selected="selected" :recent="recentOf" :answering="answers.pending.value?.paneKey ?? null" @open="open" @actions="openActions" @answer="answer" />
 
-      <button v-if="tab?.cwd && !viewOnly" type="button" class="fab btn btn-primary" :disabled="lost" data-testid="ws-new" @click="newOpen = true"><Plus :size="20" :stroke-width="2.2" aria-hidden="true" />{{ t('workspace.newPane') }}</button>
+      <button v-if="tab?.cwd && full" type="button" class="fab btn btn-primary" :disabled="lost" data-testid="ws-new" @click="newOpen = true"><Plus :size="20" :stroke-width="2.2" aria-hidden="true" />{{ t('workspace.newPane') }}</button>
     </template>
 
     <PaneActionsSheet v-if="actionsOpen && tab && pane" :machine="machine" :tab="tab" :tabs="tabs" :pane="pane" :closed="closed" @close="actionsOpen = false" @closed-pane="undoOpen = true" />
@@ -242,8 +245,20 @@ async function send(text: string): Promise<void> {
   color: var(--ccm-ink);
 }
 
-.machine {
+.machine-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   margin: -8px 0 0;
+}
+
+.machine {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
   font-size: 0.8125rem;
   color: var(--ccm-ink-faint);
 }

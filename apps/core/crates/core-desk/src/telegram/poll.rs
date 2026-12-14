@@ -294,7 +294,13 @@ impl Tg {
             self.who_am_i();
         }
         if let Some(cb) = update.get("callback_query").filter(|c| c.is_object()) {
-            self.on_callback(cb);
+            let chat = cb["message"]["chat"]["id"].as_i64().map(|c| c.to_string()).unwrap_or_default();
+            let thread = cb["message"]["message_thread_id"].as_i64();
+            if chat.is_empty() {
+                self.on_callback(cb);
+            } else {
+                super::fast::with_notice(&chat, thread, || self.on_callback(cb));
+            }
             return;
         }
         let (bot_id, bot) = {
@@ -309,7 +315,8 @@ impl Tg {
             self.collect_album(msg);
             return;
         }
-        self.on_message(&msg, Vec::new());
+        let (chat, thread) = (msg.chat_id.clone(), msg.thread_id);
+        super::fast::with_notice(&chat, thread, || self.on_message(&msg, Vec::new()));
     }
 
     fn collect_album(self: &Arc<Self>, msg: TgMessage) {
@@ -339,7 +346,8 @@ impl Tg {
             let Some(bot) = bot else { return };
             let Some(head) = items.iter().find(|m| matches!(command_of(m, &bot), Some(Command::File(..)))).cloned() else { return };
             let more: Vec<TgFile> = items.iter().filter(|m| **m != head && m.from_id == head.from_id).filter_map(|m| m.file.clone()).collect();
-            tg.on_message(&head, more);
+            let (chat, thread) = (head.chat_id.clone(), head.thread_id);
+            super::fast::with_notice(&chat, thread, || tg.on_message(&head, more));
         });
     }
 

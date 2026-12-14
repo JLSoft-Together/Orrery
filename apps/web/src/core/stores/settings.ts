@@ -6,7 +6,7 @@ import { readLook } from '../lib/appearance'
 import { AUTO_SAVE_DELAY_DEFAULT, AUTO_SAVE_DELAYS, isAutoSaveMode, type AutoSaveMode } from '../lib/autoSave'
 import { desktop } from '../lib/desktop'
 import { setDustEnabled } from '../lib/dustFlag'
-import { clampContextWarn, CONTEXT_WARN_DEFAULT, clampShellDoneSeconds, SHELL_DONE_SECONDS_DEFAULT } from '../lib/settingLimits'
+import { clampContextWarn, clampCostWarn, CONTEXT_WARN_DEFAULT, COST_WARN_DEFAULT, clampShellDoneSeconds, SHELL_DONE_SECONDS_DEFAULT } from '../lib/settingLimits'
 import { densityOf, DENSITY_KEY, type Density } from '../lib/density'
 import { clampCodeSize,CODE_SIZE_DEFAULT, fontEntry, fontStack, isFontId } from '../lib/fonts'
 import { applyTheme, isThemeId, startTheme, THEME_MIGRATION, themeMeta, toggleTarget, variantFor, type ThemeId } from '../lib/themes'
@@ -94,6 +94,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const stuckMinutes = ref((STUCK_CHOICES as readonly number[]).includes(Number(read('ccm.stuckMin'))) ? Number(read('ccm.stuckMin')) : 10)
   const hideTools = ref(read('ccm.hideTools') === '1')
   const keyHints = ref(read('ccm.keyHints') !== '0')
+  const foldMerged = ref(read('ccm.rail.foldMerged') !== '0')
   const breakReminder = ref(read('ccm.breakReminder') !== '0')
   const bugReportNudge = ref(read('ccm.bugReport.nudge') !== '0')
   const minimap = ref(read('ccm.minimap') !== '0')
@@ -127,6 +128,7 @@ export const useSettingsStore = defineStore('settings', () => {
   /** Daily spend budget in USD at API list prices; 0 = off. */
   const dailyBudget = ref(Number.isFinite(budgetRaw) && budgetRaw > 0 ? budgetRaw : 0)
   const contextWarnTokens = ref(read('ccm.contextWarn') === null ? CONTEXT_WARN_DEFAULT : clampContextWarn(Number(read('ccm.contextWarn'))))
+  const costWarnUsd = ref(read('ccm.costWarn') === null ? COST_WARN_DEFAULT : clampCostWarn(Number(read('ccm.costWarn'))))
   const codeFont = ref(isFontId('code', read('ccm.font.code')) ? read('ccm.font.code')! : 'system')
   const uiFont = ref(isFontId('ui', read('ccm.font.ui')) ? read('ccm.font.ui')! : 'system')
   const codeFontSize = ref(read('ccm.font.codeSize') === null ? CODE_SIZE_DEFAULT : clampCodeSize(Number(read('ccm.font.codeSize'))))
@@ -143,9 +145,11 @@ export const useSettingsStore = defineStore('settings', () => {
   watch(clashWarn, (value) => persist('ccm.notify.clash', value ? '1' : '0'))
   watch(sound, (value) => persist('ccm.sound', value ? '1' : '0'))
   watch(stuckMinutes, (value) => persist('ccm.stuckMin', String(value)))
+  watch(costWarnUsd, (value) => persist('ccm.costWarn', String(clampCostWarn(value))))
   watch(contextWarnTokens, (value) => persist('ccm.contextWarn', String(clampContextWarn(value))))
   watch(hideTools,(value) => persist('ccm.hideTools', value ? '1' : '0'))
   watch(keyHints, (value) => persist('ccm.keyHints', value ? '1' : '0'))
+  watch(foldMerged, (value) => persist('ccm.rail.foldMerged', value ? '1' : '0'))
   watch(breakReminder, (value) => persist('ccm.breakReminder', value ? '1' : '0'))
   watch(bugReportNudge, (value) => persist('ccm.bugReport.nudge', value ? '1' : '0'))
   watch(minimap, (value) => persist('ccm.minimap', value ? '1' : '0'))
@@ -319,10 +323,12 @@ export const useSettingsStore = defineStore('settings', () => {
     sound,
     stuckMinutes,
     contextWarnTokens,
+    costWarnUsd,
     breakReminder,
     bugReportNudge,
     hideTools,
     keyHints,
+    foldMerged,
     minimap,
     worktreeCopy,
     autoSave,

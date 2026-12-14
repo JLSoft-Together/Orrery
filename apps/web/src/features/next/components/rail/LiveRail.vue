@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { shown } from '../../../../core/lib/shareMode'
+import { relativeTime } from '../../../../core/lib/format'
+import { shown, shownName } from '../../../../core/lib/shareMode'
 import { waitReason, type PtyPreset } from '@ccm/shared'
-import { ChevronDown, ChevronRight, Ellipsis, LoaderCircle, Plus, Search, Wrench, X } from 'lucide-vue-next'
+import { CheckCheck, ChevronDown, ChevronRight, Ellipsis, LoaderCircle, Plus, Search, Wrench, X } from 'lucide-vue-next'
 import { useClusterDrag } from '../../../rail/composables/useClusterDrag'
 import { useOpenProject } from '../../../workspace/composables/useOpenProject'
 import { useCompact } from '../../../agent-tools/composables/useCompact'
@@ -14,7 +15,7 @@ import { useRail } from '../../../rail/composables/useRail'
 import { useRailDrag, type RailDrop } from '../../../rail/composables/useRailDrag'
 import { useTurnChanges } from '../../../git/composables/useTurnChanges'
 import { hasBuildClean } from '@features/disk'
-import { hasGhIssues, hasWtSweep, useGitToolsStore } from '@features/git'
+import { canCompareAgents, hasGhIssues, hasWtSweep, useGitToolsStore } from '@features/git'
 import { hasCtxSources } from '../../../agent-tools/lib/ctxSources'
 import { hasDeepSeek } from '../../../../core/lib/desktop'
 import type { MenuEntry } from '../../../../core/lib/menu'
@@ -27,8 +28,11 @@ import { NEXT_SHELL_KEY } from '../../lib/shellContext'
 import { leftRail, workspaceBridge, type DragHandoff } from '../../lib/workspaceBridge'
 import { hasLayouts, hasScripts, listLayouts, type SavedLayout } from '../../../workspace/lib/projects'
 import { hasPermAdvisor } from '../../../agent-tools/lib/permAdvisor'
+import { hasHandoff, loadHandoffs } from '../../../agent-tools/lib/handoffBridge'
+import { newestHandoff } from '../../../agent-tools/lib/handoffMove'
+import { useHandoffMoveStore } from '../../../agent-tools/stores/handoffMove'
 import { isMac } from '../../../../core/lib/platform'
-import { hasChanges, hasEnvCheck, hasExplorer, hasI18nScan, hasLog, hasPreview, hasReveal, pickFile, revealPath } from '../../../../core/lib/preview'
+import { hasChanges, hasEnvCheck, hasExplorer, hasI18nScan, hasLog, hasPreview, hasReveal, hasWtMerge, pickFile, revealPath } from '../../../../core/lib/preview'
 import { contextPctOf } from '../../../../core/lib/provider'
 import { monogram, projectTone } from '../../../rail/lib/projectRow'
 import type { RailDragSource } from '../../../rail/lib/railDrag'
@@ -39,6 +43,11 @@ import { clickSelect, extendSelect, NO_SELECTION, pruneSelection, selectionFacts
 import { railMoveIndexes } from '../../../rail/lib/railView'
 import { leaves, type SplitDir } from '../../../workspace/lib/splitLayout'
 import { waitDisplay } from '../../../../core/lib/wait'
+import { useSettingsStore } from '../../../../core/stores/settings'
+import { useMergedStore } from '../../../git/stores/merged'
+import { probeTargets, splitFinished } from '../../../rail/lib/finishedRows'
+import { NO_JOB, groupByJob, stateDone } from '../../../rail/lib/jobGroups'
+import { useJobDone } from '../../../rail/composables/useJobDone'
 import { useAgentsStore } from '../../../../core/stores/agents'
 import { useAgentTouchesStore } from '../../../agent-tools/stores/agentTouches'
 import { useRunStore } from '../../../run/stores/run'
@@ -55,10 +64,13 @@ import RailRowItem from './RailRowItem.vue'
 
 const props = defineProps<{ collapsed?: boolean }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const workspace = useWorkspaceStore()
 const ui = useUiStore()
+const handoffMove = useHandoffMoveStore()
 const uigen = useUiGenStore()
+const settings = useSettingsStore()
+const mergedStore = useMergedStore()
 const { available: openable, picking, openProject } = useOpenProject()
 const info = usePaneInfo()
 const agents = useAgentsStore()
@@ -95,6 +107,7 @@ function extrasOf(row: RailRow): LiveExtras {
     stateText: isTerm(pane) ? info.stateText(pane) : null,
     title: rowTitle(row),
     clash: id ? clashOf(id, workCwd(pane)) : null,
+    ...(pane.job ? { job: pane.job } : {}),
   }
 }
 
@@ -107,6 +120,7 @@ function clashOf(id: string, cwd: string | undefined): RowClash | null {
 }
 
 const rows = computed(() => buildLiveRows(rail.clusters.value, extrasOf, (c) => projectTone(c.key)))
+useJobDone(() => rows.value)
 const rowByKey = computed(() => new Map(rows.value.map((r) => [r.key, r] as const)))
 const clusterOrder = computed(() => rail.clusters.value.map((c) => c.key))
 const clusterByKey = computed(() => new Map(rail.clusters.value.map((c) => [c.key, c] as const)))
@@ -121,7 +135,52 @@ watch(query, (q) => {
 })
 onBeforeUnmount(() => clearTimeout(filterTimer))
 const filtering = computed(() => applied.value.trim() !== '')
-const shownRows = computed(() => (filtering.value ? filterRows(rows.value, applied.value) : rows.value))
+const focusedRowKey = (): string | null => {
+  const a = typeof document === 'undefined' ? null : document.activeElement
+  return a?.closest<HTMLElement>('[data-side-row]')?.dataset.rowKey ?? null
+}
+const foldSplit = computed(() => {
+  const focusKey = focusedRowKey()
+  return splitFinished(rows.value, mergedStore.isMerged, settings.foldMerged, (r) => r.key === focusKey || selectedSet.value.has(r.key) || renaming.value === r.tabKey)
+})
+const finishedRows = computed(() => (filtering.value ? [] : foldSplit.value.finished))
+const shownRows = computed(() => (filtering.value ? filterRows(rows.value, applied.value) : foldSplit.value.live))
+const finishedOpen = ref(false)
+const finishedGroups = computed(() => {
+  const groups = groupByJob(finishedRows.value)
+  return groups.some((g) => g.key !== NO_JOB) ? groups : []
+})
+const probeTick = ref(0)
+let probeTimer: ReturnType<typeof setInterval> | undefined
+function stopProbeTimer(): void {
+  clearInterval(probeTimer)
+  probeTimer = undefined
+}
+function startProbeTimer(): void {
+  if (probeTimer) return
+  probeTimer = setInterval(() => {
+    if (!document.hidden) probeTick.value++
+  }, 60_000)
+}
+watch(
+  () => settings.foldMerged,
+  (on) => (on ? startProbeTimer() : stopProbeTimer()),
+  { immediate: true },
+)
+onBeforeUnmount(stopProbeTimer)
+const probeSig = computed(() =>
+  probeTargets(rows.value)
+    .map((p) => `${p.dir}|${p.branch}`)
+    .join('\n'),
+)
+watch(
+  [probeSig, probeTick, () => settings.foldMerged],
+  () => {
+    if (!settings.foldMerged) return
+    for (const p of probeTargets(rows.value)) void mergedStore.probe(p.dir, p.branch)
+  },
+  { immediate: true },
+)
 const agentRows = computed(() => shownRows.value.filter((r) => !isToolRow(r)))
 const toolRows = computed(() => shownRows.value.filter(isToolRow))
 const freshBody = computed(() => layoutOf(mode.value === 'project' ? shownRows.value : agentRows.value, mode.value, clusterOrder.value))
@@ -210,7 +269,7 @@ const tabStopKey = computed(() => {
       const sp = splitOf(s)
       return toolsOpen.value.has(s.id.slice(2)) ? s.keys : sp.main
     }),
-    ...(toolsOpen.value.has(STATUS_TOOLS) && mode.value === 'status' ? statusToolSplit.value.tools : []),
+    ...(toolsOpen.value.has(STATUS_TOOLS) && mode.value !== 'project' ? statusToolSplit.value.tools : []),
   ]
   return keys.find((k) => rowByKey.value.get(k)?.focused) ?? keys[0] ?? null
 })
@@ -470,14 +529,15 @@ function showSelectionMenu(at: DOMRect, trigger: HTMLElement | null): void {
     at,
     trigger,
     label: t('railSelect.menuLabel', { n: panes.length }),
-    entries: selectionMenu({ count: panes.length, ...facts }, t),
+    entries: selectionMenu({ count: panes.length, ...facts, ...(hasWtMerge ? { compare: canCompareAgents(panes.flatMap((k) => workspace.panes.filter((p) => p.key === k))) } : {}) }, t),
     pick: (id) => {
       if (id === 'sel-group') {
         if (workspace.groupPanes(panes)) flash(t('railSelect.grouped', { n: panes.length }))
       } else if (id === 'sel-ungroup') {
         const n = workspace.ungroupPanes(panes)
         if (n) flash(t('railSelect.ungrouped', { n }, n))
-      } else if (id === 'sel-close') closeKeys(panes)
+      } else if (id === 'sel-compare') useGitToolsStore().openCompare(panes)
+      else if (id === 'sel-close') closeKeys(panes)
       selection.value = NO_SELECTION
     },
   }
@@ -503,13 +563,19 @@ const anchorOf = (c: RailCluster): RailRow | undefined => {
 
 let projectMenuSeq = 0
 
+function handoffAgoOf(list: Awaited<ReturnType<typeof loadHandoffs>>): string | undefined {
+  const newest = newestHandoff(list)
+  return newest ? (relativeTime(newest.modifiedAt, locale.value, Date.now()) ?? undefined) : undefined
+}
+
 async function showProjectMenu(c: RailCluster, at: DOMRect, trigger: HTMLElement | null): Promise<void> {
   const dir = headDir(c)
   const seq = ++projectMenuSeq
   const bridge = workspaceBridge.value
   const settle = <T,>(p: Promise<T>, fallback: T): Promise<T> => Promise.race([p.catch(() => fallback), new Promise<T>((r) => setTimeout(() => r(fallback), 400))])
-  const [layouts] = await Promise.all([
+  const [layouts, handoffs] = await Promise.all([
     bridge && hasLayouts && dir ? settle(listLayouts(dir), []) : Promise.resolve(null),
+    bridge && hasHandoff() && dir ? settle(loadHandoffs(dir), []) : Promise.resolve([]),
     bridge && dir && !run.detected(dir) ? settle(run.detect(dir), null) : Promise.resolve(null),
   ])
   if (seq !== projectMenuSeq) return
@@ -534,6 +600,7 @@ async function showProjectMenu(c: RailCluster, at: DOMRect, trigger: HTMLElement
         buildClean: hasBuildClean,
         ghIssue: hasGhIssues,
         wtSweep: hasWtSweep,
+        handoffAgo: handoffAgoOf(handoffs),
         reveal: hasReveal,
         canUp: index > 0,
         canDown: index >= 0 && index < shownProjects.value.length - 1,
@@ -574,6 +641,9 @@ async function pickProject(id: string, c: RailCluster, dir: string | null, ancho
       break
     case 'plan':
       if (dir) ui.planBoard = { dir }
+      break
+    case 'handoff':
+      handoffMove.open(dir ?? undefined)
       break
     case 'layout-save':
       if (dir) bridge?.saveLayout(dir, nameOf(c))
@@ -659,7 +729,7 @@ function toggleGroup(): void {
 }
 
 function pickGroup(id: string): void {
-  uigen.railGroup = id === 'status' ? 'status' : 'project'
+  uigen.railGroup = id === 'status' || id === 'job' ? id : 'project'
 }
 
 function clearFilter(): void {
@@ -697,13 +767,25 @@ function onNavKey(e: KeyboardEvent): void {
 const groupItems = computed<GlassMenuItem[]>(() => [
   { id: 'project', label: t('mist.rail.group.project'), checked: uigen.railGroup === 'project' },
   { id: 'status', label: t('mist.rail.group.status'), checked: uigen.railGroup === 'status' },
+  { id: 'job', label: t('jobF6.group'), checked: uigen.railGroup === 'job' },
 ])
-const groupLabel = computed(() => t(`mist.rail.group.${uigen.railGroup}`))
+const groupLabel = computed(() => (uigen.railGroup === 'job' ? t('jobF6.group') : t(`mist.rail.group.${uigen.railGroup}`)))
 
 const empty = computed(() => rows.value.length === 0)
 const noMatch = computed(() => filtering.value && !shownRows.value.length)
 const branchOf = (key: string): string => clusterByKey.value.get(key)?.checkouts.find((k) => k.branch)?.branch ?? ''
-const statusLabel = (id: string): string => t(`mist.rail.status.${id.slice(2)}`)
+const statusLabel = (id: string): string => {
+  if (!id.startsWith('j:')) return t(`mist.rail.status.${id.slice(2)}`)
+  const key = id.slice(2)
+  if (key === NO_JOB) return t('jobF6.none')
+  const hit = rows.value.find((r) => r.job && r.job.toLowerCase() === key)
+  return shownName(hit?.job ?? key)
+}
+const sectionCount = (s: LayoutSection): string => {
+  if (!s.id.startsWith('j:') || s.id === `j:${NO_JOB}`) return String(s.keys.length)
+  const mine = sectionRows(s).filter((r) => !r.shell)
+  return mine.length > 1 ? `${mine.filter((r) => stateDone(r.state)).length}/${mine.length}` : String(s.keys.length)
+}
 const clusterKeyOf = (id: string): string => id.slice(2)
 </script>
 
@@ -877,7 +959,7 @@ const clusterKeyOf = (id: string): string => id.slice(2)
           <section v-else class="mb-1.5" :data-status="clusterKeyOf(s.id)">
             <div class="ccm-label flex h-6 items-center gap-1.5 px-2 text-2xs font-semibold text-ink-muted">
               <span>{{ statusLabel(s.id) }}</span>
-              <span class="ccm-tabular text-ink-faint">{{ s.keys.length }}</span>
+              <span class="ccm-tabular text-ink-faint">{{ sectionCount(s) }}</span>
             </div>
             <div class="flex flex-col gap-0.5">
               <RailRowItem
@@ -897,7 +979,65 @@ const clusterKeyOf = (id: string): string => id.slice(2)
             </div>
           </section>
         </template>
-        <section v-if="mode === 'status' && statusToolSplit.tools.length" class="mb-1.5" data-status="tools">
+        <section v-if="finishedRows.length" class="mb-1.5" data-status="finished" data-rail-finished>
+          <button
+            type="button"
+            class="flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-control px-2 text-2xs text-ink-muted outline-none hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            :aria-expanded="finishedOpen"
+            :aria-label="t(finishedOpen ? 'railV92.finishedClose' : 'railV92.finishedOpen', { n: finishedRows.length })"
+            :title="t('railV92.finishedHint')"
+            data-no-drag
+            data-rail-finished-toggle
+            @click="finishedOpen = !finishedOpen"
+          >
+            <ChevronDown v-if="finishedOpen" :size="12" class="shrink-0" aria-hidden="true" />
+            <ChevronRight v-else :size="12" class="shrink-0" aria-hidden="true" />
+            <CheckCheck :size="12" class="shrink-0 text-success" aria-hidden="true" />
+            <span class="min-w-0 truncate font-medium">{{ t('railV92.finished') }}</span>
+            <span class="ccm-tabular shrink-0 text-ink-faint">{{ finishedRows.length }}</span>
+          </button>
+          <div v-if="finishedOpen" class="flex flex-col gap-0.5">
+            <template v-if="finishedGroups.length">
+              <template v-for="g in finishedGroups" :key="g.key">
+                <div class="flex h-5 items-center gap-1.5 px-2 text-2xs font-medium text-ink-faint" data-rail-finished-job>
+                  <span class="min-w-0 truncate">{{ g.key === NO_JOB ? t('jobF6.none') : shownName(g.label) }}</span>
+                  <span class="ccm-tabular shrink-0">{{ g.items.length }}</span>
+                </div>
+                <RailRowItem
+                  v-for="r in g.items"
+                  :key="r.key"
+                  :row="r"
+                  show-project
+                  :selected="selectedSet.has(r.key)"
+                  :renaming="renaming === r.tabKey"
+                  :tab-stop="tabStopKey === r.key"
+                  @open="activateRow"
+                  @menu="onRowMenu"
+                  @renamed="onRenamed"
+                  @key="onRowKey"
+                  @close="closeRowTab"
+                />
+              </template>
+            </template>
+            <template v-else>
+              <RailRowItem
+                v-for="r in finishedRows"
+                :key="r.key"
+                :row="r"
+                show-project
+                :selected="selectedSet.has(r.key)"
+                :renaming="renaming === r.tabKey"
+                :tab-stop="tabStopKey === r.key"
+                @open="activateRow"
+                @menu="onRowMenu"
+                @renamed="onRenamed"
+                @key="onRowKey"
+                @close="closeRowTab"
+              />
+            </template>
+          </div>
+        </section>
+        <section v-if="mode !== 'project' && statusToolSplit.tools.length" class="mb-1.5" data-status="tools">
           <button
             type="button"
             class="flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-control px-2 text-2xs text-ink-muted outline-none hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"

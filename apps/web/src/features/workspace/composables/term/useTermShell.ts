@@ -73,9 +73,15 @@ export function useTermShell(props: TermPaneProps, h: TermHandles, o: TermShellI
   const freq = useFreqCommands({ project: () => histProject.value, active: () => settings.freqCommands && canHistory.value && props.visible })
   const freqShown = computed(() => props.visible && settings.freqCommands && canHistory.value && stripVisible(freq.chips.value.length, freq.hiddenCount.value) && !o.chatOn())
 
-  function fillFreq(cmd: string): void {
+  function fillFreq(cmd: string, shift = false): void {
     if (!marks.atPrompt() || props.pane.state !== 'running') return showNotice(t('shellMarks.runAgainBusy'))
     o.claimInput()
+    if (pickMode(shift, { cmd, code: 0, ms: 0, at: 0 }, true) === 'run') {
+      h.conn?.write(cmd + String.fromCharCode(13))
+      h.term?.scrollToBottom()
+      h.term?.focus()
+      return
+    }
     h.term?.paste(h.term.modes.bracketedPasteMode ? cmd : cmd.split(/\s*[\r\n]+\s*/).join(' '))
     h.term?.focus()
   }

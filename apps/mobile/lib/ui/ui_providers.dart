@@ -54,7 +54,8 @@ final activeMachineProvider = NotifierProvider<ActiveMachine, String?>(
 final remoteThemeProvider = Provider<RemoteTheme>((ref) {
   final id = ref.watch(activeMachineProvider);
   final pick = ref.watch(viewPrefsProvider.select((p) => p.theme));
-  final hello = id == null
+  final follow = ref.watch(viewPrefsProvider.select((p) => p.followDesktop));
+  final hello = id == null || !follow
       ? null
       : ref.watch(machineViewProvider(id).select((v) => v.hello));
   final remote = RemoteTheme.fromHello(hello?['theme']);
@@ -62,7 +63,7 @@ final remoteThemeProvider = Provider<RemoteTheme>((ref) {
     'system' => ThemeMode.system,
     'light' => ThemeMode.light,
     'dark' => ThemeMode.dark,
-    _ => remote.mode,
+    _ => follow ? remote.mode : ThemeMode.system,
   };
   return RemoteTheme(mode, remote.palette);
 });
@@ -70,6 +71,9 @@ final remoteThemeProvider = Provider<RemoteTheme>((ref) {
 final remoteLocaleProvider = Provider<Locale?>((ref) {
   final pick = ref.watch(viewPrefsProvider.select((p) => p.language));
   if (pick != 'auto') return Locale(pick);
+  if (!ref.watch(viewPrefsProvider.select((p) => p.followDesktop))) {
+    return null;
+  }
   final id = ref.watch(activeMachineProvider);
   if (id == null) return null;
   final hello = ref.watch(machineViewProvider(id).select((v) => v.hello));

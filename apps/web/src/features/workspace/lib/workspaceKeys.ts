@@ -14,6 +14,7 @@ export type WorkspaceAction =
   /** Jump to the next pane whose agent waits for the user (or finished unseen). */
   | { t: 'attention' }
   | { t: 'asked' }
+  | { t: 'oldestWait' }
   /** ⌘P on macOS, Ctrl+Shift+P elsewhere: Ctrl+P is shell history. */
   | { t: 'quickOpen' }
   /** Sidebar → Explorer (⇧⌘E / Ctrl+Shift+E, as in VS Code). */
@@ -76,6 +77,7 @@ function defaultAction(e: KeyboardEvent, mac: boolean, multiPane: boolean, group
   if (ctrl && alt && !meta && !e.getModifierState?.('AltGraph')) {
     if (code === 'KeyG' && !shift) return { t: 'addGroup' }
     if (code === 'KeyQ' && !shift) return { t: 'asked' }
+    if (code === 'KeyJ' && !shift) return { t: 'oldestWait' }
     if (code === 'KeyF' && !shift) return { t: 'termSearch' }
     if (code === 'KeyH' && !shift) return { t: 'shareMode' }
     if (code === 'KeyA' && !shift && !mac) return { t: 'accountNext' }
@@ -97,6 +99,7 @@ function defaultAction(e: KeyboardEvent, mac: boolean, multiPane: boolean, group
     if (code === 'KeyT' && shift && !alt) return { t: 'reopen' }
     if (code === 'Enter' && shift && !alt) return { t: 'zoom' }
     if (code === 'KeyA' && shift && !alt) return { t: 'attention' }
+    if (code === 'KeyJ' && !shift && !alt) return { t: 'oldestWait' }
     if (code === 'KeyA' && alt && !shift) return { t: 'accountNext' }
     if (code === 'KeyD' && !alt) return { t: 'split', dir: shift ? 'col' : 'row' }
     if (code === 'KeyW' && !shift && !alt) return { t: 'closePane' }

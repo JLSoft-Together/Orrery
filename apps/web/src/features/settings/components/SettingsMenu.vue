@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Bell, BellOff, ChevronRight, Database, Lock, MonitorSmartphone, Smartphone, Info, LayoutPanelLeft, MoveDiagonal2, Palette, Plug, Search, Settings2, SlidersHorizontal, UserRound, X } from 'lucide-vue-next'
+import { Bell, BellOff, ChevronRight, Database, Lock, MonitorSmartphone, Smartphone, Info, LayoutPanelLeft, MoveDiagonal2, Palette, Plug, Search, Send, Settings2, SlidersHorizontal, UserRound, X } from 'lucide-vue-next'
 import { clampDialogSize, readDialogSize, saveDialogSize, type DialogSize } from '../../../core/lib/dialogSize'
 import { retireOverlay } from '../../../core/lib/motion'
 import { isMac } from '../../../core/lib/platform'
@@ -31,10 +31,13 @@ import SettingsGeneral from './SettingsGeneral.vue'
 import PageData from './PageData.vue'
 import PageIntegrations from './PageIntegrations.vue'
 import PageNotify from './PageNotify.vue'
+import PageTelegram from './PageTelegram.vue'
 import { SettingsRemote } from '@features/remote'
 import PageWorkspace from './PageWorkspace.vue'
 import SettingsLocked from './SettingsLocked.vue'
 import { pageLock } from '../lib/pageLock'
+import { foldToggleOf } from '../lib/settingsFlash'
+import { useQuietSync } from '../composables/useQuietSync'
 import { SETTINGS_PAGES, entries, resolvePage, loadPage, pageAvailable, nextEntries, savePage, searchSettings, takeLegacyReminders, type SettingsEnv, type SettingsPage } from './'
 
 
@@ -45,6 +48,7 @@ const ui = useUiStore()
 const uiGen = useUiGenStore()
 const update = useUpdateStore()
 const toasts = useToastsStore()
+useQuietSync()
 
 const panel = ref<HTMLElement | null>(null)
 
@@ -120,6 +124,7 @@ const pageIcons: Record<SettingsPage, Component> = {
   appearance: Palette,
   workspace: LayoutPanelLeft,
   notify: Bell,
+  telegram: Send,
   remote: Smartphone,
   devices: MonitorSmartphone,
   accounts: UserRound,
@@ -199,6 +204,12 @@ async function flash(id: string): Promise<void> {
   if (!row) {
     toasts.push({ id: 'settings-not-found', kind: 'info', text: t('v104.settings.notFound'), attrs: { 'data-settings-not-found': id } })
     return
+  }
+  for (let i = 0; i < 3; i++) {
+    const fold = foldToggleOf(row, content.value ?? document)
+    if (!fold) break
+    fold.click()
+    await nextTick()
   }
   row.scrollIntoView({ block: 'center' })
   row.classList.add('ccm-setting-flash')
@@ -409,6 +420,7 @@ onBeforeUnmount(() => window.clearTimeout(ringTimer))
                   <SettingsAppearance v-else-if="page === 'appearance'" />
                   <PageWorkspace v-else-if="page === 'workspace'" />
                   <PageNotify v-else-if="page === 'notify'" />
+                  <PageTelegram v-else-if="page === 'telegram'" />
                   <SettingsRemote v-else-if="page === 'remote'" />
                   <SettingsDevices v-else-if="page === 'devices'" />
                   <PageAccounts v-else-if="page === 'accounts'" />

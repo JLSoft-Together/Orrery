@@ -6,10 +6,11 @@ import InputBar from '../components/InputBar.vue'
 import KeyBar from '../components/KeyBar.vue'
 import PaneSwitchSheet from '../components/PaneSwitchSheet.vue'
 import PermissionBar from '../components/PermissionBar.vue'
+import RoleChip from '../components/RoleChip.vue'
 import StatusChip from '../components/StatusChip.vue'
 import TerminalSurface, { type SurfaceState } from '../components/TerminalSurface.vue'
 import { preferChat } from '../lib/chatInbox'
-import { clearPushOpen, pendingPushOpen } from '../lib/deepLink'
+import { clearPushOpen, DEEP_LINK_WAIT_MS, deepLinkView, pendingPushOpen } from '../lib/deepLink'
 import { parseSessions } from '../lib/monitorModel'
 import { findPane, parseWorkspace } from '../lib/workspaceModel'
 import { RemoteCommandError } from '../remote/types'
@@ -35,10 +36,11 @@ const scrolled = ref(false)
 const askOpen = ref(false)
 const unsent = ref(0)
 const SLOW_MS = 150
+const WAIT_LINES = [62, 84, 45, 71, 90, 38, 66, 52]
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 const waitTimer = setTimeout(() => {
   waitedOut.value = true
-}, 20_000)
+}, DEEP_LINK_WAIT_MS)
 
 const known = computed(() => hub.machines.some((m) => m.id === props.machine))
 const view = computed(() => hub.viewOf(props.machine))
@@ -46,7 +48,9 @@ const tabs = computed(() => parseWorkspace(view.value.workspace, parseSessions(v
 const found = computed(() => findPane(tabs.value, props.pane))
 const online = computed(() => hub.linkOf(props.machine).status === 'ready')
 const viewOnly = computed(() => hub.isViewOnly(props.machine))
-const canType = computed(() => !viewOnly.value && state.value === 'live')
+const role = computed(() => hub.roleOf(props.machine))
+const canType = computed(() => hub.canFull(props.machine) && state.value === 'live')
+const fresh = ref(online.value && view.value.workspace !== null && !view.value.fromCache)
 const rtt = computed(() => hub.rtt[props.machine])
 const slow = computed(() => online.value && rtt.value !== undefined && rtt.value > SLOW_MS)
 
@@ -57,7 +61,15 @@ function sendUnsent(): void {
 function dropUnsent(): void {
   surface.value?.dropUnsent()
 }
-const gone = computed(() => found.value === null && (view.value.workspace !== null || waitedOut.value))
+watch(
+  () => view.value.workspace,
+  (next, prev) => {
+    if (next && next !== prev && online.value) fresh.value = true
+  },
+)
+const linkView = computed(() => deepLinkView({ known: known.value, found: found.value !== null, fresh: fresh.value, waitedOut: waitedOut.value }))
+const gone = computed(() => linkView.value === 'gone')
+const waiting = computed(() => linkView.value === 'waiting')
 const overlay = computed(() => {
   if (found.value && !found.value.pane.canAttach) return { icon: StopCircle, text: t('term.notTerminal') }
   if (state.value === 'error') return { icon: Link2Off, text: detail.value === 'limit' ? t('term.attachLimit') : t(`err.${detail.value ?? 'internal'}`) }
@@ -148,7 +160,8 @@ onBeforeUnmount(() => {
       <div class="gap">
         <Link2Off :size="32" :stroke-width="1.8" aria-hidden="true" />
         <h2 data-testid="deeplink-unpaired">{{ t('deeplink.unpaired') }}</h2>
-        <button type="button" class="btn btn-primary" @click="navigate({ name: 'home' }, { replace: true })">{{ t('deeplink.toMachines') }}</button>
+        <button type="button" class="btn btn-primary" data-testid="deeplink-pair" @click="navigate({ name: 'pair' }, { replace: true })">{{ t('deeplink.pair') }}</button>
+        <button type="button" class="btn" @click="navigate({ name: 'home' }, { replace: true })">{{ t('deeplink.toMachines') }}</button>
       </div>
     </template>
     <template v-else-if="gone">
@@ -170,11 +183,12 @@ onBeforeUnmount(() => {
         </button>
         <span v-if="slow" class="lat" data-testid="term-latency"><Signal :size="13" :stroke-width="2.2" aria-hidden="true" />{{ t('chat.slow', { ms: rtt }) }}</span>
         <StatusChip v-else-if="found" :rail="found.pane.rail" :lost="!online" />
+        <RoleChip :role="role" />
         <button type="button" class="icon" :aria-label="t('viewer.open')" :disabled="!found?.pane.cwd" data-testid="open-viewer" @click="viewer = true">
           <FolderTree :size="22" :stroke-width="2" aria-hidden="true" />
         </button>
       </header>
-      <p v-if="viewOnly" class="banner view-only" role="status" data-testid="view-only"><Eye :size="16" :stroke-width="2.2" aria-hidden="true" />{{ t('term.viewOnly') }}</p>
+      <p v-if="viewOnly" class="banner view-only" role="status" data-testid="view-only"><Eye :size="16" :stroke-width="2.2" aria-hidden="true" />{{ role === 'view' ? t('role.viewHint') : t('term.viewOnly') }}</p>
       <p v-else-if="!online" class="banner offline" role="status" data-testid="term-offline"><Link2Off :size="16" :stroke-width="2.2" aria-hidden="true" />{{ t('term.offline') }}</p>
       <div v-if="unsent > 0" class="banner unsent" role="status" data-testid="term-unsent">
         <Link2Off :size="16" :stroke-width="2.2" aria-hidden="true" />
@@ -184,6 +198,9 @@ onBeforeUnmount(() => {
       </div>
       <PermissionBar v-if="found?.pane.asked" :text="found.pane.waitText" :enabled="online && !viewOnly" :collapsed="scrolled && !askOpen" @keys="answer" @expand="askOpen = true" />
       <div class="stage">
+        <div v-if="waiting" class="wait" role="status" :aria-label="t('deeplink.waiting')" data-testid="deeplink-wait">
+          <span v-for="w in WAIT_LINES" :key="w" class="wait-line" :style="{ width: `${w}%` }" aria-hidden="true" />
+        </div>
         <TerminalSurface v-if="found?.pane.canAttach" ref="surface" :key="found.pane.sessionId ?? ''" :machine="machine" :session-id="found.pane.sessionId" :mods="mods" :direct="direct" @state="onState" @scrolled="onScrolled" @unsent="(n) => (unsent = n)" />
         <p v-if="overlay" class="overlay" role="status" data-testid="term-overlay"><component :is="overlay.icon" :size="18" :stroke-width="2.2" aria-hidden="true" />{{ overlay.text }}</p>
         <p v-if="toast" class="toast" role="status" data-testid="term-toast">{{ toast }}</p>
@@ -321,6 +338,39 @@ onBeforeUnmount(() => {
 .view-only {
   color: var(--ccm-waiting);
   background: color-mix(in srgb, var(--ccm-waiting) 10%, var(--ccm-surface));
+}
+
+.wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--ccm-term-bg);
+}
+
+.wait-line {
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ccm-term-faint) 28%, transparent);
+  animation: wait-pulse 1.4s ease-in-out infinite;
+}
+
+.wait-line:nth-child(even) {
+  animation-delay: 0.2s;
+}
+
+@keyframes wait-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait-line {
+    animation: none;
+  }
 }
 
 .offline {

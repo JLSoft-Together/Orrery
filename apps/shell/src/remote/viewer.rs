@@ -13,6 +13,8 @@ use super::viewer_events::{merge, VEvent, COALESCE, QUEUE};
 use super::viewer_events::run_log;
 use super::viewer_map::fs_put::{self, FS_PUT};
 use super::viewer_map::prompts;
+use super::viewer_map::qa_dev;
+use super::viewer_map::machine_state;
 use super::viewer_map::{build_args, check_run, lookup, CHECK_RUN, outcome, pre_needs, pre_of, watch_key, Spec, Watch, RUN_LOG, RUN_WATCH, SLOW};
 
 pub const MAX_WATCHES: usize = 8;
@@ -106,6 +108,7 @@ impl Phone {
             return self.sec.json(&error(Value::from(id), "busy")).await;
         }
         let Some(args) = build_args(spec, &cmd) else { return self.sec.json(&error(Value::from(id), "invalid")).await };
+        let args = if spec.channel == qa_dev::LIST { qa_dev::rules::with_full(args, self.role() == super::role::Role::Full) } else { args };
         let key = watch_key(spec, &cmd);
         let mut reserved = None;
         match (spec.watch, &key) {
@@ -165,6 +168,10 @@ impl Phone {
                     prompts::LIST => prompts::list(ctx.host.as_ref(), &owner, ctx.summary().as_ref(), &args),
                     prompts::SAVE => prompts::save(ctx.host.as_ref(), &owner, &args),
                     prompts::DELETE => prompts::delete(ctx.host.as_ref(), &owner, &args),
+                    qa_dev::LIST => qa_dev::list(ctx.host.as_ref(), &owner, &accept, &args),
+                    qa_dev::ACT => qa_dev::act(ctx.host.as_ref(), &owner, &accept, &args),
+                    qa_dev::SHOT => qa_dev::shot(ctx.host.as_ref(), &owner, &accept, &args),
+                    machine_state::STATE => machine_state::reply(ctx.host.as_ref(), &owner, ctx.summary().as_ref()),
                     RUN_WATCH => json!({ "raw": true }),
                     _ => ctx.host.viewer(&owner, channel, args, &accept),
                 };
@@ -198,6 +205,7 @@ impl Phone {
 
     pub(super) fn viewer_after(&mut self, action: &str, cmd: &Value, v: &Value) {
         let Some(spec) = lookup(action) else { return };
+        self.note_qa(action, cmd, v);
         if v.get("ok") != Some(&Value::Bool(true)) || v.get("data") == Some(&Value::Bool(false)) {
             return;
         }

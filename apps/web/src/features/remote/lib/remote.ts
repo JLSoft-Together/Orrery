@@ -1,4 +1,4 @@
-import type { RemoteDevice, RemotePairStart, RemoteStatus, RemoteWorkspaceSnapshot } from '@ccm/shared'
+import type { RemoteDevice, RemoteDeviceRole, RemotePairStart, RemoteStatus, RemoteWorkspaceSnapshot } from '@ccm/shared'
 import { desktop, hasRemote, type RemotePairOpts } from '../../../core/lib/desktop'
 
 export { hasRemote }
@@ -56,6 +56,8 @@ export function onInstallFetched(handler: (fetched: InstallFetched) => void, sin
   })
 }
 export const remoteDeviceRename = async (deviceId: string, name: string): Promise<boolean> => (await desktop?.remoteDeviceRename?.(deviceId, name).catch(() => false)) ?? false
+export const remoteDeviceRole = async (deviceId: string, role: RemoteDeviceRole): Promise<boolean> => (await desktop?.remoteDeviceRole?.(deviceId, role).catch(() => false)) === true
+export const deviceRole = (d: RemoteDevice): RemoteDeviceRole => (d.role === 'view' || d.role === 'chat' ? d.role : 'full')
 export const remoteRevokeAll = async (): Promise<boolean> => (await desktop?.remoteRevokeAll?.().catch(() => false)) ?? false
 export const remotePushDevice = async (deviceId: string, on: boolean): Promise<boolean> => {
   const r = (await desktop?.remotePushDevice?.(deviceId, on).catch(() => null)) as { ok?: unknown } | null | undefined

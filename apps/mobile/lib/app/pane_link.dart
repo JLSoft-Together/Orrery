@@ -14,6 +14,7 @@ class PaneLink {
     this.menuSig,
     this.menuIndex,
     this.queue = false,
+    this.stop = false,
   });
 
   final String machineId;
@@ -21,6 +22,7 @@ class PaneLink {
   final String? menuSig;
   final int? menuIndex;
   final bool queue;
+  final bool stop;
 
   @override
   bool operator ==(Object other) =>
@@ -29,11 +31,12 @@ class PaneLink {
       other.paneKey == paneKey &&
       other.menuSig == menuSig &&
       other.menuIndex == menuIndex &&
-      other.queue == queue;
+      other.queue == queue &&
+      other.stop == stop;
 
   @override
   int get hashCode =>
-      Object.hash(machineId, paneKey, menuSig, menuIndex, queue);
+      Object.hash(machineId, paneKey, menuSig, menuIndex, queue, stop);
 
   @override
   String toString() => 'PaneLink($machineId, $paneKey)';
@@ -52,6 +55,9 @@ PaneLink? parsePaneLink(Uri uri) {
     final link = _build(parts[0], parts[2]);
     final sig = uri.queryParameters['menu'];
     final index = int.tryParse(uri.queryParameters['i'] ?? '');
+    if (link != null && uri.queryParameters['stop'] == '1') {
+      return PaneLink(link.machineId, link.paneKey, stop: true);
+    }
     if (link == null ||
         sig == null ||
         !_sigPattern.hasMatch(sig) ||

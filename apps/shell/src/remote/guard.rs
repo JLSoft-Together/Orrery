@@ -1,4 +1,4 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::sync::Notify;
 
+use super::access_log::{AccessLog, Entry};
 use super::config::write_json;
 use super::guard_ip::{key, Cidr};
 use crate::state::lock;
@@ -19,7 +20,6 @@ pub const STRIKE_WINDOW: u64 = 600;
 pub const BLOCK_SECS: [u64; 3] = [3600, 86_400, 7 * 86_400];
 pub const REPEAT_SECS: u64 = 7 * 86_400;
 pub const SPARE_SECS: u64 = 600;
-pub const LOG_MAX: usize = 200;
 pub const LAN_ROWS: usize = 256;
 pub const STRIKE_KEYS: usize = 1024;
 pub const REMOVES_MAX: usize = 64;
@@ -46,26 +46,12 @@ struct File {
     lan: Vec<BlockRow>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Entry {
-    pub at: u64,
-    pub ip: String,
-    pub via: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub country: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub device: Option<String>,
-    pub result: &'static str,
-    pub why: &'static str,
-}
-
 #[derive(Default)]
 struct State {
     file: File,
     strikes: HashMap<String, Vec<u64>>,
     good: HashMap<String, (usize, u64)>,
     relay: Vec<BlockRow>,
-    log: VecDeque<Entry>,
     log_emit: u64,
     removes: Vec<Option<String>>,
     dirty: bool,
@@ -79,6 +65,7 @@ pub struct Guard {
     state: Mutex<State>,
     rev: AtomicU64,
     pub wake: Notify,
+    pub access: AccessLog,
 }
 
 fn rules(list: &[Manual], now: u64) -> Vec<BlockRule> {
@@ -97,7 +84,7 @@ impl Guard {
     pub fn load(dir: &Path) -> Guard {
         let path = dir.join(GUARD_FILE);
         let file = std::fs::read_to_string(&path).ok().and_then(|t| serde_json::from_str::<File>(&t).ok()).unwrap_or_default();
-        Guard { path, state: Mutex::new(State { file, ..State::default() }), rev: AtomicU64::new(1), wake: Notify::new() }
+        Guard { path, state: Mutex::new(State { file, ..State::default() }), rev: AtomicU64::new(1), wake: Notify::new(), access: AccessLog::load(dir) }
     }
 
     fn save(&self, st: &State) {
@@ -188,10 +175,9 @@ impl Guard {
     }
 
     pub fn log(&self, entry: Entry) -> bool {
-        let mut st = lock(&self.state);
         let now = entry.at;
-        st.log.push_front(entry);
-        st.log.truncate(LOG_MAX);
+        self.access.push(entry);
+        let mut st = lock(&self.state);
         self.rev.fetch_add(1, Ordering::SeqCst);
         if now.saturating_sub(st.log_emit) >= LOG_EMIT_GAP {
             st.log_emit = now;
@@ -211,13 +197,21 @@ impl Guard {
     }
 
     pub fn block(&self, text: &str, ttl: Option<u64>, now: u64) -> Result<(), &'static str> {
+        self.add_block(text, ttl, now, false)
+    }
+
+    pub fn block_now(&self, text: &str, now: u64) -> Result<(), &'static str> {
+        self.add_block(text, None, now, true)
+    }
+
+    fn add_block(&self, text: &str, ttl: Option<u64>, now: u64, force: bool) -> Result<(), &'static str> {
         let cidr = Cidr::parse(text).ok_or("invalid")?;
         if ttl.is_some_and(|t| !(TTL_MIN..=TTL_MAX).contains(&t)) {
             return Err("invalid");
         }
         let mut st = lock(&self.state);
         let live = st.good.iter().any(|(k, (n, _))| *n > 0 && Cidr::parse(k).is_some_and(|c| c.overlaps(&cidr)));
-        if live {
+        if live && !force {
             return Err("live");
         }
         let c = cidr.text();
@@ -343,6 +337,6 @@ impl Guard {
                 blocked.push(json!({ "key": r.k, "source": source, "why": r.why, "count": r.n, "at": r.at, "until": r.until, "level": r.level }));
             }
         }
-        json!({ "blocked": blocked, "trusted": st.file.trust, "log": st.log, "rev": self.rev() })
+        json!({ "blocked": blocked, "trusted": st.file.trust, "log": self.access.rows(), "rev": self.rev() })
     }
 }

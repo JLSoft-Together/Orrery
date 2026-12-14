@@ -7,6 +7,8 @@ import { cacheState, formatUsd, quietFor } from '../../../core/lib/attention'
 import { clockTime, compactNumber, duration, now } from '../../../core/lib/format'
 import { ruleText } from '../lib/sensitive'
 import SensitiveActions from './SensitiveActions.vue'
+import ErrorSeenChip from '../../../core/components/ErrorSeenChip.vue'
+import { textId, toolSeenText } from '../../../core/lib/errorSeen'
 import { useBump } from '../../../core/composables/useBump'
 import { displayTitle } from '../../../core/lib/title'
 import { useAgentsStore } from '../../../core/stores/agents'
@@ -55,7 +57,9 @@ const loop = computed(() => {
   const l = attention.loops.get(props.terminal.id)
   if (!l || ended.value) return null
   const tool = l.tool ?? t('activity.unknownTool')
-  return { label: t('terminal.loop', { n: l.failures, tool }), title: t('terminal.loopTitle', { n: l.failures, calls: l.calls, tool }) }
+  const cwd = props.terminal.cwd
+  const seen = cwd && l.error ? { project: cwd, id: `${props.terminal.id}:${textId(toolSeenText(l.tool, l.error))}`, text: toolSeenText(l.tool, l.error) } : null
+  return { label: t('terminal.loop', { n: l.failures, tool }), title: t('terminal.loopTitle', { n: l.failures, calls: l.calls, tool }), seen }
 })
 const conflict = computed(() => {
   const c = attention.conflicts.get(props.terminal.id)
@@ -131,6 +135,7 @@ const usage = computed(() => {
   </ul>
   <p v-if="loop" class="ccm-enter mt-1.5 flex min-w-0 items-center gap-1.5 text-xs font-medium text-warning" :title="loop.title">
     <Repeat :size="13" class="ccm-pulse shrink-0" aria-hidden="true" /><span class="truncate">{{ loop.label }}</span>
+    <ErrorSeenChip v-if="loop.seen" v-bind="loop.seen" kind="tool" />
   </p>
   <button
     v-if="conflict"

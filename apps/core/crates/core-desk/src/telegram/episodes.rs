@@ -63,12 +63,16 @@ impl Tg {
         if self.quiet_now() {
             return false;
         }
+        let muted_here = counted.as_ref().is_some_and(|c| self.is_muted(&c.project));
         let route = {
             let st = self.lock();
             let agent = st.agent_of_terminal.get(&terminal).cloned();
             Tg::session_route_of(&st, agent.as_deref()).or(counted)
         };
         let Some(route) = route else { return false };
+        if self.is_muted(&route.project) || muted_here {
+            return false;
+        }
         if reason == "done" {
             if let Some(r) = self.lock().reported_at.get(&route.project) {
                 if (*r as f64) >= now as f64 - worked.unwrap_or(0.0) {
@@ -112,6 +116,7 @@ impl Tg {
                         rows.push(vec![cell_t("qa", &key, &format!("{}, {label}", i + 1))]);
                     }
                 }
+                rows.extend(self.template_rows(e, &entry));
                 rows.push(esc_tail());
                 markup(vi, &rows)
             }
@@ -128,7 +133,11 @@ impl Tg {
                 }
                 keys
             }
-            _ => markup(vi, &[esc_tail()]),
+            _ => {
+                let mut rows = self.template_rows(e, &entry);
+                rows.push(esc_tail());
+                markup(vi, &rows)
+            }
         }
     }
 
@@ -306,6 +315,7 @@ impl Tg {
         if let Some(r) = &route {
             self.counts_add(&r.project, |c| c.run_fails += 1);
         }
+        let seen = self.note_seen(session);
         let (enabled, alerts) = {
             let st = self.lock();
             (st.data.enabled, st.data.alerts)
@@ -315,6 +325,10 @@ impl Tg {
         let failure = &session["failure"];
         let detail = super::jsx::slice(failure["detail"].as_str().unwrap_or(""), RUN_DETAIL_MAX);
         let head = run_failed(vi, session["configName"].as_str().unwrap_or(""), failure["code"].as_str().unwrap_or("failed"));
+        let head = match seen {
+            Some((n, prev)) => format!("{head}\n{}", super::text::seen_line(vi, n, &{ let l = self.local(prev); format!("{:02}/{:02}", l.d, l.mo) })),
+            None => head,
+        };
         let html = format!("{head}{}", quote(&detail, &self.deps.masker, MESSAGE_MAX as i64 - super::jsx::len(&head) as i64));
         let lines: Vec<String> = match self.host("telegram.runLog", json!({"sessionId": id})) {
             Some(Value::Array(l)) => l.into_iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),

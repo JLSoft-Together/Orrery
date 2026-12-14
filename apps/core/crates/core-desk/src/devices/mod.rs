@@ -16,6 +16,9 @@ pub mod manifest;
 pub mod parse;
 pub mod perf;
 pub mod prefs;
+pub mod qa_actions;
+#[cfg(test)]
+mod qa_actions_tests;
 pub mod qr;
 pub mod recorder;
 pub mod sqlguard;

@@ -31,6 +31,11 @@ impl Tg {
         if truthy("token") && !token_ok(give("token").and_then(Value::as_str).unwrap_or("")) {
             return json!({"ok": false, "error": "invalid-token"});
         }
+        let checked = give("token").and_then(Value::as_str).filter(|t| !t.is_empty()).map(|t| self.check_token(t));
+        if matches!(checked, Some(Err("token"))) {
+            return json!({"ok": false, "error": "invalid-token"});
+        }
+        let me = checked.and_then(Result::ok);
         let sealed_token = match give("token").and_then(Value::as_str).filter(|t| !t.is_empty()) {
             Some(t) => match self.seal(t) {
                 Some(s) => Some(Some(s)),
@@ -59,6 +64,11 @@ impl Tg {
                 if tok.is_none() {
                     st.data.enabled = false;
                     st.receiving = false;
+                }
+                if let Some((id, name)) = &me {
+                    st.bot_id = Some(*id);
+                    st.data.bot = Some(super::jsx::slice(name, 64));
+                    st.data.enabled = true;
                 }
             }
         }
@@ -91,6 +101,16 @@ impl Tg {
             }
             if let Some(q) = give("summary") {
                 st.data.summary = q.clone();
+            }
+            if let Some(q) = give("brief") {
+                if q["hours"] != st.data.brief["hours"] {
+                    st.data.brief_at = None;
+                    st.data.brief_sig = None;
+                }
+                st.data.brief = q.clone();
+            }
+            if let Some(q) = give("templates") {
+                st.data.templates = super::templates::read_templates(q);
             }
             if let Some(v) = b("alerts") {
                 st.data.alerts = v;
@@ -133,7 +153,7 @@ impl Tg {
         }
         let result = self.commit(sealed_token.is_some());
         let new_token = matches!(sealed_token, Some(Some(_)));
-        if new_token {
+        if new_token && me.is_none() {
             self.spawn(|tg| {
                 tg.who_am_i();
             });

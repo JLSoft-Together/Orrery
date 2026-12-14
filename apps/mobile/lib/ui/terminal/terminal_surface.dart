@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:xterm/xterm.dart';
 
 import 'terminal_fonts.dart';
+import 'terminal_zoom.dart';
 
 const EdgeInsets terminalPadding = EdgeInsets.symmetric(
   horizontal: 4,
@@ -12,7 +13,6 @@ const EdgeInsets terminalPadding = EdgeInsets.symmetric(
 
 const double terminalMinFont = 1;
 const double terminalMaxFont = 18;
-const double terminalMaxZoom = 8;
 
 Size terminalCell(double fontSize) {
   final painter = TextPainter(
@@ -52,6 +52,8 @@ class TerminalSurface extends StatefulWidget {
     required this.deskCols,
     required this.deskRows,
     this.overlay,
+    this.initialFont,
+    this.onFontSaved,
   });
 
   final Terminal terminal;
@@ -60,6 +62,8 @@ class TerminalSurface extends StatefulWidget {
   final int deskCols;
   final int deskRows;
   final Widget? overlay;
+  final double? initialFont;
+  final ValueChanged<double?>? onFontSaved;
 
   @override
   State<TerminalSurface> createState() => _TerminalSurfaceState();
@@ -67,25 +71,25 @@ class TerminalSurface extends StatefulWidget {
 
 class _TerminalSurfaceState extends State<TerminalSurface> {
   final ScrollController _scroll = ScrollController();
+  final ScrollController _hscroll = ScrollController();
   final FocusNode _focus = FocusNode();
-  final TransformationController _zoom = TransformationController();
-  int _fontCols = 0;
-  double _fontWidth = 0;
-  double _font = 12;
-  bool _zoomed = false;
+  int _fitCols = 0;
+  double _fitWidth = 0;
+  double _fit = 12;
+  double? _user;
+  bool _touched = false;
+  bool _pinching = false;
+  double _baseFont = 12;
+  double _baseSpan = 0;
+  final Map<int, Offset> _pos = {};
   final Map<int, (Offset, Duration)> _downs = {};
   (Offset, Duration)? _lastTap;
 
   @override
   void initState() {
     super.initState();
-    _zoom.addListener(_onZoom);
+    _user = widget.initialFont;
     _syncDesk();
-  }
-
-  void _onZoom() {
-    final zoomed = _zoom.value.getMaxScaleOnAxis() > 1.01;
-    if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
   }
 
   void _syncDesk() {
@@ -99,6 +103,9 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
   @override
   void didUpdateWidget(TerminalSurface old) {
     super.didUpdateWidget(old);
+    if (widget.initialFont != old.initialFont && !_touched) {
+      _user = widget.initialFont;
+    }
     if (widget.deskCols != old.deskCols || widget.deskRows != old.deskRows) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _syncDesk();
@@ -115,30 +122,76 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
   @override
   void dispose() {
     _scroll.dispose();
+    _hscroll.dispose();
     _focus.dispose();
-    _zoom.dispose();
     super.dispose();
   }
 
-  double _fontFor(double width) {
-    if (_fontCols != widget.deskCols || _fontWidth != width) {
-      _fontCols = widget.deskCols;
-      _fontWidth = width;
-      _font = terminalFitFont(widget.deskCols, width);
+  double _fitFor(double width) {
+    if (_fitCols != widget.deskCols || _fitWidth != width) {
+      _fitCols = widget.deskCols;
+      _fitWidth = width;
+      _fit = terminalFitFont(widget.deskCols, width);
     }
-    return _font;
+    return _fit;
   }
 
-  void _resetZoom() => _zoom.value = Matrix4.identity();
+  double get _font {
+    final user = _user;
+    return user == null ? _fit : clampTerminalFont(user, _fit);
+  }
+
+  void _resetFont() {
+    _touched = true;
+    setState(() => _user = null);
+    widget.onFontSaved?.call(null);
+  }
+
+  double _span() {
+    final points = _pos.values.toList();
+    return (points[0] - points[1]).distance;
+  }
 
   void _pointerDown(PointerDownEvent event) {
     _downs[event.pointer] = (event.position, event.timeStamp);
+    _pos[event.pointer] = event.position;
     if (_downs.length > 1) _lastTap = null;
+    if (_pos.length == 2) {
+      _baseFont = _font;
+      _baseSpan = _span();
+      setState(() => _pinching = true);
+    }
+  }
+
+  void _pointerMove(PointerMoveEvent event) {
+    if (!_pos.containsKey(event.pointer)) return;
+    _pos[event.pointer] = event.position;
+    if (!_pinching || _pos.length != 2) return;
+    final next = pinchFont(_baseFont, _baseSpan, _span(), _fit);
+    if ((next - _font).abs() < 0.05) return;
+    _touched = true;
+    setState(() => _user = next);
+  }
+
+  void _pointerEnd(int pointer) {
+    _downs.remove(pointer);
+    _pos.remove(pointer);
+    if (_pinching && _pos.length < 2) {
+      setState(() => _pinching = false);
+      final user = _user;
+      widget.onFontSaved?.call(
+        user == null || user <= _fit + 0.05
+            ? null
+            : clampTerminalFont(user, _fit),
+      );
+    }
   }
 
   void _pointerUp(PointerUpEvent event) {
-    final down = _downs.remove(event.pointer);
-    if (down == null || _downs.isNotEmpty) return;
+    final down = _downs[event.pointer];
+    final wasMulti = _downs.length > 1 || _pinching;
+    _pointerEnd(event.pointer);
+    if (down == null || wasMulti || _downs.isNotEmpty) return;
     final (at, since) = down;
     final tap =
         (event.position - at).distance < 18 &&
@@ -152,7 +205,7 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
         event.timeStamp - last.$2 < const Duration(milliseconds: 300) &&
         (event.position - last.$1).distance < 40) {
       _lastTap = null;
-      _resetZoom();
+      if (_user != null) _resetFont();
       return;
     }
     _lastTap = (event.position, event.timeStamp);
@@ -162,8 +215,13 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final font = _fontFor(constraints.maxWidth);
-        final view = TerminalView(
+        _fitFor(constraints.maxWidth);
+        final font = _font;
+        final contentWidth =
+            widget.deskCols * terminalCell(font).width +
+            terminalPadding.horizontal;
+        final wide = contentWidth > constraints.maxWidth + 0.5;
+        Widget view = TerminalView(
           widget.terminal,
           controller: widget.controller,
           scrollController: _scroll,
@@ -177,6 +235,21 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
           deleteDetection: true,
           keyboardType: TextInputType.multiline,
         );
+        if (wide) {
+          view = SingleChildScrollView(
+            key: const ValueKey('term-hscroll'),
+            controller: _hscroll,
+            scrollDirection: Axis.horizontal,
+            physics: _pinching
+                ? const NeverScrollableScrollPhysics()
+                : const ClampingScrollPhysics(),
+            child: SizedBox(
+              width: contentWidth,
+              height: constraints.maxHeight,
+              child: view,
+            ),
+          );
+        }
         return ClipRect(
           child: Stack(
             children: [
@@ -185,19 +258,14 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
                   color: const Color(0xFF14151A),
                   child: Listener(
                     onPointerDown: _pointerDown,
+                    onPointerMove: _pointerMove,
                     onPointerUp: _pointerUp,
-                    onPointerCancel: (e) => _downs.remove(e.pointer),
-                    child: InteractiveViewer(
+                    onPointerCancel: (e) => _pointerEnd(e.pointer),
+                    child: SizedBox(
                       key: const ValueKey('term-zoom'),
-                      transformationController: _zoom,
-                      minScale: 1,
-                      maxScale: terminalMaxZoom,
-                      panEnabled: _zoomed,
-                      child: SizedBox(
-                        width: constraints.maxWidth,
-                        height: constraints.maxHeight,
-                        child: view,
-                      ),
+                      width: constraints.maxWidth,
+                      height: constraints.maxHeight,
+                      child: view,
                     ),
                   ),
                 ),

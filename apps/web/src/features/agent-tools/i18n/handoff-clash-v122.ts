@@ -1,0 +1,71 @@
+const en = {
+  v122: {
+    cross: {
+      toastDetailProject: 'Different folder. Warning only, nothing was blocked',
+      message: 'Message',
+      messageHint: 'Types a note into the pane that edited last. Nothing is sent until you press Enter',
+      otherFolder: 'other folder',
+    },
+  },
+  handoffMoveV122: {
+    chipAction: 'Switch session',
+    chipActionHint: 'Opens a fresh Claude pane that reads a handoff file. Nothing is sent until you press Enter',
+    menu: 'Continue from handoff, {ago}',
+    title: 'Switch session',
+    list: 'Latest handoff files',
+    loading: 'Looking for handoff files',
+    none: 'No handoff file in .planning',
+    unavailable: 'Handoff files need the desktop app',
+    edited: 'edited {ago}',
+    preview: 'Preview, first {n} lines, secrets masked',
+    previewLoading: 'Reading the file',
+    previewFail: 'Could not read this file',
+    willFill: 'The new pane starts with this line typed in. Edit it, then press Enter.',
+    open: 'Open new Claude pane',
+    close: 'Close',
+    opened: 'New pane opened. Press Enter there to send the line',
+    openFailed: 'Could not open a new pane',
+    handedOff: 'Handed off',
+    handedOffTip: 'The work moved to a new pane. This pane stays for 1 hour',
+    handedOffDone: 'Handed off, can close',
+    handedOffDoneTip: 'It has been over 1 hour since the switch. Closing asks for confirmation',
+    handedOffClose: 'Close pane',
+  },
+}
+
+const vi = {
+  v122: {
+    cross: {
+      toastDetailProject: 'Khác thư mục. Chỉ cảnh báo, không chặn gì',
+      message: 'Nhắn',
+      messageHint: 'Điền sẵn một dòng vào pane vừa sửa sau cùng. Chỉ gửi khi bạn bấm Enter',
+      otherFolder: 'khác thư mục',
+    },
+  },
+  handoffMoveV122: {
+    chipAction: 'Chuyển phiên',
+    chipActionHint: 'Mở pane Claude mới đọc file handoff. Chỉ gửi khi bạn bấm Enter',
+    menu: 'Làm tiếp từ handoff, {ago}',
+    title: 'Chuyển phiên',
+    list: 'File handoff mới nhất',
+    loading: 'Đang tìm file handoff',
+    none: 'Không có file handoff trong .planning',
+    unavailable: 'File handoff cần app desktop',
+    edited: 'sửa {ago}',
+    preview: 'Xem trước {n} dòng đầu, đã che secret',
+    previewLoading: 'Đang đọc file',
+    previewFail: 'Không đọc được file này',
+    willFill: 'Pane mới được điền sẵn dòng này. Sửa nếu muốn rồi bấm Enter.',
+    open: 'Mở pane Claude mới',
+    close: 'Đóng',
+    opened: 'Đã mở pane mới. Bấm Enter ở đó để gửi dòng này',
+    openFailed: 'Không mở được pane mới',
+    handedOff: 'Đã chuyển',
+    handedOffTip: 'Việc đã chuyển sang pane mới. Pane này giữ lại 1 giờ',
+    handedOffDone: 'Đã chuyển, có thể đóng',
+    handedOffDoneTip: 'Đã quá 1 giờ kể từ lúc chuyển. Đóng sẽ hỏi xác nhận',
+    handedOffClose: 'Đóng pane',
+  },
+}
+
+export default { en, vi }

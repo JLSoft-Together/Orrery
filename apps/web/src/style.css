@@ -2093,3 +2093,17 @@ body {
 :root[data-share='on'] [data-share-hide] * {
   visibility: hidden;
 }
+
+@utility ccm-focus {
+  &:focus-visible {
+    outline: 2px solid var(--ccm-focus, var(--ccm-accent));
+    outline-offset: 2px;
+  }
+}
+
+@utility ccm-focus-inset {
+  &:focus-visible {
+    outline: 2px solid var(--ccm-focus, var(--ccm-accent));
+    outline-offset: -2px;
+  }
+}

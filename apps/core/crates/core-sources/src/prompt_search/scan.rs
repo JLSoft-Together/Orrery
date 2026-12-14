@@ -33,7 +33,7 @@ fn has(line: &[u8], needle: &[u8]) -> bool {
     memmem::find(line, needle).is_some()
 }
 
-fn parse_plain(text: &str) -> Option<Value> {
+pub(crate) fn parse_plain(text: &str) -> Option<Value> {
     match serde_json::from_str::<Value>(text) {
         Ok(v) => Some(v),
         Err(_) => serde_json::from_str::<Value>(&sanitize(text)?).ok(),

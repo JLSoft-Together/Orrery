@@ -3,7 +3,7 @@ import { isNextPaletteId, NEXT_PALETTE_DEFAULT, nextSchemeFor, type NextPaletteI
 export type UiGeneration = 'classic' | 'next'
 export type NextMotion = 'full' | 'reduced' | 'off'
 export type NextGlass = 'reduced'
-export type RailGroup = 'project' | 'status'
+export type RailGroup = 'project' | 'status' | 'job'
 
 export const UI_GENERATION_KEY = 'ccm.uiGeneration'
 export const UI_MIGRATION_KEY = 'ccm.uiMigration'
@@ -21,7 +21,7 @@ export const NEXT_KEYS = {
 
 export const isUiGeneration = (v: unknown): v is UiGeneration => v === 'classic' || v === 'next'
 export const isNextMotion = (v: unknown): v is NextMotion => v === 'full' || v === 'reduced' || v === 'off'
-export const isRailGroup = (v: unknown): v is RailGroup => v === 'project' || v === 'status'
+export const isRailGroup = (v: unknown): v is RailGroup => v === 'project' || v === 'status' || v === 'job'
 
 export const parseUiGeneration = (v: string | null): UiGeneration => (v === 'classic' ? 'classic' : 'next')
 export const parseNextTheme = (v: string | null): NextPaletteId => (isNextPaletteId(v) ? v : NEXT_PALETTE_DEFAULT)

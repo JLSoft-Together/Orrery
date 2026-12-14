@@ -19,7 +19,7 @@ const hub = useHubStore()
 const segment = ref<Segment>('files')
 const refresh = ref(0)
 const segments: Segment[] = ['files', 'diff', 'git', 'run']
-const editable = computed(() => !hub.isViewOnly(props.machine))
+const editable = computed(() => hub.canFull(props.machine))
 const asks = computed(() => hub.viewOf(props.machine).confirms.length)
 let off: (() => void) | null = null
 let settle: ReturnType<typeof setTimeout> | null = null

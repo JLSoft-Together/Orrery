@@ -10,12 +10,11 @@ export interface NodeSize {
 
 export type TourId = 'monitor' | 'workspace'
 
-export const SETTINGS_PAGES = ['general', 'appearance', 'workspace', 'notify', 'remote', 'devices', 'accounts', 'integrations', 'data', 'about'] as const
+export const SETTINGS_PAGES = ['general', 'appearance', 'workspace', 'notify', 'telegram', 'remote', 'devices', 'accounts', 'integrations', 'data', 'about'] as const
 export type SettingsPage = (typeof SETTINGS_PAGES)[number]
 
 export const LEGACY_PAGES = {
   editor: 'workspace',
-  telegram: 'notify',
   github: 'integrations',
   deepseek: 'integrations',
   access: 'data',

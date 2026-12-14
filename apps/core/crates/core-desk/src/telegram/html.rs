@@ -201,6 +201,7 @@ pub fn markup(vi: bool, rows: &[Row]) -> Value {
                     .map(|(kind, key, t)| {
                         let l = label(vi, kind);
                         let text = match t.as_deref().filter(|t| !t.is_empty()) {
+                            Some(t) if l.is_empty() => t.to_string(),
                             Some(t) => format!("{l} {t}"),
                             None => l.to_string(),
                         };

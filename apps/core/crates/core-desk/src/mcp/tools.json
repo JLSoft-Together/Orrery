@@ -125,7 +125,7 @@
     },
     {
       "name": "who_is_editing",
-      "description": "Before editing a file, ask which other Orrery agent sessions changed the same file in their checkout (another git worktree of this repository, or the same folder) and have not merged it yet, to avoid conflicting edits. Lists name, agent, branch, status and when they were last active. Reads git status only, never file contents.",
+      "description": "Before editing a file, ask which other Orrery agent sessions changed the same file in their checkout (another git worktree of this repository, or the same folder) and have not merged it yet, to avoid conflicting edits. Lists name, agent, branch, status and when they were last active. The crossProject field lists sessions in other folders that edited the same physical file (same real path, symlinks resolved) in the last 10 minutes. Reads git status only, never file contents.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -387,7 +387,7 @@
     },
     {
       "name": "telegram_send",
-      "description": "Send the user a result report in the Telegram topic of this session's project (set up in Orrery Settings › Notifications › Telegram), optionally with one file from the project such as a built APK or a log (up to 50 MB, or 2 GB when large files are on in Orrery Settings; larger files are reported by path). Works only while the user has Telegram reports on (/bot-tele-send-notify on). Use it once when a task finishes: what was done, the result, what needs the user. When you send one, Orrery does not send its own \"finished\" message for that turn. To ask the user a choice, add buttons: when the paired user taps one, its value is typed into this session (and submitted only if this session is idle at that moment); only the first tap counts.",
+      "description": "Send the user a result report in the Telegram topic of this session's project (set up in Orrery Settings › Notifications › Telegram), optionally with one file from the project such as a built APK or a log (up to 50 MB, or 2 GB when large files are on in Orrery Settings; larger files are reported by path). Works only while the user has Telegram reports on (/bot-tele-send-notify on). Use it once when a task finishes: what was done, the result, what needs the user. When you send one, Orrery does not send its own \"finished\" message for that turn. To ask the user a choice, add buttons: when the paired user taps one, its value is typed into this session and submitted as your next prompt (not while this session waits on a permission or choice prompt); only the first tap counts, for 24 hours. Approval gate example (a pipeline step waiting for the user): text \"Gate design ready: <one line summary>. Approve?\" with buttons [{label: \"OK\", value: \"gate design: OK\"}, {label: \"Fix\", value: \"gate design: fix, tell me what to change\"}, {label: \"Stop\", value: \"gate design: stop the pipeline\"}], then end your turn and wait; when the tap arrives, record the answer (for example node pipeline.mjs answer \"OK\") and go on. Orrery never adds buttons by itself.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -406,7 +406,7 @@
             "type": "array",
             "minItems": 1,
             "maxItems": 6,
-            "description": "Optional reply buttons under the message (not with file). A tap types `value` into this session as the next prompt; it is submitted straight away, even while this session is working. One tap per message.",
+            "description": "Optional reply buttons under the message (not with file). A tap types `value` into this session as the next prompt; it is submitted straight away, even while this session is working. One tap per message. Make each value a full answer this session understands on its own, e.g. \"gate design: OK\".",
             "items": {
               "type": "object",
               "properties": {

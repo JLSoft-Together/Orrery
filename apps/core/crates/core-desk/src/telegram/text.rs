@@ -95,6 +95,8 @@ pub fn help(vi: bool, bot: &str) -> String {
             "<code>close</code> - đóng pane của session (có hỏi xác nhận, chỉ chủ nhân)".into(),
             "<code>focus</code> - đưa Orrery lên trước, ở session đó".into(),
             "<code>where</code> - topic này đang nối với gì".into(),
+            "<code>dem</code> - bản tin từ lần trước: số session, giờ chạy, pane đang dở, pane chờ bạn".into(),
+            "<code>board</code> - bảng mọi project của group, tự cập nhật mỗi phút (chỉ chủ nhân)".into(),
             String::new(),
             "📱 <b>App</b>".into(),
             "<code>run [config]</code> - chạy app theo Run config".into(),
@@ -122,6 +124,8 @@ pub fn help(vi: bool, bot: &str) -> String {
             "<code>close</code> - close the session pane (asks to confirm, owner only)".into(),
             "<code>focus</code> - bring Orrery to the front on that session".into(),
             "<code>where</code> - what this topic is connected to".into(),
+            "<code>dem</code> - summary since the last one: sessions, time run, unfinished panes, panes waiting for you".into(),
+            "<code>board</code> - board of every project in this group, updated every minute (owner only)".into(),
             String::new(),
             "📱 <b>App</b>".into(),
             "<code>run [config]</code> - run the app with a Run config".into(),
@@ -139,7 +143,12 @@ pub fn inbound(vi: bool, key: &str) -> &'static str {
         (false, "none") => "No session of this project is open in an Orrery Workspace pane (sessions in other terminals cannot be written to).",
         (false, "open") => "That session is already open (in an Orrery pane or another terminal).",
         (false, "gone") => "That session is not open in Orrery any more.",
-        (false, "unavailable") => "Orrery is not ready (window closed?).",
+        (false, "unavailable") => "Orrery could not do that right now.",
+        (false, "offline") => "Orrery has no window right now (the app is starting or quitting); try again in a moment.",
+        (false, "loading") => "Orrery is still loading after 60 seconds; try again in a moment.",
+        (false, "noReply") => "Orrery did not answer within 60 seconds (Mac asleep or the app stuck?); the command was not run.",
+        (false, "dup") => "Orrery reloaded while running this command; check the pane before sending it again.",
+        (false, "waking") => "⏳ Opening Orrery; the result follows when it is done.",
         (false, "statusEmpty") => "No session of this project is open in Orrery.",
         (true, "noTopic") => "Topic này chưa được gán project trong Orrery.",
         (true, "readOnly") => "Bạn chỉ có quyền xem: status, last, tail, help.",
@@ -147,7 +156,12 @@ pub fn inbound(vi: bool, key: &str) -> &'static str {
         (true, "none") => "Không có session nào của project này mở trong pane Workspace của Orrery (session ở terminal khác thì không gửi vào được).",
         (true, "open") => "Session đó đang mở rồi (trong pane Orrery hoặc terminal khác).",
         (true, "gone") => "Session đó không còn mở trong Orrery.",
-        (true, "unavailable") => "Orrery chưa sẵn sàng (cửa sổ đang đóng?).",
+        (true, "unavailable") => "Orrery chưa làm được lệnh này lúc này.",
+        (true, "offline") => "Orrery chưa có cửa sổ (app đang khởi động hoặc đang thoát), chủ nhân thử lại sau chút nhé.",
+        (true, "loading") => "Orrery vẫn đang tải sau 60 giây, chủ nhân thử lại sau chút nhé.",
+        (true, "noReply") => "Orrery không trả lời trong 60 giây (máy đang ngủ hoặc app bị treo?), lệnh chưa chạy.",
+        (true, "dup") => "Orrery vừa tải lại đúng lúc đang chạy lệnh này, chủ nhân xem pane trước khi gửi lại nhé.",
+        (true, "waking") => "⏳ Đang mở Orrery, xong sẽ báo kết quả.",
         (true, "statusEmpty") => "Không có session nào của project này mở trong Orrery.",
         _ => "",
     }
@@ -196,7 +210,7 @@ pub fn tail_empty(vi: bool) -> &'static str {
     if vi { "Màn hình terminal đang trống." } else { "The terminal screen is empty." }
 }
 
-pub const MENU_EN: [(&str, &str); 14] = [
+pub const MENU_EN: [(&str, &str); 16] = [
     ("status", "Open sessions of this project"),
     ("new", "Open a new Claude session"),
     ("stop", "Stop the running work (Esc)"),
@@ -210,10 +224,12 @@ pub const MENU_EN: [(&str, &str); 14] = [
     ("run", "Run the app with a Run config"),
     ("all", "Send a message to every session"),
     ("screen", "Screenshot of the Android device"),
+    ("dem", "Summary since the last one: sessions, panes"),
+    ("board", "Live board of every project in this group"),
     ("help", "List the commands"),
 ];
 
-pub const MENU_VI: [(&str, &str); 14] = [
+pub const MENU_VI: [(&str, &str); 16] = [
     ("status", "Các session đang mở của project"),
     ("new", "Mở session Claude mới"),
     ("stop", "Dừng việc đang chạy (Esc)"),
@@ -227,5 +243,25 @@ pub const MENU_VI: [(&str, &str); 14] = [
     ("run", "Chạy app theo Run config"),
     ("all", "Gửi tin vào mọi session"),
     ("screen", "Chụp màn hình máy Android"),
+    ("dem", "Bản tin từ lần trước: session, pane"),
+    ("board", "Bảng sống mọi project của group"),
     ("help", "Danh sách lệnh"),
 ];
+
+pub fn template(vi: bool, key: &str) -> &'static str {
+    match (vi, key) {
+        (false, "sent") => "Sent",
+        (false, "invalid") => "No longer valid",
+        (true, "sent") => "Đã gửi",
+        (true, "invalid") => "Không còn hợp lệ",
+        _ => "",
+    }
+}
+
+pub fn template_sent(vi: bool, label: &str, name: &str) -> String {
+    if vi { format!("✉ Đã gửi mẫu <b>{label}</b> vào <b>{name}</b>.") } else { format!("✉ Sent template <b>{label}</b> to <b>{name}</b>.") }
+}
+
+pub fn seen_line(vi: bool, n: i64, day: &str) -> String {
+    if vi { format!("🔁 Đã gặp {n} lần, lần cuối {day}") } else { format!("🔁 Seen {n} times, last on {day}") }
+}

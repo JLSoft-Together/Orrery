@@ -67,11 +67,8 @@ Size _cell(WidgetTester tester) {
   return size;
 }
 
-double _scale(WidgetTester tester) => tester
-    .widget<InteractiveViewer>(find.byKey(const ValueKey('term-zoom')))
-    .transformationController!
-    .value
-    .getMaxScaleOnAxis();
+double _fontSize(WidgetTester tester) =>
+    tester.widget<TerminalView>(find.byType(TerminalView)).textStyle.fontSize;
 
 void _fitsWidth(WidgetTester tester, int cols) {
   final width = tester.getSize(find.byType(TerminalView)).width;
@@ -96,7 +93,8 @@ void main() {
         matching: find.byWidgetPredicate(
           (w) =>
               w is SingleChildScrollView &&
-              w.scrollDirection == Axis.horizontal,
+              w.scrollDirection == Axis.horizontal &&
+              w.key != const ValueKey('keys-scroll'),
         ),
       ),
       findsNothing,
@@ -162,12 +160,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('two finger pinch zooms in, double tap goes back to the '
-      'screen width', (tester) async {
+  testWidgets('two finger pinch grows the font and scrolls sideways, '
+      'double tap goes back to the screen width', (tester) async {
     final h = await _mount(tester);
     _desk(h.api.handles.single, 180, 50, 'wide');
     await tester.pump();
-    expect(_scale(tester), 1);
+    final fit = _fontSize(tester);
+    expect(find.byKey(const ValueKey('term-hscroll')), findsNothing);
     final center = tester.getCenter(find.byType(TerminalView));
     final a = await tester.startGesture(center - const Offset(20, 0));
     final b = await tester.startGesture(center + const Offset(20, 0));
@@ -179,12 +178,15 @@ void main() {
     await a.up();
     await b.up();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(_scale(tester), greaterThan(1.5));
+    expect(_fontSize(tester), greaterThan(fit * 1.5));
+    expect(find.byKey(const ValueKey('term-hscroll')), findsOneWidget);
+    expect(_terminal(tester).viewWidth, 180);
     await tester.tapAt(center);
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tapAt(center);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(_scale(tester), 1);
+    expect(_fontSize(tester), fit);
+    expect(find.byKey(const ValueKey('term-hscroll')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

@@ -23,6 +23,7 @@
 | `apps/core/crates/core-sources/src/resources/mod.rs` | process CPU / RAM / port theo session |
 | `apps/core/crates/core-sources/src/sensitive/mod.rs` | phân loại truy cập nhạy cảm |
 | `apps/core/crates/core-sources/src/prompt_search/mod.rs` | tìm prompt (NFC, bỏ dấu) |
+| `apps/core/crates/core-sources/src/prompt_search/transcript/run.rs::TranscriptSearcher` | `>t` Ctrl+K: assistant text, tên tool, path file chạm (Claude + Codex rollout), không đọc tool result; mask rồi mới khớp lại (từ nằm trong secret không ra); max 1.5s, 40 session, 80 hit, 3 hit / session; `turn` = offset dòng prompt giống `chat::Builder`; gọi qua `core-serve/src/host_ops.rs::transcript_search` |
 | `apps/core/crates/core-procs/src/lib.rs` | `table()`, `usage()`, `cmdline()`, `ports()` theo OS |
 
 ## Bất biến

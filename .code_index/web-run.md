@@ -23,3 +23,15 @@
 ## Liên kết
 
 - Phía desktop: `core-desk-run.md`, `shell-hosts.md` (`host_run.rs`). i18n: `apps/web/src/features/run/i18n/`. Plan: `.planning/PLAN-v31-*.md`, `PLAN-v32-*.md`. E2E: `run-pane`, `layout-speed`, `flutter-preview`, `drawable-preview`.
+
+## Kiểm file build + so 2 bản (G15, G20)
+
+- `components/RunBuildCheck.vue` (chip ok/warn/fail/unknown icon + chữ, nút "Bỏ qua lần này", tự kiểm khi session có `apk.path`), `BuildCheckDialog.vue` (bảng Mục kiểm / Kết quả / Chi tiết / Nguồn, file build, tab Kết quả | So sánh), `BuildCompare.vue` (2 select, bảng delta, dòng xấu đi in đậm + icon + chữ, bấm dòng xem diff manifest / file mới, chép tóm tắt).
+- `lib/buildCheck.ts`: bridge `desktop.build*`, state `results` / `checking` / `buildUi`, `runBuildCheck`, `isBlocked`, `worseFirst`, `metricValue`, `metricDelta`. `lib/apkOffer.ts`: auto offer chờ kiểm, fail thì toast `buildCheck.blocked`. `RunApkOffer.vue` khoá nút Gửi khi `isBlocked`.
+- `RunPane.vue`: kéo thả .apk/.aab vào pane mở dialog (`pathsForFiles`). Types `packages/shared/src/buildCheck.ts`. i18n `i18n/build-v120.ts`.
+
+## Release (G14, G16, G22, G23)
+
+- Nút `ReleaseToolsButton.vue` ở header RunPane (thêm nút Dừng khi có build release đang chạy), dialog lazy `ReleaseToolsDialog.vue` 3 tab; các panel tách riêng để G13 (bảng Release) gói lại: `ReleaseBuildPanel.vue`, `ReleaseSendPanel.vue`, `QaChecklistPanel.vue`, `ReviewChip.vue`.
+- lib thuần có test `lib/releaseTools.test.ts`: `releaseBuild.ts` (bridge, `canBuild`, `parseStart`, `deltaText`, `liveRelease`), `releaseSend.ts` (`sendCaption`, `targetState`), `reviewStatus.ts` (cache `reviewCache`, `isOverdue` 3 ngày, `tagName` chỉ hiển thị), `qaChecklist.ts` (`counts`, `groupByScreen`, phiên lưu localStorage `ccm.qa.session:<root>`).
+- Gửi điện thoại: mọi APK trong bảng Release qua `sendFile({to:'phone', version, changelog})` (`phoneVersion`, `phoneNotes` max 240), lỗi theo `releaseTools.send.phoneErrors.*`; core-desk chạy build check cached rồi host `remote.offerFile` (`apps/shell/src/remote/offer_apk.rs`, relay `apk_relay.rs`). Run pane vẫn `offerSession`. Types `packages/shared/src/releaseBuild.ts`, i18n `i18n/release-v120.ts`, `run.fail.timeout`.

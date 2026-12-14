@@ -52,7 +52,7 @@ export function errorCode(error: unknown): string {
 }
 
 export function viewOnlyFrom(hello: JsonMap | null | undefined, denied: boolean): boolean {
-  return denied || hello?.control === false
+  return denied || hello?.control === false || hello?.role === 'view'
 }
 
 export function deniedAfterHello(prev: JsonMap | null | undefined, next: JsonMap | null | undefined, denied: boolean): boolean {

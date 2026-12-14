@@ -381,6 +381,16 @@ impl PtyHost {
         rx.recv_timeout(timeout).ok()
     }
 
+    pub fn input(&self, id: &str, data: &str) -> bool {
+        let mut host = lock(&self.host);
+        let Some(h) = host.as_mut() else { return false };
+        if !matches!(h.child.try_wait(), Ok(None)) {
+            return false;
+        }
+        send(&h.stdin, &json!({ "t": "input", "id": id, "data": data }));
+        true
+    }
+
     pub fn stop(&self) {
         *lock(&self.stopped) = true;
         let Some(mut host) = lock(&self.host).take() else { return };

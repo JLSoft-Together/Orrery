@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../remote/chat_last.dart';
+import '../remote/protocol.dart';
 import '../remote/providers.dart';
 import '../ui/chat/chat_screen.dart';
 import '../ui/commands.dart';
+import '../ui/link_message.dart';
 import '../ui/model/workspace_model.dart';
 import '../ui/queue/queue_nudge.dart';
 import '../ui/queue/queue_page.dart';
@@ -24,6 +26,9 @@ import 'menu_action.dart';
 import 'pair_confirm_sheet.dart';
 import 'pair_request.dart';
 import 'pane_link.dart';
+import 'stop_prompt.dart';
+import '../push/push_providers.dart';
+import '../remote/link_state.dart';
 
 typedef QrDecoder = QrData Function(String text);
 
@@ -68,6 +73,9 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
   PairRequest? _heldPair;
   int _sheetToken = 0;
   bool _sheetOpen = false;
+  bool _stopping = false;
+  List<ProviderSubscription<Object?>> _stopWatch = const [];
+  Timer? _stopTimeout;
 
   @override
   void initState() {
@@ -91,6 +99,12 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
     _watch = null;
     _timeout?.cancel();
     _timeout = null;
+    for (final sub in _stopWatch) {
+      sub.close();
+    }
+    _stopWatch = const [];
+    _stopTimeout?.cancel();
+    _stopTimeout = null;
   }
 
   bool get _shut {
@@ -183,6 +197,10 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
       _onPair(PairRequest(qr, fromShell: false, fromLink: true));
       return;
     }
+    if (uri.scheme == appLinkScheme && uri.host == 'sleep') {
+      _openSleep();
+      return;
+    }
     final link = parsePaneLink(uri);
     if (link == null) return;
     final now = clock.now();
@@ -196,6 +214,12 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
       return;
     }
     _open(link);
+  }
+
+  void _openSleep() {
+    if (widget.lock?.expired ?? false) widget.lock?.lock();
+    if (_shut) return;
+    widget.navigatorKey.currentState?.popUntil((r) => r.isFirst);
   }
 
   void _open(PaneLink link, {bool retried = false}) {
@@ -273,6 +297,7 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
         ),
       );
       _runMenu(link, context, pane);
+      _runStop(link, nav, pane);
       return;
     }
     final view = ref.read(machineViewProvider(machineId));
@@ -302,6 +327,86 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
           });
         },
       ),
+    );
+  }
+
+  void _runStop(PaneLink link, NavigatorState nav, PaneInfo? pane) {
+    final paneKey = link.paneKey;
+    if (!link.stop || paneKey == null) return;
+    final machineId = link.machineId;
+    if (_stopReady(machineId)) {
+      _startStop(link, nav, pane);
+      return;
+    }
+    void tryGo() {
+      if (!_stopReady(machineId)) return;
+      _stopWaiting();
+      final model = ref.read(workspaceModelProvider(machineId));
+      _startStop(link, nav, model.tabOfPane(paneKey)?.pane(paneKey));
+    }
+
+    _stopWatch = [
+      ref.listenManual(linkProvider(machineId), (_, _) => tryGo()),
+      ref.listenManual(machineViewProvider(machineId), (_, _) => tryGo()),
+    ];
+    _stopTimeout = Timer(linkWait, () {
+      _stopWaiting();
+      final context = widget.navigatorKey.currentContext;
+      if (!mounted || context == null) return;
+      final l = AppLocalizations.of(context);
+      final name = machineNameOf(ref.read(machinesProvider), machineId);
+      final failed = connFailure(
+        ref.read(linkProvider(machineId)),
+        const RemoteCommandException('offline'),
+      );
+      toast(
+        context,
+        (name == null ? null : connFailureText(l, name, failed)) ??
+            l.stopOffline,
+      );
+    });
+  }
+
+  bool _stopReady(String machineId) =>
+      ref.read(linkProvider(machineId)).status == LinkStatus.ready &&
+      !ref.read(machineViewProvider(machineId)).stale;
+
+  void _startStop(PaneLink link, NavigatorState nav, PaneInfo? pane) {
+    final paneKey = link.paneKey;
+    final context = nav.overlay?.context;
+    if (paneKey == null || context == null || _stopping) return;
+    final machineId = link.machineId;
+    final api = ref.read(machineApiProvider(machineId));
+    final since = ref
+        .read(paneFactsProvider((machineId, pane?.terminalId)))
+        .statusSince
+        ?.millisecondsSinceEpoch;
+    _stopping = true;
+    unawaited(
+      showStopPrompt(
+        context,
+        pane: pane,
+        connected: () =>
+            ref.read(linkProvider(machineId)).status == LinkStatus.ready,
+        send: () async {
+          await api.command('ws.keys', {
+            'paneKey': paneKey,
+            'keys': 'stop',
+            'since': since ?? 0,
+          });
+        },
+        onStopped: () async =>
+            ref.read(pushServiceProvider)?.showStopped(machineId, paneKey),
+        describeError: (l, error) {
+          if (!mounted) return errorText(l, error);
+          return commandErrorText(
+            l,
+            error,
+            machineName: machineNameOf(ref.read(machinesProvider), machineId),
+            link: ref.read(linkProvider(machineId)),
+          );
+        },
+      ).whenComplete(() => _stopping = false),
     );
   }
 

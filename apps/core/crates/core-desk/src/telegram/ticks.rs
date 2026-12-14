@@ -51,6 +51,8 @@ impl Tg {
         self.spawn(|tg| tg.flush_held());
         self.spawn(|tg| tg.pin_tick());
         self.spawn(|tg| tg.icon_tick());
+        self.spawn(|tg| tg.board_tick());
+        self.spawn(|tg| tg.brief_tick());
         let now = self.now();
         let mut after = super::settings::After::default();
         let swept = Tg::sweep_stale(&mut self.lock(), now, &mut after);

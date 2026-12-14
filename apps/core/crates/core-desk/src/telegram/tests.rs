@@ -8,9 +8,9 @@ use std::sync::{Arc, Mutex};
 
 type Reply = Box<dyn Fn(&str, &Value) -> (u16, Value) + Send + Sync>;
 
-struct Fake {
-    calls: Mutex<Vec<(String, Value)>>,
-    reply: Mutex<Reply>,
+pub(super) struct Fake {
+    pub(super) calls: Mutex<Vec<(String, Value)>>,
+    pub(super) reply: Mutex<Reply>,
 }
 
 fn body_value(b: &Body) -> Value {
@@ -45,23 +45,25 @@ impl Transport for Fake {
     }
 }
 
-struct World {
-    tg: Arc<Tg>,
-    http: Arc<Fake>,
-    asks: Arc<Mutex<Vec<Value>>>,
-    answer: Arc<Mutex<Value>>,
-    clock: Arc<AtomicI64>,
-    events: Arc<Mutex<Vec<Value>>>,
+pub(super) struct World {
+    pub(super) tg: Arc<Tg>,
+    pub(super) http: Arc<Fake>,
+    pub(super) asks: Arc<Mutex<Vec<Value>>>,
+    pub(super) answer: Arc<Mutex<Value>>,
+    pub(super) host_calls: Arc<Mutex<Vec<(String, Value)>>>,
+    pub(super) host_replies: Arc<Mutex<std::collections::HashMap<String, Value>>>,
+    pub(super) clock: Arc<AtomicI64>,
+    pub(super) events: Arc<Mutex<Vec<Value>>>,
     keychain: Arc<Mutex<bool>>,
     link: Arc<Mutex<Value>>,
-    _dir: std::path::PathBuf,
+    pub(super) _dir: std::path::PathBuf,
 }
 
 const TOKEN: &str = "12345:ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const OWNER: i64 = 7;
+pub(super) const OWNER: i64 = 7;
 const CHAT: &str = "-1001234567";
 
-fn proj(p: &str) -> String {
+pub(super) fn proj(p: &str) -> String {
     if cfg!(windows) {
         format!("C:{}", p.replace('/', "\\"))
     } else {
@@ -82,7 +84,7 @@ fn default_reply(method: &str, _b: &Value) -> (u16, Value) {
     }
 }
 
-fn world() -> World {
+pub(super) fn world() -> World {
     let dir = std::env::temp_dir().join(format!("ccm-tg-test-{}", crate::util::uuid()));
     std::fs::create_dir_all(&dir).unwrap();
     let http = Arc::new(Fake { calls: Mutex::new(Vec::new()), reply: Mutex::new(Box::new(default_reply)) });
@@ -94,7 +96,17 @@ fn world() -> World {
     let link: Arc<Mutex<Value>> = Arc::new(Mutex::new(Value::Null));
     let lk = link.clone();
     let (a, ans, kc) = (asks.clone(), answer.clone(), keychain.clone());
+    let host_calls: Arc<Mutex<Vec<(String, Value)>>> = Arc::default();
+    let host_replies: Arc<Mutex<std::collections::HashMap<String, Value>>> = Arc::default();
+    let (hc, hr) = (host_calls.clone(), host_replies.clone());
     let host = Arc::new(move |m: &str, p: Value| -> Result<Value, DeskError> {
+        hc.lock().unwrap().push((m.to_string(), p.clone()));
+        if let Some(v) = hr.lock().unwrap().get(m).cloned() {
+            if m == "telegram.ask" {
+                a.lock().unwrap().push(p["req"].clone());
+            }
+            return Ok(v);
+        }
         match m {
             "keychain.available" => Ok(json!(*kc.lock().unwrap())),
             "keychain.seal" => Ok(json!(format!("S{}", p["plain"].as_str().unwrap_or("")))),
@@ -125,10 +137,10 @@ fn world() -> World {
         album_ms: 0,
         mt: None,
     };
-    World { tg: Tg::new(deps), http, asks, answer, clock, events, keychain, link, _dir: dir }
+    World { tg: Tg::new(deps), http, asks, answer, host_calls, host_replies, clock, events, keychain, link, _dir: dir }
 }
 
-fn msg(from: i64, text: &str, reply_to: Option<i64>) -> Value {
+pub(super) fn msg(from: i64, text: &str, reply_to: Option<i64>) -> Value {
     let mut m = json!({"message_id": 10, "chat": {"id": -1001234567i64, "type": "supergroup"}, "from": {"id": from, "first_name": if from == OWNER { "Jin" } else { "Eve" }}, "text": text, "is_topic_message": true, "message_thread_id": 5, "date": 1_800_000_000});
     if let Some(r) = reply_to {
         m["reply_to_message"] = json!({"message_id": r, "from": {"id": 99}});
@@ -136,11 +148,11 @@ fn msg(from: i64, text: &str, reply_to: Option<i64>) -> Value {
     json!({"update_id": 1, "message": m})
 }
 
-fn sent_texts(w: &World) -> Vec<String> {
+pub(super) fn sent_texts(w: &World) -> Vec<String> {
     w.http.calls.lock().unwrap().iter().filter(|(m, _)| m == "sendMessage").map(|(_, b)| b["text"].as_str().unwrap_or("").to_string()).collect()
 }
 
-fn setup(w: &World, receiving: bool) {
+pub(super) fn setup(w: &World, receiving: bool) {
     let p = super::sanitize::sanitize_patch(&json!({"token": TOKEN, "enabled": true})).unwrap();
     assert_eq!(w.tg.set(&p)["ok"], true);
     w.tg.who_am_i();

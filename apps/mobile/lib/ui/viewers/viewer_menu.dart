@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../remote/providers.dart';
 import '../checklist/checklist_page.dart';
 import '../model/workspace_model.dart' show baseName;
+import '../testdev/test_dev_model.dart' show testDevCap;
+import '../testdev/test_dev_page.dart';
 import '../widgets/common.dart';
 import '../workspace/machine_scope.dart';
 import 'changes_page.dart';
@@ -17,9 +19,10 @@ Future<void> showViewerMenu(
   String root,
 ) async {
   final l = context.l10n;
-  final hasChecklist = ProviderScope.containerOf(context)
-      .read(machineViewProvider(machineId))
-      .hasCap('checklist');
+  final machineView = ProviderScope.containerOf(context)
+      .read(machineViewProvider(machineId));
+  final hasChecklist = machineView.hasCap('checklist');
+  final hasTestDev = machineView.hasCap(testDevCap);
   final choice = await showModalBottomSheet<String>(
     context: context,
     builder: (sheet) => SafeArea(
@@ -66,6 +69,13 @@ Future<void> showViewerMenu(
             title: Text(l.vRun),
             onTap: () => Navigator.pop(sheet, 'run'),
           ),
+          if (hasTestDev)
+            ListTile(
+              key: const ValueKey('viewer-testdev'),
+              leading: const Icon(Icons.phone_android_rounded),
+              title: Text(l.qdTitle),
+              onTap: () => Navigator.pop(sheet, 'testdev'),
+            ),
         ],
       ),
     ),
@@ -76,6 +86,7 @@ Future<void> showViewerMenu(
     'changes' => ChangesPage(machineId: machineId, root: root),
     'log' => LogPage(machineId: machineId, root: root),
     'checklist' => ChecklistPage(machineId: machineId, root: root),
+    'testdev' => TestDevPage(machineId: machineId),
     _ => RunPage(machineId: machineId, root: root),
   };
   await Navigator.of(context).push(machineRoute<void>(machineId, (_) => page));

@@ -134,6 +134,7 @@ const en = {
       spawn: 'Could not start the process ({detail}).',
       exit: 'The process exited with code {detail}.',
       'bad-arg': 'An argument contains a line break, which cannot be passed to a .bat / .cmd tool.',
+      timeout: 'Build stopped after max {detail} minutes.',
     },
     empty: {
       detecting: 'Looking for runnable projects…',
@@ -455,6 +456,7 @@ const vi: typeof en = {
       spawn: 'Không khởi chạy được tiến trình ({detail}).',
       exit: 'Tiến trình thoát với mã {detail}.',
       'bad-arg': 'Có tham số chứa ký tự xuống dòng, không truyền được cho công cụ .bat / .cmd.',
+      timeout: 'Build đã dừng sau max {detail} phút.',
     },
     empty: {
       detecting: 'Đang tìm project có thể chạy…',

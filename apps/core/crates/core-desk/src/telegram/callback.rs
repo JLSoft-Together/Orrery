@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 const DOWNLOAD_MAX: f64 = 20.0 * 1024.0 * 1024.0;
 const CONFIRM_TTL_MS: i64 = 5 * 60_000;
-const OWNER_BUTTONS: [&str; 8] = ["ap", "dn", "lk", "lp", "bg", "bx", "ul", "cl"];
-const READ_BUTTONS: [&str; 3] = ["lt", "tl", "df"];
+const OWNER_BUTTONS: [&str; 13] = ["tp", "ap", "dn", "lk", "lp", "bg", "bx", "ul", "cl", "bt", "bs", "bm", "bp"];
+const READ_BUTTONS: [&str; 5] = ["lt", "tl", "df", "dp", "wq"];
 
 pub fn parse_action(data: &str) -> Option<(&str, &str)> {
     let (kind, key) = data.split_once(':')?;
@@ -72,6 +72,9 @@ impl Tg {
             "lk" | "lp" => return self.link_topic(id, kind, &entry, cb),
             "ul" => return self.unlink_topic(id, key, &entry, cb),
             "bg" | "bx" => return self.on_backlog(id, kind, key, &entry, cb),
+            "dp" | "wq" => return self.pane_list(id, kind, &entry),
+            "bt" | "bs" | "bm" | "bp" => return self.on_board_key(id, kind, &entry, cb),
+            "tp" => return self.on_template(id, key, &entry, cb),
             _ => {}
         }
         let msg_id = cb["message"]["message_id"].as_i64();
@@ -253,16 +256,17 @@ impl Tg {
         req["text"] = json!(value);
         req["target"] = Target::Pane(group.pane.clone()).value();
         req["from"] = json!(Tg::name_of(&self.lock(), from.unwrap_or(0)));
-        let res = match (self.deps.host)("telegram.ask", json!({"req": req})) {
-            Ok(v) => super::sanitize::parse_inbound_result(&v),
-            Err(_) => json!({"ok": false, "error": "unavailable"}),
-        };
+        let res = self.ask(req);
         let msg_id = cb["message"]["message_id"].as_i64();
         let done = res["ok"] == true && res["action"] == "answer";
         let closed = res["ok"] != true && (res["error"] == "gone" || res["error"] == "none");
         if !done && !closed {
             self.lock().reply_buttons.release(&token);
-            let html = if res["ok"] != true && res["error"] == "busy" { reply_text(vi, "busy", "") } else { inbound(vi, "unavailable").to_string() };
+            let html = match res["error"].as_str() {
+                Some("busy") if res["ok"] != true => reply_text(vi, "busy", ""),
+                Some(e @ ("offline" | "loading" | "noReply" | "dup")) if res["ok"] != true => inbound(vi, e).to_string(),
+                _ => inbound(vi, "unavailable").to_string(),
+            };
             self.answer(id, Some(&html));
             return;
         }

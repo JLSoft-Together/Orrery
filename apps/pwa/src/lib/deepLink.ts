@@ -54,3 +54,13 @@ export function takePushMenu(machine: string, pane: string): PushMenuPick | null
   pushMenu.value = null
   return stale ? null : pick
 }
+
+export type DeepLinkView = 'unpaired' | 'waiting' | 'gone' | 'ready'
+
+export const DEEP_LINK_WAIT_MS = 20_000
+
+export function deepLinkView(s: { known: boolean; found: boolean; fresh: boolean; waitedOut: boolean }): DeepLinkView {
+  if (!s.known) return 'unpaired'
+  if (s.found) return 'ready'
+  return s.fresh || s.waitedOut ? 'gone' : 'waiting'
+}

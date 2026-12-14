@@ -297,6 +297,21 @@
   "pushFixedOpenBody": "Tap to open this pane.",
   "pushRunningChannel": "Running sessions",
   "pushActionOpen": "Open",
+  "pushActionStop": "Stop (Esc)",
+  "pushStoppedTitle": "Stopped",
+  "pushStoppedBody": "Esc was sent to the pane.",
+  "stopConfirmTitle": "Stop this agent?",
+  "stopConfirmBody": "Sends Esc to {pane}. The work in progress is interrupted.",
+  "@stopConfirmBody": {
+    "placeholders": {
+      "pane": {
+        "type": "String"
+      }
+    }
+  },
+  "stopConfirmAction": "Stop",
+  "stopOffline": "No connection to the computer, Esc was not sent",
+  "stopNotRunning": "The agent is no longer running, nothing was sent",
   "pushMenuStale": "The question changed, open the pane to see it",
   "pushFixedTestTitle": "Orrery",
   "pushFixedTestBody": "Test notification from your computer. Push works.",
@@ -741,6 +756,25 @@
   "settingsLanguage": "Language",
   "settingsTheme": "Theme",
   "settingsFollowsMachine": "Follows the computer",
+  "switchMachineTitle": "Switch computer",
+  "switchMachineTooltip": "Switch computer",
+  "switchMachineCurrent": "Current",
+  "settingsFollowDesktop": "Follow the computer",
+  "settingsFollowDesktopHint": "Use the theme and language of the computer you are viewing. Off keeps the phone own settings.",
+  "settingsFollowsPhone": "Phone default",
+  "allWaitingStrip": "{count} waiting on you",
+  "@allWaitingStrip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allInboxTitle": "Waiting on you",
+  "allInboxStale": "Old data, open the pane to refresh",
+  "allInboxOpenPane": "Open pane",
+  "allInboxMore": "Show more",
+  "allInboxLess": "Show less",
   "settingsAbout": "About",
   "settingsAppName": "Orrery Remote",
   "settingsAppHint": "Remote for the Orrery app on your computer",
@@ -1307,5 +1341,397 @@
   },
   "awaySeen": "Seen",
   "awayPartial": "Numbers may be incomplete",
-  "queueMaybeSent": "It may have been sent. Send again only if it did not arrive."
+  "queueMaybeSent": "It may have been sent. Send again only if it did not arrive.",
+  "connPhoneOffline": "{name}: this phone has no network.",
+  "@connPhoneOffline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connLinkDown": "{name}: {reason}",
+  "@connLinkDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "connUnreachable": "Cannot reach {name}.",
+  "@connUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connSilent": "{name} accepted the connection but is not answering commands. Open the Orrery window on that computer.",
+  "@connSilent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineRetryIn": "Reconnecting in {seconds}s, attempt {attempt}",
+  "@offlineRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "attempt": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineReconnecting": "Reconnecting...",
+  "offlineDataAge": "Data is {age} old",
+  "@offlineDataAge": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "pushTitleWithMachine": "{machine}: {title}",
+  "@pushTitleWithMachine": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "readOpen": "Read",
+  "readOpenHint": "Read the output as plain text",
+  "readTitle": "Read mode",
+  "readBack": "Back to terminal",
+  "readSearch": "Search",
+  "readNoMatch": "No match",
+  "readPrev": "Previous match",
+  "readNext": "Next match",
+  "readJumpError": "Jump to error",
+  "readNoError": "No error line",
+  "readCopyAll": "Copy all",
+  "readCopied": "Copied",
+  "readEmpty": "Nothing to read yet",
+  "readLastLines": "Last {n} lines",
+  "@readLastLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readMatchCount": "{i} of {n}",
+  "@readMatchCount": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "termKeysLabel": "Terminal keys",
+  "shareTitle": "Share to a session",
+  "sharePreview": "Preview",
+  "shareMachine": "Computer",
+  "sharePane": "Session",
+  "shareOffline": "Offline",
+  "shareConnecting": "Connecting",
+  "shareNoMachine": "No paired computer yet",
+  "shareNoPane": "No session to insert into on this computer",
+  "shareInsert": "Insert",
+  "shareHint": "Goes into the input box. Nothing is sent.",
+  "shareInserted": "Inserted, not sent",
+  "shareImage": "Image",
+  "shareNoUpload": "This computer cannot receive images",
+  "shareSecretFound": "{n} possible secrets found",
+  "@shareSecretFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSecretDrop": "Remove",
+  "shareTruncated": "Cut to {kb} KB",
+  "@shareTruncated": {
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTooLarge": "Too large to share",
+  "shareUnsupported": "This content type is not supported",
+  "shareEmpty": "Nothing to share",
+  "reviewHint": "Short note for the agent",
+  "reviewLineTitle": "Line {line}",
+  "@reviewLineTitle": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOldLineTitle": "Old line {line}",
+  "@reviewOldLineTitle": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSave": "Save",
+  "reviewRemove": "Remove comment",
+  "reviewCount": "{count, plural, =1{1 comment} other{{count} comments}}",
+  "@reviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSend": "Send to agent",
+  "reviewNotSent": "Not sent yet. Press send to give it to the agent.",
+  "reviewPromptHead": "Please address these review comments:",
+  "reviewMark": "Mark as reviewed",
+  "reviewUnmark": "Remove reviewed mark",
+  "reviewSeen": "Reviewed",
+  "reviewPage": "{index} of {total}",
+  "@reviewPage": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHunkShow": "Show {count} lines",
+  "@reviewHunkShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNoChat": "This agent has no chat view. Open its chat first.",
+  "reviewLeft": "{count} left for the next send",
+  "@reviewLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPickAgent": "Send the review to which agent?",
+  "reviewHasComment": "Has comment",
+  "sleepTitle": "Sleep mode",
+  "sleepHint": "Quiet alerts at night, still recorded.",
+  "sleepStart": "Starts",
+  "sleepEnd": "Ends",
+  "sleepKeepWaiting": "Still alert on permission waits",
+  "sleepKeepError": "Still alert on errors",
+  "sleepQuietChannel": "Quiet alerts",
+  "sleepDigestChannel": "Morning digest",
+  "sleepDigestTitle": "Morning digest",
+  "sleepDigestBody": "Last night: {parts}",
+  "@sleepDigestBody": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepPartDone": "{count} done",
+  "@sleepPartDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepPartError": "{count} failed",
+  "@sleepPartError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepPartWaiting": "{count} waiting for you",
+  "@sleepPartWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updTitle": "Updates",
+  "updVersion": "Version {v}",
+  "@updVersion": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "updCheck": "Check for updates",
+  "updChecking": "Checking",
+  "updUpToDate": "You have the latest version.",
+  "updOffline": "No connection. Try again.",
+  "updFailed": "Could not check. Try again.",
+  "updAvailable": "Version {v} is available",
+  "@updAvailable": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "updInstall": "Download and install",
+  "updNoApk": "This release has no Android file.",
+  "updNoDigest": "This file has no checksum, so it is not installed.",
+  "updDownloading": "Downloading {percent}%",
+  "@updDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updErrNetwork": "Could not reach GitHub. Try again.",
+  "updDismiss": "Dismiss",
+  "qdTitle": "Test devices",
+  "qdNoAdb": "adb is not set up on the computer.",
+  "qdNoDevices": "No test device online. Plug one in over USB or connect it in Devices on the computer.",
+  "qdNoApps": "No build yet. Run the app once from Run on the computer.",
+  "qdApp": "Build",
+  "qdOnline": "Online",
+  "qdNotReady": "Not ready",
+  "qdEmulator": "Emulator",
+  "qdInstall": "Install latest",
+  "qdLaunch": "Open app",
+  "qdShot": "Screenshot",
+  "qdClear": "Clear data",
+  "qdReinstall": "Reinstall",
+  "qdLog": "Run log",
+  "qdLocked": "Only a phone with Full access can control test devices. Change it in Settings, Remote on the computer.",
+  "qdNoShot": "No screenshot yet",
+  "qdShotAt": "Taken at {time}",
+  "@qdShotAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "qdShotLabel": "Latest screenshot of {device}",
+  "@qdShotLabel": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "qdOpened": "App opened",
+  "qdDone": "Done",
+  "qdAuthFailed": "Not confirmed on this phone.",
+  "qdActionOn": "{action}, {device}",
+  "@qdActionOn": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "qdErrNotConnected": "The device is not connected.",
+  "qdErrNoApk": "This build has no APK to install.",
+  "qdErrNoLauncher": "The app has no launch screen.",
+  "qdErrLaunch": "The app did not open.",
+  "qdErrSecure": "The screen is protected and cannot be captured.",
+  "qdErrCapture": "Could not take a screenshot.",
+  "qdErrSignature": "Signature differs from the installed app. Use Reinstall.",
+  "qdErrStorage": "The device is out of storage.",
+  "qdErrDowngrade": "The installed version is newer. Use Reinstall.",
+  "qdErrUnauthorized": "Allow USB debugging on the device first.",
+  "qdErrAdb": "adb is not available on the computer.",
+  "qdErrAction": "The action failed ({code}).",
+  "@qdErrAction": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "bootFailedTitle": "Could not start",
+  "bootFailedBody": "Orrery Remote did not finish starting. Try again.",
+  "bootRetry": "Try again",
+  "msTitle": "Machine status",
+  "msNoMachines": "No paired machine.",
+  "msNoProjects": "No project open on this machine.",
+  "msAhead": "{count} commits ahead",
+  "@msAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msBehind": "{count} commits behind",
+  "@msBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msHandoffLine": "{name}, {time} ago",
+  "@msHandoffLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msPipeline": "Pipeline: {count} phases left",
+  "@msPipeline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msOpenHandoff": "Open handoff on this machine",
+  "msNeedFull": "Needs Full access for this phone.",
+  "msPickPane": "Pick a pane",
+  "msPrefilled": "Filled in on the computer. Press Enter there to run.",
+  "apkViaWifi": "Via Wi-Fi",
+  "apkViaRelay": "Via relay",
+  "apkVersionLine": "Version {v}",
+  "@apkVersionLine": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "apkErrRelay": "Could not reach the computer through the relay. Try again."
 }

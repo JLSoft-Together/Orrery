@@ -15,6 +15,7 @@
 | `apps/web/src/features/map/components/BoardCard.vue` | thẻ Board; chip subagent mở cây agent (`openSessionTab`) |
 | `apps/web/src/features/monitor/composables/useBoardFocusReturn.ts` | quay từ cây agent về Board: focus `[data-board-card=<id>]` cũ, mất thì thẻ đầu, không có thì vùng Board (`boardFocusTarget` trong `map/lib/boardV95.ts`) |
 | `apps/web/src/features/map/lib/mapText.ts` | chữ cho Agent Map |
+| `apps/web/src/features/map/components/AgentTimeline.vue`, `lib/subTimeline.ts::buildTimeline` | G9: nút Cây / Thời gian ở thanh Quay lại của `MonitorView.vue`; mỗi main agent một làn, subagent là thanh (icon + chữ trạng thái, hover: thời lượng, số tool, file từ `tool.span`); bấm thanh -> `TimelineChatDialog.vue` tới lượt qua `chat/turnAt.ts::findTurnAt` (duyệt `page` ngược tới prompt `at` <= lúc subagent bắt đầu); cull khi > 200 thanh; không hiện token |
 | `apps/web/src/features/history/components/HistoryView.vue` | heatmap, timeline, tool stats, tìm prompt |
 | `apps/web/src/features/history/stores/history.ts` | dữ liệu History, Away summary |
 | `apps/web/src/features/usage/components/UsageView.vue` | chi phí / token theo ngày, model, project, limit plan |

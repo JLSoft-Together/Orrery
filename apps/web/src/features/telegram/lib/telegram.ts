@@ -1,7 +1,15 @@
 import type { TelegramTopic, TelegramUserInput, TelegramUserResult, TelegramCommandResult, TelegramCreateTopicInput, TelegramCreateTopicResult, TelegramDiscoverResult, TelegramError, TelegramPaneLink, TelegramPatch, TelegramRouteInput, TelegramSessionRouteInput, TelegramSetResult, TelegramState, TelegramTestResult } from '@ccm/shared'
 import { desktop } from '../../../core/lib/desktop'
 
-export type TelegramEvent = { state: TelegramState } | { failed: TelegramError }
+export interface TelegramTyped {
+  terminalId: string
+  pane: string
+  name: string
+  from: string
+  text: string
+}
+
+export type TelegramEvent = { state: TelegramState } | { failed: TelegramError } | { typed: TelegramTyped }
 
 interface TelegramBridge {
   telegramState?: () => Promise<TelegramState | null>
@@ -50,6 +58,15 @@ export const telegramInstallReceive = (): Promise<TelegramCommandResult> =>
 export const onTelegram = (handler: (event: TelegramEvent) => void): (() => void) => bridge?.onTelegram?.(handler) ?? (() => undefined)
 
 export const projectLabel = (dir: string): string => dir.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || dir
+
+export const BOTFATHER_URL = 'https://t.me/BotFather'
+const BOT_RE = /^[A-Za-z][A-Za-z0-9_]{3,31}$/
+const GROUP_RIGHTS = 'manage_topics+pin_messages+delete_messages'
+
+export const pairLink = (bot: string | null | undefined, code: string | null | undefined): string | null =>
+  bot && code && BOT_RE.test(bot) && /^\d{6}$/.test(code) ? `https://t.me/${bot}?start=${code}` : null
+
+export const groupLink = (bot: string | null | undefined): string | null => (bot && BOT_RE.test(bot) ? `https://t.me/${bot}?startgroup=orrery&admin=${GROUP_RIGHTS}` : null)
 
 export const topicText = (r: { chatId: string; threadId: number | null; where?: string }, general: string): string =>
   r.where ?? `${r.chatId}, ${r.threadId === null ? general : `#${r.threadId}`}`

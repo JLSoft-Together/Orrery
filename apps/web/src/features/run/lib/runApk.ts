@@ -48,3 +48,8 @@ export function shouldAutoOffer(prev: RunSession | undefined, next: RunSession, 
   if (!apkOf(next) || apkOf(prev) || offered.has(next.id)) return false
   return roots.some((r) => inRoot(next.cwd, r))
 }
+
+export function apkPathOf(s: RunSession | null | undefined): string | null {
+  const raw = (s as { apk?: { path?: unknown } } | null | undefined)?.apk
+  return typeof raw?.path === 'string' && raw.path ? raw.path : null
+}

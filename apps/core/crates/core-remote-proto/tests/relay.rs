@@ -175,3 +175,24 @@ fn relay_notices_decode_rows_and_drop_bad_ones() {
     assert_eq!(decode_notice(&[&[0u8, 0][..], br#"{"t":"blocked","row":{"k":"1.2.3.4"}}"#].concat()), None);
     assert!(decode(&blocked).is_err());
 }
+
+#[test]
+fn guest_set_lists_hashes_with_relative_ttl_and_open_carries_guest() {
+    use core_remote_proto::relay::{encode_guest_set, GuestTicket, MAX_GUESTS, MAX_GUEST_TTL};
+    let ticket = core_remote_proto::pair::PairTicket::parse("AAAAAAAAAAAAAAAAAAAAAA").unwrap();
+    let list = vec![GuestTicket { hash: ticket.hash(), ttl: 1800, used: false }, GuestTicket { hash: [7; 32], ttl: MAX_GUEST_TTL, used: true }];
+    let bytes = encode_guest_set(&list).unwrap();
+    assert_eq!(&bytes[..2], &[0, 0]);
+    let value: serde_json::Value = serde_json::from_slice(&bytes[2..]).unwrap();
+    assert_eq!(value["t"], "guest.set");
+    assert_eq!(value["list"][0], serde_json::json!({ "h": ticket.hash_text(), "ttl": 1800 }));
+    assert_eq!(value["list"][1]["used"], true);
+    assert!(encode_guest_set(&[]).is_ok());
+    assert!(encode_guest_set(&[GuestTicket { hash: [1; 32], ttl: 0, used: false }]).is_err());
+    assert!(encode_guest_set(&[GuestTicket { hash: [1; 32], ttl: MAX_GUEST_TTL + 1, used: false }]).is_err());
+    let many: Vec<GuestTicket> = (0..=MAX_GUESTS).map(|i| GuestTicket { hash: [i as u8; 32], ttl: 60, used: false }).collect();
+    assert!(encode_guest_set(&many).is_err());
+    let Envelope::Control(c) = decode(b"\0\0{\"t\":\"open\",\"conn\":5,\"guest\":true}").unwrap() else { panic!("control") };
+    assert!(c.guest);
+    assert!(!c.pairing);
+}

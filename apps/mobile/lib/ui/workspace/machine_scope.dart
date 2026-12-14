@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../remote/providers.dart';
 import '../../remote/store.dart';
 import '../commands.dart';
+import '../multi_machine_providers.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
 import 'connection_gate.dart';
@@ -30,10 +31,15 @@ final Set<String> _openSheets = {};
 
 class _MachineScopeState extends ConsumerState<MachineScope> {
   Timer? _retry;
+  late final OpenMachines _open;
+  late final String _openId;
 
   @override
   void dispose() {
     _retry?.cancel();
+    final open = _open;
+    final id = _openId;
+    Future.microtask(() => open.leave(id));
     super.dispose();
   }
 
@@ -67,6 +73,9 @@ class _MachineScopeState extends ConsumerState<MachineScope> {
   @override
   void initState() {
     super.initState();
+    _open = ref.read(openMachinesProvider.notifier);
+    _openId = widget.machineId;
+    Future.microtask(() => _open.enter(_openId));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _maybeShow(ref.read(machineViewProvider(widget.machineId)).confirms);

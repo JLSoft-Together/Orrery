@@ -88,8 +88,28 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   /** Orrery API (`ccm:orrery`): one executor on the page; the last handler set wins, none answers `unavailable`. */
   onOrrery: (() => {
     let current: ((action: unknown, args: unknown, caller: unknown) => unknown) | null = null
+    type Ran = Record<string, { e: number; r?: unknown }>
+    const RAN_KEY = 'ccm.orreryRan'
+    const ranRead = (): Ran => {
+      try {
+        const v: unknown = JSON.parse(sessionStorage.getItem(RAN_KEY) ?? '{}')
+        if (typeof v !== 'object' || v === null) return {}
+        const now = Date.now()
+        return Object.fromEntries(Object.entries(v as Ran).filter(([, x]) => typeof x?.e === 'number' && x.e >= now))
+      } catch {
+        return {}
+      }
+    }
+    const ranWrite = (ran: Ran): boolean => {
+      try {
+        sessionStorage.setItem(RAN_KEY, JSON.stringify(ran))
+        return true
+      } catch {
+        return false
+      }
+    }
     ipcRenderer.on('ccm:orrery', (_event, req: unknown) => {
-      const r = typeof req === 'object' && req !== null ? (req as { id?: unknown; action?: unknown; args?: unknown; caller?: unknown }) : null
+      const r = typeof req === 'object' && req !== null ? (req as { id?: unknown; action?: unknown; args?: unknown; caller?: unknown; expires?: unknown }) : null
       const id = typeof r?.id === 'string' ? r.id : null
       if (!r || id === null) return
       const reply = (result: unknown): void => {
@@ -99,14 +119,35 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
           ipcRenderer.send('ccm:orrery-reply', id, { ok: false, error: 'failed' })
         }
       }
+      if (typeof r.expires === 'number' && Date.now() > r.expires) return reply({ ok: false, error: 'noReply' })
       if (!current) return reply({ ok: false, error: 'unavailable' })
+      const expires = typeof r.expires === 'number' ? r.expires : null
+      if (expires !== null) {
+        const ran = ranRead()
+        const prev = ran[id]
+        if (prev) return reply('r' in prev ? prev.r : { ok: false, error: 'dup' })
+        ran[id] = { e: expires }
+        ranWrite(ran)
+      }
+      const done = (result: unknown): void => {
+        if (expires !== null) {
+          const ran = ranRead()
+          ran[id] = { e: expires, r: result }
+          if (!ranWrite(ran)) {
+            ran[id] = { e: expires }
+            ranWrite(ran)
+          }
+        }
+        reply(result)
+      }
       const handler = current
       void Promise.resolve()
         .then(() => handler(r.action, r.args, r.caller))
-        .then(reply, () => reply({ ok: false, error: 'failed' }))
+        .then(done, () => done({ ok: false, error: 'failed' }))
     })
     return (handler: (action: unknown, args: unknown, caller: unknown) => unknown): void => {
       current = handler
+      ipcRenderer.send('ccm:orrery-ready')
     }
   })(),
   previewUrl: (path: string): Promise<unknown> => ipcRenderer.invoke('ccm:preview-url', path),
@@ -260,6 +301,13 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   cmdHistList: (project: string): Promise<unknown> => ipcRenderer.invoke('ccm:cmdhist-list', project),
   cmdHistAdd: (project: string, entry: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:cmdhist-add', project, entry),
   cmdHistRemove: (project: string, entry: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:cmdhist-remove', project, entry),
+  errorSeen: (input: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:error-seen', input),
+  jinLibIndex: (): Promise<unknown> => ipcRenderer.invoke('ccm:jin-lib-index'),
+  jinGlossary: (): Promise<unknown> => ipcRenderer.invoke('ccm:jin-glossary'),
+  handoffList: (cwd: string): Promise<unknown> => (typeof cwd === 'string' && cwd.length <= 4096 ? ipcRenderer.invoke('ccm:handoff-list', cwd) : Promise.resolve([])),
+  handoffPreview: (cwd: string, name: string): Promise<unknown> =>
+    typeof cwd === 'string' && cwd.length <= 4096 && typeof name === 'string' && name.length <= 200 ? ipcRenderer.invoke('ccm:handoff-preview', cwd, name) : Promise.resolve({ ok: false }),
+  realPaths: (paths: string[]): Promise<unknown> => (Array.isArray(paths) && paths.length <= 200 ? ipcRenderer.invoke('ccm:real-paths', paths) : Promise.resolve({})),
   promptsGet: (): Promise<unknown> => ipcRenderer.invoke('ccm:prompts-get'),
   promptsSet: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:prompts-set', req),
   onPromptsChanged: (handler: (payload: unknown) => void): (() => void) => subscribe('ccm:prompts-changed', handler),
@@ -328,6 +376,9 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   devManifest: (dir: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-manifest', dir),
   devLaunch: (id: string, target: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:dev-launch', id, target),
   devInstall: (id: string, apk: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-install', id, apk),
+  devOpenApp: (id: string, pkg: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-open-app', id, pkg),
+  devClearData: (id: string, pkg: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-clear-data', id, pkg),
+  devReinstall: (id: string, pkg: string, apk: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-reinstall', id, pkg, apk),
   devOpenPair: (id: string, qr: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-open-pair', id, qr),
   devReverse: (id: string, port: number, on: boolean): Promise<unknown> => ipcRenderer.invoke('ccm:dev-reverse', id, port, on),
   devPkgVersion: (id: string, pkg: string): Promise<unknown> => ipcRenderer.invoke('ccm:dev-pkg-version', id, pkg),
@@ -363,6 +414,10 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
     typeof deviceId === 'string' && deviceId.length > 0 && deviceId.length <= 128 && typeof name === 'string' && name.length <= 200
       ? ipcRenderer.invoke('ccm:remote-device-rename', { deviceId, name })
       : Promise.resolve(false),
+  remoteDeviceRole: (deviceId: string, role: string): Promise<unknown> =>
+    typeof deviceId === 'string' && deviceId.length > 0 && deviceId.length <= 128 && (role === 'view' || role === 'chat' || role === 'full')
+      ? ipcRenderer.invoke('ccm:remote-device-role', { deviceId, role })
+      : Promise.resolve(false),
   remoteRevokeAll: (): Promise<unknown> => ipcRenderer.invoke('ccm:remote-revoke-all'),
   remotePublish: (summary: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:remote-publish', summary),
   remoteRelayStatus: (): Promise<unknown> => ipcRenderer.invoke('ccm:remote-relay-status'),
@@ -392,6 +447,8 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   remoteClipSend: (): Promise<unknown> => ipcRenderer.invoke('ccm:remote-clip-send'),
   remoteGuard: (op: unknown): Promise<unknown> =>
     typeof op === 'object' && op !== null && JSON.stringify(op).length <= 4096 ? ipcRenderer.invoke('ccm:remote-guard', op) : Promise.resolve({ ok: false, error: 'invalid' }),
+  remoteGuest: (op: unknown): Promise<unknown> =>
+    typeof op === 'object' && op !== null && JSON.stringify(op).length <= 4096 ? ipcRenderer.invoke('ccm:remote-guest', op) : Promise.resolve({ ok: false, error: 'invalid' }),
   remoteInstall: (op: unknown): Promise<unknown> =>
     typeof op === 'object' && op !== null && JSON.stringify(op).length <= 4096 ? ipcRenderer.invoke('ccm:remote-install', op) : Promise.resolve({ ok: false, error: 'invalid' }),
   onRemoteRelayProgress: (handler: (progress: unknown) => void): (() => void) => subscribe('ccm:remote-relay-progress', handler),
@@ -525,10 +582,42 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   apkPick: (near: string | null): Promise<unknown> => ipcRenderer.invoke('ccm:apk-pick', near),
   apkAnalyze: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:apk-analyze', req),
   apkCompare: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:apk-compare', req),
+  buildPick: (near: string | null): Promise<unknown> => ipcRenderer.invoke('ccm:build-pick', near),
+  buildCheck: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:build-check', req),
+  buildSkip: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:build-skip', req),
+  buildHistory: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:build-history', req),
+  buildCompare: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:build-compare', req),
   releaseCheck: (root: string): Promise<unknown> => ipcRenderer.invoke('ccm:release-check', root),
   releaseMark: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-mark', req),
   releaseVerify: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-verify', req),
   releaseRemember: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-remember', req),
+  releaseBuildPlan: (root: string): Promise<unknown> => ipcRenderer.invoke('ccm:release-build-plan', root),
+  releaseBuildStart: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-build-start', req),
+  releaseBuildInfo: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-build-info', req),
+  releaseSend: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-send', req),
+  releaseReviewList: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-review-list', req),
+  releaseReviewSet: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-review-set', req),
+  qaChecklistLoad: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-checklist-load', req),
+  qaChecklistCreate: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-checklist-create', req),
+  qaFail: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-fail', req),
+  qaExport: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-export', req),
+  qaScnList: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-scn-list', req),
+  qaScnRun: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-scn-run', req),
+  qaScnStop: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-scn-stop', req),
+  qaScnImage: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-scn-image', req),
+  qaScnExport: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-scn-export', req),
+  qaCaseStart: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-start', req),
+  qaCaseMark: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-mark', req),
+  qaCaseStop: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-stop', req),
+  qaCaseCancel: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-cancel', req),
+  qaCaseState: (): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-state'),
+  qaCaseList: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-list', req),
+  qaCaseRead: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-read', req),
+  qaCaseSend: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-case-send', req),
+  qaWatchState: (): Promise<unknown> => ipcRenderer.invoke('ccm:qa-watch-state'),
+  qaWatchSet: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-watch-set', req),
+  qaWatchClear: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-watch-clear', req),
+  onQaLabEvent: (handler: (event: unknown) => void): (() => void) => subscribe('ccm:qa-lab-event', handler),
   libsCheck: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:libs-check', req),
   libsVulns: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:libs-vulns', req),
   hooksList: (dir: string | null): Promise<unknown> => ipcRenderer.invoke('ccm:hooks-list', dir),

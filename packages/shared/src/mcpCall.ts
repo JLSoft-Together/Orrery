@@ -33,6 +33,13 @@ export type McpPageCall =
 
 export type McpPageTool = McpPageCall['tool']
 
+export interface CrossEditor {
+  name: string
+  agent: PtyPreset
+  project: string
+  editedAt: string
+}
+
 export interface FileEditor {
   /** Alias the owner set, else the folder name: never the auto title summarised from another session's chat. */
   name: string
@@ -81,7 +88,7 @@ export type McpPageError = 'unavailable' | 'caller' | 'failed' | 'limit' | 'targ
 export type McpPageResult =
   | { ok: true; tool: 'notify_owner'; name: string; terminalId?: string; inbox: boolean }
   | { ok: true; tool: 'open_in_workspace'; paneKey: string; reused: boolean }
-  | { ok: true; tool: 'who_is_editing'; repo: boolean; editors: FileEditor[] }
+  | { ok: true; tool: 'who_is_editing'; repo: boolean; editors: FileEditor[]; crossProject?: CrossEditor[] }
   /** `origin`: shown name of the pane that will receive the prompt once it is idle. */
   | { ok: true; tool: 'hand_back'; origin: string }
   | { ok: true; tool: 'list_sessions'; sessions: SessionRef[] }
@@ -123,6 +130,15 @@ function parseEditor(v: unknown): FileEditor | null {
     file,
     ...(at ? { lastActivityAt: at } : {}),
   }
+}
+
+function parseCrossEditor(v: unknown): CrossEditor | null {
+  if (!isObj(v)) return null
+  const name = cleanNoteText(str(v.name, 400))?.slice(0, 80)
+  const project = cleanNoteText(str(v.project, 400))?.slice(0, 120)
+  const editedAt = iso(v.editedAt)
+  if (!name || !project || !editedAt || !isPtyPreset(v.agent)) return null
+  return { name, agent: v.agent, project, editedAt }
 }
 
 function parseSessionRef(v: unknown): SessionRef | null {
@@ -180,7 +196,8 @@ export function parseMcpPageResult(raw: unknown, tool: McpPageTool): McpPageResu
     return paneKey ? { ok: true, tool, paneKey, reused: raw.reused === true } : { ok: false, error: 'failed' }
   }
   const editors = Array.isArray(raw.editors) ? raw.editors.slice(0, EDITORS_MAX).map(parseEditor).filter((e): e is FileEditor => !!e) : []
-  return { ok: true, tool, repo: raw.repo === true, editors }
+  const cross = Array.isArray(raw.crossProject) ? raw.crossProject.slice(0, EDITORS_MAX).map(parseCrossEditor).filter((e): e is CrossEditor => !!e) : []
+  return { ok: true, tool, repo: raw.repo === true, editors, ...(cross.length ? { crossProject: cross } : {}) }
 }
 
 /** Desktop main → collector: toast / phone for an agent's note; quiet hours and toast kinds are applied there. */

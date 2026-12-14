@@ -125,6 +125,9 @@ pub async fn next_ws(rx: &mut broadcast::Receiver<WsEvent>, live: bool) -> Optio
 
 impl Phone {
     pub(super) async fn send_ws_snapshot(&mut self) -> bool {
+        if self.guest.is_some() {
+            return self.guest_ws().await;
+        }
         let Some(summary) = self.ctx.summary() else { return true };
         let rev = rev_of(&summary);
         if self.x.ws_rev == Some(rev) {
@@ -138,6 +141,9 @@ impl Phone {
     pub(super) async fn on_ws(&mut self, event: Option<WsEvent>) -> bool {
         let rail = event.as_ref().is_none_or(|e| e.ops.as_ref().is_none_or(|ops| ops.to_string().contains("/rail")));
         self.x.chat.nudge(rail);
+        if self.guest.is_some() {
+            return self.guest_ws().await;
+        }
         let Some(e) = event else { return self.send_ws_snapshot().await };
         if self.x.ws_rev == Some(e.rev) {
             return true;
@@ -160,8 +166,11 @@ impl Phone {
             "clip.push" => self.clip_push(id, v).await,
             "push.register" =>self.push_register(id, v).await,
             "push.unregister" => self.push_unregister(id).await,
+            "relay.renew" => self.relay_renew(id).await,
+            "access.mine" => self.access_mine(id).await,
+            "apk.chunk" => self.apk_chunk(id, v).await,
             "chat.page" | "chat.watch" | "chat.unwatch" => self.chat_command(id, t, v).await,
-            "ws.get" | "ws.open" | "ws.close" | "ws.rename" | "ws.move" | "ws.reopen" | "ws.compact" | "ws.send" | "ws.keys" | "ws.menu" | "ws.snooze" | "ws.reply" => {
+            "ws.get" | "ws.open" | "ws.close" | "ws.rename" | "ws.move" | "ws.reopen" | "ws.compact" | "ws.handoff" | "ws.send" | "ws.keys" | "ws.menu" | "ws.snooze" | "ws.reply" => {
                 if !self.ctx.board.take_rate(&self.device, Instant::now()) {
                     return self.sec.json(&error(Value::from(id), "rate")).await;
                 }
@@ -172,6 +181,9 @@ impl Phone {
                     return self.sec.json(&error(Value::from(id), "denied")).await;
                 }
                 let mut cmd = command_of(v);
+                if self.shell_text_denied(t, &cmd) {
+                    return self.refuse(id, t).await;
+                }
                 if t == "ws.reply" {
                     let key = cmd["paneKey"].as_str().unwrap_or("");
                     if let Some(code) = self.ctx.summary().and_then(|s| super::workspace::reply_refusal(&s, key)) {
@@ -286,7 +298,7 @@ impl Phone {
         let Some(cid) = v.get("cid").and_then(Value::as_str) else { return self.sec.json(&error(Value::from(id), "invalid")).await };
         let Some(cmd) = self.x.confirms.take(cid, Instant::now()) else { return self.sec.json(&error(Value::from(id), "notFound")).await };
         if cmd.get("t").and_then(Value::as_str) == Some(ASK_COMMAND) {
-            let yes = v.get("ok") == Some(&Value::Bool(true));
+            let yes = v.get("ok") == Some(&Value::Bool(true)) && self.allowed("run.start");
             let answered = cmd.get("aid").and_then(Value::as_str).is_some_and(|aid| self.ctx.viewer.answer(aid, yes));
             let reply = if !answered { error(Value::from(id), "notFound") } else if yes { json!({ "re": id, "ok": true }) } else { json!({ "re": id, "ok": true, "cancelled": true }) };
             return self.sec.json(&reply).await;
@@ -297,6 +309,9 @@ impl Phone {
         let Some(t) = cmd.get("t").and_then(Value::as_str).map(str::to_owned) else {
             return self.sec.json(&error(Value::from(id), "invalid")).await;
         };
+        if !self.allowed(&t) || self.shell_text_denied(&t, &cmd) {
+            return self.refuse(id, &t).await;
+        }
         if WS_COMMANDS.contains(&t.as_str()) {
             return self.call(id, &t, cmd, true).await;
         }

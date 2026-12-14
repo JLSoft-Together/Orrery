@@ -34,7 +34,6 @@ const name = computed(() => known.value?.alias ?? known.value?.name ?? props.mac
 const view = computed(() => hub.viewOf(props.machine))
 const link = computed(() => hub.linkOf(props.machine))
 const online = computed(() => link.value.status === 'ready')
-const viewOnly = computed(() => hub.isViewOnly(props.machine))
 const supported = computed(() => chatSupported(view.value.hello))
 const tabs = computed(() => parseWorkspace(view.value.workspace, parseSessions(view.value.snapshot)))
 const rows = computed(() => chatRows(tabs.value, view.value.snapshot, view.value.chatLast))
@@ -52,7 +51,7 @@ const places = computed(() => {
   }
   return out
 })
-const canOpen = computed(() => online.value && !viewOnly.value && places.value.length > 0)
+const canOpen = computed(() => online.value && hub.canFull(props.machine) && places.value.length > 0)
 const waitingState = computed(() => (link.value.status === 'reconnecting' || link.value.status === 'discovering' || link.value.status === 'handshaking' ? 'reconnecting' : 'offline'))
 
 function ago(row: ChatRow): string {

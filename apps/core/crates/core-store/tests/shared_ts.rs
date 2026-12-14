@@ -191,7 +191,7 @@ fn every_monitor_event_type_is_known() {
     for part in src[start..end].split("type: '").skip(1) {
         types.push(part.split('\'').next().unwrap().to_string());
     }
-    assert_eq!(types.len(), 43);
+    assert_eq!(types.len(), 45);
     for t in &types {
         if let Err(err) = serde_json::from_value::<MonitorEvent>(serde_json::json!({ "type": t, "payload": 0 })) {
             assert!(!err.to_string().contains("unknown variant"), "{t}: {err}");

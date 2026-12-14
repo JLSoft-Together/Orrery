@@ -3,8 +3,11 @@ import { computed, nextTick, onBeforeUnmount, ref, watch, type Component } from 
 import { useI18n } from 'vue-i18n'
 import { CircleDot, Ellipsis, Focus, GitBranch, Hand, ListChecks, Network, UserRound, X } from 'lucide-vue-next'
 import { FooterAccountChip, useAccountsStore } from '@features/accounts'
+import { ActivityButton } from '@features/activity'
 import { useFocusMode } from '../composables/useFocusMode'
 import FooterSysChip from '../../footerSys/FooterSysChip.vue'
+import HeavyChip from './HeavyChip.vue'
+import { useAgentSlots } from '../composables/useAgentSlots'
 import ShareModeChip from '../../shareMode/ShareModeChip.vue'
 import { isMac } from '../../../core/lib/platform'
 import { usePaneInfo } from '../composables/usePaneInfo'
@@ -22,6 +25,7 @@ import { useUiStore } from '../../../core/stores/ui'
 import { useUsageStore } from '@features/usage'
 
 const { t } = useI18n()
+const slots = useAgentSlots()
 const workspace = useWorkspaceStore()
 const info = usePaneInfo()
 const agents = useAgentsStore()
@@ -326,8 +330,10 @@ const btn =
       >
         <Ellipsis :size="14" class="shrink-0" aria-hidden="true" />
       </button>
+      <ActivityButton />
       <ShareModeChip />
-      <FooterSysChip />
+      <HeavyChip />
+      <FooterSysChip :slots-used="slots.used.value" :slot-projects="slots.projects.value" />
     </div>
     <Teleport to="body">
       <div

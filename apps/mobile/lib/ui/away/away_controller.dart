@@ -81,6 +81,20 @@ class AwayNotifier extends Notifier<Map<String, AwaySummary>> {
     await _tracker.back();
     _watchMachines();
     _sync();
+    await _peekPending();
+  }
+
+  Future<void> _peekPending() async {
+    final RemoteHost host;
+    try {
+      host = ref.read(remoteHostProvider);
+    } on Object {
+      return;
+    }
+    for (final id in _tracker.pendingIds) {
+      if (!ref.mounted || host.live.contains(id)) continue;
+      await host.peek(id, onFresh: _evaluate);
+    }
   }
 
   void dismiss(String machineId) {
@@ -89,8 +103,9 @@ class AwayNotifier extends Notifier<Map<String, AwaySummary>> {
   }
 }
 
-final awayProvider =
-    NotifierProvider<AwayNotifier, Map<String, AwaySummary>>(AwayNotifier.new);
+final awayProvider = NotifierProvider<AwayNotifier, Map<String, AwaySummary>>(
+  AwayNotifier.new,
+);
 
 class AwayFilterNotifier extends Notifier<AwayGroup?> {
   AwayFilterNotifier(this.machineId);

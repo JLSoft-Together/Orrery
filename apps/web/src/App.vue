@@ -28,6 +28,7 @@ import { WhatsNewDialog, useUpdateStore } from '@features/update'
 import NextInvite from './features/next/components/NextInvite.vue'
 import { lazyOverlay } from './core/lib/lazyOverlay'
 import { useResourcesStore } from '@features/resources'
+import { useActivityFeedStore } from '@features/activity'
 import ZoomHud from './app/components/ZoomHud.vue'
 import { useWheelZoom } from './features/workspace/composables/useWheelZoom'
 import WorkspaceFooter from './features/workspace/components/WorkspaceFooter.vue'
@@ -44,11 +45,14 @@ import { installRemotePhone } from '@features/remote'
 import { installRemoteSummary } from '@features/remote'
 import { installTelegramInbound } from '@features/telegram'
 import { useInboxGlobal } from './features/click-menu/composables/useInboxGlobal'
+import { useWaitQueueStore } from './features/click-menu/stores/waitQueue'
+import { usePipelineBoardStore } from './features/pipeline'
 import ShareBar from './features/shareMode/ShareBar.vue'
 import { useShareModeKey } from './features/shareMode/useShareModeKey'
 import { useRemoteStore } from '@features/remote'
 import { useTurnCheckpoints } from './features/git/composables/useTurnCheckpoints'
 import { isMac } from './core/lib/platform'
+import { captureInterrupted, dismissInterrupted, startTailWriter } from './features/workspace/composables/useInterrupted'
 import { restoreMode, restoreWith, startupRun, uncleanExit } from './features/workspace/lib/workspaceRestore'
 import { ExtensionsView } from '@features/extensions'
 
@@ -81,10 +85,16 @@ useAwayStore().install()
 const update = useUpdateStore()
 update.start()
 const resources = useResourcesStore()
+const activityFeed = useActivityFeedStore()
+const waitQueue = useWaitQueueStore()
+const pipelineBoard = usePipelineBoardStore()
 
 // Opened only by a menu / shortcut / palette entry; OnboardingTour and WhatsNewDialog stay eager because they open themselves at launch, CommandPalette because it owns Ctrl+K.
 const recap = lazyOverlay(() => import('./features/history/components/RecapDialog.vue'), () => ui.recapOpen)
 const diagnostics = lazyOverlay(() => import('./features/resources/components/DiagnosticsDialog.vue'), () => ui.diagnosticsOpen)
+const waitPanel = lazyOverlay(() => import('./features/click-menu/components/WaitQueuePanel.vue'), () => waitQueue.open)
+const pipelineDialog = lazyOverlay(() => import('./features/pipeline/components/PipelineBoard.vue'), () => pipelineBoard.open)
+const activityDialog = lazyOverlay(() => import('./features/activity/components/ActivityDialog.vue'), () => activityFeed.open)
 const resourcesDialog = lazyOverlay(() => import('./features/resources/components/ResourcesDialog.vue'), () => resources.open)
 const shortcuts = lazyOverlay(() => import('./features/shortcuts/ShortcutsDialog.vue'), () => ui.shortcutsOpen)
 const updateDialog = lazyOverlay(() => import('./features/update/components/UpdateDialog.vue'), () => update.dialogOpen)
@@ -148,10 +158,19 @@ handleOrrery('session.open', async (req, caller) => {
 if (hasTerminals && !ui.compact)
   void startupRun().then(async ({ first, unclean }) => {
     if (!first) return
-    if (restoreMode.value === 'auto' && workspace.last && !workspace.panes.length) {
+    const auto = restoreMode.value === 'auto' && workspace.last && !workspace.panes.length
+    if (captureInterrupted(unclean && !auto, workspace.last)) {
+      const stop = watch(() => workspace.last, (l) => {
+        if (l) return
+        stop()
+        dismissInterrupted()
+      })
+    }
+    if (auto) {
       await restoreWith(workspace.lastMovedDirs, undefined, (run, gone) => workspace.restoreLast(run, gone))
       workspaceOpened.value = true
     } else uncleanExit.value = unclean
+    startTailWriter(() => workspace.panes)
   })
 
 // The outgoing view lingers for its fade; it must not keep the #main skip target or take clicks.
@@ -262,6 +281,9 @@ onBeforeUnmount(() => {
     <DevToolsDialog v-if="ui.devTools" :tool="ui.devTools" @close="ui.devTools = null" />
     <component :is="diagnostics.Comp" v-if="diagnostics.mounted.value" />
     <component :is="resourcesDialog.Comp" v-if="resourcesDialog.mounted.value" />
+    <component :is="activityDialog.Comp" v-if="activityDialog.mounted.value" />
+    <component :is="waitPanel.Comp" v-if="waitPanel.mounted.value && showWorkspace" />
+    <component :is="pipelineDialog.Comp" v-if="pipelineDialog.mounted.value && pipelineBoard.open" @close="pipelineBoard.close()" />
     <BuildCleanDialog v-if="ui.buildClean && hasBuildClean && !diskCleanOn":dir="ui.buildClean.dir" @close="ui.buildClean = null" />
     <SessionToolsSheet v-if="ui.sessionTools" :key="`${ui.sessionTools.dir}|${ui.sessionTools.paneKey ?? ''}`" :dir="ui.sessionTools.dir" :pane-key="ui.sessionTools.paneKey" :session-id="ui.sessionTools.sessionId" @close="ui.sessionTools = null" />
     <GitToolsHost />

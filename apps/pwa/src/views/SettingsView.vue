@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Bell, BellOff, BellRing, Bug, Check, Clock, EyeOff, Fingerprint, Globe, Layers, Lock, Moon, SquarePlus, Trash2, TriangleAlert, ChevronRight } from 'lucide-vue-next'
+import { Bell, BellOff, BellRing, Bug, Activity, Check, Clock, EyeOff, Fingerprint, Globe, Layers, Lock, Moon, SquarePlus, Trash2, TriangleAlert, ChevronRight } from 'lucide-vue-next'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageBar from '../components/PageBar.vue'
 import PaletteCards from '../components/PaletteCards.vue'
+import SettingsAccess from '../components/SettingsAccess.vue'
 import SettingsMachines from '../components/SettingsMachines.vue'
 import Toggle from '../components/Toggle.vue'
 import { askConfirm } from '../lib/confirm'
@@ -189,6 +190,9 @@ function setTheme(event: Event): void {
     <h2 class="label head">{{ t('settings.machines') }}</h2>
     <SettingsMachines />
 
+    <h2 class="label head">{{ t('access.title') }}</h2>
+    <SettingsAccess />
+
     <h2 class="label head">{{ t('settings.data') }}</h2>
     <div class="card group">
       <button type="button" class="row btn-row danger" data-testid="wipe-all" @click="wipe">
@@ -207,6 +211,11 @@ function setTheme(event: Event): void {
         <span class="name grow">{{ t('debug.proto') }}</span>
         <span class="val mono" data-testid="about-proto">{{ DEFAULT_CONFIG.proto }}</span>
       </div>
+      <button type="button" class="row btn-row" data-testid="open-status" @click="navigate({ name: 'status' })">
+        <Activity :size="20" :stroke-width="2" class="ico" aria-hidden="true" />
+        <span class="name grow">{{ t('conn.title') }}</span>
+        <ChevronRight :size="18" :stroke-width="2" class="ico" aria-hidden="true" />
+      </button>
       <button type="button" class="row btn-row" data-testid="open-debug" @click="navigate({ name: 'debug' })">
         <Bug :size="20" :stroke-width="2" class="ico" aria-hidden="true" />
         <span class="name grow">{{ t('debug.title') }}</span>

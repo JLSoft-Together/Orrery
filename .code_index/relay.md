@@ -25,3 +25,7 @@ Token màu / palette dùng chung cho web desktop và PWA (`@ccm/mist-tokens/toke
 ## apps/mobile (Flutter + Rust)
 
 Index riêng: `apps/mobile/.code_index/mobile.md` (đọc khi làm app điện thoại). Entry `apps/mobile/lib/main.dart`; Rust `apps/mobile/rust`; QA `node apps/mobile/scripts/check.mjs`. Docs `docs/orrery-remote.md`.
+
+- WP-U5: relay không đổi. PWA `/status` đọc `/health`, `/app/version.json` và mã đóng `/p/<id>` (4503 desktop tắt, 4401 token hỏng).
+- F17: `bounce.ts` chỉ Android nhận trang intent; UA khác `302` tới `/app/m/<m>/p/<p>` (`webAppPath`), không mang query. Test `test/bounce.test.ts` (fetch phải `redirect: "manual"`).
+- F18: `apps/relay/src/guest.ts` (`GuestTickets` bảng SQLite `guest`, `parseGuestSet`), `room.ts` `connectGuest` (`?gt=`, vé 1 lần, 4401 `bad ticket` / `used` / `expired`), `guestSet` (thu hồi đóng 4401 `revoked`, tag `g:<h>`), `fromPhone` cắt khi quá `gexp`, desktop nối lại xoá vé. Test `test/guest.test.ts`. Invariant: `check` có `await ticketHash` (crypto, không giữ input gate DO) nên `spend(h, now)` phải là `UPDATE … WHERE used = 0 AND exp > ?` và kiểm `rowsWritten > 0`; thua → strike `ticket` + 4401 `used`.

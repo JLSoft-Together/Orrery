@@ -15,6 +15,8 @@ import { useHubStore } from './stores/hub'
 import { useLockStore } from './stores/lock'
 import { usePrefsStore } from './stores/prefs'
 import DebugView from './views/DebugView.vue'
+import GuestView from './views/GuestView.vue'
+import StatusView from './views/StatusView.vue'
 import HomeView from './views/HomeView.vue'
 import LockView from './views/LockView.vue'
 import MonitorView from './views/MonitorView.vue'
@@ -88,7 +90,8 @@ watch(
 </script>
 
 <template>
-  <LockView v-if="lock.locked" />
+  <GuestView v-if="route.name === 'guest'" />
+  <LockView v-else-if="lock.locked" />
   <div v-else class="shell" :data-ready="hub.ready ? '1' : '0'">
     <UpdateBar />
     <div class="notices">
@@ -117,6 +120,7 @@ watch(
             <WorkspaceView v-else-if="master.name === 'workspace'" :machine="master.machine" :selected="paneRoute?.pane" />
             <SettingsView v-else-if="master.name === 'settings'" />
             <DebugView v-else-if="master.name === 'debug'" />
+            <StatusView v-else-if="master.name === 'status'" />
           </div>
         </main>
         <TabBar v-if="showTabs" :active="activeTab" :badge="badge" @select="selectTab" />

@@ -90,7 +90,7 @@ fn wrong_codes_up_to_the_max_from_one_ip_bar_that_ip_but_keep_the_qr_shown_for_o
     assert!(Devices::load(&rig.dir).list().is_empty());
     let state = rig.remote.guard_call(&serde_json::json!({ "op": "get" }))["state"].clone();
     let log = state["log"].as_array().unwrap();
-    assert_eq!(log.iter().filter(|e| e["why"] == "code").count(), MAX_PAIR_FAILS);
+    assert_eq!(log.iter().filter(|e| e["why"] == "code").map(|e| e["n"].as_u64().unwrap_or(1)).sum::<u64>(), MAX_PAIR_FAILS as u64);
     assert!(log.iter().all(|e| e["ip"] == "127.0.0.1" && e["via"] == "lan" && e["result"] == "fail"));
     let text = state.to_string();
     let b64 = |c: &PairCode| base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, c.as_bytes());

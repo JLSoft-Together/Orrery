@@ -6,7 +6,7 @@ pub const BATCH: Duration = Duration::from_millis(30);
 pub const EVENT_QUEUE: usize = 512;
 pub const MAX_ID_LEN: usize = 32;
 pub const DASHBOARD: [&str; 7] = ["terminal.alias", "terminal.note", "terminal.snooze", "terminal.dismiss", "history.get", "tool-spans.get", "toolSpans.get"];
-pub const DESKTOP_ONLY: [&str; 13] = [
+pub const DESKTOP_ONLY: [&str; 15] = [
     "office.snapshot",
     "folder.picked",
     "terminal.focusResult",
@@ -20,6 +20,8 @@ pub const DESKTOP_ONLY: [&str; 13] = [
     "diagnostics.data",
     "resources",
     "favorite.rejected",
+    "transcriptSearch.progress",
+    "transcriptSearch.done",
 ];
 
 pub fn expects_reply(t: &str) -> bool {

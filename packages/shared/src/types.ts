@@ -1,5 +1,6 @@
 import type { OfficeSnapshot } from '@ccm/habblaud/shared/types'
 import type { PromptSearchDays, PromptSearchDone, PromptSearchProgress } from './promptSearch'
+import type { TranscriptSearchDone, TranscriptSearchProgress } from './transcriptSearch'
 import type { ResourceReport } from './resources'
 import type { SensitiveSettings } from './sensitive'
 
@@ -412,7 +413,10 @@ export interface SessionRecord {
   /** Time spent working / waiting today, from the status timeline (only what the collector saw). */
   workingMs?: number
   waitingMs?: number
+  origin?: SessionOrigin
 }
+
+export type SessionOrigin = 'mine' | 'machine'
 
 export type LaneStatus = 'working' | 'waiting' | 'idle'
 
@@ -547,6 +551,8 @@ export type MonitorEvent =
   | { type: 'promptSearch.progress'; payload: PromptSearchProgress }
   | { type: 'promptSearch.done'; payload: PromptSearchDone }
   | { type: 'promptSearch.openResult'; payload: { searchId: string; sessionId: string; result: OpenResult } }
+  | { type: 'transcriptSearch.progress'; payload: TranscriptSearchProgress }
+  | { type: 'transcriptSearch.done'; payload: TranscriptSearchDone }
   | { type: 'terminal.openResult'; payload: { terminalId: string; app: OpenApp; result: OpenResult } }
   | { type: 'diagnostics.data'; payload: Diagnostics }
   | { type: 'notify.settings'; payload: NotifySettings }
@@ -594,6 +600,8 @@ export type ClientMessage =
   | { type: 'promptSearch.cancel'; searchId: string }
   /** Open the folder of a session found by that search (path comes from the collector's results, never the client). */
   | { type: 'promptSearch.open'; searchId: string; sessionId: string }
+  | { type: 'transcriptSearch.start'; searchId: string; query: string }
+  | { type: 'transcriptSearch.cancel'; searchId: string }
   /** Open the session's working folder in Explorer or VS Code (path comes from the collector, never the client). */
   | { type: 'terminal.open'; terminalId: string; app: OpenApp }
   | { type: 'diagnostics.get' }

@@ -6,18 +6,20 @@ import { folderName } from '../../rail/lib/sidebarRows'
 import { workspaceAction } from '../../workspace/lib/workspaceKeys'
 import { useInboxStore } from '../stores/inbox'
 import { useMenuQueueStore } from '../stores/menuQueue'
+import { useWaitQueueStore } from '../stores/waitQueue'
 import { paneProjectOf, useWorkspaceStore } from '../../workspace/stores/workspace'
 import { useMenuToast } from './useMenuToast'
 import { usePaneInfo } from '../../workspace/composables/usePaneInfo'
 
-export function inboxKeyAction(e: KeyboardEvent, mac: boolean): 'toggle' | 'next' | null {
+export function inboxKeyAction(e: KeyboardEvent, mac: boolean): 'toggle' | 'next' | 'oldest' | null {
   const a = workspaceAction(e, mac, false)
-  return a?.t === 'attention' ? 'toggle' : a?.t === 'asked' ? 'next' : null
+  return a?.t === 'attention' ? 'toggle' : a?.t === 'asked' ? 'next' : a?.t === 'oldestWait' ? 'oldest' : null
 }
 
 export function useInboxGlobal(): void {
   const { t } = useI18n()
   const inbox = useInboxStore()
+  const waitQueue = useWaitQueueStore()
   const queue = useMenuQueueStore()
   const workspace = useWorkspaceStore()
   const info = usePaneInfo()
@@ -46,6 +48,7 @@ export function useInboxGlobal(): void {
     e.preventDefault()
     e.stopPropagation()
     if (action === 'toggle') inbox.toggle(document.querySelector<HTMLElement>('[data-inbox-chip]'))
+    else if (action === 'oldest') waitQueue.goOldest()
     else inbox.goNext()
   }
 

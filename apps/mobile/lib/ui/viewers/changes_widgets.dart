@@ -110,6 +110,7 @@ class ChangesFileRow extends StatelessWidget {
     required this.onTap,
     required this.onToggle,
     this.onDiscard,
+    this.reviewed = false,
   });
 
   final ChangeEntry entry;
@@ -117,6 +118,7 @@ class ChangesFileRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggle;
   final VoidCallback? onDiscard;
+  final bool reviewed;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +182,17 @@ class ChangesFileRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (reviewed)
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    key: ValueKey('seen-${entry.path}'),
+                    size: 18,
+                    color: scheme.primary,
+                    semanticLabel: l.reviewSeen,
+                  ),
+                ),
               if (entry.added != null || entry.removed != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 6),

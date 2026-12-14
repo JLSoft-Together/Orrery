@@ -65,12 +65,12 @@ pub struct PromptSearcher {
     found: Mutex<HashMap<u64, Found>>,
 }
 
-fn is_session_id(s: &str) -> bool {
+pub(crate) fn is_session_id(s: &str) -> bool {
     let groups: Vec<&str> = s.split('-').collect();
     groups.len() == 5 && [8, 4, 4, 4, 12].iter().zip(&groups).all(|(n, g)| g.len() == *n && g.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
-fn mtime_ms(meta: &fs::Metadata) -> Option<f64> {
+pub(crate) fn mtime_ms(meta: &fs::Metadata) -> Option<f64> {
     let d = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
     Some(d.as_secs() as f64 * 1000.0 + f64::from(d.subsec_nanos()) / 1e6)
 }
@@ -141,7 +141,7 @@ fn hit_json(c: &Candidate, s: &super::scan::SessionScan, cwd: &str, exists: bool
     Value::Object(m)
 }
 
-fn clean_title(title: &str) -> String {
+pub(crate) fn clean_title(title: &str) -> String {
     let mut out = String::new();
     let mut in_space = false;
     for c in title.chars() {

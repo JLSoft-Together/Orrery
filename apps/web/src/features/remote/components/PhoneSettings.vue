@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SettingHint } from '@features/settings'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight, Copy, Dices, ExternalLink, Eye, EyeOff, Send, Smartphone } from 'lucide-vue-next'
@@ -119,7 +120,7 @@ async function copyTopic(): Promise<void> {
   <section v-if="state" aria-labelledby="set-phone" class="mt-6" data-phone-settings>
     <h3 id="set-phone" class="mb-1.5 px-3 text-2xs font-semibold text-ink-muted">{{ t('phone.section') }}</h3>
     <div class="ccm-group divide-y divide-line overflow-hidden">
-      <ToggleSwitch :model-value="state.enabled" :label="t('phone.enable')" :hint="t('phone.enableHint')" class="px-3" data-phone-enable @update:model-value="(on: boolean) => apply({ enabled: on })" />
+      <ToggleSwitch :model-value="state.enabled" :label="t('phone.enable')" :hint="t('stHint.phoneEnable')" :info="t('phone.enableHint')" class="px-3" data-phone-enable @update:model-value="(on: boolean) => apply({ enabled: on })" />
       <div class="px-3 py-2">
         <p class="text-sm">{{ t('phone.channel') }}</p>
         <SegmentedControl :model-value="state.channel" :options="channelOptions" :label="t('phone.channel')" fill class="mt-2 w-full" data-phone-channel @update:model-value="(c: PhoneChannel) => apply({ channel: c })" />
@@ -181,7 +182,7 @@ async function copyTopic(): Promise<void> {
             <div class="size-28 shrink-0 rounded-inner bg-page p-1 [&>svg]:block [&>svg]:size-full" role="img" :aria-label="t('phone.qrTitle')" data-phone-qr-tile data-share-hide v-html="qrSvg" />
             <div class="min-w-0">
               <p class="text-xs font-medium">{{ t('phone.qrTitle') }}</p>
-              <p class="mt-0.5 text-2xs leading-relaxed text-ink-faint">{{ t('phone.qrHint') }}</p>
+              <SettingHint class="mt-0.5 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.phoneQr')" :info="t('phone.qrHint')" />
             </div>
           </div>
         </template>
@@ -210,6 +211,6 @@ async function copyTopic(): Promise<void> {
     <p v-if="testedOk && testedOk === state.channel" class="mt-1 px-3 text-2xs leading-relaxed text-ink-muted" data-phone-test-hint>
       {{ testedOk === 'discord' ? t('phone.testHintDiscord') : t('phone.testHintNtfy') }}
     </p>
-    <p class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint">{{ t('phone.privacy') }}</p>
+    <SettingHint class="mt-1.5 px-3 text-2xs leading-relaxed text-ink-faint" :text="t('stHint.phonePrivacy')" :info="t('phone.privacy')" />
   </section>
 </template>

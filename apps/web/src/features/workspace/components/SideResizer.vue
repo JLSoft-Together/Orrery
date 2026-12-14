@@ -59,7 +59,7 @@ function set(px: number): void {
     :aria-valuenow="width"
     :aria-valuemin="min"
     :aria-valuemax="max"
-    class="group absolute inset-y-0 z-20 flex w-3 cursor-col-resize touch-none items-center justify-center outline-none"
+    class="group absolute inset-y-0 z-20 flex w-3 cursor-col-resize touch-none items-center justify-center outline-none ccm-focus"
     :class="edge === 'left' ? '-left-3' : '-right-3'"
     data-side-resizer
     @pointerdown.prevent="start"

@@ -98,6 +98,25 @@ void main() {
     },
   );
 
+  test('a sealed push carries the machine label when one is given', () async {
+    final notice = await pushNotice(
+      sealedData(),
+      key: () async => devicePrivate,
+      machineKey: pairedVector,
+      machineLabel: (id) async => id == machine ? 'Mac mini' : null,
+      strings: vi,
+    );
+    expect(notice.title, 'Mac mini: Claude · Sửa lỗi · orrery');
+    final broken = await pushNotice(
+      sealedData(),
+      key: () async => devicePrivate,
+      machineKey: pairedVector,
+      machineLabel: (_) async => throw StateError('kv'),
+      strings: vi,
+    );
+    expect(broken.title, 'Claude · Sửa lỗi · orrery');
+  });
+
   test(
     'anything that does not open falls back to the fixed text of its kind',
     () async {

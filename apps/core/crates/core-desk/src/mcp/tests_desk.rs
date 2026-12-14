@@ -178,7 +178,7 @@ fn telegram_send_branches() {
     let mut host = Fake::with_desk(desk_ok(json!({ "ok": true, "topic": "app", "buttons": 2 })));
     host.root = root.clone();
     let r = call(&host, "telegram_send", json!({ "text": "t", "buttons": [{ "label": "A", "value": "a" }, { "label": "B", "value": "b" }] }));
-    assert_eq!(text(&r), "Sent the report with 2 buttons to Telegram topic app. The user's tap arrives here as your next prompt.");
+    assert_eq!(text(&r), "Sent the report with 2 buttons to Telegram topic app. The user's tap arrives here as your next prompt; end your turn now and wait for it.");
     let mut host = Fake::with_desk(desk_ok(json!({ "ok": true, "topic": "app", "file": "report.log", "uploading": true })));
     host.root = root.clone();
     let r = call(&host, "telegram_send", json!({ "text": "t", "file": "report.log" }));

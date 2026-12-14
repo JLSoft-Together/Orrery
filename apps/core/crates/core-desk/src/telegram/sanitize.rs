@@ -220,6 +220,16 @@ pub fn sanitize_patch(raw: &Value) -> Option<Map<String, Value>> {
         let at = is_hhmm(&v["at"])?;
         out.insert("summary".into(), json!({"enabled": enabled, "at": at}));
     }
+    if let Some(v) = r.get("brief") {
+        let b = super::brief::read_brief(v);
+        if b["morning"] != v["morning"] || b["hours"].as_i64() != v["hours"].as_f64().map(|h| h as i64) || !v["hours"].as_f64().is_some_and(|h| h.fract() == 0.0) {
+            return None;
+        }
+        out.insert("brief".into(), b);
+    }
+    if let Some(v) = r.get("templates") {
+        out.insert("templates".into(), super::templates::templates_value(&super::templates::sanitize_templates(v)?));
+    }
     Some(out)
 }
 
@@ -276,6 +286,8 @@ pub fn sanitize_session_route_input(raw: &Value) -> Option<Map<String, Value>> {
     Some(base)
 }
 
+const PANE_PRESETS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
+
 pub fn sanitize_pane_links(raw: &Value) -> Option<Vec<Value>> {
     let list = raw.as_array()?;
     let id = |v: Option<&Value>| v.and_then(Value::as_str).filter(|s| !s.is_empty() && len(s) <= 128 && !s.chars().any(|c| (c as u32) < 0x20)).map(str::to_string);
@@ -299,6 +311,12 @@ pub fn sanitize_pane_links(raw: &Value) -> Option<Vec<Value>> {
                 }
                 if let Some(c) = o.get("cwd").and_then(Value::as_str).filter(|c| !c.is_empty() && len(c) <= 4096 && !bad_path(c)) {
                     m.insert("cwd".into(), json!(c));
+                }
+                if let Some(p) = o.get("preset").and_then(Value::as_str).filter(|p| PANE_PRESETS.contains(p)) {
+                    m.insert("preset".into(), json!(p));
+                }
+                if o.get("busy") == Some(&Value::Bool(true)) {
+                    m.insert("busy".into(), json!(true));
                 }
                 Some(Value::Object(m))
             })

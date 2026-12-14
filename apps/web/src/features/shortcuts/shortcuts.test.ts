@@ -167,9 +167,9 @@ describe('rebinding', () => {
   })
 
   it('Ctrl+Tab itself can move: the new chord opens the switcher, Shift goes back', () => {
-    expect(setBinding('wsMru', ['Ctrl', 'Alt', 'J'], false)).toEqual({ ok: true })
-    expect(workspaceAction(key('KeyJ', { ctrlKey: true, altKey: true }), false, false)).toEqual({ t: 'mru', step: 1 })
-    expect(workspaceAction(key('KeyJ', { ctrlKey: true, altKey: true, shiftKey: true }), false, false)).toEqual({ t: 'mru', step: -1 })
+    expect(setBinding('wsMru', ['Ctrl', 'Alt', 'Y'], false)).toEqual({ ok: true })
+    expect(workspaceAction(key('KeyY', { ctrlKey: true, altKey: true }), false, false)).toEqual({ t: 'mru', step: 1 })
+    expect(workspaceAction(key('KeyY', { ctrlKey: true, altKey: true, shiftKey: true }), false, false)).toEqual({ t: 'mru', step: -1 })
     expect(workspaceAction(key('Tab', { ctrlKey: true }), false, false)).toBeNull()
   })
 

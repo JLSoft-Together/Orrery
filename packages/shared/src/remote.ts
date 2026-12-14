@@ -123,6 +123,7 @@ export type RemoteCommand =
   | { t: 'ws.move'; paneKey: string; tabKey: string }
   | { t: 'ws.reopen' }
   | { t: 'ws.compact'; paneKey: string }
+  | { t: 'ws.handoff'; paneKey: string; name: string }
   | { t: 'ws.send'; paneKey: string; text: string }
   | { t: 'ws.keys'; paneKey: string; keys: string; since: number }
   | { t: 'ws.menu'; paneKey: string; sig: string; index: number }
@@ -189,6 +190,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const str = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max && !v.includes('\0')
 const filled = (v: unknown, max: number): v is string => str(v, max) && v.length > 0
 const ident = (v: unknown, max: number): v is string => filled(v, max) && /^[A-Za-z0-9_.:-]+$/.test(v)
+const handoffName = (v: unknown): v is string => filled(v, 200) && /^HANDOFF[^/\\\0]*\.md$/.test(v) && !v.includes('..')
 
 export function parseRemoteKeys(v: unknown): RemoteKeyPress | null {
   if (v === 'approve' || v === 'deny' || v === 'stop' || v === 'esc') return { key: v }
@@ -219,6 +221,8 @@ export function parseRemoteCommand(raw: unknown, name: RemoteCommandName): Remot
     case 'ws.close':
     case 'ws.compact':
       return ident(raw.paneKey, KEY_ID_MAX) ? { t: name, paneKey: raw.paneKey } : null
+    case 'ws.handoff':
+      return ident(raw.paneKey, KEY_ID_MAX) && handoffName(raw.name) ? { t: 'ws.handoff', paneKey: raw.paneKey, name: raw.name } : null
     case 'ws.rename': {
       if (!ident(raw.tabKey, KEY_ID_MAX)) return null
       if (raw.name === null) return { t: 'ws.rename', tabKey: raw.tabKey, name: null }
@@ -290,7 +294,12 @@ export interface RemoteDevice {
   pairedVia?: 'usb' | 'qr' | 'lan'
   adbSerialHash?: string
   revoking?: boolean
+  role?: RemoteDeviceRole
 }
+
+export type RemoteDeviceRole = 'view' | 'chat' | 'full'
+
+export const REMOTE_DEVICE_ROLES: readonly RemoteDeviceRole[] = ['view', 'chat', 'full']
 
 export interface RemoteStatus {
   enabled: boolean
@@ -303,6 +312,7 @@ export interface RemoteStatus {
   pairing?: { exp: number; relay: boolean } | null
   pairEnded?: 'tries' | 'denied' | null
   guardRev?: number
+  guestRev?: number
   relayUrl?: string
   installFetched?: { ip: string; at: number } | null
 }
@@ -374,7 +384,7 @@ export interface RelayDeployProgress {
 }
 
 export type RemoteGuardSource = 'lan' | 'relay' | 'manual'
-export type RemoteGuardResult = 'ok' | 'fail' | 'blocked' | 'denied'
+export type RemoteGuardResult = 'ok' | 'fail' | 'blocked' | 'denied' | 'closed'
 
 export interface RemoteGuardBlock {
   key: string
@@ -392,8 +402,10 @@ export interface RemoteGuardLogLine {
   via: 'lan' | 'relay'
   country?: string
   device?: string
+  dev?: string
   result: RemoteGuardResult
   why: string
+  n?: number
 }
 
 export interface RemoteGuardState {
@@ -409,6 +421,7 @@ export type RemoteGuardOp =
   | { op: 'unblock-all' }
   | { op: 'block'; cidr: string; ttl: number | null }
   | { op: 'trust'; list: string[] }
+  | { op: 'not-me'; device?: string; ip?: string }
 
 export type RemoteGuardError = 'invalid' | 'live' | 'full' | 'keyring'
 

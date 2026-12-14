@@ -140,9 +140,10 @@ impl Monitor {
             output += a.output_tokens.unwrap_or(0);
             cache += a.cache_read_tokens.unwrap_or(0);
         }
+        let title = terminal.alias.clone().unwrap_or_else(|| terminal.title.clone());
         Some(SessionRecord {
             id: terminal.id.clone(),
-            title: terminal.alias.clone().unwrap_or_else(|| terminal.title.clone()),
+            title: title.clone(),
             ended_at,
             input_tokens: input,
             output_tokens: output,
@@ -157,6 +158,7 @@ impl Monitor {
             cost_usd: terminal.cost_usd,
             working_ms: (totals.working != 0.0).then_some(JsNum(totals.working)),
             waiting_ms: (totals.waiting != 0.0).then_some(JsNum(totals.waiting)),
+            origin: Some(core_store::persist::origin::classify(terminal.cwd.as_deref(), &title, terminal.git_branch.as_deref()).to_owned()),
         })
     }
 

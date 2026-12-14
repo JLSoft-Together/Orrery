@@ -42,6 +42,8 @@ import groupsV99 from '../features/rail/i18n/groups-v99'
 import explorerV93 from '../features/files/i18n/explorer-v93'
 import paneV93 from '../features/workspace/i18n/pane-v93'
 import boardV95 from '../features/map/i18n/board-v95'
+import timelineG9 from '../features/map/i18n/timeline-g9'
+import pipelineG8 from '../features/pipeline/i18n/pipeline-g8'
 import usageV53 from '../features/usage/i18n/usage-v53'
 import peerV54 from '../features/map/i18n/peer-v54'
 import peerMapV54 from '../features/map/i18n/peer-map-v54'
@@ -54,15 +56,26 @@ import stashV112 from '../features/git/i18n/stash-v112'
 import devicesV61 from '../features/devices/i18n/devices-v61'
 import accountsV116 from '../features/accounts/i18n/accounts-v116'
 import historyV117 from '../features/history/i18n/history-v117'
+import originV121 from './v121-origin'
+import errSeenV120 from './v120-errseen'
+import jinkitV122 from './v122-jinkit'
+import rhythmV121 from '../features/usage/i18n/rhythm-v121'
+import chipV121 from '../features/workspace/i18n/chip-v121'
 import clickMenuV117 from '../features/click-menu/i18n/click-menu-v117'
+import clickMenuG1 from '../features/click-menu/i18n/click-menu-g1'
 import settingsV117 from '../features/settings/i18n/settings-v117'
+import settingsSt from '../features/settings/i18n/settings-st'
 import prV117 from '../features/git/i18n/pr-v117'
 import agentToolsV117 from '../features/agent-tools/i18n/agent-tools-v117'
+import handoffClashV122 from '../features/agent-tools/i18n/handoff-clash-v122'
 import nextV117 from '../features/next/i18n/next-v117'
 import accountsV117 from '../features/accounts/i18n/accounts-v117'
 import launcherV117 from '../features/workspace/i18n/launcher-v117'
 import gitV117 from '../features/git/i18n/git-v117'
+import compareF7 from '../features/git/i18n/compare-f7'
 import workspaceV117b from '../features/workspace/i18n/workspace-v117b'
+import interruptedF5 from '../features/workspace/i18n/interrupted-f5'
+import heavyF4 from '../features/workspace/i18n/heavy-f4'
 import stageV118 from '../features/workspace/i18n/stage-v118'
 import whatsNewV71 from '../features/update/i18n/whats-new-v71'
 import devicesV72 from '../features/devices/i18n/devices-v72'
@@ -82,8 +95,10 @@ import stringsV74 from '../features/run/i18n/strings-v74'
 import libsV74 from '../features/run/i18n/libs-v74'
 import hooksV74 from '../features/extensions/i18n/hooks-v74'
 import resourcesV76 from '../features/resources/i18n/resources-v76'
+import activityI18n from '../features/activity/i18n/activity'
 import uiV79Rail from '../features/rail/i18n/ui-v79-rail'
 import railV92 from '../features/rail/i18n/rail-v92'
+import jobF6 from '../features/rail/i18n/job-f6'
 import uiV79Settings from '../features/settings/i18n/ui-v79-settings'
 import uiV79Monitor from '../features/monitor/i18n/ui-v79-monitor'
 import uiV88Monitor from '../features/monitor/i18n/ui-v88-monitor'
@@ -92,11 +107,13 @@ import uiV79Pages from './ui-v79-pages'
 import uiV80Limits from '../features/usage/i18n/ui-v80-limits'
 import uiV80Links from './ui-v80-links'
 import uiV80Palette from '../features/palette/i18n/ui-v80-palette'
+import paletteF3 from '../features/palette/i18n/transcript-f3'
 import uiV80Wp1 from './ui-v80-wp1'
 import uiV80Toast from './ui-v80-toast'
 import deepseekLaunch from '../features/deepseek/i18n/deepseek-launch'
 import remoteV97 from '../features/remote/i18n/remote-v97'
 import remoteV98 from '../features/remote/i18n/remote-v98'
+import remoteShare from '../features/remote/i18n/remote-share'
 import mistRemote from '../features/next/i18n/mist-remote'
 import captureV76 from '../features/settings/i18n/capture-v76'
 import sensitiveV76 from '../features/monitor/i18n/sensitive-v76'
@@ -104,6 +121,7 @@ import agentDataV76 from '../features/settings/i18n/agentdata-v76'
 import diskV77 from '../features/disk/i18n/disk-v77'
 import agentStatusI18n from '../features/monitor/i18n/agent-status'
 import telegramV82 from '../features/telegram/i18n/telegram-v82'
+import telegramV120 from '../features/telegram/i18n/telegram-v120'
 import workspaceV77 from '../features/workspace/i18n/workspace-v77'
 import projectsV78 from '../features/workspace/i18n/projects-v78'
 import libsV75 from '../features/run/i18n/libs-v75'
@@ -127,6 +145,9 @@ import v105U2 from '../features/next/i18n/v105-u2'
 import v106Rail from '../features/next/i18n/v106-rail'
 import v106Install from '../features/remote/i18n/v106-install'
 import runV113 from '../features/run/i18n/run-v113'
+import buildV120 from '../features/run/i18n/build-v120'
+import releaseV120 from '../features/run/i18n/release-v120'
+import qaLabV120 from '../features/qalab/i18n'
 import v113Connect from '../features/remote/i18n/v113-connect'
 import v113Clip from '../features/remote/i18n/v113-clip'
 import savedPromptsV114 from '../features/prompts/i18n/saved-prompts'
@@ -152,6 +173,9 @@ export default {
   ...v106Rail.en,
   ...v106Install.en,
   ...runV113.en,
+  ...buildV120.en,
+  ...releaseV120.en,
+  ...qaLabV120.en,
   ...v113Connect.en,
   ...v113Clip.en,
   ...savedPromptsV114.en,
@@ -195,6 +219,8 @@ export default {
   ...explorerV93.en,
   ...paneV93.en,
   ...boardV95.en,
+  ...timelineG9.en,
+  ...pipelineG8.en,
   ...usageV53.en,
   ...peerV54.en,
   ...peerMapV54.en,
@@ -207,15 +233,26 @@ export default {
   ...devicesV61.en,
   ...accountsV116.en,
   ...historyV117.en,
+  ...originV121.en,
+  ...errSeenV120.en,
+  ...jinkitV122.en,
+  ...rhythmV121.en,
+  ...chipV121.en,
   ...clickMenuV117.en,
+  ...clickMenuG1.en,
   ...settingsV117.en,
+  ...settingsSt.en,
   ...prV117.en,
   ...agentToolsV117.en,
+  ...handoffClashV122.en,
   ...nextV117.en,
   ...accountsV117.en,
   ...launcherV117.en,
   ...gitV117.en,
+  ...compareF7.en,
   ...workspaceV117b.en,
+  ...interruptedF5.en,
+  ...heavyF4.en,
   ...stageV118.en,
   ...whatsNewV71.en,
   ...devicesV72.en,
@@ -244,8 +281,10 @@ export default {
   ...sessionToolsV89.en,
   ...bugReportV90.en,
   ...resourcesV76.en,
+  ...activityI18n.en,
   ...uiV79Rail.en,
   ...railV92.en,
+  ...jobF6.en,
   ...uiV79Settings.en,
   ...uiV79Monitor.en,
   ...uiV88Monitor.en,
@@ -254,11 +293,13 @@ export default {
   ...uiV80Limits.en,
   ...uiV80Links.en,
   ...uiV80Palette.en,
+  ...paletteF3.en,
   ...uiV80Wp1.en,
   ...uiV80Toast.en,
   ...deepseekLaunch.en,
   ...remoteV97.en,
   ...remoteV98.en,
+  ...remoteShare.en,
   ...mistRemote.en,
   ...captureV76.en,
   ...sensitiveV76.en,
@@ -266,6 +307,7 @@ export default {
   ...diskV77.en,
   ...agentStatusI18n.en,
   ...telegramV82.en,
+  ...telegramV120.en,
   ...workspaceV77.en,
   ...projectsV78.en,
   app: {
@@ -902,6 +944,7 @@ export default {
       wsAttention: 'Open or close the Inbox',
       wsAccountNext: 'Continue this pane with the next account',
       wsAsked: 'Jump to the next item in the Inbox',
+      wsOldestWait: 'Jump to the pane that has waited longest',
       wsMru: 'Pane overview: hold Ctrl and press Tab to pick a pane (Shift: back, type to filter, release to go, a quick tap goes to the recent tab)',
       wsCycle: 'Next tab of this project in tab order (Shift: back)',
       wsMoveTab: 'Move the tab left / right',

@@ -3,12 +3,16 @@ import 'dart:convert';
 const int apkMaxBytes = 1 << 30;
 const int apkMaxUrls = 3;
 const int apkTextMax = 80;
+const int apkVersionMax = 40;
+const int apkNotesMax = 240;
 final RegExp _shaPattern = RegExp(r'^[0-9a-f]{64}$');
+final RegExp _ticketPattern = RegExp(r'^[A-Za-z0-9_-]{16,64}$');
 
 enum ApkError {
   invalid,
   expired,
   lan,
+  relay,
   interrupted,
   space,
   size,
@@ -55,15 +59,13 @@ Uri? _lanUrl(Object? raw) {
   return uri;
 }
 
-String _clean(Object? raw) {
+String _clean(Object? raw, [int max = apkTextMax]) {
   if (raw is! String) return '';
   final text = String.fromCharCodes(
     raw.runes.map((r) => r < 0x20 || r == 0x7f ? 0x20 : r),
   ).trim();
   final runes = text.runes.toList();
-  return runes.length <= apkTextMax
-      ? text
-      : String.fromCharCodes(runes.take(apkTextMax));
+  return runes.length <= max ? text : String.fromCharCodes(runes.take(max));
 }
 
 class ApkOffer {
@@ -75,6 +77,9 @@ class ApkOffer {
     this.app = '',
     this.variant = '',
     this.machine,
+    this.ticket,
+    this.version = '',
+    this.notes = '',
   });
 
   final List<Uri> urls;
@@ -84,6 +89,13 @@ class ApkOffer {
   final String app;
   final String variant;
   final String? machine;
+  final String? ticket;
+  final String version;
+  final String notes;
+
+  bool get hasLan => urls.isNotEmpty;
+
+  bool get hasRelay => ticket != null;
 
   bool expiredAt(DateTime now, {Duration grace = Duration.zero}) =>
       now.millisecondsSinceEpoch ~/ 1000 > exp + grace.inSeconds;
@@ -96,6 +108,9 @@ class ApkOffer {
     app: app,
     variant: variant,
     machine: id,
+    ticket: ticket,
+    version: version,
+    notes: notes,
   );
 
   Map<String, Object?> toJson() => {
@@ -105,6 +120,9 @@ class ApkOffer {
     'app': app,
     'variant': variant,
     'exp': exp,
+    if (ticket != null) 'ticket': ticket,
+    if (version.isNotEmpty) 'version': version,
+    if (notes.isNotEmpty) 'notes': notes,
   };
 
   String encode() => jsonEncode(toJson());
@@ -133,7 +151,11 @@ class ApkOffer {
       urls.add(uri);
       if (urls.length == apkMaxUrls) break;
     }
-    if (urls.isEmpty) return null;
+    final rawTicket = raw['ticket'];
+    final ticket = rawTicket is String && _ticketPattern.hasMatch(rawTicket)
+        ? rawTicket
+        : null;
+    if (urls.isEmpty && ticket == null) return null;
     return ApkOffer(
       urls: urls,
       size: size,
@@ -142,6 +164,9 @@ class ApkOffer {
       app: _clean(raw['app']),
       variant: _clean(raw['variant']),
       machine: machine,
+      ticket: ticket,
+      version: _clean(raw['version'], apkVersionMax),
+      notes: _clean(raw['notes'], apkNotesMax),
     );
   }
 }

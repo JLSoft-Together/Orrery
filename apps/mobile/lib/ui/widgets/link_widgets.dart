@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../remote/link_state.dart';
 import '../theme/orrery_theme.dart';
 import 'common.dart';
@@ -18,9 +19,11 @@ String linkLabel(BuildContext context, LinkState link) {
   };
 }
 
-String reasonLabel(BuildContext context, LinkState link) {
-  final l = context.l10n;
-  return switch (link.reason) {
+String reasonLabel(BuildContext context, LinkState link) =>
+    reasonText(context.l10n, link.reason);
+
+String reasonText(AppLocalizations l, LinkReason reason) {
+  return switch (reason) {
     LinkReason.desktopAbsent => l.reasonDesktopAbsent,
     LinkReason.remoteOff => l.reasonRemoteOff,
     LinkReason.restarting => l.reasonRestarting,

@@ -35,6 +35,7 @@ pub fn device_json(d: &Device, via: Option<&str>) -> Value {
         "push": d.push_channel(),
         "pushOn": !d.push_off,
         "pushContent": d.push_content,
+        "role": d.role.as_str(),
     });
     for (key, value) in [("appVersion", &d.app_version), ("appBuild", &d.app_build), ("model", &d.model), ("os", &d.os)] {
         if let Some(value) = value {

@@ -37,11 +37,13 @@ pub struct Control {
     pub country: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub pairing: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub guest: bool,
 }
 
 impl Control {
     pub fn new(t: ControlKind, conn: u16) -> Self {
-        Self { t, conn, ip: None, country: None, pairing: false }
+        Self { t, conn, ip: None, country: None, pairing: false, guest: false }
     }
 }
 
@@ -191,6 +193,33 @@ pub fn encode_block_set(rules: &[BlockRule]) -> Result<Vec<u8>> {
         })
         .collect();
     guard_bytes(&serde_json::json!({ "t": "block.set", "list": list }))
+}
+
+pub const MAX_GUEST_TTL: u64 = 86_400;
+pub const MAX_GUESTS: usize = 8;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuestTicket {
+    pub hash: [u8; 32],
+    pub ttl: u64,
+    pub used: bool,
+}
+
+pub fn encode_guest_set(list: &[GuestTicket]) -> Result<Vec<u8>> {
+    if list.len() > MAX_GUESTS || list.iter().any(|g| g.ttl == 0 || g.ttl > MAX_GUEST_TTL) {
+        return Err(Error::BadMessage);
+    }
+    let rows: Vec<serde_json::Value> = list
+        .iter()
+        .map(|g| {
+            let mut row = serde_json::json!({ "h": b64_encode(&g.hash), "ttl": g.ttl });
+            if g.used {
+                row["used"] = serde_json::Value::Bool(true);
+            }
+            row
+        })
+        .collect();
+    guard_bytes(&serde_json::json!({ "t": "guest.set", "list": rows }))
 }
 
 pub fn encode_trust_set(list: &[String]) -> Result<Vec<u8>> {

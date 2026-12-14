@@ -10,6 +10,7 @@ pub mod limit_history;
 pub mod jsstr;
 pub mod localtime;
 pub mod notify_file;
+pub mod origin;
 pub mod paths;
 pub mod response;
 pub mod snooze;

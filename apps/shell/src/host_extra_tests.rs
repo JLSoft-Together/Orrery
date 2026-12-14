@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use super::telegram::{ask_request, first_ready, fresh, orrery_action, pick_device, png_bytes, save_shot, start_result, trusted_configs, wants_device, RunLogs};
+use super::telegram::{answer_value, ask_payload, ask_request, pty_rows, first_ready, terminal_row, type_args, fresh, orrery_action, pick_device, png_bytes, save_shot, start_result, trusted_configs, wants_device, RunLogs};
 use super::text::{clip, extra_text};
 use super::{bridge_command, e2e_idle, ext_plan, parse_ioreg_idle};
 
@@ -22,6 +22,38 @@ fn the_ask_request_carries_the_whole_inbound_as_args_from_telegram() {
     assert_eq!(out["caller"], json!({"source": "telegram"}));
     assert!(ask_request("x", &json!({"action": "nope"})).is_none());
     assert!(ask_request("x", &json!({})).is_none());
+}
+
+#[test]
+fn a_telegram_ask_expires_when_the_bot_stops_waiting_so_a_thawed_page_never_runs_it_late() {
+    let req = json!({"id": "r1", "action": "send", "project": "/p", "text": "hi"});
+    let out = ask_payload("x", &req, 1_000).unwrap();
+    assert_eq!(out["expires"], json!(1_000 + 66_000));
+    assert_eq!(out["args"], req);
+    assert!(ask_payload("x", &json!({"action": "nope"}), 1_000).is_none());
+    let shim = include_str!("shim.js");
+    assert!(shim.contains(r#"Date.now()>r.expires)return reply({ok:false,error:"noReply"})"#));
+}
+
+#[test]
+fn a_reloaded_page_answers_a_telegram_ask_it_already_ran_instead_of_running_it_again() {
+    let shim = include_str!("shim.js");
+    assert!(shim.contains(r#"const RAN_KEY="ccm.orreryRan""#));
+    assert!(shim.contains(r#"if(prev)return reply("r"in prev?prev.r:{ok:false,error:"dup"})"#));
+    assert!(shim.contains(".then(done,()=>done({ok:false,error:\"failed\"}))"));
+}
+
+#[test]
+fn the_pty_list_for_the_bot_keeps_live_panes_with_their_working_folder() {
+    let census = vec![
+        json!({"id": "P1", "preset": "claude", "cwd": "/p", "liveCwd": "/p/sub", "pid": 1, "alive": true}),
+        json!({"id": "P2", "preset": "codex", "cwd": "/q", "pid": 2, "alive": true}),
+        json!({"id": "P3", "preset": "claude", "cwd": "/p", "pid": 3, "alive": false}),
+        json!({"id": "", "preset": "claude", "cwd": "/p", "alive": true}),
+    ];
+    assert_eq!(pty_rows(Some(census)), json!([{"id": "P1", "preset": "claude", "cwd": "/p/sub"}, {"id": "P2", "preset": "codex", "cwd": "/q"}]));
+    assert_eq!(pty_rows(None), Value::Null);
+    assert_eq!(pty_rows(Some(Vec::new())), json!([]));
 }
 
 #[test]
@@ -184,4 +216,26 @@ fn vietnamese_texts_avoid_banned_words() {
     for s in all {
         assert!(!s.contains("trần") && !s.contains("watchdog"), "{s}");
     }
+}
+
+#[test]
+fn telegram_page_answers_carry_a_reason() {
+    use crate::state::{Answer, Miss};
+    assert_eq!(answer_value("a", Answer::Reply(json!({ "ok": true }))), json!({ "ok": true }));
+    assert_eq!(answer_value("a", Answer::Slow), json!({ "ok": false, "error": "slow", "ask": "a" }));
+    assert_eq!(answer_value("a", Answer::Failed(Miss::NoWindow)), json!({ "ok": false, "error": "offline" }));
+    assert_eq!(answer_value("a", Answer::Failed(Miss::Loading)), json!({ "ok": false, "error": "loading" }));
+    assert_eq!(answer_value("a", Answer::Failed(Miss::NoReply)), json!({ "ok": false, "error": "noReply" }));
+}
+
+#[test]
+fn telegram_terminal_rows_and_typing_args() {
+    let t = json!({ "status": "working", "statusSince": "2026-12-14T10:00:00.000Z", "waitingFor": null, "title": "secret chat" });
+    assert_eq!(terminal_row("T1", Some(&t)), json!({ "id": "T1", "status": "working", "since": 1_797_242_400_000i64 }));
+    assert_eq!(terminal_row("T2", None), json!({ "id": "T2", "status": "unknown" }));
+    assert_eq!(type_args(&json!({ "pane": "P1", "data": "hi", "submit": true })), Some(("P1", "hi", true)));
+    assert_eq!(type_args(&json!({ "pane": "P1", "data": "hi" })), Some(("P1", "hi", false)));
+    assert_eq!(type_args(&json!({ "pane": "", "data": "hi" })), None);
+    assert_eq!(type_args(&json!({ "pane": "P1", "data": "" })), None);
+    assert_eq!(type_args(&json!({ "pane": "P1", "data": "x".repeat(70_000) })), None);
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { desktop } from '../../../core/lib/desktop'
 import { useI18n } from 'vue-i18n'
 import { CircleAlert, Plus, RefreshCw, Settings2, Smartphone, Trash2, Unplug, X } from 'lucide-vue-next'
 import type { AdbDevice } from '@ccm/shared'
@@ -15,6 +16,9 @@ import DeviceRow from './DeviceRow.vue'
 import DeviceEmulators from './DeviceEmulators.vue'
 import { hasEmulators } from '../lib/devices'
 import { ROW_GRID } from './meta'
+
+const CrashWatchPanel = defineAsyncComponent(() => import('@features/qalab').then((m) => m.CrashWatchPanel))
+const hasWatch = typeof (desktop as unknown as Record<string, unknown> | undefined)?.qaWatchState === 'function'
 
 const { t, te } = useI18n()
 const store = useDevicesStore()
@@ -174,6 +178,7 @@ onBeforeUnmount(() => void store.close().catch(() => undefined))
         </section>
       </template>
       <DeviceEmulators v-if="hasEmulators" />
+      <CrashWatchPanel v-if="hasWatch && store.loaded" :devices="store.devices" />
     </template>
     <DeviceCaptureDialog :open="!!captureFor" :device-id="captureFor?.id ?? null" :device-name="captureFor?.name ?? ''" @close="captureFor = null" />
     <DeviceUiTestDialog :open="!!testFor" :device-id="testFor?.id ?? null" :device-name="testFor?.name ?? ''" @close="testFor = null" />

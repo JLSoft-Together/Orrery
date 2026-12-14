@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
-import type { Agent, AgentPatch, ClientMessage, FolderPickResult, LaunchMode, OpenApp, MonitorEvent, MonitorSnapshot, QuietHours, SensitiveSettings, ServerMessage, ToastKind, ToolStatDays, TerminalPatch, TerminalSession } from '@ccm/shared'
+import type { Agent, AgentPatch, ClientMessage, FolderPickResult, LaunchMode, OpenApp, MonitorEvent, MonitorSnapshot, QuietHours, SensitiveSettings, ServerMessage, ToastKind, ToolStatDays, TerminalPatch, TerminalSession, ToolSpan } from '@ccm/shared'
 import type { EntityOp } from '../../core/lib/patch'
 import { dispatchEvent } from '../../core/stores/connectionEvents'
 import { shareOn } from '../../core/lib/shareMode'
@@ -8,6 +8,7 @@ import { useActivityStore } from '../../core/stores/activity'
 import { useAgentsStore } from '../../core/stores/agents'
 import { useExtrasStore } from '../../core/stores/extras'
 import { useFavoritesStore } from '../../core/stores/favorites'
+import { useActivityFeedStore } from '@features/activity'
 import { useHistoryStore } from '@features/history'
 import { usePeersStore } from '../../core/stores/peers'
 import { usePromptSearchStore } from '@features/history'
@@ -73,6 +74,7 @@ export const useConnectionStore = defineStore('connection', () => {
   const terminals = useTerminalsStore()
   const agents = useAgentsStore()
   const activity = useActivityStore()
+  const feed = useActivityFeedStore()
   const ui = useUiStore()
   const usage = useUsageStore()
   const favorites = useFavoritesStore()
@@ -94,6 +96,7 @@ export const useConnectionStore = defineStore('connection', () => {
 
   function hydrate(snapshot: MonitorSnapshot): void {
     terminals.replaceAll(snapshot.terminals ?? [])
+    feed.seed(terminals.list)
     agents.replaceAll(snapshot.agents ?? [])
     peers.replaceAll(snapshot.peerLinks ?? [])
     activity.replaceAll(snapshot.activity ?? [])
@@ -128,6 +131,8 @@ export const useConnectionStore = defineStore('connection', () => {
 
   function applyEvents(events: MonitorEvent[]): void {
     const newActivity = []
+    let touched: Set<string> | null = null
+    let spans: ToolSpan[] | null = null
     let terminalOps: EntityOp<TerminalSession, TerminalPatch>[] = []
     let agentOps: EntityOp<Agent, AgentPatch>[] = []
     const removedAgents = new Set<string>()
@@ -142,6 +147,7 @@ export const useConnectionStore = defineStore('connection', () => {
         case 'snapshot':
           flushEntities()
           removedAgents.clear()
+          touched = null
           hydrate(event.payload)
           break
         case 'sessions.loading':
@@ -149,17 +155,22 @@ export const useConnectionStore = defineStore('connection', () => {
           break
         case 'terminal.created':
           terminalOps.push({ kind: 'upsert', value: event.payload })
+          ;(touched ??= new Set()).add(event.payload.id)
           break
         case 'terminal.updated':
           terminalOps.push({ kind: 'patch', patch: event.payload })
+          ;(touched ??= new Set()).add(event.payload.id)
           break
         case 'terminal.removed':
           terminalOps.push({ kind: 'remove', id: event.payload.id })
           toolSpans.removeTerminal(event.payload.id)
+          touched?.delete(event.payload.id)
+          feed.forget(event.payload.id)
           peers.dropTerminal(event.payload.id)
           break
         case 'tool.span':
           toolSpans.upsert(event.payload)
+          ;(spans ??= []).push(event.payload)
           break
         case 'toolSpans.data':
           toolSpans.applyData(event.payload)
@@ -283,6 +294,9 @@ export const useConnectionStore = defineStore('connection', () => {
     flushEntities()
     if (ui.selectedAgentId && removedAgents.has(ui.selectedAgentId)) ui.selectAgent(null)
     activity.push(newActivity)
+    if (touched?.size) feed.observe(touched)
+    if (newActivity.length) feed.ingestActivity(newActivity)
+    if (spans) feed.ingestSpans(spans)
   }
 
   type Accepted = { events: MonitorEvent[]; immediate: boolean }
@@ -545,6 +559,8 @@ export const useConnectionStore = defineStore('connection', () => {
     if (id && promptSearch.running) request({ type: 'promptSearch.cancel', searchId: id })
     promptSearch.clear()
   }
+  const searchTranscripts = (searchId: string, query: string): boolean => request({ type: 'transcriptSearch.start', searchId, query })
+  const cancelTranscriptSearch = (searchId: string): boolean => request({ type: 'transcriptSearch.cancel', searchId })
   const openPromptSearchFolder = (sessionId: string): boolean =>
     !!promptSearch.searchId && request({ type: 'promptSearch.open', searchId: promptSearch.searchId, sessionId })
   function pickFolder(): Promise<{ result: FolderPickResult | 'offline'; dir?: string }> {
@@ -631,6 +647,8 @@ export const useConnectionStore = defineStore('connection', () => {
     searchPrompts,
     cancelPromptSearch,
     openPromptSearchFolder,
+    searchTranscripts,
+    cancelTranscriptSearch,
     subscribeOffice,
   }
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DropOverlay from '../../../next/components/canvas/DropOverlay.vue'
 import FileDropLayer from '../../../next/components/canvas/FileDropLayer.vue'
@@ -7,6 +7,8 @@ import { ratioLabel } from '../../lib/layoutSnap'
 import { isTerm, workCwd } from '../../stores/workspace'
 import { WS_VIEW } from '../../composables/view/useWorkspaceView'
 import TermPane from '../TermPane.vue'
+import SleepCard from '../SleepCard.vue'
+import { useSleepStore } from '../../stores/sleep'
 import GroupFrames from './GroupFrames.vue'
 import ViewerPane from './ViewerPane.vue'
 
@@ -52,6 +54,13 @@ const {
   nextLayout,
 } = ctx
 const visible = computed(() => ctx.props.visible)
+const sleep = useSleepStore()
+watch(
+  () => workspace.activeKey,
+  (key) => {
+    if (key) sleep.wake([key])
+  },
+)
 </script>
 
 <template>
@@ -70,8 +79,15 @@ const visible = computed(() => ctx.props.visible)
     @grab="(e, f, el) => workspace.activeTab && startExternalDrag(e, { kind: 'group', key: f.project, tab: workspace.activeTab.key, name: f.name }, el)"
   />
   <template v-for="pane in workspace.panes" :key="pane.key">
+    <SleepCard
+      v-if="isTerm(pane) && sleep.isAsleep(pane.key)"
+      v-show="tabBoxes.has(pane.key)"
+      class="absolute"
+      :style="tabBoxes.has(pane.key) ? paneStyle(pane.key) : undefined"
+      :pane="pane"
+    />
     <TermPane
-      v-if="isTerm(pane)"
+      v-else-if="isTerm(pane)"
       v-show="tabBoxes.has(pane.key)"
       class="absolute"
       :style="tabBoxes.has(pane.key) ? paneStyle(pane.key) : undefined"
@@ -95,7 +111,7 @@ const visible = computed(() => ctx.props.visible)
   <div
     v-for="d in tabDividers"
     :key="`${workspace.activeTab?.key}:${d.path}`"
-    class="group/div absolute z-10 flex touch-none items-center justify-center outline-none"
+    class="group/div absolute z-10 flex touch-none items-center justify-center outline-none ccm-focus"
     :class="d.dir === 'row' ? 'cursor-col-resize' : 'cursor-row-resize'"
     :style="divStyle(d)"
     role="separator"

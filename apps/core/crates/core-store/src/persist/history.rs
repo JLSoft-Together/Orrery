@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use serde_json::{Map, Value};
 
 use super::json_file::JsonFile;
+use super::origin;
 use super::localtime::Zone;
 use super::{system_clock, Clock};
 use crate::extra::SessionRecord;
@@ -42,6 +43,7 @@ fn parse_record(v: &Value, zone: Zone) -> Option<SessionRecord> {
         cost_usd: num(r, "costUsd").map(JsNum),
         working_ms: num(r, "workingMs").map(JsNum),
         waiting_ms: num(r, "waitingMs").map(JsNum),
+        origin: None,
     })
 }
 
@@ -77,7 +79,14 @@ impl SessionHistory {
     }
 
     pub fn list(&self) -> Vec<SessionRecord> {
-        self.records.clone()
+        self.records
+            .iter()
+            .cloned()
+            .map(|mut r| {
+                r.origin = Some(origin::classify(r.cwd.as_deref(), &r.title, r.git_branch.as_deref()).to_owned());
+                r
+            })
+            .collect()
     }
 
     pub fn next_flush_at(&self) -> Option<i64> {

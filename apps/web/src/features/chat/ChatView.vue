@@ -3,6 +3,7 @@ import { ArrowDown, ChevronRight, History, LoaderCircle, MessageSquareText, Penc
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RemoteChatTools } from '@ccm/shared'
+import { chatLiveRequest } from '../../core/lib/chatLive'
 import ChatExportMenu from './ChatExportMenu.vue'
 import ChatMarkdown from './ChatMarkdown.vue'
 import { bridgeCall, ChatFeed, hasChatView, sameTarget, type ChatCall, type ChatTarget, type FeedState } from './feed'
@@ -22,6 +23,7 @@ let feed: ChatFeed | null = null
 let anchor: { top: number; height: number } | null = null
 let pendingFocus: number | null = null
 let lastTurn: number | null = null
+let liveWanted = false
 let flashTimer: ReturnType<typeof setTimeout> | undefined
 
 const supported = computed(() => !!props.call || hasChatView)
@@ -88,6 +90,10 @@ function sync(): void {
     feed?.stop()
     return
   }
+  if (liveWanted) {
+    liveWanted = false
+    toLive()
+  }
   const turn = props.focusTurn ?? null
   const changedTurn = turn !== lastTurn
   lastTurn = turn
@@ -109,6 +115,12 @@ watch(
   () => sync(),
   { immediate: true },
 )
+
+watch(chatLiveRequest, (req) => {
+  if (!req || !props.target || req.key !== props.target.key) return
+  if (props.active && feed) toLive()
+  else liveWanted = true
+})
 
 onBeforeUnmount(() => {
   feed?.stop()

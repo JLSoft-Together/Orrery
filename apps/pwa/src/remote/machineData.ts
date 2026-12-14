@@ -1,4 +1,5 @@
 import { parseChatLast, type ChatLastEntry } from '../lib/chatModel'
+import { withRole } from '../lib/role'
 import { applyJsonPatch, deepCopy, PatchError } from './jsonPatch'
 import { applyMonitorEvent, type MonitorSnapshot } from './monitorReducer'
 import type { JsonMap, LinkState } from './types'
@@ -168,6 +169,9 @@ export class MachineData {
       case 'limit':
         this.onLimit(event)
         return
+      case 'device.role':
+        this.set({ hello: withRole(this.current.hello, event.role) })
+        break
       case 'chat.last':
         this.set({ chatLast: parseChatLast(event, this.current.chatLast) })
         return

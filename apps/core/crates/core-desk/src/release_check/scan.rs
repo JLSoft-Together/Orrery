@@ -57,7 +57,7 @@ fn relative(base: &str, full: &str) -> String {
     Path::new(full).strip_prefix(base).map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_else(|_| full.replace('\\', "/"))
 }
 
-fn walk_sources(dirs: &[String], base: &str) -> Vec<(String, String)> {
+pub fn walk_sources(dirs: &[String], base: &str) -> Vec<(String, String)> {
     static TEST_SET: Js = Js::new(r"(^|\/)src\/(test|androidTest|testFixtures)\w*\/", "");
     let mut out = Vec::new();
     let mut bytes = 0u64;
@@ -155,7 +155,7 @@ fn dep(pubspec: Option<&str>, pubspec_file: &str, build: Option<&(String, String
         .or_else(|| toml.and_then(|t| locate(t, toml_file, Lang::Yaml, gradle_re)))
 }
 
-fn scan_app(app: &AppTarget, store: &Store) -> Value {
+pub fn scan_app(app: &AppTarget, store: &Store) -> Value {
     static DEBUG_SET: Js = Js::new(r"(^|\/)src\/\w*[dD]ebug\/", "");
     static REVENUE: Js = Js::new(r"\bpurchases_flutter\s*:|com\.revenuecat", "");
     let flutter = app.kind == "flutter";

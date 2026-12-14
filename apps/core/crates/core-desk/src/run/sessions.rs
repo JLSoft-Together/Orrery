@@ -28,6 +28,7 @@ fn factory(kind: &str) -> RunnerFactory {
     match kind {
         "flutter" => flutter::runner::create,
         "android" => android::runner::create,
+        "release" => crate::release_build::runner::create,
         _ => custom::create,
     }
 }
@@ -211,6 +212,20 @@ impl Inner {
         true
     }
 
+    pub fn start_release(self: &Arc<Self>, root: &str, cfg: &Value) -> RunResult {
+        let key = pair_key(cfg["id"].as_str().unwrap_or(""), None);
+        {
+            let mut g = self.state.lock().unwrap();
+            let busy = g.sessions.iter().any(|(_, l)| l.key == key && is_live(l.session["state"].as_str().unwrap_or("")));
+            if busy || !g.starting.insert(key.clone()) {
+                return RunResult::err("run-pending");
+            }
+        }
+        let r = self.launch(root, cfg, None, &key);
+        self.state.lock().unwrap().starting.remove(&key);
+        r
+    }
+
     fn stop_bounded(self: &Arc<Self>, id: &str, runner: Arc<dyn super::types::Runner>) {
         let (tx, rx) = mpsc::channel::<()>();
         let r = runner.clone();
@@ -232,12 +247,17 @@ impl Inner {
     fn launch(self: &Arc<Self>, root: &str, cfg: &Value, device: Option<RunDevice>, key: &str) -> RunResult {
         let id = crate::util::uuid();
         let kind = cfg["type"].as_str().unwrap_or("custom").to_string();
+        let shown = if kind == "release" { cfg["projectKind"].as_str().unwrap_or("custom").to_string() } else { kind.clone() };
         let session = json!({
-            "id": id, "configId": cfg["id"], "configName": cfg["name"], "type": kind, "cwd": cfg["cwd"],
+            "id": id, "configId": cfg["id"], "configName": cfg["name"], "type": shown, "cwd": cfg["cwd"],
             "deviceId": device.as_ref().map(|d| d.id.clone()), "deviceName": device.as_ref().map(|d| d.name.clone()),
-            "mode": if kind == "flutter" { cfg["mode"].clone() } else { Value::Null },
+            "mode": if shown == "flutter" { cfg["mode"].clone() } else { Value::Null },
             "state": "starting", "startedAt": now(), "endedAt": null, "appId": null, "vmServiceUri": null, "devtoolsUri": null, "failure": null, "progress": null,
         });
+        let mut session = session;
+        if kind == "release" {
+            session["release"] = json!(true);
+        }
         let device_value = device.as_ref().map(RunDevice::to_value).unwrap_or(Value::Null);
         let device_name = device.as_ref().map(|d| d.name.clone());
         let hooks = Arc::new(SessionHooks { m: self.clone(), id: id.clone(), origin: self.origin() });

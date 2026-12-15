@@ -1,25 +1,22 @@
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use url::Url;
 
-use host_core::workspace::{Asked, Caller, WorkspaceAction};
-
+use crate::agent_env::presets::{is_session_id, resolve_cwd};
 use crate::config::{uuid, LINK_SCHEME};
-use crate::presets::{is_session_id, resolve_cwd};
+use crate::core::HostCore;
 use crate::serve::request;
-use crate::state::{lock, Shell, MAIN};
-use crate::window::show_main;
+use crate::sync::lock;
+use crate::ui::{Confirm, DialogKind, Target};
+use crate::workspace::{Asked, Caller, WorkspaceAction};
 
 const CWD_MAX: usize = 1024;
 const PANE_OPEN: Duration = Duration::from_secs(5);
 const FOCUS_ASK: Duration = Duration::from_millis(1500);
 const LINK_PRESETS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
 const QUEUE_MAX: usize = 10;
-
-static FOCUS_TURN: Mutex<()> = Mutex::new(());
 
 pub struct Queue<T> {
     ready: bool,
@@ -37,11 +34,15 @@ impl<T> Queue<T> {
         if self.ready {
             return Some(item);
         }
+        self.hold(item);
+        None
+    }
+
+    pub fn hold(&mut self, item: T) {
         if self.waiting.len() >= QUEUE_MAX {
             self.waiting.remove(0);
         }
         self.waiting.push(item);
-        None
     }
 
     pub fn ready(&mut self) -> Vec<T> {
@@ -55,7 +56,25 @@ impl<T> Queue<T> {
 }
 
 #[derive(Default)]
-pub struct LinkGate(Mutex<Queue<Link>>);
+pub struct LinkGate {
+    queue: Mutex<Queue<Link>>,
+    focus_turn: Mutex<()>,
+}
+
+impl LinkGate {
+    pub fn offer(&self, link: Link, workspace_ready: bool) -> Option<Link> {
+        let mut q = lock(&self.queue);
+        if !workspace_ready {
+            q.hold(link);
+            return None;
+        }
+        q.offer(link)
+    }
+
+    pub fn waiting(&self) -> usize {
+        lock(&self.queue).waiting.len()
+    }
+}
 
 #[derive(Debug, PartialEq)]
 pub enum Link {
@@ -71,7 +90,7 @@ fn win_absolute(cwd: &str) -> bool {
 }
 
 pub fn parse(raw: &str, windows: bool) -> Option<Link> {
-    let url = tauri::Url::parse(raw).ok()?;
+    let url = Url::parse(raw).ok()?;
     if url.scheme() != LINK_SCHEME {
         return None;
     }
@@ -110,176 +129,92 @@ pub fn link_in(args: &[String]) -> Option<String> {
     args.iter().find(|a| a.starts_with(&prefix)).cloned()
 }
 
-fn warn(app: &AppHandle, message: &str, detail: Option<&str>) {
-    let text = detail.map_or_else(|| message.to_owned(), |d| format!("{message}\n\n{d}"));
-    app.dialog().message(text).title("Orrery").kind(MessageDialogKind::Warning).blocking_show();
+fn warn(core: &HostCore, message: &str, detail: Option<&str>) {
+    let req = Confirm { title: message.to_owned(), detail: detail.unwrap_or_default().to_owned(), buttons: Vec::new(), cancel: 0, kind: DialogKind::Warning };
+    let _ = core.ui().confirm(&req);
 }
 
-fn open(app: &AppHandle, preset: String, cwd: String, resume: Option<String>) {
-    let shell = app.state::<Shell>();
-    if !shell.take_link_slot(Instant::now()) || app.get_webview_window(MAIN).is_none() {
+fn open(core: &HostCore, preset: String, cwd: String, resume: Option<String>) {
+    let ui = core.ui();
+    if !core.take_link_slot(Instant::now()) || !ui.has_main() {
         return;
     }
-    show_main(app);
-    let t = shell.t();
+    ui.show_main();
+    let t = core.t();
     let home = std::env::temp_dir();
-    let Some(real) = resolve_cwd(Some(&cwd), &home) else { return warn(app, t.link_bad_folder, Some(&cwd)) };
+    let Some(real) = resolve_cwd(Some(&cwd), &home) else { return warn(core, t.link_bad_folder, Some(&cwd)) };
     let mut args = json!({ "id": uuid(), "preset": preset, "cwd": real.to_string_lossy() });
     if let Some(r) = resume {
         args["resume"] = json!(r);
     }
-    let result = match shell.workspace().ask(WorkspaceAction::SessionOpen, args, &Caller::Url, PANE_OPEN) {
+    let result = match core.workspace().ask(WorkspaceAction::SessionOpen, args, &Caller::Url, PANE_OPEN) {
         Asked::Reply(v) => v,
         Asked::Offline => Value::Null,
     };
     let ok = result.get("ok") == Some(&Value::Bool(true)) && result.get("paneKey").is_some_and(Value::is_string);
     let error = result.get("error").and_then(Value::as_str).unwrap_or("failed");
     if !ok && error != "setup" {
-        warn(app, if error == "live" { t.link_live } else { t.link_failed }, None);
+        warn(core, if error == "live" { t.link_live } else { t.link_failed }, None);
     }
 }
 
-fn focus(app: &AppHandle, key: String, terminal: Option<String>) {
-    let shell = app.state::<Shell>();
-    let Some(terminal) = terminal else { return show_main(app) };
+fn focus(core: &HostCore, key: String, terminal: Option<String>) {
+    let ui = core.ui();
+    let Some(terminal) = terminal else { return ui.show_main() };
     let handled = {
-        let _turn = lock(&FOCUS_TURN);
-        shell.workspace().focus_terminal(&terminal, FOCUS_ASK)
+        let _turn = lock(&core.links.focus_turn);
+        core.workspace().focus_terminal(&terminal, FOCUS_ASK)
     };
     if handled {
-        return show_main(app);
+        return ui.show_main();
     }
     let body = json!({ "t": terminal, "k": key }).to_string();
-    let reply = request(shell.port, "POST", "/focus", Some(&shell.key), Some(&body));
+    let reply = request(core.port, "POST", "/focus", Some(&core.key), Some(&body));
     let result = reply.and_then(|r| serde_json::from_str::<Value>(&r.body).ok()).and_then(|v| v.get("result").and_then(Value::as_str).map(str::to_owned));
     if result.as_deref() == Some("ok") {
         return;
     }
-    show_main(app);
-    let _ = app.emit_to(MAIN, "ccm:select", terminal);
+    ui.show_main();
+    ui.emit(Target::Main, "ccm:select", json!(terminal));
 }
 
-pub fn page_started(app: &AppHandle) {
-    if let Some(gate) = app.try_state::<LinkGate>() {
-        lock(&gate.0).started();
-    }
+pub fn page_started(core: &HostCore) {
+    lock(&core.links.queue).started();
 }
 
-pub fn page_ready(app: &AppHandle) {
-    let Some(gate) = app.try_state::<LinkGate>() else { return };
-    let waiting = lock(&gate.0).ready();
+pub fn page_ready(core: &Arc<HostCore>) {
+    let waiting = lock(&core.links.queue).ready();
     for link in waiting {
-        run(app, link);
+        run(core, link);
     }
 }
 
-pub fn handle(app: &AppHandle, raw: &str) {
+pub fn handle(core: &Arc<HostCore>, raw: &str) {
     let Some(link) = parse(raw, cfg!(windows)) else { return };
-    let link = match (&link, app.try_state::<LinkGate>()) {
-        (Link::Snooze { .. } | Link::Menu { .. }, _) | (_, None) => link,
-        (_, Some(gate)) => match lock(&gate.0).offer(link) {
+    let link = match link {
+        Link::Snooze { .. } | Link::Menu { .. } => link,
+        other => match core.links.offer(other, core.workspace().ready()) {
             Some(link) => link,
             None => return,
         },
     };
-    run(app, link);
+    run(core, link);
 }
 
-fn run(app: &AppHandle, link: Link) {
-    let app = app.clone();
-    std::thread::spawn(move || match link {
-        Link::Open { preset, cwd, resume } => open(&app, preset, cwd, resume),
-        Link::Focus { key, terminal } => focus(&app, key, terminal),
-        Link::Menu { raw } => crate::menu_toast::activate(&app, &raw),
+fn run(core: &Arc<HostCore>, link: Link) {
+    let core = core.clone();
+    let spawned = std::thread::Builder::new().name("deep-link".into()).spawn(move || match link {
+        Link::Open { preset, cwd, resume } => open(&core, preset, cwd, resume),
+        Link::Focus { key, terminal } => focus(&core, key, terminal),
+        Link::Menu { raw } => crate::menu_toast::activate(&core, &raw),
         Link::Snooze { query } => {
-            let shell = app.state::<Shell>();
-            let _ = request(shell.port, "GET", &format!("/snooze?{query}"), Some(&shell.key), None);
+            let _ = request(core.port, "GET", &format!("/snooze?{query}"), Some(&core.key), None);
         }
     });
-}
-
-pub fn second_instance(app: &AppHandle, args: Vec<String>) {
-    match link_in(&args) {
-        Some(link) => handle(app, &link),
-        None => show_main(app),
+    if let Err(e) = spawned {
+        eprintln!("[host] deep link: {e}");
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const ID: &str = "0f8fad5b-d9cb-469f-a165-70867728950e";
-
-    #[test]
-    fn open_links_need_a_preset_and_an_absolute_local_folder() {
-        assert_eq!(parse("agent-monitor://open?cwd=D:%5Cwork", true), Some(Link::Open { preset: "claude".into(), cwd: "D:\\work".into(), resume: None }));
-        assert_eq!(parse("agent-monitor://open?agent=shell&cwd=/Users/a", false), Some(Link::Open { preset: "shell".into(), cwd: "/Users/a".into(), resume: None }));
-        assert_eq!(
-            parse(&format!("agent-monitor://open?agent=codex&cwd=C:/x&resume={ID}"), true),
-            Some(Link::Open { preset: "codex".into(), cwd: "C:/x".into(), resume: Some(ID.into()) })
-        );
-        for bad in [
-            "agent-monitor://open?cwd=relative",
-            "agent-monitor://open?cwd=%5C%5Cserver%5Cshare",
-            "agent-monitor://open?agent=rm&cwd=C:%5Cx",
-            "agent-monitor://open?cwd=C:%5Cx%0A",
-            "agent-monitor://open?agent=shell&cwd=C:%5Cx&resume=0f8fad5b-d9cb-469f-a165-70867728950e",
-            "agent-monitor://open?cwd=C:%5Cx&resume=nope",
-            "agent-monitor://open",
-            "other://open?cwd=C:%5Cx",
-            "agent-monitor://nope?cwd=C:%5Cx",
-        ] {
-            assert_eq!(parse(bad, true), None, "{bad}");
-        }
-        assert_eq!(parse("agent-monitor://open?cwd=/Users/a", true), None);
-    }
-
-    #[test]
-    fn toast_links_carry_their_key() {
-        assert_eq!(parse("agent-monitor://focus?k=abc&t=t1", true), Some(Link::Focus { key: "abc".into(), terminal: Some("t1".into()) }));
-        assert_eq!(parse("agent-monitor://focus?t=t1", true), None);
-        assert_eq!(parse("agent-monitor://snooze?k=a&t=b&m=5", true), Some(Link::Snooze { query: "k=a&t=b&m=5".into() }));
-        let menu = "agent-monitor://menu?k=a&p=p1&s=s1&i=1";
-        assert_eq!(parse(menu, true), Some(Link::Menu { raw: menu.into() }));
-    }
-
-    #[test]
-    fn links_wait_in_order_until_the_page_is_ready() {
-        let mut q = Queue::default();
-        assert_eq!(q.offer("a"), None);
-        assert_eq!(q.offer("b"), None);
-        assert_eq!(q.ready(), vec!["a", "b"]);
-        assert_eq!(q.offer("c"), Some("c"));
-        assert!(q.ready().is_empty());
-    }
-
-    #[test]
-    fn a_reload_holds_links_until_it_finishes() {
-        let mut q = Queue::default();
-        q.ready();
-        q.started();
-        assert_eq!(q.offer("a"), None);
-        assert_eq!(q.ready(), vec!["a"]);
-        assert_eq!(q.offer("b"), Some("b"));
-    }
-
-    #[test]
-    fn the_queue_keeps_only_the_newest_links() {
-        let mut q = Queue::default();
-        for i in 0..QUEUE_MAX + 3 {
-            assert_eq!(q.offer(i), None);
-        }
-        let drained = q.ready();
-        assert_eq!(drained.len(), QUEUE_MAX);
-        assert_eq!(drained.first(), Some(&3));
-        assert_eq!(drained.last(), Some(&(QUEUE_MAX + 2)));
-    }
-
-    #[test]
-    fn the_link_is_found_among_the_second_instance_args() {
-        let args = vec!["C:\\orrery.exe".to_owned(), "agent-monitor://open?cwd=C:%5Cx".to_owned()];
-        assert_eq!(link_in(&args).as_deref(), Some("agent-monitor://open?cwd=C:%5Cx"));
-        assert_eq!(link_in(&["x".to_owned()]), None);
-    }
-}
+mod tests;

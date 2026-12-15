@@ -21,7 +21,7 @@ pub fn boot(env: &DeskEnv) -> Desk {
 }
 
 pub fn wire(app: &AppHandle, desk: Desk) {
-    app.manage(crate::vault::Vault::new(crate::vault::secrets(), crate::legacy::source()));
+    app.state::<Shell>().core.set_bridge(Arc::new(hosts::ShellBridge::new(app)));
     crate::preview_ipc::manage(app);
     let host_app = app.clone();
     let host: HostCall = Arc::new(move |caller, method, params| {
@@ -39,12 +39,17 @@ pub fn wire(app: &AppHandle, desk: Desk) {
     });
     host_core::desk_wire::wire(&app.state::<Shell>().core, desk, host, on_emit);
     app.state::<Shell>().core.start_mcp();
-    crate::lifecycle::boot(app);
-    crate::menu_toast::install(app);
+    let core = app.state::<Shell>().core.clone();
+    core.boot_run();
+    host_core::menu_toast::install(&core);
+    #[cfg(not(windows))]
+    if host_core::menu_toast::real(&core) {
+        crate::mac_note::install(app);
+    }
     start_episodes(app);
-    crate::power::watch(app);
-    crate::toast::refresh_health(app);
-    crate::lifecycle::migrate_bridges(app);
+    host_core::power::watch(&core);
+    host_core::toast::refresh_health(&core);
+    core.migrate_bridges();
     let boot = app.clone();
     std::thread::spawn(move || {
         if let Err(e) = boot.state::<Shell>().call_inside("desk:update-start", Value::Null) {
@@ -54,13 +59,14 @@ pub fn wire(app: &AppHandle, desk: Desk) {
 }
 
 fn start_episodes(app: &AppHandle) {
-    let (host_app, tg_app, disk_app) = (app.clone(), app.clone(), app.clone());
+    let (weak, tg_app, disk_app) = (Arc::downgrade(&app.state::<Shell>().core), app.clone(), app.clone());
     let hooks = EpisodeHooks {
         host_message: Box::new(move |msg| {
+            let Some(core) = weak.upgrade() else { return };
             if msg.get("type").and_then(Value::as_str) == Some("busy") {
-                crate::power::busy(&host_app, msg);
+                host_core::power::busy(&core, msg);
             } else {
-                crate::toast::handle(&host_app, msg);
+                host_core::toast::handle(&core, msg);
             }
         }),
         telegram: Box::new(move |msg| {
@@ -86,10 +92,6 @@ pub fn emit_app(app: &AppHandle, event: &str, payload: Value) {
 
 pub fn call_inside(app: &AppHandle, channel: &str, args: Value) -> Result<Value, String> {
     app.state::<Shell>().call_inside(channel, args)
-}
-
-pub fn call_inside_allowing(app: &AppHandle, channel: &str, args: Value, project: &str) -> Result<Value, String> {
-    app.state::<Shell>().call_inside_allowing(channel, args, project)
 }
 
 pub async fn dispatch(app: AppHandle, webview: Webview, channel: String, args: Vec<Value>) -> Result<Value, String> {

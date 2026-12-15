@@ -186,6 +186,7 @@ pub struct Pick {
     pub multiple: bool,
     pub start: Option<PathBuf>,
     pub filters: Vec<(String, Vec<String>)>,
+    pub create_dirs: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -220,6 +221,8 @@ pub struct Notice {
     pub reply: Option<NoticeReply>,
     pub link: Option<String>,
     pub silent: bool,
+    pub persistent: bool,
+    pub dismiss: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -718,3 +721,5 @@ Bất biến: chỉ gửi sau khi chủ nhân gõ và bấm Send trong notificat
 - R3, 09/12/2026: áp Z1 (01.S8 (đã bỏ, C10/C22) spike giữ session PTY, P0, `spikes/native/s8-pty-keep/`; WP-01.17 phụ thuộc 01.S8), Z2 (cột "xong khi" tách Agent / Cổng, câu `agentBuild`), Z3 (`WorkspaceService` một chủ WP-01.14, thư mục `apps/core/crates/host-core/src/workspace/` gồm `mod.rs`, `page.rs`, `routed.rs`, `service/`; `PageWorkspace` dời vào `host-core` để app native dùng chung; thêm WP-01.18 bật bên thực thi ở P5, R3-03), Z4 (bảng WP cột chuẩn `id | phase | máy | ...`, bỏ dòng trống giữa bảng, R3-05), Z6 (WP-01.14a dời về cuối P1, hết phụ thuộc ngược của WP-02.0f; bỏ tham chiếu WP P4.0 cũ của 08a), Z9 (01.V ghi kết quả kiểm commit `41545980`: bước 1, 2, 5 có, bước 3, 4 chưa; 01.0 lệnh xong khi; 01.7 thêm `scripts/jin-scripts.json`). Tổng 23 WP.
 - Áp trả lời R3, 09/12/2026: `reviews/ANSWERS-R3.md` C6 (ngoại lệ #10: `Notice.reply`, `NoticeReplyEvent`, `HostCore::notice_reply`, mục 13.1, D1, WP-01.19 mới, test ở mục 9), C23 (WP-01.17 bước 5: không gắn chéo kênh, đóng terminal cũ, khôi phục `--resume`, test `adopt_refuses_other_channel`), C24 (D7), C31 (cột "xong khi": agent tự build debug / QA + E2E nhóm WP); C10 / C22 ghi nhãn chờ ở mục 1, 01.S8 (đã bỏ, C10/C22), WP-01.17, mục 10.
 - Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): mục 1 điều kiện 7, bỏ 01.S8, WP-01.17 thu gọn thành "PTY đóng cùng app, khôi phục `--resume`" (size S, phụ thuộc 01.5; bỏ `keep`, `pty-session.json`, `adopt`, test giữ session), thứ tự, tổng 23 WP, mục 9, mục 10.
+- WP-01.6, 15/12/2026: `Pick` thêm `create_dirs` (picker thư mục của Devices / capture cho tạo thư mục mới như bản Tauri). Thêm `Notice::plain`, `HostCore::{confirm, ask_ok, relaunch, locale}`, trait `HostBridge` (vỏ cài phần còn ở vỏ tới WP-01.7 / 01.9 / 01.10: scope phone, `ask_device`, keychain, folder picker, hook collector) và `Keychain`.
+- WP-01.10, 15/12/2026: `Notice` thêm `persistent` (toast Windows `scenario=reminder`) và `dismiss` (nhãn nút đóng hệ thống). Quy ước toast có nút: `link` = URL mở khi bấm thân toast, `actions` = nút theo thứ tự (answer, Open có `id == link`, snooze), `id` là deep link. `HostBridge` bỏ `collector_started` / `collector_stopped`, thêm `refresh_toast_health` (chỉ Windows, vỏ đọc WinRT). `confirm_quit` là `HostCore::confirm_quit(done)` chạy trên thread `quit-confirm` (chưa có `host-rt`), gọi `done(bool)`; `PageKeep::alive(label)`.

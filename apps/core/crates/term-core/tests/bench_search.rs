@@ -12,7 +12,11 @@ fn pane(seed: usize) -> TermModel {
     for i in 0..3000 {
         match i % 5 {
             0 => data.push_str(&format!("\x1b[32m{seed}-{i:05}\x1b[0m compiling crate_{i} v0.1.{} (/work/src/mod_{i})\r\n", i % 9)),
-            1 => data.push_str(&format!("src/feature_{i}/file.ts({},{}): error TS2322: Type 'string' is not assignable to type 'number'.\r\n", i % 300, i % 40)),
+            1 => data.push_str(&format!(
+                "src/feature_{i}/file.ts({},{}): error TS2322: Type 'string' is not assignable to type 'number'.\r\n",
+                i % 300,
+                i % 40
+            )),
             2 => data.push_str(&format!("    at run (/proj/src/server_{i}.js:{}:13) caf\u{e9} \u{4f60}\u{597d}\r\n", i % 500)),
             3 => data.push_str(&format!("warning: unused variable `x{i}` in /work/src/lib.rs:{}:9\r\n", i % 700)),
             _ => data.push_str(&"the quick brown fox jumps over the lazy dog ".repeat(4)),
@@ -39,7 +43,13 @@ fn sources(models: &[Arc<Mutex<TermModel>>]) -> Vec<PaneSource> {
         .enumerate()
         .map(|(i, m)| {
             let m = m.clone();
-            let priority = if i == 0 { Priority::Focus } else if i < 3 { Priority::Visible } else { Priority::Hidden };
+            let priority = if i == 0 {
+                Priority::Focus
+            } else if i < 3 {
+                Priority::Visible
+            } else {
+                Priority::Hidden
+            };
             PaneSource { key: format!("p{i}"), priority, read: Box::new(move || Some(dump_model(&m.lock().unwrap(), MAX_ROWS))) }
         })
         .collect()

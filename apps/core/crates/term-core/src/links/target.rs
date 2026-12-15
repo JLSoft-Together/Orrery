@@ -5,10 +5,74 @@ pub enum LinkTarget {
 }
 
 const KNOWN_EXT: &[&str] = &[
-    "html", "htm", "css", "scss", "sass", "less", "js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "vue", "svelte", "astro", "json", "jsonc",
-    "json5", "yaml", "yml", "toml", "ini", "env", "xml", "svg", "md", "mdx", "txt", "log", "csv", "sql", "sh", "bash", "zsh", "ps1", "bat", "cmd",
-    "py", "rb", "go", "rs", "java", "kt", "kts", "swift", "c", "h", "cc", "cpp", "hpp", "cs", "php", "lua", "dart", "gradle", "properties", "lock",
-    "dockerfile", "makefile", "png", "jpg", "jpeg", "gif", "webp", "ico", "pdf",
+    "html",
+    "htm",
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "js",
+    "mjs",
+    "cjs",
+    "jsx",
+    "ts",
+    "mts",
+    "cts",
+    "tsx",
+    "vue",
+    "svelte",
+    "astro",
+    "json",
+    "jsonc",
+    "json5",
+    "yaml",
+    "yml",
+    "toml",
+    "ini",
+    "env",
+    "xml",
+    "svg",
+    "md",
+    "mdx",
+    "txt",
+    "log",
+    "csv",
+    "sql",
+    "sh",
+    "bash",
+    "zsh",
+    "ps1",
+    "bat",
+    "cmd",
+    "py",
+    "rb",
+    "go",
+    "rs",
+    "java",
+    "kt",
+    "kts",
+    "swift",
+    "c",
+    "h",
+    "cc",
+    "cpp",
+    "hpp",
+    "cs",
+    "php",
+    "lua",
+    "dart",
+    "gradle",
+    "properties",
+    "lock",
+    "dockerfile",
+    "makefile",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "ico",
+    "pdf",
 ];
 
 pub fn is_drive_path(s: &[char]) -> bool {
@@ -157,7 +221,9 @@ pub fn join_path(cwd: &str, rel: &str) -> String {
 }
 
 pub fn resolve_target(target: &LinkTarget, cwd: Option<&str>) -> Option<LinkTarget> {
-    let LinkTarget::File { path, line, col } = target else { return Some(target.clone()) };
+    let LinkTarget::File { path, line, col } = target else {
+        return Some(target.clone());
+    };
     let chars: Vec<char> = path.chars().collect();
     if is_absolute(&chars) || path.starts_with("//") {
         return Some(target.clone());
@@ -167,9 +233,12 @@ pub fn resolve_target(target: &LinkTarget, cwd: Option<&str>) -> Option<LinkTarg
 }
 
 pub fn is_loopback_url(url: &str) -> bool {
-    let Some(at) = url.find("://") else { return false };
+    let Some(at) = url.find("://") else {
+        return false;
+    };
     let scheme = &url[..at];
-    let valid = scheme.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c));
+    let valid = scheme.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
+        && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c));
     if !valid {
         return false;
     }

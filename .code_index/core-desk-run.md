@@ -21,7 +21,7 @@
 | `apps/core/crates/core-desk/src/flutter_preview/service.rs` | widget preview live |
 | `apps/core/crates/core-desk/src/flutter_preview/host_template.dart` | host Dart chạy widget |
 
-Phía vỏ: `apps/shell/src/host_run.rs` (owner, confirm, `run.adbUse`, `layout.urlFor`), `resources.rs` (`apply_layout_env`).
+Host: `apps/core/crates/host-core/src/hosts/run.rs` (owner, confirm, `run.adbUse`), `apps/shell/src/hosts.rs` (`layout.urlFor`, `gate.*`), `resources.rs` (`apply_layout_env`).
 
 ## Bất biến
 

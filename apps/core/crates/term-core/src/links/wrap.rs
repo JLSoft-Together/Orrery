@@ -50,7 +50,9 @@ fn leading_run(row: &RowInfo) -> &str {
 }
 
 fn cut_at_edge(rows: Rows, y: i64, cols: i64) -> bool {
-    let (Some(a), Some(b)) = (rows(y), rows(y + 1)) else { return false };
+    let (Some(a), Some(b)) = (rows(y), rows(y + 1)) else {
+        return false;
+    };
     if b.wrapped || a.end < cols - WRAP_SLACK {
         return false;
     }

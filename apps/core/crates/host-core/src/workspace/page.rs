@@ -20,6 +20,9 @@ pub const MAIN_LABEL: &str = "main";
 pub trait PageKeep: Send + Sync + 'static {
     fn awake(&self) -> Box<dyn Any>;
     fn keep_running(&self);
+    fn alive(&self, _label: &str) -> bool {
+        true
+    }
 }
 
 pub struct NoKeep;
@@ -49,6 +52,10 @@ impl PageWorkspace {
 
     pub fn set_ready(&self, on: bool) {
         self.gate.set_ready(on);
+    }
+
+    pub fn page_alive(&self, label: &str) -> bool {
+        self.keep.alive(label)
     }
 
     pub fn page_started(&self) {

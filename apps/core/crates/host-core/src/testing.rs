@@ -5,6 +5,7 @@ use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard};
+use std::thread::ThreadId;
 use std::time::Duration;
 
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -17,6 +18,8 @@ pub struct FakeUi {
     pub visible: AtomicBool,
     pub focused: AtomicBool,
     pub ui_thread: AtomicBool,
+    pub ui_thread_id: Mutex<Option<ThreadId>>,
+    pub confirm_on_ui: AtomicUsize,
     pub shown: AtomicUsize,
     pub tray_refreshes: AtomicUsize,
     pub emits: Mutex<Vec<(Target, String, Value)>>,
@@ -56,6 +59,14 @@ impl FakeUi {
         self
     }
 
+    pub fn mark_ui_thread(&self) {
+        *lock(&self.ui_thread_id) = Some(std::thread::current().id());
+    }
+
+    pub fn confirms_on_ui_thread(&self) -> usize {
+        self.confirm_on_ui.load(Ordering::SeqCst)
+    }
+
     pub fn answer_confirm(&self, index: Option<usize>) {
         *lock(&self.confirm_answer) = index;
     }
@@ -74,7 +85,7 @@ impl HostUi for FakeUi {
         lock(&self.emits).push((target, event.to_owned(), payload));
     }
     fn is_ui_thread(&self) -> bool {
-        self.ui_thread.load(Ordering::SeqCst)
+        self.ui_thread.load(Ordering::SeqCst) || *lock(&self.ui_thread_id) == Some(std::thread::current().id())
     }
     fn has_main(&self) -> bool {
         self.has_main.load(Ordering::SeqCst)
@@ -89,6 +100,9 @@ impl HostUi for FakeUi {
         }
     }
     fn confirm(&self, req: &Confirm) -> Option<usize> {
+        if self.is_ui_thread() {
+            self.confirm_on_ui.fetch_add(1, Ordering::SeqCst);
+        }
         lock(&self.confirms).push(req.clone());
         *lock(&self.confirm_answer)
     }

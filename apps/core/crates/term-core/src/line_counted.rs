@@ -100,11 +100,7 @@ impl<L: EventListener> LineCounted<L> {
     }
 
     pub(crate) fn resync(&mut self) {
-        self.last_history = if self.term.mode().contains(TermMode::ALT_SCREEN) {
-            0
-        } else {
-            self.term.grid().history_size()
-        };
+        self.last_history = if self.term.mode().contains(TermMode::ALT_SCREEN) { 0 } else { self.term.grid().history_size() };
         self.trim();
     }
 

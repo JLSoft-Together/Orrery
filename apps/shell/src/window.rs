@@ -92,10 +92,10 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
                 match payload.event() {
                     PageLoadEvent::Started => {
                         webview.app_handle().state::<Shell>().page.page_started();
-                        crate::links::page_started(webview.app_handle());
+                        host_core::links::page_started(&webview.app_handle().state::<Shell>().core);
                     }
                     PageLoadEvent::Finished if app_page => {
-                        crate::links::page_ready(webview.app_handle());
+                        host_core::links::page_ready(&webview.app_handle().state::<Shell>().core);
                         crate::e2e_cdp::page_loaded(webview.app_handle());
                     }
                     PageLoadEvent::Finished => {}
@@ -285,8 +285,9 @@ pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
         return;
     }
     if matches!(event, WindowEvent::Focused(true)) {
-        crate::menu_toast::settle(window.app_handle());
-        crate::attention::settle(window.app_handle());
+        let core = window.app_handle().state::<Shell>().core.clone();
+        host_core::menu_toast::settle(&core);
+        host_core::attention::settle(&core);
     }
     if let WindowEvent::CloseRequested { api, .. } = event {
         save_bounds(window);

@@ -3,7 +3,7 @@ use std::sync::{Arc, OnceLock};
 
 use host_core::workspace::{PageKeep, PageWorkspace};
 use host_core::HostCore;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
 #[derive(Default)]
 pub struct ShellKeep {
@@ -25,6 +25,10 @@ impl PageKeep for ShellKeep {
         if let Some(app) = self.app.get() {
             crate::wake::keep_main_running(app);
         }
+    }
+
+    fn alive(&self, label: &str) -> bool {
+        self.app.get().is_none_or(|app| app.get_webview(label).is_some())
     }
 }
 

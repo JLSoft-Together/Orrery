@@ -9,10 +9,10 @@
 | Thêm kênh `ccm:*` từ trang | `apps/shell/src/ccm.rs::ccm` -> `apps/shell/src/desk.rs::call_inside` -> `core-desk/src/lib.rs::dispatch_with`; type `core/lib/desktop.ts`; shim `scripts/gen-desk-shim.mjs` |
 | Message WS client -> server / event server -> client | `packages/shared/src/types.ts::ClientMessage` / `::MonitorEvent`, `apps/core/crates/core-serve/src/dispatch.rs` |
 | Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), `apps/core/crates/host-core/src/mcp.rs::WorkspaceBridge` |
-| Deep link, cửa sổ chính, thu nhỏ | `apps/shell/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
+| Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
 | Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
 | Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/shell/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
-| Cập nhật app, đóng gói | `apps/shell/src/update_host.rs`, `scripts/dist-tauri.mjs`, `apps/shell/tauri.conf.json` |
+| Cập nhật app, đóng gói | `apps/core/crates/host-core/src/update.rs`, `scripts/dist-tauri.mjs`, `apps/shell/tauri.conf.json` |
 
 ## Terminal, quan sát, toast, tray
 
@@ -27,7 +27,7 @@
 | Lịch sử lệnh (Ctrl+R), mốc terminal | `apps/core/crates/core-desk/src/cmdhist.rs`, `features/workspace/lib/cmdHistory.ts`, `lib/termBookmarks.ts` |
 | Nhận diện session, transcript, usage | `apps/core/crates/core-monitor/src/monitor/reconcile.rs`, `core-transcript/src/tracker/mod.rs`, `core-monitor/src/usage.rs` |
 | Quy tắc toast (waiting, done, stuck) | `apps/core/crates/core-toast/src/toaster/observe.rs::observe` |
-| Tray: danh sách chờ bạn, icon theo trạng thái | `apps/shell/src/tray_waiting.rs`, `tray_state.rs`, `features/notify/trayWaiting.ts` |
+| Tray: danh sách chờ bạn, icon theo trạng thái | `apps/core/crates/host-core/src/tray_waiting.rs`, `tray_state.rs`, `features/notify/trayWaiting.ts` |
 | Thông báo theo mức project | `features/notify/projectLevel.ts`, `stores/projectNotify.ts` |
 | Mask secret, process table | `apps/core/crates/core-transcript/src/mask.rs`, `apps/core/crates/core-procs/src/lib.rs` |
 

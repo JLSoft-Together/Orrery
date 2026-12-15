@@ -117,7 +117,9 @@ impl ProblemScanner {
         if BAD_FILE.is_match(file) {
             return false;
         }
-        let Some(abs) = resolve_problem_path(file, self.cwd.as_deref()) else { return false };
+        let Some(abs) = resolve_problem_path(file, self.cwd.as_deref()) else {
+            return false;
+        };
         if line == 0 {
             return false;
         }

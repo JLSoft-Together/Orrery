@@ -161,7 +161,10 @@ impl HostUi for TauriUi {
     }
 
     fn pick(&self, req: &Pick) -> Option<Vec<PathBuf>> {
-        let d = self.file_dialog(req.title.as_ref(), req.start.as_ref(), &req.filters);
+        let mut d = self.file_dialog(req.title.as_ref(), req.start.as_ref(), &req.filters);
+        if req.create_dirs {
+            d = d.set_can_create_directories(true);
+        }
         let picked = match (req.folder, req.multiple) {
             (true, true) => d.blocking_pick_folders()?,
             (true, false) => vec![d.blocking_pick_folder()?],
@@ -180,10 +183,22 @@ impl HostUi for TauriUi {
     }
 
     fn notify(&self, notice: &Notice) {
+        if notice.tag.is_some() {
+            #[cfg(windows)]
+            crate::toast::show(&self.app, notice);
+            #[cfg(not(windows))]
+            crate::mac_note::show(&self.app, notice);
+            return;
+        }
         let _ = self.app.notification().builder().title(&notice.title).body(&notice.body).show();
     }
 
-    fn withdraw(&self, _tag: &str) {}
+    fn withdraw(&self, tag: &str) {
+        #[cfg(windows)]
+        crate::toast::hide(&self.app, tag);
+        #[cfg(not(windows))]
+        crate::mac_note::hide(&self.app, tag);
+    }
 
     fn badge(&self, count: u32, attention: bool) {
         crate::badge::apply(&self.app, count, attention);
@@ -273,11 +288,7 @@ impl HostUi for TauriUi {
     }
 
     fn read_page_storage(&self, deadline: Duration) -> Option<Map<String, Value>> {
-        let page = self.app.get_webview(MAIN)?;
-        match crate::hosts::eval_value(&page, crate::hosts::LOCAL_SNAPSHOT_JS, deadline)? {
-            Value::Object(map) => Some(map),
-            _ => None,
-        }
+        crate::hosts::read_local(&self.app, deadline)
     }
 
     fn quit(&self, restart: bool) {
@@ -292,7 +303,7 @@ impl HostUi for TauriUi {
     }
 
     fn window_focused(&self) -> bool {
-        self.app.get_webview_window(MAIN).is_some_and(|w| w.is_focused().unwrap_or(false))
+        self.app.get_webview_window(MAIN).is_some_and(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false) && w.is_focused().unwrap_or(false))
     }
 }
 

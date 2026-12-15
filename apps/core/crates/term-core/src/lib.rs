@@ -17,3 +17,9 @@ pub use line_counted::{LineCounted, SLACK_LINES};
 pub use listener::{ModelEvent, Platform};
 pub use model::{MarkAt, ModelConfig, TermModel, DEFAULT_SCROLLBACK};
 pub use ui_base::term_palette as palette;
+pub mod client;
+pub mod flow;
+pub mod reattach;
+pub mod record;
+
+pub use client::{AttachMode, ClientEvent, Endpoint, Launch, PtyClient, SpawnSpec, NATIVE_ORIGIN};

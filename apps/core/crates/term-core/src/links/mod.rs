@@ -7,8 +7,8 @@ mod wrap;
 
 use alacritty_terminal::index::Column;
 
-pub(crate) use grid::{cell_char, is_spacer};
 pub use grid::GridView;
+pub(crate) use grid::{cell_char, is_spacer};
 pub use logical::{logical_line, LogicalLine};
 pub use osc::{OscLog, OSC_LINKS_MAX};
 pub use target::{file_url_to_path, is_loopback_url, join_path, osc_link_uri, resolve_target, LinkTarget};
@@ -49,14 +49,26 @@ pub fn find_links_chars(c: &[char]) -> Vec<FoundLink> {
                 let n = trim_url_end(slice);
                 let raw: String = slice[..n].iter().collect();
                 if let Some(path) = file_url_to_path(&raw) {
-                    out.push(FoundLink { start: m.start, end: m.start + n, text: raw, target: LinkTarget::File { path, line: None, col: None } });
+                    out.push(FoundLink {
+                        start: m.start,
+                        end: m.start + n,
+                        text: raw,
+                        target: LinkTarget::File { path, line: None, col: None },
+                    });
                 }
             }
             RawKind::Path { path_end, line, col } => {
-                let Some(t) = file_target(&c[m.start..path_end], line, col) else { continue };
+                let Some(t) = file_target(&c[m.start..path_end], line, col) else {
+                    continue;
+                };
                 let len = if t.line.is_some() { m.end - m.start } else { t.path.chars().count() };
                 let text: String = c[m.start..m.start + len].iter().collect();
-                out.push(FoundLink { start: m.start, end: m.start + len, text, target: LinkTarget::File { path: t.path, line: t.line, col: t.col } });
+                out.push(FoundLink {
+                    start: m.start,
+                    end: m.start + len,
+                    text,
+                    target: LinkTarget::File { path: t.path, line: t.line, col: t.col },
+                });
             }
         }
     }
@@ -83,7 +95,9 @@ fn is_web(uri: &str) -> bool {
 }
 
 fn osc_spans(model: &TermModel, abs: i64) -> Vec<Link> {
-    let Some(line) = model.counted().line_of(abs) else { return Vec::new() };
+    let Some(line) = model.counted().line_of(abs) else {
+        return Vec::new();
+    };
     let grid = model.counted().term().grid();
     let cols = alacritty_terminal::grid::Dimensions::columns(grid);
     let row = &grid[line];
@@ -121,7 +135,9 @@ pub fn links_on_row(model: &TermModel, abs: i64) -> Vec<Link> {
     let ll = logical_line(&view, abs);
     let mut out = osc;
     for f in find_links_chars(&ll.text) {
-        let (Some(&a), Some(&b)) = (ll.cells.get(f.start), ll.cells.get(f.end - 1)) else { continue };
+        let (Some(&a), Some(&b)) = (ll.cells.get(f.start), ll.cells.get(f.end - 1)) else {
+            continue;
+        };
         if a.0 > abs || b.0 < abs {
             continue;
         }

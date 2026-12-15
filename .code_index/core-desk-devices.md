@@ -19,7 +19,7 @@
 | `apps/core/crates/core-desk/src/capture/mod.rs` | thư mục lưu ảnh / video, `capture.json` |
 | `apps/core/crates/core-desk/src/phone/send.rs` | gửi push tới điện thoại (episode) |
 
-Phía vỏ: `apps/shell/src/host_devices.rs` (`devices.confirm`, `devices.owner`, `device_used`, `devfs.progress`, `capture.*`), `capture.rs`, `shot.rs`, `native.rs` (chụp WebView).
+Host: `apps/core/crates/host-core/src/hosts/devices.rs` (`devices.confirm`, `devices.owner`, `device_used`, `devfs.progress`, `capture.*`), `capture.rs`, `shot.rs`, `native.rs` (chụp WebView).
 
 ## Bất biến
 

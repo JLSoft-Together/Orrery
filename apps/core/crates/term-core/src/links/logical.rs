@@ -16,7 +16,9 @@ pub fn logical_line(view: &GridView, abs: i64) -> LogicalLine {
     let mut text = Vec::new();
     let mut cells = Vec::new();
     for y in first..=last {
-        let Some(line) = counted.line_of(y) else { break };
+        let Some(line) = counted.line_of(y) else {
+            break;
+        };
         let row = &grid[line];
         let cols = grid.columns();
         let hard_above = y > first && !view.wrapped(y);

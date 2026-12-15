@@ -46,9 +46,7 @@ fn collect(meta: &Value, bytes: &[u8]) -> Out {
 }
 
 fn anchors_json(marks: &[MarkAt]) -> Value {
-    Value::Array(
-        marks.iter().map(|a| serde_json::json!({ "mark": format!("{:?}", a.mark), "line": a.line, "col": a.col })).collect(),
-    )
+    Value::Array(marks.iter().map(|a| serde_json::json!({ "mark": format!("{:?}", a.mark), "line": a.line, "col": a.col })).collect())
 }
 
 fn check(path: &Path, actual: &str, update: bool) {
@@ -68,7 +66,8 @@ fn every_fixture_matches_expected_output() {
     let mut count = 0;
     for case in support::all() {
         let bytes = fs::read(root.join("bytes").join(format!("{}.bin", case.name))).unwrap();
-        let meta: Value = serde_json::from_str(&fs::read_to_string(root.join("bytes").join(format!("{}.json", case.name))).unwrap()).unwrap();
+        let meta: Value =
+            serde_json::from_str(&fs::read_to_string(root.join("bytes").join(format!("{}.json", case.name))).unwrap()).unwrap();
         assert_eq!(bytes, case.bytes(), "bin lệch generator: {}", case.name);
         let out = collect(&meta, &bytes);
         let dir = root.join("expect").join(case.name);

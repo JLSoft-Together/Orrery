@@ -33,8 +33,12 @@ fn workload() -> Vec<u8> {
     let mut i = 0usize;
     while data.len() < 16 * 1024 * 1024 {
         match i % 4 {
-            0 => data.extend_from_slice(format!("\x1b[32m{i:07}\x1b[0m plain log line with some words and a path ./src/main.rs:{}:3\r\n", i % 500).as_bytes()),
-            1 => data.extend_from_slice(format!("\x1b[1;34mdir{i}\x1b[0m  \x1b[38;5;{}mfile_{i}.ts\x1b[0m  caf\u{e9} \u{4f60}\u{597d}\r\n", i % 256).as_bytes()),
+            0 => data.extend_from_slice(
+                format!("\x1b[32m{i:07}\x1b[0m plain log line with some words and a path ./src/main.rs:{}:3\r\n", i % 500).as_bytes(),
+            ),
+            1 => data.extend_from_slice(
+                format!("\x1b[1;34mdir{i}\x1b[0m  \x1b[38;5;{}mfile_{i}.ts\x1b[0m  caf\u{e9} \u{4f60}\u{597d}\r\n", i % 256).as_bytes(),
+            ),
             2 => data.extend_from_slice("x".repeat(60 + i % 120).as_bytes()),
             _ => data.extend_from_slice(b"\r\n\x1b[2K\x1b[1m>\x1b[0m done\r\n"),
         }

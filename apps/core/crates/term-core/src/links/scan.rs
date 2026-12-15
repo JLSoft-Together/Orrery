@@ -55,7 +55,9 @@ fn digits(c: &[char], at: usize) -> Option<(u64, usize)> {
 fn suffix(c: &[char], at: usize) -> (Option<u64>, Option<u64>, usize) {
     match c.get(at) {
         Some(':') => {
-            let Some((line, p)) = digits(c, at + 1) else { return (None, None, at) };
+            let Some((line, p)) = digits(c, at + 1) else {
+                return (None, None, at);
+            };
             if c.get(p) == Some(&':') {
                 if let Some((col, q)) = digits(c, p + 1) {
                     return (Some(line), Some(col), q);
@@ -64,7 +66,9 @@ fn suffix(c: &[char], at: usize) -> (Option<u64>, Option<u64>, usize) {
             (Some(line), None, p)
         }
         Some('(') => {
-            let Some((line, p)) = digits(c, at + 1) else { return (None, None, at) };
+            let Some((line, p)) = digits(c, at + 1) else {
+                return (None, None, at);
+            };
             if c.get(p) == Some(&',') {
                 let mut q = p + 1;
                 if c.get(q).is_some_and(|&x| is_space(x)) {

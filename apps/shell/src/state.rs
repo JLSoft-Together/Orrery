@@ -4,7 +4,6 @@ use std::sync::{Arc, OnceLock};
 
 pub use host_core::sync::lock;
 pub use host_core::take_slot;
-pub use host_core::workspace::Answer;
 
 use host_core::workspace::PageWorkspace;
 use host_core::HostCore;

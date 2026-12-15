@@ -14,7 +14,7 @@ Một tab "Bảng" đầu tiên trong dialog Release: version + commit từ tag 
 | `apps/core/crates/core-desk/src/release_board/commits.rs` | `read(dir)`: `git describe --tags --abbrev=0`, `log --no-merges` max 200, `rev-list --count`; `group`, `kind_of` (conventional commit) |
 | `apps/core/crates/ui-api/src/release_board/{mod,types}.rs` | typed: `ReleaseBoardReq`, `ReleaseBumpReq`, `ReleaseBumpApplyReq`; Resp `ReleaseOutcome<ReleaseBoard>` / `ReleaseOutcome<ReleaseBump>` (`Board*`, `BumpLine`); TS ở `packages/shared/src/gen/` |
 | `apps/core/crates/ui-api/tests/contract_release_board.rs` | so cũ / typed, fixture `tests/contract/ccm_release-b*.json`, `inline()` bảng đủ dữ liệu + apply thành công |
-| `apps/core/crates/host-core/src/text/host_extra.rs::release_bump`, `apps/shell/src/host_extra.rs` | hộp xác nhận native `release.confirmBump` (diff + "không tạo commit") |
+| `apps/core/crates/host-core/src/text/host_extra.rs::release_bump`, `apps/core/crates/host-core/src/hosts/extra.rs` | hộp xác nhận native `release.confirmBump` (diff + "không tạo commit") |
 | `apps/web/src/features/run/lib/releaseBoard.ts` | bridge + tone thuần (`stepState`, `buildTone`, `qaTone`, `scnTone`, `caseTone`, `crashTone`, `versionText`, `commitGroups`), test `releaseBoard.test.ts` |
 | `apps/web/src/features/run/components/ReleaseToolsDialog.vue` | tab `board` mặc định khi có `releaseBoard`; Check đóng dialog rồi mở `ReleaseCheckDialog` (`ui.releaseCheck`), Build / Gửi chuyển tab |
 

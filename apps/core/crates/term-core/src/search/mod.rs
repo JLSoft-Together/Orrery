@@ -110,7 +110,9 @@ pub(crate) fn prepare(dump: TermDump) -> Option<TermDump> {
 }
 
 pub fn search_dump(key: &str, dump: Option<TermDump>, re: &regex::Regex, limit: usize) -> PaneResult {
-    let Some(dump) = dump.and_then(prepare) else { return unloaded(key) };
+    let Some(dump) = dump.and_then(prepare) else {
+        return unloaded(key);
+    };
     let o = search_lines(&join_rows(&dump), re, dump.cols, limit, CONTEXT_LINES);
     PaneResult { key: key.to_string(), status: PaneStatus::Ok, hits: o.hits, count: o.count, more: o.more }
 }
@@ -118,5 +120,9 @@ pub fn search_dump(key: &str, dump: Option<TermDump>, re: &regex::Regex, limit: 
 pub fn dump_model(model: &TermModel, max_rows: usize) -> TermDump {
     let rows: Vec<RawRow> = tail_rows(model, max_rows);
     let first_row = rows.first().map_or(0, |r| r.abs);
-    TermDump { rows: rows.into_iter().map(|r| TermRow { text: r.text, wrapped: r.wrapped }).collect(), first_row, cols: usize::from(model.cols()) }
+    TermDump {
+        rows: rows.into_iter().map(|r| TermRow { text: r.text, wrapped: r.wrapped }).collect(),
+        first_row,
+        cols: usize::from(model.cols()),
+    }
 }

@@ -1,18 +1,21 @@
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager};
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
 
 use core_desk::bridge::install::BRIDGE_EXE;
-pub use host_core::workspace::page::save_reply_key;
 
-use crate::state::{lock, Shell, MAIN};
+use crate::core::HostCore;
+use crate::hosts::confirm::E2E_CONFIRM;
+use crate::sync::lock;
+use crate::ui::{Confirm, DialogKind};
+
+pub use crate::workspace::page::save_reply_key;
 
 const CENSUS_WAIT: Duration = Duration::from_secs(3);
-const SAVE_WAIT: Duration = Duration::from_secs(15);
+pub const SAVE_WAIT: Duration = Duration::from_secs(15);
 
 pub struct QuitText {
     en: bool,
@@ -90,6 +93,13 @@ impl QuitText {
     }
 }
 
+#[derive(Default)]
+pub struct LifeState {
+    previous: OnceLock<bool>,
+    pages: Mutex<Vec<String>>,
+    confirming: AtomicBool,
+}
+
 fn home() -> PathBuf {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).unwrap_or_default()
 }
@@ -152,19 +162,17 @@ pub enum Unsaved {
     Cancel,
 }
 
-pub fn unsaved_choice(result: &MessageDialogResult, t: &QuitText) -> Unsaved {
-    match result {
-        MessageDialogResult::Yes => Unsaved::Save,
-        MessageDialogResult::No => Unsaved::Discard,
-        MessageDialogResult::Custom(s) if s == t.save() => Unsaved::Save,
-        MessageDialogResult::Custom(s) if s == t.discard() => Unsaved::Discard,
-        _ => Unsaved::Cancel,
-    }
+pub fn unsaved_request(t: &QuitText, files: &[Value]) -> Confirm {
+    let (title, detail) = unsaved_prompt(t, files);
+    Confirm { title, detail, buttons: vec![t.save().into(), t.discard().into(), t.cancel().into()], cancel: 2, kind: DialogKind::Warning }
 }
 
-fn page_labels() -> &'static Mutex<Vec<String>> {
-    static LABELS: OnceLock<Mutex<Vec<String>>> = OnceLock::new();
-    LABELS.get_or_init(|| Mutex::new(Vec::new()))
+pub fn unsaved_choice(index: usize) -> Unsaved {
+    match index {
+        0 => Unsaved::Save,
+        1 => Unsaved::Discard,
+        _ => Unsaved::Cancel,
+    }
 }
 
 pub fn page_of(labels: &mut Vec<String>, label: &str) -> u64 {
@@ -181,143 +189,12 @@ pub fn label_of(labels: &[String], page: u64) -> Option<String> {
     labels.get(usize::try_from(page).ok()?.checked_sub(1)?).cloned()
 }
 
-pub fn editor_dirty(app: &AppHandle, label: &str, files: &Value, auto_save: &Value) {
-    let page = page_of(&mut lock(page_labels()), label);
-    if let Err(e) = crate::desk::call_inside(app, "desk:editor-dirty", json!([page, files, auto_save])) {
-        eprintln!("[shell] editor dirty: {e}");
-    }
-}
-
-fn page_ids(state: &Value) -> Vec<u64> {
+pub fn page_ids(state: &Value) -> Vec<u64> {
     state["pages"].as_array().map(|a| a.iter().filter_map(Value::as_u64).collect()).unwrap_or_default()
-}
-
-fn editor_state(app: &AppHandle) -> (Vec<Value>, bool, Vec<String>) {
-    let read = || crate::desk::call_inside(app, "desk:editor-state", json!([])).unwrap_or(Value::Null);
-    let mut state = read();
-    let labels = lock(page_labels()).clone();
-    let gone: Vec<u64> = page_ids(&state).into_iter().filter(|p| label_of(&labels, *p).is_none_or(|l| app.get_webview(&l).is_none())).collect();
-    if !gone.is_empty() {
-        for p in gone {
-            let _ = crate::desk::call_inside(app, "desk:editor-forget", json!([p]));
-        }
-        state = read();
-    }
-    let files = state["files"].as_array().cloned().unwrap_or_default();
-    let pages = page_ids(&state).into_iter().filter_map(|p| label_of(&labels, p)).collect();
-    (files, state["autoSave"] == Value::Bool(true), pages)
-}
-
-fn save_all(app: &AppHandle, labels: &[String]) -> bool {
-    app.state::<Shell>().page.save_editors(labels, SAVE_WAIT)
-}
-
-fn e2e_unsaved() -> Option<Unsaved> {
-    let answer = std::env::var("CCM_E2E_CONFIRM").ok()?;
-    Some(if answer == "ok" { Unsaved::Save } else { Unsaved::Cancel })
-}
-
-fn ask_unsaved(app: &AppHandle, t: &QuitText, files: &[Value]) -> Unsaved {
-    if let Some(answer) = e2e_unsaved() {
-        return answer;
-    }
-    if app.get_webview_window(MAIN).is_some_and(|w| !w.is_visible().unwrap_or(true)) {
-        crate::window::show_main(app);
-    }
-    let (message, detail) = unsaved_prompt(t, files);
-    let mut d = app
-        .dialog()
-        .message(format!("{message}\n\n{detail}"))
-        .title("Orrery")
-        .kind(MessageDialogKind::Warning)
-        .buttons(MessageDialogButtons::YesNoCancelCustom(t.save().into(), t.discard().into(), t.cancel().into()));
-    if let Some(w) = app.get_webview_window(MAIN) {
-        d = d.parent(&w);
-    }
-    unsaved_choice(&d.blocking_show_with_result(), t)
-}
-
-fn save_failed(app: &AppHandle, t: &QuitText) {
-    if std::env::var("CCM_E2E_CONFIRM").is_ok() {
-        return;
-    }
-    let mut d = app.dialog().message(t.save_failed()).title("Orrery").kind(MessageDialogKind::Error).buttons(MessageDialogButtons::OkCustom(t.cancel().into()));
-    if let Some(w) = app.get_webview_window(MAIN) {
-        d = d.parent(&w);
-    }
-    d.blocking_show();
-}
-
-fn confirm_unsaved(app: &AppHandle, t: &QuitText) -> bool {
-    let (files, auto, pages) = editor_state(app);
-    if files.is_empty() {
-        return true;
-    }
-    if auto && save_all(app, &pages) {
-        return true;
-    }
-    match ask_unsaved(app, t, &files) {
-        Unsaved::Discard => true,
-        Unsaved::Cancel => false,
-        Unsaved::Save => {
-            if save_all(app, &pages) {
-                return true;
-            }
-            save_failed(app, t);
-            false
-        }
-    }
-}
-
-fn live_runs(app: &AppHandle) -> Vec<Value> {
-    let all = crate::desk::call_inside(app, "desk:run-sessions", Value::Null).unwrap_or(Value::Null);
-    all.as_array().map(|a| a.iter().filter(|s| core_desk::run::sessions::is_live(text(s, "state"))).cloned().collect()).unwrap_or_default()
-}
-
-pub fn confirm_quit(app: &AppHandle) -> bool {
-    let t = QuitText::of(&crate::hosts::locale(app));
-    if !confirm_unsaved(app, &t) {
-        return false;
-    }
-    let census = app.state::<Shell>().pty.census(CENSUS_WAIT);
-    let runs = live_runs(app);
-    let Some((message, detail)) = quit_prompt(&t, census.as_deref(), &runs, &home()) else { return true };
-    crate::hosts::confirm(app, &message, &detail, t.confirm(), t.cancel())
-}
-
-fn previous_cell() -> &'static OnceLock<bool> {
-    static PREVIOUS: OnceLock<bool> = OnceLock::new();
-    &PREVIOUS
-}
-
-pub fn previous_unclean() -> Option<bool> {
-    previous_cell().get().copied()
 }
 
 pub fn unclean_of(reply: &Value) -> Option<bool> {
     reply.get("unclean").and_then(Value::as_bool)
-}
-
-pub fn boot(app: &AppHandle) {
-    match crate::desk::call_inside(app, "desk:run-boot", json!([])) {
-        Ok(v) => {
-            if let Some(u) = unclean_of(&v) {
-                let _ = previous_cell().set(u);
-            }
-        }
-        Err(e) => eprintln!("[shell] run boot: {e}"),
-    }
-}
-
-pub fn clean(app: &AppHandle) {
-    crate::disk_map::stop(app);
-    crate::disk_organize::stop(app);
-    crate::disk_clean::stop(app);
-    for channel in ["desk:run-clean", "desk:tg-stop"] {
-        if let Err(e) = crate::desk::call_inside(app, channel, json!([])) {
-            eprintln!("[shell] {channel}: {e}");
-        }
-    }
 }
 
 pub fn migrate_args(next: &Value) -> Option<Value> {
@@ -329,162 +206,149 @@ pub fn moved(reply: &Value) -> bool {
     reply.get("result").and_then(Value::as_str).is_some_and(|r| r != "none")
 }
 
-pub fn migrate_bridges(app: &AppHandle) {
-    let app = app.clone();
-    let spawned = std::thread::Builder::new().name("bridge-migrate".into()).spawn(move || {
-        let Some(args) = migrate_args(&crate::host_extra::bridge_commands(&app)) else { return };
-        match crate::desk::call_inside(&app, "desk:bridge-migrate", args) {
-            Ok(v) if moved(&v) => eprintln!("[shell] bridge entries in settings.json moved to orrery-bridge: {v}"),
-            Ok(_) => {}
-            Err(e) => eprintln!("[shell] bridge migrate failed: {e}"),
+fn e2e_unsaved() -> Option<Unsaved> {
+    let answer = std::env::var(E2E_CONFIRM).ok()?;
+    Some(if answer == "ok" { Unsaved::Save } else { Unsaved::Cancel })
+}
+
+impl HostCore {
+    pub fn editor_dirty(&self, label: &str, files: &Value, auto_save: &Value) {
+        let page = page_of(&mut lock(&self.life.pages), label);
+        if let Err(e) = self.call_inside("desk:editor-dirty", json!([page, files, auto_save])) {
+            eprintln!("[host] editor dirty: {e}");
         }
-    });
-    if let Err(e) = spawned {
-        eprintln!("[shell] bridge migrate: {e}");
+    }
+
+    fn page_alive(&self, label: &str) -> bool {
+        self.page().is_none_or(|p| p.page_alive(label))
+    }
+
+    fn editor_state(&self) -> (Vec<Value>, bool, Vec<String>) {
+        let read = || self.call_inside("desk:editor-state", json!([])).unwrap_or(Value::Null);
+        let mut state = read();
+        let labels = lock(&self.life.pages).clone();
+        let gone: Vec<u64> = page_ids(&state).into_iter().filter(|p| label_of(&labels, *p).is_none_or(|l| !self.page_alive(&l))).collect();
+        if !gone.is_empty() {
+            for p in gone {
+                let _ = self.call_inside("desk:editor-forget", json!([p]));
+            }
+            state = read();
+        }
+        let files = state["files"].as_array().cloned().unwrap_or_default();
+        let pages = page_ids(&state).into_iter().filter_map(|p| label_of(&labels, p)).collect();
+        (files, state["autoSave"] == Value::Bool(true), pages)
+    }
+
+    fn save_all(&self, labels: &[String]) -> bool {
+        match self.page() {
+            Some(page) => page.save_editors(labels, SAVE_WAIT),
+            None => self.workspace().save_all_editors(SAVE_WAIT),
+        }
+    }
+
+    fn save_failed(&self, t: &QuitText) {
+        if std::env::var(E2E_CONFIRM).is_ok() {
+            return;
+        }
+        let req = Confirm { title: t.save_failed().into(), detail: String::new(), buttons: vec![t.cancel().into()], cancel: 0, kind: DialogKind::Error };
+        let _ = self.ui().confirm(&req);
+    }
+
+    fn confirm_unsaved(&self, t: &QuitText) -> bool {
+        let (files, auto, pages) = self.editor_state();
+        if files.is_empty() {
+            return true;
+        }
+        if auto && self.save_all(&pages) {
+            return true;
+        }
+        let answer = e2e_unsaved().unwrap_or_else(|| unsaved_choice(self.confirm(&unsaved_request(t, &files))));
+        match answer {
+            Unsaved::Discard => true,
+            Unsaved::Cancel => false,
+            Unsaved::Save => {
+                if self.save_all(&pages) {
+                    return true;
+                }
+                self.save_failed(t);
+                false
+            }
+        }
+    }
+
+    fn live_runs(&self) -> Vec<Value> {
+        let all = self.call_inside("desk:run-sessions", Value::Null).unwrap_or(Value::Null);
+        all.as_array().map(|a| a.iter().filter(|s| core_desk::run::sessions::is_live(text(s, "state"))).cloned().collect()).unwrap_or_default()
+    }
+
+    fn ask_quit(&self) -> bool {
+        let t = QuitText::of(&self.locale());
+        if !self.confirm_unsaved(&t) {
+            return false;
+        }
+        let census = self.pty.census(CENSUS_WAIT);
+        let runs = self.live_runs();
+        let Some((message, detail)) = quit_prompt(&t, census.as_deref(), &runs, &home()) else { return true };
+        self.ask_ok(&message, detail.as_str(), t.confirm(), t.cancel())
+    }
+
+    pub fn confirm_quit(self: &Arc<Self>, done: impl FnOnce(bool) + Send + 'static) -> bool {
+        if self.quitting.load(Ordering::SeqCst) || self.life.confirming.swap(true, Ordering::SeqCst) {
+            return false;
+        }
+        let core = self.clone();
+        let spawned = std::thread::Builder::new().name("quit-confirm".into()).spawn(move || {
+            let ok = core.ask_quit();
+            core.life.confirming.store(false, Ordering::SeqCst);
+            done(ok);
+        });
+        if let Err(e) = spawned {
+            self.life.confirming.store(false, Ordering::SeqCst);
+            eprintln!("[host] quit confirm: {e}");
+            return false;
+        }
+        true
+    }
+
+    pub fn previous_unclean(&self) -> Option<bool> {
+        self.life.previous.get().copied()
+    }
+
+    pub fn boot_run(&self) {
+        match self.call_inside("desk:run-boot", json!([])) {
+            Ok(v) => {
+                if let Some(u) = unclean_of(&v) {
+                    let _ = self.life.previous.set(u);
+                }
+            }
+            Err(e) => eprintln!("[host] run boot: {e}"),
+        }
+    }
+
+    pub fn clean_desk(&self) {
+        for channel in ["desk:run-clean", "desk:tg-stop"] {
+            if let Err(e) = self.call_inside(channel, json!([])) {
+                eprintln!("[host] {channel}: {e}");
+            }
+        }
+    }
+
+    pub fn migrate_bridges(self: &Arc<Self>) {
+        let core = Arc::downgrade(self);
+        let spawned = std::thread::Builder::new().name("bridge-migrate".into()).spawn(move || {
+            let Some(core) = core.upgrade() else { return };
+            let Some(args) = migrate_args(&crate::hosts::extra::bridge_commands(&core)) else { return };
+            match core.call_inside("desk:bridge-migrate", args) {
+                Ok(v) if moved(&v) => eprintln!("[host] bridge entries in settings.json moved to orrery-bridge: {v}"),
+                Ok(_) => {}
+                Err(e) => eprintln!("[host] bridge migrate failed: {e}"),
+            }
+        });
+        if let Err(e) = spawned {
+            eprintln!("[host] bridge migrate: {e}");
+        }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn migrate_runs_only_when_the_statusline_is_the_rust_bridge() {
-        let rust = format!("\"/data/bin/{BRIDGE_EXE}\" statusline-bridge");
-        let hook = format!("\"/data/bin/{BRIDGE_EXE}\" hook-bridge");
-        assert_eq!(migrate_args(&json!({"statusline": rust, "hook": hook})), Some(json!([{"statusline": rust, "hook": hook}])));
-        assert_eq!(migrate_args(&json!({"statusline": rust, "hook": null})), Some(json!([{"statusline": rust, "hook": null}])));
-        assert_eq!(migrate_args(&json!({"statusline": "node \"/x/statusline-bridge.mjs\"", "hook": hook})), None);
-        assert_eq!(migrate_args(&json!({"statusline": null, "hook": hook})), None);
-    }
-
-    #[test]
-    fn only_a_real_move_is_logged() {
-        assert!(moved(&json!({"result": "moved"})));
-        assert!(!moved(&json!({"result": "none"})));
-        assert!(!moved(&json!(null)));
-    }
-
-    #[test]
-    fn run_boot_reply_gives_the_previous_run() {
-        assert_eq!(unclean_of(&json!({"unclean": true})), Some(true));
-        assert_eq!(unclean_of(&json!({"unclean": false})), Some(false));
-        assert_eq!(unclean_of(&json!(null)), None);
-    }
-
-    #[test]
-    fn nothing_live_means_no_quit_prompt() {
-        let t = QuitText::of("en");
-        let home = Path::new("/h");
-        assert_eq!(quit_prompt(&t, Some(&[]), &[], home), None);
-        assert_eq!(quit_prompt(&t, Some(&[json!({"preset": "shell", "cwd": "/x", "alive": false})]), &[], home), None);
-    }
-
-    #[test]
-    fn the_quit_prompt_lists_terminals_and_runs() {
-        let t = QuitText::of("en");
-        let home = PathBuf::from("/h");
-        let census = vec![json!({"preset": "claude", "cwd": "/h/app", "alive": true}), json!({"preset": "shell", "cwd": "/opt", "alive": true})];
-        let runs = vec![json!({"configName": "app", "deviceName": "Pixel", "cwd": "/h/app"})];
-        let (message, detail) = quit_prompt(&t, Some(&census), &runs, &home).unwrap();
-        assert_eq!(message, "Quit and close 2 terminals?");
-        let app = Path::new("~").join("app").to_string_lossy().into_owned();
-        assert_eq!(detail, format!("{}\n• claude - {app}\n• shell - /opt\n\n{}\n• app → Pixel - {app}", t.detail(), t.runs()));
-    }
-
-    #[test]
-    fn only_runs_use_the_runs_title_and_no_census_still_names_terminals() {
-        let t = QuitText::of("vi");
-        let home = Path::new("/h");
-        let runs = vec![json!({"configName": "web", "cwd": "/w"})];
-        let (message, detail) = quit_prompt(&t, Some(&[]), &runs, home).unwrap();
-        assert_eq!(message, "Thoát và dừng 1 app đang chạy?");
-        assert_eq!(detail, format!("{}\n• web - /w", t.runs()));
-        let (message, detail) = quit_prompt(&t, None, &[], home).unwrap();
-        assert_eq!(message, "Thoát và đóng các terminal đang mở?");
-        assert_eq!(detail, t.detail());
-    }
-
-    #[test]
-    fn paths_under_home_are_shortened() {
-        let home = Path::new("/h");
-        assert_eq!(short("/h", home), "~");
-        assert_eq!(short("/hx/a", home), "/hx/a");
-        assert_eq!(short("/other", Path::new("")), "/other");
-    }
-
-    #[test]
-    fn titles_follow_counts_in_both_locales() {
-        let en = QuitText::of("en");
-        assert_eq!(en.title(1), "Quit and close 1 terminal?");
-        assert_eq!(en.runs_title(3), "Quit and stop 3 running apps?");
-        assert_eq!(en.unsaved_title(1), "Save changes to 1 file before quitting?");
-        assert_eq!(en.unsaved_title(2), "Save changes to 2 files before quitting?");
-        assert_eq!(QuitText::of("vi").unsaved_title(1), "Lưu thay đổi của 1 file trước khi thoát?");
-        assert_eq!(QuitText::of("xx").confirm(), "Thoát");
-    }
-
-    #[test]
-    fn the_unsaved_prompt_names_each_file() {
-        let t = QuitText::of("en");
-        let (message, detail) = unsaved_prompt(&t, &[json!({"name": "a.ts", "path": "/w/a.ts"})]);
-        assert_eq!(message, "Save changes to 1 file before quitting?");
-        assert_eq!(detail, "Edited in Orrery and not saved yet:\n• a.ts - /w/a.ts");
-    }
-
-    #[test]
-    fn unsaved_buttons_map_to_save_discard_cancel() {
-        let t = QuitText::of("en");
-        assert_eq!(unsaved_choice(&MessageDialogResult::Yes, &t), Unsaved::Save);
-        assert_eq!(unsaved_choice(&MessageDialogResult::No, &t), Unsaved::Discard);
-        assert_eq!(unsaved_choice(&MessageDialogResult::Custom("Save".into()), &t), Unsaved::Save);
-        assert_eq!(unsaved_choice(&MessageDialogResult::Custom("Don't save".into()), &t), Unsaved::Discard);
-        assert_eq!(unsaved_choice(&MessageDialogResult::Custom("Cancel".into()), &t), Unsaved::Cancel);
-        assert_eq!(unsaved_choice(&MessageDialogResult::Cancel, &t), Unsaved::Cancel);
-    }
-
-    #[test]
-    fn pages_get_stable_ids_per_label() {
-        let mut labels = Vec::new();
-        assert_eq!(page_of(&mut labels, MAIN), 1);
-        assert_eq!(page_of(&mut labels, "compact"), 2);
-        assert_eq!(page_of(&mut labels, MAIN), 1);
-        assert_eq!(label_of(&labels, 2).as_deref(), Some("compact"));
-        assert_eq!(label_of(&labels, 0), None);
-        assert_eq!(label_of(&labels, 3), None);
-        assert_ne!(save_reply_key(MAIN, 1), save_reply_key("compact", 1));
-    }
-
-    #[test]
-    fn editor_dirty_pages_reach_the_desk_tracker() {
-        let dir = std::env::temp_dir().join(format!("orrery-shell-editors-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        let files = json!([{"name": "a.ts", "path": "/w/a.ts"}]);
-        desk.dispatch("desk:editor-dirty", json!([1, files, true])).unwrap();
-        let got = desk.dispatch("desk:editor-state", json!([])).unwrap();
-        assert_eq!(got["files"], files);
-        assert_eq!(got["autoSave"], true);
-        assert_eq!(page_ids(&got), vec![1]);
-        desk.dispatch("desk:editor-dirty", json!([1, [], false])).unwrap();
-        assert!(page_ids(&desk.dispatch("desk:editor-state", json!([])).unwrap()).is_empty());
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    #[test]
-    fn boot_then_clean_round_trips_through_the_desk() {
-        let dir = std::env::temp_dir().join(format!("orrery-shell-lifecycle-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        let first = desk.dispatch("desk:run-boot", json!([])).unwrap();
-        assert_eq!(unclean_of(&first), Some(false));
-        let crashed = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        assert_eq!(unclean_of(&crashed.dispatch("desk:run-boot", json!([])).unwrap()), Some(true));
-        crashed.dispatch("desk:run-clean", json!([])).unwrap();
-        let next = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        assert_eq!(unclean_of(&next.dispatch("desk:run-boot", json!([])).unwrap()), Some(false));
-        let _ = std::fs::remove_dir_all(dir);
-    }
-}
+mod tests;

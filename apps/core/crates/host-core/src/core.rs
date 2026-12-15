@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 use core_desk::Desk;
@@ -9,16 +9,17 @@ use serde_json::Value;
 
 use crate::appearance;
 use crate::ask::AskTable;
-use crate::desk_wire::{goes_to_remote, EmitHook, HostCall};
+use crate::desk_wire::{goes_to_remote, EmitHook, HostCall, RUN_EVENT};
 use crate::effects::UiEffects;
 use crate::episodes::EpisodeQueue;
+use crate::hosts::{HostBridge, HostsState, NullBridge};
 use crate::mcp::McpSlot;
 use crate::pty::{app_origins, PtyHost};
 use crate::serve::Serve;
 use crate::strings::{strings, Strings};
 use crate::sync::lock;
 use crate::ui::{HostUi, NullUi, Target};
-use crate::workspace::{NullWorkspace, WorkspaceHost};
+use crate::workspace::{NullWorkspace, PageWorkspace, WorkspaceHost};
 
 pub const APPEARANCE_FILE: &str = "shell-appearance.json";
 pub const PTY_LOG: &str = "pty.log";
@@ -82,6 +83,15 @@ pub struct HostCore {
     pub pty: PtyHost,
     pub serve: Mutex<Option<Serve>>,
     pub(crate) episodes: EpisodeQueue,
+    pub(crate) hosts: HostsState,
+    me: Weak<HostCore>,
+    bridge: OnceLock<Arc<dyn HostBridge>>,
+    page: OnceLock<Arc<PageWorkspace>>,
+    pub(crate) life: crate::lifecycle::LifeState,
+    pub(crate) attention: Mutex<crate::attention::Attention>,
+    pub(crate) menu_toasts: OnceLock<crate::menu_toast::MenuToasts>,
+    pub(crate) links: crate::links::LinkGate,
+    pub tray_waiting: crate::tray_waiting::TrayWaiting,
     before_stop: Mutex<Vec<Hook>>,
     at_stop: Mutex<Vec<Hook>>,
 }
@@ -97,6 +107,15 @@ impl HostCore {
             pty: PtyHost::new(me.clone(), cfg.core_bin.clone(), app_origins(&origin), cfg.version.clone(), pty_log),
             serve: Mutex::new(None),
             episodes: EpisodeQueue::default(),
+            hosts: HostsState::default(),
+            me: me.clone(),
+            bridge: OnceLock::new(),
+            page: OnceLock::new(),
+            life: Default::default(),
+            attention: Mutex::default(),
+            menu_toasts: OnceLock::new(),
+            links: Default::default(),
+            tray_waiting: Default::default(),
             origin,
             version: cfg.version,
             serve_cfg: cfg.serve,
@@ -149,6 +168,32 @@ impl HostCore {
         self.effects.get().cloned()
     }
 
+    pub fn set_bridge(&self, bridge: Arc<dyn HostBridge>) {
+        if self.bridge.set(bridge).is_err() {
+            eprintln!("[host] bridge already set");
+        }
+    }
+
+    pub fn bridge(&self) -> Arc<dyn HostBridge> {
+        self.bridge.get().cloned().unwrap_or_else(|| Arc::new(NullBridge))
+    }
+
+    pub fn use_page(&self, page: Arc<PageWorkspace>) {
+        let _ = self.page.set(page);
+    }
+
+    pub fn page(&self) -> Option<Arc<PageWorkspace>> {
+        self.page.get().cloned()
+    }
+
+    pub(crate) fn arc(&self) -> Option<Arc<HostCore>> {
+        self.me.upgrade()
+    }
+
+    pub fn locale(&self) -> String {
+        lock(&self.look).locale().to_owned()
+    }
+
     pub(crate) fn install_desk(&self, desk: Desk, host: HostCall, on_emit: EmitHook) {
         if self.desk.set(desk).is_err() {
             eprintln!("[host] desk already wired");
@@ -173,6 +218,9 @@ impl HostCore {
         if goes_to_remote(event) {
             if let Some(hook) = self.on_emit.get() {
                 hook(event, &payload);
+            }
+            if event == RUN_EVENT {
+                crate::hosts::telegram::on_run_event(self, &payload);
             }
         }
         self.ui().emit(Target::Pages, event, payload);

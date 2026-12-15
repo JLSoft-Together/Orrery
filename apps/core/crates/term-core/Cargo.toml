@@ -10,5 +10,11 @@ serde_json = { workspace = true, features = ["preserve_order"] }
 memchr = "2"
 term-proto = { path = "../term-proto" }
 ui-base = { path = "../ui-base" }
+tokio.workspace = true
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
 
 regex = "1"
+
+[dev-dependencies]
+core-pty = { path = "../core-pty" }

@@ -1,28 +1,13 @@
-use std::path::Path;
 use std::time::Duration;
 
-use core_desk::preview::gitmisc::image_mime;
-use core_desk::preview::paths::{is_absolute, real_or_null};
 use serde_json::{json, Value};
-use tauri::{AppHandle, Webview};
 
-use crate::hosts;
-use crate::state::MAIN;
+use super::{field, strings, text};
+use crate::core::HostCore;
+use crate::workspace::page::MAIN_LABEL;
 
 const RUN_USE_GAP: Duration = Duration::from_secs(30);
 const KIT_HOST: &str = "dl.google.com";
-
-fn field<'a>(p: &'a Value, key: &str) -> &'a Value {
-    p.get(key).unwrap_or(&Value::Null)
-}
-
-fn text(p: &Value, key: &str) -> String {
-    match field(p, key) {
-        Value::String(s) => s.clone(),
-        Value::Null => String::new(),
-        other => other.to_string(),
-    }
-}
 
 pub fn owner_key(label: &str, key: &str) -> String {
     format!("{label}:{key}")
@@ -42,10 +27,6 @@ fn cancel(vi: bool) -> &'static str {
     } else {
         "Cancel"
     }
-}
-
-fn strs(v: &Value) -> Vec<String> {
-    v.as_array().map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect()).unwrap_or_default()
 }
 
 fn trust_detail(vi: bool, cwd: &str, command: &str, before: &[String], env_keys: &[String]) -> String {
@@ -84,7 +65,7 @@ pub fn run_confirm_spec(vi: bool, code: &str, detail: Option<&str>) -> Option<Di
         "trust-config" => {
             let plan: Value = serde_json::from_str(detail?).ok()?;
             let (name, cwd, command) = (plan.get("name")?.as_str()?, plan.get("cwd")?.as_str()?, plan.get("command")?.as_str()?);
-            let detail = trust_detail(vi, cwd, command, &strs(field(&plan, "beforeLaunch")), &strs(field(&plan, "envKeys")));
+            let detail = trust_detail(vi, cwd, command, &strings(field(&plan, "beforeLaunch")), &strings(field(&plan, "envKeys")));
             Some(if vi {
                 Dialog { message: format!("Chạy \"{name}\" từ file của project?"), detail, ok: "Tin và chạy", cancel: cancel(vi) }
             } else {
@@ -115,60 +96,39 @@ pub fn layout_confirm_spec(vi: bool, bytes: f64, host: &str) -> Dialog {
     }
 }
 
-fn is_vi(app: &AppHandle) -> bool {
-    hosts::locale(app).to_lowercase().starts_with("vi")
+fn is_vi(core: &HostCore) -> bool {
+    core.locale().to_lowercase().starts_with("vi")
 }
 
-fn ask(app: &AppHandle, d: &Dialog) -> bool {
-    hosts::confirm(app, &d.message, &d.detail, d.ok, d.cancel)
+fn ask(core: &HostCore, d: &Dialog) -> bool {
+    core.ask_ok(&d.message, &d.detail, d.ok, d.cancel)
 }
 
-fn run_confirm(app: &AppHandle, p: &Value) -> bool {
+fn run_confirm(core: &HostCore, p: &Value) -> bool {
     let Some(code) = field(p, "code").as_str() else { return false };
-    let Some(d) = run_confirm_spec(is_vi(app), code, field(p, "detail").as_str()) else { return false };
+    let Some(d) = run_confirm_spec(is_vi(core), code, field(p, "detail").as_str()) else { return false };
     match field(p, "origin").as_str().filter(|o| !o.is_empty()) {
-        Some(owner) => crate::remote::host::ask_device(app, owner, &json!({ "title": d.message, "detail": d.detail, "ok": d.ok, "cancel": d.cancel })),
-        None => ask(app, &d),
+        Some(owner) => core.bridge().ask_device(owner, &json!({ "title": d.message, "detail": d.detail, "ok": d.ok, "cancel": d.cancel })),
+        None => ask(core, &d),
     }
 }
 
-fn layout_confirm(app: &AppHandle, p: &Value) -> bool {
+fn layout_confirm(core: &HostCore, p: &Value) -> bool {
     let bytes = field(p, "bytes").as_f64().unwrap_or(0.0);
-    ask(app, &layout_confirm_spec(is_vi(app), bytes, &text(p, "host")))
+    ask(core, &layout_confirm_spec(is_vi(core), bytes, &text(p, "host")))
 }
 
-fn layout_url(p: &Value) -> Value {
-    let roots: Vec<String> = strs(field(p, "roots")).iter().filter_map(|r| real_or_null(r)).collect();
-    let file = text(p, "file");
-    if !is_absolute(&file) || !Path::new(&file).is_file() || image_mime(&file).is_none() {
-        return Value::Null;
-    }
-    crate::preview_serve::url_for(&file, &roots).map_or(Value::Null, |url| json!({"url": url}))
-}
-
-fn gate_file(app: &AppHandle, p: &Value) -> Result<Value, String> {
-    crate::preview_host::call(app, "preview.allowed", &json!({"path": field(p, "path")})).map(|v| v.get("real").cloned().unwrap_or(Value::Null))
-}
-
-pub fn call(app: &AppHandle, caller: Option<&Webview>, method: &str, p: &Value) -> Option<Result<Value, String>> {
+pub fn call(core: &HostCore, caller: Option<&str>, method: &str, p: &Value) -> Option<Result<Value, String>> {
     Some(Ok(match method {
-        "run.owner" => json!(owner_key(caller.map_or(MAIN, |w| w.label()), &text(p, "key"))),
-        "run.origin" => json!(crate::remote::scope::owner()),
-        "run.confirm" => json!(run_confirm(app, p)),
+        "run.owner" => json!(owner_key(caller.unwrap_or(MAIN_LABEL), &text(p, "key"))),
+        "run.confirm" => json!(run_confirm(core, p)),
         "run.adbUse" => {
             if let Some(serial) = field(p, "serial").as_str().filter(|s| !s.is_empty()) {
-                crate::host_devices::device_used(app, serial, RUN_USE_GAP);
+                super::devices::device_used(core, serial, RUN_USE_GAP);
             }
             json!(true)
         }
-        "layout.urlFor" => layout_url(p),
-        "layout.confirm" => json!(caller.is_some() && layout_confirm(app, p)),
-        "gate.dir" => return Some(crate::preview_host::call(app, "preview.explorerRoot", &json!({"root": field(p, "dir")}))),
-        "gate.file" => return Some(gate_file(app, p)),
+        "layout.confirm" => json!(caller.is_some() && layout_confirm(core, p)),
         _ => return None,
     }))
 }
-
-#[cfg(test)]
-#[path = "host_run_tests.rs"]
-mod tests;

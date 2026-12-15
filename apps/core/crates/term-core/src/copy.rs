@@ -66,7 +66,9 @@ pub struct SelRange {
 }
 
 fn piece(view: &GridView, abs: i64, from: u16, to: u16) -> String {
-    let Some(line) = view.model().counted().line_of(abs) else { return String::new() };
+    let Some(line) = view.model().counted().line_of(abs) else {
+        return String::new();
+    };
     let grid = view.model().counted().term().grid();
     let row = &grid[line];
     let last = (usize::from(to)).min(alacritty_terminal::grid::Dimensions::columns(grid) - 1);

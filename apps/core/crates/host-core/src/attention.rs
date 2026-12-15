@@ -1,10 +1,10 @@
 use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
-use tauri::{AppHandle, Manager, UserAttentionType};
 
-use crate::state::{lock, MAIN};
+use crate::core::HostCore;
+use crate::sync::lock;
+use crate::ui::Attention as Request;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
@@ -49,33 +49,29 @@ impl Attention {
     }
 }
 
-fn state() -> &'static Mutex<Attention> {
-    static STATE: OnceLock<Mutex<Attention>> = OnceLock::new();
-    STATE.get_or_init(Mutex::default)
+fn apply(core: &HostCore, op: Option<Op>) {
+    let Some(op) = op else { return };
+    let ui = core.ui();
+    match op {
+        Op::Bounce if !ui.window_focused() => ui.attention(Request::Critical),
+        Op::Bounce => {}
+        Op::Cancel => ui.attention(Request::Stop),
+    }
 }
 
-fn apply(app: &AppHandle, op: Option<Op>) {
-    let (Some(op), Some(w)) = (op, app.get_webview_window(MAIN)) else { return };
-    let _ = match op {
-        Op::Bounce if !w.is_focused().unwrap_or(false) => w.request_user_attention(Some(UserAttentionType::Critical)),
-        Op::Bounce => Ok(()),
-        Op::Cancel => w.request_user_attention(None),
-    };
+pub fn handle(core: &HostCore, msg: &Value) {
+    let op = lock(&core.attention).handle(msg);
+    apply(core, op);
 }
 
-pub fn handle(app: &AppHandle, msg: &Value) {
-    let op = lock(state()).handle(msg);
-    apply(app, op);
+pub fn settle(core: &HostCore) {
+    let op = lock(&core.attention).settle();
+    apply(core, op);
 }
 
-pub fn settle(app: &AppHandle) {
-    let op = lock(state()).settle();
-    apply(app, op);
-}
-
-pub fn clear(app: &AppHandle) {
-    let op = lock(state()).clear();
-    apply(app, op);
+pub fn clear(core: &HostCore) {
+    let op = lock(&core.attention).clear();
+    apply(core, op);
 }
 
 #[cfg(test)]

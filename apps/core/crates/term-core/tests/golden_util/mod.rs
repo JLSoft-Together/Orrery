@@ -18,7 +18,12 @@ pub fn problem_json(p: &Problem) -> Value {
 
 pub fn dump_of(v: &Value) -> TermDump {
     TermDump {
-        rows: v["rows"].as_array().unwrap().iter().map(|r| TermRow { text: r["text"].as_str().unwrap().to_string(), wrapped: r["wrapped"].as_bool().unwrap() }).collect(),
+        rows: v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| TermRow { text: r["text"].as_str().unwrap().to_string(), wrapped: r["wrapped"].as_bool().unwrap() })
+            .collect(),
         first_row: v["firstRow"].as_i64().unwrap(),
         cols: v["cols"].as_u64().unwrap() as usize,
     }

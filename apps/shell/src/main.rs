@@ -1,12 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod attention;
 mod badge;
 mod bug_report;
 mod capture;
 mod ccm;
 mod chat_ipc;
-mod collector;
 mod config;
 mod desk;
 mod disk_guard;
@@ -37,19 +35,13 @@ mod folder_pick;
 mod files_ipc;
 mod guest;
 mod guest_ipc;
-mod host_devices;
-mod host_extra;
-mod host_run;
 mod hosts;
 mod legacy;
-mod lifecycle;
-mod links;
 mod mac_menu;
 mod mac_move;
+#[cfg(not(windows))]
 mod mac_note;
-mod menu_toast;
 mod native;
-mod notice;
 mod page_workspace;
 mod preview_access;
 mod preview_files;
@@ -58,25 +50,22 @@ mod preview_host;
 mod preview_ipc;
 mod preview_serve;
 mod preview_watch;
-mod power;
 mod prefs;
 mod remote;
 mod shot;
 mod secret_store;
 mod state;
 mod tauri_ui;
+#[cfg(windows)]
 mod toast;
 mod tray;
 mod tray_icons;
-mod tray_waiting;
-mod update_host;
 mod vault;
 mod wake;
 mod webstorage;
 mod window;
 
-use host_core::agent_env::presets;
-use host_core::text::{desk as desk_text, disk as disk_text, disk_move as disk_move_text, preview as preview_text};
+use host_core::text::{disk as disk_text, disk_move as disk_move_text, preview as preview_text};
 use host_core::tray_state::theme as tray_theme;
 use host_core::{appearance, log, mac_env, mem_log, pty, serve, strings, tray_state};
 
@@ -130,6 +119,13 @@ fn capability(app: &AppHandle, origin: &str) -> tauri::Result<()> {
     app.add_capability(guests)
 }
 
+fn second_instance(app: &AppHandle, args: Vec<String>) {
+    match host_core::links::link_in(&args) {
+        Some(link) => host_core::links::handle(&app.state::<Shell>().core, &link),
+        None => window::show_main(app),
+    }
+}
+
 fn main() {
     #[cfg(target_os = "macos")]
     mac_env::adopt_login_shell_path();
@@ -164,10 +160,10 @@ fn main() {
     );
     let hidden = cfg.hidden;
     let core_bin = cfg.core_bin.clone();
-    let first_link = links::link_in(&args);
+    let first_link = host_core::links::link_in(&args);
     let mut builder = tauri::Builder::default();
     if !config::e2e_isolated() {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| links::second_instance(app, argv)));
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| second_instance(app, argv)));
     }
     let app = builder
         .plugin(tauri_plugin_deep_link::init())
@@ -177,7 +173,6 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .manage(shell)
         .manage(guest::Guests::default())
-        .manage(links::LinkGate::default())
         .invoke_handler(tauri::generate_handler![ccm::ccm, guest_ipc::guest])
         .on_window_event(window::on_window_event)
         .setup(move |app| {
@@ -187,6 +182,7 @@ fn main() {
                 let _ = shell.page_app.set(handle.clone());
                 shell.page.clone()
             };
+            core.use_page(page.clone());
             core.attach(Arc::new(TauriUi::new(handle.clone())), ShellKind::Page(page));
             capability(&handle, &origin)?;
             folder_pick::install(&handle);
@@ -197,8 +193,12 @@ fn main() {
             let stopping = handle.clone();
             core.before_stop(move || {
                 remote::host::shutdown(&stopping);
-                power::dispose(&stopping);
-                lifecycle::clean(&stopping)
+                let shell = stopping.state::<Shell>();
+                host_core::power::dispose(&shell.core);
+                disk_map::stop(&stopping);
+                disk_organize::stop(&stopping);
+                disk_clean::stop(&stopping);
+                shell.clean_desk();
             });
             window::create_main(&handle, hidden).map_err(std::io::Error::other)?;
             tray::create(&handle)?;
@@ -218,11 +218,11 @@ fn main() {
             let links_app = handle.clone();
             app.deep_link().on_open_url(move |event| {
                 for url in event.urls() {
-                    links::handle(&links_app, url.as_str());
+                    host_core::links::handle(&links_app.state::<Shell>().core, url.as_str());
                 }
             });
             if let Some(link) = first_link.clone() {
-                links::handle(&handle, &link);
+                host_core::links::handle(&handle.state::<Shell>().core, &link);
             }
             Ok(())
         })

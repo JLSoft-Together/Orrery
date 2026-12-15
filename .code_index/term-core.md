@@ -1,6 +1,6 @@
 # term-core: model terminal headless (WP-03.3)
 
-Đường vào: `apps/core/crates/term-core/src/lib.rs`. Hiện có model headless; client WS, `PaneHandle`, analysis worker (menu / marks / links / search) là WP 03.2, 03.4 đến 03.7. Deps: `alacritty_terminal` 0.26 (không serde), `memchr`, `serde_json` (dump), `term-proto`.
+Đường vào: `apps/core/crates/term-core/src/lib.rs`. Hiện có model headless + client PTY WS (WP-03.2); `PaneHandle`, analysis worker (menu / marks / links / search) là WP 03.4 đến 03.7. Deps: `alacritty_terminal` 0.26 (không serde), `memchr`, `serde_json` (dump), `term-proto`, `tokio`, `tokio-tungstenite`, `futures-util`; dev: `core-pty` (Hub thật).
 
 ## File chính
 
@@ -28,7 +28,32 @@
 
 - `cargo test --locked -j 4 -p term-core`: unit (`prescan`, `utf8`), `apps/core/crates/term-core/tests/line_counted.rs` (đối chứng `Term` history 1 triệu), `apps/core/crates/term-core/tests/fixtures.rs` (30 fixture + byte-by-byte).
 - Fixture tổng hợp do `apps/core/crates/term-core/tests/support/cases_*.rs` sinh (`cargo test -p term-core --test gen_fixtures -- --ignored`); WP-03.8 thay bằng bản ghi thật. Ghi lại expect: `UPDATE_EXPECT=1 cargo test -p term-core --test fixtures`.
+- Fixture + `term-record` (WP-03.8), đọc lại: `apps/core/crates/term-core/tests/fixture_readback.rs` (đủ 30 case mục 5.1 theo tên, bin + json thành cặp, có `expect/<case>/`, replay khớp `screen.txt`), ghi thật: `apps/core/crates/term-core/tests/record_hub.rs` (Hub thật, bin chạy như tiến trình con).
+
+## Format fixture (`tests/fixtures/`)
+
+- `bytes/<case>.bin`: byte PTY nguyên văn (git `-text`, không đổi CRLF). `bytes/<case>.json`: `cols`, `rows`, `scrollback`, `preset`, `steps` = `{op:"feed",to:<offset cuối, tăng dần>}` hoặc `{op:"resize",cols,rows}`; step cuối phải tới đúng cuối bin. Bản ghi thật thêm `format:1`, `source` (`pty-spawn` / `pty-view`), `si`, `exit_code`, `at_ms` mỗi step (không giảm). Reader cũ bỏ qua field lạ.
+- `expect/<case>/`: `screen.txt`, `grid.json`, `snapshot.txt`, `anchors.json` sinh từ `TermModel` (`UPDATE_EXPECT=1`).
+- `apps/core/crates/term-core/src/record.rs`: `Recording` (`push_data`, `push_resize`, `write`, `meta`), `capture(rx, rec, Stop)` (`Exit` / `Idle(d)` / `Total(d)`), `validate(meta, bin_len)`.
+- `apps/core/crates/term-core/src/bin/term-record.rs`: `cargo run -p term-core --bin term-record -- --url ws://127.0.0.1:PORT/pty --token T --case NAME (--attach ID [--own] | --spawn PRESET) [--send 'ls\r']... [--until exit|idle:MS|secs:N] [--cols --rows --out DIR]` nối vào hub đang chạy (PTY WS, mặc định `View`), ghi `<out>/<case>.bin` + `.json`. Ghi xong chạy `UPDATE_EXPECT=1 cargo test -p term-core --test fixtures` nếu thêm vào `support/cases_*.rs`, hoặc tự thêm tên vào `REQUIRED` khi là case mới.
+- 30 case hiện có đều TỔNG HỢP (`support/cases_*.rs`, byte dựng tay theo mẫu); `fixtures.rs` so bin với generator nên bản ghi thật đặt TÊN MỚI (`rec-<app>-<ý>`): `fixture_readback` tự nhận, `UPDATE_EXPECT=1 cargo test -p term-core --test fixture_readback` ghi `expect/<case>/screen.txt`.
+
 - Bench: `cargo test --release -p term-core --test bench -- --ignored --nocapture`.
+
+## Client PTY WS (WP-03.2)
+
+| File | Vai trò |
+|---|---|
+| `apps/core/crates/term-core/src/client.rs::PtyClient` | 1 WS mỗi pane: `connect(handle, Endpoint, Launch, cols, rows)` trả `(PtyClient, Receiver<ClientEvent>)`; `input` (cắt 64 KiB, không chặn), `resize`, `claim`, `kill`, `report_cwd`, `detach`; `request` / `kill_by_id` dùng socket ngắn; header `origin: orrery-native://app` |
+| `apps/core/crates/term-core/src/flow.rs` | `OutputBudget` (semaphore 4 MiB, permit nằm trong `Chunk`, drop chunk mới nhả), `InputBudget` (2 MiB), `Chunk` |
+| `apps/core/crates/term-core/src/reattach.rs::ReattachPolicy` | max 5 lần / 30 s, `RESET_TERMINAL` (`ESC c`) |
+| `apps/core/crates/term-core/tests/client_hub.rs` | `Hub` thật trong process qua `core_pty::ws::serve`: `reattach_after_4001`, `close_4000_ends_session`, `gone_session_reports_exit`, claim sau `resized`, `request` / `kill_by_id` |
+
+- Close 4001 và đã có `ready`: `Reattaching{attempt}`, `Data(ESC c)`, attach lại (Own gửi cols / rows hiện tại), server gửi `ready{replay}` + ring. Quá 5 lần / 30 s thì `Disconnected{4001}`.
+- Close 4000 / khác / mất mạng: `Disconnected{code}` rồi stream kết thúc, không tự gắn lại. `gone`: phát `Gone` rồi kết thúc.
+- Backpressure: `Own` ngừng đọc socket khi consumer giữ > 4 MiB `Chunk` chưa drop (TCP đầy làm `Meter` server giữ `Gate`). `View` không gate (đọc liên tục; server đóng 4001 sau 8 MiB nếu không đọc): consumer phải drain, bỏ khung vẽ chứ không bỏ byte. Consumer phải drop `Chunk` sau khi feed vào model.
+- `resized` từ client khác đặt `resized_by_other`; `input` kế tiếp (chỉ `Own`) gửi `claim` trước; `ready` đặt lại cờ.
+- Chưa có: `TermHub` / `PaneId` / `TermSink` gộp model + client, `flush_sync` DEC 2026.
 
 ## links, copy, problems, search
 

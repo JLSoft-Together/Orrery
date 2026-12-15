@@ -3,7 +3,8 @@ use std::time::Instant;
 use term_core::links::{link_at, links_on_row};
 use term_core::{ModelConfig, Platform, TermModel};
 
-const URL: &str = "https://example.com/oauth/authorize?client_id=abcdefghij0123456789&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz";
+const URL: &str =
+    "https://example.com/oauth/authorize?client_id=abcdefghij0123456789&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback&state=xyz";
 
 fn screen() -> TermModel {
     let mut m = TermModel::new(ModelConfig { cols: 120, rows: 40, scrollback: 3000, platform: Platform::Windows });

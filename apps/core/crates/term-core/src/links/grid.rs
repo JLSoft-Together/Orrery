@@ -54,7 +54,9 @@ impl<'a> GridView<'a> {
 
     pub fn wrapped(&self, abs: i64) -> bool {
         let counted = self.model.counted();
-        let Some(prev) = counted.line_of(abs - 1) else { return false };
+        let Some(prev) = counted.line_of(abs - 1) else {
+            return false;
+        };
         if counted.line_of(abs).is_none() {
             return false;
         }

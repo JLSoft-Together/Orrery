@@ -1,10 +1,10 @@
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager};
 
-use crate::state::Shell;
+use crate::core::HostCore;
 
 pub const POWER_POLL: Duration = Duration::from_secs(30);
 const COUNT_MAX: u64 = 100_000;
@@ -17,31 +17,27 @@ pub fn busy_args(msg: &Value) -> Option<Value> {
     Some(json!([{ "agents": count("agents")?, "jobs": count("jobs")? }]))
 }
 
-fn call(app: &AppHandle, channel: &str, args: Value) {
-    if let Err(e) = crate::desk::call_inside(app, channel, args) {
+fn call(core: &HostCore, channel: &str, args: Value) {
+    if let Err(e) = core.call_inside(channel, args) {
         eprintln!("[shell] {channel}: {e}");
     }
 }
 
-fn stopped(app: &AppHandle) -> bool {
-    app.try_state::<Shell>().is_none_or(|s| s.stopped.load(Ordering::SeqCst))
-}
-
-pub fn busy(app: &AppHandle, msg: &Value) {
-    if stopped(app) {
+pub fn busy(core: &HostCore, msg: &Value) {
+    if core.stopped.load(Ordering::SeqCst) {
         return;
     }
     if let Some(args) = busy_args(msg) {
-        call(app, "desk:awake-busy", args);
+        call(core, "desk:awake-busy", args);
     }
 }
 
-pub fn idle(app: &AppHandle) {
-    call(app, "desk:awake-busy", json!([{ "agents": 0, "jobs": 0 }]));
+pub fn idle(core: &HostCore) {
+    call(core, "desk:awake-busy", json!([{ "agents": 0, "jobs": 0 }]));
 }
 
-pub fn dispose(app: &AppHandle) {
-    call(app, "desk:awake-dispose", json!([null]));
+pub fn dispose(core: &HostCore) {
+    call(core, "desk:awake-dispose", json!([null]));
 }
 
 pub fn changed(last: &mut Option<bool>, now: bool) -> bool {
@@ -50,14 +46,16 @@ pub fn changed(last: &mut Option<bool>, now: bool) -> bool {
     moved
 }
 
-pub fn watch(app: &AppHandle) {
-    let app = app.clone();
+pub fn watch(core: &Arc<HostCore>) {
+    let core = Arc::downgrade(core);
     let _ = std::thread::Builder::new().name("power-watch".into()).spawn(move || {
         let mut last = None;
-        while !stopped(&app) {
+        loop {
+            let Some(c) = core.upgrade().filter(|c| !c.stopped.load(Ordering::SeqCst)) else { return };
             if changed(&mut last, core_desk::power::native::on_battery_now()) {
-                call(&app, "desk:awake-power", json!([null]));
+                call(&c, "desk:awake-power", json!([null]));
             }
+            drop(c);
             std::thread::sleep(POWER_POLL);
         }
     });

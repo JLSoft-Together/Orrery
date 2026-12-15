@@ -53,9 +53,24 @@ pub fn cases() -> Vec<Case> {
         Case::new("powershell-psreadline", 100, 24, vec![b(&ps_session())]),
         Case::new("zsh-osc633", 80, 24, vec![b(&zsh_session())]).preset("shell").scrollback(3000),
         Case::new("cmd-error-exit2", 80, 24, vec![b(&tsc_error())]),
-        Case::new("cd-osc7", 80, 24, vec![b("\x1b]7;file://mac.local/Users/jin/My%20App\x1b\\\x1b]9;9;\"C:\\work\\api\"\x07jin@mac My App % ")]),
-        Case::new("link-win-path", 100, 24, vec![b("src\\app\\main.ts:12:3 - error TS2304\r\nC:\\work\\api\\index.ts:40\r\n  at C:\\Users\\jin\\a b.ts:5:1\r\n")]),
-        Case::new("link-rel-path", 100, 24, vec![b("./apps/web/src/a.vue:34\r\n  apps/core/crates/term-core/src/model.rs:120:9\r\nsee ../docs/README.md\r\n")]),
+        Case::new(
+            "cd-osc7",
+            80,
+            24,
+            vec![b("\x1b]7;file://mac.local/Users/jin/My%20App\x1b\\\x1b]9;9;\"C:\\work\\api\"\x07jin@mac My App % ")],
+        ),
+        Case::new(
+            "link-win-path",
+            100,
+            24,
+            vec![b("src\\app\\main.ts:12:3 - error TS2304\r\nC:\\work\\api\\index.ts:40\r\n  at C:\\Users\\jin\\a b.ts:5:1\r\n")],
+        ),
+        Case::new(
+            "link-rel-path",
+            100,
+            24,
+            vec![b("./apps/web/src/a.vue:34\r\n  apps/core/crates/term-core/src/model.rs:120:9\r\nsee ../docs/README.md\r\n")],
+        ),
         Case::new("link-url-hardwrap-ink-box", 60, 24, vec![b(&ink_box())]).preset("claude"),
         Case::new("link-osc8-indent", 80, 24, vec![b(&osc8_indent())]),
         Case::new(
@@ -69,7 +84,11 @@ pub fn cases() -> Vec<Case> {
             "resize-alt-screen",
             100,
             30,
-            vec![b("\x1b[?1049h\x1b[2J\x1b[H\x1b[7m status \x1b[0m\r\nline in alt\r\n"), Seg::Resize(80, 20), b("\x1b[10;1Hafter resize\r\n")],
+            vec![
+                b("\x1b[?1049h\x1b[2J\x1b[H\x1b[7m status \x1b[0m\r\nline in alt\r\n"),
+                Seg::Resize(80, 20),
+                b("\x1b[10;1Hafter resize\r\n"),
+            ],
         ),
         Case::new(
             "stream-replay-esc-c",

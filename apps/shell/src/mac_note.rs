@@ -1,15 +1,15 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
+use host_core::toast::MAX_ANSWERS;
+use host_core::Notice;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::{Action, ActionType, NotificationExt};
 
-use crate::menu_toast::Content;
-use crate::state::lock;
-use crate::toast::MAX_ANSWERS;
+use crate::state::{lock, Shell};
 
 #[derive(Default)]
-pub struct Notes(Mutex<HashMap<i32, Content>>);
+pub struct Notes(Mutex<HashMap<i32, Notice>>);
 
 pub fn note_id(tag: &str) -> i32 {
     let mut h: u32 = 0x811c_9dc5;
@@ -24,16 +24,20 @@ pub fn type_id(id: i32) -> String {
     format!("menu-{id}")
 }
 
-pub fn actions_of(c: &Content) -> Vec<(String, String)> {
-    c.answers.iter().take(MAX_ANSWERS).enumerate().map(|(i, a)| (format!("a{i}"), a.label.clone())).collect()
+fn answers(n: &Notice) -> Vec<&host_core::ToastAction> {
+    n.actions.iter().filter(|a| n.link.as_deref() != Some(a.id.as_str())).take(MAX_ANSWERS).collect()
 }
 
-pub fn url_for(c: &Content, action_id: &str) -> Option<String> {
+pub fn actions_of(n: &Notice) -> Vec<(String, String)> {
+    answers(n).into_iter().enumerate().map(|(i, a)| (format!("a{i}"), a.label.clone())).collect()
+}
+
+pub fn url_for(n: &Notice, action_id: &str) -> Option<String> {
     if action_id == "tap" || action_id == "default" {
-        return Some(c.open.url.clone());
+        return n.link.clone();
     }
     let i: usize = action_id.strip_prefix('a')?.parse().ok()?;
-    c.answers.get(i).filter(|_| i < MAX_ANSWERS).map(|a| a.url.clone())
+    answers(n).get(i).map(|a| a.id.clone())
 }
 
 pub fn install(app: &AppHandle) {
@@ -42,23 +46,24 @@ pub fn install(app: &AppHandle) {
     let _ = app.notification().on_action(move |performed| {
         let Some(id) = performed.notification().map(|n| n.id()) else { return };
         let Some(notes) = handle.try_state::<Notes>() else { return };
-        let url = lock(&notes.0).get(&id).and_then(|c| url_for(c, performed.action_id()));
+        let url = lock(&notes.0).get(&id).and_then(|n| url_for(n, performed.action_id()));
         if let Some(url) = url {
-            crate::links::handle(&handle, &url);
+            host_core::links::handle(&handle.state::<Shell>().core, &url);
         }
     });
 }
 
-pub fn show(app: &AppHandle, c: Content) {
+pub fn show(app: &AppHandle, notice: &Notice) {
     let Some(notes) = app.try_state::<Notes>() else { return };
-    let id = note_id(&c.tag);
+    let Some(tag) = notice.tag.as_deref() else { return };
+    let id = note_id(tag);
     let kind = type_id(id);
-    let actions = actions_of(&c).into_iter().map(|(aid, title)| Action::builder(aid, title).build()).collect();
+    let actions = actions_of(notice).into_iter().map(|(aid, title)| Action::builder(aid, title).build()).collect();
     let n = app.notification();
     let _ = n.register_action_types(vec![ActionType::builder(&kind).actions(actions).build()]);
-    let shown = n.builder().id(id).title(&c.title).body(&c.body).action_type_id(&kind).show();
+    let shown = n.builder().id(id).title(&notice.title).body(&notice.body).action_type_id(&kind).show();
     if shown.is_ok() {
-        lock(&notes.0).insert(id, c);
+        lock(&notes.0).insert(id, notice.clone());
     }
 }
 
@@ -71,11 +76,13 @@ pub fn hide(app: &AppHandle, tag: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::toast::Answer;
+    use host_core::menu_toast::{toast_of, Content};
+    use host_core::toast::{notice_of, Answer};
 
-    fn content() -> Content {
+    fn content() -> Notice {
         let a = |l: &str, u: &str| Answer { label: l.into(), url: u.into() };
-        Content { tag: "t".into(), title: "T".into(), body: "B".into(), persistent: true, open: a("Open", "agent-monitor://menu/open"), dismiss: "x".into(), answers: vec![a("Yes", "agent-monitor://menu/1"), a("No", "agent-monitor://menu/2"), a("Later", "agent-monitor://menu/3"), a("Never", "agent-monitor://menu/4")] }
+        let c = Content { tag: "t".into(), title: "T".into(), body: "B".into(), persistent: true, open: a("Open", "agent-monitor://menu/open"), dismiss: "x".into(), answers: vec![a("Yes", "agent-monitor://menu/1"), a("No", "agent-monitor://menu/2"), a("Later", "agent-monitor://menu/3"), a("Never", "agent-monitor://menu/4")] };
+        notice_of(&toast_of(&c))
     }
 
     #[test]

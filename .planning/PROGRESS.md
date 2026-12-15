@@ -72,3 +72,6 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 11:12 Giao agent opus: khung app mac SwiftUI theo wireframe Orca (apps/mac).
 - [~] 11:14 Giao agent opus: khung app Windows GPUI (apps/win) theo wireframe Orca.
 - [x] 11:38 Khung app mac nghiệm thu: 36 test xanh, arch-check 0; commit f3958508 (không push). Ảnh QA gửi Telegram. [~] Giao lượt 2 mac: lấp khoảng trống wireframe.
+- [x] 11:47 Compose P-A commit b12b33e6; khung Windows commit 4adc2dab (49 test). Không push. [~] Giao: Compose merge A7 + P-B; Win lượt 2; mac lượt 2; native P1 WP-01.6.
+- [x] 11:59 Mac lượt 2 commit e93574bf (63 test). [~] Giao mac lượt 3 (model picker, diff/review, worktree git, thông báo gom, Files, Settings, snapshot test).
+- [~] 14:01 Hết quota 5h lúc ~13h làm 5 agent dừng; đã resume: WP-01.10, mac lượt 3, win lượt 2, Compose A7+P-B. WP-01.6/03.2 done, 03.8 review (cargo fmt đổi 24 file term-core, giữ format như lần dart format). Chờ 01.10 xong mới commit P1 (file đan nhau).

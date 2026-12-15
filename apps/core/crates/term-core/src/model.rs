@@ -142,7 +142,6 @@ impl TermModel {
         Some(snapshot::row_text(self.counted.term().grid(), line))
     }
 
-
     pub fn snapshot_text(&self, rows: usize) -> String {
         snapshot::snapshot_text(self.counted.term(), rows)
     }

@@ -61,7 +61,30 @@ pub fn cases() -> Vec<Case> {
         sgr_text("4:3;58;2;255;0;0", "undercurl red"),
     );
     let vim = full_screen(
-        &["fn main() {", "    println!(\"hi\");", "}", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~", "~"],
+        &[
+            "fn main() {",
+            "    println!(\"hi\");",
+            "}",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+            "~",
+        ],
         22,
     ) + "\x1b[23;1H\x1b[7m main.rs [+]                                         3,1  All \x1b[0m\x1b[24;1H-- INSERT --\x1b[2;5H";
     let htop = full_screen(&[], 0)
@@ -97,4 +120,3 @@ pub fn cases() -> Vec<Case> {
         Case::new("tui-fullscreen-mouse", 80, 24, vec![b(&fullscreen)]).preset("claude"),
     ]
 }
-

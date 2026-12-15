@@ -410,7 +410,7 @@ fn fake() -> Value {
 }
 
 fn idle_seconds() -> f64 {
-    fake()["idle"].as_f64().unwrap_or_else(crate::host_extra::idle_seconds)
+    fake()["idle"].as_f64().unwrap_or_else(host_core::hosts::extra::idle_seconds)
 }
 
 fn on_battery() -> bool {

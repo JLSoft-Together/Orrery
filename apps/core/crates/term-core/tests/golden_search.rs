@@ -2,9 +2,9 @@ mod golden_util;
 
 use golden_util::{dump_of, load, pane_json};
 use serde_json::{json, Value};
+use std::time::Duration;
 use term_core::search::{compile_query, search_dump, MultiSearch, PaneSource, Priority, SearchOptions};
 use term_core::slice::{CancelToken, Step};
-use std::time::Duration;
 
 fn regex_of(query: &str, regex: bool, case_sensitive: bool) -> regex::Regex {
     compile_query(query, SearchOptions { case_sensitive, regex }).unwrap().unwrap()

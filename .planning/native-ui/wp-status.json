@@ -47,5 +47,9 @@
 "WP-01.4": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hc::mcp + WorkspaceBridge, PageWorkspace + WebGate trong host-core; host-core 131, shell 776; v80-mcp 23/0, agent-api 20/0, v49-open 31/0, links như mốc; chưa commit; Windows chờ chủ nhân"},
 "WP-01.5": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"PtyHost/Serve/episodes vào HostCore, 3 origin; core 2461 pass (perf-probe flaky lúc máy bận, riêng 8/8), shell 751; core-pty 22/0, project-panes 23/0, v51-compact 16/0, term-ime như mốc; chưa commit; Windows chờ chủ nhân"},
 "WP-01.12": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"TrustedTap trao 1 lần, remote giữ bản lọc, HostCore::monitor; doc test compile_fail thay bằng test quét nguồn (luật không comment); chưa commit"},
-"WP-01.17": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hành vi đã có, thêm test core-bin/tests/pty_exit.rs (3) + host fresh spawn; chưa commit; Windows job object + E2E kill/--resume chờ chủ nhân"}
+"WP-01.17": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hành vi đã có, thêm test core-bin/tests/pty_exit.rs (3) + host fresh spawn; chưa commit; Windows job object + E2E kill/--resume chờ chủ nhân"},
+"WP-01.6": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hc::hosts + update/notice/collector, HostCore::confirm, HostBridge/Keychain, vỏ giữ remote/preview/disk; core 2535 pass, host-core lib 223, shell 707; clippy sạch; chưa commit; Windows chờ chủ nhân"},
+"WP-03.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-15","why":"term-core client/flow/reattach, client_hub 5 test Hub thật (3 case spec); clippy sạch; chưa commit; nhánh cfg(windows) test chờ máy Windows"},
+"WP-03.8": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-15","why":"term-record bin + record.rs, readback 30 case (fixture dựng tay từ 03.3), record_hub 3 test; term-core 75 pass, clippy sạch; chờ chủ nhân: hoàn cargo fmt lan 24 file term-core cũ (xem report)"},
+"WP-01.10": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G1"}
 }

@@ -1,6 +1,6 @@
 # core-desk-telegram: bot Telegram
 
-Đường vào: `apps/core/crates/core-desk/src/telegram/mod.rs` (`register`, `handle`), host trong vỏ `apps/shell/src/host_telegram.rs` + `host_extra.rs`.
+Đường vào: `apps/core/crates/core-desk/src/telegram/mod.rs` (`register`, `handle`), host `apps/core/crates/host-core/src/hosts/telegram.rs` + `extra.rs`.
 
 ## File chính
 
@@ -18,7 +18,7 @@
 | `apps/core/crates/core-desk/src/telegram/sanitize.rs` | làm sạch nội dung |
 | `apps/core/crates/core-desk/src/telegram/mt/` | kết nối MTProto (`CCM_TELEGRAM_MTPROTO`) |
 
-Phía vỏ: `apps/core/crates/host-core/src/episodes.rs` (episode Telegram / phone), `host_telegram.rs` (`telegram.runLog`, `telegram.ask`, `telegram.askWait`, `telegram.terminals`, `telegram.type`).
+Phía vỏ: `apps/core/crates/host-core/src/episodes.rs` (episode Telegram / phone), `apps/core/crates/host-core/src/hosts/telegram.rs` (`telegram.runLog`, `telegram.ask`, `telegram.askWait`, `telegram.terminals`, `telegram.type`).
 
 ## Đường lệnh (2026-12-14)
 

@@ -1391,6 +1391,7 @@ dependencies = [
  "core-desk",
  "core-procs",
  "core-serve",
+ "core-transcript",
  "getrandom 0.3.4",
  "image",
  "libc",
@@ -1398,6 +1399,8 @@ dependencies = [
  "rusty-leveldb",
  "serde",
  "serde_json",
+ "sha1",
+ "url",
  "windows-sys 0.61.2",
 ]
 
@@ -2961,10 +2964,14 @@ name = "term-core"
 version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
+ "core-pty",
+ "futures-util",
  "memchr",
  "regex",
  "serde_json",
  "term-proto",
+ "tokio",
+ "tokio-tungstenite",
  "ui-base",
 ]
 

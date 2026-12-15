@@ -56,13 +56,19 @@ impl MultiSearch {
 
     pub fn with_max(sources: Vec<PaneSource>, re: Regex, max: usize) -> Self {
         let count = sources.len();
-        let mut slots: Vec<(Priority, Slot)> = sources
-            .into_iter()
-            .enumerate()
-            .map(|(index, s)| (s.priority, Slot { index, key: s.key, read: Some(s.read) }))
-            .collect();
+        let mut slots: Vec<(Priority, Slot)> =
+            sources.into_iter().enumerate().map(|(index, s)| (s.priority, Slot { index, key: s.key, read: Some(s.read) })).collect();
         slots.sort_by_key(|(p, s)| (*p, s.index));
-        MultiSearch { queue: slots.into_iter().map(|(_, s)| s).collect(), re, max, total: 0, truncated: false, current: None, finished: Vec::new(), count }
+        MultiSearch {
+            queue: slots.into_iter().map(|(_, s)| s).collect(),
+            re,
+            max,
+            total: 0,
+            truncated: false,
+            current: None,
+            finished: Vec::new(),
+            count,
+        }
     }
 
     pub fn finished(&self) -> impl Iterator<Item = &PaneResult> {
@@ -91,7 +97,10 @@ impl MultiSearch {
                             self.truncated = true;
                         }
                         self.total += o.hits.len();
-                        self.finished.push((running.index, PaneResult { key: running.key, status: PaneStatus::Ok, hits: o.hits, count: o.count, more: o.more }));
+                        self.finished.push((
+                            running.index,
+                            PaneResult { key: running.key, status: PaneStatus::Ok, hits: o.hits, count: o.count, more: o.more },
+                        ));
                     }
                 }
                 if clock.expired() && !self.queue.is_empty() {
@@ -99,7 +108,9 @@ impl MultiSearch {
                 }
                 continue;
             }
-            let Some(mut slot) = self.queue.pop_front() else { return Step::Done(self.result()) };
+            let Some(mut slot) = self.queue.pop_front() else {
+                return Step::Done(self.result());
+            };
             let dump = slot.read.take().and_then(|read| read()).and_then(prepare);
             match dump {
                 None => self.finished.push((slot.index, unloaded(&slot.key))),

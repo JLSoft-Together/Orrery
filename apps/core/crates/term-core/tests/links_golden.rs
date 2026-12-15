@@ -2,7 +2,9 @@ use std::rc::Rc;
 
 use serde_json::{json, Value};
 use term_core::copy::{in_links, join_wrapped_links};
-use term_core::links::{breaks_inside_url, file_url_to_path, find_links, is_loopback_url, join_path, osc_link_uri, resolve_target, LinkTarget, RowInfo, Rows};
+use term_core::links::{
+    breaks_inside_url, file_url_to_path, find_links, is_loopback_url, join_path, osc_link_uri, resolve_target, LinkTarget, RowInfo, Rows,
+};
 
 fn golden() -> Value {
     let raw = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/links/golden.json")).unwrap();
@@ -12,7 +14,9 @@ fn golden() -> Value {
 fn target_json(t: &LinkTarget) -> Value {
     match t {
         LinkTarget::Url { url } => json!({"kind": "url", "url": url}),
-        LinkTarget::File { path, line, col } => json!({"kind": "file", "path": path, "line": line, "col": col}),
+        LinkTarget::File { path, line, col } => {
+            json!({"kind": "file", "path": path, "line": line, "col": col})
+        }
     }
 }
 
@@ -89,7 +93,13 @@ fn breaks_inside_url_matches_typescript() {
             s.as_array()
                 .unwrap()
                 .iter()
-                .map(|r| Rc::new(RowInfo { text: r["text"].as_str().unwrap().into(), end: r["end"].as_i64().unwrap(), wrapped: r["wrapped"].as_bool().unwrap() }))
+                .map(|r| {
+                    Rc::new(RowInfo {
+                        text: r["text"].as_str().unwrap().into(),
+                        end: r["end"].as_i64().unwrap(),
+                        wrapped: r["wrapped"].as_bool().unwrap(),
+                    })
+                })
                 .collect()
         })
         .collect();

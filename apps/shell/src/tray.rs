@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::Mutex;
 use std::time::Instant;
 
@@ -6,13 +6,13 @@ use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem}
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt;
+use host_core::tray_waiting;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::state::{lock, Shell};
 use crate::tray_icons;
 use crate::tray_state::{resolve, tooltip, Gate, Look, Step, Tips};
 use crate::tray_theme;
-use crate::tray_waiting;
 use crate::window::{open_compact, show_main};
 
 pub const TRAY: &str = "main";
@@ -43,7 +43,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let quit = MenuItem::with_id(app, "quit", t.tray_quit, true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
-    let waiting = tray_waiting::entries(&tray_waiting::current(), t.tray_waiting);
+    let waiting = tray_waiting::entries(&app.state::<Shell>().tray_waiting.current(), t.tray_waiting);
     let lead = waiting
         .iter()
         .map(|e| MenuItem::with_id(app, e.id.as_str(), e.label.as_str(), e.enabled, None::<&str>))
@@ -76,7 +76,7 @@ fn want_look(app: &AppHandle, w: &tray_waiting::Waiting) -> Look {
 
 fn apply_icon(app: &AppHandle) {
     let Some(tray) = app.tray_by_id(TRAY) else { return };
-    let want = want_look(app, &tray_waiting::current());
+    let want = want_look(app, &app.state::<Shell>().tray_waiting.current());
     let step = lock(&GATE).step(want, Instant::now());
     match step {
         Step::Skip => {}
@@ -101,7 +101,7 @@ pub fn refresh(app: &AppHandle) {
     if let Ok(m) = menu(app) {
         let _ = tray.set_menu(Some(m));
     }
-    let w = tray_waiting::current();
+    let w = app.state::<Shell>().tray_waiting.current();
     let t = app.state::<Shell>().t();
     let tips = Tips { waiting: t.tray_tooltip, running: t.tray_tip_running, error: t.tray_tip_error };
     let _ = tray.set_tooltip(Some(tooltip(&tips, w.total, w.running, w.errors)));
@@ -109,8 +109,6 @@ pub fn refresh(app: &AppHandle) {
     let _ = tray.set_title((w.total > 0).then(|| w.total.to_string()));
     apply_icon(app);
 }
-
-static CONFIRMING: AtomicBool = AtomicBool::new(false);
 
 #[cfg(target_os = "macos")]
 pub fn install_app_menu(app: &AppHandle) -> tauri::Result<()> {
@@ -125,13 +123,8 @@ pub fn install_app_menu(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn quit(app: &AppHandle) {
-    if app.state::<Shell>().quitting.load(Ordering::SeqCst) || CONFIRMING.swap(true, Ordering::SeqCst) {
-        return;
-    }
     let handle = app.clone();
-    std::thread::spawn(move || {
-        let ok = crate::lifecycle::confirm_quit(&handle);
-        CONFIRMING.store(false, Ordering::SeqCst);
+    app.state::<Shell>().core.confirm_quit(move |ok| {
         if ok {
             exit_now(&handle);
         }
@@ -172,7 +165,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         "quit" => quit(app),
         other => {
             if let Some(terminal) = tray_waiting::terminal_of(other) {
-                tray_waiting::open(app, terminal.to_owned());
+                tray_waiting::open(&app.state::<Shell>().core, terminal.to_owned());
             }
         }
     })

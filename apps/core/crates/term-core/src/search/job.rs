@@ -96,7 +96,8 @@ impl SearchJob {
             })
             .collect();
         let before = self.lines[i.saturating_sub(self.context)..i].iter().map(|l| clip(&l.text)).collect();
-        let after = self.lines[(i + 1).min(self.lines.len())..(i + 1 + self.context).min(self.lines.len())].iter().map(|l| clip(&l.text)).collect();
+        let after =
+            self.lines[(i + 1).min(self.lines.len())..(i + 1 + self.context).min(self.lines.len())].iter().map(|l| clip(&l.text)).collect();
         self.out.hits.push(Hit {
             row: line.row + (first.start / self.width) as i64,
             col: first.start % self.width,

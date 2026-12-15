@@ -32,6 +32,7 @@ pub struct Pick {
     pub multiple: bool,
     pub start: Option<PathBuf>,
     pub filters: Vec<(String, Vec<String>)>,
+    pub create_dirs: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -66,6 +67,14 @@ pub struct Notice {
     pub reply: Option<NoticeReply>,
     pub link: Option<String>,
     pub silent: bool,
+    pub persistent: bool,
+    pub dismiss: Option<String>,
+}
+
+impl Notice {
+    pub fn plain(title: &str, body: &str) -> Notice {
+        Notice { tag: None, title: title.to_owned(), body: body.to_owned(), actions: Vec::new(), reply: None, link: None, silent: false, persistent: false, dismiss: None }
+    }
 }
 
 #[derive(Clone, Debug)]

@@ -132,12 +132,12 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
         }
         "ccm:editor-dirty" => {
             let (handle, label, files, auto) = (app.clone(), webview.label().to_owned(), arg(&args, 0).clone(), arg(&args, 1).clone());
-            blocking(move || crate::lifecycle::editor_dirty(&handle, &label, &files, &auto)).await?;
+            blocking(move || handle.state::<Shell>().editor_dirty(&label, &files, &auto)).await?;
             Ok(Value::Null)
         }
         "ccm:editor-save-reply" => {
             if let Some(id) = arg(&args, 0).as_u64() {
-                shell.asks().reply(&crate::lifecycle::save_reply_key(webview.label(), id), json!(arg(&args, 1) == &Value::Bool(true)));
+                shell.asks().reply(&host_core::lifecycle::save_reply_key(webview.label(), id), json!(arg(&args, 1) == &Value::Bool(true)));
             }
             Ok(Value::Null)
         }
@@ -210,7 +210,7 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
         "ccm:menu-toast-sync" => {
             if answers_asks(webview.label()) {
                 let (handle, data) = (app.clone(), arg(&args, 0).clone());
-                blocking(move || crate::menu_toast::sync(&handle, &data)).await?;
+                blocking(move || host_core::menu_toast::sync(&handle.state::<Shell>().core, &data)).await?;
             }
             Ok(Value::Null)
         }
@@ -222,7 +222,7 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             Ok(Value::Null)
         }
         "ccm:tray-waiting" => {
-            if answers_asks(webview.label()) && crate::tray_waiting::set(arg(&args, 0)) {
+            if answers_asks(webview.label()) && shell.tray_waiting.set(arg(&args, 0)) {
                 tray::refresh(&app);
             }
             Ok(Value::Null)

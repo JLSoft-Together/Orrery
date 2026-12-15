@@ -1,16 +1,18 @@
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 
 use base64::Engine;
 use serde_json::{json, Value};
-use tauri::{AppHandle, Listener, Manager};
 
-use super::text::extra_text;
-use host_core::workspace::page::ORRERY_EVENT;
-
-use crate::state::{lock, Answer, Shell};
+use crate::config::uuid;
+use crate::core::HostCore;
+use crate::sync::lock;
+use crate::text::host_extra::extra_text;
+use crate::workspace::page::ORRERY_EVENT;
+use crate::workspace::{Answer, Asked, Caller, WorkspaceAction};
 
 const ASK_FIRST: Duration = Duration::from_secs(6);
 const ASK_REST: Duration = Duration::from_secs(60);
@@ -20,7 +22,6 @@ const PTYS_WAIT: Duration = Duration::from_millis(1500);
 const LOG_LINES: usize = 200;
 const LOG_SESSIONS: usize = 20;
 const SHOT_KEEP: Duration = Duration::from_secs(600);
-pub const RUN_EVENT: &str = "ccm:run-event";
 
 pub fn orrery_action(inbound: &str) -> Option<&'static str> {
     Some(match inbound {
@@ -50,7 +51,7 @@ fn text<'a>(p: &'a Value, key: &str) -> &'a str {
 
 pub fn ask_request(id: &str, req: &Value) -> Option<Value> {
     let action = orrery_action(req.get("action")?.as_str()?)?;
-    Some(json!({ "id": id, "action": action, "args": req, "caller": { "source": "telegram" } }))
+    Some(json!({ "id": id, "action": action, "args": req, "caller": Caller::Telegram.to_json() }))
 }
 
 pub fn ask_payload(id: &str, req: &Value, now_ms: u64) -> Option<Value> {
@@ -71,18 +72,32 @@ pub fn answer_value(id: &str, a: Answer) -> Value {
     }
 }
 
-fn ask(app: &AppHandle, p: &Value) -> Value {
-    let id = crate::config::uuid();
-    let Some(req) = p.get("req").filter(|r| r.is_object()).and_then(|r| ask_payload(&id, r, now_ms())) else { return fail("unavailable") };
-    answer_value(&id, app.state::<Shell>().page.ask_page(&id, ORRERY_EVENT, req, ASK_FIRST, true))
+fn ask_native(core: &HostCore, req: &Value) -> Value {
+    let Some(action) = req["action"].as_str().and_then(WorkspaceAction::parse) else { return fail("unavailable") };
+    match core.workspace().ask(action, req["args"].clone(), &Caller::Telegram, ASK_FIRST) {
+        Asked::Reply(v) => v,
+        Asked::Offline => fail("offline"),
+    }
 }
 
-fn ask_wait(app: &AppHandle, p: &Value) -> Value {
+fn ask(core: &HostCore, p: &Value) -> Value {
+    let id = uuid();
+    let Some(req) = p.get("req").filter(|r| r.is_object()).and_then(|r| ask_payload(&id, r, now_ms())) else { return fail("unavailable") };
+    match core.page() {
+        Some(page) => answer_value(&id, page.ask_page(&id, ORRERY_EVENT, req, ASK_FIRST, true)),
+        None => ask_native(core, &req),
+    }
+}
+
+fn ask_wait(core: &HostCore, p: &Value) -> Value {
     let id = text(p, "ask");
     if id.is_empty() || id.len() > 64 {
         return fail("noReply");
     }
-    app.state::<Shell>().page.resume_page(id, ORRERY_EVENT, ASK_REST).unwrap_or_else(|m| fail(m.code()))
+    match core.page() {
+        Some(page) => page.resume_page(id, ORRERY_EVENT, ASK_REST).unwrap_or_else(|m| fail(m.code())),
+        None => fail("noReply"),
+    }
 }
 
 pub fn terminal_row(id: &str, t: Option<&Value>) -> Value {
@@ -97,10 +112,9 @@ pub fn terminal_row(id: &str, t: Option<&Value>) -> Value {
     row
 }
 
-fn terminals(app: &AppHandle, p: &Value) -> Value {
-    let tap = lock(&app.state::<Shell>().serve).as_ref().and_then(crate::serve::Serve::tap);
+fn terminals(core: &HostCore, p: &Value) -> Value {
     let ids = p.get("ids").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).filter(|s| !s.is_empty() && s.len() <= 128).take(TERMINALS_MAX).collect::<Vec<_>>()).unwrap_or_default();
-    let Some(tap) = tap else { return json!([]) };
+    let Some(tap) = core.serve_tap() else { return json!([]) };
     Value::Array(ids.into_iter().map(|id| terminal_row(id, tap.terminal(id).as_ref())).collect())
 }
 
@@ -124,19 +138,14 @@ pub fn pty_rows(census: Option<Vec<Value>>) -> Value {
     )
 }
 
-fn ptys(app: &AppHandle) -> Value {
-    pty_rows(app.state::<Shell>().pty.census(PTYS_WAIT))
-}
-
-fn type_into(app: &AppHandle, p: &Value) -> Value {
+fn type_into(core: &HostCore, p: &Value) -> Value {
     let Some((pane, data, submit)) = type_args(p) else { return json!(false) };
-    let shell = app.state::<Shell>();
-    if !shell.pty.input(pane, data) {
+    if !core.pty.input(pane, data) {
         return json!(false);
     }
     if submit {
         std::thread::sleep(SUBMIT_DELAY);
-        return json!(shell.pty.input(pane, "\r"));
+        return json!(core.pty.input(pane, "\r"));
     }
     json!(true)
 }
@@ -172,16 +181,16 @@ fn sweep(dir: &Path, keep: Duration) {
 pub fn save_shot(dir: &Path, png: &[u8]) -> Option<PathBuf> {
     std::fs::create_dir_all(dir).ok()?;
     sweep(dir, SHOT_KEEP);
-    let file = dir.join(format!("{}.png", crate::config::uuid()));
+    let file = dir.join(format!("{}.png", uuid()));
     std::fs::write(&file, png).ok()?;
     Some(file)
 }
 
-fn screenshot(app: &AppHandle, p: &Value) -> Value {
+fn screenshot(core: &HostCore, p: &Value) -> Value {
     let serial = p.get("serial").and_then(Value::as_str).filter(|s| !s.is_empty());
-    let Ok(snapshot) = crate::desk::call_inside(app, "ccm:dev-snapshot", json!([])) else { return fail("none") };
+    let Ok(snapshot) = core.call_inside("ccm:dev-snapshot", json!([])) else { return fail("none") };
     let Some((id, name)) = pick_device(&snapshot, serial) else { return fail("none") };
-    let cap = crate::desk::call_inside(app, "ccm:dev-screencap", json!([id])).unwrap_or_else(|_| fail("failed"));
+    let cap = core.call_inside("ccm:dev-screencap", json!([id])).unwrap_or_else(|_| fail("failed"));
     let png = (cap["ok"] == Value::Bool(true)).then(|| cap["png"].as_str().and_then(png_bytes)).flatten();
     match png.and_then(|b| save_shot(&shot_dir(), &b)) {
         Some(file) => json!({ "ok": true, "png": file.to_string_lossy(), "device": name }),
@@ -200,8 +209,8 @@ pub fn trusted_configs(list: &Value) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-fn configs(app: &AppHandle, project: &str) -> Value {
-    crate::desk::call_inside_allowing(app, "ccm:run-configs", json!([project]), project).unwrap_or_else(|_| json!([]))
+fn configs(core: &HostCore, project: &str) -> Value {
+    core.call_inside_allowing("ccm:run-configs", json!([project]), project).unwrap_or_else(|_| json!([]))
 }
 
 pub fn wants_device(cfg: &Value) -> bool {
@@ -220,15 +229,15 @@ pub fn start_result(res: &Value) -> Value {
     }
 }
 
-fn run_start(app: &AppHandle, p: &Value) -> Value {
+fn run_start(core: &HostCore, p: &Value) -> Value {
     let (project, config_id) = (text(p, "project"), text(p, "configId"));
-    let list = configs(app, project);
+    let list = configs(core, project);
     let Some(cfg) = list.as_array().and_then(|a| a.iter().find(|c| c["id"] == config_id)).cloned() else { return fail("config-missing") };
     if core_desk::run::configs::needs_trust(&cfg) {
         return fail("config-missing");
     }
-    let device = if wants_device(&cfg) { crate::desk::call_inside(app, "ccm:run-devices", json!([])).ok().as_ref().and_then(first_ready) } else { None };
-    match crate::desk::call_inside_allowing(app, "ccm:run-start", json!([{ "root": project, "configId": config_id, "deviceId": device }]), project) {
+    let device = if wants_device(&cfg) { core.call_inside("ccm:run-devices", json!([])).ok().as_ref().and_then(first_ready) } else { None };
+    match core.call_inside_allowing("ccm:run-start", json!([{ "root": project, "configId": config_id, "deviceId": device }]), project) {
         Ok(res) => start_result(&res),
         Err(_) => fail("failed"),
     }
@@ -262,42 +271,33 @@ impl RunLogs {
     }
 }
 
-struct Feed {
+#[derive(Default)]
+pub struct Feed {
+    on: AtomicBool,
     logs: Mutex<RunLogs>,
-    last: Mutex<String>,
 }
 
-fn feed() -> &'static Feed {
-    static FEED: OnceLock<Feed> = OnceLock::new();
-    FEED.get_or_init(|| Feed { logs: Mutex::new(RunLogs::default()), last: Mutex::new(String::new()) })
+pub fn listen(core: &HostCore) {
+    core.hosts.telegram.on.store(true, Ordering::Relaxed);
 }
 
-pub fn fresh(last: &mut String, payload: &str) -> bool {
-    if last == payload {
-        return false;
-    }
-    payload.clone_into(last);
-    true
-}
-
-fn on_run_event(app: &AppHandle, payload: &str) {
-    if !fresh(&mut lock(&feed().last), payload) {
+pub fn on_run_event(core: &HostCore, event: &Value) {
+    if !core.hosts.telegram.on.load(Ordering::Relaxed) {
         return;
     }
-    let Ok(event) = serde_json::from_str::<Value>(payload) else { return };
     match event["type"].as_str() {
         Some("log") => {
             if let (Some(id), Some(lines)) = (event["sessionId"].as_str(), event["lines"].as_array()) {
-                lock(&feed().logs).push(id, lines);
+                lock(&core.hosts.telegram.logs).push(id, lines);
             }
         }
         Some("session") if event["session"].is_object() => {
-            let app = app.clone();
+            let Some(me) = core.arc() else { return };
             let session = event["session"].clone();
             std::thread::spawn(move || {
-                let _ = crate::desk::call_inside(&app, "desk:tg-run-state", json!([{ "session": session }]));
+                let _ = me.call_inside("desk:tg-run-state", json!([{ "session": session }]));
                 if session["state"] == "failed" {
-                    let _ = crate::desk::call_inside(&app, "desk:tg-run-failed", json!([{ "session": session }]));
+                    let _ = me.call_inside("desk:tg-run-failed", json!([{ "session": session }]));
                 }
             });
         }
@@ -305,41 +305,36 @@ fn on_run_event(app: &AppHandle, payload: &str) {
     }
 }
 
-pub fn listen(app: &AppHandle) {
-    static ON: OnceLock<()> = OnceLock::new();
-    ON.get_or_init(|| {
-        let handle = app.clone();
-        app.listen_any(RUN_EVENT, move |e| on_run_event(&handle, e.payload()));
-    });
-}
-
-fn confirm_command(app: &AppHandle, p: &Value) -> bool {
-    let t = extra_text(&crate::hosts::locale(app));
+fn confirm_command(core: &HostCore, p: &Value) -> bool {
+    let t = extra_text(&core.locale());
     let (title, detail, ok) = t.tg_command(text(p, "kind") == "receive", text(p, "file"));
-    crate::hosts::confirm(app, &title, &detail, &ok, &t.cancel())
+    core.ask_ok(&title, &detail, &ok, &t.cancel())
 }
 
-pub fn call(app: &AppHandle, method: &str, p: &Value) -> Option<Result<Value, String>> {
+pub fn call(core: &HostCore, method: &str, p: &Value) -> Option<Result<Value, String>> {
     let v = match method {
-        "telegram.locale" => json!(if crate::hosts::locale(app) == "en" { "en" } else { "vi" }),
-        "telegram.ask" => ask(app, p),
-        "telegram.askWait" => ask_wait(app, p),
-        "telegram.terminals" => terminals(app, p),
-        "telegram.type" => type_into(app, p),
-        "telegram.ptys" => ptys(app),
-        "telegram.load" => crate::sys_sample::sample(),
+        "telegram.locale" => json!(if core.locale() == "en" { "en" } else { "vi" }),
+        "telegram.ask" => ask(core, p),
+        "telegram.askWait" => ask_wait(core, p),
+        "telegram.terminals" => terminals(core, p),
+        "telegram.type" => type_into(core, p),
+        "telegram.ptys" => pty_rows(core.pty.census(PTYS_WAIT)),
+        "telegram.load" => core.bridge().load_sample(),
         "telegram.focus" => {
-            crate::window::show_main(app);
+            core.ui().show_main();
             json!(true)
         }
-        "telegram.screenshot" => screenshot(app, p),
-        "telegram.runConfigs" => json!(trusted_configs(&configs(app, text(p, "project")))),
-        "telegram.runStart" => run_start(app, p),
-        "telegram.runLog" => json!(lock(&feed().logs).get(text(p, "sessionId"))),
-        "telegram.confirmCommand" => json!(confirm_command(app, p)),
+        "telegram.screenshot" => screenshot(core, p),
+        "telegram.runConfigs" => json!(trusted_configs(&configs(core, text(p, "project")))),
+        "telegram.runStart" => run_start(core, p),
+        "telegram.runLog" => json!(lock(&core.hosts.telegram.logs).get(text(p, "sessionId"))),
+        "telegram.confirmCommand" => json!(confirm_command(core, p)),
         "telegram.bigUpload" => json!({ "result": fail("failed") }),
         "telegram.user" => fail("failed"),
         _ => return None,
     };
     Some(Ok(v))
 }
+
+#[cfg(test)]
+mod tests;

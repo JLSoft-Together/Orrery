@@ -13,8 +13,8 @@
 | `apps/core/crates/core-toast/src/text.rs` | chuỗi en / vi |
 | `apps/core/crates/core-bridge/src/statusline.rs` | statusline Claude Code -> ghi file cho monitor |
 | `apps/core/crates/core-bridge/src/hook.rs` | hook Claude Code -> ghi file sự kiện |
-| `apps/shell/src/toast.rs`, `menu_toast.rs`, `notice.rs` | hiện toast OS, toast có nút trả lời menu |
-| `apps/shell/src/attention.rs`, `badge.rs`, `mac_note.rs` | Dock bounce / badge, thông báo macOS |
+| `apps/shell/src/toast.rs`, `menu_toast.rs`, `apps/core/crates/host-core/src/notice.rs` | hiện toast OS, toast có nút trả lời menu |
+| `apps/core/crates/host-core/src/attention.rs`; `apps/shell/src/badge.rs`, `mac_note.rs` | Dock bounce (state ở host-core, vẽ qua `HostUi::attention`) / badge, thông báo macOS có nút (`Notice` qua `TauriUi::notify`) |
 
 ## Bất biến
 

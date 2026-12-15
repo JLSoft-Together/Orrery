@@ -1,6 +1,7 @@
 use serde_json::Value;
-use tauri::AppHandle;
-use tauri_plugin_notification::NotificationExt;
+
+use crate::core::HostCore;
+use crate::ui::Notice;
 
 const RELOGIN_EN: (&str, &str) = (
     "Telegram: sign in again",
@@ -19,12 +20,13 @@ pub fn relogin_text(locale: &str) -> (&'static str, &'static str) {
     }
 }
 
-pub fn telegram_notice(app: &AppHandle, locale: &str, p: &Value) -> bool {
+pub fn telegram_notice(core: &HostCore, p: &Value) -> bool {
     if p.get("kind").and_then(Value::as_str) != Some("relogin") {
         return false;
     }
-    let (title, body) = relogin_text(locale);
-    app.notification().builder().title(title).body(body).show().is_ok()
+    let (title, body) = relogin_text(&core.locale());
+    core.ui().notify(&Notice::plain(title, body));
+    true
 }
 
 #[cfg(test)]

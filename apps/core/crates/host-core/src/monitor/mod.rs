@@ -5,6 +5,8 @@ mod inputs;
 mod pump;
 mod rail_feed;
 mod source;
+mod status_feed;
+mod tree_feed;
 mod vm;
 mod zone;
 #[cfg(test)]
@@ -32,6 +34,10 @@ pub use core_vm::derive::inbox_answer::{InboxAnswerOption, InboxAnswerPlan};
 pub use core_vm::derive::rail::{PeerDir, PeerKind, RailDelta, RailGroup, RailGroupProject, RailItem, RailPeer, RailRow, RailState, RowKind, RunBadge};
 pub use core_vm::derive::usage::{Aggregate, DayRow, GroupRow, OriginFilter, PreviousWindow, ProjectRow, SeriesKey, SeriesValues, UsageMetric, UsageQuery, UsageRange, UsageView};
 pub use core_vm::frame::{Changes, DerivedView, Rev, SliceMask, VmSnapshot};
+pub use status_feed::HostStatus;
+pub use core_vm::derive::rail_tree::fold::TreeFold;
+pub use core_vm::derive::rail_tree::{AppPage, RailTree, TreeKind, TreeNode};
+pub use core_vm::derive::statusbar::{Cell, CellId, Metric, UpdateInfo};
 pub use source::{Listener, PumpSource, VmError};
 use serde_json::Value;
 

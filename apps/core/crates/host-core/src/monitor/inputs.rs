@@ -8,6 +8,8 @@ use core_vm::frame::DerivedView;
 
 use super::inbox_feed::InboxContext;
 use super::rail_feed::RailContext;
+use super::status_feed::HostStatus;
+use super::tree_feed::TreeStore;
 use super::zone::HostZone;
 use crate::sync::lock;
 use crate::term_hub::TermBoard;
@@ -17,6 +19,8 @@ pub const DIRTY_INBOX: u32 = 1 << 1;
 pub const DIRTY_USAGE: u32 = 1 << 2;
 pub const DIRTY_OBSERVE: u32 = 1 << 3;
 pub const DIRTY_MENUS: u32 = 1 << 4;
+pub const DIRTY_TREE: u32 = 1 << 5;
+pub const DIRTY_STATUS: u32 = 1 << 6;
 pub const HEADER_EVERY_MS: u64 = 60_000;
 
 pub type Waker = Arc<dyn Fn() + Send + Sync>;
@@ -27,6 +31,8 @@ pub struct VmInputs {
     pub(crate) inbox: Mutex<Arc<InboxContext>>,
     pub(crate) usage: Mutex<UsageQuery>,
     host_notes: Mutex<HashMap<String, InboxNote>>,
+    pub(crate) tree: TreeStore,
+    pub(crate) host: Mutex<HostStatus>,
     pub(crate) board: Arc<TermBoard>,
     pub(crate) zone: HostZone,
     pub(crate) header_every_ms: u64,
@@ -48,6 +54,8 @@ impl VmInputs {
             inbox: Mutex::new(Arc::default()),
             usage: Mutex::new(UsageQuery::default()),
             host_notes: Mutex::new(HashMap::new()),
+            tree: TreeStore::default(),
+            host: Mutex::new(HostStatus::default()),
             board,
             zone,
             header_every_ms: header_every_ms.max(1),
@@ -125,6 +133,11 @@ impl VmInputs {
         let merged = ctx.notes.get_or_insert_with(HashMap::new);
         merged.retain(|k, _| !host.contains_key(k));
         merged.extend(host.iter().map(|(k, v)| (k.clone(), v.clone())));
+    }
+
+    pub fn set_host_status(&self, host: HostStatus) {
+        *lock(&self.host) = host;
+        self.mark(DIRTY_STATUS | DIRTY_TREE);
     }
 
     pub fn set_usage(&self, q: UsageQuery) {

@@ -4,12 +4,14 @@ use std::sync::{Arc, Mutex};
 use core_http::parse_client_message;
 use core_vm::derive::inbox::InboxItem;
 use core_vm::derive::inbox_answer::InboxAnswerPlan;
+use core_vm::derive::rail_tree::fold::TreeFold;
 use core_vm::derive::usage::UsageQuery;
 use core_vm::frame::{Changes, DerivedView, Frame, Rev, VmSnapshot};
 
 use super::entities::{entity_parts, EntityParts};
 use super::inbox_feed::{answer_plan, terminal_of_pid, InboxContext};
-use super::inputs::{VmInputs, DIRTY_MENUS, HEADER_EVERY_MS};
+use super::inputs::{VmInputs, DIRTY_MENUS, DIRTY_TREE, HEADER_EVERY_MS};
+use super::status_feed::HostStatus;
 use super::pump::{ObserveGuard, Pump, PumpConfig, VmFrame, VmSink};
 use super::rail_feed::RailContext;
 use super::zone::HostZone;
@@ -118,7 +120,7 @@ impl VmHandle {
         }
         let rev = self.empty_rev.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev: Rev(rev), base_rev: Rev(rev), full: true, changes: Changes::default(), terminal_order: Some(Vec::new()), order_changed: false, header: None, urgent: false };
-        fwd.on_vm_frame(VmFrame { frame, rail: None, inbox: None, usage: None, snapshot: Arc::default() });
+        fwd.on_vm_frame(VmFrame { frame, rail: None, tree: None, status_bar: None, inbox: None, usage: None, snapshot: Arc::default() });
     }
 
     pub fn add_tap(&self, tap: VmTap) {
@@ -198,6 +200,35 @@ impl VmHandle {
 
     pub fn set_rail_context(&self, ctx: Option<RailContext>) {
         self.inputs.set_rail(ctx);
+    }
+
+    pub fn bind_tree_prefs(&self, prefs: Arc<core_prefs::Prefs>) {
+        self.inputs.tree.bind(prefs);
+        self.inputs.mark(DIRTY_TREE);
+    }
+
+    pub fn tree_fold(&self) -> TreeFold {
+        self.inputs.tree.fold()
+    }
+
+    pub fn set_tree_folded(&self, id: &str, folded: bool, default_folded: bool) {
+        self.inputs.tree.edit(|f| f.set(id, folded, default_folded));
+        self.inputs.mark(DIRTY_TREE);
+    }
+
+    pub fn toggle_tree_node(&self, id: &str, default_folded: bool) -> bool {
+        let mut now = false;
+        self.inputs.tree.edit(|f| now = f.toggle(id, default_folded));
+        self.inputs.mark(DIRTY_TREE);
+        now
+    }
+
+    pub fn set_tree_scroll(&self, top: f64) {
+        self.inputs.tree.edit(|f| f.set_scroll(top));
+    }
+
+    pub fn set_host_status(&self, host: HostStatus) {
+        self.inputs.set_host_status(host);
     }
 
     pub fn set_inbox_context(&self, ctx: InboxContext) {

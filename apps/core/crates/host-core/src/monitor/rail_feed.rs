@@ -203,7 +203,11 @@ impl RailFeed {
 
     pub fn update(&mut self, state: &MonitorState, ctx: Option<&RailContext>) -> RailFrame {
         let clusters = ctx.map(|c| self.clusters(state, c)).unwrap_or_default();
-        let (heads, items) = heads_of(&clusters);
+        self.update_clusters(&clusters)
+    }
+
+    pub fn update_clusters(&mut self, clusters: &[RailCluster]) -> RailFrame {
+        let (heads, items) = heads_of(clusters);
         let delta = diff_items(&self.items, &items);
         let heads_out = (heads != self.heads).then(|| heads.clone());
         self.items = items;

@@ -3,12 +3,16 @@ use std::sync::Arc;
 use core_vm::derive::header::HeaderSlice;
 use core_vm::derive::inbox::InboxItem;
 use core_vm::derive::local::day_key;
+use core_vm::derive::rail_tree::RailTree;
+use core_vm::derive::statusbar::Cell;
 use core_vm::derive::usage::UsageView;
 use core_vm::frame::{DerivedView, SliceMask};
 use core_vm::state::MonitorState;
 
 use super::inbox_feed::build_inbox;
-use super::inputs::{VmInputs, DIRTY_INBOX, DIRTY_MENUS, DIRTY_RAIL, DIRTY_USAGE};
+use super::inputs::{VmInputs, DIRTY_INBOX, DIRTY_MENUS, DIRTY_RAIL, DIRTY_STATUS, DIRTY_TREE, DIRTY_USAGE};
+use super::status_feed::cells_of;
+use super::tree_feed::tree_of;
 use super::rail_feed::{RailFeed, RailFrame};
 use crate::sync::lock;
 
@@ -16,13 +20,15 @@ use crate::sync::lock;
 pub struct DerivedOut {
     pub header: Option<HeaderSlice>,
     pub rail: Option<RailFrame>,
+    pub tree: Option<Arc<RailTree>>,
+    pub status_bar: Option<Arc<Vec<Cell>>>,
     pub inbox: Option<Arc<Vec<InboxItem>>>,
     pub usage: Option<Arc<UsageView>>,
 }
 
 impl DerivedOut {
     pub fn is_empty(&self) -> bool {
-        self.header.is_none() && self.rail.is_none() && self.inbox.is_none() && self.usage.is_none()
+        self.header.is_none() && self.rail.is_none() && self.tree.is_none() && self.status_bar.is_none() && self.inbox.is_none() && self.usage.is_none()
     }
 }
 
@@ -41,6 +47,8 @@ pub struct Derived {
     day: String,
     rail: RailFeed,
     rail_on: bool,
+    tree: Option<Arc<RailTree>>,
+    status_bar: Option<Arc<Vec<Cell>>>,
     inbox: Option<Arc<Vec<InboxItem>>>,
     usage: Option<Arc<UsageView>>,
 }
@@ -75,16 +83,34 @@ impl Derived {
                 self.rail.reset();
                 self.rail_on = true;
             }
-            if fresh || entities || dirty & DIRTY_RAIL != 0 {
+            if fresh || entities || tick || dirty & (DIRTY_RAIL | DIRTY_TREE) != 0 {
                 let ctx = lock(&inputs.rail).clone();
-                let frame = self.rail.update(state, ctx.as_deref());
+                let clusters = ctx.as_deref().map(|c| self.rail.clusters(state, c)).unwrap_or_default();
+                let frame = self.rail.update_clusters(&clusters);
                 if !frame.is_empty() || fresh {
                     out.rail = Some(frame);
+                }
+                let host = lock(&inputs.host).clone();
+                let next = tree_of(&clusters, &inputs.tree.fold(), &host.machine_name, host.tasks, wall_ms as f64);
+                if self.tree.as_deref() != Some(&next) {
+                    let next = Arc::new(next);
+                    self.tree = Some(next.clone());
+                    out.tree = Some(next);
                 }
             }
         } else if self.rail_on {
             self.rail.reset();
             self.rail_on = false;
+            self.tree = None;
+        }
+        if full || tick || self.status_bar.is_none() || dirty & DIRTY_STATUS != 0 || any(slices, &[SliceMask::TERMINALS, SliceMask::EXTRAS, SliceMask::SETTINGS, SliceMask::SNAPSHOT]) {
+            let host = lock(&inputs.host).clone();
+            let next = cells_of(state, &host, wall_ms);
+            if self.status_bar.as_deref() != Some(&next) {
+                let next = Arc::new(next);
+                self.status_bar = Some(next.clone());
+                out.status_bar = Some(next);
+            }
         }
         if inputs.observed(DerivedView::Inbox) {
             let fresh = self.inbox.is_none();

@@ -131,6 +131,8 @@ fn a_frame_without_data_has_no_entities() {
             urgent: false,
         },
         rail: None,
+        tree: None,
+        status_bar: None,
         inbox: None,
         usage: None,
         snapshot: Arc::default(),

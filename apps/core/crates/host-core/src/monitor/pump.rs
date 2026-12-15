@@ -38,6 +38,8 @@ impl Default for PumpConfig {
 pub struct VmFrame {
     pub frame: Frame,
     pub rail: Option<RailFrame>,
+    pub tree: Option<Arc<core_vm::derive::rail_tree::RailTree>>,
+    pub status_bar: Option<Arc<Vec<core_vm::derive::statusbar::Cell>>>,
     pub inbox: Option<Arc<Vec<InboxItem>>>,
     pub usage: Option<Arc<UsageView>>,
     pub snapshot: Arc<VmSnapshot>,
@@ -45,7 +47,7 @@ pub struct VmFrame {
 
 impl PartialEq for VmFrame {
     fn eq(&self, other: &VmFrame) -> bool {
-        self.frame == other.frame && self.rail == other.rail && self.inbox == other.inbox && self.usage == other.usage && Arc::ptr_eq(&self.snapshot, &other.snapshot)
+        self.frame == other.frame && self.rail == other.rail && self.tree == other.tree && self.status_bar == other.status_bar && self.inbox == other.inbox && self.usage == other.usage && Arc::ptr_eq(&self.snapshot, &other.snapshot)
     }
 }
 
@@ -325,7 +327,7 @@ impl Worker {
         *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = snapshot.clone();
         self.shared.frames.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev, base_rev, full: false, changes: Changes::default(), terminal_order: None, order_changed: false, header: out.header, urgent: false };
-        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage, snapshot });
+        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, tree: out.tree, status_bar: out.status_bar, inbox: out.inbox, usage: out.usage, snapshot });
     }
 
     fn publish(&mut self, mut changes: Changes, urgent: bool) {
@@ -356,6 +358,6 @@ impl Worker {
         *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = snapshot.clone();
         self.shared.frames.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev, base_rev, full, changes, terminal_order: terminal_order_out, order_changed, header: out.header, urgent };
-        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage, snapshot });
+        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, tree: out.tree, status_bar: out.status_bar, inbox: out.inbox, usage: out.usage, snapshot });
     }
 }

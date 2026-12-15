@@ -216,7 +216,8 @@ impl HostCore {
     }
 
     pub fn use_prefs(&self, prefs: Arc<core_prefs::Prefs>) {
-        let _ = self.prefs.set(prefs);
+        let _ = self.prefs.set(prefs.clone());
+        self.vm().bind_tree_prefs(prefs);
     }
 
     pub fn prefs(&self) -> Option<Arc<core_prefs::Prefs>> {

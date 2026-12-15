@@ -170,3 +170,34 @@ fn a_tap_added_before_any_shell_sink_gets_every_frame_and_survives_a_sink_swap()
     vm.start(Box::new(|_| {}));
     assert_eq!(seen.load(Ordering::SeqCst), 2);
 }
+
+#[test]
+fn the_tree_follows_the_rail_view_and_the_status_bar_follows_the_host() {
+    use super::{CellId, HostStatus, Metric};
+    let (fake, rec, pump, inputs) = rig(60_000);
+    let first = rec.all()[0].clone();
+    let bar = first.status_bar.expect("status bar in the first frame");
+    assert_eq!(bar.iter().map(|c| c.id).collect::<Vec<_>>(), vec![CellId::Terminals]);
+    assert_eq!(bar[0].count, Some(1));
+    assert!(rec.all().iter().all(|f| f.tree.is_none()));
+    inputs.set_rail(Some(rail_ctx()));
+    let guard = pump.observe(DerivedView::Rail);
+    wait_until("tree frame", || rec.all().iter().any(|f| f.tree.is_some()));
+    let tree = rec.all().iter().rev().find_map(|f| f.tree.clone()).unwrap();
+    assert_eq!(tree.nodes[0].id, "m:local");
+    assert_eq!(tree.sessions, 1);
+    assert!(tree.nodes.iter().any(|n| n.id == "p:repo:/w/app"), "{:?}", tree.nodes.iter().map(|n| n.id.clone()).collect::<Vec<_>>());
+    let n = rec.all().len();
+    inputs.tree.edit(|f| f.set("p:repo:/w/app", true, false));
+    inputs.mark(super::inputs::DIRTY_TREE);
+    wait_until("folded tree", || rec.all().len() > n && rec.all().iter().skip(n).any(|f| f.tree.is_some()));
+    let folded = rec.all().iter().rev().find_map(|f| f.tree.clone()).unwrap();
+    assert!(folded.nodes.len() < tree.nodes.len());
+    let n = rec.all().len();
+    inputs.set_host_status(HostStatus { machines: Metric::fresh(3), ..HostStatus::default() });
+    wait_until("status", || rec.all().iter().skip(n).any(|f| f.status_bar.is_some()));
+    let bar = rec.all().iter().skip(n).find_map(|f| f.status_bar.clone()).unwrap();
+    assert!(bar.iter().any(|c| c.id == CellId::Machines && c.count == Some(3)));
+    drop(guard);
+    fake.created("t9", "idle");
+}

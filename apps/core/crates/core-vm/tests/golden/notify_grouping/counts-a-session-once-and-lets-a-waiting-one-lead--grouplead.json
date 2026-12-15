@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_grouping",
+  "fn": "groupLead",
+  "case": "counts-a-session-once-and-lets-a-waiting-one-lead--grouplead",
+  "source": "apps/web/src/features/notify/notify.test.ts:24",
+  "sourceHash": "sha256:cd833f5d2e2492b8f33fb5b88bed0230e09811d8984f4969fc6a94e786e9e3fb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "members": [
+        {
+          "id": "b",
+          "name": "b",
+          "waiting": false
+        },
+        {
+          "id": "c",
+          "name": "c",
+          "waiting": true
+        },
+        {
+          "id": "a",
+          "name": "a",
+          "waiting": true
+        }
+      ],
+      "startedAt": 0
+    }
+  ],
+  "output": {
+    "id": "c",
+    "name": "c",
+    "waiting": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_level",
+  "fn": "levelFor",
+  "case": "matches-the-longest-project-root-case-and-slash-insensitive--levelfor",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:17",
+  "sourceHash": "sha256:486e623660559c8e76b1068238d7886c843642996fdb3187330f98939c14c117",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "c:/work/app": "off",
+          "c:/work/app/sub": "waiting"
+        },
+        "c:/work/APP/lib"
+      ],
+      "output": "off"
+    },
+    {
+      "input": [
+        {
+          "c:/work/app": "off",
+          "c:/work/app/sub": "waiting"
+        },
+        "C:/Work/app/sub/x"
+      ],
+      "output": "waiting"
+    },
+    {
+      "input": [
+        {
+          "c:/work/app": "off",
+          "c:/work/app/sub": "waiting"
+        },
+        "C:/Work/app2"
+      ],
+      "output": "all"
+    },
+    {
+      "input": [
+        {
+          "c:/work/app": "off",
+          "c:/work/app/sub": "waiting"
+        },
+        null
+      ],
+      "output": "all"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

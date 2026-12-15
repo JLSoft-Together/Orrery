@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "breaks",
+  "fn": "nextBreakAt",
+  "case": "counts-45-minute-slots-from-the-first-start-today--nextbreakat",
+  "source": "apps/web/src/core/lib/breaks.test.ts:7",
+  "sourceHash": "sha256:af7370c3e0e07c06a576c71b60a8a150f969268f394f0f6163befbd2f2e8ad9e",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    1791471600000,
+    1791477600000
+  ],
+  "output": 1791479700000,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "res_lib",
+  "fn": "spanParts",
+  "case": "formats-sizes-cpu-and-spans-knows-a-building-daemon--spanparts",
+  "source": "apps/web/src/features/resources/stores/resources.test.ts:76",
+  "sourceHash": "sha256:bfa86bde2260630fd54f1c535dd917970bb4d80ae9db5d016c1145c6cc7148a9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        2700000
+      ],
+      "output": {
+        "a": 45,
+        "b": 0,
+        "unit": "min"
+      }
+    },
+    {
+      "input": [
+        7500000
+      ],
+      "output": {
+        "a": 2,
+        "b": 5,
+        "unit": "hm"
+      }
+    },
+    {
+      "input": [
+        180000000
+      ],
+      "output": {
+        "a": 2,
+        "b": 2,
+        "unit": "dh"
+      }
+    }
+  ],
+  "asserted": [
+    "a",
+    "b",
+    "unit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

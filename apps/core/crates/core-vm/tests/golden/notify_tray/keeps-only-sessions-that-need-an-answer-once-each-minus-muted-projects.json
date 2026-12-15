@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_tray",
+  "fn": "trayPayload",
+  "case": "keeps-only-sessions-that-need-an-answer-once-each-minus-muted-projects",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:59",
+  "sourceHash": "sha256:158f91cacd28d127aa48b37916a2ab3264edcadbbd1f502503ed6a722b890d29",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "question": "Run it?",
+        "reason": "menu",
+        "terminalId": "a"
+      },
+      {
+        "reason": "done",
+        "terminalId": "b"
+      },
+      {
+        "question": "again",
+        "reason": "permission",
+        "terminalId": "a"
+      },
+      {
+        "question": "muted",
+        "reason": "question",
+        "terminalId": "c"
+      }
+    ],
+    {
+      "a": {
+        "cwd": "C:/w/alpha",
+        "provider": "claude"
+      },
+      "b": {
+        "cwd": "C:/w/beta",
+        "provider": "codex"
+      },
+      "c": {
+        "cwd": "C:/w/gamma",
+        "provider": "claude"
+      }
+    },
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "C:/w/alpha"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/gamma"
+          ],
+          "output": false
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "agent": "Claude",
+        "id": "a",
+        "project": "alpha",
+        "question": "Run it?"
+      }
+    ],
+    "total": 1
+  },
+  "asserted": [
+    "rows[0].agent",
+    "rows[0].id",
+    "rows[0].project",
+    "rows[0].question",
+    "total"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

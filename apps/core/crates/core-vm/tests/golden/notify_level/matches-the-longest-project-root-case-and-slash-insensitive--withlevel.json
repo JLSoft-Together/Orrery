@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_level",
+  "fn": "withLevel",
+  "case": "matches-the-longest-project-root-case-and-slash-insensitive--withlevel",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:17",
+  "sourceHash": "sha256:486e623660559c8e76b1068238d7886c843642996fdb3187330f98939c14c117",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        "C:/Work/app",
+        "off"
+      ],
+      "output": {
+        "c:/work/app": "off"
+      }
+    },
+    {
+      "input": [
+        {
+          "c:/work/app": "off"
+        },
+        "C:/Work/app/sub",
+        "waiting"
+      ],
+      "output": {
+        "c:/work/app": "off",
+        "c:/work/app/sub": "waiting"
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

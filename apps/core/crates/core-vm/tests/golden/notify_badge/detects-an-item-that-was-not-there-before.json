@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_badge",
+  "fn": "hasFresh",
+  "case": "detects-an-item-that-was-not-there-before",
+  "source": "apps/web/src/features/notify/notify.test.ts:57",
+  "sourceHash": "sha256:af14d0869d61611ae05a220eb4b97f58704483aff9d16cb7ef21128d0e2e1aca",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "1",
+          "2"
+        ],
+        [
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_grouping",
+  "fn": "groupTag",
+  "case": "starts-a-new-group-after-the-window--grouptag",
+  "source": "apps/web/src/features/notify/notify.test.ts:17",
+  "sourceHash": "sha256:12affcdaabf80071f89f1f7a6cc4b39e57ff1df6f3f608e4684aa3836cc3f56d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "members": [
+            {
+              "id": "b",
+              "name": "b",
+              "waiting": false
+            }
+          ],
+          "startedAt": 8001
+        }
+      ],
+      "output": "ccm-group|8001"
+    },
+    {
+      "input": [
+        {
+          "members": [
+            {
+              "id": "a",
+              "name": "a",
+              "waiting": false
+            }
+          ],
+          "startedAt": 0
+        }
+      ],
+      "output": "ccm-group|0"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

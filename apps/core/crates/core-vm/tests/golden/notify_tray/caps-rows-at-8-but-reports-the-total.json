@@ -1,0 +1,240 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_tray",
+  "fn": "trayPayload",
+  "case": "caps-rows-at-8-but-reports-the-total",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:71",
+  "sourceHash": "sha256:c7d4bc1b9ac409921168c4ea98852bd8e79bfeb9208c2e4fc52d0c30987084e5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "reason": "menu",
+        "terminalId": "t0"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t1"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t2"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t3"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t4"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t5"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t6"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t7"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t8"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t9"
+      },
+      {
+        "reason": "menu",
+        "terminalId": "t10"
+      }
+    ],
+    {
+      "t0": {
+        "cwd": "C:/w/t0",
+        "provider": "claude"
+      },
+      "t1": {
+        "cwd": "C:/w/t1",
+        "provider": "claude"
+      },
+      "t10": {
+        "cwd": "C:/w/t10",
+        "provider": "claude"
+      },
+      "t2": {
+        "cwd": "C:/w/t2",
+        "provider": "claude"
+      },
+      "t3": {
+        "cwd": "C:/w/t3",
+        "provider": "claude"
+      },
+      "t4": {
+        "cwd": "C:/w/t4",
+        "provider": "claude"
+      },
+      "t5": {
+        "cwd": "C:/w/t5",
+        "provider": "claude"
+      },
+      "t6": {
+        "cwd": "C:/w/t6",
+        "provider": "claude"
+      },
+      "t7": {
+        "cwd": "C:/w/t7",
+        "provider": "claude"
+      },
+      "t8": {
+        "cwd": "C:/w/t8",
+        "provider": "claude"
+      },
+      "t9": {
+        "cwd": "C:/w/t9",
+        "provider": "claude"
+      }
+    },
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "C:/w/t0"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t1"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t2"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t3"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t4"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t5"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t6"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t7"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t8"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t9"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:/w/t10"
+          ],
+          "output": true
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "agent": "Claude",
+        "id": "t0",
+        "project": "t0",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t1",
+        "project": "t1",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t2",
+        "project": "t2",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t3",
+        "project": "t3",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t4",
+        "project": "t4",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t5",
+        "project": "t5",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t6",
+        "project": "t6",
+        "question": ""
+      },
+      {
+        "agent": "Claude",
+        "id": "t7",
+        "project": "t7",
+        "question": ""
+      }
+    ],
+    "total": 11
+  },
+  "asserted": [
+    "rows",
+    "total"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

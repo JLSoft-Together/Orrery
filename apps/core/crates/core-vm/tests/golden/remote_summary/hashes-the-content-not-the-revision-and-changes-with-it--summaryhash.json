@@ -1,0 +1,485 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "summaryHash",
+  "case": "hashes-the-content-not-the-revision-and-changes-with-it--summaryhash",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:101",
+  "sourceHash": "sha256:486cb0422f19e300033d5d163fa01fbe6cc845fe599051fdcba2e52604203fd5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "name": "Main",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "rail": "working",
+                  "sessionId": "pty-1",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug"
+                },
+                {
+                  "agent": "shell",
+                  "attention": "done",
+                  "busy": true,
+                  "cwd": "C:\\work\\A\\src",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "shell",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "Fix the bug"
+                }
+              ],
+              "project": "C:\\work\\A",
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "folded": true,
+              "key": "t2",
+              "panes": [
+                {
+                  "busy": true,
+                  "dirty": true,
+                  "key": "p3",
+                  "kind": "file",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "token.txt"
+                }
+              ],
+              "tree": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"name\":\"Main\",\"project\":\"C:\\\\work\\\\A\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"sessionId\":\"pty-1\",\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"shell\",\"agent\":\"shell\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\\\\src\",\"state\":\"running\",\"rail\":\"working\",\"attention\":\"done\",\"subagents\":0,\"dirty\":false,\"busy\":true}]},{\"key\":\"t2\",\"tree\":{\"pane\":\"p3\"},\"zoom\":\"p3\",\"folded\":true,\"panes\":[{\"key\":\"p3\",\"kind\":\"file\",\"title\":\"token.txt\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"dirty\":true,\"busy\":true}]}],0,false]"
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 99,
+          "tabs": [
+            {
+              "key": "t1",
+              "name": "Main",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "rail": "working",
+                  "sessionId": "pty-1",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug"
+                },
+                {
+                  "agent": "shell",
+                  "attention": "done",
+                  "busy": true,
+                  "cwd": "C:\\work\\A\\src",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "shell",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "Fix the bug"
+                }
+              ],
+              "project": "C:\\work\\A",
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "folded": true,
+              "key": "t2",
+              "panes": [
+                {
+                  "busy": true,
+                  "dirty": true,
+                  "key": "p3",
+                  "kind": "file",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "token.txt"
+                }
+              ],
+              "tree": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"name\":\"Main\",\"project\":\"C:\\\\work\\\\A\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"sessionId\":\"pty-1\",\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"shell\",\"agent\":\"shell\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\\\\src\",\"state\":\"running\",\"rail\":\"working\",\"attention\":\"done\",\"subagents\":0,\"dirty\":false,\"busy\":true}]},{\"key\":\"t2\",\"tree\":{\"pane\":\"p3\"},\"zoom\":\"p3\",\"folded\":true,\"panes\":[{\"key\":\"p3\",\"kind\":\"file\",\"title\":\"token.txt\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"dirty\":true,\"busy\":true}]}],0,false]"
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "name": "Main",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "rail": "idle",
+                  "sessionId": "pty-1",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug"
+                },
+                {
+                  "agent": "shell",
+                  "attention": "done",
+                  "busy": true,
+                  "cwd": "C:\\work\\A\\src",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "shell",
+                  "rail": "idle",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "Fix the bug"
+                }
+              ],
+              "project": "C:\\work\\A",
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "folded": true,
+              "key": "t2",
+              "panes": [
+                {
+                  "busy": true,
+                  "dirty": true,
+                  "key": "p3",
+                  "kind": "file",
+                  "rail": "idle",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "token.txt"
+                }
+              ],
+              "tree": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"name\":\"Main\",\"project\":\"C:\\\\work\\\\A\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"idle\",\"subagents\":0,\"sessionId\":\"pty-1\",\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"shell\",\"agent\":\"shell\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\\\\src\",\"state\":\"running\",\"rail\":\"idle\",\"attention\":\"done\",\"subagents\":0,\"dirty\":false,\"busy\":true}]},{\"key\":\"t2\",\"tree\":{\"pane\":\"p3\"},\"zoom\":\"p3\",\"folded\":true,\"panes\":[{\"key\":\"p3\",\"kind\":\"file\",\"title\":\"token.txt\",\"state\":\"running\",\"rail\":\"idle\",\"subagents\":0,\"dirty\":true,\"busy\":true}]}],0,false]"
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "name": "Main",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "rail": "working",
+                  "sessionId": "pty-1",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug"
+                },
+                {
+                  "agent": "shell",
+                  "attention": "done",
+                  "busy": true,
+                  "cwd": "C:\\work\\A\\src",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "shell",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "Fix the bug"
+                }
+              ],
+              "project": "C:\\work\\A",
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "folded": true,
+              "key": "t2",
+              "panes": [
+                {
+                  "busy": true,
+                  "dirty": true,
+                  "key": "p3",
+                  "kind": "file",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "token.txt"
+                }
+              ],
+              "tree": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"name\":\"Main\",\"project\":\"C:\\\\work\\\\A\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"sessionId\":\"pty-1\",\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"shell\",\"agent\":\"shell\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\\\\src\",\"state\":\"running\",\"rail\":\"working\",\"attention\":\"done\",\"subagents\":0,\"dirty\":false,\"busy\":true}]},{\"key\":\"t2\",\"tree\":{\"pane\":\"p3\"},\"zoom\":\"p3\",\"folded\":true,\"panes\":[{\"key\":\"p3\",\"kind\":\"file\",\"title\":\"token.txt\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"dirty\":true,\"busy\":true}]}],0,false]"
+    },
+    {
+      "input": [
+        {
+          "closedCount": 1,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "name": "Main",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "rail": "working",
+                  "sessionId": "pty-1",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug"
+                },
+                {
+                  "agent": "shell",
+                  "attention": "done",
+                  "busy": true,
+                  "cwd": "C:\\work\\A\\src",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "shell",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "Fix the bug"
+                }
+              ],
+              "project": "C:\\work\\A",
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "folded": true,
+              "key": "t2",
+              "panes": [
+                {
+                  "busy": true,
+                  "dirty": true,
+                  "key": "p3",
+                  "kind": "file",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "token.txt"
+                }
+              ],
+              "tree": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"name\":\"Main\",\"project\":\"C:\\\\work\\\\A\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"sessionId\":\"pty-1\",\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"shell\",\"agent\":\"shell\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\\\\src\",\"state\":\"running\",\"rail\":\"working\",\"attention\":\"done\",\"subagents\":0,\"dirty\":false,\"busy\":true}]},{\"key\":\"t2\",\"tree\":{\"pane\":\"p3\"},\"zoom\":\"p3\",\"folded\":true,\"panes\":[{\"key\":\"p3\",\"kind\":\"file\",\"title\":\"token.txt\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"dirty\":true,\"busy\":true}]}],1,false]"
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "name": "Main",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "rail": "working",
+                  "sessionId": "pty-1",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug"
+                },
+                {
+                  "agent": "shell",
+                  "attention": "done",
+                  "busy": true,
+                  "cwd": "C:\\work\\A\\src",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "shell",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "Fix the bug"
+                }
+              ],
+              "project": "C:\\work\\A",
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "folded": true,
+              "key": "t2",
+              "panes": [
+                {
+                  "busy": true,
+                  "dirty": true,
+                  "key": "p3",
+                  "kind": "file",
+                  "rail": "working",
+                  "state": "running",
+                  "subagents": 0,
+                  "title": "token.txt"
+                }
+              ],
+              "tree": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"name\":\"Main\",\"project\":\"C:\\\\work\\\\A\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"sessionId\":\"pty-1\",\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"shell\",\"agent\":\"shell\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\\\\src\",\"state\":\"running\",\"rail\":\"working\",\"attention\":\"done\",\"subagents\":0,\"dirty\":false,\"busy\":true}]},{\"key\":\"t2\",\"tree\":{\"pane\":\"p3\"},\"zoom\":\"p3\",\"folded\":true,\"panes\":[{\"key\":\"p3\",\"kind\":\"file\",\"title\":\"token.txt\",\"state\":\"running\",\"rail\":\"working\",\"subagents\":0,\"dirty\":true,\"busy\":true}]}],0,false]"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "summaryHash",
+  "case": "adds-a-masked-question-for-a-waiting-pane-without-a-menu-and-the-snoozed-flag--summaryhash",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:117",
+  "sourceHash": "sha256:7f5cc20ec8042fd7e8f053d547e9b4ee29a2bee400b9ddada90c52baccc14d0c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "question": "Deploy with ••• now?",
+                  "rail": "asked",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug",
+                  "waitText": "other"
+                },
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "claude",
+                  "question": "Deploy with ••• now?",
+                  "rail": "asked",
+                  "snoozed": true,
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-2",
+                  "title": "Fix the bug",
+                  "waitText": "other"
+                }
+              ],
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"asked\",\"waitText\":\"other\",\"subagents\":0,\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true,\"question\":\"Deploy with ••• now?\"},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"asked\",\"waitText\":\"other\",\"subagents\":0,\"terminalId\":\"term-2\",\"dirty\":false,\"busy\":true,\"question\":\"Deploy with ••• now?\",\"snoozed\":true}]}],0,false]"
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "rev": 1,
+          "tabs": [
+            {
+              "key": "t1",
+              "panes": [
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p1",
+                  "kind": "term",
+                  "preset": "claude",
+                  "question": "Deploy with ••• now?",
+                  "rail": "asked",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-1",
+                  "title": "Fix the bug",
+                  "waitText": "other"
+                },
+                {
+                  "agent": "claude",
+                  "busy": true,
+                  "cwd": "C:\\work\\A",
+                  "dirty": false,
+                  "key": "p2",
+                  "kind": "term",
+                  "preset": "claude",
+                  "question": "Deploy with ••• now?",
+                  "rail": "asked",
+                  "state": "running",
+                  "subagents": 0,
+                  "terminalId": "term-2",
+                  "title": "Fix the bug",
+                  "waitText": "other"
+                }
+              ],
+              "tree": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        }
+      ],
+      "output": "[[{\"key\":\"t1\",\"tree\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"p1\"},\"b\":{\"pane\":\"p2\"}},\"panes\":[{\"key\":\"p1\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"asked\",\"waitText\":\"other\",\"subagents\":0,\"terminalId\":\"term-1\",\"dirty\":false,\"busy\":true,\"question\":\"Deploy with ••• now?\"},{\"key\":\"p2\",\"kind\":\"term\",\"preset\":\"claude\",\"agent\":\"claude\",\"title\":\"Fix the bug\",\"cwd\":\"C:\\\\work\\\\A\",\"state\":\"running\",\"rail\":\"asked\",\"waitText\":\"other\",\"subagents\":0,\"terminalId\":\"term-2\",\"dirty\":false,\"busy\":true,\"question\":\"Deploy with ••• now?\"}]}],0,false]"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

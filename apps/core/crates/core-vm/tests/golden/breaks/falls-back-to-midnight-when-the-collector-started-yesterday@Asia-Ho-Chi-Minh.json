@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "breaks",
+  "fn": "breakAnchor",
+  "case": "falls-back-to-midnight-when-the-collector-started-yesterday",
+  "source": "apps/web/src/core/lib/breaks.test.ts:16",
+  "sourceHash": "sha256:8852eecf0ae6557ef3107be78c8ae83db0cb85960060437f98b1d4968b4a4249",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "2026-10-07T15:00:00.000Z",
+    1791396000000
+  ],
+  "output": 1791392400000,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

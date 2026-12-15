@@ -14,3 +14,7 @@ pub mod status;
 pub mod timeline;
 pub mod usage;
 mod usage_view;
+pub mod counts;
+pub mod remote_summary;
+pub mod away;
+pub mod resources;

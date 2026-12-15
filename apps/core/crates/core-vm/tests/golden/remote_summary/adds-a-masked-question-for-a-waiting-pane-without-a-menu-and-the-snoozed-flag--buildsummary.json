@@ -1,0 +1,322 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "buildSummary",
+  "case": "adds-a-masked-question-for-a-waiting-pane-without-a-menu-and-the-snoozed-flag--buildsummary",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:117",
+  "sourceHash": "sha256:7f5cc20ec8042fd7e8f053d547e9b4ee29a2bee400b9ddada90c52baccc14d0c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "Deploy with token=abc123def456ghi now?"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "Deploy with token=abc123def456ghi now?"
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-2"
+            }
+          ],
+          "snoozed": {
+            "$fn": "snoozed",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": false
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": true
+              }
+            ]
+          },
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "question": "Deploy with ••• now?",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug",
+                "waitText": "other"
+              },
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "claude",
+                "question": "Deploy with ••• now?",
+                "rail": "asked",
+                "snoozed": true,
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-2",
+                "title": "Fix the bug",
+                "waitText": "other"
+              }
+            ],
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "Deploy with token=abc123def456ghi now?"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "Deploy with token=abc123def456ghi now?"
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-2"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "question": "Deploy with ••• now?",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug",
+                "waitText": "other"
+              },
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "claude",
+                "question": "Deploy with ••• now?",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-2",
+                "title": "Fix the bug",
+                "waitText": "other"
+              }
+            ],
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "tabs[0].panes[0].question",
+    "tabs[0].panes[1].snoozed"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

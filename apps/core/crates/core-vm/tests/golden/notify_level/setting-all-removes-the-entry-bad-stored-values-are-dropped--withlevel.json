@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_level",
+  "fn": "withLevel",
+  "case": "setting-all-removes-the-entry-bad-stored-values-are-dropped--withlevel",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:25",
+  "sourceHash": "sha256:170e2f24513da82a92287cd8edc28c6448ecb631e1a189516362aa3bbcb4f09b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "c:/a": "off"
+    },
+    "C:/a/",
+    "all"
+  ],
+  "output": {},
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

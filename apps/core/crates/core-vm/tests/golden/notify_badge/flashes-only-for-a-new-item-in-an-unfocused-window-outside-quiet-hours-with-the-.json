@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_badge",
+  "fn": "shouldFlash",
+  "case": "flashes-only-for-a-new-item-in-an-unfocused-window-outside-quiet-hours-with-the-",
+  "source": "apps/web/src/features/notify/notify.test.ts:62",
+  "sourceHash": "sha256:e540f1b1bf80a01c57c93184297dcd0b59d919213ee06afd223aee74fc367bb1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enabled": true,
+          "focused": false,
+          "fresh": true,
+          "quiet": false
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "enabled": false,
+          "focused": false,
+          "fresh": true,
+          "quiet": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "enabled": true,
+          "focused": false,
+          "fresh": false,
+          "quiet": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "enabled": true,
+          "focused": true,
+          "fresh": true,
+          "quiet": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "enabled": true,
+          "focused": false,
+          "fresh": true,
+          "quiet": true
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

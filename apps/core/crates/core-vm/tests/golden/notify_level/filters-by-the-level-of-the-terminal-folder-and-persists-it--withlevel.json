@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_level",
+  "fn": "withLevel",
+  "case": "filters-by-the-level-of-the-terminal-folder-and-persists-it--withlevel",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:39",
+  "sourceHash": "sha256:2cc3b8f9a9a523de20ea031c4d3f1cb6c88d0135f3666fdfdee148f9322a5219",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        "C:/w/a",
+        "off"
+      ],
+      "output": {
+        "c:/w/a": "off"
+      }
+    },
+    {
+      "input": [
+        {
+          "c:/w/a": "off"
+        },
+        "C:/w/b",
+        "waiting"
+      ],
+      "output": {
+        "c:/w/a": "off",
+        "c:/w/b": "waiting"
+      }
+    }
+  ],
+  "asserted": [
+    "c:/w/a",
+    "c:/w/b"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

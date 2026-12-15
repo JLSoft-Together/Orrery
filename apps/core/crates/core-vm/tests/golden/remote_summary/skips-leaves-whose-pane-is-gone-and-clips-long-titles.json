@@ -1,0 +1,141 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "buildSummary",
+  "case": "skips-leaves-whose-pane-is-gone-and-clips-long-titles",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:75",
+  "sourceHash": "sha256:476897061e0eef7137f16408c610d0cc575334db7af5f12cfaffbc747ed39348",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "closedCount": 0,
+      "facts": {
+        "$fn": "",
+        "calls": [
+          {
+            "input": [
+              {
+                "command": "npm run secret",
+                "cwd": "C:\\work\\A",
+                "key": "p1",
+                "pendingCommand": "rm -rf /",
+                "prefill": "secret prompt",
+                "preset": "claude",
+                "sessionId": "pty-1",
+                "state": "running",
+                "terminalId": "term-1"
+              }
+            ],
+            "output": {
+              "busy": true,
+              "rail": "working",
+              "subagents": 0,
+              "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          }
+        ]
+      },
+      "panes": [
+        {
+          "command": "npm run secret",
+          "cwd": "C:\\work\\A",
+          "key": "p1",
+          "pendingCommand": "rm -rf /",
+          "prefill": "secret prompt",
+          "preset": "claude",
+          "sessionId": "pty-1",
+          "state": "running",
+          "terminalId": "term-1"
+        }
+      ],
+      "tabs": [
+        {
+          "focus": "p1",
+          "key": "t1",
+          "name": "Main",
+          "project": "C:\\work\\A",
+          "root": {
+            "a": {
+              "pane": "p1"
+            },
+            "b": {
+              "pane": "p2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p3",
+          "folded": true,
+          "key": "t2",
+          "root": {
+            "pane": "p3"
+          },
+          "zoom": "p3"
+        }
+      ]
+    },
+    1
+  ],
+  "output": {
+    "closedCount": 0,
+    "rev": 1,
+    "tabs": [
+      {
+        "key": "t1",
+        "name": "Main",
+        "panes": [
+          {
+            "agent": "claude",
+            "busy": true,
+            "cwd": "C:\\work\\A",
+            "dirty": false,
+            "key": "p1",
+            "kind": "term",
+            "preset": "claude",
+            "rail": "working",
+            "sessionId": "pty-1",
+            "state": "running",
+            "subagents": 0,
+            "terminalId": "term-1",
+            "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ],
+        "project": "C:\\work\\A",
+        "tree": {
+          "a": {
+            "pane": "p1"
+          },
+          "b": {
+            "pane": "p2"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      },
+      {
+        "folded": true,
+        "key": "t2",
+        "panes": [],
+        "tree": {
+          "pane": "p3"
+        },
+        "zoom": "p3"
+      }
+    ]
+  },
+  "asserted": [
+    "tabs[0].panes[0].key",
+    "tabs[0].panes[0].title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

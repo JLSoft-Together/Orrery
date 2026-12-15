@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_grouping",
+  "fn": "groupNames",
+  "case": "lists-up-to-4-names-and-counts-the-rest--groupnames",
+  "source": "apps/web/src/features/notify/notify.test.ts:34",
+  "sourceHash": "sha256:8e504b856d3c57e521b94e0e85c479bce561d637768e498d80a5ca7fef57b965",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "members": [
+        {
+          "id": "a",
+          "name": "a",
+          "waiting": false
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "waiting": false
+        },
+        {
+          "id": "c",
+          "name": "c",
+          "waiting": false
+        },
+        {
+          "id": "d",
+          "name": "d",
+          "waiting": false
+        },
+        {
+          "id": "e",
+          "name": "e",
+          "waiting": false
+        },
+        {
+          "id": "f",
+          "name": "f",
+          "waiting": false
+        }
+      ],
+      "startedAt": 0
+    }
+  ],
+  "output": {
+    "more": 2,
+    "shown": "a, b, c, d"
+  },
+  "asserted": [
+    "more",
+    "shown"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

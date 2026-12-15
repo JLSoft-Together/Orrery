@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_tray",
+  "fn": "trayCounts",
+  "case": "counts-working-and-error-terminals-of-projects-that-are-not-muted",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:92",
+  "sourceHash": "sha256:5865363a5a4b141a1cda848558dae10e9055487967f56392cdffcab560bdda3a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "cwd": "C:/w/a",
+            "status": "working"
+          },
+          {
+            "cwd": "C:/w/b",
+            "status": "working"
+          },
+          {
+            "cwd": "C:/w/muted",
+            "status": "working"
+          },
+          {
+            "cwd": "C:/w/a",
+            "status": "error"
+          },
+          {
+            "cwd": "C:/w/a",
+            "status": "idle"
+          },
+          {
+            "cwd": "C:/w/a",
+            "status": "waiting"
+          }
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "C:/w/a"
+              ],
+              "output": true
+            },
+            {
+              "input": [
+                "C:/w/b"
+              ],
+              "output": true
+            },
+            {
+              "input": [
+                "C:/w/muted"
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": {
+        "errors": 1,
+        "running": 2
+      }
+    },
+    {
+      "input": [
+        [],
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": {
+        "errors": 0,
+        "running": 0
+      }
+    }
+  ],
+  "asserted": [
+    "errors",
+    "running"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

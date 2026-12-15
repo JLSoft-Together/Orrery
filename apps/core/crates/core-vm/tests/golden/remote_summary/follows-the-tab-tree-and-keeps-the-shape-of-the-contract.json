@@ -1,0 +1,246 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "buildSummary",
+  "case": "follows-the-tab-tree-and-keeps-the-shape-of-the-contract",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:21",
+  "sourceHash": "sha256:e3c7b289a484ebef1fe8b66ddb97fdc036dd6ede8bc84b243574b1bf60fd3160",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "closedCount": 2,
+      "facts": {
+        "$fn": "",
+        "calls": [
+          {
+            "input": [
+              {
+                "command": "npm run secret",
+                "cwd": "C:\\work\\A",
+                "key": "p1",
+                "pendingCommand": "rm -rf /",
+                "prefill": "secret prompt",
+                "preset": "claude",
+                "sessionId": "pty-1",
+                "state": "running",
+                "terminalId": "term-1"
+              }
+            ],
+            "output": {
+              "busy": true,
+              "rail": "working",
+              "subagents": 0,
+              "title": "Fix the bug"
+            }
+          },
+          {
+            "input": [
+              {
+                "attention": "done",
+                "cwd": "C:\\work\\A",
+                "key": "p2",
+                "liveCwd": "C:\\work\\A\\src",
+                "preset": "shell",
+                "state": "running"
+              }
+            ],
+            "output": {
+              "busy": true,
+              "rail": "working",
+              "subagents": 0,
+              "title": "Fix the bug"
+            }
+          },
+          {
+            "input": [
+              {
+                "dirty": true,
+                "key": "p3",
+                "kind": "file",
+                "path": "C:\\private\\keys\\token.txt",
+                "preset": "shell",
+                "state": "running",
+                "url": "https://secret.example/x"
+              }
+            ],
+            "output": {
+              "busy": true,
+              "rail": "working",
+              "subagents": 0,
+              "title": "Fix the bug"
+            }
+          }
+        ]
+      },
+      "panes": [
+        {
+          "command": "npm run secret",
+          "cwd": "C:\\work\\A",
+          "key": "p1",
+          "pendingCommand": "rm -rf /",
+          "prefill": "secret prompt",
+          "preset": "claude",
+          "sessionId": "pty-1",
+          "state": "running",
+          "terminalId": "term-1"
+        },
+        {
+          "attention": "done",
+          "cwd": "C:\\work\\A",
+          "key": "p2",
+          "liveCwd": "C:\\work\\A\\src",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "dirty": true,
+          "key": "p3",
+          "kind": "file",
+          "path": "C:\\private\\keys\\token.txt",
+          "preset": "shell",
+          "state": "running",
+          "url": "https://secret.example/x"
+        }
+      ],
+      "tabs": [
+        {
+          "focus": "p1",
+          "key": "t1",
+          "name": "Main",
+          "project": "C:\\work\\A",
+          "root": {
+            "a": {
+              "pane": "p1"
+            },
+            "b": {
+              "pane": "p2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p3",
+          "folded": true,
+          "key": "t2",
+          "root": {
+            "pane": "p3"
+          },
+          "zoom": "p3"
+        }
+      ]
+    },
+    7
+  ],
+  "output": {
+    "closedCount": 2,
+    "rev": 7,
+    "tabs": [
+      {
+        "key": "t1",
+        "name": "Main",
+        "panes": [
+          {
+            "agent": "claude",
+            "busy": true,
+            "cwd": "C:\\work\\A",
+            "dirty": false,
+            "key": "p1",
+            "kind": "term",
+            "preset": "claude",
+            "rail": "working",
+            "sessionId": "pty-1",
+            "state": "running",
+            "subagents": 0,
+            "terminalId": "term-1",
+            "title": "Fix the bug"
+          },
+          {
+            "agent": "shell",
+            "attention": "done",
+            "busy": true,
+            "cwd": "C:\\work\\A\\src",
+            "dirty": false,
+            "key": "p2",
+            "kind": "term",
+            "preset": "shell",
+            "rail": "working",
+            "state": "running",
+            "subagents": 0,
+            "title": "Fix the bug"
+          }
+        ],
+        "project": "C:\\work\\A",
+        "tree": {
+          "a": {
+            "pane": "p1"
+          },
+          "b": {
+            "pane": "p2"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      },
+      {
+        "folded": true,
+        "key": "t2",
+        "panes": [
+          {
+            "busy": true,
+            "dirty": true,
+            "key": "p3",
+            "kind": "file",
+            "rail": "working",
+            "state": "running",
+            "subagents": 0,
+            "title": "token.txt"
+          }
+        ],
+        "tree": {
+          "pane": "p3"
+        },
+        "zoom": "p3"
+      }
+    ]
+  },
+  "asserted": [
+    "closedCount",
+    "rev",
+    "tabs[0].key",
+    "tabs[0].name",
+    "tabs[0].panes[0].agent",
+    "tabs[0].panes[0].busy",
+    "tabs[0].panes[0].cwd",
+    "tabs[0].panes[0].dirty",
+    "tabs[0].panes[0].key",
+    "tabs[0].panes[0].kind",
+    "tabs[0].panes[0].preset",
+    "tabs[0].panes[0].rail",
+    "tabs[0].panes[0].sessionId",
+    "tabs[0].panes[0].state",
+    "tabs[0].panes[0].subagents",
+    "tabs[0].panes[0].terminalId",
+    "tabs[0].panes[0].title",
+    "tabs[0].panes[1].attention",
+    "tabs[0].panes[1].cwd",
+    "tabs[0].panes[1].key",
+    "tabs[0].project",
+    "tabs[0].tree.a.pane",
+    "tabs[0].tree.b.pane",
+    "tabs[0].tree.dir",
+    "tabs[0].tree.ratio",
+    "tabs[1].folded",
+    "tabs[1].key",
+    "tabs[1].zoom"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

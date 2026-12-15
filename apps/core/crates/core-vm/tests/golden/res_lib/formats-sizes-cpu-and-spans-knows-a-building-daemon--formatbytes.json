@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "res_lib",
+  "fn": "formatBytes",
+  "case": "formats-sizes-cpu-and-spans-knows-a-building-daemon--formatbytes",
+  "source": "apps/web/src/features/resources/stores/resources.test.ts:76",
+  "sourceHash": "sha256:bfa86bde2260630fd54f1c535dd917970bb4d80ae9db5d016c1145c6cc7148a9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        536870912,
+        "en"
+      ],
+      "output": "512 MB"
+    },
+    {
+      "input": [
+        2684354560,
+        "vi"
+      ],
+      "output": "2,5 GB"
+    },
+    {
+      "input": [
+        null,
+        "en"
+      ],
+      "output": "-"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

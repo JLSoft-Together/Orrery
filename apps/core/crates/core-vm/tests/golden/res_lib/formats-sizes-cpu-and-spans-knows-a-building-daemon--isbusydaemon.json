@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "res_lib",
+  "fn": "isBusyDaemon",
+  "case": "formats-sizes-cpu-and-spans-knows-a-building-daemon--isbusydaemon",
+  "source": "apps/web/src/features/resources/stores/resources.test.ts:76",
+  "sourceHash": "sha256:bfa86bde2260630fd54f1c535dd917970bb4d80ae9db5d016c1145c6cc7148a9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "daemon",
+          "lastBusyAt": 1799999940000
+        },
+        1800000000000
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "kind": "daemon",
+          "lastBusyAt": 1799999700000
+        },
+        1800000000000
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "kind": "dev-server",
+          "lastBusyAt": 1800000000000
+        },
+        1800000000000
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

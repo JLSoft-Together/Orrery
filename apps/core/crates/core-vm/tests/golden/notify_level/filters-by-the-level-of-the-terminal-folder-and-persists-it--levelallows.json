@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_level",
+  "fn": "levelAllows",
+  "case": "filters-by-the-level-of-the-terminal-folder-and-persists-it--levelallows",
+  "source": "apps/web/src/features/notify/projectNotify.test.ts:39",
+  "sourceHash": "sha256:2cc3b8f9a9a523de20ea031c4d3f1cb6c88d0135f3666fdfdee148f9322a5219",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "off",
+        "waiting"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "waiting",
+        "done"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "waiting",
+        "waiting"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "all",
+        "done"
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

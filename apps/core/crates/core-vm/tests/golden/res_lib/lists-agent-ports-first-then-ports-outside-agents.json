@@ -1,0 +1,150 @@
+{
+  "format": "orrery-golden/1",
+  "module": "res_lib",
+  "fn": "portRows",
+  "case": "lists-agent-ports-first-then-ports-outside-agents",
+  "source": "apps/web/src/features/resources/stores/resources.test.ts:67",
+  "sourceHash": "sha256:b15279c023ca01d8d80ac91600f73eb817688e79bc615a42cdffafce7a20b835",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": "2027-01-15T08:00:00.000Z",
+          "conflicts": [
+            {
+              "at": 1800000000000,
+              "holder": {
+                "name": "node.exe",
+                "pid": 500,
+                "sessionId": "s1"
+              },
+              "port": 5173,
+              "sessionId": "s2"
+            }
+          ],
+          "cores": 8,
+          "idleMinutes": 60,
+          "outside": [
+            {
+              "name": "postgres.exe",
+              "pid": 42,
+              "ports": [
+                {
+                  "address": "0.0.0.0",
+                  "established": 2,
+                  "port": 80
+                }
+              ]
+            }
+          ],
+          "servers": [
+            {
+              "cmd": "node vite",
+              "cpuPct": 0,
+              "forgotten": false,
+              "idleSinceMs": null,
+              "kind": "dev-server",
+              "lastBusyAt": null,
+              "name": "node.exe",
+              "orphan": false,
+              "pid": 500,
+              "ports": [
+                {
+                  "address": "127.0.0.1",
+                  "established": 0,
+                  "port": 5173
+                }
+              ],
+              "ramBytes": 1,
+              "sessionId": "s1",
+              "start": "1"
+            }
+          ],
+          "sessions": [
+            {
+              "cpuPct": 1,
+              "forgotten": false,
+              "idleSinceMs": null,
+              "pid": 100,
+              "ramBytes": 10,
+              "sessionId": "s1",
+              "start": "9"
+            }
+          ],
+          "totals": {
+            "cpuPct": 1,
+            "forgotten": 2,
+            "forgottenRamBytes": 0,
+            "ramBytes": 11
+          }
+        }
+      ],
+      "output": [
+        {
+          "address": "127.0.0.1",
+          "established": 0,
+          "key": "500:5173",
+          "name": "node.exe",
+          "pid": 500,
+          "port": 5173,
+          "server": {
+            "cmd": "node vite",
+            "cpuPct": 0,
+            "forgotten": false,
+            "idleSinceMs": null,
+            "kind": "dev-server",
+            "lastBusyAt": null,
+            "name": "node.exe",
+            "orphan": false,
+            "pid": 500,
+            "ports": [
+              {
+                "address": "127.0.0.1",
+                "established": 0,
+                "port": 5173
+              }
+            ],
+            "ramBytes": 1,
+            "sessionId": "s1",
+            "start": "1"
+          },
+          "sessionId": "s1"
+        },
+        {
+          "address": "0.0.0.0",
+          "established": 2,
+          "key": "42:80",
+          "name": "postgres.exe",
+          "pid": 42,
+          "port": 80,
+          "server": null,
+          "sessionId": null
+        }
+      ]
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].port",
+    "[0].server.pid",
+    "[0].sessionId",
+    "[1].port",
+    "[1].server",
+    "[1].sessionId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "away",
+  "fn": "summarizeActivity",
+  "case": "counts-only-events-after-leaving",
+  "source": "apps/web/src/features/history/lib/features.test.ts:55",
+  "sourceHash": "sha256:6558609f54d47eae2fe7c8b9bdee32b78c77996887197c2bb3560d4036db6dda",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": "2026-10-08T09:59:59.999Z",
+        "id": "38",
+        "kind": "terminal.started",
+        "terminalId": "t1"
+      },
+      {
+        "at": "2026-10-08T10:00:00.001Z",
+        "id": "39",
+        "kind": "terminal.ended",
+        "terminalId": "t1"
+      },
+      {
+        "at": "2026-10-08T10:00:00.002Z",
+        "id": "40",
+        "kind": "agent.failed",
+        "terminalId": "t1"
+      },
+      {
+        "at": "2026-10-08T10:00:00.003Z",
+        "id": "41",
+        "kind": "terminal.compacted",
+        "terminalId": "t1"
+      }
+    ],
+    1791453600000
+  ],
+  "output": {
+    "compactions": 1,
+    "completedAgents": 0,
+    "ended": 1,
+    "failedAgents": 1,
+    "jobsDone": 0,
+    "started": 0
+  },
+  "asserted": [
+    "compactions",
+    "ended",
+    "failedAgents",
+    "started"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

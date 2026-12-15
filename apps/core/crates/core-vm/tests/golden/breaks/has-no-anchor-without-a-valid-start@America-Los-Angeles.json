@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "breaks",
+  "fn": "breakAnchor",
+  "case": "has-no-anchor-without-a-valid-start",
+  "source": "apps/web/src/core/lib/breaks.test.ts:20",
+  "sourceHash": "sha256:79273c83f43cf1955366ba56a8ce375605a014876831087cab6165dfd1f6fa81",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        1791475200000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "nope",
+        1791475200000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

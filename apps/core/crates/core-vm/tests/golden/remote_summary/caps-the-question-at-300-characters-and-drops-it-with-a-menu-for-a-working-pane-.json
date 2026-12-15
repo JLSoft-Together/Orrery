@@ -1,0 +1,618 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "buildSummary",
+  "case": "caps-the-question-at-300-characters-and-drops-it-with-a-menu-for-a-working-pane-",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:127",
+  "sourceHash": "sha256:819b0d843707fc61afabec11f9e054e689507be32097326018e5fc61052f30aa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-2"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug",
+                "waitText": "other"
+              },
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "claude",
+                "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-2",
+                "title": "Fix the bug",
+                "waitText": "other"
+              }
+            ],
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "why"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "why"
+                }
+              }
+            ]
+          },
+          "menu": {
+            "$fn": "menu",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "agent": "claude",
+                  "confident": true,
+                  "items": [],
+                  "kind": "permission",
+                  "numbered": true,
+                  "question": "q",
+                  "sig": "abc",
+                  "since": 1
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "agent": "claude",
+                  "confident": true,
+                  "items": [],
+                  "kind": "permission",
+                  "numbered": true,
+                  "question": "q",
+                  "sig": "abc",
+                  "since": 1
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-2"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "menu": {
+                  "agent": "claude",
+                  "confident": true,
+                  "items": [],
+                  "kind": "permission",
+                  "numbered": true,
+                  "question": "q",
+                  "sig": "abc",
+                  "since": 1
+                },
+                "preset": "claude",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug",
+                "waitText": "other"
+              },
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "menu": {
+                  "agent": "claude",
+                  "confident": true,
+                  "items": [],
+                  "kind": "permission",
+                  "numbered": true,
+                  "question": "q",
+                  "sig": "abc",
+                  "since": 1
+                },
+                "preset": "claude",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-2",
+                "title": "Fix the bug",
+                "waitText": "other"
+              }
+            ],
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "working",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "why"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "working",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "why"
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-2"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "rail": "working",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug"
+              },
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "claude",
+                "rail": "working",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-2",
+                "title": "Fix the bug"
+              }
+            ],
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "   "
+                }
+              },
+              {
+                "input": [
+                  {
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "preset": "claude",
+                    "state": "running",
+                    "terminalId": "term-2"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "   "
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "preset": "claude",
+              "state": "running",
+              "terminalId": "term-2"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug",
+                "waitText": "other"
+              },
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "claude",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-2",
+                "title": "Fix the bug",
+                "waitText": "other"
+              }
+            ],
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "tabs[0].panes[0].question"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

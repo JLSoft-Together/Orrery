@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "notify_badge",
+  "fn": "badgeCount",
+  "case": "counts-only-the-groups-that-wait-for-an-answer--badgecount",
+  "source": "apps/web/src/features/notify/notify.test.ts:51",
+  "sourceHash": "sha256:f653b6fb285b3b75984cf5e145f03ff83c7f71b5cf188020c041b01c9be99ff3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "1",
+            "reason": "menu"
+          },
+          {
+            "id": "2",
+            "reason": "permission"
+          },
+          {
+            "id": "3",
+            "reason": "question"
+          },
+          {
+            "id": "4",
+            "reason": "done"
+          },
+          {
+            "id": "5",
+            "reason": "failed"
+          },
+          {
+            "id": "6",
+            "reason": "clash"
+          }
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

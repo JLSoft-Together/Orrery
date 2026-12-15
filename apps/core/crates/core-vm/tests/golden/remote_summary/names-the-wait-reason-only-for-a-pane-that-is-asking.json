@@ -1,0 +1,434 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_summary",
+  "fn": "buildSummary",
+  "case": "names-the-wait-reason-only-for-a-pane-that-is-asking",
+  "source": "apps/web/src/features/remote/lib/remoteSummary.test.ts:53",
+  "sourceHash": "sha256:7244ccc5c40442c5dd23dba919629651d7558571d37c7928be5e10ec30ebd028",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "command": "npm run secret",
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "pendingCommand": "rm -rf /",
+                    "prefill": "secret prompt",
+                    "preset": "claude",
+                    "sessionId": "pty-1",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "permission prompt"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "attention": "done",
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "liveCwd": "C:\\work\\A\\src",
+                    "preset": "shell",
+                    "state": "running"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "permission prompt"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "dirty": true,
+                    "key": "p3",
+                    "kind": "file",
+                    "path": "C:\\private\\keys\\token.txt",
+                    "preset": "shell",
+                    "state": "running",
+                    "url": "https://secret.example/x"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "asked",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "permission prompt"
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "command": "npm run secret",
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "pendingCommand": "rm -rf /",
+              "prefill": "secret prompt",
+              "preset": "claude",
+              "sessionId": "pty-1",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "attention": "done",
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "liveCwd": "C:\\work\\A\\src",
+              "preset": "shell",
+              "state": "running"
+            },
+            {
+              "dirty": true,
+              "key": "p3",
+              "kind": "file",
+              "path": "C:\\private\\keys\\token.txt",
+              "preset": "shell",
+              "state": "running",
+              "url": "https://secret.example/x"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "name": "Main",
+              "project": "C:\\work\\A",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "focus": "p3",
+              "folded": true,
+              "key": "t2",
+              "root": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "name": "Main",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "question": "permission prompt",
+                "rail": "asked",
+                "sessionId": "pty-1",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug",
+                "waitText": "permission"
+              },
+              {
+                "agent": "shell",
+                "attention": "done",
+                "busy": true,
+                "cwd": "C:\\work\\A\\src",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "shell",
+                "question": "permission prompt",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "title": "Fix the bug",
+                "waitText": "permission"
+              }
+            ],
+            "project": "C:\\work\\A",
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          },
+          {
+            "folded": true,
+            "key": "t2",
+            "panes": [
+              {
+                "busy": true,
+                "dirty": true,
+                "key": "p3",
+                "kind": "file",
+                "rail": "asked",
+                "state": "running",
+                "subagents": 0,
+                "title": "token.txt",
+                "waitText": "permission"
+              }
+            ],
+            "tree": {
+              "pane": "p3"
+            },
+            "zoom": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "closedCount": 0,
+          "facts": {
+            "$fn": "",
+            "calls": [
+              {
+                "input": [
+                  {
+                    "command": "npm run secret",
+                    "cwd": "C:\\work\\A",
+                    "key": "p1",
+                    "pendingCommand": "rm -rf /",
+                    "prefill": "secret prompt",
+                    "preset": "claude",
+                    "sessionId": "pty-1",
+                    "state": "running",
+                    "terminalId": "term-1"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "idle",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "permission prompt"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "attention": "done",
+                    "cwd": "C:\\work\\A",
+                    "key": "p2",
+                    "liveCwd": "C:\\work\\A\\src",
+                    "preset": "shell",
+                    "state": "running"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "idle",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "permission prompt"
+                }
+              },
+              {
+                "input": [
+                  {
+                    "dirty": true,
+                    "key": "p3",
+                    "kind": "file",
+                    "path": "C:\\private\\keys\\token.txt",
+                    "preset": "shell",
+                    "state": "running",
+                    "url": "https://secret.example/x"
+                  }
+                ],
+                "output": {
+                  "busy": true,
+                  "rail": "idle",
+                  "subagents": 0,
+                  "title": "Fix the bug",
+                  "waitingFor": "permission prompt"
+                }
+              }
+            ]
+          },
+          "panes": [
+            {
+              "command": "npm run secret",
+              "cwd": "C:\\work\\A",
+              "key": "p1",
+              "pendingCommand": "rm -rf /",
+              "prefill": "secret prompt",
+              "preset": "claude",
+              "sessionId": "pty-1",
+              "state": "running",
+              "terminalId": "term-1"
+            },
+            {
+              "attention": "done",
+              "cwd": "C:\\work\\A",
+              "key": "p2",
+              "liveCwd": "C:\\work\\A\\src",
+              "preset": "shell",
+              "state": "running"
+            },
+            {
+              "dirty": true,
+              "key": "p3",
+              "kind": "file",
+              "path": "C:\\private\\keys\\token.txt",
+              "preset": "shell",
+              "state": "running",
+              "url": "https://secret.example/x"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "name": "Main",
+              "project": "C:\\work\\A",
+              "root": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            {
+              "focus": "p3",
+              "folded": true,
+              "key": "t2",
+              "root": {
+                "pane": "p3"
+              },
+              "zoom": "p3"
+            }
+          ]
+        },
+        1
+      ],
+      "output": {
+        "closedCount": 0,
+        "rev": 1,
+        "tabs": [
+          {
+            "key": "t1",
+            "name": "Main",
+            "panes": [
+              {
+                "agent": "claude",
+                "busy": true,
+                "cwd": "C:\\work\\A",
+                "dirty": false,
+                "key": "p1",
+                "kind": "term",
+                "preset": "claude",
+                "rail": "idle",
+                "sessionId": "pty-1",
+                "state": "running",
+                "subagents": 0,
+                "terminalId": "term-1",
+                "title": "Fix the bug"
+              },
+              {
+                "agent": "shell",
+                "attention": "done",
+                "busy": true,
+                "cwd": "C:\\work\\A\\src",
+                "dirty": false,
+                "key": "p2",
+                "kind": "term",
+                "preset": "shell",
+                "rail": "idle",
+                "state": "running",
+                "subagents": 0,
+                "title": "Fix the bug"
+              }
+            ],
+            "project": "C:\\work\\A",
+            "tree": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          },
+          {
+            "folded": true,
+            "key": "t2",
+            "panes": [
+              {
+                "busy": true,
+                "dirty": true,
+                "key": "p3",
+                "kind": "file",
+                "rail": "idle",
+                "state": "running",
+                "subagents": 0,
+                "title": "token.txt"
+              }
+            ],
+            "tree": {
+              "pane": "p3"
+            },
+            "zoom": "p3"
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "tabs[0].panes[0].waitText"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

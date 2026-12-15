@@ -20,6 +20,7 @@ pub mod episodes;
 pub mod facade;
 pub mod frames;
 pub mod hosts;
+pub mod instance;
 pub mod lifecycle;
 pub mod links;
 pub mod log;

@@ -1519,6 +1519,7 @@ dependencies = [
  "cbc",
  "core-desk",
  "core-http",
+ "core-instance",
  "core-prefs",
  "core-procs",
  "core-remote-proto",

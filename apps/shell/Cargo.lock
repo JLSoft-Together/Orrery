@@ -874,6 +874,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-instance"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "core-monitor"
 version = "0.1.0"
 dependencies = [
@@ -2314,6 +2324,7 @@ dependencies = [
  "cbc",
  "core-desk",
  "core-http",
+ "core-instance",
  "core-prefs",
  "core-procs",
  "core-remote-proto",

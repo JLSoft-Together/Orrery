@@ -2,7 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 WP-01.7 / 01.8 / 01.9 (mac): remote, preview, ipc files / chat, bug report, vault, disk dời vào host-core; xem `host-core-io.md`, `shell-disk.md`, `shell-remote.md`.
 - 2026-12-15 Compose P-A xong (A7 Home) + P-B: workspace shell + `remote/command` (B1), terminal engine / UI (B2, B3), chat đọc (B4a), hành động nhạy `feature/actions` (B5), queue (B6), Quỹ đạo (B7); xem `android.md`, `.planning/mobile-compose/WP-*-report.md`.
 - 2026-12-15 mac round 4: git ghi (stage / unstage hunk + file, commit, switch branch, discard có xác nhận), ghi chú diff gửi agent (O10, `PaneInput`), syntax highlight nhẹ, worktree mới trong Session mới, Settings Shortcuts / Accounts / Help, thông báo security, wrap / cuộn ngang, `ResizableSplit`, chip Xem thay đổi; xem `mac.md`, `mac-kit.md`.
 - 2026-12-15 Compose B4b chat gửi, B9 prompts, E2 pipeline + trạng thái máy, C1 viewers; `android-features.md` tách khỏi `android.md`.
@@ -29,3 +28,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-10.1 core-instance: crate mới `apps/core/crates/core-instance` (khoá data dir flock / mutex, ctl socket / pipe + token, `instance.json`, `second_instance`, compat Tauri 4.0 / 4.1); `apps/win` dùng qua `boot/single.rs` + `boot/tauri_compat.rs`, bỏ khoá FNV + WM_COPYDATA riêng; xem `core-instance.md`
 - 2026-12-16 core-lookup: `apps/win` `core_feed::Feeder::convert` đọc `VmFrame.snapshot`, `CoreSource::with_lookup` + `host_config_with`; `tests/core_host.rs::isolate` hết `set_var`; xem `win-host.md`, `host-core-native.md`
 - 2026-12-16 MAC-VIEWS: view mac đọc dữ liệu core (rail overlay status + needs, usage cost + rows, header chip, bookmark / history terminal, push rail context khi `Ready`), `lint-ui-strings` mac sạch; xem `mac-core.md`
+- 2026-12-16 WP-10.1 mac bước 1 (Rust): `host_core::instance` (`InstanceOptions`, `acquire` -> `InstanceStart`, `Instance::publish` gắn ctl: `quit` -> `HostCore::confirm_quit`, `link` -> `links::handle`, `show` -> `show_main`, compat socket Tauri 4.x chỉ bản release mac), façade `instance_acquire`; `ffi-swift/src/instance.rs` (`instanceAcquire`, `InstanceFfi`); xem `core-instance.md`

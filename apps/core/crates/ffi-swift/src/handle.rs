@@ -17,6 +17,12 @@ pub struct CoreHandle {
     hub: OnceLock<Arc<TermHubFfi>>,
 }
 
+impl CoreHandle {
+    pub(crate) fn host(&self) -> &Arc<HostCore> {
+        &self.core
+    }
+}
+
 pub fn host_config(cfg: &HostConfigDto) -> Result<HostConfig, OrreryError> {
     let shell = ShellConfig::from_env(&cfg.args).map_err(|reason| OrreryError::Config { reason })?;
     Ok(HostConfig { version: cfg.version.clone(), serve: shell.serve, data_dir: shell.data_dir, core_bin: shell.core_bin, port: shell.port, app_key: shell.key })

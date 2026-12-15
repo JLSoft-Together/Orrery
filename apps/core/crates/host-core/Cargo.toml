@@ -13,6 +13,7 @@ core-serve = { path = "../core-serve" }
 core-transcript = { path = "../core-transcript" }
 core-remote-proto = { path = "../core-remote-proto" }
 core-prefs = { path = "../core-prefs" }
+core-instance = { path = "../core-instance" }
 core-vm = { path = "../core-vm" }
 core-store = { path = "../core-store" }
 core-http = { path = "../core-http" }

@@ -16,7 +16,9 @@ pub use crate::ui::{
 pub use crate::term_hub::{
     BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
 };
+pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart};
 pub use crate::web::WebBoot;
+pub use core_instance::HelloReply;
 pub use core_serve::TapGuard as MonitorGuard;
 
 pub fn config_from(version: &str, args: &[String], get: &dyn Fn(&str) -> Option<String>) -> Result<HostConfig, String> {
@@ -125,6 +127,10 @@ pub fn vm(core: &HostCore) -> Arc<VmHandle> {
 
 pub fn web_boot(core: &HostCore, slot: &str) -> Option<WebBoot> {
     core.web_boot(slot)
+}
+
+pub fn instance_acquire(opts: &InstanceOptions, ask_quit: &dyn Fn(&HelloReply) -> bool) -> std::io::Result<InstanceStart> {
+    crate::instance::acquire(opts, ask_quit)
 }
 
 pub fn mac_adopt_login_shell_path() {

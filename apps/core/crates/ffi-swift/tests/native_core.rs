@@ -169,3 +169,69 @@ fn text_of(all: &[TermEventDto]) -> String {
     let bytes: Vec<u8> = all.iter().flat_map(|e| if let TermEventDto::Data { bytes } = e { bytes.clone() } else { Vec::new() }).collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }
+
+struct Ask(bool, Mutex<Vec<PeerHelloDto>>);
+
+impl InstanceAskCallback for Ask {
+    fn ask_quit(&self, peer: PeerHelloDto) -> bool {
+        self.1.lock().unwrap().push(peer);
+        self.0
+    }
+}
+
+struct Events(Mutex<std::sync::mpsc::Sender<CtlEventDto>>);
+
+impl InstanceEventCallback for Events {
+    fn on_event(&self, event: CtlEventDto) {
+        let _ = self.0.lock().unwrap().send(event);
+    }
+}
+
+fn instance_req(dir: &std::path::Path, channel: &str, args: &[&str]) -> InstanceRequestDto {
+    InstanceRequestDto {
+        data_dir: Some(dir.to_string_lossy().into_owned()),
+        channel: channel.into(),
+        version: "5.0.0".into(),
+        args: args.iter().map(|a| a.to_string()).collect(),
+        legacy_running: false,
+    }
+}
+
+#[test]
+fn instance_acquire_publish_and_ctl_events_through_the_ffi() {
+    let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("ffi-inst-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let dir = base.join("data");
+    let no = Arc::new(Ask(false, Mutex::new(Vec::new())));
+    let first = instance_acquire(instance_req(&dir, "stable", &[]), no.clone()).unwrap();
+    assert_eq!(first.kind, InstanceKindDto::Owner);
+    let owner = first.instance.unwrap();
+    assert_eq!(PathBuf::from(owner.data_dir()), dir);
+    assert!(!owner.is_published() && !owner.compat_held());
+    let early = instance_acquire(instance_req(&dir, "stable", &[]), no.clone()).unwrap();
+    assert_eq!((early.kind, early.instance.is_none()), (InstanceKindDto::NotResponding, true));
+    let env = std::collections::HashMap::from([("CCM_DATA_DIR".to_owned(), base.join("core").to_string_lossy().into_owned()), ("CCM_PORT".to_owned(), "0".to_owned())]);
+    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    owner.publish(core.clone(), Arc::new(Events(Mutex::new(tx)))).unwrap();
+    assert!(owner.is_published());
+    let next = || rx.recv_timeout(Duration::from_secs(10)).expect("ctl event");
+    assert_eq!(instance_acquire(instance_req(&dir, "stable", &[]), no.clone()).unwrap().kind, InstanceKindDto::Done);
+    assert_eq!(next(), CtlEventDto::Show);
+    let link = "agent-monitor://focus?k=a";
+    assert_eq!(instance_acquire(instance_req(&dir, "preview", &[link]), no.clone()).unwrap().kind, InstanceKindDto::Done);
+    assert_eq!(next(), CtlEventDto::Link { url: link.into() });
+    assert_eq!(instance_acquire(instance_req(&dir, "preview", &[]), no.clone()).unwrap().kind, InstanceKindDto::Done);
+    assert_eq!(no.1.lock().unwrap().clone(), vec![PeerHelloDto { channel: "stable".into(), version: "5.0.0".into(), pid: std::process::id() }]);
+    let mut legacy = instance_req(&base.join("other"), "stable", &[]);
+    legacy.legacy_running = true;
+    assert_eq!(instance_acquire(legacy, no.clone()).unwrap().kind, InstanceKindDto::LegacyRunning);
+    owner.release();
+    assert!(!owner.is_published());
+    assert!(owner.publish(core.clone(), Arc::new(Events(Mutex::new(std::sync::mpsc::channel().0)))).is_err());
+    let again = instance_acquire(instance_req(&dir, "stable", &[]), no).unwrap();
+    assert_eq!(again.kind, InstanceKindDto::Owner);
+    again.instance.unwrap().release();
+    core.shutdown();
+    let _ = std::fs::remove_dir_all(base);
+}

@@ -1,0 +1,54 @@
+[package]
+name = "orrery-win"
+version = "0.1.0"
+edition = "2024"
+publish = false
+default-run = "orrery-win"
+
+[workspace]
+
+[[bin]]
+name = "orrery-win"
+path = "src/main.rs"
+
+[lib]
+name = "orrery_win"
+path = "src/lib.rs"
+
+[dependencies]
+gpui-kit = "=0.13.0"
+gpui = { package = "gpui-pre", version = "=0.3.16" }
+ui-base = { path = "../core/crates/ui-base" }
+term-core = { path = "../core/crates/term-core" }
+alacritty_terminal = { version = "0.26", default-features = false }
+portable-pty = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+async-channel = "2"
+jiff = "0.2"
+thiserror = "2"
+parking_lot = "0.12"
+dirs = "6"
+gpui-platform = { package = "gpui-pre-platform", version = "=0.3.16", optional = true }
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
+
+[features]
+qa-shot = ["gpui/test-support", "dep:gpui-platform", "gpui-platform/test-support", "dep:image"]
+
+[dev-dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.16", features = ["test-support"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

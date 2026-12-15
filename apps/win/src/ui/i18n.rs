@@ -1,0 +1,89 @@
+use gpui::{App, Global, SharedString};
+use ui_base::i18n::{Args, Catalog, Locale};
+
+const EN: &str = include_str!("../../i18n/en.json");
+const VI: &str = include_str!("../../i18n/vi.json");
+
+pub struct I18n {
+    catalog: Catalog,
+    locale: Locale,
+}
+
+impl Global for I18n {}
+
+impl I18n {
+    pub fn new(locale: Locale) -> I18n {
+        let catalog = Catalog::from_json(&[EN], &[VI]).unwrap_or_default();
+        I18n { catalog, locale }
+    }
+
+    pub fn locale(&self) -> Locale {
+        self.locale
+    }
+
+    pub fn text(&self, key: &str, args: &Args) -> String {
+        self.catalog.t(self.locale, key, args)
+    }
+}
+
+pub fn os_name() -> &'static str {
+    if cfg!(target_os = "macos") { "Mac" } else { "PC" }
+}
+
+pub fn locale_from_env() -> Locale {
+    let lang = std::env::var("ORRERY_LOCALE").or_else(|_| std::env::var("LANG")).unwrap_or_default();
+    if lang.starts_with("vi") { Locale::Vi } else { Locale::En }
+}
+
+pub fn t(cx: &App, key: &str) -> SharedString {
+    cx.global::<I18n>().text(key, &Args::new()).into()
+}
+
+pub fn t_args(cx: &App, key: &str, args: &[(&str, String)]) -> SharedString {
+    let a = args.iter().fold(Args::new(), |a, (k, v)| a.set(k, v));
+    cx.global::<I18n>().text(key, &a).into()
+}
+
+pub fn set_locale(locale: Locale, cx: &mut App) {
+    cx.set_global(I18n::new(locale));
+    cx.refresh_windows();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Map, Value};
+
+    fn keys(src: &str) -> Vec<String> {
+        let map: Map<String, Value> = serde_json::from_str(src).expect("json");
+        let mut k: Vec<String> = map.keys().cloned().collect();
+        k.sort();
+        k
+    }
+
+    #[test]
+    fn catalogs_parse_and_match() {
+        if let Err(e) = Catalog::from_json(&[EN], &[VI]) {
+            panic!("{e}");
+        }
+        assert_eq!(keys(EN), keys(VI));
+    }
+
+    #[test]
+    fn args_render_in_both_locales() {
+        let en = I18n::new(Locale::En);
+        let vi = I18n::new(Locale::Vi);
+        let a = Args::new().set("count", 3);
+        assert_eq!(en.text("sbar.terminals", &a), "3 terminals");
+        assert_eq!(vi.text("sbar.terminals", &a), "3 terminal");
+        assert_eq!(vi.text("status.waiting", &Args::new()), "Cần bạn");
+    }
+
+    #[test]
+    fn source_has_no_quoted_ui_literals_for_status() {
+        let en = I18n::new(Locale::En);
+        for k in ["status.working", "status.waiting", "status.idle", "status.done", "status.error", "status.stale", "status.unknown"] {
+            assert_ne!(en.text(k, &Args::new()), k);
+        }
+    }
+}

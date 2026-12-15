@@ -1,0 +1,158 @@
+use parking_lot::{Mutex, MutexGuard};
+use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
+use std::io::{Read, Write};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use term_core::{ModelConfig, ModelEvent, TermModel};
+use thiserror::Error;
+
+const READ_CHUNK: usize = 16 * 1024;
+
+#[derive(Debug, Error)]
+pub enum TermError {
+    #[error("pty: {0}")]
+    Pty(String),
+}
+
+struct Pty {
+    writer: Mutex<Box<dyn Write + Send>>,
+    master: Mutex<Box<dyn MasterPty + Send>>,
+    child: Mutex<Box<dyn Child + Send + Sync>>,
+}
+
+pub struct TermSession {
+    model: Arc<Mutex<TermModel>>,
+    pty: Option<Pty>,
+    exited: Arc<AtomicBool>,
+}
+
+fn size(cols: u16, rows: u16) -> PtySize {
+    PtySize { rows: rows.max(1), cols: cols.max(1), pixel_width: 0, pixel_height: 0 }
+}
+
+impl TermSession {
+    pub fn screen(ansi: &str, cols: u16, rows: u16) -> TermSession {
+        let mut model = TermModel::new(ModelConfig::new(cols, rows));
+        model.feed(ansi.as_bytes());
+        TermSession { model: Arc::new(Mutex::new(model)), pty: None, exited: Arc::new(AtomicBool::new(false)) }
+    }
+
+    pub fn shell(cols: u16, rows: u16, cwd: Option<PathBuf>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
+        let err = |e: &dyn std::fmt::Display| TermError::Pty(e.to_string());
+        let pair = native_pty_system().openpty(size(cols, rows)).map_err(|e| err(&e))?;
+        let mut cmd = CommandBuilder::new_default_prog();
+        cmd.env("TERM", "xterm-256color");
+        cmd.env("COLORTERM", "truecolor");
+        if let Some(dir) = cwd.filter(|d| d.is_dir()).or_else(dirs::home_dir) {
+            cmd.cwd(dir);
+        }
+        let child = pair.slave.spawn_command(cmd).map_err(|e| err(&e))?;
+        drop(pair.slave);
+        let reader = pair.master.try_clone_reader().map_err(|e| err(&e))?;
+        let writer = pair.master.take_writer().map_err(|e| err(&e))?;
+        let model = Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows))));
+        let exited = Arc::new(AtomicBool::new(false));
+        let pty = Pty { writer: Mutex::new(writer), master: Mutex::new(pair.master), child: Mutex::new(child) };
+        let session = TermSession { model: model.clone(), pty: Some(pty), exited: exited.clone() };
+        std::thread::Builder::new().name("orrery-pty-read".into()).spawn(move || read_loop(reader, model, exited, wake)).map_err(|e| TermError::Pty(e.to_string()))?;
+        Ok(session)
+    }
+
+    pub fn model(&self) -> MutexGuard<'_, TermModel> {
+        self.model.lock()
+    }
+
+    pub fn is_live(&self) -> bool {
+        self.pty.is_some() && !self.exited.load(Ordering::Acquire)
+    }
+
+    pub fn has_pty(&self) -> bool {
+        self.pty.is_some()
+    }
+
+    pub fn write(&self, bytes: &[u8]) {
+        let Some(pty) = &self.pty else { return };
+        let mut w = pty.writer.lock();
+        if w.write_all(bytes).and_then(|_| w.flush()).is_err() {
+            self.exited.store(true, Ordering::Release);
+        }
+    }
+
+    pub fn answer_queries(&self) {
+        let events = self.model.lock().take_events();
+        for ev in events {
+            if let ModelEvent::PtyWrite(bytes) = ev {
+                self.write(&bytes);
+            }
+        }
+    }
+
+    pub fn resize(&self, cols: u16, rows: u16) -> bool {
+        {
+            let mut m = self.model.lock();
+            if m.cols() == cols && m.rows() == rows {
+                return false;
+            }
+            m.resize(cols, rows);
+        }
+        if let Some(pty) = &self.pty {
+            let _ = pty.master.lock().resize(size(cols, rows));
+        }
+        true
+    }
+}
+
+impl Drop for TermSession {
+    fn drop(&mut self) {
+        if let Some(pty) = &self.pty {
+            let _ = pty.child.lock().kill();
+        }
+    }
+}
+
+fn read_loop(mut reader: Box<dyn Read + Send>, model: Arc<Mutex<TermModel>>, exited: Arc<AtomicBool>, wake: async_channel::Sender<()>) {
+    let mut buf = vec![0u8; READ_CHUNK];
+    loop {
+        match reader.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => {
+                model.lock().feed(&buf[..n]);
+                if wake.try_send(()).is_err() && wake.is_closed() {
+                    return;
+                }
+            }
+        }
+    }
+    exited.store(true, Ordering::Release);
+    let _ = wake.try_send(());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn screen_renders_text() {
+        let s = TermSession::screen("hello \x1b[31mred\x1b[0m\r\nnext", 40, 5);
+        assert!(s.model().screen_text().contains("hello red"));
+        assert!(!s.is_live());
+        assert!(s.resize(50, 6));
+        assert!(!s.resize(50, 6));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn shell_echoes_input() {
+        let (tx, rx) = async_channel::bounded(1);
+        let s = TermSession::shell(80, 24, None, tx).expect("spawn shell");
+        s.write(b"echo orrery-$((40+2))\r");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let mut seen = false;
+        while std::time::Instant::now() < deadline && !seen {
+            let _ = rx.recv_blocking();
+            seen = s.model().screen_text().contains("orrery-42");
+        }
+        assert!(seen);
+    }
+}

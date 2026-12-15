@@ -1,0 +1,189 @@
+use super::rows::{RailRow, RowKind, flatten, toggle};
+use crate::ui::i18n::{os_name, t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, Tone};
+use crate::ui::tokens::{Size, Space, Type};
+use crate::vm::model::VmModel;
+use crate::vm::source::Conn;
+use crate::vm::tree::{Provider, RailTree};
+use gpui::{AnyElement, App, Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*, uniform_list};
+use std::collections::HashSet;
+use std::ops::Range;
+use std::rc::Rc;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum RailEvent {
+    OpenSession(String),
+    OpenPalette,
+}
+
+pub struct RailView {
+    vm: Entity<VmModel>,
+    folded: HashSet<String>,
+    rows: Rc<Vec<RailRow>>,
+    tree: Rc<RailTree>,
+    selected: Option<String>,
+    _obs: Subscription,
+}
+
+impl EventEmitter<RailEvent> for RailView {}
+
+impl RailView {
+    pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> RailView {
+        let obs = cx.observe(&vm, |this, _, cx| {
+            this.refresh(cx);
+            cx.notify();
+        });
+        let mut v = RailView { vm, folded: HashSet::new(), rows: Rc::new(Vec::new()), tree: Rc::new(RailTree::default()), selected: None, _obs: obs };
+        v.refresh(cx);
+        v
+    }
+
+    fn refresh(&mut self, cx: &App) {
+        let tree = self.vm.read(cx).tree.clone();
+        if Rc::ptr_eq(&tree, &self.tree) && !self.rows.is_empty() {
+            return;
+        }
+        self.rows = Rc::new(flatten(&tree, &self.folded));
+        self.tree = tree;
+    }
+
+    pub fn select(&mut self, id: Option<String>, cx: &mut Context<Self>) {
+        if self.selected != id {
+            self.selected = id;
+            cx.notify();
+        }
+    }
+
+    pub fn first_waiting(&self) -> Option<String> {
+        self.rows.iter().find_map(|r| match &r.kind {
+            RowKind::Session { id, status, .. } if status.needs_owner() => Some(id.clone()),
+            _ => None,
+        })
+    }
+
+    fn open(&mut self, id: String, cx: &mut Context<Self>) {
+        self.selected = Some(id.clone());
+        cx.emit(RailEvent::OpenSession(id));
+        cx.notify();
+    }
+
+    fn fold(&mut self, ix: usize, cx: &mut Context<Self>) {
+        let Some(row) = self.rows.get(ix) else { return };
+        if row.foldable {
+            let key = row.key.clone();
+            toggle(&mut self.folded, &key);
+            self.rows = Rc::new(flatten(&self.tree, &self.folded));
+            cx.notify();
+        }
+    }
+
+    fn click(&mut self, ix: usize, cx: &mut Context<Self>) {
+        match self.rows.get(ix).map(|r| r.kind.clone()) {
+            Some(RowKind::Session { id, .. }) => self.open(id, cx),
+            Some(_) => self.fold(ix, cx),
+            None => {}
+        }
+    }
+
+    fn render_row(&self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+        let row = &self.rows[ix];
+        let sel = matches!(&row.kind, RowKind::Session { id, .. } if self.selected.as_deref() == Some(id));
+        let mut fold = kit::fold_slot(("fold", ix)).on_click(cx.listener(move |this, _, _, cx| {
+            cx.stop_propagation();
+            this.fold(ix, cx);
+        }));
+        if row.foldable {
+            fold = fold.child(kit::icon(if row.open { Icon::ChevronDown } else { Icon::ChevronRight }, Tone::Tertiary, cx));
+        }
+        let base = kit::list_row(("rail-row", ix), sel, cx).pl(kit::indent(row.depth)).on_click(cx.listener(move |this, _, _, cx| this.click(ix, cx))).child(fold);
+        let el = match &row.kind {
+            RowKind::Machine { label_count } => base.child(kit::dot(Tone::Status(crate::vm::status::Status::Done), cx)).child(kit::truncate(t_args(
+                cx,
+                "rail.machine",
+                &[("os", os_name().into()), ("count", label_count.to_string())],
+            ))),
+            RowKind::Project { name } => base.child(kit::icon(Icon::Folder, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(name.clone()))),
+            RowKind::Worktree { branch, count } => {
+                let name: SharedString = branch.clone().map_or_else(|| t(cx, "rail.noBranch"), SharedString::from);
+                base.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(name)).child(kit::count(*count, cx))
+            }
+            RowKind::Session { title, status, provider, model, age, .. } => {
+                let agent = if *provider == Provider::Codex { Icon::Codex } else { Icon::Claude };
+                base.tooltip(kit::tip(t(cx, status.key())))
+                    .child(kit::status_icon(*status, cx))
+                    .child(kit::icon(agent, Tone::Tertiary, cx))
+                    .child(kit::truncate(SharedString::from(title.clone())))
+                    .when_some(model.clone(), |r, m| r.child(kit::tag(m, cx)))
+                    .child(kit::caption(age.clone().unwrap_or_default(), cx).w(Size::AGE).flex_none().text_right())
+            }
+            RowKind::Agent { label, status, tool } => base
+                .text_size(Type::SM)
+                .tooltip(kit::tip(t(cx, status.key())))
+                .child(kit::status_icon(*status, cx))
+                .child(kit::icon(Icon::Agent, Tone::Tertiary, cx))
+                .child(kit::truncate(SharedString::from(label.clone())))
+                .when_some(tool.clone(), |r, tool| r.child(kit::tag(tool, cx))),
+        };
+        el.into_any_element()
+    }
+
+    fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let waiting = self.tree.waiting;
+        div()
+            .flex()
+            .flex_col()
+            .gap(Space::XXS)
+            .child(
+                kit::list_row("rail-search", false, cx)
+                    .child(kit::icon(Icon::Search, Tone::Secondary, cx))
+                    .child(kit::truncate(t(cx, "rail.search")))
+                    .child(kit::kbd("Ctrl+K", cx))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenPalette))),
+            )
+            .child(
+                kit::list_row("rail-inbox", false, cx)
+                    .child(kit::icon(Icon::Inbox, Tone::Secondary, cx))
+                    .child(kit::truncate(t(cx, "rail.inbox")).text_color(Tone::Primary.color(crate::ui::theme::theme(cx))))
+                    .when(waiting > 0, |r| r.child(kit::attention_badge(waiting, cx)))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        if let Some(id) = this.first_waiting() {
+                            this.open(id, cx);
+                        }
+                    })),
+            )
+            .child(
+                kit::list_row("rail-tasks", false, cx)
+                    .child(kit::icon(Icon::Tasks, Tone::Secondary, cx))
+                    .child(kit::truncate(t(cx, "rail.tasks")))
+                    .child(kit::count(self.tree.session_count, cx)),
+            )
+            .child(kit::menu_section(t(cx, "rail.projects"), cx))
+    }
+
+    fn body(&self, cx: &mut Context<Self>) -> AnyElement {
+        let vm = self.vm.read(cx);
+        let waiting_first_data = matches!(vm.conn, Conn::Connecting) && !vm.received;
+        if self.tree.session_count == 0 {
+            if waiting_first_data {
+                return kit::shimmer(5, cx).into_any_element();
+            }
+            return kit::empty_state(Icon::Terminal, t(cx, "rail.empty.title"), t(cx, "rail.empty.body"), cx).into_any_element();
+        }
+        uniform_list("rail-list", self.rows.len(), cx.processor(|this, range: Range<usize>, _, cx| range.map(|ix| this.render_row(ix, cx)).collect::<Vec<_>>()))
+            .flex_1()
+            .into_any_element()
+    }
+}
+
+impl Render for RailView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        kit::sidebar(cx)
+            .id("rail")
+            .child(self.header(cx))
+            .child(div().flex_1().min_h_0().flex().flex_col().child(self.body(cx)))
+            .child(kit::rule(cx).my(Space::XS))
+            .child(kit::list_row("rail-settings", false, cx).child(kit::icon(Icon::Gear, Tone::Secondary, cx)).child(kit::truncate(t(cx, "rail.settings"))))
+            .child(kit::list_row("rail-help", false, cx).child(kit::icon(Icon::Help, Tone::Secondary, cx)).child(kit::truncate(t(cx, "rail.help"))))
+    }
+}

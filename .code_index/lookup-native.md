@@ -22,3 +22,4 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Kênh typed files / tools (desk) | `apps/core/crates/ui-api/src/files/mod.rs`, `apps/core/crates/ui-api/src/tools/mod.rs` (`ui-api.md`) |
 | Kênh typed git / GitHub / worktree | `apps/core/crates/ui-api/src/git/mod.rs`, `apps/core/crates/ui-api/src/worktree/mod.rs` (`ui-api-git.md`) |
 | Khung app mac SwiftUI, kit OrreryUI, nguồn WS dev | `apps/mac/Package.swift`, `apps/mac/Sources/OrreryUI/Kit/`, `apps/mac/Sources/OrreryBridge/SessionSource.swift` (`mac.md`) |
+| Khung app Windows GPUI, kit `ui/kit`, nguồn WS dev / fixture | `apps/win/src/window/main_win.rs`, `apps/win/src/ui/kit/mod.rs`, `apps/win/src/vm/source.rs` (`win.md`) |

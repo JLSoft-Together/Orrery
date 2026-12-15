@@ -53,3 +53,4 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - 2026-12-15 Nhãn "thiếu MCP" + nút "Nạp lại MCP": chỉ làm ở native, ghi vào SPEC-08a P5.5a (PHD-013, PHD-014), gói WP-08.P5.6/P5.9/P5.13.
 - 2026-12-15 Chủ nhân: dựng sớm khung app native mac (SwiftUI) theo wireframe Orca, chạy song song P1, để xem UI mới sớm; dữ liệu tạm qua core-serve dev + demo-fixture, FFI thay sau.
 - 2026-12-15 Chủ nhân: dựng khung app Windows GPUI (apps/win) theo wireframe Orca song song với khung mac; dev + chụp QA trên mac qua backend gpui macos, kiểm Windows sau.
+- 2026-12-15 Chủ nhân: theme galaxy bản native nền đen thuần #000, không sao, không trang trí.

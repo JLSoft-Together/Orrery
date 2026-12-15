@@ -1,0 +1,64 @@
+use gpui::{Pixels, px};
+
+pub struct Space;
+
+impl Space {
+    pub const XXS: Pixels = px(2.0);
+    pub const XS: Pixels = px(4.0);
+    pub const SM: Pixels = px(6.0);
+    pub const MD: Pixels = px(8.0);
+    pub const LG: Pixels = px(10.0);
+    pub const XL: Pixels = px(12.0);
+    pub const XXL: Pixels = px(14.0);
+    pub const X3L: Pixels = px(18.0);
+    pub const X4L: Pixels = px(24.0);
+}
+
+pub struct Radius;
+
+impl Radius {
+    pub const TAG: Pixels = px(6.0);
+    pub const CONTROL: Pixels = px(8.0);
+    pub const CARD: Pixels = px(12.0);
+    pub const DIALOG: Pixels = px(18.0);
+}
+
+pub struct Size;
+
+impl Size {
+    pub const ICON: Pixels = px(14.0);
+    pub const ICON_LG: Pixels = px(24.0);
+    pub const DOT: Pixels = px(8.0);
+    pub const ROW: Pixels = px(32.0);
+    pub const CONTROL: Pixels = px(28.0);
+    pub const CHIP: Pixels = px(24.0);
+    pub const SEG: Pixels = px(22.0);
+    pub const KBD: Pixels = px(18.0);
+    pub const TAG: Pixels = px(16.0);
+    pub const PANE_HEAD: Pixels = px(34.0);
+    pub const TAB_STRIP: Pixels = px(36.0);
+    pub const STATUS_BAR: Pixels = px(28.0);
+    pub const RAIL: Pixels = px(264.0);
+    pub const INDENT: Pixels = px(14.0);
+    pub const AGE: Pixels = px(26.0);
+    pub const METER_W: Pixels = px(48.0);
+    pub const METER_H: Pixels = px(6.0);
+    pub const PALETTE_W: Pixels = px(560.0);
+    pub const PALETTE_LIST: Pixels = px(360.0);
+    pub const BUBBLE_MAX: Pixels = px(640.0);
+    pub const CARD_MAX: Pixels = px(560.0);
+    pub const EMPTY_MAX: Pixels = px(420.0);
+    pub const TAB_MAX: Pixels = px(210.0);
+    pub const HAIRLINE: Pixels = px(1.0);
+    pub const NONE: Pixels = px(0.0);
+}
+
+pub struct Type;
+
+impl Type {
+    pub const XS: Pixels = px(11.5);
+    pub const SM: Pixels = px(12.0);
+    pub const BASE: Pixels = px(13.0);
+    pub const MD: Pixels = px(14.0);
+    pub const TERM: Pixels = px(12.5);
+}

@@ -74,6 +74,7 @@ apps/shell/target/
 apps/shell/gen/
 apps/shell/binaries/
 apps/shell/release/
+apps/win/target/
 
 .jin/logs/
 

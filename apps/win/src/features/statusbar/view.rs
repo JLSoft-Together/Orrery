@@ -1,0 +1,75 @@
+use crate::ui::i18n::{t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, Tone};
+use crate::ui::theme::ThemeId;
+use crate::ui::tokens::{Size, Space, Type};
+use crate::vm::dto::PlanLimits;
+use crate::vm::model::VmModel;
+use crate::vm::source::Conn;
+use crate::vm::status::Status;
+use gpui::{App, ClickEvent, Div, SharedString, Stateful, Window, div, prelude::*};
+
+pub fn format_bytes(b: f64) -> String {
+    const GB: f64 = 1024.0 * 1024.0 * 1024.0;
+    if b >= GB { format!("{:.1} GB", b / GB) } else { format!("{:.0} MB", b / (1024.0 * 1024.0)) }
+}
+
+pub fn conn_status(c: &Conn) -> (Status, &'static str) {
+    match c {
+        Conn::Live => (Status::Done, "conn.live"),
+        Conn::Fixture => (Status::Idle, "conn.fixture"),
+        Conn::Cached => (Status::Stale, "conn.cached"),
+        Conn::Connecting => (Status::Working, "conn.connecting"),
+        Conn::Offline { .. } => (Status::Error, "conn.offline"),
+    }
+}
+
+fn item(cx: &App) -> Div {
+    div().flex().flex_none().items_center().gap(Space::SM).whitespace_nowrap().text_size(Type::SM).text_color(Tone::Secondary.color(crate::ui::theme::theme(cx)))
+}
+
+fn quota(icon: Icon, name: SharedString, limits: Option<&PlanLimits>, tone: Tone, cx: &App) -> Option<Div> {
+    let pct = limits?.five_hour?.used_pct;
+    Some(item(cx).child(kit::icon(icon, Tone::Secondary, cx)).child(name).child(kit::meter(pct, tone, cx)).child(format!("{pct:.0}%")))
+}
+
+pub fn statusbar(vm: &VmModel, shells: usize, theme_id: ThemeId, on_theme: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Stateful<Div> {
+    let (st, key) = conn_status(&vm.conn);
+    let conn_text = match vm.conn {
+        Conn::Offline { retry_secs } => t_args(cx, key, &[("secs", retry_secs.to_string())]),
+        _ => t(cx, key),
+    };
+    let live = vm.state.terminals.iter().filter(|t| t.ended_at.is_none()).count();
+    let mut bar = kit::chrome_bar(Size::STATUS_BAR, cx).id("statusbar").gap(Space::XXL).px(Space::XL).border_t_1().border_color(crate::ui::theme::theme(cx).line);
+    if let Some(q) = quota(Icon::Claude, t(cx, "sbar.claude"), vm.state.limits.as_ref(), Tone::Status(Status::Working), cx) {
+        bar = bar.child(q);
+    }
+    if let Some(q) = quota(Icon::Codex, t(cx, "sbar.codex"), vm.state.codex_limits.as_ref(), Tone::Status(Status::Waiting), cx) {
+        bar = bar.child(q);
+    }
+    bar = bar.child(div().flex_1());
+    if let Some(ram) = vm.state.ram_bytes {
+        bar = bar.child(item(cx).child(kit::icon(Icon::Mem, Tone::Secondary, cx)).child(t_args(cx, "sbar.ram", &[("value", format_bytes(ram))]))).child(kit::vrule(cx));
+    }
+    bar.child(item(cx).child(kit::icon(Icon::Terminal, Tone::Secondary, cx)).child(t_args(cx, "sbar.terminals", &[("count", live.to_string())])))
+        .child(kit::vrule(cx))
+        .child(item(cx).child(kit::icon(Icon::Split, Tone::Secondary, cx)).child(t_args(cx, "sbar.shells", &[("count", shells.to_string())])))
+        .child(kit::vrule(cx))
+        .child(kit::status_label(st, conn_text, cx))
+        .child(kit::vrule(cx))
+        .child(
+            item(cx).id("sbar-theme").cursor_pointer().on_click(on_theme).child(kit::icon(Icon::Theme, Tone::Secondary, cx)).child(t(cx, &format!("theme.{}", theme_id.as_str()))),
+        )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bytes_and_conn() {
+        assert_eq!(format_bytes(1.2 * 1024.0 * 1024.0 * 1024.0), "1.2 GB");
+        assert_eq!(format_bytes(300.0 * 1024.0 * 1024.0), "300 MB");
+        assert_eq!(conn_status(&Conn::Offline { retry_secs: 2 }).0, Status::Error);
+    }
+}

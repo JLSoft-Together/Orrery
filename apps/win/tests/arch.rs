@@ -1,0 +1,64 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for e in fs::read_dir(dir).expect("dir").flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            rs_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push(p);
+        }
+    }
+}
+
+fn src(sub: &str) -> Vec<(PathBuf, String)> {
+    let mut files = Vec::new();
+    rs_files(&Path::new(env!("CARGO_MANIFEST_DIR")).join(sub), &mut files);
+    files.into_iter().map(|p| (p.clone(), fs::read_to_string(&p).expect("read"))).collect()
+}
+
+#[test]
+fn no_comments_and_small_files() {
+    for (p, text) in src("src").into_iter().chain(src("tests")) {
+        assert!(text.lines().count() <= 400, "{} over 400 lines", p.display());
+        for (i, line) in text.lines().enumerate() {
+            let t = line.trim_start();
+            assert!(!t.starts_with("//") && !t.starts_with("/*"), "comment at {}:{}", p.display(), i + 1);
+        }
+    }
+}
+
+#[test]
+fn features_use_kit_and_tokens_only() {
+    let banned = [" px(", "(px(", "rgb(", "rgba(", "hsla(", "Rgba8", "font(", "fonts::", "theme.ink", ".child(\"", "gpui::px"];
+    for (p, text) in src("src/features") {
+        for (i, line) in text.lines().enumerate() {
+            for b in banned {
+                assert!(!line.contains(b), "{} in {}:{}", b, p.display(), i + 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn features_do_not_import_each_other() {
+    for (p, text) in src("src/features") {
+        let own = p
+            .strip_prefix(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/features"))
+            .ok()
+            .and_then(|r| r.components().next())
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .unwrap_or_default();
+        for line in text.lines().filter(|l| l.contains("crate::features::")) {
+            assert!(line.contains(&format!("crate::features::{own}")), "{} imports another feature: {}", p.display(), line.trim());
+        }
+    }
+}
+
+#[test]
+fn os_free_layers_stay_pure() {
+    for (p, text) in src("src/vm").into_iter().chain(src("src/ui/kit")) {
+        assert!(!text.contains("crate::features::") && !text.contains("crate::app::"), "{} reaches up a layer", p.display());
+    }
+}

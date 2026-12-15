@@ -71,3 +71,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 11:10 SPEC-08a P5.5a: PHD-013/014 nhãn thiếu MCP + nút Nạp lại MCP (mặc định đã giữ).
 - [~] 11:12 Giao agent opus: khung app mac SwiftUI theo wireframe Orca (apps/mac).
 - [~] 11:14 Giao agent opus: khung app Windows GPUI (apps/win) theo wireframe Orca.
+- [x] 11:38 Khung app mac nghiệm thu: 36 test xanh, arch-check 0; commit f3958508 (không push). Ảnh QA gửi Telegram. [~] Giao lượt 2 mac: lấp khoảng trống wireframe.

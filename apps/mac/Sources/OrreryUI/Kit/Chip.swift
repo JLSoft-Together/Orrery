@@ -59,7 +59,7 @@ public struct CountBadge: View {
 
     public var body: some View {
         let p = theme.palette
-        Text("\(count)")
+        Text(String(count))
             .font(TypeStyle.smallStrong.font)
             .monospacedDigit()
             .foregroundStyle((p.isDark ? p.canvas : p.surface).color)

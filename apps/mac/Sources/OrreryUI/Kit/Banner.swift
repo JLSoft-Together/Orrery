@@ -61,7 +61,7 @@ public struct VerticalLabel: View {
 
     public var body: some View {
         VStack(spacing: Space.md) {
-            KitText("\(count)", .smallStrong, tone: tone).monospacedDigit()
+            KitText(String(count), .smallStrong, tone: tone).monospacedDigit()
             KitText(text, .small, tone: tone)
                 .fixedSize()
                 .rotationEffect(.degrees(90))
@@ -71,6 +71,6 @@ public struct VerticalLabel: View {
         }
         .padding(.vertical, Space.md)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(text), \(count)")
+        .accessibilityLabel([text, String(count)].joined(separator: ", "))
     }
 }

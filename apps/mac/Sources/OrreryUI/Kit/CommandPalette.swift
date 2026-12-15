@@ -184,7 +184,7 @@ public struct CommandPalette: View {
                 } label: {
                     HStack(spacing: Space.xs) {
                         KitText(s.title, .small, tone: on ? .primary : .tertiary)
-                        KitText("\(n)", .small, tone: .tertiary).monospacedDigit()
+                        KitText(String(n), .small, tone: .tertiary).monospacedDigit()
                     }
                     .padding(.horizontal, Space.md)
                     .frame(height: Size.control)

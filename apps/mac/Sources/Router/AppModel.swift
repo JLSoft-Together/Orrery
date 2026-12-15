@@ -89,10 +89,9 @@ public final class AppModel {
     public var secretHits: [SecretHit] = []
     public var clashRevision = 0
     public internal(set) var core = CoreDerived()
+    public var marksRevision = 0
     @ObservationIgnored var coreTask: Task<Void, Never>?
-    @ObservationIgnored var lastRailContext = ""
-    @ObservationIgnored var lastInboxContext = ""
-    @ObservationIgnored var lastUsageQuery = ""
+    @ObservationIgnored var lastContexts = CoreContextCache()
     @ObservationIgnored var seenClashes: Set<String> = []
     @ObservationIgnored var clashPrimed = false
     @ObservationIgnored var secretProceed: (() -> Void)?
@@ -157,6 +156,7 @@ public final class AppModel {
 
     public func start() {
         monitor.start()
+        wireTerminalHooks()
         startCore()
         refresh()
         clock.onTick { [weak self] now in self?.clockTick(now) }

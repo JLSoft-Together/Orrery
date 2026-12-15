@@ -58,6 +58,16 @@ public struct HubCommand: Sendable, Equatable, Identifiable {
     public let elapsedMs: UInt64
     public let endedAt: UInt64
     public let line: Int
+
+    public init(id: UInt64, trusted: Bool, command: String, exitCode: Int, elapsedMs: UInt64, endedAt: UInt64, line: Int) {
+        self.id = id
+        self.trusted = trusted
+        self.command = command
+        self.exitCode = exitCode
+        self.elapsedMs = elapsedMs
+        self.endedAt = endedAt
+        self.line = line
+    }
 }
 
 public struct HubBookmark: Sendable, Equatable, Identifiable {
@@ -65,6 +75,13 @@ public struct HubBookmark: Sendable, Equatable, Identifiable {
     public let kind: String
     public let line: Int
     public let detail: String
+
+    public init(id: UInt64, kind: String, line: Int, detail: String) {
+        self.id = id
+        self.kind = kind
+        self.line = line
+        self.detail = detail
+    }
 }
 
 public struct HubHistoryEntry: Sendable, Equatable {
@@ -72,6 +89,13 @@ public struct HubHistoryEntry: Sendable, Equatable {
     public let code: Int
     public let ms: UInt64
     public let at: UInt64
+
+    public init(command: String, code: Int, ms: UInt64, at: UInt64) {
+        self.command = command
+        self.code = code
+        self.ms = ms
+        self.at = at
+    }
 }
 
 public struct HubBookmarkToggle: Sendable, Equatable {

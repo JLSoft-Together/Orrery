@@ -30,6 +30,14 @@ public struct UsageView: View {
         .elevation(.raised, surface: .surface)
     }
 
+    private func costRow(_ c: UsageCosts) -> some View {
+        HStack(spacing: Space.x4) {
+            StatBlock(UsageMoney.text(c.total), label: L.s("usage.col.cost"))
+            StatBlock(UsageMoney.text(c.today), label: L.s("usage.col.todayCost"))
+            if let avg = c.dailyAverage { StatBlock(UsageMoney.text(avg), label: L.s("usage.col.dailyAverage")) }
+        }
+    }
+
     @ViewBuilder private func tokens(_ r: UsageReport) -> some View {
         if !r.hasUsage {
             EmptyState(.usage, title: L.s("usage.none.title"), message: L.s("usage.none.message"))
@@ -37,6 +45,7 @@ public struct UsageView: View {
             if let scan = r.scan, scan.state == .scanning {
                 InlineNote(L.f("usage.scanning", scan.filesDone, scan.filesTotal), icon: .refresh)
             }
+            if let c = r.costs { costRow(c) }
             HStack(spacing: Space.x4) {
                 StatBlock(Format.tokens(r.total.tokens), label: L.s("usage.col.tokens"))
                 StatBlock(Format.tokens(r.total.input), label: L.s("usage.col.input"))
@@ -92,7 +101,7 @@ struct QuotaWindowView: View {
                 KitText(L.s("usage.window.\(row.id)"), .small, tone: .secondary)
                 Meter(fraction: row.usedPct / 100, tone: tone, width: Size.quotaMeter)
                 KitIcon(row.level == .ok ? .done : .waiting, size: .sm, tone: tone)
-                KitText("\(Int(row.usedPct.rounded()))%", .smallStrong, tone: tone).monospacedDigit()
+                KitText(String(Int(row.usedPct.rounded())) + "%", .smallStrong, tone: tone).monospacedDigit()
                 KitText(L.s("usage.level.\(String(describing: row.level))"), .caption, tone: tone)
             }
             HStack(spacing: Space.md) {
@@ -133,7 +142,7 @@ struct UsageTable: View {
                         ForEach(Array([r.tokens, r.input, r.output, r.cacheRead].enumerated()), id: \.offset) { _, v in
                             KitText(Format.tokens(v), .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
                         }
-                        KitText("\(r.messages)", .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
+                        KitText(String(r.messages), .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
                     }
                     .frame(height: Size.row)
                     .accessibilityElement(children: .combine)

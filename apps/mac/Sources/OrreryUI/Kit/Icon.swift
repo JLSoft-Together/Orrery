@@ -127,6 +127,8 @@ public enum Icon: String, Sendable, CaseIterable {
     case devtools = "hammer"
     case resources = "cpu.fill"
     case menuBar = "menubar.rectangle"
+    case bookmark = "bookmark"
+    case bookmarkOn = "bookmark.fill"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

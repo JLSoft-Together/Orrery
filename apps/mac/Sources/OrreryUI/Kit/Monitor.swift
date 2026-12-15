@@ -17,7 +17,7 @@ public struct StatusDots: View {
             ForEach(Array(statuses.prefix(limit).enumerated()), id: \.offset) { _, s in
                 Circle().fill(s.tint(p).color).frame(width: Size.dot - 2, height: Size.dot - 2)
             }
-            if statuses.count > limit { KitText("+\(statuses.count - limit)", .caption, tone: .tertiary) }
+            if statuses.count > limit { KitText("+" + String(statuses.count - limit), .caption, tone: .tertiary) }
         }
         .accessibilityHidden(true)
     }

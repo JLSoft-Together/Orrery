@@ -89,7 +89,7 @@ public struct RailView: View {
                 if !compact { KeyHint(CommandId.orbit.shortcut!) }
             }
             appRow(.tasks, L.s("rail.tasks"), action: actions.orbit) {
-                KitText("\(model.tree.taskCount)", .small, tone: .tertiary)
+                KitText(String(model.tree.taskCount), .small, tone: .tertiary)
             }
         }
     }

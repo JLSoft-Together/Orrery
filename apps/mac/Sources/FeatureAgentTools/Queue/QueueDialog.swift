@@ -41,7 +41,7 @@ public struct QueueDialog: View {
                     LazyVStack(spacing: Space.xxs) {
                         ForEach(Array(q.items.enumerated()), id: \.element.id) { i, item in
                             ListRow(item.text.replacingOccurrences(of: "\n", with: " "), onTap: {}) {
-                                KitText("\(i + 1)", .monoSmall, tone: .tertiary)
+                                KitText(String(i + 1), .monoSmall, tone: .tertiary)
                             } trailing: {
                                 IconButton(.up, label: L.s("tools.queue.up")) { store.move(paneKey, id: item.id, by: -1) }.disabled(i == 0)
                                 IconButton(.down, label: L.s("tools.queue.down")) { store.move(paneKey, id: item.id, by: 1) }.disabled(i == q.items.count - 1)

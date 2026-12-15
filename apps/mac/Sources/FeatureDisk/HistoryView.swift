@@ -76,8 +76,8 @@ struct ToolsPanel: View {
                 ForEach(top) { s in
                     HStack(spacing: Space.sm) {
                         KitText(s.tool, .small).frame(maxWidth: .infinity, alignment: .leading)
-                        KitText("\(s.calls)", .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
-                        KitText("\(s.errors)", .monoSmall, tone: s.errors > 0 ? .status(.error) : .tertiary).frame(width: Size.statColumn, alignment: .trailing)
+                        KitText(String(s.calls), .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
+                        KitText(String(s.errors), .monoSmall, tone: s.errors > 0 ? .status(.error) : .tertiary).frame(width: Size.statColumn, alignment: .trailing)
                         SizeBar(fraction: Double(s.calls) / max, tone: .secondary)
                     }
                     .frame(height: Size.row)

@@ -75,13 +75,13 @@ struct RailRowView: View {
             if full, local { Tag(L.s("machine.tag.local")) }
             if full, let role { RoleBadge(role) }
             if reach != .online { KitText(L.s(reach.labelKey), .small, tone: .tertiary) }
-            if full { KitText("\(count)", .small, tone: .tertiary) }
+            if full { KitText(String(count), .small, tone: .tertiary) }
         case .project(let count):
             if row.marked { KitIcon(.star, size: .sm, tone: .accent).accessibilityLabel(L.s("rail.starred")) }
-            if full { KitText("\(count)", .small, tone: .tertiary) }
+            if full { KitText(String(count), .small, tone: .tertiary) }
         case .worktree(let count, let linked):
             if full, linked { Tag(L.s("rail.worktree")) }
-            if full { KitText("\(count)", .small, tone: .tertiary) }
+            if full { KitText(String(count), .small, tone: .tertiary) }
         case .session(_, _, _, let since, _):
             if full, row.snoozed { KitIcon(.snooze, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.snoozed")) }
             if full, row.noted { KitIcon(.comment, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.noted")) }

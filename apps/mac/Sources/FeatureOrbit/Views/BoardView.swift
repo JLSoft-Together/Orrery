@@ -49,7 +49,7 @@ struct BoardColumnView: View {
             HStack(spacing: Space.sm) {
                 StatusIcon(column.kind.status, size: .sm)
                 KitText(L.s("board.column.\(column.kind.rawValue)"), .smallStrong, tone: needs ? .status(.waiting) : .secondary)
-                KitText("\(column.cards.count)", .small, tone: .tertiary).monospacedDigit()
+                KitText(String(column.cards.count), .small, tone: .tertiary).monospacedDigit()
                 Spacer(minLength: 0)
                 if column.cards.isEmpty {
                     IconButton(.sidebarHide, label: L.s("board.strip.collapse"), size: .sm) { model.toggleStrip(column.kind) }

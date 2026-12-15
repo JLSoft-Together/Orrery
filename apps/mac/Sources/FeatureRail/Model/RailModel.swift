@@ -23,6 +23,8 @@ public final class RailModel {
     @ObservationIgnored private var rawWidth: CGFloat
     @ObservationIgnored var inputs: [RailMachineInput] = []
     @ObservationIgnored var lastNow = Date()
+    @ObservationIgnored private var base = RailTree(machines: [], waitingCount: 0, taskCount: 0)
+    @ObservationIgnored private var coreFacts: CoreRailFacts?
     @ObservationIgnored var hoverTask: Task<Void, Never>?
 
     public init(defaults: UserDefaults = .standard, gitFiles: GitFileCache? = GitFileCache()) {
@@ -57,7 +59,18 @@ public final class RailModel {
         let valid = Set(sessions.keys)
         if !selection.refs.isSubset(of: valid) { selection.prune(keeping: valid) }
         refreshPeek()
-        let next = RailTree.build(inputs, noBranch: noBranch, now: now, gitFile: gitFiles?.contents, worktrees: worktrees, pins: pins, favorites: favorites, pinOrder: pinOrder)
+        base = RailTree.build(inputs, noBranch: noBranch, now: now, gitFile: gitFiles?.contents, worktrees: worktrees, pins: pins, favorites: favorites, pinOrder: pinOrder)
+        republish()
+    }
+
+    public func setCore(_ facts: CoreRailFacts?) {
+        guard facts != coreFacts else { return }
+        coreFacts = facts
+        republish()
+    }
+
+    private func republish() {
+        let next = CoreRailOverlay.apply(base, facts: coreFacts)
         guard next != tree || rows.isEmpty else { return }
         tree = next
         rows = RailFlatten.rows(next, collapsed: collapsed)

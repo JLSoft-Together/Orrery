@@ -13,6 +13,7 @@ struct StatusBarView: View {
             quota(L.s("status.claude"), icon: .claude, window: state.limits?.fiveHour, tone: .status(.working))
             quota(L.s("status.codex"), icon: .codex, window: state.codexLimits?.fiveHour, tone: .status(.waiting))
             Spacer(minLength: Space.md)
+            headerChips
             connection
             Hairline(vertical: true, length: Space.xxl)
             item(.ram, L.f("status.ram", ramMB))
@@ -26,6 +27,16 @@ struct StatusBarView: View {
         .hairline(.top)
         .onChange(of: app.clock.now, initial: true) { old, now in
             if ramMB == 0 || now.timeIntervalSince(old) >= 30 || app.clock.ticks % 3 == 0 { ramMB = Self.footprintMB() }
+        }
+    }
+
+    @ViewBuilder private var headerChips: some View {
+        let header = app.core.header
+        ForEach(HeaderChips.counts(header)) { c in
+            Chip(L.f(c.key, c.count), icon: Icon.status(c.status), tone: .status(c.status))
+        }
+        if let w = HeaderChips.worst(header) {
+            Chip(L.f("status.worst", L.s("launch.agent.\(w.provider.rawValue)"), w.left), icon: .quota, tone: w.stale ? .tertiary : .status(w.status))
         }
     }
 
@@ -59,7 +70,7 @@ struct StatusBarView: View {
             KitText(name, .small, tone: .secondary)
             Meter(fraction: (window?.usedPct ?? 0) / 100, tone: tone)
             if let window {
-                KitText("\(Int(window.usedPct.rounded()))%", .small, tone: .secondary)
+                KitText(String(Int(window.usedPct.rounded())) + "%", .small, tone: .secondary)
                 let reset = Format.until(window.resetsAt)
                 if !reset.isEmpty { KitText(reset, .small, tone: .tertiary) }
                 if let full = QuotaForecast.fullAt(window) {

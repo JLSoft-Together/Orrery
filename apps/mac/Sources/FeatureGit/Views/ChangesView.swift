@@ -47,8 +47,8 @@ public struct ChangesView: View {
             KitIcon(.diff, size: .md, tone: .secondary)
             KitText(L.f("changes.count", model.files.count), .smallStrong)
             if model.added + model.removed > 0 {
-                KitText("+\(model.added)", .monoSmall, tone: .status(.done))
-                KitText("-\(model.removed)", .monoSmall, tone: .status(.error))
+                KitText("+" + String(model.added), .monoSmall, tone: .status(.done))
+                KitText("-" + String(model.removed), .monoSmall, tone: .status(.error))
             }
             if let branch = model.currentBranch {
                 KitMenuButton(branch, icon: .branch, variant: .ghost, disabled: model.busy, entries: model.branches.filter { !$0.current }.map { b in

@@ -192,6 +192,11 @@ struct PaneContent: View {
             } else {
                 TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.palette, focused: focused)
                     .kitSurface(.well)
+                    .overlay(alignment: .topTrailing) {
+                        if app.terminals.isLiveHub(tab.id) {
+                            TerminalMarksButton(registry: app.terminals, tabId: tab.id, revision: app.marksRevision).padding(Space.sm)
+                        }
+                    }
             }
         case .chat:
             let ref = tab.session ?? SessionRef(id: "")

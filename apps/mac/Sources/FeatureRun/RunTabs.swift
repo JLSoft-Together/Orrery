@@ -73,7 +73,7 @@ struct RunTabs: View {
                     ForEach(items) { e in
                         HStack(spacing: Space.md) {
                             KitIcon(e.succeeded ? .done : .error, tone: .status(e.succeeded ? .done : .error))
-                            KitText("\(e.config) \(e.device ?? "")", .body, tone: .secondary)
+                            KitText([e.config, e.device ?? ""].joined(separator: " "), .body, tone: .secondary)
                             Spacer(minLength: 0)
                             if e.pinned { KitIcon(.pin, tone: .tertiary) }
                             KitText(L.f("run.lines", Int(e.lines)), .caption, tone: .tertiary).frame(minWidth: Size.runCol, alignment: .trailing)

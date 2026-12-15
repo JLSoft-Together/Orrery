@@ -140,7 +140,7 @@ struct OrbitSectionHeader: View {
                 KitText(section.title, .smallStrong, tone: .secondary)
                 if section.needs > 0 { ToneChip(L.f("orbit.summary.needs", section.needs), icon: .waiting, tone: .status(.waiting)) }
             }
-            KitText("\(section.cards.count)", .small, tone: .tertiary)
+            KitText(String(section.cards.count), .small, tone: .tertiary)
             Spacer(minLength: 0)
         }
         .padding(.vertical, Space.sm)

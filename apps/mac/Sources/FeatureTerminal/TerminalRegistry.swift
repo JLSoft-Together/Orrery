@@ -8,6 +8,8 @@ public final class TerminalRegistry {
     private var views: [String: TerminalView] = [:]
     private var applied: [String: Palette] = [:]
     public var hub: (any TerminalHub)?
+    public var onPaneReady: (@MainActor (String) -> Void)?
+    public var onMarks: (@MainActor (String) -> Void)?
     public static let fontRange = 10...22
     public var fontSize: CGFloat = 13 {
         didSet {
@@ -53,6 +55,8 @@ public final class TerminalRegistry {
         v.font = FontRegistry.codeFont(size: fontSize)
         v.optionAsMetaKey = false
         apply(palette, to: v, id: tabId)
+        v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
+        v.onMarks = { [weak self] in self?.onMarks?(tabId) }
         views[tabId] = v
         let session = processId != nil
         let dir = Self.directory(cwd)

@@ -19,8 +19,12 @@ extension AppModel {
         let alive = Set(machines.flatMap { m in m.state.terminals.keys.map { SessionPins.key(SessionRef(machine: m.info.id, id: $0)) } })
         if !monitor.isStale, !alive.isEmpty { pins.prune(alive: alive) }
         orbit.update(machines.map { OrbitMachineInput(info: $0.info, state: $0.state) }, pins: pins.keys)
+        refreshUsage()
+    }
+
+    func refreshUsage() {
         let s = monitor.state
-        usage.update(limits: s.limits, codexLimits: s.codexLimits, usage: s.usage, cwds: s.orderedTerminals.compactMap(\.cwd))
+        usage.update(limits: s.limits, codexLimits: s.codexLimits, usage: s.usage, cwds: s.orderedTerminals.compactMap(\.cwd), core: core.usage)
     }
 
     public func show(_ next: AppPage) {

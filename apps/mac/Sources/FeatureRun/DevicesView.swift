@@ -112,7 +112,7 @@ struct DeviceRowView: View {
             KitIcon(row.kind == .emulator ? .emulator : .device, tone: .secondary)
             VStack(alignment: .leading, spacing: Space.xxs) {
                 KitText(row.name, .body)
-                KitText("\(row.model) \(sub)", .caption, tone: .tertiary)
+                KitText([row.model, sub].joined(separator: " "), .caption, tone: .tertiary)
             }
             Spacer(minLength: 0)
             Chip(L.s(online ? "devices.online" : "devices.offline"), icon: online ? .done : .idle, tone: online ? .status(.done) : .tertiary)

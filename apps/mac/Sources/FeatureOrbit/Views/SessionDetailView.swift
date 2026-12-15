@@ -144,7 +144,7 @@ struct FileRow: View {
             KitText(file.name, .small)
             KitText(file.path, .caption, tone: .tertiary, truncation: .middle)
             Spacer(minLength: Space.xs)
-            KitText("\(file.count)", .caption, tone: .tertiary)
+            KitText(String(file.count), .caption, tone: .tertiary)
         }
         .padding(.horizontal, Space.md)
         .frame(height: Size.row)

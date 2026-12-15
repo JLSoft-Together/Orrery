@@ -2,6 +2,7 @@ import Foundation
 import OrreryBridge
 import FeatureWorkspace
 import FeatureInbox
+import FeatureRail
 
 extension AppModel {
     func startCore() {
@@ -9,10 +10,22 @@ extension AppModel {
         coreTask = Task { [weak self] in
             for await next in feed.frames() {
                 guard let self else { return }
-                if self.core != next { self.core = next }
+                guard self.core != next else { continue }
+                let usageChanged = self.core.usage != next.usage
+                self.core = next
+                self.applyCoreRail()
+                if usageChanged { self.refreshUsage() }
             }
         }
         pushCoreContexts()
+    }
+
+    func wireTerminalHooks() {
+        terminals.onPaneReady = { [weak self] _ in
+            self?.marksRevision &+= 1
+            self?.pushCoreContexts()
+        }
+        terminals.onMarks = { [weak self] _ in self?.marksRevision &+= 1 }
     }
 
     func stopCore() {
@@ -39,20 +52,36 @@ extension AppModel {
     public func pushCoreContexts() {
         guard let feed = monitor.derived else { return }
         let rail = CoreContexts.json(CoreContexts.rail(workspace.layout, facts: corePaneFacts))
-        if rail != lastRailContext {
-            lastRailContext = rail
+        if rail != lastContexts.rail {
+            lastContexts.rail = rail
             feed.setRailContext(rail)
         }
         let inbox = CoreContexts.json(CoreContexts.inbox(snoozed: Array(monitor.state.snoozes.keys)))
-        if inbox != lastInboxContext {
-            lastInboxContext = inbox
+        if inbox != lastContexts.inbox {
+            lastContexts.inbox = inbox
             feed.setInboxContext(inbox)
         }
         let usage = CoreContexts.json(CoreContexts.usage(self.usage.period))
-        if usage != lastUsageQuery {
-            lastUsageQuery = usage
+        if usage != lastContexts.usage {
+            lastContexts.usage = usage
             feed.setUsageQuery(usage)
         }
+        applyCoreRail()
+    }
+
+    var coreRailRefs: [String: SessionRef] {
+        let facts = corePaneFacts
+        var out: [String: SessionRef] = [:]
+        for tab in workspace.layout.allTabs {
+            guard let ref = tab.session, ref.isLocal else { continue }
+            out[facts.paneKey(tab)] = ref
+        }
+        return out
+    }
+
+    func applyCoreRail() {
+        let refs = coreRailRefs
+        rail.setCore(CoreRailOverlay.facts(rows: core.railRows, header: core.header, refOf: { refs[$0] }))
     }
 
     func refreshInbox() {
@@ -66,4 +95,10 @@ extension AppModel {
         guard ref.isLocal, let item = core.inboxItem(forTerminal: ref.id), item.paneKey != nil else { return nil }
         return item
     }
+}
+
+struct CoreContextCache {
+    var rail = ""
+    var inbox = ""
+    var usage = ""
 }

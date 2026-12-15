@@ -49,6 +49,7 @@ public struct UsageRow: Sendable, Equatable, Identifiable {
     public var output: Int
     public var cacheRead: Int
     public var cacheWrite: Int
+    public var cost: Double?
     public var tokens: Int { input + output + cacheRead + cacheWrite }
 }
 
@@ -59,6 +60,7 @@ public struct UsageReport: Sendable, Equatable {
     public var total: UsageRow
     public var scan: UsageScan?
     public var hasUsage: Bool
+    public var costs: UsageCosts?
 
     public static func build(limits: PlanLimits?, codexLimits: PlanLimits?, usage: UsageSnapshot?, cwds: [String], period: UsagePeriod, now: Date = Date()) -> UsageReport {
         let quotas = [quota(.claude, limits, now: now), quota(.codex, codexLimits, now: now)]
@@ -127,7 +129,7 @@ public final class UsageModel {
     public static let periodKey = "ccm.mac.usage.period.v1"
     public var period: UsagePeriod { didSet { defaults.set(period.rawValue, forKey: Self.periodKey); rebuild() } }
     public private(set) var report = UsageReport(quotas: [], projects: [], models: [], total: UsageRow(id: "total", name: "total", path: nil, messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0), scan: nil, hasUsage: false)
-    @ObservationIgnored private var input: (PlanLimits?, PlanLimits?, UsageSnapshot?, [String]) = (nil, nil, nil, [])
+    @ObservationIgnored private var input: (PlanLimits?, PlanLimits?, UsageSnapshot?, [String], CoreUsage?) = (nil, nil, nil, [], nil)
     @ObservationIgnored private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {
@@ -135,13 +137,13 @@ public final class UsageModel {
         period = UsagePeriod(rawValue: defaults.string(forKey: Self.periodKey) ?? "") ?? .today
     }
 
-    public func update(limits: PlanLimits?, codexLimits: PlanLimits?, usage: UsageSnapshot?, cwds: [String]) {
-        input = (limits, codexLimits, usage, cwds)
+    public func update(limits: PlanLimits?, codexLimits: PlanLimits?, usage: UsageSnapshot?, cwds: [String], core: CoreUsage? = nil) {
+        input = (limits, codexLimits, usage, cwds, core)
         rebuild()
     }
 
     private func rebuild() {
-        let next = UsageReport.build(limits: input.0, codexLimits: input.1, usage: input.2, cwds: input.3, period: period)
+        let next = UsageReport.build(limits: input.0, codexLimits: input.1, usage: input.2, cwds: input.3, period: period).applying(core: input.4, cwds: input.3)
         if next != report { report = next }
     }
 }

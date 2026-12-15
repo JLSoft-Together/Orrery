@@ -8,6 +8,7 @@ public struct CoreHeader: Sendable, Equatable {
     public var ended = 0
     public var worstProvider: String?
     public var worstLeft: Int?
+    public var worstLevel: String?
     public var worstStale = false
 
     public init() {}
@@ -19,6 +20,7 @@ public struct CoreHeader: Sendable, Equatable {
         ended = Int(dto.ended)
         worstProvider = dto.worst?.provider
         worstLeft = dto.worst.map { Int($0.left) }
+        worstLevel = dto.worst?.level
         worstStale = dto.worstStale
     }
 }
@@ -56,11 +58,26 @@ public struct CoreRailItem: Sendable, Equatable, Identifiable {
     public let state: String?
     public let count: Int
     public let focused: Bool
+    public let isRow: Bool
     public var id: String { key }
+
+    public init(key: String, kind: String, paneKey: String?, tabKey: String?, agent: String?, task: String?, state: String?, count: Int, focused: Bool, isRow: Bool) {
+        self.key = key
+        self.kind = kind
+        self.paneKey = paneKey
+        self.tabKey = tabKey
+        self.agent = agent
+        self.task = task
+        self.state = state
+        self.count = count
+        self.focused = focused
+        self.isRow = isRow
+    }
 
     init(_ dto: RailItemDto) {
         key = dto.key
         kind = dto.kind
+        isRow = dto.row != nil
         if let r = dto.row {
             paneKey = r.paneKey
             tabKey = r.tabKey
@@ -124,6 +141,33 @@ public struct CoreInboxItem: Sendable, Equatable, Identifiable {
     }
 }
 
+public struct CoreUsageRow: Sendable, Equatable, Identifiable {
+    public let id: String
+    public let messages: Int
+    public let input: Int
+    public let output: Int
+    public let cacheRead: Int
+    public let cacheWrite: Int
+    public let cost: Double
+
+    public init(id: String, messages: Int, input: Int, output: Int, cacheRead: Int, cacheWrite: Int, cost: Double) {
+        self.id = id
+        self.messages = messages
+        self.input = input
+        self.output = output
+        self.cacheRead = cacheRead
+        self.cacheWrite = cacheWrite
+        self.cost = cost
+    }
+
+    init(id: String, agg: AggregateDto) {
+        self.init(
+            id: id, messages: Int(clamping: agg.messages), input: Int(clamping: agg.input), output: Int(clamping: agg.output),
+            cacheRead: Int(clamping: agg.cacheRead), cacheWrite: Int(clamping: agg.cacheWrite), cost: agg.cost
+        )
+    }
+}
+
 public struct CoreUsage: Sendable, Equatable {
     public let startDay: String
     public let selectedDay: String?
@@ -131,14 +175,28 @@ public struct CoreUsage: Sendable, Equatable {
     public let dailyAverage: Double?
     public let todayCost: Double
     public let todayVolume: UInt64
+    public let total: CoreUsageRow
+    public let models: [CoreUsageRow]
+    public let projects: [CoreUsageRow]
+
+    public init(startDay: String, selectedDay: String?, heroTotal: Double, dailyAverage: Double?, todayCost: Double, todayVolume: UInt64, total: CoreUsageRow, models: [CoreUsageRow], projects: [CoreUsageRow]) {
+        self.startDay = startDay
+        self.selectedDay = selectedDay
+        self.heroTotal = heroTotal
+        self.dailyAverage = dailyAverage
+        self.todayCost = todayCost
+        self.todayVolume = todayVolume
+        self.total = total
+        self.models = models
+        self.projects = projects
+    }
 
     init(_ dto: UsageViewDto) {
-        startDay = dto.startDay
-        selectedDay = dto.selectedDay
-        heroTotal = dto.heroTotal
-        dailyAverage = dto.dailyAverage
-        todayCost = dto.todayCost
-        todayVolume = dto.todayVolume
+        self.init(
+            startDay: dto.startDay, selectedDay: dto.selectedDay, heroTotal: dto.heroTotal, dailyAverage: dto.dailyAverage,
+            todayCost: dto.todayCost, todayVolume: dto.todayVolume, total: CoreUsageRow(id: "total", agg: dto.totals),
+            models: dto.byModel.map { CoreUsageRow(id: $0.id, agg: $0.agg) }, projects: dto.byProject.map { CoreUsageRow(id: $0.id, agg: $0.agg) }
+        )
     }
 }
 

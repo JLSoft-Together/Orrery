@@ -14,6 +14,8 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
     private(set) var paneId: String?
     private(set) var marks = ShellMarks()
     private(set) var grid: (cols: Int, rows: Int)?
+    var onReady: (@MainActor () -> Void)?
+    var onMarks: (@MainActor () -> Void)?
     private var pane: (any HubPane)?
     private var pump: Task<Void, Never>?
     private var pending: [UInt8] = []
@@ -58,6 +60,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
         case .ready(let id, _, _, _):
             paneId = id
             phase = .live
+            onReady?()
             let t = terminalDimensions
             pane?.resize(cols: t.cols, rows: t.rows)
             if !pending.isEmpty {
@@ -76,6 +79,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
             adopt(cols: cols, rows: rows)
         case .marks(let delta):
             marks.apply(delta)
+            onMarks?()
         }
     }
 

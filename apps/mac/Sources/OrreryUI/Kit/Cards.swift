@@ -76,7 +76,7 @@ public struct FilterChip: View {
             HStack(spacing: Space.sm) {
                 if let icon { KitIcon(icon, size: .sm, tone: selected ? .primary : .secondary) }
                 KitText(title, .small, tone: selected ? .primary : .secondary)
-                if let count { KitText("\(count)", .small, tone: .tertiary) }
+                if let count { KitText(String(count), .small, tone: .tertiary) }
             }
             .padding(.horizontal, Space.lg)
             .frame(height: Size.chip + 2)

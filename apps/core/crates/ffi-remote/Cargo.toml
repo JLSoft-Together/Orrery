@@ -1,0 +1,30 @@
+[package]
+name = "ffi-remote"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ffi_remote"
+crate-type = ["cdylib", "lib"]
+
+[features]
+testkit = ["core-remote-proto/test-vectors"]
+bindgen = ["uniffi/cli"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[dependencies]
+core-remote-proto = { path = "../core-remote-proto" }
+uniffi = "0.33"
+base64 = "0.23"
+chacha20poly1305 = "0.10"
+hkdf = "0.13"
+sha2 = "0.11"
+zeroize = "1.8"
+
+[dev-dependencies]
+serde_json.workspace = true

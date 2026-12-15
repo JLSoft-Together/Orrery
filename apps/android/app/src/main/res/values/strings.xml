@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orrery Remote</string>
+    <string name="home_ffi_title">Rust core</string>
+    <string name="home_ffi_ok">ffi-remote loaded, protocol %1$d</string>
+    <string name="home_ffi_missing">ffi-remote not loaded</string>
+    <string name="home_terminal_spike">Terminal spike</string>
+    <string name="home_terminal_spike_detail">Replay fixture.ansi and measure frame time</string>
+    <string name="home_migration_spike">Migration spike</string>
+    <string name="home_migration_spike_detail">Read paired machines from the Flutter app store</string>
+    <string name="migration_loading">Reading the old store</string>
+    <string name="migration_verdict">Result</string>
+    <string name="migration_store">Secure store</string>
+    <string name="migration_identity">Phone identity</string>
+    <string name="migration_machines">Paired machines</string>
+    <string name="migration_keys">Keys found</string>
+    <string name="terminal_replay_small">Replay 4 KB/frame</string>
+    <string name="terminal_replay_large">Replay 64 KB/frame x5</string>
+    <string name="terminal_clear_stats">Reset stats</string>
+    <string name="terminal_bottom">Bottom</string>
+    <string name="terminal_state_running">Replaying</string>
+    <string name="terminal_state_idle">Idle</string>
+    <string name="terminal_stats_stream">Stream %1$.0f KB/s, parse %2$.1f MB/s, %3$d / %4$d KB</string>
+    <string name="terminal_stats_frame">Frame p50 %1$.1f ms, p95 %2$.1f ms, max %3$.1f ms</string>
+    <string name="terminal_stats_draw">Draw p50 %1$.2f ms, p95 %2$.2f ms, max %3$.2f ms, rows/frame %4$.1f (max %5$d)</string>
+    <string name="terminal_stats_mem">Scrollback %1$d lines, heap %2$.1f MB</string>
+</resources>

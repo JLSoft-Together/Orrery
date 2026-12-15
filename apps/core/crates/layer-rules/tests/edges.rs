@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use support::check::{
     check_manifest, deps, is_test_file, lock_majors, manifests, non_facade, pub_fns, read, repo, rs_files, scan, tokens_in,
 };
-use support::rules::{FACADE, INSTANCE_FILES, PURE, PURE_TOKENS, UI_TOKENS};
+use support::rules::{FACADE, FFI_LEAVES, INSTANCE_FILES, PURE, PURE_TOKENS, UI_TOKENS};
 
 fn fail_on(errs: Vec<String>) {
     assert!(errs.is_empty(), "\n{}", errs.join("\n"));
@@ -49,7 +49,7 @@ fn ui_free_crates_do_not_touch_ui() {
     let mut errs = Vec::new();
     for m in manifests().iter().filter(|m| !m.rule.starts_with("apps/") && m.rule != "layer-rules") {
         let files = rs_files(&crate_src(&m.rule));
-        if m.rule == "ffi-swift" {
+        if FFI_LEAVES.contains(&m.rule.as_str()) {
             errs.extend(scan(&files, tokens_in(&["tauri::", "gpui::", "objc2_app_kit::", "wry::"])));
         } else {
             errs.extend(scan(&files, tokens_in(UI_TOKENS)));

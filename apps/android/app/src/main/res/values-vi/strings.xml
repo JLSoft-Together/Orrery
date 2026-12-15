@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orrery Remote</string>
+    <string name="home_ffi_title">Lõi Rust</string>
+    <string name="home_ffi_ok">Đã nạp ffi-remote, giao thức %1$d</string>
+    <string name="home_ffi_missing">Chưa nạp được ffi-remote</string>
+    <string name="home_terminal_spike">Spike terminal</string>
+    <string name="home_terminal_spike_detail">Phát lại fixture.ansi và đo thời gian khung hình</string>
+    <string name="home_migration_spike">Spike chuyển dữ liệu</string>
+    <string name="home_migration_spike_detail">Đọc máy đã ghép từ kho của app Flutter</string>
+    <string name="migration_loading">Đang đọc kho cũ</string>
+    <string name="migration_verdict">Kết quả</string>
+    <string name="migration_store">Kho bảo mật</string>
+    <string name="migration_identity">Danh tính điện thoại</string>
+    <string name="migration_machines">Máy đã ghép</string>
+    <string name="migration_keys">Khoá tìm thấy</string>
+    <string name="terminal_replay_small">Phát lại 4 KB/khung</string>
+    <string name="terminal_replay_large">Phát lại 64 KB/khung x5</string>
+    <string name="terminal_clear_stats">Đặt lại số đo</string>
+    <string name="terminal_bottom">Xuống cuối</string>
+    <string name="terminal_state_running">Đang phát lại</string>
+    <string name="terminal_state_idle">Rảnh</string>
+    <string name="terminal_stats_stream">Luồng %1$.0f KB/s, parse %2$.1f MB/s, %3$d / %4$d KB</string>
+    <string name="terminal_stats_frame">Khung p50 %1$.1f ms, p95 %2$.1f ms, max %3$.1f ms</string>
+    <string name="terminal_stats_draw">Vẽ p50 %1$.2f ms, p95 %2$.2f ms, max %3$.2f ms, dòng/khung %4$.1f (max %5$d)</string>
+    <string name="terminal_stats_mem">Scrollback %1$d dòng, heap %2$.1f MB</string>
+</resources>

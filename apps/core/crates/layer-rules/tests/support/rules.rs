@@ -71,6 +71,7 @@ pub const RULES: &[Rule] = &[
         &["host-core", "ui-api", "core-vm", "ui-base", "term-core", "core-syntax"],
         Ext::AnyExcept(&["tauri*", "gpui*", "wry", "objc2-app-kit", "webview2-com"]),
     ),
+    rule("ffi-remote", &["core-remote-proto"], Ext::Only(&["uniffi", "base64", "chacha20poly1305", "hkdf", "sha2", "zeroize", "serde_json"])),
     rule("layer-rules", &[], Ext::Only(&[])),
     rule(
         "apps/shell",
@@ -96,6 +97,7 @@ pub const RULES: &[Rule] = &[
     ),
 ];
 
+pub const FFI_LEAVES: &[&str] = &["ffi-swift", "ffi-remote"];
 pub const UI_TOKENS: &[&str] = &["tauri::", "gpui::", "uniffi::", "objc2_app_kit::", "wry::"];
 pub const PURE: &[&str] = &["core-vm", "ui-base", "core-syntax", "term-proto", "e2e-proto"];
 pub const PURE_TOKENS: &[&str] = &["thread::spawn", "tokio::", "std::fs::", "std::net::"];

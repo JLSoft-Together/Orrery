@@ -4,39 +4,10 @@ use std::time::Duration;
 use serde_json::Value;
 
 use crate::core::HostCore;
-use crate::workspace::{Asked, Caller, NullWorkspace, WorkspaceAction, WorkspaceHost};
+use crate::workspace::service::ServiceLink;
+use crate::workspace::{Asked, Caller, WorkspaceAction, WorkspaceHost};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Route {
-    Native,
-    Page,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Phase {
-    P3,
-    P4,
-    P5,
-    P6,
-    P7,
-    P8,
-    P9,
-    P10,
-    P11,
-}
-
-impl Phase {
-    pub const ALL: [Phase; 9] = [Phase::P3, Phase::P4, Phase::P5, Phase::P6, Phase::P7, Phase::P8, Phase::P9, Phase::P10, Phase::P11];
-}
-
-pub const PHASE: Phase = Phase::P3;
-
-pub fn route(phase: Phase, action: WorkspaceAction) -> Route {
-    match (phase, action) {
-        (Phase::P3, _) => Route::Page,
-        _ => Route::Page,
-    }
-}
+pub use crate::workspace::service::route::{route, Phase, Route, PHASE};
 
 type PageSource = Box<dyn Fn() -> Option<Arc<dyn WorkspaceHost>> + Send + Sync>;
 
@@ -48,7 +19,8 @@ pub struct RoutedWorkspace {
 
 impl RoutedWorkspace {
     pub fn for_core(core: Weak<HostCore>) -> RoutedWorkspace {
-        RoutedWorkspace::new(PHASE, Box::new(move || core.upgrade().and_then(|c| c.page()).map(|p| p as Arc<dyn WorkspaceHost>)), Arc::new(NullWorkspace))
+        let page_core = core.clone();
+        RoutedWorkspace::new(PHASE, Box::new(move || page_core.upgrade().and_then(|c| c.page()).map(|p| p as Arc<dyn WorkspaceHost>)), Arc::new(ServiceLink::new(core)))
     }
 
     pub fn new(phase: Phase, page: PageSource, native: Arc<dyn WorkspaceHost>) -> RoutedWorkspace {
@@ -107,14 +79,29 @@ mod tests {
 
     #[test]
     fn workspace_routing_matrix() {
-        let rows: Vec<(Phase, Route)> = vec![(Phase::P3, Route::Page)];
-        for (phase, want) in rows {
+        let p4 = ["owner.notify", "file.editors", "run.app", "run.status", "run.log"];
+        for phase in Phase::ALL {
             for action in WorkspaceAction::ALL {
+                let want = match phase {
+                    Phase::P3 => Route::Page,
+                    Phase::P4 if p4.contains(&action.as_str()) => Route::Native,
+                    Phase::P4 => Route::Page,
+                    _ => Route::Native,
+                };
                 assert_eq!(route(phase, *action), want, "{phase:?} {}", action.as_str());
             }
         }
-        assert_eq!(PHASE, Phase::P3);
+        assert_eq!(PHASE, Phase::P4);
         assert!(Phase::ALL.windows(2).all(|w| w[0] < w[1]));
+    }
+
+    #[test]
+    fn p4_sends_run_and_notes_to_the_service_without_a_page() {
+        let native = Arc::new(FakeWorkspace::new().online().reply(WorkspaceAction::RunStatus, json!("native")));
+        let routed = RoutedWorkspace::new(Phase::P4, Box::new(|| None), native.clone());
+        assert_eq!(routed.ask(WorkspaceAction::RunStatus, json!({}), &caller(), Duration::ZERO), Asked::Reply(json!("native")));
+        assert_eq!(routed.ask(WorkspaceAction::SessionList, json!({}), &caller(), Duration::ZERO), Asked::Offline);
+        assert_eq!(native.calls().len(), 1);
     }
 
     #[test]

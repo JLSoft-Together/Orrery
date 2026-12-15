@@ -200,6 +200,11 @@ impl Registry {
         }
     }
 
+    pub fn pane_place(&self, id: &str) -> Option<(String, Option<String>, u32)> {
+        let st = self.lock();
+        st.panes.get(id).filter(|p| !p.exited && !st.disposed).map(|p| (p.cwd.clone(), p.live_cwd.clone(), p.pid))
+    }
+
     pub fn set_live_cwd(&self, id: &str, cwd: &str) {
         if let Some(p) = self.lock().panes.get_mut(id) {
             p.live_cwd = Some(cwd.to_string());

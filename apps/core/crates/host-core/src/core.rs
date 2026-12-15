@@ -88,6 +88,7 @@ pub struct HostCore {
     me: Weak<HostCore>,
     bridge: OnceLock<Arc<dyn HostBridge>>,
     page: OnceLock<Arc<PageWorkspace>>,
+    pub(crate) service: OnceLock<Arc<crate::workspace::WorkspaceService>>,
     pub(crate) life: crate::lifecycle::LifeState,
     pub(crate) attention: Mutex<crate::attention::Attention>,
     pub(crate) menu_toasts: OnceLock<crate::menu_toast::MenuToasts>,
@@ -145,6 +146,7 @@ impl HostCore {
             link_times: Mutex::new(Vec::new()),
             ui: OnceLock::new(),
             workspace: OnceLock::new(),
+            service: OnceLock::new(),
             effects: OnceLock::new(),
             desk: OnceLock::new(),
             host: OnceLock::new(),
@@ -278,6 +280,7 @@ impl HostCore {
             }
             if event == RUN_EVENT {
                 crate::hosts::telegram::on_run_event(self, &payload);
+                self.run_event_to_service(&payload);
             }
         }
         self.ui().emit(Target::Pages, event, payload);

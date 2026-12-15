@@ -1,0 +1,133 @@
+{
+  "source": "handwritten",
+  "from": "apps/web/src/app/composables/useMcpCalls.ts, apps/web/src/features/run/lib/mcpRun.ts, apps/web/src/features/run/stores/run.ts",
+  "seed": {
+    "panes": { "p1": { "cwd": "/w/app", "pid": 41 } },
+    "terminals": { "t1": { "pid": 41, "alias": "builder", "status": "working" } },
+    "prefs": { "ccm.run.selected": "{\"\\\\w\\\\app\":{\"config\":\"c1\"}}" },
+    "now": 1765843200000,
+    "desk": {
+      "ccm:run-configs": [
+        { "id": "c1", "name": "App", "type": "flutter", "cwd": "/w/app", "device": "selected" },
+        { "id": "c2", "name": "Tool", "type": "custom", "cwd": "/w/app" }
+      ],
+      "ccm:run-devices": [{ "id": "emu-5554", "name": "Pixel 8", "platform": "android-x64", "state": "ready", "source": "flutter" }],
+      "ccm:run-detect": { "root": "/w/app", "projects": [] },
+      "ccm:run-sessions": [],
+      "ccm:run-start": { "ok": false, "error": { "code": "spawn", "detail": "flutter not found" } },
+      "ccm:overlap-files": { "ok": true, "root": "/w/app", "common": "/w/app/.git", "branch": "main", "files": ["lib/main.dart"] }
+    },
+    "events": [
+      { "type": "session", "session": { "id": "r1", "configId": "c1", "configName": "App", "type": "flutter", "cwd": "/w/app", "deviceId": "emu-5554", "deviceName": "Pixel 8", "state": "failed", "startedAt": 100, "endedAt": 200, "failure": { "code": "build", "detail": "Gradle task failed" } } },
+      { "type": "log", "sessionId": "r1", "lines": [{ "stream": "build", "text": "Running Gradle task" }, { "stream": "build", "level": "E", "text": "FAILURE: Build failed" }] },
+      { "type": "error", "sessionId": "r1", "error": { "file": "lib/main.dart", "line": 3, "col": 7, "message": "Undefined name", "severity": "error" } }
+    ]
+  },
+  "cases": [
+    {
+      "name": "notify_owner from a pane with an alias",
+      "tool": "notify_owner",
+      "action": "owner.notify",
+      "args": { "from": "p1", "cwd": "/w/app", "text": "Build is green", "level": "done", "merged": 0 },
+      "reply": { "ok": true, "tool": "notify_owner", "name": "builder", "terminalId": "t1", "inbox": true }
+    },
+    {
+      "name": "notify_owner from a pane Orrery does not know",
+      "tool": "notify_owner",
+      "action": "owner.notify",
+      "args": { "from": "ghost", "cwd": "/w/app", "text": "hi", "level": "info", "merged": 0 },
+      "reply": { "ok": false, "error": "caller" }
+    },
+    {
+      "name": "who_is_editing with only the caller in the repo",
+      "tool": "who_is_editing",
+      "action": "file.editors",
+      "args": { "from": "p1", "cwd": "/w/app", "path": "/w/app/lib/main.dart" },
+      "reply": { "ok": true, "tool": "who_is_editing", "repo": true, "editors": [] }
+    },
+    {
+      "name": "who_is_editing from a pane Orrery does not know",
+      "tool": "who_is_editing",
+      "action": "file.editors",
+      "args": { "from": "ghost", "cwd": "/w/app", "path": "/w/app/lib/main.dart" },
+      "reply": { "ok": false, "error": "caller" }
+    },
+    {
+      "name": "run_status with the saved config and the only ready device",
+      "tool": "run_status",
+      "action": "run.status",
+      "args": { "from": "p1", "cwd": "/w/app" },
+      "reply": {
+        "ok": true,
+        "tool": "run_status",
+        "configs": [
+          { "id": "c1", "name": "App", "type": "flutter", "selected": true },
+          { "id": "c2", "name": "Tool", "type": "custom", "selected": false }
+        ],
+        "devices": [{ "serial": "emu-5554", "name": "Pixel 8", "platform": "android-x64", "state": "ready", "selected": true }],
+        "sessions": [
+          { "id": "r1", "configId": "c1", "configName": "App", "type": "flutter", "deviceId": "emu-5554", "deviceName": "Pixel 8", "state": "crashed", "rawState": "failed", "startedAt": 100, "endedAt": 200, "appId": null, "lastError": "build: Gradle task failed" }
+        ],
+        "focused": "r1"
+      }
+    },
+    {
+      "name": "run_app start refused by the run manager",
+      "tool": "run_app",
+      "action": "run.app",
+      "args": { "from": "p1", "cwd": "/w/app", "action": "start" },
+      "reply": {
+        "ok": true,
+        "tool": "run_app",
+        "action": "start",
+        "refused": { "code": "spawn", "detail": "flutter not found" },
+        "session": { "id": "r1", "configId": "c1", "configName": "App", "type": "flutter", "deviceId": "emu-5554", "deviceName": "Pixel 8", "state": "crashed", "rawState": "failed", "startedAt": 100, "endedAt": 200, "appId": null, "lastError": "build: Gradle task failed" }
+      }
+    },
+    {
+      "name": "run_app custom config needs no device",
+      "tool": "run_app",
+      "action": "run.app",
+      "args": { "from": "p1", "cwd": "/w/app", "action": "stop", "config": "c2" },
+      "reply": { "ok": true, "tool": "run_app", "action": "stop", "refused": { "code": "no-session" }, "session": null }
+    },
+    {
+      "name": "run_log errors only",
+      "tool": "run_log",
+      "action": "run.log",
+      "args": { "from": "p1", "cwd": "/w/app", "lines": 10, "errorsOnly": true },
+      "reply": {
+        "ok": true,
+        "tool": "run_log",
+        "session": { "id": "r1", "configId": "c1", "configName": "App", "type": "flutter", "deviceId": "emu-5554", "deviceName": "Pixel 8", "state": "crashed", "rawState": "failed", "startedAt": 100, "endedAt": 200, "appId": null, "lastError": "build: Gradle task failed" },
+        "lines": [{ "stream": "build", "level": "E", "text": "FAILURE: Build failed" }],
+        "errors": [{ "file": "lib/main.dart", "line": 3, "col": 7, "message": "Undefined name", "severity": "error" }],
+        "partial": false,
+        "cursor": "r1.0.2"
+      }
+    },
+    {
+      "name": "run_log from a stale cursor",
+      "tool": "run_log",
+      "action": "run.log",
+      "args": { "from": "p1", "cwd": "/w/app", "lines": 1, "since": "r0.0.9" },
+      "reply": {
+        "ok": true,
+        "tool": "run_log",
+        "session": { "id": "r1", "configId": "c1", "configName": "App", "type": "flutter", "deviceId": "emu-5554", "deviceName": "Pixel 8", "state": "crashed", "rawState": "failed", "startedAt": 100, "endedAt": 200, "appId": null, "lastError": "build: Gradle task failed" },
+        "lines": [{ "stream": "build", "text": "Running Gradle task" }],
+        "errors": [{ "file": "lib/main.dart", "line": 3, "col": 7, "message": "Undefined name", "severity": "error" }],
+        "partial": false,
+        "cursor": "r1.0.1",
+        "reset": true
+      }
+    },
+    {
+      "name": "run_log for a folder with no run",
+      "tool": "run_log",
+      "action": "run.log",
+      "args": { "from": "p1", "cwd": "/w/other", "lines": 5 },
+      "reply": { "ok": true, "tool": "run_log", "session": null, "lines": [], "errors": [], "partial": false }
+    }
+  ]
+}

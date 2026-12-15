@@ -1,3 +1,4 @@
+use host_core::workspace::actions::DIRECT;
 use host_core::WorkspaceAction;
 use std::collections::BTreeSet;
 use std::fs;
@@ -34,49 +35,6 @@ const MCP_WORKSPACE: &[&str] = &[
     "run.log",
 ];
 
-const DIRECT: &[(&str, &[&str])] = &[
-    (
-        "viewer_map.rs",
-        &[
-            "run.configs",
-            "run.start",
-            "run.stop",
-            "run.reload",
-            "run.sessions",
-            "run.devices",
-            "run.watch",
-            "run.unwatch",
-            "checklist.get",
-            "checklist.toggle",
-        ],
-    ),
-    ("viewer_events.rs", &["run.event"]),
-    ("confirm.rs", &["run.reinstall"]),
-    ("dashboard.rs", &["remote.off", "device.revoked"]),
-    ("role_gate.rs", &["device.role"]),
-    ("phone_ws.rs", &["ws.get"]),
-    ("workspace.rs", &["ws.snapshot", "ws.patch"]),
-    (
-        "telegram",
-        &[
-            "telegram.locale",
-            "telegram.ask",
-            "telegram.focus",
-            "telegram.screenshot",
-            "telegram.runConfigs",
-            "telegram.runStart",
-            "telegram.runLog",
-            "telegram.confirmCommand",
-            "telegram.bigUpload",
-            "telegram.user",
-            "telegram.askWait",
-            "telegram.terminals",
-            "telegram.type",
-            "telegram.ptys",
-            "telegram.load",
-        ],
-    ),
-];
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
@@ -135,7 +93,7 @@ fn all_strs() -> BTreeSet<String> {
 }
 
 fn direct_strs() -> BTreeSet<String> {
-    DIRECT.iter().flat_map(|(_, l)| l.iter().map(|s| (*s).to_owned())).collect()
+    DIRECT.iter().map(|d| d.name.to_owned()).collect()
 }
 
 #[test]
@@ -204,11 +162,9 @@ fn direct_inventory_has_33_strings_outside_workspace_host() {
     assert_eq!(direct.len(), 33);
     assert!(direct.iter().all(|s| WorkspaceAction::parse(s).is_none()));
     let remote = first(REMOTE_DIRS);
-    for (file, list) in DIRECT {
-        let path = if *file == "telegram" { first(TELEGRAM) } else { remote.join(file) };
+    for d in DIRECT {
+        let path = if d.file == "telegram" { first(TELEGRAM) } else { remote.join(d.file) };
         let text = read(&path);
-        for s in *list {
-            assert!(text.contains(&format!("\"{s}\"")), "{s} không còn trong {}", path.display());
-        }
+        assert!(text.contains(&format!("\"{}\"", d.name)), "{} không còn trong {}", d.name, path.display());
     }
 }

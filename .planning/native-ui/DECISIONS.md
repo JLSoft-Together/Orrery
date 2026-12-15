@@ -57,3 +57,5 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - 2026-12-15 Chủ nhân: thu nhỏ thụt lề (indent) mỗi tầng cây rail để tên session rộng hơn; token chung treeIndent; thiếu chỗ thì ẩn tag model trước, giữ tuổi.
 - 2026-12-15 Chủ nhân: panel danh sách file bên trái của diff chiếm nhiều chỗ, phải kéo chỉnh được: mặc định hẹp ~220, min 160, max 45%, nhớ độ rộng, thu gọn được; áp cả cây Files; component kit ResizableSplit dùng chung.
 - 2026-12-15 Native: lượt xong có file sửa thì chỉ hiện nút Xem thay đổi (toast + chip pane header + card Inbox), không tự mở tab Changes / file.
+- 2026-12-15 Chủ nhân: dòng diff tô màu phải full width (gutter tới mép phải), bo góc 0, các dòng liền nhau không khe; áp cả dòng chọn / highlight.
+- 2026-12-15 Chủ nhân: nút bo góc bị 2 vạch thẳng ở hai đầu; mọi control bo góc dùng 1 shape cho nền + viền + clip, không border chữ nhật / thanh chỉ báo rời.

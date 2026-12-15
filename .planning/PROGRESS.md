@@ -75,3 +75,9 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 11:47 Compose P-A commit b12b33e6; khung Windows commit 4adc2dab (49 test). Không push. [~] Giao: Compose merge A7 + P-B; Win lượt 2; mac lượt 2; native P1 WP-01.6.
 - [x] 11:59 Mac lượt 2 commit e93574bf (63 test). [~] Giao mac lượt 3 (model picker, diff/review, worktree git, thông báo gom, Files, Settings, snapshot test).
 - [~] 14:01 Hết quota 5h lúc ~13h làm 5 agent dừng; đã resume: WP-01.10, mac lượt 3, win lượt 2, Compose A7+P-B. WP-01.6/03.2 done, 03.8 review (cargo fmt đổi 24 file term-core, giữ format như lần dart format). Chờ 01.10 xong mới commit P1 (file đan nhau).
+- [x] 14:03 P1 lượt 3 commit f8f3d503 (WP-01.6, 01.10, 03.2, 03.8; core 378/0 các crate chạm, shell 664/0). Win lượt 2 commit dc6736f3 (82 test). Không push.
+- [x] 14:16 Mac lượt 3 commit c48c5836 (94 test). Lỡ gộp rename staged của agent P1 vào commit, đã reset --soft và commit lại chỉ file mac (rename P1 vẫn staged). [~] Giao mac lượt 4 (git ghi, comment diff, highlight, tạo worktree, settings).
+- [x] 14:27 Win lượt 3 commit 28b392b0 (111 test). [~] Giao win lượt 4 (git ghi, comment diff, highlight, watcher, tích hợp Windows cfg).
+- [x] 14:41 Mac lượt 4 commit bb1af925 (124 test). Hook open-diff tắt, jin-workflow 92f19c8. [~] Giao mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity).
+- [x] 14:52 Win lượt 4 commit 68190373 (183 test, clippy target windows sạch). [~] Giao win lượt 5 (đuổi kịp mac r4 + Quỹ đạo/Usage/chi tiết/rail).
+- [x] 15:05 P1 lượt 4 commit 3a4f22a5 (WP-01.7/01.8/01.9). Handoff mới: .planning/HANDOFF-2026-12-15-1505.md

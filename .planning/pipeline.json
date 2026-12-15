@@ -13,57 +13,69 @@
     },
     {
       "id": "w2",
-      "status": "running",
-      "at": "2026-12-14T16:51:29.976Z"
+      "status": "done",
+      "at": "2026-12-15T01:58:51.910Z"
     },
     {
       "id": "w3",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:51.981Z"
     },
     {
       "id": "w4",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.053Z"
     },
     {
       "id": "w5",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.127Z"
     },
     {
       "id": "w6",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.200Z"
     },
     {
       "id": "settings",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.272Z"
     },
     {
       "id": "r2a",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.340Z"
     },
     {
       "id": "r2b",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.410Z"
     },
     {
       "id": "r2c",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.479Z"
     },
     {
       "id": "r2d",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.552Z"
     },
     {
       "id": "r2e",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.620Z"
     },
     {
       "id": "r2f",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.689Z"
     },
     {
       "id": "r2g",
-      "status": "todo"
+      "status": "done",
+      "at": "2026-12-15T01:58:52.758Z"
     }
   ],
-  "updatedAt": "2026-12-14T16:51:29.976Z"
+  "updatedAt": "2026-12-15T01:58:52.758Z"
 }

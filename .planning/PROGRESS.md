@@ -124,3 +124,11 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 2026-12-15 Push/role gói xong: kind clash (ccm:remote-push-clash, push_alert.rs) + crash (remote.crash từ qa_lab watch), Android machineRoleProvider khoá nút + kênh alerts. shell 782/3 fail thuộc G8/G9 đang dở. Chưa khoá: pane open/close/rename, git/file ghi (desktop vẫn chặn).
 - [x] 2026-12-15 G13 Release board xong (core-desk release_board/, ui-api typed releaseBoard 3 kênh, ReleaseBoardPanel). G8/G9/G12 phone xong (pipeline.get, ws.merge prefill, PipelinePage, SubagentTimelineStrip tự dựng từ snapshot.agents, HomeStatesTile). Main sửa host-core actions 39->40 (WsMerge). Kiểm toàn bộ: core 2374 pass / fail sẵn (core-monitor windows, run_auth, pty::branch); shell 785/0; web 4122/4122; vue-tsc ok; flutter 982/13 (môi trường); shim ok; index 58/0. Chưa commit (cần chủ nhân cho phép).
 - [x] 2026-12-15 05:00 Handoff mới: .planning/HANDOFF-2026-12-15-0500.md. Hết cụm việc đêm, tắt caffeinate.
+
+## Phiên 2026-12-15 sáng (sau HANDOFF-0500)
+- [x] Commit 15aa5dad (feat v120 gaps) + 0043ee6d (planning). Chưa push, master +107.
+- [x] Pipeline v120-de-xuat: đóng hết pha (đã xong từ trước).
+- [~] Agent sonnet: app Android khoá pane / git / file theo role + toast lỗi `role` (mục 4 handoff).
+- [~] Agent sonnet: docs/orrery-remote.md + docs/features-history.md cho v120 (mục 3 handoff).
+- [x] Docs: orrery-remote.md +§15-20 (role, push, pipeline, APK, adb, guest), features-history v120. Chờ agent Android xong thì sửa §1/§15 phần khoá nút.
+- [x] Android role gating (agent): pane / file / git / clip / checklist khoá theo role, toast errRoleDenied dùng chung (commands.dart errorText, async_panel viewerErrorText). analyze sạch, test 989 pass / 13 fail môi trường, role_gate_test 7 pass. Docs §1/§15 sửa khớp. Treo: 4 file chỉ đổi format do dart format (image_prep, waiting_sink, away_summary, stop_action_test).

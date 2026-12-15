@@ -53,3 +53,27 @@
 - `isolate()` trong `tests/core_host.rs` giữ `set_var`: `HOME` / `CLAUDE_CONFIG_DIR` do core-serve đọc từ env process, `CCM_CODEX` / `CCM_DEEPSEEK` / `CCM_VERIFY_PROCESSES` do boot đọc env, `config_from` không đi qua. Cần host-core nhận lookup cho các khoá này (lỗi phạm vi core, chưa sửa).
 - Mỗi frame có slice USAGE gửi lại toàn bộ bucket cho `Memo` lọc (hash từng bucket): ổn với vài nghìn bucket, chưa đo.
 - Chưa cross-check `x86_64-pc-windows-msvc`.
+
+## Lượt 3: view đọc từ `VmModel.host`
+
+### Đổi
+
+- Rail: `vm/host_tree.rs::apply_host` (gọi trong `VmModel::build`): `heads` + `rail_items` dựng lại máy local của `RailTree` (project = head, worktree = checkout, session = row có `pane.terminalId`, status theo `RailState`). Session chỉ-quan-sát không có pane vẫn giữ (`adopt`). `tree.waiting` = `header.needs` + peer. Không có heads (DevCore WS) thì đường `MonitorState` cũ. `apply_batch` rebuild khi host đổi.
+- Inbox: `features/inbox/host.rs::overlay`: card local Permission / Question / Waiting / Error phải có entry `host.inbox` (đổi kind theo reason, lấy question); card Changes và máy peer giữ nguyên.
+- Usage: `vm/host_usage.rs::merge`: `host.usage` (30d) đè token today / week / month / days / models / projects; messages và limits vẫn từ local. `HostView.usage_rev` cho stamp.
+- Header: statusbar đếm terminal từ `host.live_terminals()` (needs + running + idle), thêm chip `today_volume()` ("Hôm nay 1.2M").
+- `PaneMarks`: `term/marks_strip.rs`, dải góc dưới trái pane terminal: đang chạy (Working) và lệnh cuối (Done / Error + exit + thời gian); `TermFeed::wake` khi Marks đổi. i18n `term.marks.*`, `sbar.todayVolume` (en, vi).
+- `HostView`: thêm `header_seen`, `inbox_seen`, `usage_rev`; `RailHeadView` thêm `root`, `checkouts`.
+
+### Test
+
+- `cargo test -j 2`: 459 pass, 0 fail, 1 ignored (trước 447; +12 test thuần ở host_tree, inbox host, host_usage, marks_strip).
+- `cargo clippy --all-targets --no-deps -D warnings`: sạch (chỉ cảnh báo deprecated rustls trong host-core).
+- `node scripts/index-check.mjs`: ok.
+
+### Còn lại
+
+- Host usage không có messages theo ngày và không có limits: giữ từ local.
+- Inbox host-only (clash / stuck / loop / note) chưa có `CardKind` tương ứng nên chưa hiện.
+- Rail chưa dùng `rail_order` / group / sub của host (nhóm theo tab); hiện chỉ theo project + checkout.
+- Chưa mở app xem bằng mắt (không chụp ảnh).

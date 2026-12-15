@@ -128,7 +128,7 @@ fn depth_of(a: &Agent, all: &[&Agent]) -> u8 {
     d
 }
 
-fn agents_of(state: &MonitorState, terminal_id: &str) -> Vec<AgentNode> {
+pub(super) fn agents_of(state: &MonitorState, terminal_id: &str) -> Vec<AgentNode> {
     let subs: Vec<&Agent> = state.agents.iter().filter(|a| a.terminal_id == terminal_id && a.role != "main").collect();
     subs.iter()
         .copied()

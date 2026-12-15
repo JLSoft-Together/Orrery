@@ -13,9 +13,20 @@ pub struct HostHeader {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
+pub struct CheckoutHeadView {
+    pub key: String,
+    pub path: Option<String>,
+    pub branch: Option<String>,
+    pub items: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct RailHeadView {
     pub key: String,
     pub name: String,
+    pub root: Option<String>,
+    pub checkouts: Vec<CheckoutHeadView>,
     pub live: bool,
     pub active: bool,
     pub needs: usize,
@@ -58,6 +69,9 @@ impl HostFeed {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HostView {
     pub stale: bool,
+    pub header_seen: bool,
+    pub inbox_seen: bool,
+    pub usage_rev: u64,
     pub order: Vec<String>,
     pub header: HostHeader,
     pub heads: Vec<RailHeadView>,
@@ -86,15 +100,20 @@ impl HostView {
         }
         if let Some(h) = feed.header {
             changed |= replace(&mut self.header, h);
+            changed |= !std::mem::replace(&mut self.header_seen, true);
         }
         if let Some(r) = feed.rail {
             changed |= self.apply_rail(r);
         }
         if let Some(i) = feed.inbox {
             changed |= replace(&mut self.inbox, i);
+            changed |= !std::mem::replace(&mut self.inbox_seen, true);
         }
         if let Some(u) = feed.usage {
-            changed |= self.usage.as_ref() != Some(&u);
+            if self.usage.as_ref() != Some(&u) {
+                self.usage_rev += 1;
+                changed = true;
+            }
             self.usage = Some(u);
         }
         changed
@@ -133,6 +152,10 @@ impl HostView {
 
     pub fn today_volume(&self) -> Option<u64> {
         self.usage.as_ref()?.get("todayTokens")?.as_u64()
+    }
+
+    pub fn live_terminals(&self) -> Option<usize> {
+        self.header_seen.then(|| (self.header.needs + self.header.running + self.header.idle) as usize)
     }
 
     pub fn head_needs(&self) -> usize {

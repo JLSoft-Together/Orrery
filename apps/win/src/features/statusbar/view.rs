@@ -7,6 +7,7 @@ use crate::vm::dto::PlanLimits;
 use crate::vm::machines::MachineReach;
 use crate::vm::model::VmModel;
 use crate::vm::source::Conn;
+use crate::vm::usage::compact;
 use crate::vm::status::Status;
 use gpui::{App, ClickEvent, Div, SharedString, Stateful, Window, div, prelude::*};
 
@@ -60,7 +61,7 @@ pub fn statusbar(
         Conn::Offline { retry_secs } => t_args(cx, key, &[("secs", retry_secs.to_string())]),
         _ => t(cx, key),
     };
-    let live = vm.state.terminals.iter().filter(|t| t.ended_at.is_none()).count();
+    let live = vm.host.live_terminals().unwrap_or_else(|| vm.state.terminals.iter().filter(|t| t.ended_at.is_none()).count());
     let mut bar = kit::chrome_bar(Size::STATUS_BAR, cx).id("statusbar").gap(Space::XXL).px(Space::XL).border_t_1().border_color(crate::ui::theme::theme(cx).line);
     let mut quotas = item(cx).id("sbar-usage").cursor_pointer().gap(Space::XXL).on_click(on_usage).tooltip(kit::tip(t(cx, "sbar.openUsage")));
     if let Some(q) = quota(Icon::Claude, t(cx, "sbar.claude"), vm.state.limits.as_ref(), full_at[0], Tone::Status(Status::Working), cx) {
@@ -69,7 +70,8 @@ pub fn statusbar(
     if let Some(q) = quota(Icon::Codex, t(cx, "sbar.codex"), vm.state.codex_limits.as_ref(), full_at[1], Tone::Status(Status::Waiting), cx) {
         quotas = quotas.child(q);
     }
-    bar = bar.child(quotas.child(kit::icon(Icon::Chart, Tone::Tertiary, cx)));
+    let volume = vm.host.today_volume().map(|n| t_args(cx, "sbar.todayVolume", &[("value", compact(n))]));
+    bar = bar.child(quotas.child(kit::icon(Icon::Chart, Tone::Tertiary, cx)).when_some(volume, |d, v| d.child(v)));
     bar = bar.child(div().flex_1());
     if let Some(ram) = vm.state.ram_bytes {
         bar = bar.child(item(cx).child(kit::icon(Icon::Mem, Tone::Secondary, cx)).child(t_args(cx, "sbar.ram", &[("value", format_bytes(ram))]))).child(kit::vrule(cx));

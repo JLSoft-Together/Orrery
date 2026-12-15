@@ -5,6 +5,7 @@ mod ime;
 mod input;
 mod keys;
 pub mod marks;
+mod marks_strip;
 mod paint;
 pub mod pane_input;
 pub mod remote;

@@ -47,6 +47,7 @@ impl InboxView {
         inputs.extend(vm.peers.iter().map(|p| MachineInput { info: &p.info, state: &p.state, questions: &p.questions }));
         let mut next = build(&inputs, &self.state.dismissed, jiff::Timestamp::now());
         hide_snoozed(&mut next, |s| s.machine == vm.local.id && vm.is_snoozed(&s.id));
+        super::host::overlay(&mut next, &vm.host, &vm.local.id);
         if next != *self.groups {
             self.state.prune(&next);
             self.groups = Rc::new(next);

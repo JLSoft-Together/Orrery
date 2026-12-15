@@ -25,6 +25,7 @@ Trang công cụ, dialog agent, Settings đầy đủ. Dữ liệu qua kênh `cc
 | Agent (P8) | `features/agent/`: `plan.rs` (PLN: quét `PLAN-*` …, tick ghi file thật qua `plan_board::write_toggle`, gập file), `picker.rs` (PQ: tìm bỏ dấu, lọc scope, biến `{branch}` `{project}` `{cwd}`, nhãn "Chỉ desktop", Enter chèn không gửi), `queue.rs` (QUE: thêm / lên / xuống / xoá / tạm dừng / điền ngay; lưu `prefs.queues` theo session) |
 | Secret guard (SEC) | `features/changes/secret.rs`: Commit -> quét diff staged (`vm/secret_guard.rs`) -> có hit thì dialog: bỏ stage từng file, Huỷ (primary) / Vẫn commit (danger); tắt bằng `prefs.secret_guard` |
 | Palette (PAL) | `features/palette/scope.rs`: tab All / Sessions / Commands / Projects có số đếm, Tab đổi, tiền tố `>` `@` `:` `;` (mở picker prompt) `#` (chưa có tìm file); khớp bỏ dấu `vm/fold.rs` |
+| Host -> view | `vm/host_tree.rs::apply_host` (trong `VmModel::build`): heads + rail_items thay máy local của `RailTree`, session chỉ-quan-sát được giữ, `waiting` = `header.needs`; không heads thì đường `MonitorState` cũ. `features/inbox/host.rs::overlay`: card local cần entry `host.inbox`. `vm/host_usage.rs::merge`: `host.usage` đè token, giữ messages / limits. `term/marks_strip.rs`: dải lệnh đang chạy / lệnh cuối |
 | Quota (QTA) | `vm/quota.rs::observe` (mẫu 60s, giữ 2h, cửa sổ 30 phút, cần resetsAt) -> chip "đầy ~HH:MM" ở statusbar |
 | Clash (CLSH-003..005) | `vm/clash.rs` (`ignore_key`, max 200, dọn session đã đóng, `fresh`), popover bỏ qua file, menu "Worktree riêng" -> launcher theo repo |
 

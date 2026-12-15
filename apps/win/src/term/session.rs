@@ -51,6 +51,10 @@ impl TermFeed {
         self.marks.clone()
     }
 
+    pub fn wake(&self) {
+        let _ = self.wake.try_send(());
+    }
+
     pub fn end(&self) {
         self.exited.store(true, Ordering::Release);
         let _ = self.wake.try_send(());

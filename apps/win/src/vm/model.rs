@@ -207,6 +207,7 @@ impl VmModel {
     pub fn apply_batch(&mut self, batch: Vec<SourceMsg>, cx: &mut Context<Self>) {
         let mut changed = false;
         let mut got_events = false;
+        let mut host_dirty = false;
         for msg in batch {
             match msg {
                 SourceMsg::Conn(c) => {
@@ -225,7 +226,9 @@ impl VmModel {
                     }
                 }
                 SourceMsg::Host(feed) => {
-                    changed |= self.host.apply(feed);
+                    let host_changed = self.host.apply(feed);
+                    host_dirty |= host_changed;
+                    changed |= host_changed;
                 }
                 SourceMsg::Screen { terminal_id, ansi } => {
                     self.screens.insert(terminal_id, Arc::from(ansi));
@@ -237,6 +240,8 @@ impl VmModel {
             self.rebuild();
             self.ensure_worktrees(cx);
             self.schedule_save(cx);
+        } else if host_dirty {
+            self.rebuild();
         }
         if changed {
             cx.notify();
@@ -244,7 +249,9 @@ impl VmModel {
     }
 
     fn build(&self) -> RailTree {
-        let mut tree = build_with(&self.state, &self.peers, Some(&self.worktrees.table), jiff::Timestamp::now());
+        let now = jiff::Timestamp::now();
+        let mut tree = build_with(&self.state, &self.peers, Some(&self.worktrees.table), now);
+        super::host_tree::apply_host(&mut tree, &self.host, &self.state, now.as_millisecond());
         super::tree::apply_pins(&mut tree, &self.pin_order);
         super::project_order::apply(&mut tree, &self.project_order);
         self.apply_snoozes(&mut tree);

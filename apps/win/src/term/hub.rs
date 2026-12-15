@@ -56,6 +56,11 @@ pub fn sink(feed: TermFeed) -> TermSink {
             if delta.running_changed {
                 m.running(delta.running);
             }
+            let changed = delta.running_changed || !delta.finished.is_empty();
+            drop(m);
+            if changed {
+                feed.wake();
+            }
         }
     })
 }

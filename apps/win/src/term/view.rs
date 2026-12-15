@@ -291,6 +291,8 @@ impl Render for TerminalView {
             (spans(&m, &self.find), self.hover.as_ref().map(|h| link_span(&m, h.start, h.end)).unwrap_or_default())
         };
         let bar = self.find_bar(cx);
+        let marks = session.marks().lock().clone();
+        let strip = super::marks_strip::strip(&marks, cx);
         root.on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| this.on_scroll(ev, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.mouse_down(ev, window, cx)))
@@ -325,6 +327,7 @@ impl Render for TerminalView {
                 .size_full(),
             )
             .when_some(bar, |d, bar| d.child(bar))
+            .when_some(strip, |d, s| d.child(s.absolute().bottom(Space::MD).left(Space::XL).px(Space::SM).bg(well)))
             .when(self.exited(), |d| d.child(kit::caption(t(cx, "term.exited"), cx).absolute().bottom(Space::MD).right(Space::XL).text_color(Tone::Tertiary.color(theme(cx)))))
     }
 }

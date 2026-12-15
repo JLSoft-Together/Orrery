@@ -1,3 +1,4 @@
+mod host;
 pub mod model;
 mod view;
 

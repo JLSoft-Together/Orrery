@@ -3,6 +3,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::dto::PlanLimits;
+use crate::vm::host_usage::merge;
 use crate::vm::model::VmModel;
 use crate::vm::status::Status;
 use crate::vm::tree::Provider;
@@ -15,7 +16,7 @@ use std::time::{Duration, Instant};
 pub const STALE_AFTER: Duration = Duration::from_secs(30);
 pub const WARN_PCT: u32 = 80;
 
-type Stamp = (u64, Option<PlanLimits>, Option<PlanLimits>);
+type Stamp = (u64, Option<PlanLimits>, Option<PlanLimits>, u64);
 
 pub struct UsageView {
     vm: Entity<VmModel>,
@@ -48,15 +49,21 @@ impl UsageView {
     }
 
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
-        let s = &self.vm.read(cx).state;
-        let stamp: Stamp = (s.usage.rev, s.limits.clone(), s.codex_limits.clone());
+        let vm = self.vm.read(cx);
+        let s = &vm.state;
+        let stamp: Stamp = (s.usage.rev, s.limits.clone(), s.codex_limits.clone(), vm.host.usage_rev);
         if let Some((old, at)) = &self.stamp
             && *old == stamp
             && at.elapsed() < STALE_AFTER
         {
             return;
         }
-        self.data = Rc::new(derive(s, jiff::Timestamp::now(), &self.tz));
+        let now = jiff::Timestamp::now();
+        let local = derive(s, now, &self.tz);
+        self.data = Rc::new(match &vm.host.usage {
+            Some(u) => merge(local, u, now, &self.tz),
+            None => local,
+        });
         self.stamp = Some((stamp, Instant::now()));
         cx.notify();
     }

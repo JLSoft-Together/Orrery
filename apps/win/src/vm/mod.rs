@@ -35,6 +35,8 @@ pub mod git_process;
 pub mod git_sample;
 pub mod git_write;
 pub mod heatmap;
+pub mod host_tree;
+pub mod host_usage;
 pub mod host_view;
 pub mod launch;
 pub mod layouts;

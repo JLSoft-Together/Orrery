@@ -4,7 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import dev.ccm.orrery.remote.feature.terminal.engine.TerminalColors
-import dev.ccm.orrery.remote.feature.terminal.engine.TerminalRow
+import dev.ccm.orrery.remote.feature.terminal.engine.RowCells
 import dev.ccm.orrery.remote.feature.terminal.engine.TextStyle
 import dev.ccm.orrery.remote.feature.terminal.engine.WcWidth
 import kotlin.math.ceil
@@ -26,7 +26,7 @@ class RowPainter(typeface: Typeface, textSizePx: Float, val colors: TerminalColo
         baseline = -fm.ascent
     }
 
-    fun drawRow(canvas: Canvas, row: TerminalRow, y: Float, reverseVideo: Boolean = false) {
+    fun drawRow(canvas: Canvas, row: RowCells, y: Float, reverseVideo: Boolean = false) {
         val text = row.text
         val used = row.spaceUsed
         val styles = row.styles

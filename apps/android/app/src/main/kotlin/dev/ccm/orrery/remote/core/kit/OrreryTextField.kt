@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import dev.ccm.orrery.remote.core.theme.Orrery
 
 @Composable
@@ -50,6 +51,7 @@ fun OrreryTextField(
     error: String? = null,
     singleLine: Boolean = true,
     enabled: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
     imeAction: ImeAction = ImeAction.Done,
     onImeAction: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
@@ -64,6 +66,7 @@ fun OrreryTextField(
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         singleLine = singleLine,
+        maxLines = if (singleLine) 1 else maxLines,
         isError = error != null,
         textStyle = t.body,
         label = label?.let { { Text(it, style = t.caption) } },
@@ -73,6 +76,40 @@ fun OrreryTextField(
         trailingIcon = trailing,
         keyboardOptions = KeyboardOptions(imeAction = imeAction),
         keyboardActions = KeyboardActions(onAny = { onImeAction?.invoke() }),
+        shape = form,
+        colors = orreryFieldColors(),
+    )
+}
+
+@Composable
+fun OrreryTextField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    label: String? = null,
+    error: String? = null,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    imeAction: ImeAction = ImeAction.Done,
+) {
+    val t = Orrery.type
+    val radius = Orrery.shape.control
+    val form = remember(radius) { RoundedCornerShape(radius) }
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else maxLines,
+        isError = error != null,
+        textStyle = t.body,
+        label = label?.let { { Text(it, style = t.caption) } },
+        placeholder = placeholder?.let { { Text(it, style = t.body) } },
+        supportingText = error?.let { { Text(it, style = t.caption) } },
+        keyboardOptions = KeyboardOptions(imeAction = imeAction),
         shape = form,
         colors = orreryFieldColors(),
     )

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_debug_panes">Pane đang chạy</string>
+    <string name="terminal_debug_none">Chưa có pane nào</string>
+</resources>

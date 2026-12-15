@@ -26,9 +26,25 @@ import dev.ccm.orrery.remote.core.secret.SecretStore
 import dev.ccm.orrery.remote.core.secret.SecureKv
 import dev.ccm.orrery.remote.core.time.AppClock
 import dev.ccm.orrery.remote.core.time.SystemClock
+import dev.ccm.orrery.remote.feature.chat.di.ChatModule
+import dev.ccm.orrery.remote.feature.prompts.di.PromptsModule
+import dev.ccm.orrery.remote.feature.machinestate.di.MachineStateModule
+import dev.ccm.orrery.remote.feature.pipeline.di.PipelineModule
+import dev.ccm.orrery.remote.feature.queue.di.QueueModule
+import dev.ccm.orrery.remote.feature.viewers.di.ViewersModule
+import dev.ccm.orrery.remote.feature.home.di.HomeModule
 import dev.ccm.orrery.remote.feature.migration.di.MigrationModule
+import dev.ccm.orrery.remote.feature.monitor.api.MonitorEntry
+import dev.ccm.orrery.remote.feature.monitor.di.MonitorModule
+import dev.ccm.orrery.remote.core.prefs.FileViewPrefsStore
+import dev.ccm.orrery.remote.core.prefs.ViewPrefsRepository
 import dev.ccm.orrery.remote.feature.pairing.di.PairingModule
+import dev.ccm.orrery.remote.feature.terminal.di.TerminalModule
+import dev.ccm.orrery.remote.feature.workspace.di.WorkspaceModule
 import dev.ccm.orrery.remote.remote.cache.CacheBlobStore
+import dev.ccm.orrery.remote.remote.command.HostCommands
+import dev.ccm.orrery.remote.remote.command.JsonFetch
+import dev.ccm.orrery.remote.remote.command.RemoteFetch
 import dev.ccm.orrery.remote.remote.cache.MachineCache
 import dev.ccm.orrery.remote.remote.connection.ConnectionModule
 import dev.ccm.orrery.remote.remote.host.RemoteHost
@@ -101,8 +117,9 @@ class AppGraph(context: Context) {
 
     val connections: ConnectionModule by lazy { ConnectionModule(appContext, keyStore, machines, clock, io) }
     val machineCache: MachineCache by lazy { MachineCache(cacheBlobs) }
+    val terminal: TerminalModule by lazy { TerminalModule({ host.bundle(it) }, appScope, { HostCommands(host).of(it) }) }
     val host: RemoteHost by lazy {
-        RemoteHost(machines, machineCache, appScope, clock, { connections.connection(it) }, { connections.release(it) })
+        RemoteHost(machines, machineCache, appScope, clock, { connections.connection(it) }, { connections.release(it) }, ptyFactory = terminal.ptyFactory)
     }
 
     val pairing: PairingModule by lazy {
@@ -111,6 +128,19 @@ class AppGraph(context: Context) {
             lastMachine.write(it.id)
         })
     }
+
+    val viewPrefs: ViewPrefsRepository by lazy { ViewPrefsRepository(FileViewPrefsStore(appContext.filesDir, io), appScope) }
+    val monitor: MonitorEntry by lazy { MonitorModule(host, viewPrefs) }
+
+    val home: HomeModule by lazy { HomeModule(host, machines, lastMachine) }
+    val workspace: WorkspaceModule by lazy { WorkspaceModule(host, machines, viewPrefs, appContext, io) }
+    val chat: ChatModule by lazy { ChatModule(host, machines, appScope) }
+    val queue: QueueModule by lazy { QueueModule(host, machines) }
+    private val jsonFetch: JsonFetch by lazy { RemoteFetch(host) }
+    val machineState: MachineStateModule by lazy { MachineStateModule(host, machines, jsonFetch) }
+    val pipeline: PipelineModule by lazy { PipelineModule(host, machines, jsonFetch) }
+    val viewers: ViewersModule by lazy { ViewersModule(host, appScope) }
+    val prompts: PromptsModule by lazy { PromptsModule(host, machines) }
 
     private suspend fun startHost() {
         val last = lastMachine.read()

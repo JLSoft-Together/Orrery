@@ -61,7 +61,7 @@ fun NameDialog(
             )
         },
     ) {
-        OrreryButton(label = stringResource(R.string.cancel), onClick = onDismiss, kind = ButtonKind.Ghost, expand = false)
+        OrreryButton(label = stringResource(R.string.cancel), onClick = onDismiss, kind = ButtonKind.Ghost, expand = false, modifier = Modifier.testTag("rename-cancel"))
         OrreryButton(label = stringResource(R.string.save), onClick = submit, expand = false, modifier = Modifier.testTag("rename-save"))
     }
 }

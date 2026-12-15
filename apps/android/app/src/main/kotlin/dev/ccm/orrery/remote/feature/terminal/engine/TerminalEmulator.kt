@@ -1,6 +1,6 @@
 package dev.ccm.orrery.remote.feature.terminal.engine
 
-class TerminalEmulator(columns: Int, rows: Int, transcriptRows: Int = DEFAULT_TRANSCRIPT_ROWS) {
+class TerminalEmulator(columns: Int, rows: Int, transcriptRows: Int = DEFAULT_TRANSCRIPT_ROWS, private val anchorOnGrow: Boolean = true) {
     val damage = DamageTracker(rows)
     val mainBuffer = TerminalBuffer(columns, transcriptRows.coerceIn(MIN_TRANSCRIPT_ROWS, MAX_TRANSCRIPT_ROWS), rows, damage)
     val altBuffer = TerminalBuffer(columns, rows, rows, damage)
@@ -93,10 +93,9 @@ class TerminalEmulator(columns: Int, rows: Int, transcriptRows: Int = DEFAULT_TR
             if (b < 0x20 || b > 0x7e) break
             if (cursorCol >= rightMargin - 1) {
                 emitCodePoint(b)
-                if (cursorRow != rowIndex) {
-                    rowIndex = cursorRow
-                    row = screen.row(rowIndex)
-                }
+                rowIndex = cursorRow
+                row = screen.row(rowIndex)
+                damage.markRow(rowIndex)
             } else {
                 row.setAscii(cursorCol, b, st)
                 cursorCol++
@@ -115,7 +114,7 @@ class TerminalEmulator(columns: Int, rows: Int, transcriptRows: Int = DEFAULT_TR
         }
         val cursor = intArrayOf(cursorCol, cursorRow)
         val total = if (screen === altBuffer) newRows else mainBuffer.totalRows
-        screen.resize(newColumns, newRows, total, cursor, style(), screen === altBuffer)
+        screen.resize(newColumns, newRows, total, cursor, style(), screen === altBuffer, anchorOnGrow)
         cursorCol = cursor[0]
         cursorRow = cursor[1]
         columns = newColumns

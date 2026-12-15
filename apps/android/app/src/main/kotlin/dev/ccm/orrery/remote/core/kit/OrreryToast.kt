@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.ccm.orrery.remote.core.theme.Orrery
 
@@ -23,18 +24,36 @@ fun OrreryToastHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun OrreryToast(data: SnackbarData) {
+fun OrreryToastContent(message: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: () -> Unit = {}) {
     val colors = Orrery.colors
     val radius = Orrery.shape.control
     val form = remember(radius) { RoundedCornerShape(radius) }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .background(colors.control, form)
             .border(Orrery.shape.hairline, colors.lineStrong, form)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(start = 14.dp, top = 12.dp, end = if (actionLabel == null) 14.dp else 6.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = data.visuals.message, style = Orrery.type.body)
+        Text(text = message, style = Orrery.type.body, modifier = Modifier.weight(1f, fill = false))
+        if (actionLabel != null) {
+            OrreryButton(
+                label = actionLabel,
+                onClick = onAction,
+                kind = ButtonKind.Ghost,
+                expand = false,
+                modifier = Modifier.testTag("toast-action"),
+            )
+        }
     }
+}
+
+@Composable
+private fun OrreryToast(data: SnackbarData) {
+    OrreryToastContent(
+        message = data.visuals.message,
+        actionLabel = data.visuals.actionLabel,
+        onAction = { data.performAction() },
+    )
 }

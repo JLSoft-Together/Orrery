@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mon_expand">Mở rộng</string>
+    <string name="mon_collapse">Thu gọn</string>
+    <string name="mon_branch">Nhánh</string>
+</resources>

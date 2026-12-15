@@ -6,23 +6,25 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.IntSize
-import dev.ccm.orrery.remote.feature.terminal.engine.TerminalRow
+import dev.ccm.orrery.remote.feature.terminal.engine.RowCells
 import java.util.IdentityHashMap
 
 class RowLayerCache(private val graphics: GraphicsContext) {
     private class Entry(val layer: GraphicsLayer, var version: Int, var key: Long, var frame: Long)
 
-    private val entries = IdentityHashMap<TerminalRow, Entry>()
+    private val entries = IdentityHashMap<RowCells, Entry>()
     private var frame = 0L
     var recordedThisFrame = 0
         private set
+
+    var layered = true
 
     fun beginFrame() {
         frame++
         recordedThisFrame = 0
     }
 
-    fun DrawScope.layerFor(row: TerminalRow, size: IntSize, key: Long, painter: RowPainter, reverseVideo: Boolean): GraphicsLayer {
+    fun DrawScope.layerFor(row: RowCells, size: IntSize, key: Long, painter: RowPainter, reverseVideo: Boolean): GraphicsLayer {
         val existing = entries[row]
         val entry = existing ?: Entry(graphics.createGraphicsLayer(), -1, 0L, frame).also { entries[row] = it }
         entry.frame = frame

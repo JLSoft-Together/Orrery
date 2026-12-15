@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mon_expand">Expand</string>
+    <string name="mon_collapse">Collapse</string>
+    <string name="mon_branch">Branch</string>
+</resources>

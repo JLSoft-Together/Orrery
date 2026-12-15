@@ -13,7 +13,7 @@ App điện thoại viết lại (plan `.planning/PLAN-mobile-compose.md`; repor
 
 | Path (`app/src/main/kotlin/dev/ccm/orrery/remote/`) | Vai trò |
 |---|---|
-| `App.kt`, `MainActivity.kt` | `AppGraph` + `graph.start()` (crash guard, boot); theme theo `AppPrefs.theme` |
+| `App.kt`, `MainActivity.kt` | `graph.start()` (crash guard, boot), theme `AppPrefs.theme` |
 | `core/di/AppGraph.kt` | DI tay: `secretStore` (thô, chỉ migrator), `secureKv` (chờ migration), `prefs`, `db`, `cacheBlobs`, `machines`, `keyStore`, `lastMachine`, `foreground`, `connections`, `machineCache`, `host`, `boot` (bước `migration` rồi `host`) |
 | `core/{log,crash,lifecycle,prefs,db,bootstrap,secret,time,i18n,nav}` | `AppLog`; `CrashGuard`; `AppForeground`; DataStore `AppPrefs`; Room `OrreryDb` v1 (`machine_cache`, schema `app/schemas`); `BootRunner` + màn boot lỗi / thử lại; `SecretStore` AES-GCM Keystore alias `dev.ccm.orrery.remote.secret.v1`, prefs `orrery_secret_v1`; Navigation 3 |
 | `core/theme`, `core/kit` | Design system (mục dưới) |
@@ -23,9 +23,9 @@ App điện thoại viết lại (plan `.planning/PLAN-mobile-compose.md`; repor
 | `remote/store`, `remote/cache`, `remote/caps`, `remote/role` | `MachineStore` (reducer thuần `MachineReducer`, `JsonPatch` RFC 6902, `ws.get` khi lệch rev), `MachineCache` qua `CacheBlobStore` (Room), caps, `DeviceRole` |
 | `remote/host/RemoteHost.kt` | Gom connection + store theo máy: `startAll`, `setLive`, `peek`, `forget`, `setForeground`, `setLocked` (pty ở MC-B2) |
 | `remote/pairing`, `feature/pairing` | Ghép QR / deep link `orrery-remote://pair`, route LAN / relay (MC-A6) |
-| `feature/home`, `feature/workspace/api` | Danh sách máy (MC-A7), `WorkspaceRoute` placeholder |
+| `remote/command`, `remote/link` | Lớp lệnh chung (`MachineCommands`, `SessionCommands`, `HostCommands`, `CommandResult`, `ConnFailure`, `requireFull` / `requireChat`), MC-B5: `PaneKeys` (`ws.keys`, `ws.menu`), `RoleGate`, `RemoteMenu` (model menu duy nhất), `DangerRules` (`hello.dangerRules`); `CalmTracker` grace 3 s + `LinkReasonText` dùng chung Home / workspace |
+| `feature/*` (home, workspace, chat, terminal, actions, prompts, queue, monitor) | Xem `android-features.md` |
 | `feature/migration` | MC-A8: `SecretMigrator` chuyển secure storage Flutter sang `SecretStore`, verify rồi xoá store cũ, tombstone prefs `orrery_migration_v1`; `PairAgainRoute` khi thiếu identity |
-| `feature/terminal` | Spike Termux port (MC-B2 dùng tiếp) |
 
 ## Design system (`core/theme` + `core/kit`)
 
@@ -36,6 +36,7 @@ App điện thoại viết lại (plan `.planning/PLAN-mobile-compose.md`; repor
 - Surface: `OrreryCard`, `SectionLabel`, `ListRow`, `OrreryTopBar`, `OrreryBanner`, `NoticeCard`, `ConnectionBanner` (lý do + countdown + "Thử lại ngay"; cha quyết deadline 3 s).
 - Input: `OrreryTextField`, `OrrerySearchField`, `NameDialog`, `ExpandableText`.
 - State: `UiState<T>` + `StateHost`, `EmptyState`, `ErrorState`, `ErrorRetry`, `LoadingState`, `ShimmerHost` + `SkeletonBlock/Lines/Rows` (1 infinite transition chung).
+- Badge: `OrreryIconTile`, `LinkDot`, `CountBadge`; `rememberNowMillis`.
 - Overlay: `OrreryBottomSheet`, `OrreryDialog`, `ConfirmDialog`, `OrreryToastHost`. Helper: `Modifier.shake`, `pressScale`, `quietSize`, `rememberCountdown`.
 
 ## Bất biến

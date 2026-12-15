@@ -244,6 +244,11 @@ MC-00.5 chưa làm.
 | MC-A7 | `feature/home`: danh sách máy, nhóm, trùng, nhãn, menu, all waiting strip, states tile, machine switch sheet, empty state | sonnet | MC-A1, MC-A5 |
 | MC-A8 | Migrator thật (theo MC-00.4) + màn "Ghép lại máy" fallback; chạy 1 lần, idempotent, có tombstone | opus | MC-00.4, MC-A2 |
 
+Tiến độ P-A (2026-12-15): [x] MC-00.5, [x] MC-A1, [x] MC-A2, [x] MC-A3, [x] MC-A4, [x] MC-A5, [x] MC-A6, [x] MC-A7, [x] MC-A8
+(report `.planning/mobile-compose/WP-<id>-report.md`). Cổng P-A trên máy thật (QR LAN + relay, tắt Wi-Fi, cache < 1 s) chưa chạy.
+Nợ A7: test Compose `NameDialog` (Robolectric idle timeout), `RemoteHomeSource` với `RemoteHost` thật, swipe-to-forget,
+`UpdateBanner` / `PushTile` / lock action, push waiting override, live set = active + open như Flutter.
+
 ### P-B Workspace, terminal, chat
 
 | WP | Phạm vi | Model | Phụ thuộc |
@@ -259,6 +264,23 @@ MC-00.5 chưa làm.
 | MC-B8 | `feature/{media,clip,checklist}`: ảnh pick / nén / upload, SpeechRecognizer, clip sync, checklist | sonnet | MC-B4b |
 | MC-B9 | `feature/prompts`: saved prompts sheet + strip, `prompts.save` / `delete`, scope, lỗi | sonnet | MC-B4b |
 
+Tiến độ P-B (2026-12-15): [x] MC-B2 (parse ngoài main thread, cold 9.5 MB/s, warm p50 100.9 MB/s; baseline profile dời MC-H2),
+[x] MC-B7 (chưa port `MissionBody` grid, chờ MC-B1; chưa có timeout chờ snapshot), [x] MC-B1 (lớp lệnh chung
+`remote/command`; chưa port `MachineScope` enter / leave, swipe đổi máy, `ClipListener`, `TabPage` + `SplitView` terminal),
+[x] MC-B3 (gõ -> vẽ p95 < 0.2 ms phía phone trên Robolectric; gõ tiếng Việt cần máy thật; font zoom Flutter không migrate;
+phím cứng ở chế độ dòng chưa nối), [x] MC-B5 (`remote/command/{PaneKeys,RoleGate,RemoteMenu,DangerRules}`, `feature/actions`;
+terminal `RemoteTerminalActions` đi qua `MachineCommands`; danger chặt hơn Flutter: chưa có app lock nên luôn hỏi trong app;
+input dòng terminal chưa gọi `DangerController`), [x] MC-B4a (2000 dòng parse 9.2 ms trên JVM; fake gateway không có
+dữ liệu chat nên chưa thử emulator; chưa nối `ChatHomeRoute` khi máy `chatEnabled`; code block chưa tô cú pháp),
+[x] MC-B4b (composer `ws.send` / `ws.reply`, ask qua `MenuAnswerer`, stop, danger cả chat lẫn dòng terminal, `machineHomeRoute`
+mở chat home khi máy `chatEnabled`, `PaneActionsRoute`; composer không khoá khi offline, gửi lỗi thành "Chưa gửi" + Gửi lại;
+fake gateway không có chat nên chưa thử emulator phần chat).
+[x] MC-B9 (strip + sheet trong composer chat, giữ `kind` + field lạ cho G4; thêm / sửa / xoá chặn trước nếu role chưa full;
+gateway giả không có cap `prompts` nên chưa thử emulator).
+Nợ đã trả (WP-debt-1): `NameDialog` test được (nguyên nhân `usePlatformDefaultWidth` trong `OrreryDialog`, nay full width + lề 24 dp,
+chạm lề vẫn đóng), Quỹ đạo timeout 10 s, Mission Control dùng lại `MissionGrid` (mục More của workspace).
+[x] MC-B6 (lối vào tạm: nút + badge ở header workspace tới khi có Inbox D4; `Nudge` chưa gắn vào màn terminal; snooze lưu ở desktop).
+
 ### P-C Viewers, git, run
 
 | WP | Phạm vi | Model | Phụ thuộc |
@@ -267,6 +289,9 @@ MC-00.5 chưa làm.
 | MC-C2 | Diff: model, pager, view, changes, review (ghi chú dòng gửi agent) | sonnet | MC-C1 |
 | MC-C3 | Git: branches, commit, log, stage / commit / discard / push với xác nhận §4.6, role full | opus | MC-C2, MC-B5 |
 | MC-C4 | Run: run page, run log, crash draft / send | sonnet | MC-C1 |
+
+Tiến độ P-C (2026-12-15): [x] MC-C1 (tokenizer tự viết ~25 ngôn ngữ, token `syn*` trong theme; code view 5000 dòng nhảy
+7 dòng median 3.5 ms trên JVM; vào từ chat More > Tools và thẻ Files; header terminal chưa có lối vào vì thiếu `cwd`).
 
 ### P-D Push, thông báo, inbox
 
@@ -285,6 +310,9 @@ MC-00.5 chưa làm.
 | MC-E1 | `feature/testdev`: `qa.devices` / `qa.shot` / `qa.act`, 5 action, wipe / reinstall xác nhận + `authorizeNow`, ảnh chỉ RAM max 400 KiB | sonnet | MC-B5 |
 | MC-E2 | `feature/{pipeline,machinestate}`: board 4 cột, gate / failed lên đầu, merge điền sẵn, trạng thái máy max 6 project, handoff | sonnet | MC-B1 |
 | MC-E3 | `feature/apkinstall`: offer (ticket, version, notes), LAN rồi relay `apk.chunk` 256 KiB, PackageInstaller session, FileProvider, lỗi expired / interrupted | opus | MC-A4 |
+
+Tiến độ P-E (2026-12-15): [x] MC-E2 (board 4 cột, `ws.merge` / `ws.handoff` chỉ role full, vào từ thẻ trạng thái máy;
+`remote/command/RemoteFetch` gọi qua `host.peek`; gateway giả thiếu `machine.state` / `pipeline.get` nên chỉ thử được đường lỗi).
 
 ### P-F Cài đặt, khoá, update, l10n
 

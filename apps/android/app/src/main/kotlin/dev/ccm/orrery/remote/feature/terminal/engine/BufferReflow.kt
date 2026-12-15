@@ -1,8 +1,10 @@
 package dev.ccm.orrery.remote.feature.terminal.engine
 
 internal object BufferReflow {
-    fun resize(buffer: TerminalBuffer, newColumns: Int, newRows: Int, newTotalRows: Int, cursor: IntArray, currentStyle: Long, altScreen: Boolean) {
-        if (newColumns == buffer.columns && newRows <= buffer.totalRows) {
+    fun resize(buffer: TerminalBuffer, newColumns: Int, newRows: Int, newTotalRows: Int, cursor: IntArray, currentStyle: Long, altScreen: Boolean, anchorOnGrow: Boolean = false) {
+        if (anchorOnGrow && !altScreen && newColumns == buffer.columns && newRows > buffer.screenRows && newRows <= buffer.totalRows && newTotalRows == buffer.totalRows) {
+            buffer.applyAnchoredGrow(newRows, newTotalRows, currentStyle)
+        } else if (newColumns == buffer.columns && newRows <= buffer.totalRows) {
             buffer.applyFastResize(newRows, newTotalRows, cursor, currentStyle, altScreen)
         } else {
             reflow(buffer, newColumns, newRows, newTotalRows, cursor, currentStyle)

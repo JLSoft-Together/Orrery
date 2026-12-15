@@ -142,9 +142,17 @@ class TerminalBuffer(columns: Int, totalRows: Int, screenRows: Int, val damage: 
         damage.markFull()
     }
 
-    fun resize(newColumns: Int, newRows: Int, newTotalRows: Int, cursor: IntArray, currentStyle: Long, altScreen: Boolean) {
-        BufferReflow.resize(this, newColumns, newRows, newTotalRows, cursor, currentStyle, altScreen)
+    fun resize(newColumns: Int, newRows: Int, newTotalRows: Int, cursor: IntArray, currentStyle: Long, altScreen: Boolean, anchorOnGrow: Boolean = false) {
+        BufferReflow.resize(this, newColumns, newRows, newTotalRows, cursor, currentStyle, altScreen, anchorOnGrow)
         damage.resize(screenRows)
+    }
+
+    internal fun applyAnchoredGrow(newRows: Int, newTotalRows: Int, currentStyle: Long) {
+        val grow = newRows - screenRows
+        for (i in 0 until grow) allocateFullLineIfNecessary((screenFirstRow + screenRows + i) % totalRows).clear(currentStyle)
+        activeTranscriptRows = minOf(activeTranscriptRows, newTotalRows - newRows)
+        totalRows = newTotalRows
+        screenRows = newRows
     }
 
     internal fun applyFastResize(newRows: Int, newTotalRows: Int, cursor: IntArray, currentStyle: Long, altScreen: Boolean) {

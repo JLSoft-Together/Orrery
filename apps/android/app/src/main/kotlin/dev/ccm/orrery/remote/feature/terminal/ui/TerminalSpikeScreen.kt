@@ -25,7 +25,7 @@ import dev.ccm.orrery.remote.R
 import dev.ccm.orrery.remote.core.theme.Orrery
 
 @Composable
-fun TerminalSpikeScreen(viewModel: TerminalSpikeViewModel) {
+fun TerminalSpikeScreen(viewModel: TerminalSpikeViewModel, extra: @Composable () -> Unit = {}) {
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val typeface: Typeface = remember(context) { context.resources.getFont(R.font.cascadia_mono_terminal) }
@@ -52,6 +52,7 @@ fun TerminalSpikeScreen(viewModel: TerminalSpikeViewModel) {
                 Text(stringResource(R.string.terminal_bottom))
             }
         }
+        extra()
         StatsBlock(stats)
         TerminalView(
             state = viewModel.view,

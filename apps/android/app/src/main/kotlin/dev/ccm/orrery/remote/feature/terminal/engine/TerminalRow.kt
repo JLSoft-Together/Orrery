@@ -1,15 +1,19 @@
 package dev.ccm.orrery.remote.feature.terminal.engine
 
-class TerminalRow(private val columns: Int, style: Long) {
-    var text: CharArray = CharArray((SPARE_CAPACITY_FACTOR * columns).toInt())
+class TerminalRow(private val columns: Int, style: Long) : RowCells {
+    final override var text: CharArray = CharArray((SPARE_CAPACITY_FACTOR * columns).toInt())
         private set
-    var spaceUsed: Int = 0
+    final override var spaceUsed: Int = 0
         private set
-    var lineWrap: Boolean = false
-    val styles: LongArray = LongArray(columns)
+    override var lineWrap: Boolean = false
+        set(value) {
+            if (field != value) version++
+            field = value
+        }
+    override val styles: LongArray = LongArray(columns)
     var hasNonOneWidthOrSurrogateChars: Boolean = false
         private set
-    var version: Int = 0
+    final override var version: Int = 0
         private set
     private var cacheCol = 0
     private var cacheIdx = 0

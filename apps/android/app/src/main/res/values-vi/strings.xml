@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Orrery Remote</string>
-    <string name="home_ffi_title">Lõi Rust</string>
-    <string name="home_ffi_ok">Đã nạp ffi-remote, giao thức %1$d</string>
-    <string name="home_ffi_missing">Chưa nạp được ffi-remote</string>
     <string name="home_terminal_spike">Spike terminal</string>
     <string name="home_terminal_spike_detail">Phát lại fixture.ansi và đo thời gian khung hình</string>
     <string name="terminal_replay_small">Phát lại 4 KB/khung</string>

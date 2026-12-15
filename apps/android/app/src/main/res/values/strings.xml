@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Orrery Remote</string>
-    <string name="home_ffi_title">Rust core</string>
-    <string name="home_ffi_ok">ffi-remote loaded, protocol %1$d</string>
-    <string name="home_ffi_missing">ffi-remote not loaded</string>
     <string name="home_terminal_spike">Terminal spike</string>
     <string name="home_terminal_spike_detail">Replay fixture.ansi and measure frame time</string>
     <string name="terminal_replay_small">Replay 4 KB/frame</string>

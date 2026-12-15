@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.unit.IntSize
+import dev.ccm.orrery.remote.feature.terminal.engine.RowCells
 import dev.ccm.orrery.remote.feature.terminal.engine.TerminalColors
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -31,6 +32,7 @@ fun TerminalView(
     foreground: Color,
     cursor: Color,
     modifier: Modifier = Modifier,
+    textSizePx: Float = 0f,
     onFrameDrawn: (drawNanos: Long, rowsRecorded: Int) -> Unit = { _, _ -> },
 ) {
     val graphics = LocalGraphicsContext.current
@@ -44,8 +46,9 @@ fun TerminalView(
         state.tick.intValue
         val start = System.nanoTime()
         drawRect(background)
-        val painter = state.painterFor(typeface, size.width, colors)
+        val painter = state.painterFor(typeface, size.width, colors, textSizePx)
         cache.beginFrame()
+        drawIntoCanvas { cache.layered = it.nativeCanvas.isHardwareAccelerated }
         drawTerminal(state, painter, cache, cursor)
         val visible = ceil(size.height / painter.cellHeight).toInt() + 2
         cache.endFrame(visible * 2)
@@ -54,24 +57,31 @@ fun TerminalView(
 }
 
 private fun DrawScope.drawTerminal(state: TerminalViewState, painter: RowPainter, cache: RowLayerCache, cursor: Color) {
-    val emulator = state.emulator
-    val screen = emulator.screen
+    val frame = state.frame
     val ch = painter.cellHeight
     state.viewportHeight = size.height
     state.cellHeight = ch
     state.followOutput(ch)
-    val screenTop = size.height - emulator.rows * ch + state.scrollPx
-    val firstRow = maxOf(-screen.activeTranscriptRows, floor(-screenTop / ch).toInt())
-    val lastRow = minOf(emulator.rows - 1, ceil((size.height - screenTop) / ch).toInt())
+    val screenTop = size.height - frame.rows * ch + state.scrollPx
+    val firstRow = maxOf(-frame.transcriptRows, floor(-screenTop / ch).toInt())
+    val lastRow = minOf(frame.rows - 1, ceil((size.height - screenTop) / ch).toInt())
     val rowSize = IntSize(size.width.toInt(), ch.toInt())
-    val key = System.identityHashCode(painter).toLong() shl 1 or if (emulator.isReverseVideo) 1L else 0L
-    for (r in firstRow..lastRow) {
-        val row = screen.row(r)
-        val layer = with(cache) { layerFor(row, rowSize, key, painter, emulator.isReverseVideo) }
-        translate(top = screenTop + r * ch) { drawLayer(layer) }
+    val key = System.identityHashCode(painter).toLong() shl 1 or if (frame.reverseVideo) 1L else 0L
+    val historyEnd = minOf(0, lastRow + 1)
+    val history = state.historyRows(firstRow, historyEnd)
+    history.forEachIndexed { i, row -> drawRowAt(cache, row, rowSize, key, painter, frame.reverseVideo, screenTop + (historyEnd - history.size + i) * ch) }
+    for (r in maxOf(0, firstRow)..lastRow) drawRowAt(cache, frame.screen[r], rowSize, key, painter, frame.reverseVideo, screenTop + r * ch)
+    if (frame.cursorVisible && frame.cursorRow in firstRow..lastRow) {
+        val y = screenTop + frame.cursorRow * ch
+        drawIntoCanvas { painter.drawCursor(it.nativeCanvas, frame.cursorCol, y, cursor.copy(alpha = 0.55f).toArgb()) }
     }
-    if (emulator.isCursorEnabled && emulator.cursorRow in firstRow..lastRow) {
-        val y = screenTop + emulator.cursorRow * ch
-        drawIntoCanvas { painter.drawCursor(it.nativeCanvas, emulator.cursorCol, y, cursor.copy(alpha = 0.55f).toArgb()) }
+}
+
+private fun DrawScope.drawRowAt(cache: RowLayerCache, row: RowCells, size: IntSize, key: Long, painter: RowPainter, reverse: Boolean, top: Float) {
+    if (!cache.layered) {
+        drawIntoCanvas { painter.drawRow(it.nativeCanvas, row, top, reverse) }
+        return
     }
+    val layer = with(cache) { layerFor(row, size, key, painter, reverse) }
+    translate(top = top) { drawLayer(layer) }
 }

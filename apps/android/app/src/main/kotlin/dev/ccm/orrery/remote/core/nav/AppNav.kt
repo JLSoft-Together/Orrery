@@ -21,6 +21,18 @@ import dev.ccm.orrery.remote.feature.home.di.homeEntries
 import dev.ccm.orrery.remote.feature.migration.api.PairAgainRoute
 import dev.ccm.orrery.remote.feature.migration.di.migrationEntries
 import dev.ccm.orrery.remote.feature.terminal.di.terminalEntries
+import dev.ccm.orrery.remote.feature.workspace.api.WorkspaceSlots
+import dev.ccm.orrery.remote.feature.workspace.di.ComingSoon
+import dev.ccm.orrery.remote.feature.chat.di.chatEntries
+import dev.ccm.orrery.remote.feature.machinestate.api.MachineStateRoute
+import dev.ccm.orrery.remote.feature.machinestate.di.machineStateEntries
+import dev.ccm.orrery.remote.feature.pipeline.di.pipelineEntries
+import dev.ccm.orrery.remote.feature.queue.api.QueueRoute
+import dev.ccm.orrery.remote.feature.queue.di.queueEntries
+import dev.ccm.orrery.remote.feature.viewers.di.viewersEntries
+import dev.ccm.orrery.remote.feature.workspace.di.workspaceEntries
+import androidx.compose.ui.res.stringResource
+import dev.ccm.orrery.remote.R
 
 @Composable
 fun AppNav(graph: AppGraph) {
@@ -51,14 +63,28 @@ private fun ReadyNav(graph: AppGraph) {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            homeEntries(graph, navigator)
+            val onStates = { navigator.go(MachineStateRoute) }
+            homeEntries(graph, navigator, onPair = { navigator.go(PairingRoute()) }, onStates = onStates)
+            workspaceEntries(graph, navigator, slots = workspaceSlots(graph, navigator), onStates = onStates)
+            chatEntries(graph, navigator, onStates = onStates)
+            queueEntries(graph, navigator)
+            machineStateEntries(graph, navigator)
+            pipelineEntries(graph, navigator)
+            viewersEntries(graph, navigator)
             migrationEntries(
                 graph,
                 onPairAgain = { navigator.replace(PairingRoute()) },
                 onLater = { navigator.replace(HomeRoute) },
             )
             pairingEntries(graph.pairing, onClose = { navigator.back() }, onPaired = { navigator.back() })
-            terminalEntries()
+            terminalEntries(graph, navigator)
         },
     )
 }
+
+private fun workspaceSlots(graph: AppGraph, navigator: Navigator) = WorkspaceSlots(
+    headerAction = { machineId -> graph.queue.OpenButton(machineId, onOpen = { navigator.go(QueueRoute(machineId)) }) },
+    monitor = { machineId, onOpen -> graph.monitor.Tab(machineId, onOpen, topBar = true) },
+    inbox = { ComingSoon(stringResource(R.string.inbox), onBack = null) },
+    settings = { ComingSoon(stringResource(R.string.settings_title), onBack = null) },
+)

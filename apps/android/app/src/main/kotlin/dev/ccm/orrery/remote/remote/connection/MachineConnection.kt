@@ -11,6 +11,7 @@ import dev.ccm.orrery.remote.remote.session.SessionHandshakeInput
 import dev.ccm.orrery.remote.remote.session.runSessionHandshake
 import dev.ccm.orrery.remote.remote.session.stringOf
 import dev.ccm.orrery.remote.remote.wire.PtyChunk
+import dev.ccm.orrery.remote.remote.wire.PtyFeed
 import dev.ccm.orrery.remote.remote.wire.RemoteCommandException
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CoroutineDispatcher
@@ -40,6 +41,7 @@ class MachineConnection(
     private val rttFlow = MutableSharedFlow<Long>(extraBufferCapacity = BUFFER)
     private val eventFlow = MutableSharedFlow<JsonObject>(extraBufferCapacity = BUFFER)
     private val ptyFlow = MutableSharedFlow<PtyChunk>(extraBufferCapacity = BUFFER)
+    private val ptyFeedFlow = MutableSharedFlow<PtyFeed>(extraBufferCapacity = BUFFER)
     private val sessionFlow = MutableSharedFlow<RemoteSession>(extraBufferCapacity = 4)
     private val backoff = BackoffGate(scope)
     private var current: RemoteSession? = null
@@ -66,6 +68,8 @@ class MachineConnection(
     val events: SharedFlow<JsonObject> = eventFlow.asSharedFlow()
 
     val pty: SharedFlow<PtyChunk> = ptyFlow.asSharedFlow()
+
+    val ptyFeed: SharedFlow<PtyFeed> = ptyFeedFlow.asSharedFlow()
 
     val readySessions: SharedFlow<RemoteSession> = sessionFlow.asSharedFlow()
 
@@ -278,6 +282,7 @@ class MachineConnection(
         forwarders = listOf(
             scope.launch(start = CoroutineStart.UNDISPATCHED) { live.events.collect { onSessionEvent(it) } },
             scope.launch(start = CoroutineStart.UNDISPATCHED) { live.ptyOutput.collect { ptyFlow.emit(it) } },
+            scope.launch(start = CoroutineStart.UNDISPATCHED) { live.ptyFeed.collect { ptyFeedFlow.emit(it) } },
         )
         live.start()
         val reply = try {

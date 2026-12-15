@@ -31,6 +31,7 @@ import dev.ccm.orrery.remote.remote.link.LinkReason
 import dev.ccm.orrery.remote.remote.link.LinkRoute
 import dev.ccm.orrery.remote.remote.link.LinkState
 import dev.ccm.orrery.remote.remote.link.LinkStatus
+import dev.ccm.orrery.remote.remote.link.labelRes
 
 @Composable
 fun linkLabel(link: LinkState): String = when (link.status) {
@@ -45,17 +46,7 @@ fun linkLabel(link: LinkState): String = when (link.status) {
 }
 
 @Composable
-fun reasonLabel(reason: LinkReason): String = when (reason) {
-    LinkReason.DesktopAbsent -> stringResource(R.string.reason_desktop_absent)
-    LinkReason.RemoteOff -> stringResource(R.string.reason_remote_off)
-    LinkReason.Restarting -> stringResource(R.string.reason_restarting)
-    LinkReason.TokenExpired -> stringResource(R.string.reason_token_expired)
-    LinkReason.RateLimited -> stringResource(R.string.reason_rate_limited)
-    LinkReason.NetworkLost -> stringResource(R.string.reason_network_lost)
-    LinkReason.NoRoute -> stringResource(R.string.reason_no_route)
-    LinkReason.HandshakeFailed -> stringResource(R.string.reason_handshake_failed)
-    LinkReason.None, LinkReason.Background -> ""
-}
+fun reasonLabel(reason: LinkReason): String = reason.labelRes()?.let { stringResource(it) }.orEmpty()
 
 val LinkState.isConnecting: Boolean
     get() = status == LinkStatus.Discovering || status == LinkStatus.Handshaking || status == LinkStatus.Reconnecting

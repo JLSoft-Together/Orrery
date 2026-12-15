@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_load_failed">Không tải được workspace. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="workspace_soon_body">Màn này sẽ có ở bản sau.</string>
+</resources>

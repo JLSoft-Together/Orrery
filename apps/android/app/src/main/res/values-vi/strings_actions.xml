@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="danger_confirm_title">Gửi lệnh nguy hiểm?</string>
+    <string name="danger_confirm_body">Lệnh khớp luật %1$s của máy tính. Kiểm tra lại trước khi gửi.</string>
+    <string name="danger_confirm_action">Vẫn gửi</string>
+</resources>

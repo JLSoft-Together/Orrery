@@ -5,6 +5,7 @@ import dev.ccm.orrery.remote.remote.wire.CloseCode
 import dev.ccm.orrery.remote.remote.wire.FrameKind
 import dev.ccm.orrery.remote.remote.wire.Inbox
 import dev.ccm.orrery.remote.remote.wire.PtyChunk
+import dev.ccm.orrery.remote.remote.wire.PtyFeed
 import dev.ccm.orrery.remote.remote.wire.RemoteCommandException
 import dev.ccm.orrery.remote.remote.wire.SocketClosedException
 import dev.ccm.orrery.remote.remote.wire.WireMessage
@@ -37,6 +38,7 @@ class RemoteSession(
     private val pending = ConcurrentHashMap<String, CompletableDeferred<JsonObject>>()
     private val eventFlow = MutableSharedFlow<JsonObject>(extraBufferCapacity = BUFFER)
     private val ptyFlow = MutableSharedFlow<PtyChunk>(extraBufferCapacity = BUFFER)
+    private val ptyFeedFlow = MutableSharedFlow<PtyFeed>(extraBufferCapacity = BUFFER)
     private val closedSignal = CompletableDeferred<Int?>()
     private val counter = AtomicLong(0)
     private val sendLock = Any()
@@ -58,6 +60,8 @@ class RemoteSession(
     val events: SharedFlow<JsonObject> = eventFlow.asSharedFlow()
 
     val ptyOutput: SharedFlow<PtyChunk> = ptyFlow.asSharedFlow()
+
+    val ptyFeed: SharedFlow<PtyFeed> = ptyFeedFlow.asSharedFlow()
 
     val closed: Deferred<Int?>
         get() = closedSignal
@@ -103,7 +107,11 @@ class RemoteSession(
         val frame = link.open(cipher) ?: return
         when (frame.kind) {
             FrameKind.JSON -> handleJson(frame.payload)
-            FrameKind.PTY_OUT -> ptyFlow.emit(PtyChunk(frame.stream, frame.payload))
+            FrameKind.PTY_OUT -> {
+                val chunk = PtyChunk(frame.stream, frame.payload)
+                ptyFlow.emit(chunk)
+                ptyFeedFlow.emit(PtyFeed.Output(chunk))
+            }
             FrameKind.PING -> if (pingOutstanding) {
                 pingOutstanding = false
                 val at = pingAt
@@ -132,6 +140,7 @@ class RemoteSession(
             return
         }
         eventFlow.emit(map)
+        PtyFeed.eventOf(map)?.let { ptyFeedFlow.emit(it) }
     }
 
     private fun sendFrame(kind: Int, stream: Int, payload: ByteArray, claim: Boolean = false) {

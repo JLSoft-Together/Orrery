@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
-class MachineBundle(val connection: MachineConnection, val store: MachineStore, internal val job: Job)
+class MachineBundle(val connection: MachineConnection, val store: MachineStore, val pty: MachinePty, internal val job: Job)
 
 class RemoteHost(
     val machines: MachineRepository,
@@ -34,6 +34,7 @@ class RemoteHost(
     private val connectionFactory: (String) -> MachineConnection,
     private val releaseConnection: suspend (String) -> Unit = {},
     private val storeDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val ptyFactory: PtyFactory = { _, _ -> NoPty },
 ) {
     private val bundles = LinkedHashMap<String, MachineBundle>()
     private val bundlesFlow = MutableStateFlow<Map<String, MachineBundle>>(emptyMap())
@@ -55,6 +56,7 @@ class RemoteHost(
         val connection = connectionFactory(machineId)
         val job = SupervisorJob(scope.coroutineContext[Job])
         val child = CoroutineScope(scope.coroutineContext + job)
+        val pty = ptyFactory(connection, child)
         val store = MachineStore(
             machineId = machineId,
             commander = { type, fields ->
@@ -62,13 +64,14 @@ class RemoteHost(
                 session.request(type, fields)
             },
             cache = cache,
+            tailsSource = pty::tails,
             clock = clock,
             scope = child,
             workDispatcher = storeDispatcher,
         )
         child.launch(start = CoroutineStart.UNDISPATCHED) { connection.events.collect { store.accept(it) } }
         child.launch(start = CoroutineStart.UNDISPATCHED) { connection.states.collect { store.onLink(it) } }
-        val created = MachineBundle(connection, store, job)
+        val created = MachineBundle(connection, store, pty, job)
         bundles[machineId] = created
         bundlesFlow.value = bundles.toMap()
         created
@@ -98,12 +101,15 @@ class RemoteHost(
         for (id in diff.disconnect) {
             val entry = find(id) ?: continue
             if (synchronized(peeking) { id in peeking }) continue
+            entry.pty.suspendAll()
             entry.connection.disconnect()
         }
         if (!foreground || lockedFlow.value) return@withLock
         for (id in diff.connect) {
             if (id !in liveFlow.value) continue
-            bundle(id).connection.connect()
+            val entry = bundle(id)
+            entry.connection.connect()
+            entry.pty.resumeAll()
         }
     }
 
@@ -119,7 +125,10 @@ class RemoteHost(
             if (fresh != null) onFresh?.invoke()
         } finally {
             synchronized(peeking) { peeking.remove(machineId) }
-            if (machineId !in liveFlow.value && find(machineId) === entry) entry.connection.disconnect()
+            if (machineId !in liveFlow.value && find(machineId) === entry) {
+                entry.pty.suspendAll()
+                entry.connection.disconnect()
+            }
         }
     }
 
@@ -131,6 +140,7 @@ class RemoteHost(
             if (session != null && !session.isClosed) {
                 runCatching { session.request("push.unregister") }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             }
+            entry.pty.dispose()
             entry.connection.dispose()
             entry.store.dispose()
             entry.job.cancelAndJoin()
@@ -146,7 +156,13 @@ class RemoteHost(
         if (lockedFlow.value) return
         for (id in liveFlow.value) {
             val entry = find(id) ?: continue
-            if (value) entry.connection.goForeground() else entry.connection.goBackground()
+            if (value) {
+                entry.connection.goForeground()
+                entry.pty.resumeAll()
+            } else {
+                entry.pty.suspendAll()
+                entry.connection.goBackground()
+            }
         }
     }
 
@@ -155,13 +171,20 @@ class RemoteHost(
         lockedFlow.value = value
         for (id in liveFlow.value) {
             val entry = find(id) ?: continue
-            if (value) entry.connection.disconnect() else if (foreground) entry.connection.connect()
+            if (value) {
+                entry.connection.disconnect()
+                entry.pty.suspendAll()
+            } else if (foreground) {
+                entry.connection.connect()
+                entry.pty.resumeAll()
+            }
         }
     }
 
     suspend fun dispose() {
         val entries = synchronized(bundles) { bundles.values.toList().also { bundles.clear(); bundlesFlow.value = emptyMap() } }
         for (entry in entries) {
+            entry.pty.dispose()
             entry.connection.dispose()
             entry.store.dispose()
             entry.job.cancelAndJoin()

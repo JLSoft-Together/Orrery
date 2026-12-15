@@ -34,6 +34,13 @@ data class OrreryColors(
     val well: Color,
     val wellInk: Color,
     val scrim: Color,
+    val synComment: Color,
+    val synKeyword: Color,
+    val synString: Color,
+    val synNumber: Color,
+    val synType: Color,
+    val synAttr: Color,
+    val synMeta: Color,
     val isDark: Boolean,
 ) {
     companion object {
@@ -67,6 +74,13 @@ data class OrreryColors(
             well = Color(0xFF18181C),
             wellInk = Color(0xFFE5E5EA),
             scrim = Color(0x73000000),
+            synComment = Color(0xFF8E8E93),
+            synKeyword = Color(0xFFFF7AB2),
+            synString = Color(0xFFFF8170),
+            synNumber = Color(0xFFD9C97C),
+            synType = Color(0xFF4EB0CC),
+            synAttr = Color(0xFFB2A4FF),
+            synMeta = Color(0xFFFFA14F),
             isDark = false,
         )
 
@@ -100,6 +114,13 @@ data class OrreryColors(
             well = Color(0xFF030304),
             wellInk = Color(0xFFE5E5EA),
             scrim = Color(0x99000000),
+            synComment = Color(0xFF9A9AA3),
+            synKeyword = Color(0xFFFF7AB2),
+            synString = Color(0xFFFF8170),
+            synNumber = Color(0xFFD9C97C),
+            synType = Color(0xFF4EB0CC),
+            synAttr = Color(0xFFB2A4FF),
+            synMeta = Color(0xFFFFA14F),
             isDark = true,
         )
     }

@@ -6,7 +6,8 @@ import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ccm.orrery.remote.feature.terminal.domain.FrameStats
-import dev.ccm.orrery.remote.feature.terminal.engine.TerminalEmulator
+import dev.ccm.orrery.remote.feature.terminal.engine.TerminalModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,8 +34,12 @@ data class SpikeStats(
     val heapMb: Double = 0.0,
 )
 
-class TerminalSpikeViewModel(private val loadFixture: () -> ByteArray) : ViewModel() {
-    val view = TerminalViewState(newEmulator())
+class TerminalSpikeViewModel(
+    private val loadFixture: () -> ByteArray,
+    private val parse: CoroutineDispatcher = Dispatchers.Default.limitedParallelism(1),
+) : ViewModel() {
+    private var model = newModel()
+    val view = TerminalViewState(model.frame(), model::history)
     private val _stats = MutableStateFlow(SpikeStats())
     val stats: StateFlow<SpikeStats> = _stats.asStateFlow()
     private val frameIntervals = FrameStats()
@@ -52,7 +57,8 @@ class TerminalSpikeViewModel(private val loadFixture: () -> ByteArray) : ViewMod
         job?.cancel()
         job = viewModelScope.launch(AndroidUiDispatcher.Main) {
             val data = fixture ?: withContext(Dispatchers.IO) { loadFixture() }.also { fixture = it }
-            view.replace(newEmulator())
+            val fresh = newModel().also { model = it }
+            view.replace(fresh.frame(), fresh::history)
             resetStats()
             bytesTotal = data.size.toLong() * times
             _stats.value = _stats.value.copy(running = true, bytesTotal = bytesTotal)
@@ -65,12 +71,17 @@ class TerminalSpikeViewModel(private val loadFixture: () -> ByteArray) : ViewMod
                     if (lastFrame != 0L) frameIntervals.add(now - lastFrame)
                     lastFrame = now
                     val len = minOf(chunkBytes, data.size - offset)
-                    val t0 = System.nanoTime()
-                    view.emulator.append(data, offset, len)
-                    parseNanos += System.nanoTime() - t0
+                    val start = offset
+                    val target = fresh
+                    val (frame, spent) = withContext(parse) {
+                        val t0 = System.nanoTime()
+                        target.append(data, start, len)
+                        target.frame() to System.nanoTime() - t0
+                    }
+                    parseNanos += spent
                     offset += len
                     bytesDone += len
-                    view.invalidate()
+                    view.show(frame)
                     publish(false)
                 }
             }
@@ -119,12 +130,12 @@ class TerminalSpikeViewModel(private val loadFixture: () -> ByteArray) : ViewMod
             drawMaxMs = drawTimes.max / 1e6,
             rowsPerFrame = rowsRecorded.mean(),
             rowsPerFrameMax = rowsRecorded.max,
-            scrollbackLines = view.emulator.screen.activeTranscriptRows,
+            scrollbackLines = view.frame.transcriptRows,
             heapMb = (rt.totalMemory() - rt.freeMemory()) / 1_048_576.0,
         )
     }
 
-    private fun newEmulator() = TerminalEmulator(COLUMNS, ROWS, SCROLLBACK)
+    private fun newModel() = TerminalModel(COLUMNS, ROWS, SCROLLBACK)
 
     companion object {
         const val COLUMNS = 120

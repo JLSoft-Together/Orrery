@@ -81,6 +81,10 @@ class FakeServer(
     private var code: Int? = null
     val commands = mutableListOf<JsonObject>()
     val ptyInput = mutableListOf<ByteArray>()
+    val ptyClaims = mutableListOf<Boolean>()
+    var hub = false
+    private val ring = mutableMapOf<Int, MutableList<Byte>>()
+    private val gone = mutableSetOf<Int>()
     val texts = mutableListOf<String>()
     var pingFrames = 0
     var closedByClient = false
@@ -112,7 +116,8 @@ class FakeServer(
             }
             FrameKind.PTY_IN -> {
                 ptyInput += frame.payload
-                inbound.trySend(WireMessage.Binary(fakeFrame(FrameKind.PTY_OUT, frame.stream, "echo:".toByteArray() + frame.payload)))
+                ptyClaims += (data[0].toInt() and FAKE_CLAIM_BIT) != 0
+                pushPty(frame.stream, "echo:".toByteArray() + frame.payload)
             }
             FrameKind.PING -> {
                 pingFrames++
@@ -134,12 +139,40 @@ class FakeServer(
             }
             "fail" -> pushJson(json("re" to id, "ok" to false, "error" to "denied", "detail" to "no"))
             "silent" -> Unit
+            "pty.attach" -> if (hub) hubAttach(id, command) else pushJson(json("re" to id, "ok" to true))
+            "pty.detach" -> {
+                val stream = (command["stream"] as? JsonPrimitive)?.content?.toIntOrNull()
+                if (hub && stream in gone) {
+                    pushJson(json("re" to id, "ok" to false, "error" to "notFound"))
+                } else {
+                    pushJson(json("re" to id, "ok" to true))
+                }
+            }
             else -> pushJson(json("re" to id, "ok" to true))
         }
     }
 
     fun pushJson(value: JsonObject) {
         inbound.trySend(WireMessage.Binary(fakeFrame(FrameKind.JSON, 0, WireJson.encode(value))))
+    }
+
+    fun pushPty(stream: Int, bytes: ByteArray) {
+        if (hub) ring.getOrPut(stream) { mutableListOf() }.addAll(bytes.toList())
+        inbound.trySend(WireMessage.Binary(fakeFrame(FrameKind.PTY_OUT, stream, bytes)))
+    }
+
+    fun hubOverflow(stream: Int) {
+        gone += stream
+        pushJson(json("t" to "pty.overflow", "stream" to stream))
+    }
+
+    private fun hubAttach(id: String?, command: JsonObject) {
+        val stream = (command["stream"] as JsonPrimitive).content.toInt()
+        gone -= stream
+        pushJson(json("re" to id, "ok" to true, "stream" to stream))
+        pushJson(json("t" to "pty.ready", "stream" to stream, "cols" to 80, "rows" to 24))
+        val kept = ring[stream]
+        if (!kept.isNullOrEmpty()) inbound.trySend(WireMessage.Binary(fakeFrame(FrameKind.PTY_OUT, stream, kept.toByteArray())))
     }
 
     fun serverClose(closeCode: Int?) {

@@ -40,3 +40,12 @@ See the License for the specific language governing permissions and limitations 
 - Source: https://github.com/microsoft/cascadia-code
 - License: SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL). Full text in
   `apps/mobile/assets/fonts/LICENSES.txt`.
+
+## Noto Sans Symbols, Noto Sans Symbols 2 (SIL Open Font License 1.1)
+
+`app/src/main/res/font/noto_sans_symbols_terminal.ttf` and `noto_sans_symbols2_terminal.ttf` are subsets (glyph
+outlines untouched) copied from `apps/mobile/assets/fonts/NotoSansSymbols-Terminal.ttf` and
+`NotoSansSymbols2-Terminal.ttf`, used as terminal fallback fonts.
+
+- Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols).
+- License: SIL Open Font License, Version 1.1. Full text in `apps/mobile/assets/fonts/LICENSES.txt`.

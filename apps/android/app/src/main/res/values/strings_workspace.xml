@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_load_failed">Could not load the workspace. Check the connection and try again.</string>
+    <string name="workspace_soon_body">This screen arrives in a later build.</string>
+</resources>

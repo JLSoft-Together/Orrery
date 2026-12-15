@@ -2,7 +2,9 @@ package dev.ccm.orrery.remote.core.kit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,16 +18,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import dev.ccm.orrery.remote.core.theme.Orrery
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,9 +36,9 @@ import dev.ccm.orrery.remote.core.theme.Orrery
 fun OrreryBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     content: @Composable () -> Unit,
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val colors = Orrery.colors
     val top = Orrery.shape.card + 4.dp
     ModalBottomSheet(
@@ -96,12 +99,30 @@ fun OrreryDialog(
     onDismiss: () -> Unit,
     title: String,
     modifier: Modifier = Modifier,
+    dismissible: Boolean = true,
     body: String? = null,
     content: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        OrreryDialogContent(title = title, modifier = modifier, body = body, content = content, actions = actions)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = dismissible,
+            dismissOnClickOutside = dismissible,
+            usePlatformDefaultWidth = false,
+        ),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .pointerInput(dismissible) { if (dismissible) detectTapGestures { onDismiss() } }
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.pointerInput(Unit) { detectTapGestures { } }) {
+                OrreryDialogContent(title = title, modifier = modifier, body = body, content = content, actions = actions)
+            }
+        }
     }
 }
 

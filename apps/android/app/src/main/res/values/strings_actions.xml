@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="danger_confirm_title">Send a risky command?</string>
+    <string name="danger_confirm_body">This matches the rule %1$s from the computer. Check it before sending.</string>
+    <string name="danger_confirm_action">Send anyway</string>
+</resources>

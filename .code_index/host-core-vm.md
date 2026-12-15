@@ -20,7 +20,7 @@ Nối view-model thuần (`core-vm`, `term-core`) vào `host-core` để app nat
 | `apps/core/crates/host-core/src/ipc/search.rs` | kênh `ccm:files-search [root, query, limit]` (max 50 kết quả, bỏ thư mục nặng) |
 | `apps/core/crates/host-core/src/facade.rs` | `ipc_dispatch`, `notice_reply` (`VmHandle::reply_bytes` + `send_keys`), `term_hub` giữ 1 hub / core |
 | `apps/core/crates/host-core/src/config.rs` | `BootOptions` (`headless()`), `ShellConfig::from_lookup`, `pick_core_bin_for` (debug: bản `orrery-core` mới nhất trong `apps/core/target/{debug,release}`) |
-| `apps/core/crates/ffi-swift/src/vm_dto.rs` | `FrameDto` (rev, base_rev, full, stale, urgent, slices, delta id terminal / agent / link, order, header, rail, inbox, usage, `entities: EntitiesDto?`), `VmHandleFfi.entities()`, `HeaderDto`, `RailFrameDto` / `RailHeadDto` / `RailItemDto` / `RailRowDto` / `RailGroupDto`, `InboxItemDto`, `InboxAnswerPlanDto`, `UsageViewDto` |
+| `apps/core/crates/ffi-swift/src/vm_dto.rs` | `FrameDto` (rev, base_rev, full, stale, urgent, slices, delta id terminal / agent / link, order, header, rail, `tree: RailTreeDto?`, `status_bar: [StatusCellDto]?`, inbox, usage, `entities: EntitiesDto?`), `VmHandleFfi.entities()`, `HeaderDto`, `RailFrameDto` / `RailHeadDto` / `RailItemDto` / `RailRowDto` / `RailGroupDto`, `InboxItemDto`, `InboxAnswerPlanDto`, `UsageViewDto`; `vm_tree_dto.rs`: `RailTreeDto` / `TreeNodeDto` / `AppPageDto`, `StatusCellDto` / `QuotaWindowDto` |
 | `apps/core/crates/core-vm/src/entities/usage.rs` | `UsageStore` (buckets thứ tự chèn, thay tại chỗ theo key, roots, scan), `HistoryStore` (sessions, timeline, heatmap, toolStats); `MonitorState.usage` / `.history` |
 
 ## Bất biến
@@ -40,4 +40,4 @@ Nối view-model thuần (`core-vm`, `term-core`) vào `host-core` để app nat
 - `monitor/tree_feed.rs::TreeStore` (`bind(prefs)` đọc `ccm.rail.tree`, thiếu thì migrate `ccm.next.railGroup` + `ccm.next.railCollapsed` và ghi khoá mới; `edit` lưu lại), `tree_of` dựng `RailTreeInput` (1 máy `local`).
 - `monitor/status_feed.rs::{HostStatus, cells_of}`: terminal (không stale), RAM (`totals.ram_bytes` của `state.resources`), port (`port_rows`), quota từ `state.extras`; máy / update / locale / tasks / tên máy do host đẩy qua `VmHandle::set_host_status`.
 - `Derived::compute`: `tree` tính cùng lúc với rail (chỉ khi `DerivedView::Rail` được observe; tick 60 s làm mới `age`), `status_bar` luôn tính (khi header đổi, SETTINGS, `DIRTY_STATUS`, tick), chỉ gửi khi khác. `VmFrame { tree, status_bar }`. `VmHandle::{bind_tree_prefs (gọi từ `HostCore::use_prefs`), tree_fold, set_tree_folded, toggle_tree_node, set_tree_scroll, set_host_status}`.
-- Treo: `FrameDto` của ffi-swift chưa mang `tree` / `status_bar`; nguồn máy ghép / update / tasks chưa có trong host-core (`set_host_status` chờ WP-11.3 và module update); `ws.compact` / `session.compact` chưa làm.
+- Treo: nguồn máy ghép / update / tasks chưa có trong host-core (`set_host_status` chờ WP-11.3 và module update).

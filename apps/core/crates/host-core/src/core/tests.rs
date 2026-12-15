@@ -95,9 +95,30 @@ fn attach_native_keeps_the_effects() {
     let core = core_in(&dir);
     core.attach(Arc::new(FakeUi::new()), ShellKind::Native(Arc::new(FakeEffects::new())));
     assert!(core.is_native());
-    assert!(!core.workspace().ready());
-    assert_eq!(core.workspace().ask(WorkspaceAction::SessionOpen, json!({}), &Caller::Mcp { pane: "p".into() }, Duration::ZERO), Asked::Offline);
+    assert!(core.workspace().ready());
+    assert_eq!(core.workspace().ask(WorkspaceAction::SessionOpen, json!({}), &Caller::Mcp { pane: "p".into() }, Duration::ZERO), Asked::Reply(json!({ "ok": false, "error": "preset" })));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_native_core_routes_every_action_to_the_service_and_a_page_core_stays_on_p4() {
+    use crate::workspace::{Phase, Route, RoutedWorkspace};
+    let dir = temp_dir("routing-kind");
+    let page = core_in(&dir);
+    let routed = RoutedWorkspace::for_core(Arc::downgrade(&page));
+    assert_eq!(routed.phase(), Phase::P4);
+    page.attach(Arc::new(FakeUi::new()), ShellKind::Page(Arc::new(FakeWorkspace::new())));
+    assert_eq!(routed.phase(), Phase::P4);
+    assert_eq!(WorkspaceAction::ALL.iter().filter(|a| routed.route_of(**a) == Route::Native).count(), 5);
+    let dir2 = temp_dir("routing-kind-native");
+    let native = core_in(&dir2);
+    let routed = RoutedWorkspace::for_core(Arc::downgrade(&native));
+    assert_eq!(routed.phase(), Phase::P4);
+    native.attach(Arc::new(FakeUi::new()), ShellKind::Native(Arc::new(FakeEffects::new())));
+    assert_eq!(routed.phase(), Phase::P5);
+    assert!(WorkspaceAction::ALL.iter().all(|a| routed.route_of(*a) == Route::Native));
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir2);
 }
 
 #[test]

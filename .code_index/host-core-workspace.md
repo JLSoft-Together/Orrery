@@ -33,7 +33,7 @@ Bên thực thi Rust cho `WorkspaceHost` của app native. Index kế: `host-cor
 - WP-01.16: mọi action D17..D22 có bản Rust trong `WorkspaceService::answer_as` (đủ 40 action); mutation đi qua `ModelMirror::{dispatch, mutate}` (persist `ccm.workspace.{panes,last}` qua `ServiceIo::set_pref`, `UiEffects::workspace_changed`); `WorkspaceService::tick` (mỗi frame VM, từ `services/push.rs::publish`) nạp lại mirror, đồng bộ watch status, gõ `prefill` đang chờ, publish summary khi model có pane.
 - Chỉ ngoại lệ core principle mới gõ vào pane (test `only_the_core_principle_exceptions_type_into_a_pane`): MCP `session.sendTo` (gõ, không Enter), `session.handBack`, `session.open` có prompt (gõ khi pane đã có terminal), Telegram `send` / `sendAll` / `keys` / `answer`, phone `ws.send` / `ws.keys` / `ws.reply` / `ws.menu`.
 
-- P4: chỉ `owner.notify`, `file.editors`, `run.app`, `run.status`, `run.log` route `Native`; P5 trở đi mọi action `Native` (WP-01.18 cài phần còn lại; tới đó `answer` trả `None` -> `Offline`).
+- WP-01.18: `RoutedWorkspace::phase()` = `max(PHASE, NATIVE_PHASE = P5)` khi `core.is_native()` (đọc mỗi lần hỏi vì `attach` chạy sau khi dựng): vỏ native route cả 40 action `Native` tới `WorkspaceService`, `ready()` = service sống (link `Open` không còn xếp hàng chờ page); vỏ Tauri (`ShellKind::Page`) giữ P4: chỉ `owner.notify`, `file.editors`, `run.app`, `run.status`, `run.log` route `Native`, 35 action còn lại tới page.
 - Bản Tauri (`ShellKind::Page`) không tạo `WorkspaceService`: không giữ log run thứ 2 trong bộ nhớ.
 - Service chỉ giữ `Weak<HostCore>` (qua `HostIo`), `strong_count == 1` sau `shutdown`.
 - Không gõ phím vào pane ở WP này; `crossProject` của `who_is_editing` (agentTouches) chưa có, `lastError` chưa đọc crash block (`runCrash.ts`).

@@ -178,7 +178,7 @@ mod tests {
         let (core, dir) = crate::testing::temp_core("facade");
         attach(&core, Arc::new(FakeUi::new()), Arc::new(FakeEffects::new()));
         assert!(core.is_native());
-        assert!(!core.workspace().ready());
+        assert!(core.workspace().ready());
         assert!(Arc::ptr_eq(&vm(&core), &vm(&core)));
         assert!(Arc::ptr_eq(&term_hub(&core), &term_hub(&core)));
         assert!(ipc_dispatch(&core, "main", "ccm:nope", &[]).is_err());

@@ -139,20 +139,20 @@ fn mcp_answers_without_tauri_or_a_page() {
 }
 
 #[test]
-fn a_native_shell_without_a_page_answers_offline() {
+fn a_native_shell_answers_from_the_service_without_a_page() {
     let dir = data_dir("native");
     let core = prepare(&dir);
     let ui = Arc::new(FakeUi::new());
     let effects = Arc::new(FakeEffects::new());
     core.attach(ui.clone(), ShellKind::Native(effects));
-    assert!(!core.workspace().ready());
+    assert!(core.workspace().ready());
     wire_desk(&core, &dir);
     let (port, token) = pane_token(&core, &dir);
 
     let open = tool(port, &token, 1, "open_session", json!({ "agent": "codex", "prompt": "go" }));
-    assert_eq!(open["structuredContent"]["error"], "unavailable", "{open}");
+    assert_eq!(open["structuredContent"]["ok"], true, "{open}");
     let list = tool(port, &token, 2, "list_sessions", json!({}));
-    assert_eq!(list["structuredContent"]["error"], "unavailable", "{list}");
+    assert_eq!(list["structuredContent"]["error"], "caller", "{list}");
 
     only_emits(&ui);
     core.shutdown();

@@ -189,7 +189,7 @@ fn native_rig(tag: &str) -> (Arc<HostCore>, Arc<crate::testing::FakeUi>, Arc<cra
 fn a_native_focus_link_without_a_terminal_raises_the_window_and_is_never_queued() {
     use std::sync::atomic::Ordering;
     let (core, ui, fx, dir) = native_rig("links-native-window");
-    assert!(!core.workspace().ready());
+    assert!(core.workspace().ready());
     handle(&core, "agent-monitor://focus?k=abc");
     assert_eq!(core.links.waiting(), 0);
     wait_until(|| fx.focused.load(Ordering::SeqCst) == 1);

@@ -182,7 +182,7 @@ fn headless_native_mcp_answers_run_and_notes_without_a_page() {
     assert_eq!(log["structuredContent"]["ok"], true, "{log}");
     assert_eq!(log["structuredContent"]["session"], Value::Null, "{log}");
     let open = tool(port, &token, 3, "open_session", json!({ "agent": "codex", "prompt": "go" }));
-    assert_eq!(open["structuredContent"]["error"], "unavailable", "{open}");
+    assert_eq!(open["structuredContent"]["ok"], true, "{open}");
 
     core.emit("ccm:run-event", json!({ "type": "session", "session": { "id": "r1", "configId": "c1", "configName": "App", "type": "custom", "cwd": cwd, "state": "running", "startedAt": 1 } }));
     core.emit("ccm:run-event", json!({ "type": "log", "sessionId": "r1", "lines": [{ "stream": "app", "text": "hello" }] }));

@@ -15,24 +15,34 @@ pub struct RoutedWorkspace {
     phase: Phase,
     page: PageSource,
     native: Arc<dyn WorkspaceHost>,
+    core: Option<Weak<HostCore>>,
 }
+
+pub const NATIVE_PHASE: Phase = Phase::P5;
 
 impl RoutedWorkspace {
     pub fn for_core(core: Weak<HostCore>) -> RoutedWorkspace {
         let page_core = core.clone();
-        RoutedWorkspace::new(PHASE, Box::new(move || page_core.upgrade().and_then(|c| c.page()).map(|p| p as Arc<dyn WorkspaceHost>)), Arc::new(ServiceLink::new(core)))
+        let mut me = RoutedWorkspace::new(PHASE, Box::new(move || page_core.upgrade().and_then(|c| c.page()).map(|p| p as Arc<dyn WorkspaceHost>)), Arc::new(ServiceLink::new(core.clone())));
+        me.core = Some(core);
+        me
     }
 
     pub fn new(phase: Phase, page: PageSource, native: Arc<dyn WorkspaceHost>) -> RoutedWorkspace {
-        RoutedWorkspace { phase, page, native }
+        RoutedWorkspace { phase, page, native, core: None }
     }
 
     pub fn phase(&self) -> Phase {
-        self.phase
+        let native_core = self.core.as_ref().and_then(Weak::upgrade).is_some_and(|c| c.is_native());
+        if native_core {
+            self.phase.max(NATIVE_PHASE)
+        } else {
+            self.phase
+        }
     }
 
     pub fn route_of(&self, action: WorkspaceAction) -> Route {
-        route(self.phase, action)
+        route(self.phase(), action)
     }
 
     fn page(&self) -> Option<Arc<dyn WorkspaceHost>> {
@@ -42,6 +52,9 @@ impl RoutedWorkspace {
 
 impl WorkspaceHost for RoutedWorkspace {
     fn ready(&self) -> bool {
+        if self.phase() >= NATIVE_PHASE {
+            return self.native.ready();
+        }
         self.page().is_some_and(|p| p.ready())
     }
 

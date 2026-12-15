@@ -34,6 +34,7 @@ pub mod power;
 pub mod pty;
 pub mod resources;
 pub mod serve;
+pub mod services;
 pub mod stdio;
 pub mod strings;
 pub mod term_hub;

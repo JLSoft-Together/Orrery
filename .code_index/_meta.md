@@ -2,16 +2,11 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 WP-03.5 term-core marks / bookmarks / lịch sử lệnh (golden TS); xem `term-core-marks.md`.
-- 2026-12-15 term-proto osc_parse khớp TS shellMarks (D;0;x null, E nonce, 133;E, unescape U+00NN); test term-core đổi thành osc_parse_matches_ts; xem `term-proto.md`.
-- 2026-12-15 WP-02.11 lượt 2: `WorkspaceModel` + `WsAction` / `dispatch` (core-vm `workspace/store/`), luật load / persist, golden `ws_model` 111 kịch bản (store Pinia thật) + `ws_store` 17; xem `core-vm-workspace.md`.
-- 2026-12-15 win round 10: sheet chung, thanh agent, release G14 / G16, device tools, disk tools, kill process; xem `win-agent.md`.
 - 2026-12-15 mac round 7 (`apps/mac`): gap round 6 (toast Hoàn tác, switcher MRU / ⌘↩ / quên / bước ⌃⌥P, layout mở khi khởi động + đổi tên, overview ←/→, lỗi lặp), OS (thông báo trả lời, tray, dock badge, login item, hỏi khi thoát), SPEC-08b P8-P11 qua `ChannelHub` (FFI chưa có ipc_dispatch -> notPorted); xem `mac-tools.md`.
 - 2026-12-15 WP-HC-WIRE: pump host-core gửi header / rail / inbox / usage (`VmHandle` qua `facade::vm`), usage + history vào `MonitorState`, TermHub giữ model + marks + bookmark + menu từng pane (`TermEvent::Marks`, `Ready` có cols / rows), `owner_of` / `send_keys` / `answer_menu`, `boot_with` headless, `config_from`, DTO FFI; xem `host-core-vm.md`.
 - 2026-12-16 core-vm-git.md new: WP-08.P7.1/P7.2 (git_view, git_refs, merge, pr, js_re, text_diff)
 - 2026-12-16 mac-hc-wire L2: `FfiVmFeed` (observe header / rail / inbox / usage), `CoreDerived`, `CoreContexts` (rail / inbox / usage context), `ownerOf` + `sendKeys` + `menuChoices` + `answerMenu`, `HubEvent.resized / marks`, notice reply qua `FfiNoticeReply`, `corePrepareEnv`; entity agent / activity / limits còn qua `monitorAttach` (`mac-core.md`)
 - 2026-12-16 mac-hc-wire: `apps/mac` build lại trên core FFI mới (`TermEventDto.ready` 6 trường, `.resized` / `.marks` -> `HubEvent.noop`); `FfiChannels` (`ipcDispatch`) thay `MissingChannels` ở `AppController`, `FfiNoticeReply`; chưa dùng `VmHandleFfi` / `FrameDto` mới (`mac-core.md`)
-
 - 2026-12-16 win-hc-wire: `apps/win` build lại trên host-core mới (ureq 3.5.1 bỏ aws-lc, `config_from` + `core_env::lookup`, `boot_with` headless, `owner_of` + `send_keys` qua `PaneHost`); xem `win-host.md`
 - 2026-12-16 win-hc-wire lượt 2: `apps/win` dùng VM pump (`facade::vm().start`, `vm/core_feed.rs` + `feed.rs` + `host_view.rs`), gửi `RailContext` / `InboxContext` / usage query (`app/host_ctx.rs`, `root_host.rs`), "Cần bạn" qua `menu_choices` / `answer_menu`, `PaneMarks` từ `Marks` / `Resized`; xem `win-host.md`
 - 2026-12-16 win-hc-wire lượt 3: rail (`vm/host_tree.rs`), inbox (`features/inbox/host.rs`), usage (`vm/host_usage.rs`), statusbar chip và `PaneMarks` strip (`term/marks_strip.rs`) đọc từ `VmModel.host`; DevCore WS vẫn dùng `MonitorState`; xem `win-tools.md` (Host -> view)
@@ -20,9 +15,7 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 core-lookup: `apps/win` `core_feed::Feeder::convert` đọc `VmFrame.snapshot`, `CoreSource::with_lookup` + `host_config_with`; `tests/core_host.rs::isolate` hết `set_var`; xem `win-host.md`, `host-core-native.md`
 - 2026-12-16 MAC-VIEWS: view mac đọc dữ liệu core (rail overlay status + needs, usage cost + rows, header chip, bookmark / history terminal, push rail context khi `Ready`), `lint-ui-strings` mac sạch; xem `mac-core.md`
 - 2026-12-16 WP-10.1 mac bước 1 (Rust): `host_core::instance` (`InstanceOptions`, `acquire` -> `InstanceStart`, `Instance::publish` gắn ctl: `quit` -> `HostCore::confirm_quit`, `link` -> `links::handle`, `show` -> `show_main`, compat socket Tauri 4.x chỉ bản release mac), façade `instance_acquire`; `ffi-swift/src/instance.rs` (`instanceAcquire`, `InstanceFfi`); xem `core-instance.md`
-
 - 2026-12-16 WP-10.1 mac bước 2 (Swift): `InstancePolicy` / `InstanceGate` nối `instanceAcquire` (đầu launch, trước prefs và `corePrepare`), `publish` sau `boot`, `.quit` bỏ `QuitGuard`, bỏ `SingleInstance.handOff`; xem `mac-core.md`
-
 - 2026-12-16 WP-08.P10.1: core-vm `settings` (registry, search, lock, bug report, error log, tour), `shortcuts` (keys, bindings, defaults, mru), `remote`, `accounts`, `telegram`, `update`, `extensions` + golden `set_*` / `sk_*` / `remote_*` / `acct_*` / `tg_*` / `upd_*` / `ext_*`; xem `core-vm-p10.md`
 - 2026-12-16 WP-10.1 win bước 2: `boot/single.rs` đi `host_core::instance` (quit qua `confirm_quit`, link qua `links::handle`), hộp thoại "Thoát và mở" / Hủy; xem `core-instance.md`, `win.md`
 - 2026-12-16 WP-10.1 follow-up: `instance::is_link` nhận thêm `orrery://session/..` (`links::is_session_url`), `Instance::publish_headless` + `QuitAsk` cho nguồn win không core, tray Quit win qua `OsEvent::QuitRequest` -> `confirm_quit`; xem `core-instance.md`.
@@ -32,3 +25,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-04.11 win nối registry: `main_win` nạp `ui::keymap::key_bindings` + `app/keymap.rs::legacy_bindings`, `app/keymap_cmd.rs` (handler 35 command, NO_OP 17), bỏ 10 action cũ, test không trùng chord cùng context; xem `core-vm-p10.md`.
 - 2026-12-16 WP-08.P9.1: core-vm `run` (13 module) + `devices` (10 module), golden 23 target 189 case, prefs `ccm.run.apkAuto` + `ccm.deviceMerge`; xem `core-vm-run-devices.md`
 - 2026-12-16 WP-02.18: core-vm `notify` (grouping, badge, level, breaks), `toasts`, `share_mode`, `derive::{counts, away, resources, remote_summary}`; golden 8 target 56 case; xem `core-vm-p4.md`
+- 2026-12-16 WP-01.15a: host-core `services/` (notify deliver + raise, badge + tray, toast hub, inbox notes + menu toast source, break reminder, push summary, share mode) chạy từ VM frame tap; `VmHandle::add_tap`, `VmInputs::set_host_notes`; xem `host-core-services.md`
+- 2026-12-16 WP-02.19: core-vm `derive::{board, orbit, compact, quota, quota_eta, phone_chip, cli_version, provider, menus}`, `menu_queue`, `nav`, `sys_sample`; golden 17 target 169 case; xem `core-vm-p4.md`

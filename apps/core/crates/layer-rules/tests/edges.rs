@@ -83,13 +83,13 @@ fn ffi_swift_uses_only_facade() {
 }
 
 #[test]
-fn host_core_keeps_core_vm_in_service_and_monitor() {
+fn host_core_keeps_core_vm_in_service_monitor_and_services() {
     let src = crate_src("host-core");
     let files: Vec<_> = rs_files(&src)
         .into_iter()
         .filter(|f| {
             let rel = f.strip_prefix(&src).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_default();
-            !rel.starts_with("workspace/service/") && !rel.starts_with("monitor")
+            !rel.starts_with("workspace/service/") && !rel.starts_with("monitor") && !rel.starts_with("services")
         })
         .collect();
     fail_on(scan(&files, tokens_in(&["core_vm::"])));

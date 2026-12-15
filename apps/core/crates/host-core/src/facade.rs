@@ -87,6 +87,7 @@ pub fn boot_with(core: &Arc<HostCore>, opts: BootOptions) -> Result<(), BootErro
                     }
                 });
             }
+            crate::services::Services::start(core);
             Ok(())
         }
         Err(crate::serve::ServeError::PortInUse) => Err(BootError::PortInUse),

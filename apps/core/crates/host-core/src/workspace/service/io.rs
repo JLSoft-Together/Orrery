@@ -47,6 +47,7 @@ pub trait ServiceIo: Send + Sync + 'static {
     fn terminal(&self, id: &str) -> Option<TermInfo>;
     fn pref(&self, key: &str) -> Option<String>;
     fn now_ms(&self) -> u64;
+    fn notes_changed(&self, _notes: &Value) {}
 }
 
 pub fn desk_within(io: &Arc<dyn ServiceIo>, wait: Duration, channel: &'static str, args: Value, project: Option<String>) -> Option<Option<Value>> {
@@ -101,5 +102,11 @@ impl ServiceIo for HostIo {
 
     fn now_ms(&self) -> u64 {
         core_prefs::now_ms()
+    }
+
+    fn notes_changed(&self, notes: &Value) {
+        if let Some(core) = self.core.upgrade() {
+            core.services().set_notes(notes);
+        }
     }
 }

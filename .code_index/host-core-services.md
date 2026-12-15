@@ -1,0 +1,42 @@
+# host-core-services: dịch vụ nền nhóm A (WP-01.15a, D1 đến D7, D10, D23)
+
+Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`, không strangler: DECISIONS 16/12). Logic thuần nằm ở `core-vm` (`notify`, `derive::{counts,remote_summary}`, `toasts`, `share_mode`), IO / timer / ra vỏ ở `apps/core/crates/host-core/src/services/`.
+
+## Dòng chảy
+
+- `facade::boot_with` -> `Services::start(core)` (1 lần): đọc `ccm.shareMode`, `menu_toast::install` (native), `vm.observe(Inbox)`, `VmHandle::add_tap` (tap nhận mọi `VmFrame`, kể cả khi shell chưa gọi `start(sink)`), thread `services-tick` 15 s (break), hook `before_stop` dừng.
+- Mỗi frame: `Services::on_frame` -> `Facts::read` (inbox + terminals + quiet + project levels) -> `apply`: badge, tray, menu toast sync, push summary. Mỗi bước tự dedupe nên frame lặp không phát lại.
+
+## File
+
+| File | Việc |
+|---|---|
+| `services/mod.rs` | `Services` (`HostCore::services()`), `start`, `apply`, share mode (`share_on` / `set_share` / `toggle_share`, persist `ccm.shareMode`), `set_notes` |
+| `services/facts.rs` | `Facts` (đầu vào đã rút từ snapshot), `flag(core, key, default)` (pref `"0"` = tắt), `in_quiet` (khung giờ im lặng, nhận offset múi giờ) |
+| `services/badge.rs` | `BadgeState::step` (D2: đếm menu / permission / question, flash khi có mục mới và không focus, không quiet; gửi 1 lần mỗi số), `tray_raw` (D3: `tray_payload` + `tray_counts`, lọc project `off`) -> `core.tray_waiting.set` -> `HostUi::tray_refresh` |
+| `services/notify.rs` | D1 + D7: `deliver` (thay nhánh cuối của `toast::handle`: native hiện `HostUi::notify` mọi nền tảng, Tauri Windows như cũ, Tauri mac chỉ attention), `notice_for` (share mode che title / body / action / ô trả lời; native đặt `Notice.reply` khi item Question có plan `Text`, khớp tag `waiting:<terminal>`), `raise` + `Gate` (throttle 30 s / tag, bật `ccm.notify`, quiet, mức project, không báo khi cửa sổ focus) cho các nguồn native sau này |
+| `services/toast.rs` | D4: `ToastHub` bọc `core_vm::toasts::ToastQueue` (max 3 hiện), timer thread theo generation, phát `HostUi::emit(Main, "ccm:toasts", {toasts})`, `act` gọi sink hành động đăng ký bằng `on_action` |
+| `services/inbox.rs` | D6: `set_notes` (ghi chú `notify_owner` từ `WorkspaceService::notes_json` -> `VmInputs::set_host_notes`, gộp với `notes` của shell); D5: `menu_payload` (pane có menu -> entry cho `menu_toast::sync`), `answer_keys_for` + `on_menu_action` (bấm nhãn trên toast = gõ đúng phím qua `TermHub::answer_menu`, chỉ khi sig còn khớp) |
+| `services/breaks.rs` | D10: `BreakState::step` (45 phút từ `dayStartedAt`, không phát lại slot đã lỡ, bật lại không replay), `run_with` -> toast `Break` + OS notice khi cửa sổ không focus |
+| `services/push.rs` | D23: `summary` (1 tab `native`, pane: key, terminalId, agent, question đã mask, menu <= 3 nhãn) -> `Remote::publish`; chỉ khi native và `WorkspaceService` chưa có pane (WP-01.16 / 01.18 lo summary thật). Gửi push, che secret, cắt 120 ký tự vẫn ở `remote/push*.rs` |
+| `services/text.rs` | chuỗi en / vi (share, trả lời, break, menu toast) |
+
+## Chạm ngoài `services/`
+
+- `monitor/vm.rs`: `VmTap`, `add_tap`; frame rỗng đầu tiên cũng đi qua tap. `monitor/inputs.rs`: `set_host_notes`, `merge_notes`.
+- `workspace/service/{io,mod,fake}.rs`: `ServiceIo::notes_changed` (mặc định no-op), `OwnerNotify` thành công thì đẩy ghi chú vào `Services`.
+- `toast.rs::handle` gọi `notify::deliver`; `menu_toast.rs::activate` gọi `on_menu_action` khi native; `core.rs` field `services`; `remote/push.rs` + `remote/mod.rs` re-export `menu_of` chỉ cho test.
+- `layer-rules/tests/edges.rs`: `services/` được dùng `core_vm::`.
+
+## Bất biến
+
+- Tray, badge, notification chỉ có 1 nguồn: `Services::apply` / `notify::deliver` (không có đường song song).
+- Share mode bật: notification không còn title / body / action / ô trả lời; push và Telegram không đổi.
+- Menu toast: 0 byte tới OS khi chưa có `sig` khớp (`menu_toast::activate` kiểm key + sig; `answer_keys_for` kiểm lại sig trên board).
+- Notification chỉ trả lời khi chủ nhân bấm (ngoại lệ 6, 10); `Notice.reply` chỉ là ô, việc gõ vào pane vẫn qua `facade::notice_reply` (WP-01.19).
+- Mặc định native: `ccm.notify`, `ccm.taskbarBadge`, `ccm.breakReminder`, `ccm.menuToast`, `ccm.clickMenu` bật trừ khi pref = `"0"` (web cần quyền Notification nên mặc định tắt).
+
+## Chưa có (xem report)
+
+- `limit` (ngân sách ngày) và `clash` của D1: có `notify::raise` nhưng chưa có nguồn native (cần chi phí ngày từ `UsageView` + clash từ agentTouches).
+- Nhóm B, `send_text` dùng chung Inbox + notification (WP-01.19).

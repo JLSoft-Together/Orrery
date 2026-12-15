@@ -148,26 +148,7 @@ pub fn handle(core: &HostCore, msg: &Value) {
     if !enabled(core) {
         return;
     }
-    if !cfg!(windows) {
-        crate::attention::handle(core, msg);
-        return;
-    }
-    match msg.get("type").and_then(Value::as_str) {
-        Some("toast.hide") => {
-            if let Some(tag) = text(&msg["tag"], MAX_ID).filter(|t| !t.is_empty()) {
-                core.ui().withdraw(tag);
-            }
-        }
-        Some("toast.show") => {
-            let Some(t) = parse_full(msg) else { return };
-            let test = t.tag == tag_of("test");
-            core.ui().notify(&notice_of(&t));
-            if test {
-                refresh_health(core);
-            }
-        }
-        _ => {}
-    }
+    crate::services::notify::deliver(core, msg);
 }
 
 #[cfg(test)]

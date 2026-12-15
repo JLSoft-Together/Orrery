@@ -76,7 +76,11 @@ impl WorkspaceService {
         match action {
             WorkspaceAction::OwnerNotify => {
                 let caller = self.caller(from);
-                Some(notes::notify(self.io.as_ref(), &mut lock(&self.notes), caller.as_ref(), args))
+                let reply = notes::notify(self.io.as_ref(), &mut lock(&self.notes), caller.as_ref(), args);
+                if reply.get("ok") == Some(&Value::Bool(true)) {
+                    self.io.notes_changed(&self.notes_json());
+                }
+                Some(reply)
             }
             WorkspaceAction::FileEditors => {
                 let mut m = lock(&self.model);

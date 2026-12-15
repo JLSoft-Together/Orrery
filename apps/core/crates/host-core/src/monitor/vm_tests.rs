@@ -150,3 +150,23 @@ fn an_unbound_handle_sends_one_empty_full_frame() {
     assert!(handle.set_inbox_context_json(r#"{"snoozed":["t1"]}"#).is_ok());
     handle.stop();
 }
+
+#[test]
+fn a_tap_added_before_any_shell_sink_gets_every_frame_and_survives_a_sink_swap() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let vm = VmHandle::new(Arc::new(TermBoard::default()));
+    let seen = Arc::new(AtomicUsize::new(0));
+    let counter = seen.clone();
+    vm.add_tap(Arc::new(move |_| {
+        counter.fetch_add(1, Ordering::SeqCst);
+    }));
+    let shell = Arc::new(AtomicUsize::new(0));
+    let shell_count = shell.clone();
+    vm.start(Box::new(move |_| {
+        shell_count.fetch_add(1, Ordering::SeqCst);
+    }));
+    assert_eq!((seen.load(Ordering::SeqCst), shell.load(Ordering::SeqCst)), (1, 1));
+    vm.stop();
+    vm.start(Box::new(|_| {}));
+    assert_eq!(seen.load(Ordering::SeqCst), 2);
+}

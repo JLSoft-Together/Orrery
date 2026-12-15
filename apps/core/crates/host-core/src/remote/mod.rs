@@ -159,6 +159,8 @@ use tokio::runtime::Runtime;
 use tokio::sync::watch;
 
 pub use ctx::{Asked, Control, Host, PtyEndpoint, Welcome};
+#[cfg(test)]
+pub use push::menu_of as push_menu_of;
 pub use viewer_events::VEvent;
 
 use config::{now_secs, port_override, Config};

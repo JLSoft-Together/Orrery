@@ -30,6 +30,8 @@ mod extra_tests;
 pub use alert::is_alert;
 pub use extra::{extra_data, now_ms, Extra, RUNNING_AFTER};
 #[cfg(test)]
+pub use extra::menu_of;
+#[cfg(test)]
 pub use extra::PER_HOUR_INFO;
 
 pub const PANE_GAP: Duration = Duration::from_secs(30);

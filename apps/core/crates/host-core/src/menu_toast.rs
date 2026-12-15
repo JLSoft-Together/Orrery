@@ -385,6 +385,9 @@ pub fn activate(core: &HostCore, raw: &str) {
     let Some(m) = core.menu_toasts.get() else { return };
     let Some((action, ops)) = lock(&m.core).activate(raw) else { return };
     apply(core, ops);
+    if core.is_native() {
+        crate::services::inbox::on_menu_action(core, &action);
+    }
     let ui = core.ui();
     if !ui.has_main() {
         return;

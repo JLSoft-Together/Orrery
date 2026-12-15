@@ -23,7 +23,7 @@ pub use inbox_feed::{answer_menu, answer_plan, build_inbox, menu_kind, terminal_
 pub use inputs::{VmInputs, HEADER_EVERY_MS};
 pub use pump::{ObserveGuard, Pump, PumpConfig, VmFrame, VmSink, CHANNEL_CAPACITY};
 pub use rail_feed::{probe_facts, RailCheckoutHead, RailContext, RailFeed, RailFrame, RailHead};
-pub use vm::{VmFrameSink, VmHandle, VmView};
+pub use vm::{VmFrameSink, VmHandle, VmTap, VmView};
 pub use zone::{local_offset_min, HostZone};
 
 pub use core_vm::derive::header::{HeaderSlice, LimitKey, LimitLevel, LimitRisk, WorstLimit};

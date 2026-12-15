@@ -19,16 +19,22 @@ use crate::term_hub::TermBoard;
 
 pub type VmView = DerivedView;
 pub type VmFrameSink = Box<dyn Fn(VmFrame) + Send + Sync>;
+pub type VmTap = Arc<dyn Fn(&VmFrame) + Send + Sync>;
 
 struct Forward {
     sink: VmFrameSink,
     inbox: Arc<Mutex<Arc<Vec<InboxItem>>>>,
+    taps: Arc<Mutex<Vec<VmTap>>>,
 }
 
 impl VmSink for Forward {
     fn on_vm_frame(&self, frame: VmFrame) {
         if let Some(items) = &frame.inbox {
             *lock(&self.inbox) = items.clone();
+        }
+        let taps: Vec<VmTap> = lock(&self.taps).clone();
+        for tap in taps {
+            tap(&frame);
         }
         (self.sink)(frame);
     }
@@ -40,6 +46,7 @@ pub struct VmHandle {
     sink: Mutex<Option<Arc<Forward>>>,
     pump: Mutex<Option<Pump>>,
     inbox: Arc<Mutex<Arc<Vec<InboxItem>>>>,
+    taps: Arc<Mutex<Vec<VmTap>>>,
     empty_rev: AtomicU64,
     focused: AtomicBool,
     visible: AtomicBool,
@@ -63,6 +70,7 @@ impl VmHandle {
             sink: Mutex::new(None),
             pump: Mutex::new(None),
             inbox: Arc::default(),
+            taps: Arc::default(),
             empty_rev: AtomicU64::new(0),
             focused: AtomicBool::new(false),
             visible: AtomicBool::new(true),
@@ -102,7 +110,7 @@ impl VmHandle {
     }
 
     pub fn start(&self, sink: VmFrameSink) {
-        let fwd = Arc::new(Forward { sink, inbox: self.inbox.clone() });
+        let fwd = Arc::new(Forward { sink, inbox: self.inbox.clone(), taps: self.taps.clone() });
         *lock(&self.sink) = Some(fwd.clone());
         if self.bound() {
             self.launch();
@@ -110,7 +118,18 @@ impl VmHandle {
         }
         let rev = self.empty_rev.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev: Rev(rev), base_rev: Rev(rev), full: true, changes: Changes::default(), terminal_order: Some(Vec::new()), order_changed: false, header: None, urgent: false };
-        (fwd.sink)(VmFrame { frame, rail: None, inbox: None, usage: None, snapshot: Arc::default() });
+        fwd.on_vm_frame(VmFrame { frame, rail: None, inbox: None, usage: None, snapshot: Arc::default() });
+    }
+
+    pub fn add_tap(&self, tap: VmTap) {
+        lock(&self.taps).push(tap);
+        if lock(&self.sink).is_none() {
+            let fwd = Arc::new(Forward { sink: Box::new(|_| {}), inbox: self.inbox.clone(), taps: self.taps.clone() });
+            *lock(&self.sink) = Some(fwd);
+            if self.bound() {
+                self.launch();
+            }
+        }
     }
 
     pub fn stop(&self) {

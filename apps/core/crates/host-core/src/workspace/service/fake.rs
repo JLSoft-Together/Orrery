@@ -17,6 +17,7 @@ pub struct FakeIo {
     pub terminals: Mutex<HashMap<String, TermInfo>>,
     pub prefs: Mutex<HashMap<String, String>>,
     pub now: Mutex<u64>,
+    pub noted: Mutex<Vec<Value>>,
 }
 
 impl FakeIo {
@@ -97,5 +98,9 @@ impl ServiceIo for FakeIo {
 
     fn now_ms(&self) -> u64 {
         *lock(&self.now)
+    }
+
+    fn notes_changed(&self, notes: &Value) {
+        lock(&self.noted).push(notes.clone());
     }
 }

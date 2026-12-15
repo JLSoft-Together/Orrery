@@ -60,3 +60,4 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - 2026-12-15 Chủ nhân: dòng diff tô màu phải full width (gutter tới mép phải), bo góc 0, các dòng liền nhau không khe; áp cả dòng chọn / highlight.
 - 2026-12-15 Chủ nhân: nút bo góc bị 2 vạch thẳng ở hai đầu; mọi control bo góc dùng 1 shape cho nền + viền + clip, không border chữ nhật / thanh chỉ báo rời.
 - 2026-12-15 Sự cố: agent mac lượt 6 chạy `defaults delete dev.ccm.orrery.shell` = trùng bundle id app Tauri thật -> pref NSUserDefaults của app thật (nếu có, vd vị trí cửa sổ) bị xoá. Từ nay: app mac native bản Debug dùng bundle id riêng `dev.ccm.orrery.shell.dev`; cấm agent chạy `defaults delete` cả domain.
+- 2026-12-16 · Chủ nhân chốt: KHÔNG release 4.2.0 / Preview trung gian; làm xong toàn bộ native (bỏ webview, mọi WP P0 đến P12) rồi mới release một lần, vì là bản mới hoàn toàn · thay lộ trình kênh trong SPEC-10 mục 1 · .planning/PLAN-native-continue-1216.md

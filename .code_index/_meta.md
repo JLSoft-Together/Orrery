@@ -2,8 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 G21 Máy test từ điện thoại (ngoại lệ 14): lệnh phone `qa.devices` / `qa.shot` / `qa.act` (`remote/qa_dev.rs`, `qa_rules.rs`, `qa_shot.rs` JPEG max 300 KiB), desk `devices/qa_actions.rs` (`ccm:dev-open-app`, `dev-clear-data`, `dev-reinstall` qua `devices.confirm`), app `ui/testdev/`; docs `remote-integration.md` §4.8.
-- 2026-12-15 4.1.2 test fix: `open.rs` `vscode_candidates`, `pty/branch.rs`, `shim/tests.rs`, `owners.json` 224 ns; xem `host-core.md`.
 - 2026-12-15 MCP orrery thiếu (Windows): shim PowerShell, shim sau pane agent, NO_PROXY, mcp retry; `host-core.md`.
 - 2026-12-15 Compose P-0: `apps/android` (Gradle KTS, Nav3, AppGraph, theme), crate `ffi-remote` (UniFFI, rule `layer-rules`), spike migrator D2 đạt, spike terminal D5 B GO; xem `android.md`, `.planning/mobile-compose/P0-report.md`.
 - 2026-12-15 native P1 WP-01.4/01.5/01.12/01.17: `host_core::{mcp, serve, episodes, monitor}`, `pty/host.rs`, `workspace/{page,gate}.rs`, `core_http::TrustedTap`, test `core-bin/tests/pty_exit.rs`; xem `host-core.md`, `shell.md`.
@@ -30,3 +28,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 win-hc-wire: `apps/win` build lại trên host-core mới (ureq 3.5.1 bỏ aws-lc, `config_from` + `core_env::lookup`, `boot_with` headless, `owner_of` + `send_keys` qua `PaneHost`); xem `win-host.md`
 - 2026-12-16 win-hc-wire lượt 2: `apps/win` dùng VM pump (`facade::vm().start`, `vm/core_feed.rs` + `feed.rs` + `host_view.rs`), gửi `RailContext` / `InboxContext` / usage query (`app/host_ctx.rs`, `root_host.rs`), "Cần bạn" qua `menu_choices` / `answer_menu`, `PaneMarks` từ `Marks` / `Resized`; xem `win-host.md`
 - 2026-12-16 win-hc-wire lượt 3: rail (`vm/host_tree.rs`), inbox (`features/inbox/host.rs`), usage (`vm/host_usage.rs`), statusbar chip và `PaneMarks` strip (`term/marks_strip.rs`) đọc từ `VmModel.host`; DevCore WS vẫn dùng `MonitorState`; xem `win-tools.md` (Host -> view)
+- 2026-12-16 vm-entities: `FrameDto.entities` (`EntitiesDto`, JSON theo loại, lấy từ `VmFrame.snapshot` cùng lúc frame) + `Changes.tool_spans`; mac `FfiCoreSource` bỏ `monitorAttach`, `MonitorState` dựng từ frame VM (`CoreEntities`, `SourceUpdate.entities`); xem `host-core-vm.md`, `mac-core.md`
+- 2026-12-16 WP-10.1 core-instance: crate mới `apps/core/crates/core-instance` (khoá data dir flock / mutex, ctl socket / pipe + token, `instance.json`, `second_instance`, compat Tauri 4.0 / 4.1); `apps/win` dùng qua `boot/single.rs` + `boot/tauri_compat.rs`, bỏ khoá FNV + WM_COPYDATA riêng; xem `core-instance.md`

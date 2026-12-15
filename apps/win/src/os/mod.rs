@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 pub use attention::{Flash, TRAY_MAX, TrayItem, flash_flags, overlay_count, tray_label};
 pub use badge::badge_rgba;
-pub use instance::{COPYDATA_ID, Instance, InstanceGuard, acquire_instance, class_name, decode_copydata, encode_copydata, filter_args, hash8, mutex_name};
+pub use instance::class_name;
 pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
 pub use login::{RUN_KEY, is_enabled, run_command, run_value_name};
 pub use theme::colorref;
@@ -78,6 +78,27 @@ pub fn attach(window: &gpui::Window, key: &str) -> Box<dyn OsShell> {
 #[cfg(not(windows))]
 pub fn attach(_window: &gpui::Window, _key: &str) -> Box<dyn OsShell> {
     Box::new(NoopShell::default())
+}
+
+#[cfg(windows)]
+pub fn ask(title: &str, text: &str) -> bool {
+    win::dialog::ask(title, text)
+}
+
+#[cfg(not(windows))]
+pub fn ask(title: &str, text: &str) -> bool {
+    eprintln!("orrery-win: {title}: {text}");
+    false
+}
+
+#[cfg(windows)]
+pub fn inform(title: &str, text: &str) {
+    win::dialog::inform(title, text);
+}
+
+#[cfg(not(windows))]
+pub fn inform(title: &str, text: &str) {
+    eprintln!("orrery-win: {title}: {text}");
 }
 
 #[cfg(windows)]

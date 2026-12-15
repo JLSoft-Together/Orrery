@@ -109,6 +109,11 @@ impl Root {
             }
         });
         self.keep(sub);
+        self.pump_os(events, window, cx);
+        self.pump_os(crate::boot::single::events(), window, cx);
+    }
+
+    fn pump_os(&mut self, events: async_channel::Receiver<OsEvent>, window: &mut Window, cx: &mut Context<Self>) {
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(ev) = events.recv().await {
                 let alive = this.update_in(cx, |root, window, cx| match ev {

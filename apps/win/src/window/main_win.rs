@@ -286,6 +286,12 @@ pub fn run(opts: StartOpts) {
             let root = cx.new(|cx| Root::new(vm, services, window, cx));
             let shell = crate::os::attach(window, &crate::app::os_hub::instance_key());
             root.update(cx, |r, cx| r.attach_os(shell, window, cx));
+            crate::boot::single::publish();
+            cx.on_app_quit(|_| {
+                crate::boot::single::release();
+                async {}
+            })
+            .detach();
             attach_wiring(&root, wiring, window, cx);
             apply_start_layout(&root, &opts2, window, cx);
             if opts2.prefs && opts2.open.is_empty() && !opts2.shell {

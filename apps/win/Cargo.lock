@@ -1406,6 +1406,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-instance"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "core-monitor"
 version = "0.1.0"
 dependencies = [
@@ -5985,6 +5995,7 @@ version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
  "async-channel",
+ "core-instance",
  "dirs 6.0.0",
  "embed-resource",
  "gpui-kit",

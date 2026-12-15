@@ -21,6 +21,7 @@ gpui = { package = "gpui-pre", version = "=0.3.16" }
 ui-base = { path = "../core/crates/ui-base" }
 term-core = { path = "../core/crates/term-core" }
 host-core = { path = "../core/crates/host-core", optional = true }
+core-instance = { path = "../core/crates/core-instance" }
 alacritty_terminal = { version = "0.26", default-features = false }
 portable-pty = "0.9"
 serde = { version = "1", features = ["derive"] }
@@ -62,6 +63,7 @@ embed-resource = "3"
 [features]
 default = ["host"]
 host = ["dep:host-core"]
+e2e = []
 qa-shot = ["gpui/test-support", "dep:gpui-platform", "gpui-platform/test-support", "dep:image"]
 
 [dev-dependencies]

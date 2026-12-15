@@ -1,10 +1,10 @@
 pub mod appid;
+pub mod dialog;
 pub mod dwm;
 pub mod icon;
 pub mod login;
 pub mod protocol;
 pub mod shell;
-pub mod single;
 pub mod taskbar;
 pub mod toast;
 pub mod tray;

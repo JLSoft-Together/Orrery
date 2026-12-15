@@ -2,19 +2,17 @@ use std::cell::RefCell;
 use std::sync::OnceLock;
 
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
-use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW, Shell_NotifyIconW};
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, GetCursorPos, HICON, HWND_MESSAGE, MF_SEPARATOR, MF_STRING, PostMessageW,
     RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, UnregisterClassW, WINDOW_EX_STYLE, WINDOW_STYLE,
-    WM_APP, WM_CONTEXTMENU, WM_COPYDATA, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSW,
+    WM_APP, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSW,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
 use super::icon::{OwnedIcon, app_icon, badge_icon};
-use crate::os::instance::{COPYDATA_ID, class_name, decode_copydata, filter_args};
-use crate::os::links::event_for_args;
+use crate::os::instance::class_name;
 use crate::os::{OsEvent, TRAY_MAX, TrayItem, TrayLabels};
 
 const WM_TRAY: u32 = WM_APP + 0x51;
@@ -22,7 +20,6 @@ const TRAY_ID: u32 = 1;
 const CMD_OPEN: usize = 1;
 const CMD_QUIT: usize = 2;
 const CMD_SESSION: usize = 100;
-const COPYDATA_MAX: u32 = 8 * 1024;
 
 struct State {
     hwnd: HWND,
@@ -115,21 +112,6 @@ fn menu(hwnd: HWND) {
     }
 }
 
-unsafe fn copydata(lparam: LPARAM) -> bool {
-    let Some(cds) = (unsafe { (lparam.0 as *const COPYDATASTRUCT).as_ref() }) else { return false };
-    if cds.dwData != COPYDATA_ID || cds.lpData.is_null() || cds.cbData > COPYDATA_MAX || !cds.cbData.is_multiple_of(2) {
-        return false;
-    }
-    let data = unsafe { core::slice::from_raw_parts(cds.lpData as *const u16, cds.cbData as usize / 2) };
-    match decode_copydata(data) {
-        Some((_cwd, args)) => {
-            send(event_for_args(&filter_args(&args)));
-            true
-        }
-        None => false,
-    }
-}
-
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match msg {
         WM_TRAY => {
@@ -140,7 +122,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(0)
         }
-        WM_COPYDATA => LRESULT(isize::from(unsafe { copydata(lparam) })),
         m if m != 0 && m == taskbar_created() => {
             readd();
             LRESULT(0)

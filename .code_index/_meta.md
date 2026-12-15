@@ -28,3 +28,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 mac-hc-wire: `apps/mac` build lại trên core FFI mới (`TermEventDto.ready` 6 trường, `.resized` / `.marks` -> `HubEvent.noop`); `FfiChannels` (`ipcDispatch`) thay `MissingChannels` ở `AppController`, `FfiNoticeReply`; chưa dùng `VmHandleFfi` / `FrameDto` mới (`mac-core.md`)
 
 - 2026-12-16 win-hc-wire: `apps/win` build lại trên host-core mới (ureq 3.5.1 bỏ aws-lc, `config_from` + `core_env::lookup`, `boot_with` headless, `owner_of` + `send_keys` qua `PaneHost`); xem `win-host.md`.
+- 2026-12-16 win-hc-wire lượt 2: `apps/win` dùng VM pump (`facade::vm().start`, `vm/core_feed.rs` + `feed.rs` + `host_view.rs`), gửi `RailContext` / `InboxContext` / usage query (`app/host_ctx.rs`, `root_host.rs`), "Cần bạn" qua `menu_choices` / `answer_menu`, `PaneMarks` từ `Marks` / `Resized`; xem `win-host.md`.

@@ -1,5 +1,6 @@
 use super::session::{RemotePty, TermFeed, TermSession};
 use super::view::TerminalView;
+use crate::vm::pane_input::MenuItem;
 use gpui::{App, AsyncApp, Context, Global, WeakEntity};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -25,6 +26,12 @@ pub trait PaneHost: Send + Sync {
     fn owner(&self, pids: &[u32]) -> Option<String>;
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String>;
     fn send_keys(&self, _owner: &str, _bytes: &[u8]) -> bool {
+        false
+    }
+    fn menu_items(&self, _owner: &str) -> Option<Vec<MenuItem>> {
+        None
+    }
+    fn answer_menu(&self, _owner: &str, _item: usize) -> bool {
         false
     }
     fn view(&self, _owner: &str, _wait: std::time::Duration) -> Option<Box<dyn RemotePty>> {

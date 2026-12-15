@@ -1,10 +1,10 @@
 use super::channels::{ChannelError, Channels, Reply};
 use super::commands::CoreCommand;
+use super::core_feed::Feeder;
 use super::dev_core::{backoff, spans_since};
-use super::dto::parse_frame;
 use super::source::{Conn, SessionSource, SourceMsg};
 use async_channel::{Receiver, Sender};
-use host_core::facade::{self, BootError, BootOptions, HostConfig, HostCore, HostUi, MonitorGuard, TermHub, UiEffects};
+use host_core::facade::{self, BootError, BootOptions, Frame, HostConfig, HostCore, HostUi, ObserveGuard, TermHub, UiEffects, VmHandle, VmView};
 use parking_lot::{Condvar, Mutex};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 pub struct CoreSlot {
     core: OnceLock<Arc<HostCore>>,
     hub: OnceLock<Arc<TermHub>>,
-    guard: Mutex<Option<MonitorGuard>>,
+    guards: Mutex<Vec<ObserveGuard>>,
     stopped: AtomicBool,
     ready: Mutex<bool>,
     wake: Condvar,
@@ -64,8 +64,9 @@ impl CoreSlot {
         if self.stopped.swap(true, Ordering::SeqCst) {
             return;
         }
-        drop(self.guard.lock().take());
+        self.guards.lock().clear();
         if let Some(core) = self.core.get() {
+            facade::vm(core).stop();
             facade::shutdown(core);
         }
         self.mark_ready();
@@ -101,20 +102,24 @@ pub fn host_config() -> Result<HostConfig, String> {
     facade::config_from(env!("CARGO_PKG_VERSION"), &[], &super::core_env::lookup)
 }
 
-fn forward(tx: Sender<SourceMsg>) -> impl Fn(Arc<str>) + Send + Sync + 'static {
-    move |msg: Arc<str>| {
-        let events = parse_frame(&msg);
-        if !events.is_empty() {
-            let _ = tx.try_send(SourceMsg::Events(events));
+pub fn sink(vm: &Arc<VmHandle>, tx: Sender<SourceMsg>) -> Box<dyn Fn(Frame) + Send + Sync> {
+    let weak = Arc::downgrade(vm);
+    let feeder = Mutex::new(Feeder::default());
+    Box::new(move |frame| {
+        let Some(vm) = weak.upgrade() else { return };
+        let out = feeder.lock().convert(&frame, &vm.snapshot());
+        if !out.events.is_empty() {
+            let _ = tx.try_send(SourceMsg::Events(out.events));
         }
-    }
+        if !out.host.is_empty() {
+            let _ = tx.try_send(SourceMsg::Host(out.host));
+        }
+    })
 }
 
-fn send(core: &HostCore, cmd: &CoreCommand, tx: &Sender<SourceMsg>) {
-    match facade::monitor_send(core, &cmd.to_json(), forward(tx.clone())) {
-        Ok(Some(reply)) => forward(tx.clone())(Arc::from(reply)),
-        Ok(None) => {}
-        Err(e) => eprintln!("orrery-win: core command: {e}"),
+fn send(vm: &VmHandle, cmd: &CoreCommand) {
+    if let Err(e) = vm.send(&cmd.to_json()) {
+        eprintln!("orrery-win: core command: {e}");
     }
 }
 
@@ -171,22 +176,19 @@ impl CoreSource {
             return;
         }
         let Some(core) = self.boot(&tx) else { return };
-        let Some((snapshot, guard)) = facade::monitor_attach(&core, forward(tx.clone())) else {
-            let _ = tx.send_blocking(SourceMsg::Conn(Conn::Offline { retry_secs: 0 }));
-            return;
-        };
-        *self.slot.guard.lock() = Some(guard);
-        forward(tx.clone())(Arc::from(snapshot));
+        let vm = facade::vm(&core);
         if tx.send_blocking(SourceMsg::Conn(Conn::Live)).is_err() {
             return;
         }
-        send(&core, &CoreCommand::ToolSpans { since: spans_since() }, &tx);
+        vm.start(sink(&vm, tx.clone()));
+        *self.slot.guards.lock() = [VmView::Header, VmView::Rail, VmView::Inbox].into_iter().map(|v| vm.observe(v)).collect();
+        send(&vm, &CoreCommand::ToolSpans { since: spans_since() });
         let Some(rx) = &self.commands else { return };
         while let Ok(cmd) = rx.recv_blocking() {
             if self.slot.stopped() {
                 break;
             }
-            send(&core, &cmd, &tx);
+            send(&vm, &cmd);
         }
     }
 }

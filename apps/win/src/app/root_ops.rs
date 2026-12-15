@@ -39,6 +39,9 @@ impl Root {
         if page == Page::Usage && self.usage.is_none() {
             self.usage = Some(cx.new(|cx| UsageView::new(self.vm.clone(), cx)));
         }
+        if page == Page::Usage {
+            self.sync_usage_query(cx);
+        }
         self.ensure_tool_page(page, window, cx);
         self.page = page;
         let nav = match page {

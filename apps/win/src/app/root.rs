@@ -71,6 +71,7 @@ pub struct Root {
     pub(super) away_summary: Option<crate::vm::away::AwaySummary>,
     pub(super) dismissed_conflicts: std::collections::HashSet<String>,
     pub(super) agent: super::root_agent::AgentState,
+    pub(super) host_sent: super::root_host::HostSent,
     title: String,
     _subs: Vec<Subscription>,
 }
@@ -124,6 +125,7 @@ impl Root {
                     prefs_store::update(cx, |p| p.group_weights = w);
                 }
             }),
+            cx.observe(&workspace, |this, _, cx| this.sync_host(cx)),
             cx.observe_in(&vm, window, |this, vm, window, cx| {
                 let active = window.is_window_active();
                 let out = this.hub.observe(vm.read(cx), active, cx);
@@ -135,6 +137,7 @@ impl Root {
                 this.auto_fill_queues(cx);
                 this.check_context(active, cx);
                 this.sample_quota(cx);
+                this.sync_host(cx);
                 cx.notify();
             }),
             cx.observe_window_activation(window, |this, window, cx| {
@@ -173,6 +176,7 @@ impl Root {
             away_summary: None,
             dismissed_conflicts: Default::default(),
             agent: Default::default(),
+            host_sent: Default::default(),
             title: String::new(),
             _subs: subs,
         }

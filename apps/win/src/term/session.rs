@@ -1,3 +1,4 @@
+use super::marks::SharedMarks;
 use crate::vm::launch::launch_argv;
 use parking_lot::{Mutex, MutexGuard};
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
@@ -32,17 +33,22 @@ pub trait RemotePty: Send + Sync {
 pub struct TermFeed {
     model: Arc<Mutex<TermModel>>,
     exited: Arc<AtomicBool>,
+    marks: SharedMarks,
     wake: async_channel::Sender<()>,
 }
 
 impl TermFeed {
     pub fn new(cols: u16, rows: u16, wake: async_channel::Sender<()>) -> TermFeed {
-        TermFeed { model: Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows)))), exited: Arc::new(AtomicBool::new(false)), wake }
+        TermFeed { model: Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows)))), exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), wake }
     }
 
     pub fn data(&self, bytes: &[u8]) {
         self.model.lock().feed(bytes);
         let _ = self.wake.try_send(());
+    }
+
+    pub fn marks(&self) -> SharedMarks {
+        self.marks.clone()
     }
 
     pub fn end(&self) {
@@ -56,6 +62,7 @@ pub struct TermSession {
     pty: Option<Pty>,
     remote: Option<Box<dyn RemotePty>>,
     exited: Arc<AtomicBool>,
+    marks: SharedMarks,
 }
 
 fn size(cols: u16, rows: u16) -> PtySize {
@@ -66,11 +73,11 @@ impl TermSession {
     pub fn screen(ansi: &str, cols: u16, rows: u16) -> TermSession {
         let mut model = TermModel::new(ModelConfig::new(cols, rows));
         model.feed(ansi.as_bytes());
-        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)) }
+        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default() }
     }
 
     pub fn remote(feed: &TermFeed, remote: Box<dyn RemotePty>) -> TermSession {
-        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone() }
+        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone(), marks: feed.marks.clone() }
     }
 
     pub fn shell(cols: u16, rows: u16, cwd: Option<PathBuf>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
@@ -96,9 +103,13 @@ impl TermSession {
         let model = Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows))));
         let exited = Arc::new(AtomicBool::new(false));
         let pty = Pty { writer: Mutex::new(writer), master: Mutex::new(pair.master), child: Mutex::new(child) };
-        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone() };
+        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone(), marks: SharedMarks::default() };
         std::thread::Builder::new().name("orrery-pty-read".into()).spawn(move || read_loop(reader, model, exited, wake)).map_err(|e| TermError::Pty(e.to_string()))?;
         Ok(session)
+    }
+
+    pub fn marks(&self) -> SharedMarks {
+        self.marks.clone()
     }
 
     pub fn model(&self) -> MutexGuard<'_, TermModel> {

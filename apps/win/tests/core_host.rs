@@ -110,6 +110,7 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     Box::new(CoreSource::new(slot.clone(), ui, fx).headless().with_commands(cmd_rx)).start(tx);
     let (mut state, mut conn) = (MonitorState::default(), Conn::Connecting);
     assert!(wait(&rx, &mut state, |c, _| *c == Conn::Live, &mut conn), "never live: {conn:?}");
+    assert!(wait(&rx, &mut state, |_, s| s.rev > 0, &mut conn), "no vm frame reached the monitor state");
     assert!(slot.core().is_some_and(|c| c.data_dir == dir));
     assert!(commands.send(CoreCommand::ToolSpans { since: "2026-01-01T00:00:00Z".into() }));
     let hub = HubHost::new(slot.clone());

@@ -4,6 +4,7 @@ pub mod hub;
 mod ime;
 mod input;
 mod keys;
+pub mod marks;
 mod paint;
 pub mod pane_input;
 pub mod remote;

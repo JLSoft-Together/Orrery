@@ -16,6 +16,23 @@ pub fn answer_key_allowed(key: &str) -> bool {
     matches!((chars.next(), chars.next()), (Some(c), None) if c.is_ascii_alphanumeric())
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MenuItem {
+    pub index: u32,
+    pub label: String,
+}
+
+pub fn item_for_key(items: &[MenuItem], key: &str) -> Option<usize> {
+    if !answer_key_allowed(key) {
+        return None;
+    }
+    if let Ok(n) = key.parse::<u32>() {
+        return items.iter().position(|i| i.index == n);
+    }
+    let tag = format!("({})", key.to_ascii_lowercase());
+    items.iter().position(|i| i.label.to_ascii_lowercase().contains(&tag))
+}
+
 pub fn clean_paste(text: &str) -> String {
     let clean: String = text.replace("\r\n", "\n").chars().filter(|c| *c == '\n' || *c == '\t' || !c.is_control()).collect();
     clean.trim_end().to_owned()
@@ -94,6 +111,24 @@ impl PaneInput for DevPaneInput {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn menu_keys_map_to_item_positions() {
+        let items = vec![
+            MenuItem { index: 1, label: "Yes, proceed (y)".into() },
+            MenuItem { index: 2, label: "Yes, and don't ask again (p)".into() },
+            MenuItem { index: 3, label: "No (esc)".into() },
+        ];
+        assert_eq!(item_for_key(&items, "2"), Some(1));
+        assert_eq!(item_for_key(&items, "3"), Some(2));
+        assert_eq!(item_for_key(&items, "9"), None);
+        assert_eq!(item_for_key(&items, "y"), Some(0));
+        assert_eq!(item_for_key(&items, "P"), Some(1));
+        assert_eq!(item_for_key(&items, "q"), None);
+        assert_eq!(item_for_key(&items, "12"), None);
+        assert_eq!(item_for_key(&items, "\r"), None);
+        assert_eq!(item_for_key(&[], "1"), None);
+    }
 
     #[test]
     fn dev_stub_records_and_unavailable_refuses() {

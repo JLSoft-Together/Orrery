@@ -27,3 +27,29 @@
 - `facade::VmFrame` / `Monitor::pump` chưa dùng: win vẫn nhận frame qua `monitor_attach` + `parse_frame`.
 - `isolate()` trong `tests/core_host.rs` vẫn `set_var` cho HOME / CLAUDE_CONFIG_DIR (cần để cô lập nguồn monitor).
 - Chưa chạy được cross-check `x86_64-pc-windows-msvc` trên máy này.
+
+## Lượt 2: dùng nốt API mới
+
+### Đổi
+
+- `vm/core_source.rs`: bỏ `monitor_attach` + `parse_frame` ở đường Core; `facade::vm(core).start(sink)`, lệnh qua `VmHandle::send`, giữ `ObserveGuard` Header / Rail / Inbox (Usage observe khi trang Usage gửi query). DevCore WS vẫn dùng `parse_frame`.
+- `vm/core_feed.rs` + `vm/feed.rs`: `VmFrame` + `snapshot().state` -> `Event` cũ của win (terminal / agent theo id `changes`, activity mới, limits, resources, snoozes, span, usage bucket). `Memo` hash JSON, chỉ gửi span / bucket / limits đổi. Frame `full` = 1 `Event::Snapshot` + `ToolSpans`.
+- `vm/host_view.rs` + `SourceMsg::Host` + `VmModel.host`: `stale`, `terminalOrder`, `header`, `rail.heads` / `rail.delta`, `inbox`, `usage` (`today_volume`). `apply` trả "có đổi" để không notify thừa.
+- `app/host_ctx.rs`, `host_ctx_core.rs`, `root_host.rs`: gửi `RailContext` (tabs, panes, activeKey, labels, probeRepos), `InboxContext` (`paneOf`) khi layout / vm đổi; usage query `30d` khi mở trang Usage. Chỉ nhớ payload sau khi host nhận (core chưa boot thì gửi lại).
+- "Cần bạn": `HubPaneInput::choose` dùng `TermHub::menu_choices` + `answer_menu(owner, item)`; key số = `TermMenuItem.index`, key chữ = nhãn chứa `(y)`; có menu mà không khớp = `Refused`; chưa thấy menu thì `send_keys` như cũ. Chỉ chạy khi chủ nhân bấm (ngoại lệ 6).
+- `term/marks.rs::PaneMarks`: `Ready` / `Resized` ghi cols x rows, `Marks` ghi lệnh xong + đang chạy (`TermFeed::marks()`).
+- `tests/core_host.rs`: thêm assert frame VM thật tới `MonitorState` (`rev > 0`).
+
+### Test
+
+- `cargo test -j 2`: 447 pass, 0 fail (trước 429; +18 test thuần mới ở feed, host_view, host_ctx, root_host, pane_input, hub, marks).
+- `cargo clippy --all-targets --no-deps -D warnings`: sạch (chỉ cảnh báo deprecated rustls trong host-core). `cargo check --no-default-features`: ok.
+- `node scripts/index-check.mjs`: ok.
+
+### Còn lại
+
+- Rail / Inbox / Usage của win vẫn dựng từ `MonitorState` riêng; dữ liệu host (`VmModel.host`) mới được lưu + có accessor, chưa thay view. Thay rail bằng `rail_items` và inbox bằng `host.inbox` là việc UI riêng.
+- `PaneMarks` chưa có UI hiển thị (chưa có chỗ dùng exit code / lệnh cuối).
+- `isolate()` trong `tests/core_host.rs` giữ `set_var`: `HOME` / `CLAUDE_CONFIG_DIR` do core-serve đọc từ env process, `CCM_CODEX` / `CCM_DEEPSEEK` / `CCM_VERIFY_PROCESSES` do boot đọc env, `config_from` không đi qua. Cần host-core nhận lookup cho các khoá này (lỗi phạm vi core, chưa sửa).
+- Mỗi frame có slice USAGE gửi lại toàn bộ bucket cho `Memo` lọc (hash từng bucket): ổn với vài nghìn bucket, chưa đo.
+- Chưa cross-check `x86_64-pc-windows-msvc`.

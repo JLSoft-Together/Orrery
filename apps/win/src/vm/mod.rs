@@ -7,6 +7,8 @@ pub mod commands;
 pub mod comments;
 pub mod core_env;
 #[cfg(feature = "host")]
+pub mod core_feed;
+#[cfg(feature = "host")]
 pub mod core_source;
 pub mod ctx_meter;
 pub mod dev_core;
@@ -25,6 +27,7 @@ pub mod fixture_orbit;
 pub mod fixture_peers;
 pub mod fixture_r10;
 pub mod fold;
+pub mod feed;
 pub mod git;
 pub mod git_parse;
 pub mod git_patch;
@@ -32,6 +35,7 @@ pub mod git_process;
 pub mod git_sample;
 pub mod git_write;
 pub mod heatmap;
+pub mod host_view;
 pub mod launch;
 pub mod layouts;
 pub mod machines;

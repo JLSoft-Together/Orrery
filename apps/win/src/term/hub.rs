@@ -1,6 +1,8 @@
+use super::marks::CmdMark;
 use super::remote::{PaneHost, PaneOpen};
 use super::session::{RemotePty, TermFeed};
 use crate::vm::core_source::CoreSlot;
+use crate::vm::pane_input::MenuItem;
 use host_core::facade::{TermEvent, TermOpen, TermPane, TermSink};
 use std::sync::Arc;
 use std::time::Duration;
@@ -46,7 +48,15 @@ pub fn sink(feed: TermFeed) -> TermSink {
         TermEvent::Data(bytes) => feed.data(&bytes),
         TermEvent::Exit { .. } | TermEvent::Gone | TermEvent::Closed => feed.end(),
         TermEvent::Error(e) => eprintln!("orrery-win: term hub: {e}"),
-        TermEvent::Ready { .. } | TermEvent::Resized { .. } | TermEvent::Marks(_) => {}
+        TermEvent::Ready { cols, rows, .. } | TermEvent::Resized { cols, rows } => feed.marks().lock().resized(cols, rows),
+        TermEvent::Marks(delta) => {
+            let marks = feed.marks();
+            let mut m = marks.lock();
+            m.finished(delta.finished.iter().map(|c| CmdMark { command: c.command.clone(), exit_code: c.exit_code, elapsed_ms: c.elapsed_ms }));
+            if delta.running_changed {
+                m.running(delta.running);
+            }
+        }
     })
 }
 
@@ -78,6 +88,17 @@ impl PaneHost for HubHost {
     fn send_keys(&self, owner: &str, bytes: &[u8]) -> bool {
         let Some(hub) = self.slot.wait_hub(READY_WAIT) else { return false };
         hub.send_keys(owner, bytes).is_ok()
+    }
+
+    fn menu_items(&self, owner: &str) -> Option<Vec<MenuItem>> {
+        let hub = self.slot.wait_hub(READY_WAIT)?;
+        let choices = hub.menu_choices(owner)?;
+        Some(choices.items.iter().map(|i| MenuItem { index: i.index, label: i.label.clone() }).collect())
+    }
+
+    fn answer_menu(&self, owner: &str, item: usize) -> bool {
+        let Some(hub) = self.slot.wait_hub(READY_WAIT) else { return false };
+        hub.answer_menu(owner, item).is_ok()
     }
 
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
@@ -126,6 +147,22 @@ mod tests {
         assert!(rx.try_recv().is_ok());
         s(TermEvent::Gone);
         assert!(rx.try_recv().is_ok());
+    }
+
+    #[test]
+    fn size_and_command_marks_land_in_the_feed() {
+        let (tx, _rx) = async_channel::bounded(4);
+        let feed = TermFeed::new(20, 4, tx);
+        let s = sink(feed.clone());
+        s(TermEvent::Ready { id: "p".into(), pid: 1, cwd: "/".into(), replay: false, cols: 100, rows: 40 });
+        assert_eq!(feed.marks().lock().host_size, Some((100, 40)));
+        s(TermEvent::Resized { cols: 90, rows: 30 });
+        assert_eq!(feed.marks().lock().host_size, Some((90, 30)));
+        let delta = host_core::facade::MarksDelta { running: Some(3), running_changed: true, ..Default::default() };
+        s(TermEvent::Marks(delta));
+        assert_eq!(feed.marks().lock().running, Some(3));
+        s(TermEvent::Marks(host_core::facade::MarksDelta::default()));
+        assert_eq!(feed.marks().lock().running, Some(3));
     }
 
     #[test]

@@ -2,6 +2,7 @@ use super::cache;
 use super::commands::SessionCommands;
 use super::dto::Event;
 use super::git::GitSource;
+use super::host_view::HostView;
 use super::machines::{MachineInfo, PeerMachine, Questions};
 use super::source::{Conn, SessionSource, SourceMsg};
 use super::state::MonitorState;
@@ -27,6 +28,7 @@ pub fn tick_interval(youngest_secs: Option<i64>) -> Duration {
 pub struct VmModel {
     pub state: MonitorState,
     pub conn: Conn,
+    pub host: HostView,
     pub tree: Rc<RailTree>,
     pub screens: HashMap<String, Arc<str>>,
     pub received: bool,
@@ -52,6 +54,7 @@ impl VmModel {
         VmModel {
             state: MonitorState::default(),
             conn: Conn::Connecting,
+            host: HostView::default(),
             tree: Rc::new(RailTree::default()),
             screens: HashMap::new(),
             received: false,
@@ -220,6 +223,9 @@ impl VmModel {
                         changed |= self.state.apply(ev);
                         got_events = true;
                     }
+                }
+                SourceMsg::Host(feed) => {
+                    changed |= self.host.apply(feed);
                 }
                 SourceMsg::Screen { terminal_id, ansi } => {
                     self.screens.insert(terminal_id, Arc::from(ansi));

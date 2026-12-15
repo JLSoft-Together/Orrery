@@ -1,6 +1,6 @@
 use super::remote::PaneHost;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
-use crate::vm::pane_input::{AnswerOutcome, PaneInput, PidBook, answer_key_allowed, paste_bytes};
+use crate::vm::pane_input::{AnswerOutcome, PaneInput, PidBook, answer_key_allowed, item_for_key, paste_bytes};
 use std::sync::Arc;
 
 pub struct HubPaneInput {
@@ -13,16 +13,38 @@ impl HubPaneInput {
         HubPaneInput { host, pids }
     }
 
-    fn deliver(&self, target: &SessionRef, bytes: &[u8]) -> AnswerOutcome {
+    fn owner_of(&self, target: &SessionRef) -> Result<String, AnswerOutcome> {
         if target.machine != LOCAL_ID {
-            return AnswerOutcome::Refused;
+            return Err(AnswerOutcome::Refused);
         }
         let pids = self.pids.pids(&target.id);
         if pids.is_empty() {
-            return AnswerOutcome::Unavailable;
+            return Err(AnswerOutcome::Unavailable);
         }
-        let Some(owner) = self.host.owner(&pids) else { return AnswerOutcome::Unavailable };
-        if self.host.send_keys(&owner, bytes) { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable }
+        self.host.owner(&pids).ok_or(AnswerOutcome::Unavailable)
+    }
+
+    fn deliver(&self, target: &SessionRef, bytes: &[u8]) -> AnswerOutcome {
+        match self.owner_of(target) {
+            Ok(owner) if self.host.send_keys(&owner, bytes) => AnswerOutcome::Sent,
+            Ok(_) => AnswerOutcome::Unavailable,
+            Err(out) => out,
+        }
+    }
+
+    fn choose(&self, target: &SessionRef, key: &str) -> AnswerOutcome {
+        let owner = match self.owner_of(target) {
+            Ok(o) => o,
+            Err(out) => return out,
+        };
+        let Some(items) = self.host.menu_items(&owner) else {
+            return if self.host.send_keys(&owner, key.as_bytes()) { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable };
+        };
+        match item_for_key(&items, key) {
+            Some(i) if self.host.answer_menu(&owner, i) => AnswerOutcome::Sent,
+            Some(_) => AnswerOutcome::Unavailable,
+            None => AnswerOutcome::Refused,
+        }
     }
 }
 
@@ -31,7 +53,7 @@ impl PaneInput for HubPaneInput {
         if !answer_key_allowed(key) {
             return AnswerOutcome::Refused;
         }
-        self.deliver(target, key.as_bytes())
+        self.choose(target, key)
     }
 
     fn insert(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
@@ -46,6 +68,7 @@ impl PaneInput for HubPaneInput {
 mod tests {
     use super::*;
     use crate::term::remote::PaneOpen;
+    use crate::vm::pane_input::MenuItem;
     use crate::term::session::{RemotePty, TermFeed};
     use crate::vm::dto::Terminal;
     use crate::vm::state::MonitorState;
@@ -57,6 +80,7 @@ mod tests {
     struct FakeHost {
         log: Arc<Log>,
         ready: bool,
+        menu: Option<Vec<MenuItem>>,
     }
 
     impl PaneHost for FakeHost {
@@ -66,6 +90,13 @@ mod tests {
         fn open(&self, _: &PaneOpen, _: u16, _: u16, _: TermFeed) -> Result<Box<dyn RemotePty>, String> {
             Err("no".into())
         }
+        fn menu_items(&self, _: &str) -> Option<Vec<MenuItem>> {
+            self.menu.clone()
+        }
+        fn answer_menu(&self, owner: &str, item: usize) -> bool {
+            self.log.0.lock().push(format!("menu:{owner}:{item}"));
+            self.ready
+        }
         fn send_keys(&self, owner: &str, bytes: &[u8]) -> bool {
             self.log.0.lock().push(format!("keys:{owner}"));
             self.log.0.lock().push(format!("in:{}", String::from_utf8_lossy(bytes)));
@@ -74,13 +105,17 @@ mod tests {
     }
 
     fn rig(ready: bool) -> (HubPaneInput, Arc<Log>) {
+        rig_menu(ready, None)
+    }
+
+    fn rig_menu(ready: bool, menu: Option<Vec<MenuItem>>) -> (HubPaneInput, Arc<Log>) {
         let log = Arc::new(Log::default());
         let book = PidBook::default();
         let mut state = MonitorState::default();
         state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), ..Default::default() });
         state.terminals.push(Terminal { id: "t2".into(), process_id: Some(9), ..Default::default() });
         book.sync(&state);
-        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready }), book), log)
+        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready, menu }), book), log)
     }
 
     #[test]
@@ -105,5 +140,22 @@ mod tests {
         assert_eq!(input.insert(&SessionRef::new(LOCAL_ID, "t1"), " "), AnswerOutcome::Refused);
         let (late, _) = rig(false);
         assert_eq!(late.answer(&SessionRef::new(LOCAL_ID, "t1"), "1"), AnswerOutcome::Unavailable);
+    }
+
+    #[test]
+    fn a_menu_on_screen_is_answered_by_item_not_by_typing() {
+        let items = vec![MenuItem { index: 1, label: "Yes".into() }, MenuItem { index: 2, label: "No".into() }];
+        let (input, log) = rig_menu(true, Some(items.clone()));
+        let t = SessionRef::new(LOCAL_ID, "t1");
+        assert_eq!(input.answer(&t, "2"), AnswerOutcome::Sent);
+        assert_eq!(*log.0.lock(), ["menu:pane-1:1"]);
+        assert_eq!(input.answer(&t, "7"), AnswerOutcome::Refused);
+        assert_eq!(log.0.lock().len(), 1);
+        let (stuck, log) = rig_menu(false, Some(items));
+        assert_eq!(stuck.answer(&t, "1"), AnswerOutcome::Unavailable);
+        assert_eq!(*log.0.lock(), ["menu:pane-1:0"]);
+        let (plain, log) = rig_menu(true, None);
+        assert_eq!(plain.answer(&t, "1"), AnswerOutcome::Sent);
+        assert_eq!(log.0.lock()[0], "keys:pane-1");
     }
 }

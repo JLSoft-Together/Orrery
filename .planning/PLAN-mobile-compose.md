@@ -341,6 +341,8 @@ Tiến độ P-E (2026-12-16): [x] MC-E3 (ApkOffer parse như Flutter, tải LAN
 
 Tiến độ P-F (2026-12-16): [x] MC-F2 (AppLock + BiometricPrompt WEAK|DEVICE_CREDENTIAL, timeout theo max(tường, elapsedRealtime), LockGate + cover, FLAG_SECURE + recents che; đã cắm ActionAuth (E1), giữ share khi khoá (D5), danger qua `lock.confirm()` (B5); 1541 test xanh; chưa thử máy thật).
 
+Tiến độ P-F (2026-12-16): [x] MC-F3 (feed GitHub releases + rules + cache found / dismissed / pending, banner Home -> trang Update, tile trong Settings, tải qua `RedirectApkSource` + cài qua `ApkInstallFlow` (`ApkInstallEntry.ReleasePanel`), sai SHA không cài; 1693 test xanh; chưa thử GitHub / máy thật).
+
 ### P-G Ý O12 (Orca, MIT, giữ notice khi chép logic)
 
 | WP | Phạm vi | Model | Phụ thuộc |

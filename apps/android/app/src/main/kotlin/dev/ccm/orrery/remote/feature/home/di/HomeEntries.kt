@@ -24,6 +24,7 @@ fun EntryProviderScope<NavKey>.homeEntries(
     onPair: () -> Unit,
     onStates: () -> Unit = {},
     onOpenInbox: () -> Unit = {},
+    banner: @androidx.compose.runtime.Composable () -> Unit = {},
 ) {
     entry<HomeRoute> {
         val vm: HomeViewModel = viewModel(
@@ -44,6 +45,6 @@ fun EntryProviderScope<NavKey>.homeEntries(
                 onTerminalSpike = if (BuildConfig.DEBUG) ({ navigator.go(TerminalSpikeRoute) }) else null,
             )
         }
-        HomeScreen(state = state, actions = actions, nowMillis = graph.clock::nowMillis)
+        HomeScreen(state = state, actions = actions, nowMillis = graph.clock::nowMillis, banner = banner)
     }
 }

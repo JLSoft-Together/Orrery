@@ -3,13 +3,19 @@ package dev.ccm.orrery.remote.feature.apkinstall.di
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.core.kit.OrreryBottomSheet
 import dev.ccm.orrery.remote.feature.apkinstall.api.ApkInstallEntry
+import dev.ccm.orrery.remote.feature.apkinstall.api.ReleasePackage
+import dev.ccm.orrery.remote.feature.apkinstall.data.RedirectApkSource
+import dev.ccm.orrery.remote.feature.apkinstall.domain.ApkPhase
+import dev.ccm.orrery.remote.feature.apkinstall.ui.ApkInstallPanel
 import dev.ccm.orrery.remote.feature.apkinstall.data.AndroidApkInstaller
 import dev.ccm.orrery.remote.feature.apkinstall.data.APK_CHUNK_TIMEOUT_MILLIS
 import dev.ccm.orrery.remote.feature.apkinstall.data.HttpApkSource
@@ -32,6 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 const val APK_RELAY_CONNECT_WAIT_MILLIS = 25_000L
+const val RELEASE_FAR_FUTURE_EXP = 4_102_444_800L
 
 data class ApkTap(val offer: ApkOffer, val auto: Boolean, val token: Long)
 
@@ -81,6 +88,20 @@ class ApkInstallModule(context: Context, private val host: RemoteHost, private v
 
     fun flowFor(tap: ApkTap): ApkInstallFlow =
         ApkInstallFlow(tap.offer, HttpApkSource(), installer, installer.dir, relay = if (tap.offer.ticket != null) relayFor(tap.offer.machine) else null)
+
+    @Composable
+    override fun ReleasePanel(release: ReleasePackage, onStarted: () -> Unit, modifier: Modifier) {
+        val controller = remember(release) {
+            val offer = ApkOffer(listOf(release.url), release.size, release.sha256, exp = RELEASE_FAR_FUTURE_EXP, app = "Orrery Remote", variant = release.version)
+            ApkInstallController(ApkInstallFlow(offer, RedirectApkSource(), installer, installer.dir), false, installer::openSettings)
+        }
+        DisposableEffect(controller) { onDispose { controller.dispose() } }
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.onResumed() }
+        val ui by controller.ui.collectAsStateWithLifecycle()
+        val started = ui.state.phase == ApkPhase.Started
+        LaunchedEffect(started) { if (started) onStarted() }
+        ApkInstallPanel(ui.state, ApkSheetActions(controller::start, controller::cancel, controller::settings) {}, modifier)
+    }
 
     @Composable
     override fun Host(shut: Boolean) {

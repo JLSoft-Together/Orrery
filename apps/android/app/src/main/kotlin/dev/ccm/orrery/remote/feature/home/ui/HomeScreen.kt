@@ -56,7 +56,7 @@ class HomeActions(
 )
 
 @Composable
-fun HomeScreen(state: HomeUiState, actions: HomeActions, nowMillis: () -> Long, modifier: Modifier = Modifier) {
+fun HomeScreen(state: HomeUiState, actions: HomeActions, nowMillis: () -> Long, modifier: Modifier = Modifier, banner: @Composable () -> Unit = {}) {
     val toast = remember { SnackbarHostState() }
     var debugOpen by rememberSaveable { mutableStateOf(false) }
     val cleanedMessage = stringResource(R.string.clean_old_done)
@@ -77,7 +77,7 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions, nowMillis: () -> Long, 
                 is HomeUiState.Loaded -> if (state.model.empty) {
                     EmptyMachines(actions.onPair)
                 } else {
-                    HomeList(state.model, actions, nowMillis, onCleaned = { cleaned += 1 })
+                    HomeList(state.model, actions, nowMillis, onCleaned = { cleaned += 1 }, banner = banner)
                 }
             }
         }
@@ -91,7 +91,7 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions, nowMillis: () -> Long, 
 private val SKELETON_CARD_HEIGHT = 84.dp
 
 @Composable
-private fun HomeList(model: HomeModel, actions: HomeActions, nowMillis: () -> Long, onCleaned: () -> Unit) {
+private fun HomeList(model: HomeModel, actions: HomeActions, nowMillis: () -> Long, onCleaned: () -> Unit, banner: @Composable () -> Unit) {
     val ticking = model.cards.any { it.showsBanner }
     val now by rememberNowMillis(ticking, nowMillis)
     var menuId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -99,6 +99,7 @@ private fun HomeList(model: HomeModel, actions: HomeActions, nowMillis: () -> Lo
     var forgetId by rememberSaveable { mutableStateOf<String?>(null) }
     var cleanOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
+        Box(Modifier.padding(horizontal = Orrery.shape.pad)) { banner() }
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth().testTag("home-list"),
             contentPadding = PaddingValues(horizontal = Orrery.shape.pad),

@@ -18,6 +18,8 @@ import dev.ccm.orrery.remote.core.bootstrap.BootState
 import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.feature.home.api.HomeRoute
 import dev.ccm.orrery.remote.feature.inbox.api.AllInboxRoute
+import dev.ccm.orrery.remote.feature.update.api.UpdateRoute
+import dev.ccm.orrery.remote.feature.update.di.updateEntries
 import dev.ccm.orrery.remote.feature.inbox.di.inboxEntries
 import dev.ccm.orrery.remote.feature.inbox.di.inboxRoute
 import dev.ccm.orrery.remote.feature.home.di.homeEntries
@@ -79,7 +81,8 @@ private fun ReadyNav(graph: AppGraph) {
         ),
         entryProvider = entryProvider {
             val onStates = { navigator.go(MachineStateRoute) }
-            homeEntries(graph, navigator, onPair = { navigator.go(PairingRoute()) }, onStates = onStates, onOpenInbox = { navigator.go(AllInboxRoute) })
+            homeEntries(graph, navigator, onPair = { navigator.go(PairingRoute()) }, onStates = onStates, onOpenInbox = { navigator.go(AllInboxRoute) }, banner = { graph.update.Banner(onOpen = { navigator.go(UpdateRoute) }) })
+            updateEntries(graph, navigator)
             inboxEntries(graph, navigator)
             workspaceEntries(graph, navigator, slots = workspaceSlots(graph, navigator), onStates = onStates)
             chatEntries(graph, navigator, onStates = onStates)

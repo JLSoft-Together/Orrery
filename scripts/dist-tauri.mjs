@@ -12,6 +12,7 @@ const OUT = path.join(SHELL, 'release')
 const TAURI_CLI = '@tauri-apps/cli@2.12.4'
 const SETUP_MAX_MB = 70
 const MOBILE = path.join(ROOT, 'apps', 'mobile')
+const ANDROID = path.join(ROOT, 'apps', 'android')
 const APK_DIR = path.join(SHELL, 'resources', 'apk')
 
 export const TARGETS = {
@@ -81,6 +82,45 @@ export function syncPubspecVersion(text, version) {
   return text.replace(/^version:.*$/m, line)
 }
 
+export function phoneBackend(argv, env) {
+  if (argv.includes('--flutter')) return 'flutter'
+  if (argv.includes('--compose')) return 'compose'
+  const v = String(env.ORRERY_PHONE_BUILD || '').trim().toLowerCase()
+  if (v === 'compose' || v === 'flutter') return v
+  return 'flutter'
+}
+
+export function androidVersionProperties(version) {
+  const code = phoneVersionCode(version)
+  return code === null ? null : `versionName=${version}\nversionCode=${code}\n`
+}
+
+export function propertiesVersionName(text) {
+  const m = /^versionName=([0-9]+(?:\.[0-9]+)*)\s*$/m.exec(text)
+  return m ? m[1] : null
+}
+
+export function gradleReleaseArgs(j) {
+  return [':app:assembleRelease', '--console=plain', '-Porrery.abis=arm64-v8a', `-Dorg.gradle.workers.max=${j}`]
+}
+
+export function phoneLayout(backend) {
+  if (backend === 'compose') {
+    return {
+      versionFile: path.join(ANDROID, 'version.properties'),
+      certFile: path.join(ANDROID, 'cert.sha256'),
+      apk: path.join(ANDROID, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
+      outDir: path.join(ANDROID, 'app', 'build', 'release-apk'),
+    }
+  }
+  return {
+    versionFile: path.join(MOBILE, 'pubspec.yaml'),
+    certFile: path.join(MOBILE, 'android', 'cert.sha256'),
+    apk: path.join(MOBILE, 'build', 'app', 'outputs', 'flutter-apk', 'app-release.apk'),
+    outDir: path.join(MOBILE, 'build', 'release-apk'),
+  }
+}
+
 export function normCert(text) {
   return String(text).replace(/[^0-9a-fA-F]/g, '').toLowerCase()
 }
@@ -120,45 +160,59 @@ export function desktopVersion() {
   return JSON.parse(readFileSync(path.join(SHELL, 'package.json'), 'utf8')).version
 }
 
-export function buildRemoteApk(j, version) {
-  const pubspecPath = path.join(MOBILE, 'pubspec.yaml')
-  const current = readFileSync(pubspecPath, 'utf8')
+export function buildRemoteApk(j, version, backend = 'flutter') {
+  const layout = phoneLayout(backend)
+  if (backend === 'compose') {
+    const text = androidVersionProperties(version)
+    if (text === null) fail(`cannot set Orrery Remote version to ${version} in apps/android/version.properties`)
+    const current = existsSync(layout.versionFile) ? readFileSync(layout.versionFile, 'utf8') : ''
+    if (current !== text) {
+      writeFileSync(layout.versionFile, text)
+      console.log(`dist-tauri: Orrery Remote version set to ${version}`)
+    }
+    const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew'
+    run(gradlew, gradleReleaseArgs(j), { cwd: ANDROID })
+    verifyApk(layout.apk, backend)
+    return layout.apk
+  }
+  const current = readFileSync(layout.versionFile, 'utf8')
   const synced = syncPubspecVersion(current, version)
   if (synced === null) fail(`cannot set Orrery Remote version to ${version} in apps/mobile/pubspec.yaml`)
   if (synced !== current) {
-    writeFileSync(pubspecPath, synced)
+    writeFileSync(layout.versionFile, synced)
     console.log(`dist-tauri: Orrery Remote version set to ${version}`)
   }
   run('flutter', ['build', 'apk', '--release', '--target-platform', 'android-arm64'], { cwd: MOBILE, env: { ...process.env, GRADLE_OPTS: `${process.env.GRADLE_OPTS ?? ''} -Dorg.gradle.workers.max=${j}`.trim() } })
-  const source = path.join(MOBILE, 'build', 'app', 'outputs', 'flutter-apk', 'app-release.apk')
-  verifyApk(source)
-  return source
+  verifyApk(layout.apk, backend)
+  return layout.apk
 }
 
-export function verifyApk(source) {
+export function verifyApk(source, backend = 'flutter') {
   if (!existsSync(source) || statSync(source).size === 0) fail(`APK not found: ${source}`)
   const signer = findApksigner()
   if (!signer) fail('apksigner not found: set ANDROID_HOME or ANDROID_SDK_ROOT with build-tools installed')
-  const certFile = path.join(MOBILE, 'android', 'cert.sha256')
+  const certFile = phoneLayout(backend).certFile
   if (!existsSync(certFile)) fail(`missing ${path.relative(ROOT, certFile)}`)
   const r = spawnSync(process.platform === 'win32' ? `"${signer}"` : signer, ['verify', '--print-certs', process.platform === 'win32' ? `"${source}"` : source], { encoding: 'utf8', shell: process.platform === 'win32' })
   if (r.status !== 0) fail(`apksigner verify failed for ${source}`)
-  if (!certMatches(r.stdout, readFileSync(certFile, 'utf8'))) fail('APK signing certificate does not match apps/mobile/android/cert.sha256')
+  if (!certMatches(r.stdout, readFileSync(certFile, 'utf8'))) fail(`APK signing certificate does not match ${path.relative(ROOT, certFile).split(path.sep).join('/')}`)
 }
 
-export function stageApk(j, desktopVersion) {
+export function stageApk(j, desktopVersion, backend = 'flutter') {
+  const layout = phoneLayout(backend)
   const fromEnv = process.env.ORRERY_APK
-  const source = fromEnv ? path.resolve(fromEnv) : buildRemoteApk(j, desktopVersion)
-  if (fromEnv) verifyApk(source)
-  const version = pubspecVersionName(readFileSync(path.join(MOBILE, 'pubspec.yaml'), 'utf8'))
-  if (!version) fail('cannot read versionName from apps/mobile/pubspec.yaml')
+  const source = fromEnv ? path.resolve(fromEnv) : buildRemoteApk(j, desktopVersion, backend)
+  if (fromEnv) verifyApk(source, backend)
+  const text = readFileSync(layout.versionFile, 'utf8')
+  const version = backend === 'compose' ? propertiesVersionName(text) : pubspecVersionName(text)
+  if (!version) fail(`cannot read versionName from ${path.relative(ROOT, layout.versionFile).split(path.sep).join('/')}`)
   if (!fromEnv && version !== desktopVersion) fail(`Orrery Remote ${version} does not match desktop ${desktopVersion}`)
-  if (fromEnv && version !== desktopVersion) console.warn(`dist-tauri: ORRERY_APK is used as is; pubspec says ${version}, desktop is ${desktopVersion}`)
+  if (fromEnv && version !== desktopVersion) console.warn(`dist-tauri: ORRERY_APK is used as is; ${path.basename(layout.versionFile)} says ${version}, desktop is ${desktopVersion}`)
   mkdirSync(APK_DIR, { recursive: true })
   copyFileSync(source, path.join(APK_DIR, 'orrery-remote.apk'))
   writeFileSync(path.join(APK_DIR, 'version.txt'), `${version}
 `)
-  console.log(`dist-tauri: staged orrery-remote.apk ${version}`)
+  console.log(`dist-tauri: staged orrery-remote.apk ${version} (${backend})`)
 }
 
 function stageSidecars(triple) {
@@ -208,7 +262,7 @@ function main() {
   run('npm', ['run', 'build', '-w', '@ccm/web'], { cwd: ROOT })
   run('node', [path.join(ROOT, 'scripts', 'gen-desk-shim.mjs')])
   daemonKit()
-  stageApk(j, version)
+  stageApk(j, version, phoneBackend(process.argv.slice(2), process.env))
   rmSync(OUT, { recursive: true, force: true })
   mkdirSync(OUT, { recursive: true })
   for (const step of TARGETS[which]) {

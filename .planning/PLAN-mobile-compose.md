@@ -369,6 +369,8 @@ Tiến độ P-G (2026-12-16): [x] MC-G2 (draft Room v2 theo máy + pane, deboun
 | MC-H4 | Update tại chỗ: cài Flutter 4.x release, ghép 2 máy, bật push, cài Compose release cùng key; kiểm máy còn, push còn, khoá app còn; thử cả minSdk biên | opus | MC-A8, MC-H3 |
 | MC-H5 | Cutover: xoá Flutter (mục 9), cập nhật `.code_index/`, `CLAUDE.md`, `docs/`, chuyển `key.properties` + `cert.sha256` sang `apps/android` | haiku | MC-H4, native desktop xong |
 
+Tiến độ P-H (2026-12-16): [x] MC-H3 (đường build Compose sau cờ `--compose` / `ORRERY_PHONE_BUILD=compose`, mặc định vẫn Flutter tới MC-H5; job `android` trong `test.yml`; cert + key.properties ở `apps/android` chưa kiểm bằng build thật; report `.planning/mobile-compose/WP-H3-report.md`).
+
 ## 8. Cutover + release
 
 1. Compose chỉ phát hành khi P-H xanh **và** native desktop (`.planning/native-ui/`) xong (chủ nhân chốt).

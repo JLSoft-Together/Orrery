@@ -2,10 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-16 mac-hc-wire: `apps/mac` build lại trên core FFI mới (`TermEventDto.ready` 6 trường, `.resized` / `.marks` -> `HubEvent.noop`); `FfiChannels` (`ipcDispatch`) thay `MissingChannels` ở `AppController`, `FfiNoticeReply`; chưa dùng `VmHandleFfi` / `FrameDto` mới (`mac-core.md`)
-- 2026-12-16 win-hc-wire: `apps/win` build lại trên host-core mới (ureq 3.5.1 bỏ aws-lc, `config_from` + `core_env::lookup`, `boot_with` headless, `owner_of` + `send_keys` qua `PaneHost`); xem `win-host.md`
-- 2026-12-16 win-hc-wire lượt 2: `apps/win` dùng VM pump (`facade::vm().start`, `vm/core_feed.rs` + `feed.rs` + `host_view.rs`), gửi `RailContext` / `InboxContext` / usage query (`app/host_ctx.rs`, `root_host.rs`), "Cần bạn" qua `menu_choices` / `answer_menu`, `PaneMarks` từ `Marks` / `Resized`; xem `win-host.md`
-- 2026-12-16 win-hc-wire lượt 3: rail (`vm/host_tree.rs`), inbox (`features/inbox/host.rs`), usage (`vm/host_usage.rs`), statusbar chip và `PaneMarks` strip (`term/marks_strip.rs`) đọc từ `VmModel.host`; DevCore WS vẫn dùng `MonitorState`; xem `win-tools.md` (Host -> view)
 - 2026-12-16 vm-entities: `FrameDto.entities` (`EntitiesDto`, JSON theo loại, lấy từ `VmFrame.snapshot` cùng lúc frame) + `Changes.tool_spans`; mac `FfiCoreSource` bỏ `monitorAttach`, `MonitorState` dựng từ frame VM (`CoreEntities`, `SourceUpdate.entities`); xem `host-core-vm.md`, `mac-core.md`
 - 2026-12-16 WP-10.1 core-instance: crate mới `apps/core/crates/core-instance` (khoá data dir flock / mutex, ctl socket / pipe + token, `instance.json`, `second_instance`, compat Tauri 4.0 / 4.1); `apps/win` dùng qua `boot/single.rs` + `boot/tauri_compat.rs`, bỏ khoá FNV + WM_COPYDATA riêng; xem `core-instance.md`
 - 2026-12-16 core-lookup: `apps/win` `core_feed::Feeder::convert` đọc `VmFrame.snapshot`, `CoreSource::with_lookup` + `host_config_with`; `tests/core_host.rs::isolate` hết `set_var`; xem `win-host.md`, `host-core-native.md`
@@ -32,3 +28,6 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-02.12: core-vm `search/{fuzzy,palette,next}.rs`; golden 3 target 81 case (21 tiếng Việt); xem `core-vm-search.md`
 - 2026-12-16 WP-08.P7.3: core-vm `worktree/{flow,checklist,checkpoints}.rs`, `diff_comments/{model,prompt}.rs`; golden 5 target 69 case + 10 diff thật; xem `core-vm-git.md`
 - 2026-12-16 WP-01.16: host-core `workspace/service/{acts,telegram,agent_calls,phone,summary,checklist,agent_status,extras,text}.rs`, `ModelMirror::dispatch` + persist, `ServiceIo` thêm 14 hàm, `tick` từ `services/push.rs`; xem `host-core-workspace.md`
+- 2026-12-16 WP-01.18: `RoutedWorkspace::phase()` native = P5 (40 action `Native`, `ready()` = service), Tauri giữ P4; test headless / core / links cập nhật
+- 2026-12-16 MC-H3: `scripts/dist-tauri.mjs` `phoneBackend` / `phoneLayout` (flutter mặc định, `--compose` hoặc `ORRERY_PHONE_BUILD=compose` build `apps/android` bằng gradlew assembleRelease), `remote-apk.mjs --dry`, job `android` trong `test.yml`
+- 2026-12-16 WP-08.P8.2: core-vm `prompts/`, `chat/{model,markdown,inline,view,target,commit}.rs`, `secret/`, `deepseek/{gate,status_cache}.rs` (palette đã có ở `search/`); golden 12 target 108 case + 12 unit; xem `core-vm-p8.md`

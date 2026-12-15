@@ -9,16 +9,17 @@ const flag = (name) => argv.includes(`--${name}`)
 const opt = (name) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 
 if (flag('help') || flag('h')) {
-  console.log(`node scripts/qa-remote.mjs [--only=pwa,rust,e2e,mobile] [--no-mobile] [--browsers=chromium,webkit] [--no-build] [--rust-filter=remote::]
+  console.log(`node scripts/qa-remote.mjs [--only=pwa,rust,e2e,mobile,android] [--no-mobile] [--gradle] [--browsers=chromium,webkit] [--no-build] [--rust-filter=remote::]
   pwa     vitest @ccm/pwa + vue-tsc
   rust    cargo test --locked -j 4 -p host-core remote:: (apps/core); 0 test matched = FAIL
   e2e     PWA E2E scenario=remote (pair, layout 375/390/430, chat default, Fit screen, chat steps)
-  mobile  node apps/mobile/scripts/check.mjs
+  mobile  node apps/mobile/scripts/check.mjs (Flutter, until cutover)
+  android node --test scripts/dist-tauri.test.mjs apps/android/tool/tool.test.mjs; with --gradle also ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug (apps/android, needs a prior Rust build)
 Log: .jin/logs/qa-remote-<time>.log, failure shots: .jin/logs/qa-remote-<time>-shots/`)
   process.exit(0)
 }
 
-const ALL = ['pwa', 'rust', 'e2e', 'mobile']
+const ALL = ['pwa', 'rust', 'e2e', 'mobile', 'android']
 const only = opt('only') ? opt('only').split(',').map((s) => s.trim()) : ALL
 const parts = ALL.filter((p) => only.includes(p) && !(p === 'mobile' && flag('no-mobile')))
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)
@@ -98,6 +99,21 @@ if (parts.includes('mobile')) {
     const lines = r.tail.split(/\r?\n/).filter((l) => /^(OK|FAIL)/.test(l))
     return { ok: r.code === 0, note: lines.slice(0, 4).join('\n       ') || `exit ${r.code}` }
   })
+}
+
+if (parts.includes('android')) {
+  await part('android tool tests', async () => {
+    const r = await run('android-tool', process.execPath, ['--test', 'scripts/dist-tauri.test.mjs', 'apps/android/tool/tool.test.mjs'])
+    const fail = pick(r.tail, /# fail \d+/)
+    return { ok: r.code === 0, note: [pick(r.tail, /# pass \d+/), fail].filter(Boolean).join(', ') || `exit ${r.code}` }
+  })
+  if (flag('gradle')) {
+    await part('android gradle', async () => {
+      const gradlew = win ? 'gradlew.bat' : './gradlew'
+      const r = await run('gradle', gradlew, ['--console=plain', '-Porrery.skipRust=true', ':app:testDebugUnitTest', ':app:verifyRoborazziDebug'], { cwd: path.join(REPO, 'apps/android') })
+      return { ok: r.code === 0, note: pick(r.tail, /BUILD (SUCCESSFUL|FAILED)[^\n]*/) || `exit ${r.code}` }
+    })
+  }
 }
 
 log.end()

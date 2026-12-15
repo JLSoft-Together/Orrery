@@ -1,0 +1,22 @@
+[package]
+name = "ffi-swift"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ffi_swift"
+crate-type = ["staticlib", "lib"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[dependencies]
+host-core = { path = "../host-core" }
+uniffi = "0.33"
+serde_json.workspace = true

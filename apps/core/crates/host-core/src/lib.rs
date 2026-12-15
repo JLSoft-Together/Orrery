@@ -18,6 +18,7 @@ pub mod disk;
 pub mod effects;
 pub mod episodes;
 pub mod facade;
+pub mod frames;
 pub mod hosts;
 pub mod lifecycle;
 pub mod links;
@@ -42,6 +43,7 @@ pub mod tray_state;
 pub mod tray_waiting;
 pub mod ui;
 pub mod update;
+pub mod web;
 pub mod webstorage;
 pub mod workspace;
 pub mod worktree;
@@ -49,7 +51,7 @@ pub mod wtcopy;
 
 pub use self::core::{take_slot, BootError, HostConfig, HostCore, ShellKind};
 pub use ask::AskTable;
-pub use effects::{NativeDialog, UiEffects};
+pub use effects::{NativeDialog, NullEffects, UiEffects};
 pub use hosts::{HostBridge, Keychain, NullBridge, Unseal};
 pub use ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, NullUi, Pick, SaveAs, Target,

@@ -34,7 +34,7 @@ pub fn read_local(app: &AppHandle, deadline: Duration) -> Option<Map<String, Val
 }
 
 pub fn confirm(app: &AppHandle, message: &str, detail: &str, ok: &str, cancel: &str) -> bool {
-    app.state::<Shell>().ask_ok(message, detail, ok, cancel)
+    app.state::<Shell>().core.ask_ok(message, detail, ok, cancel)
 }
 
 pub struct ShellBridge {

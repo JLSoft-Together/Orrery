@@ -35,6 +35,8 @@ pub struct FakeUi {
     pub attentions: Mutex<Vec<Attention>>,
     pub clipboard: Mutex<Option<String>>,
     pub clipboard_png: Mutex<Option<Vec<u8>>>,
+    pub clipboard_images: Mutex<Vec<Vec<u8>>>,
+    pub backgrounds: Mutex<Vec<String>>,
     pub urls: Mutex<Vec<String>>,
     pub opened: Mutex<Vec<PathBuf>>,
     pub revealed: Mutex<Vec<PathBuf>>,
@@ -138,6 +140,13 @@ impl HostUi for FakeUi {
     }
     fn clipboard_image_png(&self) -> Option<Vec<u8>> {
         lock(&self.clipboard_png).clone()
+    }
+    fn set_clipboard_image(&self, bytes: &[u8]) -> bool {
+        lock(&self.clipboard_images).push(bytes.to_vec());
+        true
+    }
+    fn window_background(&self, hex: &str) {
+        lock(&self.backgrounds).push(hex.to_owned());
     }
     fn open_url(&self, url: &str) -> bool {
         lock(&self.urls).push(url.to_owned());

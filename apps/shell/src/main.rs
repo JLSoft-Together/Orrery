@@ -29,9 +29,6 @@ mod wake;
 mod webstorage;
 mod window;
 
-use host_core::tray_state::theme as tray_theme;
-use host_core::{appearance, mac_env, mem_log, pty, remote, serve, strings, tray_state};
-
 use std::sync::Arc;
 
 use host_core::{HostConfig, HostCore, ShellKind};
@@ -42,7 +39,7 @@ use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use crate::config::ShellConfig;
-use crate::serve::ServeError;
+use host_core::serve::ServeError;
 use crate::state::{Shell, MAIN};
 use crate::tauri_ui::TauriUi;
 
@@ -91,7 +88,7 @@ fn second_instance(app: &AppHandle, args: Vec<String>) {
 
 fn main() {
     #[cfg(target_os = "macos")]
-    mac_env::adopt_login_shell_path();
+    host_core::mac_env::adopt_login_shell_path();
     let args: Vec<String> = std::env::args().collect();
     let cfg = ShellConfig::from_env(&args).unwrap_or_else(|e| fail(e));
     let core = HostCore::prepare(HostConfig {
@@ -104,7 +101,7 @@ fn main() {
     })
     .unwrap_or_else(|e| fail(e.to_string()));
     let t = core.t();
-    mem_log::spawn(host_core::disk::ram::memory);
+    host_core::mem_log::spawn(host_core::disk::ram::memory);
     let desk = desk::boot(&desk::env_for(&cfg.data_dir, config::APP_VERSION));
     match core.start_serve(Some(folder_pick::picker())) {
         Ok(_) => {}
@@ -149,15 +146,15 @@ fn main() {
             capability(&handle, &origin)?;
             folder_pick::install(&handle);
             desk::wire(&handle, desk);
-            remote::host::install(&core);
+            host_core::remote::host::install(&core);
             host_core::disk::start(&core);
             let stopping = handle.clone();
             core.before_stop(move || {
                 let shell = stopping.state::<Shell>();
-                remote::host::shutdown(&shell.core);
+                host_core::remote::host::shutdown(&shell.core);
                 host_core::power::dispose(&shell.core);
                 host_core::disk::stop(&shell.core);
-                shell.clean_desk();
+                shell.core.clean_desk();
             });
             window::create_main(&handle, hidden).map_err(std::io::Error::other)?;
             tray::create(&handle)?;
@@ -168,7 +165,7 @@ fn main() {
                 let mover = handle.clone();
                 std::thread::spawn(move || {
                     if mac_move::offer(&mover) {
-                        mover.state::<Shell>().shutdown();
+                        mover.state::<Shell>().core.shutdown();
                         mover.exit(0);
                     }
                 });
@@ -189,13 +186,13 @@ fn main() {
         .unwrap_or_else(|e| fail(e.to_string()));
     app.run(|app, event| match event {
         RunEvent::ExitRequested { api, code, .. } => {
-            if code.is_none() && !app.state::<Shell>().quitting.load(std::sync::atomic::Ordering::SeqCst) {
+            if code.is_none() && !app.state::<Shell>().core.quitting.load(std::sync::atomic::Ordering::SeqCst) {
                 api.prevent_exit();
                 #[cfg(target_os = "macos")]
                 tray::quit(app);
             }
         }
-        RunEvent::Exit => app.state::<Shell>().shutdown(),
+        RunEvent::Exit => app.state::<Shell>().core.shutdown(),
         #[cfg(target_os = "macos")]
         RunEvent::Reopen { has_visible_windows: false, .. } => window::show_main(app),
         _ => {}

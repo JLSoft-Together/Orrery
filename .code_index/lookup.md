@@ -6,7 +6,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Thêm kênh `ccm:*` từ trang | `apps/shell/src/ccm.rs::ccm` -> `apps/shell/src/desk.rs::call_inside` -> `core-desk/src/lib.rs::dispatch_with`; type `core/lib/desktop.ts`; shim `scripts/gen-desk-shim.mjs` |
+| Thêm kênh `ccm:*` từ trang | `apps/shell/src/ccm.rs::ccm` -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch`; type `core/lib/desktop.ts`; shim `scripts/gen-desk-shim.mjs` |
 | Message WS client -> server / event server -> client | `packages/shared/src/types.ts::ClientMessage` / `::MonitorEvent`, `apps/core/crates/core-serve/src/dispatch.rs` |
 | Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), `apps/core/crates/host-core/src/mcp.rs::WorkspaceBridge` |
 | Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |

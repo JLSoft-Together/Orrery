@@ -1,5 +1,4 @@
 use std::borrow::Cow;
-use std::path::Path;
 
 use image::RgbaImage;
 
@@ -16,8 +15,4 @@ fn write_rgba(img: RgbaImage) -> bool {
 
 pub fn clipboard_png(png: &[u8]) -> bool {
     image::load_from_memory(png).is_ok_and(|img| write_rgba(img.to_rgba8()))
-}
-
-pub fn clipboard_file(file: &Path) -> bool {
-    image_file_ok(file) && image::open(file).is_ok_and(|img| write_rgba(img.to_rgba8()))
 }

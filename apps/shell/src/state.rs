@@ -1,4 +1,3 @@
-use std::ops::Deref;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
@@ -19,14 +18,6 @@ pub struct Shell {
     pub prefs: Arc<core_prefs::Prefs>,
 }
 
-impl Deref for Shell {
-    type Target = HostCore;
-
-    fn deref(&self) -> &HostCore {
-        &self.core
-    }
-}
-
 impl Shell {
     pub fn new(core: Arc<HostCore>, webview_dir: PathBuf, init_script: String, prefs: Arc<core_prefs::Prefs>) -> Shell {
         let (page, page_app) = crate::page_workspace::page_for(&core);
@@ -45,6 +36,6 @@ impl Shell {
     }
 
     pub fn is_app_url(&self, url: &tauri::Url) -> bool {
-        url.origin().ascii_serialization() == self.origin
+        url.origin().ascii_serialization() == self.core.origin
     }
 }

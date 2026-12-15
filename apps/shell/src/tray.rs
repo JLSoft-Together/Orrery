@@ -11,8 +11,8 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::state::{lock, Shell};
 use crate::tray_icons;
-use crate::tray_state::{resolve, tooltip, Gate, Look, Step, Tips};
-use crate::tray_theme;
+use host_core::tray_state::{resolve, tooltip, Gate, Look, Step, Tips};
+use host_core::tray_state::theme as tray_theme;
 use crate::window::{open_compact, show_main};
 
 pub const TRAY: &str = "main";
@@ -35,7 +35,7 @@ pub fn set_open_at_login(app: &AppHandle, on: bool) -> bool {
 }
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
-    let t = app.state::<Shell>().t();
+    let t = app.state::<Shell>().core.t();
     let open = MenuItem::with_id(app, "open", t.tray_open, true, None::<&str>)?;
     let compact = MenuItem::with_id(app, "compact", t.tray_compact, true, None::<&str>)?;
     let login = CheckMenuItem::with_id(app, "login", t.tray_login, login_supported(), open_at_login(app), None::<&str>)?;
@@ -43,7 +43,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let quit = MenuItem::with_id(app, "quit", t.tray_quit, true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
-    let waiting = tray_waiting::entries(&app.state::<Shell>().tray_waiting.current(), t.tray_waiting);
+    let waiting = tray_waiting::entries(&app.state::<Shell>().core.tray_waiting.current(), t.tray_waiting);
     let lead = waiting
         .iter()
         .map(|e| MenuItem::with_id(app, e.id.as_str(), e.label.as_str(), e.enabled, None::<&str>))
@@ -62,7 +62,7 @@ static GATE: Mutex<Gate> = Mutex::new(Gate::new());
 
 #[cfg(windows)]
 fn icon_size(app: &AppHandle) -> u32 {
-    crate::tray_state::size_for(app.get_window(crate::state::MAIN).and_then(|win| win.scale_factor().ok()).unwrap_or(1.0))
+    host_core::tray_state::size_for(app.get_window(crate::state::MAIN).and_then(|win| win.scale_factor().ok()).unwrap_or(1.0))
 }
 
 #[cfg(not(windows))]
@@ -76,7 +76,7 @@ fn want_look(app: &AppHandle, w: &tray_waiting::Waiting) -> Look {
 
 fn apply_icon(app: &AppHandle) {
     let Some(tray) = app.tray_by_id(TRAY) else { return };
-    let want = want_look(app, &app.state::<Shell>().tray_waiting.current());
+    let want = want_look(app, &app.state::<Shell>().core.tray_waiting.current());
     let step = lock(&GATE).step(want, Instant::now());
     match step {
         Step::Skip => {}
@@ -101,8 +101,8 @@ pub fn refresh(app: &AppHandle) {
     if let Ok(m) = menu(app) {
         let _ = tray.set_menu(Some(m));
     }
-    let w = app.state::<Shell>().tray_waiting.current();
-    let t = app.state::<Shell>().t();
+    let w = app.state::<Shell>().core.tray_waiting.current();
+    let t = app.state::<Shell>().core.t();
     let tips = Tips { waiting: t.tray_tooltip, running: t.tray_tip_running, error: t.tray_tip_error };
     let _ = tray.set_tooltip(Some(tooltip(&tips, w.total, w.running, w.errors)));
     #[cfg(target_os = "macos")]
@@ -112,7 +112,7 @@ pub fn refresh(app: &AppHandle) {
 
 #[cfg(target_os = "macos")]
 pub fn install_app_menu(app: &AppHandle) -> tauri::Result<()> {
-    let menu = crate::mac_menu::build(app, app.state::<Shell>().t())?;
+    let menu = crate::mac_menu::build(app, app.state::<Shell>().core.t())?;
     app.set_menu(menu)?;
     app.on_menu_event(|app, event| match event.id().as_ref() {
         crate::mac_menu::QUIT_ID => quit(app),
@@ -133,13 +133,13 @@ pub fn quit(app: &AppHandle) {
 
 fn exit_now(app: &AppHandle) {
     let shell = app.state::<Shell>();
-    if shell.quitting.swap(true, Ordering::SeqCst) {
+    if shell.core.quitting.swap(true, Ordering::SeqCst) {
         return;
     }
     if let Some(w) = app.get_window(crate::state::MAIN) {
         crate::window::save_bounds(&w);
     }
-    shell.shutdown();
+    shell.core.shutdown();
     app.exit(0);
 }
 
@@ -159,7 +159,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             set_open_at_login(app, on);
         }
         "logs" => {
-            let dir = app.state::<Shell>().data_dir.clone();
+            let dir = app.state::<Shell>().core.data_dir.clone();
             let _ = app.opener().open_path(dir.to_string_lossy(), None::<&str>);
         }
         "quit" => quit(app),

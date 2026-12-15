@@ -1,6 +1,6 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
-use crate::strings::Strings;
+use host_core::strings::Strings;
 
 pub const QUIT_ID: &str = "app-quit";
 pub const CLOSE_ID: &str = "app-close";
@@ -99,7 +99,7 @@ pub fn close_focused(app: &tauri::AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::strings::strings;
+    use host_core::strings::strings;
 
     #[test]
     fn the_menu_matches_the_electron_roles() {

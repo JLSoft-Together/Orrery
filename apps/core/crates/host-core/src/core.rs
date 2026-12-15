@@ -10,7 +10,7 @@ use serde_json::Value;
 use crate::appearance;
 use crate::ask::AskTable;
 use crate::desk_wire::{goes_to_remote, EmitHook, HostCall, RUN_EVENT};
-use crate::effects::UiEffects;
+use crate::effects::{NullEffects, UiEffects};
 use crate::episodes::EpisodeQueue;
 use crate::hosts::{HostBridge, HostsState, NullBridge};
 use crate::mcp::McpSlot;
@@ -19,7 +19,7 @@ use crate::serve::Serve;
 use crate::strings::{strings, Strings};
 use crate::sync::lock;
 use crate::ui::{HostUi, NullUi, Target};
-use crate::workspace::{NullWorkspace, PageWorkspace, WorkspaceHost};
+use crate::workspace::{NullWorkspace, PageWorkspace, RoutedWorkspace, WorkspaceHost};
 
 pub const APPEARANCE_FILE: &str = "shell-appearance.json";
 pub const PTY_LOG: &str = "pty.log";
@@ -70,6 +70,7 @@ pub struct HostCore {
     pub look: Mutex<appearance::Store>,
     pub quitting: AtomicBool,
     pub stopped: AtomicBool,
+    native: AtomicBool,
     asks: AskTable,
     link_times: Mutex<Vec<Instant>>,
     ui: OnceLock<Arc<dyn HostUi>>,
@@ -95,6 +96,9 @@ pub struct HostCore {
     pub(crate) remote: OnceLock<crate::remote::Remote>,
     pub(crate) preview: OnceLock<crate::preview::Preview>,
     pub(crate) disk: crate::disk::DiskSlots,
+    prefs: OnceLock<Arc<core_prefs::Prefs>>,
+    web_token: OnceLock<String>,
+    vm: OnceLock<Arc<crate::frames::VmHandle>>,
     before_stop: Mutex<Vec<Hook>>,
     at_stop: Mutex<Vec<Hook>>,
 }
@@ -132,6 +136,7 @@ impl HostCore {
             look: Mutex::new(look),
             quitting: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
+            native: AtomicBool::new(false),
             asks: AskTable::default(),
             link_times: Mutex::new(Vec::new()),
             ui: OnceLock::new(),
@@ -142,6 +147,9 @@ impl HostCore {
             on_emit: OnceLock::new(),
             mcp: McpSlot::default(),
             mcp_on: AtomicBool::new(false),
+            prefs: OnceLock::new(),
+            web_token: OnceLock::new(),
+            vm: OnceLock::new(),
             before_stop: Mutex::new(Vec::new()),
             at_stop: Mutex::new(Vec::new()),
         }))
@@ -155,9 +163,12 @@ impl HostCore {
         match shell {
             ShellKind::Page(workspace) => {
                 let _ = self.workspace.set(workspace);
+                let _ = self.effects.set(Arc::new(NullEffects));
             }
             ShellKind::Native(effects) => {
                 let _ = self.effects.set(effects);
+                let _ = self.workspace.set(Arc::new(RoutedWorkspace::for_core(Arc::downgrade(self))));
+                self.native.store(true, Ordering::SeqCst);
             }
         }
     }
@@ -170,8 +181,12 @@ impl HostCore {
         self.workspace.get().cloned().unwrap_or_else(|| Arc::new(NullWorkspace))
     }
 
-    pub fn effects(&self) -> Option<Arc<dyn UiEffects>> {
-        self.effects.get().cloned()
+    pub fn effects(&self) -> Arc<dyn UiEffects> {
+        self.effects.get().cloned().unwrap_or_else(|| Arc::new(NullEffects))
+    }
+
+    pub fn is_native(&self) -> bool {
+        self.native.load(Ordering::SeqCst)
     }
 
     pub fn set_bridge(&self, bridge: Arc<dyn HostBridge>) {
@@ -190,6 +205,22 @@ impl HostCore {
 
     pub fn page(&self) -> Option<Arc<PageWorkspace>> {
         self.page.get().cloned()
+    }
+
+    pub fn use_prefs(&self, prefs: Arc<core_prefs::Prefs>) {
+        let _ = self.prefs.set(prefs);
+    }
+
+    pub fn prefs(&self) -> Option<Arc<core_prefs::Prefs>> {
+        self.prefs.get().cloned()
+    }
+
+    pub fn web_token(&self) -> &str {
+        self.web_token.get_or_init(|| crate::config::random_hex(32))
+    }
+
+    pub fn vm(&self) -> Arc<crate::frames::VmHandle> {
+        self.vm.get_or_init(|| Arc::new(crate::frames::VmHandle::new())).clone()
     }
 
     pub(crate) fn arc(&self) -> Option<Arc<HostCore>> {

@@ -130,6 +130,8 @@ pub trait HostUi: Send + Sync + 'static {
     fn clipboard_text(&self) -> Option<String>;
     fn set_clipboard_text(&self, text: &str) -> bool;
     fn clipboard_image_png(&self) -> Option<Vec<u8>>;
+    fn set_clipboard_image(&self, bytes: &[u8]) -> bool;
+    fn window_background(&self, hex: &str);
     fn open_url(&self, url: &str) -> bool;
     fn open_path(&self, path: &Path) -> bool;
     fn reveal(&self, path: &Path) -> bool;
@@ -181,6 +183,10 @@ impl HostUi for NullUi {
     fn clipboard_image_png(&self) -> Option<Vec<u8>> {
         None
     }
+    fn set_clipboard_image(&self, _bytes: &[u8]) -> bool {
+        false
+    }
+    fn window_background(&self, _hex: &str) {}
     fn open_url(&self, _url: &str) -> bool {
         false
     }

@@ -7,7 +7,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Webview
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
-use crate::appearance::{rgba, zoom_factor, Bounds};
+use host_core::appearance::{rgba, zoom_factor, Bounds};
 use crate::guest;
 use crate::state::{lock, Shell, MAIN};
 
@@ -28,14 +28,13 @@ pub fn init_script(origin: &str, prefs: &serde_json::Value) -> String {
 }
 
 pub fn open_external(app: &AppHandle, url: &str) {
-    let lower = url.to_ascii_lowercase();
-    if lower.starts_with("https://") || lower.starts_with("http://") {
+    if host_core::ipc::is_web_url(url) {
         let _ = app.opener().open_url(url, None::<&str>);
     }
 }
 
 fn background(shell: &Shell) -> Color {
-    let hex = lock(&shell.look).background().unwrap_or_else(|| "#ececee".into());
+    let hex = lock(&shell.core.look).background().unwrap_or_else(|| "#ececee".into());
     let (r, g, b) = rgba(&hex).unwrap_or((236, 236, 238));
     Color(r, g, b, 255)
 }
@@ -108,9 +107,9 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
             }
             if payload.event() == PageLoadEvent::Finished {
                 if webview.label() == MAIN {
-                    crate::webstorage::loaded(&webview, &webview.app_handle().state::<Shell>().data_dir);
+                    crate::webstorage::loaded(&webview, &webview.app_handle().state::<Shell>().core.data_dir);
                 }
-                let level = webview.app_handle().state::<Shell>().look.lock().map(|l| l.state.zoom).unwrap_or(0.0);
+                let level = webview.app_handle().state::<Shell>().core.look.lock().map(|l| l.state.zoom).unwrap_or(0.0);
                 let _ = webview.set_zoom(zoom_factor(level));
             }
         });
@@ -132,8 +131,8 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
 
 pub fn create_main(app: &AppHandle, hidden: bool) -> Result<WebviewWindow, String> {
     let shell = app.state::<Shell>();
-    let saved = lock(&shell.look).state.bounds.clone();
-    let url = format!("{}/?k={}", shell.origin, shell.key);
+    let saved = lock(&shell.core.look).state.bounds.clone();
+    let url = format!("{}/?k={}", shell.core.origin, shell.core.key);
     let mut b = builder(app, MAIN, &url, &shell)?.inner_size(1360.0, 860.0).visible(false);
     if let Some(s) = saved.as_ref().filter(|s| s.width >= 420 && s.height >= 480) {
         b = b.inner_size(f64::from(s.width), f64::from(s.height));
@@ -167,7 +166,7 @@ fn on_screen(win: &WebviewWindow, s: &Bounds) -> bool {
 pub fn save_bounds(win: &tauri::Window) {
     let shell = win.state::<Shell>();
     let maximized = win.is_maximized().unwrap_or(false);
-    let mut look = lock(&shell.look);
+    let mut look = lock(&shell.core.look);
     let mut bounds = look.state.bounds.clone().unwrap_or_default();
     bounds.maximized = maximized;
     if !maximized && !win.is_minimized().unwrap_or(false) {
@@ -186,7 +185,7 @@ pub fn open_compact(app: &AppHandle) {
         return;
     }
     let shell = app.state::<Shell>();
-    let url = format!("{}/?mode=compact", shell.origin);
+    let url = format!("{}/?mode=compact", shell.core.origin);
     if let Ok(b) = builder(app, COMPACT, &url, &shell) {
         if let Ok(win) = b.inner_size(440.0, 720.0).min_inner_size(320.0, 360.0).build() {
             crate::drop_paths::attach(&win);
@@ -292,13 +291,13 @@ pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
     if let WindowEvent::CloseRequested { api, .. } = event {
         save_bounds(window);
         let shell = window.state::<Shell>();
-        if shell.quitting.load(Ordering::SeqCst) {
+        if shell.core.quitting.load(Ordering::SeqCst) {
             return;
         }
         api.prevent_close();
         let _ = window.hide();
         let first = {
-            let mut look = lock(&shell.look);
+            let mut look = lock(&shell.core.look);
             let first = !look.state.hidden_notice;
             if first {
                 look.state.hidden_notice = true;
@@ -307,7 +306,7 @@ pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
             first
         };
         if first && cfg!(windows) {
-            let t = shell.t();
+            let t = shell.core.t();
             let _ = window.app_handle().notification().builder().title(t.app_name).body(t.hidden_notice).show();
         }
     }

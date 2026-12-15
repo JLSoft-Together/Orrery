@@ -4,7 +4,7 @@
 
 ## Luồng một kênh
 
-Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts`, sinh bởi `scripts/gen-desk-shim.mjs`) -> command `ccm` (`apps/shell/src/ccm.rs`) -> `desk.rs::call_inside` -> `Desk::dispatch_with` -> handler đăng ký bằng `desk.on(MODULE, "ccm:...", |ctx, args| ...)`. Gọi ngược vỏ: `ctx.host(method, params)` -> `apps/shell/src/hosts.rs`. Event ra trang: `ctx.emit` / `Emitter`.
+Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts`, sinh bởi `scripts/gen-desk-shim.mjs`) -> command `ccm` (`apps/shell/src/ccm.rs`) -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch` -> `Desk::dispatch_with` -> handler đăng ký bằng `desk.on(MODULE, "ccm:...", |ctx, args| ...)`. Gọi ngược vỏ: `ctx.host(method, params)` -> `apps/shell/src/hosts.rs`. Event ra trang: `ctx.emit` / `Emitter`.
 
 ## Bảng module -> file index
 

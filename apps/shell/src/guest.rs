@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url, Webview, WebviewBuilder, WebviewUrl};
 
-use crate::appearance::zoom_factor;
+use host_core::appearance::zoom_factor;
 use crate::config::random_hex;
 use crate::hosts::eval_value;
 use crate::native;
@@ -76,7 +76,7 @@ pub fn clean_zoom(v: &Value) -> f64 {
 }
 
 fn main_zoom(app: &AppHandle) -> f64 {
-    zoom_factor(lock(&app.state::<Shell>().look).state.zoom)
+    zoom_factor(lock(&app.state::<Shell>().core.look).state.zoom)
 }
 
 impl Guests {
@@ -124,7 +124,7 @@ pub fn emit_history(app: &AppHandle, id: u64, kind: &str) {
 
 fn builder(app: &AppHandle, id: u64, url: Url) -> WebviewBuilder<tauri::Wry> {
     let shell = app.state::<Shell>();
-    let origin = shell.origin.clone();
+    let origin = shell.core.origin.clone();
     let (nav_origin, pop_app, load_app, title_app) = (origin.clone(), app.clone(), app.clone(), app.clone());
     let b = WebviewBuilder::new(label(id), WebviewUrl::External(url)).additional_browser_args(host_core::remote::awake::browser_args());
     #[cfg(target_os = "macos")]
@@ -177,7 +177,7 @@ fn apply(app: &AppHandle, wv: &Webview, guest: &mut Guest, place: Place, first: 
 
 pub fn open(app: &AppHandle, owner: &str, raw_url: &str, place: Place, zoom: f64) -> Result<u64, String> {
     let shell = app.state::<Shell>();
-    let url = web_url(raw_url, &shell.origin).ok_or("url")?;
+    let url = web_url(raw_url, &shell.core.origin).ok_or("url")?;
     let window = app.get_window(owner).ok_or("no window")?;
     let guests = app.state::<Guests>();
     let id = guests.next.fetch_add(1, Ordering::SeqCst) + 1;
@@ -299,7 +299,7 @@ pub fn op(app: &AppHandle, owner: &str, args: &[Value]) -> Result<Value, String>
             Ok(Value::Null)
         }
         "load" => {
-            let url = web_url(arg(2).as_str().unwrap_or(""), &app.state::<Shell>().origin).ok_or("url")?;
+            let url = web_url(arg(2).as_str().unwrap_or(""), &app.state::<Shell>().core.origin).ok_or("url")?;
             wv.navigate(url).map(|()| Value::Null).map_err(|e| e.to_string())
         }
         "back" => script("history.back()"),

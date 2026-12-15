@@ -65,7 +65,7 @@ fn before_attach_the_ui_and_workspace_are_null() {
     let core = core_in(&dir);
     assert!(!core.ui().has_main());
     assert!(!core.workspace().ready());
-    assert!(core.effects().is_none());
+    assert!(!core.is_native());
     assert_eq!(core.workspace().ask(WorkspaceAction::ALL[0], Value::Null, &Caller::Mcp { pane: "p".into() }, Duration::ZERO), Asked::Offline);
     assert_eq!(core.asks().ask(core.ui().as_ref(), "a", "ccm:orrery", json!({}), Duration::from_millis(5)), None);
     let _ = std::fs::remove_dir_all(&dir);
@@ -80,7 +80,7 @@ fn attach_page_wires_the_ui_and_the_workspace_once() {
     core.attach(ui.clone(), ShellKind::Page(ws.clone()));
     assert!(core.ui().has_main());
     assert!(core.workspace().ready());
-    assert!(core.effects().is_none());
+    assert!(!core.is_native());
     core.attach(Arc::new(FakeUi::new()), ShellKind::Page(Arc::new(FakeWorkspace::new())));
     assert!(core.ui().has_main());
     assert!(core.workspace().ready());
@@ -94,8 +94,9 @@ fn attach_native_keeps_the_effects() {
     let dir = temp_dir("native");
     let core = core_in(&dir);
     core.attach(Arc::new(FakeUi::new()), ShellKind::Native(Arc::new(FakeEffects::new())));
-    assert!(core.effects().is_some());
+    assert!(core.is_native());
     assert!(!core.workspace().ready());
+    assert_eq!(core.workspace().ask(WorkspaceAction::SessionOpen, json!({}), &Caller::Mcp { pane: "p".into() }, Duration::ZERO), Asked::Offline);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

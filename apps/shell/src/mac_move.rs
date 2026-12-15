@@ -39,7 +39,7 @@ pub fn offer(app: &tauri::AppHandle) -> bool {
 
     use crate::state::Shell;
     let shell = app.state::<Shell>();
-    let marker = shell.data_dir.join(MARKER);
+    let marker = shell.core.data_dir.join(MARKER);
     let home = std::env::var("HOME").ok().map(PathBuf::from);
     let bundle = std::env::current_exe().ok().and_then(|e| bundle_of(&e));
     let packaged = !cfg!(debug_assertions) && !crate::config::e2e_isolated();
@@ -49,7 +49,7 @@ pub fn offer(app: &tauri::AppHandle) -> bool {
     let (Some(bundle), Some(home)) = (bundle, home) else { return false };
     let Some(target) = target_of(&bundle) else { return false };
     let _ = std::fs::write(&marker, b"1");
-    let t = shell.t();
+    let t = shell.core.t();
     if !crate::hosts::confirm(app, t.move_title, t.move_detail, t.move_confirm, t.move_later) {
         return false;
     }

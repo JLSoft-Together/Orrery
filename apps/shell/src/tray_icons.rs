@@ -1,6 +1,6 @@
 use tauri::image::Image;
 
-use crate::tray_state::{Look, TrayState, Variant};
+use host_core::tray_state::{Look, TrayState, Variant};
 
 macro_rules! png {
     ($v:literal, $s:literal, $n:literal) => {
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn every_look_has_a_decodable_png_of_the_asked_size() {
         for variant in [Variant::Light, Variant::Dark] {
-            for size in crate::tray_state::SIZES {
+            for size in host_core::tray_state::SIZES {
                 for state in STATES {
                     let img = image::load_from_memory(bytes(Look { state, variant, size })).unwrap();
                     assert_eq!((img.width(), img.height()), (size, size));

@@ -3,9 +3,11 @@ use std::time::Duration;
 
 pub mod gate;
 pub mod page;
+pub mod routed;
 
 pub use gate::{Answer, Miss, WebGate};
 pub use page::{PageKeep, PageWorkspace};
+pub use routed::{Phase, Route, RoutedWorkspace};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Caller {

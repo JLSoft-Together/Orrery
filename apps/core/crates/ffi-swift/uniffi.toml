@@ -1,0 +1,5 @@
+[bindings.swift]
+module_name = "OrreryFFI"
+ffi_module_name = "OrreryCoreFFI"
+ffi_module_filename = "OrreryCoreFFI"
+generate_immutable_records = true

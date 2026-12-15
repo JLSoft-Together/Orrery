@@ -2265,6 +2265,7 @@ dependencies = [
  "base64 0.22.1",
  "cbc",
  "core-desk",
+ "core-prefs",
  "core-procs",
  "core-remote-proto",
  "core-serve",

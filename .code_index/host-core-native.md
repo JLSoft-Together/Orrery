@@ -1,0 +1,41 @@
+# host-core-native: ipc dispatch, RoutedWorkspace, façade, ffi-swift (WP-01.11, 01.13, 01.14a, 02.0f)
+
+Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi lõi mà không qua Tauri.
+
+## Đường vào
+
+- `apps/core/crates/host-core/src/ipc/mod.rs::dispatch(core, CallerPage, channel, args)`: kênh `ccm:*` của trang, 1 bản cài.
+- `apps/core/crates/host-core/src/facade.rs`: lối vào duy nhất của `ffi-swift` (`prepare`, `attach`, `shutdown`, `vm`, `web_boot`, `mac_adopt_login_shell_path`, `log_line` + `pub use` type).
+- `apps/core/crates/ffi-swift/src/lib.rs`: UniFFI namespace `orrery_core`, staticlib `libffi_swift.a`.
+- `scripts/mac-core.mjs`: build `OrreryCore.xcframework` + `OrreryCore.swift` (SPEC-06 mục 1.4).
+
+## File chính
+
+| File | Nội dung |
+|---|---|
+| `apps/core/crates/host-core/src/ipc/mod.rs` | `LOCAL` (16 kênh không cần cửa sổ), `CallerPage::{Main, Compact, Other}` (`of(label)`, `answers_asks` chỉ `Main`), `handles` (local + files + chat + remote + disk + preview, không gồm Desk), `dispatch` (rơi xuống `call_desk`, kênh không `ccm:` = `not ported: <c>`), `start_dir`, `endpoint_reply`, `is_web_url` |
+| `apps/shell/src/ccm.rs` | vỏ chỉ còn kiểm trust + 8 kênh cửa sổ / guest / capture / drop (`LOCAL`) + `prefs`; còn lại `host_core::ipc::dispatch` trong `spawn_blocking`; test `every_shim_channel_has_a_receiver` |
+| `apps/core/crates/host-core/src/workspace/routed.rs` | `Route { Native, Page }`, `Phase` P3..P11, `PHASE = P3`, `route(phase, action)` (P3: mọi action `Page`), `RoutedWorkspace` (page lấy từ `HostCore::page()`, không có page thì `Offline`) |
+| `apps/core/crates/host-core/src/effects.rs::NullEffects` | `ShellKind::Page` đặt `NullEffects`; `HostCore::effects()` luôn trả 1 bản, `is_native()` |
+| `apps/core/crates/host-core/src/web.rs` | `WebBoot { url, init_script }` (`Debug` = `<redacted>`), `embed_query` (`app`, `workspace`, `root`), `HostCore::web_boot`, `web_token` (64 hex, 1 lần / core) |
+| `apps/core/crates/host-core/src/frames.rs` | `VmHandle` khung: `start(sink)` gửi 1 `Frame { rev 0, full, terminals [] }`; WP-02.16 thay bằng frame thật |
+| `apps/core/crates/host-core/tests/headless.rs` | G1 headless: `FakeUi` + `FakeWorkspace`, MCP HTTP thật (`tools/list`, `list_servers`, `todo_*`, `list_sessions`, `open_session` -> `unavailable`), chỉ `emit` tới UI, `strong_count == 1` sau `shutdown`; native không page -> `unavailable` |
+| `apps/core/crates/ffi-swift/src/{handle,ui,effects,vm,dto,error}.rs` | `core_prepare` (async, config từ `ShellConfig::from_env`), `CoreHandle` (`attach`, `shutdown`, `web_boot`, `vm`, `data_dir`), `HostUiCallback` -> `MacUiBridge: HostUi`, `UiEffectsCallback` -> `MacEffectsBridge`, `VmObserver`, DTO, `OrreryError` |
+| `apps/core/crates/ffi-swift/tests/no_secret.rs` | Record UniFFI không có field `app_key`/`token`/`secret`/`password`/`api_key`, allowlist `WebBootDto` |
+| `apps/core/crates/ffi-swift/smoke/` | SwiftPM smoke (XCTest gọi `corePrepare` / `attach` / `webBoot` / `vm`); `Frameworks/`, `Sources/OrreryFFI/` sinh bởi `mac-core.mjs`, gitignore |
+
+## Bất biến
+
+- Mọi kênh trong `apps/shell/src/shim.js` có người nhận: vỏ (`ccm.rs::LOCAL`, `prefs`), `host_core::ipc::handles` hoặc `Desk::channels` (`ccm:deepseek-*` chỉ có khi `CCM_DEEPSEEK_FEATURE=1`).
+- Ask / reply, `orrery-ready`, badge, tray waiting, menu toast sync chỉ nhận từ `CallerPage::Main`.
+- `HostUi` có thêm `set_clipboard_image(bytes)` (ảnh mã hoá, vỏ decode) và `window_background(hex)`; mọi vỏ mới phải cài.
+- Vỏ không truy cập field `HostCore` qua `Shell` (đã bỏ `Deref`): luôn `shell.core.x`.
+- `ffi-swift` chỉ dùng `host_core::facade` (`layer-rules::ffi_swift_uses_only_facade`); hàm façade mới phải có trong `FACADE` + SPEC-00 mục 5.3.
+- `facade::prepare` mở `core_prefs::Prefs` (`HostCore::use_prefs`) và flush ở `at_stop`; vỏ Tauri vẫn tự mở prefs của nó.
+- `mac-core.mjs`: stamp ghi sau cùng (build hỏng không để stamp đúng); lần 2 không đổi gì chỉ stat file, không gọi cargo.
+
+## Liên kết
+
+- Spec: `.planning/native-ui/SPEC-01-host-core.md` mục 7, WP-01.11/13/14a; `SPEC-02-ui-api-core-vm.md` WP-02.0f; `SPEC-06-mac-swiftui.md` mục 1.4, 2.1.
+- Report: `.planning/native-ui/wp/WP-01.11-report.md`, `WP-01.13-report.md`, `WP-01.14a-report.md`, `WP-02.0f-report.md`.
+- Index kế: `host-core.md`, `host-core-io.md`, `shell.md`.

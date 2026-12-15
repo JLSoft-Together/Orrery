@@ -15,7 +15,7 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 | `apps/core/crates/host-core/src/effects.rs` | `UiEffects` (hiệu ứng UI thuần cho `WorkspaceService`), `NativeDialog` |
 | `apps/core/crates/host-core/src/workspace/mod.rs` | `WorkspaceHost`, `WorkspaceAction` (38 biến thể, `ALL`, `as_str`, `parse`), `Caller`, `Asked`, `NullWorkspace` |
 | `apps/core/crates/host-core/src/testing.rs` | `FakeUi`, `FakeEffects`, `FakeWorkspace` (bảng action -> `Value`, mặc định `Offline`), `WorkspaceCall`, `lock` |
-| `apps/core/crates/host-core/src/facade.rs` | lối vào duy nhất của `ffi-swift`, rỗng ở P1 |
+| `apps/core/crates/host-core/src/facade.rs` | lối vào duy nhất của `ffi-swift` (`host-core-native.md`) |
 | `apps/core/crates/host-core/tests/actions.rs` | `ALL` khớp `handleOrrery('..')` của web; action MCP, telegram (`hosts/telegram.rs::orrery_action`), remote đã phân loại |
 | `apps/core/crates/host-core/tests/traits.rs` | object-safe `Arc<dyn HostUi>`, `Arc<dyn UiEffects>`, `Arc<dyn WorkspaceHost>`; hành vi fake |
 | `apps/core/crates/layer-rules/tests/support/rules.rs` | bảng cạnh chuẩn `RULES`, token cấm, danh sách façade `FACADE` |
@@ -31,7 +31,7 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 | `pty::{branch, host}`, `serve`, `episodes`, `mcp` | `apps/core/crates/host-core/src/` (WP-01.4, 01.5) | dùng `host_core::x` ở gốc vỏ |
 | `tray_state::theme` | `apps/core/crates/host-core/src/tray_state/theme.rs` | `tray_theme` |
 
-- Vỏ giữ tên cũ bằng `use host_core::...` ở gốc `apps/shell/src/main.rs` (alias `tray_theme`...); WP-01.11 xoá.
+- WP-01.11 đã bỏ alias `use host_core::...` ở gốc vỏ: vỏ gọi thẳng `host_core::x`.
 - Ở lại vỏ: `config.rs`, `capture.rs` (`arboard`), `webstorage.rs` (`legacy`, WebviewWindow), `folder_pick.rs`.
 - `vault.rs`, `secret_store.rs`, `legacy.rs`, remote, preview, disk: dời ở WP-01.7 đến 01.9, xem `host-core-io.md`.
 - `mem_log::spawn(memory)` nhận hàm đọc RAM (vỏ đưa `host_core::disk::ram::memory`).
@@ -48,7 +48,7 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 - `mcp.rs`: `McpSlot` (field, retry 5 s), `start_mcp`, `mcp_link`, `WorkspaceBridge` (`Weak`; offline -> `unavailable`, action lạ -> `failed`).
 - `workspace/page.rs`: `PageWorkspace` (ask `ccm:orrery` tới `Target::Main` qua `WebGate` + `AskTable`, `focus_terminal` = `ccm:focus`, `save_editors(labels)`, `ask_page` park cho Telegram); `PageKeep` do vỏ cài (`apps/shell/src/page_workspace.rs`, App Nap). `workspace/gate.rs` = `WebGate` cũ.
 - `ask.rs`: `AskTable`, `Replies`; `sync::lock` bỏ qua poison.
-- Vỏ: `Shell { core, webview_dir, init_script, page, page_app, prefs }` `Deref` sang `HostCore` (`shell.pty`, `shell.serve` đi qua Deref); `tauri_ui.rs::TauriUi` cài `HostUi`.
+- Vỏ: `Shell { core, webview_dir, init_script, page, page_app, prefs }` (không `Deref`, gọi `shell.core.x`); `tauri_ui.rs::TauriUi` cài `HostUi`.
 - `desk_wire.rs`: `boot`, `wire(core, desk, HostCall, EmitHook)` (`Weak`); `HostCore::emit` (hook remote chỉ `prompts::CHANGED` / `ccm:run-event`, rồi `Target::Pages`), `call_desk`, `call_inside*`. `attach` chạy trước `desk::wire`.
 
 ## Hosts (WP-01.6)

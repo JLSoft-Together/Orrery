@@ -1101,6 +1101,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ffi-swift"
+version = "0.1.0"
+dependencies = [
+ "host-core",
+ "serde_json",
+ "uniffi",
+]
+
+[[package]]
 name = "fiat-crypto"
 version = "0.2.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1491,6 +1500,7 @@ dependencies = [
  "cbc",
  "core-desk",
  "core-http",
+ "core-prefs",
  "core-procs",
  "core-remote-proto",
  "core-serve",

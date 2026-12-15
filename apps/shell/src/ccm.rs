@@ -1,76 +1,19 @@
-use std::path::PathBuf;
-
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, Webview};
-use tauri_plugin_dialog::DialogExt;
 
-use crate::appearance::{is_hex, next_zoom, parse_look, zoom_percent};
+use host_core::appearance::{is_hex, next_zoom, zoom_percent};
+use host_core::ipc::CallerPage;
+
+use crate::guest;
 use crate::shot;
-use crate::state::{lock, Shell, MAIN};
-use crate::{desk, guest};
-use crate::tray;
-use crate::window::{open_external, set_background_all, set_zoom_all, window_action};
+use crate::state::{lock, Shell};
+use crate::window::{set_background_all, set_zoom_all, window_action};
 
 #[cfg(test)]
-const LOCAL: [&str; 49] = [
-    "ccm:window",
-    "ccm:pty-endpoint",
-    "ccm:editor-dirty",
-    "ccm:editor-save-reply",
-    "ccm:pick-folder",
-    "ccm:open-external",
-    "ccm:zoom",
-    "ccm:window-bg",
-    "ccm:appearance",
-    "ccm:locale",
-    "ccm:login-item",
-    "ccm:orrery-reply",
-    "ccm:orrery-ready",
-    "ccm:focus-reply",
-    "shell:window",
-    "shell:guest",
-    "ccm:capture-guest",
-    "ccm:capture-rect",
-    "ccm:clipboard-image",
-    "ccm:clipboard-image-file",
-    "ccm:remote-status",
-    "ccm:remote-enable",
-    "ccm:remote-keep-awake",
-    "ccm:remote-pair-start",
-    "ccm:remote-pair-cancel",
-    "ccm:remote-revoke",
-    "ccm:remote-revoke-all",
-    "ccm:remote-device-rename",
-    "ccm:remote-publish",
-    "ccm:remote-relay-status",
-    "ccm:remote-relay-token",
-    "ccm:remote-relay-deploy",
-    "ccm:remote-relay-remove",
-    "ccm:remote-relay-quick",
-    "ccm:remote-relay-cancel",
-    "ccm:remote-relay-clipboard",
-    "ccm:remote-push-status",
-    "ccm:remote-push-setup",
-    "ccm:remote-push-test",
-    "ccm:remote-push-remove",
-    "ccm:remote-push-device",
-    "ccm:remote-guard",
-    "ccm:remote-install",
-    "ccm:drop-paths",
-    "ccm:menu-toast-sync",
-    "ccm:badge",
-    "ccm:tray-waiting",
-    "ccm:prefs-apply",
-    "ccm:prefs-import",
-];
+const LOCAL: [&str; 8] = ["ccm:window", "ccm:zoom", "ccm:window-bg", "shell:window", "shell:guest", "ccm:capture-guest", "ccm:capture-rect", "ccm:drop-paths"];
 
 fn arg(args: &[Value], i: usize) -> &Value {
     args.get(i).unwrap_or(&Value::Null)
-}
-
-fn start_dir(near: &Value) -> Option<PathBuf> {
-    let p = PathBuf::from(near.as_str()?);
-    (p.is_absolute() && p.is_dir()).then_some(p)
 }
 
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
@@ -79,7 +22,7 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> 
 
 fn zoom(app: &AppHandle, action: &Value) -> Value {
     let shell = app.state::<Shell>();
-    let mut look = lock(&shell.look);
+    let mut look = lock(&shell.core.look);
     let Some(action) = action.as_str() else { return Value::Null };
     if action == "get" {
         return json!(zoom_percent(look.state.zoom));
@@ -94,164 +37,45 @@ fn zoom(app: &AppHandle, action: &Value) -> Value {
     json!(zoom_percent(level))
 }
 
-fn appearance(app: &AppHandle, raw: &Value) -> Value {
-    let Some(look) = parse_look(raw) else { return json!(false) };
-    let shell = app.state::<Shell>();
-    let mut store = lock(&shell.look);
-    if store.state.look.as_ref() != Some(&look) {
-        let canvas = look.get("canvas").and_then(Value::as_str).unwrap_or("#ececee").to_owned();
-        store.state.look = Some(look);
-        store.state.background = Some(canvas.clone());
-        store.save();
-        drop(store);
-        set_background_all(app, &canvas);
+fn window_bg(app: &AppHandle, color: &Value) -> Value {
+    let Some(color) = color.as_str().filter(|c| is_hex(c)).map(str::to_ascii_lowercase) else { return json!(false) };
+    {
+        let shell = app.state::<Shell>();
+        let mut look = lock(&shell.core.look);
+        look.state.background = Some(color.clone());
+        look.save();
     }
+    set_background_all(app, &color);
     json!(true)
 }
 
-pub fn endpoint_reply(ep: Result<crate::pty::Endpoint, String>) -> Value {
-    match ep {
-        Ok(ep) => json!({ "url": ep.url, "protocol": ep.protocol }),
-        Err(e) => {
-            eprintln!("[shell] pty endpoint: {e}");
-            Value::Null
-        }
+fn native_window(webview: &Webview, action: &Value) -> Value {
+    if !cfg!(windows) {
+        return Value::Null;
     }
+    let window = webview.window();
+    let action = match action.as_str() {
+        Some("state") => return json!(window.is_maximized().unwrap_or(false)),
+        Some("minimize") => "min",
+        Some("toggle-maximize") => "max",
+        Some("close") => "close",
+        _ => return Value::Null,
+    };
+    window_action(&window, action);
+    json!(true)
 }
 
-pub fn answers_asks(label: &str) -> bool {
-    label == MAIN
+#[cfg(test)]
+fn shell_handles(channel: &str) -> bool {
+    LOCAL.contains(&channel) || crate::prefs::handles(channel)
 }
 
 pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec<Value>) -> Result<Value, String> {
-    let shell = app.state::<Shell>();
     match channel {
-        "ccm:pty-endpoint" => {
-            let handle = app.clone();
-            Ok(endpoint_reply(blocking(move || handle.state::<Shell>().pty.endpoint()).await?))
-        }
-        "ccm:editor-dirty" => {
-            let (handle, label, files, auto) = (app.clone(), webview.label().to_owned(), arg(&args, 0).clone(), arg(&args, 1).clone());
-            blocking(move || handle.state::<Shell>().editor_dirty(&label, &files, &auto)).await?;
-            Ok(Value::Null)
-        }
-        "ccm:editor-save-reply" => {
-            if let Some(id) = arg(&args, 0).as_u64() {
-                shell.asks().reply(&host_core::lifecycle::save_reply_key(webview.label(), id), json!(arg(&args, 1) == &Value::Bool(true)));
-            }
-            Ok(Value::Null)
-        }
-        "ccm:pick-folder" => {
-            let near = start_dir(arg(&args, 0));
-            let handle = app.clone();
-            let picked = blocking(move || {
-                let mut d = handle.dialog().file();
-                if let Some(dir) = near {
-                    d = d.set_directory(dir);
-                }
-                d.blocking_pick_folder()
-            })
-            .await?;
-            let folder = picked.and_then(|p| p.into_path().ok()).map(|p| p.to_string_lossy().into_owned());
-            if let (Some(f), Some(p)) = (folder.as_deref(), shell.core.preview()) {
-                p.gate.grants.add(f);
-            }
-            Ok(folder.map_or(Value::Null, |f| json!(f)))
-        }
-        "ccm:open-external" => {
-            if let Some(url) = arg(&args, 0).as_str() {
-                open_external(&app, url);
-            }
-            Ok(json!(true))
-        }
         "ccm:zoom" => Ok(zoom(&app, arg(&args, 0))),
-        "ccm:window-bg" => {
-            let Some(color) = arg(&args, 0).as_str().filter(|c| is_hex(c)).map(str::to_ascii_lowercase) else { return Ok(json!(false)) };
-            {
-                let mut look = lock(&shell.look);
-                look.state.background = Some(color.clone());
-                look.save();
-            }
-            set_background_all(&app, &color);
-            Ok(json!(true))
-        }
-        "ccm:appearance" => Ok(appearance(&app, arg(&args, 0))),
-        "ccm:locale" => {
-            let Some(locale) = arg(&args, 0).as_str().filter(|l| *l == "en" || *l == "vi") else { return Ok(json!(false)) };
-            {
-                let mut look = lock(&shell.look);
-                look.state.locale = Some(locale.to_owned());
-                look.save();
-            }
-            tray::refresh(&app);
-            Ok(json!(true))
-        }
-        "ccm:login-item" => {
-            if !tray::login_supported() {
-                return Ok(Value::Null);
-            }
-            Ok(match arg(&args, 0) {
-                Value::Bool(on) => json!(tray::set_open_at_login(&app, *on)),
-                _ => json!(tray::open_at_login(&app)),
-            })
-        }
-        "ccm:orrery-reply" => {
-            if let (true, Some(id)) = (answers_asks(webview.label()), arg(&args, 0).as_str()) {
-                shell.asks().reply(id, arg(&args, 1).clone());
-            }
-            Ok(Value::Null)
-        }
-        "ccm:orrery-ready" => {
-            if answers_asks(webview.label()) {
-                shell.page.set_ready(true);
-            }
-            Ok(Value::Null)
-        }
-        "ccm:menu-toast-sync" => {
-            if answers_asks(webview.label()) {
-                let (handle, data) = (app.clone(), arg(&args, 0).clone());
-                blocking(move || host_core::menu_toast::sync(&handle.state::<Shell>().core, &data)).await?;
-            }
-            Ok(Value::Null)
-        }
-        "ccm:badge" => {
-            if answers_asks(webview.label()) {
-                let count = arg(&args, 0).as_u64().unwrap_or(0).min(999) as u32;
-                crate::badge::apply(&app, count, arg(&args, 1) == &Value::Bool(true));
-            }
-            Ok(Value::Null)
-        }
-        "ccm:tray-waiting" => {
-            if answers_asks(webview.label()) && shell.tray_waiting.set(arg(&args, 0)) {
-                tray::refresh(&app);
-            }
-            Ok(Value::Null)
-        }
-        "ccm:focus-reply" => {
-            if answers_asks(webview.label()) {
-                shell.asks().reply("focus", json!(arg(&args, 0) == &Value::Bool(true)));
-            }
-            Ok(Value::Null)
-        }
-        "shell:window" => {
-            let window = webview.window();
-            Ok(window_action(&window, arg(&args, 0).as_str().unwrap_or("")))
-        }
-        "ccm:window" => {
-            if !cfg!(windows) {
-                return Ok(Value::Null);
-            }
-            let window = webview.window();
-            let action = match arg(&args, 0).as_str() {
-                Some("state") => return Ok(json!(window.is_maximized().unwrap_or(false))),
-                Some("minimize") => "min",
-                Some("toggle-maximize") => "max",
-                Some("close") => "close",
-                _ => return Ok(Value::Null),
-            };
-            window_action(&window, action);
-            Ok(json!(true))
-        }
+        "ccm:window-bg" => Ok(window_bg(&app, arg(&args, 0))),
+        "shell:window" => Ok(window_action(&webview.window(), arg(&args, 0).as_str().unwrap_or(""))),
+        "ccm:window" => Ok(native_window(&webview, arg(&args, 0))),
         "shell:guest" => {
             let owner = webview.window().label().to_owned();
             let handle = app.clone();
@@ -266,14 +90,6 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             let rect = arg(&args, 0).clone();
             Ok(blocking(move || shot::capture_rect(&webview, &rect).map_or(Value::Null, |png| json!(shot::base64(&png)))).await?)
         }
-        "ccm:clipboard-image" => {
-            let raw = arg(&args, 0).clone();
-            Ok(json!(blocking(move || shot::clipboard_data_url(&raw)).await?))
-        }
-        "ccm:clipboard-image-file" => {
-            let raw = arg(&args, 0).clone();
-            Ok(json!(blocking(move || shot::clipboard_file(&raw)).await?))
-        }
         "ccm:drop-paths" => {
             let names: Vec<String> = arg(&args, 0).as_array().map(|a| a.iter().map(|v| v.as_str().unwrap_or("").to_owned()).collect()).unwrap_or_default();
             let handle = app.clone();
@@ -283,31 +99,10 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             let (handle, label, channel) = (app.clone(), webview.label().to_owned(), c.to_owned());
             blocking(move || crate::prefs::dispatch(&handle, &label, &channel, &args)).await?
         }
-        c if host_core::ipc::files::handles(c) => {
-            let (core, channel) = (shell.core.clone(), c.to_owned());
-            blocking(move || host_core::ipc::files::dispatch(&core, &channel, &args)).await?
+        c => {
+            let (core, label, channel) = (app.state::<Shell>().core.clone(), webview.label().to_owned(), c.to_owned());
+            blocking(move || host_core::ipc::dispatch(&core, CallerPage::of(&label), &channel, &args)).await?
         }
-        c if host_core::remote::handles(c) => {
-            let (core, channel) = (shell.core.clone(), c.to_owned());
-            blocking(move || {
-                let progress = |step: &str| core.emit(host_core::remote::RELAY_PROGRESS, json!({ "step": step }));
-                host_core::remote::dispatch_with(&core, &channel, &args, &progress)
-            })
-            .await?
-        }
-        c if host_core::disk::handles(c) => {
-            let (core, channel) = (shell.core.clone(), c.to_owned());
-            blocking(move || host_core::disk::dispatch(&core, &channel, &args)).await?
-        }
-        c if host_core::ipc::chat::handles(c) => {
-            let core = shell.core.clone();
-            blocking(move || host_core::ipc::chat::dispatch(&core, &args)).await?
-        }
-        c if host_core::preview::ipc::handles(c) => {
-            let (core, owner, channel) = (shell.core.clone(), webview.label().to_owned(), c.to_owned());
-            blocking(move || host_core::preview::ipc::dispatch(&core, &owner, &channel, &args)).await?
-        }
-        _ => desk::dispatch(app, webview, channel.to_owned(), args).await,
     }
 }
 
@@ -324,32 +119,33 @@ pub async fn ccm(app: AppHandle, webview: Webview, channel: String, args: Option
 mod tests {
     use super::*;
 
-    #[test]
-    fn only_the_main_window_answers_orrery_asks() {
-        assert!(answers_asks(MAIN));
-        assert!(!answers_asks(crate::window::COMPACT));
-        assert!(!answers_asks("guest-1"));
+    fn shim_channels() -> Vec<String> {
+        let shim = include_str!("shim.js");
+        let mut out = Vec::new();
+        for head in ["ipcRenderer.invoke(\"", "ipcRenderer.send(\"", "call(\""] {
+            for part in shim.split(head).skip(1) {
+                if let Some(end) = part.find('"') {
+                    out.push(part[..end].to_owned());
+                }
+            }
+        }
+        out.sort();
+        out.dedup();
+        out
     }
 
     #[test]
-    fn a_failed_pty_endpoint_answers_null() {
-        assert_eq!(endpoint_reply(Err("pty host stopped".into())), Value::Null);
-        let ep = crate::pty::Endpoint { url: "ws://127.0.0.1:1/pty".into(), protocol: "ccm.pty.x".into() };
-        assert_eq!(endpoint_reply(Ok(ep)), json!({ "url": "ws://127.0.0.1:1/pty", "protocol": "ccm.pty.x" }));
-    }
-
-    #[test]
-    fn the_start_dir_must_be_an_existing_absolute_folder() {
-        assert_eq!(start_dir(&json!(std::env::temp_dir().to_string_lossy())), Some(std::env::temp_dir()));
-        assert_eq!(start_dir(&json!("relative")), None);
-        assert_eq!(start_dir(&json!(5)), None);
-        assert_eq!(start_dir(&Value::Null), None);
+    fn the_main_and_compact_labels_match_the_host_caller_pages() {
+        assert_eq!(CallerPage::of(crate::state::MAIN), CallerPage::Main);
+        assert_eq!(CallerPage::of(crate::window::COMPACT), CallerPage::Compact);
+        assert!(!CallerPage::of(crate::window::COMPACT).answers_asks());
     }
 
     #[test]
     fn the_host_core_channels_exist_in_the_generated_shim() {
         let shim = include_str!("shim.js");
-        for channel in host_core::preview::ipc::CHANNELS.iter().chain(host_core::ipc::files::CHANNELS.iter()) {
+        let host = host_core::ipc::LOCAL.iter().chain(host_core::preview::ipc::CHANNELS.iter()).chain(host_core::ipc::files::CHANNELS.iter());
+        for channel in host {
             assert!(shim.contains(&format!("\"{channel}\"")), "{channel}");
         }
     }
@@ -368,5 +164,20 @@ mod tests {
         for channel in LOCAL.iter().filter(|c| c.starts_with("ccm:")) {
             assert!(shim.contains(&format!("\"{channel}\"")), "{channel}");
         }
+    }
+
+    #[test]
+    fn every_shim_channel_has_a_receiver() {
+        let dir = std::env::temp_dir().join(format!("orrery-shell-ccm-shim-{}", std::process::id()));
+        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "1.0.0"));
+        let desk_channels = desk.channels();
+        let channels = shim_channels();
+        assert!(channels.len() > 300, "{}", channels.len());
+        let orphans: Vec<&String> = channels
+            .iter()
+            .filter(|c| !c.starts_with("ccm:deepseek-") && !shell_handles(c) && !host_core::ipc::handles(c) && !desk_channels.iter().any(|d| d == *c))
+            .collect();
+        let _ = std::fs::remove_dir_all(dir);
+        assert!(orphans.is_empty(), "{orphans:?}");
     }
 }

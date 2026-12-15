@@ -233,6 +233,14 @@ impl HostUi for TauriUi {
         Some(out.into_inner())
     }
 
+    fn set_clipboard_image(&self, bytes: &[u8]) -> bool {
+        crate::capture::clipboard_png(bytes)
+    }
+
+    fn window_background(&self, hex: &str) {
+        crate::window::set_background_all(&self.app, hex);
+    }
+
     fn open_url(&self, url: &str) -> bool {
         self.app.opener().open_url(url, None::<&str>).is_ok()
     }

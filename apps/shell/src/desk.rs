@@ -5,9 +5,7 @@ use core_desk::{Desk, DeskEnv};
 use host_core::desk_wire::{EmitHook, HostCall, RUN_EVENT};
 use host_core::episodes::EpisodeHooks;
 use serde_json::Value;
-use tauri::{AppHandle, Manager, Webview};
-
-pub use host_core::desk_wire::is_page_channel;
+use tauri::{AppHandle, Manager};
 
 use crate::hosts;
 use crate::state::Shell;
@@ -53,7 +51,7 @@ pub fn wire(app: &AppHandle, desk: Desk) {
     core.migrate_bridges();
     let boot = app.clone();
     std::thread::spawn(move || {
-        if let Err(e) = boot.state::<Shell>().call_inside("desk:update-start", Value::Null) {
+        if let Err(e) = boot.state::<Shell>().core.call_inside("desk:update-start", Value::Null) {
             eprintln!("[shell] update start: {e}");
         }
     });
@@ -89,22 +87,13 @@ fn start_episodes(app: &AppHandle) {
 }
 
 pub fn call_inside(app: &AppHandle, channel: &str, args: Value) -> Result<Value, String> {
-    app.state::<Shell>().call_inside(channel, args)
-}
-
-pub async fn dispatch(app: AppHandle, webview: Webview, channel: String, args: Vec<Value>) -> Result<Value, String> {
-    if !is_page_channel(&channel) {
-        return Err(format!("not ported: {channel}"));
-    }
-    let label = webview.label().to_owned();
-    tauri::async_runtime::spawn_blocking(move || app.state::<Shell>().call_desk(Some(&label), &channel, Value::Array(args)))
-        .await
-        .map_err(|e| e.to_string())?
+    app.state::<Shell>().core.call_inside(channel, args)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use host_core::desk_wire::is_page_channel;
 
     #[test]
     fn the_desk_channels_exist_in_the_generated_shim() {

@@ -1,6 +1,8 @@
 package dev.ccm.orrery.remote.feature.settings.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -52,6 +54,10 @@ fun SettingsScreen(
                 it()
             }
             extras.push?.invoke(machineId) ?: PushSection()
+            extras.sleep?.let {
+                Spacer(Modifier.height(Orrery.spacing.md))
+                it()
+            }
             AppearanceSection(state.look, actions)
             val current = state.machines.firstOrNull { it.current }
             if (current != null) ConnectionSection(current)

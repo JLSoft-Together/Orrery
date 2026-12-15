@@ -315,6 +315,8 @@ Tiến độ P-D (2026-12-16): [x] MC-D1 (FirebaseApp từ `push.config` lúc ch
 
 Tiến độ P-D (2026-12-16): [x] MC-D3 (parse `orrery-remote://m/...`, `sleep`, App Link `/o/`; `DeepLinkInbox` dedupe 2 s + giữ tới khi mở khoá, pair cũng giữ; menu / stop link qua RoleGate + undo / xác nhận, không bao giờ gửi prompt; tap push -> `push.links`; 1611 test xanh; chưa thử emulator, `assetlinks.json` chưa kiểm).
 
+Tiến độ P-D (2026-12-16): [x] MC-D4 (inbox mỗi máy + all inbox thay `ComingSoon` / lối vào tạm B6, away card + chip lọc Chat home, sleep digest AlarmManager + tile trong Settings, quiet push nối `PushInbox`; 1654 test xanh; chưa thử máy thật, digest không sống qua reboot tới lần mở app).
+
 ### P-E Run, máy test, pipeline
 
 | WP | Phạm vi | Model | Phụ thuộc |

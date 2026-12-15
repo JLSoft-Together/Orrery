@@ -92,6 +92,9 @@
                 android:value="true" />
         </service>
         <receiver
+            android:name=".feature.sleep.data.SleepDigestReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".feature.apkinstall.data.ApkInstallReceiver"
             android:exported="false" />
         <service

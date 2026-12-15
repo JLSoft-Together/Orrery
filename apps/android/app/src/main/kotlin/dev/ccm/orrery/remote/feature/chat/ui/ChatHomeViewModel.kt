@@ -46,6 +46,7 @@ class ChatHomeViewModel(
     private val builder = ChatHomeBuilder(text)
     private val query = MutableStateFlow("")
     private val timedOut = MutableStateFlow(false)
+    private val awayIds = MutableStateFlow<Set<String>?>(null)
     private var timeoutJob: Job? = null
     private val openFlow = MutableSharedFlow<OpenTarget>(extraBufferCapacity = 4)
 
@@ -60,6 +61,7 @@ class ChatHomeViewModel(
         builder.build(ChatHomeInputs(feed, q, out))
     }
         .onEach { latest = it }
+        .combine(awayIds) { built, ids -> built.onlyTerminals(ids) }
         .flowOn(work)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ChatHomeUi())
 
@@ -74,6 +76,10 @@ class ChatHomeViewModel(
             delay(loadTimeoutMillis)
             timedOut.value = true
         }
+    }
+
+    fun setAwayIds(ids: Set<String>?) {
+        awayIds.value = ids
     }
 
     fun setQuery(value: String) {

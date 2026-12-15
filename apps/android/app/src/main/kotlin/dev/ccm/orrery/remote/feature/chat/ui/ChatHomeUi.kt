@@ -92,3 +92,10 @@ class ChatHomeBuilder(private val text: (UiText) -> String) {
         )
     }
 }
+
+fun ChatHomeUi.onlyTerminals(ids: Set<String>?): ChatHomeUi {
+    if (ids == null) return this
+    val content = (body as? UiState.Content)?.value ?: return this
+    val keep = { row: ChatRowUi -> row.row.pane.terminalId in ids }
+    return copy(body = UiState.Content(content.copy(waiting = content.waiting.filter(keep), rest = content.rest.filter(keep))))
+}

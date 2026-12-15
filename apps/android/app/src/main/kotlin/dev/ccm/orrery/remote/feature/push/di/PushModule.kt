@@ -29,6 +29,7 @@ import dev.ccm.orrery.remote.feature.push.domain.pushTapData
 import dev.ccm.orrery.remote.feature.push.domain.tapDataFor
 import dev.ccm.orrery.remote.feature.push.engine.PushInbox
 import dev.ccm.orrery.remote.feature.push.engine.PushService
+import dev.ccm.orrery.remote.feature.push.engine.readPushedWaiting
 import dev.ccm.orrery.remote.feature.push.engine.WaitingSink
 import dev.ccm.orrery.remote.feature.push.ui.PausePrompt
 import dev.ccm.orrery.remote.feature.push.ui.PushActions
@@ -47,7 +48,7 @@ import kotlinx.coroutines.launch
 
 class PushModule(
     private val context: Context,
-    kv: SecureKv,
+    private val kv: SecureKv,
     host: RemoteHost,
     machines: MachineRepository,
     keyStore: KeyStore,
@@ -58,6 +59,8 @@ class PushModule(
     waiting: WaitingSink,
     private val opener: SealOpener,
     private val apkOffer: (String?, String?, Boolean) -> Boolean = { _, _, _ -> false },
+    private val onKind: suspend (String) -> Unit = {},
+    private val quietOf: suspend (String, Long) -> Boolean = { _, _ -> false },
 ) : PushEntry {
     private val texts = AndroidPushTexts(context)
     private val permission = NotificationPermission()
@@ -91,6 +94,8 @@ class PushModule(
         sessionOpen = service::sessionOpen,
         waiting = waiting,
         paused = { service.pause.check() },
+        onKind = onKind,
+        quietOf = quietOf,
     )
 
     fun start() {
@@ -146,6 +151,9 @@ class PushModule(
             }
         }
     }
+
+    override suspend fun pushedWaiting(now: Long): Map<String, Pair<Int, Long>> =
+        readPushedWaiting(kv, now).mapValues { it.value.count to it.value.at }
 
     override fun onResume() {
         scope.launch { service.refreshPermission() }

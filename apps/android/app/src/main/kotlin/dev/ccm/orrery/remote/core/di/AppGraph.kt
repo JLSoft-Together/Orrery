@@ -41,6 +41,11 @@ import dev.ccm.orrery.remote.feature.quickcmd.di.QuickCmdModule
 import dev.ccm.orrery.remote.feature.deeplink.di.DeepLinkModule
 import dev.ccm.orrery.remote.feature.deeplink.di.GraphLinkPort
 import dev.ccm.orrery.remote.feature.drafts.di.DraftsModule
+import dev.ccm.orrery.remote.feature.away.data.FileAwayStore
+import dev.ccm.orrery.remote.feature.away.di.AwayModule
+import dev.ccm.orrery.remote.feature.inbox.di.InboxModule
+import dev.ccm.orrery.remote.feature.sleep.di.SleepModule
+import dev.ccm.orrery.remote.feature.sleep.domain.WaitingCount
 import dev.ccm.orrery.remote.feature.share.di.ShareModule
 import dev.ccm.orrery.remote.feature.testdev.di.TestDevModule
 import dev.ccm.orrery.remote.feature.testdev.api.ActionAuth
@@ -173,7 +178,7 @@ class AppGraph(context: Context) {
     val outbox: OutboxModule by lazy { OutboxModule(RoomOutboxStore { db.outbox() }, RemoteOutboxSource(host), appScope, clock::nowMillis) }
     val quickcmd: QuickCmdModule by lazy { QuickCmdModule(prompts.source, AppPrefsQuickPins(prefs, appScope)) }
     val settings: SettingsModule by lazy {
-        SettingsModule(host, machines, viewPrefs, prefs, appContext, SettingsExtras(security = { lock.SettingsSection() }, push = { push.SettingsSection(it) }))
+        SettingsModule(host, machines, viewPrefs, prefs, appContext, SettingsExtras(security = { lock.SettingsSection() }, push = { push.SettingsSection(it) }, sleep = { sleep.Tile() }))
     }
     val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
     val drafts: DraftsModule by lazy { DraftsModule({ db.chatDrafts() }, appScope, clock) }
@@ -190,6 +195,8 @@ class AppGraph(context: Context) {
             appScope, clock::nowMillis, { ready.await() }, { foreground.value }, waitingSink,
             opener = SealOpener { p, d, m, k, s -> ffi.openPush(p, d, m, k, s) },
             apkOffer = { raw, machine, auto -> apkInstall.offer(raw, machine, auto) },
+            onKind = { sleep.note(it) },
+            quietOf = { kind, at -> sleep.isQuiet(kind, at) },
         )
     }
     val lock: LockModule by lazy { LockModule(secureKv, clock, context = appContext) }
@@ -198,6 +205,11 @@ class AppGraph(context: Context) {
     val share: ShareModule by lazy { ShareModule(host, machines, appScope, media, chatDrafts) }
     val deepLink: DeepLinkModule by lazy {
         DeepLinkModule(GraphLinkPort(host, machines, home.switcher) { push }, clock::nowMillis, lock::lockIfExpired)
+    }
+    val inbox: InboxModule by lazy { InboxModule(host, machines, clock::nowMillis) }
+    val away: AwayModule by lazy { AwayModule(host, FileAwayStore(appContext.filesDir, io), appScope, clock::nowMillis) }
+    val sleep: SleepModule by lazy {
+        SleepModule(secureKv, appContext, clock::nowMillis, { now -> push.pushedWaiting(now).mapValues { WaitingCount(it.value.first, it.value.second) } })
     }
     val clip: ClipModule by lazy { ClipModule(host, appContext) }
     val checklist: ChecklistModule by lazy { ChecklistModule(host, machines) }
@@ -215,6 +227,8 @@ class AppGraph(context: Context) {
         }
         appScope.launch { lock.hostLocked.collect { host.setLocked(it) } }
         appScope.launch(Dispatchers.Main.immediate) { foreground.collect { lock.onForeground(it) } }
+        away.start()
+        appScope.launch { foreground.collect { away.onForeground(it); if (it) sleep.sync() } }
         val last = lastMachine.read()
         host.startAll(setOfNotNull(launchMachineId(machines.all, last) ?: machines.all.firstOrNull { !it.revoked }?.id))
         foreground.collect { host.setForeground(it) }

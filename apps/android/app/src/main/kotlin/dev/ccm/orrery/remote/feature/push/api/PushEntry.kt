@@ -24,6 +24,8 @@ interface PushEntry {
 
     fun showStopped(machine: String, pane: String)
 
+    suspend fun pushedWaiting(now: Long): Map<String, Pair<Int, Long>>
+
     fun requestPause()
 
     @Composable

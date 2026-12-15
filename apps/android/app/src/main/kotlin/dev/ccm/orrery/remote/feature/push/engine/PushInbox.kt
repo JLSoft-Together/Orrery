@@ -14,6 +14,7 @@ import dev.ccm.orrery.remote.feature.push.domain.isClearPush
 import dev.ccm.orrery.remote.feature.push.domain.isForcedKind
 import dev.ccm.orrery.remote.feature.push.domain.parseWaiting
 import dev.ccm.orrery.remote.feature.push.domain.pushMachinePattern
+import dev.ccm.orrery.remote.feature.push.domain.pushKind
 import dev.ccm.orrery.remote.feature.push.domain.pushNotice
 import dev.ccm.orrery.remote.feature.push.domain.shouldShowPush
 import kotlin.coroutines.cancellation.CancellationException
@@ -30,6 +31,8 @@ class PushInbox(
     private val waiting: WaitingSink = NoWaitingSink,
     private val paused: suspend () -> Boolean = { readPausedUntil(kv, now()) != null },
     private val onRecorded: () -> Unit = {},
+    private val onKind: suspend (String) -> Unit = {},
+    private val quietOf: suspend (String, Long) -> Boolean = { _, _ -> false },
 ) {
     suspend fun handle(arrival: PushArrival): PushNotice? {
         val data = arrival.data
@@ -46,6 +49,7 @@ class PushInbox(
             if (recordPushedWaiting(kv, data, at)) onRecorded()
             safely { waiting.apply(update.count, update.labels, at) }
         }
+        safely { onKind(pushKind(data["k"])) }
         if (isClearPush(data)) {
             val machine = data["m"]
             if (machine != null && pushMachinePattern.matches(machine)) safely { notifier.clearMachine(machine) }
@@ -57,8 +61,10 @@ class PushInbox(
         if (!forced && paused()) return null
         val show = forced || shouldShowPush(background, arrival.shown, resumed = !background, sessionOpen = sessionOpen(data["m"]))
         if (!show) return null
-        val chosen = notice ?: open(data, strings)
-        val candidates = if (chosen.sealed) listOf(chosen, fixedPushNotice(data, strings)) else listOf(chosen)
+        val kind = pushKind(data["k"])
+        val quiet = try { quietOf(kind, at) } catch (error: CancellationException) { throw error } catch (error: Exception) { false }
+        val chosen = (notice ?: open(data, strings)).copy(quiet = quiet)
+        val candidates = if (chosen.sealed) listOf(chosen, fixedPushNotice(data, strings).copy(quiet = quiet)) else listOf(chosen)
         for (candidate in candidates) {
             val ok = safely { notifier.show(candidate) }
             if (ok) {

@@ -27,4 +27,5 @@ class SettingsExtras(
     val security: (@Composable () -> Unit)? = null,
     val update: (@Composable () -> Unit)? = null,
     val push: (@Composable (String) -> Unit)? = null,
+    val sleep: (@Composable () -> Unit)? = null,
 )

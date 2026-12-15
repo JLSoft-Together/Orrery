@@ -17,6 +17,9 @@ import dev.ccm.orrery.remote.core.bootstrap.BootSplash
 import dev.ccm.orrery.remote.core.bootstrap.BootState
 import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.feature.home.api.HomeRoute
+import dev.ccm.orrery.remote.feature.inbox.api.AllInboxRoute
+import dev.ccm.orrery.remote.feature.inbox.di.inboxEntries
+import dev.ccm.orrery.remote.feature.inbox.di.inboxRoute
 import dev.ccm.orrery.remote.feature.home.di.homeEntries
 import dev.ccm.orrery.remote.feature.migration.api.PairAgainRoute
 import dev.ccm.orrery.remote.feature.migration.di.migrationEntries
@@ -76,7 +79,8 @@ private fun ReadyNav(graph: AppGraph) {
         ),
         entryProvider = entryProvider {
             val onStates = { navigator.go(MachineStateRoute) }
-            homeEntries(graph, navigator, onPair = { navigator.go(PairingRoute()) }, onStates = onStates)
+            homeEntries(graph, navigator, onPair = { navigator.go(PairingRoute()) }, onStates = onStates, onOpenInbox = { navigator.go(AllInboxRoute) })
+            inboxEntries(graph, navigator)
             workspaceEntries(graph, navigator, slots = workspaceSlots(graph, navigator), onStates = onStates)
             chatEntries(graph, navigator, onStates = onStates)
             queueEntries(graph, navigator)
@@ -99,8 +103,13 @@ private fun ReadyNav(graph: AppGraph) {
 }
 
 private fun workspaceSlots(graph: AppGraph, navigator: Navigator) = WorkspaceSlots(
-    headerAction = { machineId -> graph.queue.OpenButton(machineId, onOpen = { navigator.go(QueueRoute(machineId)) }) },
     monitor = { machineId, onOpen -> graph.monitor.Tab(machineId, onOpen, topBar = true) },
-    inbox = { ComingSoon(stringResource(R.string.inbox), onBack = null) },
+    inbox = { machineId ->
+        graph.inbox.Machine(
+            machineId,
+            onOpen = { navigator.go(inboxRoute(it)) },
+            actions = { graph.queue.OpenButton(machineId, onOpen = { navigator.go(QueueRoute(machineId)) }) },
+        )
+    },
     settings = { machineId -> graph.settings.Body(machineId) },
 )

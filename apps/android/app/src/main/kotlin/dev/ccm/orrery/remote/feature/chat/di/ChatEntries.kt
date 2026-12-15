@@ -99,7 +99,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
                 onLongPress = { paneKey -> navigator.go(PaneActionsRoute(route.machineId, paneKey)) },
             )
         }
-        ChatHomeFull(vm, rows, nav, graph.clock::nowMillis)
+        ChatHomeFull(vm, rows, nav, graph.clock::nowMillis, away = graph.away)
     }
 }
 

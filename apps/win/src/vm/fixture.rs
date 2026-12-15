@@ -27,6 +27,10 @@ pub(super) fn ago(now: Timestamp, secs: i64) -> Option<String> {
     Some(now.checked_sub(SignedDuration::from_secs(secs)).unwrap_or(now).to_string())
 }
 
+pub(super) fn ahead(now: Timestamp, secs: i64) -> Option<String> {
+    Some(now.checked_add(SignedDuration::from_secs(secs)).unwrap_or(now).to_string())
+}
+
 pub(super) struct Spec<'a> {
     pub id: &'a str,
     pub title: &'a str,
@@ -124,9 +128,14 @@ pub fn snapshot(now: Timestamp) -> Snapshot {
                 ..Default::default()
             },
         ],
-        limits: Some(PlanLimits { five_hour: Some(LimitWindow { used_pct: 42.0 }), seven_day: None }),
-        codex_limits: Some(PlanLimits { five_hour: Some(LimitWindow { used_pct: 78.0 }), seven_day: None }),
+        limits: Some(PlanLimits {
+            five_hour: Some(LimitWindow { used_pct: 42.0, resets_at: ahead(now, 7200) }),
+            seven_day: Some(LimitWindow { used_pct: 18.0, resets_at: ahead(now, 4 * 86_400) }),
+            ..Default::default()
+        }),
+        codex_limits: Some(PlanLimits { five_hour: Some(LimitWindow { used_pct: 78.0, resets_at: ahead(now, 2400) }), plan: Some("plus".into()), ..Default::default() }),
         resources: Some(Resources { totals: Some(ResourceTotals { ram_bytes: 1.2e9 }) }),
+        usage: Some(super::fixture_orbit::usage(now)),
     }
 }
 
@@ -140,7 +149,8 @@ pub fn screens() -> Vec<(String, String)> {
 
 impl SessionSource for FixtureSource {
     fn start(self: Box<Self>, tx: Sender<SourceMsg>) {
-        let mut msgs = vec![SourceMsg::Conn(Conn::Fixture), SourceMsg::Events(vec![Event::Snapshot(Box::new(snapshot(self.now)))])];
+        let events = vec![Event::Snapshot(Box::new(snapshot(self.now))), Event::ToolSpans(super::fixture_orbit::spans(self.now))];
+        let mut msgs = vec![SourceMsg::Conn(Conn::Fixture), SourceMsg::Events(events)];
         msgs.extend(screens().into_iter().map(|(terminal_id, ansi)| SourceMsg::Screen { terminal_id, ansi }));
         for m in msgs {
             if tx.try_send(m).is_err() {

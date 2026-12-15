@@ -140,6 +140,17 @@ pub trait GitSource: Send + Sync {
     fn switch_branch(&self, _repo: &str, _name: &str) -> Result<(), GitError> {
         Err(GitError::Unavailable)
     }
+
+    fn add_worktree(&self, _repo: &str, _path: &str, _branch: &str) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+}
+
+pub fn worktree_path(repo: &str, branch: &str) -> String {
+    let repo = repo.trim_end_matches(['/', '\\']);
+    let sep = if repo.contains('\\') && !repo.contains('/') { '\\' } else { '/' };
+    let (parent, leaf) = repo.rsplit_once(['/', '\\']).unwrap_or(("", repo));
+    format!("{parent}{sep}{leaf}-wt{sep}{}", branch.replace('/', "-"))
 }
 
 pub struct UnavailableGitSource;
@@ -189,6 +200,13 @@ mod tests {
         c.old_path = Some("b.rs".into());
         assert_eq!(c.paths(), ["a.rs", "b.rs"]);
         assert_eq!(GitFileChange::new("x", GitChangeKind::Untracked, false).stage_state(), GitStageState::Unstaged);
+    }
+
+    #[test]
+    fn worktree_paths_sit_next_to_repo() {
+        assert_eq!(worktree_path("/w/app", "feat/x"), "/w/app-wt/feat-x");
+        assert_eq!(worktree_path("/w/app/", "fix"), "/w/app-wt/fix");
+        assert_eq!(worktree_path("C:\\w\\app", "a/b"), "C:\\w\\app-wt\\a-b");
     }
 
     #[test]

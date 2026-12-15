@@ -16,6 +16,7 @@ pub struct SessionNode {
     pub model: Option<String>,
     pub age: Option<String>,
     pub agents: Vec<AgentNode>,
+    pub pinned: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -168,6 +169,7 @@ pub fn build_machine(info: MachineInfo, state: &MonitorState, wt: Option<&Worktr
             model: state.main_agent(&t.id).and_then(|a| a.model.clone()).map(|m| short_model(&m)),
             age: secs.map(age_label),
             agents: agents_of(state, &t.id),
+            pinned: false,
         };
         m.session_count += 1;
         if status.needs_owner() {
@@ -206,6 +208,18 @@ pub fn build_with(state: &MonitorState, peers: &[PeerMachine], wt: Option<&Workt
         tree.machines.push(m);
     }
     tree
+}
+
+pub fn apply_pins(tree: &mut RailTree, pinned: &std::collections::BTreeSet<String>) {
+    if pinned.is_empty() {
+        return;
+    }
+    for w in tree.machines.iter_mut().flat_map(|m| m.projects.iter_mut()).flat_map(|p| p.worktrees.iter_mut()) {
+        for s in &mut w.sessions {
+            s.pinned = pinned.contains(&s.id);
+        }
+        w.sessions.sort_by_key(|s| !s.pinned);
+    }
 }
 
 pub fn build(state: &MonitorState, now: Timestamp) -> RailTree {
@@ -328,6 +342,17 @@ mod tests {
         assert_eq!(p[0].path, "/w/app");
         let branches: Vec<_> = p[0].worktrees.iter().map(|w| w.branch.as_deref()).collect();
         assert_eq!(branches, [Some("main"), Some("feat/x")]);
+    }
+
+    #[test]
+    fn pins_float_to_top_of_their_worktree() {
+        let now = Timestamp::now();
+        let mut tree = build(&MonitorState::from_snapshot(crate::vm::fixture::snapshot(now)), now);
+        let set: std::collections::BTreeSet<String> = ["t-review".to_owned()].into();
+        apply_pins(&mut tree, &set);
+        let w = &tree.machines[0].projects[0].worktrees[0];
+        assert_eq!(w.sessions[0].id, "t-review");
+        assert!(w.sessions[0].pinned && !w.sessions[1].pinned);
     }
 
     #[test]

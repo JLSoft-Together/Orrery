@@ -1,4 +1,5 @@
-use crate::vm::launch::{LaunchAgent, LaunchRequest, WorktreeChoice, valid_branch};
+use crate::vm::git::{is_valid_ref_name, worktree_path};
+use crate::vm::launch::{LaunchAgent, LaunchRequest, WorktreeChoice};
 use crate::vm::machines::{MachineInfo, MachineReach};
 use crate::vm::tree::RailTree;
 use crate::vm::worktrees::WorktreeTable;
@@ -54,7 +55,7 @@ pub enum LaunchBlock {
     Offline,
     Role,
     Remote,
-    WorktreeAgent,
+    NoProject,
     NoWorktree,
     Branch,
 }
@@ -65,7 +66,7 @@ impl LaunchBlock {
             LaunchBlock::Offline => "launch.block.offline",
             LaunchBlock::Role => "launch.block.role",
             LaunchBlock::Remote => "launch.block.remote",
-            LaunchBlock::WorktreeAgent => "launch.block.worktreeAgent",
+            LaunchBlock::NoProject => "launch.block.noProject",
             LaunchBlock::NoWorktree => "launch.block.noWorktree",
             LaunchBlock::Branch => "launch.block.branch",
         }
@@ -228,15 +229,21 @@ impl NewSession {
             return Some(b);
         }
         match self.mode {
-            WorktreeMode::New if !self.agent.supports_new_worktree() => Some(LaunchBlock::WorktreeAgent),
-            WorktreeMode::New if !self.branch.is_empty() && !valid_branch(&self.branch) => Some(LaunchBlock::Branch),
+            WorktreeMode::New if self.project.is_none() => Some(LaunchBlock::NoProject),
+            WorktreeMode::New if !self.branch.is_empty() && !is_valid_ref_name(&self.branch) => Some(LaunchBlock::Branch),
             WorktreeMode::Existing if self.existing.is_none() => Some(LaunchBlock::NoWorktree),
             _ => None,
         }
     }
 
+    pub fn new_worktree_path(&self) -> Option<String> {
+        let local = self.machine().is_some_and(|m| m.info.is_local());
+        (self.mode == WorktreeMode::New && local && is_valid_ref_name(&self.branch)).then(|| self.project.as_deref().map(|p| worktree_path(p, &self.branch))).flatten()
+    }
+
     pub fn request(&self) -> Option<LaunchRequest> {
-        (self.machine().is_some() && self.block().is_none()).then(|| LaunchRequest {
+        let ready = self.mode != WorktreeMode::New || self.new_worktree_path().is_some();
+        (ready && self.machine().is_some() && self.block().is_none()).then(|| LaunchRequest {
             machine: self.machine_id.clone(),
             cwd: self.project.clone(),
             agent: self.agent,
@@ -276,14 +283,17 @@ mod tests {
         m.set_agent(LaunchAgent::Codex);
         assert_eq!(m.model.as_deref(), Some("gpt-5"));
         m.set_mode(WorktreeMode::New);
-        assert_eq!(m.block(), Some(LaunchBlock::WorktreeAgent));
+        assert_eq!(m.block(), None);
+        assert_eq!(m.request(), None);
         m.set_agent(LaunchAgent::Claude);
         assert_eq!(m.model.as_deref(), Some("opus"));
         m.set_branch("bad..name");
         assert_eq!(m.block(), Some(LaunchBlock::Branch));
         m.set_branch(" feat/y ");
+        assert_eq!(m.new_worktree_path().as_deref(), Some("/Users/dev/work/orrery-wt/feat-y"));
         let r = m.request().expect("new worktree");
-        assert_eq!(r.command().as_deref(), Some("claude --model opus --worktree feat/y"));
+        assert_eq!(r.worktree, WorktreeChoice::New("feat/y".into()));
+        assert_eq!(r.command().as_deref(), Some("claude --model opus"));
         m.set_mode(WorktreeMode::Existing);
         assert_eq!(m.existing.as_deref(), Some("/Users/dev/work/orrery-wt/fix"));
         let r = m.request().expect("existing");

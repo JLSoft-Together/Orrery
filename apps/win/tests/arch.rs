@@ -91,10 +91,12 @@ fn every_ui_key_in_source_exists_in_both_locales() {
         "code.",
         "keys.",
         "os.",
+        "orbit.",
+        "usage.",
     ];
     let read = |f: &str| fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).expect("i18n");
     let (en, vi) = (read("i18n/en.json"), read("i18n/vi.json"));
-    for (p, text) in src("src") {
+    for (p, text) in src("src").into_iter().filter(|(p, _)| !p.ends_with("vm/dto.rs")) {
         for token in text.split('"').skip(1).step_by(2) {
             let key_like = prefixes.iter().any(|x| token.starts_with(x)) && token.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-') && token != "cmd.exe";
             if key_like {

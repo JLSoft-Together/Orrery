@@ -109,6 +109,11 @@ impl ChangesState {
                 self.phase = if files.is_empty() { Phase::Empty } else { Phase::Ready };
                 let keep = files.iter().find(|f| Some(&f.path) == self.selected.as_ref()).or(files.first()).cloned();
                 self.files = files;
+                for c in &mut self.comments {
+                    if !self.files.iter().any(|f| f.path == c.path) {
+                        c.stale = true;
+                    }
+                }
                 match &keep {
                     None => self.clear_diff(),
                     Some(k) if Some(&k.path) != self.selected.as_ref() => self.side = side_for(k),
@@ -150,6 +155,21 @@ impl ChangesState {
         self.added = a;
         self.removed = r;
         self.diff_loading = false;
+        self.reconcile();
+    }
+
+    pub fn restore_comments(&mut self, saved: Vec<DiffComment>) {
+        let known: std::collections::HashSet<u64> = self.comments.iter().map(|c| c.id).collect();
+        let mut merged: Vec<DiffComment> = saved.into_iter().filter(|c| !known.contains(&c.id)).collect();
+        merged.append(&mut self.comments);
+        let keep = merged.len().saturating_sub(crate::vm::comments::COMMENTS_MAX);
+        self.comments = merged.split_off(keep);
+        self.next_id = self.comments.iter().map(|c| c.id).max().unwrap_or(0).max(self.next_id.saturating_sub(1)) + 1;
+        let files: std::collections::HashSet<&str> = self.files.iter().map(|f| f.path.as_str()).collect();
+        let loaded = !matches!(self.phase, Phase::Loading);
+        for c in &mut self.comments {
+            c.stale = loaded && !files.contains(c.path.as_str());
+        }
         self.reconcile();
     }
 
@@ -262,6 +282,20 @@ mod tests {
         assert!(s.diff.rows.is_empty());
         s.set_files(Err(GitError::NotRepository));
         assert_eq!(error_key(&GitError::Rejected("x".into())), "changes.err.failed");
+    }
+
+    #[test]
+    fn restored_notes_merge_and_mark_missing_files_stale() {
+        let mut s = ChangesState::default();
+        let n = |id: u64, path: &str| DiffComment { id, path: path.into(), start_line: Some(1), end_line: None, snippet: Vec::new(), text: "t".into(), stale: false };
+        s.comments.push(n(1, "a"));
+        s.restore_comments(vec![n(1, "a"), n(7, "gone")]);
+        assert_eq!(s.comments.iter().map(|c| c.id).collect::<Vec<_>>(), [7, 1]);
+        assert_eq!(s.next_id, 8);
+        assert!(!s.comments.iter().any(|c| c.stale));
+        s.set_files(Ok(vec![change("a")]));
+        assert!(s.comments.iter().find(|c| c.id == 7).is_some_and(|c| c.stale));
+        assert!(s.comments.iter().find(|c| c.id == 1).is_some_and(|c| !c.stale));
     }
 
     #[test]

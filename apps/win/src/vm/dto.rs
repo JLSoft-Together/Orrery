@@ -105,10 +105,12 @@ pub struct Activity {
     pub data: Option<ActivityData>,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LimitWindow {
     pub used_pct: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resets_at: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -118,6 +120,72 @@ pub struct PlanLimits {
     pub five_hour: Option<LimitWindow>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seven_day: Option<LimitWindow>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plan: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ToolSpan {
+    pub id: String,
+    pub terminal_id: String,
+    pub agent_id: String,
+    pub tool: String,
+    pub start: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub access: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ToolSpansData {
+    pub spans: Vec<ToolSpan>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct UsageBucket {
+    pub key: String,
+    pub day: String,
+    pub model: String,
+    pub project: String,
+    pub messages: u64,
+    pub input: u64,
+    pub output: u64,
+    #[serde(rename = "cacheWrite5m")]
+    pub cache_write_5m: u64,
+    #[serde(rename = "cacheWrite1h")]
+    pub cache_write_1h: u64,
+    pub cache_read: u64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct UsageScan {
+    pub state: String,
+    pub files_done: u64,
+    pub files_total: u64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct UsageSnapshot {
+    pub buckets: Vec<UsageBucket>,
+    pub scan: UsageScan,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct UsageBuckets {
+    pub buckets: Vec<UsageBucket>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -145,6 +213,8 @@ pub struct Snapshot {
     pub codex_limits: Option<PlanLimits>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resources: Option<Resources>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub usage: Option<UsageSnapshot>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -160,6 +230,11 @@ pub enum Event {
     Limits(PlanLimits),
     CodexLimits(PlanLimits),
     Resources(Resources),
+    ToolSpan(ToolSpan),
+    ToolSpans(Vec<ToolSpan>),
+    UsageReset(UsageSnapshot),
+    UsageUpdated(Vec<UsageBucket>),
+    UsageScan(UsageScan),
 }
 
 #[derive(Deserialize)]
@@ -202,6 +277,11 @@ pub fn parse_event(v: Value) -> Option<Event> {
         "limits.updated" => Event::Limits(serde_json::from_value(p).ok()?),
         "codexLimits.updated" => Event::CodexLimits(serde_json::from_value(p).ok()?),
         "resources" => Event::Resources(serde_json::from_value(p).ok()?),
+        "tool.span" => Event::ToolSpan(serde_json::from_value(p).ok()?),
+        "toolSpans.data" => Event::ToolSpans(serde_json::from_value::<ToolSpansData>(p).ok()?.spans),
+        "usage.reset" => Event::UsageReset(serde_json::from_value(p).ok()?),
+        "usage.updated" => Event::UsageUpdated(serde_json::from_value::<UsageBuckets>(p).ok()?.buckets),
+        "usage.scan" => Event::UsageScan(serde_json::from_value(p).ok()?),
         _ => return None,
     })
 }
@@ -249,6 +329,25 @@ mod tests {
         let out = apply_patch(&t, &patch).unwrap_or_default();
         assert_eq!(out.title, "b");
         assert_eq!(out.waiting_for, None);
+    }
+
+    #[test]
+    fn spans_and_usage_parse() {
+        let text = json!({"seq": 1, "events": [
+            {"type": "tool.span", "payload": {"id": "s1", "terminalId": "t", "agentId": "a", "tool": "Edit", "start": "2026-12-15T10:00:00Z", "path": "/r/a.rs", "access": "edit"}},
+            {"type": "toolSpans.data", "payload": {"spans": [{"id": "s2", "terminalId": "t", "agentId": "a", "tool": "Read", "start": "x", "end": "y", "outcome": "ok"}]}},
+            {"type": "usage.updated", "payload": {"buckets": [{"key": "k", "day": "2026-12-15", "model": "opus", "project": "/r", "messages": 2, "input": 10, "output": 5, "cacheWrite5m": 1, "cacheWrite1h": 2, "cacheRead": 3}]}},
+            {"type": "usage.scan", "payload": {"state": "done", "filesDone": 4, "filesTotal": 4}},
+            {"type": "limits.updated", "payload": {"fiveHour": {"usedPct": 12.5, "resetsAt": "2026-12-15T12:00:00Z"}, "updatedAt": "x"}}
+        ]})
+        .to_string();
+        let ev = parse_frame(&text);
+        assert_eq!(ev.len(), 5);
+        assert!(matches!(&ev[0], Event::ToolSpan(s) if s.path.as_deref() == Some("/r/a.rs") && s.access.as_deref() == Some("edit")));
+        assert!(matches!(&ev[1], Event::ToolSpans(v) if v.len() == 1 && v[0].outcome.as_deref() == Some("ok")));
+        assert!(matches!(&ev[2], Event::UsageUpdated(b) if b[0].cache_write_1h == 2 && b[0].cache_read == 3));
+        assert!(matches!(&ev[3], Event::UsageScan(s) if s.files_total == 4));
+        assert!(matches!(&ev[4], Event::Limits(l) if l.five_hour.as_ref().and_then(|w| w.resets_at.as_deref()) == Some("2026-12-15T12:00:00Z")));
     }
 
     #[test]

@@ -1,3 +1,4 @@
+use super::commands::CoreCommand;
 use super::dto::parse_frame;
 use super::source::{Conn, SessionSource, SourceMsg};
 use async_channel::Sender;
@@ -11,6 +12,8 @@ use tungstenite::{Message, WebSocket};
 pub const DEFAULT_ADDR: &str = "127.0.0.1:4317";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const MAX_BACKOFF_SECS: u64 = 10;
+const POLL: Duration = Duration::from_millis(250);
+pub const SPANS_BACK_SECS: i64 = 7200;
 
 #[derive(Debug, Error)]
 pub enum DevCoreError {
@@ -24,11 +27,17 @@ pub enum DevCoreError {
 
 pub struct DevCoreSource {
     addr: String,
+    commands: Option<async_channel::Receiver<CoreCommand>>,
 }
 
 impl DevCoreSource {
     pub fn new(addr: impl Into<String>) -> DevCoreSource {
-        DevCoreSource { addr: addr.into() }
+        DevCoreSource { addr: addr.into(), commands: None }
+    }
+
+    pub fn with_commands(mut self, rx: async_channel::Receiver<CoreCommand>) -> DevCoreSource {
+        self.commands = Some(rx);
+        self
     }
 
     pub fn from_env() -> DevCoreSource {
@@ -55,12 +64,35 @@ fn connect(addr: &str) -> Result<WebSocket<TcpStream>, DevCoreError> {
         req.headers_mut().insert("Origin", origin);
     }
     let (ws, _) = tungstenite::client(req, stream).map_err(|e| DevCoreError::Ws(e.to_string()))?;
-    ws.get_ref().set_read_timeout(None)?;
+    ws.get_ref().set_read_timeout(Some(POLL))?;
     Ok(ws)
 }
 
-fn pump(ws: &mut WebSocket<TcpStream>, tx: &Sender<SourceMsg>) -> bool {
+fn spans_since() -> String {
+    let now = jiff::Timestamp::now();
+    now.checked_sub(jiff::SignedDuration::from_secs(SPANS_BACK_SECS)).unwrap_or(now).to_string()
+}
+
+fn flush(ws: &mut WebSocket<TcpStream>, commands: Option<&async_channel::Receiver<CoreCommand>>) -> bool {
+    let Some(rx) = commands else { return true };
+    while let Ok(cmd) = rx.try_recv() {
+        if ws.send(Message::text(cmd.to_json())).is_err() {
+            return false;
+        }
+    }
+    true
+}
+
+fn idle(e: &tungstenite::Error) -> bool {
+    matches!(e, tungstenite::Error::Io(io) if matches!(io.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut))
+}
+
+fn pump(ws: &mut WebSocket<TcpStream>, tx: &Sender<SourceMsg>, commands: Option<&async_channel::Receiver<CoreCommand>>) -> bool {
+    let _ = ws.send(Message::text(CoreCommand::ToolSpans { since: spans_since() }.to_json()));
     loop {
+        if !flush(ws, commands) {
+            return true;
+        }
         match ws.read() {
             Ok(Message::Text(text)) => {
                 let events = parse_frame(text.as_str());
@@ -68,6 +100,7 @@ fn pump(ws: &mut WebSocket<TcpStream>, tx: &Sender<SourceMsg>) -> bool {
                     return false;
                 }
             }
+            Err(e) if idle(&e) => {}
             Ok(Message::Close(_)) | Err(_) => return true,
             Ok(_) => {}
         }
@@ -85,7 +118,7 @@ impl SessionSource for DevCoreSource {
                 match connect(&self.addr) {
                     Ok(mut ws) => {
                         attempt = 0;
-                        if tx.send_blocking(SourceMsg::Conn(Conn::Live)).is_err() || !pump(&mut ws, &tx) {
+                        if tx.send_blocking(SourceMsg::Conn(Conn::Live)).is_err() || !pump(&mut ws, &tx, self.commands.as_ref()) {
                             return;
                         }
                     }

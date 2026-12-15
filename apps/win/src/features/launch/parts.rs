@@ -88,7 +88,9 @@ impl NewSessionView {
             WorktreeMode::New => {
                 let input = self.branch_input(cx);
                 let base = self.model.project_info().map(|p| p.name.clone()).unwrap_or_default();
-                Some(kit::field_box(cx).child(div().flex_1().min_w_0().child(input)).child(kit::caption(t_args(cx, "launch.wt.from", &[("base", base)]), cx)).into_any_element())
+                let target = self.model.new_worktree_path().map(|p| kit::caption(t_args(cx, "launch.wt.path", &[("path", p)]), cx).truncate());
+                let field = kit::field_box(cx).child(div().flex_1().min_w_0().child(input)).child(kit::caption(t_args(cx, "launch.wt.from", &[("base", base)]), cx));
+                Some(div().flex().flex_col().gap(Space::XS).child(field).children(target).into_any_element())
             }
             WorktreeMode::Existing => {
                 let mut row = div().flex().flex_wrap().gap(Space::SM);

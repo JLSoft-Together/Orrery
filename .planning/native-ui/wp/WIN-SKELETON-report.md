@@ -193,3 +193,48 @@ Tốt nhất: `changes-light-vi.png` (fixture: cột trái hẹp, tên + thư m�
 - Toast: AUMID + `DisplayName` trong HKCU, toast thay thế nhau theo session, nút Open.
 - `git apply --cached` qua stdin trên Git for Windows (CRLF, `core.autocrlf`), `git switch` khi file đang mở bị khoá; `notify` (ReadDirectoryChangesW) với repo lớn.
 - `Ctrl+B`, `Alt+Z`, `Ctrl+Enter` không bị IME / hệ thống nuốt; kéo seam cột trái với DPI khác nhau.
+
+## Round 5 (15/12/2026)
+
+Mục tiêu: theo kịp mac round 4, P4 Monitor parity (Quỹ đạo, Usage, chi tiết session, rail), đo hiệu năng 30 session x 6 agent. Không đụng `apps/core`, `apps/shell`, `apps/mac`, `apps/android`.
+
+### Đã làm
+
+- **Theo kịp mac round 4**:
+  - Worktree mới trong Session mới: tên nhánh kiểm bằng `is_valid_ref_name`, thư mục `<repo>-wt/<branch>` (`/` thành `-`), chỉ khi bấm Tạo mới chạy `git worktree add [-b]` (thêm `worktree` vào lệnh ghi, timeout 130s, thư mục đã có thì từ chối), lỗi git hiện ở chân hộp thoại, xong thì mở session ở worktree đó. Bỏ `claude --worktree`; mọi agent local đều dùng được.
+  - Thông báo security: chờ xin quyền (`waitingFor` có `permission` hoặc câu hỏi kind Permission) là `NotifyKind::Security`, bỏ qua giới hạn 3 / phút / project và không gom, id riêng mỗi lần, thread `security`, toast `scenario="reminder"` (ở lại tới khi chủ nhân tắt). Nút Open của toast qua i18n.
+  - Settings: trang Accounts (placeholder như mac: máy này đang dùng, nút Thêm account tắt kèm tooltip).
+  - Ghi chú diff lưu theo repo (`vm/notes.rs`, `<prefs>/diff-notes-v1/<fnv repo>.json`, max 100, ghi nền); mở lại Changes thì nạp lại, ghi chú của file không còn thay đổi hoặc snippet đã khác được đánh "đã đổi".
+  - Menu tray qua i18n (đổi ngôn ngữ thì cập nhật ngay), đăng ký `orrery://` ở HKCU (`cfg(windows)`, chỉ bản release hoặc `ORRERY_WIN_PROTOCOL=1`, để bản debug không giành protocol của app thật).
+- **Quỹ đạo** (`features/orbit`, rail có dòng "Quỹ đạo", `Ctrl+Shift+O`, palette): mọi session của mọi máy, gom lane theo máy + project (lane có session cần bạn lên đầu, ghim lên đầu lane), dòng tóm tắt "N đang chạy, M cần bạn". Mỗi session: trạng thái icon + chữ + màu (đang chạy hiện tên tool), agent, tên, ghim, nhánh, model, số agent, dải timeline tool 10 phút từ `tool.span`, tuổi; chờ / lỗi có nền màu (`kit::status_row`). Cây agent dưới session (mở sẵn khi có agent đang chạy, gập được). Lọc Tất cả / Cần bạn / Đang chạy / Rảnh / Xong có số, lọc Claude / Codex, ô tìm bỏ dấu tiếng Việt (tên, project, nhánh, máy).
+- **Chi tiết session** (bấm dòng, Esc đóng): tag trạng thái, ô "Đang chờ: …", nút Mở pane, Xem thay đổi (N) (chỉ local có diff), ghim; agent (cây + tool), timeline tool theo từng agent (30 phút, đang chạy / xong / lỗi), file đã đụng (từ `path` + `access` của span, sửa trước, đường dẫn tương đối project), hoạt động gần nhất. Chọn không mở pane; pane chỉ mở khi bấm nút.
+- **Usage** (`features/usage`, `Ctrl+Shift+U`, bấm quota ở statusbar): limit 5h / 7d của Claude, Codex (% + reset sau, plan), token hôm nay / 7 / 30 ngày, theo ngày 14 ngày, theo model, theo project. Chỉ số từ `usage.reset` / `usage.updated` / `limits.updated`; chưa có thì empty state; không ước tính chi phí.
+- **Dữ liệu**: DTO thêm `tool.span`, `toolSpans.data`, `usage.*`, `resetsAt`, `plan`; state giữ max 4000 span (upsert theo id, bỏ theo terminal), `UsageState`. Dev core gửi `toolSpans.get` (2 giờ) khi nối và gửi lệnh `terminal.alias` / `terminal.dismiss` (đọc timeout 250 ms để chen lệnh ghi).
+- **Rail parity**: chuột phải session mở menu (Mở pane, Đổi tên inline Enter / Esc qua `terminal.alias`, Ghim / Bỏ ghim lưu prefs, Xem thay đổi, Xem trong Quỹ đạo, Đóng pane…, Xoá khỏi danh sách… cho session đã xong). Đóng / xoá luôn qua hộp xác nhận (`app/confirm.rs`), session đang chạy có câu "đóng pane không dừng agent".
+- **Hiệu năng**: `--load=30x6` (30 session x 6 agent, 1440 span, churn mỗi 300 ms). Test `tests/perf_orbit.rs`: derive Quỹ đạo 2.6 ms / lần (218 dòng), cập nhật (áp batch + refresh view) 4.2 ms, frame (layout + paint cả cửa sổ) 2.8 ms, bản debug; budget test 25 / 60 ms. Usage chỉ derive lại khi `usage.rev` / limit đổi (hoặc sau 30s).
+- Kit mới: `status_row`, `timeline_strip`, `seg_color`, `context_menu`; token `TIMELINE_H`, `STRIP_W`, `STATUS_W`, `DETAIL_W`, `MENU_W` …; icon `account`, `orbit`, `chart`, `more`, `filter`, `trash`. i18n en + vi: 93 khoá mới (prefix `orbit.`, `usage.` vào test arch; `vm/dto.rs` bỏ qua vì chứa tên event wire).
+
+### Test
+
+- `cargo test -j 2` (CPU máy cao nên giảm luồng): **216 pass, 1 ignore** (lib 187, `arch` 5, `perf_orbit` 2, `ui_flows` 5, `ui_round3` 6, `ui_round4` 4, `ui_round5` 7: Quỹ đạo chọn không mở pane + nút mở, lọc / tìm bỏ dấu / ghim, rail đổi tên + ghim + đóng chờ xác nhận, Usage đúng tổng bucket hôm nay và rỗng khi nguồn không có, worktree mới chỉ chạy git khi bấm Tạo, xin quyền bỏ qua giới hạn, ghi chú diff còn sau khi mở lại).
+- `cargo clippy -j 2 --all-targets` và `--features qa-shot`: 0 cảnh báo. `cargo clippy --target x86_64-pc-windows-msvc --all-targets` (llvm-rc giả trên PATH): 0 cảnh báo. `cargo fmt` sạch. Chỉ build debug.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r5/`)
+
+Tốt nhất: `orbit-detail-galaxy-vi.png` (fixture + máy ghép, chi tiết t-rail: agent, timeline 3 lane, 3 file, hoạt động), `live-orbit-dark-vi.png` (core dev thật port 4517, `CCM_DATA_DIR` tạm, demo fixture 6 session x 3 subagent), `usage-dark-vi.png` (3 limit + reset, token 3 mốc, 14 ngày), `orbit-load-dark-en.png` (30 x 6). Thêm `orbit-light-en.png`. Phiên hết quota xem ảnh: kiểm bằng OCR Vision + histogram màu (đủ chữ vi / en, có pixel màu working / waiting / error / done, galaxy `#000000`). Đã dừng core + demo fixture theo PID, port 4517 trống, xoá data / prefs tạm.
+
+### Còn thiếu
+
+- Không có kill process cho session của core (core chưa có lệnh, PTY thuộc host); "Đóng" chỉ đóng pane. Session mở bằng app (tab Local) vẫn kill cây process khi đóng tab như trước.
+- Đổi tên với máy ghép bị ẩn (chưa có kênh lệnh SPEC-11). Ghim chỉ lưu trên máy này.
+- Board 4 cột (MON-002/003), command panel (MON-028), banner vắng mặt (MON-030), compact view (MON-032), snooze, peek, chọn nhiều, kéo thả trong rail (RAIL-014..022), rail 3 chế độ theo bề rộng: chưa làm (O1 đã thay bằng cây). Context meter, cost: không hiện (không có số tin cậy).
+- Timeline phụ thuộc `tool.span` của core; Codex không có path nên "file đã đụng" trống với Codex (đúng §11ar).
+- Hover / pressed của menu chuột phải không chụp được offscreen.
+
+### Kiểm trên Windows (thêm cho Round 5)
+
+- `orrery://` trong HKCU trỏ đúng exe, bấm Open trên toast chạy instance 2 rồi chuyển `WM_COPYDATA` sang cửa sổ chính mở đúng session; bản debug không ghi registry.
+- Toast security `scenario="reminder"` ở lại trên màn hình, nút Open đúng ngôn ngữ; tray menu đổi chữ khi đổi ngôn ngữ.
+- `git worktree add` trên Git for Windows với đường dẫn `C:\…\repo-wt\branch`, thư mục có dấu cách.
+- Menu chuột phải (anchored) gần mép màn hình / DPI khác nhau; `Ctrl+Shift+O` / `Ctrl+Shift+U` không bị IME nuốt.
+- Đo lại `--load=30x6` bản release trên DirectX (frame khi cuộn Quỹ đạo, CPU idle với churn 300 ms).

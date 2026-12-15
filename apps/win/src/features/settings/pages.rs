@@ -10,16 +10,18 @@ use std::ops::Range;
 pub enum SettingsPage {
     General,
     Shortcuts,
+    Accounts,
     About,
 }
 
 impl SettingsPage {
-    pub const ALL: [SettingsPage; 3] = [SettingsPage::General, SettingsPage::Shortcuts, SettingsPage::About];
+    pub const ALL: [SettingsPage; 4] = [SettingsPage::General, SettingsPage::Shortcuts, SettingsPage::Accounts, SettingsPage::About];
 
     pub fn parse(s: &str) -> Option<SettingsPage> {
         match s {
             "general" => Some(SettingsPage::General),
             "shortcuts" => Some(SettingsPage::Shortcuts),
+            "accounts" => Some(SettingsPage::Accounts),
             "about" => Some(SettingsPage::About),
             _ => None,
         }
@@ -29,6 +31,7 @@ impl SettingsPage {
         match self {
             SettingsPage::General => "settings.page.general",
             SettingsPage::Shortcuts => "settings.page.shortcuts",
+            SettingsPage::Accounts => "settings.page.accounts",
             SettingsPage::About => "settings.page.about",
         }
     }
@@ -37,6 +40,7 @@ impl SettingsPage {
         match self {
             SettingsPage::General => Icon::Gear,
             SettingsPage::Shortcuts => Icon::Keyboard,
+            SettingsPage::Accounts => Icon::Account,
             SettingsPage::About => Icon::Info,
         }
     }
@@ -100,6 +104,37 @@ impl SettingsView {
     pub(super) fn shortcuts_page(&self, cx: &mut Context<Self>) -> AnyElement {
         let list = uniform_list("set-keys", self.shortcuts.len(), cx.processor(|this, r: Range<usize>, _, cx| this.shortcut_rows(r, cx))).flex_1().min_h_0();
         div().size_full().flex().flex_col().gap(Space::SM).child(kit::caption(t(cx, "settings.shortcuts.hint"), cx)).child(list).into_any_element()
+    }
+
+    pub(super) fn accounts_page(&self, cx: &mut Context<Self>) -> AnyElement {
+        let mut col = div().flex().flex_col().gap(Space::XXL).child(kit::caption(t(cx, "settings.accounts.note"), cx));
+        for (agent, key) in [("claude", "settings.accounts.claude"), ("codex", "settings.accounts.codex")] {
+            let add = kit::button(SharedString::from(format!("set-acc-add-{agent}")), Some(Icon::Plus), t(cx, "settings.accounts.add"), kit::ButtonKind::Secondary, false, cx)
+                .tooltip(kit::tip(t(cx, "settings.accounts.later")));
+            let card = kit::card(None, cx)
+                .gap(Space::XS)
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(Space::MD)
+                        .min_h(Size::OPTION_COMPACT)
+                        .child(kit::icon(Icon::Account, Tone::Secondary, cx))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .flex()
+                                .flex_col()
+                                .child(kit::body(t(cx, "settings.accounts.thisMachine"), cx))
+                                .child(kit::caption(t(cx, "settings.accounts.thisMachine.detail"), cx)),
+                        )
+                        .child(kit::tag(t(cx, "settings.accounts.active"), cx)),
+                )
+                .child(div().flex().justify_end().child(add));
+            col = col.child(kit::field_group(t(cx, key), card, cx));
+        }
+        col.into_any_element()
     }
 
     pub(super) fn about_page(&self, cx: &mut Context<Self>) -> AnyElement {

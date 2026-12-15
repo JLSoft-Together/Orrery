@@ -13,9 +13,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{HSTRING, PCWSTR, w};
 
 use super::icon::{OwnedIcon, app_icon, badge_icon};
-use crate::os::OsEvent;
 use crate::os::instance::{COPYDATA_ID, class_name, decode_copydata, filter_args};
 use crate::os::links::event_for_args;
+use crate::os::{OsEvent, TrayLabels};
 
 const WM_TRAY: u32 = WM_APP + 0x51;
 const TRAY_ID: u32 = 1;
@@ -30,6 +30,8 @@ struct State {
     app_icon: HICON,
     badge: Option<OwnedIcon>,
     tip: String,
+    open: HSTRING,
+    quit: HSTRING,
 }
 
 thread_local! {
@@ -78,12 +80,13 @@ fn readd() {
 }
 
 fn menu(hwnd: HWND) {
-    let owner = STATE.with(|s| s.borrow().as_ref().map(|s| s.main)).unwrap_or(hwnd);
+    let Some((owner, open, quit)) = STATE.with(|s| s.borrow().as_ref().map(|s| (s.main, s.open.clone(), s.quit.clone()))) else { return };
+    let owner = if owner.is_invalid() { hwnd } else { owner };
     let Ok(popup) = (unsafe { CreatePopupMenu() }) else { return };
     let cmd = unsafe {
-        let _ = AppendMenuW(popup, MF_STRING, CMD_OPEN, w!("Open Orrery"));
+        let _ = AppendMenuW(popup, MF_STRING, CMD_OPEN, &open);
         let _ = AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null());
-        let _ = AppendMenuW(popup, MF_STRING, CMD_QUIT, w!("Quit"));
+        let _ = AppendMenuW(popup, MF_STRING, CMD_QUIT, &quit);
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
         let _ = SetForegroundWindow(owner);
@@ -157,12 +160,22 @@ impl MsgWindow {
             }
         };
         taskbar_created();
-        let state = State { hwnd, main, tx, app_icon: app_icon(), badge: None, tip: "Orrery".into() };
+        let labels = TrayLabels::default();
+        let state = State { hwnd, main, tx, app_icon: app_icon(), badge: None, tip: "Orrery".into(), open: HSTRING::from(labels.open), quit: HSTRING::from(labels.quit) };
         if !notify(NIM_ADD, hwnd, state.app_icon, &state.tip) {
             eprintln!("orrery-win: tray icon add failed");
         }
         STATE.with(|s| *s.borrow_mut() = Some(state));
         Some(MsgWindow { hwnd, class, hinst })
+    }
+
+    pub fn set_menu(&self, labels: &TrayLabels) {
+        STATE.with(|s| {
+            if let Some(state) = s.borrow_mut().as_mut() {
+                state.open = HSTRING::from(labels.open.as_str());
+                state.quit = HSTRING::from(labels.quit.as_str());
+            }
+        });
     }
 
     pub fn set_waiting(&self, count: usize, tooltip: &str) {

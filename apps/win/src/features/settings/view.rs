@@ -152,6 +152,7 @@ impl Render for SettingsView {
                     .into_any_element()
             }
             SettingsPage::Shortcuts => self.shortcuts_page(cx),
+            SettingsPage::Accounts => self.accounts_page(cx),
             SettingsPage::About => self.about_page(cx),
         };
         let nav = self.nav(cx);

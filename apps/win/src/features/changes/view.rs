@@ -4,6 +4,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{CodeScroll, TextInput};
 use crate::vm::comments::CommentTarget;
 use crate::vm::git::{GitDiffSide, GitSource};
+use crate::vm::notes::NoteStore;
 use crate::vm::pane_input::PaneInput;
 use crate::vm::prefs::SidePanel;
 use crate::vm::prefs_store;
@@ -21,6 +22,7 @@ pub struct ChangesDeps {
     pub git: Arc<dyn GitSource>,
     pub watcher: Arc<dyn RepoWatcher>,
     pub input: Arc<dyn PaneInput>,
+    pub notes: Arc<dyn NoteStore>,
     pub targets: TargetsFn,
 }
 
@@ -81,6 +83,7 @@ impl ChangesView {
             _watch: watch,
             _subs: subs,
         };
+        v.load_notes(cx);
         v.load(cx);
         v
     }

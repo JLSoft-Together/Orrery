@@ -140,6 +140,14 @@ impl GitSource for SampleGitSource {
         self.record(format!("switch {name}"));
         Ok(())
     }
+
+    fn add_worktree(&self, _: &str, path: &str, branch: &str) -> Result<(), GitError> {
+        if !is_valid_ref_name(branch) {
+            return Err(GitError::InvalidName);
+        }
+        self.record(format!("worktree add {path} {branch}"));
+        Ok(())
+    }
 }
 
 #[cfg(test)]

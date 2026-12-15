@@ -1,11 +1,12 @@
 use super::machines::SessionRef;
+use serde::{Deserialize, Serialize};
 
 pub const PROMPT_MAX: usize = 6000;
 pub const SNIPPET_LINES: usize = 4;
 pub const SNIPPET_COLS: usize = 200;
 pub const COMMENTS_MAX: usize = 100;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DiffComment {
     pub id: u64,
     pub path: String,
@@ -13,6 +14,7 @@ pub struct DiffComment {
     pub end_line: Option<u32>,
     pub snippet: Vec<String>,
     pub text: String,
+    #[serde(skip)]
     pub stale: bool,
 }
 

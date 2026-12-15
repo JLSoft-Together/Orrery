@@ -6,6 +6,7 @@ use orrery_win::vm::comments::CommentTarget;
 use orrery_win::vm::git::GitSource;
 use orrery_win::vm::git_sample::SampleGitSource;
 use orrery_win::vm::machines::SessionRef;
+use orrery_win::vm::notes::MemoryNoteStore;
 use orrery_win::vm::pane_input::DevPaneInput;
 use orrery_win::vm::prefs_store;
 use orrery_win::vm::watch::ManualWatcher;
@@ -26,7 +27,13 @@ fn target(id: &str) -> CommentTarget {
 fn setup(cx: &mut TestAppContext, targets: Vec<CommentTarget>) -> (gpui::Entity<ChangesView>, Rig, &mut VisualTestContext) {
     cx.update(|cx| install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx));
     let rig = Rig { git: Arc::new(SampleGitSource::default()), input: Arc::new(DevPaneInput::default()), watcher: Arc::new(ManualWatcher::default()) };
-    let deps = ChangesDeps { git: rig.git.clone(), watcher: rig.watcher.clone(), input: rig.input.clone(), targets: Rc::new(move |_| targets.clone()) };
+    let deps = ChangesDeps {
+        git: rig.git.clone(),
+        watcher: rig.watcher.clone(),
+        input: rig.input.clone(),
+        notes: Arc::new(MemoryNoteStore::default()),
+        targets: Rc::new(move |_| targets.clone()),
+    };
     let (view, vcx) = cx.add_window_view(|_, cx| ChangesView::new("/r/orrery".into(), deps, cx));
     vcx.run_until_parked();
     (view, rig, vcx)

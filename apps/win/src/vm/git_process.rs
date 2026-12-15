@@ -176,6 +176,10 @@ impl GitSource for ProcessGitSource {
     fn switch_branch(&self, repo: &str, name: &str) -> Result<(), GitError> {
         self.switch_to(repo, name)
     }
+
+    fn add_worktree(&self, repo: &str, path: &str, branch: &str) -> Result<(), GitError> {
+        self.worktree_add(repo, path, branch)
+    }
 }
 
 #[cfg(test)]

@@ -3,8 +3,10 @@ use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, InputEvent, TextInput};
 use crate::ui::tokens::Space;
-use crate::vm::launch::{LaunchAgent, LaunchRequest};
-use gpui::{App, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, Subscription, Window, div, prelude::*};
+use crate::vm::git::{GitError, GitSource};
+use crate::vm::launch::{LaunchAgent, LaunchRequest, WorktreeChoice};
+use gpui::{App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
+use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum LaunchEvent {
@@ -15,7 +17,18 @@ pub enum LaunchEvent {
 pub struct NewSessionView {
     pub(super) model: NewSession,
     pub(super) branch: Option<(Entity<TextInput>, Subscription)>,
+    git: Arc<dyn GitSource>,
+    creating: bool,
+    error: Option<SharedString>,
     focus: FocusHandle,
+}
+
+fn git_error(e: &GitError, cx: &App) -> SharedString {
+    match e {
+        GitError::Rejected(s) => SharedString::from(s.clone()),
+        GitError::InvalidName => t(cx, "launch.block.branch"),
+        _ => t(cx, "launch.wt.failed"),
+    }
 }
 
 impl EventEmitter<LaunchEvent> for NewSessionView {}
@@ -27,8 +40,16 @@ impl Focusable for NewSessionView {
 }
 
 impl NewSessionView {
-    pub fn new(model: NewSession, cx: &mut Context<Self>) -> NewSessionView {
-        NewSessionView { model, branch: None, focus: cx.focus_handle() }
+    pub fn new(model: NewSession, git: Arc<dyn GitSource>, cx: &mut Context<Self>) -> NewSessionView {
+        NewSessionView { model, branch: None, git, creating: false, error: None, focus: cx.focus_handle() }
+    }
+
+    pub fn creating(&self) -> bool {
+        self.creating
+    }
+
+    pub fn error(&self) -> Option<&SharedString> {
+        self.error.as_ref()
     }
 
     pub fn model(&self) -> &NewSession {
@@ -76,6 +97,7 @@ impl NewSessionView {
         let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
             InputEvent::Changed(v) => {
                 this.model.set_branch(v);
+                this.error = None;
                 cx.notify();
             }
         });
@@ -83,10 +105,33 @@ impl NewSessionView {
         input
     }
 
-    fn create(&mut self, cx: &mut Context<Self>) {
-        if let Some(r) = self.model.request() {
-            cx.emit(LaunchEvent::Create(r));
+    pub fn create(&mut self, cx: &mut Context<Self>) {
+        if self.creating {
+            return;
         }
+        let Some(r) = self.model.request() else { return };
+        let WorktreeChoice::New(branch) = r.worktree.clone() else {
+            cx.emit(LaunchEvent::Create(r));
+            return;
+        };
+        let (Some(path), Some(repo)) = (self.model.new_worktree_path(), r.cwd.clone()) else { return };
+        self.creating = true;
+        self.error = None;
+        cx.notify();
+        let (git, p) = (self.git.clone(), path.clone());
+        let task = cx.background_spawn(async move { git.add_worktree(&repo, &p, &branch) });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |v, cx| {
+                v.creating = false;
+                match result {
+                    Ok(()) => cx.emit(LaunchEvent::Create(LaunchRequest { cwd: Some(path.clone()), worktree: WorktreeChoice::Existing(path), ..r })),
+                    Err(e) => v.error = Some(git_error(&e, cx)),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
@@ -106,10 +151,12 @@ impl NewSessionView {
 
 impl Render for NewSessionView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let can = self.model.request().is_some();
-        let note = match self.model.block() {
-            Some(b) => kit::status_label(crate::vm::status::Status::Stale, t(cx, b.key()), cx),
-            None => div().child(t(cx, "launch.hint")),
+        let can = self.model.request().is_some() && !self.creating;
+        let note = match (self.model.block(), &self.error) {
+            (_, Some(e)) => kit::status_label(crate::vm::status::Status::Error, e.clone(), cx),
+            (Some(b), None) => kit::status_label(crate::vm::status::Status::Stale, t(cx, b.key()), cx),
+            (None, None) if self.creating => div().child(t(cx, "launch.wt.creating")),
+            (None, None) => div().child(t(cx, "launch.hint")),
         };
         let buttons = div()
             .flex()

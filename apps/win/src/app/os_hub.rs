@@ -1,6 +1,6 @@
 use super::root::Root;
-use crate::os::{OsEvent, OsShell};
-use crate::ui::i18n::t_args;
+use crate::os::{OsEvent, OsShell, TrayLabels};
+use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::theme::{Theme, theme};
 use crate::vm::model::VmModel;
 use crate::vm::status::Status;
@@ -23,6 +23,10 @@ pub struct OsHub {
     waiting: Option<usize>,
 }
 
+pub fn tray_labels(cx: &App) -> TrayLabels {
+    TrayLabels { open: t(cx, "os.trayOpen").to_string(), quit: t(cx, "os.trayQuit").to_string() }
+}
+
 impl OsHub {
     pub fn new(shell: Box<dyn OsShell>) -> OsHub {
         OsHub { shell, waiting: None }
@@ -31,6 +35,12 @@ impl OsHub {
     pub fn sync_theme(&self, cx: &App) {
         let th = theme(cx);
         self.shell.set_theme(th.is_dark(), th.chrome, th.ink);
+    }
+
+    pub fn sync_labels(&mut self, vm: &VmModel, cx: &App) {
+        self.shell.set_menu(&tray_labels(cx));
+        self.waiting = None;
+        self.sync_waiting(vm, cx);
     }
 
     pub fn sync_waiting(&mut self, vm: &VmModel, cx: &App) {
@@ -49,11 +59,18 @@ impl Root {
         let events = shell.events();
         let mut hub = OsHub::new(shell);
         hub.sync_theme(cx);
-        hub.sync_waiting(self.vm.read(cx), cx);
+        hub.sync_labels(self.vm.read(cx), cx);
         self.os = Some(hub);
         let sub = cx.observe_global_in::<Theme>(window, |this, _, cx| {
             if let Some(o) = &this.os {
                 o.sync_theme(cx);
+            }
+        });
+        self.keep(sub);
+        let sub = cx.observe_global_in::<I18n>(window, |this, _, cx| {
+            let vm = this.vm.clone();
+            if let Some(o) = this.os.as_mut() {
+                o.sync_labels(vm.read(cx), cx);
             }
         });
         self.keep(sub);
@@ -79,6 +96,18 @@ impl Root {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[gpui::test]
+    fn tray_labels_follow_locale(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(I18n::new(ui_base::i18n::Locale::Vi));
+            let vi = tray_labels(cx);
+            cx.set_global(I18n::new(ui_base::i18n::Locale::En));
+            let en = tray_labels(cx);
+            assert_ne!(vi, en);
+            assert_eq!(en.quit, "Quit");
+        });
+    }
 
     #[test]
     fn key_carries_app_id() {

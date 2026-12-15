@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 pub use badge::badge_rgba;
 pub use instance::{COPYDATA_ID, Instance, InstanceGuard, acquire_instance, class_name, decode_copydata, encode_copydata, filter_args, hash8, mutex_name};
-pub use links::{event_for_args, parse_session_url, session_url};
+pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
 pub use theme::colorref;
 pub use toast::{toast_group, toast_tag, toast_xml};
 
@@ -21,9 +21,22 @@ pub enum OsEvent {
     Quit,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrayLabels {
+    pub open: String,
+    pub quit: String,
+}
+
+impl Default for TrayLabels {
+    fn default() -> Self {
+        TrayLabels { open: "Open Orrery".into(), quit: "Quit".into() }
+    }
+}
+
 pub trait OsShell {
     fn set_theme(&self, dark: bool, caption: gpui::Hsla, text: gpui::Hsla);
     fn set_waiting(&self, count: usize, tooltip: &str);
+    fn set_menu(&self, _labels: &TrayLabels) {}
     fn events(&self) -> async_channel::Receiver<OsEvent>;
 }
 
@@ -67,6 +80,16 @@ pub fn set_app_id(aumid: &str) {
 
 #[cfg(not(windows))]
 pub fn set_app_id(_aumid: &str) {}
+
+pub fn register_protocol() {
+    let on = links::should_register(!cfg!(debug_assertions), std::env::var("ORRERY_WIN_PROTOCOL").ok().as_deref());
+    #[cfg(windows)]
+    if on {
+        win::protocol::register();
+    }
+    #[cfg(not(windows))]
+    let _ = on;
+}
 
 #[cfg(windows)]
 pub fn notifier(aumid: &str) -> Arc<dyn crate::vm::notify::Notifier> {

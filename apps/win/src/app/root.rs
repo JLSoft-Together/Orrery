@@ -1,14 +1,18 @@
 use super::commands::{Command, PaletteKind};
-use super::keymap::{CloseTab, CycleTheme, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenSettings, Quit, ROOT_CONTEXT, SplitRight, TogglePalette, ToggleView};
+use super::keymap::{
+    CloseTab, CycleTheme, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenOrbit, OpenSettings, OpenUsage, Quit, ROOT_CONTEXT, SplitRight, TogglePalette, ToggleView,
+};
 use super::notify_hub::NotifyHub;
 use super::os_hub::OsHub;
 use super::tools::AppToolPanes;
 use crate::features::inbox::InboxView;
 use crate::features::launch::NewSessionView;
+use crate::features::orbit::OrbitView;
 use crate::features::palette::PaletteView;
 use crate::features::rail::{RailEvent, RailView};
 use crate::features::settings::{apply_locale, apply_theme};
 use crate::features::statusbar::statusbar;
+use crate::features::usage::UsageView;
 use crate::features::workspace::{WorkspaceEvent, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit;
@@ -26,11 +30,14 @@ use std::rc::Rc;
 pub enum Page {
     Workspace,
     Inbox,
+    Orbit,
+    Usage,
 }
 
 pub enum Overlay {
     Palette(Entity<PaletteView>, PaletteKind, Vec<Command>, Subscription),
     Launch(Entity<NewSessionView>, Subscription),
+    Confirm(super::confirm::ConfirmClose),
 }
 
 pub struct Root {
@@ -38,6 +45,8 @@ pub struct Root {
     pub(super) rail: Entity<RailView>,
     pub(super) workspace: Entity<WorkspaceView>,
     pub(super) inbox: Option<(Entity<InboxView>, Subscription)>,
+    pub(super) orbit: Option<(Entity<OrbitView>, Subscription)>,
+    pub(super) usage: Option<Entity<UsageView>>,
     pub(super) services: Services,
     pub(super) page: Page,
     pub(super) overlay: Option<Overlay>,
@@ -59,17 +68,31 @@ impl Root {
             w.set_saved_weights(weights, cx);
         });
         let git = services.git.clone();
-        vm.update(cx, |m, cx| m.set_git(git, cx));
+        let pins = prefs_store::try_get(cx).map(|p| p.pinned.clone()).unwrap_or_default();
+        vm.update(cx, |m, cx| {
+            m.set_git(git, cx);
+            m.set_pinned(pins, cx);
+        });
         let subs = vec![
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
                 RailEvent::OpenSession(id) => this.open_session(id, window, cx),
                 RailEvent::OpenPalette => this.open_palette(PaletteKind::Commands, window, cx),
                 RailEvent::OpenInbox => this.show_page(Page::Inbox, window, cx),
+                RailEvent::OpenOrbit => this.show_page(Page::Orbit, window, cx),
+                RailEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+                RailEvent::CloseSession(id) => this.request_close(id, window, cx),
+                RailEvent::ShowInOrbit(id) => this.show_in_orbit(id, window, cx),
                 RailEvent::OpenSettings => this.run(Command::Settings, window, cx),
             }),
             cx.subscribe_in(&workspace, window, |this, _, ev: &WorkspaceEvent, window, cx| match ev {
                 WorkspaceEvent::ViewDiff(id) => this.view_diff(id, window, cx),
-                WorkspaceEvent::Focused(id) => this.rail.update(cx, |r, cx| r.select(id.clone(), cx)),
+                WorkspaceEvent::Focused(id) => {
+                    let open = this.workspace.read(cx).open_sessions();
+                    this.rail.update(cx, |r, cx| {
+                        r.select(id.clone(), cx);
+                        r.set_open(open, cx);
+                    });
+                }
                 WorkspaceEvent::Weights(w) => {
                     let w = w.clone();
                     prefs_store::update(cx, |p| p.group_weights = w);
@@ -93,7 +116,22 @@ impl Root {
         let h = workspace.focus_handle(cx);
         window.focus(&h, cx);
         let hub = NotifyHub::new(services.notifier.clone());
-        Root { vm, rail, workspace, inbox: None, services, page: Page::Workspace, overlay: None, hub, posted: Vec::new(), os: None, title: String::new(), _subs: subs }
+        Root {
+            vm,
+            rail,
+            workspace,
+            inbox: None,
+            orbit: None,
+            usage: None,
+            services,
+            page: Page::Workspace,
+            overlay: None,
+            hub,
+            posted: Vec::new(),
+            os: None,
+            title: String::new(),
+            _subs: subs,
+        }
     }
 
     pub(super) fn keep(&mut self, sub: Subscription) {
@@ -120,6 +158,18 @@ impl Root {
         self.inbox.as_ref().map(|(i, _)| i)
     }
 
+    pub fn orbit(&self) -> Option<&Entity<OrbitView>> {
+        self.orbit.as_ref().map(|(o, _)| o)
+    }
+
+    pub fn usage(&self) -> Option<&Entity<UsageView>> {
+        self.usage.as_ref()
+    }
+
+    pub fn rail(&self) -> &Entity<RailView> {
+        &self.rail
+    }
+
     pub fn palette(&self) -> Option<&Entity<PaletteView>> {
         match &self.overlay {
             Some(Overlay::Palette(p, ..)) => Some(p),
@@ -142,8 +192,14 @@ impl Root {
     }
 
     fn update_title(&mut self, window: &mut Window, cx: &App) {
-        let place = if self.page == Page::Inbox {
-            Some(t(cx, "inbox.title").to_string())
+        let fixed = match self.page {
+            Page::Inbox => Some("inbox.title"),
+            Page::Orbit => Some("orbit.title"),
+            Page::Usage => Some("usage.title"),
+            Page::Workspace => None,
+        };
+        let place = if let Some(key) = fixed {
+            Some(t(cx, key).to_string())
         } else {
             let ws = self.workspace.read(cx);
             let vm = self.vm.read(cx);
@@ -169,6 +225,7 @@ impl Root {
         let (child, top): (AnyElement, bool) = match self.overlay.as_ref()? {
             Overlay::Palette(p, ..) => (p.clone().into_any_element(), true),
             Overlay::Launch(v, _) => (v.clone().into_any_element(), false),
+            Overlay::Confirm(c) => (super::confirm::render(c, cx), false),
         };
         let layer = kit::scrim(cx).flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
         let layer = if top { layer.pt(Space::X4L * 4.0) } else { layer.items_center() };
@@ -181,11 +238,15 @@ impl Render for Root {
         self.update_title(window, cx);
         let theme_id = theme(cx).id;
         let shells = self.workspace.read(cx).shell_count();
-        let sbar = statusbar(self.vm.read(cx), shells, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), cx);
-        let main: AnyElement = match (&self.page, &self.inbox) {
-            (Page::Inbox, Some((inbox, _))) => inbox.clone().into_any_element(),
-            _ => self.workspace.clone().into_any_element(),
+        let on_usage = cx.listener(|this, _, window, cx| this.run(Command::Usage, window, cx));
+        let sbar = statusbar(self.vm.read(cx), shells, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, cx);
+        let page: Option<AnyElement> = match self.page {
+            Page::Inbox => self.inbox.as_ref().map(|(v, _)| v.clone().into_any_element()),
+            Page::Orbit => self.orbit.as_ref().map(|(v, _)| v.clone().into_any_element()),
+            Page::Usage => self.usage.as_ref().map(|v| v.clone().into_any_element()),
+            Page::Workspace => None,
         };
+        let main = page.unwrap_or_else(|| self.workspace.clone().into_any_element());
         let overlay = self.overlay_layer(cx);
         kit::canvas_fill(cx)
             .id("root")
@@ -205,6 +266,8 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &OpenSettings, window, cx| this.run(Command::Settings, window, cx)))
             .on_action(cx.listener(|this, _: &OpenChanges, window, cx| this.run(Command::Changes, window, cx)))
             .on_action(cx.listener(|this, _: &OpenFiles, window, cx| this.run(Command::Files, window, cx)))
+            .on_action(cx.listener(|this, _: &OpenOrbit, window, cx| this.run(Command::Orbit, window, cx)))
+            .on_action(cx.listener(|this, _: &OpenUsage, window, cx| this.run(Command::Usage, window, cx)))
             .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()))
             .child(div().flex_1().min_h_0().flex().child(self.rail.clone()).child(main))
             .child(sbar)

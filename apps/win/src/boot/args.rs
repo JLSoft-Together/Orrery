@@ -4,6 +4,7 @@ use ui_base::i18n::Locale;
 #[derive(Clone, Debug, PartialEq)]
 pub enum SourceKind {
     Fixture,
+    Load { sessions: usize, agents: usize },
     DevCore(Option<String>),
 }
 
@@ -25,6 +26,7 @@ pub struct StartOpts {
     pub prefs: bool,
     pub tool: Option<String>,
     pub reveal: Option<String>,
+    pub select: Option<String>,
 }
 
 impl Default for StartOpts {
@@ -46,6 +48,7 @@ impl Default for StartOpts {
             prefs: true,
             tool: None,
             reveal: None,
+            select: None,
         }
     }
 }
@@ -55,12 +58,18 @@ fn parse_size(v: &str) -> Option<(f32, f32)> {
     Some((w.parse::<f32>().ok()?.clamp(640.0, 4000.0), h.parse::<f32>().ok()?.clamp(400.0, 3000.0)))
 }
 
+fn parse_load(v: &str) -> SourceKind {
+    let (s, a) = v.split_once('x').unwrap_or((v, "6"));
+    SourceKind::Load { sessions: s.parse::<usize>().unwrap_or(30).clamp(1, 200), agents: a.parse::<usize>().unwrap_or(6).clamp(0, 20) }
+}
+
 pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
     let mut o = StartOpts::default();
     for a in args {
         let (k, v) = a.split_once('=').map_or((a.as_str(), ""), |(k, v)| (k, v));
         match k {
             "--fixture" => o.source = SourceKind::Fixture,
+            "--load" => o.source = parse_load(v),
             "--core" if !v.is_empty() => o.source = SourceKind::DevCore(Some(v.to_owned())),
             "--theme" => o.theme = ThemeId::parse(v),
             "--locale" => o.locale = Locale::parse(v),
@@ -76,6 +85,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
             "--no-prefs" => o.prefs = false,
             "--tool" => o.tool = Some(v.to_owned()),
             "--reveal" => o.reveal = Some(v.to_owned()),
+            "--select" => o.select = Some(v.to_owned()),
             "--size" => o.size = parse_size(v).unwrap_or(o.size),
             _ => {}
         }
@@ -107,6 +117,8 @@ mod tests {
         assert_eq!(o.size, (1200.0, 800.0));
         assert_eq!(p(&["--core=127.0.0.1:9"]).source, SourceKind::DevCore(Some("127.0.0.1:9".into())));
         assert_eq!(p(&["--size=bad"]).size, (1440.0, 900.0));
+        assert_eq!(p(&["--load=30x6"]).source, SourceKind::Load { sessions: 30, agents: 6 });
+        assert_eq!(p(&["--load=999"]).source, SourceKind::Load { sessions: 200, agents: 6 });
         let q = p(&["--peers", "--page=inbox", "--overlay=jump", "--query=crop", "--find=orrery"]);
         assert!(q.peers);
         assert_eq!((q.page.as_deref(), q.overlay.as_deref(), q.query.as_deref(), q.find.as_deref()), (Some("inbox"), Some("jump"), Some("crop"), Some("orrery")));

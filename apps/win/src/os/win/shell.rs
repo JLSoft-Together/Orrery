@@ -2,7 +2,7 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use windows::Win32::Foundation::HWND;
 
 use super::{dwm, tray};
-use crate::os::{OsEvent, OsShell, colorref};
+use crate::os::{OsEvent, OsShell, TrayLabels, colorref};
 
 pub struct WinShell {
     main: HWND,
@@ -30,6 +30,10 @@ impl OsShell for WinShell {
 
     fn set_waiting(&self, count: usize, tooltip: &str) {
         self.msg.set_waiting(count, tooltip);
+    }
+
+    fn set_menu(&self, labels: &TrayLabels) {
+        self.msg.set_menu(labels);
     }
 
     fn events(&self) -> async_channel::Receiver<OsEvent> {

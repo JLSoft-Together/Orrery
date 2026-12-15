@@ -1,4 +1,5 @@
 use super::cache;
+use super::commands::{CoreCommand, SessionCommands, clean_alias};
 use super::dto::Event;
 use super::git::GitSource;
 use super::machines::{MachineInfo, PeerMachine, Questions};
@@ -33,7 +34,9 @@ pub struct VmModel {
     pub peers: Vec<PeerMachine>,
     pub questions: Questions,
     pub worktrees: WorktreeIndex,
+    pub pinned: std::collections::BTreeSet<String>,
     git: Option<Arc<dyn GitSource>>,
+    commands: Option<Arc<dyn SessionCommands>>,
     persist: bool,
     save_pending: bool,
     _pump: Option<Task<()>>,
@@ -52,7 +55,9 @@ impl VmModel {
             peers: Vec::new(),
             questions: Questions::new(),
             worktrees: WorktreeIndex::default(),
+            pinned: Default::default(),
             git: None,
+            commands: None,
             persist: false,
             save_pending: false,
             _pump: None,
@@ -96,6 +101,53 @@ impl VmModel {
     pub fn set_machines(&mut self, peers: Vec<PeerMachine>, questions: Questions, cx: &mut Context<Self>) {
         self.peers = peers;
         self.questions = questions;
+        self.rebuild();
+        cx.notify();
+    }
+
+    pub fn set_commands(&mut self, commands: Arc<dyn SessionCommands>) {
+        self.commands = Some(commands);
+    }
+
+    pub fn set_pinned(&mut self, ids: impl IntoIterator<Item = String>, cx: &mut Context<Self>) {
+        self.pinned = ids.into_iter().collect();
+        self.after_local_change(cx);
+    }
+
+    pub fn toggle_pin(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
+        let on = !self.pinned.remove(id);
+        if on {
+            self.pinned.insert(id.to_owned());
+        }
+        let list: Vec<String> = self.pinned.iter().cloned().collect();
+        super::prefs_store::update(cx, |p| p.pinned = list);
+        self.after_local_change(cx);
+        on
+    }
+
+    pub fn rename(&mut self, id: &str, raw: &str, cx: &mut Context<Self>) -> bool {
+        if self.state.terminal(id).is_none() {
+            return false;
+        }
+        let alias = clean_alias(raw);
+        let mut patch = serde_json::Map::new();
+        patch.insert("id".into(), id.into());
+        patch.insert("alias".into(), alias.clone().map_or(serde_json::Value::Null, Into::into));
+        self.state.apply(Event::TerminalPatch(patch));
+        self.after_local_change(cx);
+        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Alias { id: id.to_owned(), alias }))
+    }
+
+    pub fn dismiss(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
+        if !self.state.terminal(id).is_some_and(|t| t.ended_at.is_some()) {
+            return false;
+        }
+        self.state.apply(Event::TerminalRemoved(id.to_owned()));
+        self.after_local_change(cx);
+        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Dismiss { id: id.to_owned() }))
+    }
+
+    fn after_local_change(&mut self, cx: &mut Context<Self>) {
         self.rebuild();
         cx.notify();
     }
@@ -216,7 +268,9 @@ impl VmModel {
     }
 
     fn build(&self) -> RailTree {
-        build_with(&self.state, &self.peers, Some(&self.worktrees.table), jiff::Timestamp::now())
+        let mut tree = build_with(&self.state, &self.peers, Some(&self.worktrees.table), jiff::Timestamp::now());
+        super::tree::apply_pins(&mut tree, &self.pinned);
+        tree
     }
 
     pub fn rebuild(&mut self) {
@@ -274,6 +328,29 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(notified.get(), 1);
         vm.read_with(cx, |m, _| assert_eq!(m.conn, Conn::Live));
+    }
+
+    #[gpui::test]
+    fn rename_and_dismiss_patch_locally_and_send(cx: &mut TestAppContext) {
+        let vm = cx.new(|_| VmModel::empty());
+        let rec = Arc::new(crate::vm::commands::RecordingCommands::default());
+        let now = jiff::Timestamp::now();
+        let mut snap = crate::vm::fixture::snapshot(now);
+        snap.terminals[2].ended_at = Some(now.to_string());
+        vm.update(cx, |m, cx| {
+            m.set_commands(rec.clone());
+            m.apply_batch(vec![SourceMsg::Events(vec![Event::Snapshot(Box::new(snap))])], cx);
+            assert!(m.rename("t-rail", " Rail fix ", cx));
+            assert!(!m.rename("nope", "x", cx));
+            assert!(!m.dismiss("t-rail", cx));
+            assert!(m.dismiss("t-log", cx));
+        });
+        vm.read_with(cx, |m, _| {
+            assert_eq!(m.state.terminal("t-rail").and_then(|t| t.alias.as_deref()), Some("Rail fix"));
+            assert!(m.state.terminal("t-log").is_none());
+            assert!(m.tree.sessions().any(|(_, _, _, s)| s.title == "Rail fix"));
+        });
+        assert_eq!(rec.sent().len(), 2);
     }
 
     #[test]

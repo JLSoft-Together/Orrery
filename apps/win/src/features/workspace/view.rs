@@ -210,6 +210,37 @@ impl WorkspaceView {
         self.after_change(window, cx);
     }
 
+    pub fn open_sessions(&self) -> std::collections::HashSet<String> {
+        self.layout
+            .groups
+            .iter()
+            .flat_map(|g| &g.tabs)
+            .filter_map(|t| match &t.kind {
+                TabKind::Session(s) => Some(s.clone()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    pub fn has_session(&self, id: &str) -> bool {
+        self.layout.find_session(id).is_some()
+    }
+
+    pub fn close_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let mut closed = false;
+        while let Some((g, i)) = self.layout.find_session(id) {
+            let tab = self.layout.groups[g].tabs[i].id;
+            if !self.layout.close(tab) {
+                break;
+            }
+            closed = true;
+        }
+        if closed {
+            self.after_change(window, cx);
+        }
+        closed
+    }
+
     pub fn open_session_split(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         if self.layout.find_session(id).is_none() && self.layout.split_right(TabKind::Session(id.to_owned()), 1.0).is_some() {
             self.after_change(window, cx);

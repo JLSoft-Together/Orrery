@@ -7,6 +7,7 @@ pub const FILE: &str = "prefs-v1.json";
 pub const FONT_MIN: u8 = 10;
 pub const FONT_MAX: u8 = 22;
 pub const FONT_DEFAULT: u8 = 13;
+pub const PINNED_MAX: usize = 200;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -22,6 +23,7 @@ pub struct Prefs {
     pub changes_side: SidePanel,
     pub files_side: SidePanel,
     pub code_wrap: bool,
+    pub pinned: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -51,6 +53,7 @@ impl Default for Prefs {
             changes_side: SidePanel::default(),
             files_side: SidePanel::default(),
             code_wrap: false,
+            pinned: Vec::new(),
         }
     }
 }
@@ -62,6 +65,10 @@ impl Prefs {
         self.group_weights.truncate(8);
         self.changes_side = self.changes_side.sanitized();
         self.files_side = self.files_side.sanitized();
+        self.pinned.retain(|p| !p.is_empty() && p.len() <= 256);
+        self.pinned.dedup();
+        let extra = self.pinned.len().saturating_sub(PINNED_MAX);
+        self.pinned.drain(..extra);
         self
     }
 

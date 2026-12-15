@@ -6,6 +6,7 @@ fn main() {
         orrery_win::os::Instance::Secondary => return,
     };
     orrery_win::os::set_app_id(orrery_win::app::os_hub::AUMID);
+    orrery_win::os::register_protocol();
     let opts = orrery_win::boot::args::parse(args);
     orrery_win::window::main_win::run(opts);
 }

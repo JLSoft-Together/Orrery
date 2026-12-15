@@ -30,11 +30,18 @@ fn item(cx: &App) -> Div {
 }
 
 fn quota(icon: Icon, name: SharedString, limits: Option<&PlanLimits>, tone: Tone, cx: &App) -> Option<Div> {
-    let pct = limits?.five_hour?.used_pct;
+    let pct = limits?.five_hour.as_ref()?.used_pct;
     Some(item(cx).child(kit::icon(icon, Tone::Secondary, cx)).child(name).child(kit::meter(pct, tone, cx)).child(format!("{pct:.0}%")))
 }
 
-pub fn statusbar(vm: &VmModel, shells: usize, theme_id: ThemeId, on_theme: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Stateful<Div> {
+pub fn statusbar(
+    vm: &VmModel,
+    shells: usize,
+    theme_id: ThemeId,
+    on_theme: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    on_usage: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Stateful<Div> {
     let (st, key) = conn_status(&vm.conn);
     let conn_text = match vm.conn {
         Conn::Offline { retry_secs } => t_args(cx, key, &[("secs", retry_secs.to_string())]),
@@ -42,12 +49,14 @@ pub fn statusbar(vm: &VmModel, shells: usize, theme_id: ThemeId, on_theme: impl 
     };
     let live = vm.state.terminals.iter().filter(|t| t.ended_at.is_none()).count();
     let mut bar = kit::chrome_bar(Size::STATUS_BAR, cx).id("statusbar").gap(Space::XXL).px(Space::XL).border_t_1().border_color(crate::ui::theme::theme(cx).line);
+    let mut quotas = item(cx).id("sbar-usage").cursor_pointer().gap(Space::XXL).on_click(on_usage).tooltip(kit::tip(t(cx, "sbar.openUsage")));
     if let Some(q) = quota(Icon::Claude, t(cx, "sbar.claude"), vm.state.limits.as_ref(), Tone::Status(Status::Working), cx) {
-        bar = bar.child(q);
+        quotas = quotas.child(q);
     }
     if let Some(q) = quota(Icon::Codex, t(cx, "sbar.codex"), vm.state.codex_limits.as_ref(), Tone::Status(Status::Waiting), cx) {
-        bar = bar.child(q);
+        quotas = quotas.child(q);
     }
+    bar = bar.child(quotas.child(kit::icon(Icon::Chart, Tone::Tertiary, cx)));
     bar = bar.child(div().flex_1());
     if let Some(ram) = vm.state.ram_bytes {
         bar = bar.child(item(cx).child(kit::icon(Icon::Mem, Tone::Secondary, cx)).child(t_args(cx, "sbar.ram", &[("value", format_bytes(ram))]))).child(kit::vrule(cx));

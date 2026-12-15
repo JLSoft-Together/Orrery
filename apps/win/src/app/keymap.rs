@@ -3,7 +3,10 @@ use crate::features::files::{FindInFile, ToggleSidePanel, ToggleWrap};
 use crate::term::{Copy, Find, Paste};
 use gpui::{KeyBinding, NoAction, OperatingSystem, actions};
 
-actions!(orrery, [TogglePalette, Jump, NewSession, Inbox, ToggleView, NewShell, SplitRight, CloseTab, CycleTheme, Quit, OpenSettings, OpenChanges, OpenFiles]);
+actions!(
+    orrery,
+    [TogglePalette, Jump, NewSession, Inbox, ToggleView, NewShell, SplitRight, CloseTab, CycleTheme, Quit, OpenSettings, OpenChanges, OpenFiles, OpenOrbit, OpenUsage]
+);
 
 pub const ROOT_CONTEXT: &str = "Orrery";
 pub const TERMINAL_CONTEXT: &str = "Terminal";
@@ -33,6 +36,8 @@ pub fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-,", OpenSettings, root),
         KeyBinding::new("ctrl-shift-g", OpenChanges, root),
         KeyBinding::new("ctrl-shift-e", OpenFiles, root),
+        KeyBinding::new("ctrl-shift-o", OpenOrbit, root),
+        KeyBinding::new("ctrl-shift-u", OpenUsage, root),
         KeyBinding::new("ctrl-f", FindInFile, Some(FILES_CONTEXT)),
         KeyBinding::new("ctrl-b", ToggleSidePanel, Some(FILES_CONTEXT)),
         KeyBinding::new("alt-z", ToggleWrap, Some(FILES_CONTEXT)),

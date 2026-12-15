@@ -1,7 +1,7 @@
 use crate::ui::i18n::{t, t_args};
-use crate::vm::machines::SessionRef;
+use crate::vm::machines::{QuestionKind, Questions, SessionRef};
 use crate::vm::model::VmModel;
-use crate::vm::notify::{BODY_MAX, Decision, Notification, Notifier, NotifyEvent, NotifyInput, NotifyPolicy, NotifyTracker, clip};
+use crate::vm::notify::{BODY_MAX, Decision, Notification, Notifier, NotifyEvent, NotifyInput, NotifyKind, NotifyPolicy, NotifyTracker, clip, is_permission};
 use crate::vm::prefs_store;
 use crate::vm::tree::{project_name, session_status, session_title};
 use gpui::App;
@@ -12,12 +12,17 @@ pub struct NotifyHub {
     tracker: NotifyTracker,
     policy: NotifyPolicy,
     notifier: Arc<dyn Notifier>,
+    seq: u64,
+}
+
+fn asks_permission(q: &Questions, id: &str, waiting_for: Option<&str>) -> bool {
+    is_permission(waiting_for) || q.get(id).is_some_and(|q| q.kind == QuestionKind::Permission)
 }
 
 pub fn inputs(vm: &VmModel) -> Vec<NotifyInput> {
-    let machines = std::iter::once((&vm.local, &vm.state)).chain(vm.peers.iter().map(|p| (&p.info, &p.state)));
+    let machines = std::iter::once((&vm.local, &vm.state, &vm.questions)).chain(vm.peers.iter().map(|p| (&p.info, &p.state, &p.questions)));
     machines
-        .flat_map(|(m, s)| {
+        .flat_map(|(m, s, q)| {
             s.terminals.iter().map(move |t| NotifyInput {
                 session: SessionRef::new(&m.id, &t.id),
                 project: t.cwd.as_deref().map(project_name).unwrap_or_default(),
@@ -25,13 +30,14 @@ pub fn inputs(vm: &VmModel) -> Vec<NotifyInput> {
                 status: session_status(t),
                 waiting_for: t.waiting_for.clone(),
                 changed_files: t.diff.as_ref().map_or(0, |d| d.files),
+                permission: asks_permission(q, &t.id, t.waiting_for.as_deref()),
             })
         })
         .collect()
 }
 
-pub fn render(e: &NotifyEvent, coalesced: usize, cx: &App) -> Notification {
-    let (id, thread) = Notification::ids(e);
+pub fn render(e: &NotifyEvent, coalesced: usize, seq: u64, cx: &App) -> Notification {
+    let (id, thread) = Notification::ids(e, seq);
     let head = t(cx, e.kind.key()).to_string();
     let mut body = match &e.detail {
         Some(d) if !d.is_empty() => format!("{head}: {d}"),
@@ -42,12 +48,20 @@ pub fn render(e: &NotifyEvent, coalesced: usize, cx: &App) -> Notification {
         body.push_str(&t_args(cx, "notify.more", &[("count", coalesced.to_string())]));
     }
     let project = if e.project.is_empty() { "~" } else { e.project.as_str() };
-    Notification { id, thread, title: clip(&format!("{project}: {}", e.title), 120), body: clip(&body, BODY_MAX), session: e.session.clone() }
+    Notification {
+        id,
+        thread,
+        title: clip(&format!("{project}: {}", e.title), 120),
+        body: clip(&body, BODY_MAX),
+        session: e.session.clone(),
+        security: e.kind == NotifyKind::Security,
+        open_label: t(cx, "notify.open").to_string(),
+    }
 }
 
 impl NotifyHub {
     pub fn new(notifier: Arc<dyn Notifier>) -> NotifyHub {
-        NotifyHub { tracker: NotifyTracker::default(), policy: NotifyPolicy::default(), notifier }
+        NotifyHub { tracker: NotifyTracker::default(), policy: NotifyPolicy::default(), notifier, seq: 0 }
     }
 
     pub fn observe(&mut self, vm: &VmModel, app_active: bool, cx: &App) -> Vec<Notification> {
@@ -60,7 +74,10 @@ impl NotifyHub {
         let out: Vec<Notification> = events
             .into_iter()
             .filter_map(|e| match self.policy.decide(e, now) {
-                Decision::Deliver { event, coalesced } => Some(render(&event, coalesced, cx)),
+                Decision::Deliver { event, coalesced } => {
+                    self.seq += 1;
+                    Some(render(&event, coalesced, self.seq, cx))
+                }
                 Decision::Hold => None,
             })
             .collect();

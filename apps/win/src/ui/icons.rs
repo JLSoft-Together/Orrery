@@ -56,6 +56,12 @@ pub enum Icon {
     Keyboard,
     Info,
     Refresh,
+    Account,
+    Orbit,
+    Chart,
+    More,
+    Filter,
+    Trash,
 }
 
 macro_rules! icon_table {
@@ -82,6 +88,7 @@ icon_table! {
     Pin => "pin", Link => "link", File => "file", ChevronUp => "chevron-up", Jump => "jump",
     Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", Wrap => "wrap",
     Comment => "comment", Commit => "commit", Undo => "undo", Check => "check", Keyboard => "keyboard", Info => "info", Refresh => "refresh",
+    Account => "account", Orbit => "orbit", Chart => "chart", More => "more", Filter => "filter", Trash => "trash",
 }
 
 impl Icon {

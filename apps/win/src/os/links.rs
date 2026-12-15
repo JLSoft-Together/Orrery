@@ -57,6 +57,37 @@ pub fn parse_session_url(url: &str) -> Option<(String, String)> {
     Some((machine, id))
 }
 
+pub const PROTOCOL: &str = "orrery";
+pub const PROTOCOL_KEY: &str = "Software\\Classes\\orrery";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RegValue {
+    pub key: String,
+    pub name: &'static str,
+    pub value: String,
+}
+
+pub fn protocol_values(exe: &str) -> Option<Vec<RegValue>> {
+    if exe.is_empty() || exe.contains('"') || exe.chars().any(char::is_control) {
+        return None;
+    }
+    let v = |key: &str, name: &'static str, value: String| RegValue { key: format!("{PROTOCOL_KEY}{key}"), name, value };
+    Some(vec![
+        v("", "", "URL:Orrery".to_owned()),
+        v("", "URL Protocol", String::new()),
+        v("\\DefaultIcon", "", format!("\"{exe}\",0")),
+        v("\\shell\\open\\command", "", format!("\"{exe}\" \"%1\"")),
+    ])
+}
+
+pub fn should_register(release: bool, env: Option<&str>) -> bool {
+    match env {
+        Some("1") => true,
+        Some("0") => false,
+        _ => release,
+    }
+}
+
 pub fn event_for_args(args: &[String]) -> OsEvent {
     args.iter().find_map(|a| parse_session_url(a)).map(|(machine, id)| OsEvent::OpenSession { machine, id }).unwrap_or(OsEvent::ShowMain)
 }
@@ -95,6 +126,20 @@ mod tests {
         }
         let long = format!("orrery://session/m/{}", "x".repeat(600));
         assert_eq!(parse_session_url(&long), None);
+    }
+
+    #[test]
+    fn protocol_values_point_at_exe() {
+        let v = protocol_values("C:\\Program Files\\Orrery\\orrery-win.exe").expect("values");
+        assert_eq!(v.len(), 4);
+        assert_eq!(v[0].key, PROTOCOL_KEY);
+        assert_eq!((v[1].name, v[1].value.as_str()), ("URL Protocol", ""));
+        assert_eq!(v[3].key, "Software\\Classes\\orrery\\shell\\open\\command");
+        assert_eq!(v[3].value, "\"C:\\Program Files\\Orrery\\orrery-win.exe\" \"%1\"");
+        assert!(protocol_values("a\"b").is_none() && protocol_values("").is_none());
+        assert!(session_url("m", "i").starts_with(PROTOCOL));
+        assert!(should_register(true, None) && !should_register(false, None));
+        assert!(should_register(false, Some("1")) && !should_register(true, Some("0")));
     }
 
     #[test]

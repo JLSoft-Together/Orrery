@@ -13,6 +13,7 @@ pub enum NotifyKind {
     Waiting,
     Error,
     Done,
+    Security,
 }
 
 impl NotifyKind {
@@ -21,9 +22,12 @@ impl NotifyKind {
             NotifyKind::Waiting => "notify.kind.waiting",
             NotifyKind::Error => "notify.kind.error",
             NotifyKind::Done => "notify.kind.done",
+            NotifyKind::Security => "notify.kind.security",
         }
     }
 }
+
+pub const SECURITY_THREAD: &str = "security";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct NotifyInput {
@@ -33,6 +37,11 @@ pub struct NotifyInput {
     pub status: Status,
     pub waiting_for: Option<String>,
     pub changed_files: u32,
+    pub permission: bool,
+}
+
+pub fn is_permission(waiting_for: Option<&str>) -> bool {
+    waiting_for.is_some_and(|w| w.to_ascii_lowercase().contains("permission"))
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -50,8 +59,9 @@ pub struct NotifyTracker {
     primed: bool,
 }
 
-fn kind_of(before: Option<Status>, now: Status, changed_files: u32) -> Option<NotifyKind> {
+fn kind_of(before: Option<Status>, now: Status, changed_files: u32, permission: bool) -> Option<NotifyKind> {
     match now {
+        Status::Waiting if permission => Some(NotifyKind::Security),
         Status::Waiting => Some(NotifyKind::Waiting),
         Status::Error => Some(NotifyKind::Error),
         Status::Done | Status::Idle if before == Some(Status::Working) && changed_files > 0 => Some(NotifyKind::Done),
@@ -69,8 +79,8 @@ impl NotifyTracker {
             if !self.primed || before == Some(i.status) {
                 continue;
             }
-            if let Some(kind) = kind_of(before, i.status, i.changed_files) {
-                let detail = (kind == NotifyKind::Waiting).then(|| i.waiting_for.clone()).flatten();
+            if let Some(kind) = kind_of(before, i.status, i.changed_files, i.permission) {
+                let detail = matches!(kind, NotifyKind::Waiting | NotifyKind::Security).then(|| i.waiting_for.clone()).flatten();
                 out.push(NotifyEvent { session: i.session.clone(), project: i.project.clone(), title: i.title.clone(), kind, detail });
             }
         }
@@ -102,6 +112,9 @@ impl Default for NotifyPolicy {
 
 impl NotifyPolicy {
     pub fn decide(&mut self, event: NotifyEvent, now: Instant) -> Decision {
+        if event.kind == NotifyKind::Security {
+            return Decision::Deliver { event, coalesced: 0 };
+        }
         let window = self.window;
         let recent = self.sent.entry(event.project.clone()).or_default();
         recent.retain(|t| now.duration_since(*t) < window);
@@ -126,10 +139,15 @@ pub struct Notification {
     pub title: String,
     pub body: String,
     pub session: SessionRef,
+    pub security: bool,
+    pub open_label: String,
 }
 
 impl Notification {
-    pub fn ids(e: &NotifyEvent) -> (String, String) {
+    pub fn ids(e: &NotifyEvent, seq: u64) -> (String, String) {
+        if e.kind == NotifyKind::Security {
+            return (format!("security:{}/{}/{seq}", e.session.machine, e.session.id), SECURITY_THREAD.to_owned());
+        }
         (format!("session:{}/{}", e.session.machine, e.session.id), format!("project:{}", e.project))
     }
 }
@@ -177,7 +195,40 @@ mod tests {
     use super::*;
 
     fn input(id: &str, project: &str, status: Status) -> NotifyInput {
-        NotifyInput { session: SessionRef::new("local", id), project: project.into(), title: id.into(), status, waiting_for: Some("Bash".into()), changed_files: 2 }
+        NotifyInput {
+            session: SessionRef::new("local", id),
+            project: project.into(),
+            title: id.into(),
+            status,
+            waiting_for: Some("Bash".into()),
+            changed_files: 2,
+            permission: false,
+        }
+    }
+
+    #[test]
+    fn security_skips_limit_and_grouping() {
+        let mut t = NotifyTracker::default();
+        let mut sec = input("s", "p", Status::Working);
+        t.events(std::slice::from_ref(&sec));
+        sec.status = Status::Waiting;
+        sec.permission = is_permission(Some("permission: Bash"));
+        let e = t.events(&[sec]).remove(0);
+        assert_eq!(e.kind, NotifyKind::Security);
+        let mut p = NotifyPolicy::default();
+        let t0 = Instant::now();
+        for i in 0..PER_PROJECT {
+            let ev = NotifyEvent { session: SessionRef::new("local", &i.to_string()), project: "p".into(), title: "x".into(), kind: NotifyKind::Waiting, detail: None };
+            p.decide(ev, t0);
+        }
+        assert!(matches!(p.decide(e.clone(), t0), Decision::Deliver { coalesced: 0, .. }));
+        assert!(matches!(p.decide(e.clone(), t0), Decision::Deliver { .. }));
+        assert_eq!(p.held("p"), 0);
+        let (a, thread) = Notification::ids(&e, 1);
+        let (b, _) = Notification::ids(&e, 2);
+        assert_ne!(a, b);
+        assert_eq!(thread, SECURITY_THREAD);
+        assert!(!is_permission(Some("Bash")) && !is_permission(None));
     }
 
     #[test]
@@ -211,7 +262,7 @@ mod tests {
         assert_eq!(p.held("p"), 2);
         assert!(matches!(p.decide(ev("w", "p"), t0 + WINDOW), Decision::Deliver { coalesced: 2, .. }));
         assert_eq!(p.held("p"), 0);
-        let (id, thread) = Notification::ids(&ev("w", "p"));
+        let (id, thread) = Notification::ids(&ev("w", "p"), 0);
         assert_eq!((id.as_str(), thread.as_str()), ("session:local/w", "project:p"));
         assert_eq!(clip("abcdef", 4), "abc…");
     }

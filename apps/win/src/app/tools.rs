@@ -37,7 +37,7 @@ impl AppToolPanes {
     fn changes_deps(&self, repo: &str) -> ChangesDeps {
         let (vm, repo) = (self.vm.clone(), repo.to_owned());
         let targets = Rc::new(move |cx: &App| vm.upgrade().map(|vm: Entity<VmModel>| comment_targets(vm.read(cx), &repo)).unwrap_or_default());
-        ChangesDeps { git: self.services.git.clone(), watcher: self.services.watcher.clone(), input: self.services.input.clone(), targets }
+        ChangesDeps { git: self.services.git.clone(), watcher: self.services.watcher.clone(), input: self.services.input.clone(), notes: self.services.notes.clone(), targets }
     }
 }
 

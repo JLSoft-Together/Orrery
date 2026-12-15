@@ -3,9 +3,30 @@ use super::view::{ChangesView, Menu};
 use crate::vm::comments::{COMMENTS_MAX, CommentTarget, DiffComment, build_prompt, snippet};
 use crate::vm::pane_input::AnswerOutcome;
 use crate::vm::tree::project_name;
-use gpui::{Context, Focusable, Window};
+use gpui::{AppContext, Context, Focusable, Window};
 
 impl ChangesView {
+    pub(super) fn load_notes(&mut self, cx: &mut Context<Self>) {
+        let (notes, repo) = (self.deps.notes.clone(), self.repo.clone());
+        let task = cx.background_spawn(async move { notes.load(&repo) });
+        cx.spawn(async move |this, cx| {
+            let saved = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if saved.is_empty() {
+                    return;
+                }
+                v.state.restore_comments(saved);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn persist_notes(&self, cx: &mut Context<Self>) {
+        let (notes, repo, list) = (self.deps.notes.clone(), self.repo.clone(), self.state.comments.clone());
+        cx.background_spawn(async move { notes.save(&repo, &list) }).detach();
+    }
+
     pub fn click_row(&mut self, ix: usize, extend: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.state.select_row(ix, extend);
         if self.state.sel.is_some() {
@@ -47,17 +68,20 @@ impl ChangesView {
         c.text = text;
         self.state.next_id += 1;
         self.state.comments.push(c);
+        self.persist_notes(cx);
         self.clear_selection(cx);
     }
 
     pub fn remove_comment(&mut self, id: u64, cx: &mut Context<Self>) {
         self.state.comments.retain(|c| c.id != id);
+        self.persist_notes(cx);
         cx.notify();
     }
 
     pub fn clear_comments(&mut self, cx: &mut Context<Self>) {
         self.state.comments.clear();
         self.menu = None;
+        self.persist_notes(cx);
         cx.notify();
     }
 
@@ -86,6 +110,7 @@ impl ChangesView {
         self.state.note = Some(match self.deps.input.insert(&target.session, &prompt) {
             AnswerOutcome::Sent => {
                 self.state.comments.drain(..included);
+                self.persist_notes(cx);
                 Note::Sent(included)
             }
             AnswerOutcome::Unavailable => Note::Key("changes.comment.unavailable"),

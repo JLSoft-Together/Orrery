@@ -6,21 +6,27 @@ use crate::ui::fonts;
 use crate::ui::i18n::{I18n, locale_from_env};
 use crate::ui::icons::Assets;
 use crate::ui::theme::{Theme, ThemeId};
+use crate::vm::commands::{ChannelCommands, RecordingCommands, SessionCommands};
 use crate::vm::dev_core::DevCoreSource;
 use crate::vm::fixture::FixtureSource;
+use crate::vm::fixture_orbit::LoadSource;
 use crate::vm::fixture_peers;
 use crate::vm::model::VmModel;
 use crate::vm::prefs_store::{self, PrefsStore};
 use crate::vm::services::Services;
 use crate::vm::source::SessionSource;
 use gpui::{App, AppContext, Bounds, Context, Entity, TitlebarOptions, Window, WindowAppearance, WindowBounds, WindowOptions, px, size};
+use std::sync::Arc;
 use ui_base::i18n::Locale;
 
-fn source_for(kind: &SourceKind) -> Box<dyn SessionSource> {
+fn source_for(kind: &SourceKind) -> (Box<dyn SessionSource>, Arc<dyn SessionCommands>) {
+    let (commands, rx) = ChannelCommands::pair();
+    let local: Arc<dyn SessionCommands> = Arc::new(RecordingCommands::default());
     match kind {
-        SourceKind::Fixture => Box::new(FixtureSource::new()),
-        SourceKind::DevCore(Some(addr)) => Box::new(DevCoreSource::new(addr.clone())),
-        SourceKind::DevCore(None) => Box::new(DevCoreSource::from_env()),
+        SourceKind::Fixture => (Box::new(FixtureSource::new()), local),
+        SourceKind::Load { sessions, agents } => (Box::new(LoadSource::new(*sessions, *agents)), local),
+        SourceKind::DevCore(Some(addr)) => (Box::new(DevCoreSource::new(addr.clone()).with_commands(rx)), Arc::new(commands)),
+        SourceKind::DevCore(None) => (Box::new(DevCoreSource::from_env().with_commands(rx)), Arc::new(commands)),
     }
 }
 
@@ -87,8 +93,17 @@ fn apply_start_tool(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mu
 fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut Context<Root>) {
     apply_start_tool(r, opts, window, cx);
     {
-        if opts.page.as_deref() == Some("inbox") {
-            r.show_page(Page::Inbox, window, cx);
+        match opts.page.as_deref() {
+            Some("inbox") => r.show_page(Page::Inbox, window, cx),
+            Some("orbit") => r.show_page(Page::Orbit, window, cx),
+            Some("usage") => r.show_page(Page::Usage, window, cx),
+            _ => {}
+        }
+        if let Some(id) = &opts.select {
+            r.show_in_orbit(id, window, cx);
+        }
+        if let (Some(q), Some(o)) = (&opts.query, r.orbit().cloned()) {
+            o.update(cx, |o, cx| o.set_query(q, cx));
         }
         match opts.overlay.as_deref() {
             Some("new") => r.open_launcher(window, cx),
@@ -118,17 +133,24 @@ pub fn run(opts: StartOpts) {
     gpui_kit::application().with_assets(Assets).run(move |cx| {
         let os_dark = matches!(cx.window_appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
         install_globals(&opts, os_dark, cx);
-        let persist = opts.cache && opts.source != SourceKind::Fixture;
-        let src = source_for(&opts.source);
-        let vm = cx.new(|cx| VmModel::start(src, persist, cx));
-        let fixture = opts.source == SourceKind::Fixture;
-        if fixture || opts.peers {
+        let fixture = matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. });
+        let persist = opts.cache && !fixture;
+        let (src, commands) = source_for(&opts.source);
+        let vm = cx.new(|cx| {
+            let mut m = VmModel::start(src, persist, cx);
+            m.set_commands(commands);
+            m
+        });
+        if opts.source == SourceKind::Fixture || opts.peers {
             let now = jiff::Timestamp::now();
             vm.update(cx, |m, cx| m.set_machines(fixture_peers::peers(now), if fixture { fixture_peers::local_questions() } else { Default::default() }, cx));
         }
         let mut services = Services::dev(fixture, opts.peers);
         if !fixture {
             services.notifier = crate::os::notifier(crate::app::os_hub::AUMID);
+            if let Some(dir) = crate::vm::prefs::dir().filter(|_| opts.prefs) {
+                services.notes = Arc::new(crate::vm::notes::FileNoteStore::new(&dir));
+            }
         }
         let (w, h) = opts.size;
         let options = WindowOptions {

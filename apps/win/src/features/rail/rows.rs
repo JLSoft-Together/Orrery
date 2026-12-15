@@ -8,7 +8,7 @@ pub enum RowKind {
     Machine { id: String, name: Option<String>, count: usize, role: Option<PeerRole>, reach: MachineReach },
     Project { name: String },
     Worktree { branch: Option<String>, count: usize },
-    Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String> },
+    Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String>, pinned: bool },
     Agent { label: String, status: Status, tool: Option<String> },
 }
 
@@ -75,7 +75,15 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
                     depth: 3,
                     foldable: !s.agents.is_empty(),
                     open: s_open,
-                    kind: RowKind::Session { id: s.id.clone(), title: s.title.clone(), status: s.status, provider: s.provider, model: s.model.clone(), age: s.age.clone() },
+                    kind: RowKind::Session {
+                        id: s.id.clone(),
+                        title: s.title.clone(),
+                        status: s.status,
+                        provider: s.provider,
+                        model: s.model.clone(),
+                        age: s.age.clone(),
+                        pinned: s.pinned,
+                    },
                 });
                 if !s_open {
                     continue;

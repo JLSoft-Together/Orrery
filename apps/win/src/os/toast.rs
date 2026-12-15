@@ -29,8 +29,10 @@ pub fn toast_group(n: &Notification) -> String {
 
 pub fn toast_xml(n: &Notification) -> String {
     let launch = escape(&session_url(&n.session.machine, &n.session.id));
+    let open = escape(if n.open_label.trim().is_empty() { "Open" } else { n.open_label.as_str() });
+    let scenario = if n.security { " scenario=\"reminder\"" } else { "" };
     format!(
-        "<toast launch=\"{launch}\" activationType=\"protocol\"><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual><actions><action content=\"Open\" arguments=\"{launch}\" activationType=\"protocol\"/></actions></toast>",
+        "<toast launch=\"{launch}\" activationType=\"protocol\"{scenario}><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual><actions><action content=\"{open}\" arguments=\"{launch}\" activationType=\"protocol\"/></actions></toast>",
         escape(&n.title),
         escape(&n.body)
     )
@@ -42,7 +44,15 @@ mod tests {
     use crate::vm::machines::SessionRef;
 
     fn note(title: &str, body: &str, machine: &str, id: &str) -> Notification {
-        Notification { id: format!("session:{machine}/{id}"), thread: "project:p".into(), title: title.into(), body: body.into(), session: SessionRef::new(machine, id) }
+        Notification {
+            id: format!("session:{machine}/{id}"),
+            thread: "project:p".into(),
+            title: title.into(),
+            body: body.into(),
+            session: SessionRef::new(machine, id),
+            security: false,
+            open_label: String::new(),
+        }
     }
 
     #[test]
@@ -53,6 +63,16 @@ mod tests {
         assert_eq!(xml.matches("<action ").count(), 1);
         assert!(xml.contains("<action content=\"Open\" arguments=\"orrery://session/local/abc\" activationType=\"protocol\"/>"));
         assert!(!xml.contains("<input"));
+    }
+
+    #[test]
+    fn security_toast_stays_on_screen() {
+        let mut n = note("Permission", "Bash", "local", "abc");
+        assert!(!toast_xml(&n).contains("scenario"));
+        n.open_label = "Mở <pane>".into();
+        assert!(toast_xml(&n).contains("<action content=\"Mở &lt;pane&gt;\""));
+        n.security = true;
+        assert!(toast_xml(&n).starts_with("<toast launch=\"orrery://session/local/abc\" activationType=\"protocol\" scenario=\"reminder\">"));
     }
 
     #[test]

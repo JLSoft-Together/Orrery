@@ -73,6 +73,14 @@ impl Size {
     pub const COMMENT_W: Pixels = px(420.0);
     pub const SETTINGS_NAV: Pixels = px(150.0);
     pub const KEYS_W: Pixels = px(180.0);
+    pub const TIMELINE_H: Pixels = px(10.0);
+    pub const STRIP_W: Pixels = px(140.0);
+    pub const STATUS_W: Pixels = px(104.0);
+    pub const DETAIL_W: Pixels = px(420.0);
+    pub const LANE_LABEL_W: Pixels = px(150.0);
+    pub const MENU_W: Pixels = px(220.0);
+    pub const STAT_W: Pixels = px(150.0);
+    pub const BAR_LABEL_W: Pixels = px(92.0);
 }
 
 pub struct Type;

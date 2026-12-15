@@ -47,10 +47,6 @@ impl LaunchAgent {
         }
     }
 
-    pub fn supports_new_worktree(self) -> bool {
-        self == LaunchAgent::Claude
-    }
-
     fn model_flag(self) -> &'static str {
         if self == LaunchAgent::Codex { "-m" } else { "--model" }
     }
@@ -83,15 +79,6 @@ impl LaunchRequest {
         if let Some(m) = self.model.as_deref().filter(|m| *m != DEFAULT_MODEL && self.agent.models().contains(m)) {
             cmd.push_str(&format!(" {} {m}", self.agent.model_flag()));
         }
-        if let WorktreeChoice::New(branch) = &self.worktree
-            && self.agent.supports_new_worktree()
-        {
-            cmd.push_str(" --worktree");
-            if valid_branch(branch) {
-                cmd.push(' ');
-                cmd.push_str(branch);
-            }
-        }
         is_safe(&cmd).then_some(cmd)
     }
 
@@ -101,15 +88,6 @@ impl LaunchRequest {
             _ => self.cwd.clone(),
         }
     }
-}
-
-pub fn valid_branch(b: &str) -> bool {
-    !b.is_empty()
-        && b.len() <= 80
-        && !b.starts_with(['-', '/', '.'])
-        && !b.ends_with(['/', '.'])
-        && !b.contains("..")
-        && b.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'))
 }
 
 pub fn is_safe(command: &str) -> bool {
@@ -146,11 +124,7 @@ mod tests {
         assert_eq!(r.command().as_deref(), Some("claude"));
         r.model = Some("opus".into());
         r.worktree = WorktreeChoice::New("feat/x".into());
-        assert_eq!(r.command().as_deref(), Some("claude --model opus --worktree feat/x"));
-        r.worktree = WorktreeChoice::New(String::new());
-        assert_eq!(r.command().as_deref(), Some("claude --model opus --worktree"));
-        r.worktree = WorktreeChoice::New("x; rm -rf".into());
-        assert_eq!(r.command().as_deref(), Some("claude --model opus --worktree"));
+        assert_eq!(r.command().as_deref(), Some("claude --model opus"));
         r.agent = LaunchAgent::Codex;
         r.model = Some("gpt-5".into());
         assert_eq!(r.command().as_deref(), Some("codex -m gpt-5"));
@@ -162,6 +136,5 @@ mod tests {
         assert_eq!(r.command(), None);
         assert!(is_safe(REVIEW_COMMAND));
         assert!(!is_safe("a  b") && !is_safe("a;b"));
-        assert!(valid_branch("fix/crop-oom") && !valid_branch("-x") && !valid_branch("a..b") && !valid_branch(""));
     }
 }

@@ -4,8 +4,11 @@ use super::settings_win::open_settings;
 use crate::features::inbox::{InboxEvent, InboxView};
 use crate::features::launch::model::{NewSession as NewSessionModel, machines_from};
 use crate::features::launch::{LaunchEvent, NewSessionView};
+use crate::features::orbit::{OrbitEvent, OrbitView};
 use crate::features::palette::{PaletteEvent, PaletteView};
+use crate::features::rail::RailNav;
 use crate::features::settings::apply_theme;
+use crate::features::usage::UsageView;
 use crate::features::workspace::layout::{LocalLaunch, ToolTab};
 use crate::ui::i18n::t;
 use crate::vm::launch::{LaunchAgent, LaunchRequest};
@@ -24,12 +27,41 @@ impl Root {
             });
             self.inbox = Some((view, sub));
         }
+        if page == Page::Orbit && self.orbit.is_none() {
+            let view = cx.new(|cx| OrbitView::new(self.vm.clone(), cx));
+            let sub = cx.subscribe_in(&view, window, |this, _, ev: &OrbitEvent, window, cx| match ev {
+                OrbitEvent::OpenSession(id) => this.open_session(id, window, cx),
+                OrbitEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+            });
+            self.orbit = Some((view, sub));
+        }
+        if page == Page::Usage && self.usage.is_none() {
+            self.usage = Some(cx.new(|cx| UsageView::new(self.vm.clone(), cx)));
+        }
         self.page = page;
-        self.rail.update(cx, |r, cx| r.set_inbox_active(page == Page::Inbox, cx));
+        let nav = match page {
+            Page::Inbox => RailNav::Inbox,
+            Page::Orbit => RailNav::Orbit,
+            _ => RailNav::None,
+        };
+        self.rail.update(cx, |r, cx| r.set_nav(nav, cx));
+        if page == Page::Orbit
+            && let Some((o, _)) = &self.orbit
+        {
+            let h = o.focus_handle(cx);
+            window.focus(&h, cx);
+        }
         if page == Page::Workspace {
             self.workspace.update(cx, |w, cx| w.focus_active(window, cx));
         }
         cx.notify();
+    }
+
+    pub fn show_in_orbit(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Orbit, window, cx);
+        if let Some((o, _)) = &self.orbit {
+            o.update(cx, |o, cx| o.select_id(id, cx));
+        }
     }
 
     pub(super) fn open_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -90,7 +122,8 @@ impl Root {
         let preferred = self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone()));
         let (agent, saved) = prefs_store::try_get(cx).map(|p| (p.launch_agent(), p.models.clone())).unwrap_or((LaunchAgent::Claude, Default::default()));
         let model = NewSessionModel::new(machines_from(&vm.tree, &vm.worktrees.table), preferred.as_deref(), agent, saved);
-        let view = cx.new(|cx| NewSessionView::new(model, cx));
+        let git = self.services.git.clone();
+        let view = cx.new(|cx| NewSessionView::new(model, git, cx));
         let sub = cx.subscribe_in(&view, window, |this, view, ev: &LaunchEvent, window, cx| {
             let models = view.read(cx).model().saved_models().clone();
             prefs_store::update(cx, |p| p.models.extend(models));
@@ -140,6 +173,8 @@ impl Root {
         match cmd {
             Command::NewSession => self.open_launcher(window, cx),
             Command::Inbox => self.show_page(if self.page == Page::Inbox { Page::Workspace } else { Page::Inbox }, window, cx),
+            Command::Orbit => self.show_page(if self.page == Page::Orbit { Page::Workspace } else { Page::Orbit }, window, cx),
+            Command::Usage => self.show_page(if self.page == Page::Usage { Page::Workspace } else { Page::Usage }, window, cx),
             Command::Jump => self.open_palette(PaletteKind::Jump, window, cx),
             Command::Find => {
                 self.show_page(Page::Workspace, window, cx);

@@ -23,6 +23,8 @@ pub enum Command {
     Files,
     Settings,
     CycleTheme,
+    Orbit,
+    Usage,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,6 +47,8 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::NewSession, "cmd.newSession", Icon::Plus, "Ctrl+Shift+N"),
         cmd(Command::NewShell, "cmd.newShell", Icon::Terminal, "Ctrl+Shift+T"),
         cmd(Command::Inbox, "cmd.inbox", Icon::Inbox, "Ctrl+Shift+I"),
+        cmd(Command::Orbit, "cmd.orbit", Icon::Orbit, "Ctrl+Shift+O"),
+        cmd(Command::Usage, "cmd.usage", Icon::Chart, "Ctrl+Shift+U"),
         cmd(Command::Jump, "cmd.jump", Icon::Jump, "Ctrl+J"),
         cmd(Command::Find, "cmd.find", Icon::Search, "Ctrl+Shift+F"),
         cmd(Command::SplitRight, "cmd.splitRight", Icon::Split, "Ctrl+Shift+D"),

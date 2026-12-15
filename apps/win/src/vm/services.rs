@@ -2,6 +2,7 @@ use super::files::{FileSource, LocalFileSource, SampleFileSource};
 use super::git::GitSource;
 use super::git_process::ProcessGitSource;
 use super::git_sample::SampleGitSource;
+use super::notes::{MemoryNoteStore, NoteStore};
 use super::notify::{LogNotifier, Notifier};
 use super::pane_input::{DevPaneInput, PaneInput, UnavailablePaneInput};
 use super::watch::{FsWatcher, NoWatcher, RepoWatcher};
@@ -14,6 +15,7 @@ pub struct Services {
     pub files: Arc<dyn FileSource>,
     pub notifier: Arc<dyn Notifier>,
     pub watcher: Arc<dyn RepoWatcher>,
+    pub notes: Arc<dyn NoteStore>,
 }
 
 impl Services {
@@ -22,7 +24,7 @@ impl Services {
         let git: Arc<dyn GitSource> = if fixture { Arc::new(SampleGitSource::default()) } else { Arc::new(ProcessGitSource::default()) };
         let files: Arc<dyn FileSource> = if fixture { Arc::new(SampleFileSource) } else { Arc::new(LocalFileSource) };
         let watcher: Arc<dyn RepoWatcher> = if fixture { Arc::new(NoWatcher) } else { Arc::new(FsWatcher) };
-        Services { input, git, files, notifier: Arc::new(LogNotifier), watcher }
+        Services { input, git, files, notifier: Arc::new(LogNotifier), watcher, notes: Arc::new(MemoryNoteStore::default()) }
     }
 
     pub fn with_input(input: Arc<dyn PaneInput>) -> Services {

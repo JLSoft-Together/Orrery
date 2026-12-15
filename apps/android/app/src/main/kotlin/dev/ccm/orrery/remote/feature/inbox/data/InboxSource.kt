@@ -2,6 +2,7 @@ package dev.ccm.orrery.remote.feature.inbox.data
 
 import dev.ccm.orrery.remote.feature.inbox.domain.MachineInbox
 import dev.ccm.orrery.remote.feature.inbox.domain.parseInboxWorkspace
+import dev.ccm.orrery.remote.remote.caps.QUEUE_CAP
 import dev.ccm.orrery.remote.remote.command.HostCommands
 import dev.ccm.orrery.remote.remote.command.MachineCommands
 import dev.ccm.orrery.remote.remote.host.RemoteHost
@@ -59,6 +60,7 @@ class RemoteInboxSource(private val host: RemoteHost, private val machines: Mach
         live = !v.stale && !v.fromCache,
         canChat = v.role.canChat,
         chatEnabled = v.chatEnabled,
+        canSnooze = v.role.canChat && v.hasCap(QUEUE_CAP),
     )
 
     override fun commands(machineId: String): MachineCommands = hostCommands.of(machineId)

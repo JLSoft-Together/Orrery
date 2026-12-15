@@ -158,6 +158,7 @@ data class MachineInbox(
     val live: Boolean,
     val canChat: Boolean = true,
     val chatEnabled: Boolean = false,
+    val canSnooze: Boolean = false,
 )
 
 fun queueSignature(pane: InboxPane): String {
@@ -173,6 +174,7 @@ data class AllInboxRow(
     val live: Boolean,
     val canChat: Boolean = true,
     val chatEnabled: Boolean = false,
+    val canSnooze: Boolean = false,
 ) {
     val key: String get() = "$machineId|${row.pane.key}|${queueSignature(row.pane)}"
 
@@ -197,7 +199,7 @@ fun mergeInbox(sources: List<MachineInbox>, hidden: Set<String> = emptySet()): A
     sources.forEachIndexed { s, source ->
         buildInboxRows(source.workspace).forEachIndexed { i, row ->
             if (row.group == "done" && !source.workspace.inboxMode) return@forEachIndexed
-            val item = AllInboxRow(source.id, source.name, row, source.live, source.canChat, source.chatEnabled)
+            val item = AllInboxRow(source.id, source.name, row, source.live, source.canChat, source.chatEnabled, source.canSnooze)
             if (item.key !in hidden) entries += Entry(s, i, item)
         }
     }

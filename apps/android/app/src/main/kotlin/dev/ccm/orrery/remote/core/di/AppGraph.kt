@@ -44,6 +44,7 @@ import dev.ccm.orrery.remote.feature.drafts.di.DraftsModule
 import dev.ccm.orrery.remote.feature.away.data.FileAwayStore
 import dev.ccm.orrery.remote.feature.away.di.AwayModule
 import dev.ccm.orrery.remote.feature.inbox.di.InboxModule
+import dev.ccm.orrery.remote.feature.needsyou.di.NeedsYouModule
 import dev.ccm.orrery.remote.feature.update.di.UpdateModule
 import dev.ccm.orrery.remote.feature.sleep.di.SleepModule
 import dev.ccm.orrery.remote.feature.sleep.domain.WaitingCount
@@ -186,7 +187,10 @@ class AppGraph(context: Context) {
     val apkInstall: ApkInstallModule by lazy { ApkInstallModule(appContext, host, appScope) }
     val notify: NotifyModule by lazy { NotifyModule(appContext) }
     private val waitingSink: WaitingSink = object : WaitingSink {
-        override suspend fun apply(count: Int, labels: List<String>, at: Long) = notify.applyWaiting(count, labels, at)
+        override suspend fun apply(count: Int, labels: List<String>, at: Long) {
+            notify.applyWaiting(count, labels, at)
+            needsYou.setBadge(count)
+        }
 
         override suspend fun setPausedUntil(until: Long?) = notify.setPausedUntil(until)
     }
@@ -208,6 +212,7 @@ class AppGraph(context: Context) {
         DeepLinkModule(GraphLinkPort(host, machines, home.switcher) { push }, clock::nowMillis, lock::lockIfExpired)
     }
     val update: UpdateModule by lazy { UpdateModule(secureKv, appContext, BuildConfig.VERSION_NAME, clock::nowMillis, { apkInstall }) }
+    val needsYou: NeedsYouModule by lazy { NeedsYouModule(host, appContext, inbox, appScope) { now -> push.pushedWaiting(now) } }
     val inbox: InboxModule by lazy { InboxModule(host, machines, clock::nowMillis) }
     val away: AwayModule by lazy { AwayModule(host, FileAwayStore(appContext.filesDir, io), appScope, clock::nowMillis) }
     val sleep: SleepModule by lazy {
@@ -230,6 +235,7 @@ class AppGraph(context: Context) {
         appScope.launch { lock.hostLocked.collect { host.setLocked(it) } }
         appScope.launch(Dispatchers.Main.immediate) { foreground.collect { lock.onForeground(it) } }
         away.start()
+        needsYou.start()
         appScope.launch { update.checkOnLaunch() }
         appScope.launch { foreground.collect { away.onForeground(it); if (it) sleep.sync() } }
         val last = lastMachine.read()

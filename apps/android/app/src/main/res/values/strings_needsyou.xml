@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="needs_title">Needs you</string>
+    <string name="needs_pushed">%1$s: %2$d waiting on you (from a notification)</string>
+    <string name="needs_all_inbox">All inbox</string>
+    <string name="needs_badge_channel">Waiting count</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="needs_title">Cần bạn</string>
+    <string name="needs_pushed">%1$s: %2$d việc chờ bạn (từ thông báo)</string>
+    <string name="needs_all_inbox">Tất cả inbox</string>
+    <string name="needs_badge_channel">Số việc đang chờ</string>
+</resources>

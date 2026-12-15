@@ -7,15 +7,10 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.core.nav.Navigator
-import dev.ccm.orrery.remote.feature.chat.api.ChatRoute
 import dev.ccm.orrery.remote.feature.inbox.api.AllInboxRoute
-import dev.ccm.orrery.remote.feature.inbox.api.InboxTarget
+import dev.ccm.orrery.remote.feature.inbox.api.inboxRoute
 import dev.ccm.orrery.remote.feature.inbox.ui.AllInboxScreen
 import dev.ccm.orrery.remote.feature.inbox.ui.AllInboxViewModel
-import dev.ccm.orrery.remote.feature.terminal.api.TerminalRoute
-
-fun inboxRoute(target: InboxTarget): NavKey =
-    if (target.chat) ChatRoute(target.machineId, target.paneKey) else TerminalRoute(target.machineId, target.paneKey, target.sessionId)
 
 fun EntryProviderScope<NavKey>.inboxEntries(graph: AppGraph, navigator: Navigator) {
     entry<AllInboxRoute> {

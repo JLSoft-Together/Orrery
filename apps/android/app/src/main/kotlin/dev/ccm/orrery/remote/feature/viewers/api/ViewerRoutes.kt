@@ -30,3 +30,9 @@ data class DiffRoute(
 
 @Serializable
 data class DiffPagerRoute(val machineId: String, val root: String, val paths: List<String>, val initial: Int) : NavKey
+
+@Serializable
+data class RunRoute(val machineId: String, val root: String) : NavKey
+
+@Serializable
+data class RunLogRoute(val machineId: String, val sessionId: String, val title: String, val cwd: String) : NavKey

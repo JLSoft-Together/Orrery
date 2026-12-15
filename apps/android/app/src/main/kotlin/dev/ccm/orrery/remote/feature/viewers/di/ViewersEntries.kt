@@ -13,6 +13,7 @@ import dev.ccm.orrery.remote.core.nav.Navigator
 import dev.ccm.orrery.remote.feature.viewers.api.ChangesRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ExplorerRoute
 import dev.ccm.orrery.remote.feature.viewers.api.FileRoute
+import dev.ccm.orrery.remote.feature.viewers.api.RunRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ViewerMenuRoute
 import dev.ccm.orrery.remote.feature.viewers.domain.ViewerTool
 import dev.ccm.orrery.remote.feature.viewers.domain.viewerTools
@@ -28,10 +29,12 @@ typealias ToolRoutes = Map<ViewerTool, (machineId: String, root: String) -> NavK
 val DefaultToolRoutes: ToolRoutes = mapOf(
     ViewerTool.Explorer to { machineId, root -> ExplorerRoute(machineId, root) },
     ViewerTool.Changes to { machineId, root -> ChangesRoute(machineId, root) },
+    ViewerTool.Run to { machineId, root -> RunRoute(machineId, root) },
 )
 
 fun EntryProviderScope<NavKey>.viewersEntries(graph: AppGraph, navigator: Navigator, tools: ToolRoutes = DefaultToolRoutes) {
     diffEntries(graph, navigator)
+    runEntries(graph, navigator)
     entry<ViewerMenuRoute> { route ->
         val view by remember(route.machineId) { graph.viewers.source.view(route.machineId) }.collectAsStateWithLifecycle(MachineView())
         ViewerMenuScreen(

@@ -295,6 +295,7 @@ chạm lề vẫn đóng), Quỹ đạo timeout 10 s, Mission Control dùng lạ
 
 Tiến độ P-C (2026-12-15): [x] MC-C1 (tokenizer tự viết ~25 ngôn ngữ, token `syn*` trong theme; code view 5000 dòng nhảy
 7 dòng median 3.5 ms trên JVM; vào từ chat More > Tools và thẻ Files; header terminal chưa có lối vào vì thiếu `cwd`).
+Tiến độ P-C (2026-12-16): [x] MC-C4 (run page + run log + gửi crash vào ô soạn chat; 37 test; chưa thử với desktop thật `run.*`).
 
 ### P-D Push, thông báo, inbox
 

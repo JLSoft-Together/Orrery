@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -67,8 +68,16 @@ fun ChatComposer(
     chips: List<String> = emptyList(),
     slots: ComposerSlots = ComposerSlots(),
     initial: String = "",
+    restored: String? = null,
+    onDraft: ((String) -> Unit)? = null,
 ) {
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(initial)) }
+    LaunchedEffect(restored) {
+        if (restored != null && field.text.isEmpty()) field = TextFieldValue(restored, TextRange(restored.length))
+    }
+    if (onDraft != null) {
+        LaunchedEffect(field.text) { onDraft(field.text) }
+    }
     val text = field.text
     val hasText = text.isNotBlank()
     val stop = working && !hasText

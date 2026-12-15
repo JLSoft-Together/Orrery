@@ -12,6 +12,7 @@ import dev.ccm.orrery.remote.feature.actions.api.MenuAnswerer
 import dev.ccm.orrery.remote.feature.actions.api.MenuOutcome
 import dev.ccm.orrery.remote.feature.actions.api.StopController
 import dev.ccm.orrery.remote.feature.actions.api.StopTarget
+import dev.ccm.orrery.remote.feature.drafts.api.DraftsEntry
 import dev.ccm.orrery.remote.feature.chat.data.ChatFeed
 import dev.ccm.orrery.remote.feature.chat.data.ChatLogCache
 import dev.ccm.orrery.remote.feature.chat.data.ChatSender
@@ -62,6 +63,7 @@ class ChatViewModel(
     sentTtlMillis: Long = SENT_TTL_MILLIS,
     undoMillis: Long = MENU_UNDO_MILLIS,
     val danger: DangerController = DangerController(),
+    private val drafts: DraftsEntry? = null,
 ) : ViewModel() {
     val watcher = ChatWatcher(
         paneKey = paneKey,
@@ -144,12 +146,24 @@ class ChatViewModel(
             try {
                 val verdict = danger.check(latest.rules, value)
                 if (verdict == DangerVerdict.Cancelled) return@launch
+                drafts?.hold(machineId, paneKey)
                 accepted()
-                sender.send(value, authed = verdict == DangerVerdict.Authed)
+                val delivered = sender.send(value, authed = verdict == DangerVerdict.Authed)
+                if (delivered) drafts?.delivered(machineId, paneKey) else drafts?.failed(machineId, paneKey)
             } finally {
                 submitting.value = false
             }
         }
+    }
+
+    suspend fun restoredDraft(): String? = drafts?.restore(machineId, paneKey)
+
+    fun draftChanged(text: String) {
+        drafts?.update(machineId, paneKey, text)
+    }
+
+    fun flushDraft() {
+        drafts?.flush(machineId, paneKey)
     }
 
     fun resend(id: Int) {

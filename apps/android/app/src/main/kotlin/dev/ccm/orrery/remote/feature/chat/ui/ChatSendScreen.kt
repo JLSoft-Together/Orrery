@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.R
 import dev.ccm.orrery.remote.core.i18n.UiText
@@ -79,6 +81,13 @@ fun ChatFullScreen(
     val scope = rememberCoroutineScope()
     val resources = LocalContext.current.resources
     LaunchedEffect(vm) { vm.opens.collect { nav.onOpenTarget(it) } }
+    var restored by remember { mutableStateOf<String?>(null) }
+    var restoredLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(vm) {
+        restored = vm.restoredDraft()
+        restoredLoaded = true
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.flushDraft() }
     val content = (ui.body as? UiState.Content)?.value
     val terminal: () -> Unit = { ui.pane?.let(nav.nav.onTerminal) }
     val chatNav = remember(nav, vm) {
@@ -103,6 +112,8 @@ fun ChatFullScreen(
                 enabled = role.canChat,
                 working = c.pane.isRunning,
                 initial = initialDraft,
+                restored = restored,
+                onDraft = if (restoredLoaded) vm::draftChanged else null,
                 actions = ComposerActions(
                     onSubmit = { text, accepted ->
                         vm.submit(text) {

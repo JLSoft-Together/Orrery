@@ -38,7 +38,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
             key = "chat-${route.machineId}-${route.paneKey}",
             factory = viewModelFactory {
                 initializer {
-                    ChatViewModel(route.machineId, route.paneKey, graph.chat.source, graph.chat.cache, graph.chat.detached, { it.resolve(resources) })
+                    ChatViewModel(route.machineId, route.paneKey, graph.chat.source, graph.chat.cache, graph.chat.detached, { it.resolve(resources) }, drafts = graph.drafts)
                 }
             },
         )

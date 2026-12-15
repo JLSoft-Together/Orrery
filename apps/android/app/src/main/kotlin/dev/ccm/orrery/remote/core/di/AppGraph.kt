@@ -33,6 +33,7 @@ import dev.ccm.orrery.remote.feature.clip.di.ClipModule
 import dev.ccm.orrery.remote.feature.media.di.MediaModule
 import dev.ccm.orrery.remote.feature.media.domain.MediaPrefs
 import dev.ccm.orrery.remote.feature.prompts.di.PromptsModule
+import dev.ccm.orrery.remote.feature.share.di.ShareModule
 import dev.ccm.orrery.remote.feature.machinestate.di.MachineStateModule
 import dev.ccm.orrery.remote.feature.pipeline.di.PipelineModule
 import dev.ccm.orrery.remote.feature.queue.di.QueueModule
@@ -150,6 +151,7 @@ class AppGraph(context: Context) {
     val prompts: PromptsModule by lazy { PromptsModule(host, machines) }
     val settings: SettingsModule by lazy { SettingsModule(host, machines, viewPrefs, prefs, appContext) }
     val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
+    val share: ShareModule by lazy { ShareModule(host, machines, appScope, media, chatDrafts) }
     val clip: ClipModule by lazy { ClipModule(host, appContext) }
     val checklist: ChecklistModule by lazy { ChecklistModule(host, machines) }
 

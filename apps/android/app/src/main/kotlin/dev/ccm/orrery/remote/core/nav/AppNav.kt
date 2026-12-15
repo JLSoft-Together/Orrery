@@ -30,6 +30,7 @@ import dev.ccm.orrery.remote.feature.machinestate.di.machineStateEntries
 import dev.ccm.orrery.remote.feature.pipeline.di.pipelineEntries
 import dev.ccm.orrery.remote.feature.queue.api.QueueRoute
 import dev.ccm.orrery.remote.feature.queue.di.queueEntries
+import dev.ccm.orrery.remote.feature.share.di.shareEntries
 import dev.ccm.orrery.remote.feature.viewers.di.viewersEntries
 import dev.ccm.orrery.remote.feature.workspace.di.workspaceEntries
 import androidx.compose.ui.res.stringResource
@@ -56,6 +57,12 @@ private fun ReadyNav(graph: AppGraph) {
         graph.pairing.links.consume(route)
         navigator.go(route)
     }
+    val pendingShare by graph.share.inbox.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingShare) {
+        val route = pendingShare ?: return@LaunchedEffect
+        graph.share.inbox.consume(route)
+        navigator.go(route)
+    }
     NavDisplay(
         backStack = backStack,
         onBack = { navigator.back() },
@@ -73,6 +80,7 @@ private fun ReadyNav(graph: AppGraph) {
             pipelineEntries(graph, navigator)
             viewersEntries(graph, navigator)
             checklistEntries(graph, navigator)
+            shareEntries(graph.share, navigator)
             migrationEntries(
                 graph,
                 onPairAgain = { navigator.replace(PairingRoute()) },

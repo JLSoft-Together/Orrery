@@ -307,6 +307,8 @@ Tiến độ P-C (2026-12-16): [x] MC-C4 (run page + run log + gửi crash vào 
 | MC-D4 | `feature/{inbox,away,sleep}`: inbox mỗi máy + all inbox, away card / chips, sleep digest + tile | sonnet | MC-D2, MC-B6 |
 | MC-D5 | `feature/share`: SEND text / ảnh, chọn máy + pane, insert, role | sonnet | MC-B4b |
 
+Tiến độ P-D (2026-12-16): [x] MC-D5 (SEND text / url / ảnh / file, che secret, upload ảnh qua `MediaUpload`; 31 test; chưa giữ share khi app khoá, chờ MC-F2).
+
 ### P-E Run, máy test, pipeline
 
 | WP | Phạm vi | Model | Phụ thuộc |

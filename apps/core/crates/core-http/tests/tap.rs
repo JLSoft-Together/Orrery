@@ -122,3 +122,54 @@ async fn a_panicking_subscriber_does_not_break_the_store_or_other_subscribers() 
     wait_for(|| got.lock().unwrap().len() == 1).await;
     server.shutdown().await;
 }
+
+#[tokio::test]
+async fn the_trusted_tap_is_handed_out_once_and_takes_every_client_message() {
+    let (hooks, seen) = collecting();
+    let (server, _store) = serve(dist_with_index("ok"), |_| {}, hooks).await;
+    let trusted = server.take_trusted_tap().expect("first take");
+    assert!(server.take_trusted_tap().is_none());
+    for kind in ["terminal.focusWindow", "client.presence"] {
+        let msg = json!({ "type": kind, "terminalId": "t", "attentive": true });
+        assert_eq!(trusted.send(msg, |_| {}), Ok(None), "{kind}");
+    }
+    assert_eq!(seen.lock().unwrap().len(), 2);
+    assert_eq!(trusted.send(json!({ "no": "type" }), |_| {}), Err(TapError::Invalid));
+    assert_eq!(trusted.send(json!({ "type": "resync" }), |_| {}), Ok(Some(trusted.snapshot())));
+    let filtered = trusted.filtered();
+    assert_eq!(filtered.send(json!({ "type": "terminal.focusWindow", "terminalId": "t" }), |_| {}), Err(TapError::Denied));
+    assert_eq!(filtered.send(json!({ "type": "client.presence", "attentive": true }), |_| {}), Err(TapError::Denied));
+    assert_eq!(seen.lock().unwrap().len(), 2);
+    let (f, _got) = recorder();
+    let (snapshot, _guard) = trusted.attach(f);
+    assert_eq!(snapshot, trusted.snapshot());
+    server.shutdown().await;
+}
+
+#[test]
+fn only_core_http_builds_a_trusted_tap() {
+    let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut stack = vec![crates.clone(), crates.join("../../shell/src")];
+    let mut hits = Vec::new();
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                if p.file_name().is_some_and(|n| n != "target") {
+                    stack.push(p);
+                }
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                let text = std::fs::read_to_string(&p).unwrap_or_default();
+                if text.contains("TrustedTap::new(") || text.contains("TrustedTap {") {
+                    hits.push(p.to_string_lossy().replace('\\', "/"));
+                }
+            }
+        }
+    }
+    hits.sort();
+    assert!(hits.iter().all(|h| ["core-http/src/tap.rs", "core-http/src/server.rs", "core-http/tests/tap.rs"].iter().any(|ok| h.ends_with(ok))), "{hits:?}");
+    let tap_rs = std::fs::read_to_string(crates.join("core-http/src/tap.rs")).unwrap();
+    assert!(tap_rs.contains("pub(crate) fn new(tap: StoreTap) -> TrustedTap"));
+    assert!(tap_rs.contains("pub struct TrustedTap {\n    tap: StoreTap,"));
+}

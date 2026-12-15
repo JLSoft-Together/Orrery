@@ -137,7 +137,7 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
         }
         "ccm:editor-save-reply" => {
             if let Some(id) = arg(&args, 0).as_u64() {
-                shell.reply(&crate::lifecycle::save_reply_key(webview.label(), id), json!(arg(&args, 1) == &Value::Bool(true)));
+                shell.asks().reply(&crate::lifecycle::save_reply_key(webview.label(), id), json!(arg(&args, 1) == &Value::Bool(true)));
             }
             Ok(Value::Null)
         }
@@ -197,13 +197,13 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
         }
         "ccm:orrery-reply" => {
             if let (true, Some(id)) = (answers_asks(webview.label()), arg(&args, 0).as_str()) {
-                shell.reply(id, arg(&args, 1).clone());
+                shell.asks().reply(id, arg(&args, 1).clone());
             }
             Ok(Value::Null)
         }
         "ccm:orrery-ready" => {
             if answers_asks(webview.label()) {
-                shell.gate.set_ready(true);
+                shell.page.set_ready(true);
             }
             Ok(Value::Null)
         }
@@ -229,7 +229,7 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
         }
         "ccm:focus-reply" => {
             if answers_asks(webview.label()) {
-                shell.reply("focus", json!(arg(&args, 0) == &Value::Bool(true)));
+                shell.asks().reply("focus", json!(arg(&args, 0) == &Value::Bool(true)));
             }
             Ok(Value::Null)
         }

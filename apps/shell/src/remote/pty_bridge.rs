@@ -16,7 +16,7 @@ use super::ctx::{Ctx, Host};
 use super::dashboard::error;
 use super::pty_vt::Vt;
 
-pub const ORIGIN: &str = "orrery-remote://gateway";
+pub const ORIGIN: &str = host_core::pty::REMOTE_ORIGIN;
 pub const HUB_TIMEOUT: Duration = Duration::from_secs(5);
 pub const OUT_BATCH: Duration = Duration::from_millis(30);
 pub const OUT_MAX: usize = 256 * 1024;

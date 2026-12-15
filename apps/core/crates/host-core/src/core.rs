@@ -11,12 +11,17 @@ use crate::appearance;
 use crate::ask::AskTable;
 use crate::desk_wire::{goes_to_remote, EmitHook, HostCall};
 use crate::effects::UiEffects;
+use crate::episodes::EpisodeQueue;
+use crate::mcp::McpSlot;
+use crate::pty::{app_origins, PtyHost};
+use crate::serve::Serve;
 use crate::strings::{strings, Strings};
 use crate::sync::lock;
 use crate::ui::{HostUi, NullUi, Target};
 use crate::workspace::{NullWorkspace, WorkspaceHost};
 
 pub const APPEARANCE_FILE: &str = "shell-appearance.json";
+pub const PTY_LOG: &str = "pty.log";
 const LINKS_PER_WINDOW: usize = 10;
 const LINK_WINDOW: Duration = Duration::from_secs(60);
 
@@ -72,6 +77,11 @@ pub struct HostCore {
     desk: OnceLock<Desk>,
     host: OnceLock<HostCall>,
     on_emit: OnceLock<EmitHook>,
+    pub(crate) mcp: McpSlot,
+    pub(crate) mcp_on: AtomicBool,
+    pub pty: PtyHost,
+    pub serve: Mutex<Option<Serve>>,
+    pub(crate) episodes: EpisodeQueue,
     before_stop: Mutex<Vec<Hook>>,
     at_stop: Mutex<Vec<Hook>>,
 }
@@ -81,8 +91,13 @@ impl HostCore {
         let _ = std::fs::create_dir_all(&cfg.data_dir);
         crate::log::install(&cfg.data_dir, &cfg.version);
         let look = appearance::Store::open(cfg.data_dir.join(APPEARANCE_FILE));
-        Ok(Arc::new(HostCore {
-            origin: format!("http://127.0.0.1:{}", cfg.port),
+        let origin = format!("http://127.0.0.1:{}", cfg.port);
+        let pty_log = cfg.data_dir.join(PTY_LOG);
+        Ok(Arc::new_cyclic(|me| HostCore {
+            pty: PtyHost::new(me.clone(), cfg.core_bin.clone(), app_origins(&origin), cfg.version.clone(), pty_log),
+            serve: Mutex::new(None),
+            episodes: EpisodeQueue::default(),
+            origin,
             version: cfg.version,
             serve_cfg: cfg.serve,
             data_dir: cfg.data_dir,
@@ -100,6 +115,8 @@ impl HostCore {
             desk: OnceLock::new(),
             host: OnceLock::new(),
             on_emit: OnceLock::new(),
+            mcp: McpSlot::default(),
+            mcp_on: AtomicBool::new(false),
             before_stop: Mutex::new(Vec::new()),
             at_stop: Mutex::new(Vec::new()),
         }))
@@ -193,6 +210,8 @@ impl HostCore {
         for step in steps {
             step();
         }
+        self.pty.stop();
+        self.stop_serve();
     }
 }
 

@@ -1,5 +1,11 @@
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::time::Duration;
+
+pub mod gate;
+pub mod page;
+
+pub use gate::{Answer, Miss, WebGate};
+pub use page::{PageKeep, PageWorkspace};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Caller {
@@ -8,6 +14,18 @@ pub enum Caller {
     Telegram,
     Phone,
     Tray,
+}
+
+impl Caller {
+    pub fn to_json(&self) -> Value {
+        match self {
+            Caller::Mcp { pane } => json!({ "source": "mcp", "pane": pane }),
+            Caller::Url => json!({ "source": "url" }),
+            Caller::Telegram => json!({ "source": "telegram" }),
+            Caller::Phone => json!({ "source": "phone" }),
+            Caller::Tray => json!({ "source": "tray" }),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

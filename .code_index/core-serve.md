@@ -1,6 +1,6 @@
 # core-serve: serve nhúng + core-http + core-store
 
-Đường vào: `apps/core/crates/core-serve/src/lib.rs` (`run`, `run_with`, `run_with_tap`, `main`), gọi từ `apps/shell/src/serve.rs`.
+Đường vào: `apps/core/crates/core-serve/src/lib.rs` (`run`, `run_with`, `run_with_tap`, `main`), gọi từ `apps/core/crates/host-core/src/serve.rs`.
 
 ## File chính
 

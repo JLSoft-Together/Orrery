@@ -21,7 +21,7 @@ use crate::cookie::{authorized, authorized_ws, login};
 use crate::origin::is_local_request;
 use crate::query::{js_number, Params};
 use crate::static_files::{serve as serve_static, url_pathname};
-use crate::tap::StoreTap;
+use crate::tap::{StoreTap, TrustedTap};
 use crate::ws::{self, ClientContext, Clients, Session};
 
 pub const PORT_IN_USE_EXIT: i32 = 3;
@@ -137,6 +137,7 @@ pub struct RunningServer {
     listener_id: u64,
     tasks: Vec<JoinHandle<()>>,
     tap: StoreTap,
+    trusted: std::sync::Mutex<Option<TrustedTap>>,
 }
 
 impl RunningServer {
@@ -146,6 +147,10 @@ impl RunningServer {
 
     pub fn tap(&self) -> StoreTap {
         self.tap.clone()
+    }
+
+    pub fn take_trusted_tap(&self) -> Option<TrustedTap> {
+        self.trusted.lock().unwrap_or_else(|e| e.into_inner()).take()
     }
 
     pub async fn shutdown(self) {
@@ -189,7 +194,7 @@ pub async fn start(config: Config, store: StoreHandle, hooks: Hooks) -> Result<R
     });
     let accept = tokio::spawn(accept_loop(listener, shared, shutdown_rx.clone()));
     let flush = tokio::spawn(flush_loop(store.clone(), shutdown_rx));
-    Ok(RunningServer { port, shutdown: shutdown_tx, store, listener_id, tasks: vec![accept, flush], tap })
+    Ok(RunningServer { port, shutdown: shutdown_tx, store, listener_id, tasks: vec![accept, flush], trusted: std::sync::Mutex::new(Some(TrustedTap::new(tap.clone()))), tap })
 }
 
 async fn flush_loop(store: StoreHandle, mut shutdown: watch::Receiver<bool>) {

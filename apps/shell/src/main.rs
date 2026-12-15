@@ -33,7 +33,6 @@ mod disk_pick;
 mod disk_snap;
 mod drop_paths;
 mod e2e_cdp;
-mod episodes;
 mod folder_pick;
 mod files_ipc;
 mod guest;
@@ -48,10 +47,10 @@ mod links;
 mod mac_menu;
 mod mac_move;
 mod mac_note;
-mod mcp;
 mod menu_toast;
 mod native;
 mod notice;
+mod page_workspace;
 mod preview_access;
 mod preview_files;
 mod preview_grants;
@@ -59,11 +58,9 @@ mod preview_host;
 mod preview_ipc;
 mod preview_serve;
 mod preview_watch;
-mod pty;
 mod power;
 mod prefs;
 mod remote;
-mod serve;
 mod shot;
 mod secret_store;
 mod state;
@@ -75,19 +72,17 @@ mod tray_waiting;
 mod update_host;
 mod vault;
 mod wake;
-mod web_gate;
 mod webstorage;
 mod window;
 
-use host_core::agent_env::{presets, shell_init, shim};
-use host_core::pty::branch as pty_branch;
+use host_core::agent_env::presets;
 use host_core::text::{desk as desk_text, disk as disk_text, disk_move as disk_move_text, preview as preview_text};
 use host_core::tray_state::theme as tray_theme;
-use host_core::{appearance, log, mac_env, mem_log, stdio, strings, tray_state, worktree};
+use host_core::{appearance, log, mac_env, mem_log, pty, serve, strings, tray_state};
 
 use std::sync::Arc;
 
-use host_core::{HostConfig, HostCore, NullWorkspace, ShellKind};
+use host_core::{HostConfig, HostCore, ShellKind};
 
 use tauri::ipc::CapabilityBuilder;
 use tauri::{AppHandle, Manager, RunEvent};
@@ -95,7 +90,7 @@ use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use crate::config::ShellConfig;
-use crate::serve::{Serve, ServeError};
+use crate::serve::ServeError;
 use crate::state::{Shell, MAIN};
 use crate::tauri_ui::TauriUi;
 
@@ -152,11 +147,11 @@ fn main() {
     let t = core.t();
     mem_log::spawn(disk_ram::memory);
     let desk = desk::boot(&desk::env_for(&cfg.data_dir, config::APP_VERSION));
-    let serve = match Serve::start(cfg.serve.clone()) {
-        Ok(s) => s,
+    match core.start_serve(Some(folder_pick::picker())) {
+        Ok(_) => {}
         Err(ServeError::PortInUse) => fail(t.port_in_use.replace("{port}", &cfg.port.to_string())),
         Err(e) => fail(t.start_failed.replace("{reason}", &format!("{e:?}"))),
-    };
+    }
     let origin = core.origin.clone();
     let prefs = prefs::open(&cfg.data_dir).unwrap_or_else(|e| fail(e));
     prefs::start_writer(&prefs);
@@ -165,8 +160,6 @@ fn main() {
         core.clone(),
         cfg.webview_dir.clone(),
         webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin, &prefs.boot_value())),
-        pty::PtyHost::new(cfg.core_bin.clone(), origin.clone(), config::APP_VERSION.into(), cfg.data_dir.join("pty.log")),
-        serve,
         prefs,
     );
     let hidden = cfg.hidden;
@@ -189,7 +182,12 @@ fn main() {
         .on_window_event(window::on_window_event)
         .setup(move |app| {
             let handle = app.handle().clone();
-            core.attach(Arc::new(TauriUi::new(handle.clone())), ShellKind::Page(Arc::new(NullWorkspace)));
+            let page = {
+                let shell = handle.state::<Shell>();
+                let _ = shell.page_app.set(handle.clone());
+                shell.page.clone()
+            };
+            core.attach(Arc::new(TauriUi::new(handle.clone())), ShellKind::Page(page));
             capability(&handle, &origin)?;
             folder_pick::install(&handle);
             desk::wire(&handle, desk);

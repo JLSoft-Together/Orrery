@@ -8,6 +8,8 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Listener, Manager};
 
 use super::text::extra_text;
+use host_core::workspace::page::ORRERY_EVENT;
+
 use crate::state::{lock, Answer, Shell};
 
 const ASK_FIRST: Duration = Duration::from_secs(6);
@@ -72,7 +74,7 @@ pub fn answer_value(id: &str, a: Answer) -> Value {
 fn ask(app: &AppHandle, p: &Value) -> Value {
     let id = crate::config::uuid();
     let Some(req) = p.get("req").filter(|r| r.is_object()).and_then(|r| ask_payload(&id, r, now_ms())) else { return fail("unavailable") };
-    answer_value(&id, app.state::<Shell>().ask_page(app, &id, "ccm:orrery", req, ASK_FIRST, true))
+    answer_value(&id, app.state::<Shell>().page.ask_page(&id, ORRERY_EVENT, req, ASK_FIRST, true))
 }
 
 fn ask_wait(app: &AppHandle, p: &Value) -> Value {
@@ -80,7 +82,7 @@ fn ask_wait(app: &AppHandle, p: &Value) -> Value {
     if id.is_empty() || id.len() > 64 {
         return fail("noReply");
     }
-    app.state::<Shell>().resume_page(app, id, "ccm:orrery", ASK_REST).unwrap_or_else(|m| fail(m.code()))
+    app.state::<Shell>().page.resume_page(id, ORRERY_EVENT, ASK_REST).unwrap_or_else(|m| fail(m.code()))
 }
 
 pub fn terminal_row(id: &str, t: Option<&Value>) -> Value {

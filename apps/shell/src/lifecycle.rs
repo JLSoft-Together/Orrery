@@ -1,13 +1,13 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
 
 use core_desk::bridge::install::BRIDGE_EXE;
+pub use host_core::workspace::page::save_reply_key;
 
 use crate::state::{lock, Shell, MAIN};
 
@@ -181,10 +181,6 @@ pub fn label_of(labels: &[String], page: u64) -> Option<String> {
     labels.get(usize::try_from(page).ok()?.checked_sub(1)?).cloned()
 }
 
-pub fn save_reply_key(label: &str, id: u64) -> String {
-    format!("editor-save:{label}:{id}")
-}
-
 pub fn editor_dirty(app: &AppHandle, label: &str, files: &Value, auto_save: &Value) {
     let page = page_of(&mut lock(page_labels()), label);
     if let Err(e) = crate::desk::call_inside(app, "desk:editor-dirty", json!([page, files, auto_save])) {
@@ -213,28 +209,7 @@ fn editor_state(app: &AppHandle) -> (Vec<Value>, bool, Vec<String>) {
 }
 
 fn save_all(app: &AppHandle, labels: &[String]) -> bool {
-    static SEQ: AtomicU64 = AtomicU64::new(0);
-    let shell = app.state::<Shell>();
-    let mut ok = true;
-    let mut waits = Vec::new();
-    for label in labels {
-        let id = SEQ.fetch_add(1, Ordering::SeqCst) + 1;
-        let key = save_reply_key(label, id);
-        let rx = shell.asks().open(&key);
-        if app.emit_to(label.as_str(), "ccm:editor-save-all", id).is_err() {
-            shell.asks().close(&key);
-            ok = false;
-            continue;
-        }
-        waits.push((key, rx));
-    }
-    let deadline = Instant::now() + SAVE_WAIT;
-    for (key, rx) in waits {
-        let got = rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).ok();
-        shell.asks().close(&key);
-        ok &= got == Some(Value::Bool(true));
-    }
-    ok
+    app.state::<Shell>().page.save_editors(labels, SAVE_WAIT)
 }
 
 fn e2e_unsaved() -> Option<Unsaved> {

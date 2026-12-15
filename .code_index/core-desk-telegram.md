@@ -18,12 +18,12 @@
 | `apps/core/crates/core-desk/src/telegram/sanitize.rs` | làm sạch nội dung |
 | `apps/core/crates/core-desk/src/telegram/mt/` | kết nối MTProto (`CCM_TELEGRAM_MTPROTO`) |
 
-Phía vỏ: `apps/shell/src/episodes.rs` (episode Telegram / phone), `host_telegram.rs` (`telegram.runLog`, `telegram.ask`, `telegram.askWait`, `telegram.terminals`, `telegram.type`).
+Phía vỏ: `apps/core/crates/host-core/src/episodes.rs` (episode Telegram / phone), `host_telegram.rs` (`telegram.runLog`, `telegram.ask`, `telegram.askWait`, `telegram.terminals`, `telegram.type`).
 
 ## Đường lệnh (2026-12-14)
 
 - `routes.rs::Tg::ask` -> `fast.rs::Tg::answer_here` trước: `status`, `send` (không ảnh), `answer` xử lý thẳng ở Rust từ `St.links` (link pane web đẩy qua `set_panes`, có `preset` + `busy`) + `telegram.terminals` (status từ StoreTap) + `telegram.type` (gõ PTY qua control `input` của core-pty, bracketed paste, `\r` sau 200 ms). Pane `busy` (prefill / compact / typeKeys), status khác `idle` / `working`, có ảnh, không tìm thấy pane -> hỏi trang như cũ. Gõ xong emit `ccm:telegram-event {typed}` để trang ghi note inbox + toast.
-- Hỏi trang: `fast.rs::Tg::ask_page` -> `telegram.ask` chờ 6s; chậm thì vỏ giữ request (`apps/shell/src/web_gate.rs`, không gửi lại trừ khi trang reload), bot đăng "Đang mở Orrery" 1 lần (`fast::with_notice`, đặt ở `poll.rs::on_update`) rồi `telegram.askWait` chờ thêm 60s. Lỗi cụ thể: `offline` / `loading` / `noReply` (`text.rs::inbound`). Hỏi nền (ticks) không có notice thì trả `noReply` ngay.
+- Hỏi trang: `fast.rs::Tg::ask_page` -> `telegram.ask` chờ 6s; chậm thì vỏ giữ request (`apps/core/crates/host-core/src/workspace/gate.rs`, không gửi lại trừ khi trang reload), bot đăng "Đang mở Orrery" 1 lần (`fast::with_notice`, đặt ở `poll.rs::on_update`) rồi `telegram.askWait` chờ thêm 60s. Lỗi cụ thể: `offline` / `loading` / `noReply` (`text.rs::inbound`). Hỏi nền (ticks) không có notice thì trả `noReply` ngay.
 - Trang báo sẵn sàng: `preload.ts` `onOrrery` setter gửi `ccm:orrery-ready` -> `Shell.gate.set_ready`; `PageLoadEvent::Started` của main reset. macOS: `apps/shell/src/wake.rs` đặt `WKPreferences.inactiveSchedulingPolicy = none` cho webview chính + `NSProcessInfo` activity trong lúc hỏi.
 
 

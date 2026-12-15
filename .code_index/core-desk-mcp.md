@@ -1,6 +1,6 @@
 # core-desk-mcp: MCP server `orrery`
 
-Đường vào: `apps/core/crates/core-desk/src/mcp/tools.json` (nguồn danh sách tool, đọc ở `mcp/defs.rs::tool_defs`), server `mcp/server.rs::McpServer`, đăng ký pane `mcp/registry.rs::Registry`. Vỏ chạy server trong tiến trình: `apps/shell/src/mcp.rs`.
+Đường vào: `apps/core/crates/core-desk/src/mcp/tools.json` (nguồn danh sách tool, đọc ở `mcp/defs.rs::tool_defs`), server `mcp/server.rs::McpServer`, đăng ký pane `mcp/registry.rs::Registry`. Vỏ chạy server trong tiến trình: `apps/core/crates/host-core/src/mcp.rs`.
 
 ## File chính
 
@@ -17,7 +17,7 @@
 | `apps/core/crates/core-desk/src/mcp/t_desk.rs` | `preview_layout`, `list_servers`, `free_port` |
 | `apps/core/crates/core-desk/src/mcp/pane_host.rs` | cầu nối tới pane: tên tool → method trang (`workspace.show`, `file.editors`, `device.screenshot`...) |
 | `apps/core/crates/core-desk/src/mcp_desk/desk.rs` | tool chạm desk (screenshot thiết bị, layout) |
-| `apps/shell/src/mcp.rs::start` | ghi `<data>/orrery-mcp.json`, gắn `Registry` + `McpServer` |
+| `apps/core/crates/host-core/src/mcp.rs::HostCore::start_mcp` | ghi `<data>/orrery-mcp.json`, gắn `Registry` + `McpServer` |
 
 ## Bất biến
 

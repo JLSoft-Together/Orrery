@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use core_http::control::{spawn_stdin, write_line, ControlIn};
 use core_http::{start, ClientContext, ClientMessage, Config, Hooks, StartError, StoreHandle, PORT_IN_USE_EXIT};
 use core_monitor::host::{HostClient, HostDeps};
-use core_monitor::native::{NativeDeps, Picker};
+use core_monitor::native::NativeDeps;
 use core_monitor::Deps;
 use core_store::persist::daystart::first_start_today;
 use core_store::persist::localtime::Zone;
@@ -30,9 +30,10 @@ use crate::procs::ProcCache;
 use crate::runtime::{listening, sensitive_listener, Cmd, Setup};
 use crate::sampler::Sampling;
 
-pub use core_http::{StoreTap, TapError, TapGuard};
+pub use core_http::{StoreTap, TapError, TapGuard, TrustedTap};
+pub use core_monitor::native::Picker;
 
-pub type TapSink = Box<dyn FnOnce(StoreTap) + Send>;
+pub type TapSink = Box<dyn FnOnce(TrustedTap) + Send>;
 
 pub const CONFIG_EXIT: i32 = 2;
 
@@ -141,8 +142,8 @@ fn serve(cfg: ServeConfig, emit: Emit, embedded: bool, on_tap: Option<TapSink>, 
                 return 1;
             }
         };
-        if let Some(sink) = on_tap {
-            sink(server.tap());
+        if let (Some(sink), Some(trusted)) = (on_tap, server.take_trusted_tap()) {
+            sink(trusted);
         }
         emit(&listening(server.port()));
         eprintln!("[collector] watching {}", cfg.monitor.claude_root.display());

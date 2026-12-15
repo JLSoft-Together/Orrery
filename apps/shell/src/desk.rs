@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use core_desk::{Desk, DeskEnv};
 use host_core::desk_wire::{EmitHook, HostCall, RUN_EVENT};
+use host_core::episodes::EpisodeHooks;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Webview};
 
@@ -37,10 +38,10 @@ pub fn wire(app: &AppHandle, desk: Desk) {
         }
     });
     host_core::desk_wire::wire(&app.state::<Shell>().core, desk, host, on_emit);
-    crate::mcp::start(app);
+    app.state::<Shell>().core.start_mcp();
     crate::lifecycle::boot(app);
     crate::menu_toast::install(app);
-    crate::episodes::start(app);
+    start_episodes(app);
     crate::power::watch(app);
     crate::toast::refresh_health(app);
     crate::lifecycle::migrate_bridges(app);
@@ -50,6 +51,33 @@ pub fn wire(app: &AppHandle, desk: Desk) {
             eprintln!("[shell] update start: {e}");
         }
     });
+}
+
+fn start_episodes(app: &AppHandle) {
+    let (host_app, tg_app, disk_app) = (app.clone(), app.clone(), app.clone());
+    let hooks = EpisodeHooks {
+        host_message: Box::new(move |msg| {
+            if msg.get("type").and_then(Value::as_str) == Some("busy") {
+                crate::power::busy(&host_app, msg);
+            } else {
+                crate::toast::handle(&host_app, msg);
+            }
+        }),
+        telegram: Box::new(move |msg| {
+            if let Some(r) = tg_app.try_state::<crate::remote::Remote>() {
+                r.note_episode(msg);
+            }
+        }),
+        disk_alert: Box::new(move || {
+            let Some(m) = disk_app.try_state::<crate::disk_map::DiskState>().map(|s| s.0.clone()) else { return };
+            let app = disk_app.clone();
+            let spawned = std::thread::Builder::new().name("disk-alert-report".into()).spawn(move || m.snap.on_alert(&app, &m));
+            if let Err(e) = spawned {
+                eprintln!("[shell] disk-alert-report: {e}");
+            }
+        }),
+    };
+    host_core::episodes::start(&app.state::<Shell>().core, hooks);
 }
 
 pub fn emit_app(app: &AppHandle, event: &str, payload: Value) {

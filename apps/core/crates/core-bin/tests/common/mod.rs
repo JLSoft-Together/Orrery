@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
-use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 use tungstenite::client::IntoClientRequest;
@@ -16,7 +16,7 @@ pub const TOKEN: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456
 
 pub struct Core {
     pub child: Child,
-    stdin: Option<ChildStdin>,
+    stdin: Option<Box<dyn Write + Send>>,
     rx: mpsc::Receiver<Value>,
     backlog: Vec<Value>,
     pub port: u16,
@@ -25,7 +25,11 @@ pub struct Core {
 
 impl Core {
     pub fn start() -> Core {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_orrery-core")).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        Core::start_with(Stdio::piped(), None)
+    }
+
+    pub fn start_with(input: Stdio, writer: Option<Box<dyn Write + Send>>) -> Core {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_orrery-core")).stdin(input).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         let stdout = child.stdout.take().unwrap();
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
@@ -50,7 +54,7 @@ impl Core {
                 sink.lock().unwrap().push_str(&String::from_utf8_lossy(&buf[..n]));
             }
         });
-        let stdin = child.stdin.take();
+        let stdin = writer.or_else(|| child.stdin.take().map(|s| Box::new(s) as Box<dyn Write + Send>));
         let mut core = Core { child, stdin, rx, backlog: Vec::new(), port: 0, stderr };
         core.send(json!({ "t": "init", "token": TOKEN, "origins": [ORIGIN], "appVersion": "0.0.0-test" }));
         let l = core.next(|m| m["t"] == "listening", 10_000);

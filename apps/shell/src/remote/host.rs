@@ -6,6 +6,8 @@ use serde_json::{json, Map, Value};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
 
+use host_core::workspace::{Caller, WorkspaceAction};
+
 use super::{Asked, Host, Options, PtyEndpoint, Remote, Welcome, CHANGED};
 use crate::state::{lock, Shell, MAIN};
 
@@ -63,14 +65,10 @@ impl Host for AppHost {
     }
 
     fn ask(&self, action: &str, args: Value) -> Asked {
-        if self.app.get_webview_window(MAIN).is_none() {
-            return Asked::Offline;
-        }
-        let id = crate::config::uuid();
-        let req = json!({ "id": id, "action": action, "args": args, "caller": { "source": "phone" } });
-        match self.app.state::<Shell>().ask(&self.app, &id, "ccm:orrery", req, ASK_WAIT) {
-            Some(v) => Asked::Reply(v),
-            None => Asked::Offline,
+        let Some(action) = WorkspaceAction::parse(action) else { return Asked::Offline };
+        match self.app.state::<Shell>().workspace().ask(action, args, &Caller::Phone, ASK_WAIT) {
+            host_core::Asked::Reply(v) => Asked::Reply(v),
+            host_core::Asked::Offline => Asked::Offline,
         }
     }
 

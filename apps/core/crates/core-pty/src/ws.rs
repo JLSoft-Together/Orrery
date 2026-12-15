@@ -193,4 +193,13 @@ mod tests {
         assert_eq!(a.check(Some("127.0.0.1:5000"), Some("http://127.0.0.1:4317"), &["ccm.pty.nope"]), Err(StatusCode::FORBIDDEN));
         assert_eq!(a.check(Some("127.0.0.1:5000"), Some("http://127.0.0.1:4317"), &[]), Err(StatusCode::FORBIDDEN));
     }
+
+    #[test]
+    fn the_native_origin_passes_only_when_listed() {
+        let native = "orrery-native://app";
+        let listed = Auth::new("s3cret".into(), vec!["http://127.0.0.1:4317".into(), "orrery-remote://gateway".into(), native.into()]);
+        assert_eq!(listed.check(Some("127.0.0.1:5000"), Some(native), &["ccm.pty.s3cret"]), Ok("ccm.pty.s3cret".to_owned()));
+        assert_eq!(auth().check(Some("127.0.0.1:5000"), Some(native), &["ccm.pty.s3cret"]), Err(StatusCode::FORBIDDEN));
+        assert_eq!(listed.check(Some("127.0.0.1:5000"), Some("orrery-native://other"), &["ccm.pty.s3cret"]), Err(StatusCode::FORBIDDEN));
+    }
 }

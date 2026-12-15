@@ -2,8 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 G13 Bảng Release: tab Bảng (version, commit từ tag, Check / Bump / Build / Gửi, trạng thái build, preflight, review, QA, kịch bản, case, crash); core-desk `release_board/`, 3 kênh typed `ccm:release-board|release-bump-plan|release-bump-apply` (ui-api `release_board/`), bump hỏi native `release.confirmBump`, không commit; xem `release-board.md`.
-- 2026-12-15 G10 + G19 push Remote `clash` (đụng file xuyên project, web `crossPushOf` -> `ccm:remote-push-clash`) và `crash` (host `remote.crash` từ `qa_lab/watch.rs`), kênh Android `alerts`, gộp 60 s; mobile đọc role (`device_role.dart`, `role_provider.dart`) khoá nút; `remote/push_alert.rs`, docs remote-integration §7.8.
 - 2026-12-15 merge nhánh new-engine-ui vào master: ngoại lệ 10 = trả lời từ thông báo OS, v120 thành 11-15; `MainToCore::Input` dời sang `term-proto::control`; mobile mở Hộp thư qua boot step `launch` (`lib/app/boot.dart`).
 - 2026-12-15 G16 gửi APK bảng Release tới điện thoại (LAN + relay qua `apk.chunk`, push có version + changelog) + G12 trạng thái máy (`machine.state`, `ws.handoff` điền sẵn): `remote/{offer_apk,apk_relay,machine_state}.rs`, `release_build/send.rs`, web `releaseSend.ts`, `useRemotePhone.ts`, mobile xem `mobile.md`.
 - 2026-12-15 G3 Chuyển phiên bằng handoff (prefill, không Enter, nhãn Đã chuyển 1 giờ) + G10 đụng file xuyên project theo realpath 10 phút (toast, chip đỏ, Nhắn điền sẵn, MCP who_is_editing.crossProject): `core-desk/src/handoff.rs`, web `agent-tools/lib/{crossTouch,handoffMove,handoffBridge}.ts`, `HandoffMoveDialog.vue`, `HandedOffChip.vue`.
@@ -30,3 +28,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 4.1.2 test fix: `open.rs` `vscode_candidates`, `pty/branch.rs`, `shim/tests.rs`, `owners.json` 224 ns; xem `host-core.md`.
 - 2026-12-15 MCP orrery thiếu (Windows): shim PowerShell, shim sau pane agent, NO_PROXY, mcp retry; `host-core.md`.
 - 2026-12-15 Compose P-0: `apps/android` (Gradle KTS, Nav3, AppGraph, theme), crate `ffi-remote` (UniFFI, rule `layer-rules`), spike migrator D2 đạt, spike terminal D5 B GO; xem `android.md`, `.planning/mobile-compose/P0-report.md`.
+- 2026-12-15 native P1 WP-01.4/01.5/01.12/01.17: `host_core::{mcp, serve, episodes, monitor}`, `pty/host.rs`, `workspace/{page,gate}.rs`, `core_http::TrustedTap`, test `core-bin/tests/pty_exit.rs`; xem `host-core.md`, `shell.md`.

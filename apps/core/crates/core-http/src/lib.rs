@@ -13,5 +13,5 @@ mod ws;
 
 pub use client::{parse_client_message, ClientMessage};
 pub use server::{start, Config, Hooks, RunningServer, StartError, StoreHandle, PORT_IN_USE_EXIT};
-pub use tap::{StoreTap, TapError, TapGuard};
+pub use tap::{StoreTap, TapError, TapGuard, TrustedTap};
 pub use ws::ClientContext;

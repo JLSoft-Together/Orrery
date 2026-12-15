@@ -71,7 +71,7 @@ fn a_phone_views_and_types_into_a_desktop_pane_through_the_real_hub() {
         return;
     };
     let dir = temp_dir("pty-hub");
-    let host = PtyHost::new(bin, DESK_ORIGIN.into(), "0.0.0".into(), dir.join("pty.log"));
+    let host = PtyHost::new(std::sync::Weak::new(), bin, host_core::pty::app_origins(DESK_ORIGIN), "0.0.0".into(), dir.join("pty.log"));
     let ep = host.endpoint().unwrap();
     let rig = rig("pty-phone", "", false);
     *lock(&rig.host.pty) = Some((ep.url.clone(), ep.protocol.clone()));
@@ -183,7 +183,7 @@ fn a_typing_phone_that_stops_reading_never_stalls_the_desktop_pane() {
         return;
     };
     let dir = temp_dir("pty-stall");
-    let host = PtyHost::new(bin, DESK_ORIGIN.into(), "0.0.0".into(), dir.join("pty.log"));
+    let host = PtyHost::new(std::sync::Weak::new(), bin, host_core::pty::app_origins(DESK_ORIGIN), "0.0.0".into(), dir.join("pty.log"));
     let ep = host.endpoint().unwrap();
     let rig = rig("pty-stall", "", false);
     *lock(&rig.host.pty) = Some((ep.url.clone(), ep.protocol.clone()));

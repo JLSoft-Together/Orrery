@@ -4,11 +4,10 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use crate::state::lock;
+use crate::ask::Replies;
+use crate::sync::lock;
 
 pub const PARK_MAX: Duration = Duration::from_secs(180);
-
-pub use host_core::ask::Replies;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Miss {

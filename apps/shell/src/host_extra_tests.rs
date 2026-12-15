@@ -220,7 +220,7 @@ fn vietnamese_texts_avoid_banned_words() {
 
 #[test]
 fn telegram_page_answers_carry_a_reason() {
-    use crate::state::{Answer, Miss};
+    use host_core::workspace::{Answer, Miss};
     assert_eq!(answer_value("a", Answer::Reply(json!({ "ok": true }))), json!({ "ok": true }));
     assert_eq!(answer_value("a", Answer::Slow), json!({ "ok": false, "error": "slow", "ask": "a" }));
     assert_eq!(answer_value("a", Answer::Failed(Miss::NoWindow)), json!({ "ok": false, "error": "offline" }));

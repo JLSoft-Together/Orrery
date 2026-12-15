@@ -4,10 +4,12 @@ use std::sync::{Arc, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use core_serve::alerts::Emit;
 use core_serve::config::ServeConfig;
-use core_serve::StoreTap;
+use core_serve::{Picker, StoreTap, TrustedTap};
 
 use crate::stdio::{take_stdin, ControlPipe};
+use crate::sync::lock;
 
 pub const PORT_IN_USE_EXIT: i32 = 3;
 const BOOT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -25,7 +27,7 @@ pub enum ServeError {
 pub struct Serve {
     control: ControlPipe,
     thread: Option<JoinHandle<i32>>,
-    tap: Arc<OnceLock<StoreTap>>,
+    tap: Arc<OnceLock<TrustedTap>>,
 }
 
 pub struct Reply {
@@ -60,7 +62,7 @@ pub fn healthy(port: u16) -> bool {
 }
 
 impl Serve {
-    pub fn start(cfg: ServeConfig) -> Result<Serve, ServeError> {
+    pub fn start(cfg: ServeConfig, emit: Emit, picker: Option<Picker>) -> Result<Serve, ServeError> {
         let port = cfg.port;
         if healthy(port) {
             return Err(ServeError::PortInUse);
@@ -68,7 +70,7 @@ impl Serve {
         let control = take_stdin().map_err(|e| ServeError::Io(e.to_string()))?;
         let tap = Arc::new(OnceLock::new());
         let slot = tap.clone();
-        let thread = std::thread::Builder::new().name("core-serve".into()).spawn(move || core_serve::run_embedded(cfg, crate::episodes::sink(), Box::new(move |t| drop(slot.set(t))), Some(crate::folder_pick::picker()))).map_err(|e| ServeError::Io(e.to_string()))?;
+        let thread = std::thread::Builder::new().name("core-serve".into()).spawn(move || core_serve::run_embedded(cfg, emit, Box::new(move |t| drop(slot.set(t))), picker)).map_err(|e| ServeError::Io(e.to_string()))?;
         let mut serve = Serve { control, thread: Some(thread), tap };
         let deadline = Instant::now() + BOOT_TIMEOUT;
         while Instant::now() < deadline {
@@ -86,6 +88,10 @@ impl Serve {
     }
 
     pub fn tap(&self) -> Option<StoreTap> {
+        self.tap.get().map(TrustedTap::filtered)
+    }
+
+    pub(crate) fn trusted(&self) -> Option<TrustedTap> {
         self.tap.get().cloned()
     }
 
@@ -104,6 +110,42 @@ impl Serve {
         }
         if thread.is_finished() {
             let _ = thread.join();
+        }
+    }
+}
+
+impl crate::core::HostCore {
+    pub fn episode_sink(&self) -> Emit {
+        self.episodes.sink()
+    }
+
+    pub fn start_serve(&self, picker: Option<Picker>) -> Result<bool, ServeError> {
+        let mut slot = lock(&self.serve);
+        if slot.is_some() {
+            return Ok(false);
+        }
+        *slot = Some(Serve::start(self.serve_cfg.clone(), self.episode_sink(), picker)?);
+        Ok(true)
+    }
+
+    pub fn stop_serve(&self) -> bool {
+        let taken = lock(&self.serve).take();
+        match taken {
+            Some(mut serve) => {
+                serve.stop();
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn serve_tap(&self) -> Option<StoreTap> {
+        lock(&self.serve).as_ref().and_then(Serve::tap)
+    }
+
+    pub fn post_to_serve(&self, note: &serde_json::Value) {
+        if let Some(serve) = lock(&self.serve).as_mut() {
+            serve.post(note);
         }
     }
 }

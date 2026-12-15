@@ -8,7 +8,7 @@
 |---|---|
 | Thêm kênh `ccm:*` từ trang | `apps/shell/src/ccm.rs::ccm` -> `apps/shell/src/desk.rs::call_inside` -> `core-desk/src/lib.rs::dispatch_with`; type `core/lib/desktop.ts`; shim `scripts/gen-desk-shim.mjs` |
 | Message WS client -> server / event server -> client | `packages/shared/src/types.ts::ClientMessage` / `::MonitorEvent`, `apps/core/crates/core-serve/src/dispatch.rs` |
-| Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), vỏ `apps/shell/src/mcp.rs::start` |
+| Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), `apps/core/crates/host-core/src/mcp.rs::WorkspaceBridge` |
 | Deep link, cửa sổ chính, thu nhỏ | `apps/shell/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
 | Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
 | Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/shell/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
@@ -18,7 +18,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Spawn pane terminal | `apps/shell/src/pty.rs`, `apps/core/crates/host-core/src/agent_env/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
+| Spawn pane terminal | `apps/core/crates/host-core/src/pty/host.rs`, `apps/core/crates/host-core/src/agent_env/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
 | Viewer / owner input, claim | `apps/core/crates/core-pty/src/hub/viewers.rs` |
 | Lệnh shell xong, lỗi (OSC 633) | `apps/core/crates/core-pty/src/marks.rs::OscScanner`, `features/shellDone/useShellDone.ts` |
 | Tổng quan pane Ctrl+Tab | `features/workspace/composables/usePaneOverview.ts`, `lib/paneOverview.ts`, `components/PaneOverview.vue` |

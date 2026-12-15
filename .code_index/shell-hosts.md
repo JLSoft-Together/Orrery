@@ -14,7 +14,7 @@
 | `apps/shell/src/preview_host.rs` | callback `preview.*` (gate đường dẫn) |
 | `apps/shell/src/preview_ipc.rs`, `preview_access.rs`, `preview_grants.rs` | grant thư mục, full access, hộp thoại xin quyền |
 | `apps/shell/src/preview_files.rs`, `preview_watch.rs`, `preview_serve.rs`, `files_ipc.rs` | list file, watcher, server ảnh, mở / reveal file |
-| `apps/shell/src/episodes.rs` | episode Telegram / phone từ sink của core-serve |
+| `apps/core/crates/host-core/src/episodes.rs` | episode Telegram / phone từ sink của core-serve |
 | `apps/shell/src/lifecycle.rs` | `boot`, `clean`, `migrate_bridges` |
 | `apps/shell/src/power.rs`, `badge.rs`, `attention.rs` | keep awake, badge, Dock bounce |
 | `apps/shell/src/bug_report.rs`, `capture.rs`, `shot.rs` | bug report, chụp màn |

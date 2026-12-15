@@ -91,7 +91,7 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
                 let app_page = webview.app_handle().state::<Shell>().is_app_url(payload.url());
                 match payload.event() {
                     PageLoadEvent::Started => {
-                        webview.app_handle().state::<Shell>().gate.page_started();
+                        webview.app_handle().state::<Shell>().page.page_started();
                         crate::links::page_started(webview.app_handle());
                     }
                     PageLoadEvent::Finished if app_page => {

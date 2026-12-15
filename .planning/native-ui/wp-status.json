@@ -42,6 +42,10 @@
 "WP-02.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-02.14": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-10","why":"host_t / try_t_for hậu tố nền tảng; golden i18n sửa khoá có dấu chấm; khoá host.* để WP-04.7"},
 "WP-05.0": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"pin xanh (deny, build offline mirror, cửa sổ mở); cần Rust >= 1.100; chờ chủ nhân duyệt câu gpui + 5 câu GPUI_PIN.md mục 8"},
-"WP-01.2": {"s":"review","m":"mac","model":"opus","at":"2026-12-15","why":"mac xanh: host-core + shell 786 test, clippy sạch, t1 22 pass / 11 fail chỉ guest (mốc 4.1 mac cũng fail); chờ commit + máy Windows (cargo test, t1, window-restore); Serve/PtyHost còn ở Shell tới WP-01.5"},
-"WP-01.3": {"s":"review","m":"mac","model":"opus","at":"2026-12-15","why":"desk_wire sang host-core, 9 test mới/dời; shell 784 test xanh; chờ commit + cargo test Windows"}
+"WP-01.2": {"s":"done","m":"mac","model":"opus","commit":"0423e0f1","at":"2026-12-15","why":"self-review main: mac xanh trên master sau c7a414f1 (host-core 111, layer-rules 14, shell 784); Windows (cargo test, t1, window-restore) chờ chủ nhân"},
+"WP-01.3": {"s":"done","m":"mac","model":"opus","commit":"0423e0f1","at":"2026-12-15","why":"self-review main: mac xanh; Windows cargo test + v109-notify, v114-prompts chờ chủ nhân"},
+"WP-01.4": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hc::mcp + WorkspaceBridge, PageWorkspace + WebGate trong host-core; host-core 131, shell 776; v80-mcp 23/0, agent-api 20/0, v49-open 31/0, links như mốc; chưa commit; Windows chờ chủ nhân"},
+"WP-01.5": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"PtyHost/Serve/episodes vào HostCore, 3 origin; core 2461 pass (perf-probe flaky lúc máy bận, riêng 8/8), shell 751; core-pty 22/0, project-panes 23/0, v51-compact 16/0, term-ime như mốc; chưa commit; Windows chờ chủ nhân"},
+"WP-01.12": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"TrustedTap trao 1 lần, remote giữ bản lọc, HostCore::monitor; doc test compile_fail thay bằng test quét nguồn (luật không comment); chưa commit"},
+"WP-01.17": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hành vi đã có, thêm test core-bin/tests/pty_exit.rs (3) + host fresh spawn; chưa commit; Windows job object + E2E kill/--resume chờ chủ nhân"}
 }

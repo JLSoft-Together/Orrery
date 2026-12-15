@@ -77,12 +77,16 @@ impl StoreTap {
         })
     }
 
-    pub fn send(&self, mut msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {
+    pub fn send(&self, msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {
         let kind = msg.get("type").and_then(Value::as_str).ok_or(TapError::Invalid)?;
         if !TAP_ALLOWED.contains(&kind) {
             return Err(TapError::Denied);
         }
-        if kind == "tool-spans.get" {
+        self.dispatch(msg, reply)
+    }
+
+    fn dispatch(&self, mut msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {
+        if msg.get("type").and_then(Value::as_str) == Some("tool-spans.get") {
             msg["type"] = Value::from("toolSpans.get");
         }
         let parsed = parse_client_message(&msg).ok_or(TapError::Invalid)?;
@@ -94,5 +98,32 @@ impl StoreTap {
             hook(parsed, &ctx);
         }
         Ok(None)
+    }
+}
+
+#[derive(Clone)]
+pub struct TrustedTap {
+    tap: StoreTap,
+}
+
+impl TrustedTap {
+    pub(crate) fn new(tap: StoreTap) -> TrustedTap {
+        TrustedTap { tap }
+    }
+
+    pub fn filtered(&self) -> StoreTap {
+        self.tap.clone()
+    }
+
+    pub fn snapshot(&self) -> String {
+        self.tap.snapshot()
+    }
+
+    pub fn attach(&self, f: impl Fn(Arc<str>) + Send + Sync + 'static) -> (String, TapGuard) {
+        self.tap.attach(f)
+    }
+
+    pub fn send(&self, msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {
+        self.tap.dispatch(msg, reply)
     }
 }

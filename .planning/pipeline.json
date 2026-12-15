@@ -2,7 +2,7 @@
   "kind": "v120-de-xuat",
   "args": "v120: theo .planning/PLAN-v120-de-xuat.md, 21 mục chốt ở .planning/proposal-1412/chot-2026-12-14.md (bỏ F2, F15). Mỗi đợt max 4 gói subagent, code + test + review. Không commit khi chủ nhân chưa bảo. settings = làm gọn Settings / Telegram sau khi chủ nhân duyệt wireframe.",
   "dir": "/Users/jin/work/web/Orrery",
-  "status": "running",
+  "status": "done",
   "startedAt": "2026-12-14T16:41:54.837Z",
   "phases": [
     {
@@ -77,5 +77,5 @@
       "at": "2026-12-15T01:58:52.758Z"
     }
   ],
-  "updatedAt": "2026-12-15T01:58:52.758Z"
+  "updatedAt": "2026-12-15T04:09:39.864Z"
 }

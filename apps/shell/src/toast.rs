@@ -45,10 +45,6 @@ fn text(v: &Value, max: usize) -> Option<&str> {
     v.as_str().filter(|s| js_len(s) <= max)
 }
 
-pub fn is_host_message(v: &Value) -> bool {
-    matches!(v.get("type").and_then(Value::as_str), Some("busy" | "toast.show" | "toast.hide"))
-}
-
 pub fn parse_full(v: &Value) -> Option<Toast> {
     if v.get("type").and_then(Value::as_str) != Some("toast.show") {
         return None;
@@ -263,15 +259,6 @@ mod tests {
     fn the_tag_is_the_collector_sha1_prefix() {
         assert_eq!(tag_of("test"), "a94a8fe5ccb19ba6");
         assert_eq!(tag_of("waiting:t1").len(), 16);
-    }
-
-    #[test]
-    fn only_busy_and_toasts_go_to_the_host() {
-        for t in ["busy", "toast.show", "toast.hide"] {
-            assert!(is_host_message(&json!({ "type": t })));
-        }
-        assert!(!is_host_message(&json!({ "type": "phone" })));
-        assert!(!is_host_message(&json!({ "type": "listening" })));
     }
 
     #[test]

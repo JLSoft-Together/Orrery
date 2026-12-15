@@ -1,14 +1,13 @@
 use std::io::Write;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
 use core_serve::alerts::Emit;
 use serde_json::{json, Map, Value};
-use tauri::{AppHandle, Manager};
 
-use crate::state::lock;
+use crate::core::HostCore;
+use crate::sync::lock;
 
 pub const TICK: Duration = Duration::from_secs(60);
 const SINCE_MAX: f64 = 8_640_000_000_000_000.0;
@@ -18,30 +17,49 @@ const GB: f64 = 1024.0 * 1024.0 * 1024.0;
 const PHONE_REASONS: [&str; 8] = ["waiting", "question", "permission", "done", "job", "limit", "disk", "note"];
 pub const PHONE_CHANNEL: &str = "desk:phone-episode";
 
-type Queue = (Mutex<Sender<Value>>, Mutex<Option<Receiver<Value>>>);
+pub struct EpisodeQueue {
+    tx: Sender<Value>,
+    rx: Mutex<Option<Receiver<Value>>>,
+}
 
-fn queue() -> &'static Queue {
-    static Q: OnceLock<Queue> = OnceLock::new();
-    Q.get_or_init(|| {
+impl Default for EpisodeQueue {
+    fn default() -> EpisodeQueue {
         let (tx, rx) = channel();
-        (Mutex::new(tx), Mutex::new(Some(rx)))
-    })
+        EpisodeQueue { tx, rx: Mutex::new(Some(rx)) }
+    }
+}
+
+impl EpisodeQueue {
+    pub fn sink(&self) -> Emit {
+        let tx = self.tx.clone();
+        Arc::new(move |v: &Value| {
+            if is_episode(v) || is_host_message(v) {
+                let _ = tx.send(v.clone());
+                return;
+            }
+            let mut out = std::io::stdout().lock();
+            let _ = writeln!(out, "{v}");
+            let _ = out.flush();
+        })
+    }
+
+    fn take(&self) -> Option<Receiver<Value>> {
+        lock(&self.rx).take()
+    }
+}
+
+pub struct EpisodeHooks {
+    pub host_message: Box<dyn Fn(&Value) + Send>,
+    pub telegram: Box<dyn Fn(&Value) + Send>,
+    pub disk_alert: Box<dyn Fn() + Send>,
 }
 
 pub fn is_episode(v: &Value) -> bool {
     matches!(v.get("type").and_then(Value::as_str), Some("phone" | "telegram"))
 }
 
-pub fn sink() -> Emit {
-    Arc::new(|v: &Value| {
-        if is_episode(v) || crate::toast::is_host_message(v) {
-            let _ = lock(&queue().0).send(v.clone());
-            return;
-        }
-        let mut out = std::io::stdout().lock();
-        let _ = writeln!(out, "{v}");
-        let _ = out.flush();
-    })
+pub fn is_host_message(v: &Value) -> bool {
+    matches!(v.get("type").and_then(Value::as_str), Some("busy" | "toast.show" | "toast.hide"))
 }
 
 pub fn js_num(f: f64) -> Value {
@@ -146,78 +164,64 @@ pub fn calls_for(msg: &Value) -> Vec<(&'static str, Value)> {
     }
 }
 
-fn call(app: &AppHandle, channel: &str, args: Value) {
-    if let Err(e) = crate::desk::call_inside(app, channel, args) {
-        eprintln!("[shell] {channel}: {e}");
+fn call(core: &Weak<HostCore>, channel: &str, args: Value) {
+    let Some(core) = core.upgrade() else { return };
+    if let Err(e) = core.call_inside(channel, args) {
+        eprintln!("[host] {channel}: {e}");
     }
-}
-
-fn disk_alert(app: &AppHandle) {
-    let Some(m) = app.try_state::<crate::disk_map::DiskState>().map(|s| s.0.clone()) else { return };
-    let app = app.clone();
-    spawn("disk-alert-report", move || {
-        m.snap.on_alert(&app, &m);
-    });
 }
 
 fn spawn(name: &str, f: impl FnOnce() + Send + 'static) {
     if let Err(e) = std::thread::Builder::new().name(name.into()).spawn(f) {
-        eprintln!("[shell] {name}: {e}");
+        eprintln!("[host] {name}: {e}");
     }
 }
 
-pub fn start(app: &AppHandle) {
-    static STARTED: AtomicBool = AtomicBool::new(false);
-    if STARTED.swap(true, Ordering::SeqCst) {
-        return;
-    }
-    let Some(rx) = lock(&queue().1).take() else { return };
+pub fn start(core: &Arc<HostCore>, hooks: EpisodeHooks) {
+    let Some(rx) = core.episodes.take() else { return };
+    let EpisodeHooks { host_message, telegram, disk_alert } = hooks;
     let (phone_tx, phone_rx) = channel::<Value>();
-    let phone_app = app.clone();
+    let phone_core = Arc::downgrade(core);
     spawn("phone-episodes", move || {
         for args in phone_rx {
-            call(&phone_app, PHONE_CHANNEL, args);
+            call(&phone_core, PHONE_CHANNEL, args);
         }
     });
     let (host_tx, host_rx) = channel::<Value>();
-    let host_app = app.clone();
     spawn("host-messages", move || {
         for msg in host_rx {
-            if msg.get("type").and_then(Value::as_str) == Some("busy") {
-                crate::power::busy(&host_app, &msg);
-            } else {
-                crate::toast::handle(&host_app, &msg);
-            }
+            host_message(&msg);
         }
     });
-    let episodes_app = app.clone();
+    let episodes_core = Arc::downgrade(core);
     spawn("episodes", move || {
         for msg in rx {
-            if crate::toast::is_host_message(&msg) {
+            if is_host_message(&msg) {
                 let _ = host_tx.send(msg);
                 continue;
             }
             if msg.get("type").and_then(Value::as_str) == Some("telegram") {
-                if let Some(r) = episodes_app.try_state::<crate::remote::Remote>() {
-                    r.note_episode(&msg);
-                }
+                telegram(&msg);
             }
             if msg.get("type").and_then(Value::as_str) == Some("phone") && parse_phone(&msg).is_some_and(|p| p["reason"] == "disk") {
-                disk_alert(&episodes_app);
+                disk_alert();
             }
             for (channel, args) in calls_for(&msg) {
                 if channel == PHONE_CHANNEL {
                     let _ = phone_tx.send(args);
                 } else {
-                    call(&episodes_app, channel, args);
+                    call(&episodes_core, channel, args);
                 }
             }
         }
     });
-    let tick_app = app.clone();
+    let tick_core = Arc::downgrade(core);
     spawn("telegram-tick", move || loop {
         std::thread::sleep(TICK);
-        call(&tick_app, "desk:tg-tick", json!([null]));
+        if tick_core.strong_count() == 0 {
+            return;
+        }
+        call(&tick_core, "desk:tg-tick", json!([null]));
     });
 }
 
@@ -299,5 +303,45 @@ mod tests {
     fn other_messages_make_no_calls() {
         assert!(calls_for(&json!({"type": "toast.show", "tag": "t"})).is_empty());
         assert!(calls_for(&Value::Null).is_empty());
+    }
+
+    #[test]
+    fn only_busy_and_toasts_go_to_the_host() {
+        for t in ["busy", "toast.show", "toast.hide"] {
+            assert!(is_host_message(&json!({ "type": t })));
+        }
+        assert!(!is_host_message(&json!({ "type": "phone" })));
+        assert!(!is_host_message(&json!({ "type": "listening" })));
+    }
+
+    #[test]
+    fn the_core_sink_routes_host_messages_and_episodes_to_the_hooks_once() {
+        let (core, dir) = crate::testing::temp_core("episodes");
+        let (seen_tx, seen_rx) = channel::<(String, Value)>();
+        let (host_tx, tg_tx, disk_tx) = (Mutex::new(seen_tx.clone()), Mutex::new(seen_tx.clone()), Mutex::new(seen_tx));
+        let hooks = || EpisodeHooks {
+            host_message: Box::new(|_| {}),
+            telegram: Box::new(|_| {}),
+            disk_alert: Box::new(|| {}),
+        };
+        start(
+            &core,
+            EpisodeHooks {
+                host_message: Box::new(move |v| drop(lock(&host_tx).send(("host".into(), v.clone())))),
+                telegram: Box::new(move |v| drop(lock(&tg_tx).send(("telegram".into(), v.clone())))),
+                disk_alert: Box::new(move || drop(lock(&disk_tx).send(("disk".into(), Value::Null)))),
+            },
+        );
+        start(&core, hooks());
+        let sink = core.episode_sink();
+        sink(&json!({ "type": "busy", "on": true }));
+        sink(&json!({ "type": "telegram", "episode": "td:t1|0" }));
+        sink(&json!({ "type": "phone", "episode": "disk:C", "reason": "disk", "name": "C:" }));
+        let mut got: Vec<String> = (0..3).map(|_| seen_rx.recv_timeout(Duration::from_secs(5)).expect("hook call").0).collect();
+        got.sort();
+        assert_eq!(got, vec!["disk", "host", "telegram"]);
+        assert!(seen_rx.recv_timeout(Duration::from_millis(50)).is_err());
+        drop(core);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

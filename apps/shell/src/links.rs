@@ -5,6 +5,8 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
+use host_core::workspace::{Asked, Caller, WorkspaceAction};
+
 use crate::config::{uuid, LINK_SCHEME};
 use crate::presets::{is_session_id, resolve_cwd};
 use crate::serve::request;
@@ -126,9 +128,10 @@ fn open(app: &AppHandle, preset: String, cwd: String, resume: Option<String>) {
     if let Some(r) = resume {
         args["resume"] = json!(r);
     }
-    let id = uuid();
-    let req = json!({ "id": id, "action": "session.open", "args": args, "caller": { "source": "url" } });
-    let result = shell.ask(app, &id, "ccm:orrery", req, PANE_OPEN).unwrap_or(Value::Null);
+    let result = match shell.workspace().ask(WorkspaceAction::SessionOpen, args, &Caller::Url, PANE_OPEN) {
+        Asked::Reply(v) => v,
+        Asked::Offline => Value::Null,
+    };
     let ok = result.get("ok") == Some(&Value::Bool(true)) && result.get("paneKey").is_some_and(Value::is_string);
     let error = result.get("error").and_then(Value::as_str).unwrap_or("failed");
     if !ok && error != "setup" {
@@ -141,9 +144,9 @@ fn focus(app: &AppHandle, key: String, terminal: Option<String>) {
     let Some(terminal) = terminal else { return show_main(app) };
     let handled = {
         let _turn = lock(&FOCUS_TURN);
-        shell.ask(app, "focus", "ccm:focus", json!(terminal), FOCUS_ASK)
+        shell.workspace().focus_terminal(&terminal, FOCUS_ASK)
     };
-    if handled == Some(Value::Bool(true)) {
+    if handled {
         return show_main(app);
     }
     let body = json!({ "t": terminal, "k": key }).to_string();

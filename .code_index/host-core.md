@@ -1,6 +1,6 @@
 # host-core + layer-rules (native UI, P1)
 
-Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: trait cho vỏ, action workspace, fake để test, façade rỗng. WP-01.1 dời module lá (loại a) từ shell sang.
+Phần không-Tauri của `apps/shell` (SPEC-01).
 
 ## Đường vào
 
@@ -28,11 +28,11 @@ Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: t
 | `appearance`, `capture`, `config`, `log`, `mem_log`, `stdio`, `mac_env`, `resources`, `strings`, `webstorage`, `worktree` (+ `worktree/tests.rs`), `wtcopy`, `tray_state` | `apps/core/crates/host-core/src/<tên>.rs` | cùng tên |
 | `text::{desk, host_extra, preview, disk, disk_move}` | `apps/core/crates/host-core/src/text/` | `desk_text`, `host_extra_text`, `preview_text`, `disk_text`, `disk_move_text` |
 | `agent_env::{shell_init, shim, presets}` | `apps/core/crates/host-core/src/agent_env/` (gồm `shim/tests.rs`) | cùng tên |
-| `pty::branch` | `apps/core/crates/host-core/src/pty/branch.rs` | `pty_branch` |
+| `pty::{branch, host}`, `serve`, `episodes`, `mcp` | `apps/core/crates/host-core/src/` (WP-01.4, 01.5) | dùng `host_core::x` ở gốc vỏ |
 | `tray_state::theme` | `apps/core/crates/host-core/src/tray_state/theme.rs` | `tray_theme` |
 
-- Vỏ giữ tên cũ bằng `use host_core::...` ở gốc `apps/shell/src/main.rs` (alias `desk_text`, `pty_branch`, `tray_theme`...); WP-01.11 xoá các alias này. `host_extra.rs` dùng `use host_core::text::host_extra as text`.
-- Ở lại vỏ: `config.rs` (re-export + `APP_VERSION = env!("ORRERY_VERSION")` + `test_temp_dir` theo manifest shell + test `the_app_version_is_the_shell_package_version`), `capture.rs` (re-export + ghi clipboard bằng `arboard`, vì `arboard` kéo `objc2-app-kit`), `webstorage.rs` (re-export + `with_import` cần `legacy`, `loaded` cần WebviewWindow).
+- Vỏ giữ tên cũ bằng `use host_core::...` ở gốc `apps/shell/src/main.rs` (alias `desk_text`, `tray_theme`...); WP-01.11 xoá các alias này. `host_extra.rs` dùng `use host_core::text::host_extra as text`.
+- Ở lại vỏ: `config.rs` (`APP_VERSION`, `test_temp_dir`), `capture.rs` (`arboard` kéo `objc2-app-kit`), `webstorage.rs` (`with_import` cần `legacy`, `loaded` cần WebviewWindow), `folder_pick.rs` (picker đưa vào `start_serve`).
 - Chưa dời: `vault.rs`, `secret_store.rs`, `legacy.rs`. `secret_store` dùng `remote::keys::{KeyStore, OsKeyring, Read}` (dời ở WP-01.7); `legacy` dùng `vault::{LegacyKey, LegacySource, mac_key}`. Dời cả 3 cùng hoặc sau WP-01.7.
 - `mem_log::spawn(memory)` nhận hàm đọc RAM (vỏ đưa `disk_ram::memory`, dời ở WP-01.9).
 - `config::repo_root()` = `CARGO_MANIFEST_DIR/../../../..`; `config::test_temp_dir()` (test) ở macOS là thư mục `test-tmp` trong target của workspace `apps/core`.
@@ -41,12 +41,16 @@ Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: t
 - `agent_env` MCP: `PS_SHIM_FIRST` định nghĩa `function global:claude` / `codex` -> `<shim>\*.cmd` (thắng `claude.ps1` npm, alias profile). Pane agent có `opts.shim`: shim chỉ nạp sau khi agent thoát (lần chạy đầu giữ PATH, tránh thêm cờ 2 lần). `apply_loopback_no_proxy`: có proxy thì thêm `127.0.0.1,localhost` vào `NO_PROXY`.
 - `agent_env/shim/tests.rs` `run_auth`: script giả in `AUTH=` phải có dấu cách giữa format `printf` và đối số đầu, thiếu thì `ANTHROPIC_API_KEY` dính vào format và cột lệch.
 
-## HostCore (WP-01.2, 01.3)
+## HostCore (WP-01.2 đến 01.5, 01.12)
 
-- `core.rs`: `prepare(HostConfig)` (data dir, `log::install`, appearance); `attach(ui, ShellKind)` 1 lần; trước `attach` `ui()` / `workspace()` là `NullUi` / `NullWorkspace`; `shutdown` idempotent: mọi `before_stop` rồi mọi `at_stop` theo thứ tự đăng ký. Lib re-export qua `self::core` (tránh trùng crate `core`).
-- `ask.rs`: `AskTable`, `Replies`; `WebGate` vỏ dùng `replies()` (park / resume) tới WP-01.4. `sync::lock` bỏ qua poison.
-- Vỏ: `Shell { core, webview_dir, init_script, pty, serve, gate, prefs }` `Deref` sang `HostCore`; pty / serve / prefs dừng qua `at_stop` (prefs flush, pty, serve) tới WP-01.5. `tauri_ui.rs::TauriUi` cài `HostUi`, `mac_confirm` N nút; `hosts::confirm` qua `ui().confirm`.
-- `desk_wire.rs`: `env_for`, `boot` (trả `Desk`), `allow_answer`, `error_text`, `wire(core, desk, HostCall, EmitHook)` (sink / host link giữ `Weak`). `HostCore::emit`: `EmitHook` chỉ cho `prompts::CHANGED` / `ccm:run-event`, rồi `ui.emit(Target::Pages)`; `call_desk(caller)`, `call_inside*`; chưa wire thì `not ported: <c>`. Vỏ `desk.rs` chỉ còn hook (label -> `Webview`, remote) + `dispatch` page; `DeskState` bỏ, dùng `shell.desk()`. `attach` phải chạy trước `desk::wire`.
+- `core.rs`: `prepare(HostConfig)` (`Arc::new_cyclic`: dựng luôn `pty: PtyHost` với `Weak` về core, origins `pty::app_origins` = app + `orrery-remote://gateway` + `orrery-native://app`); `attach(ui, ShellKind)` 1 lần (trước đó `NullUi` / `NullWorkspace`); `shutdown` idempotent: `before_stop`, `at_stop`, rồi `pty.stop()`, `stop_serve()`.
+- `serve.rs`: `Serve::start(cfg, emit, picker)`; `HostCore::{start_serve, stop_serve, serve_tap (bản lọc), post_to_serve, episode_sink}`. `episodes.rs`: `EpisodeQueue` (field core, thay `static`), `start(core, EpisodeHooks)` 1 lần; hook vỏ: busy/toast, remote, disk.
+- `monitor.rs`: `HostCore::monitor()` -> `Monitor` (attach + send đủ `ClientMessage`) từ `core_http::TrustedTap`; `RunningServer::take_trusted_tap` trao đúng 1 lần, chỉ `core-http` dựng được (test quét nguồn thay doc test `compile_fail` vì luật không comment). Remote chỉ cầm `StoreTap` lọc `TAP_ALLOWED`.
+- `mcp.rs`: `McpSlot` (field, retry 5 s), `start_mcp`, `mcp_link`, `WorkspaceBridge` (`Weak`; offline -> `unavailable`, action lạ -> `failed`).
+- `workspace/page.rs`: `PageWorkspace` (ask `ccm:orrery` tới `Target::Main` qua `WebGate` + `AskTable`, `focus_terminal` = `ccm:focus`, `save_editors(labels)`, `ask_page` park cho Telegram); `PageKeep` do vỏ cài (`apps/shell/src/page_workspace.rs`, App Nap). `workspace/gate.rs` = `WebGate` cũ.
+- `ask.rs`: `AskTable`, `Replies`; `sync::lock` bỏ qua poison.
+- Vỏ: `Shell { core, webview_dir, init_script, page, page_app, prefs }` `Deref` sang `HostCore` (`shell.pty`, `shell.serve` đi qua Deref); `tauri_ui.rs::TauriUi` cài `HostUi`.
+- `desk_wire.rs`: `boot`, `wire(core, desk, HostCall, EmitHook)` (`Weak`); `HostCore::emit` (hook remote chỉ `prompts::CHANGED` / `ccm:run-event`, rồi `Target::Pages`), `call_desk`, `call_inside*`. `attach` chạy trước `desk::wire`.
 
 ## Bất biến
 
@@ -57,7 +61,7 @@ Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: t
 - Chuỗi action mới trong `remote/` hoặc telegram phải nằm trong `WorkspaceAction::ALL` hoặc bảng `DIRECT` của `tests/actions.rs`.
 - Dời `host_telegram.rs` / `remote/` sang `host-core` (WP-01.6, WP-01.7): cập nhật hằng `TELEGRAM`, `REMOTE_DIRS` trong `tests/actions.rs` nếu đường dẫn khác `hosts/telegram.rs`, `remote/`.
 - `pub fn` trong `facade` phải có trong `FACADE` (SPEC-00 mục 5.3).
-- `core_vm::` trong `host-core` chỉ ở thư mục workspace/service và module monitor (chưa có, P2 / P4.0).
+- `core_vm::` trong `host-core` chỉ ở thư mục workspace/service và `monitor.rs` (pump WP-02.7).
 - `tokio`, `serde_json` cùng major giữa Cargo.lock của apps/core, apps/shell, apps/win (khi có).
 - `scripts/qa-fast.mjs` thêm `-p layer-rules` khi đổi `Cargo.toml` / `Cargo.lock` hoặc `.rs` trong `apps/core/crates/*/src`.
 

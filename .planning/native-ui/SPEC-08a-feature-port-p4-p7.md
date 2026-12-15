@@ -939,6 +939,17 @@ Khớp SPEC-09 6.6: nhóm Workspace + terminal, 6 pane = **90 MB** (căn cứ S1
 - Chỗ dễ vượt: (1) mac giữ 2 model terminal mỗi pane (SwiftTerm + headless), SPEC-03 mục 8 đã nêu, giảm scrollback headless theo nhu cầu phân tích; (2) cache dòng của `TerminalElement` khi pane lớn (4K, scrollback đầy); (3) font atlas nhiều họ CJK / emoji; (4) kết quả search 500 hit giữ chuỗi dài; (5) ảnh thu nhỏ trong overview và khay đính kèm; (6) animation giữ bitmap (veil, ghost); (7) pane ẩn trên mac gom output tới 2 MiB (SPEC-03 F29) nhân 5 pane = 10 MB.
 - Soak 8 giờ, 6 pane, cửa sổ ẩn: CPU < 1% một nhân; gõ -> chữ < 16 ms (C15). Pane ẩn Windows không vẽ; mac dừng display link.
 
+### P5.5a Bổ sung: trạng thái MCP của pane agent (2026-12-15)
+
+Nguồn: lỗi Windows "không có tool `mcp__orrery__*`" (fix nền ở commit `c7a414f1`: shim cho PowerShell, `NO_PROXY` loopback, `mcp::link` thử lại, ghi lại `orrery-mcp.json`). Chủ nhân giữ mặc định: phần UI chỉ làm ở native, không làm trên Vue.
+
+| id | hành vi | làm ở |
+|---|---|---|
+| PHD-013 | Pane Claude / Codex mà server MCP `orrery` chưa nối (pane mở trước khi MCP chạy, agent chạy ngoài shim, phiên `claude -c` cũ) hiện nhãn "thiếu MCP" ở header (icon + chữ, không chỉ màu), tooltip nói lý do | model `core-vm::workspace::pane_state` (WP-08.P5.6), header Win WP-08.P5.9, mac WP-08.P5.13 |
+| PHD-014 | Nút "Nạp lại MCP" trong menu "Thao tác khác" của pane đó: chỉ chạy khi chủ nhân bấm, gõ `/mcp` reconnect hoặc mở lại pane qua shim; không tự gõ vào pane | WP-08.P5.6 (action), WP-08.P5.9, WP-08.P5.13 (UI) |
+
+Dữ liệu: host-core biết pane nào được cấp `ORRERY_TOKEN` và token nào đã gọi `/mcp` ít nhất 1 lần; pane có token mà sau 30 s chưa gọi thì coi là thiếu. Test: E2E `menu-bar` thêm kịch bản pane không có MCP.
+
 ### P5.6 Gói việc WP-08.P5.x
 
 Mọi WP: không comment trong code, `cargo test -j 4` xanh (Rust), cập nhật `.code_index/`, i18n đủ `en` / `vi`, test id theo mục P5.4. Terminal (renderer, input, IME, parity) là WP-03.x trong SPEC-03: WP dưới đây chỉ ghép vào workspace, không lặp. WP-03.9 (FFI mac) và WP-03.11 (palette) là điều kiện vào P5.

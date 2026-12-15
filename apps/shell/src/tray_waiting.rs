@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use serde_json::{json, Value};
+use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::state::{lock, Shell, MAIN};
@@ -124,8 +124,7 @@ pub fn open(app: &AppHandle, terminal: String) {
     std::thread::spawn(move || {
         show_main(&handle);
         let shell = handle.state::<Shell>();
-        let handled = shell.ask(&handle, "focus", "ccm:focus", json!(terminal), FOCUS_ASK);
-        if handled != Some(Value::Bool(true)) {
+        if !shell.workspace().focus_terminal(&terminal, FOCUS_ASK) {
             let _ = handle.emit_to(MAIN, "ccm:select", terminal);
         }
     });
@@ -134,6 +133,7 @@ pub fn open(app: &AppHandle, terminal: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     fn rows(n: usize) -> Value {
         let list: Vec<Value> = (0..n).map(|i| json!({ "id": format!("t{i}"), "agent": "Claude", "project": "alpha", "question": "Run it?" })).collect();

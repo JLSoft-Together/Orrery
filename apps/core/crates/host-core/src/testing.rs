@@ -197,6 +197,28 @@ impl UiEffects for FakeEffects {
     }
 }
 
+#[cfg(test)]
+pub fn temp_core(tag: &str) -> (std::sync::Arc<crate::core::HostCore>, std::path::PathBuf) {
+    let dir = crate::config::test_temp_dir().join(format!("orrery-hc-{tag}-{}-{}", std::process::id(), crate::config::random_hex(4)));
+    let _ = std::fs::remove_dir_all(&dir);
+    let data = dir.to_string_lossy().into_owned();
+    let get = move |k: &str| match k {
+        "CCM_DATA_DIR" => Some(data.clone()),
+        "CCM_PORT" => Some("0".to_owned()),
+        _ => None,
+    };
+    let core = crate::core::HostCore::prepare(crate::core::HostConfig {
+        version: "9.9.9".into(),
+        serve: core_serve::config::ServeConfig::from_vars(&get, true).expect("serve config"),
+        data_dir: dir.clone(),
+        core_bin: dir.join("orrery-core"),
+        port: 4555,
+        app_key: "k".into(),
+    })
+    .expect("prepare");
+    (core, dir)
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct WorkspaceCall {
     pub action: WorkspaceAction,

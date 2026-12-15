@@ -6,8 +6,13 @@ import { displayTitle, isAutoNamed } from '../../../core/lib/title'
 import { useConnectionStore } from '../../../app/stores/connection'
 import { dayKey, useUsageStore } from './usage'
 
-const today = dayKey(new Date())
-const yesterday = dayKey(new Date(Date.now() - 86_400_000))
+let today = dayKey(new Date())
+let yesterday = dayKey(new Date(Date.now() - 86_400_000))
+
+beforeEach(() => {
+  today = dayKey(new Date())
+  yesterday = dayKey(new Date(Date.now() - 86_400_000))
+})
 const old = '2020-01-01'
 
 const bucket = (day: string, model: string, project: string, over: Partial<UsageBucket> = {}): UsageBucket => ({

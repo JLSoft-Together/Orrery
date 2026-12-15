@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_guard",
+  "fn": "splitRules",
+  "case": "splits-rule-text-on-spaces-commas-and-semicolons-and-drops-duplicates",
+  "source": "apps/web/src/golden/remote.test.ts:73",
+  "sourceHash": "sha256:9c1bb8780dbc7215ee247a7eafdb3b50a0511e0063e5f6bafa3b2bf0275ff44c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "1.1.1.1, 2.2.2.2;3.3.3.3\n1.1.1.1  "
+      ],
+      "output": [
+        "1.1.1.1",
+        "2.2.2.2",
+        "3.3.3.3"
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        " ,; "
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "a b c"
+      ],
+      "output": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

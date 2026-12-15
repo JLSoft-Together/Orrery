@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "findNewDevice",
+  "case": "findnewdevice-ignores-revoked-devices--findnewdevice",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:177",
+  "sourceHash": "sha256:736804e34a3995ce308fed0a2501b72234c6051e748aca5533c7d74de0cbefac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "deviceId": "a",
+        "lastSeen": 100,
+        "name": "a",
+        "pairedAt": 100,
+        "platform": "android",
+        "state": "revoked"
+      }
+    ],
+    {
+      "ids": [],
+      "pairedAt": {}
+    }
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

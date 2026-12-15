@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "summarizeCheck",
+  "case": "recognises-the-unknown-check-summary-only-when-every-line-is-muted-and-failed--summarizecheck",
+  "source": "apps/web/src/golden/remote.test.ts:21",
+  "sourceHash": "sha256:b7cefa3b577aeacb1b330b57c3ec7ed6ed7826a919840e301c5189ad42db5128",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "lan": {
+        "ok": true
+      },
+      "push": {
+        "ok": true
+      },
+      "relay": {
+        "state": "online"
+      }
+    }
+  ],
+  "output": {
+    "lines": [
+      {
+        "code": "ok",
+        "key": "lan",
+        "tone": "ok"
+      },
+      {
+        "code": "ok",
+        "key": "relay",
+        "tone": "ok"
+      },
+      {
+        "code": "ok",
+        "key": "push",
+        "tone": "ok"
+      }
+    ],
+    "warn": false
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

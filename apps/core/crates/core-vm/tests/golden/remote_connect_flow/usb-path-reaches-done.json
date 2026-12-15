@@ -1,0 +1,217 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "usb-path-reaches-done",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:29",
+  "sourceHash": "sha256:bd6148a7276cecf231685b9e3c15e0031e2c2897f27c1c89010769cbb872756a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "install",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "chooseUsb"
+        },
+        0,
+        [
+          {
+            "type": "chooseUsb"
+          },
+          {
+            "type": "usbDone"
+          },
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "usbInstalling",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbInstalling",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "usbDone"
+        },
+        1,
+        [
+          {
+            "type": "chooseUsb"
+          },
+          {
+            "type": "usbDone"
+          },
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairConfirm",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairConfirm",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "paired"
+        },
+        2,
+        [
+          {
+            "type": "chooseUsb"
+          },
+          {
+            "type": "usbDone"
+          },
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "paired",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "paired",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "tick"
+        },
+        0,
+        [
+          {
+            "type": "tick"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "testing",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testing",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "checked",
+          "warn": false
+        },
+        0,
+        [
+          {
+            "type": "checked",
+            "warn": false
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "testDone",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testDone",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pushYes"
+        },
+        0,
+        [
+          {
+            "type": "pushYes"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "done",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

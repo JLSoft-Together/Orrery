@@ -1,0 +1,167 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "isHttpsUrl",
+  "case": "checks-https-urls-like-the-url-parser-does",
+  "source": "apps/web/src/golden/remote.test.ts:104",
+  "sourceHash": "sha256:9124c95f1e92b1276bd6aa04d507238f57592086a0509fc59373dd996b86f0be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "https://a.b"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "HTTPS://A.B/x?y=1#z"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://a.b:8080/x"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://a.b:/x"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://a.b:99999/x"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://a.b:80x/x"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://[::1]/x"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://[::1"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://[2001:db8::7]:443/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://[1:2:3:4:5:6:7:8:9]/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://1.2.3.4/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://1.2.3.256/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://1.2.3/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://@a.b/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://user@a.b/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https:///a.b"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://:80/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://a_b.com/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "https://a%20b.com/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://a<b.com/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "https://a.b/ x"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "ftp://a.b"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

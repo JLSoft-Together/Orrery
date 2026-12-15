@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_guard",
+  "fn": "notMeOp",
+  "case": "builds-the-not-me-op-from-a-device-and-a-public-ip",
+  "source": "apps/web/src/golden/remote.test.ts:62",
+  "sourceHash": "sha256:2739f463dfbb322e429b9ca2c1b5c3ba58ec240d5eb5e35dccbc4afc4486ea34",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dev": "Pixel",
+          "ip": "8.8.8.8"
+        }
+      ],
+      "output": {
+        "device": "Pixel",
+        "ip": "8.8.8.8",
+        "op": "not-me"
+      }
+    },
+    {
+      "input": [
+        {
+          "dev": "",
+          "ip": "8.8.8.8"
+        }
+      ],
+      "output": {
+        "ip": "8.8.8.8",
+        "op": "not-me"
+      }
+    },
+    {
+      "input": [
+        {
+          "dev": "Pixel",
+          "ip": "127.0.0.1"
+        }
+      ],
+      "output": {
+        "device": "Pixel",
+        "op": "not-me"
+      }
+    },
+    {
+      "input": [
+        {
+          "ip": "::1"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "ip": "0.0.0.0"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "ip": "10.0.0.0/8"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "ip": "junk"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "ip": "2001:db8::5"
+        }
+      ],
+      "output": {
+        "ip": "2001:db8::5",
+        "op": "not-me"
+      }
+    }
+  ],
+  "asserted": [
+    "device",
+    "ip",
+    "op"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

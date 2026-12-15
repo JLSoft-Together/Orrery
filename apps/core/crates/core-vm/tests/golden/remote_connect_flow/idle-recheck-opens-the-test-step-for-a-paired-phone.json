@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "idle-recheck-opens-the-test-step-for-a-paired-phone",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:78",
+  "sourceHash": "sha256:f0fccb418d84ca5ea0c3cabd54e90a7b84705e19c344cdfa4dd49f421fde33e2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "enableFail": null,
+      "name": "idle",
+      "pairHint": "none",
+      "platform": "android",
+      "retries": 0,
+      "usbError": null
+    },
+    {
+      "type": "recheck"
+    },
+    0,
+    [
+      {
+        "type": "recheck"
+      }
+    ]
+  ],
+  "output": {
+    "enableFail": null,
+    "name": "testing",
+    "pairHint": "none",
+    "platform": "android",
+    "retries": 0,
+    "usbError": null
+  },
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

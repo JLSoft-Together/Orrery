@@ -1,0 +1,110 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "qrinstalled-can-jump-straight-to-paired-or-denied-when-the-confirm-box-was-fast",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:45",
+  "sourceHash": "sha256:d4358d501f6192ac34da96b528da43d2b92f463d8128a69ad09270095fb934c8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstalled",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "paired"
+        },
+        0,
+        [
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "paired",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstalled",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairDenied"
+        },
+        0,
+        [
+          {
+            "type": "pairDenied"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "denied",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstall",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "paired"
+        },
+        0,
+        [
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "qrInstall",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

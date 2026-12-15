@@ -1,0 +1,203 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "nearLimit",
+  "case": "needs-real-numbers-and-the-80-percent-threshold",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:69",
+  "sourceHash": "sha256:a180c2f2461b999da3b1c20a179704224b42f89f25db8b3ef23cdb312c491e05",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "system"
+        },
+        {}
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "system"
+        },
+        {
+          "system": {
+            "resetsAt": null,
+            "usedPct": 79
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "system"
+        },
+        {
+          "system": {
+            "resetsAt": null,
+            "usedPct": 80
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "system"
+        },
+        {
+          "system": {
+            "resetsAt": 5,
+            "usedPct": 95
+          }
+        },
+        10
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "b1"
+        },
+        {
+          "system": {
+            "resetsAt": null,
+            "usedPct": 99
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        },
+        {
+          "b1": {
+            "resetsAt": null,
+            "usedPct": 90
+          },
+          "system": {
+            "resetsAt": null,
+            "usedPct": 85
+          }
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

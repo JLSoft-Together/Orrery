@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "parseCheck",
+  "case": "rejects-junk-and-folds-an-unknown-relay-state-into-error",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:12",
+  "sourceHash": "sha256:ed7ca240870403b5b52ca4f72c33dd0f4bd2a707df2fca9ac801726882a3a347",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "lan": {},
+          "relay": {}
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "lan": {
+            "ok": false
+          },
+          "push": {
+            "error": "x",
+            "ok": false
+          },
+          "relay": {
+            "state": "weird"
+          }
+        }
+      ],
+      "output": {
+        "lan": {
+          "ok": false
+        },
+        "push": {
+          "error": "x",
+          "ok": false
+        },
+        "relay": {
+          "state": "error"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": -3,
+            "ok": true
+          },
+          "push": {
+            "ok": true
+          },
+          "relay": {
+            "state": "off"
+          }
+        }
+      ],
+      "output": {
+        "lan": {
+          "ok": true
+        },
+        "push": {
+          "ok": true
+        },
+        "relay": {
+          "state": "off"
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "lan.ms",
+    "relay.state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

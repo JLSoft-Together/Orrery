@@ -1,0 +1,143 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "usb-failure-keeps-the-error-retry-counts-qr-is-an-exit-back-returns-to-install",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:89",
+  "sourceHash": "sha256:124f9198b09b005ee13ad72e418569ddc2e24fa72a2317c3414cfcb6bbee08ab",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbInstalling",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "error": "signature",
+          "type": "usbFailed"
+        },
+        0,
+        [
+          {
+            "error": "signature",
+            "type": "usbFailed"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "usbFail",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": "signature"
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbFail",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": "signature"
+        },
+        {
+          "type": "chooseUsb"
+        },
+        0,
+        [
+          {
+            "type": "chooseUsb"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "usbInstalling",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 1,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbFail",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": "signature"
+        },
+        {
+          "type": "chooseQr"
+        },
+        0,
+        [
+          {
+            "type": "chooseQr"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "qrInstall",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbFail",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": "signature"
+        },
+        {
+          "type": "back"
+        },
+        0,
+        [
+          {
+            "type": "back"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "install",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name",
+    "retries",
+    "usbError"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "qr-confirm-is-ignored-before-the-phone-fetched-the-apk",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:51",
+  "sourceHash": "sha256:f113b9cb6abd323f7e1197fcce5f5c7aadfc3c9a087fd1f727e2cf3fbbe06d44",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "enableFail": null,
+      "name": "qrInstall",
+      "pairHint": "none",
+      "platform": "android",
+      "retries": 0,
+      "usbError": null
+    },
+    {
+      "type": "pairConfirming"
+    },
+    0,
+    [
+      {
+        "type": "pairConfirming"
+      }
+    ]
+  ],
+  "output": {
+    "enableFail": null,
+    "name": "qrInstall",
+    "pairHint": "none",
+    "platform": "android",
+    "retries": 0,
+    "usbError": null
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "parseCheck",
+  "case": "parses-odd-replies",
+  "source": "apps/web/src/golden/remote.test.ts:27",
+  "sourceHash": "sha256:c97c1d4173c30f5657ea0c790952304c66035f44c33ab0fc092e8bac06cc94e0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": 2.5,
+            "ok": "yes"
+          },
+          "push": {
+            "error": 3,
+            "ok": false
+          },
+          "relay": {
+            "ms": "x",
+            "state": "connecting"
+          }
+        }
+      ],
+      "output": {
+        "lan": {
+          "ms": 3,
+          "ok": false
+        },
+        "push": {
+          "ok": false
+        },
+        "relay": {
+          "state": "connecting"
+        }
+      }
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "lan": [],
+          "push": [],
+          "relay": []
+        }
+      ],
+      "output": {
+        "lan": {
+          "ok": false
+        },
+        "push": {
+          "ok": false
+        },
+        "relay": {
+          "state": "error"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": 1e+21,
+            "ok": true
+          },
+          "push": {
+            "ok": true
+          },
+          "relay": {
+            "state": "off"
+          }
+        }
+      ],
+      "output": {
+        "lan": {
+          "ms": 1e+21,
+          "ok": true
+        },
+        "push": {
+          "ok": true
+        },
+        "relay": {
+          "state": "off"
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "lan.ms",
+    "lan.ok",
+    "push.error",
+    "push.ok",
+    "relay.ms",
+    "relay.state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "checkDevice",
+  "case": "rejects-unauthorized-offline-and-x86-emulators-with-a-reason",
+  "source": "apps/web/src/features/remote/lib/connectUsb.test.ts:34",
+  "sourceHash": "sha256:b89a8277c28a4a8e572e5ff195c06426d7a5dc21e5456f99a5dfd4536143c218",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "a33x",
+          "id": "SER1",
+          "lastSeen": 1,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "online": true,
+          "product": "a33xnsxx",
+          "state": "unauthorized",
+          "transport": "usb",
+          "transportId": "1"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "unauthorized"
+      }
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "a33x",
+          "id": "SER1",
+          "lastSeen": 1,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "online": true,
+          "product": "a33xnsxx",
+          "state": "offline",
+          "transport": "usb",
+          "transportId": "1"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "offline"
+      }
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "a33x",
+          "id": "SER1",
+          "lastSeen": 1,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "online": false,
+          "product": "a33xnsxx",
+          "state": "ready",
+          "transport": "usb",
+          "transportId": "1"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "offline"
+      }
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "a33x",
+          "id": "SER1",
+          "lastSeen": 1,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "online": true,
+          "product": "sdk_gphone64_x86_64",
+          "state": "ready",
+          "transport": "emulator",
+          "transportId": "1"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "abi"
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

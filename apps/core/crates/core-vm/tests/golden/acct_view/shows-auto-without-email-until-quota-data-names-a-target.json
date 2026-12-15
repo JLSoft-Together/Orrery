@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "chipLabel",
+  "case": "shows-auto-without-email-until-quota-data-names-a-target",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:54",
+  "sourceHash": "sha256:3d5b2030815574b7ef90f3b0df4f87616fe7ce185941e86173d9fb1d5791b495",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        },
+        {}
+      ],
+      "output": {
+        "email": null,
+        "kind": "auto"
+      }
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        },
+        {
+          "b1": {
+            "resetsAt": null,
+            "usedPct": 10
+          },
+          "system": {
+            "resetsAt": null,
+            "usedPct": 40
+          }
+        }
+      ],
+      "output": {
+        "email": "b@x.io",
+        "kind": "auto"
+      }
+    }
+  ],
+  "asserted": [
+    "email",
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

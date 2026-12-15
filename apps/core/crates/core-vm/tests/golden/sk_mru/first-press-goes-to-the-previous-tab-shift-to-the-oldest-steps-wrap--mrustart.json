@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_mru",
+  "fn": "mruStart",
+  "case": "first-press-goes-to-the-previous-tab-shift-to-the-oldest-steps-wrap--mrustart",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:39",
+  "sourceHash": "sha256:ab807235ea8c98001f21d03ef94b092173bbeb0f4d96af79feae2d9d6806fc7c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        5,
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        5,
+        -1
+      ],
+      "output": 4
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

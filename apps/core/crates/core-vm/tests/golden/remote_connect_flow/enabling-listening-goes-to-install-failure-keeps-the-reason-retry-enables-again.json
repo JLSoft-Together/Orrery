@@ -1,0 +1,142 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "enabling-listening-goes-to-install-failure-keeps-the-reason-retry-enables-again",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:21",
+  "sourceHash": "sha256:db11e9ff4b472c2361d4a8618f1a9dac2b66482248a7334034615acdf0606048",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "enabling",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "enableDone"
+        },
+        0,
+        [
+          {
+            "type": "enableDone"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "install",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "enabling",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "reason": "port",
+          "type": "enableFailed"
+        },
+        0,
+        [
+          {
+            "reason": "port",
+            "type": "enableFailed"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": "port",
+        "name": "enableFail",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": "port",
+          "name": "enableFail",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "retryEnable"
+        },
+        0,
+        [
+          {
+            "type": "retryEnable"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "enabling",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": "port",
+          "name": "enableFail",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "cancel"
+        },
+        0,
+        [
+          {
+            "type": "cancel"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "enableFail",
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

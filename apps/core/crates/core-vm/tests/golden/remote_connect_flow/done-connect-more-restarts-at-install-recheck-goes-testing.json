@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "done-connect-more-restarts-at-install-recheck-goes-testing",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:82",
+  "sourceHash": "sha256:e1cb9183a9239559dc287f30ad255c4b2e6f04cf68cb44805bc1ce6a4dc727dc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "done",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "remoteOn": true,
+          "type": "start"
+        },
+        0,
+        [
+          {
+            "remoteOn": true,
+            "type": "start"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "install",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "done",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "recheck"
+        },
+        0,
+        [
+          {
+            "type": "recheck"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "testing",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

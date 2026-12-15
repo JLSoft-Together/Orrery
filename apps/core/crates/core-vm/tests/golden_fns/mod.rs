@@ -1,5 +1,6 @@
 pub mod support;
 
+mod accounts;
 mod attention;
 mod commit_graph;
 mod diff;
@@ -12,12 +13,16 @@ mod header_status;
 mod inbox;
 mod inbox_answer;
 mod monitor_rows;
+mod p10_misc;
 mod rail;
 mod rail_live;
 mod recap;
+mod remote;
 mod rows;
 mod session_groups;
 mod session_sort;
+mod settings;
+mod shortcuts;
 mod split_diff;
 mod status;
 mod text;
@@ -69,6 +74,10 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
         "git_changes" | "git_tree" | "diff_imports" | "blame" | "image_compare" | "stash" | "row_window" | "text_diff" => git_view::call(module, f, args, env),
         "git_refs" | "log_query" | "ref_prefs" | "branch_name" | "log_state" => git_refs::call(module, f, args, env),
         "merge_conflicts" | "pr_view" | "pr_prefs" => git_more::call(module, f, args, env),
-        _ => None,
+        _ => settings::call(module, f, args, env)
+            .or_else(|| shortcuts::call(module, f, args, env))
+            .or_else(|| remote::call(module, f, args, env))
+            .or_else(|| accounts::call(module, f, args, env))
+            .or_else(|| p10_misc::call(module, f, args, env)),
     }
 }

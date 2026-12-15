@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_fresh",
+  "fn": "isFreshInstallWith",
+  "case": "is-fresh-until-a-setup-or-tour-key-exists",
+  "source": "apps/web/src/golden/p10misc.test.ts:52",
+  "sourceHash": "sha256:b97af0dbb05df98f0a84e27738d27f3aad0e218a82191509dc31fa7f22157db3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        []
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          "ccm.tourDone"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          "ccm.setupDone",
+          "ccm.tourWorkspaceDone"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          "other"
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

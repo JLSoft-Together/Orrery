@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "ctrl-tab-itself-can-move-the-new-chord-opens-the-switcher-shift-goes-back--parsechord",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:169",
+  "sourceHash": "sha256:c0993c01301ad030f5357addc4eb8e39128141867940d3fb1a3803f267350176",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Ctrl",
+      "Alt",
+      "Y"
+    ],
+    false
+  ],
+  "output": {
+    "code": "KeyY",
+    "mods": [
+      "Ctrl",
+      "Alt"
+    ]
+  },
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_lock",
+  "fn": "pageLock",
+  "case": "never-locks-pages-that-have-no-requirement--pagelock",
+  "source": "apps/web/src/features/settings/lib/pageLock.test.ts:24",
+  "sourceHash": "sha256:04297fc84e83fa9b7e60eb8b038f128711dc60254b42893729b15fe972dc4449",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "general",
+    {
+      "devices": false,
+      "remote": false
+    }
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

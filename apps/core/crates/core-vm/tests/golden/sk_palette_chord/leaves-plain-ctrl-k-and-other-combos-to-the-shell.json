@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_palette_chord",
+  "fn": "isTermPaletteChord",
+  "case": "leaves-plain-ctrl-k-and-other-combos-to-the-shell",
+  "source": "apps/web/src/features/shortcuts/paletteChord.test.ts:21",
+  "sourceHash": "sha256:a8349ff191287c408f0a193cca9690fec2668a5e80f547c4a7440e7feace856b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "k",
+          "metaKey": false,
+          "shiftKey": false
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "ctrlKey": true,
+          "key": "K",
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "J",
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "K",
+          "metaKey": true,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

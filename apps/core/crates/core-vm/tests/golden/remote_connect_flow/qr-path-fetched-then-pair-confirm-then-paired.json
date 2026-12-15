@@ -1,0 +1,174 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "qr-path-fetched-then-pair-confirm-then-paired",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:37",
+  "sourceHash": "sha256:3382d9e9ee3a74bd7886f59cb45d7cca328a1e925885d329d39d99cc73d61743",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "install",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "chooseQr"
+        },
+        0,
+        [
+          {
+            "type": "chooseQr"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "qrInstall",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstall",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "qrFetched"
+        },
+        0,
+        [
+          {
+            "type": "qrFetched"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "qrInstalled",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstall",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "qrFetched"
+        },
+        0,
+        [
+          {
+            "type": "qrFetched"
+          },
+          {
+            "type": "pairConfirming"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "qrInstalled",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstalled",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairConfirming"
+        },
+        1,
+        [
+          {
+            "type": "qrFetched"
+          },
+          {
+            "type": "pairConfirming"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairConfirm",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairConfirm",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "paired"
+        },
+        0,
+        [
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "paired",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

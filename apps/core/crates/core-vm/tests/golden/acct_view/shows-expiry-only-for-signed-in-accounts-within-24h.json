@@ -1,0 +1,114 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "rowTags",
+  "case": "shows-expiry-only-for-signed-in-accounts-within-24h",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:95",
+  "sourceHash": "sha256:ae8af78f39999302b1780e847ee298f590cf16e835d1e808f794322065d38c67",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "system",
+          "id": "system",
+          "loggedIn": true,
+          "loginExpiresAt": 1790018000000,
+          "plan": null
+        },
+        0,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": {
+          "unit": "h",
+          "value": 5
+        },
+        "limit": null,
+        "panes": 0,
+        "relogin": false,
+        "system": true
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "system",
+          "id": "system",
+          "loggedIn": false,
+          "loginExpiresAt": 1790018000000,
+          "plan": null
+        },
+        0,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 0,
+        "relogin": true,
+        "system": true
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "system",
+          "id": "system",
+          "loggedIn": true,
+          "loginExpiresAt": 1789999999999,
+          "plan": null
+        },
+        0,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 0,
+        "relogin": false,
+        "system": true
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "system",
+          "id": "system",
+          "loggedIn": true,
+          "plan": null
+        },
+        0,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 0,
+        "relogin": false,
+        "system": true
+      }
+    }
+  ],
+  "asserted": [
+    "expiry.unit",
+    "expiry.value"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

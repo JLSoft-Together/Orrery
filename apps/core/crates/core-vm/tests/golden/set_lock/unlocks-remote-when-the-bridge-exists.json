@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_lock",
+  "fn": "pageLock",
+  "case": "unlocks-remote-when-the-bridge-exists",
+  "source": "apps/web/src/features/settings/lib/pageLock.test.ts:14",
+  "sourceHash": "sha256:1b14734203941b04687acb23a7b799073a9c36af2d419b80ffbcce31e41836be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "remote",
+    {
+      "devices": false,
+      "remote": true
+    }
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

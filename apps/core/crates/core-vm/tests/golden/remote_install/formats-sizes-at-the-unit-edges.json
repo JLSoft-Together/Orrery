@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "formatSize",
+  "case": "formats-sizes-at-the-unit-edges",
+  "source": "apps/web/src/golden/remote.test.ts:137",
+  "sourceHash": "sha256:73c954f04ee47aece8ea71577caf6acb3414e6d9373e20a50132e455bcc22392",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0
+      ],
+      "output": "0 B"
+    },
+    {
+      "input": [
+        1023
+      ],
+      "output": "1023 B"
+    },
+    {
+      "input": [
+        1024
+      ],
+      "output": "1 KB"
+    },
+    {
+      "input": [
+        1536
+      ],
+      "output": "2 KB"
+    },
+    {
+      "input": [
+        1535
+      ],
+      "output": "1 KB"
+    },
+    {
+      "input": [
+        1048575
+      ],
+      "output": "1024 KB"
+    },
+    {
+      "input": [
+        1048576
+      ],
+      "output": "1.0 MB"
+    },
+    {
+      "input": [
+        1310720
+      ],
+      "output": "1.3 MB"
+    },
+    {
+      "input": [
+        1363148
+      ],
+      "output": "1.3 MB"
+    },
+    {
+      "input": [
+        1415577
+      ],
+      "output": "1.3 MB"
+    },
+    {
+      "input": [
+        1468006
+      ],
+      "output": "1.4 MB"
+    },
+    {
+      "input": [
+        104857600
+      ],
+      "output": "100.0 MB"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

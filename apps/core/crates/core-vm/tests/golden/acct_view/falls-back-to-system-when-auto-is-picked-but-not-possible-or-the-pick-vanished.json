@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "selectedId",
+  "case": "falls-back-to-system-when-auto-is-picked-but-not-possible-or-the-pick-vanished",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:39",
+  "sourceHash": "sha256:6e39aac6596d118770a2974f845f99d64ec95dc3b42e79d9118968634d06b941",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": false,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        }
+      ],
+      "output": "system"
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        }
+      ],
+      "output": "auto"
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "gone"
+        }
+      ],
+      "output": "system"
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "b1"
+        }
+      ],
+      "output": "b1"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

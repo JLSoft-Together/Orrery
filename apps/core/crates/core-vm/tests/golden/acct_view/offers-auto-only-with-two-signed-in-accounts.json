@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "canAuto",
+  "case": "offers-auto-only-with-two-signed-in-accounts",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:34",
+  "sourceHash": "sha256:272a4eceb8f7097c68054692013525c5ad48a6e027bc1e62fcbb4e4ea6d9322c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "system"
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": false,
+              "plan": null
+            }
+          ],
+          "pick": "system"
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

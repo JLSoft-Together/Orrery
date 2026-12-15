@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "entryState",
+  "case": "configured-server-takes-its-live-state-and-scopes",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:24",
+  "sourceHash": "sha256:0d5f187b84b18d7c73782eb5bf58f42133d8301982f5f884cdd929992e6a429b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "docs": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/",
+      "fields": [
+        {
+          "default": "gitlab.com",
+          "key": "GITLAB_HOST",
+          "pattern": "^[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?$",
+          "required": true,
+          "secret": false
+        }
+      ],
+      "id": "gitlab",
+      "install": {
+        "oauth": true,
+        "type": "http",
+        "url": "https://{GITLAB_HOST}/api/v4/mcp"
+      },
+      "kind": "mcp",
+      "match": [
+        "GitLab",
+        "plugin:gitlab:gitlab"
+      ],
+      "name": "GitLab",
+      "prereqs": [],
+      "server": "gitlab",
+      "vendor": "GitLab"
+    },
+    {
+      "cli": true,
+      "configured": [
+        {
+          "name": "gitlab",
+          "scopes": [
+            "user",
+            "local"
+          ]
+        }
+      ],
+      "dir": null,
+      "marketplaces": [],
+      "plugins": [],
+      "prereqs": {
+        "docker": true,
+        "node": true,
+        "uv": false
+      },
+      "skillDirs": {
+        "project": null,
+        "user": "/home/u/.claude/skills"
+      },
+      "skills": {
+        "project": [],
+        "user": []
+      }
+    },
+    [
+      {
+        "name": "gitlab",
+        "scopes": [],
+        "state": "needsAuth"
+      }
+    ]
+  ],
+  "output": {
+    "scopes": [
+      "user",
+      "local"
+    ],
+    "server": "gitlab",
+    "state": "needsAuth"
+  },
+  "asserted": [
+    "scopes",
+    "server",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

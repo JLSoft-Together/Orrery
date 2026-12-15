@@ -1,0 +1,99 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_format",
+  "fn": "keyCombo",
+  "case": "macos-symbols-in-order-no-separator-ctrl-stays-the-real-control-key",
+  "source": "apps/web/src/features/shortcuts/lib/shortcuts.test.ts:13",
+  "sourceHash": "sha256:b9ea76cd1958ef6d24eee0cb23bf86d31e873ca5617dc32516930fddec9a514e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Mod",
+          "C"
+        ],
+        true
+      ],
+      "output": "⌘C"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "D"
+        ],
+        true
+      ],
+      "output": "⇧⌘D"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Alt",
+          "D"
+        ],
+        true
+      ],
+      "output": "⌥⌘D"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Ctrl",
+          "Tab"
+        ],
+        true
+      ],
+      "output": "⌃⇧Tab"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "Alt",
+          "Ctrl",
+          "X"
+        ],
+        true
+      ],
+      "output": "⌃⌥⇧⌘X"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Enter"
+        ],
+        true
+      ],
+      "output": "⇧↩"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "F10"
+        ],
+        true
+      ],
+      "output": "⇧F10"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

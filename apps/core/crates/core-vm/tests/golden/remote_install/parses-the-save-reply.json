@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "parseSaved",
+  "case": "parses-the-save-reply",
+  "source": "apps/web/src/features/remote/lib/remoteInstall.test.ts:38",
+  "sourceHash": "sha256:c76fec6ce80a14f09bc83c93d9117c65b175ac1e14490c1a914223a27029cac9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "ok": true,
+          "path": "C:/Users/me/Downloads/orrery-remote-4.0.10.apk"
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "path": "C:/Users/me/Downloads/orrery-remote-4.0.10.apk"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "cancel",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "cancel",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "save",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "save",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": true
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "ok",
+    "value.path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

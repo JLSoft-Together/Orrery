@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "reset-one-and-reset-all-restore-the-defaults--chordfromevent",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:140",
+  "sourceHash": "sha256:a88e5c8192ade9d338b6a9c883e4c072751837ff93e5661dcd7ae75752d3f707",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "altKey": false,
+      "code": "KeyT",
+      "ctrlKey": true,
+      "getModifierState": {
+        "$fn": "getModifierState",
+        "calls": [
+          {
+            "input": [
+              "AltGraph"
+            ],
+            "output": false
+          }
+        ]
+      },
+      "isComposing": false,
+      "key": "t",
+      "metaKey": false,
+      "shiftKey": true,
+      "type": "keydown"
+    },
+    false
+  ],
+  "output": {
+    "code": "KeyT",
+    "mods": [
+      "Ctrl",
+      "Shift"
+    ]
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

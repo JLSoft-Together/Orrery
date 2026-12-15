@@ -1,0 +1,76 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_format",
+  "fn": "keyCombo",
+  "case": "windows-mod-is-ctrl-modifiers-ctrl-alt-shift-joined-with",
+  "source": "apps/web/src/features/shortcuts/lib/shortcuts.test.ts:5",
+  "sourceHash": "sha256:2e257fe48dd35c9412652eb5906a95a2f0127c805cb539beaee0ca3ebd1013cd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Mod",
+          "C"
+        ],
+        false
+      ],
+      "output": "Ctrl+C"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Mod",
+          "T"
+        ],
+        false
+      ],
+      "output": "Ctrl+Shift+T"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Alt",
+          "D"
+        ],
+        false
+      ],
+      "output": "Alt+Shift+D"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Enter"
+        ],
+        false
+      ],
+      "output": "Shift+Enter"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Ctrl",
+          "K"
+        ],
+        false
+      ],
+      "output": "Ctrl+K"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_menu",
+  "fn": "pickForPhone",
+  "case": "checks-signature-index-and-other",
+  "source": "apps/web/src/features/remote/lib/remoteMenu.test.ts:64",
+  "sourceHash": "sha256:234039e4225d348c565df542c81367bc8ac8f3e554fcb0b81c59545e9ccc3fe9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": false,
+            "firstRow": 4,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 4,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Yes, and don't ask again",
+                "row": 5,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "isOther": true,
+                "label": "Type something",
+                "row": 6,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 6,
+            "numbered": true
+          },
+          "question": "Do you want to proceed?",
+          "since": 1000
+        },
+        "deadbeef",
+        1
+      ],
+      "output": {
+        "error": "stale"
+      }
+    },
+    {
+      "input": [
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": false,
+            "firstRow": 4,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 4,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Yes, and don't ask again",
+                "row": 5,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "isOther": true,
+                "label": "Type something",
+                "row": 6,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 6,
+            "numbered": true
+          },
+          "question": "Do you want to proceed?",
+          "since": 1000
+        },
+        "48176bb1",
+        9
+      ],
+      "output": {
+        "error": "notFound"
+      }
+    },
+    {
+      "input": [
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": false,
+            "firstRow": 4,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 4,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Yes, and don't ask again",
+                "row": 5,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "isOther": true,
+                "label": "Type something",
+                "row": 6,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 6,
+            "numbered": true
+          },
+          "question": "Do you want to proceed?",
+          "since": 1000
+        },
+        "48176bb1",
+        3
+      ],
+      "output": {
+        "error": "invalid"
+      }
+    },
+    {
+      "input": [
+        null,
+        "48176bb1",
+        1
+      ],
+      "output": {
+        "error": "notFound"
+      }
+    },
+    {
+      "input": [
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": false,
+            "firstRow": 4,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 4,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Yes, and don't ask again",
+                "row": 5,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "isOther": true,
+                "label": "Type something",
+                "row": 6,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 6,
+            "numbered": true
+          },
+          "question": "Do you want to proceed?",
+          "since": 1000
+        },
+        "48176bb1",
+        2
+      ],
+      "output": {
+        "item": {
+          "index": 2,
+          "label": "Yes, and don't ask again",
+          "row": 5,
+          "selected": false
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "item.index"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

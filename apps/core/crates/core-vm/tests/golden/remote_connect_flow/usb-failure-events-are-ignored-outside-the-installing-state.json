@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "usb-failure-events-are-ignored-outside-the-installing-state",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:97",
+  "sourceHash": "sha256:7c4c0647aa6f431fc29f633a767a4513601a7b296c6b9a922b8a2e19e9e5be82",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "enableFail": null,
+      "name": "pairConfirm",
+      "pairHint": "none",
+      "platform": "android",
+      "retries": 0,
+      "usbError": null
+    },
+    {
+      "error": "other",
+      "type": "usbFailed"
+    },
+    0,
+    [
+      {
+        "error": "other",
+        "type": "usbFailed"
+      }
+    ]
+  ],
+  "output": {
+    "enableFail": null,
+    "name": "pairConfirm",
+    "pairHint": "none",
+    "platform": "android",
+    "retries": 0,
+    "usbError": null
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

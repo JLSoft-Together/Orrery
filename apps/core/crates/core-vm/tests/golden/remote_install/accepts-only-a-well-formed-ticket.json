@@ -1,0 +1,180 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "parseTicket",
+  "case": "accepts-only-a-well-formed-ticket",
+  "source": "apps/web/src/features/remote/lib/remoteInstall.test.ts:45",
+  "sourceHash": "sha256:6af46c94e184b05000ae121c5c7e454d0541c6831fca553793e7132a1ff9fcd0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "addresses": [
+            "192.168.1.5",
+            "bad",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "ok": true,
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "addresses": [
+            "192.168.1.5",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "page": "/install/AbC-_12/",
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "192.168.1.5",
+            "bad",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "ok": true,
+          "page": "/evil/",
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "addresses": [
+            "192.168.1.5",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "page": "/install/AbC-_12/",
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "192.168.1.5",
+            "bad",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "ok": true,
+          "page": "/evil/",
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "addresses": [
+            "192.168.1.5",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "page": "/install/AbC-_12/",
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "192.168.1.5",
+            "bad",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "ok": true,
+          "path": "/install/a/../x",
+          "port": 4320
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [],
+          "exp": 100,
+          "ok": true,
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 4320
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "192.168.1.5",
+            "bad",
+            "10.0.0.2"
+          ],
+          "exp": 100,
+          "ok": true,
+          "path": "/install/AbC-_12/orrery.apk",
+          "port": 0
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "apk",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "apk",
+        "ok": false
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "ok",
+    "value.addresses",
+    "value.exp",
+    "value.page",
+    "value.path",
+    "value.port"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

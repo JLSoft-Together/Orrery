@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "selectedId",
+  "case": "selects-the-first-row-when-system-is-absent",
+  "source": "apps/web/src/golden/accounts.test.ts:33",
+  "sourceHash": "sha256:0e2871db2ba9b76c8798e0ef5761eef331e84ba29e7fcfc2adcaa6826082517f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "a",
+              "id": "a",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b",
+              "id": "b",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "gone"
+        }
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "a",
+              "id": "a",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b",
+              "id": "b",
+              "loggedIn": false,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        }
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        {
+          "list": [],
+          "pick": "x"
+        }
+      ],
+      "output": "system"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

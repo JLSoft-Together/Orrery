@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_palette_chord",
+  "fn": "isTermPaletteChord",
+  "case": "is-ctrl-shift-k-on-windows-and-linux-cmd-shift-k-on-macos",
+  "source": "apps/web/src/features/shortcuts/paletteChord.test.ts:14",
+  "sourceHash": "sha256:a01b3a7a807235faa36506b85ede563f84bcb23ef4333af41c12731b00a5321f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "K",
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "K",
+          "metaKey": true,
+          "shiftKey": true
+        },
+        true
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "K",
+          "metaKey": true,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "K",
+          "metaKey": false,
+          "shiftKey": true
+        },
+        true
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

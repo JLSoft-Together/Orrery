@@ -1,0 +1,112 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "diffCrashes",
+  "case": "reports-only-unseen-crash-and-dump-names",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:46",
+  "sourceHash": "sha256:d1a80c4248aeead0acbec2ba0ab55210729e609cdae9dd36ce88a295c12075e6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bytes": 2048,
+            "kind": "log",
+            "name": "logs/pty.log"
+          },
+          {
+            "bytes": 100,
+            "kind": "report",
+            "name": "report.txt"
+          },
+          {
+            "bytes": 4096,
+            "kind": "crash",
+            "name": "crashes/a.wer"
+          },
+          {
+            "bytes": 10485760,
+            "kind": "dump",
+            "name": "dumps/x.dmp"
+          },
+          {
+            "bytes": 1024,
+            "kind": "log",
+            "name": "logs/shell.log"
+          }
+        ],
+        [
+          "crashes/a.wer"
+        ]
+      ],
+      "output": {
+        "first": false,
+        "fresh": [
+          "dumps/x.dmp"
+        ],
+        "next": [
+          "crashes/a.wer",
+          "dumps/x.dmp"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "bytes": 2048,
+            "kind": "log",
+            "name": "logs/pty.log"
+          },
+          {
+            "bytes": 100,
+            "kind": "report",
+            "name": "report.txt"
+          },
+          {
+            "bytes": 4096,
+            "kind": "crash",
+            "name": "crashes/a.wer"
+          },
+          {
+            "bytes": 10485760,
+            "kind": "dump",
+            "name": "dumps/x.dmp"
+          },
+          {
+            "bytes": 1024,
+            "kind": "log",
+            "name": "logs/shell.log"
+          }
+        ],
+        [
+          "crashes/a.wer",
+          "dumps/x.dmp"
+        ]
+      ],
+      "output": {
+        "first": false,
+        "fresh": [],
+        "next": [
+          "crashes/a.wer",
+          "dumps/x.dmp"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "first",
+    "fresh",
+    "next"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

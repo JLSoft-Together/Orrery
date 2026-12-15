@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_push",
+  "fn": "parseSendPane",
+  "case": "parses-the-desktop-reply-for-send-pane",
+  "source": "apps/web/src/golden/remote.test.ts:82",
+  "sourceHash": "sha256:9372c98ae57a34a6998eabfa3dc1363b75d4a5a15c407d8eb8e889101573626b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "ok": true,
+          "sent": 3
+        }
+      ],
+      "output": {
+        "ok": true,
+        "sent": 3
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": true,
+          "sent": "x"
+        }
+      ],
+      "output": {
+        "ok": true,
+        "sent": 0
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": true,
+          "sent": {
+            "$num": "NaN"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "sent": 0
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "limit",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "limit",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "notFound",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "notFound",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "unavailable",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": {
+        "error": "unavailable",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "off",
+          "ok": "true"
+        }
+      ],
+      "output": {
+        "error": "off",
+        "ok": false
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "ok",
+    "sent"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

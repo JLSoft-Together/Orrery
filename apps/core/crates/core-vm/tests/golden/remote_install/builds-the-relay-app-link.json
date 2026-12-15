@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "relayAppUrl",
+  "case": "builds-the-relay-app-link",
+  "source": "apps/web/src/golden/remote.test.ts:131",
+  "sourceHash": "sha256:8d8f1a706eebe9e7c57daf89cb912f4a1da1e7f18e02c1d5b08913b2b83391f5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "  https://r.example.com///  "
+      ],
+      "output": "https://r.example.com/app/"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "https://r.example.com/sub"
+      ],
+      "output": "https://r.example.com/sub/app/"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

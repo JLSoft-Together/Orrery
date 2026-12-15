@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "chipLabel",
+  "case": "names-the-account-with-the-full-email",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:48",
+  "sourceHash": "sha256:4390e90cb643027a6a95e4c1e2e8f616f0330a666b8b3d72f1bec48239ef5b45",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "list": [
+        {
+          "email": "a@x.io",
+          "homeKey": "system",
+          "id": "system",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "email": "a.very.long.address.that.must.not.be.cut@some-company.example.com",
+          "homeKey": "b1",
+          "id": "b1",
+          "loggedIn": true,
+          "plan": null
+        }
+      ],
+      "pick": "b1"
+    },
+    {}
+  ],
+  "output": {
+    "email": "a.very.long.address.that.must.not.be.cut@some-company.example.com",
+    "kind": "account"
+  },
+  "asserted": [
+    "email",
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

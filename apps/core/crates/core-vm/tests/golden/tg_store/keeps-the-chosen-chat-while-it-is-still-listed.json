@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_store",
+  "fn": "pickChatAfterDiscover",
+  "case": "keeps-the-chosen-chat-while-it-is-still-listed",
+  "source": "apps/web/src/golden/p10misc.test.ts:28",
+  "sourceHash": "sha256:b991393b1955d68a5e6636a726ba7715862776a5b85910c72abe045efa78ad77",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "botAdmin": true,
+        "canManageTopics": false,
+        "chatId": "-1",
+        "isForum": false,
+        "title": "-1",
+        "topics": []
+      },
+      {
+        "botAdmin": true,
+        "canManageTopics": true,
+        "chatId": "-2",
+        "isForum": true,
+        "title": "-2",
+        "topics": []
+      },
+      {
+        "botAdmin": true,
+        "canManageTopics": true,
+        "chatId": "-3",
+        "isForum": true,
+        "title": "-3",
+        "topics": []
+      }
+    ],
+    [],
+    "-3"
+  ],
+  "output": "-3",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

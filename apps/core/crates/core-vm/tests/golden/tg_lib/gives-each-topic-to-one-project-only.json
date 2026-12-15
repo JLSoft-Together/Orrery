@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "suggestTopics",
+  "case": "gives-each-topic-to-one-project-only",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:55",
+  "sourceHash": "sha256:d1956f55a08046f7e7cbc9f1d8ddc19dfdc4407feab05d64699a0089cddc1af2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "D:/a/app",
+      "E:/b/app",
+      "D:/site",
+      "D:/none"
+    ],
+    [
+      {
+        "name": "app",
+        "threadId": 2
+      },
+      {
+        "name": "site",
+        "threadId": 3
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "D:/a/app"
+          ],
+          "output": "app"
+        },
+        {
+          "input": [
+            "E:/b/app"
+          ],
+          "output": "app"
+        },
+        {
+          "input": [
+            "D:/site"
+          ],
+          "output": "site"
+        },
+        {
+          "input": [
+            "D:/none"
+          ],
+          "output": "none"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "project": "D:/a/app",
+      "topic": {
+        "name": "app",
+        "threadId": 2
+      }
+    },
+    {
+      "project": "D:/site",
+      "topic": {
+        "name": "site",
+        "threadId": 3
+      }
+    }
+  ],
+  "asserted": [
+    "[0].project",
+    "[0].topic.threadId",
+    "[1].project",
+    "[1].topic.threadId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

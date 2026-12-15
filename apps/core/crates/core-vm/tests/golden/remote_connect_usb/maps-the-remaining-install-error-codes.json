@@ -1,0 +1,149 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "mapInstallError",
+  "case": "maps-the-remaining-install-error-codes",
+  "source": "apps/web/src/golden/remote.test.ts:198",
+  "sourceHash": "sha256:502868d36a99de232a6732c194c19d2c5464accbba68489a9a70a28c986008a1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "downgrade"
+      ],
+      "output": "downgrade"
+    },
+    {
+      "input": [
+        "downgrade"
+      ],
+      "output": "downgrade"
+    },
+    {
+      "input": [
+        "abi"
+      ],
+      "output": "abi"
+    },
+    {
+      "input": [
+        "abi"
+      ],
+      "output": "abi"
+    },
+    {
+      "input": [
+        "offline"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "offline"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "unauthorized"
+      ],
+      "output": "unauthorized"
+    },
+    {
+      "input": [
+        "unauthorized"
+      ],
+      "output": "unauthorized"
+    },
+    {
+      "input": [
+        "timeout"
+      ],
+      "output": "timeout"
+    },
+    {
+      "input": [
+        "timeout"
+      ],
+      "output": "timeout"
+    },
+    {
+      "input": [
+        "no-devices"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "no-devices"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "adb-missing"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "adb-missing"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        "Restricted"
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        "Restricted"
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        "no-devices"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "adb-missing"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "Restricted"
+      ],
+      "output": "other"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

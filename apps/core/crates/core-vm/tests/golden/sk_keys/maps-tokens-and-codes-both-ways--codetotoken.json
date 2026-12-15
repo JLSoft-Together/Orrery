@@ -1,0 +1,347 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "codeToToken",
+  "case": "maps-tokens-and-codes-both-ways--codetotoken",
+  "source": "apps/web/src/golden/shortcuts.test.ts:15",
+  "sourceHash": "sha256:6f08078dbce222eb77989de1ee4607f7af77db213a508b0e3c3e3463601ecfb4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "KeyA",
+        0,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "A"
+    },
+    {
+      "input": [
+        "Digit5",
+        1,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "5"
+    },
+    {
+      "input": [
+        "F10",
+        2,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "F10"
+    },
+    {
+      "input": [
+        "F0",
+        3,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Equal",
+        4,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "+"
+    },
+    {
+      "input": [
+        "ArrowDown",
+        5,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "↓"
+    },
+    {
+      "input": [
+        "IntlBackslash",
+        6,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Keya",
+        7,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Escape",
+        8,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "Esc"
+    },
+    {
+      "input": [
+        "KeyA",
+        0,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "A"
+    },
+    {
+      "input": [
+        "Digit5",
+        1,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "5"
+    },
+    {
+      "input": [
+        "F10",
+        2,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "F10"
+    },
+    {
+      "input": [
+        "F0",
+        3,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Equal",
+        4,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "+"
+    },
+    {
+      "input": [
+        "ArrowDown",
+        5,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "↓"
+    },
+    {
+      "input": [
+        "IntlBackslash",
+        6,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Keya",
+        7,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Escape",
+        8,
+        [
+          "KeyA",
+          "Digit5",
+          "F10",
+          "F0",
+          "Equal",
+          "ArrowDown",
+          "IntlBackslash",
+          "Keya",
+          "Escape"
+        ]
+      ],
+      "output": "Esc"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

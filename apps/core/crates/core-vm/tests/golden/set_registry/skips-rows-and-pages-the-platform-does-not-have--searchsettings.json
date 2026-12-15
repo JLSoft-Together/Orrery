@@ -1,0 +1,2302 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_registry",
+  "fn": "searchSettings",
+  "case": "skips-rows-and-pages-the-platform-does-not-have--searchsettings",
+  "source": "apps/web/src/features/settings/components/index.test.ts:108",
+  "sourceHash": "sha256:7dcc6c2d648dba04aa7c942bce7ae2e9ee1b96d832ca551b1cef926ef2648da1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "a",
+    [
+      {
+        "hintKey": "setup.openHint",
+        "id": "setup",
+        "labelKey": "setup.checklist",
+        "needs": "desktop",
+        "page": "general"
+      },
+      {
+        "id": "language",
+        "labelKey": "settings.language",
+        "page": "general"
+      },
+      {
+        "hintKey": "settings.loginItemHint",
+        "id": "loginItem",
+        "labelKey": "settings.loginItem",
+        "needs": "loginItem",
+        "page": "general"
+      },
+      {
+        "hintKey": "wsRestore.modeHint",
+        "id": "restore",
+        "labelKey": "wsRestore.mode",
+        "needs": "terminals",
+        "page": "general"
+      },
+      {
+        "hintKey": "awake.settingHint",
+        "id": "awake",
+        "labelKey": "awake.setting",
+        "needs": "awake",
+        "page": "general"
+      },
+      {
+        "hintKey": "tips.settingHint",
+        "id": "tips",
+        "labelKey": "tips.setting",
+        "needs": "terminals",
+        "page": "general"
+      },
+      {
+        "hintKey": "settings.officeHint",
+        "id": "office",
+        "labelKey": "settings.office",
+        "page": "general"
+      },
+      {
+        "hintKey": "keys.hintsHint",
+        "id": "keyHints",
+        "labelKey": "keys.hints",
+        "page": "general"
+      },
+      {
+        "hintKey": "settings.launchTerminalHint",
+        "id": "launch",
+        "labelKey": "settings.launchTerminal",
+        "needs": "mac",
+        "page": "general"
+      },
+      {
+        "id": "theme",
+        "labelKey": "settings.theme",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "themeV95.starsHint",
+        "id": "stars",
+        "labelKey": "themeV95.stars",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "themeV95.starsPanelsHint",
+        "id": "starsPanels",
+        "labelKey": "themeV95.starsPanels",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "themeV95.starsFxHint",
+        "id": "starsFx",
+        "labelKey": "themeV95.starsFx",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "footerSys.settingHint",
+        "id": "footerSys",
+        "labelKey": "footerSys.setting",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "fonts.uiHint",
+        "id": "uiFont",
+        "labelKey": "fonts.ui",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "fonts.codeHint",
+        "id": "codeFont",
+        "labelKey": "fonts.code",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "fonts.sizeHint",
+        "id": "codesize",
+        "labelKey": "fonts.size",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "fonts.zoomHint",
+        "id": "appzoom",
+        "labelKey": "fonts.zoom",
+        "needs": "zoom",
+        "page": "appearance"
+      },
+      {
+        "hintKey": "settings.fileIconsHint",
+        "id": "fileIcons",
+        "labelKey": "settings.fileIcons",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "settings.dustHint",
+        "id": "dust",
+        "labelKey": "settings.dust",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "secretGuard.settingHint",
+        "id": "secretGuard",
+        "labelKey": "secretGuard.setting",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "shortcutsV109.hint",
+        "id": "shortcuts",
+        "labelKey": "shortcutsV109.title",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "savedPrompts.hint",
+        "id": "savedPrompts",
+        "labelKey": "savedPrompts.title",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "settings.autoSaveHint",
+        "id": "autoSave",
+        "labelKey": "settings.autoSave",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "settings.minimapHint",
+        "id": "minimap",
+        "labelKey": "settings.minimap",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "workspace.dim.settingHint",
+        "id": "dim",
+        "labelKey": "workspace.dim.setting",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "shellMarks.settingHint",
+        "id": "shell",
+        "labelKey": "shellMarks.setting",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "shellDone.settingHint",
+        "id": "shellDone",
+        "labelKey": "shellDone.setting",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "workspace.compact.auto.settingHint",
+        "id": "compactAuto",
+        "labelKey": "workspace.compact.auto.setting",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "clickMenu.settingHint",
+        "id": "clickMenu",
+        "labelKey": "clickMenu.setting",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "clickMenu.toastHint",
+        "id": "menuToast",
+        "labelKey": "clickMenu.toast",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "shellMarks.agentShimHint",
+        "id": "agentShim",
+        "labelKey": "shellMarks.agentShim",
+        "needs": "terminals",
+        "page": "workspace"
+      },
+      {
+        "hintKey": "settings.toastHint",
+        "id": "toast",
+        "labelKey": "settings.toast",
+        "needs": "toast",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.notifyHint",
+        "id": "notifyEnable",
+        "labelKey": "settings.notifyEnable",
+        "page": "notify"
+      },
+      {
+        "id": "testToast",
+        "labelKey": "settings.toastTest.action",
+        "needs": "toast",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.waiting",
+        "id": "event-waiting",
+        "labelKey": "settingsV79.events.waiting",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.done",
+        "id": "event-done",
+        "labelKey": "settingsV79.events.done",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.stuck",
+        "id": "event-stuck",
+        "labelKey": "settingsV79.events.stuck",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.loop",
+        "id": "event-loop",
+        "labelKey": "settingsV79.events.loop",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.context",
+        "id": "event-context",
+        "labelKey": "settingsV79.events.context",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.limit",
+        "id": "event-limit",
+        "labelKey": "settingsV79.events.limit",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.job",
+        "id": "event-job",
+        "labelKey": "settingsV79.events.job",
+        "needs": "toast",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.idle",
+        "id": "event-idle",
+        "labelKey": "settingsV79.events.idle",
+        "needs": "toast",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.sensitive",
+        "id": "event-sensitive",
+        "labelKey": "settingsV79.events.sensitive",
+        "needs": "toast",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.toastKind.disk",
+        "id": "event-disk",
+        "labelKey": "settingsV79.events.disk",
+        "needs": "toast",
+        "page": "notify"
+      },
+      {
+        "hintKey": "v104.clash.settingHint",
+        "id": "clash",
+        "labelKey": "v104.clash.setting",
+        "needs": "terminals",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.soundHint",
+        "id": "sound",
+        "labelKey": "settings.sound",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.quietHint",
+        "id": "quiet",
+        "labelKey": "settings.quiet",
+        "needs": "notifyData",
+        "page": "notify"
+      },
+      {
+        "hintKey": "resources.idleSettingHint",
+        "id": "idle",
+        "labelKey": "resources.idleSetting",
+        "needs": "notifyData",
+        "page": "notify"
+      },
+      {
+        "id": "phone",
+        "labelKey": "phone.section",
+        "needs": "phone",
+        "page": "notify"
+      },
+      {
+        "hintKey": "telegram.enable",
+        "id": "telegram",
+        "labelKey": "telegram.section",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgSetup.bot.hint",
+        "id": "tgToken",
+        "labelKey": "tgSetup.search.token",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgSetup.pair.hint",
+        "id": "tgPair",
+        "labelKey": "tgSetup.search.pair",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgSetup.group.hint",
+        "id": "tgGroup",
+        "labelKey": "tgSetup.search.group",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgSetup.topics.all",
+        "id": "tgTopicsAll",
+        "labelKey": "tgSetup.search.topicsAll",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "telegram.receive.switch",
+        "id": "tgReceive",
+        "labelKey": "tgSetup.search.receive",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgSetup.quiet.title",
+        "id": "tgQuiet",
+        "labelKey": "tgSetup.search.quiet",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "telegram.digest",
+        "id": "tgDigest",
+        "labelKey": "tgSetup.search.digest",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "telegram.summary",
+        "id": "tgSummary",
+        "labelKey": "tgSetup.search.summary",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgBrief.title",
+        "id": "tgBrief",
+        "labelKey": "tgSetup.search.brief",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "tgTemplates.title",
+        "id": "tgTemplates",
+        "labelKey": "tgSetup.search.templates",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "telegram.big.title",
+        "id": "tgBigFiles",
+        "labelKey": "tgSetup.search.bigFiles",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "telegram.members.title",
+        "id": "tgMembers",
+        "labelKey": "tgSetup.search.members",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "telegram.stranger.title",
+        "id": "tgStranger",
+        "labelKey": "tgSetup.search.stranger",
+        "needs": "telegram",
+        "page": "telegram"
+      },
+      {
+        "hintKey": "v113Connect.hero.none.hint",
+        "id": "remoteConnect",
+        "labelKey": "v113Connect.hero.connect",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV97.enableHint",
+        "id": "remote",
+        "labelKey": "remoteV97.enable",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV97.add.hint",
+        "id": "remoteAdd",
+        "labelKey": "remoteV97.add.title",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "v106Install.hint",
+        "id": "remoteInstall",
+        "labelKey": "v106Install.title",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "id": "remoteDevices",
+        "labelKey": "remoteV97.devices.title",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV97.relaySetup.intro",
+        "id": "remoteRelay",
+        "labelKey": "remoteV97.relaySetup.title",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV97.pushSetup.intro",
+        "id": "remotePush",
+        "labelKey": "remoteV97.pushSetup.title",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV97.awakeHint",
+        "id": "remoteAwake",
+        "labelKey": "remoteV97.awake",
+        "needs": "remote",
+        "page": "general"
+      },
+      {
+        "id": "remoteLog",
+        "labelKey": "remoteV97.log.title",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV98.guard.selfHint",
+        "id": "remoteBlocked",
+        "labelKey": "remoteV98.guard.blockedTitle",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV98.guard.trusted.hint",
+        "id": "remoteTrusted",
+        "labelKey": "remoteV98.guard.trustedTitle",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "remoteV98.guard.log.hint",
+        "id": "remoteAccess",
+        "labelKey": "remoteV98.guard.logTitle",
+        "needs": "remote",
+        "page": "remote"
+      },
+      {
+        "hintKey": "v113Devices.subtitle",
+        "id": "devicesList",
+        "labelKey": "v113Devices.title",
+        "page": "devices"
+      },
+      {
+        "hintKey": "v113Devices.adbRowHint",
+        "id": "devicesAdb",
+        "labelKey": "v113Devices.adbRow",
+        "needs": "devices",
+        "page": "devices"
+      },
+      {
+        "hintKey": "accounts.intro",
+        "id": "accountsList",
+        "labelKey": "accounts.title",
+        "page": "accounts"
+      },
+      {
+        "hintKey": "settings.breakHint",
+        "id": "break",
+        "labelKey": "settings.breakReminder",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.stuckHint",
+        "id": "stuck",
+        "labelKey": "settings.stuck",
+        "page": "notify"
+      },
+      {
+        "hintKey": "settings.contextWarnHint",
+        "id": "contextWarn",
+        "labelKey": "settings.contextWarn",
+        "page": "notify"
+      },
+      {
+        "hintKey": "bugReport.nudgeHint",
+        "id": "bugReportNudge",
+        "labelKey": "bugReport.nudge",
+        "needs": "bugReport",
+        "page": "about"
+      },
+      {
+        "hintKey": "settings.budgetHint",
+        "id": "budget",
+        "labelKey": "settings.budget",
+        "page": "notify"
+      },
+      {
+        "id": "github",
+        "labelKey": "github.section",
+        "needs": "github",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "limits.setupHint",
+        "id": "statusLine",
+        "labelKey": "limits.setupTitle",
+        "needs": "statusLine",
+        "page": "integrations"
+      },
+      {
+        "id": "run",
+        "labelKey": "run.sdk.section",
+        "needs": "run",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "xmlPreview.hint",
+        "id": "xmlPreview",
+        "labelKey": "xmlPreview.section",
+        "needs": "xmlPreview",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "capture.folderHint",
+        "id": "capture",
+        "labelKey": "capture.section",
+        "needs": "capture",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "deepseekSetup.intro",
+        "id": "dsStatus",
+        "labelKey": "deepseekSetup.status",
+        "needs": "deepseek",
+        "page": "integrations"
+      },
+      {
+        "id": "dsUpdate",
+        "labelKey": "deepseekSetup.update.check",
+        "needs": "deepseek",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "deepseekSetup.apiKeyHint",
+        "id": "dsKey",
+        "labelKey": "deepseekSetup.apiKey",
+        "needs": "deepseek",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "deepseekSetup.logoutHint",
+        "id": "dsLogout",
+        "labelKey": "deepseekSetup.logout",
+        "needs": "deepseek",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "deepseekSetup.telemetryHint",
+        "id": "dsTelemetry",
+        "labelKey": "deepseekSetup.telemetry",
+        "needs": "deepseek",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "deepseekSetup.syncHint",
+        "id": "dsSync",
+        "labelKey": "deepseekSetup.sync",
+        "needs": "deepseek",
+        "page": "integrations"
+      },
+      {
+        "hintKey": "sensitive.hint",
+        "id": "sensitive",
+        "labelKey": "sensitive.section",
+        "page": "data"
+      },
+      {
+        "hintKey": "settings.fullAccessHint",
+        "id": "fullAccess",
+        "labelKey": "settings.fullAccess",
+        "needs": "grants",
+        "page": "data"
+      },
+      {
+        "hintKey": "settings.forgetGrantsHint",
+        "id": "forgetGrants",
+        "labelKey": "settings.forgetGrants",
+        "needs": "grants",
+        "page": "data"
+      },
+      {
+        "id": "agentData",
+        "labelKey": "agentData.section",
+        "needs": "agentData",
+        "page": "data"
+      },
+      {
+        "hintKey": "backup.autoHint",
+        "id": "backup",
+        "labelKey": "backup.section",
+        "needs": "backup",
+        "page": "data"
+      },
+      {
+        "hintKey": "diskMap.settings.hint",
+        "id": "diskMap",
+        "labelKey": "diskMap.settings.title",
+        "page": "data"
+      },
+      {
+        "hintKey": "disk.settingHint",
+        "id": "disk",
+        "labelKey": "disk.setting",
+        "needs": "disk",
+        "page": "data"
+      },
+      {
+        "id": "update",
+        "labelKey": "update.section",
+        "needs": "updater",
+        "page": "about"
+      },
+      {
+        "id": "help-whatsNew",
+        "labelKey": "whatsNew.open",
+        "page": "about"
+      },
+      {
+        "hintKey": "settings.tourHint",
+        "id": "help-tour",
+        "labelKey": "tour.open",
+        "page": "about"
+      },
+      {
+        "id": "help-wsTour",
+        "labelKey": "wsHelp.tour",
+        "needs": "terminals",
+        "page": "about"
+      },
+      {
+        "hintKey": "bugReport.hint",
+        "id": "bugReport",
+        "labelKey": "bugReport.section",
+        "needs": "bugReport",
+        "page": "about"
+      },
+      {
+        "hintKey": "settings.diagHint",
+        "id": "help-diag",
+        "labelKey": "diag.open",
+        "page": "about"
+      },
+      {
+        "hintKey": "fonts.licensesHint",
+        "id": "help-fonts",
+        "labelKey": "fonts.licenses",
+        "page": "about"
+      },
+      {
+        "hintKey": "settings.fileIconsLicenseHint",
+        "id": "help-fileIcons",
+        "labelKey": "settings.fileIconsLicense",
+        "needs": "terminals",
+        "page": "about"
+      },
+      {
+        "hintKey": "settings.habblaudLicenseHint",
+        "id": "help-habblaud",
+        "labelKey": "settings.habblaudLicense",
+        "page": "about"
+      }
+    ],
+    {
+      "agentData": true,
+      "awake": true,
+      "backup": true,
+      "bugReport": true,
+      "capture": true,
+      "deepseek": true,
+      "desktop": true,
+      "devices": true,
+      "disk": true,
+      "github": false,
+      "grants": true,
+      "loginItem": true,
+      "mac": false,
+      "notifyData": true,
+      "phone": false,
+      "remote": true,
+      "run": true,
+      "statusLine": true,
+      "telegram": true,
+      "terminals": false,
+      "toast": true,
+      "updater": true,
+      "xmlPreview": true,
+      "zoom": true
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "setup.checklist"
+          ],
+          "output": "Remaining setup"
+        },
+        {
+          "input": [
+            "setup.openHint"
+          ],
+          "output": "Notifications, status line and hook bridges, folder access"
+        },
+        {
+          "input": [
+            "settings.language"
+          ],
+          "output": "Language"
+        },
+        {
+          "input": [
+            "settings.loginItem"
+          ],
+          "output": "Start with Windows"
+        },
+        {
+          "input": [
+            "settings.loginItemHint"
+          ],
+          "output": "Starts in the tray when you sign in, so sessions are tracked from the first terminal."
+        },
+        {
+          "input": [
+            "awake.setting"
+          ],
+          "output": "Keep the computer awake"
+        },
+        {
+          "input": [
+            "awake.settingHint"
+          ],
+          "output": "Stops sleep while a session, subagent or background job is working, and for 2 minutes after the last one stops. The display can still turn off."
+        },
+        {
+          "input": [
+            "settings.office"
+          ],
+          "output": "Office view"
+        },
+        {
+          "input": [
+            "settings.officeHint"
+          ],
+          "output": "Pixel-art office on the Monitor map with a day timelapse. Off (default): nothing is loaded, drawn or recorded for it. Turning it on starts the timelapse from that moment."
+        },
+        {
+          "input": [
+            "keys.hints"
+          ],
+          "output": "Show key hints on buttons"
+        },
+        {
+          "input": [
+            "keys.hintsHint"
+          ],
+          "output": "Small key badges next to the buttons they trigger. Press H to toggle."
+        },
+        {
+          "input": [
+            "settings.theme"
+          ],
+          "output": "Theme"
+        },
+        {
+          "input": [
+            "themeV95.stars"
+          ],
+          "output": "Show stars"
+        },
+        {
+          "input": [
+            "themeV95.starsHint"
+          ],
+          "output": "Faint stars on the app background. Only the Galaxy theme has them."
+        },
+        {
+          "input": [
+            "themeV95.starsPanels"
+          ],
+          "output": "Stars in panels"
+        },
+        {
+          "input": [
+            "themeV95.starsPanelsHint"
+          ],
+          "output": "Stars also show through the project sidebar, panels and terminals. Off: panels stay solid."
+        },
+        {
+          "input": [
+            "themeV95.starsFx"
+          ],
+          "output": "Star effect"
+        },
+        {
+          "input": [
+            "themeV95.starsFxHint"
+          ],
+          "output": "Some stars twinkle; Meteors also sends a shooting star across the background now and then. Off: stars stay still. Reduce Motion turns it off."
+        },
+        {
+          "input": [
+            "footerSys.setting"
+          ],
+          "output": "Show CPU and RAM in the footer"
+        },
+        {
+          "input": [
+            "footerSys.settingHint"
+          ],
+          "output": "Shows how busy this computer is (CPU and RAM) at the right of the footer, sampled every 3 seconds while Orrery is visible. Yellow from 70%, red from 90%. While agents work it also shows how many of the slots they use. Display only, nothing is stopped."
+        },
+        {
+          "input": [
+            "fonts.ui"
+          ],
+          "output": "Interface font"
+        },
+        {
+          "input": [
+            "fonts.uiHint"
+          ],
+          "output": "Menus, cards and every other text."
+        },
+        {
+          "input": [
+            "fonts.code"
+          ],
+          "output": "Code font"
+        },
+        {
+          "input": [
+            "fonts.codeHint"
+          ],
+          "output": "Terminals, file view, diffs and paths."
+        },
+        {
+          "input": [
+            "fonts.size"
+          ],
+          "output": "Code text size"
+        },
+        {
+          "input": [
+            "fonts.sizeHint"
+          ],
+          "output": "Ctrl + wheel over a terminal or file changes it too."
+        },
+        {
+          "input": [
+            "fonts.zoom"
+          ],
+          "output": "Interface zoom"
+        },
+        {
+          "input": [
+            "fonts.zoomHint"
+          ],
+          "output": "Ctrl + wheel anywhere else, or Ctrl + / Ctrl −."
+        },
+        {
+          "input": [
+            "settings.toast"
+          ],
+          "output": "System alerts"
+        },
+        {
+          "input": [
+            "settings.toastHint"
+          ],
+          "output": "Sent by the collector when no dashboard tab is in front of you, even with the browser closed. Waiting sessions stay on screen until clicked. Click opens the terminal, or the dashboard when the window cannot be found."
+        },
+        {
+          "input": [
+            "settings.notifyEnable"
+          ],
+          "output": "Desktop notifications"
+        },
+        {
+          "input": [
+            "settings.notifyHint"
+          ],
+          "output": "Shown only while this tab is in the background. The tab title also shows how many sessions are waiting."
+        },
+        {
+          "input": [
+            "settings.toastTest.action"
+          ],
+          "output": "Send test"
+        },
+        {
+          "input": [
+            "settingsV79.events.waiting"
+          ],
+          "output": "Session waiting for you"
+        },
+        {
+          "input": [
+            "settings.toastKind.waiting"
+          ],
+          "output": "Session waiting for input (reminds every 5 minutes, up to 3 times)"
+        },
+        {
+          "input": [
+            "settingsV79.events.done"
+          ],
+          "output": "Session finished"
+        },
+        {
+          "input": [
+            "settings.toastKind.done"
+          ],
+          "output": "Session finished"
+        },
+        {
+          "input": [
+            "settingsV79.events.stuck"
+          ],
+          "output": "Session looks stuck"
+        },
+        {
+          "input": [
+            "settings.toastKind.stuck"
+          ],
+          "output": "Session gone quiet (threshold below)"
+        },
+        {
+          "input": [
+            "settingsV79.events.loop"
+          ],
+          "output": "Session keeps failing"
+        },
+        {
+          "input": [
+            "settings.toastKind.loop"
+          ],
+          "output": "Session keeps failing"
+        },
+        {
+          "input": [
+            "settingsV79.events.context"
+          ],
+          "output": "Context over 95%"
+        },
+        {
+          "input": [
+            "settings.toastKind.context"
+          ],
+          "output": "Context at 95%"
+        },
+        {
+          "input": [
+            "settingsV79.events.limit"
+          ],
+          "output": "Plan limit or budget low"
+        },
+        {
+          "input": [
+            "settings.toastKind.limit"
+          ],
+          "output": "5-hour limit running out"
+        },
+        {
+          "input": [
+            "settingsV79.events.job"
+          ],
+          "output": "Background job blocked"
+        },
+        {
+          "input": [
+            "settings.toastKind.job"
+          ],
+          "output": "Background job blocked"
+        },
+        {
+          "input": [
+            "settingsV79.events.idle"
+          ],
+          "output": "Forgotten sessions and servers"
+        },
+        {
+          "input": [
+            "settings.toastKind.idle"
+          ],
+          "output": "Forgotten sessions, servers and daemons (time below)"
+        },
+        {
+          "input": [
+            "settingsV79.events.sensitive"
+          ],
+          "output": "Sensitive file or risky command"
+        },
+        {
+          "input": [
+            "settings.toastKind.sensitive"
+          ],
+          "output": "Agent touched a sensitive file or ran a risky command"
+        },
+        {
+          "input": [
+            "settingsV79.events.disk"
+          ],
+          "output": "Drive almost full"
+        },
+        {
+          "input": [
+            "settings.toastKind.disk"
+          ],
+          "output": "Drive almost full"
+        },
+        {
+          "input": [
+            "settings.sound"
+          ],
+          "output": "Play a sound"
+        },
+        {
+          "input": [
+            "settings.soundHint"
+          ],
+          "output": "Short chime when a session starts waiting, even while this tab is open."
+        },
+        {
+          "input": [
+            "settings.quiet"
+          ],
+          "output": "Quiet hours"
+        },
+        {
+          "input": [
+            "settings.quietHint"
+          ],
+          "output": "No system alerts, browser notifications or sounds in this window. The tab title and taskbar count keep updating."
+        },
+        {
+          "input": [
+            "resources.idleSetting"
+          ],
+          "output": "Forgotten after"
+        },
+        {
+          "input": [
+            "resources.idleSettingHint"
+          ],
+          "output": "Idle sessions, background servers and Gradle / Kotlin / Dart daemons count as forgotten after this long (estimate: CPU near 0, no connections, no device use). Orphans left by ended sessions are always listed."
+        },
+        {
+          "input": [
+            "telegram.section"
+          ],
+          "output": "Telegram"
+        },
+        {
+          "input": [
+            "telegram.enable"
+          ],
+          "output": "Report to Telegram"
+        },
+        {
+          "input": [
+            "tgSetup.search.token"
+          ],
+          "output": "Telegram bot token"
+        },
+        {
+          "input": [
+            "tgSetup.bot.hint"
+          ],
+          "output": "Send /newbot, then paste the token here."
+        },
+        {
+          "input": [
+            "tgSetup.search.pair"
+          ],
+          "output": "Pair Telegram account"
+        },
+        {
+          "input": [
+            "tgSetup.pair.hint"
+          ],
+          "output": "Tap Start in the chat with the bot."
+        },
+        {
+          "input": [
+            "tgSetup.search.group"
+          ],
+          "output": "Add Telegram bot to a group"
+        },
+        {
+          "input": [
+            "tgSetup.group.hint"
+          ],
+          "output": "Pick a group with Topics on and keep the admin rights."
+        },
+        {
+          "input": [
+            "tgSetup.search.topicsAll"
+          ],
+          "output": "Telegram topics for all projects"
+        },
+        {
+          "input": [
+            "tgSetup.topics.all"
+          ],
+          "output": "Create topics for all projects"
+        },
+        {
+          "input": [
+            "tgSetup.search.receive"
+          ],
+          "output": "Receive Telegram commands"
+        },
+        {
+          "input": [
+            "telegram.receive.switch"
+          ],
+          "output": "Receive commands"
+        },
+        {
+          "input": [
+            "tgSetup.search.quiet"
+          ],
+          "output": "Telegram quiet hours"
+        },
+        {
+          "input": [
+            "tgSetup.quiet.title"
+          ],
+          "output": "Quiet hours"
+        },
+        {
+          "input": [
+            "tgSetup.search.digest"
+          ],
+          "output": "Telegram digest"
+        },
+        {
+          "input": [
+            "telegram.digest"
+          ],
+          "output": "Group finished reports"
+        },
+        {
+          "input": [
+            "tgSetup.search.summary"
+          ],
+          "output": "Telegram daily summary"
+        },
+        {
+          "input": [
+            "telegram.summary"
+          ],
+          "output": "End of day summary"
+        },
+        {
+          "input": [
+            "tgSetup.search.brief"
+          ],
+          "output": "Telegram morning and hourly summary"
+        },
+        {
+          "input": [
+            "tgBrief.title"
+          ],
+          "output": "Summary in General"
+        },
+        {
+          "input": [
+            "tgSetup.search.templates"
+          ],
+          "output": "Telegram reply templates"
+        },
+        {
+          "input": [
+            "tgTemplates.title"
+          ],
+          "output": "Reply templates"
+        },
+        {
+          "input": [
+            "tgSetup.search.bigFiles"
+          ],
+          "output": "Telegram big files"
+        },
+        {
+          "input": [
+            "telegram.big.title"
+          ],
+          "output": "Large files (up to 2 GB)"
+        },
+        {
+          "input": [
+            "tgSetup.search.members"
+          ],
+          "output": "Telegram members"
+        },
+        {
+          "input": [
+            "telegram.members.title"
+          ],
+          "output": "Team members"
+        },
+        {
+          "input": [
+            "tgSetup.search.stranger"
+          ],
+          "output": "Telegram reply to strangers"
+        },
+        {
+          "input": [
+            "telegram.stranger.title"
+          ],
+          "output": "Answer other people"
+        },
+        {
+          "input": [
+            "v113Connect.hero.connect"
+          ],
+          "output": "Connect a phone"
+        },
+        {
+          "input": [
+            "v113Connect.hero.none.hint"
+          ],
+          "output": "Connect once to get notifications, answer agents and open panes from your phone."
+        },
+        {
+          "input": [
+            "remoteV97.enable"
+          ],
+          "output": "Control from a phone"
+        },
+        {
+          "input": [
+            "remoteV97.enableHint"
+          ],
+          "output": "Lets paired phones see your sessions and terminals and send prompts, over your Wi-Fi or through the Orrery relay. Off by default."
+        },
+        {
+          "input": [
+            "remoteV97.add.title"
+          ],
+          "output": "Add a phone"
+        },
+        {
+          "input": [
+            "remoteV97.add.hint"
+          ],
+          "output": "Scan a one-time code with the Orrery Remote app."
+        },
+        {
+          "input": [
+            "v106Install.title"
+          ],
+          "output": "Install the phone app"
+        },
+        {
+          "input": [
+            "v106Install.hint"
+          ],
+          "output": "Scan a QR code with the phone camera to install Orrery Remote, then pair it with the pairing QR above."
+        },
+        {
+          "input": [
+            "remoteV97.devices.title"
+          ],
+          "output": "Paired phones"
+        },
+        {
+          "input": [
+            "remoteV97.relaySetup.title"
+          ],
+          "output": "Relay for use outside your home network"
+        },
+        {
+          "input": [
+            "remoteV97.relaySetup.intro"
+          ],
+          "output": "A small relay on your own free Cloudflare account lets phones reach this computer from anywhere. Orrery builds it for you; nothing is shared with anyone else."
+        },
+        {
+          "input": [
+            "remoteV97.pushSetup.title"
+          ],
+          "output": "Push notifications"
+        },
+        {
+          "input": [
+            "remoteV97.pushSetup.intro"
+          ],
+          "output": "Your phone gets a notification when an agent finishes or needs you, even with the app closed. It uses your own Firebase project; the keys stay in this computer’s keychain."
+        },
+        {
+          "input": [
+            "remoteV97.awake"
+          ],
+          "output": "Keep this computer awake while remote control is on"
+        },
+        {
+          "input": [
+            "remoteV97.awakeHint"
+          ],
+          "output": "Sleep would cut the phone off. The screen can still turn off."
+        },
+        {
+          "input": [
+            "remoteV97.log.title"
+          ],
+          "output": "Commands from phones"
+        },
+        {
+          "input": [
+            "remoteV98.guard.blockedTitle"
+          ],
+          "output": "Blocked IPs"
+        },
+        {
+          "input": [
+            "remoteV98.guard.selfHint"
+          ],
+          "output": "Locked yourself out? Unblock here: this computer can always lift a block, even when no phone can connect."
+        },
+        {
+          "input": [
+            "remoteV98.guard.trustedTitle"
+          ],
+          "output": "Trusted IPs"
+        },
+        {
+          "input": [
+            "remoteV98.guard.trusted.hint"
+          ],
+          "output": "Never blocked automatically, for example your home or office network. Manual blocks still apply."
+        },
+        {
+          "input": [
+            "remoteV98.guard.logTitle"
+          ],
+          "output": "Access log"
+        },
+        {
+          "input": [
+            "remoteV98.guard.log.hint"
+          ],
+          "output": "The last 500 connections and failures, saved on this computer only. A phone that reconnects again and again stays on one line with a count. Codes, tokens and keys are never written here."
+        },
+        {
+          "input": [
+            "v113Devices.title"
+          ],
+          "output": "Devices"
+        },
+        {
+          "input": [
+            "v113Devices.subtitle"
+          ],
+          "output": "1 device. Phones with Remote and adb are merged by device."
+        },
+        {
+          "input": [
+            "v113Devices.adbRow"
+          ],
+          "output": "adb devices and emulators"
+        },
+        {
+          "input": [
+            "v113Devices.adbRowHint"
+          ],
+          "output": "Phones on USB or Wi-Fi adb and Android emulators in the same list"
+        },
+        {
+          "input": [
+            "accounts.title"
+          ],
+          "output": "Accounts"
+        },
+        {
+          "input": [
+            "accounts.intro"
+          ],
+          "output": "Sign in more than one Claude or Codex account. Sessions, memory, history, skills and MCP stay shared."
+        },
+        {
+          "input": [
+            "settings.breakReminder"
+          ],
+          "output": "Break reminders"
+        },
+        {
+          "input": [
+            "settings.breakHint"
+          ],
+          "output": "Every  minutes from the first collector start of the day: drink some water, stand up and walk a bit."
+        },
+        {
+          "input": [
+            "settings.stuck"
+          ],
+          "output": "Stuck after"
+        },
+        {
+          "input": [
+            "settings.stuckHint"
+          ],
+          "output": "A working session with no new output for this long is flagged."
+        },
+        {
+          "input": [
+            "settings.contextWarn"
+          ],
+          "output": "Context warning"
+        },
+        {
+          "input": [
+            "settings.contextWarnHint"
+          ],
+          "output": "Warn when a session holds this many context tokens (in thousands). Shown on the pane and card, with one toast and a Compact… button. 0 turns it off."
+        },
+        {
+          "input": [
+            "bugReport.nudge"
+          ],
+          "output": "Remind me to send logs after an error"
+        },
+        {
+          "input": [
+            "bugReport.nudgeHint"
+          ],
+          "output": "Shows one gentle notice when Orrery crashed last time or the interface hit an error."
+        },
+        {
+          "input": [
+            "settings.budget"
+          ],
+          "output": "Daily budget"
+        },
+        {
+          "input": [
+            "settings.budgetHint"
+          ],
+          "output": "Estimated spend at API list prices. The cost tile and a notification warn at 80% and 100%."
+        },
+        {
+          "input": [
+            "limits.setupTitle"
+          ],
+          "output": "Plan limits in the header"
+        },
+        {
+          "input": [
+            "limits.setupHint"
+          ],
+          "output": "Add this to ~/.claude/settings.json. Claude Code then hands its 5-hour and weekly usage to the monitor. Pro/Max plans only."
+        },
+        {
+          "input": [
+            "run.sdk.section"
+          ],
+          "output": "Run"
+        },
+        {
+          "input": [
+            "xmlPreview.section"
+          ],
+          "output": "XML Preview"
+        },
+        {
+          "input": [
+            "xmlPreview.hint"
+          ],
+          "output": "Optional renderer for Android layout XML. Installed only when you ask for it."
+        },
+        {
+          "input": [
+            "capture.section"
+          ],
+          "output": "Screenshots and recordings"
+        },
+        {
+          "input": [
+            "capture.folderHint"
+          ],
+          "output": "Recordings are kept in recordings/ and screenshots sent to agents in shots/. Empty: recordings stay in the temp folder and screenshots go through the clipboard."
+        },
+        {
+          "input": [
+            "deepseekSetup.status"
+          ],
+          "output": "DeepSeek CLI (Codewhale)"
+        },
+        {
+          "input": [
+            "deepseekSetup.intro"
+          ],
+          "output": "Claude Code and Codex can hand side tasks to a DeepSeek pane with the Orrery tool open_session; DeepSeek hands the result back with hand_back."
+        },
+        {
+          "input": [
+            "deepseekSetup.update.check"
+          ],
+          "output": "Check for update"
+        },
+        {
+          "input": [
+            "deepseekSetup.apiKey"
+          ],
+          "output": "DeepSeek API key"
+        },
+        {
+          "input": [
+            "deepseekSetup.apiKeyHint"
+          ],
+          "output": "Saved by Codewhale in its own credential store. Orrery never keeps or shows it."
+        },
+        {
+          "input": [
+            "deepseekSetup.logout"
+          ],
+          "output": "Log out"
+        },
+        {
+          "input": [
+            "deepseekSetup.logoutHint"
+          ],
+          "output": "Deletes the saved DeepSeek key from Codewhale."
+        },
+        {
+          "input": [
+            "deepseekSetup.telemetry"
+          ],
+          "output": "Send usage counts to Codewhale"
+        },
+        {
+          "input": [
+            "deepseekSetup.telemetryHint"
+          ],
+          "output": "Aggregate counts only (PostHog), on by default in Codewhale. Turn off to stop them."
+        },
+        {
+          "input": [
+            "deepseekSetup.sync"
+          ],
+          "output": "Copy rules, skills and MCP from Claude"
+        },
+        {
+          "input": [
+            "deepseekSetup.syncHint"
+          ],
+          "output": "Writes the Orrery hand-off workflow and your ~/.claude/CLAUDE.md into ~/.codewhale/AGENTS.md, lets Codewhale read project CLAUDE.md files, adds your Claude MCP servers and the orrery-handoff / orrery-delegate skills. Existing files are backed up first."
+        },
+        {
+          "input": [
+            "sensitive.section"
+          ],
+          "output": "Sensitive watch"
+        },
+        {
+          "input": [
+            "sensitive.hint"
+          ],
+          "output": "Warns when an agent edits a secret file or a file outside its project, or runs a risky command. It never blocks anything: use Claude Code permissions for that."
+        },
+        {
+          "input": [
+            "settings.fullAccess"
+          ],
+          "output": "Open files in every folder"
+        },
+        {
+          "input": [
+            "settings.fullAccessHint"
+          ],
+          "output": "File tabs and Explorer read and edit any folder without asking, including ones with keys or .env files"
+        },
+        {
+          "input": [
+            "settings.forgetGrants"
+          ],
+          "output": "Forget allowed folders"
+        },
+        {
+          "input": [
+            "settings.forgetGrantsHint"
+          ],
+          "output": "Pages and files outside your terminal folders will ask again"
+        },
+        {
+          "input": [
+            "agentData.section"
+          ],
+          "output": "Agent data"
+        },
+        {
+          "input": [
+            "backup.section"
+          ],
+          "output": "Backup"
+        },
+        {
+          "input": [
+            "backup.autoHint"
+          ],
+          "output": "Before every app update Orrery keeps a copy of this setup in the backups folder (last 3)."
+        },
+        {
+          "input": [
+            "diskMap.settings.title"
+          ],
+          "output": "Disk"
+        },
+        {
+          "input": [
+            "diskMap.settings.hint"
+          ],
+          "output": "Scan drives, see the biggest folders and clean them up."
+        },
+        {
+          "input": [
+            "disk.setting"
+          ],
+          "output": "Warn when a drive is low"
+        },
+        {
+          "input": [
+            "disk.settingHint"
+          ],
+          "output": "Checks the drives that hold ~/.claude, ~/.codex, Orrery data, captures, open projects and the Android SDK at start and every 10 minutes. Warns below this or below 5 %; under 2 GB is critical and can reach your phone."
+        },
+        {
+          "input": [
+            "update.section"
+          ],
+          "output": "Updates"
+        },
+        {
+          "input": [
+            "whatsNew.open"
+          ],
+          "output": "What's new"
+        },
+        {
+          "input": [
+            "tour.open"
+          ],
+          "output": "Show the guide"
+        },
+        {
+          "input": [
+            "settings.tourHint"
+          ],
+          "output": "A short walk through each part of the dashboard"
+        },
+        {
+          "input": [
+            "bugReport.section"
+          ],
+          "output": "Bug report"
+        },
+        {
+          "input": [
+            "bugReport.hint"
+          ],
+          "output": "Collects logs, crash reports and UI errors into one .zip you can send to the developer. Nothing is sent anywhere. Max 50 MB; secrets and your home folder path are masked."
+        },
+        {
+          "input": [
+            "diag.open"
+          ],
+          "output": "Diagnostics"
+        },
+        {
+          "input": [
+            "settings.diagHint"
+          ],
+          "output": "What the collector can see, for when something looks wrong"
+        },
+        {
+          "input": [
+            "fonts.licenses"
+          ],
+          "output": "Font licences"
+        },
+        {
+          "input": [
+            "fonts.licensesHint"
+          ],
+          "output": "Open-licence fonts bundled in the app"
+        },
+        {
+          "input": [
+            "settings.habblaudLicense"
+          ],
+          "output": "Office licence"
+        },
+        {
+          "input": [
+            "settings.habblaudLicenseHint"
+          ],
+          "output": "Habblaud pixel-art office, MIT licence"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "awake",
+      "label": "Keep the computer awake",
+      "page": "general"
+    },
+    {
+      "id": "footerSys",
+      "label": "Show CPU and RAM in the footer",
+      "page": "appearance"
+    },
+    {
+      "id": "toast",
+      "label": "System alerts",
+      "page": "notify"
+    },
+    {
+      "id": "event-idle",
+      "label": "Forgotten sessions and servers",
+      "page": "notify"
+    },
+    {
+      "id": "event-disk",
+      "label": "Drive almost full",
+      "page": "notify"
+    },
+    {
+      "id": "sound",
+      "label": "Play a sound",
+      "page": "notify"
+    },
+    {
+      "id": "idle",
+      "label": "Forgotten after",
+      "page": "notify"
+    },
+    {
+      "id": "tgPair",
+      "label": "Pair Telegram account",
+      "page": "telegram"
+    },
+    {
+      "id": "tgGroup",
+      "label": "Add Telegram bot to a group",
+      "page": "telegram"
+    },
+    {
+      "id": "tgTopicsAll",
+      "label": "Telegram topics for all projects",
+      "page": "telegram"
+    },
+    {
+      "id": "tgBrief",
+      "label": "Telegram morning and hourly summary",
+      "page": "telegram"
+    },
+    {
+      "id": "remoteConnect",
+      "label": "Connect a phone",
+      "page": "remote"
+    },
+    {
+      "id": "remote",
+      "label": "Control from a phone",
+      "page": "remote"
+    },
+    {
+      "id": "remoteAdd",
+      "label": "Add a phone",
+      "page": "remote"
+    },
+    {
+      "id": "remoteInstall",
+      "label": "Install the phone app",
+      "page": "remote"
+    },
+    {
+      "id": "remoteAwake",
+      "label": "Keep this computer awake while remote control is on",
+      "page": "general"
+    },
+    {
+      "id": "remoteAccess",
+      "label": "Access log",
+      "page": "remote"
+    },
+    {
+      "id": "devicesAdb",
+      "label": "adb devices and emulators",
+      "page": "devices"
+    },
+    {
+      "id": "accountsList",
+      "label": "Accounts",
+      "page": "accounts"
+    },
+    {
+      "id": "stuck",
+      "label": "Stuck after",
+      "page": "notify"
+    },
+    {
+      "id": "bugReportNudge",
+      "label": "Remind me to send logs after an error",
+      "page": "about"
+    },
+    {
+      "id": "capture",
+      "label": "Screenshots and recordings",
+      "page": "integrations"
+    },
+    {
+      "id": "dsKey",
+      "label": "DeepSeek API key",
+      "page": "integrations"
+    },
+    {
+      "id": "dsSync",
+      "label": "Copy rules, skills and MCP from Claude",
+      "page": "integrations"
+    },
+    {
+      "id": "forgetGrants",
+      "label": "Forget allowed folders",
+      "page": "data"
+    },
+    {
+      "id": "agentData",
+      "label": "Agent data",
+      "page": "data"
+    },
+    {
+      "id": "disk",
+      "label": "Warn when a drive is low",
+      "page": "data"
+    },
+    {
+      "id": "setup",
+      "label": "Remaining setup",
+      "page": "general"
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "page": "general"
+    },
+    {
+      "id": "loginItem",
+      "label": "Start with Windows",
+      "page": "general"
+    },
+    {
+      "id": "stars",
+      "label": "Show stars",
+      "page": "appearance"
+    },
+    {
+      "id": "starsPanels",
+      "label": "Stars in panels",
+      "page": "appearance"
+    },
+    {
+      "id": "starsFx",
+      "label": "Star effect",
+      "page": "appearance"
+    },
+    {
+      "id": "uiFont",
+      "label": "Interface font",
+      "page": "appearance"
+    },
+    {
+      "id": "appzoom",
+      "label": "Interface zoom",
+      "page": "appearance"
+    },
+    {
+      "id": "notifyEnable",
+      "label": "Desktop notifications",
+      "page": "notify"
+    },
+    {
+      "id": "event-waiting",
+      "label": "Session waiting for you",
+      "page": "notify"
+    },
+    {
+      "id": "event-loop",
+      "label": "Session keeps failing",
+      "page": "notify"
+    },
+    {
+      "id": "event-limit",
+      "label": "Plan limit or budget low",
+      "page": "notify"
+    },
+    {
+      "id": "event-job",
+      "label": "Background job blocked",
+      "page": "notify"
+    },
+    {
+      "id": "event-sensitive",
+      "label": "Sensitive file or risky command",
+      "page": "notify"
+    },
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "page": "telegram"
+    },
+    {
+      "id": "tgToken",
+      "label": "Telegram bot token",
+      "page": "telegram"
+    },
+    {
+      "id": "tgReceive",
+      "label": "Receive Telegram commands",
+      "page": "telegram"
+    },
+    {
+      "id": "tgQuiet",
+      "label": "Telegram quiet hours",
+      "page": "telegram"
+    },
+    {
+      "id": "tgDigest",
+      "label": "Telegram digest",
+      "page": "telegram"
+    },
+    {
+      "id": "tgSummary",
+      "label": "Telegram daily summary",
+      "page": "telegram"
+    },
+    {
+      "id": "tgTemplates",
+      "label": "Telegram reply templates",
+      "page": "telegram"
+    },
+    {
+      "id": "tgBigFiles",
+      "label": "Telegram big files",
+      "page": "telegram"
+    },
+    {
+      "id": "tgMembers",
+      "label": "Telegram members",
+      "page": "telegram"
+    },
+    {
+      "id": "tgStranger",
+      "label": "Telegram reply to strangers",
+      "page": "telegram"
+    },
+    {
+      "id": "remoteDevices",
+      "label": "Paired phones",
+      "page": "remote"
+    },
+    {
+      "id": "remoteRelay",
+      "label": "Relay for use outside your home network",
+      "page": "remote"
+    },
+    {
+      "id": "remotePush",
+      "label": "Push notifications",
+      "page": "remote"
+    },
+    {
+      "id": "remoteLog",
+      "label": "Commands from phones",
+      "page": "remote"
+    },
+    {
+      "id": "break",
+      "label": "Break reminders",
+      "page": "notify"
+    },
+    {
+      "id": "contextWarn",
+      "label": "Context warning",
+      "page": "notify"
+    },
+    {
+      "id": "budget",
+      "label": "Daily budget",
+      "page": "notify"
+    },
+    {
+      "id": "statusLine",
+      "label": "Plan limits in the header",
+      "page": "integrations"
+    },
+    {
+      "id": "dsStatus",
+      "label": "DeepSeek CLI (Codewhale)",
+      "page": "integrations"
+    },
+    {
+      "id": "dsUpdate",
+      "label": "Check for update",
+      "page": "integrations"
+    },
+    {
+      "id": "dsTelemetry",
+      "label": "Send usage counts to Codewhale",
+      "page": "integrations"
+    },
+    {
+      "id": "sensitive",
+      "label": "Sensitive watch",
+      "page": "data"
+    },
+    {
+      "id": "backup",
+      "label": "Backup",
+      "page": "data"
+    },
+    {
+      "id": "update",
+      "label": "Updates",
+      "page": "about"
+    },
+    {
+      "id": "help-whatsNew",
+      "label": "What's new",
+      "page": "about"
+    },
+    {
+      "id": "help-diag",
+      "label": "Diagnostics",
+      "page": "about"
+    },
+    {
+      "id": "office",
+      "label": "Office view",
+      "page": "general"
+    },
+    {
+      "id": "keyHints",
+      "label": "Show key hints on buttons",
+      "page": "general"
+    },
+    {
+      "id": "codeFont",
+      "label": "Code font",
+      "page": "appearance"
+    },
+    {
+      "id": "codesize",
+      "label": "Code text size",
+      "page": "appearance"
+    },
+    {
+      "id": "event-context",
+      "label": "Context over 95%",
+      "page": "notify"
+    },
+    {
+      "id": "quiet",
+      "label": "Quiet hours",
+      "page": "notify"
+    },
+    {
+      "id": "remoteBlocked",
+      "label": "Blocked IPs",
+      "page": "remote"
+    },
+    {
+      "id": "remoteTrusted",
+      "label": "Trusted IPs",
+      "page": "remote"
+    },
+    {
+      "id": "devicesList",
+      "label": "Devices",
+      "page": "devices"
+    },
+    {
+      "id": "xmlPreview",
+      "label": "XML Preview",
+      "page": "integrations"
+    },
+    {
+      "id": "dsLogout",
+      "label": "Log out",
+      "page": "integrations"
+    },
+    {
+      "id": "fullAccess",
+      "label": "Open files in every folder",
+      "page": "data"
+    },
+    {
+      "id": "diskMap",
+      "label": "Disk",
+      "page": "data"
+    },
+    {
+      "id": "help-tour",
+      "label": "Show the guide",
+      "page": "about"
+    },
+    {
+      "id": "bugReport",
+      "label": "Bug report",
+      "page": "about"
+    },
+    {
+      "id": "help-fonts",
+      "label": "Font licences",
+      "page": "about"
+    },
+    {
+      "id": "help-habblaud",
+      "label": "Office licence",
+      "page": "about"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[10].id",
+    "[11].id",
+    "[12].id",
+    "[13].id",
+    "[14].id",
+    "[15].id",
+    "[16].id",
+    "[17].id",
+    "[18].id",
+    "[19].id",
+    "[1].id",
+    "[20].id",
+    "[21].id",
+    "[22].id",
+    "[23].id",
+    "[24].id",
+    "[25].id",
+    "[26].id",
+    "[27].id",
+    "[28].id",
+    "[29].id",
+    "[2].id",
+    "[30].id",
+    "[31].id",
+    "[32].id",
+    "[33].id",
+    "[34].id",
+    "[35].id",
+    "[36].id",
+    "[37].id",
+    "[38].id",
+    "[39].id",
+    "[3].id",
+    "[40].id",
+    "[41].id",
+    "[42].id",
+    "[43].id",
+    "[44].id",
+    "[45].id",
+    "[46].id",
+    "[47].id",
+    "[48].id",
+    "[49].id",
+    "[4].id",
+    "[50].id",
+    "[51].id",
+    "[52].id",
+    "[53].id",
+    "[54].id",
+    "[55].id",
+    "[56].id",
+    "[57].id",
+    "[58].id",
+    "[59].id",
+    "[5].id",
+    "[60].id",
+    "[61].id",
+    "[62].id",
+    "[63].id",
+    "[64].id",
+    "[65].id",
+    "[66].id",
+    "[67].id",
+    "[68].id",
+    "[69].id",
+    "[6].id",
+    "[70].id",
+    "[71].id",
+    "[72].id",
+    "[73].id",
+    "[74].id",
+    "[75].id",
+    "[76].id",
+    "[77].id",
+    "[78].id",
+    "[79].id",
+    "[7].id",
+    "[80].id",
+    "[81].id",
+    "[82].id",
+    "[83].id",
+    "[8].id",
+    "[9].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

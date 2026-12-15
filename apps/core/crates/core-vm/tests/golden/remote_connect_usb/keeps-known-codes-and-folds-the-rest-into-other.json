@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "mapInstallError",
+  "case": "keeps-known-codes-and-folds-the-rest-into-other",
+  "source": "apps/web/src/features/remote/lib/connectUsb.test.ts:62",
+  "sourceHash": "sha256:62c8dc7f16463103d74749a3e7bedc35f1d1e4442f4ae4c94d5f10a6dda8f3b2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "restricted"
+      ],
+      "output": "restricted"
+    },
+    {
+      "input": [
+        "signature"
+      ],
+      "output": "signature"
+    },
+    {
+      "input": [
+        "not-connected"
+      ],
+      "output": "offline"
+    },
+    {
+      "input": [
+        "whatever"
+      ],
+      "output": "other"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

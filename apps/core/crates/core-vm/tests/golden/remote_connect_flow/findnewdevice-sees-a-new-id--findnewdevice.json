@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "findNewDevice",
+  "case": "findnewdevice-sees-a-new-id--findnewdevice",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:166",
+  "sourceHash": "sha256:29cdcdd366e005d0d32317d891ba7ef886403070ea1e24f51c8107fc38d6abfb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "deviceId": "a",
+        "lastSeen": 100,
+        "name": "a",
+        "pairedAt": 100,
+        "platform": "android",
+        "state": "idle"
+      },
+      {
+        "deviceId": "b",
+        "lastSeen": 200,
+        "name": "b",
+        "pairedAt": 200,
+        "platform": "android",
+        "state": "idle"
+      }
+    ],
+    {
+      "ids": [
+        "a"
+      ],
+      "pairedAt": {
+        "a": 100
+      }
+    }
+  ],
+  "output": {
+    "deviceId": "b",
+    "lastSeen": 200,
+    "name": "b",
+    "pairedAt": 200,
+    "platform": "android",
+    "state": "idle"
+  },
+  "asserted": [
+    "deviceId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

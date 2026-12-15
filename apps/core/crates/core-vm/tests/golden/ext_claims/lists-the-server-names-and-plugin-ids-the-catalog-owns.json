@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_claims",
+  "fn": "catalogClaims",
+  "case": "lists-the-server-names-and-plugin-ids-the-catalog-owns",
+  "source": "apps/web/src/golden/p10misc.test.ts:107",
+  "sourceHash": "sha256:a74f75166a9f6175c850bcff0972ae5bce15b996599e352aec6c96cc9f3e15ed",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "1970-01-24T03:38:20.200Z",
+    "locale": "en-US"
+  },
+  "input": [],
+  "output": {
+    "plugins": [
+      "frontend-design@claude-plugins-official",
+      "pm-ai-shipping@pm-skills",
+      "pm-data-analytics@pm-skills",
+      "pm-execution@pm-skills",
+      "pm-go-to-market@pm-skills",
+      "pm-market-research@pm-skills",
+      "pm-marketing-growth@pm-skills",
+      "pm-product-discovery@pm-skills",
+      "pm-product-strategy@pm-skills",
+      "pm-toolkit@pm-skills",
+      "ui-ux-pro-max@ui-ux-pro-max-skill",
+      "unity@claude-plugins-official"
+    ],
+    "servers": [
+      "blender",
+      "blender-mcp",
+      "discord",
+      "discord-mcp",
+      "figma",
+      "figma-desktop",
+      "funplay",
+      "funplay-godot-mcp",
+      "funplayai-funplay-godot-mcp",
+      "github",
+      "gitlab",
+      "godot",
+      "godot-editor",
+      "godot-mcp",
+      "godot-mcp-server",
+      "mcp-for-unity",
+      "meshy",
+      "meshy-ai",
+      "orrery",
+      "plugin:figma:figma",
+      "plugin:github:github",
+      "plugin:gitlab:gitlab",
+      "tomyud1-godot-mcp",
+      "unity",
+      "unity-mcp",
+      "unitymcp"
+    ]
+  },
+  "asserted": [
+    "plugins",
+    "servers"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

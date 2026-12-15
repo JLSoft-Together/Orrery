@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "isQrInstall",
+  "case": "knows-the-qr-install-states",
+  "source": "apps/web/src/golden/remote.test.ts:11",
+  "sourceHash": "sha256:e94780d44bcd7cbc9d4aed73744b940d695d21f9da1347b9c83a1b273543f574",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "qrInstall"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "qrInstalled"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "qrExpired"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "install"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "idle"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "suggestTopic",
+  "case": "does-not-guess-from-very-short-names",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:39",
+  "sourceHash": "sha256:2221332049cd3195f012569d4b3cc66dea4a28d967314e537e262d5682387af7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "name": "General chat",
+        "threadId": 1
+      },
+      {
+        "name": "Claude Code Monitor",
+        "threadId": 2
+      },
+      {
+        "name": "🐞 shot-to-die bugs",
+        "threadId": 3
+      }
+    ],
+    "ge"
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

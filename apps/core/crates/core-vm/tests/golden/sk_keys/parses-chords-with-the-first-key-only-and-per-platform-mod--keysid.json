@@ -1,0 +1,30 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "keysId",
+  "case": "parses-chords-with-the-first-key-only-and-per-platform-mod--keysid",
+  "source": "apps/web/src/golden/shortcuts.test.ts:22",
+  "sourceHash": "sha256:f51a38d1c1ba4a3957e1eabeafbd18cb04660b93c9e5fc0b8267c8bf6ca3e76f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Mod",
+      "Shift",
+      "K"
+    ],
+    false
+  ],
+  "output": "Ctrl+Shift:KeyK",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "limitPct",
+  "case": "rounds-and-clamps-the-used-percent",
+  "source": "apps/web/src/golden/accounts.test.ts:54",
+  "sourceHash": "sha256:14fad519378ce32406d369603eea3272ca0b7cc3c7feeeac5bb7121af1e2ac2f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "resetsAt": null,
+          "usedPct": 12.5
+        }
+      ],
+      "output": 13
+    },
+    {
+      "input": [
+        {
+          "resetsAt": null,
+          "usedPct": 12.4
+        }
+      ],
+      "output": 12
+    },
+    {
+      "input": [
+        {
+          "resetsAt": null,
+          "usedPct": -4
+        }
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        {
+          "resetsAt": null,
+          "usedPct": 180
+        }
+      ],
+      "output": 100
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

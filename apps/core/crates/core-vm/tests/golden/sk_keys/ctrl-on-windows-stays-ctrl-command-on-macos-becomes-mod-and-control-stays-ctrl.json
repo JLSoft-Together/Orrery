@@ -1,0 +1,149 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "ctrl-on-windows-stays-ctrl-command-on-macos-becomes-mod-and-control-stays-ctrl",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:64",
+  "sourceHash": "sha256:cb447975ec750588c86bd207d98d8a00d4a6a0698e662be32fb27adcb6db9ae4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyT",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "t",
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyT",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "t",
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Shift",
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyT",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "t",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyT",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "t",
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

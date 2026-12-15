@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "refuses-terminal-and-system-keys",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:133",
+  "sourceHash": "sha256:8d27aa76c68347100402b3942f398d4f1a6299078cae03d0c4ade30a28789b24",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Ctrl",
+          "C"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyC",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Tab"
+        ],
+        false
+      ],
+      "output": {
+        "code": "Tab",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "T"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": []
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

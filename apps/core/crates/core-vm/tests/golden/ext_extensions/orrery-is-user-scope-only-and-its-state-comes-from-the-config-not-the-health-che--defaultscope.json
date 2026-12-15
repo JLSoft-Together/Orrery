@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "defaultScope",
+  "case": "orrery-is-user-scope-only-and-its-state-comes-from-the-config-not-the-health-che--defaultscope",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:55",
+  "sourceHash": "sha256:7402f5c598302b55229968b4a2a4e659965b21a950c94aa4c0059001733d1067",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "configOnly": true,
+      "docs": "https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json",
+      "fields": [],
+      "id": "orrery",
+      "install": {
+        "header": {
+          "name": "Authorization",
+          "value": "Bearer ${ORRERY_TOKEN:-none}"
+        },
+        "oauth": false,
+        "type": "http",
+        "url": "${ORRERY_API:-http://127.0.0.1:9}/mcp"
+      },
+      "kind": "mcp",
+      "match": [],
+      "name": "Orrery",
+      "prereqs": [],
+      "scopes": [
+        "user"
+      ],
+      "server": "orrery",
+      "steps": 3,
+      "vendor": "Orrery"
+    },
+    true
+  ],
+  "output": "user",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

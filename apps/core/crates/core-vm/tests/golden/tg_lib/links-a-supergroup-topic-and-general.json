@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "topicUrl",
+  "case": "links-a-supergroup-topic-and-general",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:45",
+  "sourceHash": "sha256:bb9b86bff53073c086d929b5c05263ba64ef02c7e370effaf2598340ca5dbcf8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "-1001234567",
+        42
+      ],
+      "output": "https://t.me/c/1234567/42"
+    },
+    {
+      "input": [
+        "-1001234567",
+        null
+      ],
+      "output": "https://t.me/c/1234567/1"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

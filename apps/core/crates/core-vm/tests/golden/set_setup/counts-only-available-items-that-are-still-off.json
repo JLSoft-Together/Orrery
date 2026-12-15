@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_setup",
+  "fn": "pendingSetup",
+  "case": "counts-only-available-items-that-are-still-off",
+  "source": "apps/web/src/features/settings/lib/setupChecklist.test.ts:7",
+  "sourceHash": "sha256:bd98e322f300581b0fb16c03818dc1ee8e313d92d2ca8e9896b7f8a1acfcf9cc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "available": true,
+        "id": "notify",
+        "on": false
+      },
+      {
+        "available": true,
+        "id": "toast",
+        "on": true
+      },
+      {
+        "available": false,
+        "id": "statusLine",
+        "on": false
+      },
+      {
+        "available": true,
+        "id": "hooks",
+        "on": false
+      }
+    ]
+  ],
+  "output": [
+    "notify",
+    "hooks"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

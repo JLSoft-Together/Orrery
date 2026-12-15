@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "starts-at-consent-when-remote-is-off-and-at-install-when-on",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:10",
+  "sourceHash": "sha256:de5722b9a23cdb43d7822c34cf4223ffc8d90af15e1d81972864ca4bdd026c8b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "idle",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "remoteOn": false,
+          "type": "start"
+        },
+        0,
+        [
+          {
+            "remoteOn": false,
+            "type": "start"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "consent",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "idle",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "remoteOn": true,
+          "type": "start"
+        },
+        0,
+        [
+          {
+            "remoteOn": true,
+            "type": "start"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "install",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

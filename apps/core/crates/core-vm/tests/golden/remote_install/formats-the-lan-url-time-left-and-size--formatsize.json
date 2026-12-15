@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "formatSize",
+  "case": "formats-the-lan-url-time-left-and-size--formatsize",
+  "source": "apps/web/src/features/remote/lib/remoteInstall.test.ts:55",
+  "sourceHash": "sha256:5ab18a324ba561454c5029afab1b7404733457aa1850f03229362004da591b05",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        5242880
+      ],
+      "output": "5.0 MB"
+    },
+    {
+      "input": [
+        2048
+      ],
+      "output": "2 KB"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

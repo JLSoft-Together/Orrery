@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "removeScope",
+  "case": "defaults-and-remove-scope-follow-the-view--removescope",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:64",
+  "sourceHash": "sha256:7d3014156680b11ec63e5fd20d390ea29313fd7e371c16c2455971d4762b85c2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "user",
+          "local"
+        ],
+        false
+      ],
+      "output": "user"
+    },
+    {
+      "input": [
+        [
+          "user"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "project",
+          "local"
+        ],
+        true
+      ],
+      "output": "local"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

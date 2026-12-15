@@ -1,0 +1,129 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_store",
+  "fn": "pickChatAfterDiscover",
+  "case": "prefers-a-routed-chat-then-the-first-forum-then-the-first-chat",
+  "source": "apps/web/src/golden/p10misc.test.ts:32",
+  "sourceHash": "sha256:af122f56b3fbbf982690154381a12416fe737e8da781f2c912b6b29533cda685",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "botAdmin": true,
+            "canManageTopics": false,
+            "chatId": "-1",
+            "isForum": false,
+            "title": "-1",
+            "topics": []
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-2",
+            "isForum": true,
+            "title": "-2",
+            "topics": []
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-3",
+            "isForum": true,
+            "title": "-3",
+            "topics": []
+          }
+        ],
+        [
+          {
+            "chatId": "x"
+          },
+          {
+            "chatId": "-3"
+          }
+        ],
+        null
+      ],
+      "output": "-3"
+    },
+    {
+      "input": [
+        [
+          {
+            "botAdmin": true,
+            "canManageTopics": false,
+            "chatId": "-1",
+            "isForum": false,
+            "title": "-1",
+            "topics": []
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-2",
+            "isForum": true,
+            "title": "-2",
+            "topics": []
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-3",
+            "isForum": true,
+            "title": "-3",
+            "topics": []
+          }
+        ],
+        [],
+        "-9"
+      ],
+      "output": "-2"
+    },
+    {
+      "input": [
+        [
+          {
+            "botAdmin": true,
+            "canManageTopics": false,
+            "chatId": "-1",
+            "isForum": false,
+            "title": "-1",
+            "topics": []
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": false,
+            "chatId": "-4",
+            "isForum": false,
+            "title": "-4",
+            "topics": []
+          }
+        ],
+        [],
+        null
+      ],
+      "output": "-1"
+    },
+    {
+      "input": [
+        [],
+        [],
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

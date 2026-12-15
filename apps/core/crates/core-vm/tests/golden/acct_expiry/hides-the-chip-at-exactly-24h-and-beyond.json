@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_expiry",
+  "fn": "loginExpiry",
+  "case": "hides-the-chip-at-exactly-24h-and-beyond",
+  "source": "apps/web/src/features/accounts/lib/loginExpiry.test.ts:31",
+  "sourceHash": "sha256:55a1e04c132fcb7874f82447aa174d608b951979f454af2f98266dea4fc2ff78",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1790086400000,
+        1790000000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        1790172800000,
+        1790000000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

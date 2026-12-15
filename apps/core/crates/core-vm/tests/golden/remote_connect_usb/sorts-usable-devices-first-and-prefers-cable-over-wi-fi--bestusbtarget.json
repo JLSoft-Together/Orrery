@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "bestUsbTarget",
+  "case": "sorts-usable-devices-first-and-prefers-cable-over-wi-fi--bestusbtarget",
+  "source": "apps/web/src/features/remote/lib/connectUsb.test.ts:49",
+  "sourceHash": "sha256:bc9d6a6943471a7aed32cabab1585c7c97b4d92335752b2bcbab7a8be61ca101",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "alias": null,
+        "device": "a33x",
+        "id": "E",
+        "lastSeen": 1,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "online": true,
+        "product": "sdk_x86_64",
+        "state": "ready",
+        "transport": "emulator",
+        "transportId": "1"
+      },
+      {
+        "alias": null,
+        "device": "a33x",
+        "id": "W",
+        "lastSeen": 1,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "online": true,
+        "product": "a33xnsxx",
+        "state": "ready",
+        "transport": "wifi",
+        "transportId": "1"
+      },
+      {
+        "alias": null,
+        "device": "a33x",
+        "id": "U",
+        "lastSeen": 1,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "online": true,
+        "product": "a33xnsxx",
+        "state": "ready",
+        "transport": "usb",
+        "transportId": "1"
+      }
+    ]
+  ],
+  "output": {
+    "check": {
+      "ok": true
+    },
+    "device": {
+      "alias": null,
+      "device": "a33x",
+      "id": "U",
+      "lastSeen": 1,
+      "model": "SM-A336E",
+      "name": "Galaxy A33",
+      "online": true,
+      "product": "a33xnsxx",
+      "state": "ready",
+      "transport": "usb",
+      "transportId": "1"
+    }
+  },
+  "asserted": [
+    "device.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

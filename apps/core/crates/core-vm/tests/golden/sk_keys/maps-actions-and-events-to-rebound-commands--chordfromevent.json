@@ -1,0 +1,186 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "maps-actions-and-events-to-rebound-commands--chordfromevent",
+  "source": "apps/web/src/golden/shortcuts.test.ts:103",
+  "sourceHash": "sha256:7ee9497779d4594cf2881e8fa92356a4bdbbb7e063a7602b9b09de7a4e4b3b2b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyY",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": false
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Ctrl",
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyY",
+          "ctrlKey": false,
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Alt",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyQ",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": false
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyQ",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "ShiftLeft",
+          "ctrlKey": false,
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyO",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyO",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyO",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyO",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyK",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": false
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyK",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": false
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyY",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Ctrl",
+          "Alt",
+          "Shift"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

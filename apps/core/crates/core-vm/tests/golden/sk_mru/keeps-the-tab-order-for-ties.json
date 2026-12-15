@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_mru",
+  "fn": "mruOrder",
+  "case": "keeps-the-tab-order-for-ties",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:35",
+  "sourceHash": "sha256:d2cf8bf56ab3e38ffbf1ed041dce432d1550c913cfa2f7cb6ae4b63b3b59d7ec",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "x",
+      "y",
+      "z"
+    ],
+    "z",
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "x"
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            "y"
+          ],
+          "output": 0
+        }
+      ]
+    }
+  ],
+  "output": [
+    "z",
+    "x",
+    "y"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

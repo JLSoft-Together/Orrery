@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "topicText",
+  "case": "shows-general-for-a-route-without-a-thread",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:15",
+  "sourceHash": "sha256:9024feaa8559d54c00d6cd76171a78be1764d2ba8b2606e4abdc10c7c4f77fac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "chatId": "-1001234567",
+          "threadId": null
+        },
+        "General"
+      ],
+      "output": "-1001234567, General"
+    },
+    {
+      "input": [
+        {
+          "chatId": "-1001234567",
+          "threadId": 42
+        },
+        "General"
+      ],
+      "output": "-1001234567, #42"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

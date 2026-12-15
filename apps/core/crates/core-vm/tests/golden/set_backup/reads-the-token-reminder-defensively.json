@@ -1,0 +1,98 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_backup",
+  "fn": "readReminder",
+  "case": "reads-the-token-reminder-defensively",
+  "source": "apps/web/src/features/settings/lib/backup.test.ts:16",
+  "sourceHash": "sha256:6660ad7478bcc1a04fb47dbb2d3808701f6eda334d921e365d59836a1ad930eb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": [
+              {
+                "input": [
+                  "ccm.backup.tokenReminder"
+                ],
+                "output": "[\"octo\",5]"
+              }
+            ]
+          },
+          "m": {
+            "ccm.backup.tokenReminder": "[\"octo\",5]"
+          },
+          "setItem": {
+            "$fn": "setItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": [
+        "octo"
+      ]
+    },
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": [
+              {
+                "input": [
+                  "ccm.backup.tokenReminder"
+                ],
+                "output": "{bad"
+              }
+            ]
+          },
+          "m": {
+            "ccm.backup.tokenReminder": "{bad"
+          },
+          "setItem": {
+            "$fn": "setItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": [
+              {
+                "input": [
+                  "ccm.backup.tokenReminder"
+                ],
+                "output": null
+              }
+            ]
+          },
+          "m": {},
+          "setItem": {
+            "$fn": "setItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

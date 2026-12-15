@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "persists-as-ccm-shortcuts-and-survives-a-reload-bad-data-is-dropped--parsechord",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:156",
+  "sourceHash": "sha256:08ab5db5b35a0782683338bb5d8e00648387443870c6ced278a64f4dad21e5dd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "K"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "checkDevice",
+  "case": "accepts-an-arm-emulator-and-treats-an-unknown-emulator-as-allowed--checkdevice",
+  "source": "apps/web/src/features/remote/lib/connectUsb.test.ts:41",
+  "sourceHash": "sha256:8c30bc8b7213ca3b87984a5aad416a628037a4bc4a6e8a0e46f4c369813fdb6a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "a33x",
+          "id": "SER1",
+          "lastSeen": 1,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "online": true,
+          "product": "sdk_gphone64_arm64",
+          "state": "ready",
+          "transport": "emulator",
+          "transportId": "1"
+        }
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "y",
+          "id": "SER1",
+          "lastSeen": 1,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "online": true,
+          "product": "x",
+          "state": "ready",
+          "transport": "emulator",
+          "transportId": "1"
+        }
+      ],
+      "output": {
+        "ok": true
+      }
+    }
+  ],
+  "asserted": [
+    "ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

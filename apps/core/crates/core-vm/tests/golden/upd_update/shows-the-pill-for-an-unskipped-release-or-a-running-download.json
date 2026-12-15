@@ -1,0 +1,181 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_update",
+  "fn": "updateAvailable",
+  "case": "shows-the-pill-for-an-unskipped-release-or-a-running-download",
+  "source": "apps/web/src/features/update/lib/update.test.ts:19",
+  "sourceHash": "sha256:3e7ad6ec4ab8ba1cc4a1aa70d03483e48e19a3398f8f39f923ee3720a232ee37",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": null,
+          "kind": "nsis",
+          "phase": "available",
+          "progress": null,
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": null
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": null,
+          "kind": "nsis",
+          "phase": "available",
+          "progress": null,
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": "2.6.0"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": null,
+          "kind": "nsis",
+          "phase": "ready",
+          "progress": null,
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": "2.6.0"
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": null,
+          "kind": "nsis",
+          "phase": "none",
+          "progress": null,
+          "release": null,
+          "skipped": null
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": "offline",
+          "kind": "nsis",
+          "phase": "error",
+          "progress": null,
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": null
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": "digest",
+          "kind": "nsis",
+          "phase": "error",
+          "progress": null,
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": null
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

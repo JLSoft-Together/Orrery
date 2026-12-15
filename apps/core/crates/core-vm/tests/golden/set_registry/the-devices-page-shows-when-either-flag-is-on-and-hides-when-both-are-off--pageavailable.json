@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_registry",
+  "fn": "pageAvailable",
+  "case": "the-devices-page-shows-when-either-flag-is-on-and-hides-when-both-are-off--pageavailable",
+  "source": "apps/web/src/features/settings/components/index.test.ts:165",
+  "sourceHash": "sha256:593e113f372d347f78cad676147a7b49afc2282750c7259b727288d78afc0486",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "devices",
+    {
+      "agentData": true,
+      "awake": true,
+      "backup": true,
+      "bugReport": true,
+      "capture": true,
+      "deepseek": true,
+      "desktop": true,
+      "devices": false,
+      "disk": true,
+      "github": true,
+      "grants": true,
+      "loginItem": true,
+      "mac": false,
+      "notifyData": true,
+      "phone": true,
+      "remote": true,
+      "run": true,
+      "statusLine": true,
+      "telegram": true,
+      "terminals": true,
+      "toast": true,
+      "updater": true,
+      "xmlPreview": true,
+      "zoom": true
+    }
+  ],
+  "output": true,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

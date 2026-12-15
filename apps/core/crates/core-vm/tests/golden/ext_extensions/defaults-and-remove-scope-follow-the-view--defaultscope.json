@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "defaultScope",
+  "case": "defaults-and-remove-scope-follow-the-view--defaultscope",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:64",
+  "sourceHash": "sha256:7d3014156680b11ec63e5fd20d390ea29313fd7e371c16c2455971d4762b85c2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "docs": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md",
+          "fields": [
+            {
+              "key": "GITHUB_PAT",
+              "pattern": "^[A-Za-z0-9_.\\-]{8,512}$",
+              "required": true,
+              "secret": true
+            }
+          ],
+          "id": "github",
+          "install": {
+            "header": {
+              "name": "Authorization",
+              "value": "Bearer {GITHUB_PAT}"
+            },
+            "oauth": false,
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/"
+          },
+          "kind": "mcp",
+          "match": [
+            "plugin:github:github"
+          ],
+          "name": "GitHub",
+          "prereqs": [],
+          "server": "github",
+          "vendor": "GitHub"
+        },
+        false
+      ],
+      "output": "user"
+    },
+    {
+      "input": [
+        {
+          "docs": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md",
+          "fields": [
+            {
+              "key": "GITHUB_PAT",
+              "pattern": "^[A-Za-z0-9_.\\-]{8,512}$",
+              "required": true,
+              "secret": true
+            }
+          ],
+          "id": "github",
+          "install": {
+            "header": {
+              "name": "Authorization",
+              "value": "Bearer {GITHUB_PAT}"
+            },
+            "oauth": false,
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/"
+          },
+          "kind": "mcp",
+          "match": [
+            "plugin:github:github"
+          ],
+          "name": "GitHub",
+          "prereqs": [],
+          "server": "github",
+          "vendor": "GitHub"
+        },
+        true
+      ],
+      "output": "local"
+    },
+    {
+      "input": [
+        {
+          "docs": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+          "fields": [],
+          "id": "figma",
+          "install": {
+            "oauth": true,
+            "type": "http",
+            "url": "https://mcp.figma.com/mcp"
+          },
+          "kind": "mcp",
+          "match": [
+            "plugin:figma:figma",
+            "figma-desktop"
+          ],
+          "name": "Figma",
+          "prereqs": [],
+          "server": "figma",
+          "vendor": "Figma"
+        },
+        true
+      ],
+      "output": "project"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

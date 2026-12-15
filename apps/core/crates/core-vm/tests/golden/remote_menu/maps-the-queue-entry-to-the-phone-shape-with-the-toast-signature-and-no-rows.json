@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_menu",
+  "fn": "remoteMenuOf",
+  "case": "maps-the-queue-entry-to-the-phone-shape-with-the-toast-signature-and-no-rows",
+  "source": "apps/web/src/features/remote/lib/remoteMenu.test.ts:27",
+  "sourceHash": "sha256:ce7db3b2f6ccbd671faa08e334f373161b21d908a3f7b4ffe30fb6c59ff52dd4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "menu": {
+        "agent": "claude",
+        "confident": false,
+        "firstRow": 4,
+        "highlighted": 1,
+        "items": [
+          {
+            "index": 1,
+            "label": "Yes",
+            "row": 4,
+            "selected": true
+          },
+          {
+            "index": 2,
+            "label": "Yes, and don't ask again",
+            "row": 5,
+            "selected": false
+          },
+          {
+            "index": 3,
+            "isOther": true,
+            "label": "Type something",
+            "row": 6,
+            "selected": false
+          }
+        ],
+        "kind": "permission",
+        "lastRow": 6,
+        "numbered": true
+      },
+      "question": "Do you want to proceed?",
+      "since": 1000
+    }
+  ],
+  "output": {
+    "agent": "claude",
+    "confident": false,
+    "items": [
+      {
+        "index": 1,
+        "label": "Yes",
+        "selected": true
+      },
+      {
+        "index": 2,
+        "label": "Yes, and don't ask again"
+      },
+      {
+        "index": 3,
+        "label": "Type something",
+        "other": true
+      }
+    ],
+    "kind": "permission",
+    "numbered": true,
+    "question": "Do you want to proceed?",
+    "sig": "48176bb1",
+    "since": 1000
+  },
+  "asserted": [
+    "agent",
+    "confident",
+    "items[0].index",
+    "items[0].label",
+    "items[0].selected",
+    "items[1].index",
+    "items[1].label",
+    "items[2].index",
+    "items[2].label",
+    "items[2].other",
+    "kind",
+    "numbered",
+    "question",
+    "sig",
+    "since"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

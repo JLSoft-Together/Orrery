@@ -1,0 +1,429 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "remote-turned-off-elsewhere-returns-a-running-wizard-to-idle",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:138",
+  "sourceHash": "sha256:fa205e4647a47b9f24de31b44a30cfefa239c9e463e6d32750f7203d822bfa93",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "install",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbInstalling",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "usbFail",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstall",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstalled",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairWait",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairConfirm",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "paired",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testing",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testDone",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pushHelp",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "consent",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "consent",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "enabling",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "enabling",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "done",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "remoteOff"
+        },
+        0,
+        [
+          {
+            "type": "remoteOff"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "done",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

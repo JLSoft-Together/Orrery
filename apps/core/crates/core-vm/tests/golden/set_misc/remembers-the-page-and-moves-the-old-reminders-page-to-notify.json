@@ -1,0 +1,165 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_misc",
+  "fn": "pageFrom",
+  "case": "remembers-the-page-and-moves-the-old-reminders-page-to-notify",
+  "source": "apps/web/src/golden/settings.test.ts:11",
+  "sourceHash": "sha256:194da531aacc229dac89c6a66f5b331f74debc7849117fd6996bdaf7e8ee4545",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": {
+        "load": "general",
+        "stored": null,
+        "took": false
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": {
+        "load": "general",
+        "stored": null,
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "notify"
+      ],
+      "output": {
+        "load": "notify",
+        "stored": "notify",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "notify"
+      ],
+      "output": {
+        "load": "notify",
+        "stored": "notify",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "reminders"
+      ],
+      "output": {
+        "load": "notify",
+        "stored": "notify",
+        "took": true
+      }
+    },
+    {
+      "input": [
+        "reminders"
+      ],
+      "output": {
+        "load": "notify",
+        "stored": "notify",
+        "took": true
+      }
+    },
+    {
+      "input": [
+        "editor"
+      ],
+      "output": {
+        "load": "workspace",
+        "stored": "editor",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "editor"
+      ],
+      "output": {
+        "load": "workspace",
+        "stored": "editor",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "deepseek"
+      ],
+      "output": {
+        "load": "integrations",
+        "stored": "deepseek",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "deepseek"
+      ],
+      "output": {
+        "load": "integrations",
+        "stored": "deepseek",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "nope"
+      ],
+      "output": {
+        "load": "general",
+        "stored": "nope",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "nope"
+      ],
+      "output": {
+        "load": "general",
+        "stored": "nope",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "remote"
+      ],
+      "output": {
+        "load": "remote",
+        "stored": "remote",
+        "took": false
+      }
+    },
+    {
+      "input": [
+        "remote"
+      ],
+      "output": {
+        "load": "remote",
+        "stored": "remote",
+        "took": false
+      }
+    }
+  ],
+  "asserted": [
+    "load",
+    "stored",
+    "took"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

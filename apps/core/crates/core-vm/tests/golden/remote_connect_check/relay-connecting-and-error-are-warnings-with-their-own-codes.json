@@ -1,0 +1,97 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "summarizeCheck",
+  "case": "relay-connecting-and-error-are-warnings-with-their-own-codes",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:34",
+  "sourceHash": "sha256:57ee7ca9c95e6af8bbc48f59eb5fde99625807ec0d3a9d4ce5e7ec729e7a2cc8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": 18,
+            "ok": true
+          },
+          "push": {
+            "ok": true
+          },
+          "relay": {
+            "state": "connecting"
+          }
+        }
+      ],
+      "output": {
+        "lines": [
+          {
+            "code": "ok",
+            "key": "lan",
+            "ms": 18,
+            "tone": "ok"
+          },
+          {
+            "code": "connecting",
+            "key": "relay",
+            "tone": "warn"
+          },
+          {
+            "code": "ok",
+            "key": "push",
+            "tone": "ok"
+          }
+        ],
+        "warn": true
+      }
+    },
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": 18,
+            "ok": true
+          },
+          "push": {
+            "ok": true
+          },
+          "relay": {
+            "state": "error"
+          }
+        }
+      ],
+      "output": {
+        "lines": [
+          {
+            "code": "ok",
+            "key": "lan",
+            "ms": 18,
+            "tone": "ok"
+          },
+          {
+            "code": "error",
+            "key": "relay",
+            "tone": "warn"
+          },
+          {
+            "code": "ok",
+            "key": "push",
+            "tone": "ok"
+          }
+        ],
+        "warn": true
+      }
+    }
+  ],
+  "asserted": [
+    "lines[1].code"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

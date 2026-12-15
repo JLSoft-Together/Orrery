@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "isNoise",
+  "case": "flags-noise",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:79",
+  "sourceHash": "sha256:f6b618924543fae9d7d4353cbcbbf831abd85d325bf05493a52e5d71a241caee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "ResizeObserver loop completed with undelivered notifications."
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "  "
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "Script error."
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "x",
+        "at chrome-extension://abc/content.js:1"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "Cannot read properties of undefined"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

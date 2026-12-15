@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "summarizeCheck",
+  "case": "push-none-and-failure-warn",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:49",
+  "sourceHash": "sha256:cbf982756f27559e3ac7612d9ef53f3cfd6f733265a0a06172e0f895795a0f8f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": 18,
+            "ok": true
+          },
+          "push": {
+            "error": "none",
+            "ok": false
+          },
+          "relay": {
+            "ms": 142,
+            "state": "online"
+          }
+        }
+      ],
+      "output": {
+        "lines": [
+          {
+            "code": "ok",
+            "key": "lan",
+            "ms": 18,
+            "tone": "ok"
+          },
+          {
+            "code": "ok",
+            "key": "relay",
+            "ms": 142,
+            "tone": "ok"
+          },
+          {
+            "code": "none",
+            "key": "push",
+            "tone": "warn"
+          }
+        ],
+        "warn": true
+      }
+    },
+    {
+      "input": [
+        {
+          "lan": {
+            "ms": 18,
+            "ok": true
+          },
+          "push": {
+            "error": "http",
+            "ok": false
+          },
+          "relay": {
+            "ms": 142,
+            "state": "online"
+          }
+        }
+      ],
+      "output": {
+        "lines": [
+          {
+            "code": "ok",
+            "key": "lan",
+            "ms": 18,
+            "tone": "ok"
+          },
+          {
+            "code": "ok",
+            "key": "relay",
+            "ms": 142,
+            "tone": "ok"
+          },
+          {
+            "code": "failed",
+            "key": "push",
+            "tone": "warn"
+          }
+        ],
+        "warn": true
+      }
+    }
+  ],
+  "asserted": [
+    "lines[2].code"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

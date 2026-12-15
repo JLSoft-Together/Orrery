@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_format",
+  "fn": "formatKeys",
+  "case": "workspace-chords-as-text-per-platform",
+  "source": "apps/web/src/features/shortcuts/lib/shortcuts.test.ts:36",
+  "sourceHash": "sha256:12dce06b90be76985f9714289909fbead2bac9837b03e0c2c2514a337439c000",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "PgUp",
+          "PgDn"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "PgUp",
+        "PgDn"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "PgUp",
+          "PgDn"
+        ],
+        false
+      ],
+      "output": [
+        "Ctrl",
+        "Shift",
+        "PgUp",
+        "PgDn"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

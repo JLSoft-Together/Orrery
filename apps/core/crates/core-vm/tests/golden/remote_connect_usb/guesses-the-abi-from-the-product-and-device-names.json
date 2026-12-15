@@ -1,0 +1,131 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "abiHint",
+  "case": "guesses-the-abi-from-the-product-and-device-names",
+  "source": "apps/web/src/golden/remote.test.ts:171",
+  "sourceHash": "sha256:b6d1fa03572c8981f734ac75ac8bc799980ab49c0e0bc3fe36989253b6229a8a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": "Pixel_AARCH64",
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "output": "arm"
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": "sdk_i686",
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "output": "x86"
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": "Intel_box",
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "output": "x86"
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "emulator",
+          "transportId": null
+        }
+      ],
+      "output": "unknown"
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": "whatever",
+          "state": "ready",
+          "transport": "wifi",
+          "transportId": null
+        }
+      ],
+      "output": "arm"
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": "x86_arm",
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "output": "x86"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

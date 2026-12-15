@@ -1,0 +1,168 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "pair-wait-scan-deny-expire-renew",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:61",
+  "sourceHash": "sha256:1ae70bbebdee966da78c14e4d581091f51fd05195597ea4984c3e52691c53d2a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairWait",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairConfirming"
+        },
+        0,
+        [
+          {
+            "type": "pairConfirming"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairConfirm",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairConfirm",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairDenied"
+        },
+        0,
+        [
+          {
+            "type": "pairDenied"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "denied",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairWait",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairDenied"
+        },
+        0,
+        [
+          {
+            "type": "pairDenied"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "denied",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "denied",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairRenew"
+        },
+        0,
+        [
+          {
+            "type": "pairRenew"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairWait",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairExpired",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairRenew"
+        },
+        0,
+        [
+          {
+            "type": "pairRenew"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairWait",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

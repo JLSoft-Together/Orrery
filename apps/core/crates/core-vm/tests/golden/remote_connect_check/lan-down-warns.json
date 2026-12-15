@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "summarizeCheck",
+  "case": "lan-down-warns",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:39",
+  "sourceHash": "sha256:1205d6b6bd322a0c3e5fbf780dbd8f1ccc73e1577d909a3e9458370f94688167",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "lan": {
+        "ok": false
+      },
+      "push": {
+        "ok": true
+      },
+      "relay": {
+        "ms": 142,
+        "state": "online"
+      }
+    }
+  ],
+  "output": {
+    "lines": [
+      {
+        "code": "down",
+        "key": "lan",
+        "tone": "warn"
+      },
+      {
+        "code": "ok",
+        "key": "relay",
+        "ms": 142,
+        "tone": "ok"
+      },
+      {
+        "code": "ok",
+        "key": "push",
+        "tone": "ok"
+      }
+    ],
+    "warn": true
+  },
+  "asserted": [
+    "lines[0].code",
+    "lines[0].tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,825 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_bindings",
+  "fn": "shortcutTables",
+  "case": "lists-the-default-tables-per-platform",
+  "source": "apps/web/src/golden/shortcuts.test.ts:38",
+  "sourceHash": "sha256:24acdaf1984d2afe159b30ef99d8bcbf5fbf0f1696288525bb12d159240fa309",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        true
+      ],
+      "output": {
+        "app": [
+          {
+            "group": "panels",
+            "id": "sessions",
+            "keys": [
+              "S"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "sessionsPin",
+            "keys": [
+              "Shift",
+              "S"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "tabs",
+            "keys": [
+              "0",
+              "…",
+              "9"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "fit",
+            "keys": [
+              "F"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "monitorMode",
+            "keys": [
+              "Alt",
+              "1",
+              "/",
+              "2"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "cmdPanel",
+            "keys": [
+              "`"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "esc",
+            "keys": [
+              "Esc"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapNav",
+            "keys": [
+              "←↑↓→"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapEnter",
+            "keys": [
+              "Enter"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFold",
+            "keys": [
+              "Space"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapCopy",
+            "keys": [
+              "Mod",
+              "C"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFind",
+            "keys": [
+              "Mod",
+              "F"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapMenu",
+            "keys": [
+              "Shift",
+              "F10"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "hints",
+            "keys": [
+              "H"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "help",
+            "keys": [
+              "?"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "palette",
+            "keys": [
+              "Mod",
+              "K"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "settings",
+            "keys": [
+              "Mod",
+              ","
+            ]
+          }
+        ],
+        "globals": {
+          "palette": [
+            "Mod",
+            "K"
+          ],
+          "paletteTerm": [
+            "Mod",
+            "Shift",
+            "K"
+          ],
+          "settings": [
+            "Mod",
+            ","
+          ]
+        },
+        "view": [
+          {
+            "group": "view",
+            "id": "zoomApp",
+            "keys": [
+              "Mod",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomCode",
+            "keys": [
+              "Alt",
+              "Mod",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomWheel",
+            "keys": [
+              "Ctrl",
+              "Scroll"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        true
+      ],
+      "output": {
+        "app": [
+          {
+            "group": "panels",
+            "id": "sessions",
+            "keys": [
+              "S"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "sessionsPin",
+            "keys": [
+              "Shift",
+              "S"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "tabs",
+            "keys": [
+              "0",
+              "…",
+              "9"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "fit",
+            "keys": [
+              "F"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "monitorMode",
+            "keys": [
+              "Alt",
+              "1",
+              "/",
+              "2"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "cmdPanel",
+            "keys": [
+              "`"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "esc",
+            "keys": [
+              "Esc"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapNav",
+            "keys": [
+              "←↑↓→"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapEnter",
+            "keys": [
+              "Enter"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFold",
+            "keys": [
+              "Space"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapCopy",
+            "keys": [
+              "Mod",
+              "C"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFind",
+            "keys": [
+              "Mod",
+              "F"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapMenu",
+            "keys": [
+              "Shift",
+              "F10"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "hints",
+            "keys": [
+              "H"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "help",
+            "keys": [
+              "?"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "palette",
+            "keys": [
+              "Mod",
+              "K"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "settings",
+            "keys": [
+              "Mod",
+              ","
+            ]
+          }
+        ],
+        "globals": {
+          "palette": [
+            "Mod",
+            "K"
+          ],
+          "paletteTerm": [
+            "Mod",
+            "Shift",
+            "K"
+          ],
+          "settings": [
+            "Mod",
+            ","
+          ]
+        },
+        "view": [
+          {
+            "group": "view",
+            "id": "zoomApp",
+            "keys": [
+              "Mod",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomCode",
+            "keys": [
+              "Alt",
+              "Mod",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomWheel",
+            "keys": [
+              "Ctrl",
+              "Scroll"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        false
+      ],
+      "output": {
+        "app": [
+          {
+            "group": "panels",
+            "id": "sessions",
+            "keys": [
+              "S"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "sessionsPin",
+            "keys": [
+              "Shift",
+              "S"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "tabs",
+            "keys": [
+              "0",
+              "…",
+              "9"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "fit",
+            "keys": [
+              "F"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "monitorMode",
+            "keys": [
+              "Alt",
+              "1",
+              "/",
+              "2"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "cmdPanel",
+            "keys": [
+              "`"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "esc",
+            "keys": [
+              "Esc"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapNav",
+            "keys": [
+              "←↑↓→"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapEnter",
+            "keys": [
+              "Enter"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFold",
+            "keys": [
+              "Space"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapCopy",
+            "keys": [
+              "Mod",
+              "C"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFind",
+            "keys": [
+              "Mod",
+              "F"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapMenu",
+            "keys": [
+              "Shift",
+              "F10"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "hints",
+            "keys": [
+              "H"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "help",
+            "keys": [
+              "?"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "palette",
+            "keys": [
+              "Mod",
+              "K"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "settings",
+            "keys": [
+              "Mod",
+              ","
+            ]
+          }
+        ],
+        "globals": {
+          "palette": [
+            "Mod",
+            "K"
+          ],
+          "paletteTerm": [
+            "Mod",
+            "Shift",
+            "K"
+          ],
+          "settings": [
+            "Mod",
+            ","
+          ]
+        },
+        "view": [
+          {
+            "group": "view",
+            "id": "zoomApp",
+            "keys": [
+              "Ctrl",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomCode",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomWheel",
+            "keys": [
+              "Ctrl",
+              "Wheel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        false
+      ],
+      "output": {
+        "app": [
+          {
+            "group": "panels",
+            "id": "sessions",
+            "keys": [
+              "S"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "sessionsPin",
+            "keys": [
+              "Shift",
+              "S"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "tabs",
+            "keys": [
+              "0",
+              "…",
+              "9"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "fit",
+            "keys": [
+              "F"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "monitorMode",
+            "keys": [
+              "Alt",
+              "1",
+              "/",
+              "2"
+            ]
+          },
+          {
+            "group": "panels",
+            "id": "cmdPanel",
+            "keys": [
+              "`"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "esc",
+            "keys": [
+              "Esc"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapNav",
+            "keys": [
+              "←↑↓→"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapEnter",
+            "keys": [
+              "Enter"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFold",
+            "keys": [
+              "Space"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapCopy",
+            "keys": [
+              "Mod",
+              "C"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapFind",
+            "keys": [
+              "Mod",
+              "F"
+            ]
+          },
+          {
+            "group": "map",
+            "id": "mapMenu",
+            "keys": [
+              "Shift",
+              "F10"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "hints",
+            "keys": [
+              "H"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "help",
+            "keys": [
+              "?"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "palette",
+            "keys": [
+              "Mod",
+              "K"
+            ]
+          },
+          {
+            "group": "help",
+            "id": "settings",
+            "keys": [
+              "Mod",
+              ","
+            ]
+          }
+        ],
+        "globals": {
+          "palette": [
+            "Mod",
+            "K"
+          ],
+          "paletteTerm": [
+            "Mod",
+            "Shift",
+            "K"
+          ],
+          "settings": [
+            "Mod",
+            ","
+          ]
+        },
+        "view": [
+          {
+            "group": "view",
+            "id": "zoomApp",
+            "keys": [
+              "Ctrl",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomCode",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "+",
+              "−",
+              "0"
+            ]
+          },
+          {
+            "group": "view",
+            "id": "zoomWheel",
+            "keys": [
+              "Ctrl",
+              "Wheel"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "app[0].group",
+    "app[0].id",
+    "app[0].keys",
+    "app[10].group",
+    "app[10].id",
+    "app[10].keys",
+    "app[11].group",
+    "app[11].id",
+    "app[11].keys",
+    "app[12].group",
+    "app[12].id",
+    "app[12].keys",
+    "app[13].group",
+    "app[13].id",
+    "app[13].keys",
+    "app[14].group",
+    "app[14].id",
+    "app[14].keys",
+    "app[15].group",
+    "app[15].id",
+    "app[15].keys",
+    "app[16].group",
+    "app[16].id",
+    "app[16].keys",
+    "app[1].group",
+    "app[1].id",
+    "app[1].keys",
+    "app[2].group",
+    "app[2].id",
+    "app[2].keys",
+    "app[3].group",
+    "app[3].id",
+    "app[3].keys",
+    "app[4].group",
+    "app[4].id",
+    "app[4].keys",
+    "app[5].group",
+    "app[5].id",
+    "app[5].keys",
+    "app[6].group",
+    "app[6].id",
+    "app[6].keys",
+    "app[7].group",
+    "app[7].id",
+    "app[7].keys",
+    "app[8].group",
+    "app[8].id",
+    "app[8].keys",
+    "app[9].group",
+    "app[9].id",
+    "app[9].keys",
+    "globals.palette",
+    "globals.paletteTerm",
+    "globals.settings",
+    "view[0].group",
+    "view[0].id",
+    "view[0].keys",
+    "view[1].group",
+    "view[1].id",
+    "view[1].keys",
+    "view[2].group",
+    "view[2].id",
+    "view[2].keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

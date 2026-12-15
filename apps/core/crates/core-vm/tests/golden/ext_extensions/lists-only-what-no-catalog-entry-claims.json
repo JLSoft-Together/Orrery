@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "others",
+  "case": "lists-only-what-no-catalog-entry-claims",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:46",
+  "sourceHash": "sha256:ea54e249573707e97de498c0cd3266848437e31d6e34ef4bc9cde698965f2ba8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cli": true,
+      "configured": [
+        {
+          "name": "codegraph",
+          "scopes": [
+            "user"
+          ]
+        },
+        {
+          "name": "github",
+          "scopes": [
+            "user"
+          ]
+        }
+      ],
+      "dir": null,
+      "marketplaces": [],
+      "plugins": [
+        {
+          "enabled": true,
+          "id": "superpowers@x",
+          "scope": "user"
+        },
+        {
+          "enabled": true,
+          "id": "frontend-design@claude-plugins-official",
+          "scope": "user"
+        }
+      ],
+      "prereqs": {
+        "docker": true,
+        "node": true,
+        "uv": false
+      },
+      "skillDirs": {
+        "project": null,
+        "user": "/home/u/.claude/skills"
+      },
+      "skills": {
+        "project": [],
+        "user": []
+      }
+    },
+    [
+      {
+        "name": "codegraph",
+        "scopes": [],
+        "state": "connected"
+      },
+      {
+        "name": "plugin:figma:figma",
+        "plugin": "figma",
+        "scopes": [],
+        "state": "connected"
+      }
+    ]
+  ],
+  "output": {
+    "plugins": [
+      {
+        "enabled": true,
+        "id": "superpowers@x",
+        "scope": "user"
+      }
+    ],
+    "servers": [
+      {
+        "name": "codegraph",
+        "scopes": [
+          "user"
+        ],
+        "state": "connected"
+      }
+    ]
+  },
+  "asserted": [
+    "plugins[0].id",
+    "servers[0].name",
+    "servers[0].scopes",
+    "servers[0].state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

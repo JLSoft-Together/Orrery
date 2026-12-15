@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "usbTargets",
+  "case": "returns-null-when-nothing-is-usable-and-drops-remembered-offline-devices--usbtargets",
+  "source": "apps/web/src/features/remote/lib/connectUsb.test.ts:55",
+  "sourceHash": "sha256:44944775643622232cea0ae9aa17723ad289641a55e47a1e6ec38ddbd455a3ae",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "alias": null,
+        "device": "a33x",
+        "id": "SER1",
+        "lastSeen": 1,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "online": false,
+        "product": "a33xnsxx",
+        "state": "unknown",
+        "transport": "usb",
+        "transportId": "1"
+      }
+    ]
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

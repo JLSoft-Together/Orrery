@@ -1,0 +1,132 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "entryState",
+  "case": "not-installed-guide",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:19",
+  "sourceHash": "sha256:f113b163b866a7045c808217d0ef33104486f8cc24135caa39a99baad2b37a02",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "docs": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md",
+          "fields": [
+            {
+              "key": "GITHUB_PAT",
+              "pattern": "^[A-Za-z0-9_.\\-]{8,512}$",
+              "required": true,
+              "secret": true
+            }
+          ],
+          "id": "github",
+          "install": {
+            "header": {
+              "name": "Authorization",
+              "value": "Bearer {GITHUB_PAT}"
+            },
+            "oauth": false,
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/"
+          },
+          "kind": "mcp",
+          "match": [
+            "plugin:github:github"
+          ],
+          "name": "GitHub",
+          "prereqs": [],
+          "server": "github",
+          "vendor": "GitHub"
+        },
+        {
+          "cli": true,
+          "configured": [],
+          "dir": null,
+          "marketplaces": [],
+          "plugins": [],
+          "prereqs": {
+            "docker": true,
+            "node": true,
+            "uv": false
+          },
+          "skillDirs": {
+            "project": null,
+            "user": "/home/u/.claude/skills"
+          },
+          "skills": {
+            "project": [],
+            "user": []
+          }
+        },
+        []
+      ],
+      "output": {
+        "scopes": [],
+        "state": "notInstalled"
+      }
+    },
+    {
+      "input": [
+        {
+          "docs": "https://github.com/CoplayDev/unity-mcp",
+          "fields": [],
+          "id": "unity",
+          "install": {
+            "type": "guide"
+          },
+          "kind": "mcp",
+          "match": [
+            "unityMCP",
+            "UnityMCP",
+            "unity-mcp",
+            "mcp-for-unity",
+            "unity"
+          ],
+          "name": "Unity",
+          "prereqs": [
+            "uv"
+          ],
+          "steps": 3,
+          "vendor": "CoplayDev (MCP for Unity)"
+        },
+        {
+          "cli": true,
+          "configured": [],
+          "dir": null,
+          "marketplaces": [],
+          "plugins": [],
+          "prereqs": {
+            "docker": true,
+            "node": true,
+            "uv": false
+          },
+          "skillDirs": {
+            "project": null,
+            "user": "/home/u/.claude/skills"
+          },
+          "skills": {
+            "project": [],
+            "user": []
+          }
+        },
+        []
+      ],
+      "output": {
+        "scopes": [],
+        "state": "guide"
+      }
+    }
+  ],
+  "asserted": [
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_guard",
+  "fn": "looksLikeRule",
+  "case": "accepts-ipv4-and-ipv6-rules-with-a-sane-prefix",
+  "source": "apps/web/src/golden/remote.test.ts:40",
+  "sourceHash": "sha256:cb7d831956ea76e8f256961f133375a1f14d24d9fccd958836a86424e70c08d1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "10.0.0.1"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        " 10.0.0.0/8 "
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "10.0.0.0/7"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "10.0.0.0/33"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "10.0.0/24"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "1.2.3.4.5"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "999.1.1.1"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "fe80::1"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "2001:db8::/32"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "2001:db8::/15"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "2001:db8::/129"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "::"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "abc"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "1.2.3.4/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "1.2.3.4/8/8"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "g::1"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a:a"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_switch_gate",
+  "fn": "switchBlock",
+  "case": "lets-an-idle-or-waiting-agent-switch",
+  "source": "apps/web/src/features/accounts/lib/pickAccount.test.ts:69",
+  "sourceHash": "sha256:90de6ae84b17a0afb230c262050f077aeb983c93c3f0043e2013d75eb62bc6c4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": false,
+          "paneState": "running",
+          "provider": "claude",
+          "sessionId": "s1",
+          "status": "idle",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": false,
+          "paneState": "running",
+          "provider": "claude",
+          "sessionId": "s1",
+          "status": "waiting",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

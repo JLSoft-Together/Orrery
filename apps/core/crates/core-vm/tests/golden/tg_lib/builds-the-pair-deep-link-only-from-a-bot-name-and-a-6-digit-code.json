@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "pairLink",
+  "case": "builds-the-pair-deep-link-only-from-a-bot-name-and-a-6-digit-code",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:69",
+  "sourceHash": "sha256:131f02a42e005e71bea28d43deaa6f87af8c3c4b3487bfc8fb2ed0ed5ced7768",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "OrreryBot",
+        "012345"
+      ],
+      "output": "https://t.me/OrreryBot?start=012345"
+    },
+    {
+      "input": [
+        "OrreryBot",
+        "12345"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Orrery Bot",
+        "123456"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null,
+        "123456"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "OrreryBot",
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

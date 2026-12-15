@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "the-palette-key-can-move-too--parsechord",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:176",
+  "sourceHash": "sha256:fa322ed04e3e5da3f67b3d5d9b2f47ac9c144b3209ca6e20875f1bd2ee3567f1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Ctrl",
+      "Shift",
+      "J"
+    ],
+    false
+  ],
+  "output": {
+    "code": "KeyJ",
+    "mods": [
+      "Ctrl",
+      "Shift"
+    ]
+  },
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

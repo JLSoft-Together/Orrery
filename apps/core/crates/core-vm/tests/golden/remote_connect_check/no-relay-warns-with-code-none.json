@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "summarizeCheck",
+  "case": "no-relay-warns-with-code-none",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:28",
+  "sourceHash": "sha256:7be1ea9cd9ca10dc8f50dc2a3b0a3afda49aab968a7db7e4c9e6114f79781f3c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "lan": {
+        "ms": 18,
+        "ok": true
+      },
+      "push": {
+        "ok": true
+      },
+      "relay": {
+        "state": "off"
+      }
+    }
+  ],
+  "output": {
+    "lines": [
+      {
+        "code": "ok",
+        "key": "lan",
+        "ms": 18,
+        "tone": "ok"
+      },
+      {
+        "code": "none",
+        "key": "relay",
+        "tone": "warn"
+      },
+      {
+        "code": "ok",
+        "key": "push",
+        "tone": "ok"
+      }
+    ],
+    "warn": true
+  },
+  "asserted": [
+    "lines[1].code",
+    "lines[1].key",
+    "lines[1].tone",
+    "warn"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "autoTarget",
+  "case": "skips-accounts-that-are-out-of-quota",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:59",
+  "sourceHash": "sha256:b00a8e019e33d1a4ebc9bb429017dd0cc19e046745cac967a843b46914a11428",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        },
+        {
+          "b1": {
+            "resetsAt": null,
+            "usedPct": 90
+          },
+          "system": {
+            "resetsAt": 1010,
+            "usedPct": 100
+          }
+        },
+        1000
+      ],
+      "output": {
+        "email": "b@x.io",
+        "homeKey": "b1",
+        "id": "b1",
+        "loggedIn": true,
+        "plan": null
+      }
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        },
+        {
+          "b1": {
+            "resetsAt": null,
+            "usedPct": 90
+          },
+          "system": {
+            "resetsAt": 999,
+            "usedPct": 100
+          }
+        },
+        1000
+      ],
+      "output": {
+        "email": "b@x.io",
+        "homeKey": "b1",
+        "id": "b1",
+        "loggedIn": true,
+        "plan": null
+      }
+    },
+    {
+      "input": [
+        {
+          "list": [
+            {
+              "email": "a@x.io",
+              "homeKey": "system",
+              "id": "system",
+              "loggedIn": true,
+              "plan": null
+            },
+            {
+              "email": "b@x.io",
+              "homeKey": "b1",
+              "id": "b1",
+              "loggedIn": true,
+              "plan": null
+            }
+          ],
+          "pick": "auto"
+        },
+        {
+          "b1": {
+            "resetsAt": 1005,
+            "usedPct": 100
+          },
+          "system": {
+            "resetsAt": 999,
+            "usedPct": 100
+          }
+        },
+        1000
+      ],
+      "output": {
+        "email": "a@x.io",
+        "homeKey": "system",
+        "id": "system",
+        "loggedIn": true,
+        "plan": null
+      }
+    }
+  ],
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

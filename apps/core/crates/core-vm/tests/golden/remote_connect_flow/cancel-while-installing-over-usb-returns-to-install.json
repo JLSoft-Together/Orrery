@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "cancel-while-installing-over-usb-returns-to-install",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:101",
+  "sourceHash": "sha256:d2bec9eee1cc55d69a526d2f55961bb7038ea60ef109d8de5f1f02f8176e6e31",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "enableFail": null,
+      "name": "usbInstalling",
+      "pairHint": "none",
+      "platform": "android",
+      "retries": 0,
+      "usbError": null
+    },
+    {
+      "type": "cancel"
+    },
+    0,
+    [
+      {
+        "type": "cancel"
+      }
+    ]
+  ],
+  "output": {
+    "enableFail": null,
+    "name": "install",
+    "pairHint": "none",
+    "platform": "android",
+    "retries": 0,
+    "usbError": null
+  },
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

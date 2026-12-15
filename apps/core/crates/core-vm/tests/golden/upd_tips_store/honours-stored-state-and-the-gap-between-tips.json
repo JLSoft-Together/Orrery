@@ -1,0 +1,240 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_tips_store",
+  "fn": "tipsScenario",
+  "case": "honours-stored-state-and-the-gap-between-tips",
+  "source": "apps/web/src/golden/p10misc.test.ts:81",
+  "sourceHash": "sha256:6d168fc3d592b4c6ff09c6260f01c4116e3bf7df4c11abec7a978a6726170489",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "1970-01-24T03:38:20.200Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "raw": "{\"off\":false,\"learned\":[\"tab\"],\"shown\":{\"split\":1}}",
+      "steps": [
+        {
+          "action": "tab",
+          "at": 2000000000,
+          "op": "mouse"
+        },
+        {
+          "action": "tab",
+          "at": 2000000100,
+          "op": "mouse"
+        },
+        {
+          "action": "tab",
+          "at": 2000000200,
+          "op": "mouse"
+        },
+        {
+          "action": "split",
+          "at": 2000000300,
+          "op": "mouse"
+        },
+        {
+          "action": "split",
+          "at": 2000000400,
+          "op": "mouse"
+        },
+        {
+          "action": "split",
+          "at": 2000000500,
+          "op": "mouse"
+        },
+        {
+          "action": "focus",
+          "at": 2000000600,
+          "op": "mouse"
+        },
+        {
+          "action": "focus",
+          "at": 2000000700,
+          "op": "mouse"
+        },
+        {
+          "action": "focus",
+          "at": 2000000800,
+          "op": "mouse"
+        },
+        {
+          "action": "focus",
+          "at": 2000300000,
+          "op": "mouse"
+        },
+        {
+          "action": "focus",
+          "at": 2000300100,
+          "op": "mouse"
+        },
+        {
+          "action": "focus",
+          "at": 2000300200,
+          "op": "mouse"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 1
+        }
+      }
+    },
+    {
+      "current": "split",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 2
+        }
+      }
+    },
+    {
+      "current": "split",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 2
+        }
+      }
+    },
+    {
+      "current": "split",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 2
+        }
+      }
+    },
+    {
+      "current": "split",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "split": 2
+        }
+      }
+    },
+    {
+      "current": "focus",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "focus": 1,
+          "split": 2
+        }
+      }
+    },
+    {
+      "current": "focus",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "focus": 1,
+          "split": 2
+        }
+      }
+    },
+    {
+      "current": "focus",
+      "state": {
+        "learned": [
+          "tab"
+        ],
+        "off": false,
+        "shown": {
+          "focus": 1,
+          "split": 2
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "[11].current",
+    "[2].current",
+    "[5].current",
+    "[8].current"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

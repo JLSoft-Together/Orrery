@@ -1,0 +1,151 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "the-palette-key-can-move-too--chordfromevent",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:176",
+  "sourceHash": "sha256:fa322ed04e3e5da3f67b3d5d9b2f47ac9c144b3209ca6e20875f1bd2ee3567f1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyK",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "k",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyK",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "k",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyJ",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "j",
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyJ",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "j",
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

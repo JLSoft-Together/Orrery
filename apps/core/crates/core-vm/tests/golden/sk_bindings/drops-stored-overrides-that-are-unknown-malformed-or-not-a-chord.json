@@ -1,0 +1,144 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_bindings",
+  "fn": "bindingsScenario",
+  "case": "drops-stored-overrides-that-are-unknown-malformed-or-not-a-chord",
+  "source": "apps/web/src/golden/shortcuts.test.ts:49",
+  "sourceHash": "sha256:63aae16ee7fe415df7942f112b32e31fc48e18f0a86b1f2f3c90d25f5185dd7a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"wsNew\":[\"Ctrl\",\"Shift\",\"J\"],\"nope\":[\"Ctrl\",\"K\"],\"wsClose\":\"Ctrl+W\",\"wsZoom\":[1,2],\"wsRecent\":[\"Ctrl\",\"…\"],\"palette\":[\"Mod\",\"Shift\",\"O\"]}",
+        [
+          {
+            "id": "wsNew",
+            "op": "effective"
+          },
+          {
+            "id": "wsClose",
+            "op": "overridden"
+          },
+          {
+            "id": "palette",
+            "op": "effective"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [
+          "wsNew",
+          "palette"
+        ],
+        "out": [
+          [
+            "Ctrl",
+            "Shift",
+            "J"
+          ],
+          false,
+          [
+            "Mod",
+            "Shift",
+            "O"
+          ]
+        ],
+        "stored": "{\"wsNew\":[\"Ctrl\",\"Shift\",\"J\"],\"nope\":[\"Ctrl\",\"K\"],\"wsClose\":\"Ctrl+W\",\"wsZoom\":[1,2],\"wsRecent\":[\"Ctrl\",\"…\"],\"palette\":[\"Mod\",\"Shift\",\"O\"]}"
+      }
+    },
+    {
+      "input": [
+        "{bad",
+        [
+          {
+            "id": "wsNew",
+            "op": "overridden"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [],
+        "out": [
+          false
+        ],
+        "stored": "{bad"
+      }
+    },
+    {
+      "input": [
+        "{bad",
+        [
+          {
+            "id": "wsNew",
+            "op": "overridden"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [],
+        "out": [
+          false
+        ],
+        "stored": "{bad"
+      }
+    },
+    {
+      "input": [
+        "[1]",
+        []
+      ],
+      "output": {
+        "ids": [],
+        "out": [],
+        "stored": "[1]"
+      }
+    },
+    {
+      "input": [
+        "[1]",
+        []
+      ],
+      "output": {
+        "ids": [],
+        "out": [],
+        "stored": "[1]"
+      }
+    },
+    {
+      "input": [
+        "null",
+        []
+      ],
+      "output": {
+        "ids": [],
+        "out": [],
+        "stored": "null"
+      }
+    },
+    {
+      "input": [
+        "null",
+        []
+      ],
+      "output": {
+        "ids": [],
+        "out": [],
+        "stored": "null"
+      }
+    }
+  ],
+  "asserted": [
+    "ids",
+    "out",
+    "stored"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,622 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_misc",
+  "fn": "tourInfo",
+  "case": "picks-the-tour-of-a-view-and-gates-what-is-new",
+  "source": "apps/web/src/golden/settings.test.ts:59",
+  "sourceHash": "sha256:d861dbff4d8f4932408678fda513b39eb04fd3ee274dec008761f547690f2328",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "monitor",
+        false,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": true,
+        "tourFor": "monitor",
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "monitor",
+        false,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": true,
+        "tourFor": "monitor",
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "workspace",
+        true,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": true,
+        "tourFor": "workspace",
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "workspace",
+        true,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": true,
+        "tourFor": "workspace",
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "workspace",
+        false,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": true,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": false,
+        "tourFor": null,
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "workspace",
+        false,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": true,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": false,
+        "tourFor": null,
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "other",
+        true,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": true,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": false,
+        "tourFor": null,
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "other",
+        true,
+        {
+          "due": true,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": true,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": false,
+        "tourFor": null,
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "monitor",
+        true,
+        {
+          "due": false,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": false,
+        "tourFor": "monitor",
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "monitor",
+        true,
+        {
+          "due": false,
+          "setupOpen": false,
+          "tourDue": false,
+          "tourOpen": false,
+          "tourShownThisSession": false,
+          "whatsNewOpen": false
+        }
+      ],
+      "output": {
+        "offer": false,
+        "tourFor": "monitor",
+        "tours": {
+          "monitor": {
+            "i18n": "tour.steps",
+            "key": "ccm.tourDone",
+            "steps": [
+              {
+                "id": "welcome"
+              },
+              {
+                "id": "tabs",
+                "target": "tabs"
+              },
+              {
+                "id": "palette",
+                "target": "palette"
+              }
+            ],
+            "view": "monitor"
+          },
+          "workspace": {
+            "i18n": "wsTour",
+            "key": "ccm.tourWorkspaceDone",
+            "steps": [
+              {
+                "id": "new",
+                "target": "ws-new"
+              },
+              {
+                "absent": true,
+                "id": "split",
+                "target": "ws-split"
+              },
+              {
+                "id": "keys",
+                "target": "compact"
+              }
+            ],
+            "view": "workspace"
+          }
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "offer",
+    "tourFor",
+    "tours.monitor.i18n",
+    "tours.monitor.key",
+    "tours.monitor.steps[0].id",
+    "tours.monitor.steps[1].id",
+    "tours.monitor.steps[1].target",
+    "tours.monitor.steps[2].id",
+    "tours.monitor.steps[2].target",
+    "tours.monitor.view",
+    "tours.workspace.i18n",
+    "tours.workspace.key",
+    "tours.workspace.steps[0].id",
+    "tours.workspace.steps[0].target",
+    "tours.workspace.steps[1].absent",
+    "tours.workspace.steps[1].id",
+    "tours.workspace.steps[1].target",
+    "tours.workspace.steps[2].id",
+    "tours.workspace.steps[2].target",
+    "tours.workspace.view"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "iphone-with-relay-goes-to-install-without-relay-is-blocked-android-switches-back",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:111",
+  "sourceHash": "sha256:c92e5274b903a616e926a466cf00eec8b52dc42d233f6bc8d448f560e7c016d1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "install",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "platform": "ios",
+          "relay": true,
+          "type": "platform"
+        },
+        0,
+        [
+          {
+            "platform": "ios",
+            "relay": true,
+            "type": "platform"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "installIos",
+        "pairHint": "none",
+        "platform": "ios",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "install",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "platform": "ios",
+          "relay": false,
+          "type": "platform"
+        },
+        0,
+        [
+          {
+            "platform": "ios",
+            "relay": false,
+            "type": "platform"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "iosNoRelay",
+        "pairHint": "none",
+        "platform": "ios",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "iosNoRelay",
+          "pairHint": "none",
+          "platform": "ios",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "platform": "ios",
+          "relay": true,
+          "type": "platform"
+        },
+        0,
+        [
+          {
+            "platform": "ios",
+            "relay": true,
+            "type": "platform"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "installIos",
+        "pairHint": "none",
+        "platform": "ios",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "installIos",
+          "pairHint": "none",
+          "platform": "ios",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "platform": "android",
+          "relay": true,
+          "type": "platform"
+        },
+        0,
+        [
+          {
+            "platform": "android",
+            "relay": true,
+            "type": "platform"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "install",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "iosNoRelay",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "chooseUsb"
+        },
+        0,
+        [
+          {
+            "type": "chooseUsb"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "iosNoRelay",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name",
+    "platform"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

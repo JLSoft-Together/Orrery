@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_switch_gate",
+  "fn": "openElsewhere",
+  "case": "sees-another-live-process-on-the-same-session",
+  "source": "apps/web/src/features/accounts/lib/pickAccount.test.ts:99",
+  "sourceHash": "sha256:bf3bdff5d6d630af0c57a920ea4c3b636a4604d8cabc742f52f19b0c7ec25dd1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "s1",
+        "t1",
+        [
+          {
+            "claudeSessionId": "s1",
+            "id": "t2",
+            "processId": 1,
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "c1",
+        "t1",
+        [
+          {
+            "codexSessionId": "c1",
+            "id": "t2",
+            "processId": 1,
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

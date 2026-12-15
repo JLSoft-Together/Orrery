@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_backup",
+  "fn": "toggleSection",
+  "case": "toggles-a-section",
+  "source": "apps/web/src/features/settings/lib/backup.test.ts:22",
+  "sourceHash": "sha256:d59e05821626d146da3a48481305615a9a0e20972ef28c4471373357870c7cb7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "notes"
+        ],
+        "notes"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          "notes"
+        ],
+        "run"
+      ],
+      "output": [
+        "notes",
+        "run"
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

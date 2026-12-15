@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_tips",
+  "fn": "tipKeys",
+  "case": "names-the-chord-per-os",
+  "source": "apps/web/src/features/update/lib/tips.test.ts:29",
+  "sourceHash": "sha256:d8dada0578c8104f56ebd59ada538b81d39ca3b285b68d2b341f17b4e4e192d9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "newTab",
+        false
+      ],
+      "output": {
+        "keys": "Ctrl+Shift+T"
+      }
+    },
+    {
+      "input": [
+        "newTab",
+        true
+      ],
+      "output": {
+        "keys": "⌘T"
+      }
+    },
+    {
+      "input": [
+        "split",
+        true
+      ],
+      "output": {
+        "keys": "⌘D"
+      }
+    },
+    {
+      "input": [
+        "tab",
+        false
+      ],
+      "output": {
+        "cycle": "Ctrl+Tab",
+        "keys": "Ctrl+Alt+1…9"
+      }
+    }
+  ],
+  "asserted": [
+    "cycle",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

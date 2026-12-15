@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "unknownCheck",
+  "case": "unknowncheck-is-a-warning-of-muted-lines",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:89",
+  "sourceHash": "sha256:f3f75a50a8ef2abb6150e290b8e883fc28cb1da7fc3fd1b7bdeae321aa4ceddf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "lines": [
+          {
+            "code": "failed",
+            "key": "lan",
+            "tone": "muted"
+          },
+          {
+            "code": "failed",
+            "key": "relay",
+            "tone": "muted"
+          },
+          {
+            "code": "failed",
+            "key": "push",
+            "tone": "muted"
+          }
+        ],
+        "warn": true
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "lines": [
+          {
+            "code": "failed",
+            "key": "lan",
+            "tone": "muted"
+          },
+          {
+            "code": "failed",
+            "key": "relay",
+            "tone": "muted"
+          },
+          {
+            "code": "failed",
+            "key": "push",
+            "tone": "muted"
+          }
+        ],
+        "warn": true
+      }
+    }
+  ],
+  "asserted": [
+    "lines",
+    "warn"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

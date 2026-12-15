@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_expiry",
+  "fn": "loginExpiry",
+  "case": "returns-null-without-a-value",
+  "source": "apps/web/src/features/accounts/lib/loginExpiry.test.ts:8",
+  "sourceHash": "sha256:36ca02a63bc13999dd7c2271f00f17519a497f48bcbf07d4dc80da8b1504afaa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        1790000000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null,
+        1790000000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "$num": "NaN"
+        },
+        1790000000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

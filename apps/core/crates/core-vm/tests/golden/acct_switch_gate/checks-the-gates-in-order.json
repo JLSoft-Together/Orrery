@@ -1,0 +1,163 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_switch_gate",
+  "fn": "switchBlock",
+  "case": "checks-the-gates-in-order",
+  "source": "apps/web/src/golden/accounts.test.ts:129",
+  "sourceHash": "sha256:704b0947ee3caf04e2e09084b32d887e0f793e4c179c1a44d53e13d8edf1deae",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": false,
+          "paneState": "x",
+          "provider": "codex",
+          "sessionId": "s",
+          "status": "waiting",
+          "target": null
+        }
+      ],
+      "output": "login"
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": false,
+          "paneState": "x",
+          "provider": "codex",
+          "status": "waiting",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": "state"
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": false,
+          "paneState": "running",
+          "provider": "codex",
+          "sessionId": "s",
+          "status": "stale",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": "session"
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": true,
+          "paneState": "running",
+          "provider": "codex",
+          "sessionId": "s",
+          "status": "stale",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": true,
+          "limitHit": true,
+          "paneState": "running",
+          "provider": "codex",
+          "sessionId": "s",
+          "status": "stale",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": "elsewhere"
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": false,
+          "limitHit": false,
+          "paneState": "running",
+          "provider": "codex",
+          "sessionId": "",
+          "status": "waiting",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": "session"
+    },
+    {
+      "input": [
+        {
+          "currentId": "system",
+          "elsewhere": true,
+          "limitHit": false,
+          "paneState": "running",
+          "provider": "codex",
+          "sessionId": "s",
+          "status": "working",
+          "target": {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": true,
+            "plan": null
+          }
+        }
+      ],
+      "output": "busy"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

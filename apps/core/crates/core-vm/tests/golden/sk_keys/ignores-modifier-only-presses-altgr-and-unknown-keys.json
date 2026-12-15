@@ -1,0 +1,97 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "ignores-modifier-only-presses-altgr-and-unknown-keys",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:71",
+  "sourceHash": "sha256:58885bab3fca304acc7c838c683ff2f77c07f3c2054f41e533add2821e29fa75",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "ControlLeft",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "key": "controlleft",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyT",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": true
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "t",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "IntlBackslash",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "intlbackslash",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

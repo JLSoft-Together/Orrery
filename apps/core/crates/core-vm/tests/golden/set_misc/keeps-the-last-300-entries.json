@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_misc",
+  "fn": "errorLogScenario",
+  "case": "keeps-the-last-300-entries",
+  "source": "apps/web/src/golden/settings.test.ts:33",
+  "sourceHash": "sha256:84f4a75613250cd4560507396a14de39aef73613992d1c682eae4a0a654a16df",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "error",
+        "message": "e",
+        "op": "record",
+        "repeat": 305
+      },
+      {
+        "op": "count"
+      }
+    ]
+  ],
+  "output": [
+    null,
+    300
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

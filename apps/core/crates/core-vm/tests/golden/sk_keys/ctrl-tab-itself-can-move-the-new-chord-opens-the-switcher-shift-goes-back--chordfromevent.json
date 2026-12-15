@@ -1,0 +1,120 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "ctrl-tab-itself-can-move-the-new-chord-opens-the-switcher-shift-goes-back--chordfromevent",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:169",
+  "sourceHash": "sha256:c0993c01301ad030f5357addc4eb8e39128141867940d3fb1a3803f267350176",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyY",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "y",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Ctrl",
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyY",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "y",
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Ctrl",
+          "Alt",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Tab",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "tab",
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "code": "Tab",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

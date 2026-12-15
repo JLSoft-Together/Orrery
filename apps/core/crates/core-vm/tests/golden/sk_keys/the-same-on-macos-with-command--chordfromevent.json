@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordFromEvent",
+  "case": "the-same-on-macos-with-command--chordfromevent",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:118",
+  "sourceHash": "sha256:fa504a24ceda8e211a3d4175c376c6568ecbe18fb7a0baa7292bb11ca79dbcc8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyJ",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "j",
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Shift",
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyT",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "key": "t",
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Mod"
+        ]
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

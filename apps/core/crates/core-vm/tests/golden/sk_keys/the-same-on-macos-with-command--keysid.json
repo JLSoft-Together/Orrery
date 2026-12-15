@@ -1,0 +1,478 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "keysId",
+  "case": "the-same-on-macos-with-command--keysid",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:118",
+  "sourceHash": "sha256:fa504a24ceda8e211a3d4175c376c6568ecbe18fb7a0baa7292bb11ca79dbcc8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyJ"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "D"
+        ],
+        true
+      ],
+      "output": "Mod:KeyD"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "D"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyD"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "W"
+        ],
+        true
+      ],
+      "output": "Mod:KeyW"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "T"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyT"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "Enter"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:Enter"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "A"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyA"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "Q"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyQ"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "J"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyJ"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Tab"
+        ],
+        true
+      ],
+      "output": "Ctrl:Tab"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Tab",
+          "Shift"
+        ],
+        true
+      ],
+      "output": "Ctrl+Shift:Tab"
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "←↑↓→"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "Shift",
+          "←↑↓→"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "P"
+        ],
+        true
+      ],
+      "output": "Mod:KeyP"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "E"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyE"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "F"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyF"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "F"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyF"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "."
+        ],
+        true
+      ],
+      "output": "Mod:Period"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "P"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyP"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "P"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyP"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "F12"
+        ],
+        true
+      ],
+      "output": "Mod:F12"
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "F12"
+        ],
+        true
+      ],
+      "output": "Shift:F12"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "E"
+        ],
+        true
+      ],
+      "output": "Mod:KeyE"
+    },
+    {
+      "input": [
+        [
+          "F11"
+        ],
+        true
+      ],
+      "output": ":F11"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "-"
+        ],
+        true
+      ],
+      "output": "Ctrl:Minus"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "-"
+        ],
+        true
+      ],
+      "output": "Ctrl+Shift:Minus"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "N"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyN"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "H"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyH"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "G"
+        ],
+        true
+      ],
+      "output": "Ctrl+Alt:KeyG"
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "A"
+        ],
+        true
+      ],
+      "output": "Alt+Mod:KeyA"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "`"
+        ],
+        true
+      ],
+      "output": "Ctrl:Backquote"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "F"
+        ],
+        true
+      ],
+      "output": "Mod:KeyF"
+    },
+    {
+      "input": [
+        [
+          "F4"
+        ],
+        true
+      ],
+      "output": ":F4"
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "D"
+        ],
+        true
+      ],
+      "output": "Alt+Mod:KeyD"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        true
+      ],
+      "output": "Mod:KeyK"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "K"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyK"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          ","
+        ],
+        true
+      ],
+      "output": "Mod:Comma"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyJ"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "T"
+        ],
+        true
+      ],
+      "output": "Mod:KeyT"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyJ"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyJ"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": "Shift+Mod:KeyJ"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "T"
+        ],
+        true
+      ],
+      "output": "Mod:KeyT"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

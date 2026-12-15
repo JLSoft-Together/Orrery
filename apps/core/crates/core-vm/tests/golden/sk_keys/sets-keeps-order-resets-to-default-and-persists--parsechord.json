@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "sets-keeps-order-resets-to-default-and-persists--parsechord",
+  "source": "apps/web/src/golden/shortcuts.test.ts:58",
+  "sourceHash": "sha256:381d11a0423ccf22bc934609650289f9cf8a355745b88818e50d906183c260fd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "N"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyN",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "O"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyO",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "T"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "N"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyN",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "N"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyN",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,913 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_format",
+  "fn": "formatKeys",
+  "case": "no-list-prints-a-raw-ctrl-shift-token-on-macos",
+  "source": "apps/web/src/features/shortcuts/lib/shortcuts.test.ts:28",
+  "sourceHash": "sha256:745e48eae4469d8ec9b7eda496ae22e8399390c732843177c7e8cdd3ab57c8f8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "S"
+        ],
+        true
+      ],
+      "output": [
+        "S"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "S"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "S"
+      ]
+    },
+    {
+      "input": [
+        [
+          "0",
+          "…",
+          "9"
+        ],
+        true
+      ],
+      "output": [
+        "0",
+        "…",
+        "9"
+      ]
+    },
+    {
+      "input": [
+        [
+          "F"
+        ],
+        true
+      ],
+      "output": [
+        "F"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "1",
+          "/",
+          "2"
+        ],
+        true
+      ],
+      "output": [
+        "⌥",
+        "1",
+        "/",
+        "2"
+      ]
+    },
+    {
+      "input": [
+        [
+          "`"
+        ],
+        true
+      ],
+      "output": [
+        "`"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Esc"
+        ],
+        true
+      ],
+      "output": [
+        "Esc"
+      ]
+    },
+    {
+      "input": [
+        [
+          "←↑↓→"
+        ],
+        true
+      ],
+      "output": [
+        "←↑↓→"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Enter"
+        ],
+        true
+      ],
+      "output": [
+        "↩"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Space"
+        ],
+        true
+      ],
+      "output": [
+        "Space"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "C"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "C"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "F"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "F"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "F10"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "F10"
+      ]
+    },
+    {
+      "input": [
+        [
+          "H"
+        ],
+        true
+      ],
+      "output": [
+        "H"
+      ]
+    },
+    {
+      "input": [
+        [
+          "?"
+        ],
+        true
+      ],
+      "output": [
+        "?"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "K"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          ","
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        ","
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "T"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "T"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "D"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "D"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "D"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "D"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "W"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "W"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "T"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "T"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "Enter"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "↩"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "A"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "A"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "Q"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "Q"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "J"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "J"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "J"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "J"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Tab"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "Tab"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "[",
+          "]"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "[",
+        "]"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "PgUp",
+          "PgDn"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "PgUp",
+        "PgDn"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "1",
+          "…",
+          "9"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "1",
+        "…",
+        "9"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "←↑↓→"
+        ],
+        true
+      ],
+      "output": [
+        "⌥",
+        "⌘",
+        "←↑↓→"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "Shift",
+          "←↑↓→"
+        ],
+        true
+      ],
+      "output": [
+        "⌥",
+        "⇧",
+        "⌘",
+        "←↑↓→"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "P"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "P"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "E"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "E"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "F"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "F"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "F"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "F"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "."
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "."
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "P"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "P"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "P"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "P"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "F12"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "F12"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "F12"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "F12"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "E"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "E"
+      ]
+    },
+    {
+      "input": [
+        [
+          "F11"
+        ],
+        true
+      ],
+      "output": [
+        "F11"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "-"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "-"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "-"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⇧",
+        "-"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "N"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "N"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "H"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "H"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "G"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "G"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "A"
+        ],
+        true
+      ],
+      "output": [
+        "⌥",
+        "⌘",
+        "A"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "←",
+          "→"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "←",
+        "→"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "Shift",
+          "←",
+          "→"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "⌥",
+        "⇧",
+        "←",
+        "→"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "`"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "`"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "F"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "F"
+      ]
+    },
+    {
+      "input": [
+        [
+          "F7",
+          "Shift",
+          "F7"
+        ],
+        true
+      ],
+      "output": [
+        "F7",
+        "⇧",
+        "F7"
+      ]
+    },
+    {
+      "input": [
+        [
+          "[",
+          "]"
+        ],
+        true
+      ],
+      "output": [
+        "[",
+        "]"
+      ]
+    },
+    {
+      "input": [
+        [
+          "F4"
+        ],
+        true
+      ],
+      "output": [
+        "F4"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "D"
+        ],
+        true
+      ],
+      "output": [
+        "⌥",
+        "⌘",
+        "D"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "+",
+          "−",
+          "0"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "+",
+        "−",
+        "0"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Mod",
+          "+",
+          "−",
+          "0"
+        ],
+        true
+      ],
+      "output": [
+        "⌥",
+        "⌘",
+        "+",
+        "−",
+        "0"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Scroll"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "Scroll"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        true
+      ],
+      "output": [
+        "⌘",
+        "K"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        false
+      ],
+      "output": [
+        "Ctrl",
+        "K"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Scroll"
+        ],
+        true
+      ],
+      "output": [
+        "⌃",
+        "Scroll"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

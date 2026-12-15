@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "checkDevice",
+  "case": "checks-every-state-before-the-abi",
+  "source": "apps/web/src/golden/remote.test.ts:180",
+  "sourceHash": "sha256:55855a4235d58151a0214230da0f355e600a79c7f7de49e6fa408c9c10c51064",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": false,
+          "product": null,
+          "state": "unauthorized",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "unauthorized"
+      }
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": null,
+          "state": "recovery",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "offline"
+      }
+    },
+    {
+      "input": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "S",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "wifi",
+          "transportId": null
+        }
+      ],
+      "output": {
+        "ok": true
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

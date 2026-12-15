@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_reserved",
+  "fn": "reservedReason",
+  "case": "rejects-system-keys-but-allows-normal-chords",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:96",
+  "sourceHash": "sha256:a6a01c05c91bf6d8ca05b82aa8c184e1577b7feae603d2cc84fa005953776b4c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Alt",
+          "Tab"
+        ],
+        false
+      ],
+      "output": "system"
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "F4"
+        ],
+        false
+      ],
+      "output": "system"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "C"
+        ],
+        true
+      ],
+      "output": "system"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Q"
+        ],
+        true
+      ],
+      "output": "system"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "F9"
+        ],
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

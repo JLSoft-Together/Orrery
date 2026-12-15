@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "parseTicket",
+  "case": "parses-replies-with-odd-shapes--parseticket",
+  "source": "apps/web/src/golden/remote.test.ts:152",
+  "sourceHash": "sha256:5df4665fd25facef5b5c28f0279d6a7319ec59771e5a151b2f62570e3170f696",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "addresses": [
+            "1.2.3.4",
+            "1.2.3",
+            7
+          ],
+          "exp": 1.5,
+          "ok": true,
+          "path": "/install/x/orrery.apk",
+          "port": 65535
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "addresses": [
+            "1.2.3.4"
+          ],
+          "exp": 1.5,
+          "page": "/install/x/",
+          "path": "/install/x/orrery.apk",
+          "port": 65535
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "1.2.3.4"
+          ],
+          "exp": 1,
+          "ok": true,
+          "path": "/install/x/orrery.apk",
+          "port": 65536
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "1.2.3.4"
+          ],
+          "exp": 0,
+          "ok": true,
+          "path": "/install/x/orrery.apk",
+          "port": 1
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "1.2.3.4"
+          ],
+          "exp": 1,
+          "ok": true,
+          "path": "/install/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/orrery.apk",
+          "port": 1
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [
+            "1.2.3.4"
+          ],
+          "exp": 1,
+          "ok": true,
+          "path": "/install//orrery.apk",
+          "port": 1
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

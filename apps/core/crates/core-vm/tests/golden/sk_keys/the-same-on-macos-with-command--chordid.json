@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordId",
+  "case": "the-same-on-macos-with-command--chordid",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:118",
+  "sourceHash": "sha256:fa504a24ceda8e211a3d4175c376c6568ecbe18fb7a0baa7292bb11ca79dbcc8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "code": "KeyJ",
+          "mods": [
+            "Shift",
+            "Mod"
+          ]
+        }
+      ],
+      "output": "Shift+Mod:KeyJ"
+    },
+    {
+      "input": [
+        {
+          "code": "KeyT",
+          "mods": [
+            "Mod"
+          ]
+        }
+      ],
+      "output": "Mod:KeyT"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

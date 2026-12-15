@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_backup",
+  "fn": "writeLocal",
+  "case": "writes-ccm-keys-only-never-the-backup-reminder",
+  "source": "apps/web/src/features/settings/lib/backup.test.ts:10",
+  "sourceHash": "sha256:27f55a862e38b96a9d41eb4f788cc1f14d185e87865e373afd2959d2faf74ef3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "ccm.backup.tokenReminder": "[\"a\"]",
+      "ccm.theme": "dark",
+      "other": "x"
+    },
+    {
+      "getItem": {
+        "$fn": "getItem",
+        "calls": []
+      },
+      "m": {},
+      "setItem": {
+        "$fn": "setItem",
+        "calls": [
+          {
+            "input": [
+              "ccm.theme",
+              "dark"
+            ],
+            "output": null
+          }
+        ]
+      }
+    }
+  ],
+  "output": 1,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

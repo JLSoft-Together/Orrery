@@ -1,0 +1,276 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_bindings",
+  "fn": "bindingsScenario",
+  "case": "maps-actions-and-events-to-rebound-commands",
+  "source": "apps/web/src/golden/shortcuts.test.ts:103",
+  "sourceHash": "sha256:7ee9497779d4594cf2881e8fa92356a4bdbbb7e063a7602b9b09de7a4e4b3b2b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsMru",
+            "keys": [
+              "Alt",
+              "Shift",
+              "Y"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsSplitDown",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Y"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "palette",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "O"
+            ],
+            "op": "set"
+          },
+          {
+            "action": {
+              "t": "mru"
+            },
+            "op": "commandOf"
+          },
+          {
+            "action": {
+              "dir": "col",
+              "t": "split"
+            },
+            "op": "commandOf"
+          },
+          {
+            "action": {
+              "t": "split"
+            },
+            "op": "commandOf"
+          },
+          {
+            "action": {
+              "t": "nope"
+            },
+            "op": "commandOf"
+          },
+          {
+            "action": {
+              "dir": "col",
+              "t": "split"
+            },
+            "op": "rebound"
+          },
+          {
+            "action": {
+              "t": "zoom"
+            },
+            "op": "rebound"
+          },
+          {
+            "e": {
+              "altKey": true,
+              "code": "KeyY",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": false
+            },
+            "op": "action"
+          },
+          {
+            "e": {
+              "altKey": true,
+              "code": "KeyY",
+              "ctrlKey": false,
+              "metaKey": false,
+              "shiftKey": true
+            },
+            "op": "action"
+          },
+          {
+            "e": {
+              "altKey": false,
+              "code": "KeyQ",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": false
+            },
+            "op": "action"
+          },
+          {
+            "e": {
+              "altKey": false,
+              "code": "ShiftLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "shiftKey": true
+            },
+            "op": "action"
+          },
+          {
+            "e": {
+              "altKey": false,
+              "code": "KeyO",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": true
+            },
+            "op": "palette"
+          },
+          {
+            "e": {
+              "altKey": false,
+              "code": "KeyK",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": false
+            },
+            "op": "palette"
+          },
+          {
+            "op": "resetAll"
+          },
+          {
+            "e": {
+              "altKey": true,
+              "code": "KeyY",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": false
+            },
+            "op": "action"
+          },
+          {
+            "e": {
+              "altKey": false,
+              "code": "KeyO",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": true
+            },
+            "op": "palette"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [],
+        "out": [
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          "wsMru",
+          "wsSplitDown",
+          "wsSplit",
+          null,
+          true,
+          false,
+          {
+            "dir": "col",
+            "t": "split"
+          },
+          {
+            "step": 1,
+            "t": "mru"
+          },
+          null,
+          null,
+          true,
+          false,
+          null,
+          null,
+          null
+        ],
+        "stored": null
+      }
+    },
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsMru",
+            "keys": [
+              "Alt",
+              "Y"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Y"
+            ],
+            "op": "set"
+          },
+          {
+            "e": {
+              "altKey": true,
+              "code": "KeyY",
+              "ctrlKey": true,
+              "metaKey": false,
+              "shiftKey": true
+            },
+            "op": "action"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Shift",
+              "Y"
+            ],
+            "op": "conflict"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [
+          "wsMru"
+        ],
+        "out": [
+          {
+            "ok": false,
+            "reason": "terminal"
+          },
+          {
+            "ok": true
+          },
+          {
+            "step": -1,
+            "t": "mru"
+          },
+          "wsMru"
+        ],
+        "stored": "{\"wsMru\":[\"Ctrl\",\"Alt\",\"Y\"]}"
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

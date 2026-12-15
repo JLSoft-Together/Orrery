@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "a-new-chord-works-and-the-old-default-stops-working--parsechord",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:109",
+  "sourceHash": "sha256:f186e028570f9994debd7133f138a5ec7c7c8340543c62bd157f0256c8ac9625",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Ctrl",
+      "Shift",
+      "J"
+    ],
+    false
+  ],
+  "output": {
+    "code": "KeyJ",
+    "mods": [
+      "Ctrl",
+      "Shift"
+    ]
+  },
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

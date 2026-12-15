@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "reports-the-command-that-already-uses-the-chord-and-changes-nothing--parsechord",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:124",
+  "sourceHash": "sha256:ba16962ce48ed3f2b6735a8d52bfeea6faa96c08ad40c4c81ef7f985ad2be1b9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "W"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyW",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "W"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyW",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

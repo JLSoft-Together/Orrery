@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "enabling-on-an-iphone-choice-lands-on-the-iphone-install-step",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:119",
+  "sourceHash": "sha256:89eb3bd8b5c73e52da8196c46b82e2aa0c4817df2198ec78ce720e6d74cec4d0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "enableFail": null,
+      "name": "enabling",
+      "pairHint": "none",
+      "platform": "ios",
+      "retries": 0,
+      "usbError": null
+    },
+    {
+      "type": "enableDone"
+    },
+    0,
+    [
+      {
+        "type": "enableDone"
+      }
+    ]
+  ],
+  "output": {
+    "enableFail": null,
+    "name": "installIos",
+    "pairHint": "none",
+    "platform": "ios",
+    "retries": 0,
+    "usbError": null
+  },
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

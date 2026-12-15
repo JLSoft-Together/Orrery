@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "pair-wait-expiry-without-relay-hints-at-the-same-wi-fi",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:123",
+  "sourceHash": "sha256:9be7adad4d0b40cb789d7d110076e7956d1d6c44e391bfdc0ade736fa58f4ccc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairWait",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "relay": false,
+          "type": "pairExpired"
+        },
+        0,
+        [
+          {
+            "relay": false,
+            "type": "pairExpired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairExpired",
+        "pairHint": "sameWifi",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairWait",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "relay": true,
+          "type": "pairExpired"
+        },
+        0,
+        [
+          {
+            "relay": true,
+            "type": "pairExpired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairExpired",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name",
+    "pairHint"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

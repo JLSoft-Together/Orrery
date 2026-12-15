@@ -1,0 +1,199 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "test-results-warn-push-help-resend-skip",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:69",
+  "sourceHash": "sha256:536eb821555486c0fdd037c690c809aa80c79eb5353cd76cf3059710ede2cf83",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testing",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "checked",
+          "warn": true
+        },
+        0,
+        [
+          {
+            "type": "checked",
+            "warn": true
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "testWarn",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testDone",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pushNo"
+        },
+        0,
+        [
+          {
+            "type": "pushNo"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pushHelp",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pushHelp",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "recheck"
+        },
+        0,
+        [
+          {
+            "type": "recheck"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "testing",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pushHelp",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "skip"
+        },
+        0,
+        [
+          {
+            "type": "skip"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "done",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testWarn",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "skip"
+        },
+        0,
+        [
+          {
+            "type": "skip"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "done",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pushHelp",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pushNo"
+        },
+        0,
+        [
+          {
+            "type": "pushNo"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pushHelp",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

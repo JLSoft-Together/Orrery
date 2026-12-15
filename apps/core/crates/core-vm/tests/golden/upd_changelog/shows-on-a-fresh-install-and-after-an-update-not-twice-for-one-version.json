@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_changelog",
+  "fn": "shouldShowWhatsNew",
+  "case": "shows-on-a-fresh-install-and-after-an-update-not-twice-for-one-version",
+  "source": "apps/web/src/features/update/lib/changelog.test.ts:44",
+  "sourceHash": "sha256:266d71f9e8e5f485482d8d37b8d0cf527019cfcbac6563c02eda4ab506fce7c9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        "2.4.0"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "2.3.0",
+        "2.4.0"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "2.4.0",
+        "2.4.0"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "2.5.0",
+        "2.4.0"
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

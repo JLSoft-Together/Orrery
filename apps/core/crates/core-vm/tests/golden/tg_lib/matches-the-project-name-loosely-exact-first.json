@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "suggestTopic",
+  "case": "matches-the-project-name-loosely-exact-first",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:33",
+  "sourceHash": "sha256:1985c4aaf71aea883051a53a99ef7b4260e4760746382bbb7e8c5a9652f50e9e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "name": "General chat",
+            "threadId": 1
+          },
+          {
+            "name": "Claude Code Monitor",
+            "threadId": 2
+          },
+          {
+            "name": "🐞 shot-to-die bugs",
+            "threadId": 3
+          }
+        ],
+        "Claude-Code-Monitor"
+      ],
+      "output": {
+        "name": "Claude Code Monitor",
+        "threadId": 2
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "General chat",
+            "threadId": 1
+          },
+          {
+            "name": "Claude Code Monitor",
+            "threadId": 2
+          },
+          {
+            "name": "🐞 shot-to-die bugs",
+            "threadId": 3
+          }
+        ],
+        "shot-to-die"
+      ],
+      "output": {
+        "name": "🐞 shot-to-die bugs",
+        "threadId": 3
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "General chat",
+            "threadId": 1
+          },
+          {
+            "name": "Claude Code Monitor",
+            "threadId": 2
+          },
+          {
+            "name": "🐞 shot-to-die bugs",
+            "threadId": 3
+          }
+        ],
+        "Đổi Tên"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Đổi tên",
+            "threadId": 4
+          }
+        ],
+        "doi-ten"
+      ],
+      "output": {
+        "name": "Đổi tên",
+        "threadId": 4
+      }
+    }
+  ],
+  "asserted": [
+    "threadId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

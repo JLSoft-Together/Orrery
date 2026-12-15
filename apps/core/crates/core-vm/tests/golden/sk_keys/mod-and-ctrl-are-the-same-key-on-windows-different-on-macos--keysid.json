@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "keysId",
+  "case": "mod-and-ctrl-are-the-same-key-on-windows-different-on-macos--keysid",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:77",
+  "sourceHash": "sha256:2a0e1e4d00e87deb2cd1ceb9341ece8ea6379519da956c655953dd9153cc17e5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        false
+      ],
+      "output": "Ctrl:KeyK"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "K"
+        ],
+        false
+      ],
+      "output": "Ctrl:KeyK"
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        true
+      ],
+      "output": "Mod:KeyK"
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "K"
+        ],
+        true
+      ],
+      "output": "Ctrl:KeyK"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

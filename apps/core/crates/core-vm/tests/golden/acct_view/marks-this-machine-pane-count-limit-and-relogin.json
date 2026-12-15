@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "rowTags",
+  "case": "marks-this-machine-pane-count-limit-and-relogin",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:80",
+  "sourceHash": "sha256:3f9ee0c727aa201f7a1ed331501f9211cb7a5cab9eb3998c8001e901af1bce7d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "email": "a",
+          "homeKey": "system",
+          "id": "system",
+          "loggedIn": true,
+          "plan": null
+        },
+        3,
+        {}
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 3,
+        "relogin": false,
+        "system": true
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "b",
+          "homeKey": "b1",
+          "id": "b1",
+          "loggedIn": false,
+          "plan": null
+        },
+        2,
+        {
+          "b1": {
+            "resetsAt": null,
+            "usedPct": 5
+          }
+        }
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 2,
+        "relogin": true,
+        "system": false
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "b",
+          "homeKey": "b1",
+          "id": "b1",
+          "loggedIn": true,
+          "plan": null
+        },
+        -1,
+        {
+          "b1": {
+            "resetsAt": null,
+            "usedPct": 5
+          }
+        }
+      ],
+      "output": {
+        "expiry": null,
+        "limit": {
+          "resetsAt": null,
+          "usedPct": 5
+        },
+        "panes": 0,
+        "relogin": false,
+        "system": false
+      }
+    }
+  ],
+  "asserted": [
+    "expiry",
+    "limit.resetsAt",
+    "limit.usedPct",
+    "panes",
+    "relogin",
+    "system"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

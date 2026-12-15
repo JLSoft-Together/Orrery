@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "formatBytes",
+  "case": "formats-sizes",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:14",
+  "sourceHash": "sha256:4db901b31d4b56ed03a8cd43678e60faa290194b5f42f726318e3674bc4dd1e9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        12
+      ],
+      "output": "12 B"
+    },
+    {
+      "input": [
+        2048
+      ],
+      "output": "2 KB"
+    },
+    {
+      "input": [
+        5242880
+      ],
+      "output": "5 MB"
+    },
+    {
+      "input": [
+        1572864
+      ],
+      "output": "1.5 MB"
+    },
+    {
+      "input": [
+        -1
+      ],
+      "output": "-"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

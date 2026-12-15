@@ -1,0 +1,110 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "already-installed-goes-to-pair-wait-from-install-and-from-qr-states",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:55",
+  "sourceHash": "sha256:faed36330efd0ce95488458864d336254029777ec0a868895bca2025bc897a45",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "install",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "alreadyInstalled"
+        },
+        0,
+        [
+          {
+            "type": "alreadyInstalled"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairWait",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "qrInstall",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "alreadyInstalled"
+        },
+        0,
+        [
+          {
+            "type": "alreadyInstalled"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairWait",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "installIos",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "alreadyInstalled"
+        },
+        0,
+        [
+          {
+            "type": "alreadyInstalled"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairWait",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

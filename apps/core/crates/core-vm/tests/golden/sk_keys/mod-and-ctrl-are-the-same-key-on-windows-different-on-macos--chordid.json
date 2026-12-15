@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordId",
+  "case": "mod-and-ctrl-are-the-same-key-on-windows-different-on-macos--chordid",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:77",
+  "sourceHash": "sha256:2a0e1e4d00e87deb2cd1ceb9341ece8ea6379519da956c655953dd9153cc17e5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "code": "KeyT",
+      "mods": [
+        "Ctrl",
+        "Shift"
+      ]
+    }
+  ],
+  "output": "Ctrl+Shift:KeyT",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

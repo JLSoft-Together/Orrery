@@ -1,0 +1,195 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_hooks",
+  "fn": "filterRows",
+  "case": "filters-by-event-matcher-command-and-plugin",
+  "source": "apps/web/src/features/extensions/lib/claudeHooks.test.ts:29",
+  "sourceHash": "sha256:0bd29671cbe02f85693c7692bcb3e966dcbf3852d120a70e66ee71094617fcfa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "async": false,
+            "enabled": true,
+            "event": "PreToolUse",
+            "id": "PreToolUse",
+            "matcher": "Bash",
+            "orrery": false,
+            "source": "user",
+            "testable": true,
+            "text": "node x.js",
+            "timeout": null,
+            "toggleable": true,
+            "type": "command"
+          },
+          {
+            "async": false,
+            "enabled": true,
+            "event": "Stop",
+            "id": "Stopsay",
+            "matcher": null,
+            "orrery": false,
+            "plugin": "caveman@caveman",
+            "source": "user",
+            "testable": true,
+            "text": "say",
+            "timeout": null,
+            "toggleable": true,
+            "type": "command"
+          }
+        ],
+        "bash"
+      ],
+      "output": [
+        {
+          "async": false,
+          "enabled": true,
+          "event": "PreToolUse",
+          "id": "PreToolUse",
+          "matcher": "Bash",
+          "orrery": false,
+          "source": "user",
+          "testable": true,
+          "text": "node x.js",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "async": false,
+            "enabled": true,
+            "event": "PreToolUse",
+            "id": "PreToolUse",
+            "matcher": "Bash",
+            "orrery": false,
+            "source": "user",
+            "testable": true,
+            "text": "node x.js",
+            "timeout": null,
+            "toggleable": true,
+            "type": "command"
+          },
+          {
+            "async": false,
+            "enabled": true,
+            "event": "Stop",
+            "id": "Stopsay",
+            "matcher": null,
+            "orrery": false,
+            "plugin": "caveman@caveman",
+            "source": "user",
+            "testable": true,
+            "text": "say",
+            "timeout": null,
+            "toggleable": true,
+            "type": "command"
+          }
+        ],
+        "CAVEMAN"
+      ],
+      "output": [
+        {
+          "async": false,
+          "enabled": true,
+          "event": "Stop",
+          "id": "Stopsay",
+          "matcher": null,
+          "orrery": false,
+          "plugin": "caveman@caveman",
+          "source": "user",
+          "testable": true,
+          "text": "say",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "async": false,
+            "enabled": true,
+            "event": "PreToolUse",
+            "id": "PreToolUse",
+            "matcher": "Bash",
+            "orrery": false,
+            "source": "user",
+            "testable": true,
+            "text": "node x.js",
+            "timeout": null,
+            "toggleable": true,
+            "type": "command"
+          },
+          {
+            "async": false,
+            "enabled": true,
+            "event": "Stop",
+            "id": "Stopsay",
+            "matcher": null,
+            "orrery": false,
+            "plugin": "caveman@caveman",
+            "source": "user",
+            "testable": true,
+            "text": "say",
+            "timeout": null,
+            "toggleable": true,
+            "type": "command"
+          }
+        ],
+        " "
+      ],
+      "output": [
+        {
+          "async": false,
+          "enabled": true,
+          "event": "PreToolUse",
+          "id": "PreToolUse",
+          "matcher": "Bash",
+          "orrery": false,
+          "source": "user",
+          "testable": true,
+          "text": "node x.js",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        },
+        {
+          "async": false,
+          "enabled": true,
+          "event": "Stop",
+          "id": "Stopsay",
+          "matcher": null,
+          "orrery": false,
+          "plugin": "caveman@caveman",
+          "source": "user",
+          "testable": true,
+          "text": "say",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].event"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

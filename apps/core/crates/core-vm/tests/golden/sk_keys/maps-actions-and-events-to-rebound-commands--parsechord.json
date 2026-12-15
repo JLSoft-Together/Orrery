@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "maps-actions-and-events-to-rebound-commands--parsechord",
+  "source": "apps/web/src/golden/shortcuts.test.ts:103",
+  "sourceHash": "sha256:7ee9497779d4594cf2881e8fa92356a4bdbbb7e063a7602b9b09de7a4e4b3b2b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Alt",
+          "Shift",
+          "Y"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Alt",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "Y"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Ctrl",
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "O"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyO",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Y"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Alt",
+          "Y"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyY",
+        "mods": [
+          "Ctrl",
+          "Alt"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

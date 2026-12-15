@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "normalizeGroup",
+  "case": "treats-loggedin-false-as-a-row-needing-sign-in",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:23",
+  "sourceHash": "sha256:5db89903e938090171b12bd151d7df3c623f7f473c236e7990e9f744c0a3fc73",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "list": [
+        {
+          "id": "system",
+          "loggedIn": false
+        }
+      ],
+      "pick": "system"
+    }
+  ],
+  "output": {
+    "list": [
+      {
+        "email": null,
+        "homeKey": "system",
+        "id": "system",
+        "loggedIn": false,
+        "plan": null
+      }
+    ],
+    "pick": "system"
+  },
+  "asserted": [
+    "list[0].loggedIn"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "emptyGroup",
+  "case": "hides-the-chip-with-one-account-and-shows-it-from-two--emptygroup",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:29",
+  "sourceHash": "sha256:64383e9f20ca7a425e4719cc3bdc2539ba294d072898a1e40aaff8c111f43309",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [],
+  "output": {
+    "list": [
+      {
+        "email": null,
+        "homeKey": "system",
+        "id": "system",
+        "loggedIn": true,
+        "plan": null
+      }
+    ],
+    "pick": "system"
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

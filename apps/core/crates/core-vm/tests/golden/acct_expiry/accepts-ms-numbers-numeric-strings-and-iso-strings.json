@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_expiry",
+  "fn": "parseExpiresAt",
+  "case": "accepts-ms-numbers-numeric-strings-and-iso-strings",
+  "source": "apps/web/src/features/accounts/lib/loginExpiry.test.ts:38",
+  "sourceHash": "sha256:e22780dbf19dd07a96d91745be91aae7f3d3fdec065fc567eed0438dc42abe0d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1790000000000
+      ],
+      "output": 1790000000000
+    },
+    {
+      "input": [
+        "1790000000000"
+      ],
+      "output": 1790000000000
+    },
+    {
+      "input": [
+        "2026-12-07T10:00:00Z"
+      ],
+      "output": 1796637600000
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

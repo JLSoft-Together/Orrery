@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "normalizeGroup",
+  "case": "keeps-the-system-account-first-drops-duplicates-and-rows-without-id",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:16",
+  "sourceHash": "sha256:4c8aec34f32639fea7eaa3f67cb2fdbe3bcfe5de9f73fcea6020000d5660a66c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "list": [
+        {
+          "email": "b@x.io",
+          "id": "b1",
+          "loggedIn": true
+        },
+        {
+          "id": "b1"
+        },
+        {
+          "email": "x"
+        },
+        null
+      ],
+      "pick": "auto"
+    }
+  ],
+  "output": {
+    "list": [
+      {
+        "email": null,
+        "homeKey": "system",
+        "id": "system",
+        "loggedIn": true,
+        "plan": null
+      },
+      {
+        "email": "b@x.io",
+        "homeKey": "b1",
+        "id": "b1",
+        "loggedIn": true,
+        "plan": null
+      }
+    ],
+    "pick": "auto"
+  },
+  "asserted": [
+    "list[0].id",
+    "list[1].email",
+    "list[1].homeKey",
+    "list[1].id",
+    "list[1].loggedIn",
+    "list[1].plan",
+    "pick"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

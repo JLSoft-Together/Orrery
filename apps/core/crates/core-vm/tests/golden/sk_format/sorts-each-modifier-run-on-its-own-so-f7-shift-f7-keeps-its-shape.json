@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_format",
+  "fn": "formatKeys",
+  "case": "sorts-each-modifier-run-on-its-own-so-f7-shift-f7-keeps-its-shape",
+  "source": "apps/web/src/features/shortcuts/lib/shortcuts.test.ts:23",
+  "sourceHash": "sha256:7df2cfbb2aed7acfac8c27fdb1a9229c11b22186f23af65f43437527bf941478",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "F7",
+          "Shift",
+          "F7"
+        ],
+        true
+      ],
+      "output": [
+        "F7",
+        "⇧",
+        "F7"
+      ]
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "[",
+          "]"
+        ],
+        true
+      ],
+      "output": [
+        "⇧",
+        "⌘",
+        "[",
+        "]"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

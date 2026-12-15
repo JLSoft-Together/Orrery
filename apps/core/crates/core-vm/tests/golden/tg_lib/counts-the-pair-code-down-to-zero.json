@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "countdown",
+  "case": "counts-the-pair-code-down-to-zero",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:20",
+  "sourceHash": "sha256:87b6411ea743f735d89f2b726419e209d4a2e08f9e53505341ba9d2d2a9967c3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        0
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        125000,
+        0
+      ],
+      "output": "2:05"
+    },
+    {
+      "input": [
+        1000,
+        5000
+      ],
+      "output": "0:00"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

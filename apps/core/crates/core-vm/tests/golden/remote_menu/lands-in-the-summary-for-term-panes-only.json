@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_menu",
+  "fn": "remoteMenuOf",
+  "case": "lands-in-the-summary-for-term-panes-only",
+  "source": "apps/web/src/features/remote/lib/remoteMenu.test.ts:51",
+  "sourceHash": "sha256:150ed03a7ff6faf2afe80b96ad2c9c1e80e6c87b9f44835c3c7265e853cea4b5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "menu": {
+        "agent": "claude",
+        "confident": false,
+        "firstRow": 4,
+        "highlighted": 1,
+        "items": [
+          {
+            "index": 1,
+            "label": "Yes",
+            "row": 4,
+            "selected": true
+          },
+          {
+            "index": 2,
+            "label": "Yes, and don't ask again",
+            "row": 5,
+            "selected": false
+          },
+          {
+            "index": 3,
+            "isOther": true,
+            "label": "Type something",
+            "row": 6,
+            "selected": false
+          }
+        ],
+        "kind": "permission",
+        "lastRow": 6,
+        "numbered": true
+      },
+      "question": "Do you want to proceed?",
+      "since": 1000
+    }
+  ],
+  "output": {
+    "agent": "claude",
+    "confident": false,
+    "items": [
+      {
+        "index": 1,
+        "label": "Yes",
+        "selected": true
+      },
+      {
+        "index": 2,
+        "label": "Yes, and don't ask again"
+      },
+      {
+        "index": 3,
+        "label": "Type something",
+        "other": true
+      }
+    ],
+    "kind": "permission",
+    "numbered": true,
+    "question": "Do you want to proceed?",
+    "sig": "48176bb1",
+    "since": 1000
+  },
+  "asserted": [
+    "items"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

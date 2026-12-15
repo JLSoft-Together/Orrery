@@ -1,0 +1,544 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_bindings",
+  "fn": "bindingsScenario",
+  "case": "sets-keeps-order-resets-to-default-and-persists",
+  "source": "apps/web/src/golden/shortcuts.test.ts:58",
+  "sourceHash": "sha256:381d11a0423ccf22bc934609650289f9cf8a355745b88818e50d906183c260fd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsNotes",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "N"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "J"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsNotes",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "O"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "T"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "nope",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "Y"
+            ],
+            "op": "set"
+          },
+          {
+            "op": "workspace"
+          },
+          {
+            "id": "wsNew",
+            "op": "overridden"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [
+          "wsNotes"
+        ],
+        "out": [
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": false,
+            "reason": "incomplete"
+          },
+          [
+            {
+              "group": "workspace",
+              "id": "wsNew",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "T"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsSplit",
+              "keys": [
+                "Alt",
+                "Shift",
+                "D"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsSplitRight",
+              "keys": [
+                "Alt",
+                "Shift",
+                "+"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsSplitDown",
+              "keys": [
+                "Alt",
+                "Shift",
+                "-"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsClose",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "W"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsReopen",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "Z"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsZoom",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "Enter"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsAttention",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "A"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsAsked",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "Q"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsOldestWait",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "J"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsMru",
+              "keys": [
+                "Ctrl",
+                "Tab"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsCycle",
+              "keys": [
+                "Ctrl",
+                "PgUp",
+                "PgDn"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsMoveTab",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "PgUp",
+                "PgDn"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsTab",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "1",
+                "…",
+                "9"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsFocus",
+              "keys": [
+                "Alt",
+                "←↑↓→"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsSwap",
+              "keys": [
+                "Alt",
+                "Shift",
+                "←↑↓→"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsQuickOpen",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "P"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsExplorer",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "E"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsSearch",
+              "keys": [
+                "Alt",
+                "Shift",
+                "F"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsTermSearch",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "F"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsFocusMode",
+              "keys": [
+                "Ctrl",
+                "."
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsProjects",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "P"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsPrompts",
+              "keys": [
+                "Alt",
+                "Shift",
+                "P"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsOutline",
+              "keys": [
+                "Ctrl",
+                "F12"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsUsages",
+              "keys": [
+                "Shift",
+                "F12"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsRecent",
+              "keys": [
+                "Alt",
+                "Shift",
+                "E"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsBookmark",
+              "keys": [
+                "F11"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsNavBack",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "←"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsNavForward",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "→"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsNotes",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "O"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsShareMode",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "H"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsGroupAdd",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "G"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsAccountNext",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "A"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsGroupFocus",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "←",
+                "→"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsGroupMove",
+              "keys": [
+                "Ctrl",
+                "Alt",
+                "Shift",
+                "←",
+                "→"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsDropTerm",
+              "keys": [
+                "Ctrl",
+                "`"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsFind",
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "F"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsNextChange",
+              "keys": [
+                "F7",
+                "Shift",
+                "F7"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsDiffFile",
+              "keys": [
+                "[",
+                "]"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsJumpSource",
+              "keys": [
+                "F4"
+              ]
+            },
+            {
+              "group": "workspace",
+              "id": "wsShowDiff",
+              "keys": [
+                "Ctrl",
+                "D"
+              ]
+            }
+          ],
+          false
+        ],
+        "stored": "{\"wsNotes\":[\"Ctrl\",\"Shift\",\"O\"]}"
+      }
+    },
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsNotes",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "N"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsNotes",
+            "op": "reset"
+          },
+          {
+            "id": "wsNew",
+            "op": "reset"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [],
+        "out": [
+          {
+            "ok": true
+          },
+          null,
+          null
+        ],
+        "stored": null
+      }
+    },
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsNotes",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "N"
+            ],
+            "op": "set"
+          },
+          {
+            "id": "wsNotes",
+            "op": "reset"
+          },
+          {
+            "id": "wsNew",
+            "op": "reset"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [],
+        "out": [
+          {
+            "ok": true
+          },
+          null,
+          null
+        ],
+        "stored": null
+      }
+    }
+  ],
+  "asserted": [
+    "ids",
+    "out[0].ok",
+    "stored"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

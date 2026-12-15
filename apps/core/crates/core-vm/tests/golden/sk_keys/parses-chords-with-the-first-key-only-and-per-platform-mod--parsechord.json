@@ -1,0 +1,370 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "parses-chords-with-the-first-key-only-and-per-platform-mod--parsechord",
+  "source": "apps/web/src/golden/shortcuts.test.ts:22",
+  "sourceHash": "sha256:f51a38d1c1ba4a3957e1eabeafbd18cb04660b93c9e5fc0b8267c8bf6ca3e76f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Mod",
+          "Ctrl",
+          "T"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Mod",
+          "Ctrl",
+          "T"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "1",
+          "…",
+          "9"
+        ],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "1",
+          "…",
+          "9"
+        ],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "…",
+          "Mod",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "…",
+          "Mod",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl"
+        ],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Ctrl"
+        ],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Alt",
+          "F4"
+        ],
+        false
+      ],
+      "output": {
+        "code": "F4",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Alt",
+          "F4"
+        ],
+        false
+      ],
+      "output": {
+        "code": "F4",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "K"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyK",
+        "mods": [
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Mod",
+          "Ctrl",
+          "T"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl",
+          "Shift",
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Shift",
+          "Mod",
+          "Ctrl",
+          "T"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyT",
+        "mods": [
+          "Ctrl",
+          "Shift",
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "1",
+          "…",
+          "9"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "1",
+          "…",
+          "9"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "…",
+          "Mod",
+          "J"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "…",
+          "Mod",
+          "J"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Ctrl"
+        ],
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Alt",
+          "F4"
+        ],
+        true
+      ],
+      "output": {
+        "code": "F4",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Alt",
+          "F4"
+        ],
+        true
+      ],
+      "output": {
+        "code": "F4",
+        "mods": [
+          "Alt"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

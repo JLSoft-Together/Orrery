@@ -1,0 +1,201 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "parseState",
+  "case": "parses-the-install-state-defensively",
+  "source": "apps/web/src/features/remote/lib/remoteInstall.test.ts:25",
+  "sourceHash": "sha256:efe28bbd0eacde5943af0f2c145f30b51d30fd653ad5a1b8f124e595455c18e8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "apk": {
+            "name": "app.apk",
+            "path": "C:/a/app.apk",
+            "size": 10
+          },
+          "missing": false,
+          "ok": true,
+          "running": true,
+          "suggested": null,
+          "url": "https://x.y/a"
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "apk": {
+            "name": "app.apk",
+            "path": "C:/a/app.apk",
+            "size": 10
+          },
+          "fetching": false,
+          "missing": false,
+          "running": true,
+          "source": null,
+          "suggested": null,
+          "url": "https://x.y/a",
+          "version": ""
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "fetching": true,
+          "ok": true,
+          "source": "release"
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "apk": null,
+          "fetching": true,
+          "missing": false,
+          "running": false,
+          "source": "release",
+          "suggested": null,
+          "url": "",
+          "version": ""
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "fetching": true,
+          "ok": true,
+          "source": "release"
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "apk": null,
+          "fetching": true,
+          "missing": false,
+          "running": false,
+          "source": "release",
+          "suggested": null,
+          "url": "",
+          "version": ""
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "apk": {
+            "name": "orrery-remote.apk",
+            "path": "C:/r/orrery-remote.apk",
+            "size": 5
+          },
+          "missing": false,
+          "ok": true,
+          "running": false,
+          "source": "bundled",
+          "suggested": null,
+          "url": "",
+          "version": "4.0.10"
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "apk": {
+            "name": "orrery-remote.apk",
+            "path": "C:/r/orrery-remote.apk",
+            "size": 5
+          },
+          "fetching": false,
+          "missing": false,
+          "running": false,
+          "source": "bundled",
+          "suggested": null,
+          "url": "",
+          "version": "4.0.10"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": true,
+          "source": "cloud",
+          "version": 7
+        }
+      ],
+      "output": {
+        "ok": true,
+        "value": {
+          "apk": null,
+          "fetching": false,
+          "missing": false,
+          "running": false,
+          "source": null,
+          "suggested": null,
+          "url": "",
+          "version": ""
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "off",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "off",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "weird",
+          "ok": false
+        }
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": {
+        "error": "invalid",
+        "ok": false
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "ok",
+    "value.apk.name",
+    "value.apk.path",
+    "value.apk.size",
+    "value.fetching",
+    "value.missing",
+    "value.running",
+    "value.source",
+    "value.suggested",
+    "value.url",
+    "value.version"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

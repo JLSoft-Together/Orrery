@@ -1,0 +1,110 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "consent-yes-enables-no-and-cancel-go-idle",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:15",
+  "sourceHash": "sha256:a4a19d34443159c4f73b625252b1e2b09349a4e4ce86618fddebab14820390ec",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "consent",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "consentYes"
+        },
+        0,
+        [
+          {
+            "type": "consentYes"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "enabling",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "consent",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "consentNo"
+        },
+        0,
+        [
+          {
+            "type": "consentNo"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "consent",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "cancel"
+        },
+        0,
+        [
+          {
+            "type": "cancel"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "normalizeGroup",
+  "case": "keeps-loginexpiresat-only-when-parseable",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:89",
+  "sourceHash": "sha256:a8b5bcabd55e791efc1692508eae45fa2904c724c3044208d269755ae10f324e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "list": [
+        {
+          "id": "system",
+          "loginExpiresAt": "1790000000000"
+        },
+        {
+          "id": "b1",
+          "loginExpiresAt": "x"
+        }
+      ],
+      "pick": "system"
+    }
+  ],
+  "output": {
+    "list": [
+      {
+        "email": null,
+        "homeKey": "system",
+        "id": "system",
+        "loggedIn": true,
+        "loginExpiresAt": 1790000000000,
+        "plan": null
+      },
+      {
+        "email": null,
+        "homeKey": "b1",
+        "id": "b1",
+        "loggedIn": true,
+        "plan": null
+      }
+    ],
+    "pick": "system"
+  },
+  "asserted": [
+    "list[0].loginExpiresAt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

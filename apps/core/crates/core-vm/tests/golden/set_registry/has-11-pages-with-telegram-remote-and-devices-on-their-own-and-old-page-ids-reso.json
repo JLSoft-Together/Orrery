@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_registry",
+  "fn": "resolvePage",
+  "case": "has-11-pages-with-telegram-remote-and-devices-on-their-own-and-old-page-ids-reso",
+  "source": "apps/web/src/features/settings/components/index.test.ts:156",
+  "sourceHash": "sha256:24d36f60f97eb215f060d3014ea15141c31a12804ca3c2c207772eae8cd8c4ba",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "editor"
+      ],
+      "output": "workspace"
+    },
+    {
+      "input": [
+        "github"
+      ],
+      "output": "integrations"
+    },
+    {
+      "input": [
+        "deepseek"
+      ],
+      "output": "integrations"
+    },
+    {
+      "input": [
+        "access"
+      ],
+      "output": "data"
+    },
+    {
+      "input": [
+        "disk"
+      ],
+      "output": "data"
+    },
+    {
+      "input": [
+        "nope"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

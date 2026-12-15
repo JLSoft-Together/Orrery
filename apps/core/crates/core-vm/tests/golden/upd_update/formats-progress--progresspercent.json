@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_update",
+  "fn": "progressPercent",
+  "case": "formats-progress--progresspercent",
+  "source": "apps/web/src/features/update/lib/update.test.ts:29",
+  "sourceHash": "sha256:1483ce17218fb461095f1c71bb09adf37233c65a6d886823faebd4681ccae1c7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": null,
+          "kind": "nsis",
+          "phase": "available",
+          "progress": {
+            "bps": 0,
+            "received": 50,
+            "total": 200
+          },
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": null
+        }
+      ],
+      "output": 25
+    },
+    {
+      "input": [
+        {
+          "autoCheck": true,
+          "canDownload": true,
+          "checkedAt": 1,
+          "current": "2.5.0",
+          "error": null,
+          "kind": "nsis",
+          "phase": "available",
+          "progress": {
+            "bps": 0,
+            "received": 5,
+            "total": 0
+          },
+          "release": {
+            "asset": {
+              "name": "a.exe",
+              "size": 10
+            },
+            "date": null,
+            "name": "2.6.0",
+            "notes": "",
+            "url": "https://github.com/x",
+            "version": "2.6.0"
+          },
+          "skipped": null
+        }
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

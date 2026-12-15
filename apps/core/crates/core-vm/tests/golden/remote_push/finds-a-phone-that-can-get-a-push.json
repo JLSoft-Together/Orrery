@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_push",
+  "fn": "hasPushPhone",
+  "case": "finds-a-phone-that-can-get-a-push",
+  "source": "apps/web/src/golden/remote.test.ts:93",
+  "sourceHash": "sha256:a44a0e095117e401c4fd10d47785d760048ae4ee5e2dfaee98902ab7e9a87fd1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          {
+            "push": "fcm"
+          },
+          {
+            "push": "none",
+            "pushOn": true
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          {
+            "push": "web",
+            "pushOn": true,
+            "revoking": false
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          {
+            "push": "web",
+            "pushOn": false
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          {
+            "push": "fcm",
+            "revoking": true
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          {
+            "pushOn": true
+          }
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

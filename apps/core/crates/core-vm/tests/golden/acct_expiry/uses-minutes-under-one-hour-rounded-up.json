@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_expiry",
+  "fn": "loginExpiry",
+  "case": "uses-minutes-under-one-hour-rounded-up",
+  "source": "apps/web/src/features/accounts/lib/loginExpiry.test.ts:19",
+  "sourceHash": "sha256:b9897a9b068c1ccc21b87ddded17925afad27e2d5d0b23a6099bd6e51f9eb70b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1790000001000,
+        1790000000000
+      ],
+      "output": {
+        "unit": "m",
+        "value": 1
+      }
+    },
+    {
+      "input": [
+        1790002400000,
+        1790000000000
+      ],
+      "output": {
+        "unit": "m",
+        "value": 40
+      }
+    },
+    {
+      "input": [
+        1790003599999,
+        1790000000000
+      ],
+      "output": {
+        "unit": "m",
+        "value": 60
+      }
+    }
+  ],
+  "asserted": [
+    "unit",
+    "value"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

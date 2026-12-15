@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "parseCheck",
+  "case": "parses-a-full-reply-and-rounds-ms",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:8",
+  "sourceHash": "sha256:008a024ede54e3c6756c308f03d61121652e93c6d9eedd07be8493db707048fe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "lan": {
+        "ms": 18.4,
+        "ok": true
+      },
+      "push": {
+        "ok": true
+      },
+      "relay": {
+        "ms": 142,
+        "state": "online"
+      }
+    }
+  ],
+  "output": {
+    "lan": {
+      "ms": 18,
+      "ok": true
+    },
+    "push": {
+      "ok": true
+    },
+    "relay": {
+      "ms": 142,
+      "state": "online"
+    }
+  },
+  "asserted": [
+    "lan.ms",
+    "lan.ok",
+    "push.error",
+    "push.ok",
+    "relay.ms",
+    "relay.state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

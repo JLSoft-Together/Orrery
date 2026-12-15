@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_tips",
+  "fn": "shouldTip",
+  "case": "never-for-learned-off-or-shown-enough-spaced-out",
+  "source": "apps/web/src/features/update/lib/tips.test.ts:14",
+  "sourceHash": "sha256:20e38ebd5fdfe8b6ce39848a99903869af831d626957d2aa92e683d5de3da81e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "learned": [
+            "split"
+          ],
+          "off": false,
+          "shown": {}
+        },
+        "split",
+        [
+          999999998,
+          999999999,
+          1000000000
+        ],
+        1000000000,
+        {
+          "$num": "-Infinity"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "learned": [],
+          "off": true,
+          "shown": {}
+        },
+        "split",
+        [
+          999999998,
+          999999999,
+          1000000000
+        ],
+        1000000000,
+        {
+          "$num": "-Infinity"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "learned": [],
+          "off": false,
+          "shown": {
+            "split": 2
+          }
+        },
+        "split",
+        [
+          999999998,
+          999999999,
+          1000000000
+        ],
+        1000000000,
+        {
+          "$num": "-Infinity"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "learned": [],
+          "off": false,
+          "shown": {}
+        },
+        "split",
+        [
+          999999998,
+          999999999,
+          1000000000
+        ],
+        1000000000,
+        999820001
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "emptyGroup",
+  "case": "falls-back-to-this-machine-only-for-missing-or-garbage-data--emptygroup",
+  "source": "apps/web/src/features/accounts/lib/accountView.test.ts:10",
+  "sourceHash": "sha256:e1072e2b8374613de9eceb5cbddb520461ea4f136d99e863f1b4624f97fb9891",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "list": [
+          {
+            "email": null,
+            "homeKey": "system",
+            "id": "system",
+            "loggedIn": true,
+            "plan": null
+          }
+        ],
+        "pick": "system"
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "list": [
+          {
+            "email": null,
+            "homeKey": "system",
+            "id": "system",
+            "loggedIn": true,
+            "plan": null
+          }
+        ],
+        "pick": "system"
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "list": [
+          {
+            "email": null,
+            "homeKey": "system",
+            "id": "system",
+            "loggedIn": true,
+            "plan": null
+          }
+        ],
+        "pick": "system"
+      }
+    }
+  ],
+  "asserted": [
+    "list[0].email",
+    "list[0].homeKey",
+    "list[0].id",
+    "list[0].loggedIn",
+    "list[0].plan",
+    "pick"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

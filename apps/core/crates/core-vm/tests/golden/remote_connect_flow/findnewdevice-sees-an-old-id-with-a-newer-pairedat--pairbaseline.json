@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "pairBaseline",
+  "case": "findnewdevice-sees-an-old-id-with-a-newer-pairedat--pairbaseline",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:171",
+  "sourceHash": "sha256:7fa0a799d45095143a01a3b2f0df0b9f40cd5b154f3aaaed2bea1052fbb43812",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "deviceId": "a",
+        "lastSeen": 100,
+        "name": "a",
+        "pairedAt": 100,
+        "platform": "android",
+        "state": "idle"
+      }
+    ]
+  ],
+  "output": {
+    "ids": [
+      "a"
+    ],
+    "pairedAt": {
+      "a": 100
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

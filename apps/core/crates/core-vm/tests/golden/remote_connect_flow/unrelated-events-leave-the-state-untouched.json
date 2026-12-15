@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "unrelated-events-leave-the-state-untouched",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:146",
+  "sourceHash": "sha256:64391b3dd7f41e90ec7666ed7a6732d034785c0c68826d02ab1bb5de95b84121",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "idle",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "paired"
+        },
+        0,
+        [
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "idle",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "testing",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pushYes"
+        },
+        0,
+        [
+          {
+            "type": "pushYes"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "testing",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

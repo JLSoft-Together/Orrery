@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_registry",
+  "fn": "pageVisible",
+  "case": "finds-each-telegram-option-on-the-telegram-page-and-hides-them-without-telegram--pagevisible",
+  "source": "apps/web/src/features/settings/components/index.test.ts:213",
+  "sourceHash": "sha256:9cceadd13a23ae7eec635e74c55f5503b5cae894e99939f03a8b03ae2998af39",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "telegram",
+    {
+      "agentData": true,
+      "awake": true,
+      "backup": true,
+      "bugReport": true,
+      "capture": true,
+      "deepseek": true,
+      "desktop": true,
+      "devices": true,
+      "disk": true,
+      "github": true,
+      "grants": true,
+      "loginItem": true,
+      "mac": false,
+      "notifyData": true,
+      "phone": true,
+      "remote": true,
+      "run": true,
+      "statusLine": true,
+      "telegram": false,
+      "terminals": true,
+      "toast": true,
+      "updater": true,
+      "xmlPreview": true,
+      "zoom": true
+    }
+  ],
+  "output": false,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

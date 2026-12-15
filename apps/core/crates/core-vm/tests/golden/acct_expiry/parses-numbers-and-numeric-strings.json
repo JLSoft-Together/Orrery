@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_expiry",
+  "fn": "parseExpiresAt",
+  "case": "parses-numbers-and-numeric-strings",
+  "source": "apps/web/src/golden/accounts.test.ts:84",
+  "sourceHash": "sha256:245648a0a40c7caaf65b9bbf13fd5820a67a591bbb263409cf4366a36e8344cf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "  1790000000000  "
+      ],
+      "output": 1790000000000
+    },
+    {
+      "input": [
+        -5
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        1.5
+      ],
+      "output": 1.5
+    },
+    {
+      "input": [
+        "0"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "12x"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_setup",
+  "fn": "pendingSetup",
+  "case": "does-not-count-optional-items",
+  "source": "apps/web/src/features/settings/lib/setupChecklist.test.ts:12",
+  "sourceHash": "sha256:d9c19895ec2dba767e8cdd2eb299e1e8addb1cef3d1b9b8196422e100bcd5dbc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "available": true,
+        "id": "sound",
+        "on": false
+      },
+      {
+        "available": true,
+        "id": "folder",
+        "on": false
+      }
+    ]
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

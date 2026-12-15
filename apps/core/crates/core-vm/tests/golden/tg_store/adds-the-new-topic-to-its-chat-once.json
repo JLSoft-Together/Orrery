@@ -1,0 +1,138 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_store",
+  "fn": "createTopicMerge",
+  "case": "adds-the-new-topic-to-its-chat-once",
+  "source": "apps/web/src/golden/p10misc.test.ts:41",
+  "sourceHash": "sha256:e056413247b8c0d2941dcbc7d9cfeda7d3d65d033cc99070b68c2da275c850ae",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-1",
+            "isForum": true,
+            "title": "-1",
+            "topics": [
+              {
+                "name": "a",
+                "threadId": 2
+              }
+            ]
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-2",
+            "isForum": true,
+            "title": "-2",
+            "topics": []
+          }
+        ],
+        "-1",
+        {
+          "name": "app",
+          "threadId": 5
+        }
+      ],
+      "output": [
+        {
+          "botAdmin": true,
+          "canManageTopics": true,
+          "chatId": "-1",
+          "isForum": true,
+          "title": "-1",
+          "topics": [
+            {
+              "name": "a",
+              "threadId": 2
+            },
+            {
+              "name": "app",
+              "threadId": 5
+            }
+          ]
+        },
+        {
+          "botAdmin": true,
+          "canManageTopics": true,
+          "chatId": "-2",
+          "isForum": true,
+          "title": "-2",
+          "topics": []
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-1",
+            "isForum": true,
+            "title": "-1",
+            "topics": [
+              {
+                "name": "a",
+                "threadId": 2
+              }
+            ]
+          },
+          {
+            "botAdmin": true,
+            "canManageTopics": true,
+            "chatId": "-2",
+            "isForum": true,
+            "title": "-2",
+            "topics": []
+          }
+        ],
+        "-1",
+        {
+          "name": "a",
+          "threadId": 2
+        }
+      ],
+      "output": [
+        {
+          "botAdmin": true,
+          "canManageTopics": true,
+          "chatId": "-1",
+          "isForum": true,
+          "title": "-1",
+          "topics": [
+            {
+              "name": "a",
+              "threadId": 2
+            }
+          ]
+        },
+        {
+          "botAdmin": true,
+          "canManageTopics": true,
+          "chatId": "-2",
+          "isForum": true,
+          "title": "-2",
+          "topics": []
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].topics[0].threadId",
+    "[1].topics"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

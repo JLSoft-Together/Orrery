@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "entryState",
+  "case": "configured-but-not-checked-yet-unknown",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:35",
+  "sourceHash": "sha256:0bfab2c0b4164271c0fe22cb987169a346944ff51fee3d1171209e73fb154edc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "docs": "https://docs.meshy.ai/api/ai",
+      "fields": [
+        {
+          "key": "MESHY_API_KEY",
+          "pattern": "^[A-Za-z0-9_.\\-]{8,512}$",
+          "required": true,
+          "secret": true
+        }
+      ],
+      "id": "meshy",
+      "install": {
+        "args": [
+          "-y",
+          "@meshy-ai/meshy-mcp-server"
+        ],
+        "command": "npx",
+        "env": [
+          "MESHY_API_KEY"
+        ],
+        "type": "stdio",
+        "winShim": true
+      },
+      "kind": "mcp",
+      "match": [
+        "meshy-ai"
+      ],
+      "name": "Meshy AI",
+      "prereqs": [
+        "node"
+      ],
+      "server": "meshy",
+      "vendor": "Meshy"
+    },
+    {
+      "cli": true,
+      "configured": [
+        {
+          "name": "meshy",
+          "scopes": [
+            "project"
+          ]
+        }
+      ],
+      "dir": null,
+      "marketplaces": [],
+      "plugins": [],
+      "prereqs": {
+        "docker": true,
+        "node": true,
+        "uv": false
+      },
+      "skillDirs": {
+        "project": null,
+        "user": "/home/u/.claude/skills"
+      },
+      "skills": {
+        "project": [],
+        "user": []
+      }
+    },
+    null
+  ],
+  "output": {
+    "scopes": [
+      "project"
+    ],
+    "server": "meshy",
+    "state": "unknown"
+  },
+  "asserted": [
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

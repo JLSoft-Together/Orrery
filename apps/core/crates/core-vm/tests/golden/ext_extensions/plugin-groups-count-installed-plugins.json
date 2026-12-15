@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "entryState",
+  "case": "plugin-groups-count-installed-plugins",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:39",
+  "sourceHash": "sha256:975c903e975c8bdd55ba0060fc560a78c760336c7e2a07930378d26416b5574e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "docs": "https://github.com/phuryn/pm-skills",
+      "fields": [],
+      "id": "pm-skills",
+      "install": {
+        "marketplace": "pm-skills",
+        "plugins": [
+          "pm-product-discovery",
+          "pm-product-strategy",
+          "pm-execution",
+          "pm-market-research",
+          "pm-data-analytics",
+          "pm-go-to-market",
+          "pm-marketing-growth",
+          "pm-toolkit",
+          "pm-ai-shipping"
+        ],
+        "repo": "phuryn/pm-skills",
+        "type": "plugins"
+      },
+      "kind": "plugin",
+      "name": "PM Skills",
+      "prereqs": [],
+      "vendor": "phuryn"
+    },
+    {
+      "cli": true,
+      "configured": [],
+      "dir": null,
+      "marketplaces": [],
+      "plugins": [
+        {
+          "enabled": true,
+          "id": "pm-toolkit@pm-skills",
+          "scope": "user"
+        }
+      ],
+      "prereqs": {
+        "docker": true,
+        "node": true,
+        "uv": false
+      },
+      "skillDirs": {
+        "project": null,
+        "user": "/home/u/.claude/skills"
+      },
+      "skills": {
+        "project": [],
+        "user": []
+      }
+    },
+    null
+  ],
+  "output": {
+    "installed": [
+      "pm-toolkit@pm-skills"
+    ],
+    "scopes": [
+      "user"
+    ],
+    "state": "installed",
+    "total": 9
+  },
+  "asserted": [
+    "installed",
+    "scopes",
+    "state",
+    "total"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

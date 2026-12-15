@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_install",
+  "fn": "relayAppUrl",
+  "case": "builds-the-iphone-app-link-from-the-relay-url-only",
+  "source": "apps/web/src/features/remote/lib/remoteInstall.test.ts:6",
+  "sourceHash": "sha256:0cbe3bbd6627b474cbc9807a38c08259c7b5cda914153763317504d966520990",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "https://orrery-relay.me.workers.dev"
+      ],
+      "output": "https://orrery-relay.me.workers.dev/app/"
+    },
+    {
+      "input": [
+        "https://r.example.com/"
+      ],
+      "output": "https://r.example.com/app/"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "http://r.example.com"
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

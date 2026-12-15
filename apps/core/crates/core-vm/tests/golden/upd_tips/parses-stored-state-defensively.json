@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_tips",
+  "fn": "parseTipState",
+  "case": "parses-stored-state-defensively",
+  "source": "apps/web/src/features/update/lib/tips.test.ts:23",
+  "sourceHash": "sha256:3ec802e7d9078e2531cd7f9fa5d6e8b4e6755edbc1ac78292f5350a7c8efb3d9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"off\":true,\"learned\":[\"tab\",\"bogus\"],\"shown\":{\"tab\":9,\"x\":1}}"
+      ],
+      "output": {
+        "learned": [
+          "tab"
+        ],
+        "off": true,
+        "shown": {
+          "tab": 2
+        }
+      }
+    },
+    {
+      "input": [
+        "garbage"
+      ],
+      "output": {
+        "learned": [],
+        "off": false,
+        "shown": {}
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": {
+        "learned": [],
+        "off": false,
+        "shown": {}
+      }
+    }
+  ],
+  "asserted": [
+    "learned",
+    "off",
+    "shown.tab"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

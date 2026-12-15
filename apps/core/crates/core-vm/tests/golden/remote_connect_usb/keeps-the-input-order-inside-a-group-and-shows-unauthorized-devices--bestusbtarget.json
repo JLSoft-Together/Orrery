@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "bestUsbTarget",
+  "case": "keeps-the-input-order-inside-a-group-and-shows-unauthorized-devices--bestusbtarget",
+  "source": "apps/web/src/golden/remote.test.ts:186",
+  "sourceHash": "sha256:795efc8e6624e64357f261a954cec8f24805a59dfa7752c6fb00473a157bafa0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "alias": null,
+            "device": null,
+            "id": "a",
+            "lastSeen": null,
+            "model": null,
+            "name": "n",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "wifi",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "b",
+            "lastSeen": null,
+            "model": null,
+            "name": "n",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "wifi",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "c",
+            "lastSeen": null,
+            "model": null,
+            "name": "n",
+            "online": true,
+            "product": null,
+            "state": "unauthorized",
+            "transport": "usb",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "d",
+            "lastSeen": null,
+            "model": null,
+            "name": "n",
+            "online": false,
+            "product": null,
+            "state": "unauthorized",
+            "transport": "usb",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "e",
+            "lastSeen": null,
+            "model": null,
+            "name": "n",
+            "online": false,
+            "product": null,
+            "state": "ready",
+            "transport": "usb",
+            "transportId": null
+          }
+        ]
+      ],
+      "output": {
+        "check": {
+          "ok": true
+        },
+        "device": {
+          "alias": null,
+          "device": null,
+          "id": "a",
+          "lastSeen": null,
+          "model": null,
+          "name": "n",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "wifi",
+          "transportId": null
+        }
+      }
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "device.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "eventChordId",
+  "case": "reads-chords-from-plain-key-events--eventchordid",
+  "source": "apps/web/src/golden/shortcuts.test.ts:30",
+  "sourceHash": "sha256:c615019b1a9333b3d623b7f3fbf67470ee92add11692dab8e91c8c70c53d0e97",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Digit1",
+          "ctrlKey": true,
+          "metaKey": false,
+          "shiftKey": true
+        },
+        false
+      ],
+      "output": "Ctrl+Shift:Digit1"
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyK",
+          "ctrlKey": false,
+          "metaKey": true,
+          "shiftKey": false
+        },
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

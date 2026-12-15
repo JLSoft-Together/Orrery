@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "isLinked",
+  "case": "maps-every-state-to-a-step--islinked",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:154",
+  "sourceHash": "sha256:11d5999b4d06c2938c59587e15a9629a2763cf59cdd115ea36d9eb1cc075ed75",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "paired"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "pairWait"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

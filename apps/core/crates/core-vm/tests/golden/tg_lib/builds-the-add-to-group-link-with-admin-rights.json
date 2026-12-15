@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "groupLink",
+  "case": "builds-the-add-to-group-link-with-admin-rights",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:77",
+  "sourceHash": "sha256:63321bb844d0d812825e26b89b6d282659a402263ed72a9399a745f8ab0259a1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "OrreryBot"
+      ],
+      "output": "https://t.me/OrreryBot?startgroup=orrery&admin=manage_topics+pin_messages+delete_messages"
+    },
+    {
+      "input": [
+        "a/b"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

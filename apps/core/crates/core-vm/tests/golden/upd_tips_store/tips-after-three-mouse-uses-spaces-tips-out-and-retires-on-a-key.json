@@ -1,0 +1,135 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_tips_store",
+  "fn": "tipsScenario",
+  "case": "tips-after-three-mouse-uses-spaces-tips-out-and-retires-on-a-key",
+  "source": "apps/web/src/golden/p10misc.test.ts:61",
+  "sourceHash": "sha256:9b657d6b1ca5ffe5e2ba7defca9c960179642a9a402c79b39f7fb52bd8cea0b8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "1970-01-12T13:46:43.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "raw": null,
+      "steps": [
+        {
+          "action": "newTab",
+          "at": 1000000000,
+          "op": "mouse"
+        },
+        {
+          "action": "newTab",
+          "at": 1000001000,
+          "op": "mouse"
+        },
+        {
+          "action": "newTab",
+          "at": 1000002000,
+          "op": "mouse"
+        },
+        {
+          "action": "split",
+          "at": 1000003000,
+          "op": "mouse"
+        },
+        {
+          "op": "dismiss"
+        },
+        {
+          "action": "newTab",
+          "op": "key"
+        },
+        {
+          "off": true,
+          "op": "setOff"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "current": null,
+      "state": {
+        "learned": [],
+        "off": false,
+        "shown": {}
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [],
+        "off": false,
+        "shown": {}
+      }
+    },
+    {
+      "current": "newTab",
+      "state": {
+        "learned": [],
+        "off": false,
+        "shown": {
+          "newTab": 1
+        }
+      }
+    },
+    {
+      "current": "newTab",
+      "state": {
+        "learned": [],
+        "off": false,
+        "shown": {
+          "newTab": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [],
+        "off": false,
+        "shown": {
+          "newTab": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "newTab"
+        ],
+        "off": false,
+        "shown": {
+          "newTab": 1
+        }
+      }
+    },
+    {
+      "current": null,
+      "state": {
+        "learned": [
+          "newTab"
+        ],
+        "off": true,
+        "shown": {
+          "newTab": 1
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "[2].current",
+    "[2].state.shown.newTab",
+    "[4].current",
+    "[5].state.learned",
+    "[6].state.off"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

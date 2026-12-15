@@ -1,0 +1,147 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "parseChord",
+  "case": "rejects-system-keys-but-allows-normal-chords",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:96",
+  "sourceHash": "sha256:a6a01c05c91bf6d8ca05b82aa8c184e1577b7feae603d2cc84fa005953776b4c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "Alt",
+          "Tab"
+        ],
+        false
+      ],
+      "output": {
+        "code": "Tab",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "F4"
+        ],
+        false
+      ],
+      "output": {
+        "code": "F4",
+        "mods": [
+          "Alt"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "C"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyC",
+        "mods": [
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Q"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyQ",
+        "mods": [
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Ctrl",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Alt",
+          "Shift",
+          "J"
+        ],
+        false
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Alt",
+          "Shift"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "Mod",
+          "Shift",
+          "J"
+        ],
+        true
+      ],
+      "output": {
+        "code": "KeyJ",
+        "mods": [
+          "Shift",
+          "Mod"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "F9"
+        ],
+        false
+      ],
+      "output": {
+        "code": "F9",
+        "mods": []
+      }
+    }
+  ],
+  "asserted": [
+    "code",
+    "mods"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

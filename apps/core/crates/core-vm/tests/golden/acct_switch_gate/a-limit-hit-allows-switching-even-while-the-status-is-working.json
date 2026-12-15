@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_switch_gate",
+  "fn": "switchBlock",
+  "case": "a-limit-hit-allows-switching-even-while-the-status-is-working",
+  "source": "apps/web/src/features/accounts/lib/pickAccount.test.ts:86",
+  "sourceHash": "sha256:8ff34ee11009493c30c64e64331aabce91ea791f2cbc08d1d1058c0d7f7c9e50",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "currentId": "system",
+      "elsewhere": false,
+      "limitHit": true,
+      "paneState": "running",
+      "provider": "claude",
+      "sessionId": "s1",
+      "status": "working",
+      "target": {
+        "email": "a@x.io",
+        "homeKey": "a",
+        "id": "a",
+        "loggedIn": true,
+        "plan": null
+      }
+    }
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

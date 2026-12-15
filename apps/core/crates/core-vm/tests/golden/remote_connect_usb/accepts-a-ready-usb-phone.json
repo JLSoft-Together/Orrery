@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_usb",
+  "fn": "checkDevice",
+  "case": "accepts-a-ready-usb-phone",
+  "source": "apps/web/src/features/remote/lib/connectUsb.test.ts:30",
+  "sourceHash": "sha256:97a2c17e395f0b8563aac99d3269f5611c3be51eeebe1efaf5b8d8ebd77be0e6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "alias": null,
+      "device": "a33x",
+      "id": "SER1",
+      "lastSeen": 1,
+      "model": "SM-A336E",
+      "name": "Galaxy A33",
+      "online": true,
+      "product": "a33xnsxx",
+      "state": "ready",
+      "transport": "usb",
+      "transportId": "1"
+    }
+  ],
+  "output": {
+    "ok": true
+  },
+  "asserted": [
+    "ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_pick",
+  "fn": "pickAccount",
+  "case": "skips-accounts-that-are-not-signed-in",
+  "source": "apps/web/src/features/accounts/lib/pickAccount.test.ts:15",
+  "sourceHash": "sha256:b45bfbfb2830101b0b844fb9583c18a4851e78b9ee5ce58206a4461839e1f337",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "currentId": "system",
+      "group": {
+        "list": [
+          {
+            "email": "system@x.io",
+            "homeKey": "system",
+            "id": "system",
+            "loggedIn": true,
+            "plan": null
+          },
+          {
+            "email": "a@x.io",
+            "homeKey": "a",
+            "id": "a",
+            "loggedIn": false,
+            "plan": null
+          },
+          {
+            "email": "b@x.io",
+            "homeKey": "b",
+            "id": "b",
+            "loggedIn": true,
+            "plan": null
+          }
+        ],
+        "pick": "system"
+      },
+      "limits": {},
+      "now": 1000000
+    }
+  ],
+  "output": {
+    "email": "b@x.io",
+    "homeKey": "b",
+    "id": "b",
+    "loggedIn": true,
+    "plan": null
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

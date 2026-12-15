@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_mru",
+  "fn": "mruOrder",
+  "case": "puts-the-current-tab-first-then-the-most-recently-used",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:29",
+  "sourceHash": "sha256:1f63ebb84db23fed89d958da0ee4397831aa1911b85ed0927409774bfc24e216",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "a",
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "b"
+              ],
+              "output": 30
+            },
+            {
+              "input": [
+                "c"
+              ],
+              "output": 10
+            },
+            {
+              "input": [
+                "d"
+              ],
+              "output": 0
+            }
+          ]
+        }
+      ],
+      "output": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "c",
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "a"
+              ],
+              "output": 5
+            },
+            {
+              "input": [
+                "b"
+              ],
+              "output": 30
+            },
+            {
+              "input": [
+                "d"
+              ],
+              "output": 0
+            }
+          ]
+        }
+      ],
+      "output": [
+        "c",
+        "b",
+        "a",
+        "d"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

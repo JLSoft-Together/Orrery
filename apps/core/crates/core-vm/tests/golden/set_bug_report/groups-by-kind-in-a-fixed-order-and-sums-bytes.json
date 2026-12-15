@@ -1,0 +1,117 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "groupItems",
+  "case": "groups-by-kind-in-a-fixed-order-and-sums-bytes",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:22",
+  "sourceHash": "sha256:03ed2f7797e3caf4affb3fa0e6cbd09a2e25e74e1bc5c53b12a921344f3d118f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bytes": 2048,
+            "kind": "log",
+            "name": "logs/pty.log"
+          },
+          {
+            "bytes": 100,
+            "kind": "report",
+            "name": "report.txt"
+          },
+          {
+            "bytes": 4096,
+            "kind": "crash",
+            "name": "crashes/a.wer"
+          },
+          {
+            "bytes": 10485760,
+            "kind": "dump",
+            "name": "dumps/x.dmp"
+          },
+          {
+            "bytes": 1024,
+            "kind": "log",
+            "name": "logs/shell.log"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "bytes": 100,
+          "items": [
+            {
+              "bytes": 100,
+              "kind": "report",
+              "name": "report.txt"
+            }
+          ],
+          "kind": "report"
+        },
+        {
+          "bytes": 3072,
+          "items": [
+            {
+              "bytes": 2048,
+              "kind": "log",
+              "name": "logs/pty.log"
+            },
+            {
+              "bytes": 1024,
+              "kind": "log",
+              "name": "logs/shell.log"
+            }
+          ],
+          "kind": "log"
+        },
+        {
+          "bytes": 4096,
+          "items": [
+            {
+              "bytes": 4096,
+              "kind": "crash",
+              "name": "crashes/a.wer"
+            }
+          ],
+          "kind": "crash"
+        },
+        {
+          "bytes": 10485760,
+          "items": [
+            {
+              "bytes": 10485760,
+              "kind": "dump",
+              "name": "dumps/x.dmp"
+            }
+          ],
+          "kind": "dump"
+        }
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].kind",
+    "[1].bytes",
+    "[1].items[0].name",
+    "[1].items[1].name",
+    "[1].kind",
+    "[2].kind",
+    "[3].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

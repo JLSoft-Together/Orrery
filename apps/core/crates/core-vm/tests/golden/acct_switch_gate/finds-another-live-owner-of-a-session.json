@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_switch_gate",
+  "fn": "openElsewhere",
+  "case": "finds-another-live-owner-of-a-session",
+  "source": "apps/web/src/golden/accounts.test.ts:139",
+  "sourceHash": "sha256:64e72b353407db7e981216ebaba0c041662828a26b4a223b3f64482d4dd59726",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "c",
+        null,
+        [
+          {
+            "codexSessionId": "c",
+            "id": "t1",
+            "processId": 9,
+            "status": "working"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "c",
+        "t1",
+        [
+          {
+            "codexSessionId": "c",
+            "id": "t1",
+            "processId": 9,
+            "status": "working"
+          },
+          {
+            "codexSessionId": "d",
+            "id": "t2",
+            "processId": 9,
+            "status": "working"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "c",
+        "t1",
+        []
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

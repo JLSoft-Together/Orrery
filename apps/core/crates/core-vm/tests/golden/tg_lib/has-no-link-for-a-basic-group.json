@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "topicUrl",
+  "case": "has-no-link-for-a-basic-group",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:49",
+  "sourceHash": "sha256:1d48dc94c66726e4064e5c7625d12a38f65c8851d1e404b8a83a97e3f09bcc11",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "-4567",
+    2
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

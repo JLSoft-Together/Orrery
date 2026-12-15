@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_changelog",
+  "fn": "shouldShowWhatsNew",
+  "case": "never-shows-without-a-known-version",
+  "source": "apps/web/src/features/update/lib/changelog.test.ts:51",
+  "sourceHash": "sha256:f72d8e08515d214430015e2093969a1e169b405f608d39c6e0c50cac1d423ed9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    null,
+    ""
+  ],
+  "output": false,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

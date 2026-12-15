@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "projectLabel",
+  "case": "labels-a-project-by-its-folder-name",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:5",
+  "sourceHash": "sha256:d607ffa00c8e594a959b30a9fb2f4a10f5d3b69abdd283e7f491b7018ec4672c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "D:\\work\\app\\"
+      ],
+      "output": "app"
+    },
+    {
+      "input": [
+        "/home/me/site"
+      ],
+      "output": "site"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

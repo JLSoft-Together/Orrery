@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "overLimit",
+  "case": "totals-with-and-without-dumps--overlimit",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:30",
+  "sourceHash": "sha256:72b182de765ec3da09d0b71f3b71eda71f3588727411e7d8f26fcadd53753483",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        51,
+        50
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        50,
+        50
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

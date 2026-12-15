@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_keys",
+  "fn": "chordId",
+  "case": "reset-one-and-reset-all-restore-the-defaults--chordid",
+  "source": "apps/web/src/features/shortcuts/shortcuts.test.ts:140",
+  "sourceHash": "sha256:a88e5c8192ade9d338b6a9c883e4c072751837ff93e5661dcd7ae75752d3f707",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "code": "KeyT",
+      "mods": [
+        "Ctrl",
+        "Shift"
+      ]
+    }
+  ],
+  "output": "Ctrl+Shift:KeyT",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

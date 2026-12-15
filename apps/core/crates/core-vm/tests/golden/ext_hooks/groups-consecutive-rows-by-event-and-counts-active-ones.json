@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_hooks",
+  "fn": "groupByEvent",
+  "case": "groups-consecutive-rows-by-event-and-counts-active-ones",
+  "source": "apps/web/src/features/extensions/lib/claudeHooks.test.ts:22",
+  "sourceHash": "sha256:0acf3674f89a7a84e5a146a6b2e8952790c99eb5d5cefab3add92496633b995b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "async": false,
+        "enabled": true,
+        "event": "SessionStart",
+        "id": "SessionStart",
+        "matcher": null,
+        "orrery": false,
+        "source": "user",
+        "testable": true,
+        "text": "node x.js",
+        "timeout": null,
+        "toggleable": true,
+        "type": "command"
+      },
+      {
+        "async": false,
+        "enabled": false,
+        "event": "SessionStart",
+        "id": "SessionStartb",
+        "matcher": null,
+        "orrery": false,
+        "source": "user",
+        "testable": true,
+        "text": "b",
+        "timeout": null,
+        "toggleable": true,
+        "type": "command"
+      },
+      {
+        "async": false,
+        "enabled": true,
+        "event": "Stop",
+        "id": "Stop",
+        "matcher": null,
+        "orrery": false,
+        "pluginEnabled": false,
+        "source": "plugin",
+        "testable": true,
+        "text": "node x.js",
+        "timeout": null,
+        "toggleable": true,
+        "type": "command"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "active": 1,
+      "event": "SessionStart",
+      "rows": [
+        {
+          "async": false,
+          "enabled": true,
+          "event": "SessionStart",
+          "id": "SessionStart",
+          "matcher": null,
+          "orrery": false,
+          "source": "user",
+          "testable": true,
+          "text": "node x.js",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        },
+        {
+          "async": false,
+          "enabled": false,
+          "event": "SessionStart",
+          "id": "SessionStartb",
+          "matcher": null,
+          "orrery": false,
+          "source": "user",
+          "testable": true,
+          "text": "b",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        }
+      ]
+    },
+    {
+      "active": 0,
+      "event": "Stop",
+      "rows": [
+        {
+          "async": false,
+          "enabled": true,
+          "event": "Stop",
+          "id": "Stop",
+          "matcher": null,
+          "orrery": false,
+          "pluginEnabled": false,
+          "source": "plugin",
+          "testable": true,
+          "text": "node x.js",
+          "timeout": null,
+          "toggleable": true,
+          "type": "command"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].active",
+    "[0].event",
+    "[0].rows",
+    "[1].active",
+    "[1].event",
+    "[1].rows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

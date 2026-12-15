@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_view",
+  "fn": "rowTags",
+  "case": "counts-panes-as-a-clamped-int32-and-expires-within-a-day",
+  "source": "apps/web/src/golden/accounts.test.ts:61",
+  "sourceHash": "sha256:f33dadf725a34f7d94ae4dfec4cf66efb1027c6a9823f1ccb194ae2395e2309f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "email": "b@x.io",
+          "homeKey": "b",
+          "id": "b",
+          "loggedIn": true,
+          "plan": null
+        },
+        2.9,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 2,
+        "relogin": false,
+        "system": false
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "b@x.io",
+          "homeKey": "b",
+          "id": "b",
+          "loggedIn": true,
+          "plan": null
+        },
+        -2.9,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 0,
+        "relogin": false,
+        "system": false
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "b@x.io",
+          "homeKey": "b",
+          "id": "b",
+          "loggedIn": true,
+          "plan": null
+        },
+        4294967298,
+        {},
+        1790000000000
+      ],
+      "output": {
+        "expiry": null,
+        "limit": null,
+        "panes": 2,
+        "relogin": false,
+        "system": false
+      }
+    },
+    {
+      "input": [
+        {
+          "email": "b@x.io",
+          "homeKey": "b",
+          "id": "b",
+          "loggedIn": true,
+          "loginExpiresAt": 1790005400000,
+          "plan": null
+        },
+        0,
+        {
+          "b": {
+            "resetsAt": 1790000000005,
+            "usedPct": 70
+          }
+        },
+        1790000000000
+      ],
+      "output": {
+        "expiry": {
+          "unit": "h",
+          "value": 1
+        },
+        "limit": {
+          "resetsAt": 1790000000005,
+          "usedPct": 70
+        },
+        "panes": 0,
+        "relogin": false,
+        "system": false
+      }
+    }
+  ],
+  "asserted": [
+    "expiry.unit",
+    "expiry.value",
+    "panes"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

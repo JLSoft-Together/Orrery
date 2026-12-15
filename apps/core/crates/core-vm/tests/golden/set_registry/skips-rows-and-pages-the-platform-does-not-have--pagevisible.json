@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_registry",
+  "fn": "pageVisible",
+  "case": "skips-rows-and-pages-the-platform-does-not-have--pagevisible",
+  "source": "apps/web/src/features/settings/components/index.test.ts:108",
+  "sourceHash": "sha256:7dcc6c2d648dba04aa7c942bce7ae2e9ee1b96d832ca551b1cef926ef2648da1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "notify",
+        {
+          "agentData": true,
+          "awake": true,
+          "backup": true,
+          "bugReport": true,
+          "capture": true,
+          "deepseek": true,
+          "desktop": true,
+          "devices": true,
+          "disk": true,
+          "github": false,
+          "grants": true,
+          "loginItem": true,
+          "mac": false,
+          "notifyData": true,
+          "phone": false,
+          "remote": true,
+          "run": true,
+          "statusLine": true,
+          "telegram": true,
+          "terminals": false,
+          "toast": true,
+          "updater": true,
+          "xmlPreview": true,
+          "zoom": true
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "workspace",
+        {
+          "agentData": true,
+          "awake": true,
+          "backup": true,
+          "bugReport": true,
+          "capture": true,
+          "deepseek": true,
+          "desktop": true,
+          "devices": true,
+          "disk": true,
+          "github": false,
+          "grants": true,
+          "loginItem": true,
+          "mac": false,
+          "notifyData": true,
+          "phone": false,
+          "remote": true,
+          "run": true,
+          "statusLine": true,
+          "telegram": true,
+          "terminals": false,
+          "toast": true,
+          "updater": true,
+          "xmlPreview": true,
+          "zoom": true
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

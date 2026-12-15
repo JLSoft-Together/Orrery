@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "upd_changelog",
+  "fn": "compareSemver",
+  "case": "comparesemver-orders-by-number-not-text",
+  "source": "apps/web/src/features/update/lib/changelog.test.ts:34",
+  "sourceHash": "sha256:f3677e10822ba4d482f1d30658156c43b97254a16279f83ba14662b99e398d80",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "2.10.0",
+        "2.9.9"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        "1.2.3",
+        "1.2.3"
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        "1.0.2",
+        "1.1.0"
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

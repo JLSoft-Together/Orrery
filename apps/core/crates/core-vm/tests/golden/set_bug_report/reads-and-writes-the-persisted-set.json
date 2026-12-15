@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "readSeen",
+  "case": "reads-and-writes-the-persisted-set",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:63",
+  "sourceHash": "sha256:e42fdb954e14948d8a4cef3ffe18ca8a0d2f8a345877024c46c5e9a9d166d050",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": [
+              {
+                "input": [
+                  "ccm.bugReport.seen"
+                ],
+                "output": null
+              }
+            ]
+          },
+          "setItem": {
+            "$fn": "setItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": [
+              {
+                "input": [
+                  "ccm.bugReport.seen"
+                ],
+                "output": "[\"a\",\"b\"]"
+              }
+            ]
+          },
+          "setItem": {
+            "$fn": "setItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": [
+              {
+                "input": [
+                  "ccm.bugReport.seen"
+                ],
+                "output": "{bad"
+              }
+            ]
+          },
+          "setItem": {
+            "$fn": "setItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "getItem": {
+            "$fn": "getItem",
+            "calls": []
+          }
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

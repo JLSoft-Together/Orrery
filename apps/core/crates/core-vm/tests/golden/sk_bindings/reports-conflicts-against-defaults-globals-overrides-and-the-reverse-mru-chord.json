@@ -1,0 +1,615 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sk_bindings",
+  "fn": "bindingsScenario",
+  "case": "reports-conflicts-against-defaults-globals-overrides-and-the-reverse-mru-chord",
+  "source": "apps/web/src/golden/shortcuts.test.ts:74",
+  "sourceHash": "sha256:0c21fdf10981f6ce8df67600c590d33a491bfe83b541fc392227b31919b34b08",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "Shift",
+              "K"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "K"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "Tab"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "W"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Alt",
+              "Tab"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Mod",
+              "Shift",
+              "F1"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "D"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsClose",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Shift",
+              "J"
+            ],
+            "mac": false,
+            "op": "set"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Shift",
+              "J"
+            ],
+            "mac": false,
+            "op": "conflict"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl"
+            ],
+            "mac": false,
+            "op": "conflict"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "C"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "Q"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "Shift",
+              "+"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Delete"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "Esc"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "F9"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Shift",
+              "F9"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Enter"
+            ],
+            "mac": false,
+            "op": "validate"
+          },
+          {
+            "mac": false,
+            "op": "available"
+          },
+          {
+            "id": "wsSplit",
+            "mac": false,
+            "op": "defaults"
+          },
+          {
+            "id": "settings",
+            "mac": false,
+            "op": "defaults"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [
+          "wsClose"
+        ],
+        "out": [
+          {
+            "ok": false,
+            "reason": "conflict",
+            "with": "paletteTerm"
+          },
+          {
+            "ok": false,
+            "reason": "terminal"
+          },
+          {
+            "ok": false,
+            "reason": "conflict",
+            "with": "wsMru"
+          },
+          {
+            "ok": false,
+            "reason": "conflict",
+            "with": "wsClose"
+          },
+          {
+            "ok": false,
+            "reason": "system"
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          "wsClose",
+          null,
+          {
+            "ok": false,
+            "reason": "terminal"
+          },
+          {
+            "ok": false,
+            "reason": "terminal"
+          },
+          {
+            "ok": false,
+            "reason": "system"
+          },
+          {
+            "ok": false,
+            "reason": "system"
+          },
+          {
+            "ok": false,
+            "reason": "system"
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          [
+            "wsNew",
+            "wsSplit",
+            "wsSplitRight",
+            "wsSplitDown",
+            "wsClose",
+            "wsReopen",
+            "wsZoom",
+            "wsAttention",
+            "wsAsked",
+            "wsOldestWait",
+            "wsMru",
+            "wsQuickOpen",
+            "wsExplorer",
+            "wsSearch",
+            "wsTermSearch",
+            "wsFocusMode",
+            "wsPrompts",
+            "wsRecent",
+            "wsNotes",
+            "wsShareMode",
+            "wsDropTerm",
+            "wsGroupAdd",
+            "wsAccountNext",
+            "wsNavBack",
+            "wsNavForward",
+            "palette"
+          ],
+          [
+            "Alt",
+            "Shift",
+            "D"
+          ],
+          [
+            "Mod",
+            ","
+          ]
+        ],
+        "stored": "{\"wsClose\":[\"Ctrl\",\"Alt\",\"Shift\",\"J\"]}"
+      }
+    },
+    {
+      "input": [
+        null,
+        [
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "Shift",
+              "K"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "K"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "Tab"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "W"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Alt",
+              "Tab"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Mod",
+              "Shift",
+              "F1"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsMru",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "D"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsClose",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Shift",
+              "J"
+            ],
+            "mac": true,
+            "op": "set"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Shift",
+              "J"
+            ],
+            "mac": true,
+            "op": "conflict"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl"
+            ],
+            "mac": true,
+            "op": "conflict"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "C"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "Q"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Mod",
+              "Shift",
+              "+"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Alt",
+              "Delete"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Shift",
+              "Esc"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "F9"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Shift",
+              "F9"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "id": "wsNew",
+            "keys": [
+              "Ctrl",
+              "Enter"
+            ],
+            "mac": true,
+            "op": "validate"
+          },
+          {
+            "mac": true,
+            "op": "available"
+          },
+          {
+            "id": "wsSplit",
+            "mac": true,
+            "op": "defaults"
+          },
+          {
+            "id": "settings",
+            "mac": true,
+            "op": "defaults"
+          }
+        ]
+      ],
+      "output": {
+        "ids": [
+          "wsClose"
+        ],
+        "out": [
+          {
+            "ok": false,
+            "reason": "conflict",
+            "with": "paletteTerm"
+          },
+          {
+            "ok": false,
+            "reason": "conflict",
+            "with": "palette"
+          },
+          {
+            "ok": false,
+            "reason": "conflict",
+            "with": "wsMru"
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          "wsClose",
+          null,
+          {
+            "ok": true
+          },
+          {
+            "ok": false,
+            "reason": "system"
+          },
+          {
+            "ok": false,
+            "reason": "system"
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          [
+            "wsNew",
+            "wsSplitRight",
+            "wsSplitDown",
+            "wsClose",
+            "wsReopen",
+            "wsZoom",
+            "wsAttention",
+            "wsAsked",
+            "wsOldestWait",
+            "wsMru",
+            "wsQuickOpen",
+            "wsExplorer",
+            "wsSearch",
+            "wsTermSearch",
+            "wsFocusMode",
+            "wsPrompts",
+            "wsRecent",
+            "wsNotes",
+            "wsShareMode",
+            "wsDropTerm",
+            "wsGroupAdd",
+            "wsAccountNext",
+            "wsNavBack",
+            "wsNavForward",
+            "palette"
+          ],
+          [],
+          [
+            "Mod",
+            ","
+          ]
+        ],
+        "stored": "{\"wsClose\":[\"Ctrl\",\"Alt\",\"Shift\",\"J\"]}"
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_pick",
+  "fn": "outOfQuota",
+  "case": "reports-quota-exhaustion-from-limits-and-from-remembered-hits",
+  "source": "apps/web/src/golden/accounts.test.ts:108",
+  "sourceHash": "sha256:d280a679f600fb2d038abcaa17998456e3c04b97a86a0416fa80ac994755827d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "a",
+          "id": "a",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "limits": {
+            "a": {
+              "resetsAt": null,
+              "usedPct": 100
+            }
+          },
+          "now": 1790000000000
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "a",
+          "id": "a",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "limits": {
+            "a": {
+              "resetsAt": null,
+              "usedPct": 99
+            }
+          },
+          "now": 1790000000000
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "a",
+          "id": "a",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "hits": {
+            "a": null
+          },
+          "limits": {},
+          "now": 1790000000000
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "a",
+          "id": "a",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "hits": {
+            "a": 1790000000000
+          },
+          "limits": {},
+          "now": 1790000000000
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "a",
+          "id": "a",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "limits": {
+            "a": {
+              "resetsAt": 1789999999999,
+              "usedPct": 100
+            }
+          },
+          "now": 1790000000000
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "email": "a@x.io",
+          "homeKey": "a",
+          "id": "a",
+          "loggedIn": true,
+          "plan": null
+        },
+        {
+          "limits": {
+            "a": {
+              "resetsAt": 1790000000001,
+              "usedPct": 100
+            }
+          }
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

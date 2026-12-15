@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ext_extensions",
+  "fn": "entryState",
+  "case": "a-plugin-provided-server-shows-as-via-plugin",
+  "source": "apps/web/src/features/extensions/lib/extensions.test.ts:30",
+  "sourceHash": "sha256:1e750b468a0e0947654d7d896e5f213e94c7986b460a065e4ff71d368e2bf7c6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "docs": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+      "fields": [],
+      "id": "figma",
+      "install": {
+        "oauth": true,
+        "type": "http",
+        "url": "https://mcp.figma.com/mcp"
+      },
+      "kind": "mcp",
+      "match": [
+        "plugin:figma:figma",
+        "figma-desktop"
+      ],
+      "name": "Figma",
+      "prereqs": [],
+      "server": "figma",
+      "vendor": "Figma"
+    },
+    {
+      "cli": true,
+      "configured": [],
+      "dir": null,
+      "marketplaces": [],
+      "plugins": [],
+      "prereqs": {
+        "docker": true,
+        "node": true,
+        "uv": false
+      },
+      "skillDirs": {
+        "project": null,
+        "user": "/home/u/.claude/skills"
+      },
+      "skills": {
+        "project": [],
+        "user": []
+      }
+    },
+    [
+      {
+        "name": "plugin:figma:figma",
+        "plugin": "figma",
+        "scopes": [],
+        "state": "connected"
+      }
+    ]
+  ],
+  "output": {
+    "scopes": [],
+    "server": "plugin:figma:figma",
+    "state": "connected",
+    "viaPlugin": "figma"
+  },
+  "asserted": [
+    "server",
+    "state",
+    "viaPlugin"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

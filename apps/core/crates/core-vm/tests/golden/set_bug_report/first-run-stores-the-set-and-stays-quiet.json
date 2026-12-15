@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "diffCrashes",
+  "case": "first-run-stores-the-set-and-stays-quiet",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:39",
+  "sourceHash": "sha256:cd97d2904c4fc735aed0836bfdde3a86baed1accf387711777498058813140c0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bytes": 2048,
+        "kind": "log",
+        "name": "logs/pty.log"
+      },
+      {
+        "bytes": 100,
+        "kind": "report",
+        "name": "report.txt"
+      },
+      {
+        "bytes": 4096,
+        "kind": "crash",
+        "name": "crashes/a.wer"
+      },
+      {
+        "bytes": 10485760,
+        "kind": "dump",
+        "name": "dumps/x.dmp"
+      },
+      {
+        "bytes": 1024,
+        "kind": "log",
+        "name": "logs/shell.log"
+      }
+    ],
+    null
+  ],
+  "output": {
+    "first": true,
+    "fresh": [],
+    "next": [
+      "crashes/a.wer",
+      "dumps/x.dmp"
+    ]
+  },
+  "asserted": [
+    "first",
+    "fresh",
+    "next"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

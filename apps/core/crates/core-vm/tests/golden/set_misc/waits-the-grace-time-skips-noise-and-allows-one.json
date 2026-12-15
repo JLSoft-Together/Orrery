@@ -1,0 +1,143 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_misc",
+  "fn": "uiGateScenario",
+  "case": "waits-the-grace-time-skips-noise-and-allows-one",
+  "source": "apps/web/src/golden/settings.test.ts:40",
+  "sourceHash": "sha256:a8a9f266923970952d63025ae8f3c3c22f082f1179cf739a18ebc37caa60f08f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1000,
+        null,
+        [
+          {
+            "message": "early",
+            "now": 1500
+          },
+          {
+            "message": "Script error.",
+            "now": 4000
+          },
+          {
+            "message": "real",
+            "now": 4000
+          },
+          {
+            "message": "again",
+            "now": 9000
+          }
+        ]
+      ],
+      "output": [
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "input": [
+        1000,
+        null,
+        [
+          {
+            "message": "early",
+            "now": 1500
+          },
+          {
+            "message": "Script error.",
+            "now": 4000
+          },
+          {
+            "message": "real",
+            "now": 4000
+          },
+          {
+            "message": "again",
+            "now": 9000
+          }
+        ]
+      ],
+      "output": [
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "input": [
+        0,
+        0,
+        [
+          {
+            "message": "early",
+            "now": 1500
+          },
+          {
+            "message": "Script error.",
+            "now": 4000
+          },
+          {
+            "message": "real",
+            "now": 4000
+          },
+          {
+            "message": "again",
+            "now": 9000
+          }
+        ]
+      ],
+      "output": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "input": [
+        0,
+        0,
+        [
+          {
+            "message": "early",
+            "now": 1500
+          },
+          {
+            "message": "Script error.",
+            "now": 4000
+          },
+          {
+            "message": "real",
+            "now": 4000
+          },
+          {
+            "message": "again",
+            "now": 9000
+          }
+        ]
+      ],
+      "output": [
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

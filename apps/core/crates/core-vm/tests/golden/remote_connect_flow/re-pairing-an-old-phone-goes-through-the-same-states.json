@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_flow",
+  "fn": "reduceConnect",
+  "case": "re-pairing-an-old-phone-goes-through-the-same-states",
+  "source": "apps/web/src/features/remote/lib/connectFlow.test.ts:134",
+  "sourceHash": "sha256:4c7971ae0d8755e13eb1036c0ae191354441e5297b1b1a5683c3a9170a93e373",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairWait",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "pairConfirming"
+        },
+        0,
+        [
+          {
+            "type": "pairConfirming"
+          },
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "pairConfirm",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    },
+    {
+      "input": [
+        {
+          "enableFail": null,
+          "name": "pairConfirm",
+          "pairHint": "none",
+          "platform": "android",
+          "retries": 0,
+          "usbError": null
+        },
+        {
+          "type": "paired"
+        },
+        1,
+        [
+          {
+            "type": "pairConfirming"
+          },
+          {
+            "type": "paired"
+          }
+        ]
+      ],
+      "output": {
+        "enableFail": null,
+        "name": "paired",
+        "pairHint": "none",
+        "platform": "android",
+        "retries": 0,
+        "usbError": null
+      }
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_expiry",
+  "fn": "parseExpiresAt",
+  "case": "rejects-garbage",
+  "source": "apps/web/src/features/accounts/lib/loginExpiry.test.ts:44",
+  "sourceHash": "sha256:c5f97adfd5c4beaf3072c95098652b36546a1370670ad23f4e0d371e683ed2bd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "soon"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {}
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

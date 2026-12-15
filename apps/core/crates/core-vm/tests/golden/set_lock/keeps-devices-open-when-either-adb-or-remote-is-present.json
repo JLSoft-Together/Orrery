@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_lock",
+  "fn": "pageLock",
+  "case": "keeps-devices-open-when-either-adb-or-remote-is-present",
+  "source": "apps/web/src/features/settings/lib/pageLock.test.ts:18",
+  "sourceHash": "sha256:3b57a64813bbbd8f90c18e1ae824c558f01de63a4d892546cebc11fb4c61a206",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "devices",
+        {
+          "devices": true,
+          "remote": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "devices",
+        {
+          "devices": false,
+          "remote": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "devices",
+        {
+          "devices": false,
+          "remote": false
+        }
+      ],
+      "output": {
+        "actionKey": "v117set.lock.openGeneral",
+        "reasonKey": "v117set.lock.devices.reason",
+        "target": "general"
+      }
+    }
+  ],
+  "asserted": [
+    "reasonKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

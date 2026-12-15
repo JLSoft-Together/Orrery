@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "acct_switch_gate",
+  "fn": "openElsewhere",
+  "case": "ignores-the-pane-own-terminal-stale-terminals-and-terminals-without-a-process",
+  "source": "apps/web/src/features/accounts/lib/pickAccount.test.ts:93",
+  "sourceHash": "sha256:0e7a8755a4618a030bacf9274bb85b3defb14002ca3a206e9ac35fb17add4fd5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "s1",
+        "t1",
+        [
+          {
+            "claudeSessionId": "s1",
+            "id": "t1",
+            "processId": 1,
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "s1",
+        "t1",
+        [
+          {
+            "claudeSessionId": "s1",
+            "id": "t2",
+            "processId": 1,
+            "status": "stale"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "s1",
+        "t1",
+        [
+          {
+            "claudeSessionId": "s1",
+            "id": "t2",
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "s1",
+        "t1",
+        [
+          {
+            "claudeSessionId": "other",
+            "id": "t2",
+            "processId": 1,
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

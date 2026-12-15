@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "remote_connect_check",
+  "fn": "summarizeCheck",
+  "case": "push-rate-limit-is-muted-and-does-not-warn-by-itself",
+  "source": "apps/web/src/features/remote/lib/connectCheck.test.ts:43",
+  "sourceHash": "sha256:684ad8913276fb433ad377cb8c0b5037b089acc9cb09f182402522a0ebac5042",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "lan": {
+        "ms": 18,
+        "ok": true
+      },
+      "push": {
+        "error": "rate",
+        "ok": false
+      },
+      "relay": {
+        "ms": 142,
+        "state": "online"
+      }
+    }
+  ],
+  "output": {
+    "lines": [
+      {
+        "code": "ok",
+        "key": "lan",
+        "ms": 18,
+        "tone": "ok"
+      },
+      {
+        "code": "ok",
+        "key": "relay",
+        "ms": 142,
+        "tone": "ok"
+      },
+      {
+        "code": "rate",
+        "key": "push",
+        "tone": "muted"
+      }
+    ],
+    "warn": false
+  },
+  "asserted": [
+    "lines[2].code",
+    "lines[2].tone",
+    "warn"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

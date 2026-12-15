@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "set_bug_report",
+  "fn": "diffCrashes",
+  "case": "a-grown-events-file-counts-as-a-new-crash-a-shrunk-one-does-not",
+  "source": "apps/web/src/features/settings/lib/bugReport.test.ts:53",
+  "sourceHash": "sha256:bedd4e8ea9bc2154b82fec380a43c6624d72174374c61cd15496b18b38d0cbbf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bytes": 1000,
+            "kind": "crash",
+            "name": "crashes/events.txt"
+          }
+        ],
+        null
+      ],
+      "output": {
+        "first": true,
+        "fresh": [],
+        "next": [
+          "crashes/events.txt#1000"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "bytes": 1000,
+            "kind": "crash",
+            "name": "crashes/events.txt"
+          }
+        ],
+        [
+          "crashes/events.txt#1000"
+        ]
+      ],
+      "output": {
+        "first": false,
+        "fresh": [],
+        "next": [
+          "crashes/events.txt#1000"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "bytes": 1400,
+            "kind": "crash",
+            "name": "crashes/events.txt"
+          }
+        ],
+        [
+          "crashes/events.txt#1000"
+        ]
+      ],
+      "output": {
+        "first": false,
+        "fresh": [
+          "crashes/events.txt"
+        ],
+        "next": [
+          "crashes/events.txt#1400"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "bytes": 900,
+            "kind": "crash",
+            "name": "crashes/events.txt"
+          }
+        ],
+        [
+          "crashes/events.txt#1400"
+        ]
+      ],
+      "output": {
+        "first": false,
+        "fresh": [],
+        "next": [
+          "crashes/events.txt#900"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "fresh",
+    "next"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

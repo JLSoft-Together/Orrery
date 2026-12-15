@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tg_lib",
+  "fn": "projectChoices",
+  "case": "lists-distinct-project-folders-without-routed-ones",
+  "source": "apps/web/src/features/telegram/lib/telegram.test.ts:10",
+  "sourceHash": "sha256:9c5b2d457c146c55599571d43ec062a276dfa6f93c0c8903874e2aa89124df5c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "D:\\w\\b",
+      "d:\\w\\B\\",
+      null,
+      "",
+      "D:\\w\\a",
+      "D:\\w\\c"
+    ],
+    [
+      "D:\\W\\C"
+    ]
+  ],
+  "output": [
+    "D:\\w\\a",
+    "D:\\w\\b"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

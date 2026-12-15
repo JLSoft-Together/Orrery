@@ -114,7 +114,7 @@ fn a_hub_menu_reaches_the_inbox_frame() {
     let pump = Pump::with_source(fake.clone(), rec.clone(), PumpConfig { inputs: handle.inputs().clone(), ..PumpConfig::default() });
     let _guard = handle.observe(DerivedView::Inbox);
     wait_until("inbox", || rec.all().iter().any(|f| f.inbox.is_some()));
-    board.register("pty-1", 4242, None);
+    board.register("pty-1", 4242, None, None);
     let mut lines: Vec<String> = vec!["Do you want to proceed?".into(), "\u{276f} 1. Yes".into(), "  2. No".into(), String::new(), "Enter to confirm".into()];
     lines.resize(24, String::new());
     let seen = term_core::menu::parse_screen(&term_core::menu::Screen { lines, cursor: term_core::menu::TermCursor { x: 0, y: 5 }, at_bottom: true });

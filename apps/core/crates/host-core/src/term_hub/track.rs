@@ -33,13 +33,22 @@ pub struct Track {
     pub bookmarks: TermBookmarks,
     pub menu: MenuState,
     running: Option<u64>,
+    last_exit: Option<i64>,
     cols: u16,
     rows: u16,
 }
 
 impl Track {
     pub fn new(cols: u16, rows: u16) -> Track {
-        Track { model: TermModel::new(ModelConfig::new(cols.max(2), rows.max(1))), marks: ShellMarks::new(), bookmarks: TermBookmarks::new(), menu: MenuState::new(), running: None, cols: cols.max(2), rows: rows.max(1) }
+        Track { model: TermModel::new(ModelConfig::new(cols.max(2), rows.max(1))), marks: ShellMarks::new(), bookmarks: TermBookmarks::new(), menu: MenuState::new(), running: None, last_exit: None, cols: cols.max(2), rows: rows.max(1) }
+    }
+
+    pub fn last_exit(&self) -> Option<i64> {
+        self.last_exit
+    }
+
+    pub fn tail(&self, lines: usize) -> String {
+        self.model.snapshot_text(lines)
     }
 
     pub fn size(&self) -> (u16, u16) {
@@ -78,6 +87,9 @@ impl Track {
                 }
             }
             out.history.extend(plan.history);
+        }
+        if let Some(last) = finished.last() {
+            self.last_exit = Some(last.exit_code);
         }
         out.finished = finished;
         out.dropped = self.marks.take_dropped();

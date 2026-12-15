@@ -200,6 +200,15 @@ impl ServiceIo for HostIo {
         Some(PaneLink { session_id: p.id.clone(), terminal_id: vm.terminal_of_pid(p.pid), running: p.running })
     }
 
+    fn tail(&self, pane_key: &str, lines: usize) -> Option<String> {
+        self.core.upgrade()?.term_board.tail(pane_key, lines)
+    }
+
+    fn shell_exit(&self, pane_key: &str) -> Option<ShellExit> {
+        let code = self.core.upgrade()?.term_board.shell_exit(pane_key)?;
+        Some(ShellExit { code: i32::try_from(code).unwrap_or(-1) })
+    }
+
     fn type_into(&self, pane_key: &str, bytes: &[u8]) -> Result<(), String> {
         let core = self.core.upgrade().ok_or("offline")?;
         crate::facade::term_hub(&core).send_keys(pane_key, bytes)

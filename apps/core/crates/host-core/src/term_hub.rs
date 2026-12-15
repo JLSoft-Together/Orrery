@@ -162,7 +162,7 @@ impl Runner {
             }
             t.size()
         };
-        self.board.register(&p.id, p.pid, self.own.clone());
+        self.board.register(&p.id, p.pid, self.own.clone(), Some(Arc::downgrade(&self.track)));
         self.id = Some(p.id.clone());
         (self.sink)(TermEvent::Ready { id: p.id, pid: p.pid, cwd: p.cwd, replay: p.replay, cols, rows });
     }
@@ -215,7 +215,7 @@ impl Runner {
             ClientEvent::Exit { code } => {
                 self.flush_pending();
                 if let Some(id) = &self.id {
-                    self.board.exited(id);
+                    self.board.exited(id, code);
                 }
                 (self.sink)(TermEvent::Exit { code });
                 false

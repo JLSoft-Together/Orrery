@@ -24,6 +24,7 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 | `services/checkpoints.rs` | D9: `CpState::step` (cạnh `working` thành `before@<id>:<title>`, `working` sang `idle` / `waiting` thành `after@...`, gap 4 s mỗi cwd), `run` gọi `ccm:cp-take` trên thread riêng (repo tắt checkpoint thì Desk tự trả `off`) |
 | `services/away.rs` | D12: `AwayState::step` bọc `core_vm::derive::away::AwayTracker` (rời / về theo `HostUi::window_focused`), `sync` mỗi frame + `poll` mỗi tick 15 s, emit `ccm:away` khi có summary, `Services::away_summary` / `away_dismiss` |
 | `services/resources.rs` | D14: `ResGate` (cửa sổ chính ẩn thì gửi control `sampling.hidden` tới `core-serve`, `Sampling::set_hidden` dừng sampler trừ khi idle watch); report đọc từ `VmSnapshot.state.resources` (`report_of`) |
+| `services/answer.rs` | WP-01.19: `send_text` -> `TextResult` (sent / changed / gone / busy / empty), chung Inbox (`facade::inbox_send_text`) và notification (`facade::notice_reply`). `decide` thuần: item + stamp + chưa gửi, pane chạy, plan `Text`, terminal `waiting`, text không rỗng, không gửi đang bay; ghi `text + \r` 1 lần qua `TermHub::send_keys` (`set_key_route` để đổi). Không log chữ; từ chối = toast `reply-refused` |
 | `services/auto.rs` | D13 `start_update` (`desk:update-start`, thread riêng), D15 `start_remote` (`remote::host::install` + `shutdown` ở `before_stop`) |
 | `crash.rs` | D11: `install` (panic hook 1 lần: flush prefs `try_lock` 200 ms + ghi `<data>/crashes/panic-<unix>-<seq>.txt`, giữ 10 file), `record`, `list`; `bug_report::crash_candidates` thêm các file này (kind `crash`) |
 | `bug_report/nudge.rs` | D11: `diff_crashes` (cổng từ `bugReport.ts`), tập đã thấy ở `<data>/bug-report-seen.json`, `start` (5 s sau boot) -> `check` -> toast `bug-report` + nút mở Settings `about` (`UiEffects::open_dialog`), cờ `ccm.bugReport.nudge` |
@@ -50,6 +51,6 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 ## Chưa có (xem report)
 
 - `limit` (ngân sách ngày) và `clash` của D1: có `notify::raise` nhưng chưa có nguồn native (cần chi phí ngày từ `UsageView` + clash từ agentTouches).
-- Nhóm B, `send_text` dùng chung Inbox + notification (WP-01.19).
+- `busy` chưa thấy được `prefill` / `compact` của pane (chỉ có gửi đang bay): cần WorkspaceService (WP-01.14 / 01.18). FFI `inbox_send_text` chưa có (UI Inbox native gọi `facade::inbox_send_text`).
 - D25 phím từ guest (`onForwardKey`, BRW-015) thuộc SPEC-08a; `Open` link native chờ workspace thật.
 - D14: chưa có gate theo `visibilityState` thật (dùng `HostUi::main_visible`); chưa có consumer UI cho `ccm:away` / report resources.

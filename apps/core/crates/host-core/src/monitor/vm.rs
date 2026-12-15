@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use core_http::parse_client_message;
 use core_vm::derive::inbox::InboxItem;
-use core_vm::derive::inbox_answer::{clean_answer_text, InboxAnswerPlan};
+use core_vm::derive::inbox_answer::InboxAnswerPlan;
 use core_vm::derive::usage::UsageQuery;
 use core_vm::frame::{Changes, DerivedView, Frame, Rev, VmSnapshot};
 
@@ -226,26 +226,6 @@ impl VmHandle {
 
     pub fn inbox(&self) -> Arc<Vec<InboxItem>> {
         lock(&self.inbox).clone()
-    }
-
-    pub fn reply_bytes(&self, pane_key: &str, item_id: &str, stamp: &str, text: &str) -> Result<Vec<u8>, String> {
-        let items = self.inbox();
-        let item = items.iter().find(|i| i.id == item_id).ok_or("inbox item gone")?;
-        if item.pane_key.as_deref() != Some(pane_key) || item.stamp != stamp {
-            return Err("inbox item changed".into());
-        }
-        let pane = self.inputs.board.pane(pane_key);
-        match answer_plan(item, pane.as_ref()) {
-            Some(InboxAnswerPlan::Text { .. }) => {}
-            _ => return Err("pane does not take text".into()),
-        }
-        let text = clean_answer_text(text);
-        if text.is_empty() {
-            return Err("empty".into());
-        }
-        let mut out = text.into_bytes();
-        out.push(b'\r');
-        Ok(out)
     }
 
     pub fn answer_plan(&self, item_id: &str) -> Option<InboxAnswerPlan> {

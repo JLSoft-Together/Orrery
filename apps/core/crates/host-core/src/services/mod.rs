@@ -1,3 +1,4 @@
+pub mod answer;
 pub mod auto;
 pub mod away;
 pub mod badge;
@@ -40,6 +41,8 @@ pub struct Services {
     pub ci: ci::CiLinks,
     pub(crate) away: Mutex<away::AwayState>,
     cp: Mutex<checkpoints::CpState>,
+    pub(crate) text_gate: Mutex<answer::TextGate>,
+    keys: Mutex<Option<answer::KeyRoute>>,
     res_gate: Mutex<resources::ResGate>,
     pub toasts: toast::ToastHub,
     guard: Mutex<Option<crate::monitor::ObserveGuard>>,
@@ -69,6 +72,8 @@ impl Services {
             ci: ci::CiLinks::default(),
             away: Mutex::new(away::AwayState::default()),
             cp: Mutex::new(checkpoints::CpState::default()),
+            text_gate: Mutex::new(answer::TextGate::default()),
+            keys: Mutex::new(None),
             res_gate: Mutex::new(resources::ResGate::default()),
             toasts: toast::ToastHub::default(),
             guard: Mutex::new(None),
@@ -124,6 +129,14 @@ impl Services {
 
     pub(crate) fn res_gate_step(&self, visible: bool) -> Option<bool> {
         lock(&self.res_gate).step(visible)
+    }
+
+    pub fn set_key_route(&self, route: Option<answer::KeyRoute>) {
+        *lock(&self.keys) = route;
+    }
+
+    pub(crate) fn key_route(&self) -> Option<answer::KeyRoute> {
+        lock(&self.keys).clone()
     }
 
     pub fn away_summary(&self) -> Option<core_vm::derive::away::AwaySummary> {

@@ -19,6 +19,10 @@ pub struct Text {
     pub bug_title: &'static str,
     pub bug_crash: &'static str,
     pub bug_open: &'static str,
+    pub reply_changed: &'static str,
+    pub reply_gone: &'static str,
+    pub reply_busy: &'static str,
+    pub reply_empty: &'static str,
 }
 
 const EN: Text = Text {
@@ -42,6 +46,10 @@ const EN: Text = Text {
     bug_title: "Send logs?",
     bug_crash: "Orrery closed unexpectedly last time. Send logs to help the developer fix it?",
     bug_open: "Send logs…",
+    reply_changed: "Reply not sent: the question changed or was already answered.",
+    reply_gone: "Reply not sent: the session is no longer open.",
+    reply_busy: "Reply not sent: the session is busy.",
+    reply_empty: "Reply not sent: the text is empty.",
 };
 
 const VI: Text = Text {
@@ -65,6 +73,10 @@ const VI: Text = Text {
     bug_title: "Gửi log?",
     bug_crash: "Orrery đã bị tắt đột ngột lần trước. Gửi log giúp dev sửa lỗi?",
     bug_open: "Gửi log…",
+    reply_changed: "Chưa gửi câu trả lời: câu hỏi đã đổi hoặc đã được trả lời.",
+    reply_gone: "Chưa gửi câu trả lời: session không còn mở.",
+    reply_busy: "Chưa gửi câu trả lời: session đang bận.",
+    reply_empty: "Chưa gửi câu trả lời: nội dung trống.",
 };
 
 pub fn text(locale: &str) -> &'static Text {

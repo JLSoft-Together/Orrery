@@ -113,9 +113,14 @@ pub fn ipc_dispatch(core: &HostCore, page: &str, channel: &str, args: &[serde_js
     crate::ipc::dispatch(core, crate::ipc::CallerPage::of(page), channel, args)
 }
 
+pub use crate::services::answer::TextResult;
+
 pub fn notice_reply(core: &Arc<HostCore>, ev: &NoticeReplyEvent) -> Result<(), String> {
-    let bytes = core.vm().reply_bytes(&ev.pane_key, &ev.item_id, &ev.stamp, &ev.text)?;
-    term_hub(core).send_keys(&ev.pane_key, &bytes)
+    crate::services::answer::notice_reply(core, ev)
+}
+
+pub fn inbox_send_text(core: &Arc<HostCore>, item_id: &str, stamp: &str, text: &str) -> TextResult {
+    crate::services::inbox::send_text(core, item_id, stamp, text)
 }
 
 pub fn shutdown(core: &HostCore) {
@@ -158,7 +163,8 @@ mod tests {
         assert!(Arc::ptr_eq(&term_hub(&core), &term_hub(&core)));
         assert!(ipc_dispatch(&core, "main", "ccm:nope", &[]).is_err());
         let ev = NoticeReplyEvent { pane_key: "p".into(), item_id: "i".into(), stamp: "s".into(), text: "yes".into() };
-        assert_eq!(notice_reply(&core, &ev), Err("inbox item gone".into()));
+        assert_eq!(notice_reply(&core, &ev), Err("changed".into()));
+        assert_eq!(inbox_send_text(&core, "i", "s", "yes"), TextResult::Changed);
         assert!(web_boot(&core, "app").is_some());
         shutdown(&core);
         assert!(core.stopped.load(std::sync::atomic::Ordering::SeqCst));

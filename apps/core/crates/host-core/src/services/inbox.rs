@@ -12,6 +12,8 @@ use crate::menu_toast::Action;
 use crate::monitor::answer_menu;
 use crate::term_hub::BoardPane;
 
+pub use super::answer::{send_text, TextResult};
+
 pub fn parse_notes(raw: &Value) -> HashMap<String, InboxNote> {
     let Some(map) = raw.as_object() else { return HashMap::new() };
     map.iter().filter_map(|(k, v)| serde_json::from_value::<InboxNote>(v.clone()).ok().map(|n| (k.clone(), n))).collect()

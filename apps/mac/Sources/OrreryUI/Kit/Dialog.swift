@@ -1,0 +1,173 @@
+import SwiftUI
+
+public struct DialogCard<Content: View, Footer: View>: View {
+    @Environment(ThemeStore.self) private var theme
+    let icon: Icon
+    let title: String
+    let dismiss: () -> Void
+    let content: Content
+    let footer: Footer
+
+    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.icon = icon
+        self.title = title
+        self.dismiss = dismiss
+        self.content = content()
+        self.footer = footer()
+    }
+
+    public var body: some View {
+        ZStack {
+            theme.palette.scrim.onTapGesture(perform: dismiss)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Space.md) {
+                    KitIcon(icon, size: .lg, tone: .secondary)
+                    KitText(title, .title).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
+                    KeyHint("esc")
+                }
+                .padding(.horizontal, Space.x3)
+                .padding(.vertical, Space.xxl)
+                .hairline(.bottom)
+                VStack(alignment: .leading, spacing: Space.xxl) { content }
+                    .padding(.horizontal, Space.x3)
+                    .padding(.vertical, Space.xxl)
+                HStack(spacing: Space.md) { footer }
+                    .padding(.horizontal, Space.x3)
+                    .padding(.vertical, Space.xl)
+                    .hairline(.top)
+            }
+            .frame(width: Size.dialog)
+            .elevation(.floating, surface: .raised, radius: Radius.dialog)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+        }
+        .onExitCommand(perform: dismiss)
+    }
+}
+
+public struct FieldGroup<Content: View>: View {
+    let label: String
+    let content: Content
+
+    public init(_ label: String, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = content()
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            KitText(label.uppercased(), .label, tone: .tertiary).tracking(0.3).accessibilityAddTraits(.isHeader)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+public struct OptionCard<Leading: View, Trailing: View>: View {
+    @Environment(ThemeStore.self) private var theme
+    @State private var hovering = false
+    let title: String
+    let subtitle: String?
+    let selected: Bool
+    let disabled: Bool
+    let compact: Bool
+    let action: () -> Void
+    let leading: Leading
+    let trailing: Trailing
+
+    public init(
+        _ title: String, subtitle: String? = nil, selected: Bool, disabled: Bool = false, compact: Bool = false,
+        action: @escaping () -> Void, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.selected = selected
+        self.disabled = disabled
+        self.compact = compact
+        self.action = action
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    public var body: some View {
+        let p = theme.palette
+        let shape = RoundedRectangle(cornerRadius: compact ? Radius.control : Radius.card)
+        Button(action: action) {
+            HStack(spacing: Space.lg) {
+                if !compact { Radio(on: selected) }
+                leading
+                VStack(alignment: .leading, spacing: 0) {
+                    KitText(title, .bodyStrong)
+                    if let subtitle { KitText(subtitle, .small, tone: .tertiary) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+            }
+            .padding(.horizontal, Space.xl)
+            .padding(.vertical, Space.sm)
+            .frame(minHeight: compact ? Size.optionCompact : Size.option)
+            .background((hovering && !disabled && !selected ? p.hover.over(p.surface) : p.surface).color, in: shape)
+            .overlay(shape.strokeBorder((selected ? p.ink : p.line2).color, lineWidth: selected ? 2 : 1))
+            .contentShape(shape)
+            .opacity(disabled ? 0.55 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .onHover { hovering = $0 }
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+struct Radio: View {
+    @Environment(ThemeStore.self) private var theme
+    let on: Bool
+
+    var body: some View {
+        let p = theme.palette
+        Circle()
+            .strokeBorder((on ? p.ink : p.line2).color, lineWidth: on ? 4 : 1.5)
+            .frame(width: Size.radio, height: Size.radio)
+            .accessibilityHidden(true)
+    }
+}
+
+public struct MenuField: View {
+    @Environment(ThemeStore.self) private var theme
+    let icon: Icon
+    let value: String
+    let hint: String?
+    let entries: [MenuEntry]
+
+    public init(_ icon: Icon, value: String, hint: String? = nil, entries: [MenuEntry]) {
+        self.icon = icon
+        self.value = value
+        self.hint = hint
+        self.entries = entries
+    }
+
+    public var body: some View {
+        let p = theme.palette
+        let shape = RoundedRectangle(cornerRadius: Radius.card)
+        Menu {
+            ForEach(entries) { e in
+                Button(action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
+            }
+        } label: {
+            HStack(spacing: Space.md) {
+                KitIcon(icon, size: .md, tone: .secondary)
+                KitText(value, .body).frame(maxWidth: .infinity, alignment: .leading)
+                if let hint { KitText(hint, .monoSmall, tone: .tertiary, truncation: .middle) }
+                KitIcon(.chevronDown, size: .xs, tone: .tertiary)
+            }
+            .padding(.horizontal, Space.xl)
+            .frame(height: Size.optionCompact)
+            .background(p.surface.color, in: shape)
+            .overlay(shape.strokeBorder(p.line2.color))
+            .contentShape(shape)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .disabled(entries.isEmpty)
+    }
+}

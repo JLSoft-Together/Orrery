@@ -12,7 +12,7 @@ public final class TerminalRegistry {
 
     public var count: Int { views.count }
 
-    public func view(for tabId: String, cwd: String?, palette: Palette) -> LocalProcessTerminalView {
+    public func view(for tabId: String, cwd: String?, command: String? = nil, palette: Palette) -> LocalProcessTerminalView {
         if let v = views[tabId] {
             apply(palette, to: v, id: tabId)
             return v
@@ -31,7 +31,7 @@ public final class TerminalRegistry {
         for key in env.keys where key.hasPrefix("CLAUDE_CODE_") || key.hasPrefix("CODEX_") || key.hasPrefix("ORRERY_") { env[key] = nil }
         let pairs = env.map { "\($0.key)=\($0.value)" }
         let name = "-" + (shell as NSString).lastPathComponent
-        v.startProcess(executable: shell, args: [], environment: pairs, execName: name, currentDirectory: dir)
+        v.startProcess(executable: shell, args: Self.args(command: command, shell: shell), environment: pairs, execName: name, currentDirectory: dir)
         return v
     }
 
@@ -53,13 +53,20 @@ public final class TerminalRegistry {
     private func apply(_ p: Palette, to v: LocalProcessTerminalView, id: String) {
         guard applied[id] != p else { return }
         applied[id] = p
-        v.nativeBackgroundColor = p.well.nsColor
-        v.nativeForegroundColor = p.wellInk.nsColor
-        v.caretColor = p.wellInk.with(alpha: 0.8).nsColor
-        v.selectedTextBackgroundColor = p.wellSelection.nsColor
-        v.installColors(p.ansi.map { c in
+        let t = p.terminal
+        v.nativeBackgroundColor = t.background.nsColor
+        v.nativeForegroundColor = t.foreground.nsColor
+        v.caretColor = t.cursor.nsColor
+        v.selectedTextBackgroundColor = t.selection.nsColor
+        v.installColors(t.ansi.map { c in
             TermColor(red: c.red16, green: c.green16, blue: c.blue16)
         })
+    }
+
+    nonisolated static func args(command: String?, shell: String) -> [String] {
+        guard let command, command.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else { return [] }
+        let quoted = "'" + shell.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        return ["-i", "-c", "\(command); exec \(quoted) -l"]
     }
 
     static func loginShell() -> String {

@@ -71,3 +71,45 @@ public struct StatusDot: View {
             .accessibilityLabel(label)
     }
 }
+
+extension MachineReach {
+    public var labelKey: String { "machine.reach.\(rawValue)" }
+
+    public func tint(_ p: Palette) -> RGBA {
+        switch self {
+        case .online: p.done
+        case .stale: p.waiting
+        case .offline: p.ink3
+        }
+    }
+}
+
+public struct MachineDot: View {
+    @Environment(ThemeStore.self) private var theme
+    let reach: MachineReach
+
+    public init(_ reach: MachineReach) {
+        self.reach = reach
+    }
+
+    public var body: some View {
+        Circle()
+            .fill(reach.tint(theme.palette).color)
+            .frame(width: Size.dot, height: Size.dot)
+            .accessibilityLabel(L.s(reach.labelKey))
+    }
+}
+
+public struct RoleBadge: View {
+    let role: PeerRole
+
+    public init(_ role: PeerRole) {
+        self.role = role
+    }
+
+    public var body: some View {
+        Tag(L.s("role.\(role.rawValue)"))
+            .help(L.s("role.help.\(role.rawValue)"))
+            .accessibilityLabel(L.f("role.a11y", L.s("role.\(role.rawValue)")))
+    }
+}

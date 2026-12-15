@@ -19,26 +19,39 @@ public struct RailSessionNode: Sendable, Equatable, Identifiable {
     public var agents: [RailAgentNode]
 }
 
-public struct RailBranchNode: Sendable, Equatable, Identifiable {
+public struct RailWorktreeNode: Sendable, Equatable, Identifiable {
     public var id: String
     public var name: String
+    public var path: String
+    public var linked: Bool
     public var sessions: [RailSessionNode]
 }
 
 public struct RailProjectNode: Sendable, Equatable, Identifiable {
     public var id: String
     public var name: String
-    public var branches: [RailBranchNode]
-    public var sessionCount: Int { branches.reduce(0) { $0 + $1.sessions.count } }
+    public var worktrees: [RailWorktreeNode]
+    public var sessionCount: Int { worktrees.reduce(0) { $0 + $1.sessions.count } }
 }
 
 public struct RailMachineNode: Sendable, Equatable, Identifiable {
     public var id: String
     public var name: String
-    public var online: Bool
-    public var role: String?
+    public var reach: MachineReach
+    public var role: PeerRole?
     public var projects: [RailProjectNode]
     public var sessionCount: Int { projects.reduce(0) { $0 + $1.sessionCount } }
+    public var isLocal: Bool { id == MachineInfo.localId }
+}
+
+public struct RailMachineInput: Sendable {
+    public var info: MachineInfo
+    public var state: MonitorState
+
+    public init(info: MachineInfo, state: MonitorState) {
+        self.info = info
+        self.state = state
+    }
 }
 
 public struct RailTree: Sendable, Equatable {
@@ -46,27 +59,53 @@ public struct RailTree: Sendable, Equatable {
     public var waitingCount: Int
     public var taskCount: Int
 
-    public static func build(_ state: MonitorState, machine: String, online: Bool, noBranch: String, now: Date = Date()) -> RailTree {
+    public static func build(_ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), gitFile: ((String) -> String?)? = nil) -> RailTree {
+        var waiting = 0
+        var tasks = 0
+        let machines = inputs.map { input -> RailMachineNode in
+            let state = input.state
+            waiting += state.terminals.values.filter { $0.status == .waiting }.count
+            tasks += state.agents.values.filter { $0.role == .subagent && $0.status == .working }.count
+            let reader = input.info.isLocal ? gitFile : nil
+            return RailMachineNode(
+                id: input.info.id, name: input.info.name, reach: input.info.reach, role: input.info.role,
+                projects: projects(state, noBranch: noBranch, now: now, gitFile: reader)
+            )
+        }
+        return RailTree(machines: machines, waitingCount: waiting, taskCount: tasks)
+    }
+
+    static func projects(_ state: MonitorState, noBranch: String, now: Date, gitFile: ((String) -> String?)?) -> [RailProjectNode] {
+        var resolved: [(TerminalSession, WorktreeInfo)] = state.orderedTerminals.map {
+            ($0, WorktreeResolver.resolve($0.cwd, fallback: $0.displayName, gitFile: gitFile))
+        }
+        let realByName = Dictionary(resolved.filter { !$0.1.projectKey.hasPrefix("codex:") }.map { ($0.1.projectName, $0.1.projectKey) }, uniquingKeysWith: { a, _ in a })
+        for i in resolved.indices where resolved[i].1.projectKey.hasPrefix("codex:") {
+            if let key = realByName[resolved[i].1.projectName] { resolved[i].1.projectKey = key }
+        }
         var byProject: [String: [String: [TerminalSession]]] = [:]
-        var projectNames: [String: String] = [:]
-        for t in state.orderedTerminals {
-            let key = t.cwd ?? ""
-            projectNames[key] = Format.lastPathComponent(t.cwd) ?? t.displayName
-            byProject[key, default: [:]][t.gitBranch ?? noBranch, default: []].append(t)
+        var names: [String: String] = [:]
+        var trees: [String: WorktreeInfo] = [:]
+        for (t, info) in resolved {
+            names[info.projectKey] = info.projectName
+            let wkey = "\(info.path)#\(t.gitBranch ?? noBranch)"
+            trees[wkey] = info
+            byProject[info.projectKey, default: [:]][wkey, default: []].append(t)
         }
-        let projects = byProject.keys.sorted { (projectNames[$0] ?? "", $0) < (projectNames[$1] ?? "", $1) }.map { key in
-            let branches = byProject[key, default: [:]].keys.sorted().map { branch in
-                let sessions = byProject[key, default: [:]][branch, default: []]
+        return byProject.keys.sorted { (names[$0] ?? "", $0) < (names[$1] ?? "", $1) }.map { key in
+            let groups = byProject[key, default: [:]]
+            let worktrees = groups.keys.map { wkey -> RailWorktreeNode in
+                let sessions = groups[wkey, default: []]
                     .sorted { ($0.lastActivityAt ?? "", $0.id) > ($1.lastActivityAt ?? "", $1.id) }
-                    .map { session($0, state: state, now: now) }
-                return RailBranchNode(id: "\(key)#\(branch)", name: branch, sessions: sessions)
+                let info = trees[wkey]!
+                return RailWorktreeNode(
+                    id: wkey, name: sessions.first?.gitBranch ?? noBranch, path: info.path, linked: info.linked,
+                    sessions: sessions.map { session($0, state: state, now: now) }
+                )
             }
-            return RailProjectNode(id: key, name: projectNames[key] ?? key, branches: branches)
+            .sorted { ($0.linked ? 1 : 0, $0.name, $0.id) < ($1.linked ? 1 : 0, $1.name, $1.id) }
+            return RailProjectNode(id: key, name: names[key] ?? key, worktrees: worktrees)
         }
-        let waiting = state.terminals.values.filter { $0.status == .waiting }.count
-        let tasks = state.agents.values.filter { $0.role == .subagent && $0.status == .working }.count
-        let local = RailMachineNode(id: "local", name: machine, online: online, role: nil, projects: projects)
-        return RailTree(machines: [local], waitingCount: waiting, taskCount: tasks)
     }
 
     static func session(_ t: TerminalSession, state: MonitorState, now: Date) -> RailSessionNode {

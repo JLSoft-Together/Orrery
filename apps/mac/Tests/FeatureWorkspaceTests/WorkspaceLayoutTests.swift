@@ -55,8 +55,8 @@ final class WorkspaceLayoutTests: XCTestCase {
         let items = ChatTimeline.build(session: state.terminals["t1"], agents: state.agents(of: "t1"), activity: state.activity(of: "t1"))
         XCTAssertEqual(items.first?.kind, .prompt("Fix rail fold state"))
         XCTAssertTrue(items.contains { if case .tool("Edit", _, _) = $0.kind { return true } else { return false } })
-        let waiting = ChatTimeline.build(session: state.terminals["t4"], agents: [], activity: [])
-        XCTAssertEqual(waiting.last?.kind, .needsYou("question"))
+        let waiting = ChatTimeline.build(session: state.terminals["t2"], agents: [], activity: [])
+        XCTAssertEqual(waiting.last?.kind, .needsYou("permission prompt"))
         XCTAssertTrue(ChatTimeline.build(session: nil, agents: [], activity: []).isEmpty)
     }
 }

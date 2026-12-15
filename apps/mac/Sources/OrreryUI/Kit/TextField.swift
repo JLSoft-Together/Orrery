@@ -5,33 +5,34 @@ public struct KitTextField: View {
     let placeholder: String
     @Binding var text: String
     let icon: Icon?
-    let onSubmit: () -> Void
-    @FocusState private var focused: Bool
     let autoFocus: Bool
+    let onKey: (FieldKey) -> Bool
 
     public init(_ placeholder: String, text: Binding<String>, icon: Icon? = nil, autoFocus: Bool = false, onSubmit: @escaping () -> Void = {}) {
+        self.init(placeholder, text: text, icon: icon, autoFocus: autoFocus) { key in
+            guard key == .submit else { return false }
+            onSubmit()
+            return true
+        }
+    }
+
+    public init(_ placeholder: String, text: Binding<String>, icon: Icon? = nil, autoFocus: Bool = false, onKey: @escaping (FieldKey) -> Bool) {
         self.placeholder = placeholder
         self._text = text
         self.icon = icon
         self.autoFocus = autoFocus
-        self.onSubmit = onSubmit
+        self.onKey = onKey
     }
 
     public var body: some View {
-        let p = theme.palette
         HStack(spacing: Space.md) {
             if let icon { KitIcon(icon, size: .md, tone: .tertiary) }
-            TextField(placeholder, text: $text)
-                .textFieldStyle(.plain)
-                .font(TypeStyle.body.font)
-                .foregroundStyle(p.ink.color)
-                .focused($focused)
-                .onSubmit(onSubmit)
+            KeyField(placeholder: placeholder, text: $text, palette: theme.palette, autoFocus: autoFocus, onKey: onKey)
+                .frame(maxWidth: .infinity)
             if !text.isEmpty {
                 IconButton(.close, label: L.s("field.clear"), size: .xs) { text = "" }
             }
         }
-        .onAppear { if autoFocus { focused = true } }
     }
 }
 

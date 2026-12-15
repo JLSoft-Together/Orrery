@@ -14,9 +14,30 @@ final class ThemeAndStringsTests: XCTestCase {
             for status in SessionStatus.allCases {
                 XCTAssertGreaterThanOrEqual(RGBA.contrast(status.tint(p), p.surface), 3.0, "\(id) \(status)")
             }
-            XCTAssertGreaterThanOrEqual(RGBA.contrast(p.wellInk, p.well), 4.5, "\(id) terminal")
-            XCTAssertEqual(p.ansi.count, 16)
+            let t = p.terminal
+            XCTAssertGreaterThanOrEqual(RGBA.contrast(t.foreground, t.background), 4.5, "\(id) terminal")
+            XCTAssertEqual(t.ansi.count, 16)
+            for i in [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14] {
+                XCTAssertGreaterThanOrEqual(RGBA.contrast(t.ansi[i], t.background), 3.0, "\(id) ansi \(i)")
+            }
+            XCTAssertGreaterThanOrEqual(RGBA.contrast(t.ansi[0], t.background), p.isDark ? 1 : 4.5, "\(id) ansi black")
         }
+    }
+
+    func testTerminalFollowsThemeLightness() {
+        for id in ThemeId.allCases {
+            let p = id.palette
+            XCTAssertEqual(p.terminal.background.luminance > 0.5, !p.isDark, "\(id)")
+            XCTAssertEqual(p.well, p.terminal.background)
+        }
+    }
+
+    func testGalaxyIsPureBlack() {
+        let p = ThemeId.galaxy.palette
+        for c in [p.canvas, p.chrome, p.surface, p.sunken, p.terminal.background] {
+            XCTAssertEqual(c, RGBA(0x000000))
+        }
+        for c in [p.ink, p.ink2] { XCTAssertGreaterThanOrEqual(RGBA.contrast(c, p.raised), 4.5) }
     }
 
     func testEveryStatusHasSymbolAndLabel() {

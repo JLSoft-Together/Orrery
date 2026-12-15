@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import OrreryBridge
 
 public enum Space {
@@ -47,6 +48,12 @@ public enum Size {
     public static let paletteList: CGFloat = 360
     public static let readable: CGFloat = 560
     public static let promptMin: CGFloat = 36
+    public static let pageHead: CGFloat = 48
+    public static let dialog: CGFloat = 640
+    public static let option: CGFloat = 40
+    public static let optionCompact: CGFloat = 36
+    public static let radio: CGFloat = 14
+    public static let trafficLights: CGFloat = 78
 }
 
 public enum IconSize: CGFloat, Sendable {
@@ -94,6 +101,19 @@ public enum TypeStyle: Sendable {
         case .label: .system(size: 12)
         case .mono: Font(FontRegistry.codeFont(size: 12))
         case .monoSmall: Font(FontRegistry.codeFont(size: 11))
+        }
+    }
+
+    public var nsFont: NSFont {
+        switch self {
+        case .body: .systemFont(ofSize: 13)
+        case .bodyStrong: .systemFont(ofSize: 13, weight: .medium)
+        case .small, .label: .systemFont(ofSize: 12)
+        case .smallStrong: .systemFont(ofSize: 12, weight: .medium)
+        case .caption: .systemFont(ofSize: 11)
+        case .title: .systemFont(ofSize: 15, weight: .semibold)
+        case .mono: FontRegistry.codeFont(size: 12)
+        case .monoSmall: FontRegistry.codeFont(size: 11)
         }
     }
 }

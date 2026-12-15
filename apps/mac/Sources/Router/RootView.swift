@@ -4,6 +4,8 @@ import OrreryUI
 import FeatureRail
 import FeatureWorkspace
 import FeatureTerminal
+import FeatureInbox
+import FeatureLaunch
 
 public struct RootView: View {
     @Bindable var app: AppModel
@@ -16,42 +18,65 @@ public struct RootView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
+            TitleBarView(title: app.windowTitle, chrome: app.chrome)
             HStack(spacing: 0) {
                 RailView(
                     model: app.rail,
-                    selectedSession: app.workspace.focusedSessionId,
+                    selectedSession: app.workspace.focusedSession,
+                    inboxSelected: app.page == .inbox,
                     loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty,
                     actions: RailActions(
                         openSession: { app.openSession($0) },
-                        search: { app.perform(.palette) },
+                        search: { app.perform(.jump) },
                         inbox: { app.perform(.needsYou) },
                         settings: { app.perform(.nextTheme) },
                         help: {}
                     )
                 )
                 .hairline(.trailing)
-                WorkspaceView(model: app.workspace, hooks: hooks) { tab, focused in
-                    PaneContent(app: app, tab: tab, focused: focused)
-                }
-                .padding(Space.md)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .kitSurface(.canvas)
+                main
+                    .padding(Space.md)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             StatusBarView(app: app)
         }
         .kitSurface(.canvas)
-        .overlay {
-            if app.paletteOpen {
-                CommandPalette(items: app.paletteItems()) { app.paletteOpen = false }
-            }
-        }
+        .overlay { overlay }
+        .ignoresSafeArea()
         .environment(app.theme)
         .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
-        .onChange(of: app.monitor.state, initial: true) { app.refreshRail() }
-        .onChange(of: app.monitor.isStale) { app.refreshRail() }
+        .onChange(of: app.monitor.state, initial: true) { app.refresh() }
+        .onChange(of: app.monitor.isStale) { app.refresh() }
         .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
         .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.palette) }
         .task { app.start() }
+    }
+
+    @ViewBuilder private var main: some View {
+        switch app.page {
+        case .workspace:
+            WorkspaceView(model: app.workspace, hooks: hooks) { tab, focused in
+                PaneContent(app: app, tab: tab, focused: focused)
+            }
+        case .inbox:
+            InboxView(model: app.inbox, actions: InboxActions(
+                answer: { app.answer(cardId: $0, choice: $1) },
+                openPane: { app.openSession($0) }
+            ))
+        }
+    }
+
+    @ViewBuilder private var overlay: some View {
+        switch app.overlay {
+        case .commands:
+            CommandPalette(items: app.commandItems()) { app.overlay = nil }
+        case .jump:
+            CommandPalette(placeholder: L.s("jump.placeholder"), items: app.jumpItems()) { app.overlay = nil }
+        case .newSession(let model):
+            NewSessionSheet(model: model, create: { app.launch($0) }, dismiss: { app.overlay = nil })
+        case nil:
+            EmptyView()
+        }
     }
 
     private var hooks: WorkspaceHooks {
@@ -73,12 +98,48 @@ struct PaneContent: View {
     var body: some View {
         switch tab.mode {
         case .terminal:
-            TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, palette: app.theme.palette, focused: focused)
-                .kitSurface(.well)
+            if let ref = tab.session, !ref.isLocal {
+                EmptyState(.hosts, title: L.s("remote.pane.title"), message: L.s("remote.pane.message"))
+                    .kitSurface(.surface)
+            } else {
+                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, palette: app.theme.palette, focused: focused)
+                    .kitSurface(.well)
+            }
         case .chat:
-            let sid = tab.sessionId ?? ""
-            let state = app.monitor.state
-            ChatView(items: ChatTimeline.build(session: state.terminals[sid], agents: state.agents(of: sid), activity: state.activity(of: sid)))
+            let ref = tab.session ?? SessionRef(id: "")
+            let state = app.state(of: ref.machine) ?? MonitorState()
+            ChatView(items: ChatTimeline.build(session: state.terminals[ref.id], agents: state.agents(of: ref.id), activity: state.activity(of: ref.id)))
+        }
+    }
+}
+
+struct TitleBarView: View {
+    let title: String
+    let chrome: TitleChrome
+
+    var body: some View {
+        ZStack {
+            KitText(title, .smallStrong, tone: .secondary, truncation: .middle)
+                .padding(.horizontal, Size.rail)
+            HStack(spacing: Space.md) {
+                Spacer(minLength: chrome.leading)
+                hint(.palette, L.s("title.commands"))
+                hint(.jump, L.s("title.jump"))
+            }
+            .padding(.trailing, Space.xl)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: chrome.height)
+        .kitSurface(.chrome)
+        .hairline(.bottom)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func hint(_ cmd: CommandId, _ label: String) -> some View {
+        HStack(spacing: Space.xs) {
+            KeyHint(cmd.shortcut!)
+            KitText(label, .small, tone: .secondary)
         }
     }
 }

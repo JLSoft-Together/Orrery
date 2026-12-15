@@ -24,6 +24,8 @@ let package = Package(
         ),
         .target(name: "FeatureRail", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureWorkspace", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureInbox", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureLaunch", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(
             name: "FeatureTerminal",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SwiftTerm", package: "SwiftTerm")],
@@ -31,7 +33,7 @@ let package = Package(
         ),
         .target(
             name: "Router",
-            dependencies: ["OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal"],
+            dependencies: ["OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal", "FeatureInbox", "FeatureLaunch"],
             swiftSettings: strict
         ),
         .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge"], swiftSettings: strict),
@@ -44,5 +46,8 @@ let package = Package(
         .testTarget(name: "OrreryUITests", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureRailTests", dependencies: ["FeatureRail", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureWorkspaceTests", dependencies: ["FeatureWorkspace", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureInboxTests", dependencies: ["FeatureInbox", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureLaunchTests", dependencies: ["FeatureLaunch", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureTerminalTests", dependencies: ["FeatureTerminal"], swiftSettings: strict),
     ]
 )

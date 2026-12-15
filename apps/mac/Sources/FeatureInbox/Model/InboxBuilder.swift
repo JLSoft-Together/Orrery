@@ -1,0 +1,116 @@
+import Foundation
+import OrreryBridge
+
+public enum InboxCardKind: String, Sendable, Equatable {
+    case permission, question, waiting, error, changes
+
+    public var rank: Int {
+        switch self {
+        case .permission, .question: 0
+        case .waiting: 1
+        case .error: 2
+        case .changes: 3
+        }
+    }
+}
+
+public struct InboxCard: Sendable, Equatable, Identifiable {
+    public var id: String
+    public var session: SessionRef
+    public var kind: InboxCardKind
+    public var status: SessionStatus
+    public var provider: Provider
+    public var message: String?
+    public var detail: String?
+    public var choices: [AnswerChoice]
+    public var questionId: String?
+    public var age: String
+    public var canAnswer: Bool
+    public var canOpenPane: Bool
+    public var diff: GitDiffStat?
+}
+
+public struct InboxGroup: Sendable, Equatable, Identifiable {
+    public var id: String
+    public var machine: MachineInfo
+    public var project: String?
+    public var branch: String?
+    public var sessionTitle: String
+    public var cards: [InboxCard]
+    var sortKey: (Int, String)
+}
+
+extension InboxGroup {
+    public static func == (a: InboxGroup, b: InboxGroup) -> Bool {
+        a.id == b.id && a.machine == b.machine && a.project == b.project && a.branch == b.branch && a.sessionTitle == b.sessionTitle && a.cards == b.cards
+    }
+}
+
+public struct InboxMachineInput: Sendable {
+    public var info: MachineInfo
+    public var state: MonitorState
+    public var questions: [String: PendingQuestion]
+
+    public init(info: MachineInfo, state: MonitorState, questions: [String: PendingQuestion] = [:]) {
+        self.info = info
+        self.state = state
+        self.questions = questions
+    }
+}
+
+public enum InboxBuilder {
+    public static func build(_ inputs: [InboxMachineInput], dismissed: Set<String> = [], now: Date = Date()) -> [InboxGroup] {
+        var groups: [InboxGroup] = []
+        for input in inputs {
+            for t in input.state.orderedTerminals {
+                guard let card = card(t, input: input, now: now), !dismissed.contains(card.id) else { continue }
+                groups.append(InboxGroup(
+                    id: "\(input.info.id)/\(t.id)", machine: input.info,
+                    project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, sessionTitle: t.displayName,
+                    cards: [card], sortKey: (card.kind.rank, t.lastActivityAt ?? "")
+                ))
+            }
+        }
+        return groups.sorted { a, b in
+            a.sortKey.0 != b.sortKey.0 ? a.sortKey.0 < b.sortKey.0 : (a.sortKey.1, a.id) > (b.sortKey.1, b.id)
+        }
+    }
+
+    static func card(_ t: TerminalSession, input: InboxMachineInput, now: Date) -> InboxCard? {
+        let stamp = t.statusSince ?? t.lastActivityAt ?? ""
+        let ref = SessionRef(machine: input.info.id, id: t.id)
+        let main = input.state.agents(of: t.id).first { $0.role == .main }
+        let provider = t.provider ?? main?.provider ?? .claude
+        let age = Format.age(t.statusSince ?? t.lastActivityAt, now: now)
+        var c = InboxCard(
+            id: "", session: ref, kind: .waiting, status: t.status, provider: provider, message: nil, detail: nil,
+            choices: [], questionId: nil, age: age, canAnswer: input.info.canAnswer, canOpenPane: input.info.canOpenPane, diff: nil
+        )
+        switch t.status {
+        case .waiting:
+            if let q = input.questions[t.id] {
+                c.kind = q.kind == .permission ? .permission : .question
+                c.message = q.prompt
+                c.detail = q.detail
+                c.choices = q.choices
+                c.questionId = q.id
+                c.id = "\(input.info.id)/\(t.id)/q/\(q.id)"
+            } else {
+                c.kind = .waiting
+                c.message = t.waitingFor
+                c.id = "\(input.info.id)/\(t.id)/w/\(stamp)"
+            }
+        case .error:
+            c.kind = .error
+            c.id = "\(input.info.id)/\(t.id)/e/\(stamp)"
+        case .idle, .done:
+            guard let diff = t.diff, diff.files > 0 else { return nil }
+            c.kind = .changes
+            c.diff = diff
+            c.id = "\(input.info.id)/\(t.id)/c/\(stamp)/\(diff.files)/\(diff.insertions)/\(diff.deletions)"
+        default:
+            return nil
+        }
+        return c
+    }
+}

@@ -5,14 +5,16 @@ public struct PaletteItem: Identifiable {
     public var title: String
     public var subtitle: String?
     public var icon: Icon
+    public var tone: Tone
     public var shortcut: Shortcut?
     public var run: () -> Void
 
-    public init(id: String, title: String, subtitle: String? = nil, icon: Icon, shortcut: Shortcut? = nil, run: @escaping () -> Void) {
+    public init(id: String, title: String, subtitle: String? = nil, icon: Icon, tone: Tone = .secondary, shortcut: Shortcut? = nil, run: @escaping () -> Void) {
         self.id = id
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
+        self.tone = tone
         self.shortcut = shortcut
         self.run = run
     }
@@ -29,14 +31,44 @@ public enum PaletteFilter {
     }
 }
 
+public struct PaletteCursor: Sendable, Equatable {
+    public static let page = 8
+    public private(set) var index = 0
+
+    public init(index: Int = 0) {
+        self.index = index
+    }
+
+    public mutating func reset() { index = 0 }
+
+    public mutating func clamp(count: Int) {
+        index = count == 0 ? 0 : min(max(index, 0), count - 1)
+    }
+
+    @discardableResult
+    public mutating func handle(_ key: FieldKey, count: Int) -> Bool {
+        guard count > 0 else { return key == .up || key == .down }
+        switch key {
+        case .down: index = (index + 1) % count
+        case .up: index = (index - 1 + count) % count
+        case .pageDown: index = min(index + Self.page, count - 1)
+        case .pageUp: index = max(index - Self.page, 0)
+        case .submit, .cancel: return false
+        }
+        return true
+    }
+}
+
 public struct CommandPalette: View {
     @Environment(ThemeStore.self) private var theme
     @State private var query = ""
-    @State private var cursor = 0
+    @State private var cursor = PaletteCursor()
+    let placeholder: String
     let items: [PaletteItem]
     let dismiss: () -> Void
 
-    public init(items: [PaletteItem], dismiss: @escaping () -> Void) {
+    public init(placeholder: String = L.s("palette.placeholder"), items: [PaletteItem], dismiss: @escaping () -> Void) {
+        self.placeholder = placeholder
         self.items = items
         self.dismiss = dismiss
     }
@@ -51,7 +83,7 @@ public struct CommandPalette: View {
             theme.palette.scrim.onTapGesture(perform: dismiss)
             PopoverCard(width: Size.palette) {
                 HStack(spacing: Space.md) {
-                    KitTextField(L.s("palette.placeholder"), text: $query, icon: .search, autoFocus: true) { run(list) }
+                    KitTextField(placeholder, text: $query, icon: .search, autoFocus: true) { key in handle(key, list) }
                     KeyHint("esc")
                 }
                 .padding(.horizontal, Space.xxl)
@@ -60,27 +92,41 @@ public struct CommandPalette: View {
                 if list.isEmpty {
                     KitText(L.s("palette.none"), .small, tone: .tertiary).padding(Space.x3)
                 } else {
-                    KitList(Array(list.enumerated()).map { PaletteRow(index: $0.offset, item: $0.element) }) { row in
-                        PaletteRowView(item: row.item, on: row.index == cursor).onTapGesture {
-                            dismiss()
-                            row.item.run()
+                    ScrollViewReader { proxy in
+                        KitList(Array(list.enumerated()).map { PaletteRow(index: $0.offset, item: $0.element) }) { row in
+                            PaletteRowView(item: row.item, on: row.index == cursor.index)
+                                .onTapGesture { run(row.item) }
+                                .onHover { if $0 { cursor = PaletteCursor(index: row.index) } }
+                        }
+                        .padding(Space.sm)
+                        .frame(maxHeight: Size.paletteList)
+                        .onChange(of: cursor.index) { _, i in
+                            if list.indices.contains(i) { proxy.scrollTo(list[i].id) }
                         }
                     }
-                    .padding(Space.sm)
-                    .frame(maxHeight: Size.paletteList)
                 }
             }
             .padding(.top, Size.field * 2)
         }
-        .onChange(of: query) { cursor = 0 }
-        .onKeyPress(.downArrow) { cursor = min(cursor + 1, max(list.count - 1, 0)); return .handled }
-        .onKeyPress(.upArrow) { cursor = max(cursor - 1, 0); return .handled }
-        .onKeyPress(.escape) { dismiss(); return .handled }
+        .onChange(of: query) { cursor.reset() }
+        .onExitCommand(perform: dismiss)
     }
 
-    private func run(_ list: [PaletteItem]) {
-        guard list.indices.contains(cursor) else { return }
-        let item = list[cursor]
+    private func handle(_ key: FieldKey, _ list: [PaletteItem]) -> Bool {
+        switch key {
+        case .cancel:
+            dismiss()
+            return true
+        case .submit:
+            cursor.clamp(count: list.count)
+            if list.indices.contains(cursor.index) { run(list[cursor.index]) }
+            return true
+        default:
+            return cursor.handle(key, count: list.count)
+        }
+    }
+
+    private func run(_ item: PaletteItem) {
         dismiss()
         item.run()
     }
@@ -99,9 +145,9 @@ struct PaletteRowView: View {
 
     var body: some View {
         HStack(spacing: Space.lg) {
-            KitIcon(item.icon, size: .md, tone: .secondary)
+            KitIcon(item.icon, size: .md, tone: item.tone)
             KitText(item.title, .body)
-            if let s = item.subtitle { KitText(s, .small, tone: .tertiary) }
+            if let s = item.subtitle { KitText(s, .small, tone: .tertiary, truncation: .middle) }
             Spacer(minLength: Space.md)
             if let k = item.shortcut { KeyHint(k) }
         }
@@ -109,5 +155,6 @@ struct PaletteRowView: View {
         .frame(height: Size.row)
         .background(RoundedRectangle(cornerRadius: Radius.control).fill((on ? theme.palette.selected : RGBA(0, alpha: 0)).color))
         .contentShape(Rectangle())
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }

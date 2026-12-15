@@ -1,0 +1,94 @@
+import Foundation
+import Observation
+import OrreryBridge
+
+public enum AnswerState: Sendable, Equatable {
+    case sending(String)
+    case sent(String)
+    case unavailable
+    case refused
+}
+
+public struct InboxFilter: Sendable, Equatable, Identifiable {
+    public var id: String
+    public var name: String
+    public var count: Int
+}
+
+@MainActor
+@Observable
+public final class InboxModel {
+    public var machineFilter: String?
+    public private(set) var groups: [InboxGroup] = []
+    public private(set) var dismissed: Set<String> = []
+    public private(set) var answers: [String: AnswerState] = [:]
+
+    public init() {}
+
+    public func update(_ inputs: [InboxMachineInput], now: Date = Date()) {
+        let next = InboxBuilder.build(inputs, dismissed: dismissed, now: now)
+        if next != groups { groups = next }
+        let live = Set(next.flatMap(\.cards).compactMap(\.questionId))
+        for key in answers.keys where !live.contains(key) { answers[key] = nil }
+    }
+
+    public var shown: [InboxGroup] {
+        guard let f = machineFilter else { return groups }
+        return groups.filter { $0.machine.id == f }
+    }
+
+    public var waitingCount: Int {
+        groups.flatMap(\.cards).filter { $0.status == .waiting }.count
+    }
+
+    public var total: Int { groups.reduce(0) { $0 + $1.cards.count } }
+
+    public var filters: [InboxFilter] {
+        var order: [String] = []
+        var names: [String: String] = [:]
+        var counts: [String: Int] = [:]
+        for g in groups {
+            if names[g.machine.id] == nil {
+                order.append(g.machine.id)
+                names[g.machine.id] = g.machine.name
+            }
+            counts[g.machine.id, default: 0] += g.cards.count
+        }
+        return order.map { InboxFilter(id: $0, name: names[$0] ?? $0, count: counts[$0] ?? 0) }
+    }
+
+    public func dismiss(_ cardId: String) {
+        dismissed.insert(cardId)
+        groups = groups.compactMap { g in
+            var g = g
+            g.cards.removeAll { $0.id == cardId }
+            return g.cards.isEmpty ? nil : g
+        }
+    }
+
+    public func card(_ id: String) -> InboxCard? {
+        groups.lazy.flatMap(\.cards).first { $0.id == id }
+    }
+
+    public func canSend(_ card: InboxCard) -> Bool {
+        guard card.canAnswer, let qid = card.questionId else { return false }
+        switch answers[qid] {
+        case .sending, .sent: return false
+        default: return true
+        }
+    }
+
+    @discardableResult
+    public func answer(cardId: String, choice: AnswerChoice, sink: any AnswerSink) async -> AnswerState? {
+        guard let card = card(cardId), canSend(card), let qid = card.questionId, card.choices.contains(choice) else { return nil }
+        answers[qid] = .sending(choice.label)
+        let outcome = await sink.answer(machine: card.session.machine, session: card.session.id, key: choice.key)
+        let state: AnswerState = switch outcome {
+        case .sent: .sent(choice.label)
+        case .unavailable: .unavailable
+        case .refused: .refused
+        }
+        if answers[qid] != nil { answers[qid] = state }
+        return state
+    }
+}

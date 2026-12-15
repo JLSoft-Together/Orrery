@@ -10,7 +10,7 @@ public final class WorkspaceModel {
     public init() {}
 
     public var focusedTab: PaneTab? { layout.focusedTab }
-    public var focusedSessionId: String? { layout.focusedTab?.sessionId }
+    public var focusedSession: SessionRef? { layout.focusedTab?.session }
 }
 
 public struct PaneHeaderInfo: Equatable {

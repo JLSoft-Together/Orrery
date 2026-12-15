@@ -1,0 +1,46 @@
+import Foundation
+import OrreryBridge
+import OrreryUI
+import FeatureRail
+
+extension AppModel {
+    public func commandItems() -> [PaletteItem] {
+        var items: [PaletteItem] = CommandId.allCases.filter { $0 != .palette }.map { cmd in
+            PaletteItem(id: cmd.rawValue, title: L.s(cmd.titleKey), icon: cmd.icon, shortcut: cmd.shortcut) { [weak self] in self?.perform(cmd) }
+        }
+        for id in ThemeId.allCases {
+            items.append(PaletteItem(id: "theme.\(id.rawValue)", title: L.s("cmd.theme"), subtitle: L.s(id.labelKey), icon: .theme) { [weak self] in self?.theme.id = id })
+        }
+        return items
+    }
+
+    public func jumpItems() -> [PaletteItem] {
+        var sessions: [PaletteItem] = []
+        var worktrees: [PaletteItem] = []
+        for m in rail.tree.machines {
+            for p in m.projects {
+                for w in p.worktrees {
+                    let place = "\(m.name) / \(p.name)"
+                    if let latest = w.sessions.first {
+                        let ref = SessionRef(machine: m.id, id: latest.id)
+                        worktrees.append(PaletteItem(
+                            id: "w.\(m.id).\(w.id)", title: "\(p.name) / \(w.name)",
+                            subtitle: L.f("jump.worktree", m.name, w.sessions.count), icon: .branch, tone: .tertiary
+                        ) { [weak self] in self?.openSession(ref) })
+                    }
+                    for s in w.sessions {
+                        let ref = SessionRef(machine: m.id, id: s.id)
+                        sessions.append(PaletteItem(
+                            id: "s.\(m.id).\(s.id)", title: s.title, subtitle: "\(place) / \(w.name)",
+                            icon: Icon.status(s.status), tone: .status(s.status)
+                        ) { [weak self] in self?.openSession(ref) })
+                    }
+                }
+            }
+        }
+        let needs = PaletteItem(id: "page.inbox", title: L.s("rail.needsYou"), subtitle: L.f("inbox.waiting", self.inbox.waitingCount), icon: .inbox, shortcut: CommandId.needsYou.shortcut) { [weak self] in
+            self?.page = .inbox
+        }
+        return sessions + worktrees + [needs]
+    }
+}

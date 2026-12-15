@@ -71,7 +71,7 @@ final class MonitorStateTests: XCTestCase {
         cache.save(snap)
         let loaded = try XCTUnwrap(cache.load())
         XCTAssertEqual(loaded.terminals.map(\.id), snap.terminals.map(\.id))
-        XCTAssertEqual(MonitorState(snapshot: loaded).terminals.count, 6)
+        XCTAssertEqual(MonitorState(snapshot: loaded).terminals.count, 4)
     }
 
     @MainActor
@@ -82,7 +82,7 @@ final class MonitorStateTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTAssertEqual(store.connection, .fixture)
-        XCTAssertEqual(store.state.terminals.count, 6)
+        XCTAssertEqual(store.state.terminals.count, 4)
         XCTAssertFalse(store.isStale)
         store.stop()
     }

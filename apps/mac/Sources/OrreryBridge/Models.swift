@@ -45,6 +45,12 @@ public struct GitDiffStat: Sendable, Codable, Equatable {
     public var files: Int
     public var insertions: Int
     public var deletions: Int
+
+    public init(files: Int, insertions: Int, deletions: Int) {
+        self.files = files
+        self.insertions = insertions
+        self.deletions = deletions
+    }
 }
 
 public struct TerminalSession: Sendable, Codable, Equatable, Identifiable {

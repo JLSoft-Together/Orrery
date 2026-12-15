@@ -39,6 +39,7 @@ enum MainMenu {
             item(L.s("menu.quit"), #selector(NSApplication.terminate(_:)), Shortcut("q", .command)),
         ]))
         main.addItem(submenu(L.s("menu.file"), [
+            command(.newSession, target),
             command(.newShell, target),
             command(.splitRight, target),
             .separator(),
@@ -60,6 +61,7 @@ enum MainMenu {
         }
         main.addItem(submenu(L.s("menu.view"), [
             command(.palette, target),
+            command(.jump, target),
             command(.toggleChat, target),
             command(.needsYou, target),
             .separator(),

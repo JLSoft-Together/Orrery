@@ -21,11 +21,11 @@ struct RailRowView: View {
 
     @ViewBuilder private var leading: some View {
         switch row.kind {
-        case .machine(let online, _, _):
-            StatusDot(on: online, label: L.s(online ? "rail.machine.online" : "rail.machine.offline"))
+        case .machine(let reach, _, _, _):
+            MachineDot(reach)
         case .project:
             KitIcon(.folder, size: .md, tone: .tertiary)
-        case .branch:
+        case .worktree:
             KitIcon(.branch, size: .sm, tone: .tertiary)
         case .session(let status, let provider, _, _, _):
             StatusIcon(status)
@@ -37,10 +37,15 @@ struct RailRowView: View {
 
     @ViewBuilder private var trailing: some View {
         switch row.kind {
-        case .machine(_, let count, let role):
-            if let role { Tag(role) }
+        case .machine(let reach, let count, let role, let local):
+            if local { Tag(L.s("machine.tag.local")) }
+            if let role { RoleBadge(role) }
+            if reach != .online { KitText(L.s(reach.labelKey), .small, tone: .tertiary) }
             KitText("\(count)", .small, tone: .tertiary)
-        case .project(let count), .branch(let count):
+        case .project(let count):
+            KitText("\(count)", .small, tone: .tertiary)
+        case .worktree(let count, let linked):
+            if linked { Tag(L.s("rail.worktree")) }
             KitText("\(count)", .small, tone: .tertiary)
         case .session(_, _, let model, let age, _):
             if let model { Tag(model) }

@@ -22,7 +22,7 @@ public final class AppController: NSObject, NSWindowDelegate {
         let source = SourceFactory.make(environment: env)
         let cache = source is FixtureSource ? nil : SnapshotCache.standard(bundleId: bundleId)
         let monitor = MonitorStore(source: source, cache: cache, seed: cache?.load())
-        let app = AppModel(monitor: monitor, theme: theme)
+        let app = AppModel(monitor: monitor, theme: theme, hub: MachineHub.make(environment: env))
         self.app = app
         let window = makeWindow(app: app)
         self.window = window
@@ -31,6 +31,7 @@ public final class AppController: NSObject, NSWindowDelegate {
         NSApp.mainMenu = MainMenu.build(target: target)
         trackTheme()
         window.makeKeyAndOrderFront(nil)
+        measureChrome()
         NSApp.activate()
         #if DEBUG
         DebugSnapshot.schedule(app: app, window: window, env: env)
@@ -49,7 +50,7 @@ public final class AppController: NSObject, NSWindowDelegate {
     private func makeWindow(app: AppModel) -> NSWindow {
         let w = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1360, height: 860),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -62,15 +63,29 @@ public final class AppController: NSObject, NSWindowDelegate {
         w.backgroundColor = app.theme.palette.canvas.nsColor
         w.appearance = NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua)
         let root = RootView(app: app) { [weak w] title in w?.title = title }
+        w.titlebarAppearsTransparent = true
+        w.titleVisibility = .hidden
+        w.toolbar = NSToolbar(identifier: "orrery.main")
+        w.toolbarStyle = .unifiedCompact
         w.contentView = NSHostingView(rootView: root)
-        let accessory = NSTitlebarAccessoryViewController()
-        accessory.layoutAttribute = .trailing
-        let chips = NSHostingView(rootView: TitleChips().environment(app.theme))
-        chips.frame = NSRect(x: 0, y: 0, width: 200, height: Size.button)
-        accessory.view = chips
-        w.addTitlebarAccessoryViewController(accessory)
         w.center()
         return w
+    }
+
+    private func measureChrome() {
+        guard let app, let window else { return }
+        let height = window.frame.height - window.contentLayoutRect.height
+        let full = window.styleMask.contains(.fullScreen)
+        let lights = window.standardWindowButton(.zoomButton).map { $0.frame.maxX + Space.xl } ?? Size.trafficLights
+        app.chrome = TitleChrome(height: full || height < Size.titleBar ? Size.titleBar : height, leading: full ? Space.xl : lights)
+    }
+
+    public func windowDidEnterFullScreen(_ notification: Notification) {
+        measureChrome()
+    }
+
+    public func windowDidExitFullScreen(_ notification: Notification) {
+        measureChrome()
     }
 
     private func trackTheme() {
@@ -93,19 +108,3 @@ public final class AppController: NSObject, NSWindowDelegate {
     }
 }
 
-struct TitleChips: View {
-    var body: some View {
-        HStack(spacing: Space.md) {
-            HStack(spacing: Space.xs) {
-                KeyHint(CommandId.palette.shortcut!)
-                KitText(L.s("title.commands"), .small, tone: .secondary)
-            }
-            HStack(spacing: Space.xs) {
-                KeyHint(CommandId.toggleChat.shortcut!)
-                KitText(L.s("title.toggle"), .small, tone: .secondary)
-            }
-        }
-        .padding(.trailing, Space.lg)
-        .frame(height: Size.button)
-    }
-}

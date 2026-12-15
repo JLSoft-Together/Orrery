@@ -4,15 +4,21 @@ public enum ButtonVariant: Sendable {
     case primary, secondary, ghost, danger
 }
 
+public enum ButtonKey: Sendable {
+    case none, confirm, cancel
+}
+
 public struct KitButton: View {
     let title: String
     let icon: Icon?
     let variant: ButtonVariant
     let shortcut: Shortcut?
     let disabled: Bool
+    let key: ButtonKey
     let action: () -> Void
 
-    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, action: @escaping () -> Void) {
+    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, action: @escaping () -> Void) {
+        self.key = key
         self.title = title
         self.icon = icon
         self.variant = variant
@@ -31,6 +37,19 @@ public struct KitButton: View {
         }
         .buttonStyle(KitButtonStyle(variant: variant))
         .disabled(disabled)
+        .modifier(ButtonKeyModifier(key: key))
+    }
+}
+
+struct ButtonKeyModifier: ViewModifier {
+    let key: ButtonKey
+
+    func body(content: Content) -> some View {
+        switch key {
+        case .none: content
+        case .confirm: content.keyboardShortcut(.defaultAction)
+        case .cancel: content.keyboardShortcut(.cancelAction)
+        }
     }
 }
 

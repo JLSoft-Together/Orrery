@@ -62,3 +62,6 @@ schemes:
         - package: OrreryKit/OrreryUITests
         - package: OrreryKit/FeatureRailTests
         - package: OrreryKit/FeatureWorkspaceTests
+        - package: OrreryKit/FeatureInboxTests
+        - package: OrreryKit/FeatureLaunchTests
+        - package: OrreryKit/FeatureTerminalTests

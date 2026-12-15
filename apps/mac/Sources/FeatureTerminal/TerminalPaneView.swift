@@ -7,10 +7,12 @@ public struct TerminalPaneView: NSViewRepresentable {
     let registry: TerminalRegistry
     let tabId: String
     let cwd: String?
+    let command: String?
     let palette: Palette
     let focused: Bool
 
-    public init(registry: TerminalRegistry, tabId: String, cwd: String?, palette: Palette, focused: Bool) {
+    public init(registry: TerminalRegistry, tabId: String, cwd: String?, command: String? = nil, palette: Palette, focused: Bool) {
+        self.command = command
         self.registry = registry
         self.tabId = tabId
         self.cwd = cwd
@@ -26,7 +28,7 @@ public struct TerminalPaneView: NSViewRepresentable {
 
     public func updateNSView(_ host: TerminalHostView, context: Context) {
         host.layer?.backgroundColor = palette.well.nsColor.cgColor
-        let term = registry.view(for: tabId, cwd: cwd, palette: palette)
+        let term = registry.view(for: tabId, cwd: cwd, command: command, palette: palette)
         let fresh = host.attach(term)
         let gained = focused && (fresh || !host.wasFocused)
         host.wasFocused = focused

@@ -2,9 +2,9 @@ import Foundation
 import OrreryBridge
 
 public enum RailRowKind: Sendable, Equatable {
-    case machine(online: Bool, count: Int, role: String?)
+    case machine(reach: MachineReach, count: Int, role: PeerRole?, local: Bool)
     case project(count: Int)
-    case branch(count: Int)
+    case worktree(count: Int, linked: Bool)
     case session(status: SessionStatus, provider: Provider, model: String?, age: String, hasChildren: Bool)
     case agent(status: SessionStatus, model: String?, hasChildren: Bool)
 }
@@ -15,14 +15,20 @@ public struct RailRow: Sendable, Equatable, Identifiable {
     public var depth: Int
     public var kind: RailRowKind
     public var expanded: Bool
-    public var sessionId: String?
+    public var foldKey: String
+    public var session: SessionRef?
 
     public var foldable: Bool {
         switch kind {
-        case .machine, .project, .branch: true
+        case .machine, .project, .worktree: true
         case .session(_, _, _, _, let c): c
         case .agent(_, _, let c): c
         }
+    }
+
+    public var isSession: Bool {
+        if case .session = kind { return true }
+        return false
     }
 }
 
@@ -30,29 +36,36 @@ public enum RailFlatten {
     public static func rows(_ tree: RailTree, collapsed: Set<String>) -> [RailRow] {
         var out: [RailRow] = []
         for m in tree.machines {
+            let prefix = m.isLocal ? "" : "\(m.id)|"
             let mid = "m:\(m.id)"
-            let mOpen = !collapsed.contains(mid)
-            out.append(RailRow(id: mid, title: m.name, depth: 0, kind: .machine(online: m.online, count: m.sessionCount, role: m.role), expanded: mOpen))
+            let mKey = m.reach == .offline ? openKey(mid) : mid
+            let mOpen = m.reach == .offline ? collapsed.contains(mKey) : !collapsed.contains(mKey)
+            out.append(RailRow(
+                id: mid, title: m.name, depth: 0,
+                kind: .machine(reach: m.reach, count: m.sessionCount, role: m.role, local: m.isLocal),
+                expanded: mOpen, foldKey: mKey
+            ))
             guard mOpen else { continue }
             for p in m.projects {
-                let pid = "p:\(p.id)"
+                let pid = "p:\(prefix)\(p.id)"
                 let pOpen = !collapsed.contains(pid)
-                out.append(RailRow(id: pid, title: p.name, depth: 1, kind: .project(count: p.sessionCount), expanded: pOpen))
+                out.append(RailRow(id: pid, title: p.name, depth: 1, kind: .project(count: p.sessionCount), expanded: pOpen, foldKey: pid))
                 guard pOpen else { continue }
-                for b in p.branches {
-                    let bid = "b:\(b.id)"
-                    let bOpen = !collapsed.contains(bid)
-                    out.append(RailRow(id: bid, title: b.name, depth: 2, kind: .branch(count: b.sessions.count), expanded: bOpen))
-                    guard bOpen else { continue }
-                    for s in b.sessions {
-                        let sid = "s:\(s.id)"
-                        let sOpen = !s.agents.isEmpty && collapsed.contains(RailFlatten.openKey(sid))
+                for w in p.worktrees {
+                    let wid = "w:\(prefix)\(w.id)"
+                    let wOpen = !collapsed.contains(wid)
+                    out.append(RailRow(id: wid, title: w.name, depth: 2, kind: .worktree(count: w.sessions.count, linked: w.linked), expanded: wOpen, foldKey: wid))
+                    guard wOpen else { continue }
+                    for s in w.sessions {
+                        let sid = "s:\(prefix)\(s.id)"
+                        let ref = SessionRef(machine: m.id, id: s.id)
+                        let sOpen = !s.agents.isEmpty && collapsed.contains(openKey(sid))
                         out.append(RailRow(
                             id: sid, title: s.title, depth: 3,
                             kind: .session(status: s.status, provider: s.provider, model: s.model, age: s.age, hasChildren: !s.agents.isEmpty),
-                            expanded: sOpen, sessionId: s.id
+                            expanded: sOpen, foldKey: openKey(sid), session: ref
                         ))
-                        if sOpen { appendAgents(s.agents, depth: 4, sessionId: s.id, collapsed: collapsed, into: &out) }
+                        if sOpen { appendAgents(s.agents, depth: 4, prefix: prefix, session: ref, collapsed: collapsed, into: &out) }
                     }
                 }
             }
@@ -62,16 +75,16 @@ public enum RailFlatten {
 
     public static func openKey(_ id: String) -> String { "open:\(id)" }
 
-    public static func foldKey(_ id: String) -> String {
-        id.hasPrefix("s:") || id.hasPrefix("a:") ? openKey(id) : id
-    }
-
-    static func appendAgents(_ agents: [RailAgentNode], depth: Int, sessionId: String, collapsed: Set<String>, into out: inout [RailRow]) {
+    static func appendAgents(_ agents: [RailAgentNode], depth: Int, prefix: String, session: SessionRef, collapsed: Set<String>, into out: inout [RailRow]) {
         for a in agents {
-            let aid = "a:\(a.id)"
-            let open = !a.children.isEmpty && collapsed.contains(RailFlatten.openKey(aid))
-            out.append(RailRow(id: aid, title: a.name, depth: depth, kind: .agent(status: a.status, model: a.model, hasChildren: !a.children.isEmpty), expanded: open, sessionId: sessionId))
-            if open { appendAgents(a.children, depth: depth + 1, sessionId: sessionId, collapsed: collapsed, into: &out) }
+            let aid = "a:\(prefix)\(a.id)"
+            let open = !a.children.isEmpty && collapsed.contains(openKey(aid))
+            out.append(RailRow(
+                id: aid, title: a.name, depth: depth,
+                kind: .agent(status: a.status, model: a.model, hasChildren: !a.children.isEmpty),
+                expanded: open, foldKey: openKey(aid), session: session
+            ))
+            if open { appendAgents(a.children, depth: depth + 1, prefix: prefix, session: session, collapsed: collapsed, into: &out) }
         }
     }
 }

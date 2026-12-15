@@ -46,6 +46,22 @@ public struct RGBA: Sendable, Equatable {
     }
 }
 
+public struct TerminalPalette: Sendable, Equatable {
+    public var background: RGBA
+    public var foreground: RGBA
+    public var cursor: RGBA
+    public var selection: RGBA
+    public var ansi: [RGBA]
+
+    public init(background: RGBA, foreground: RGBA, cursor: RGBA, selection: RGBA, ansi: [RGBA]) {
+        self.background = background
+        self.foreground = foreground
+        self.cursor = cursor
+        self.selection = selection
+        self.ansi = ansi
+    }
+}
+
 public struct Palette: Sendable, Equatable {
     public var isDark: Bool
     public var canvas: RGBA
@@ -66,12 +82,11 @@ public struct Palette: Sendable, Equatable {
     public var done: RGBA
     public var error: RGBA
     public var stale: RGBA
-    public var well: RGBA
-    public var wellInk: RGBA
-    public var wellSelection: RGBA
     public var agentClaude: RGBA
     public var agentCodex: RGBA
-    public var ansi: [RGBA]
+    public var terminal: TerminalPalette
+
+    public var well: RGBA { terminal.background }
 
     public var hover: RGBA { ink.with(alpha: 0.06) }
     public var selected: RGBA { ink.with(alpha: 0.11) }

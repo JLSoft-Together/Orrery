@@ -44,3 +44,42 @@ Nguồn: `.planning/native-ui/wireframe-orca/index.html` (4 màn, đã duyệt),
 5. i18n: SPEC-06 chọn bảng i18n từ Rust (`i18n_table`); String Catalog hiện tại là tạm, `L.s` là chỗ đổi duy nhất.
 6. Theme: `Themes.swift` thay bằng `theme_resolve` / `themes.json` (SPEC-04 §1.8), giữ API `Palette` / `Tone` / `Surface`.
 7. Menu: `MainMenu` đổi sang `menu_spec(locale)`; `CommandId` map sang id registry phím tắt.
+
+## Round 2 (2026-12-15)
+
+### Đã làm
+
+1. Terminal theo theme: token `TerminalPalette` (nền, chữ, con trỏ, vùng chọn, 16 ANSI) nằm trong `Palette.terminal`. `orrery-light` có terminal sáng như wireframe (nền `#fbfbfc`, ANSI tối đọc được trên nền sáng); dark / galaxy giữ terminal tối. `TerminalRegistry` đọc token này, không còn `well` / `wellInk` rời.
+2. Galaxy (đổi theo chủ nhân, bỏ mục sao): nền đen thuần `#000000` cho canvas, chrome, surface, sunken, terminal; `raised` `#0b0b0e` cho popover / dialog; hairline nâng lên alpha 0.11 / 0.18 để còn thấy seam. Không sao, không trang trí. Chữ ink / ink2 trên raised ≥ 4.5:1 (có test).
+3. Inbox "Cần bạn" (`FeatureInbox`): trang cấp app, mở từ hàng Cần bạn ở rail hoặc `⌘I`. Header có số đang chờ, lọc Tất cả / theo máy. Gom theo session (máy, role, project / branch, tên session). Card: xin quyền, câu hỏi (nút lựa chọn), đang chờ (chưa biết menu), lỗi, xong có thay đổi (số file +/-). Nút Mở pane, Bỏ qua.
+   - Ngoại lệ 6, không tự trả lời: chỉ `InboxModel.answer` gọi `AnswerSink`, và chỉ chạy từ nút chủ nhân bấm. Chỉ nhận lựa chọn có trong card, 1 lần cho mỗi câu hỏi, cần máy online + role chat / full (bảng role SPEC-11 §3), câu hỏi hết hạn thì từ chối. Cập nhật state, lọc, bỏ qua không bao giờ gửi (có test đếm số lần gọi sink).
+   - Chưa có pane input: local nối WS dev trả `unavailable`, card hiện "Chưa gửi, mở pane để trả lời ở đó". Fixture dùng `RecordingAnswerSink`.
+4. Palette: `⌘J` jump palette riêng (session mọi máy kèm status icon màu, worktree, trang Cần bạn), `⌘K` chỉ còn lệnh + theme. Sửa phím mũi tên: `KitTextField` dựng trên `KeyField` (NSTextField, delegate `control(_:textView:doCommandBy:)` đổi `moveUp` / `moveDown` / trang / Enter / Esc thành `FieldKey`), nên field editor không nuốt mũi tên. `PaletteCursor` thuần (vòng đầu cuối, trang 8, clamp), list tự cuộn tới dòng chọn, hover đổi dòng chọn.
+5. Cây rail: máy > project > worktree > session > subagent. `WorktreeResolver` gộp worktree về project: `<repo>-wt/<branch>` (cách core tạo), `.claude/worktrees/<tên>`, `.codex/worktrees/<hash>/<repo>` (gộp theo tên repo), file `.git` có `gitdir: …/.git/worktrees/…` (chỉ máy local, có cache). Worktree phụ có tag `worktree`, checkout chính đứng trước. Máy ghép (fixture: mac-mini LAN role full, win-pc relay offline role chat) có dot online / stale / offline + `RoleBadge`; máy offline gập mặc định. Id dòng máy ghép có tiền tố `<máy>|`, fold lưu `ccm.mac.rail.collapsed.v2`.
+6. Session mới (`FeatureLaunch`, `⌘N`, menu File, palette): 1 dialog floating, chọn máy (local; máy ghép online role full chọn được nhưng nút Tạo khoá vì chưa có SPEC-11; offline / role view / chat mờ), project (menu từ cwd đang có), agent Claude / Codex / Shell (nhớ lựa chọn), chân dialog ghi "mở ở dạng terminal, ⌃. sang chat". Tạo = mở tab terminal ở cwd chạy `claude` / `codex` rồi về login shell (`-i -c "<cmd>; exec '<shell>' -l"`, chỉ nhận tên lệnh chữ / số / `-`). Enter tạo, Esc đóng.
+7. Title bar gọn: cửa sổ `fullSizeContentView`, title ẩn, toolbar rỗng `.unifiedCompact` để đèn giao thông nằm giữa thanh; SwiftUI vẽ `TitleBarView` (chrome, hairline, title giữa, hint `⌘K lệnh` / `⌘J nhảy`). Cao và lề trái đo từ cửa sổ (`contentLayoutRect`, nút zoom), đo lại khi vào / ra full screen. Bỏ `NSTitlebarAccessoryViewController`.
+8. Kit thêm: `Card(tint:)`, `CodeBlock`, `FilterChip`, `ToneChip`, `FlowRow`, `PageHeader`, `DialogCard`, `FieldGroup`, `OptionCard`, `MenuField`, `MachineDot`, `RoleBadge`, `KeyField` / `FieldKey`, `PaletteCursor`, `KitButton(key:)`, `TypeStyle.nsFont`, size `pageHead` / `dialog` / `option` / `radio` / `trafficLights`. Feature chỉ ghép kit + token.
+9. Chuỗi: 58 khoá mới en + vi (147 khoá), bỏ `title.toggle`, `rail.machine.*`.
+
+### Test
+
+- `xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`: BUILD + TEST SUCCEEDED, 63 test, 0 fail (7 bundle: OrreryBridge 15, OrreryUI 12, FeatureRail 12, FeatureWorkspace 7, FeatureInbox 8, FeatureLaunch 3, FeatureTerminal 3).
+- Test mới: contrast terminal + ANSI cả 3 theme, terminal sáng theo theme, galaxy đen thuần; `FieldKey` từ selector, coordinator, mũi tên qua field editor thật của `NSTextField` trong `NSWindow`; `PaletteCursor`; cây worktree / máy ghép / fold máy offline / resolver 6 ca; Inbox thứ tự, role, không gửi khi không bấm, gửi 1 lần, lựa chọn lạ bị từ chối, câu hỏi hết hạn, `unavailable` cho thử lại, lọc + bỏ qua; session mới chọn máy / chặn / nhớ agent; args terminal.
+- `node scripts/mac-arch-check.mjs`: 70 file, 0 vi phạm. `node scripts/index-check.mjs`: không lỗi ở file mac (7 lỗi còn lại là path `apps/shell` / term-core của agent khác).
+- Chưa có snapshot test ảnh tự động (chưa thêm swift-snapshot-testing); QA ảnh bằng DebugSnapshot.
+
+### Chạy thử
+
+- Fixture: `ORRERY_SOURCE=fixture ORRERY_SNAPSHOT_SCENES=workspace,inbox,jump,newSession ORRERY_SNAPSHOT_THEMES=orrery-light,orrery-dark,galaxy ORRERY_DEMO_LAYOUT=1 ORRERY_SNAPSHOT_QUIT=1`, 12 ảnh.
+- WS dev: `orrery-core serve --dev` cổng 4417 (data / config tạm, `CCM_VERIFY_PROCESSES=0`, `tail -f /dev/null |`), `demo-fixture.mjs --root=<tạm>` chạy trước serve (serve khởi động trước thì không watch được `sessions/`), app `ORRERY_PEERS=fixture`: nối Live 4 session demo + máy ghép mẫu. Đã dừng serve, fixture, `tail`, app; xoá data tạm; xoá pref theme.
+- Đo pixel ảnh: title bar có đèn giao thông, galaxy đen thuần ở title / rail / canvas / status, viền pane terminal light là `#fbfbfc`. Lõi terminal là lớp Metal nên `cacheDisplay` không chụp được (giống round 1), chưa kiểm bằng mắt trên màn thật.
+
+### Còn thiếu
+
+1. Trả lời thật vào pane: cần pane input của core native (FFI / `TermHubFfi`); hiện local báo chưa gửi. Menu lựa chọn thật (`ws.menu`) chưa có ở WS dev, nên session local chỉ có card "Đang chờ bạn" + Mở pane; card có nút chỉ từ fixture.
+2. Máy ghép: dữ liệu fixture; SPEC-11 (client Noise, `peers.json`, role từ máy kia) chưa nối. Tạo session / terminal bytes trên máy ghép chưa có (EmptyState trong pane).
+3. Title bar: chip `⌘K` / `⌘J` chỉ hiển thị, bấm không mở (vùng titlebar thuộc AppKit); muốn bấm được thì chuyển thành `NSToolbarItem`.
+4. Worktree từ `git worktree list` thật (pty `wt.list`) chưa dùng; resolver theo đường dẫn + file `.git`. Tạo worktree mới trong dialog (wireframe màn 4) chưa làm.
+5. Model picker trong dialog (wireframe có `opus 4.7`, `Alt+M`) chưa làm; agent mở với model mặc định của CLI.
+6. Gom thông báo, nút "Review with Codex", "Xem diff" trong card xong chưa làm (chỉ Mở pane / Bỏ qua).
+7. Kiểm bằng mắt: hook giới hạn số ảnh đọc trong phiên, round này QA ảnh bằng đo pixel; cần chủ nhân xem 12 ảnh ở scratchpad.

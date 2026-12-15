@@ -1,7 +1,8 @@
 import Foundation
+import OrreryBridge
 
 public enum PaneSource: Sendable, Equatable, Hashable {
-    case session(String)
+    case session(SessionRef)
     case shell
 }
 
@@ -17,8 +18,10 @@ public struct PaneTab: Sendable, Equatable, Identifiable {
     public var title: String
     public var cwd: String?
     public var mode: PaneMode
+    public var command: String?
 
-    public init(id: String, source: PaneSource, title: String, cwd: String?, mode: PaneMode = .terminal) {
+    public init(id: String, source: PaneSource, title: String, cwd: String?, mode: PaneMode = .terminal, command: String? = nil) {
+        self.command = command
         self.id = id
         self.source = source
         self.title = title
@@ -26,10 +29,12 @@ public struct PaneTab: Sendable, Equatable, Identifiable {
         self.mode = mode
     }
 
-    public var sessionId: String? {
-        if case .session(let id) = source { return id }
+    public var session: SessionRef? {
+        if case .session(let ref) = source { return ref }
         return nil
     }
+
+    public var sessionId: String? { session?.id }
 }
 
 public struct PaneGroup: Sendable, Equatable, Identifiable {
@@ -78,19 +83,24 @@ public struct WorkspaceLayout: Sendable, Equatable {
 
     @discardableResult
     public mutating func openSession(_ sessionId: String, title: String, cwd: String?) -> String {
+        openSession(SessionRef(id: sessionId), title: title, cwd: cwd)
+    }
+
+    @discardableResult
+    public mutating func openSession(_ ref: SessionRef, title: String, cwd: String?) -> String {
         for (gi, g) in groups.enumerated() {
-            if let tab = g.tabs.first(where: { $0.sessionId == sessionId }) {
+            if let tab = g.tabs.first(where: { $0.session == ref }) {
                 groups[gi].activeId = tab.id
                 focusedGroupId = g.id
                 return tab.id
             }
         }
-        return add(PaneTab(id: nextId("t"), source: .session(sessionId), title: title, cwd: cwd))
+        return add(PaneTab(id: nextId("t"), source: .session(ref), title: title, cwd: cwd))
     }
 
     @discardableResult
-    public mutating func openShell(title: String, cwd: String?) -> String {
-        add(PaneTab(id: nextId("t"), source: .shell, title: title, cwd: cwd))
+    public mutating func openShell(title: String, cwd: String?, command: String? = nil) -> String {
+        add(PaneTab(id: nextId("t"), source: .shell, title: title, cwd: cwd, command: command))
     }
 
     private mutating func add(_ tab: PaneTab) -> String {
@@ -170,9 +180,9 @@ public struct WorkspaceLayout: Sendable, Equatable {
         for i in groups.indices { groups[i].weight = w }
     }
 
-    public mutating func retitle(sessionId: String, title: String) {
+    public mutating func retitle(session ref: SessionRef, title: String) {
         for gi in groups.indices {
-            for ti in groups[gi].tabs.indices where groups[gi].tabs[ti].sessionId == sessionId && groups[gi].tabs[ti].title != title {
+            for ti in groups[gi].tabs.indices where groups[gi].tabs[ti].session == ref && groups[gi].tabs[ti].title != title {
                 groups[gi].tabs[ti].title = title
             }
         }

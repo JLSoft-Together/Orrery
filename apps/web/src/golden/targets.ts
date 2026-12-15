@@ -581,10 +581,18 @@ export const GOLDEN_TARGETS: GoldenTargetDef[] = [
   {
     module: 'sk_bindings',
     tzFree: true,
-    tests: ['src/golden/shortcuts.test.ts'],
+    tests: ['src/golden/shortcuts.test.ts', 'src/golden/shortcutsCombos.test.ts'],
     fns: ['bindingsScenario', 'shortcutTables'],
     sourceFile: 'src/features/shortcuts/bindings.ts',
     load: () => import('./shortcuts'),
+  },
+  {
+    module: 'fx_focus',
+    tzFree: true,
+    tests: ['src/golden/focus.test.ts'],
+    fns: ['wrapIndex'],
+    sourceFile: 'src/features/next/components/ui/focus.ts',
+    load: () => import('../features/next/components/ui/focus'),
   },
   {
     module: 'entities',

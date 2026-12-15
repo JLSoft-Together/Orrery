@@ -23,5 +23,11 @@ Report: `.planning/native-ui/wp/WP-08.P10.1-report.md`. Theme custom / random đ
 - `set_registry` nặng (~1,7 MB) vì input chứa đủ bảng mục + bảng `t()`.
 
 ## Ranh giới
-- WP-04.11 (registry phím + focus + menu mac) dùng `shortcuts::*` ở đây; chưa có `focus`, `menu`, adapter keymap Win / `MenuSpec` mac, `workspaceAction`.
+- WP-04.11 đã thêm `focus`, `menu` (xem mục dưới) trên `shortcuts::*` ở đây; `workspaceAction` chưa có.
+
+## WP-04.11: focus + menu + keymap adapter
+- `focus.rs`: `FocusStack` (`push` thay scope cùng id, `pop`, `close(id)` bỏ cả scope lồng bên trên và trả `return_to`, `escape` chỉ đóng Trap / Popover, `outside_click` chỉ đóng Popover), `wrap_index` (khớp `focus.ts`, golden `fx_focus` 336 bước), `roving_next(kind, at, NavKey, count)`, `trap_tab(at, count, shift) -> TrapMove`.
+- `menu/`: `slots.rs` (`SLOTS` 35 command -> `MenuId` App / File / Edit / View / Go / Tools, `separator_before`; `DISPLAY_ONLY` 9 id không có chord đơn: wsCycle, wsMoveTab, wsTab, wsFocus, wsSwap, wsGroupFocus, wsGroupMove, wsNextChange, wsDiffFile; title key `menu.cmd.<id>`), `mod.rs::build(&Bindings, mac, &MenuModel) -> MenuSpec` (item có chord thật từ `Bindings::effective_keys`, rebind đổi menu; mac bỏ chord `terminal`-reserved như wsDropTerm, wsNavBack), `build_json` camelCase cho FFI. Test: command có chord thì có slot (cả 2 nền tảng), không trùng chord, separator không đầu / cuối / đôi.
+- FFI: `ffi-swift::menu_spec_json(overrides_json) -> String` (mac). Win: `apps/win/src/ui/keymap.rs` (`keystroke`, `command_keystroke`, `key_bindings`, 35 action `orrery_cmd::*`); chưa thay `app/keymap.rs` (bảng phím cứng cũ còn chạy). Mac: `Sources/AppShell/Menu/MenuSpec.swift` (`MenuSpec.decode`, `KeyEquivalents`, `MenuSpecBuilder.build`); chưa nối vào `MainMenu.swift` (còn `CommandId` riêng).
+- Golden thêm: `fx_focus` (`wrapIndex`), `sk_bindings/validates-every-modifier-and-key-combination` (16 tổ hợp phím bổ trợ x 64 phím x mac / win, `validateBinding` id `wsNotes`). Web test: `golden/focus.test.ts`, `golden/shortcutsCombos.test.ts`.
 - Host cần: ghi pref khi `Bindings::take_dirty`, bridge `ui-api` cho telegram / remote / accounts / extensions / update (WP-08.P10.2).

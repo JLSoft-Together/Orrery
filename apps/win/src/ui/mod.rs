@@ -1,6 +1,7 @@
 pub mod fonts;
 pub mod i18n;
 pub mod icons;
+pub mod keymap;
 pub mod kit;
 pub mod syntax;
 pub mod term_palette;

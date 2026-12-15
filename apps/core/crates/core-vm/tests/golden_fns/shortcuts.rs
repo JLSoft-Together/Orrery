@@ -1,3 +1,4 @@
+use core_vm::focus::wrap_index;
 use core_vm::shortcuts::{
     app_shortcuts, chord_from_event, chord_id, chord_keys, code_to_token, command_of, default_keys, default_workspace_shortcuts, event_chord_id, format_keys, is_term_palette_chord, key_combo, keys_id, mru_order, mru_start, mru_step, parse_chord, reserved_reason,
     token_to_code, view_shortcuts, Bindings, Chord, KeyLike, PaletteChordEvent, GLOBAL_DEFAULTS,
@@ -124,6 +125,10 @@ pub fn call(module: &str, f: &str, args: &[Value], _env: &Env) -> Outcome {
             _ => None,
         },
         "sk_bindings" => bindings_mod(f, args),
+        "fx_focus" if f == "wrapIndex" => {
+            let n = |i: usize| args.get(i).and_then(Value::as_i64).unwrap_or(0);
+            Some(Ok(json!(wrap_index(n(0), n(1), n(2)))))
+        }
         _ => None,
     }
 }

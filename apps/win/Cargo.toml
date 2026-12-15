@@ -19,6 +19,7 @@ path = "src/lib.rs"
 gpui-kit = "=0.13.0"
 gpui = { package = "gpui-pre", version = "=0.3.16" }
 ui-base = { path = "../core/crates/ui-base" }
+core-vm = { path = "../core/crates/core-vm" }
 term-core = { path = "../core/crates/term-core" }
 host-core = { path = "../core/crates/host-core", optional = true }
 core-instance = { path = "../core/crates/core-instance" }

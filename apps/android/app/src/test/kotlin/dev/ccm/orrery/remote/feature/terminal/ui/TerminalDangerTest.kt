@@ -64,3 +64,47 @@ class TerminalDangerTest {
         assertEquals(1, vm.state.value.clearTick)
     }
 }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TerminalQuickCommandTest {
+    private val dispatcher = UnconfinedTestDispatcher()
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun bed(rules: DangerRules): Pair<TerminalPaneViewModel, FakeSessions> {
+        val sessions = FakeSessions()
+        val contexts = MutableStateFlow(ctx().copy(rules = rules))
+        val vm = TerminalPaneViewModel("m1", "p1", null, contexts, sessions, FakeActions(), FakeFonts(), { null }, CoroutineScope(dispatcher))
+        return vm to sessions
+    }
+
+    @Test
+    fun safeCommandIsTypedWithEnterAndLeavesTheInputBarAlone() = runTest(dispatcher) {
+        val (vm, sessions) = bed(DangerRules.of(listOf("rm -rf")))
+        assertTrue(vm.sendCommand("git status"))
+        assertEquals("git status\r", sessions.opened.last().sent)
+        assertEquals(0, vm.state.value.clearTick)
+    }
+
+    @Test
+    fun dangerousCommandAsksFirstAndKeepsTheInputBar() = runTest(dispatcher) {
+        val (vm, sessions) = bed(DangerRules.of(listOf("rm -rf")))
+        assertFalse(vm.sendCommand("rm -rf build"))
+        assertNotNull(vm.danger.prompt.request.value)
+        assertEquals("", sessions.opened.last().sent)
+        vm.danger.prompt.answer(true)
+        assertEquals("rm -rf build\r", sessions.opened.last().sent)
+        assertEquals(0, vm.state.value.clearTick)
+    }
+
+    @Test
+    fun blankCommandIsIgnored() = runTest(dispatcher) {
+        val (vm, sessions) = bed(DangerRules.None)
+        assertFalse(vm.sendCommand("  "))
+        assertEquals("", sessions.opened.last().sent)
+    }
+}

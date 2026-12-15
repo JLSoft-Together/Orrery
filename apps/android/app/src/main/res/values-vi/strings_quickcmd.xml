@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_title">Quick commands</string>
+    <string name="quick_chip">Lệnh nhanh</string>
+    <string name="quick_bar">Thanh lệnh nhanh</string>
+    <string name="quick_empty">Chưa có lệnh nhanh. Thêm một lệnh, chạm 1 lần là gửi vào terminal.</string>
+    <string name="quick_add">Lệnh mới</string>
+    <string name="quick_pin">Ghim</string>
+    <string name="quick_unpin">Bỏ ghim</string>
+    <string name="quick_more">Tuỳ chọn lệnh</string>
+    <string name="quick_ask_title">Điền giá trị</string>
+    <string name="quick_ask_field">Giá trị cho %1$s</string>
+    <string name="quick_ask_send">Gửi</string>
+    <string name="quick_vars_hint">Dùng {branch} cho branch của pane, {file} hoặc {tên} bất kỳ để hỏi trước khi gửi.</string>
+</resources>

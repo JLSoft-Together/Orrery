@@ -92,14 +92,15 @@ fun PromptEditorSheet(
     root: String?,
     onSave: suspend (PromptDraft) -> UiText?,
     onDismiss: () -> Unit,
+    kind: String? = null,
 ) {
     OrreryBottomSheet(onDismiss) {
-        PromptEditorBody(prompt, root, onSave, onDismiss)
+        PromptEditorBody(prompt, root, onSave, onDismiss, kind)
     }
 }
 
 @Composable
-fun PromptEditorBody(prompt: SavedPrompt?, root: String?, onSave: suspend (PromptDraft) -> UiText?, onDone: () -> Unit) {
+fun PromptEditorBody(prompt: SavedPrompt?, root: String?, onSave: suspend (PromptDraft) -> UiText?, onDone: () -> Unit, kind: String? = null) {
     var title by remember { mutableStateOf(prompt?.title.orEmpty()) }
     var body by remember { mutableStateOf(prompt?.body.orEmpty()) }
     var scope by remember { mutableStateOf(prompt?.scope ?: SCOPE_ALL) }
@@ -116,7 +117,7 @@ fun PromptEditorBody(prompt: SavedPrompt?, root: String?, onSave: suspend (Promp
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(if (prompt == null) R.string.prompts_add else R.string.prompts_edit_title),
+            text = stringResource(if (prompt == null) (if (kind == null) R.string.prompts_add else R.string.quick_add) else R.string.prompts_edit_title),
             style = Orrery.type.title,
             modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 2.dp),
         )
@@ -160,7 +161,7 @@ fun PromptEditorBody(prompt: SavedPrompt?, root: String?, onSave: suspend (Promp
             label = stringResource(R.string.prompts_save),
             loading = busy,
             onClick = {
-                val draft = PromptDraft(prompt?.id, title, body, scope, prompt?.kind)
+                val draft = PromptDraft(prompt?.id, title, body, scope, prompt?.kind ?: kind)
                 val invalid = draftError(draft)
                 if (invalid != null) {
                     error = promptFailureText(PromptFailure(invalid), null)

@@ -14,6 +14,7 @@ const val MAX_PROMPT_BODY = 4000
 const val COMPOSER_LIMIT = 2000
 const val SCOPE_ALL = "all"
 const val MAX_PROMPT_ITEMS = 200
+const val KIND_COMMAND = "command"
 
 private val KNOWN_FIELDS = setOf("id", "title", "body", "scope", "text", "missing", "local", "kind")
 

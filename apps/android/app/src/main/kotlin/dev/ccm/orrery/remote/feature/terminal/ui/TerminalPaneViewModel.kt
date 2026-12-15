@@ -182,7 +182,11 @@ class TerminalPaneViewModel(
         sendText(TerminalKeys.encode(key, shift, ctrl, alt, view.frame.applicationCursorKeys))
     }
 
-    fun submitLine(value: String): Boolean {
+    fun submitLine(value: String): Boolean = guardedLine(value, clearInput = true)
+
+    fun sendCommand(value: String): Boolean = guardedLine(value, clearInput = false)
+
+    private fun guardedLine(value: String, clearInput: Boolean): Boolean {
         if (!mutable.value.inputEnabled || value.isBlank()) return false
         if (mutable.value.context.rules.match(value) == null) {
             deliverLine(value)
@@ -194,7 +198,7 @@ class TerminalPaneViewModel(
                 if (danger.check(mutable.value.context.rules, value) == DangerVerdict.Cancelled) return@launch
                 if (!mutable.value.inputEnabled) return@launch
                 deliverLine(value)
-                mutable.update { it.copy(clearTick = it.clearTick + 1) }
+                if (clearInput) mutable.update { it.copy(clearTick = it.clearTick + 1) }
             } finally {
                 guarding.value = false
             }

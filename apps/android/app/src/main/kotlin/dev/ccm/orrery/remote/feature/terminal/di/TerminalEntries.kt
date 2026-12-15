@@ -3,6 +3,7 @@ package dev.ccm.orrery.remote.feature.terminal.di
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -91,6 +92,10 @@ fun EntryProviderScope<NavKey>.terminalEntries(graph: AppGraph, navigator: Navig
                 onRetryNow = { graph.host.find(route.machineId)?.connection?.retryNow() },
                 onClearError = vm::clearActionError,
                 onBack = navigator::back,
+                quickBar = { toast ->
+                    val s by vm.state.collectAsStateWithLifecycle()
+                    graph.quickcmd.Bar(route.machineId, route.paneKey, null, s.context.pane.branch, s.inputEnabled, vm::sendCommand, toast, Modifier)
+                },
             )
         }
         TerminalPaneScreen(vm, callbacks, graph.clock::nowMillis)

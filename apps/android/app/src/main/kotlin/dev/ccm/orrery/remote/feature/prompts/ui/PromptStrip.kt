@@ -31,6 +31,7 @@ import dev.ccm.orrery.remote.R
 import dev.ccm.orrery.remote.core.i18n.UiText
 import dev.ccm.orrery.remote.core.kit.OrreryFilterChip
 import dev.ccm.orrery.remote.core.theme.Orrery
+import dev.ccm.orrery.remote.feature.prompts.domain.KIND_COMMAND
 import dev.ccm.orrery.remote.feature.prompts.domain.SavedPrompt
 
 class PromptStripActions(
@@ -71,7 +72,7 @@ fun PromptStripContent(ui: PromptsUi, enabled: Boolean, actions: PromptStripActi
                 )
             }
         }
-        items(ui.list.items, key = { it.id }) { prompt ->
+        items(ui.list.items.filter { it.kind != KIND_COMMAND }, key = { it.id }) { prompt ->
             OrreryFilterChip(
                 label = prompt.title,
                 selected = prompt.local,

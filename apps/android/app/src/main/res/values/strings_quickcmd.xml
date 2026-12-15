@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_title">Quick commands</string>
+    <string name="quick_chip">Commands</string>
+    <string name="quick_bar">Quick commands bar</string>
+    <string name="quick_empty">No quick commands yet. Add one and it is sent to the terminal with one tap.</string>
+    <string name="quick_add">New command</string>
+    <string name="quick_pin">Pin</string>
+    <string name="quick_unpin">Unpin</string>
+    <string name="quick_more">Command options</string>
+    <string name="quick_ask_title">Fill in values</string>
+    <string name="quick_ask_field">Value for %1$s</string>
+    <string name="quick_ask_send">Send</string>
+    <string name="quick_vars_hint">Use {branch} for the pane branch, {file} or any {name} to be asked before sending.</string>
+</resources>

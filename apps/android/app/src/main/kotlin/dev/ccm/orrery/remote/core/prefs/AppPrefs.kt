@@ -26,6 +26,13 @@ class AppPrefs(private val store: DataStore<Preferences>) {
         store.edit { if (csv == null) it.remove(stringPreferencesKey("term.keys.$kind")) else it[stringPreferencesKey("term.keys.$kind")] = csv }
     }
 
+    fun quickPins(machineId: String): Flow<String?> = data.map { it[stringPreferencesKey("quick.pins.$machineId")] }.distinctUntilChanged()
+
+    suspend fun setQuickPins(machineId: String, joined: String?) {
+        val key = stringPreferencesKey("quick.pins.$machineId")
+        store.edit { if (joined == null) it.remove(key) else it[key] = joined }
+    }
+
     suspend fun setTheme(choice: ThemeChoice) {
         store.edit { it[THEME] = choice.name.lowercase() }
     }

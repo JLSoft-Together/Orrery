@@ -33,6 +33,8 @@ import dev.ccm.orrery.remote.feature.clip.di.ClipModule
 import dev.ccm.orrery.remote.feature.media.di.MediaModule
 import dev.ccm.orrery.remote.feature.media.domain.MediaPrefs
 import dev.ccm.orrery.remote.feature.prompts.di.PromptsModule
+import dev.ccm.orrery.remote.feature.quickcmd.data.AppPrefsQuickPins
+import dev.ccm.orrery.remote.feature.quickcmd.di.QuickCmdModule
 import dev.ccm.orrery.remote.feature.drafts.di.DraftsModule
 import dev.ccm.orrery.remote.feature.share.di.ShareModule
 import dev.ccm.orrery.remote.feature.testdev.di.TestDevModule
@@ -151,6 +153,7 @@ class AppGraph(context: Context) {
     val chatDrafts: ChatDrafts by lazy { ChatDrafts() }
     val viewers: ViewersModule by lazy { ViewersModule(host, appScope, secureKv, chatDrafts) }
     val prompts: PromptsModule by lazy { PromptsModule(host, machines) }
+    val quickcmd: QuickCmdModule by lazy { QuickCmdModule(prompts.source, AppPrefsQuickPins(prefs, appScope)) }
     val settings: SettingsModule by lazy { SettingsModule(host, machines, viewPrefs, prefs, appContext) }
     val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
     val drafts: DraftsModule by lazy { DraftsModule({ db.chatDrafts() }, appScope, clock) }

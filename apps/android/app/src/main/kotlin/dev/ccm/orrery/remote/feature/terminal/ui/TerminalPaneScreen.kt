@@ -34,11 +34,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.R
+import dev.ccm.orrery.remote.core.i18n.UiText
+import dev.ccm.orrery.remote.core.i18n.resolve
 import dev.ccm.orrery.remote.core.kit.CalmConnectionBanner
 import dev.ccm.orrery.remote.core.kit.FloatingNotice
 import dev.ccm.orrery.remote.core.kit.OrreryToastHost
@@ -69,6 +72,7 @@ class TerminalPaneCallbacks(
     val onClearError: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onActions: (() -> Unit)? = null,
+    val quickBar: (@Composable ((UiText) -> Unit) -> Unit)? = null,
 )
 
 @Composable
@@ -108,6 +112,7 @@ fun TerminalPaneContent(
 ) {
     val read = state.read
     val toasts = remember { SnackbarHostState() }
+    val resources = LocalContext.current.resources
     val scope = rememberCoroutineScope()
     val actionError = state.actionError?.let { errorLabel(it) }
     LaunchedEffect(actionError) {
@@ -118,7 +123,7 @@ fun TerminalPaneContent(
     }
     BackHandler(enabled = read != null) { callbacks.onCloseRead() }
     Box(modifier.fillMaxSize().background(Orrery.colors.canvas)) {
-        PaneColumn(state, view, callbacks, nowMillis, showInput, compactHeader)
+        PaneColumn(state, view, callbacks, nowMillis, showInput, compactHeader) { text -> scope.launch { toasts.showSnackbar(text.resolve(resources)) } }
         if (read != null) {
             ReadPage(read, state.context.pane.title, onBack = callbacks.onCloseRead, onCopied = { msg -> scope.launch { toasts.showSnackbar(msg) } })
         }
@@ -134,6 +139,7 @@ private fun PaneColumn(
     nowMillis: () -> Long,
     showInput: Boolean,
     compactHeader: Boolean,
+    onToast: (UiText) -> Unit,
 ) {
     val ctx = state.context
     val pane = ctx.pane
@@ -179,6 +185,7 @@ private fun PaneColumn(
                     style = Orrery.type.body.copy(color = Orrery.colors.inkMuted),
                 )
             }
+            if (showInput) callbacks.quickBar?.invoke(onToast)
             if (showInput && keysFit) {
                 ExtraKeysRow(state.keys, state.mods, enabled = state.canType, onKey = callbacks.onExtraKey, onEdit = { editKeys = true })
             }

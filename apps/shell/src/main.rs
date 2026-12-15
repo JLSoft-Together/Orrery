@@ -67,6 +67,7 @@ mod serve;
 mod shot;
 mod secret_store;
 mod state;
+mod tauri_ui;
 mod toast;
 mod tray;
 mod tray_icons;
@@ -84,9 +85,9 @@ use host_core::text::{desk as desk_text, disk as disk_text, disk_move as disk_mo
 use host_core::tray_state::theme as tray_theme;
 use host_core::{appearance, log, mac_env, mem_log, stdio, strings, tray_state, worktree};
 
-use std::collections::HashMap;
-use std::sync::atomic::AtomicBool;
-use std::sync::Mutex;
+use std::sync::Arc;
+
+use host_core::{HostConfig, HostCore, NullWorkspace, ShellKind};
 
 use tauri::ipc::CapabilityBuilder;
 use tauri::{AppHandle, Manager, RunEvent};
@@ -96,6 +97,7 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use crate::config::ShellConfig;
 use crate::serve::{Serve, ServeError};
 use crate::state::{Shell, MAIN};
+use crate::tauri_ui::TauriUi;
 
 fn context() -> tauri::Context<tauri::Wry> {
     tauri::generate_context!()
@@ -138,10 +140,16 @@ fn main() {
     mac_env::adopt_login_shell_path();
     let args: Vec<String> = std::env::args().collect();
     let cfg = ShellConfig::from_env(&args).unwrap_or_else(|e| fail(e));
-    let appearance = appearance::Store::open(cfg.data_dir.join("shell-appearance.json"));
-    let t = strings::strings(appearance.locale());
-    let _ = std::fs::create_dir_all(&cfg.data_dir);
-    log::install(&cfg.data_dir, config::APP_VERSION);
+    let core = HostCore::prepare(HostConfig {
+        version: config::APP_VERSION.into(),
+        serve: cfg.serve.clone(),
+        data_dir: cfg.data_dir.clone(),
+        core_bin: cfg.core_bin.clone(),
+        port: cfg.port,
+        app_key: cfg.key.clone(),
+    })
+    .unwrap_or_else(|e| fail(e.to_string()));
+    let t = core.t();
     mem_log::spawn(disk_ram::memory);
     let desk = desk::boot(&desk::env_for(&cfg.data_dir, config::APP_VERSION));
     let serve = match Serve::start(cfg.serve.clone()) {
@@ -149,29 +157,18 @@ fn main() {
         Err(ServeError::PortInUse) => fail(t.port_in_use.replace("{port}", &cfg.port.to_string())),
         Err(e) => fail(t.start_failed.replace("{reason}", &format!("{e:?}"))),
     };
-    let origin = cfg.origin();
+    let origin = core.origin.clone();
     let prefs = prefs::open(&cfg.data_dir).unwrap_or_else(|e| fail(e));
     prefs::start_writer(&prefs);
     prefs::install_panic_hook(prefs.clone());
-    let shell = Shell {
-        port: cfg.port,
-        key: cfg.key.clone(),
-        origin: origin.clone(),
-        data_dir: cfg.data_dir.clone(),
-        webview_dir: cfg.webview_dir.clone(),
-        init_script: webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin, &prefs.boot_value())),
-        pty: pty::PtyHost::new(cfg.core_bin.clone(), origin.clone(), config::APP_VERSION.into(), cfg.data_dir.join("pty.log")),
-        serve: Mutex::new(Some(serve)),
-        serve_cfg: cfg.serve.clone(),
-        look: Mutex::new(appearance),
-        replies: Mutex::new(HashMap::new()),
-        gate: state::WebGate::default(),
-        link_times: Mutex::new(Vec::new()),
-        quitting: AtomicBool::new(false),
-        stopped: AtomicBool::new(false),
-        before_stop: Mutex::new(None),
+    let shell = Shell::new(
+        core.clone(),
+        cfg.webview_dir.clone(),
+        webstorage::with_import(&cfg.data_dir, &origin, window::init_script(&origin, &prefs.boot_value())),
+        pty::PtyHost::new(cfg.core_bin.clone(), origin.clone(), config::APP_VERSION.into(), cfg.data_dir.join("pty.log")),
+        serve,
         prefs,
-    };
+    );
     let hidden = cfg.hidden;
     let core_bin = cfg.core_bin.clone();
     let first_link = links::link_in(&args);
@@ -186,25 +183,25 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(shell)
-        .manage(desk)
         .manage(guest::Guests::default())
         .manage(links::LinkGate::default())
         .invoke_handler(tauri::generate_handler![ccm::ccm, guest_ipc::guest])
         .on_window_event(window::on_window_event)
         .setup(move |app| {
             let handle = app.handle().clone();
+            core.attach(Arc::new(TauriUi::new(handle.clone())), ShellKind::Page(Arc::new(NullWorkspace)));
             capability(&handle, &origin)?;
             folder_pick::install(&handle);
-            desk::wire(&handle);
+            desk::wire(&handle, desk);
             remote::host::install(&handle);
             disk_map::manage(&handle, core_bin.clone());
             disk_organize::start(&handle);
             let stopping = handle.clone();
-            *state::lock(&handle.state::<Shell>().before_stop) = Some(Box::new(move || {
+            core.before_stop(move || {
                 remote::host::shutdown(&stopping);
                 power::dispose(&stopping);
                 lifecycle::clean(&stopping)
-            }));
+            });
             window::create_main(&handle, hidden).map_err(std::io::Error::other)?;
             tray::create(&handle)?;
             #[cfg(target_os = "macos")]

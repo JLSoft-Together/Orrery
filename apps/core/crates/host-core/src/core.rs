@@ -3,14 +3,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use core_desk::Desk;
 use core_serve::config::ServeConfig;
+use serde_json::Value;
 
 use crate::appearance;
 use crate::ask::AskTable;
+use crate::desk_wire::{goes_to_remote, EmitHook, HostCall};
 use crate::effects::UiEffects;
 use crate::strings::{strings, Strings};
 use crate::sync::lock;
-use crate::ui::{HostUi, NullUi};
+use crate::ui::{HostUi, NullUi, Target};
 use crate::workspace::{NullWorkspace, WorkspaceHost};
 
 pub const APPEARANCE_FILE: &str = "shell-appearance.json";
@@ -66,6 +69,9 @@ pub struct HostCore {
     ui: OnceLock<Arc<dyn HostUi>>,
     workspace: OnceLock<Arc<dyn WorkspaceHost>>,
     effects: OnceLock<Arc<dyn UiEffects>>,
+    desk: OnceLock<Desk>,
+    host: OnceLock<HostCall>,
+    on_emit: OnceLock<EmitHook>,
     before_stop: Mutex<Vec<Hook>>,
     at_stop: Mutex<Vec<Hook>>,
 }
@@ -91,6 +97,9 @@ impl HostCore {
             ui: OnceLock::new(),
             workspace: OnceLock::new(),
             effects: OnceLock::new(),
+            desk: OnceLock::new(),
+            host: OnceLock::new(),
+            on_emit: OnceLock::new(),
             before_stop: Mutex::new(Vec::new()),
             at_stop: Mutex::new(Vec::new()),
         }))
@@ -121,6 +130,35 @@ impl HostCore {
 
     pub fn effects(&self) -> Option<Arc<dyn UiEffects>> {
         self.effects.get().cloned()
+    }
+
+    pub(crate) fn install_desk(&self, desk: Desk, host: HostCall, on_emit: EmitHook) {
+        if self.desk.set(desk).is_err() {
+            eprintln!("[host] desk already wired");
+            return;
+        }
+        let _ = self.host.set(host);
+        let _ = self.on_emit.set(on_emit);
+    }
+
+    pub fn desk(&self) -> Option<&Desk> {
+        self.desk.get()
+    }
+
+    pub fn host_call(&self, caller: Option<&str>, method: &str, params: &Value) -> Result<Value, String> {
+        match self.host.get() {
+            Some(host) => host(caller, method, params),
+            None => Err(format!("no host for {method}")),
+        }
+    }
+
+    pub fn emit(&self, event: &str, payload: Value) {
+        if goes_to_remote(event) {
+            if let Some(hook) = self.on_emit.get() {
+                hook(event, &payload);
+            }
+        }
+        self.ui().emit(Target::Pages, event, payload);
     }
 
     pub fn asks(&self) -> &AskTable {

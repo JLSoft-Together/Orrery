@@ -111,7 +111,7 @@ pub(super) fn engine(rig: &Rig, roots: Vec<String>) -> Arc<Engine> {
         }),
         Duration::from_millis(60),
     );
-    let desk = crate::desk::boot(&crate::desk::env_for(&temp_dir("desk"), "1.0.0")).desk;
+    let desk = crate::desk::boot(&crate::desk::env_for(&temp_dir("desk"), "1.0.0"));
     let e = Arc::new(Engine { desk, io: Io { gate: Gate::in_memory(), roots }, watcher, subs });
     let (a, b) = (e.clone(), e.clone());
     *lock(&rig.host.viewer) = Some(Box::new(move |o, c, args, acc| a.viewer(o, c, args, acc)));

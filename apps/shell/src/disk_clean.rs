@@ -1163,8 +1163,8 @@ impl AppDeps {
 }
 
 fn desk_runs(app: &AppHandle) -> Vec<Value> {
-    match app.try_state::<crate::desk::DeskState>() {
-        Some(d) => d.desk.dispatch("desk:run-sessions", Value::Null).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default(),
+    match app.try_state::<crate::state::Shell>().as_deref().and_then(|s| s.desk()) {
+        Some(d) => d.dispatch("desk:run-sessions", Value::Null).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default(),
         None => Vec::new(),
     }
 }

@@ -8,12 +8,18 @@ use serde_json::Value;
 use crate::sync::lock;
 use crate::ui::{HostUi, Target};
 
+pub type Replies = Mutex<HashMap<String, Sender<Value>>>;
+
 #[derive(Default)]
 pub struct AskTable {
-    replies: Mutex<HashMap<String, Sender<Value>>>,
+    replies: Replies,
 }
 
 impl AskTable {
+    pub fn replies(&self) -> &Replies {
+        &self.replies
+    }
+
     pub fn open(&self, id: &str) -> Receiver<Value> {
         let (tx, rx) = mpsc::channel();
         lock(&self.replies).insert(id.to_owned(), tx);

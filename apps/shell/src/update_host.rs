@@ -8,7 +8,6 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::desk::DeskState;
 use crate::state::{lock, Shell};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -232,8 +231,8 @@ fn restart(app: &AppHandle, p: &Value) -> bool {
     let version = p.get("version").and_then(Value::as_str).unwrap_or_default().to_owned();
     let pending = p.get("pending").cloned().unwrap_or(Value::Null);
     let local = crate::hosts::read_local(app, None);
-    if let Some(desk) = app.try_state::<DeskState>() {
-        let _ = desk.desk.dispatch("desk:backup-write-auto", json!(["pre-update", version, local]));
+    if let Some(desk) = app.state::<Shell>().desk() {
+        let _ = desk.dispatch("desk:backup-write-auto", json!(["pre-update", version, local]));
     }
     if let (Some(file), Some(text)) = (pending.get("file").and_then(Value::as_str), pending.get("text").and_then(Value::as_str)) {
         let data_dir = app.state::<Shell>().data_dir.clone();

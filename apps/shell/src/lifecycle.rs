@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{mpsc, Mutex, OnceLock};
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
@@ -220,10 +220,9 @@ fn save_all(app: &AppHandle, labels: &[String]) -> bool {
     for label in labels {
         let id = SEQ.fetch_add(1, Ordering::SeqCst) + 1;
         let key = save_reply_key(label, id);
-        let (tx, rx) = mpsc::channel();
-        lock(&shell.replies).insert(key.clone(), tx);
+        let rx = shell.asks().open(&key);
         if app.emit_to(label.as_str(), "ccm:editor-save-all", id).is_err() {
-            lock(&shell.replies).remove(&key);
+            shell.asks().close(&key);
             ok = false;
             continue;
         }
@@ -232,7 +231,7 @@ fn save_all(app: &AppHandle, labels: &[String]) -> bool {
     let deadline = Instant::now() + SAVE_WAIT;
     for (key, rx) in waits {
         let got = rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).ok();
-        lock(&shell.replies).remove(&key);
+        shell.asks().close(&key);
         ok &= got == Some(Value::Bool(true));
     }
     ok
@@ -486,15 +485,15 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("orrery-shell-editors-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let state = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
+        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
         let files = json!([{"name": "a.ts", "path": "/w/a.ts"}]);
-        state.desk.dispatch("desk:editor-dirty", json!([1, files, true])).unwrap();
-        let got = state.desk.dispatch("desk:editor-state", json!([])).unwrap();
+        desk.dispatch("desk:editor-dirty", json!([1, files, true])).unwrap();
+        let got = desk.dispatch("desk:editor-state", json!([])).unwrap();
         assert_eq!(got["files"], files);
         assert_eq!(got["autoSave"], true);
         assert_eq!(page_ids(&got), vec![1]);
-        state.desk.dispatch("desk:editor-dirty", json!([1, [], false])).unwrap();
-        assert!(page_ids(&state.desk.dispatch("desk:editor-state", json!([])).unwrap()).is_empty());
+        desk.dispatch("desk:editor-dirty", json!([1, [], false])).unwrap();
+        assert!(page_ids(&desk.dispatch("desk:editor-state", json!([])).unwrap()).is_empty());
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -503,14 +502,14 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("orrery-shell-lifecycle-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let state = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        let first = state.desk.dispatch("desk:run-boot", json!([])).unwrap();
+        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
+        let first = desk.dispatch("desk:run-boot", json!([])).unwrap();
         assert_eq!(unclean_of(&first), Some(false));
         let crashed = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        assert_eq!(unclean_of(&crashed.desk.dispatch("desk:run-boot", json!([])).unwrap()), Some(true));
-        crashed.desk.dispatch("desk:run-clean", json!([])).unwrap();
+        assert_eq!(unclean_of(&crashed.dispatch("desk:run-boot", json!([])).unwrap()), Some(true));
+        crashed.dispatch("desk:run-clean", json!([])).unwrap();
         let next = crate::desk::boot(&crate::desk::env_for(&dir, "9.9.9"));
-        assert_eq!(unclean_of(&next.desk.dispatch("desk:run-boot", json!([])).unwrap()), Some(false));
+        assert_eq!(unclean_of(&next.dispatch("desk:run-boot", json!([])).unwrap()), Some(false));
         let _ = std::fs::remove_dir_all(dir);
     }
 }

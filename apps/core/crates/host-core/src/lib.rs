@@ -1,7 +1,10 @@
 pub mod agent_env;
 pub mod appearance;
+pub mod ask;
 pub mod capture;
 pub mod config;
+pub mod core;
+pub mod desk_wire;
 pub mod effects;
 pub mod facade;
 pub mod log;
@@ -11,6 +14,7 @@ pub mod pty;
 pub mod resources;
 pub mod stdio;
 pub mod strings;
+pub mod sync;
 pub mod testing;
 pub mod text;
 pub mod tray_state;
@@ -20,6 +24,8 @@ pub mod workspace;
 pub mod worktree;
 pub mod wtcopy;
 
+pub use self::core::{take_slot, BootError, HostConfig, HostCore, ShellKind};
+pub use ask::AskTable;
 pub use effects::{NativeDialog, UiEffects};
 pub use ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, NullUi, Pick, SaveAs, Target,

@@ -170,7 +170,7 @@ mod tests {
     fn the_preview_channels_exist_in_the_generated_shim_and_not_in_the_desk() {
         let shim = include_str!("shim.js");
         let dir = std::env::temp_dir().join(format!("orrery-preview-ipc-{}", std::process::id()));
-        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "1.0.0")).desk.channels();
+        let desk = crate::desk::boot(&crate::desk::env_for(&dir, "1.0.0")).channels();
         for c in CHANNELS {
             assert!(shim.contains(&format!("\"{c}\"")), "{c}");
             assert!(!desk.iter().any(|d| d == c), "{c}");

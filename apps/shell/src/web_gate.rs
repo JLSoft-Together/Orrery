@@ -8,7 +8,7 @@ use crate::state::lock;
 
 pub const PARK_MAX: Duration = Duration::from_secs(180);
 
-pub type Replies = Mutex<HashMap<String, mpsc::Sender<Value>>>;
+pub use host_core::ask::Replies;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Miss {

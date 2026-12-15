@@ -8,20 +8,24 @@ import { hasQa } from '../lib/qaChecklist'
 import QaChecklistPanel from './QaChecklistPanel.vue'
 import ReleaseBuildPanel from './ReleaseBuildPanel.vue'
 import ReleaseSendPanel from './ReleaseSendPanel.vue'
+import ReleaseBoardPanel from './ReleaseBoardPanel.vue'
+import { hasBoard } from '../lib/releaseBoard'
+import { useUiStore } from '../../../core/stores/ui'
 
 const QaScenarioPanel = defineAsyncComponent(() => import('@features/qalab').then((m) => m.QaScenarioPanel))
 const QaCasePanel = defineAsyncComponent(() => import('@features/qalab').then((m) => m.QaCasePanel))
 const hasLab = typeof (desktop as unknown as Record<string, unknown> | undefined)?.qaScnList === 'function'
 
-type Tab = 'build' | 'send' | 'qa' | 'scenarios' | 'case'
+type Tab = 'board' | 'build' | 'send' | 'qa' | 'scenarios' | 'case'
 const props = defineProps<{ open: boolean; root: string }>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
-const tab = ref<Tab>('build')
+const ui = useUiStore()
+const tab = ref<Tab>(hasBoard ? 'board' : 'build')
 const sendPath = ref<string | null>(null)
 const sheet = ref<HTMLElement | null>(null)
 let restoreFocus: HTMLElement | null = null
-const tabs: Tab[] = [...(['build', 'send'] as Tab[]), ...(hasQa ? (['qa'] as Tab[]) : []), ...(hasLab ? (['scenarios', 'case'] as Tab[]) : [])]
+const tabs: Tab[] = [...(hasBoard ? (['board'] as Tab[]) : []), ...(['build', 'send'] as Tab[]), ...(hasQa ? (['qa'] as Tab[]) : []), ...(hasLab ? (['scenarios', 'case'] as Tab[]) : [])]
 const tabLabel = (k: Tab): string => (k === 'scenarios' || k === 'case' ? t(`qaLab.tab.${k}`) : t(`releaseTools.tab.${k}`))
 
 watch(
@@ -44,6 +48,11 @@ function close(): void {
 function toSend(path: string): void {
   sendPath.value = path
   tab.value = 'send'
+}
+
+function openCheck(): void {
+  close()
+  ui.releaseCheck = { dir: props.root }
 }
 
 function trap(e: KeyboardEvent): void {
@@ -81,7 +90,8 @@ function trap(e: KeyboardEvent): void {
             </button>
           </div>
           <div class="ccm-scroll @container min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4" role="tabpanel">
-            <ReleaseBuildPanel v-if="tab === 'build'" :root="root" @send="toSend" />
+            <ReleaseBoardPanel v-if="tab === 'board'" :root="root" @check="openCheck" @tab="(k) => (tab = k)" />
+            <ReleaseBuildPanel v-else-if="tab === 'build'" :root="root" @send="toSend" />
             <ReleaseSendPanel v-else-if="tab === 'send'" :root="root" :path="sendPath" />
             <QaChecklistPanel v-else-if="tab === 'qa'" :root="root" />
             <QaScenarioPanel v-else-if="tab === 'scenarios'" :root="root" />

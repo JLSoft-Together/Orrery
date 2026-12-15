@@ -13,7 +13,7 @@ use std::sync::Arc;
 const PAIR_TRIES: u32 = 5;
 const PAIR_TRIES_TOTAL: u32 = 50;
 const SESSION_BOUND: [&str; 8] = ["send", "file", "stop", "last", "tail", "compact", "close", "focus"];
-const READ_COMMANDS: [&str; 6] = ["status", "last", "tail", "help", "where", "dem"];
+const READ_COMMANDS: [&str; 7] = ["status", "last", "tail", "help", "where", "dem", "load"];
 
 fn is_image(f: &TgFile) -> bool {
     let low = f.name.to_lowercase();
@@ -127,6 +127,13 @@ impl Tg {
         let (session, route) = self.route_of(msg, kind == "resume");
         if kind == "where" {
             return self.where_reply(msg, role == "owner", session.as_ref(), route.as_ref());
+        }
+        if kind == "load" {
+            if !self.take_inbound(&msg.chat_id) {
+                self.reply(msg, inbound(vi, "rate"), None);
+                return;
+            }
+            return self.load_reply(msg);
         }
         if kind == "dem" || kind == "board" {
             if !self.take_inbound(&msg.chat_id) {

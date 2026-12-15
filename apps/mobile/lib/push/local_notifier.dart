@@ -10,6 +10,7 @@ import 'push_notice.dart';
 const String attentionChannel = 'attention';
 const String runningChannel = 'running';
 const String quietChannel = 'attention_quiet';
+const String alertsChannel = 'alerts';
 const String notificationIcon = 'ic_stat_orrery';
 const Color notificationAccent = Color(0xFFE8835D);
 const Duration runningTimeout = Duration(hours: 6);
@@ -94,6 +95,7 @@ AndroidNotificationDetails noticeDetails(
   String installLabel = '',
   String stopLabel = '',
   String quietChannelName = '',
+  String alertsChannelName = '',
 }) {
   if (notice.kind == stoppedKind) {
     return AndroidNotificationDetails(
@@ -135,6 +137,20 @@ AndroidNotificationDetails noticeDetails(
       timeoutAfter: runningTimeout.inMilliseconds,
       tag: notice.tag,
       actions: noticeActions(notice, openLabel, installLabel, stopLabel),
+      styleInformation: BigTextStyleInformation(notice.body),
+    );
+  }
+  if (notice.alert && !notice.quiet) {
+    return AndroidNotificationDetails(
+      alertsChannel,
+      alertsChannelName.isEmpty ? channelName : alertsChannelName,
+      icon: notificationIcon,
+      color: notificationAccent,
+      importance: Importance.high,
+      priority: Priority.high,
+      visibility: NotificationVisibility.public,
+      category: AndroidNotificationCategory.message,
+      tag: notice.tag,
       styleInformation: BigTextStyleInformation(notice.body),
     );
   }
@@ -190,29 +206,36 @@ class LocalPushNotifier implements PushNotifier {
                 ),
         ) ??
         false;
-    if (ready) await _ensureRunningChannel();
+    if (ready) await _ensureChannels();
     return ready;
   }
 
-  Future<void> _ensureRunningChannel() async {
+  Future<void> _ensureChannels() async {
     try {
       final strings = pushStrings(
         PlatformDispatcher.instance.locale.languageCode,
       );
-      await _plugin
+      final android = _plugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.createNotificationChannel(
-            AndroidNotificationChannel(
-              runningChannel,
-              strings.pushRunningChannel,
-              importance: Importance.low,
-              playSound: false,
-              enableVibration: false,
-              showBadge: false,
-            ),
-          );
+          >();
+      await android?.createNotificationChannel(
+        AndroidNotificationChannel(
+          alertsChannel,
+          strings.pushAlertsChannel,
+          importance: Importance.high,
+        ),
+      );
+      await android?.createNotificationChannel(
+        AndroidNotificationChannel(
+          runningChannel,
+          strings.pushRunningChannel,
+          importance: Importance.low,
+          playSound: false,
+          enableVibration: false,
+          showBadge: false,
+        ),
+      );
     } on Object {
       return;
     }
@@ -238,6 +261,7 @@ class LocalPushNotifier implements PushNotifier {
           installLabel: strings.pushActionInstall,
           stopLabel: strings.pushActionStop,
           quietChannelName: strings.sleepQuietChannel,
+          alertsChannelName: strings.pushAlertsChannel,
         ),
       ),
     );

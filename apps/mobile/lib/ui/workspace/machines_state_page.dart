@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../remote/link_state.dart';
 import '../../remote/protocol.dart';
 import '../../remote/providers.dart';
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../kit/kit.dart';
 import '../model/machine_state_model.dart';
@@ -14,6 +15,7 @@ import '../theme/orrery_shape.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
 import '../widgets/link_widgets.dart';
+import '../pipeline/pipeline_page.dart';
 import 'machine_state_parts.dart';
 import 'machine_switch.dart';
 
@@ -210,9 +212,7 @@ class _MachineStateCardState extends ConsumerState<MachineStateCard> {
     final l = context.l10n;
     final c = context.orrery;
     final link = ref.watch(linkProvider(_id));
-    final canSend = canHandoffRole(
-      ref.watch(machineViewProvider(_id).select((v) => v.hello)),
-    );
+    final canSend = ref.watch(machineRoleProvider(_id)).canFull;
     final state = _state;
     return OrreryCard(
       child: Column(
@@ -251,6 +251,21 @@ class _MachineStateCardState extends ConsumerState<MachineStateCard> {
                 ],
               ),
             ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OrreryButton(
+              key: ValueKey('state-pipeline-$_id'),
+              label: l.pipTitle,
+              icon: Icons.timeline_rounded,
+              kind: ButtonKind.secondary,
+              expand: false,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PipelinePage(machineId: _id),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           if (_loading && state == null)
             const StateSkeleton()

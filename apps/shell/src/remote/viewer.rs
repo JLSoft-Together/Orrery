@@ -14,7 +14,7 @@ use super::viewer_events::run_log;
 use super::viewer_map::fs_put::{self, FS_PUT};
 use super::viewer_map::prompts;
 use super::viewer_map::qa_dev;
-use super::viewer_map::machine_state;
+use super::viewer_map::{machine_state, pipeline_state};
 use super::viewer_map::{build_args, check_run, lookup, CHECK_RUN, outcome, pre_needs, pre_of, watch_key, Spec, Watch, RUN_LOG, RUN_WATCH, SLOW};
 
 pub const MAX_WATCHES: usize = 8;
@@ -172,6 +172,7 @@ impl Phone {
                     qa_dev::ACT => qa_dev::act(ctx.host.as_ref(), &owner, &accept, &args),
                     qa_dev::SHOT => qa_dev::shot(ctx.host.as_ref(), &owner, &accept, &args),
                     machine_state::STATE => machine_state::reply(ctx.host.as_ref(), &owner, ctx.summary().as_ref()),
+                    pipeline_state::PIPELINE => pipeline_state::reply(ctx.host.as_ref(), &owner, ctx.summary().as_ref()),
                     RUN_WATCH => json!({ "raw": true }),
                     _ => ctx.host.viewer(&owner, channel, args, &accept),
                 };

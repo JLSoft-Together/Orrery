@@ -20,7 +20,10 @@ const Set<String> pushKinds = {
   'running',
   'open',
   'apk',
+  'clash',
+  'crash',
 };
+const Set<String> alertKinds = {'clash', 'crash'};
 const Set<String> menuKinds = {'question', 'permission', 'attention'};
 final RegExp pushMachinePattern = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
@@ -76,13 +79,16 @@ class PushNotice {
           quiet: value,
         );
 
-  String get tag => '${machine ?? 'orrery'}:${pane ?? kind}';
+  bool get alert => alertKinds.contains(kind);
+
+  String get tag => '${machine ?? 'orrery'}:${alert ? kind : (pane ?? kind)}';
 
   String? get payload => machine == null
       ? null
       : jsonEncode({
           'm': machine,
           'p': ?pane,
+          if (alert) 'k': kind,
           'sig': ?menu?.sig,
           if (apk != null) ...{'k': 'apk', 'apk': apk!.encode()},
         });
@@ -104,6 +110,8 @@ AppLocalizations pushStrings(String languageCode) =>
       'apk' => (l.pushFixedApkTitle, l.pushFixedApkBody),
       'security' => (l.pushFixedSecurityTitle, l.pushFixedSecurityBody),
       'test' => (l.pushFixedTestTitle, l.pushFixedTestBody),
+      'clash' => (l.pushFixedClashTitle, l.pushFixedClashBody),
+      'crash' => (l.pushFixedCrashTitle, l.pushFixedCrashBody),
       _ => (l.pushFixedAttentionTitle, l.pushFixedAttentionBody),
     };
 
@@ -192,6 +200,9 @@ Future<PushNotice> pushNotice(
     apk: fixed.kind == 'apk' ? open.apk?.withMachine(machine) : null,
   );
 }
+
+bool isForcedKind(String? kind) =>
+    kind == 'open' || kind == 'apk' || alertKinds.contains(kind);
 
 bool shouldShowPush({
   required bool background,

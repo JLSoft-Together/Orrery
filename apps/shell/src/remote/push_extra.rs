@@ -6,6 +6,7 @@ use super::super::ctx::Ctx;
 use super::super::devices::Device;
 use super::super::pane_link::{pane_of, pane_snoozed, valid_pane_key};
 use super::super::push_content::{clean, label_of, mask_text, scene_of, LABEL_MAX};
+use super::alert::{is_alert, Alert};
 use super::{kind_of, Job, PushState, HOUR, PANES_MAX, PANE_GAP};
 use crate::state::{lock, take_slot};
 
@@ -25,10 +26,11 @@ pub struct Extra {
     pub labels: Vec<String>,
     pub menu: Option<Value>,
     pub apk: Option<Value>,
+    pub alert: Option<Alert>,
 }
 
 pub fn is_info(kind: &str) -> bool {
-    matches!(kind, "done" | "running" | "open" | "clear" | "apk")
+    matches!(kind, "done" | "running" | "open" | "clear" | "apk" | "clash" | "crash")
 }
 
 pub fn is_group(kind: &str) -> bool {
@@ -46,7 +48,7 @@ fn ends_run(kind: &str) -> bool {
 pub fn wants_kind(d: &Device, kind: &str) -> bool {
     match kind {
         "running" => d.wants("done"),
-        "open" | "clear" | "apk" => true,
+        "open" | "clear" | "apk" | "clash" | "crash" => true,
         other => d.wants(other),
     }
 }
@@ -119,7 +121,7 @@ impl PushState {
             self.panes.insert((device.to_owned(), pane.to_owned()), now);
             return true;
         }
-        if is_group(kind) && self.paused(device, now_ms) {
+        if (is_group(kind) || is_alert(kind)) && self.paused(device, now_ms) {
             return false;
         }
         let ok = if is_info(kind) { self.admit_info(device, pane, kind == "done", now) } else { self.admit(device, pane, now) };

@@ -141,3 +141,17 @@ fn hourly_summary_is_silent_until_counts_change() {
     assert_eq!(hourly(&w), 2);
     w.tg.stop();
 }
+
+#[test]
+fn load_replies_with_one_line_and_counts_working_panes() {
+    let w = world();
+    setup(&w, true);
+    w.host_replies.lock().unwrap().insert("telegram.load".into(), json!({"cpu": 34.2, "ram": 50.0, "totalBytes": 17179869184u64, "usedBytes": 8589934592u64, "threads": 8}));
+    status(&w, json!([{"terminalId": "t1", "name": "app", "status": "working"}, {"terminalId": "t2", "name": "b", "status": "idle"}]));
+    w.tg.on_update(&msg(OWNER, "/load", None));
+    assert!(sent_texts(&w).iter().any(|t| t == "🟢 CPU 34%, RAM 50% (8.0/16.0 GB), agent slots 1/3"), "{:?}", sent_texts(&w));
+    w.host_replies.lock().unwrap().insert("telegram.load".into(), json!({"cpu": null, "ram": null}));
+    w.tg.on_update(&msg(OWNER, "/load", None));
+    assert!(sent_texts(&w).iter().any(|t| t.contains("not readable")));
+    w.tg.stop();
+}

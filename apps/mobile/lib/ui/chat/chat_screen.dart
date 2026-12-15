@@ -14,6 +14,7 @@ import '../../remote/providers.dart';
 import '../commands.dart';
 import '../danger_guard.dart';
 import '../model/workspace_model.dart';
+import '../monitor/subagent_timeline.dart';
 import '../run/crash_draft.dart';
 import '../terminal/terminal_pane.dart';
 import '../theme/orrery_shape.dart';
@@ -22,6 +23,7 @@ import '../viewers/diff_page.dart';
 import '../viewers/viewer_api.dart';
 import '../widgets/common.dart';
 import '../workspace/machine_scope.dart';
+import '../../remote/role_provider.dart';
 import 'chat_composer.dart';
 import 'chat_controller.dart';
 import 'chat_header.dart';
@@ -182,6 +184,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final c = context.orrery;
     final l = context.l10n;
     final id = widget.machineId;
+    final role = ref.watch(machineRoleProvider(id));
     final model = ref.watch(workspaceModelProvider(id));
     final tab = model.tabOfPane(widget.paneKey);
     final pane = tab?.pane(widget.paneKey);
@@ -240,6 +243,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 onToggleTerm: canChat ? _toggle : null,
               ),
             ),
+            if (!_termMode)
+              SubagentTimelineStrip(machineId: id, terminalId: pane.terminalId),
             if (!_termMode) ReconnectStrip(machineId: id, showLatency: false),
             Expanded(
               child: _termMode
@@ -265,10 +270,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             if (!_termMode)
               ChatComposer(
                 key: _composer,
-                hint: pane.isAsked
+                hint: !role.canChat
+                    ? l.roleViewOnly
+                    : pane.isAsked
                     ? l.chatReplyTo(agentName)
                     : l.chatMessage(agentName),
-                enabled: true,
+                canShell: role.canFull,
+                enabled: role.canChat,
                 working: working,
                 onSend: _send,
                 danger: ref.watch(dangerRulesProvider(id)),

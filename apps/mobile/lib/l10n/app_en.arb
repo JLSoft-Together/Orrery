@@ -1735,5 +1735,72 @@
   },
   "apkErrRelay": "Could not reach the computer through the relay. Try again.",
   "chatManageMachines": "Manage computers",
-  "chatReplyOpen": "Reply"
+  "chatReplyOpen": "Reply",
+  "roleViewOnly": "This phone is view only",
+  "roleNeedFull": "Needs Full access on the computer",
+  "roleNeedFullShell": "Messages starting with ! need Full access on the computer",
+  "roleNoChat": "Needs Chat access on the computer",
+  "pushAlertsChannel": "Alerts",
+  "pushFixedClashTitle": "Files touched across projects",
+  "pushFixedClashBody": "Two projects edited the same file. Open Orrery on the computer.",
+  "pushFixedCrashTitle": "App crashed on a test device",
+  "pushFixedCrashBody": "Open Orrery to see the crash.",
+  "pipTitle": "Pipeline and work packages",
+  "pipEmpty": "No pipeline or work package in the projects of open panes.",
+  "pipColWaiting": "Waiting",
+  "pipColRunning": "Running",
+  "pipColTodo": "To do",
+  "pipColDone": "Done",
+  "pipReasonGate": "Gate {note}",
+  "@pipReasonGate": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "pipReasonFailed": "Failed: {note}",
+  "@pipReasonFailed": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "pipReasonFailedBare": "Phase failed",
+  "pipReasonStopped": "Pipeline stopped",
+  "pipReasonAgent": "Agent is waiting",
+  "pipReasonPartial": "Report: partial",
+  "pipReasonBlocked": "Report: blocked",
+  "pipPhasesDone": "{done} of {total} phases done",
+  "@pipPhasesDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pipDiffStat": "{files} files, +{added} -{removed}",
+  "@pipDiffStat": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "pipMerge": "Fill in merge command",
+  "pipMergeFilled": "Typed on the computer. Press Enter there to merge.",
+  "pipOpenPane": "Open pane",
+  "pipPaneGone": "That pane is no longer open.",
+  "pipNeedFull": "Merge needs Full access.",
+  "stlTitle": "Sub-agents over time"
 }

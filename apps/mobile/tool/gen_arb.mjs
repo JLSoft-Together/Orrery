@@ -6,6 +6,8 @@ import { C3 } from './arb_cluster3.mjs'
 import { C4 } from './arb_cluster4.mjs'
 import { QD } from './arb_testdev.mjs'
 import { MS } from './arb_state.mjs'
+import { RL } from './arb_role.mjs'
+import { PL } from './arb_pipeline.mjs'
 
 const S = (en, vi, ph) => ({ en, vi, ph })
 const str = (...n) => Object.fromEntries(n.map((x) => [x, 'String']))
@@ -277,7 +279,7 @@ const BT = {
   bootRetry: S("Try again", "Thử lại"),
 }
 
-Object.assign(T, V, L, H, C3, C4, F12, F13, QD, BT, MS)
+Object.assign(T, V, L, H, C3, C4, F12, F13, QD, BT, MS, RL, PL)
 
 for (const lang of ['en', 'vi']) {
   const out = { '@@locale': lang }

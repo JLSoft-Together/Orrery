@@ -366,6 +366,7 @@ pub fn call(app: &AppHandle, caller: Option<&Webview>, method: &str, p: &Value) 
         "agentData.startCollector" => Ok(crate::collector::start(app)),
         "remote.link" => Ok(crate::remote::pane_link::call(app, p)),
         "remote.offerFile" => Ok(tauri::Manager::try_state::<crate::remote::Remote>(app).map_or_else(|| json!({ "ok": false, "error": "off" }), |r| r.offer_file(p))),
+        "remote.crash" => Ok(tauri::Manager::try_state::<crate::remote::Remote>(app).map_or_else(|| json!({ "ok": false, "error": "off" }), |r| r.push_crash(p))),
         "telegram.notice" => Ok(json!(crate::notice::telegram_notice(app, &locale(app), p))),
         "resources.report" => Ok(core_serve::sampler::latest_resources().unwrap_or(Value::Null)),
         m if m.starts_with("preview.") => crate::preview_host::call(app, m, p),

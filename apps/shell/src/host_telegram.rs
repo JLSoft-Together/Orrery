@@ -325,6 +325,7 @@ pub fn call(app: &AppHandle, method: &str, p: &Value) -> Option<Result<Value, St
         "telegram.terminals" => terminals(app, p),
         "telegram.type" => type_into(app, p),
         "telegram.ptys" => ptys(app),
+        "telegram.load" => crate::sys_sample::sample(),
         "telegram.focus" => {
             crate::window::show_main(app);
             json!(true)

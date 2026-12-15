@@ -1,0 +1,87 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/rboard"
+    }
+  ],
+  "output": {
+    "ok": true,
+    "root": "<BASE>/rboard",
+    "at": 0,
+    "git": {
+      "available": false,
+      "tag": null,
+      "total": 0,
+      "feat": 0,
+      "fix": 0,
+      "other": 0,
+      "commits": []
+    },
+    "apps": [
+      {
+        "kind": "flutter",
+        "dir": "<BASE>/rboard",
+        "name": "demo",
+        "version": {
+          "name": "1.4.2",
+          "code": 37
+        },
+        "label": "1.4.2 (37)",
+        "variants": [
+          "release"
+        ],
+        "preflight": {
+          "green": false,
+          "fail": 1,
+          "warn": 0
+        },
+        "released": null,
+        "lastBuild": null,
+        "review": null,
+        "steps": [
+          {
+            "id": "check",
+            "state": "fail"
+          },
+          {
+            "id": "bump",
+            "state": "ready"
+          },
+          {
+            "id": "build",
+            "state": "wait"
+          },
+          {
+            "id": "send",
+            "state": "wait"
+          }
+        ]
+      }
+    ],
+    "qa": {
+      "checklist": {
+        "exists": false,
+        "source": "template",
+        "items": 6,
+        "lastRun": null
+      },
+      "scenarios": {
+        "count": 0,
+        "broken": 0,
+        "running": false,
+        "last": null
+      },
+      "cases": {
+        "count": 0,
+        "latest": null
+      }
+    },
+    "crash": {
+      "live": 0,
+      "sigs": 0,
+      "total": 0,
+      "last": null,
+      "top": null
+    }
+  }
+}

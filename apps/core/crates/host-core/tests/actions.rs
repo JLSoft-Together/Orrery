@@ -73,6 +73,7 @@ const DIRECT: &[(&str, &[&str])] = &[
             "telegram.terminals",
             "telegram.type",
             "telegram.ptys",
+            "telegram.load",
         ],
     ),
 ];
@@ -138,9 +139,9 @@ fn direct_strs() -> BTreeSet<String> {
 }
 
 #[test]
-fn all_has_39_unique_variants_that_round_trip() {
-    assert_eq!(WorkspaceAction::ALL.len(), 39);
-    assert_eq!(all_strs().len(), 39);
+fn all_has_40_unique_variants_that_round_trip() {
+    assert_eq!(WorkspaceAction::ALL.len(), 40);
+    assert_eq!(all_strs().len(), 40);
     for a in WorkspaceAction::ALL {
         assert!(!a.as_str().is_empty());
         assert_eq!(WorkspaceAction::parse(a.as_str()), Some(*a));
@@ -198,9 +199,9 @@ fn remote_actions_are_workspace_or_direct() {
 }
 
 #[test]
-fn direct_inventory_has_32_strings_outside_workspace_host() {
+fn direct_inventory_has_33_strings_outside_workspace_host() {
     let direct = direct_strs();
-    assert_eq!(direct.len(), 32);
+    assert_eq!(direct.len(), 33);
     assert!(direct.iter().all(|s| WorkspaceAction::parse(s).is_none()));
     let remote = first(REMOTE_DIRS);
     for (file, list) in DIRECT {

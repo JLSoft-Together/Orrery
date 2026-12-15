@@ -41,6 +41,13 @@ Uri? pushLink(Map<String, String> data) {
   final pane = data['p'];
   if (machine == null) return null;
   if (!RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(machine)) return null;
+  if (data['k'] == 'crash') {
+    return Uri(
+      scheme: appLinkScheme,
+      host: 'm',
+      pathSegments: [machine, 'testdev'],
+    );
+  }
   if (pane == null) {
     return Uri(scheme: appLinkScheme, host: 'm', pathSegments: [machine]);
   }

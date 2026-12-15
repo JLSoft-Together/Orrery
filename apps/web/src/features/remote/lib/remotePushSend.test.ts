@@ -58,3 +58,23 @@ describe('hasPushPhone', () => {
     expect(m.hasPushPhone([{ push: 'web' }])).toBe(true)
   })
 })
+
+describe('pushClashToPhone', () => {
+  it('sends only the file name, the two project names and the terminal id', async () => {
+    const remotePushClash = vi.fn(async () => ({ ok: true, sent: 1 }))
+    const m = await load({ remotePushClash })
+    expect(await m.pushClashToPhone({ file: 'main.rs', projects: ['api', 'web'], terminalId: 't2' })).toEqual({ ok: true, sent: 1 })
+    expect(remotePushClash).toHaveBeenCalledWith({ file: 'main.rs', projects: ['api', 'web'], terminalId: 't2' })
+  })
+
+  it('is unavailable without a bridge or a file and maps a throw to unavailable', async () => {
+    expect(await (await load(undefined)).pushClashToPhone({ file: 'a.ts', projects: ['a', 'b'] })).toEqual({ ok: false, error: 'unavailable' })
+    const remotePushClash = vi.fn(async () => {
+      throw new Error('boom')
+    })
+    const m = await load({ remotePushClash })
+    expect(await m.pushClashToPhone({ file: '', projects: ['a', 'b'] })).toEqual({ ok: false, error: 'unavailable' })
+    expect(await m.pushClashToPhone({ file: 'a.ts', projects: ['a', 'b'] })).toEqual({ ok: false, error: 'unavailable' })
+    expect(remotePushClash).toHaveBeenCalledTimes(1)
+  })
+})

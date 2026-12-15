@@ -2896,4 +2896,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatReplyOpen => 'Reply';
+
+  @override
+  String get roleViewOnly => 'This phone is view only';
+
+  @override
+  String get roleNeedFull => 'Needs Full access on the computer';
+
+  @override
+  String get roleNeedFullShell =>
+      'Messages starting with ! need Full access on the computer';
+
+  @override
+  String get roleNoChat => 'Needs Chat access on the computer';
+
+  @override
+  String get pushAlertsChannel => 'Alerts';
+
+  @override
+  String get pushFixedClashTitle => 'Files touched across projects';
+
+  @override
+  String get pushFixedClashBody =>
+      'Two projects edited the same file. Open Orrery on the computer.';
+
+  @override
+  String get pushFixedCrashTitle => 'App crashed on a test device';
+
+  @override
+  String get pushFixedCrashBody => 'Open Orrery to see the crash.';
+
+  @override
+  String get pipTitle => 'Pipeline and work packages';
+
+  @override
+  String get pipEmpty =>
+      'No pipeline or work package in the projects of open panes.';
+
+  @override
+  String get pipColWaiting => 'Waiting';
+
+  @override
+  String get pipColRunning => 'Running';
+
+  @override
+  String get pipColTodo => 'To do';
+
+  @override
+  String get pipColDone => 'Done';
+
+  @override
+  String pipReasonGate(String note) {
+    return 'Gate $note';
+  }
+
+  @override
+  String pipReasonFailed(String note) {
+    return 'Failed: $note';
+  }
+
+  @override
+  String get pipReasonFailedBare => 'Phase failed';
+
+  @override
+  String get pipReasonStopped => 'Pipeline stopped';
+
+  @override
+  String get pipReasonAgent => 'Agent is waiting';
+
+  @override
+  String get pipReasonPartial => 'Report: partial';
+
+  @override
+  String get pipReasonBlocked => 'Report: blocked';
+
+  @override
+  String pipPhasesDone(int done, int total) {
+    return '$done of $total phases done';
+  }
+
+  @override
+  String pipDiffStat(int files, int added, int removed) {
+    return '$files files, +$added -$removed';
+  }
+
+  @override
+  String get pipMerge => 'Fill in merge command';
+
+  @override
+  String get pipMergeFilled =>
+      'Typed on the computer. Press Enter there to merge.';
+
+  @override
+  String get pipOpenPane => 'Open pane';
+
+  @override
+  String get pipPaneGone => 'That pane is no longer open.';
+
+  @override
+  String get pipNeedFull => 'Merge needs Full access.';
+
+  @override
+  String get stlTitle => 'Sub-agents over time';
 }

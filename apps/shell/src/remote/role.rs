@@ -18,7 +18,7 @@ pub enum Need {
 
 pub const PTY_INPUT: &str = "pty.input";
 
-pub const NEEDS: [(&str, Need); 81] = [
+pub const NEEDS: [(&str, Need); 83] = [
     ("hello", Need::Read),
     ("resync", Need::Read),
     ("history.get", Need::Read),
@@ -40,6 +40,7 @@ pub const NEEDS: [(&str, Need); 81] = [
     ("access.mine", Need::Read),
     ("apk.chunk", Need::Read),
     ("machine.state", Need::Read),
+    ("pipeline.get", Need::Read),
     ("chat.page", Need::Read),
     ("chat.watch", Need::Read),
     ("chat.unwatch", Need::Read),
@@ -56,6 +57,7 @@ pub const NEEDS: [(&str, Need); 81] = [
     ("ws.reopen", Need::Full),
     ("ws.compact", Need::Full),
     ("ws.handoff", Need::Full),
+    ("ws.merge", Need::Full),
     ("fs.list", Need::Read),
     ("fs.files", Need::Read),
     ("fs.read", Need::Read),

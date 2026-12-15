@@ -192,6 +192,7 @@ interface DesktopBridge {
   remoteSendPane?: (paneKey: string) => Promise<unknown>
   remoteOfferApk?: (sessionId: string) => Promise<unknown>
   remoteClipSend?: () => Promise<unknown>
+  remotePushClash?: (req: { file: string; projects: string[]; terminalId?: string }) => Promise<unknown>
   remoteRevokeAll?: () => Promise<boolean>
   remotePublish?: (summary: RemoteWorkspaceSnapshot) => Promise<boolean>
   remoteGuard?: (op: RemoteGuardOp) => Promise<RemoteGuardReply | null>

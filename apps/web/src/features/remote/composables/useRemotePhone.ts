@@ -25,6 +25,7 @@ import { isTerm, presetOf, useWorkspaceStore, workCwd, type Pane } from '../../w
 import { useCompact } from '../../agent-tools/composables/useCompact'
 import { loadHandoffs } from '../../agent-tools/lib/handoffBridge'
 import { handoffPrompt } from '../../agent-tools/lib/handoffMove'
+import { mergeCommand, wpOfPane } from '@features/pipeline'
 import { handleOrrery, hasOrrery } from '../../../core/composables/useOrreryApi'
 import { usePaneInfo } from '../../workspace/composables/usePaneInfo'
 import { useSessionActions, type ActFail } from '../../monitor/composables/useSessionActions'
@@ -190,6 +191,18 @@ export function installRemotePhone(): void {
     return { ok: true, prefilled: true }
   }
 
+  function merge(call: RemotePhoneCall<'ws.merge'>): PhoneResult {
+    const pane = paneOf(call.cmd.paneKey)
+    if (!pane || !isTerm(pane)) return fail('notFound')
+    const cwd = workCwd(pane) ?? pane.cwd
+    const root = wpOfPane({ cwd, branch: pane.branch, project: pane.project })?.root ?? pane.project ?? cwd
+    const cmd = root ? mergeCommand(call.cmd.n, root) : null
+    if (!root || !cmd) return fail('invalid')
+    keepFocus(() => workspace.runScript(root, cmd, { typeOnly: true }))
+    log(call.device, 'merge', { n: call.cmd.n })
+    return { ok: true, prefilled: true }
+  }
+
   function send(call: RemotePhoneCall<'ws.send'>): PhoneResult {
     const pane = agentPane(call.cmd.paneKey)
     if (!pane) return fail('notFound')
@@ -316,6 +329,7 @@ export function installRemotePhone(): void {
   handleOrrery('ws.reopen', (call) => onceByRid(recent, call.rid, () => reopen(call)))
   handleOrrery('ws.compact', (call) => onceByRid(recent, call.rid, () => compact(call)))
   handleOrrery('ws.handoff', (call) => onceByRid(recent, call.rid, () => handoff(call)))
+  handleOrrery('ws.merge', (call) => onceByRid(recent, call.rid, () => merge(call)))
   handleOrrery('ws.send', (call) => onceByRid(recent, call.rid, () => send(call)))
   handleOrrery('ws.keys', (call) => onceByRid(recent, call.rid, () => keys(call)))
   handleOrrery('ws.menu', (call) => onceByRid(recent, call.rid, () => menu(call)))

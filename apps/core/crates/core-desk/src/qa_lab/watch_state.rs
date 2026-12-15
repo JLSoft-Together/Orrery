@@ -167,3 +167,9 @@ pub fn push_text(sigs: &[&Sig], vi: bool) -> Option<(String, String)> {
     let name = if vi { format!("{app} crash") } else { format!("{app} crashed") };
     Some((name, format!("{head}: {}", lines.join(" | "))))
 }
+
+pub fn remote_alert(sigs: &[&Sig]) -> Option<Value> {
+    let first = sigs.first()?;
+    let lines: Vec<String> = first.top.iter().take(2).map(|l| clip(l, PUSH_LINE_MAX)).collect();
+    Some(json!({"app": first.package.clone().unwrap_or_default(), "count": first.count, "devices": first.devices, "lines": lines, "more": sigs.len() - 1}))
+}

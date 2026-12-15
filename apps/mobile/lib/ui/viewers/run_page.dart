@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/protocol.dart';
+import '../../remote/role_provider.dart';
 import '../model/workspace_model.dart' show baseName;
 import '../run/run_log_page.dart';
 import '../widgets/common.dart';
@@ -163,6 +164,7 @@ class _RunPageState extends ConsumerState<RunPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final full = ref.watch(machineRoleProvider(widget.machineId)).canFull;
     final scheme = Theme.of(context).colorScheme;
     final sessions = _sessions.values.toList()
       ..sort((a, b) => (b.live ? 1 : 0).compareTo(a.live ? 1 : 0));
@@ -234,12 +236,20 @@ class _RunPageState extends ConsumerState<RunPage> {
                           const SizedBox(height: 14),
                           FilledButton.icon(
                             key: const ValueKey('run-start'),
-                            onPressed: _starting || _configId == null
+                            onPressed: _starting || _configId == null || !full
                                 ? null
                                 : _start,
                             icon: const Icon(Icons.play_arrow_rounded),
                             label: Text(l.vRunStart),
                           ),
+                          if (!full)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                l.roleNeedFull,
+                                key: const ValueKey('run-locked'),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -249,8 +259,8 @@ class _RunPageState extends ConsumerState<RunPage> {
                   RunSessionCard(
                     session: s,
                     lines: _logs[s.id] ?? const [],
-                    onStop: () => _stop(s),
-                    onReload: (hot) => _reload(s, hot),
+                    onStop: full ? () => _stop(s) : null,
+                    onReload: full ? (hot) => _reload(s, hot) : null,
                     onLog: () => _openLog(s),
                   ),
               ],

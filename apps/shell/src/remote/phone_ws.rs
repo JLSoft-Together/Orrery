@@ -170,7 +170,7 @@ impl Phone {
             "access.mine" => self.access_mine(id).await,
             "apk.chunk" => self.apk_chunk(id, v).await,
             "chat.page" | "chat.watch" | "chat.unwatch" => self.chat_command(id, t, v).await,
-            "ws.get" | "ws.open" | "ws.close" | "ws.rename" | "ws.move" | "ws.reopen" | "ws.compact" | "ws.handoff" | "ws.send" | "ws.keys" | "ws.menu" | "ws.snooze" | "ws.reply" => {
+            "ws.get" | "ws.open" | "ws.close" | "ws.rename" | "ws.move" | "ws.reopen" | "ws.compact" | "ws.handoff" | "ws.merge" | "ws.send" | "ws.keys" | "ws.menu" | "ws.snooze" | "ws.reply" => {
                 if !self.ctx.board.take_rate(&self.device, Instant::now()) {
                     return self.sec.json(&error(Value::from(id), "rate")).await;
                 }

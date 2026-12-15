@@ -7,7 +7,7 @@ use super::ctx::Ctx;
 use super::dashboard::{error, Phone};
 use super::devices::{clean_mute, WebSub};
 use super::fcm::Outcome;
-use super::push::{locale_of, Job};
+use super::push::{alert::alert_text, is_alert, locale_of, Job};
 use super::push::now_ms;
 use super::push_content::{mask_text, notice, refine, scene_of, Ask, Scene};
 use super::webpush::{encrypt, unb64, valid_public, valid_subject, AUTH_LEN};
@@ -43,7 +43,7 @@ pub fn subject_for(configured: &str, relay: &str) -> String {
 }
 
 pub fn web_payload(job: &Job, title: &str, body: &str) -> Value {
-    let tag = if job.pane.is_empty() { format!("{}:{}", job.machine, job.kind) } else { format!("{}:{}", job.machine, job.pane) };
+    let tag = if job.pane.is_empty() || is_alert(job.kind) { format!("{}:{}", job.machine, job.kind) } else { format!("{}:{}", job.machine, job.pane) };
     let mut out = json!({ "title": title, "body": body, "m": job.machine, "k": job.kind, "tag": tag });
     if !job.pane.is_empty() {
         out["p"] = Value::from(job.pane.clone());
@@ -84,6 +84,9 @@ impl Ctx {
     }
 
     pub fn notice(&self, job: &Job) -> (String, String) {
+        if let Some(alert) = job.extra.alert.as_ref().filter(|_| job.content) {
+            return alert_text(alert, job.locale == "vi");
+        }
         let scene = if job.content && !job.pane.is_empty() { self.board.summary().map(|s| scene_of(&s, &job.pane)).unwrap_or_default() } else { Scene::default() };
         let facts = lock(&self.facts);
         let fact = if job.content && !job.terminal.is_empty() { facts.get(&job.terminal, Instant::now()) } else { None };
@@ -102,7 +105,7 @@ impl Ctx {
         let plain = web_payload(job, &title, &body).to_string();
         let (Some(key), Some(auth)) = (unb64(&sub.p256dh), unb64(&sub.auth)) else { return Outcome::Fail("rejected") };
         let Some(sealed) = encrypt(&key, &auth, plain.as_bytes()) else { return Outcome::Fail("rejected") };
-        let topic = topic(&job.machine, if job.pane.is_empty() { job.kind } else { &job.pane }, &sub.auth);
+        let topic = topic(&job.machine, if job.pane.is_empty() || is_alert(job.kind) { job.kind } else { &job.pane }, &sub.auth);
         let subject = self.vapid_subject();
         let outcome = self.webpush.send(&Delivery { endpoint: &sub.endpoint, subject: &subject, topic: &topic, urgency: "high", body: &sealed }, now_secs(), &|| self.still_wanted(job));
         if outcome == Outcome::Dead && lock(&self.devices).clear_web_endpoint(&sub.endpoint) {

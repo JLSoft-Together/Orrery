@@ -49,6 +49,7 @@ pub enum Command {
     File(TgFile, String),
     Brief,
     Board,
+    Load,
 }
 
 impl Command {
@@ -73,6 +74,7 @@ impl Command {
             Command::File(..) => "file",
             Command::Brief => "dem",
             Command::Board => "board",
+            Command::Load => "load",
         }
     }
 }
@@ -244,6 +246,7 @@ pub fn command_of(msg: &TgMessage, bot: &str) -> Option<Command> {
         (Some("last"), true) => return Some(Command::Last),
         (Some("dem") | Some("brief"), true) => return Some(Command::Brief),
         (Some("board"), true) => return Some(Command::Board),
+        (Some("load"), true) => return Some(Command::Load),
         _ => {}
     }
     if h == Some("tail") && rest.len() <= 4 && rest.bytes().all(|b| b.is_ascii_digit()) {
@@ -279,6 +282,7 @@ mod tests {
         assert_eq!(command_of(&msg("@MyBot all"), "MyBot"), Some(Command::Help));
         assert_eq!(command_of(&msg("/dem"), "MyBot"), Some(Command::Brief));
         assert_eq!(command_of(&msg("/board"), "MyBot"), Some(Command::Board));
+        assert_eq!(command_of(&msg("/load"), "MyBot"), Some(Command::Load));
         assert_eq!(command_of(&msg("@MyBot board now"), "MyBot"), Some(Command::Send("board now".into())));
         assert_eq!(command_of(&msg("@MyBot pair 123456"), "MyBot"), Some(Command::Pair("123456".into())));
         assert_eq!(command_of(&msg("@MyBot screen emulator-5554"), "MyBot"), Some(Command::Screen(Some("emulator-5554".into()))));

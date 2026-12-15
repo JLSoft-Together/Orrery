@@ -1,3 +1,5 @@
+import '../../remote/device_role.dart';
+
 const int stateMaxProjects = 6;
 const int stateNameMax = 80;
 const int stateCountMax = 100000;
@@ -146,10 +148,8 @@ String? roleOfHello(Map<String, dynamic>? hello) {
   return role is String ? role : null;
 }
 
-bool canHandoffRole(Map<String, dynamic>? hello) {
-  final role = roleOfHello(hello);
-  return role == null || role == 'full';
-}
+bool canHandoffRole(Map<String, dynamic>? hello) =>
+    roleOfHelloMap(hello).canFull;
 
 class HandoffTarget {
   const HandoffTarget({required this.paneKey, required this.title});

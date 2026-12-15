@@ -1,0 +1,16 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/rboard",
+      "app": "<BASE>/rboard",
+      "from": {
+        "name": "1.4.2",
+        "code": 37
+      }
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "cancelled"
+  }
+}

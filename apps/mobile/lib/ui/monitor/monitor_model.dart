@@ -75,6 +75,8 @@ RailState _rail(String? status) => switch (status) {
   _ => RailState.idle,
 };
 
+RailState railOfStatus(String? status) => _rail(status);
+
 int _railRank(RailState r) => switch (r) {
   RailState.failed => 0,
   RailState.asked => 1,

@@ -228,6 +228,28 @@ impl ExtraText {
         }
     }
 
+    pub fn release_bump(&self, p: &Value) -> (String, String, String) {
+        let name = p["name"].as_str().unwrap_or("");
+        let file = p["file"].as_str().unwrap_or("");
+        let label = |v: &Value| match (v["name"].as_str(), v["code"].as_i64()) {
+            (Some(n), Some(c)) => format!("{n}+{c}"),
+            (Some(n), None) => n.to_owned(),
+            (None, Some(c)) => c.to_string(),
+            (None, None) => "?".to_owned(),
+        };
+        let (from, to) = (label(&p["from"]), label(&p["to"]));
+        let diff: Vec<String> = p["lines"]
+            .as_array()
+            .map(|a| a.iter().map(|l| format!("- {}\n+ {}", clip(l["before"].as_str().unwrap_or("")), clip(l["after"].as_str().unwrap_or("")))).collect())
+            .unwrap_or_default();
+        let diff = diff.join("\n");
+        if self.vi {
+            (format!("Tăng version {name} lên {to}?"), format!("Orrery sẽ ghi {file} ({from} thành {to}):\n\n{diff}\n\nKhông tạo commit, bạn tự commit khi sẵn sàng."), "Ghi file".to_owned())
+        } else {
+            (format!("Bump {name} to {to}?"), format!("Orrery will write {file} ({from} to {to}):\n\n{diff}\n\nNo commit is made; commit it yourself when ready."), "Write file".to_owned())
+        }
+    }
+
     pub fn prompts(&self, save: bool) -> (String, String) {
         let title = if save { self.pick("Export prompt library", "Xuất thư viện prompt") } else { self.pick("Import prompt library", "Nhập thư viện prompt") };
         (title, self.pick("Orrery prompts", "Prompt Orrery"))

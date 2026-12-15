@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../remote/protocol.dart';
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../danger_guard.dart';
 import '../run/run_log_page.dart';
@@ -189,11 +190,13 @@ class _TestDevPageState extends ConsumerState<TestDevPage> {
   Widget _body(BuildContext context, TestDevView view) {
     final l = context.l10n;
     final app = view.appFor(_session);
+    final full =
+        view.full && ref.watch(machineRoleProvider(widget.machineId)).canFull;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        if (!view.full) _LockedNote(text: l.qdLocked),
+        if (!full) _LockedNote(text: l.qdLocked),
         if (view.apps.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -224,7 +227,7 @@ class _TestDevPageState extends ConsumerState<TestDevPage> {
             _DeviceCard(
               device: d,
               app: app,
-              full: view.full,
+              full: full,
               busy: _busy.contains(d.id),
               shot: _shots[d.id],
               onAction: (a) => _run(a, d),

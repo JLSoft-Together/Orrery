@@ -38,6 +38,7 @@ pub mod preview;
 pub mod prompts;
 pub mod qa_checklist;
 pub mod qa_lab;
+pub mod release_board;
 pub mod release_build;
 pub mod release_check;
 pub mod resources;
@@ -244,6 +245,7 @@ impl Desk {
         release_check::register(&mut desk, env);
         build_check::register(&mut desk, env);
         qa_checklist::register(&mut desk, env);
+        release_board::register(&mut desk, env);
         preview::register(&mut desk, env);
         mcp::ipc::register(&mut desk, env);
         let run_settings = run::ipc::register(&mut desk, env);

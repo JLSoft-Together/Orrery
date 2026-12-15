@@ -15,6 +15,7 @@ class PaneLink {
     this.menuIndex,
     this.queue = false,
     this.stop = false,
+    this.testDev = false,
   });
 
   final String machineId;
@@ -23,6 +24,7 @@ class PaneLink {
   final int? menuIndex;
   final bool queue;
   final bool stop;
+  final bool testDev;
 
   @override
   bool operator ==(Object other) =>
@@ -32,11 +34,12 @@ class PaneLink {
       other.menuSig == menuSig &&
       other.menuIndex == menuIndex &&
       other.queue == queue &&
-      other.stop == stop;
+      other.stop == stop &&
+      other.testDev == testDev;
 
   @override
   int get hashCode =>
-      Object.hash(machineId, paneKey, menuSig, menuIndex, queue, stop);
+      Object.hash(machineId, paneKey, menuSig, menuIndex, queue, stop, testDev);
 
   @override
   String toString() => 'PaneLink($machineId, $paneKey)';
@@ -50,6 +53,12 @@ PaneLink? parsePaneLink(Uri uri) {
     if (parts.length == 2 && parts[1] == 'queue') {
       final base = _build(parts[0], null);
       return base == null ? null : PaneLink(base.machineId, null, queue: true);
+    }
+    if (parts.length == 2 && parts[1] == 'testdev') {
+      final base = _build(parts[0], null);
+      return base == null
+          ? null
+          : PaneLink(base.machineId, null, testDev: true);
     }
     if (parts.length != 3 || parts[1] != 'p') return null;
     final link = _build(parts[0], parts[2]);
@@ -99,3 +108,6 @@ PaneLink? _build(String machine, String? pane) {
   }
   return PaneLink(machine, pane);
 }
+
+bool opensTestDev(PaneLink link, bool hasQaDev) =>
+    link.testDev && link.paneKey == null && hasQaDev;

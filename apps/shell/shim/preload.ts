@@ -448,6 +448,8 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   remoteOfferApk: (sessionId: string): Promise<unknown> =>
     typeof sessionId === 'string' && sessionId.length > 0 && sessionId.length <= 64 ? ipcRenderer.invoke('ccm:remote-offer-apk', sessionId) : Promise.resolve({ ok: false, error: 'invalid' }),
   remoteClipSend: (): Promise<unknown> => ipcRenderer.invoke('ccm:remote-clip-send'),
+  remotePushClash: (req: unknown): Promise<unknown> =>
+    typeof req === 'object' && req !== null && JSON.stringify(req).length <= 2048 ? ipcRenderer.invoke('ccm:remote-push-clash', req) : Promise.resolve({ ok: false, error: 'invalid' }),
   remoteGuard: (op: unknown): Promise<unknown> =>
     typeof op === 'object' && op !== null && JSON.stringify(op).length <= 4096 ? ipcRenderer.invoke('ccm:remote-guard', op) : Promise.resolve({ ok: false, error: 'invalid' }),
   remoteGuest: (op: unknown): Promise<unknown> =>
@@ -600,6 +602,9 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   releaseSend: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-send', req),
   releaseReviewList: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-review-list', req),
   releaseReviewSet: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-review-set', req),
+  releaseBoard: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-board', req),
+  releaseBumpPlan: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-bump-plan', req),
+  releaseBumpApply: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:release-bump-apply', req),
   qaChecklistLoad: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-checklist-load', req),
   qaChecklistCreate: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-checklist-create', req),
   qaFail: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:qa-fail', req),

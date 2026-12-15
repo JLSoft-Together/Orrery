@@ -16,6 +16,7 @@ import '../update/update_banner.dart';
 import 'all_waiting_strip.dart';
 import 'home_duplicates.dart';
 import 'home_groups.dart';
+import 'home_states_tile.dart';
 import 'machine_card.dart';
 import 'pair_page.dart';
 
@@ -113,6 +114,8 @@ class HomePage extends ConsumerWidget {
                   ),
                   HomeDuplicates(machines: groups.duplicates),
                 ],
+                const SizedBox(height: 10),
+                const HomeStatesTile(),
                 const SizedBox(height: 10),
                 const PushTile(),
               ],

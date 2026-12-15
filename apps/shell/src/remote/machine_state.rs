@@ -20,17 +20,17 @@ pub struct Project {
     pub agents: Vec<String>,
 }
 
-fn cut(s: &str, max: usize) -> String {
+pub fn cut(s: &str, max: usize) -> String {
     s.chars().filter(|c| !c.is_control()).take(max).collect()
 }
 
-fn usable_root(cwd: &str) -> Option<String> {
+pub fn usable_root(cwd: &str) -> Option<String> {
     let t = cwd.trim_end_matches(['/', '\\']);
     let abs = t.starts_with('/') || t.as_bytes().get(1) == Some(&b':');
     (abs && !t.is_empty() && t.len() <= 4096 && !t.starts_with("//") && !t.starts_with("\\\\") && !t.contains('\0')).then(|| t.to_owned())
 }
 
-fn valid_key(k: &str) -> bool {
+pub fn valid_key(k: &str) -> bool {
     !k.is_empty() && k.len() <= KEY_MAX && k.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b':' || b == b'.')
 }
 

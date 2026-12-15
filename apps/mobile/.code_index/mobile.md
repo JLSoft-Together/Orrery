@@ -37,21 +37,9 @@ Cũ (nhiều máy U3/F9, share F10, review diff F11, sleep F12): `archive/mobile
 - `lib/l10n/app_{en,vi}.arb`: thêm key vào `tool/gen_arb.mjs` + arb (append), rồi `flutter gen-l10n`. KHÔNG chạy gen_arb.
 - G21 Máy test: `ui/testdev/test_dev_model.dart` (thuần: `TestDevView`, `TestAction` 5 nút, `actionEnabled` khoá khi không `full` / máy chưa ready / thiếu APK, `TestShot.parse` JPEG max 400 KiB, `testErrorOf`), `test_dev_page.dart` (lệnh `qa.devices` / `qa.shot` / `qa.act`, Xoá dữ liệu + Cài lại qua `authorizeNow` trước, ảnh chỉ giữ RAM, nút Run log mở `RunLogPage`). Mục trong `viewer_menu.dart` khi desktop có cap `qadev`. Chuỗi `qd*` ở `tool/arb_testdev.mjs`. Test `test_dev_model_test.dart`.
 
-## Android
+## Android + cập nhật trong app
 
-- `network_security_config` (cleartext), minSdk 24, `MainActivity` (FlutterFragmentActivity), intent-filter `orrery-remote://m/`, https relay `/o/`, `SEND`; channel `attention`. iOS đã bỏ (iPhone dùng `apps/pwa`).
-- Icon: `mipmap-*` ic_launcher / foreground / monochrome + `mipmap-anydpi-v26`, nền `@color/ic_launcher_background`; nguồn `apps/web/public/favicon.svg`.
-
-## Cập nhật trong app
-
-- `lib/update/`: `update_rules.dart` (thuần: semver, `parseRelease`, `pickApk`, `shouldCheck` 12 giờ, key `update.lastCheck.v1.<version>`), `update_feed.dart` (GitHub `releases/latest`, repo public, không token), `update_source.dart` (theo redirect, host allow list).
-- `update_controller.dart::updateProvider` (`checkOnLaunch` từ `main.dart`; nhớ bản tìm thấy ở `update.found.v1`, ẩn banner `update.dismissed.v1`), `update_panel.dart` dùng lại `ApkInstallFlow`, `update_tile.dart` trong Settings (chấm trên tab Settings qua `NavItem.dot`), `update_banner.dart` (banner đóng được ở Home + `UpdatePage`). Không digest thì không cài.
-- Vòng lặp version: APK release có thể mang versionName cũ (4.1.1 dùng lại APK 4.0.11, chủ ý). Khi mở trình cài ghi `update.pending.v1`; lần mở sau nếu `PackageInfo.updateTime >= at` thì chuyển sang `update.installed.v1`, so version dùng `effectiveVersion` (max của versionName và bản đã cài). Pending quá 1 ngày bị bỏ.
-
-## Test
-
-- `test/support/` (fakes, ui_fakes, ui_samples), `connection_test`, `pairing_test`, `multi_machine*_test`, `push_*_test`, `integration_test` (tag `integration`, cần `cargo build --examples`).
-- fake_async: không `await` `StreamSubscription.cancel()` của broadcast stream. F10: `share_*_test`. U2: `read_text_test`, `terminal_u2_test`. F11: `review_model_test`, `review_ui_test`. Update: `update_{rules,controller,panel}_test`.
+Chi tiết: `archive/mobile-update-v4.md` (manifest, intent-filter, icon; `lib/update/`, `updateProvider`; mục Test cũ: `test/support/` fakes, `connection_test`, `pairing_test`, `push_*_test`).
 
 ## APK qua relay (G16) + Trạng thái máy (G12)
 
@@ -60,3 +48,15 @@ Cũ (nhiều máy U3/F9, share F10, review diff F11, sleep F12): `archive/mobile
 - `ApkInstallFlow(relay:)`: thử LAN, lỗi mạng (không phải 4xx) mới rơi relay; `route` (`ApkRoute.wifi/relay`) hiện ở sheet cùng version + notes. Test `apk_relay_test`.
 - `ui/model/machine_state_model.dart` (thuần: `MachineState.parse` max 6 project, `canHandoffRole(hello)`: thiếu `role` = full), `ui/workspace/machines_state_page.dart` (thẻ mỗi máy, lệnh `machine.state`, chưa nối thì `RemoteHost.peek`; `ws.handoff {paneKey, name}` chỉ điền sẵn), `machine_state_parts.dart`. Vào từ `MachineSheet` (`machine-switch-states`). Chuỗi `ms*` ở `tool/arb_state.mjs`. Test `machine_state_model_test`, `machines_state_page_test`.
 - Cũ (khởi động an toàn, skeleton): `archive/mobile-boot-skeleton.md`.
+
+## Role máy (F14) + push clash / crash
+
+- `remote/device_role.dart` (thuần: `DeviceRole` view / chat / full, `parseDeviceRole` thiếu = full, lạ = view, `isShellText`, `canSendText`, `isRoleDenied`), `remote/role_provider.dart::machineRoleProvider(machineId)` đọc `hello.role`; `MachineStore` nhận event `device.role` ghi đè `hello.role`.
+- Đã khoá: handoff G12 (full), máy test G21 (full), composer chat (chat; bắt đầu `!` cần full, qua `ChatComposer.canShell`), terminal gõ + ExtraKeys + InputBar (full), PermissionBar `ws.keys` (chat), Run start / stop / reload (full). Chưa khoá: mở / đóng / đổi tên pane, git ghi, file ghi, checklist, prompts. Chuỗi `role*` ở `tool/arb_role.mjs`. Test `device_role_test`.
+- Push `clash` / `crash` (`alertKinds`, `isForcedKind`: hiện cả khi app mở và khi pause): kênh `alerts` (`local_notifier.dart`), tag `<machine>:<kind>`, payload thêm `k`. Chạm: clash có `p` mở pane, không thì mở máy; crash -> `orrery-remote://m/<id>/testdev` (`PaneLink.testDev`, `opensTestDev` cần cap `qadev`, thiếu thì chỉ mở máy). Test `push_alert_test`.
+
+## Pipeline (G8) + subagent theo thời gian (G9) + lối vào Home (G12)
+
+- `ui/pipeline/pipeline_model.dart` (thuần: `PipelineData.parse`, `buildCards` cột waiting / running / todo / done giống desktop `buildBoard`, gate / failed lên đầu, `canMerge` cần diff chưa merge), `pipeline_fetch.dart::fetchPipeline` (`pipeline.get`, chưa nối thì `peek`), `pipeline_page.dart::PipelinePage(machineId)` (skeleton, lỗi + Thử lại tại chỗ, Mở pane, Merge qua `ws.merge` chỉ điền sẵn, khoá khi không full), `pipeline_cards.dart`. Vào từ nút trên `MachineStateCard`.
+- `ui/monitor/subagent_timeline_model.dart::parseSubTimeline` (từ `snapshot.agents`, chỉ tên / status / giờ, max 60 thanh) + `subagent_timeline.dart::SubagentTimelineStrip` (gập được, dưới `ChatHeader`, `Ticker1s` khi còn thanh chạy). `monitor_model.dart::railOfStatus` công khai.
+- `app/home_states_tile.dart::HomeStatesTile` (Home, mở `MachinesStatePage`). Chuỗi `pip*` / `stl*` ở `tool/arb_pipeline.mjs`. Test `pipeline_model_test`, `pipeline_page_test`.

@@ -76,7 +76,7 @@ class PushPresenter {
       await _clear(data['m']);
       return null;
     }
-    final forced = data['k'] == 'open' || data['k'] == 'apk';
+    final forced = isForcedKind(data['k']);
     if (!forced && await paused()) return null;
     final show =
         forced ||

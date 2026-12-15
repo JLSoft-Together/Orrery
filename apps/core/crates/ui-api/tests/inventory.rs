@@ -62,12 +62,12 @@ fn lock_max() -> usize {
 fn registry_has_exactly_the_shim_channels() {
     let reg = Registry::standard();
     let shim = shim_channels();
-    assert_eq!(shim.len(), 448);
+    assert_eq!(shim.len(), 452);
     let missing: Vec<_> = shim.iter().filter(|c| !reg.contains(c)).collect();
     let extra: Vec<_> = reg.channels().map(|(c, _)| c).filter(|c| !shim.contains(*c)).collect();
     assert!(missing.is_empty(), "shim channels missing from channels.tsv: {missing:?}");
     assert!(extra.is_empty(), "channels.tsv has channels the shim never calls: {extra:?}");
-    assert_eq!(reg.len(), 448);
+    assert_eq!(reg.len(), 452);
 }
 
 #[test]
@@ -111,6 +111,7 @@ fn typed_channels_match_the_modules_that_register_them() {
     declared.extend(ui_api::deepseek::channels());
     declared.extend(ui_api::backup::channels());
     declared.extend(ui_api::release::channels());
+    declared.extend(ui_api::release_board::channels());
     declared.extend(ui_api::build_clean::channels());
     declared.extend(ui_api::libs::channels());
     declared.extend(ui_api::power::channels());
@@ -137,6 +138,7 @@ fn typed_channels_match_the_modules_that_register_them() {
     ui_api::deepseek::register(&mut desk, &env);
     ui_api::backup::register(&mut desk, &env);
     ui_api::release::register(&mut desk, &env);
+    ui_api::release_board::register(&mut desk, &env);
     ui_api::build_clean::register(&mut desk, &env);
     ui_api::libs::register(&mut desk, &env);
     ui_api::power::register(&mut desk, &env);

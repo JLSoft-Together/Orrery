@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/rboard",
+      "app": "/nope"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "no-app"
+  }
+}

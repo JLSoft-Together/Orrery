@@ -71,7 +71,7 @@ fn fake(items: Vec<Value>) -> (Arc<TestHost>, Store) {
 
 #[test]
 fn the_three_ops_are_in_the_table_and_only_the_writes_cost_quota() {
-    assert_eq!(SPECS.len(), 45);
+    assert_eq!(SPECS.len(), 46);
     for (t, write) in [("prompts.list", false), ("prompts.save", true), ("prompts.delete", true)] {
         let spec = lookup(t).unwrap();
         assert!(spec.channel.starts_with("ccm:remote-prompts-"), "{t}");

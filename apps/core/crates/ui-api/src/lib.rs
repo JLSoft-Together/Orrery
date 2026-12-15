@@ -13,6 +13,7 @@ pub mod extensions;
 pub mod deepseek;
 pub mod backup;
 pub mod release;
+pub mod release_board;
 pub mod build_clean;
 pub mod libs;
 pub mod power;

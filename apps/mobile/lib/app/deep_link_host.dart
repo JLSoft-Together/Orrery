@@ -17,6 +17,7 @@ import '../ui/queue/queue_page.dart';
 import '../ui/ui_providers.dart';
 import '../ui/workspace/machine_scope.dart';
 import '../ui/workspace/tab_page.dart';
+import '../ui/testdev/test_dev_page.dart';
 import '../ui/workspace/workspace_page.dart';
 import '../security/app_lock.dart';
 import 'app_lock_scope.dart';
@@ -249,6 +250,17 @@ class _DeepLinkHostState extends ConsumerState<DeepLinkHost> {
     );
     final pane = link.paneKey;
     if (pane == null) {
+      if (opensTestDev(
+        link,
+        ref.read(machineViewProvider(link.machineId)).hasCap('qadev'),
+      )) {
+        nav.push(
+          machineRoute<void>(
+            link.machineId,
+            (_) => TestDevPage(machineId: link.machineId),
+          ),
+        );
+      }
       if (link.queue) {
         nav.push(
           machineRoute<void>(

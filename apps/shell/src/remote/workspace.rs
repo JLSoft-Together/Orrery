@@ -11,7 +11,7 @@ use crate::state::{lock, take_slot};
 pub const WS_EVENTS: usize = 16;
 pub const WS_PER_MINUTE: usize = 30;
 pub const MAX_ATTACH: usize = 4;
-pub const WS_COMMANDS: [&str; 12] = ["ws.open", "ws.close", "ws.rename", "ws.move", "ws.reopen", "ws.compact", "ws.handoff", "ws.send", "ws.keys", "ws.menu", "ws.snooze", "ws.reply"];
+pub const WS_COMMANDS: [&str; 13] = ["ws.open", "ws.close", "ws.rename", "ws.move", "ws.reopen", "ws.compact", "ws.handoff", "ws.merge", "ws.send", "ws.keys", "ws.menu", "ws.snooze", "ws.reply"];
 pub const WS_GUARDED: [&str; 2] = ["ws.snooze", "ws.reply"];
 pub const WS_TEXT: [&str; 2] = ["ws.send", "ws.reply"];
 pub const SUMMARY_WAIT: Duration = Duration::from_secs(2);

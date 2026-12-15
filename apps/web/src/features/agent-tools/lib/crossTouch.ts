@@ -132,7 +132,24 @@ export function parseRealPaths(raw: unknown): Record<string, string> {
   return out
 }
 
-export const safePeerName = (name: string): string => name.replace(/["\\\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'another pane'
+export interface CrossPush {
+  file: string
+  projects: [string, string]
+  terminalId: string
+}
+
+export function crossPushOf(c: Clash, cwdOf: (terminalId: string) => string | undefined): CrossPush | null {
+  if (!c.crossProject) return null
+  const named = c.peers.map((p) => ({ id: p.terminalId, cwd: cwdOf(p.terminalId) ?? '' })).filter((p) => p.cwd)
+  const latest = named[0]
+  if (!latest) return null
+  const other = named.find((p) => dirKey(p.cwd) !== dirKey(latest.cwd))
+  if (!other) return null
+  const file = projectName(c.path)
+  return { file, projects: [projectName(other.cwd), projectName(latest.cwd)], terminalId: latest.id }
+}
+
+export const safePeerName =(name: string): string => name.replace(/["\\\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'another pane'
 
 export function crossMessage(file: string, peerName: string): string {
   return `Another agent session ("${peerName}") edited ${file} in the last 10 minutes. Re-read the file before you change it, and do not overwrite their edits.`

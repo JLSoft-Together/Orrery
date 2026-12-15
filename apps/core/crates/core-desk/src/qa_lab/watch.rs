@@ -1,5 +1,5 @@
 use super::crash_sig::{crashes, row_of, split_carry, wanted_level, Row};
-use super::watch_state::{push_text, sig_value, PushGate, Store};
+use super::watch_state::{push_text, remote_alert, sig_value, PushGate, Store};
 use super::{clean_label, fail, Mask, EVENT};
 use crate::devices::manager::DeviceManager;
 use crate::devices::parse::is_ok;
@@ -181,11 +181,14 @@ impl Watch {
         let now = now_ms() as i64;
         let Some(keys) = self.gate.lock().unwrap().take(now) else { return };
         let vi = matches!(self.host.call("phone.locale", Value::Null), Ok(Value::String(s)) if s == "vi");
-        let text = {
+        let (text, remote) = {
             let st = self.store.lock().unwrap();
             let sigs: Vec<&super::watch_state::Sig> = keys.iter().filter_map(|k| st.get(k)).collect();
-            push_text(&sigs, vi)
+            (push_text(&sigs, vi), remote_alert(&sigs))
         };
+        if let Some(r) = remote {
+            let _ = self.host.call("remote.crash", r);
+        }
         let Some((name, body)) = text else { return };
         let io = HostIo { host: self.host.clone(), emitter: self.emitter.clone() };
         let ctx = Ctx::new(&io, 0);

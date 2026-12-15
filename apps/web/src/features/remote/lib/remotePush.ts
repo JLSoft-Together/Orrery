@@ -6,6 +6,23 @@ export type SendPaneResult = { ok: true; sent: number } | { ok: false; error: Se
 
 interface PushBridge {
   remoteSendPane?: (paneKey: string) => Promise<unknown>
+  remotePushClash?: (req: { file: string; projects: string[]; terminalId?: string }) => Promise<unknown>
+}
+
+export interface ClashPush {
+  file: string
+  projects: readonly [string, string]
+  terminalId?: string
+}
+
+export async function pushClashToPhone(push: ClashPush): Promise<SendPaneResult> {
+  const send = (desktop as unknown as PushBridge | undefined)?.remotePushClash
+  if (typeof send !== 'function' || !push.file) return UNAVAILABLE
+  try {
+    return parseSendPane(await send({ file: push.file, projects: [...push.projects], terminalId: push.terminalId }))
+  } catch {
+    return UNAVAILABLE
+  }
 }
 
 const ERRORS: readonly SendPaneError[] = ['off', 'invalid', 'notFound', 'none', 'limit']

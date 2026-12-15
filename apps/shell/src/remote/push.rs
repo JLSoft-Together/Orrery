@@ -18,10 +18,16 @@ use crate::state::{lock, take_slot};
 mod extra;
 #[path = "offer_apk.rs"]
 mod offer;
+#[path = "push_alert.rs"]
+pub mod alert;
+#[cfg(test)]
+#[path = "push_alert_tests.rs"]
+mod alert_tests;
 #[cfg(test)]
 #[path = "push_extra_tests.rs"]
 mod extra_tests;
 
+pub use alert::{is_alert, Alert};
 pub use extra::{extra_data, now_ms, Extra, PER_HOUR_INFO, RUNNING_AFTER};
 
 pub const PANE_GAP: Duration = Duration::from_secs(30);
@@ -47,6 +53,8 @@ pub fn kind_of(raw: &str) -> &'static str {
         "open" => "open",
         "clear" => "clear",
         "apk" => "apk",
+        "clash" => "clash",
+        "crash" => "crash",
         _ => "attention",
     }
 }
@@ -78,6 +86,10 @@ pub fn title_body(kind: &str, locale: &str) -> (&'static str, &'static str) {
         ("open", true) => ("Mở từ máy tính", "Chạm để mở pane này."),
         ("apk", false) => ("APK ready to install", "Tap to download it on this Wi-Fi."),
         ("apk", true) => ("APK sẵn sàng để cài", "Chạm để tải về, cần cùng Wi-Fi."),
+        ("clash", false) => ("Files touched across projects", "Two projects edited the same file. Open Orrery on the computer."),
+        ("clash", true) => ("Đụng file xuyên project", "Hai project vừa sửa cùng một file. Mở Orrery trên máy tính."),
+        ("crash", false) => ("App crashed on a test device", "Open Orrery to see the crash."),
+        ("crash", true) => ("App bị crash trên máy test", "Mở Orrery để xem crash."),
         ("clear", _) => ("Orrery", ""),
         (_, false) => ("Session needs attention", "A session needs you. Tap to open it."),
         (_, true) => ("Phiên cần chú ý", "Một phiên cần bạn. Chạm để mở."),
@@ -114,8 +126,15 @@ pub fn message(job: &Job) -> Value {
     if job.kind == "clear" {
         return json!({ "message": { "token": job.token, "data": data, "android": { "priority": "normal" } } });
     }
-    let mut note = json!({ "channel_id": if job.kind == "running" { "running" } else { "attention" } });
-    if !job.pane.is_empty() {
+    let channel = match job.kind {
+        "running" => "running",
+        k if is_alert(k) => "alerts",
+        _ => "attention",
+    };
+    let mut note = json!({ "channel_id": channel });
+    if is_alert(job.kind) {
+        note["tag"] = Value::from(format!("{}:{}", job.machine, job.kind));
+    } else if !job.pane.is_empty() {
         note["tag"] = Value::from(format!("{}:{}", job.machine, job.pane));
     } else if job.kind == "apk" {
         note["tag"] = Value::from(format!("{}:apk", job.machine));
@@ -148,6 +167,7 @@ pub struct PushState {
     waiting: Vec<String>,
     told: HashMap<String, usize>,
     ongoing: HashMap<(String, String), Instant>,
+    alerts: alert::AlertGate,
 }
 
 impl PushState {
@@ -306,7 +326,7 @@ pub async fn run(ctx: Arc<Ctx>, mut stop: watch::Receiver<bool>) {
             }
         }
         for job in ctx.take_push_jobs() {
-            if (!matches!(job.kind, "security" | "open" | "apk") && ctx.is_live(&job.device)) || *stop.borrow() {
+            if (!matches!(job.kind, "security" | "open" | "apk" | "clash" | "crash") && ctx.is_live(&job.device)) || *stop.borrow() {
                 continue;
             }
             let c = ctx.clone();

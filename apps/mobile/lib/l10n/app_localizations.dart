@@ -5005,6 +5005,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reply'**
   String get chatReplyOpen;
+
+  /// No description provided for @roleViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is view only'**
+  String get roleViewOnly;
+
+  /// No description provided for @roleNeedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Full access on the computer'**
+  String get roleNeedFull;
+
+  /// No description provided for @roleNeedFullShell.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages starting with ! need Full access on the computer'**
+  String get roleNeedFullShell;
+
+  /// No description provided for @roleNoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Chat access on the computer'**
+  String get roleNoChat;
+
+  /// No description provided for @pushAlertsChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get pushAlertsChannel;
+
+  /// No description provided for @pushFixedClashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files touched across projects'**
+  String get pushFixedClashTitle;
+
+  /// No description provided for @pushFixedClashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two projects edited the same file. Open Orrery on the computer.'**
+  String get pushFixedClashBody;
+
+  /// No description provided for @pushFixedCrashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App crashed on a test device'**
+  String get pushFixedCrashTitle;
+
+  /// No description provided for @pushFixedCrashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Orrery to see the crash.'**
+  String get pushFixedCrashBody;
+
+  /// No description provided for @pipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline and work packages'**
+  String get pipTitle;
+
+  /// No description provided for @pipEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pipeline or work package in the projects of open panes.'**
+  String get pipEmpty;
+
+  /// No description provided for @pipColWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get pipColWaiting;
+
+  /// No description provided for @pipColRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get pipColRunning;
+
+  /// No description provided for @pipColTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get pipColTodo;
+
+  /// No description provided for @pipColDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get pipColDone;
+
+  /// No description provided for @pipReasonGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Gate {note}'**
+  String pipReasonGate(String note);
+
+  /// No description provided for @pipReasonFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {note}'**
+  String pipReasonFailed(String note);
+
+  /// No description provided for @pipReasonFailedBare.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase failed'**
+  String get pipReasonFailedBare;
+
+  /// No description provided for @pipReasonStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline stopped'**
+  String get pipReasonStopped;
+
+  /// No description provided for @pipReasonAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent is waiting'**
+  String get pipReasonAgent;
+
+  /// No description provided for @pipReasonPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Report: partial'**
+  String get pipReasonPartial;
+
+  /// No description provided for @pipReasonBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Report: blocked'**
+  String get pipReasonBlocked;
+
+  /// No description provided for @pipPhasesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} phases done'**
+  String pipPhasesDone(int done, int total);
+
+  /// No description provided for @pipDiffStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{files} files, +{added} -{removed}'**
+  String pipDiffStat(int files, int added, int removed);
+
+  /// No description provided for @pipMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in merge command'**
+  String get pipMerge;
+
+  /// No description provided for @pipMergeFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed on the computer. Press Enter there to merge.'**
+  String get pipMergeFilled;
+
+  /// No description provided for @pipOpenPane.
+  ///
+  /// In en, this message translates to:
+  /// **'Open pane'**
+  String get pipOpenPane;
+
+  /// No description provided for @pipPaneGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That pane is no longer open.'**
+  String get pipPaneGone;
+
+  /// No description provided for @pipNeedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge needs Full access.'**
+  String get pipNeedFull;
+
+  /// No description provided for @stlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-agents over time'**
+  String get stlTitle;
 }
 
 class _AppLocalizationsDelegate

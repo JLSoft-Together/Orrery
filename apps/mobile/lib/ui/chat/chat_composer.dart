@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../media/media_flow.dart';
 import '../../prompts/prompt_model.dart';
+import '../../remote/device_role.dart';
 import '../../prompts/prompt_strip.dart';
 import '../../prompts/prompts_controller.dart';
 import '../../security/danger_rules.dart';
@@ -25,6 +26,7 @@ class ChatComposer extends StatefulWidget {
     this.media = const ComposerMedia(),
     this.prompts,
     this.projectPath,
+    this.canShell = true,
   });
 
   final String hint;
@@ -38,6 +40,7 @@ class ChatComposer extends StatefulWidget {
   final ComposerMedia media;
   final PromptsController? prompts;
   final String? projectPath;
+  final bool canShell;
 
   @override
   State<ChatComposer> createState() => ChatComposerState();
@@ -100,6 +103,10 @@ class ChatComposerState extends State<ChatComposer> {
     final raw = _text.text;
     final value = raw.trim();
     if (value.isEmpty) return;
+    if (isShellText(value) && !widget.canShell) {
+      toast(context, context.l10n.roleNeedFullShell);
+      return;
+    }
     _sending = true;
     try {
       final verdict = await _verdict(value);
@@ -116,6 +123,10 @@ class ChatComposerState extends State<ChatComposer> {
 
   Future<void> _sendChip(String chip) async {
     if (_sending) return;
+    if (isShellText(chip) && !widget.canShell) {
+      toast(context, context.l10n.roleNeedFullShell);
+      return;
+    }
     _sending = true;
     try {
       final verdict = await _verdict(chip);

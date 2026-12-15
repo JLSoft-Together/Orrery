@@ -239,3 +239,14 @@ fn telegram_terminal_rows_and_typing_args() {
     assert_eq!(type_args(&json!({ "pane": "P1", "data": "" })), None);
     assert_eq!(type_args(&json!({ "pane": "P1", "data": "x".repeat(70_000) })), None);
 }
+
+#[test]
+fn release_bump_confirm_shows_the_diff_and_no_commit() {
+    let p = json!({"name": "demo", "file": "/p/pubspec.yaml", "from": {"name": "1.4.2", "code": 37}, "to": {"name": "1.4.3", "code": 38}, "lines": [{"line": 2, "before": "version: 1.4.2+37", "after": "version: 1.4.3+38"}]});
+    let (title, detail, ok) = extra_text("en").release_bump(&p);
+    assert_eq!((title.as_str(), ok.as_str()), ("Bump demo to 1.4.3+38?", "Write file"));
+    assert!(detail.contains("- version: 1.4.2+37\n+ version: 1.4.3+38") && detail.contains("No commit"));
+    let (vt, vd, _) = extra_text("vi").release_bump(&json!({"name": "a", "from": {"name": "2.0"}, "to": {"name": "2.1"}}));
+    assert_eq!(vt, "Tăng version a lên 2.1?");
+    assert!(vd.contains("Không tạo commit"));
+}

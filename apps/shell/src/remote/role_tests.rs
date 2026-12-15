@@ -41,14 +41,14 @@ fn every_registered_command_has_exactly_one_role_class() {
 
 #[test]
 fn writes_need_full_and_chat_only_reaches_messages_and_menus() {
-    for t in ["fs.write", "fs.put", "git.commit", "git.stage", "git.discard", "branch.push", "run.start", "run.stop", "ws.open", "ws.close", "ws.rename", "ws.move", "ws.compact", "ws.handoff", "clip.push", "checklist.toggle", "prompts.save", PTY_INPUT] {
+    for t in ["fs.write", "fs.put", "git.commit", "git.stage", "git.discard", "branch.push", "run.start", "run.stop", "ws.open", "ws.close", "ws.rename", "ws.move", "ws.compact", "ws.handoff", "ws.merge", "clip.push", "checklist.toggle", "prompts.save", PTY_INPUT] {
         assert_eq!(need_of(t), Some(Need::Full), "{t}");
         assert!(Role::Full.allows(t) && !Role::Chat.allows(t) && !Role::View.allows(t), "{t}");
     }
     for t in ["ws.send", "ws.reply", "ws.menu", "ws.keys", "ws.snooze"] {
         assert!(Role::Chat.allows(t) && Role::Full.allows(t) && !Role::View.allows(t), "{t}");
     }
-    for t in ["hello", "ws.get", "fs.read", "git.diff", "chat.page", "pty.attach", "run.log", "apk.chunk", "machine.state"] {
+    for t in ["hello", "ws.get", "fs.read", "git.diff", "chat.page", "pty.attach", "run.log", "apk.chunk", "machine.state", "pipeline.get"] {
         assert!(Role::View.allows(t), "{t}");
     }
     assert!(!Role::Full.allows("ws.nope"));

@@ -104,8 +104,7 @@ Future<void> handleBackgroundPush(
     if (notice.sealed && await _ready(notifier)) await _mark(kv, true);
     return;
   }
-  if (notice.kind != 'open' &&
-      notice.kind != 'apk' &&
+  if (!isForcedKind(notice.kind) &&
       await readPausedUntil(kv, now ?? clock.now()) != null) {
     return;
   }

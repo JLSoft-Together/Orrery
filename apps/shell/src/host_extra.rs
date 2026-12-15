@@ -194,6 +194,7 @@ pub fn call(app: &AppHandle, caller: Option<&Webview>, method: &str, p: &Value) 
         "resources.confirm" => json!(res_confirm(app, p)),
         "resources.avdStop" => json!(avd_stop(app, p)),
         "deepseek.confirm" => json!(ask(app, t().deepseek(p))),
+        "release.confirmBump" => json!(ask(app, t().release_bump(p))),
         "restore.saveDialog" => prompts_dialog(app, true),
         "restore.openDialog" => prompts_dialog(app, false),
         "restore.previous" => previous(app),

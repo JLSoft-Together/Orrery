@@ -97,6 +97,7 @@ pub fn help(vi: bool, bot: &str) -> String {
             "<code>where</code> - topic này đang nối với gì".into(),
             "<code>dem</code> - bản tin từ lần trước: số session, giờ chạy, pane đang dở, pane chờ bạn".into(),
             "<code>board</code> - bảng mọi project của group, tự cập nhật mỗi phút (chỉ chủ nhân)".into(),
+            "<code>load</code> - CPU, RAM và slot agent của máy".into(),
             String::new(),
             "📱 <b>App</b>".into(),
             "<code>run [config]</code> - chạy app theo Run config".into(),
@@ -126,6 +127,7 @@ pub fn help(vi: bool, bot: &str) -> String {
             "<code>where</code> - what this topic is connected to".into(),
             "<code>dem</code> - summary since the last one: sessions, time run, unfinished panes, panes waiting for you".into(),
             "<code>board</code> - board of every project in this group, updated every minute (owner only)".into(),
+            "<code>load</code> - CPU, RAM and agent slots of the computer".into(),
             String::new(),
             "📱 <b>App</b>".into(),
             "<code>run [config]</code> - run the app with a Run config".into(),
@@ -210,7 +212,7 @@ pub fn tail_empty(vi: bool) -> &'static str {
     if vi { "Màn hình terminal đang trống." } else { "The terminal screen is empty." }
 }
 
-pub const MENU_EN: [(&str, &str); 16] = [
+pub const MENU_EN: [(&str, &str); 17] = [
     ("status", "Open sessions of this project"),
     ("new", "Open a new Claude session"),
     ("stop", "Stop the running work (Esc)"),
@@ -226,10 +228,11 @@ pub const MENU_EN: [(&str, &str); 16] = [
     ("screen", "Screenshot of the Android device"),
     ("dem", "Summary since the last one: sessions, panes"),
     ("board", "Live board of every project in this group"),
+    ("load", "CPU, RAM and agent slots of the computer"),
     ("help", "List the commands"),
 ];
 
-pub const MENU_VI: [(&str, &str); 16] = [
+pub const MENU_VI: [(&str, &str); 17] = [
     ("status", "Các session đang mở của project"),
     ("new", "Mở session Claude mới"),
     ("stop", "Dừng việc đang chạy (Esc)"),
@@ -245,6 +248,7 @@ pub const MENU_VI: [(&str, &str); 16] = [
     ("screen", "Chụp màn hình máy Android"),
     ("dem", "Bản tin từ lần trước: session, pane"),
     ("board", "Bảng sống mọi project của group"),
+    ("load", "CPU, RAM và slot agent của máy"),
     ("help", "Danh sách lệnh"),
 ];
 

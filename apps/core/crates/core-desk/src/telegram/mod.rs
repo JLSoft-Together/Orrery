@@ -19,6 +19,7 @@ pub mod files;
 pub mod html;
 pub mod inbound;
 pub mod jsx;
+pub mod load;
 pub mod mt;
 pub mod message;
 pub mod outbound;

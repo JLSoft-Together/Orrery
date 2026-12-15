@@ -36,7 +36,7 @@ Phía vỏ: `apps/shell/src/episodes.rs` (episode Telegram / phone), `host_teleg
 
 - G2 `/dem` (alias `brief`, member read được): `brief.rs` (thuần: đếm `history.json` theo project dài nhất, `brief_html` max 8 dòng, `signature`, `hourly_due`, `morning_due`) + `brief_run.rs` (`brief_reply`, `brief_tick` từ `tick`, nút `dp` / `wq` -> danh sách nút `fc`). Cài đặt `brief {morning, hours 0|1|2|4}` + mốc `briefMark` / `briefDay` / `briefAt` / `briefSig` trong `telegram.json`. Theo giờ: chỉ gửi khi signature đổi + đủ `hours`; bỏ qua giờ yên lặng; check tốn kém max 5 phút / lần (`brief_checked`). Không có số "file đã sửa" (không nguồn tin cậy).
 - G24 `/board` chỉ owner: `board.rs` (thuần: trang 8 hàng, `row_line`, mute 2h) + `board_run.rs` (1 bảng / chat, max 5, TTL 12h, `board_tick` 60s, `editMessageText` chỉ khi đổi, qua `take` + `hold_left`). Nút `bt` (tail 30), `bs` (qua xác nhận `st`), `bm` (mute RAM `St.muted`, `episodes.rs` bỏ done / waiting, lỗi vẫn báo), `bp` (trang). Quyền: `callback.rs` `OWNER_BUTTONS` + `READ_BUTTONS`.
-- Chuỗi: `text_board.rs` (en + vi). Menu `MENU_EN` / `MENU_VI` thêm `dem`, `board`. Test: `telegram/tests_board.rs`.
+- Chuỗi: `text_board.rs` (en + vi). Menu `MENU_EN` / `MENU_VI` thêm `dem`, `board`, `load`. Test: `telegram/tests_board.rs`.
 - G26 cách S: chỉ sửa mô tả `mcp/tools.json` `telegram_send` (ví dụ cổng duyệt OK / Sửa / Dừng) + câu trả về của tool (`mcp/t_telegram.rs`). Orrery không tự gắn nút.
 - Web: `features/telegram/components/TelegramBrief.vue` trong tab Report, i18n `tgBrief.*` ở `telegram-v120.ts`, kiểu `TelegramBrief` / `parseTelegramBrief` ở `packages/shared/src/telegram.ts`.
 
@@ -57,3 +57,4 @@ Phía vỏ: `apps/shell/src/episodes.rs` (episode Telegram / phone), `host_teleg
 ## Liên kết
 
 - Web: `web-remote.md` (`features/telegram`). Skill: `bot-tele-receive`, `bot-tele-send-notify`. Plan: `.planning/PLAN-v82-*.md`.
+- G7 `/load` (member read được): `load.rs` (thuần: `read_sample`, `slot_cap` cùng công thức `footerSys/slots.ts`, `load_line` 1 dòng + icon theo 70 / 90) + `Tg::load_reply`. CPU / RAM từ host `telegram.load` = `shell/sys_sample::sample()` (nguồn của FooterSysChip); slot dùng = pane `working` của các project có route Telegram (không thấy pane project chưa nối). Thiếu CPU lẫn RAM thì báo "chưa đọc được", không bịa số. Không có ghim `/board` (spec G2 không đòi).

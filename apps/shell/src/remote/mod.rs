@@ -170,7 +170,7 @@ use keys::KeyStore;
 
 pub const CHANGED: &str = "ccm:remote-changed";
 pub const MAX_SUMMARY: usize = 1 << 20;
-pub const CHANNELS: [&str; 30] = [
+pub const CHANNELS: [&str; 31] = [
     "ccm:remote-publish",
     "ccm:remote-status",
     "ccm:remote-enable",
@@ -201,6 +201,7 @@ pub const CHANNELS: [&str; 30] = [
     "ccm:remote-send-pane",
     "ccm:remote-offer-apk",
     "ccm:remote-clip-send",
+    "ccm:remote-push-clash",
 ];
 pub const RELAY_PROGRESS: &str = "ccm:remote-relay-progress";
 
@@ -479,6 +480,7 @@ impl Remote {
             "ccm:remote-send-pane" => Ok(self.send_pane(arg)),
             "ccm:remote-offer-apk" => Ok(self.offer_apk(arg)),
             "ccm:remote-clip-send" => Ok(self.clip_send()),
+            "ccm:remote-push-clash" => Ok(self.push_clash(arg)),
             _ => Err("unknown channel".into()),
         }
     }

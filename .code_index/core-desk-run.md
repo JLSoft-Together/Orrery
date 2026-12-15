@@ -66,3 +66,5 @@ Phía vỏ: `apps/shell/src/host_run.rs` (owner, confirm, `run.adbUse`, `layout.
 - `Inner::start_release` (`run/sessions.rs`): 1 build / app, session `type` = kind thật + `release: true`, configId `release-build-<hash>`.
 - Ngoại lệ 12 / 13 `docs/core-principle.md`: chỉ build khi chủ nhân bấm, không tự build.
 - `apps/core/crates/core-desk/src/qa_checklist/` (module `qaChecklist`): `.jin/qa/checklist.json` (hoặc `.md`: `## Màn`, `- [ads] bước => kỳ vọng`), thiếu file => mẫu ads / IAP; `ccm:qa-fail` chụp `ccm:dev-screencap` vào `.jin/qa/runs/<stamp>/<id>.png` + todo qua `preview::checklist::add`; `ccm:qa-export` ghi `.jin/qa/runs/<stamp>/QA.md`.
+
+Bảng Release G13 gói các panel này: `release-board.md`.

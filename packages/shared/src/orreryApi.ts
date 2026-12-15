@@ -292,6 +292,7 @@ export const ORRERY_ACTIONS = {
   'ws.reopen': fromPhone('ws.reopen'),
   'ws.compact': fromPhone('ws.compact'),
   'ws.handoff': fromPhone('ws.handoff'),
+  'ws.merge': fromPhone('ws.merge'),
   'ws.send': fromPhone('ws.send'),
   'ws.keys': fromPhone('ws.keys'),
   'ws.menu': fromPhone('ws.menu'),

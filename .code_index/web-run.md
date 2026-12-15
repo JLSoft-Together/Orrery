@@ -35,3 +35,5 @@
 - Nút `ReleaseToolsButton.vue` ở header RunPane (thêm nút Dừng khi có build release đang chạy), dialog lazy `ReleaseToolsDialog.vue` 3 tab; các panel tách riêng để G13 (bảng Release) gói lại: `ReleaseBuildPanel.vue`, `ReleaseSendPanel.vue`, `QaChecklistPanel.vue`, `ReviewChip.vue`.
 - lib thuần có test `lib/releaseTools.test.ts`: `releaseBuild.ts` (bridge, `canBuild`, `parseStart`, `deltaText`, `liveRelease`), `releaseSend.ts` (`sendCaption`, `targetState`), `reviewStatus.ts` (cache `reviewCache`, `isOverdue` 3 ngày, `tagName` chỉ hiển thị), `qaChecklist.ts` (`counts`, `groupByScreen`, phiên lưu localStorage `ccm.qa.session:<root>`).
 - Gửi điện thoại: mọi APK trong bảng Release qua `sendFile({to:'phone', version, changelog})` (`phoneVersion`, `phoneNotes` max 240), lỗi theo `releaseTools.send.phoneErrors.*`; core-desk chạy build check cached rồi host `remote.offerFile` (`apps/shell/src/remote/offer_apk.rs`, relay `apk_relay.rs`). Run pane vẫn `offerSession`. Types `packages/shared/src/releaseBuild.ts`, i18n `i18n/release-v120.ts`, `run.fail.timeout`.
+
+Tab Bảng Release (G13, `ReleaseBoardPanel.vue`, `lib/releaseBoard.ts`): `release-board.md`.

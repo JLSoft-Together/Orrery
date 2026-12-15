@@ -1,0 +1,30 @@
+{
+  "args": [
+    {
+      "root": "<BASE>/rboard",
+      "app": "<BASE>/rboard"
+    }
+  ],
+  "output": {
+    "file": "<BASE>/rboard/pubspec.yaml",
+    "from": {
+      "name": "1.4.2",
+      "code": 37
+    },
+    "to": {
+      "name": "1.4.3",
+      "code": 38
+    },
+    "lines": [
+      {
+        "line": 2,
+        "before": "version: 1.4.2+37",
+        "after": "version: 1.4.3+38"
+      }
+    ],
+    "ok": true,
+    "app": "<BASE>/rboard",
+    "name": "demo",
+    "kind": "flutter"
+  }
+}

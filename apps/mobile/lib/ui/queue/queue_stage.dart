@@ -105,7 +105,9 @@ class QueueStage extends StatelessWidget {
           Row(
             children: [
               if (canSnooze) ...[
-                Expanded(child: _SnoozeButton(onPick: (m) => driver.snooze(slot, m))),
+                Expanded(
+                  child: _SnoozeButton(onPick: (m) => driver.snooze(slot, m)),
+                ),
                 const SizedBox(width: 8),
               ],
               Expanded(
@@ -226,4 +228,3 @@ class _SnoozeButton extends StatelessWidget {
     );
   }
 }
-

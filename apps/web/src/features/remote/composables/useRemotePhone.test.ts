@@ -251,6 +251,19 @@ describe('phone commands (ws.* with source phone)', () => {
     expect(remote.log[0]?.text).toContain('HANDOFF-2026-12-15.md')
   })
 
+  it('merge only types the package merge command into a new shell, never submits, and refuses a bad package', async () => {
+    const a = pane('claude', '/work/api', 'a')
+    const before = ws.panes.length
+    expect(await call('ws.merge', { paneKey: a.key, n: '3' })).toEqual({ ok: true, prefilled: true })
+    expect(ws.panes.length).toBe(before + 1)
+    const made = ws.panes[ws.panes.length - 1]!
+    expect(made.pendingTypeOnly).toBe(true)
+    expect(made.pendingCommand).toBe('node ~/.claude/jin/scripts/wp-pane.mjs merge 3 --repo /work/api')
+    expect(await call('ws.merge', { paneKey: a.key, n: '3; rm -rf' })).toEqual({ ok: false, error: 'args' })
+    expect(await call('ws.merge', { paneKey: 'nope', n: '3' })).toEqual({ ok: false, error: 'notFound' })
+    expect(remote.log[0]?.text).toContain('WP-3')
+  })
+
   it('ws.menu answers the live menu through the desktop picker once per rid', async () => {
     const a = pane('claude', 'C:\work\A', 'a')
     const { useMenuQueueStore } = await import('@features/click-menu')

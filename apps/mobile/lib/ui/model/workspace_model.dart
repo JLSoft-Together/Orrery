@@ -74,7 +74,8 @@ class SplitNode extends LayoutNode {
 
 const int questionMax = 300;
 
-String? _questionOf(String? value) => value == null || value.length <= questionMax
+String? _questionOf(String? value) =>
+    value == null || value.length <= questionMax
     ? value
     : value.substring(0, questionMax);
 

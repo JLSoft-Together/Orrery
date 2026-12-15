@@ -326,9 +326,12 @@ ccm:qa-watch-set	legacy
 ccm:qa-watch-state	legacy
 ccm:read-file	typed
 ccm:real-paths	legacy
+ccm:release-board	typed
 ccm:release-build-info	legacy
 ccm:release-build-plan	legacy
 ccm:release-build-start	legacy
+ccm:release-bump-apply	typed
+ccm:release-bump-plan	typed
 ccm:release-check	typed
 ccm:release-mark	typed
 ccm:release-remember	typed
@@ -349,6 +352,7 @@ ccm:remote-offer-apk	legacy
 ccm:remote-pair-cancel	legacy
 ccm:remote-pair-start	legacy
 ccm:remote-publish	legacy
+ccm:remote-push-clash	legacy
 ccm:remote-push-device	legacy
 ccm:remote-push-remove	legacy
 ccm:remote-push-setup	legacy

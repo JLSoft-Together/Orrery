@@ -54,12 +54,12 @@ class QueueSlot {
 
   bool get open => !removed && !skipped;
 
-  bool get busy => phase == QueuePhase.sending || phase == QueuePhase.pendingUndo;
+  bool get busy =>
+      phase == QueuePhase.sending || phase == QueuePhase.pendingUndo;
 
   bool get actionable => phase == QueuePhase.ready;
 
-  bool get canResend =>
-      phase == QueuePhase.ready || phase == QueuePhase.unsure;
+  bool get canResend => phase == QueuePhase.ready || phase == QueuePhase.unsure;
 }
 
 class QueueFlow {

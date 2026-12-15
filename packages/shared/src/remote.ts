@@ -124,6 +124,7 @@ export type RemoteCommand =
   | { t: 'ws.reopen' }
   | { t: 'ws.compact'; paneKey: string }
   | { t: 'ws.handoff'; paneKey: string; name: string }
+  | { t: 'ws.merge'; paneKey: string; n: string }
   | { t: 'ws.send'; paneKey: string; text: string }
   | { t: 'ws.keys'; paneKey: string; keys: string; since: number }
   | { t: 'ws.menu'; paneKey: string; sig: string; index: number }
@@ -223,6 +224,8 @@ export function parseRemoteCommand(raw: unknown, name: RemoteCommandName): Remot
       return ident(raw.paneKey, KEY_ID_MAX) ? { t: name, paneKey: raw.paneKey } : null
     case 'ws.handoff':
       return ident(raw.paneKey, KEY_ID_MAX) && handoffName(raw.name) ? { t: 'ws.handoff', paneKey: raw.paneKey, name: raw.name } : null
+    case 'ws.merge':
+      return ident(raw.paneKey, KEY_ID_MAX) && filled(raw.n, 40) && /^[0-9A-Za-z]+$/.test(raw.n) ? { t: 'ws.merge', paneKey: raw.paneKey, n: raw.n } : null
     case 'ws.rename': {
       if (!ident(raw.tabKey, KEY_ID_MAX)) return null
       if (raw.name === null) return { t: 'ws.rename', tabKey: raw.tabKey, name: null }

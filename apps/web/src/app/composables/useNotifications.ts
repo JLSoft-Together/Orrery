@@ -27,6 +27,8 @@ import { useUiStore } from '../../core/stores/ui'
 import { useToastsStore } from '../../core/stores/toasts'
 import { useWorkspaceStore } from '../../features/workspace/stores/workspace'
 import { clashToastId, useClashActions } from '../../features/agent-tools/composables/useClashActions'
+import { crossPushOf } from '../../features/agent-tools/lib/crossTouch'
+import { pushClashToPhone } from '@features/remote'
 import { useCompact } from '../../features/agent-tools/composables/useCompact'
 import { useRevealInWorkspace } from '../../features/workspace/composables/useRevealInWorkspace'
 import { useTurnChanges } from '../../features/git/composables/useTurnChanges'
@@ -132,7 +134,7 @@ export function useNotifications(): void {
     if (lastSent.size > 200) for (const [k, v] of lastSent) if (at - v >= THROTTLE_MS) lastSent.delete(k)
     chime(kind)
     if (!enabled(kind)) return
-    const toastKind = key === 'limit5h' ? 'limit' : TOAST_KIND[kind]
+    const toastKind = TOAST_KIND[kind]
     if (toastKind && extras.toastCovers(toastKind)) return
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     if (document.visibilityState === 'visible' && document.hasFocus()) return
@@ -300,28 +302,6 @@ export function useNotifications(): void {
     },
   )
 
-  // One warning per limit window (keyed by its reset time), only when the projection lands within the hour.
-  const limitSent = new Set<string>()
-  watch(
-    () => [extras.limits?.fiveHour, Math.floor(now.value / 60_000)] as const,
-    ([w, minute]) => {
-      const f = w?.forecast
-      const full = f?.fullAt ? Date.parse(f.fullAt) : NaN
-      const nowMs = minute * 60_000
-      if (!w || !f?.beforeReset || !Number.isFinite(full) || w.usedPct >= 100 || full - nowMs > 60 * 60_000) return
-      const key = w.resetsAt ?? 'unknown'
-      if (limitSent.has(key)) return
-      limitSent.add(key)
-      notify(
-        null,
-        'limit',
-        t('notify.limitTitle', { pct: Math.round(w.usedPct) }),
-        t('notify.limitBody', { at: new Date(full).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), in: duration(new Date(nowMs).toISOString(), full) ?? '' }),
-        'limit5h',
-      )
-    },
-  )
-
   const budgetSent = new Set<string>()
   watch(
     () => [usage.todayCost, settings.dailyBudget, usage.today] as const,
@@ -423,6 +403,8 @@ export function useNotifications(): void {
           ],
         })
         notify(null, 'clash', title, detail, `clash-${c.fileKey}`)
+        const phone = crossPushOf(c, (id) => terminals.byId[id]?.cwd)
+        if (phone) void pushClashToPhone(phone)
       }
     },
   )

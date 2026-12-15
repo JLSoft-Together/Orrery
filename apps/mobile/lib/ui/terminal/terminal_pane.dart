@@ -10,12 +10,14 @@ import 'package:xterm/xterm.dart';
 import '../../remote/link_state.dart';
 import '../../remote/protocol.dart';
 import '../../remote/providers.dart';
+import '../../remote/role_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/reconnect_strip.dart';
 import '../commands.dart';
 import '../danger_guard.dart';
 import '../machine_api.dart';
 import '../model/workspace_model.dart';
+import '../theme/orrery_shape.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
 import 'anchored_terminal.dart';
@@ -158,6 +160,7 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
   void _onOutput(String data) {
     final handle = _handle;
     if (handle == null || _writing) return;
+    if (!ref.read(machineRoleProvider(widget.machineId)).canFull) return;
     final out = _mods.apply(data);
     _api.input(handle, Uint8List.fromList(utf8.encode(out)), claim: true);
   }
@@ -308,6 +311,7 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
       paneFactsProvider((widget.machineId, widget.pane.terminalId)),
     );
     final online = link.status == LinkStatus.ready;
+    final role = ref.watch(machineRoleProvider(widget.machineId));
     final pane = widget.pane;
     final l = context.l10n;
     return Column(
@@ -333,7 +337,7 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
           child: SingleChildScrollView(
             child: PermissionBar(
               pane: pane,
-              enabled: online,
+              enabled: online && role.canChat,
               onKeys: _sendKeys,
             ),
           ),
@@ -362,11 +366,20 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
             ],
           ),
         ),
+        if (widget.showInput && !role.canFull)
+          Padding(
+            key: const ValueKey('terminal-locked'),
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              role.canChat ? l.roleNeedFull : l.roleViewOnly,
+              style: TextStyle(color: context.orrery.inkMuted),
+            ),
+          ),
         if (widget.showInput && _keysFit(context))
           ExtraKeysRow(
             terminal: _terminal,
             mods: _mods,
-            enabled: _handle != null,
+            enabled: _handle != null && role.canFull,
             onUse: () {
               _beginTyping();
               _endTypingSoon();
@@ -375,7 +388,7 @@ class _TerminalPaneState extends ConsumerState<TerminalPane> {
         if (widget.showInput)
           InputBar(
             terminal: _terminal,
-            enabled: _handle != null && !_exited,
+            enabled: _handle != null && !_exited && role.canFull,
             direct: _direct,
             onToggleDirect: () {
               setState(() => _direct = !_direct);

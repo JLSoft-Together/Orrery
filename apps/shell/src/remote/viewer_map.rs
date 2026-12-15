@@ -15,6 +15,9 @@ pub mod qa_dev;
 #[path = "machine_state.rs"]
 pub mod machine_state;
 
+#[path = "pipeline_state.rs"]
+pub mod pipeline_state;
+
 pub const MAX_PATH: usize = 4096;
 pub const FAST: u64 = 15;
 pub const SLOW: u64 = 60;
@@ -93,7 +96,7 @@ impl Spec {
     }
 }
 
-pub const SPECS: [Spec; 45] = [
+pub const SPECS: [Spec; 46] = [
     s("fs.list", "ccm:list-dir", Arg::Obj),
     s("fs.files", "ccm:list-files", Arg::Str("root")),
     s("fs.read", "ccm:read-file", Arg::Str("path")),
@@ -139,6 +142,7 @@ pub const SPECS: [Spec; 45] = [
     s("qa.shot", qa_dev::SHOT, Arg::Qa),
     s("qa.act", qa_dev::ACT, Arg::Qa).slow(),
     s("machine.state", machine_state::STATE, Arg::None).slow(),
+    s("pipeline.get", pipeline_state::PIPELINE, Arg::None).slow(),
 ];
 
 pub fn lookup(t: &str) -> Option<&'static Spec> {

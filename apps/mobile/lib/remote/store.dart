@@ -172,6 +172,10 @@ class MachineStore {
         copy.remove('re');
         copy.remove('ok');
         _set(_view.copyWith(hello: copy));
+      case 'device.role':
+        final role = event['role'];
+        if (role is! String) return;
+        _set(_view.copyWith(hello: {...?_view.hello, 'role': role}));
       case 'snapshot':
         _onSnapshot(event);
       case 'events':

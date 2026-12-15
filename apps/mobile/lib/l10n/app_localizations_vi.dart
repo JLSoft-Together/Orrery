@@ -2763,4 +2763,106 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatReplyOpen => 'Trả lời';
+
+  @override
+  String get roleViewOnly => 'Máy này chỉ cho xem';
+
+  @override
+  String get roleNeedFull => 'Cần quyền full trên máy tính';
+
+  @override
+  String get roleNeedFullShell =>
+      'Tin bắt đầu bằng ! cần quyền full trên máy tính';
+
+  @override
+  String get roleNoChat => 'Cần quyền chat trên máy tính';
+
+  @override
+  String get pushAlertsChannel => 'Cảnh báo';
+
+  @override
+  String get pushFixedClashTitle => 'Đụng file xuyên project';
+
+  @override
+  String get pushFixedClashBody =>
+      'Hai project vừa sửa cùng một file. Mở Orrery trên máy tính.';
+
+  @override
+  String get pushFixedCrashTitle => 'App bị crash trên máy test';
+
+  @override
+  String get pushFixedCrashBody => 'Mở Orrery để xem crash.';
+
+  @override
+  String get pipTitle => 'Pipeline và gói việc';
+
+  @override
+  String get pipEmpty =>
+      'Chưa thấy pipeline hay gói việc nào trong project của các pane đang mở.';
+
+  @override
+  String get pipColWaiting => 'Chờ';
+
+  @override
+  String get pipColRunning => 'Đang chạy';
+
+  @override
+  String get pipColTodo => 'Chưa làm';
+
+  @override
+  String get pipColDone => 'Xong';
+
+  @override
+  String pipReasonGate(String note) {
+    return 'Cổng $note';
+  }
+
+  @override
+  String pipReasonFailed(String note) {
+    return 'Lỗi: $note';
+  }
+
+  @override
+  String get pipReasonFailedBare => 'Phase lỗi';
+
+  @override
+  String get pipReasonStopped => 'Pipeline đã dừng';
+
+  @override
+  String get pipReasonAgent => 'Agent đang chờ';
+
+  @override
+  String get pipReasonPartial => 'Báo cáo: làm dở';
+
+  @override
+  String get pipReasonBlocked => 'Báo cáo: bị chặn';
+
+  @override
+  String pipPhasesDone(int done, int total) {
+    return 'Xong $done trên $total phase';
+  }
+
+  @override
+  String pipDiffStat(int files, int added, int removed) {
+    return '$files file, +$added -$removed';
+  }
+
+  @override
+  String get pipMerge => 'Điền sẵn lệnh merge';
+
+  @override
+  String get pipMergeFilled =>
+      'Đã gõ sẵn trên máy, bấm Enter trên máy để merge.';
+
+  @override
+  String get pipOpenPane => 'Mở pane';
+
+  @override
+  String get pipPaneGone => 'Pane này không còn mở.';
+
+  @override
+  String get pipNeedFull => 'Merge cần quyền Toàn quyền.';
+
+  @override
+  String get stlTitle => 'Subagent theo thời gian';
 }

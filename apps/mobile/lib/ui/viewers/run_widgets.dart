@@ -17,8 +17,8 @@ class RunSessionCard extends StatelessWidget {
 
   final RunSessionInfo session;
   final List<RunLine> lines;
-  final VoidCallback onStop;
-  final ValueChanged<bool> onReload;
+  final VoidCallback? onStop;
+  final ValueChanged<bool>? onReload;
   final VoidCallback? onLog;
 
   @override
@@ -90,11 +90,15 @@ class RunSessionCard extends StatelessWidget {
                   children: [
                     OutlinedButton(
                       key: const ValueKey('run-hot'),
-                      onPressed: () => onReload(true),
+                      onPressed: onReload == null
+                          ? null
+                          : () => onReload!(true),
                       child: Text(l.vRunHotReload),
                     ),
                     OutlinedButton(
-                      onPressed: () => onReload(false),
+                      onPressed: onReload == null
+                          ? null
+                          : () => onReload!(false),
                       child: Text(l.vRunRestart),
                     ),
                     OutlinedButton(

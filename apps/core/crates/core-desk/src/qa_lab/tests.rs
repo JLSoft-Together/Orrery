@@ -1,7 +1,7 @@
 use super::case_plan::{case_md, crash_items, seg_args, stop_args, timeline, version_of, SEG_S};
 use super::crash_sig::{crashes, group, key_of, row_of, split_carry, top_lines, wanted_level, Frame, Row};
 use super::scenario::{clean_result, is_flow_name, log_marks, parse_driver, prune, qa_md, scenario_files, summary};
-use super::watch_state::{push_text, PushGate, Store, PUSH_GAP_MS, PUSH_KEY_MS, SIGS_MAX};
+use super::watch_state::{push_text, remote_alert, PushGate, Store, PUSH_GAP_MS, PUSH_KEY_MS, SIGS_MAX};
 use serde_json::{json, Value};
 
 const LOGCAT: &str = "12-15 10:20:30.100  1234  1234 I ActivityManager: Start proc com.ex.app
@@ -138,6 +138,14 @@ fn push_text_is_short_and_masked_input_only() {
     let two = push_text(&[st.get(&list[0].key).unwrap(), st.get(&list[2].key).unwrap()], false).unwrap();
     assert!(two.1.starts_with("2 new crashes"));
     assert!(push_text(&[], false).is_none());
+    let remote = remote_alert(&[st.get(&list[0].key).unwrap(), st.get(&list[2].key).unwrap()]).unwrap();
+    assert_eq!(remote["app"], "com.ex.app");
+    assert_eq!(remote["count"], 2);
+    assert_eq!(remote["devices"], serde_json::json!(["Pixel 7"]));
+    assert_eq!(remote["lines"].as_array().unwrap().len(), 2);
+    assert_eq!(remote["more"], 1);
+    assert!(!remote.to_string().contains("abcd1234secret"));
+    assert!(remote_alert(&[]).is_none());
 }
 
 #[test]

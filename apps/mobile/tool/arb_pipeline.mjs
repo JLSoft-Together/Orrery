@@ -1,0 +1,25 @@
+const S = (en, vi, ph) => ({ en, vi, ph })
+
+export const PL = {
+  pipTitle: S('Pipeline and work packages', 'Pipeline và gói việc'),
+  pipEmpty: S('No pipeline or work package in the projects of open panes.', 'Chưa thấy pipeline hay gói việc nào trong project của các pane đang mở.'),
+  pipColWaiting: S('Waiting', 'Chờ'),
+  pipColRunning: S('Running', 'Đang chạy'),
+  pipColTodo: S('To do', 'Chưa làm'),
+  pipColDone: S('Done', 'Xong'),
+  pipReasonGate: S('Gate {note}', 'Cổng {note}', { note: 'String' }),
+  pipReasonFailed: S('Failed: {note}', 'Lỗi: {note}', { note: 'String' }),
+  pipReasonFailedBare: S('Phase failed', 'Phase lỗi'),
+  pipReasonStopped: S('Pipeline stopped', 'Pipeline đã dừng'),
+  pipReasonAgent: S('Agent is waiting', 'Agent đang chờ'),
+  pipReasonPartial: S('Report: partial', 'Báo cáo: làm dở'),
+  pipReasonBlocked: S('Report: blocked', 'Báo cáo: bị chặn'),
+  pipPhasesDone: S('{done} of {total} phases done', 'Xong {done} trên {total} phase', { done: 'int', total: 'int' }),
+  pipDiffStat: S('{files} files, +{added} -{removed}', '{files} file, +{added} -{removed}', { files: 'int', added: 'int', removed: 'int' }),
+  pipMerge: S('Fill in merge command', 'Điền sẵn lệnh merge'),
+  pipMergeFilled: S('Typed on the computer. Press Enter there to merge.', 'Đã gõ sẵn trên máy, bấm Enter trên máy để merge.'),
+  pipOpenPane: S('Open pane', 'Mở pane'),
+  pipPaneGone: S('That pane is no longer open.', 'Pane này không còn mở.'),
+  pipNeedFull: S('Merge needs Full access.', 'Merge cần quyền Toàn quyền.'),
+  stlTitle: S('Sub-agents over time', 'Subagent theo thời gian'),
+}

@@ -1,0 +1,91 @@
+use super::host_bridge::{UiCall, UiFlags};
+use super::root::Root;
+use crate::features::settings::SettingsPage;
+use gpui::{App, AsyncWindowContext, ClipboardItem, Context, PathPromptOptions, PromptLevel, WeakEntity, Window};
+use host_core::facade::{DialogKind, Pick, SaveAs};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+
+fn level(kind: DialogKind) -> PromptLevel {
+    match kind {
+        DialogKind::Info => PromptLevel::Info,
+        DialogKind::Warning => PromptLevel::Warning,
+        DialogKind::Error => PromptLevel::Critical,
+    }
+}
+
+fn pick_options(p: &Pick) -> PathPromptOptions {
+    PathPromptOptions { files: !p.folder, directories: p.folder, multiple: p.multiple, prompt: p.title.clone().map(Into::into) }
+}
+
+fn save_dir(s: &SaveAs) -> PathBuf {
+    s.start.clone().or_else(dirs::home_dir).unwrap_or_default()
+}
+
+fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<Root>) {
+    match call {
+        UiCall::Select(id) => {
+            window.activate_window();
+            root.open_session(&id, window, cx);
+        }
+        UiCall::ShowMain => window.activate_window(),
+        UiCall::Clipboard(reply) => {
+            let _ = reply.send(cx.read_from_clipboard().and_then(|c| c.text()));
+        }
+        UiCall::SetClipboard(text) => cx.write_to_clipboard(ClipboardItem::new_string(text)),
+        UiCall::OpenUrl(url) => cx.open_url(&url),
+        UiCall::OpenPath(p) => cx.open_with_system(&p),
+        UiCall::Reveal(p) => cx.reveal_path(&p),
+        UiCall::Confirm(req, reply) => {
+            let buttons: Vec<&str> = req.buttons.iter().map(String::as_str).collect();
+            let detail = (!req.detail.is_empty()).then_some(req.detail.as_str());
+            let answer = window.prompt(level(req.kind), &req.title, detail, &buttons, cx);
+            cx.background_executor()
+                .spawn(async move {
+                    let _ = reply.send(answer.await.ok());
+                })
+                .detach();
+        }
+        UiCall::Pick(req, reply) => {
+            let answer = cx.prompt_for_paths(pick_options(&req));
+            cx.background_executor()
+                .spawn(async move {
+                    let _ = reply.send(answer.await.ok().and_then(Result::ok).flatten());
+                })
+                .detach();
+        }
+        UiCall::SaveAs(req, reply) => {
+            let answer = cx.prompt_for_new_path(&save_dir(&req), req.name.as_deref());
+            cx.background_executor()
+                .spawn(async move {
+                    let _ = reply.send(answer.await.ok().and_then(Result::ok).flatten());
+                })
+                .detach();
+        }
+        UiCall::Settings(page) => {
+            let page = page.as_deref().and_then(SettingsPage::parse).unwrap_or(SettingsPage::General);
+            super::settings_win::open_settings(cx, page, |_, _: &mut App| {});
+        }
+        UiCall::Quit => cx.quit(),
+    }
+}
+
+async fn pump(rx: async_channel::Receiver<UiCall>, this: WeakEntity<Root>, cx: &mut AsyncWindowContext) {
+    while let Ok(call) = rx.recv().await {
+        if this.update_in(cx, |root, window, cx| handle(root, call, window, cx)).is_err() {
+            break;
+        }
+    }
+}
+
+impl Root {
+    pub fn attach_host(&mut self, rx: async_channel::Receiver<UiCall>, flags: Arc<UiFlags>, window: &mut Window, cx: &mut Context<Self>) {
+        flags.focused.store(window.is_window_active(), Ordering::SeqCst);
+        let sub = cx.observe_window_activation(window, move |_, window, _| {
+            flags.focused.store(window.is_window_active(), Ordering::SeqCst);
+        });
+        self.keep(sub);
+        cx.spawn_in(window, async move |this, cx| pump(rx, this, cx).await).detach();
+    }
+}

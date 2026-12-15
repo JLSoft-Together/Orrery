@@ -31,6 +31,8 @@ pub struct Prefs {
     pub orbit_board: bool,
     pub board_compact: bool,
     pub commands_open: bool,
+    pub project_order: Vec<String>,
+    pub start_layout: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,6 +96,8 @@ impl Default for Prefs {
             orbit_board: false,
             board_compact: false,
             commands_open: true,
+            project_order: Vec::new(),
+            start_layout: None,
         }
     }
 }
@@ -115,6 +119,11 @@ impl Prefs {
             self.notes.remove(&k);
         }
         sanitize_all(&mut self.layouts);
+        self.project_order.retain(|k| !k.is_empty() && k.len() <= 512);
+        self.project_order.truncate(super::project_order::ORDER_MAX);
+        if self.start_layout.as_ref().is_some_and(|n| !self.layouts.iter().any(|l| &l.name == n)) {
+            self.start_layout = None;
+        }
         self
     }
 

@@ -26,7 +26,8 @@ actions!(
         ToggleFocusMode,
         SwitchProject,
         ToggleCompact,
-        CycleRailMode
+        CycleRailMode,
+        FocusRail
     ]
 );
 
@@ -55,6 +56,7 @@ pub fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-alt-p", SwitchProject, root),
         KeyBinding::new("ctrl-shift-m", ToggleCompact, root),
         KeyBinding::new("ctrl-shift-b", CycleRailMode, root),
+        KeyBinding::new("ctrl-shift-r", FocusRail, root),
         KeyBinding::new("ctrl-shift-d", SplitRight, root),
         KeyBinding::new("ctrl-shift-w", CloseTab, root),
         KeyBinding::new("ctrl-shift-l", CycleTheme, root),

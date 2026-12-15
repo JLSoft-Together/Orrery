@@ -5,6 +5,9 @@ use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Context, Div, ElementId, Entity, IntoElement, Pixels, Point, Render, SharedString, Stateful, Window, div, prelude::*};
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DraggedSession(pub String);
+
 pub struct DragGhost {
     label: SharedString,
     lead: Icon,

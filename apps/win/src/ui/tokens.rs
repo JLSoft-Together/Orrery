@@ -48,7 +48,7 @@ impl Size {
     pub const BOARD_COL_MIN: Pixels = px(180.0);
     pub const BOARD_MAX_H: Pixels = px(320.0);
     pub const OVERVIEW_W: Pixels = px(248.0);
-    pub const OVERVIEW_H: Pixels = px(92.0);
+    pub const OVERVIEW_H: Pixels = px(148.0);
     pub const CMD_SESSION_W: Pixels = px(200.0);
     pub const CMD_TOOL_W: Pixels = px(72.0);
     pub const CMD_TIME_W: Pixels = px(56.0);

@@ -22,12 +22,13 @@ Phần Monitor + Workspace thêm ở round 6. Khung app: `win.md`, kit: `win-kit
 | `features/orbit/commands.rs` | thanh + bảng lệnh đang chạy, phím `` ` `` (không khi đang gõ ô tìm) |
 | `features/orbit/view.rs` | `board_mode`, `board_compact`, `commands_open`, `compact`, `OrbitEvent::ExitCompact` |
 | `features/rail/{view,render}.rs` | 3 bề rộng (`mode_width`, `flatten_mode`), nút `rail-mode` |
-| `features/rail/select.rs` | chọn nhiều (Ctrl / Cmd, Shift dải `range_ids`), `bulk` (ghim / bỏ ghim / `RailEvent::CloseMany` / bỏ chọn), `DraggedPin` kéo đổi thứ tự ghim |
+| `features/rail/select.rs` | chọn nhiều (Ctrl / Cmd, Shift dải `range_ids`), `bulk`; round 7: mọi hàng session kéo được (`kit::DraggedSession`), thả lên hàng ghim = đổi thứ tự ghim, thả vào workspace = mở (`Layout::drop_session` vào nhóm, `drop_session_edge` nhóm mới) |
 | `features/rail/peek.rs` | peek 400 ms + grace 120 ms, `peek_facts`, `kit::floating` |
+| `features/rail/keys.rs` | round 7: `ctrl-shift-r` (`FocusRail`) đưa focus vào rail; ↑ ↓ chọn (không mở), Shift+↑ ↓ mở rộng chọn từ anchor, `i` bật / tắt peek, Enter mở, Alt+↑ ↓ đổi thứ tự project (`vm/project_order.rs`, lưu `prefs.project_order` theo máy + đường dẫn, max 200) |
 | `features/rail/menu.rs` | thêm Ghi chú (sửa inline chung ô đổi tên, cờ `noting`), Snooze 15 / 60 / bỏ (chỉ local cần bạn) |
 | `features/workspace/layout_ops.rs` | `ClosedTab`, `place_back`, `to_saved`, `restored` (dùng lại Tab cùng loại, giữ shell đang chạy, bỏ session mất) |
 | `features/workspace/ops.rs` | MRU, `close_tab` + stack 10, `reopen_closed`, focus mode theo tab (`focus_tab`), `save_layout` / `restore_layout`, `focus_project`, `new_shell_in` |
-| `features/workspace/overview.rs` | lưới MRU, `step`, thả Ctrl (ModifiersChanged) thì chuyển |
+| `features/workspace/overview.rs` | lưới MRU, `step`, thả Ctrl (ModifiersChanged) thì chuyển; round 7: gõ để lọc (`set_overview_query`, bỏ dấu, Backspace, Esc xoá lọc rồi mới đóng), thẻ có tail 3 dòng terminal (`tail_lines`, cắt 48) |
 
 ## App
 
@@ -36,6 +37,7 @@ Phần Monitor + Workspace thêm ở round 6. Khung app: `win.md`, kit: `win-kit
 ## Bất biến
 
 - Board, peek, chọn nhiều, banner: không tự mở pane; pane chỉ mở khi bấm nút / chip / Enter.
+- Round 7: Inbox + thông báo OS bỏ session local đang snooze (`inbox::model::hide_snoozed`, `notify_hub::inputs`); hết snooze thì hiện lại. Layout "mở khi khởi động" (`prefs.start_layout`, lệnh palette `StartLayout`, `Root::restore_start_layout` chờ dữ liệu đầu max 5s, chỉ khi workspace trống, không có `--open` / `--shell`).
 - Đóng nhiều luôn qua 1 hộp xác nhận. Xoá layout qua xác nhận. Khôi phục layout không giết shell đang chạy.
 - Snooze chỉ session local; số "cần bạn" trừ session snooze. Ghi chú máy ghép lưu local, không gửi.
 - Phím: `ctrl-shift-t` mở lại pane, `ctrl-alt-t` terminal mới, `ctrl-tab` overview, `ctrl-shift-enter` focus, `ctrl-alt-p` project, `ctrl-shift-m` compact, `ctrl-shift-b` bề rộng rail, `` ` `` command panel (Quỹ đạo).

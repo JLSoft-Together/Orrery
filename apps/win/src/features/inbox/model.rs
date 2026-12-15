@@ -141,6 +141,13 @@ pub fn build(inputs: &[MachineInput<'_>], dismissed: &HashSet<String>, now: Time
     groups
 }
 
+pub fn hide_snoozed(groups: &mut Vec<InboxGroup>, snoozed: impl Fn(&SessionRef) -> bool) {
+    for g in groups.iter_mut() {
+        g.cards.retain(|c| !(c.status.needs_owner() && snoozed(&c.session)));
+    }
+    groups.retain(|g| !g.cards.is_empty());
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AnswerState {
     Sent(String),
@@ -272,5 +279,17 @@ mod tests {
         assert_eq!(st.shown(&g).count(), 1);
         st.prune(&g[..1]);
         assert_eq!(st.answers.len(), 1);
+    }
+
+    #[test]
+    fn snoozed_local_waits_leave_the_inbox() {
+        let mut g = groups(&HashSet::new());
+        let first = g[0].cards[0].session.clone();
+        hide_snoozed(&mut g, |s| *s == first);
+        assert_eq!(g.len(), 3);
+        assert!(g.iter().all(|x| x.cards[0].session != first));
+        let mut all = groups(&HashSet::new());
+        hide_snoozed(&mut all, |_| true);
+        assert!(all.iter().all(|x| !x.cards[0].status.needs_owner()));
     }
 }

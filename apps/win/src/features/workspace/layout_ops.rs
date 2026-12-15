@@ -46,6 +46,29 @@ fn same(a: &TabKind, b: &TabKind) -> bool {
 }
 
 impl Layout {
+    pub fn drop_session(&mut self, session: &str, to_group: usize) -> TabId {
+        if let Some((g, i)) = self.find_session(session) {
+            let id = self.groups[g].tabs[i].id;
+            if g != to_group && to_group < self.groups.len() {
+                let end = self.groups[to_group].tabs.len();
+                self.move_tab(id, to_group, end);
+            }
+            self.activate(id);
+            return id;
+        }
+        if to_group < self.groups.len() {
+            self.focused = to_group;
+        }
+        self.push_tab(TabKind::Session(session.to_owned()))
+    }
+
+    pub fn drop_session_edge(&mut self, session: &str, right: bool) -> TabId {
+        let id = self.drop_session(session, self.focused);
+        let at = if right { self.groups.len() } else { 0 };
+        self.drop_to_new_group(id, at);
+        id
+    }
+
     pub fn position(&self, id: TabId) -> Option<(usize, usize)> {
         self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.id == id).map(|i| (g, i)))
     }
@@ -177,5 +200,22 @@ mod tests {
         assert!(ids.contains(&shell) && ids.contains(&keep));
         assert_eq!(back.groups[0].tabs.len(), 4);
         assert!(back.tab_ids().all(|id| back.position(id).is_some()));
+    }
+
+    #[test]
+    fn dropped_sessions_open_in_the_target_group_or_a_new_edge() {
+        let mut l = Layout::default();
+        let a = l.drop_session("a", 0);
+        assert_eq!(l.position(a), Some((0, 0)));
+        l.split_right(TabKind::Session("b".into()), 1.0);
+        let c = l.drop_session("c", 1);
+        assert_eq!(l.position(c), Some((1, 1)));
+        assert_eq!(l.drop_session("a", 1), a);
+        assert_eq!(l.position(a), Some((0, 2)));
+        assert_eq!(l.groups.len(), 1);
+        let d = l.drop_session_edge("d", false);
+        assert_eq!(l.position(d), Some((0, 0)));
+        assert_eq!(l.position(a), Some((1, 2)));
+        assert_eq!(l.groups.len(), 2);
     }
 }

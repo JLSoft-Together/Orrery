@@ -281,3 +281,53 @@ Tốt nhất: `board-galaxy-vi.png` (board 4 cột + chi tiết + command panel 
 - `Ctrl+Tab` / thả Ctrl (ModifiersChanged) trên Windows, `Ctrl+Shift+Enter`, `Ctrl+Alt+P`, `Ctrl+Alt+T` không bị AltGr / IME nuốt; phím `` ` `` trên layout bàn phím không phải US.
 - Peek (anchored) gần mép dưới màn hình, DPI 125 / 150 %; kéo thả hàng ghim trên rail.
 - Hiệu năng board 30 x 6 bản release trên DirectX, CPU idle khi rail chỉ icon.
+
+## Round 7 (15/12/2026)
+
+Mục tiêu: app win chạy trên core thật in-process qua `host_core::facade` (A) + gap round 6 (B). Không sửa `host-core`, `ffi-swift`, `core-vm`, `core-http`, `term-core` (agent WP-06.0 đang sửa `facade.rs` / `term_hub.rs`), không đụng `apps/core/Cargo.*`, `apps/mac`, `apps/shell`, `apps/android`.
+
+### Đã làm
+
+- **Core in-process**: `host-core` là path dep (feature `host`, bật mặc định). `CoreSource` (thread riêng): `ShellConfig::from_env` -> `facade::prepare` -> `attach(WinUi, WinEffects)` -> `boot` (lỗi: Offline + backoff max 10s, thử lại) -> `monitor_attach` (snapshot + frame cùng định dạng WS, dùng lại `parse_frame`) -> Live; lệnh `CoreCommand` (`terminal.alias` / `note` / `snooze` / `dismiss`, `toolSpans.get`) qua `monitor_send`. `CoreSlot` giữ core + `MonitorGuard` + `TermHub`, `wait_hub` chờ boot bằng Condvar; `on_app_quit` gọi `facade::shutdown` (serve + PTY host dừng, port trả lại). Nguồn mặc định = core thật; `ORRERY_SOURCE=dev` hoặc `--source=dev` / `--core=addr` giữ `DevCoreSource`; `--fixture` như cũ.
+- **Env riêng** (`vm/core_env.rs`, đặt trong `main` trước mọi thread): `CCM_DATA_DIR` = `~/Library/Application Support/ccm-native-win-dev` (Windows: `%APPDATA%\ccm-native-win-dev`), `CCM_PORT` = 4437 (cả khi người dùng đặt 4317 / 4419 / 4427), `CCM_KEYRING_SERVICE` = `Orrery Win Dev`.
+- **HostUi / UiEffects** (`app/host_bridge.rs` + `app/host_pump.rs`): `emit("ccm:select")` mở session + hiện cửa sổ; `notify` qua `os::notifier` sẵn có (toast Windows / log); clipboard chữ, confirm (`window.prompt`), pick / save (`prompt_for_paths` / `prompt_for_new_path`), `open_url` (chỉ http/https), `open_path`, `reveal`, `quit`, Settings / About từ `open_dialog`; gọi từ thread core thì chờ main thread (clipboard max 2s, hộp thoại max 300s), gọi từ UI thread trả rỗng (không deadlock). `window_focused` theo `observe_window_activation`.
+- **Terminal qua TermHub**: `TermSession` có backend `RemotePty` (+ `TermFeed`); tab session có `processId` -> `owners` -> `Attach { view: false }` (đóng tab = detach); shell mới -> `TermOpen::Shell` của PTY host (đóng tab = kill), hub lỗi thì quay về `portable-pty` local. Session chạy ngoài PTY host của core này (vd trong app Orrery thật) hiện empty state "chạy ngoài terminal của Orrery". DTO `Terminal` thêm `processId` / `parentProcessId`.
+- **B1 snooze**: Inbox bỏ thẻ chờ của session local đang snooze (`hide_snoozed`), thông báo OS bỏ qua (`notify_hub::inputs`); hết snooze hiện lại.
+- **B2 phím rail**: `Ctrl+Shift+R` focus rail; ↑ ↓ chọn (không mở pane), Shift+↑ ↓ mở rộng chọn, `i` bật / tắt peek, Enter mở, Alt+↑ ↓ đổi thứ tự project (`prefs.project_order`, max 200).
+- **B3 kéo hàng rail vào workspace**: mọi hàng session kéo được (`kit::DraggedSession`); thả lên tab strip / thân pane = mở trong nhóm đó (đã mở thì chuyển sang), thả mép trái / phải = nhóm mới, thả vào workspace trống = mở; thả lên hàng ghim vẫn đổi thứ tự ghim.
+- **B4 overview**: gõ để lọc (bỏ dấu, Backspace, Esc xoá lọc rồi mới đóng, không còn tự chuyển khi thả Ctrl sau khi gõ), thẻ có tail 3 dòng cuối của terminal (cắt 48 ký tự), thẻ cao 148.
+- **B5 layout mở khi khởi động**: palette "Mở khi khởi động: X" / "Thôi mở khi khởi động: X" (`prefs.start_layout`, xoá layout thì bỏ); lúc mở app chờ dữ liệu đầu max 5s rồi khôi phục, chỉ khi workspace trống và không có `--open` / `--shell`.
+- i18n en + vi: 7 khoá mới. Cờ QA: `--source=`, `--overlay=overview --query=<lọc>`.
+
+### Test
+
+- `cargo test -j 2`: **251 pass, 1 ignore** (lib 210, `arch` 5, `core_host` 1: boot core thật port tự chọn + data dir tạm, Live, lệnh, shell qua PTY host echo `orrery-42`, shutdown trả port; `ui_round7` 4: snooze khỏi Inbox + thông báo, phím rail ↑ ↓ / Shift / `i` / Alt / Enter, thả session vào nhóm / mép, overview lọc bằng phím + layout mở khi khởi động; các file round trước giữ nguyên).
+- `cargo clippy --all-targets` host và `--features qa-shot`: 0 cảnh báo ở `orrery-win` (host-core có 1 cảnh báo deprecated của chính nó, không sửa). `--target x86_64-pc-windows-msvc --no-default-features` (llvm-rc giả): 0 cảnh báo. `cargo fmt --check` sạch. Chỉ build debug.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r7/`)
+
+Tốt nhất: `live-core-shell-galaxy-vi.png` (core thật in-process port 4437, "Trực tiếp", rail session thật, tab zsh mở qua PTY host), `live-session-light-vi.png` (tab session thật: "Chưa gắn terminal" vì session chạy trong app Orrery thật), `overview-filter-galaxy-vi.png` (overview lọc "ra" + tail terminal). Thêm `live-board-dark-en.png` (board + lệnh đang chạy từ core thật). Kiểm bằng OCR Vision. `CCM_DATA_DIR` / prefs / cache tạm trong scratchpad, đã xoá; `pty.log` xác nhận shell spawn rồi bị kill khi tắt; không còn process / port 4437 của phiên này.
+
+### Còn thiếu
+
+- Cross-check Windows trên mac chỉ chạy được `--no-default-features`: `aws-lc-sys` (qua `ureq` / `rustls` của host-core) cần `windows.h`. Build có feature `host` phải chạy trên Windows thật (hoặc `cargo xwin`).
+- Session chạy trong app Orrery thật không gắn được terminal (khác PTY host); chỉ session mở trong win app mới gắn. Agent mới (`TermOpen::Agent`) chưa dùng: lệnh launch có `program` vẫn chạy `portable-pty` local.
+- `PaneInput` (trả lời Cần bạn, gửi ghi chú diff) chưa nối hub (cần attach `view: true` + chờ `Ready`, như `HubPaneInput` mac).
+- HostUi: badge / tray_refresh / attention / withdraw / clipboard ảnh / capture / login item / `read_page_storage` / `font_installed` / `resource` trả rỗng. `emit` chỉ xử lý `ccm:select`.
+- `AUMID` bản debug vẫn là `dev.ccm.orrery.shell` (trùng bundle app Tauri thật, xem sự cố mac trong DECISIONS): nên đổi sang id riêng trước khi chạy trên Windows có app thật.
+- Overview: ô lọc nhận phím thô (chưa IME); chưa che nội dung khi share mode. Layout khôi phục shell trống, chưa "tự chạy agent".
+- Peek mở bằng `i` đặt theo vị trí ước tính của hàng (không đọc scroll offset).
+
+### Đề nghị API cho host-core (không tự sửa)
+
+1. `facade::config_from(get: &dyn Fn(&str) -> Option<String>) -> Result<HostConfig, String>`: dựng config từ map env thay cho `std::env::set_var` trước khi boot (win + mac đang phải set env process).
+2. Lối vào owner ngược: `TermHub::owner_of(pid)` hoặc trả `paneId` trong `TerminalSession` của monitor (khỏi gọi `owners` chặn 3s mỗi lần mở tab).
+3. `TermEvent::Ready` có sẵn `replay` nhưng thiếu cỡ màn hiện tại; cần `cols` / `rows` để view không vẽ sai trước lần resize đầu.
+4. Cờ trong `ShellConfig` / `HostConfig` để tắt MCP + desk khi chạy test headless (giảm thời gian boot, không ghi `orrery-mcp.json`).
+5. Tách TLS khỏi đường build tối thiểu (feature cho `ureq` / `tokio-tungstenite` rustls) để cross-check Windows từ mac không cần `windows.h`.
+
+### Kiểm trên Windows (thêm cho Round 7)
+
+- Build `orrery-win` có feature `host` (aws-lc-sys, keyring windows-native, `windows =0.62.2` dùng chung), `cargo deny check licenses` với lock mới (thêm cả cây host-core).
+- PTY host Windows (ConPTY qua `orrery-core.exe` cạnh exe hoặc `CCM_CORE_BIN`), shell hub mở + kill khi đóng tab, `owners` với pid Windows.
+- `%APPDATA%\ccm-native-win-dev`, port 4437 không trùng app thật; thoát app trả port; toast từ `notify` của core.

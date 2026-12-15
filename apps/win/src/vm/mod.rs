@@ -3,6 +3,9 @@ pub mod board;
 pub mod cache;
 pub mod commands;
 pub mod comments;
+pub mod core_env;
+#[cfg(feature = "host")]
+pub mod core_source;
 pub mod dev_core;
 pub mod diff;
 pub mod dto;
@@ -32,6 +35,7 @@ pub mod orbit_lanes;
 pub mod pane_input;
 pub mod prefs;
 pub mod prefs_store;
+pub mod project_order;
 pub mod services;
 pub mod source;
 pub mod state;

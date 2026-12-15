@@ -1,6 +1,6 @@
 # win: app Windows GPUI (`apps/win`, khung sớm)
 
-Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`), cây module SPEC-05 §1.2. Workspace Cargo riêng, toolchain 1.100.1, pin `gpui-kit =0.13.0` + `gpui-pre =0.3.16` (`apps/win/GPUI_PIN.md`). Chạy được trên mac để dev / test / chụp. Kit + token + syntax: `win-kit.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 1-6). Board, banner, snooze / ghi chú, rail peek / chọn nhiều / 3 bề rộng, workspace P5: `win-monitor.md`.
+Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`), cây module SPEC-05 §1.2. Workspace Cargo riêng, toolchain 1.100.1, pin `gpui-kit =0.13.0` + `gpui-pre =0.3.16` (`apps/win/GPUI_PIN.md`). Chạy được trên mac để dev / test / chụp. Kit + token + syntax: `win-kit.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 1-7). Board, banner, snooze / ghi chú, rail peek / phím / chọn nhiều / 3 bề rộng, workspace P5: `win-monitor.md`. Core thật in-process (host-core, TermHub, HostUi): `win-host.md`.
 
 ## Đường vào
 
@@ -16,7 +16,7 @@ Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orc
 
 | Tầng | File chính |
 |---|---|
-| Nguồn phiên | `vm/source.rs`, `vm/dev_core.rs` (WS, backoff max 10s, đọc timeout 250 ms để gửi lệnh, xin `toolSpans.get` 2h khi nối), `vm/commands.rs` (`CoreCommand`: `terminal.alias`, `terminal.dismiss`, `toolSpans.get`; `ChannelCommands` / `RecordingCommands`), `vm/fixture.rs`, `vm/fixture_peers.rs`, `vm/fixture_orbit.rs` (span, usage mẫu, `load` + `LoadSource`) |
+| Nguồn phiên | `vm/source.rs`, `vm/core_source.rs` (mặc định, xem `win-host.md`), `vm/dev_core.rs` (WS, backoff max 10s, đọc timeout 250 ms để gửi lệnh, xin `toolSpans.get` 2h khi nối), `vm/commands.rs` (`CoreCommand`: `terminal.alias`, `terminal.dismiss`, `toolSpans.get`; `ChannelCommands` / `RecordingCommands`), `vm/fixture.rs`, `vm/fixture_peers.rs`, `vm/fixture_orbit.rs` (span, usage mẫu, `load` + `LoadSource`) |
 | DTO, cây | `vm/dto.rs` (+ `ToolSpan`, `usage.*`, `resetsAt`), `vm/state.rs` (span max 4000 upsert theo id, `UsageState` + `rev`), `vm/status.rs`, `vm/tree.rs` (`apply_pins`) |
 | Quỹ đạo, Usage | `vm/orbit.rs` (`build_sessions`, `segments` 10 phút, `StatusFilter`, `OrbitFilter` tìm bỏ dấu `vm/fold.rs`), `vm/orbit_lanes.rs` (lane theo máy + project, cần bạn trước, ghim lên đầu, hàng agent), `vm/orbit_detail.rs` (timeline agent 30 phút, file đã đụng từ `path`/`access` của span, hoạt động), `vm/usage.rs` (token hôm nay / 7 / 30 ngày, theo ngày / model / project, limit + giờ reset; không ước tính chi phí) |
 | Git đọc | `vm/git.rs` (types, `GitSource` có method ghi mặc định `Unavailable`, `is_valid_ref_name`), `vm/git_parse.rs` (status `-z` có `staged` / `unstaged`, worktree, `parse_branches`, `commit_summary`), `vm/git_process.rs` (`exec` có stdin + stderr, timeout 10s kill, `top_level` cache, `diff_side` Unstaged / Staged), `vm/git_patch.rs::DiffPatch` (tách hunk, `patch(i)`), `vm/diff.rs::parse_diff` |

@@ -1,9 +1,8 @@
 use super::rows::{RailRow, RowKind, SessionFit, show_model};
-use super::select::DraggedPin;
 use super::view::{RailEvent, RailNav, RailView, session_avail};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Tone};
+use crate::ui::kit::{self, DraggedSession, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::machines::MachineReach;
@@ -46,13 +45,14 @@ impl RailView {
             .when(*pinned, |r| r.child(kit::icon(Icon::Pin, Tone::Accent, cx)))
             .when_some(model, |r, m| r.child(kit::tag(m, cx)))
             .child(kit::caption(age.clone().unwrap_or_default(), cx).w(Size::AGE).flex_none().text_right());
+        let lead = if *pinned { Icon::Pin } else { Icon::Terminal };
+        r = r.on_drag(DraggedSession(id.clone()), kit::drag_ghost_at(SharedString::from(title.clone()), lead));
         if *pinned {
             let focus = theme(cx).focus;
-            let (drag, onto) = (id.clone(), id.clone());
+            let onto = id.clone();
             r = r
-                .on_drag(DraggedPin(drag), kit::drag_ghost_at(SharedString::from(title.clone()), Icon::Pin))
-                .drag_over::<DraggedPin>(move |s, _, _, _| s.border_t_2().border_color(focus))
-                .on_drop(cx.listener(move |this, d: &DraggedPin, _, cx| this.drop_pin(&d.0, &onto, cx)));
+                .drag_over::<DraggedSession>(move |s, _, _, _| s.border_t_2().border_color(focus))
+                .on_drop(cx.listener(move |this, d: &DraggedSession, _, cx| this.drop_pin(&d.0, &onto, cx)));
         }
         r.into_any_element()
     }

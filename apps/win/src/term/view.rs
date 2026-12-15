@@ -50,7 +50,9 @@ pub struct TerminalView {
     pub(super) hover: Option<HoverLink>,
     pub(super) find: FindState,
     pub(super) find_input: Option<(Entity<TextInput>, Subscription)>,
-    _wake: Option<Task<()>>,
+    pub(super) pending: bool,
+    pub(super) unowned: bool,
+    pub(super) _wake: Option<Task<()>>,
 }
 
 impl gpui::EventEmitter<TermEvent> for TerminalView {}
@@ -66,19 +68,7 @@ impl TerminalView {
         match TermSession::spawn(80, 24, cwd, program, tx) {
             Ok(s) => {
                 view.session = Some(Rc::new(s));
-                view._wake = Some(cx.spawn(async move |this, cx| {
-                    while rx.recv().await.is_ok() {
-                        let alive = this.update(cx, |v, cx| {
-                            if let Some(s) = &v.session {
-                                s.answer_queries();
-                            }
-                            cx.notify();
-                        });
-                        if alive.is_err() {
-                            break;
-                        }
-                    }
-                }));
+                view._wake = Some(cx.spawn(async move |this, cx| super::remote::pump(rx, this, cx).await));
             }
             Err(e) => view.failed = Some(e.to_string()),
         }
@@ -91,7 +81,7 @@ impl TerminalView {
         view
     }
 
-    fn blank(cx: &mut Context<Self>) -> TerminalView {
+    pub(super) fn blank(cx: &mut Context<Self>) -> TerminalView {
         TerminalView {
             session: None,
             failed: None,
@@ -104,8 +94,18 @@ impl TerminalView {
             hover: None,
             find: FindState::default(),
             find_input: None,
+            pending: false,
+            unowned: false,
             _wake: None,
         }
+    }
+
+    pub fn pending(&self) -> bool {
+        self.pending
+    }
+
+    pub fn unowned(&self) -> bool {
+        self.unowned
     }
 
     pub fn failed(&self) -> Option<&str> {

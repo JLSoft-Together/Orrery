@@ -22,9 +22,39 @@ struct Pty {
     child: Mutex<Box<dyn Child + Send + Sync>>,
 }
 
+pub trait RemotePty: Send + Sync {
+    fn input(&self, data: &[u8]) -> bool;
+    fn resize(&self, cols: u16, rows: u16);
+    fn close(&self);
+}
+
+#[derive(Clone)]
+pub struct TermFeed {
+    model: Arc<Mutex<TermModel>>,
+    exited: Arc<AtomicBool>,
+    wake: async_channel::Sender<()>,
+}
+
+impl TermFeed {
+    pub fn new(cols: u16, rows: u16, wake: async_channel::Sender<()>) -> TermFeed {
+        TermFeed { model: Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows)))), exited: Arc::new(AtomicBool::new(false)), wake }
+    }
+
+    pub fn data(&self, bytes: &[u8]) {
+        self.model.lock().feed(bytes);
+        let _ = self.wake.try_send(());
+    }
+
+    pub fn end(&self) {
+        self.exited.store(true, Ordering::Release);
+        let _ = self.wake.try_send(());
+    }
+}
+
 pub struct TermSession {
     model: Arc<Mutex<TermModel>>,
     pty: Option<Pty>,
+    remote: Option<Box<dyn RemotePty>>,
     exited: Arc<AtomicBool>,
 }
 
@@ -36,7 +66,11 @@ impl TermSession {
     pub fn screen(ansi: &str, cols: u16, rows: u16) -> TermSession {
         let mut model = TermModel::new(ModelConfig::new(cols, rows));
         model.feed(ansi.as_bytes());
-        TermSession { model: Arc::new(Mutex::new(model)), pty: None, exited: Arc::new(AtomicBool::new(false)) }
+        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)) }
+    }
+
+    pub fn remote(feed: &TermFeed, remote: Box<dyn RemotePty>) -> TermSession {
+        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone() }
     }
 
     pub fn shell(cols: u16, rows: u16, cwd: Option<PathBuf>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
@@ -62,7 +96,7 @@ impl TermSession {
         let model = Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows))));
         let exited = Arc::new(AtomicBool::new(false));
         let pty = Pty { writer: Mutex::new(writer), master: Mutex::new(pair.master), child: Mutex::new(child) };
-        let session = TermSession { model: model.clone(), pty: Some(pty), exited: exited.clone() };
+        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone() };
         std::thread::Builder::new().name("orrery-pty-read".into()).spawn(move || read_loop(reader, model, exited, wake)).map_err(|e| TermError::Pty(e.to_string()))?;
         Ok(session)
     }
@@ -72,14 +106,20 @@ impl TermSession {
     }
 
     pub fn is_live(&self) -> bool {
-        self.pty.is_some() && !self.exited.load(Ordering::Acquire)
+        self.has_pty() && !self.exited.load(Ordering::Acquire)
     }
 
     pub fn has_pty(&self) -> bool {
-        self.pty.is_some()
+        self.pty.is_some() || self.remote.is_some()
     }
 
     pub fn write(&self, bytes: &[u8]) {
+        if let Some(r) = &self.remote {
+            if !r.input(bytes) {
+                self.exited.store(true, Ordering::Release);
+            }
+            return;
+        }
         let Some(pty) = &self.pty else { return };
         let mut w = pty.writer.lock();
         if w.write_all(bytes).and_then(|_| w.flush()).is_err() {
@@ -107,6 +147,9 @@ impl TermSession {
         if let Some(pty) = &self.pty {
             let _ = pty.master.lock().resize(size(cols, rows));
         }
+        if let Some(r) = &self.remote {
+            r.resize(cols, rows);
+        }
         true
     }
 }
@@ -115,6 +158,9 @@ impl Drop for TermSession {
     fn drop(&mut self) {
         if let Some(pty) = &self.pty {
             let _ = pty.child.lock().kill();
+        }
+        if let Some(r) = &self.remote {
+            r.close();
         }
     }
 }

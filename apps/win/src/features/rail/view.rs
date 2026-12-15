@@ -7,8 +7,8 @@ use crate::vm::prefs::RailMode;
 use crate::vm::prefs_store;
 use crate::vm::tree::RailTree;
 use gpui::{
-    App, Context, Entity, EventEmitter, IntoElement, KeyDownEvent, Modifiers, MouseButton, MouseMoveEvent, Pixels, Point, Render, ScrollEvent, Subscription, Task, Window, div,
-    prelude::*,
+    App, Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Modifiers, MouseButton, MouseMoveEvent, Pixels, Point, Render, ScrollEvent, Subscription, Task,
+    Window, div, prelude::*,
 };
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -67,6 +67,7 @@ pub struct RailView {
     pub(super) peek_hovered: bool,
     pub(super) mouse: Point<Pixels>,
     pub(super) hover_task: Option<Task<()>>,
+    pub(super) focus: FocusHandle,
     _obs: Subscription,
 }
 
@@ -98,6 +99,7 @@ impl RailView {
             peek_hovered: false,
             mouse: Point::default(),
             hover_task: None,
+            focus: cx.focus_handle(),
             _obs: obs,
         };
         v.refresh(cx);
@@ -206,8 +208,16 @@ impl Render for RailView {
         let side = kit::sidebar_w(self.width(), cx);
         let side = if icons { side.px(Space::XS) } else { side };
         side.id("rail")
+            .track_focus(&self.focus)
+            .key_context("Rail")
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
-            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_menu(cx)))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| {
+                    window.focus(&this.focus, cx);
+                    this.close_menu(cx);
+                }),
+            )
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, _| this.mouse = ev.position))
             .on_scroll(cx.listener(|this, _: &ScrollEvent, _, cx| {
                 if this.peek.take().is_some() {

@@ -1,4 +1,4 @@
-use super::model::{AnswerState, CardKind, Counts, InboxCard, InboxGroup, InboxState, MachineCount, MachineInput, build, counts};
+use super::model::{AnswerState, CardKind, Counts, InboxCard, InboxGroup, InboxState, MachineCount, MachineInput, build, counts, hide_snoozed};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
@@ -45,7 +45,8 @@ impl InboxView {
         let vm = self.vm.read(cx);
         let mut inputs = vec![MachineInput { info: &vm.local, state: &vm.state, questions: &vm.questions }];
         inputs.extend(vm.peers.iter().map(|p| MachineInput { info: &p.info, state: &p.state, questions: &p.questions }));
-        let next = build(&inputs, &self.state.dismissed, jiff::Timestamp::now());
+        let mut next = build(&inputs, &self.state.dismissed, jiff::Timestamp::now());
+        hide_snoozed(&mut next, |s| s.machine == vm.local.id && vm.is_snoozed(&s.id));
         if next != *self.groups {
             self.state.prune(&next);
             self.groups = Rc::new(next);

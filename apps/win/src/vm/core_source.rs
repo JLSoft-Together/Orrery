@@ -1,0 +1,173 @@
+use super::commands::CoreCommand;
+use super::dev_core::{backoff, spans_since};
+use super::dto::parse_frame;
+use super::source::{Conn, SessionSource, SourceMsg};
+use async_channel::{Receiver, Sender};
+use host_core::facade::{self, BootError, HostConfig, HostCore, HostUi, MonitorGuard, ShellConfig, TermHub, UiEffects};
+use parking_lot::{Condvar, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::time::{Duration, Instant};
+
+#[derive(Default)]
+pub struct CoreSlot {
+    core: OnceLock<Arc<HostCore>>,
+    hub: OnceLock<Arc<TermHub>>,
+    guard: Mutex<Option<MonitorGuard>>,
+    stopped: AtomicBool,
+    ready: Mutex<bool>,
+    wake: Condvar,
+}
+
+impl CoreSlot {
+    pub fn new() -> Arc<CoreSlot> {
+        Arc::new(CoreSlot::default())
+    }
+
+    pub fn core(&self) -> Option<&Arc<HostCore>> {
+        self.core.get()
+    }
+
+    pub fn hub(&self) -> Option<Arc<TermHub>> {
+        let core = self.core.get().filter(|_| !self.stopped())?;
+        Some(self.hub.get_or_init(|| facade::term_hub(core)).clone())
+    }
+
+    pub fn wait_hub(&self, max: Duration) -> Option<Arc<TermHub>> {
+        let deadline = Instant::now() + max;
+        let mut ready = self.ready.lock();
+        while !*ready && !self.stopped() {
+            if self.wake.wait_until(&mut ready, deadline).timed_out() {
+                break;
+            }
+        }
+        drop(ready);
+        self.hub()
+    }
+
+    fn mark_ready(&self) {
+        *self.ready.lock() = true;
+        self.wake.notify_all();
+    }
+
+    pub fn stopped(&self) -> bool {
+        self.stopped.load(Ordering::SeqCst)
+    }
+
+    pub fn shutdown(&self) {
+        if self.stopped.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        drop(self.guard.lock().take());
+        if let Some(core) = self.core.get() {
+            facade::shutdown(core);
+        }
+        self.mark_ready();
+    }
+}
+
+pub struct CoreSource {
+    slot: Arc<CoreSlot>,
+    ui: Arc<dyn HostUi>,
+    fx: Arc<dyn UiEffects>,
+    commands: Option<Receiver<CoreCommand>>,
+}
+
+pub fn host_config() -> Result<HostConfig, String> {
+    let shell = ShellConfig::from_env(&[])?;
+    Ok(HostConfig { version: env!("CARGO_PKG_VERSION").to_owned(), serve: shell.serve, data_dir: shell.data_dir, core_bin: shell.core_bin, port: shell.port, app_key: shell.key })
+}
+
+fn forward(tx: Sender<SourceMsg>) -> impl Fn(Arc<str>) + Send + Sync + 'static {
+    move |msg: Arc<str>| {
+        let events = parse_frame(&msg);
+        if !events.is_empty() {
+            let _ = tx.try_send(SourceMsg::Events(events));
+        }
+    }
+}
+
+fn send(core: &HostCore, cmd: &CoreCommand, tx: &Sender<SourceMsg>) {
+    match facade::monitor_send(core, &cmd.to_json(), forward(tx.clone())) {
+        Ok(Some(reply)) => forward(tx.clone())(Arc::from(reply)),
+        Ok(None) => {}
+        Err(e) => eprintln!("orrery-win: core command: {e}"),
+    }
+}
+
+impl CoreSource {
+    pub fn new(slot: Arc<CoreSlot>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>) -> CoreSource {
+        CoreSource { slot, ui, fx, commands: None }
+    }
+
+    pub fn with_commands(mut self, rx: Receiver<CoreCommand>) -> CoreSource {
+        self.commands = Some(rx);
+        self
+    }
+
+    fn boot(&self, tx: &Sender<SourceMsg>) -> Option<Arc<HostCore>> {
+        let core = match host_config().and_then(|cfg| facade::prepare(cfg).map_err(|e| e.to_string())) {
+            Ok(core) => core,
+            Err(e) => {
+                eprintln!("orrery-win: core prepare: {e}");
+                self.slot.mark_ready();
+                let _ = tx.send_blocking(SourceMsg::Conn(Conn::Offline { retry_secs: 0 }));
+                return None;
+            }
+        };
+        let _ = self.slot.core.set(core.clone());
+        facade::attach(&core, self.ui.clone(), self.fx.clone());
+        let mut attempt = 0u32;
+        while !self.slot.stopped() {
+            match facade::boot(&core) {
+                Ok(()) => {
+                    self.slot.mark_ready();
+                    return Some(core);
+                }
+                Err(e) => {
+                    let wait = if e == BootError::PortInUse { backoff(attempt) } else { backoff(4) };
+                    eprintln!("orrery-win: core boot: {e}");
+                    attempt = attempt.saturating_add(1);
+                    if tx.send_blocking(SourceMsg::Conn(Conn::Offline { retry_secs: wait })).is_err() {
+                        return None;
+                    }
+                    std::thread::sleep(Duration::from_secs(wait));
+                }
+            }
+        }
+        None
+    }
+
+    fn run(self, tx: Sender<SourceMsg>) {
+        if tx.send_blocking(SourceMsg::Conn(Conn::Connecting)).is_err() {
+            return;
+        }
+        let Some(core) = self.boot(&tx) else { return };
+        let Some((snapshot, guard)) = facade::monitor_attach(&core, forward(tx.clone())) else {
+            let _ = tx.send_blocking(SourceMsg::Conn(Conn::Offline { retry_secs: 0 }));
+            return;
+        };
+        *self.slot.guard.lock() = Some(guard);
+        forward(tx.clone())(Arc::from(snapshot));
+        if tx.send_blocking(SourceMsg::Conn(Conn::Live)).is_err() {
+            return;
+        }
+        send(&core, &CoreCommand::ToolSpans { since: spans_since() }, &tx);
+        let Some(rx) = &self.commands else { return };
+        while let Ok(cmd) = rx.recv_blocking() {
+            if self.slot.stopped() {
+                break;
+            }
+            send(&core, &cmd, &tx);
+        }
+    }
+}
+
+impl SessionSource for CoreSource {
+    fn start(self: Box<Self>, tx: Sender<SourceMsg>) {
+        let spawned = std::thread::Builder::new().name("orrery-core-host".into()).spawn(move || self.run(tx));
+        if let Err(e) = spawned {
+            eprintln!("orrery-win: core thread: {e}");
+        }
+    }
+}

@@ -26,7 +26,30 @@ fn source_for(kind: &SourceKind) -> (Box<dyn SessionSource>, Arc<dyn SessionComm
         SourceKind::Fixture => (Box::new(FixtureSource::new()), local),
         SourceKind::Load { sessions, agents } => (Box::new(LoadSource::new(*sessions, *agents)), local),
         SourceKind::DevCore(Some(addr)) => (Box::new(DevCoreSource::new(addr.clone()).with_commands(rx)), Arc::new(commands)),
-        SourceKind::DevCore(None) => (Box::new(DevCoreSource::from_env().with_commands(rx)), Arc::new(commands)),
+        SourceKind::DevCore(None) | SourceKind::Core => (Box::new(DevCoreSource::from_env().with_commands(rx)), Arc::new(commands)),
+    }
+}
+
+#[cfg(feature = "host")]
+type Wiring = Option<super::core_boot::CoreWiring>;
+#[cfg(not(feature = "host"))]
+type Wiring = Option<()>;
+
+fn pick_source(kind: &SourceKind, _notifier: Arc<dyn crate::vm::notify::Notifier>, _cx: &mut App) -> (Box<dyn SessionSource>, Arc<dyn SessionCommands>, Wiring) {
+    #[cfg(feature = "host")]
+    if *kind == SourceKind::Core {
+        let (s, c, w) = super::core_boot::core_source(_notifier, _cx);
+        return (s, c, Some(w));
+    }
+    let (s, c) = source_for(kind);
+    (s, c, None)
+}
+
+fn attach_wiring(_root: &Entity<Root>, _wiring: Wiring, _window: &mut Window, _cx: &mut App) {
+    #[cfg(feature = "host")]
+    if let Some(w) = _wiring {
+        _root.update(_cx, |r, cx| r.attach_host(w.rx, w.flags, _window, cx));
+        let _ = w.slot;
     }
 }
 
@@ -115,6 +138,10 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
             Some("palette") => r.open_palette(PaletteKind::Commands, window, cx),
             _ => {}
         }
+        if let (Some(q), Some("overview")) = (&opts.query, opts.overlay.as_deref()) {
+            let ws = r.workspace().clone();
+            ws.update(cx, |w, cx| w.set_overview_query(q, cx));
+        }
         if let (Some(q), Some(p)) = (&opts.query, r.palette().cloned()) {
             p.update(cx, |p, cx| p.set_query(q, cx));
         }
@@ -186,7 +213,8 @@ pub fn run(opts: StartOpts) {
         install_globals(&opts, os_dark, cx);
         let fixture = matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. });
         let persist = opts.cache && !fixture;
-        let (src, commands) = source_for(&opts.source);
+        let notifier: Arc<dyn crate::vm::notify::Notifier> = if fixture { Arc::new(crate::vm::notify::LogNotifier) } else { crate::os::notifier(crate::app::os_hub::AUMID) };
+        let (src, commands, wiring) = pick_source(&opts.source, notifier.clone(), cx);
         let vm = cx.new(|cx| {
             let mut m = VmModel::start(src, persist, cx);
             m.set_commands(commands);
@@ -198,7 +226,7 @@ pub fn run(opts: StartOpts) {
         }
         let mut services = Services::dev(fixture, opts.peers);
         if !fixture {
-            services.notifier = crate::os::notifier(crate::app::os_hub::AUMID);
+            services.notifier = notifier;
             if let Some(dir) = crate::vm::prefs::dir().filter(|_| opts.prefs) {
                 services.notes = Arc::new(crate::vm::notes::FileNoteStore::new(&dir));
             }
@@ -226,7 +254,11 @@ pub fn run(opts: StartOpts) {
             let root = cx.new(|cx| Root::new(vm, services, window, cx));
             let shell = crate::os::attach(window, &crate::app::os_hub::instance_key());
             root.update(cx, |r, cx| r.attach_os(shell, window, cx));
+            attach_wiring(&root, wiring, window, cx);
             apply_start_layout(&root, &opts2, window, cx);
+            if opts2.prefs && opts2.open.is_empty() && !opts2.shell {
+                root.update(cx, |r, cx| r.restore_start_layout(window, cx));
+            }
             root
         });
         let opts3 = opts.clone();

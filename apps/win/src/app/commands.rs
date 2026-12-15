@@ -35,6 +35,7 @@ pub enum Command {
     SaveLayout,
     OpenLayout(String),
     DeleteLayout(String),
+    StartLayout(String),
     OpenProject { machine: String, path: String },
 }
 
@@ -77,10 +78,13 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),
         cmd(Command::Settings, "cmd.settings", Icon::Gear, "Ctrl+,"),
     ];
+    let start = prefs_store::try_get(cx).and_then(|p| p.start_layout.clone());
     for l in prefs_store::try_get(cx).map(|p| p.layouts.clone()).unwrap_or_default() {
         let name = l.name.clone();
         let label = t_args(cx, "cmd.openLayout", &[("name", name.clone())]);
         v.push((Command::OpenLayout(name.clone()), item(label, Icon::Layout, None, Section::Commands)));
+        let key = if start.as_deref() == Some(name.as_str()) { "cmd.noStartLayout" } else { "cmd.startLayout" };
+        v.push((Command::StartLayout(name.clone()), item(t_args(cx, key, &[("name", name.clone())]), Icon::Layout, None, Section::Commands)));
         v.push((Command::DeleteLayout(name.clone()), item(t_args(cx, "cmd.deleteLayout", &[("name", name)]), Icon::Trash, None, Section::Commands)));
     }
     for id in ThemeId::ALL {

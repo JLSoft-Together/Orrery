@@ -1,7 +1,7 @@
 use super::commands::{Command, PaletteKind};
 use super::keymap::{
-    CloseTab, CycleRailMode, CycleTheme, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenOrbit, OpenSettings, OpenUsage, PaneOverview, Quit, ROOT_CONTEXT,
-    ReopenClosed, SplitRight, SwitchProject, ToggleCompact, ToggleFocusMode, TogglePalette, ToggleView,
+    CloseTab, CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenOrbit, OpenSettings, OpenUsage, PaneOverview, Quit,
+    ROOT_CONTEXT, ReopenClosed, SplitRight, SwitchProject, ToggleCompact, ToggleFocusMode, TogglePalette, ToggleView,
 };
 use super::notify_hub::NotifyHub;
 use super::os_hub::OsHub;
@@ -77,10 +77,12 @@ impl Root {
         let git = services.git.clone();
         let pins = prefs_store::try_get(cx).map(|p| p.pinned.clone()).unwrap_or_default();
         let notes = prefs_store::try_get(cx).map(|p| p.notes.clone()).unwrap_or_default();
+        let order = prefs_store::try_get(cx).map(|p| p.project_order.clone()).unwrap_or_default();
         vm.update(cx, |m, cx| {
             m.set_git(git, cx);
             m.set_pinned(pins, cx);
             m.set_local_notes(notes, cx);
+            m.set_project_order(order, cx);
         });
         let subs = vec![
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
@@ -299,6 +301,10 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &SwitchProject, window, cx| this.run(Command::Projects, window, cx)))
             .on_action(cx.listener(|this, _: &ToggleCompact, window, cx| this.run(Command::Compact, window, cx)))
             .on_action(cx.listener(|this, _: &CycleRailMode, window, cx| this.run(Command::RailMode, window, cx)))
+            .on_action(cx.listener(|this, _: &FocusRail, window, cx| {
+                let rail = this.rail.clone();
+                rail.update(cx, |r, cx| r.focus_rail(window, cx));
+            }))
             .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()))
             .child(div().flex_1().min_h_0().flex().when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))

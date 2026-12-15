@@ -107,4 +107,14 @@ impl WorkspaceView {
         self.layout.launch(LocalLaunch::shell_in(Some(cwd.to_owned())));
         self.after_change(window, cx);
     }
+
+    pub fn drop_session(&mut self, id: &str, group: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.layout.drop_session(id, group);
+        self.after_change(window, cx);
+    }
+
+    pub fn drop_session_edge(&mut self, id: &str, right: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.layout.drop_session_edge(id, right);
+        self.after_change(window, cx);
+    }
 }

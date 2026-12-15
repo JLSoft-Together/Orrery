@@ -7,7 +7,7 @@ use crate::vm::status::Status;
 use crate::vm::tree::session_status;
 use gpui::{App, Context, Window};
 
-pub const AUMID: &str = if cfg!(debug_assertions) { "dev.ccm.orrery.shell" } else { "dev.ccm.monitor" };
+pub const AUMID: &str = if cfg!(debug_assertions) { "dev.ccm.orrery.shell.dev" } else { "dev.ccm.monitor" };
 
 pub fn instance_key() -> String {
     let data = std::env::var("CCM_DATA_DIR").ok().or_else(|| crate::vm::prefs::dir().map(|d| d.to_string_lossy().into_owned())).unwrap_or_default();

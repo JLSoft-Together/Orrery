@@ -4,7 +4,7 @@ use super::pane::{TabInfo, header_left, mode_label, tab_info, tab_lead};
 use super::view::{DraggedTab, SeamDrag, WorkspaceEvent, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Elevation};
+use crate::ui::kit::{self, DraggedSession, Elevation};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, ClickEvent, Context, DragMoveEvent, EmptyView, IntoElement, Render, SharedString, Window, div, prelude::*};
@@ -25,10 +25,18 @@ impl WorkspaceView {
             };
         }
         match self.term_for(tab.id, &tab.kind, window, cx) {
-            Some(term) => match term.read(cx).failed().map(str::to_owned) {
-                Some(err) => kit::empty_state(Icon::Error, t_args(cx, "term.failed", &[("error", err)]), SharedString::default(), cx).into_any_element(),
-                None => term.into_any_element(),
-            },
+            Some(term) => {
+                let (failed, pending, unowned) = {
+                    let v = term.read(cx);
+                    (v.failed().map(str::to_owned), v.pending(), v.unowned())
+                };
+                match failed {
+                    Some(err) => kit::empty_state(Icon::Error, t_args(cx, "term.failed", &[("error", err)]), SharedString::default(), cx).into_any_element(),
+                    None if unowned => kit::empty_state(Icon::Terminal, t(cx, "term.notAttached.title"), t(cx, "term.notOwned.body"), cx).into_any_element(),
+                    None if pending => kit::empty_state(Icon::Terminal, t(cx, "term.attaching"), SharedString::default(), cx).into_any_element(),
+                    None => term.into_any_element(),
+                }
+            }
             None => kit::empty_state(Icon::Terminal, t(cx, "term.notAttached.title"), t(cx, "term.notAttached.body"), cx).into_any_element(),
         }
     }
@@ -62,6 +70,8 @@ impl WorkspaceView {
                 this.new_shell(window, cx);
             })))
             .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.move_tab(d.id, g, end, window, cx)))
+            .drag_over::<DraggedSession>(move |s, _, _, _| s.border_color(focus))
+            .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx)))
     }
 
     fn render_group(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -114,7 +124,9 @@ impl WorkspaceView {
             .flex_col()
             .child(strip)
             .child(header)
-            .child(div().flex_1().min_h_0().child(body))
+            .child(
+                div().id(("pane-drop", g)).flex_1().min_h_0().on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx))).child(body),
+            )
             .into_any_element()
     }
 
@@ -133,6 +145,8 @@ impl WorkspaceView {
         kit::drop_edge(if right { "edge-right" } else { "edge-left" }, right, cx)
             .drag_over::<DraggedTab>(move |s, _, _, _| s.bg(focus.opacity(0.18)).border_color(focus))
             .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.drop_to_edge(d.id, right, window, cx)))
+            .drag_over::<DraggedSession>(move |s, _, _, _| s.bg(focus.opacity(0.18)).border_color(focus))
+            .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session_edge(&d.0, right, window, cx)))
     }
 }
 
@@ -140,7 +154,14 @@ impl Render for WorkspaceView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let root = div().id("workspace").key_context("Workspace").track_focus(&self.focus).flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col();
         if self.layout.is_empty() {
-            return root.child(kit::panel(Elevation::Hairline, cx).flex_1().child(kit::empty_state(Icon::Split, t(cx, "ws.empty.title"), t(cx, "ws.empty.body"), cx)));
+            let focus = theme(cx).focus;
+            let empty = kit::panel(Elevation::Hairline, cx)
+                .id("ws-empty")
+                .flex_1()
+                .drag_over::<DraggedSession>(move |s, _, _, _| s.border_color(focus))
+                .on_drop(cx.listener(|this, d: &DraggedSession, window, cx| this.drop_session(&d.0, 0, window, cx)))
+                .child(kit::empty_state(Icon::Split, t(cx, "ws.empty.title"), t(cx, "ws.empty.body"), cx));
+            return root.child(empty);
         }
         let mut shell = kit::panel(Elevation::Raised, cx).id("ws-shell").relative().flex_1().min_h_0().flex().overflow_hidden().on_drag_move(cx.listener(
             |this, ev: &DragMoveEvent<SeamDrag>, _, cx| {

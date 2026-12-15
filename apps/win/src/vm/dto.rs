@@ -37,6 +37,16 @@ pub struct Terminal {
     pub ended_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub diff: Option<GitDiffStat>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub process_id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent_process_id: Option<u32>,
+}
+
+impl Terminal {
+    pub fn pids(&self) -> Vec<u32> {
+        [self.process_id, self.parent_process_id].into_iter().flatten().filter(|p| *p > 0).collect()
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

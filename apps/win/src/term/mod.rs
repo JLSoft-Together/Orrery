@@ -1,13 +1,17 @@
 mod find;
+#[cfg(feature = "host")]
+pub mod hub;
 mod ime;
 mod input;
 mod keys;
 mod paint;
+pub mod remote;
 mod rows;
 mod select;
 pub mod session;
 mod view;
 
 pub use find::{FindHit, FindState};
-pub use session::{TermError, TermSession};
+pub use remote::{PaneHost, PaneHosts, PaneOpen, pane_host};
+pub use session::{RemotePty, TermError, TermFeed, TermSession};
 pub use view::{Copy, Find, LinkKind, Paste, TermEvent, TerminalView};

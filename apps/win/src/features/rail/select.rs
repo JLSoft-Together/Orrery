@@ -3,9 +3,6 @@ use super::rows::{RowKind, range_ids};
 use super::view::{RailEvent, RailView};
 use gpui::{Context, Modifiers};
 
-#[derive(Clone, Debug)]
-pub struct DraggedPin(pub String);
-
 impl RailView {
     pub fn multi(&self) -> &[String] {
         &self.multi

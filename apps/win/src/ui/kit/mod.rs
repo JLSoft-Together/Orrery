@@ -19,7 +19,7 @@ pub use code::{CodeLine, LineTone, code_line, merge_highlights, syntax_color};
 pub use code_view::{CodeScroll, code_view, widest_line};
 pub use controls::{ButtonKind, button, chip, icon_button, kbd, segment, segmented, text_field, toggle_button};
 pub use dialog::{OptionSpec, dialog, field_box, field_group, option_card, radio};
-pub use drag::{DragGhost, drag_ghost, drag_ghost_at, drop_edge, seam, seam_hit};
+pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, drop_edge, seam, seam_hit};
 pub use input::{InputEvent, TextInput};
 pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, status_row};
 pub use split::{SideDrag, SplitSpec, clamp_side, middle_ellipsis, path_chars, path_label, resizable_split, side_width, split_path};

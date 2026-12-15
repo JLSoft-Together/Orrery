@@ -23,7 +23,8 @@ pub fn inputs(vm: &VmModel) -> Vec<NotifyInput> {
     let machines = std::iter::once((&vm.local, &vm.state, &vm.questions)).chain(vm.peers.iter().map(|p| (&p.info, &p.state, &p.questions)));
     machines
         .flat_map(|(m, s, q)| {
-            s.terminals.iter().map(move |t| NotifyInput {
+            let local = m.id == vm.local.id;
+            s.terminals.iter().filter(move |t| !(local && vm.is_snoozed(&t.id))).map(move |t| NotifyInput {
                 session: SessionRef::new(&m.id, &t.id),
                 project: t.cwd.as_deref().map(project_name).unwrap_or_default(),
                 title: session_title(t),

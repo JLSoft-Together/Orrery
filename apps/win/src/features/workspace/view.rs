@@ -1,6 +1,6 @@
 use super::layout::{Layout, LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
 use super::tools::{NoToolPanes, ToolPanes, resolve_link};
-use crate::term::{TermEvent, TerminalView};
+use crate::term::{TermEvent, TerminalView, pane_host};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::model::VmModel;
 use gpui::{AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, Window};
@@ -185,13 +185,28 @@ impl WorkspaceView {
         }
         let view = match kind {
             TabKind::Local(l) => {
-                let cwd = l.cwd.as_ref().map(PathBuf::from);
                 let command = l.command.clone();
-                cx.new(|cx| TerminalView::spawn(cwd, command.as_deref(), cx))
+                match pane_host(cx).filter(|_| command.is_none()) {
+                    Some(host) => {
+                        let cwd = l.cwd.clone();
+                        cx.new(|cx| TerminalView::hub_shell(cwd, host, cx))
+                    }
+                    None => {
+                        let cwd = l.cwd.as_ref().map(PathBuf::from);
+                        cx.new(|cx| TerminalView::spawn(cwd, command.as_deref(), cx))
+                    }
+                }
             }
             TabKind::Session(sid) => {
-                let screen = self.vm.read(cx).screens.get(sid).cloned()?;
-                cx.new(|cx| TerminalView::screen(&screen, cx))
+                let vm = self.vm.read(cx);
+                match vm.screens.get(sid).cloned() {
+                    Some(screen) => cx.new(|cx| TerminalView::screen(&screen, cx)),
+                    None => {
+                        let pids = vm.state.terminal(sid).map(|t| t.pids()).unwrap_or_default();
+                        let host = pane_host(cx).filter(|_| !pids.is_empty())?;
+                        cx.new(|cx| TerminalView::attach(pids, host, cx))
+                    }
+                }
             }
             TabKind::Tool(_) => return None,
         };

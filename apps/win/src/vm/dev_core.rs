@@ -68,7 +68,7 @@ fn connect(addr: &str) -> Result<WebSocket<TcpStream>, DevCoreError> {
     Ok(ws)
 }
 
-fn spans_since() -> String {
+pub fn spans_since() -> String {
     let now = jiff::Timestamp::now();
     now.checked_sub(jiff::SignedDuration::from_secs(SPANS_BACK_SECS)).unwrap_or(now).to_string()
 }

@@ -7,6 +7,14 @@ use crate::vm::machines::LOCAL_ID;
 use crate::vm::prefs_store;
 use crate::vm::state::MonitorState;
 use gpui::{AppContext, Context, Focusable, Window};
+use std::time::Duration;
+
+pub const START_WAIT_STEPS: usize = 20;
+pub const START_WAIT_STEP: Duration = Duration::from_millis(250);
+
+pub fn toggle_start(current: Option<String>, name: &str) -> Option<String> {
+    if current.as_deref() == Some(name) { None } else { Some(name.to_owned()) }
+}
 
 impl Root {
     pub(super) fn run_r6(&mut self, cmd: Command, window: &mut Window, cx: &mut Context<Self>) {
@@ -33,8 +41,31 @@ impl Root {
                 cx.notify();
             }
             Command::OpenProject { machine, path } => self.open_project(&machine, &path, window, cx),
+            Command::StartLayout(name) => prefs_store::update(cx, |p| p.start_layout = toggle_start(p.start_layout.take(), &name)),
             _ => {}
         }
+    }
+
+    pub fn restore_start_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(saved) = prefs_store::try_get(cx).and_then(|p| p.start_layout.as_ref().and_then(|n| p.layouts.iter().find(|l| &l.name == n)).cloned()) else { return };
+        cx.spawn_in(window, async move |this, cx| {
+            for _ in 0..START_WAIT_STEPS {
+                let ready = this.update(cx, |r, cx| r.vm.read(cx).received).unwrap_or(true);
+                if ready {
+                    break;
+                }
+                cx.background_executor().timer(START_WAIT_STEP).await;
+            }
+            let _ = this.update_in(cx, |r, window, cx| {
+                let ws = r.workspace.clone();
+                ws.update(cx, |w, cx| {
+                    if w.layout().is_empty() {
+                        w.restore_layout(&saved, window, cx);
+                    }
+                });
+            });
+        })
+        .detach();
     }
 
     pub fn compact(&self) -> bool {
@@ -120,7 +151,12 @@ impl Root {
 
     pub fn confirm_delete_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(Overlay::DeleteLayout(name)) = self.overlay.take() else { return };
-        prefs_store::update(cx, |p| p.layouts.retain(|l| l.name != name));
+        prefs_store::update(cx, |p| {
+            p.layouts.retain(|l| l.name != name);
+            if p.start_layout.as_deref() == Some(name.as_str()) {
+                p.start_layout = None;
+            }
+        });
         self.close_overlay(window, cx);
     }
 

@@ -6,6 +6,20 @@ pub enum SourceKind {
     Fixture,
     Load { sessions: usize, agents: usize },
     DevCore(Option<String>),
+    Core,
+}
+
+pub fn default_source() -> SourceKind {
+    if cfg!(feature = "host") { SourceKind::Core } else { SourceKind::DevCore(None) }
+}
+
+pub fn source_override(current: SourceKind, raw: Option<&str>) -> SourceKind {
+    match raw.map(str::trim) {
+        Some("dev") => SourceKind::DevCore(None),
+        Some("core") => default_source(),
+        Some("fixture") => SourceKind::Fixture,
+        _ => current,
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -39,7 +53,7 @@ pub struct StartOpts {
 impl Default for StartOpts {
     fn default() -> Self {
         StartOpts {
-            source: SourceKind::DevCore(None),
+            source: default_source(),
             theme: None,
             locale: None,
             open: Vec::new(),
@@ -83,6 +97,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
         let (k, v) = a.split_once('=').map_or((a.as_str(), ""), |(k, v)| (k, v));
         match k {
             "--fixture" => o.source = SourceKind::Fixture,
+            "--source" => o.source = source_override(o.source, Some(v)),
             "--load" => o.source = parse_load(v),
             "--core" if !v.is_empty() => o.source = SourceKind::DevCore(Some(v.to_owned())),
             "--theme" => o.theme = ThemeId::parse(v),
@@ -114,6 +129,15 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
     o
 }
 
+pub fn parse_env<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
+    let mut o = parse(args);
+    let explicit = !matches!(o.source, SourceKind::Core);
+    if !explicit {
+        o.source = source_override(o.source, std::env::var("ORRERY_SOURCE").ok().as_deref());
+    }
+    o
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -123,8 +147,13 @@ mod tests {
     }
 
     #[test]
-    fn defaults_to_dev_core() {
+    fn defaults_to_the_in_process_core_and_env_can_pick_dev() {
         assert_eq!(p(&[]), StartOpts::default());
+        assert_eq!(p(&[]).source, default_source());
+        assert_eq!(source_override(SourceKind::Core, Some("dev")), SourceKind::DevCore(None));
+        assert_eq!(source_override(SourceKind::Core, Some("x")), SourceKind::Core);
+        assert_eq!(p(&["--source=dev"]).source, SourceKind::DevCore(None));
+        assert_eq!(p(&["--source=fixture"]).source, SourceKind::Fixture);
     }
 
     #[test]

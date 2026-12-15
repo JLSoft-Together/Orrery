@@ -1,6 +1,10 @@
 pub mod banners;
 pub mod commands;
 pub mod confirm;
+#[cfg(feature = "host")]
+pub mod host_bridge;
+#[cfg(feature = "host")]
+mod host_pump;
 pub mod keymap;
 pub mod notify_hub;
 pub mod os_hub;

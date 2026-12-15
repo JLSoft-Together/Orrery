@@ -36,6 +36,7 @@ pub struct VmModel {
     pub worktrees: WorktreeIndex,
     pub pinned: std::collections::BTreeSet<String>,
     pub pin_order: Vec<String>,
+    pub project_order: Vec<String>,
     pub snoozes: super::marks::Snoozes,
     pub local_notes: std::collections::BTreeMap<String, String>,
     git: Option<Arc<dyn GitSource>>,
@@ -60,6 +61,7 @@ impl VmModel {
             worktrees: WorktreeIndex::default(),
             pinned: Default::default(),
             pin_order: Vec::new(),
+            project_order: Vec::new(),
             snoozes: Default::default(),
             local_notes: Default::default(),
             git: None,
@@ -238,6 +240,7 @@ impl VmModel {
     fn build(&self) -> RailTree {
         let mut tree = build_with(&self.state, &self.peers, Some(&self.worktrees.table), jiff::Timestamp::now());
         super::tree::apply_pins(&mut tree, &self.pin_order);
+        super::project_order::apply(&mut tree, &self.project_order);
         self.apply_snoozes(&mut tree);
         tree
     }

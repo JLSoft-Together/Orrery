@@ -223,6 +223,10 @@ impl RailView {
             "escape" if self.renaming.is_some() => self.cancel_rename(cx),
             "escape" if self.menu.is_some() || self.peek.is_some() => self.close_menu(cx),
             "escape" if !self.multi.is_empty() => self.clear_multi(cx),
+            _ if self.renaming.is_none() && self.menu.is_none() => match super::keys::nav_key(ev) {
+                Some(key) if self.nav(key, cx) => {}
+                _ => return,
+            },
             _ => return,
         }
         cx.stop_propagation();

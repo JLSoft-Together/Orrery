@@ -2,12 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 G8 bảng Pipeline (`features/pipeline/`, Ctrl+K, đọc `.planning/pipeline.json` + WP + `wtCompare`, Merge chỉ điền lệnh) và G9 subagent theo thời gian (`map/components/AgentTimeline.vue`, `chat/turnAt.ts`); xem `web-pipeline.md`, `web-monitor.md`. Phone chưa có.
-- 2026-12-15 G7 slot agent + màu 70/90% (`web-small.md`), G29 top 8 + Shift chạy (`web-workspace.md`).
-- 2026-12-15 F16 Nhật ký truy cập: `remote/access_log.rs` (500 dòng lưu `access.json`, gộp trùng, quota dòng lỗi), dòng `closed`, op `not-me` (thu hồi + chặn IP), phone `access.mine` (20 dòng, IP che), web `RemoteAccessLog.vue` nút Không phải tôi, PWA `SettingsAccess.vue`; xem `shell-remote.md`, `web-remote.md`, `pwa.md`.
-- 2026-12-15 F18 share link, xem `shell-remote.md`.
-- 2026-12-15 G25 Mẫu trả lời Telegram (`telegram/templates.rs`, `template_run.rs`, nút `tp:`, `TelegramTemplates.vue`) + G27 Đã gặp N lần (`core-desk/src/errseen.rs` kênh `ccm:error-seen`, `core/components/ErrorSeenChip.vue` ở RunPane + chip loop, dòng tin run failed); xem `core-desk-telegram.md`, `web-core.md`.
-- 2026-12-15 G14 build release (kind `release`, `core-desk/src/release_build/`), G16 gửi Telegram / USB, G23 review store nhập tay, G22 checklist QA (`core-desk/src/qa_checklist/`), web `features/run/components/Release*.vue`; xem `core-desk-run.md`, `web-run.md`.
 - 2026-12-15 G21 Máy test từ điện thoại (ngoại lệ 14): lệnh phone `qa.devices` / `qa.shot` / `qa.act` (`remote/qa_dev.rs`, `qa_rules.rs`, `qa_shot.rs` JPEG max 300 KiB), desk `devices/qa_actions.rs` (`ccm:dev-open-app`, `dev-clear-data`, `dev-reinstall` qua `devices.confirm`), app `ui/testdev/`; docs `remote-integration.md` §4.8.
 - 2026-12-15 4.1.2 test fix: `open.rs` `vscode_candidates`, `pty/branch.rs`, `shim/tests.rs`, `owners.json` 224 ns; xem `host-core.md`.
 - 2026-12-15 MCP orrery thiếu (Windows): shim PowerShell, shim sau pane agent, NO_PROXY, mcp retry; `host-core.md`.
@@ -31,3 +25,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 WP-HC-WIRE: pump host-core gửi header / rail / inbox / usage (`VmHandle` qua `facade::vm`), usage + history vào `MonitorState`, TermHub giữ model + marks + bookmark + menu từng pane (`TermEvent::Marks`, `Ready` có cols / rows), `owner_of` / `send_keys` / `answer_menu`, `boot_with` headless, `config_from`, DTO FFI; xem `host-core-vm.md`.
 - 2026-12-16 core-vm-git.md new: WP-08.P7.1/P7.2 (git_view, git_refs, merge, pr, js_re, text_diff)
 - 2026-12-16 mac-hc-wire: `apps/mac` build lại trên core FFI mới (`TermEventDto.ready` 6 trường, `.resized` / `.marks` -> `HubEvent.noop`); `FfiChannels` (`ipcDispatch`) thay `MissingChannels` ở `AppController`, `FfiNoticeReply`; chưa dùng `VmHandleFfi` / `FrameDto` mới (`mac-core.md`)
+
+- 2026-12-16 win-hc-wire: `apps/win` build lại trên host-core mới (ureq 3.5.1 bỏ aws-lc, `config_from` + `core_env::lookup`, `boot_with` headless, `owner_of` + `send_keys` qua `PaneHost`); xem `win-host.md`.

@@ -107,7 +107,7 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     let (ui, fx, _calls, _flags) = bridge(Arc::new(RecordingNotifier::default()), "Open".into());
     let (commands, cmd_rx) = ChannelCommands::pair();
     let (tx, rx) = async_channel::unbounded();
-    Box::new(CoreSource::new(slot.clone(), ui, fx).with_commands(cmd_rx)).start(tx);
+    Box::new(CoreSource::new(slot.clone(), ui, fx).headless().with_commands(cmd_rx)).start(tx);
     let (mut state, mut conn) = (MonitorState::default(), Conn::Connecting);
     assert!(wait(&rx, &mut state, |c, _| *c == Conn::Live, &mut conn), "never live: {conn:?}");
     assert!(slot.core().is_some_and(|c| c.data_dir == dir));

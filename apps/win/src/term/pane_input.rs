@@ -2,19 +2,15 @@ use super::remote::PaneHost;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::pane_input::{AnswerOutcome, PaneInput, PidBook, answer_key_allowed, paste_bytes};
 use std::sync::Arc;
-use std::time::Duration;
-
-pub const VIEW_WAIT: Duration = Duration::from_secs(3);
 
 pub struct HubPaneInput {
     host: Arc<dyn PaneHost>,
     pids: PidBook,
-    wait: Duration,
 }
 
 impl HubPaneInput {
     pub fn new(host: Arc<dyn PaneHost>, pids: PidBook) -> HubPaneInput {
-        HubPaneInput { host, pids, wait: VIEW_WAIT }
+        HubPaneInput { host, pids }
     }
 
     fn deliver(&self, target: &SessionRef, bytes: &[u8]) -> AnswerOutcome {
@@ -26,10 +22,7 @@ impl HubPaneInput {
             return AnswerOutcome::Unavailable;
         }
         let Some(owner) = self.host.owner(&pids) else { return AnswerOutcome::Unavailable };
-        let Some(pane) = self.host.view(&owner, self.wait) else { return AnswerOutcome::Unavailable };
-        let ok = pane.input(bytes);
-        pane.close();
-        if ok { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable }
+        if self.host.send_keys(&owner, bytes) { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable }
     }
 }
 
@@ -61,19 +54,6 @@ mod tests {
     #[derive(Default)]
     struct Log(Mutex<Vec<String>>);
 
-    struct FakePane(Arc<Log>);
-
-    impl RemotePty for FakePane {
-        fn input(&self, data: &[u8]) -> bool {
-            self.0.0.lock().push(format!("in:{}", String::from_utf8_lossy(data)));
-            true
-        }
-        fn resize(&self, _: u16, _: u16) {}
-        fn close(&self) {
-            self.0.0.lock().push("detach".into());
-        }
-    }
-
     struct FakeHost {
         log: Arc<Log>,
         ready: bool,
@@ -86,9 +66,10 @@ mod tests {
         fn open(&self, _: &PaneOpen, _: u16, _: u16, _: TermFeed) -> Result<Box<dyn RemotePty>, String> {
             Err("no".into())
         }
-        fn view(&self, owner: &str, _: Duration) -> Option<Box<dyn RemotePty>> {
-            self.log.0.lock().push(format!("view:{owner}"));
-            self.ready.then(|| Box::new(FakePane(self.log.clone())) as Box<dyn RemotePty>)
+        fn send_keys(&self, owner: &str, bytes: &[u8]) -> bool {
+            self.log.0.lock().push(format!("keys:{owner}"));
+            self.log.0.lock().push(format!("in:{}", String::from_utf8_lossy(bytes)));
+            self.ready
         }
     }
 
@@ -103,19 +84,19 @@ mod tests {
     }
 
     #[test]
-    fn answers_attach_as_viewer_type_one_key_then_detach() {
+    fn answers_type_one_key_through_send_keys() {
         let (input, log) = rig(true);
         assert_eq!(input.answer(&SessionRef::new(LOCAL_ID, "t1"), "2"), AnswerOutcome::Sent);
-        assert_eq!(*log.0.lock(), ["view:pane-1", "in:2", "detach"]);
+        assert_eq!(*log.0.lock(), ["keys:pane-1", "in:2"]);
         assert_eq!(input.answer(&SessionRef::new(LOCAL_ID, "t1"), "2\r"), AnswerOutcome::Refused);
         assert_eq!(input.answer(&SessionRef::new("peer", "t1"), "2"), AnswerOutcome::Refused);
         assert_eq!(input.answer(&SessionRef::new(LOCAL_ID, "t2"), "1"), AnswerOutcome::Unavailable);
         assert_eq!(input.answer(&SessionRef::new(LOCAL_ID, "gone"), "1"), AnswerOutcome::Unavailable);
-        assert_eq!(log.0.lock().len(), 3);
+        assert_eq!(log.0.lock().len(), 2);
     }
 
     #[test]
-    fn notes_paste_without_enter_and_need_a_ready_view() {
+    fn notes_paste_without_enter_and_need_a_ready_pane() {
         let (input, log) = rig(true);
         assert_eq!(input.insert(&SessionRef::new(LOCAL_ID, "t1"), "look at a.rs\n"), AnswerOutcome::Sent);
         let sent = log.0.lock()[1].clone();

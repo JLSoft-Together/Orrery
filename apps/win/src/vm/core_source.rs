@@ -4,7 +4,7 @@ use super::dev_core::{backoff, spans_since};
 use super::dto::parse_frame;
 use super::source::{Conn, SessionSource, SourceMsg};
 use async_channel::{Receiver, Sender};
-use host_core::facade::{self, BootError, HostConfig, HostCore, HostUi, MonitorGuard, ShellConfig, TermHub, UiEffects};
+use host_core::facade::{self, BootError, BootOptions, HostConfig, HostCore, HostUi, MonitorGuard, TermHub, UiEffects};
 use parking_lot::{Condvar, Mutex};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -94,11 +94,11 @@ pub struct CoreSource {
     ui: Arc<dyn HostUi>,
     fx: Arc<dyn UiEffects>,
     commands: Option<Receiver<CoreCommand>>,
+    options: BootOptions,
 }
 
 pub fn host_config() -> Result<HostConfig, String> {
-    let shell = ShellConfig::from_env(&[])?;
-    Ok(HostConfig { version: env!("CARGO_PKG_VERSION").to_owned(), serve: shell.serve, data_dir: shell.data_dir, core_bin: shell.core_bin, port: shell.port, app_key: shell.key })
+    facade::config_from(env!("CARGO_PKG_VERSION"), &[], &super::core_env::lookup)
 }
 
 fn forward(tx: Sender<SourceMsg>) -> impl Fn(Arc<str>) + Send + Sync + 'static {
@@ -120,11 +120,16 @@ fn send(core: &HostCore, cmd: &CoreCommand, tx: &Sender<SourceMsg>) {
 
 impl CoreSource {
     pub fn new(slot: Arc<CoreSlot>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>) -> CoreSource {
-        CoreSource { slot, ui, fx, commands: None }
+        CoreSource { slot, ui, fx, commands: None, options: BootOptions::default() }
     }
 
     pub fn with_commands(mut self, rx: Receiver<CoreCommand>) -> CoreSource {
         self.commands = Some(rx);
+        self
+    }
+
+    pub fn headless(mut self) -> CoreSource {
+        self.options = BootOptions::headless();
         self
     }
 
@@ -142,7 +147,7 @@ impl CoreSource {
         facade::attach(&core, self.ui.clone(), self.fx.clone());
         let mut attempt = 0u32;
         while !self.slot.stopped() {
-            match facade::boot(&core) {
+            match facade::boot_with(&core, self.options) {
                 Ok(()) => {
                     self.slot.mark_ready();
                     return Some(core);

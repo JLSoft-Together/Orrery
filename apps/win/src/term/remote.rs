@@ -24,6 +24,9 @@ impl PaneOpen {
 pub trait PaneHost: Send + Sync {
     fn owner(&self, pids: &[u32]) -> Option<String>;
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String>;
+    fn send_keys(&self, _owner: &str, _bytes: &[u8]) -> bool {
+        false
+    }
     fn view(&self, _owner: &str, _wait: std::time::Duration) -> Option<Box<dyn RemotePty>> {
         None
     }

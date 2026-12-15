@@ -72,8 +72,12 @@ impl RemotePty for HubPane {
 impl PaneHost for HubHost {
     fn owner(&self, pids: &[u32]) -> Option<String> {
         let hub = self.slot.wait_hub(READY_WAIT)?;
-        let owners = hub.owners(pids);
-        pids.iter().find_map(|p| owners.get(p).cloned())
+        pids.iter().find_map(|p| hub.owner_of(*p))
+    }
+
+    fn send_keys(&self, owner: &str, bytes: &[u8]) -> bool {
+        let Some(hub) = self.slot.wait_hub(READY_WAIT) else { return false };
+        hub.send_keys(owner, bytes).is_ok()
     }
 
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {

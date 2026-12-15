@@ -27,6 +27,7 @@ public enum HubEvent: Sendable, Equatable {
     case gone
     case error(String)
     case closed
+    case noop
 
     public var ends: Bool {
         switch self {
@@ -37,8 +38,9 @@ public enum HubEvent: Sendable, Equatable {
 
     init(_ dto: TermEventDto) {
         switch dto {
-        case .ready(let id, let pid, let cwd, let replay): self = .ready(id: id, pid: Int(pid), cwd: cwd, replay: replay)
+        case .ready(let id, let pid, let cwd, let replay, _, _): self = .ready(id: id, pid: Int(pid), cwd: cwd, replay: replay)
         case .data(let bytes): self = .data([UInt8](bytes))
+        case .resized, .marks: self = .noop
         case .exit(let code): self = .exit(Int(code))
         case .gone: self = .gone
         case .error(let message): self = .error(message)

@@ -41,7 +41,7 @@ public final class AppController: NSObject, NSWindowDelegate {
             app.processes = RecordingProcessControl()
             app.installFixtureChannels()
         } else if useCore {
-            app.channels.channels = MissingChannels()
+            app.channels.channels = FfiChannels(slot: core.slot)
         }
         app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
         self.app = app

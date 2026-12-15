@@ -2,7 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 core-vm WP-02.8 + 02.10: `collate.rs` (thay localeCompare), `derive/{local,groups,header,attention,pricing,usage,usage_view,recap,timeline}`, `HeaderSlice::derive`, golden +7 module (helper `apps/web/src/golden/usageView.ts`); xem `core-vm.md`.
 - 2026-12-15 G8 bảng Pipeline (`features/pipeline/`, Ctrl+K, đọc `.planning/pipeline.json` + WP + `wtCompare`, Merge chỉ điền lệnh) và G9 subagent theo thời gian (`map/components/AgentTimeline.vue`, `chat/turnAt.ts`); xem `web-pipeline.md`, `web-monitor.md`. Phone chưa có.
 - 2026-12-15 G7 slot agent + màu 70/90% (`web-small.md`), G29 top 8 + Shift chạy (`web-workspace.md`).
 - 2026-12-15 F16 Nhật ký truy cập: `remote/access_log.rs` (500 dòng lưu `access.json`, gộp trùng, quota dòng lỗi), dòng `closed`, op `not-me` (thu hồi + chặn IP), phone `access.mine` (20 dòng, IP che), web `RemoteAccessLog.vue` nút Không phải tôi, PWA `SettingsAccess.vue`; xem `shell-remote.md`, `web-remote.md`, `pwa.md`.
@@ -31,3 +30,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 mac round 7 (`apps/mac`): gap round 6 (toast Hoàn tác, switcher MRU / ⌘↩ / quên / bước ⌃⌥P, layout mở khi khởi động + đổi tên, overview ←/→, lỗi lặp), OS (thông báo trả lời, tray, dock badge, login item, hỏi khi thoát), SPEC-08b P8-P11 qua `ChannelHub` (FFI chưa có ipc_dispatch -> notPorted); xem `mac-tools.md`.
 - 2026-12-15 WP-HC-WIRE: pump host-core gửi header / rail / inbox / usage (`VmHandle` qua `facade::vm`), usage + history vào `MonitorState`, TermHub giữ model + marks + bookmark + menu từng pane (`TermEvent::Marks`, `Ready` có cols / rows), `owner_of` / `send_keys` / `answer_menu`, `boot_with` headless, `config_from`, DTO FFI; xem `host-core-vm.md`.
 - 2026-12-16 core-vm-git.md new: WP-08.P7.1/P7.2 (git_view, git_refs, merge, pr, js_re, text_diff)
+- 2026-12-16 mac-hc-wire: `apps/mac` build lại trên core FFI mới (`TermEventDto.ready` 6 trường, `.resized` / `.marks` -> `HubEvent.noop`); `FfiChannels` (`ipcDispatch`) thay `MissingChannels` ở `AppController`, `FfiNoticeReply`; chưa dùng `VmHandleFfi` / `FrameDto` mới (`mac-core.md`)

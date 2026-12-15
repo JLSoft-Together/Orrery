@@ -68,6 +68,8 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
             end(nil)
         case .error(let message):
             feed(text: "\r\n[\(message)]\r\n")
+        case .noop:
+            break
         }
     }
 

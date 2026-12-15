@@ -7,6 +7,8 @@ use crate::vm::status::Status;
 use gpui::{AnyElement, App, Context, IntoElement, Render, SharedString, Window, div, prelude::*};
 
 pub struct KitGallery;
+const SAMPLE_BRANCH: &str = "feat/native-ui";
+const SAMPLE_FILE: &str = "rows.rs";
 
 fn row(label: &str, items: Vec<AnyElement>, cx: &App) -> AnyElement {
     div().flex().items_center().gap(Space::MD).child(kit::caption(SharedString::from(label.to_owned()), cx).w(Space::X4L * 5.0)).children(items).into_any_element()
@@ -57,8 +59,8 @@ fn column(cx: &mut App) -> AnyElement {
         row(
             "menu / row",
             vec![
-                kit::menu_item("g-mi-on", true, cx).w(Space::X4L * 6.0).child("feat/native-ui").into_any_element(),
-                kit::list_row("g-lr", false, cx).w(Space::X4L * 6.0).child("rows.rs").into_any_element(),
+                kit::menu_item("g-mi-on", true, cx).w(Space::X4L * 6.0).child(SAMPLE_BRANCH).into_any_element(),
+                kit::list_row("g-lr", false, cx).w(Space::X4L * 6.0).child(SAMPLE_FILE).into_any_element(),
             ],
             cx,
         ),

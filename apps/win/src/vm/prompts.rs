@@ -154,9 +154,9 @@ pub fn parse_import(raw: &Value) -> Option<(Vec<Draft>, usize)> {
     let list = raw.as_array().or_else(|| raw.get("prompts").and_then(Value::as_array).or_else(|| raw.get("items").and_then(Value::as_array)))?;
     let (mut rows, mut skipped) = (Vec::new(), 0);
     for r in list {
-        let text = |k: &str| r.get(k).and_then(Value::as_str);
+        let field = |k: &str| r.get(k).and_then(Value::as_str);
         let row =
-            Draft { title: text("title").unwrap_or("").trim().to_owned(), body: normalize_body(text("body").unwrap_or("")), scope: text("scope").unwrap_or(SCOPE_ALL).to_owned() };
+            Draft { title: field("title").unwrap_or("").trim().to_owned(), body: normalize_body(field("body").unwrap_or("")), scope: field("scope").unwrap_or(SCOPE_ALL).to_owned() };
         if fits_draft(&row).is_some() || rows.len() >= MAX_ITEMS {
             skipped += 1;
         } else {

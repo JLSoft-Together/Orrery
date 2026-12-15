@@ -25,3 +25,9 @@ Ngày 2026-12-16, máy mac. Index: `.code_index/mac-views.md`.
 - `UsageView` bảng project / model chưa có cột cost (đã có trong `UsageRow.cost`).
 - Chưa chạy app thật với core sống; nút bookmark chỉ bật / tắt theo dòng của lệnh, chưa có bookmark theo dòng con trỏ.
 - Period vừa đổi: số core cũ hiện tới khi frame usage mới về.
+
+## WIN-LINT
+
+- `lint-ui-strings scan`: 27 finding về 0. 18 cái là false positive của regex (`key_context(`, `tray_label(`, `command_label(`, `clean_text(`, `from_text(` khớp nhầm `text(` / `label(`): sửa `literalRegex` trong `scripts/lint-ui-strings.mjs`, call không bắt đầu bằng dấu chấm phải đứng sau ranh giới từ. Test lint 3/3 pass.
+- 9 cái còn lại sửa trong `apps/win`: đổi tên hàm/closure `text` thành `tr` (`boot/single.rs`) và `field` (`vm/prompts.rs`); `ui/i18n.rs` test dùng biến key; `window/gallery.rs` dùng const `SAMPLE_BRANCH`, `SAMPLE_FILE`.
+- Không có chuỗi UI thật nào cần thêm vào `i18n/{en,vi}.json`. `cargo test -j 2` xanh, clippy `-D warnings` sạch.

@@ -16,7 +16,10 @@ const SWIFT_CALLS = ['Text(', 'Button(', 'Label(', '.help(', '.accessibilityLabe
 const KEY_USE = { rust: /\bt!\(\s*"([^"]+)"/g, swift: /\bL10n\.t\(\s*"([^"]+)"/g }
 
 export function literalRegex(kind) {
-  const calls = (kind === 'rust' ? RUST_CALLS : SWIFT_CALLS).map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const calls = (kind === 'rust' ? RUST_CALLS : SWIFT_CALLS).map((c) => {
+    const esc = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return c.startsWith('.') ? esc : `(?<![A-Za-z0-9_])${esc}`
+  })
   return new RegExp(`(?:${calls.join('|')})\\s*"((?:[^"\\\\]|\\\\.)*)"`, 'g')
 }
 

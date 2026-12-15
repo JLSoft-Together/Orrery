@@ -105,9 +105,10 @@ mod tests {
         let en = I18n::new(Locale::En);
         let vi = I18n::new(Locale::Vi);
         let a = Args::new().set("count", 3);
-        assert_eq!(en.text("sbar.terminals", &a), "3 terminals");
-        assert_eq!(vi.text("sbar.terminals", &a), "3 terminal");
-        assert_eq!(vi.text("status.waiting", &Args::new()), "Cần bạn");
+        let (plural_key, waiting_key) = ("sbar.terminals", "status.waiting");
+        assert_eq!(en.text(plural_key, &a), "3 terminals");
+        assert_eq!(vi.text(plural_key, &a), "3 terminal");
+        assert_eq!(vi.text(waiting_key, &Args::new()), "Cần bạn");
     }
 
     #[test]

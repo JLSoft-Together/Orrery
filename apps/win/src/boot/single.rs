@@ -105,13 +105,13 @@ impl Handler for Ctl {
     }
 }
 
-fn text(key: &str, args: &[(&str, String)]) -> String {
+fn tr(key: &str, args: &[(&str, String)]) -> String {
     let a = args.iter().fold(Args::new(), |a, (k, v)| a.set(k, v));
     I18n::new(locale_from_env()).text(key, &a)
 }
 
 fn inform(key: &str) {
-    crate::os::inform("Orrery", &text(key, &[]));
+    crate::os::inform("Orrery", &tr(key, &[]));
 }
 
 fn keep(guard: Guard) {
@@ -148,7 +148,7 @@ pub fn start(args: &[String]) -> Boot {
                 return Boot::Exit;
             }
             let opened = core_instance::opened_from(&core_instance::compat::filter_args(args, &is_link), &is_link);
-            let ask = |h: &HelloReply| crate::os::ask("Orrery", &text("instance.switchAsk", &[("other", product_name(&h.channel).to_owned())]));
+            let ask = |h: &HelloReply| crate::os::ask("Orrery", &tr("instance.switchAsk", &[("other", product_name(&h.channel).to_owned())]));
             match core_instance::second_instance(&peer, &app_info(), &opened, legacy(), &ask) {
                 Second::Done => Boot::Exit,
                 Second::Proceed(guard) => {

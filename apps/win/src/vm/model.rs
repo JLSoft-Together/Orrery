@@ -1,8 +1,9 @@
 use super::cache;
 use super::dto::Event;
+use super::machines::{MachineInfo, PeerMachine, Questions};
 use super::source::{Conn, SessionSource, SourceMsg};
 use super::state::MonitorState;
-use super::tree::{RailTree, build};
+use super::tree::{RailTree, build_all};
 use gpui::{AppContext, Context, Task};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -10,6 +11,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 const SAVE_DELAY: Duration = Duration::from_secs(10);
+pub const FAST_TICK: Duration = Duration::from_secs(1);
+pub const SLOW_TICK: Duration = Duration::from_secs(30);
+
+pub fn tick_interval(youngest_secs: Option<i64>) -> Duration {
+    match youngest_secs {
+        Some(s) if s < 60 => FAST_TICK,
+        _ => SLOW_TICK,
+    }
+}
 
 pub struct VmModel {
     pub state: MonitorState,
@@ -17,9 +27,13 @@ pub struct VmModel {
     pub tree: Rc<RailTree>,
     pub screens: HashMap<String, Arc<str>>,
     pub received: bool,
+    pub local: MachineInfo,
+    pub peers: Vec<PeerMachine>,
+    pub questions: Questions,
     persist: bool,
     save_pending: bool,
     _pump: Option<Task<()>>,
+    _tick: Option<Task<()>>,
 }
 
 impl VmModel {
@@ -30,9 +44,13 @@ impl VmModel {
             tree: Rc::new(RailTree::default()),
             screens: HashMap::new(),
             received: false,
+            local: MachineInfo::local(),
+            peers: Vec::new(),
+            questions: Questions::new(),
             persist: false,
             save_pending: false,
             _pump: None,
+            _tick: None,
         }
     }
 
@@ -50,13 +68,52 @@ impl VmModel {
                 }
             }
         });
+        let tick = cx.spawn(async move |this, cx| {
+            loop {
+                let Ok(wait) = this.update(cx, |m, _| tick_interval(m.tree.youngest)) else { break };
+                cx.background_executor().timer(wait).await;
+                if this.update(cx, |m, cx| m.tick(cx)).is_err() {
+                    break;
+                }
+            }
+        });
         let mut model = VmModel::empty();
         model.persist = persist;
         model._pump = Some(pump);
+        model._tick = Some(tick);
         if persist {
             model.load_cache(cx);
         }
         model
+    }
+
+    pub fn set_machines(&mut self, peers: Vec<PeerMachine>, questions: Questions, cx: &mut Context<Self>) {
+        self.peers = peers;
+        self.questions = questions;
+        self.rebuild();
+        cx.notify();
+    }
+
+    pub fn tick(&mut self, cx: &mut Context<Self>) {
+        let next = build_all(&self.state, &self.peers, jiff::Timestamp::now());
+        if next != *self.tree {
+            self.tree = Rc::new(next);
+            cx.notify();
+        }
+    }
+
+    pub fn state_of(&self, session: &str) -> Option<(&MachineInfo, &MonitorState)> {
+        if self.state.terminal(session).is_some() {
+            return Some((&self.local, &self.state));
+        }
+        self.peers.iter().find(|p| p.state.terminal(session).is_some()).map(|p| (&p.info, &p.state))
+    }
+
+    pub fn questions_of(&self, machine: &str) -> Option<&Questions> {
+        if machine == self.local.id {
+            return Some(&self.questions);
+        }
+        self.peers.iter().find(|p| p.info.id == machine).map(|p| &p.questions)
     }
 
     fn load_cache(&mut self, cx: &mut Context<Self>) {
@@ -113,7 +170,7 @@ impl VmModel {
     }
 
     pub fn rebuild(&mut self) {
-        self.tree = Rc::new(build(&self.state, jiff::Timestamp::now()));
+        self.tree = Rc::new(build_all(&self.state, &self.peers, jiff::Timestamp::now()));
     }
 
     fn schedule_save(&mut self, cx: &mut Context<Self>) {
@@ -149,7 +206,7 @@ mod tests {
         vm.read_with(cx, |m, _| {
             assert_eq!(m.conn, Conn::Fixture);
             assert!(m.received);
-            assert_eq!(m.tree.session_count, 6);
+            assert_eq!(m.tree.session_count, 3);
             assert_eq!(m.screens.len(), 2);
         });
     }
@@ -167,5 +224,34 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(notified.get(), 1);
         vm.read_with(cx, |m, _| assert_eq!(m.conn, Conn::Live));
+    }
+
+    #[test]
+    fn tick_is_fast_only_for_young_sessions() {
+        assert_eq!(tick_interval(Some(5)), FAST_TICK);
+        assert_eq!(tick_interval(Some(120)), SLOW_TICK);
+        assert_eq!(tick_interval(None), SLOW_TICK);
+    }
+
+    #[gpui::test]
+    fn machines_join_tree_and_idle_tick_is_silent(cx: &mut TestAppContext) {
+        let vm = cx.new(|_| VmModel::empty());
+        let now = jiff::Timestamp::now();
+        vm.update(cx, |m, cx| {
+            m.apply_batch(vec![SourceMsg::Events(vec![Event::Snapshot(Box::new(crate::vm::fixture::snapshot(now)))])], cx);
+            m.set_machines(crate::vm::fixture_peers::peers(now), crate::vm::fixture_peers::local_questions(), cx);
+        });
+        let notified = std::rc::Rc::new(std::cell::Cell::new(0));
+        let n = notified.clone();
+        let _sub = cx.update(|cx| cx.observe(&vm, move |_, _| n.set(n.get() + 1)));
+        vm.update(cx, |m, cx| m.tick(cx));
+        cx.run_until_parked();
+        assert!(notified.get() <= 1);
+        vm.read_with(cx, |m, _| {
+            assert_eq!(m.tree.machines.len(), 3);
+            assert_eq!(m.state_of("t-crop").map(|(i, _)| i.id.as_str()), Some("mac-mini"));
+            assert_eq!(m.state_of("t-rail").map(|(i, _)| i.id.as_str()), Some("local"));
+            assert!(m.questions_of("mac-mini").is_some_and(|q| q.contains_key("t-crop")));
+        });
     }
 }

@@ -17,11 +17,30 @@ pub struct StartOpts {
     pub chat: bool,
     pub size: (f32, f32),
     pub cache: bool,
+    pub peers: bool,
+    pub page: Option<String>,
+    pub overlay: Option<String>,
+    pub query: Option<String>,
+    pub find: Option<String>,
 }
 
 impl Default for StartOpts {
     fn default() -> Self {
-        StartOpts { source: SourceKind::DevCore(None), theme: None, locale: None, open: Vec::new(), shell: false, chat: false, size: (1440.0, 900.0), cache: true }
+        StartOpts {
+            source: SourceKind::DevCore(None),
+            theme: None,
+            locale: None,
+            open: Vec::new(),
+            shell: false,
+            chat: false,
+            size: (1440.0, 900.0),
+            cache: true,
+            peers: false,
+            page: None,
+            overlay: None,
+            query: None,
+            find: None,
+        }
     }
 }
 
@@ -43,6 +62,11 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
             "--shell" => o.shell = true,
             "--chat" => o.chat = true,
             "--no-cache" => o.cache = false,
+            "--peers" => o.peers = true,
+            "--page" => o.page = Some(v.to_owned()),
+            "--overlay" => o.overlay = Some(v.to_owned()),
+            "--query" => o.query = Some(v.to_owned()),
+            "--find" => o.find = Some(v.to_owned()),
             "--size" => o.size = parse_size(v).unwrap_or(o.size),
             _ => {}
         }
@@ -74,5 +98,8 @@ mod tests {
         assert_eq!(o.size, (1200.0, 800.0));
         assert_eq!(p(&["--core=127.0.0.1:9"]).source, SourceKind::DevCore(Some("127.0.0.1:9".into())));
         assert_eq!(p(&["--size=bad"]).size, (1440.0, 900.0));
+        let q = p(&["--peers", "--page=inbox", "--overlay=jump", "--query=crop", "--find=orrery"]);
+        assert!(q.peers);
+        assert_eq!((q.page.as_deref(), q.overlay.as_deref(), q.query.as_deref(), q.find.as_deref()), (Some("inbox"), Some("jump"), Some("crop"), Some("orrery")));
     }
 }

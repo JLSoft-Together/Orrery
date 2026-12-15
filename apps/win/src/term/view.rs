@@ -1,36 +1,56 @@
+use super::find::FindState;
 use super::ime::{ImeState, cells};
-use super::keys::encode;
-use super::paint::{PaintState, grid_size, measure, paint};
+use super::paint::{Overlay, PaintState, grid_size, measure, paint};
+use super::select::{link_span, spans};
 use super::session::TermSession;
 use crate::ui::fonts;
+use crate::ui::i18n::{t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, InputEvent, TextInput, Tone};
 use crate::ui::theme::{hsla, theme};
+use crate::ui::tokens::{Size, Space};
 use alacritty_terminal::grid::Scroll;
-use alacritty_terminal::term::TermMode;
 use gpui::{
-    App, Bounds, Context, ElementInputHandler, EntityInputHandler, FocusHandle, Focusable, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, ParentElement, Pixels,
-    Point, Render, ScrollEvent, SharedString, Styled, Task, TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window, canvas, div, fill, point, px, size,
+    App, Bounds, Context, ElementInputHandler, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
+    Render, ScrollEvent, SharedString, Subscription, Task, TextAlign, TextRun, UnderlineStyle, Window, actions, canvas, div, fill, point, prelude::*, px, size,
 };
 use std::cell::RefCell;
-use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+actions!(terminal, [Copy, Paste, Find]);
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HoverLink {
+    pub start: (i64, u16),
+    pub end: (i64, u16),
+    pub url: String,
+}
+
 pub struct TerminalView {
-    session: Option<Rc<TermSession>>,
-    failed: Option<String>,
-    paint: Rc<RefCell<PaintState>>,
-    bounds: Rc<RefCell<Bounds<Pixels>>>,
-    focus: FocusHandle,
-    ime: ImeState,
-    scroll_rem: f32,
+    pub(super) session: Option<Rc<TermSession>>,
+    pub(super) failed: Option<String>,
+    pub(super) paint: Rc<RefCell<PaintState>>,
+    pub(super) bounds: Rc<RefCell<Bounds<Pixels>>>,
+    pub(super) focus: FocusHandle,
+    pub(super) ime: ImeState,
+    pub(super) scroll_rem: f32,
+    pub(super) selecting: bool,
+    pub(super) hover: Option<HoverLink>,
+    pub(super) find: FindState,
+    pub(super) find_input: Option<(Entity<TextInput>, Subscription)>,
     _wake: Option<Task<()>>,
 }
 
 impl TerminalView {
     pub fn shell(cwd: Option<PathBuf>, cx: &mut Context<Self>) -> TerminalView {
+        TerminalView::spawn(cwd, None, cx)
+    }
+
+    pub fn spawn(cwd: Option<PathBuf>, program: Option<&str>, cx: &mut Context<Self>) -> TerminalView {
         let (tx, rx) = async_channel::bounded::<()>(1);
         let mut view = TerminalView::blank(cx);
-        match TermSession::shell(80, 24, cwd, tx) {
+        match TermSession::spawn(80, 24, cwd, program, tx) {
             Ok(s) => {
                 view.session = Some(Rc::new(s));
                 view._wake = Some(cx.spawn(async move |this, cx| {
@@ -67,6 +87,10 @@ impl TerminalView {
             focus: cx.focus_handle(),
             ime: ImeState::default(),
             scroll_rem: 0.0,
+            selecting: false,
+            hover: None,
+            find: FindState::default(),
+            find_input: None,
             _wake: None,
         }
     }
@@ -79,38 +103,26 @@ impl TerminalView {
         self.session.as_ref().is_some_and(|s| s.has_pty() && !s.is_live())
     }
 
-    fn send(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
+    pub fn session(&self) -> Option<&Rc<TermSession>> {
+        self.session.as_ref()
+    }
+
+    pub fn find_state(&self) -> &FindState {
+        &self.find
+    }
+
+    pub(super) fn send(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
         let Some(s) = &self.session else { return };
         if bytes.is_empty() || !s.is_live() {
             return;
         }
-        s.model().term_mut().scroll_display(Scroll::Bottom);
+        {
+            let mut m = s.model();
+            super::select::clear(&mut m);
+            m.term_mut().scroll_display(Scroll::Bottom);
+        }
         s.write(bytes);
         cx.notify();
-    }
-
-    fn commit_preedit(&mut self, cx: &mut Context<Self>) {
-        let bytes = self.ime.unmark();
-        self.send(&bytes, cx);
-    }
-
-    fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
-        let ks = &ev.keystroke;
-        if ev.prefer_character_input && ks.key_char.is_some() && !ks.modifiers.control {
-            return;
-        }
-        let Some(s) = self.session.clone() else { return };
-        let mode = *s.model().term().mode();
-        if !mode.contains(TermMode::ALT_SCREEN) && (ks.key == "pageup" || ks.key == "pagedown") && ks.modifiers.shift {
-            s.model().term_mut().scroll_display(if ks.key == "pageup" { Scroll::PageUp } else { Scroll::PageDown });
-            cx.notify();
-            return;
-        }
-        if let Some(bytes) = encode(ks, mode.contains(TermMode::APP_CURSOR)) {
-            self.commit_preedit(cx);
-            self.send(&bytes, cx);
-            cx.stop_propagation();
-        }
     }
 
     fn on_scroll(&mut self, ev: &ScrollEvent, cx: &mut Context<Self>) {
@@ -122,17 +134,103 @@ impl TerminalView {
             return;
         }
         self.scroll_rem -= lines as f32;
-        if s.model().term().mode().contains(TermMode::ALT_SCREEN) {
+        if s.model().term().mode().contains(alacritty_terminal::term::TermMode::ALT_SCREEN) {
             return;
         }
         s.model().term_mut().scroll_display(Scroll::Delta(lines));
         cx.notify();
     }
 
-    fn cursor_cell(&self) -> (u16, u16) {
+    pub(super) fn cursor_cell(&self) -> (u16, u16) {
         let Some(s) = &self.session else { return (0, 0) };
         let cur = s.model().term().grid().cursor.point;
         (cur.line.0.max(0) as u16, cur.column.0 as u16)
+    }
+
+    pub fn open_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.find_input.is_none() {
+            let input = cx.new(|cx| TextInput::new(t(cx, "find.placeholder"), Some(Icon::Search), cx));
+            let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
+                InputEvent::Changed(q) => this.search(q, cx),
+            });
+            self.find_input = Some((input, sub));
+        }
+        self.find.open = true;
+        if let Some((input, _)) = &self.find_input {
+            let h = input.focus_handle(cx);
+            window.focus(&h, cx);
+        }
+        cx.notify();
+    }
+
+    pub fn set_find_query(&mut self, query: &str, cx: &mut Context<Self>) {
+        if let Some((input, _)) = &self.find_input {
+            input.update(cx, |i, cx| i.set_text(query, cx));
+        }
+        self.search(query, cx);
+    }
+
+    pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
+        let Some(s) = self.session.clone() else { return };
+        let hits = super::find::search_model(&s.model(), query);
+        self.find.set_hits(hits);
+        if let Some(h) = self.find.current() {
+            super::select::reveal(&mut s.model(), h.abs);
+        }
+        cx.notify();
+    }
+
+    pub fn find_step(&mut self, forward: bool, cx: &mut Context<Self>) {
+        let Some(s) = self.session.clone() else { return };
+        if let Some(h) = self.find.step(forward) {
+            super::select::reveal(&mut s.model(), h.abs);
+        }
+        cx.notify();
+    }
+
+    pub fn close_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.find.close();
+        self.find_input = None;
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
+    fn on_find_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match ev.keystroke.key.as_str() {
+            "escape" => self.close_find(window, cx),
+            "enter" => self.find_step(!ev.keystroke.modifiers.shift, cx),
+            _ => return,
+        }
+        cx.stop_propagation();
+    }
+
+    fn find_bar(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let (input, _) = self.find_input.as_ref()?;
+        let n = self.find.hits.len();
+        let label = match self.find.active {
+            Some(i) if n > 0 => t_args(cx, "find.count", &[("at", (i + 1).to_string()), ("total", n.to_string())]),
+            _ => t(cx, "find.none"),
+        };
+        Some(
+            kit::popover(cx)
+                .id("find-bar")
+                .absolute()
+                .top(Space::MD)
+                .right(Space::XL)
+                .w(Size::FIND_W)
+                .flex_row()
+                .items_center()
+                .gap(Space::XS)
+                .px(Space::MD)
+                .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_find_key(ev, window, cx)))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .child(div().flex_1().min_w_0().child(input.clone()))
+                .child(kit::caption(label, cx).flex_none())
+                .child(kit::icon_button("find-prev", Icon::ChevronUp, cx).on_click(cx.listener(|this, _, _, cx| this.find_step(false, cx))))
+                .child(kit::icon_button("find-next", Icon::ChevronDown, cx).on_click(cx.listener(|this, _, _, cx| this.find_step(true, cx))))
+                .child(kit::icon_button("find-close", Icon::Close, cx).on_click(cx.listener(|this, _, window, cx| this.close_find(window, cx))))
+                .into_any_element(),
+        )
     }
 }
 
@@ -165,18 +263,31 @@ fn paint_preedit(window: &mut Window, cx: &mut App, st: &PaintState, origin: Poi
 
 impl Render for TerminalView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let t = theme(cx);
-        let well = hsla(t.term.bg);
-        let palette = t.term.clone();
+        let th = theme(cx);
+        let well = hsla(th.term.bg);
+        let palette = th.term.clone();
         let focused = self.focus.is_focused(window);
-        let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).size_full().bg(well).px(px(12.0)).py(px(8.0));
+        let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).relative().size_full().bg(well).px(Space::XL).py(Space::MD);
         let Some(session) = self.session.clone() else { return root };
         let (st, bounds_slot, focus, entity) = (self.paint.clone(), self.bounds.clone(), self.focus.clone(), cx.entity());
         let marked = self.ime.marked().to_owned();
         let cursor = self.cursor_cell();
-        root.on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+        let (over_spans, link) = {
+            let m = session.model();
+            (spans(&m, &self.find), self.hover.as_ref().map(|h| link_span(&m, h.start, h.end)).unwrap_or_default())
+        };
+        let bar = self.find_bar(cx);
+        root.on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| this.on_scroll(ev, cx)))
-            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.focus, cx)))
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.mouse_down(ev, window, cx)))
+            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.mouse_move(ev, cx)))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, ev: &MouseUpEvent, _, cx| this.mouse_up(ev, cx)))
+            .on_action(cx.listener(|this, _: &Copy, _, cx| {
+                this.copy(cx);
+            }))
+            .on_action(cx.listener(|this, _: &Paste, _, cx| this.paste(cx)))
+            .on_action(cx.listener(|this, _: &Find, window, cx| this.open_find(window, cx)))
+            .when(self.hover.is_some(), |d| d.cursor_pointer())
             .child(
                 canvas(
                     |bounds, _, _| bounds,
@@ -188,7 +299,7 @@ impl Render for TerminalView {
                         s.focused = focused;
                         let (cols, rows) = grid_size(&s, bounds);
                         session.resize(cols, rows);
-                        paint(&mut s, &session, &palette, bounds, window, cx);
+                        paint(&mut s, &session, &palette, Overlay { spans: &over_spans, link: &link }, bounds, window, cx);
                         *bounds_slot.borrow_mut() = bounds;
                         if focused {
                             window.handle_input(&focus, ElementInputHandler::new(bounds, entity.clone()), cx);
@@ -199,49 +310,7 @@ impl Render for TerminalView {
                 )
                 .size_full(),
             )
-    }
-}
-
-impl EntityInputHandler for TerminalView {
-    fn text_for_range(&mut self, range: Range<usize>, adjusted: &mut Option<Range<usize>>, _: &mut Window, _: &mut Context<Self>) -> Option<String> {
-        let (text, got) = self.ime.text_for_range(range)?;
-        *adjusted = Some(got);
-        Some(text)
-    }
-
-    fn selected_text_range(&mut self, _: bool, _: &mut Window, _: &mut Context<Self>) -> Option<UTF16Selection> {
-        let c = self.ime.caret();
-        Some(UTF16Selection { range: c..c, reversed: false })
-    }
-
-    fn marked_text_range(&self, _: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {
-        self.ime.marked_range()
-    }
-
-    fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        self.commit_preedit(cx);
-    }
-
-    fn replace_text_in_range(&mut self, _: Option<Range<usize>>, text: &str, _: &mut Window, cx: &mut Context<Self>) {
-        let bytes = self.ime.insert(text);
-        self.send(&bytes, cx);
-        cx.notify();
-    }
-
-    fn replace_and_mark_text_in_range(&mut self, _: Option<Range<usize>>, text: &str, sel: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
-        self.ime.set_marked(text, sel);
-        cx.notify();
-    }
-
-    fn bounds_for_range(&mut self, range: Range<usize>, _: Bounds<Pixels>, _: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {
-        let (row, col) = self.cursor_cell();
-        let st = self.paint.borrow();
-        let (from, to) = (self.ime.cells_before(range.start), self.ime.cells_before(range.end));
-        let origin = self.bounds.borrow().origin + point(st.cell_w * f32::from(col + from), st.cell_h * f32::from(row));
-        Some(Bounds::new(origin, size(st.cell_w * f32::from(to.saturating_sub(from).max(1)), st.cell_h)))
-    }
-
-    fn character_index_for_point(&mut self, _: Point<Pixels>, _: &mut Window, _: &mut Context<Self>) -> Option<usize> {
-        Some(0)
+            .when_some(bar, |d, bar| d.child(bar))
+            .when(self.exited(), |d| d.child(kit::caption(t(cx, "term.exited"), cx).absolute().bottom(Space::MD).right(Space::XL).text_color(Tone::Tertiary.color(theme(cx)))))
     }
 }

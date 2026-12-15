@@ -51,6 +51,16 @@ impl Size {
     pub const TAB_MAX: Pixels = px(210.0);
     pub const HAIRLINE: Pixels = px(1.0);
     pub const NONE: Pixels = px(0.0);
+    pub const DIALOG: Pixels = px(640.0);
+    pub const OPTION: Pixels = px(40.0);
+    pub const OPTION_COMPACT: Pixels = px(36.0);
+    pub const RADIO: Pixels = px(14.0);
+    pub const PAGE_HEAD: Pixels = px(48.0);
+    pub const GROUP_HEAD: Pixels = px(28.0);
+    pub const SEAM_HIT: Pixels = px(8.0);
+    pub const FIND_W: Pixels = px(340.0);
+    pub const INBOX_MAX: Pixels = px(860.0);
+    pub const CARET: Pixels = px(2.0);
 }
 
 pub struct Type;
@@ -60,5 +70,6 @@ impl Type {
     pub const SM: Pixels = px(12.0);
     pub const BASE: Pixels = px(13.0);
     pub const MD: Pixels = px(14.0);
+    pub const LG: Pixels = px(15.0);
     pub const TERM: Pixels = px(12.5);
 }

@@ -4,6 +4,7 @@ use crate::ui::kit::{self, Tone};
 use crate::ui::theme::ThemeId;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::dto::PlanLimits;
+use crate::vm::machines::MachineReach;
 use crate::vm::model::VmModel;
 use crate::vm::source::Conn;
 use crate::vm::status::Status;
@@ -54,6 +55,10 @@ pub fn statusbar(vm: &VmModel, shells: usize, theme_id: ThemeId, on_theme: impl 
     bar.child(item(cx).child(kit::icon(Icon::Terminal, Tone::Secondary, cx)).child(t_args(cx, "sbar.terminals", &[("count", live.to_string())])))
         .child(kit::vrule(cx))
         .child(item(cx).child(kit::icon(Icon::Split, Tone::Secondary, cx)).child(t_args(cx, "sbar.shells", &[("count", shells.to_string())])))
+        .when(!vm.peers.is_empty(), |b| {
+            let online = 1 + vm.peers.iter().filter(|p| p.info.reach == MachineReach::Online).count();
+            b.child(kit::vrule(cx)).child(item(cx).child(kit::icon(Icon::Desktop, Tone::Secondary, cx)).child(t_args(cx, "sbar.hosts", &[("count", online.to_string())])))
+        })
         .child(kit::vrule(cx))
         .child(kit::status_label(st, conn_text, cx))
         .child(kit::vrule(cx))

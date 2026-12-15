@@ -1,4 +1,5 @@
 use super::rows::{Colors, RowCache, RowPlan, collect_row, row_hash, shape_row};
+use super::select::{Span, SpanKind};
 use super::session::TermSession;
 use crate::ui::fonts;
 use crate::ui::theme::hsla;
@@ -6,7 +7,7 @@ use alacritty_terminal::index::Line;
 use alacritty_terminal::term::TermMode;
 use gpui::{App, Bounds, Pixels, TextAlign, Window, fill, point, px, size};
 use std::collections::HashMap;
-use term_core::palette::TermPalette;
+use term_core::palette::{Rgba8, TermPalette};
 
 pub struct PaintState {
     pub cell_w: Pixels,
@@ -87,7 +88,20 @@ fn snapshot(st: &mut PaintState, session: &TermSession, palette: &TermPalette, s
     snap
 }
 
-pub fn paint(st: &mut PaintState, session: &TermSession, palette: &TermPalette, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+pub struct Overlay<'a> {
+    pub spans: &'a [Span],
+    pub link: &'a [(u16, u16, u16)],
+}
+
+fn span_color(palette: &TermPalette, kind: SpanKind) -> Rgba8 {
+    match kind {
+        SpanKind::Selection => palette.selection,
+        SpanKind::Match => palette.find_match,
+        SpanKind::Active => palette.find_active,
+    }
+}
+
+pub fn paint(st: &mut PaintState, session: &TermSession, palette: &TermPalette, over: Overlay<'_>, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
     let scale_key = (window.scale_factor() * 100.0) as u32;
     let snap = snapshot(st, session, palette, scale_key);
     st.frame += 1;
@@ -100,23 +114,33 @@ pub fn paint(st: &mut PaintState, session: &TermSession, palette: &TermPalette, 
     window.paint_quad(fill(bounds, hsla(palette.bg)));
     let origin = bounds.origin;
     let (cw, ch) = (st.cell_w, st.cell_h);
+    let cell = |row: u16, c0: u16, c1: u16| Bounds::new(point(origin.x + cw * f32::from(c0), origin.y + ch * f32::from(row)), size(cw * f32::from(c1.saturating_sub(c0)), ch));
     for (r, hash) in snap.hashes.iter().enumerate() {
-        let y = origin.y + ch * r as f32;
         let Some(cache) = st.cache.get_mut(hash) else { continue };
         cache.used = frame;
         for (c0, c1, color) in &cache.bgs {
-            let b = Bounds::new(point(origin.x + cw * f32::from(*c0), y), size(cw * f32::from(c1 - c0), ch));
-            window.paint_quad(fill(b, *color));
+            window.paint_quad(fill(cell(r as u16, *c0, *c1), *color));
         }
+    }
+    for s in over.spans {
+        window.paint_quad(fill(cell(s.row, s.c0, s.c1), hsla(span_color(palette, s.kind))));
+    }
+    for (r, hash) in snap.hashes.iter().enumerate() {
+        let Some(cache) = st.cache.get(hash) else { continue };
+        let y = origin.y + ch * r as f32;
         for (col, shaped) in &cache.lines {
             let _ = shaped.paint(point(origin.x + cw * f32::from(*col), y), ch, TextAlign::Left, None, window, cx);
         }
     }
+    let link_color = hsla(palette.ansi[12]);
+    for (row, c0, c1) in over.link {
+        let b = cell(*row, *c0, *c1);
+        window.paint_quad(fill(Bounds::new(point(b.origin.x, b.origin.y + ch - px(2.0)), size(b.size.width, px(1.0))), link_color));
+    }
     if let Some((row, col)) = snap.cursor {
         let mut color = hsla(palette.cursor);
         color.a = if st.focused { 0.8 } else { 0.35 };
-        let b = Bounds::new(point(origin.x + cw * f32::from(col), origin.y + ch * f32::from(row)), size(cw, ch));
-        window.paint_quad(fill(b, color));
+        window.paint_quad(fill(cell(row, col, col + 1), color));
     }
     if st.cache.len() > snap.hashes.len() * 4 {
         st.cache.retain(|_, c| c.used + 2 >= frame);

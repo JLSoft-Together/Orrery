@@ -36,6 +36,15 @@ pub enum Icon {
     Theme,
     Globe,
     Shield,
+    Desktop,
+    Clock,
+    Pin,
+    Link,
+    File,
+    ChevronUp,
+    Jump,
+    Copy,
+    Bell,
 }
 
 macro_rules! icon_table {
@@ -58,7 +67,9 @@ icon_table! {
     Chat => "chat", Close => "close", Plus => "plus", Gear => "gear", Help => "help", Read => "read",
     Edit => "edit", Send => "send", At => "at", Slash => "slash", Mem => "mem",
     ChevronDown => "chevron-down", ChevronRight => "chevron-right", Agent => "agent", Split => "split",
-    Theme => "theme", Globe => "globe", Shield => "shield",
+    Theme => "theme", Globe => "globe", Shield => "shield", Desktop => "desktop", Clock => "clock",
+    Pin => "pin", Link => "link", File => "file", ChevronUp => "chevron-up", Jump => "jump",
+    Copy => "copy", Bell => "bell",
 }
 
 impl Icon {

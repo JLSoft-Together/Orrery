@@ -1,14 +1,25 @@
 use super::filter::rank;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Tone};
+use crate::ui::kit::{self, InputEvent, TextInput, Tone};
 use crate::ui::tokens::{Size, Space};
-use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
+use gpui::{App, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
     Commands,
     Sessions,
+    Projects,
+}
+
+impl Section {
+    fn key(self) -> &'static str {
+        match self {
+            Section::Commands => "palette.commands",
+            Section::Sessions => "palette.sessions",
+            Section::Projects => "palette.projects",
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -30,21 +41,26 @@ pub struct PaletteView {
     query: String,
     visible: Vec<usize>,
     selected: usize,
-    focus: FocusHandle,
+    input: Entity<TextInput>,
+    _sub: Subscription,
 }
 
 impl EventEmitter<PaletteEvent> for PaletteView {}
 
 impl Focusable for PaletteView {
-    fn focus_handle(&self, _: &App) -> FocusHandle {
-        self.focus.clone()
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        self.input.focus_handle(cx)
     }
 }
 
 impl PaletteView {
-    pub fn new(items: Vec<PaletteItem>, cx: &mut Context<Self>) -> PaletteView {
+    pub fn new(items: Vec<PaletteItem>, placeholder: SharedString, cx: &mut Context<Self>) -> PaletteView {
         let visible = (0..items.len()).collect();
-        PaletteView { items, query: String::new(), visible, selected: 0, focus: cx.focus_handle() }
+        let input = cx.new(|cx| TextInput::new(placeholder, Some(Icon::Search), cx));
+        let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
+            InputEvent::Changed(q) => this.filter(q, cx),
+        });
+        PaletteView { items, query: String::new(), visible, selected: 0, input, _sub: sub }
     }
 
     pub fn query(&self) -> &str {
@@ -56,6 +72,14 @@ impl PaletteView {
     }
 
     pub fn set_query(&mut self, q: &str, cx: &mut Context<Self>) {
+        self.input.update(cx, |i, cx| i.set_text(q, cx));
+        self.filter(q, cx);
+    }
+
+    fn filter(&mut self, q: &str, cx: &mut Context<Self>) {
+        if self.query == q && !self.visible.is_empty() {
+            return;
+        }
         self.query = q.to_owned();
         self.visible = rank(&self.query, &self.items, |i| i.label.as_ref());
         self.selected = 0;
@@ -78,23 +102,11 @@ impl PaletteView {
     }
 
     fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
-        let ks = &ev.keystroke;
-        match ks.key.as_str() {
+        match ev.keystroke.key.as_str() {
             "escape" => cx.emit(PaletteEvent::Dismiss),
             "enter" => self.confirm(cx),
             "up" => self.step(-1, cx),
             "down" => self.step(1, cx),
-            "backspace" => {
-                let mut q = self.query.clone();
-                q.pop();
-                self.set_query(&q, cx);
-            }
-            _ if !ks.modifiers.control && !ks.modifiers.platform => {
-                if let Some(ch) = ks.key_char.as_deref().filter(|c| !c.chars().any(char::is_control)) {
-                    let q = format!("{}{ch}", self.query);
-                    self.set_query(&q, cx);
-                }
-            }
             _ => return,
         }
         cx.stop_propagation();
@@ -102,15 +114,13 @@ impl PaletteView {
 }
 
 impl Render for PaletteView {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let focused = self.focus.is_focused(window);
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut list = div().id("palette-list").max_h(Size::PALETTE_LIST).overflow_y_scroll().flex().flex_col();
         let mut last: Option<Section> = None;
         for (pos, &ix) in self.visible.iter().enumerate() {
             let item = &self.items[ix];
             if last != Some(item.section) {
-                let key = if item.section == Section::Commands { "palette.commands" } else { "palette.sessions" };
-                list = list.child(kit::menu_section(t(cx, key), cx));
+                list = list.child(kit::menu_section(t(cx, item.section.key()), cx));
                 last = Some(item.section);
             }
             let row = kit::menu_item(("palette-item", ix), pos == self.selected, cx)
@@ -126,11 +136,10 @@ impl Render for PaletteView {
         kit::popover(cx)
             .id("palette")
             .key_context("Palette")
-            .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .w(Size::PALETTE_W)
-            .child(div().px(Space::MD).child(kit::text_field(&self.query, t(cx, "palette.placeholder"), focused, cx)))
+            .child(div().px(Space::MD).child(self.input.clone()))
             .child(kit::rule(cx).my(Space::XS))
             .child(list)
     }

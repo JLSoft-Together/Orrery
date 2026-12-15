@@ -1,5 +1,6 @@
+use crate::app::commands::PaletteKind;
 use crate::app::keymap::bindings;
-use crate::app::root::Root;
+use crate::app::root::{Page, Root};
 use crate::boot::args::{SourceKind, StartOpts};
 use crate::ui::fonts;
 use crate::ui::i18n::{I18n, locale_from_env};
@@ -7,9 +8,12 @@ use crate::ui::icons::Assets;
 use crate::ui::theme::{Theme, ThemeId};
 use crate::vm::dev_core::DevCoreSource;
 use crate::vm::fixture::FixtureSource;
+use crate::vm::fixture_peers;
 use crate::vm::model::VmModel;
+use crate::vm::pane_input::{DevPaneInput, PaneInput, UnavailablePaneInput};
 use crate::vm::source::SessionSource;
-use gpui::{App, AppContext, Bounds, Entity, TitlebarOptions, Window, WindowAppearance, WindowBounds, WindowOptions, px, size};
+use gpui::{App, AppContext, Bounds, Context, Entity, TitlebarOptions, Window, WindowAppearance, WindowBounds, WindowOptions, px, size};
+use std::sync::Arc;
 
 fn source_for(kind: &SourceKind) -> Box<dyn SessionSource> {
     match kind {
@@ -49,6 +53,30 @@ fn apply_start_layout(root: &Entity<Root>, opts: &StartOpts, window: &mut Window
     });
 }
 
+fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut Context<Root>) {
+    {
+        if opts.page.as_deref() == Some("inbox") {
+            r.show_page(Page::Inbox, window, cx);
+        }
+        match opts.overlay.as_deref() {
+            Some("new") => r.open_launcher(window, cx),
+            Some("jump") => r.open_palette(PaletteKind::Jump, window, cx),
+            Some("palette") => r.open_palette(PaletteKind::Commands, window, cx),
+            _ => {}
+        }
+        if let (Some(q), Some(p)) = (&opts.query, r.palette().cloned()) {
+            p.update(cx, |p, cx| p.set_query(q, cx));
+        }
+        if let Some(q) = &opts.find {
+            let ws = r.workspace().clone();
+            ws.update(cx, |w, cx| w.find(window, cx));
+            if let Some(term) = ws.read(cx).active_terminal() {
+                term.update(cx, |t, cx| t.set_find_query(q, cx));
+            }
+        }
+    }
+}
+
 pub fn run(opts: StartOpts) {
     gpui_kit::application().with_assets(Assets).run(move |cx| {
         let os_dark = matches!(cx.window_appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
@@ -56,6 +84,12 @@ pub fn run(opts: StartOpts) {
         let persist = opts.cache && opts.source != SourceKind::Fixture;
         let src = source_for(&opts.source);
         let vm = cx.new(|cx| VmModel::start(src, persist, cx));
+        let fixture = opts.source == SourceKind::Fixture;
+        if fixture || opts.peers {
+            let now = jiff::Timestamp::now();
+            vm.update(cx, |m, cx| m.set_machines(fixture_peers::peers(now), if fixture { fixture_peers::local_questions() } else { Default::default() }, cx));
+        }
+        let input: Arc<dyn PaneInput> = if fixture || opts.peers { Arc::new(DevPaneInput::default()) } else { Arc::new(UnavailablePaneInput) };
         let (w, h) = opts.size;
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
@@ -66,12 +100,16 @@ pub fn run(opts: StartOpts) {
         };
         let opts2 = opts.clone();
         let opened = cx.open_window(options, move |window, cx| {
-            let root = cx.new(|cx| Root::new(vm, window, cx));
+            let root = cx.new(|cx| Root::new(vm, input, window, cx));
             apply_start_layout(&root, &opts2, window, cx);
             root
         });
+        let opts3 = opts.clone();
         cx.spawn(async move |cx| match opened.await {
-            Ok(_handle) => {
+            Ok(handle) => {
+                cx.background_executor().timer(std::time::Duration::from_millis(300)).await;
+                let _ = handle.update(cx, |root, window, cx| apply_start_ui(root, &opts3, window, cx));
+                let _handle = handle;
                 #[cfg(feature = "qa-shot")]
                 cx.update(|cx| super::qa_shot::schedule(_handle.into(), cx));
             }

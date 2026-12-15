@@ -1,4 +1,5 @@
 use super::dto::{Agent, Terminal};
+use super::machines::{MachineInfo, PeerMachine};
 use super::state::MonitorState;
 use super::status::Status;
 use jiff::Timestamp;
@@ -55,11 +56,31 @@ pub struct ProjectNode {
     pub worktrees: Vec<WorktreeNode>,
 }
 
-#[derive(Clone, Debug, PartialEq, Default)]
-pub struct RailTree {
+#[derive(Clone, Debug, PartialEq)]
+pub struct MachineNode {
+    pub info: MachineInfo,
     pub projects: Vec<ProjectNode>,
     pub session_count: usize,
     pub waiting: usize,
+    pub youngest: Option<i64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct RailTree {
+    pub machines: Vec<MachineNode>,
+    pub session_count: usize,
+    pub waiting: usize,
+    pub youngest: Option<i64>,
+}
+
+impl RailTree {
+    pub fn sessions(&self) -> impl Iterator<Item = (&MachineNode, &ProjectNode, &WorktreeNode, &SessionNode)> {
+        self.machines.iter().flat_map(|m| m.projects.iter().flat_map(move |p| p.worktrees.iter().flat_map(move |w| w.sessions.iter().map(move |s| (m, p, w, s)))))
+    }
+
+    pub fn local(&self) -> Option<&MachineNode> {
+        self.machines.iter().find(|m| m.info.is_local())
+    }
 }
 
 pub fn project_name(cwd: &str) -> String {
@@ -119,30 +140,34 @@ fn agents_of(state: &MonitorState, terminal_id: &str) -> Vec<AgentNode> {
         .collect()
 }
 
-pub fn build(state: &MonitorState, now: Timestamp) -> RailTree {
-    let mut tree = RailTree::default();
+pub fn build_machine(info: MachineInfo, state: &MonitorState, now: Timestamp) -> MachineNode {
+    let mut m = MachineNode { info, projects: Vec::new(), session_count: 0, waiting: 0, youngest: None };
     for t in &state.terminals {
         let path = t.cwd.clone().unwrap_or_default();
         let name = if path.is_empty() { "~".to_owned() } else { project_name(&path) };
         let status = session_status(t);
+        let secs = secs_since(t.last_activity_at.as_deref().or(t.status_since.as_deref()).or(t.started_at.as_deref()), now);
+        if let Some(s) = secs {
+            m.youngest = Some(m.youngest.map_or(s, |y: i64| y.min(s)));
+        }
         let node = SessionNode {
             id: t.id.clone(),
             title: session_title(t),
             status,
             provider: Provider::of(t.provider.as_deref()),
             model: state.main_agent(&t.id).and_then(|a| a.model.clone()).map(|m| short_model(&m)),
-            age: secs_since(t.last_activity_at.as_deref().or(t.status_since.as_deref()).or(t.started_at.as_deref()), now).map(age_label),
+            age: secs.map(age_label),
             agents: agents_of(state, &t.id),
         };
-        tree.session_count += 1;
+        m.session_count += 1;
         if status.needs_owner() {
-            tree.waiting += 1;
+            m.waiting += 1;
         }
-        let proj = match tree.projects.iter_mut().position(|p| p.path == path) {
-            Some(i) => &mut tree.projects[i],
+        let proj = match m.projects.iter_mut().position(|p| p.path == path) {
+            Some(i) => &mut m.projects[i],
             None => {
-                tree.projects.push(ProjectNode { name, path: path.clone(), worktrees: Vec::new() });
-                tree.projects.last_mut().expect("pushed")
+                m.projects.push(ProjectNode { name, path: path.clone(), worktrees: Vec::new() });
+                m.projects.last_mut().expect("pushed")
             }
         };
         let branch = t.git_branch.clone().filter(|b| !b.is_empty());
@@ -151,7 +176,27 @@ pub fn build(state: &MonitorState, now: Timestamp) -> RailTree {
             None => proj.worktrees.push(WorktreeNode { branch, sessions: vec![node] }),
         }
     }
+    m
+}
+
+pub fn build_all(state: &MonitorState, peers: &[PeerMachine], now: Timestamp) -> RailTree {
+    let mut tree = RailTree::default();
+    let local = build_machine(MachineInfo::local(), state, now);
+    let machines = std::iter::once(local).chain(peers.iter().map(|p| build_machine(p.info.clone(), &p.state, now)));
+    for m in machines {
+        tree.session_count += m.session_count;
+        tree.waiting += m.waiting;
+        tree.youngest = match (tree.youngest, m.youngest) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        tree.machines.push(m);
+    }
     tree
+}
+
+pub fn build(state: &MonitorState, now: Timestamp) -> RailTree {
+    build_all(state, &[], now)
 }
 
 pub fn short_model(m: &str) -> String {
@@ -220,8 +265,10 @@ mod tests {
         let tree = build(&state, now);
         assert_eq!(tree.session_count, 4);
         assert_eq!(tree.waiting, 1);
-        assert_eq!(tree.projects.len(), 3);
-        let orrery = &tree.projects[0];
+        let projects = &tree.machines[0].projects;
+        assert_eq!(projects.len(), 3);
+        assert_eq!(tree.youngest, Some(120));
+        let orrery = &projects[0];
         assert_eq!(orrery.name, "orrery");
         assert_eq!(orrery.worktrees.len(), 2);
         assert_eq!(orrery.worktrees[0].sessions.len(), 1);
@@ -231,8 +278,22 @@ mod tests {
         assert_eq!(a.agents.len(), 1);
         assert_eq!(a.agents[0].label, "deep");
         assert_eq!(a.agents[0].depth, 1);
-        assert_eq!(tree.projects[2].name, "app");
-        assert_eq!(tree.projects[2].worktrees[0].branch, None);
+        assert_eq!(projects[2].name, "app");
+        assert_eq!(projects[2].worktrees[0].branch, None);
+        assert_eq!(tree.sessions().count(), 4);
+    }
+
+    #[test]
+    fn peers_become_machines() {
+        let now = Timestamp::now();
+        let local = MonitorState::from_snapshot(crate::vm::fixture::snapshot(now));
+        let tree = build_all(&local, &crate::vm::fixture_peers::peers(now), now);
+        let names: Vec<&str> = tree.machines.iter().map(|m| m.info.id.as_str()).collect();
+        assert_eq!(names, ["local", "mac-mini", "win-pc"]);
+        assert_eq!(tree.session_count, 8);
+        assert_eq!(tree.waiting, 2);
+        assert_eq!(tree.youngest, Some(12));
+        assert!(tree.local().is_some_and(|m| m.info.is_local()));
     }
 
     #[test]

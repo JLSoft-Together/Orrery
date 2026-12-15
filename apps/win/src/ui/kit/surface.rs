@@ -99,5 +99,5 @@ pub fn sidebar(cx: &App) -> Div {
 }
 
 pub fn canvas_fill(cx: &App) -> Div {
-    div().size_full().bg(theme(cx).canvas).text_color(theme(cx).ink)
+    div().size_full().font(crate::ui::fonts::ui()).bg(theme(cx).canvas).text_color(theme(cx).ink)
 }

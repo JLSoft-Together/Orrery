@@ -1,10 +1,11 @@
+use crate::vm::machines::{MachineReach, PeerRole};
 use crate::vm::status::Status;
-use crate::vm::tree::{Provider, RailTree};
+use crate::vm::tree::{MachineNode, Provider, RailTree};
 use std::collections::HashSet;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum RowKind {
-    Machine { label_count: usize },
+    Machine { id: String, name: Option<String>, count: usize, role: Option<PeerRole>, reach: MachineReach },
     Project { name: String },
     Worktree { branch: Option<String>, count: usize },
     Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String> },
@@ -20,25 +21,47 @@ pub struct RailRow {
     pub kind: RowKind,
 }
 
-pub const MACHINE_KEY: &str = "m:local";
+pub fn machine_key(id: &str) -> String {
+    format!("m:{id}")
+}
+
+fn machine_open(m: &MachineNode, folded: &HashSet<String>) -> bool {
+    let toggled = folded.contains(&machine_key(&m.info.id));
+    let closed_by_default = m.info.reach == MachineReach::Offline;
+    toggled == closed_by_default
+}
 
 pub fn flatten(tree: &RailTree, folded: &HashSet<String>) -> Vec<RailRow> {
     let mut out = Vec::new();
-    let open = |k: &str| !folded.contains(k);
-    let m_open = open(MACHINE_KEY);
-    out.push(RailRow { key: MACHINE_KEY.into(), depth: 0, foldable: true, open: m_open, kind: RowKind::Machine { label_count: tree.session_count } });
-    if !m_open {
-        return out;
+    for m in &tree.machines {
+        push_machine(m, folded, &mut out);
     }
-    for p in &tree.projects {
-        let pk = format!("p:{}", p.path);
+    out
+}
+
+fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow>) {
+    let open = |k: &str| !folded.contains(k);
+    let m_open = machine_open(m, folded);
+    let name = (!m.info.is_local()).then(|| m.info.name.clone());
+    out.push(RailRow {
+        key: machine_key(&m.info.id),
+        depth: 0,
+        foldable: true,
+        open: m_open,
+        kind: RowKind::Machine { id: m.info.id.clone(), name, count: m.session_count, role: m.info.role, reach: m.info.reach },
+    });
+    if !m_open {
+        return;
+    }
+    for p in &m.projects {
+        let pk = format!("p:{}:{}", m.info.id, p.path);
         let p_open = open(&pk);
         out.push(RailRow { key: pk.clone(), depth: 1, foldable: true, open: p_open, kind: RowKind::Project { name: p.name.clone() } });
         if !p_open {
             continue;
         }
         for w in &p.worktrees {
-            let wk = format!("w:{}#{}", p.path, w.branch.as_deref().unwrap_or(""));
+            let wk = format!("w:{}:{}#{}", m.info.id, p.path, w.branch.as_deref().unwrap_or(""));
             let w_open = open(&wk);
             out.push(RailRow { key: wk.clone(), depth: 2, foldable: true, open: w_open, kind: RowKind::Worktree { branch: w.branch.clone(), count: w.sessions.len() } });
             if !w_open {
@@ -69,7 +92,6 @@ pub fn flatten(tree: &RailTree, folded: &HashSet<String>) -> Vec<RailRow> {
             }
         }
     }
-    out
 }
 
 pub fn toggle(folded: &mut HashSet<String>, key: &str) {
@@ -82,20 +104,23 @@ pub fn toggle(folded: &mut HashSet<String>, key: &str) {
 mod tests {
     use super::*;
     use crate::vm::fixture;
+    use crate::vm::fixture_peers;
     use crate::vm::state::MonitorState;
-    use crate::vm::tree::build;
+    use crate::vm::tree::build_all;
 
     fn tree() -> RailTree {
         let now = jiff::Timestamp::now();
-        build(&MonitorState::from_snapshot(fixture::snapshot(now)), now)
+        build_all(&MonitorState::from_snapshot(fixture::snapshot(now)), &fixture_peers::peers(now), now)
     }
 
     #[test]
     fn flatten_shows_full_hierarchy() {
         let rows = flatten(&tree(), &HashSet::new());
-        assert!(matches!(rows[0].kind, RowKind::Machine { label_count: 6 }));
-        assert_eq!(rows.iter().filter(|r| matches!(r.kind, RowKind::Session { .. })).count(), 6);
-        assert_eq!(rows.iter().filter(|r| matches!(r.kind, RowKind::Agent { .. })).count(), 1);
+        assert!(matches!(rows[0].kind, RowKind::Machine { count: 3, name: None, .. }));
+        assert_eq!(rows.iter().filter(|r| matches!(r.kind, RowKind::Session { .. })).count(), 7);
+        assert_eq!(rows.iter().filter(|r| matches!(r.kind, RowKind::Agent { .. })).count(), 2);
+        let machines: Vec<bool> = rows.iter().filter(|r| matches!(r.kind, RowKind::Machine { .. })).map(|r| r.open).collect();
+        assert_eq!(machines, [true, true, false]);
         let agent = rows.iter().find(|r| matches!(r.kind, RowKind::Agent { .. })).expect("agent");
         assert_eq!(agent.depth, 4);
     }
@@ -112,7 +137,10 @@ mod tests {
         assert!(fewer.iter().any(|r| r.key == proj && !r.open));
         toggle(&mut folded, &proj);
         assert_eq!(flatten(&t, &folded).len(), all.len());
-        toggle(&mut folded, MACHINE_KEY);
-        assert_eq!(flatten(&t, &folded).len(), 1);
+        let before = flatten(&t, &folded).len();
+        toggle(&mut folded, &machine_key("local"));
+        assert!(flatten(&t, &folded).len() < before);
+        toggle(&mut folded, &machine_key("win-pc"));
+        assert!(flatten(&t, &folded).iter().any(|r| r.key == machine_key("win-pc") && r.open));
     }
 }

@@ -25,6 +25,6 @@ fn live_dev_core_sends_snapshot() {
     }
     assert!(live);
     let tree = build(&state, jiff::Timestamp::now());
-    eprintln!("terminals={} agents={} projects={} waiting={}", state.terminals.len(), state.agents.len(), tree.projects.len(), tree.waiting);
+    eprintln!("terminals={} agents={} projects={} waiting={}", state.terminals.len(), state.agents.len(), tree.machines[0].projects.len(), tree.waiting);
     assert!(!state.terminals.is_empty());
 }

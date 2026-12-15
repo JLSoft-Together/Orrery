@@ -1,3 +1,5 @@
+use crate::vm::launch::LaunchAgent;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TabId(pub u64);
 
@@ -10,7 +12,19 @@ pub enum ViewMode {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TabKind {
     Session(String),
-    Shell,
+    Local(LocalLaunch),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LocalLaunch {
+    pub agent: LaunchAgent,
+    pub cwd: Option<String>,
+}
+
+impl LocalLaunch {
+    pub fn shell() -> LocalLaunch {
+        LocalLaunch { agent: LaunchAgent::Shell, cwd: None }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,6 +55,8 @@ pub struct Layout {
 }
 
 pub const MAX_GROUPS: usize = 4;
+pub const FIRST_GROUP_WEIGHT: f32 = 1.45;
+pub const MIN_GROUP_FRAC: f32 = 0.12;
 
 impl Layout {
     fn new_id(&mut self) -> TabId {
@@ -88,7 +104,11 @@ impl Layout {
     }
 
     pub fn new_shell(&mut self) -> TabId {
-        self.push_tab(TabKind::Shell)
+        self.push_tab(TabKind::Local(LocalLaunch::shell()))
+    }
+
+    pub fn launch(&mut self, l: LocalLaunch) -> TabId {
+        self.push_tab(TabKind::Local(l))
     }
 
     pub fn split_right(&mut self, kind: TabKind, weight: f32) -> Option<TabId> {
@@ -97,6 +117,9 @@ impl Layout {
         }
         let id = self.new_id();
         let at = (self.focused + 1).min(self.groups.len());
+        if self.groups.len() == 1 {
+            self.groups[0].weight = FIRST_GROUP_WEIGHT;
+        }
         self.groups.insert(at, Group { tabs: vec![Tab { id, kind, mode: ViewMode::Terminal }], active: 0, weight });
         self.focused = at;
         Some(id)
@@ -142,6 +165,64 @@ impl Layout {
             }
         }
     }
+
+    pub fn move_tab(&mut self, id: TabId, to_group: usize, to_index: usize) -> bool {
+        let Some(from) = self.groups.iter().position(|g| g.tabs.iter().any(|t| t.id == id)) else { return false };
+        if to_group >= self.groups.len() {
+            return false;
+        }
+        let pos = self.groups[from].tabs.iter().position(|t| t.id == id).unwrap_or(0);
+        let mut at = to_index.min(self.groups[to_group].tabs.len());
+        if from == to_group && (at == pos || at == pos + 1) {
+            self.activate(id);
+            return false;
+        }
+        let tab = self.groups[from].tabs.remove(pos);
+        if from == to_group && at > pos {
+            at -= 1;
+        }
+        self.groups[to_group].tabs.insert(at, tab);
+        let src = &mut self.groups[from];
+        src.active = src.active.min(src.tabs.len().saturating_sub(1));
+        let mut target = to_group;
+        if self.groups[from].tabs.is_empty() {
+            self.groups.remove(from);
+            if from < target {
+                target -= 1;
+            }
+        }
+        self.groups[target].active = at;
+        self.focused = target;
+        true
+    }
+
+    pub fn resize_seam(&mut self, seam: usize, frac: f32) -> bool {
+        if seam + 1 >= self.groups.len() {
+            return false;
+        }
+        let total: f32 = self.groups.iter().map(|g| g.weight).sum();
+        let before: f32 = self.groups[..seam].iter().map(|g| g.weight).sum();
+        let pair = self.groups[seam].weight + self.groups[seam + 1].weight;
+        let min = MIN_GROUP_FRAC * total;
+        if pair <= 2.0 * min {
+            return false;
+        }
+        let left = (frac.clamp(0.0, 1.0) * total - before).clamp(min, pair - min);
+        if (left - self.groups[seam].weight).abs() < f32::EPSILON {
+            return false;
+        }
+        self.groups[seam].weight = left;
+        self.groups[seam + 1].weight = pair - left;
+        true
+    }
+
+    pub fn reset_seam(&mut self, seam: usize) {
+        if seam + 1 < self.groups.len() {
+            let half = (self.groups[seam].weight + self.groups[seam + 1].weight) / 2.0;
+            self.groups[seam].weight = half;
+            self.groups[seam + 1].weight = half;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -169,7 +250,7 @@ mod tests {
         assert_eq!(l.groups.len(), 1);
         assert_eq!(l.focused, 0);
         for _ in 0..MAX_GROUPS {
-            l.split_right(TabKind::Shell, 1.0);
+            l.split_right(TabKind::Local(LocalLaunch::shell()), 1.0);
         }
         assert_eq!(l.groups.len(), MAX_GROUPS);
     }
@@ -183,5 +264,42 @@ mod tests {
         assert_eq!(l.active_tab().map(|t| t.mode), Some(ViewMode::Chat));
         l.set_mode(id, ViewMode::Terminal);
         assert_eq!(l.active_tab().map(|t| t.mode), Some(ViewMode::Terminal));
+    }
+
+    #[test]
+    fn drag_reorders_and_moves_between_groups() {
+        let mut l = Layout::default();
+        let a = l.open_session("a");
+        let b = l.new_shell();
+        let c = l.open_session("c");
+        assert!(l.move_tab(c, 0, 0));
+        assert_eq!(l.groups[0].tabs.iter().map(|t| t.id).collect::<Vec<_>>(), [c, a, b]);
+        assert!(!l.move_tab(a, 0, 1));
+        assert!(l.move_tab(a, 0, 3));
+        assert_eq!(l.groups[0].tabs.iter().map(|t| t.id).collect::<Vec<_>>(), [c, b, a]);
+        let d = l.split_right(TabKind::Session("d".into()), 1.0).expect("split");
+        assert!(l.move_tab(b, 1, 0));
+        assert_eq!(l.groups[1].tabs.iter().map(|t| t.id).collect::<Vec<_>>(), [b, d]);
+        assert_eq!((l.focused, l.groups[1].active), (1, 0));
+        assert!(l.move_tab(b, 0, 0));
+        assert!(l.move_tab(d, 0, 9));
+        assert_eq!(l.groups.len(), 1);
+        assert_eq!(l.active_tab().map(|t| t.id), Some(d));
+    }
+
+    #[test]
+    fn seam_resize_is_clamped_and_resets() {
+        let mut l = Layout::default();
+        l.open_session("a");
+        l.split_right(TabKind::Session("b".into()), 1.0);
+        assert_eq!(l.groups[0].weight, FIRST_GROUP_WEIGHT);
+        assert!(l.resize_seam(0, 0.5));
+        let total: f32 = l.groups.iter().map(|g| g.weight).sum();
+        assert!((l.groups[0].weight / total - 0.5).abs() < 1e-4);
+        assert!(l.resize_seam(0, 0.0));
+        assert!((l.groups[0].weight / total - MIN_GROUP_FRAC).abs() < 1e-4);
+        assert!(!l.resize_seam(1, 0.5));
+        l.reset_seam(0);
+        assert_eq!(l.groups[0].weight, l.groups[1].weight);
     }
 }

@@ -31,6 +31,16 @@ pub struct Terminal {
     pub last_activity_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ended_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub diff: Option<GitDiffStat>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GitDiffStat {
+    pub files: u32,
+    pub insertions: u32,
+    pub deletions: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

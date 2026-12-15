@@ -1,3 +1,4 @@
+use crate::vm::launch::launch_argv;
 use parking_lot::{Mutex, MutexGuard};
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use std::io::{Read, Write};
@@ -39,9 +40,16 @@ impl TermSession {
     }
 
     pub fn shell(cols: u16, rows: u16, cwd: Option<PathBuf>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
+        TermSession::spawn(cols, rows, cwd, None, wake)
+    }
+
+    pub fn spawn(cols: u16, rows: u16, cwd: Option<PathBuf>, program: Option<&str>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
         let err = |e: &dyn std::fmt::Display| TermError::Pty(e.to_string());
         let pair = native_pty_system().openpty(size(cols, rows)).map_err(|e| err(&e))?;
-        let mut cmd = CommandBuilder::new_default_prog();
+        let mut cmd = match program {
+            Some(p) => CommandBuilder::from_argv(launch_argv(p, cfg!(windows), std::env::var("SHELL").ok().as_deref()).into_iter().map(Into::into).collect()),
+            None => CommandBuilder::new_default_prog(),
+        };
         cmd.env("TERM", "xterm-256color");
         cmd.env("COLORTERM", "truecolor");
         if let Some(dir) = cwd.filter(|d| d.is_dir()).or_else(dirs::home_dir) {

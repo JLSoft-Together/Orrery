@@ -2,8 +2,9 @@ use super::layout::{Tab, TabKind, ViewMode};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
-use crate::ui::tokens::Space;
-use crate::vm::state::MonitorState;
+use crate::ui::tokens::{Space, Type};
+use crate::vm::launch::LaunchAgent;
+use crate::vm::model::VmModel;
 use crate::vm::status::Status;
 use crate::vm::tree::{project_name, session_status, session_title};
 use gpui::{App, Div, FontWeight, SharedString, div, prelude::*};
@@ -11,8 +12,10 @@ use gpui::{App, Div, FontWeight, SharedString, div, prelude::*};
 pub struct TabInfo {
     pub label: SharedString,
     pub status: Option<Status>,
+    pub machine: Option<String>,
     pub project: Option<String>,
     pub branch: Option<String>,
+    pub lead: Icon,
 }
 
 pub fn shell_name() -> String {
@@ -23,14 +26,27 @@ pub fn shell_name() -> String {
         .unwrap_or_else(|| if cfg!(windows) { "pwsh".into() } else { "sh".into() })
 }
 
-pub fn tab_info(tab: &Tab, state: &MonitorState, cx: &App) -> TabInfo {
+pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
     match &tab.kind {
-        TabKind::Shell => TabInfo { label: shell_name().into(), status: None, project: dirs::home_dir().map(|h| project_name(&h.to_string_lossy())), branch: None },
-        TabKind::Session(id) => match state.terminal(id) {
-            Some(term) => {
-                TabInfo { label: session_title(term).into(), status: Some(session_status(term)), project: term.cwd.as_deref().map(project_name), branch: term.git_branch.clone() }
-            }
-            None => TabInfo { label: t(cx, "ws.sessionGone"), status: Some(Status::Stale), project: None, branch: None },
+        TabKind::Local(l) => {
+            let (label, lead) = match l.agent {
+                LaunchAgent::Shell => (SharedString::from(shell_name()), Icon::Terminal),
+                LaunchAgent::Claude => (t(cx, "sbar.claude"), Icon::Claude),
+                LaunchAgent::Codex => (t(cx, "sbar.codex"), Icon::Codex),
+            };
+            let project = l.cwd.as_deref().map(project_name).or_else(|| dirs::home_dir().map(|h| project_name(&h.to_string_lossy())));
+            TabInfo { label, status: None, machine: None, project, branch: None, lead }
+        }
+        TabKind::Session(id) => match vm.state_of(id).and_then(|(m, s)| s.terminal(id).map(|t| (m, t))) {
+            Some((m, term)) => TabInfo {
+                label: session_title(term).into(),
+                status: Some(session_status(term)),
+                machine: (!m.is_local()).then(|| m.name.clone()),
+                project: term.cwd.as_deref().map(project_name),
+                branch: term.git_branch.clone(),
+                lead: Icon::Terminal,
+            },
+            None => TabInfo { label: t(cx, "ws.sessionGone"), status: Some(Status::Stale), machine: None, project: None, branch: None, lead: Icon::Terminal },
         },
     }
 }
@@ -38,14 +54,18 @@ pub fn tab_info(tab: &Tab, state: &MonitorState, cx: &App) -> TabInfo {
 pub fn tab_lead(info: &TabInfo, cx: &App) -> gpui::Svg {
     match info.status {
         Some(s) => kit::status_icon(s, cx),
-        None => kit::icon(Icon::Terminal, Tone::Tertiary, cx),
+        None => kit::icon(info.lead, Tone::Tertiary, cx),
     }
 }
 
 pub fn header_left(info: &TabInfo, cx: &App) -> Div {
-    let mut crumb = div().flex().items_center().gap(Space::XS).min_w_0().overflow_hidden().whitespace_nowrap().child(t_args(cx, "pane.local", &[("os", os_name().into())]));
+    let place: SharedString = match &info.machine {
+        Some(m) => SharedString::from(m.clone()),
+        None => t_args(cx, "pane.local", &[("os", os_name().into())]),
+    };
+    let mut crumb = div().flex().items_center().gap(Space::XS).min_w_0().overflow_hidden().whitespace_nowrap().child(place);
     if let Some(p) = &info.project {
-        crumb = crumb.child(kit::crumb_sep(cx)).child(kit::text(SharedString::from(p.clone()), crate::ui::tokens::Type::SM, Tone::Primary, cx).font_weight(FontWeight::MEDIUM));
+        crumb = crumb.child(kit::crumb_sep(cx)).child(kit::text(SharedString::from(p.clone()), Type::SM, Tone::Primary, cx).font_weight(FontWeight::MEDIUM));
     }
     if let Some(b) = &info.branch {
         crumb = crumb.child(kit::crumb_sep(cx)).child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(b.clone())));

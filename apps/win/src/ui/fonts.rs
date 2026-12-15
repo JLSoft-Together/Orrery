@@ -11,7 +11,14 @@ const FILES: [&[u8]; 3] = [
 ];
 
 pub fn ui_family() -> &'static str {
-    if cfg!(target_os = "windows") { "Segoe UI" } else { ".SystemUIFont" }
+    if cfg!(target_os = "windows") { "Segoe UI Variable Text" } else { ".SystemUIFont" }
+}
+
+pub fn ui() -> Font {
+    let mut f = font(ui_family());
+    let fallbacks: &[&str] = if cfg!(target_os = "windows") { &["Segoe UI", "Segoe UI Symbol", "Segoe UI Emoji"] } else { &[".SystemUIFont"] };
+    f.fallbacks = Some(FontFallbacks::from_fonts(fallbacks.iter().map(|s| (*s).to_owned()).collect()));
+    f
 }
 
 fn mono_fallbacks() -> Vec<String> {

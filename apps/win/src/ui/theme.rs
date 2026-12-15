@@ -1,3 +1,4 @@
+use super::term_palette;
 use gpui::{App, Global, Hsla, Rgba};
 use ui_base::term_palette::{Rgba8, TermPalette};
 use ui_base::theme::resolve::{ThemeInputs, resolve_default};
@@ -93,7 +94,7 @@ impl Theme {
         let base = if dark { Rgba8::rgb(0x13, 0x13, 0x15) } else { Rgba8::rgb(0xf3, 0xf3, 0xf6) };
         let ink = if dark { Rgba8::rgb(0xec, 0xec, 0xf1) } else { Rgba8::rgb(0x1c, 0x1c, 0x1e) };
         let c = |k: &str, f: Rgba8| color(&tokens, k, f);
-        let term = TermPalette::for_theme(src, scheme, &ThemeInputs::default(), false).unwrap_or_else(|| fallback_term(dark));
+        let term = term_palette::for_theme(id);
         Theme {
             id,
             canvas: c("canvas", base),
@@ -135,7 +136,6 @@ impl Theme {
             self.chrome = black;
             self.surface = black;
             self.well = black;
-            self.term.bg = Rgba8::rgb(0, 0, 0);
         }
         self
     }
@@ -145,39 +145,11 @@ impl Theme {
     }
 }
 
-fn fallback_term(dark: bool) -> TermPalette {
-    let c = Rgba8::rgb;
-    let (bg, fg) = if dark { (c(0x0b, 0x0b, 0x0c), c(0xe4, 0xee, 0xf2)) } else { (c(0x1a, 0x1a, 0x1c), c(0xe4, 0xee, 0xf2)) };
-    TermPalette {
-        ansi: [
-            c(0x1e, 0x1e, 0x1e),
-            c(0xcd, 0x31, 0x31),
-            c(0x0d, 0xbc, 0x79),
-            c(0xe5, 0xe5, 0x10),
-            c(0x24, 0x72, 0xc8),
-            c(0xbc, 0x3f, 0xbc),
-            c(0x11, 0xa8, 0xcd),
-            c(0xe5, 0xe5, 0xe5),
-            c(0x66, 0x66, 0x66),
-            c(0xf1, 0x4c, 0x4c),
-            c(0x23, 0xd1, 0x8b),
-            c(0xf5, 0xf5, 0x43),
-            c(0x3b, 0x8e, 0xea),
-            c(0xd6, 0x70, 0xd6),
-            c(0x29, 0xb8, 0xdb),
-            c(0xff, 0xff, 0xff),
-        ],
-        bg,
-        fg,
-        cursor: fg,
-        cursor_text: bg,
-        selection: c(0x26, 0x4f, 0x78),
-        selection_inactive: c(0x3a, 0x3d, 0x41),
-        find_match: c(0x51, 0x5c, 0x6a),
-        find_active: c(0xea, 0x5c, 0x00),
-        mark_ok: c(0x23, 0xd1, 0x8b),
-        mark_fail: c(0xf1, 0x4c, 0x4c),
-    }
+pub fn mix(base: Hsla, over: Hsla, amount: f32) -> Hsla {
+    let (a, b) = (Rgba::from(base), Rgba::from(over));
+    let t = amount.clamp(0.0, 1.0);
+    let l = |x: f32, y: f32| x + (y - x) * t;
+    Rgba { r: l(a.r, b.r), g: l(a.g, b.g), b: l(a.b, b.b), a: a.a }.into()
 }
 
 pub fn theme(cx: &App) -> &Theme {

@@ -23,21 +23,21 @@ impl Default for FixtureSource {
     }
 }
 
-fn ago(now: Timestamp, secs: i64) -> Option<String> {
+pub(super) fn ago(now: Timestamp, secs: i64) -> Option<String> {
     Some(now.checked_sub(SignedDuration::from_secs(secs)).unwrap_or(now).to_string())
 }
 
-struct Spec<'a> {
-    id: &'a str,
-    title: &'a str,
-    cwd: &'a str,
-    branch: &'a str,
-    status: &'a str,
-    provider: &'a str,
-    age: i64,
+pub(super) struct Spec<'a> {
+    pub id: &'a str,
+    pub title: &'a str,
+    pub cwd: &'a str,
+    pub branch: &'a str,
+    pub status: &'a str,
+    pub provider: &'a str,
+    pub age: i64,
 }
 
-fn term(now: Timestamp, s: Spec<'_>) -> Terminal {
+pub(super) fn term(now: Timestamp, s: Spec<'_>) -> Terminal {
     let Spec { id, title, cwd, branch, status, provider, age } = s;
     Terminal {
         id: id.into(),
@@ -53,11 +53,11 @@ fn term(now: Timestamp, s: Spec<'_>) -> Terminal {
     }
 }
 
-fn main_agent(id: &str, model: &str, status: &str) -> Agent {
+pub(super) fn main_agent(id: &str, model: &str, status: &str) -> Agent {
     Agent { id: format!("{id}-main"), terminal_id: id.into(), role: "main".into(), model: Some(model.into()), status: status.into(), ..Default::default() }
 }
 
-fn tool(now: Timestamp, id: &str, t: &str, tool: &str, title: &str, age: i64) -> Activity {
+pub(super) fn tool(now: Timestamp, id: &str, t: &str, tool: &str, title: &str, age: i64) -> Activity {
     Activity {
         id: id.into(),
         at: ago(now, age).unwrap_or_default(),
@@ -75,31 +75,11 @@ pub fn snapshot(now: Timestamp) -> Snapshot {
             term(now, Spec { id: "t-rail", title: "Fix rail fold state", cwd: &format!("{w}/orrery"), branch: "feat/native-ui", status: "working", provider: "claude", age: 120 }),
             term(now, Spec { id: "t-review", title: "Review SPEC-04", cwd: &format!("{w}/orrery"), branch: "feat/native-ui", status: "waiting", provider: "codex", age: 540 }),
             term(now, Spec { id: "t-log", title: "Update changelog", cwd: &format!("{w}/orrery"), branch: "master", status: "idle", provider: "claude", age: 3600 }),
-            term(
-                now,
-                Spec {
-                    id: "t-crop",
-                    title: "Crash on large image crop",
-                    cwd: &format!("{w}/photo-app"),
-                    branch: "fix/crop-crash",
-                    status: "waiting",
-                    provider: "claude",
-                    age: 240,
-                },
-            ),
-            term(
-                now,
-                Spec { id: "t-ios", title: "iOS build signing error", cwd: &format!("{w}/photo-app"), branch: "fix/crop-crash", status: "error", provider: "claude", age: 1320 },
-            ),
-            term(now, Spec { id: "t-price", title: "Pricing page", cwd: &format!("{w}/landing"), branch: "main", status: "working", provider: "claude", age: 12 }),
         ],
         agents: vec![
             main_agent("t-rail", "claude-opus-4-7", "working"),
             main_agent("t-review", "gpt-5-codex", "waiting"),
             main_agent("t-log", "claude-sonnet-4-6", "idle"),
-            main_agent("t-crop", "claude-opus-4-7", "waiting"),
-            main_agent("t-ios", "claude-sonnet-4-6", "error"),
-            main_agent("t-price", "claude-haiku-4-5", "working"),
             Agent {
                 id: "t-rail-sub1".into(),
                 parent_id: Some("t-rail-main".into()),
@@ -143,8 +123,6 @@ pub fn snapshot(now: Timestamp) -> Snapshot {
                 data: Some(ActivityData { to: Some("waiting".into()), waiting_for: Some("Bash".into()), ..Default::default() }),
                 ..Default::default()
             },
-            tool(now, "b1", "t-crop", "Grep", "decodeRegion", 200),
-            tool(now, "b2", "t-crop", "Read", "app/crop/Decoder.kt", 180),
         ],
         limits: Some(PlanLimits { five_hour: Some(LimitWindow { used_pct: 42.0 }), seven_day: None }),
         codex_limits: Some(PlanLimits { five_hour: Some(LimitWindow { used_pct: 78.0 }), seven_day: None }),
@@ -182,10 +160,11 @@ mod tests {
     fn fixture_builds_wireframe_tree() {
         let now = Timestamp::now();
         let tree = build(&MonitorState::from_snapshot(snapshot(now)), now);
-        let names: Vec<&str> = tree.projects.iter().map(|p| p.name.as_str()).collect();
-        assert_eq!(names, ["orrery", "photo-app", "landing"]);
-        assert_eq!(tree.waiting, 2);
-        assert_eq!(tree.projects[0].worktrees[0].sessions[0].agents.len(), 1);
+        let local = &tree.machines[0];
+        let names: Vec<&str> = local.projects.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["orrery"]);
+        assert_eq!(tree.waiting, 1);
+        assert_eq!(local.projects[0].worktrees[0].sessions[0].agents.len(), 1);
     }
 
     #[test]

@@ -3,8 +3,10 @@ use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::tokens::{Size, Space, Type};
+use crate::vm::machines::MachineReach;
 use crate::vm::model::VmModel;
 use crate::vm::source::Conn;
+use crate::vm::status::Status;
 use crate::vm::tree::{Provider, RailTree};
 use gpui::{AnyElement, App, Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*, uniform_list};
 use std::collections::HashSet;
@@ -15,6 +17,7 @@ use std::rc::Rc;
 pub enum RailEvent {
     OpenSession(String),
     OpenPalette,
+    OpenInbox,
 }
 
 pub struct RailView {
@@ -23,6 +26,7 @@ pub struct RailView {
     rows: Rc<Vec<RailRow>>,
     tree: Rc<RailTree>,
     selected: Option<String>,
+    inbox_active: bool,
     _obs: Subscription,
 }
 
@@ -34,7 +38,7 @@ impl RailView {
             this.refresh(cx);
             cx.notify();
         });
-        let mut v = RailView { vm, folded: HashSet::new(), rows: Rc::new(Vec::new()), tree: Rc::new(RailTree::default()), selected: None, _obs: obs };
+        let mut v = RailView { vm, folded: HashSet::new(), rows: Rc::new(Vec::new()), tree: Rc::new(RailTree::default()), selected: None, inbox_active: false, _obs: obs };
         v.refresh(cx);
         v
     }
@@ -48,18 +52,18 @@ impl RailView {
         self.tree = tree;
     }
 
+    pub fn set_inbox_active(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.inbox_active != on {
+            self.inbox_active = on;
+            cx.notify();
+        }
+    }
+
     pub fn select(&mut self, id: Option<String>, cx: &mut Context<Self>) {
         if self.selected != id {
             self.selected = id;
             cx.notify();
         }
-    }
-
-    pub fn first_waiting(&self) -> Option<String> {
-        self.rows.iter().find_map(|r| match &r.kind {
-            RowKind::Session { id, status, .. } if status.needs_owner() => Some(id.clone()),
-            _ => None,
-        })
     }
 
     fn open(&mut self, id: String, cx: &mut Context<Self>) {
@@ -98,11 +102,18 @@ impl RailView {
         }
         let base = kit::list_row(("rail-row", ix), sel, cx).pl(kit::indent(row.depth)).on_click(cx.listener(move |this, _, _, cx| this.click(ix, cx))).child(fold);
         let el = match &row.kind {
-            RowKind::Machine { label_count } => base.child(kit::dot(Tone::Status(crate::vm::status::Status::Done), cx)).child(kit::truncate(t_args(
-                cx,
-                "rail.machine",
-                &[("os", os_name().into()), ("count", label_count.to_string())],
-            ))),
+            RowKind::Machine { name, count, role, reach, .. } => {
+                let label = match name {
+                    Some(n) => t_args(cx, "rail.peer", &[("name", n.clone()), ("count", count.to_string())]),
+                    None => t_args(cx, "rail.machine", &[("os", os_name().into()), ("count", count.to_string())]),
+                };
+                let (tone, reach_key) = match reach {
+                    MachineReach::Online => (Tone::Status(Status::Done), "reach.online"),
+                    MachineReach::Stale => (Tone::Status(Status::Waiting), "reach.stale"),
+                    MachineReach::Offline => (Tone::Tertiary, "reach.offline"),
+                };
+                base.tooltip(kit::tip(t(cx, reach_key))).child(kit::dot(tone, cx)).child(kit::truncate(label)).when_some(*role, |r, role| r.child(kit::tag(t(cx, role.key()), cx)))
+            }
             RowKind::Project { name } => base.child(kit::icon(Icon::Folder, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(name.clone()))),
             RowKind::Worktree { branch, count } => {
                 let name: SharedString = branch.clone().map_or_else(|| t(cx, "rail.noBranch"), SharedString::from);
@@ -142,15 +153,11 @@ impl RailView {
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenPalette))),
             )
             .child(
-                kit::list_row("rail-inbox", false, cx)
+                kit::list_row("rail-inbox", self.inbox_active, cx)
                     .child(kit::icon(Icon::Inbox, Tone::Secondary, cx))
                     .child(kit::truncate(t(cx, "rail.inbox")).text_color(Tone::Primary.color(crate::ui::theme::theme(cx))))
                     .when(waiting > 0, |r| r.child(kit::attention_badge(waiting, cx)))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        if let Some(id) = this.first_waiting() {
-                            this.open(id, cx);
-                        }
-                    })),
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenInbox))),
             )
             .child(
                 kit::list_row("rail-tasks", false, cx)

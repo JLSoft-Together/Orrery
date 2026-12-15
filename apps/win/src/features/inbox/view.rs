@@ -1,0 +1,217 @@
+use super::model::{AnswerState, CardKind, Counts, InboxCard, InboxGroup, InboxState, MachineCount, MachineInput, build, counts};
+use crate::ui::i18n::{os_name, t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, ButtonKind, Tone};
+use crate::ui::tokens::{Size, Space};
+use crate::vm::machines::MachineInfo;
+use crate::vm::model::VmModel;
+use crate::vm::pane_input::PaneInput;
+use crate::vm::status::Status;
+use crate::vm::tree::Provider;
+use gpui::{AnyElement, App, Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*};
+use std::rc::Rc;
+use std::sync::Arc;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum InboxEvent {
+    OpenSession(String),
+}
+
+pub struct InboxView {
+    vm: Entity<VmModel>,
+    input: Arc<dyn PaneInput>,
+    state: InboxState,
+    groups: Rc<Vec<InboxGroup>>,
+    _obs: Subscription,
+}
+
+impl EventEmitter<InboxEvent> for InboxView {}
+
+impl InboxView {
+    pub fn new(vm: Entity<VmModel>, input: Arc<dyn PaneInput>, cx: &mut Context<Self>) -> InboxView {
+        let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
+        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), _obs: obs };
+        v.refresh(cx);
+        v
+    }
+
+    pub fn groups(&self) -> &[InboxGroup] {
+        &self.groups
+    }
+
+    pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        let vm = self.vm.read(cx);
+        let mut inputs = vec![MachineInput { info: &vm.local, state: &vm.state, questions: &vm.questions }];
+        inputs.extend(vm.peers.iter().map(|p| MachineInput { info: &p.info, state: &p.state, questions: &p.questions }));
+        let next = build(&inputs, &self.state.dismissed, jiff::Timestamp::now());
+        if next != *self.groups {
+            self.state.prune(&next);
+            self.groups = Rc::new(next);
+            cx.notify();
+        }
+    }
+
+    pub fn answer(&mut self, card_id: &str, choice_key: &str, cx: &mut Context<Self>) -> Option<AnswerState> {
+        let card = self.groups.iter().flat_map(|g| &g.cards).find(|c| c.id == card_id)?.clone();
+        let choice = card.choices.iter().find(|c| c.key == choice_key)?.clone();
+        let out = self.state.answer(&card, &choice, self.input.as_ref());
+        cx.notify();
+        out
+    }
+
+    fn dismiss(&mut self, card_id: String, cx: &mut Context<Self>) {
+        self.state.dismissed.insert(card_id);
+        self.refresh(cx);
+    }
+
+    fn set_filter(&mut self, f: Option<String>, cx: &mut Context<Self>) {
+        self.state.filter = f;
+        cx.notify();
+    }
+
+    fn machine_name(m: &MachineInfo, cx: &App) -> SharedString {
+        if m.is_local() { t_args(cx, "pane.local", &[("os", os_name().into())]) } else { SharedString::from(m.name.clone()) }
+    }
+
+    fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let Counts { waiting, total, machines } = counts(&self.groups);
+        let mut h = kit::page_header(Icon::Pin, t(cx, "inbox.title"), cx);
+        if waiting > 0 {
+            h = h.child(kit::tone_chip(None, t_args(cx, "inbox.waiting", &[("count", waiting.to_string())]), Tone::Status(Status::Waiting), cx));
+        }
+        h = h.child(div().flex_1()).child(
+            kit::filter_chip("inbox-all", None, t(cx, "inbox.all"), Some(total), self.state.filter.is_none(), cx).on_click(cx.listener(|this, _, _, cx| this.set_filter(None, cx))),
+        );
+        for MachineCount { id, name, count: n } in machines {
+            let label = name.map(SharedString::from).unwrap_or_else(|| t_args(cx, "pane.local", &[("os", os_name().into())]));
+            let on = self.state.filter.as_deref() == Some(id.as_str());
+            let fid = id.clone();
+            h = h.child(kit::filter_chip(SharedString::from(format!("inbox-f-{id}")), None, label, Some(n), on, cx).on_click(cx.listener(move |this, _, _, cx| {
+                this.set_filter(Some(fid.clone()), cx);
+            })));
+        }
+        h
+    }
+
+    fn card_title(card: &InboxCard) -> (&'static str, Tone) {
+        match card.kind {
+            CardKind::Permission => ("inbox.kind.permission", Tone::Status(Status::Waiting)),
+            CardKind::Question => ("inbox.kind.question", Tone::Status(Status::Waiting)),
+            CardKind::Waiting => ("inbox.kind.waiting", Tone::Status(Status::Waiting)),
+            CardKind::Error => ("inbox.kind.error", Tone::Status(Status::Error)),
+            CardKind::Changes => ("inbox.kind.changes", Tone::Status(Status::Done)),
+        }
+    }
+
+    fn answer_note(&self, card: &InboxCard, cx: &App) -> Option<AnyElement> {
+        let state = card.question_id.as_ref().and_then(|q| self.state.answers.get(q));
+        let el = match state {
+            Some(AnswerState::Sent(label)) => kit::status_label(Status::Done, t_args(cx, "inbox.sent", &[("choice", label.clone())]), cx),
+            Some(AnswerState::Unavailable) => kit::status_label(Status::Stale, t(cx, "inbox.unavailable"), cx),
+            Some(AnswerState::Refused) => kit::status_label(Status::Error, t(cx, "inbox.refused"), cx),
+            None if !card.can_answer && !card.choices.is_empty() => kit::status_label(Status::Stale, t(cx, "inbox.readOnly"), cx),
+            None => return None,
+        };
+        Some(el.into_any_element())
+    }
+
+    fn render_card(&self, card: &InboxCard, cx: &mut Context<Self>) -> AnyElement {
+        let (key, tone) = Self::card_title(card);
+        let agent = t(cx, if card.provider == Provider::Codex { "sbar.codex" } else { "sbar.claude" });
+        let tint = matches!(card.kind, CardKind::Permission | CardKind::Question | CardKind::Changes).then_some(tone);
+        let title = div()
+            .flex()
+            .items_center()
+            .gap(Space::MD)
+            .child(kit::status_icon(card.status, cx))
+            .child(kit::strong(t(cx, key), tone, cx))
+            .child(kit::tag(agent, cx))
+            .child(div().flex_1())
+            .when_some(card.age.clone(), |d, age| d.child(kit::icon(Icon::Clock, Tone::Tertiary, cx)).child(kit::caption(age, cx)));
+        let message = match card.kind {
+            CardKind::Waiting => card.message.clone().map(|w| t_args(cx, "chat.waitingFor", &[("what", w)]).to_string()),
+            CardKind::Error => Some(t(cx, "inbox.errorBody").to_string()),
+            _ => card.message.clone(),
+        };
+        let detail = match card.diff {
+            Some(d) => Some(t_args(cx, "inbox.diff", &[("files", d.files.to_string()), ("add", d.insertions.to_string()), ("del", d.deletions.to_string())]).to_string()),
+            None => card.detail.clone(),
+        };
+        let can_send = self.state.can_send(card);
+        let mut buttons = kit::button_row();
+        for (i, choice) in card.choices.iter().enumerate() {
+            let kind = if i == 0 { ButtonKind::Primary } else { ButtonKind::Secondary };
+            let (cid, ck) = (card.id.clone(), choice.key.clone());
+            let b = kit::button(SharedString::from(format!("ans-{}-{}", card.id, choice.key)), None, SharedString::from(choice.label.clone()), kind, can_send, cx);
+            buttons = buttons.child(if can_send {
+                b.on_click(cx.listener(move |this, _, _, cx| {
+                    this.answer(&cid, &ck, cx);
+                }))
+            } else {
+                b
+            });
+        }
+        let open_key = if card.kind == CardKind::Changes { "inbox.viewDiff" } else { "inbox.openPane" };
+        let open_kind = if card.choices.is_empty() { ButtonKind::Primary } else { ButtonKind::Secondary };
+        let sid = card.session.id.clone();
+        let open = kit::button(SharedString::from(format!("open-{}", card.id)), None, t(cx, open_key), open_kind, card.can_open_pane, cx);
+        buttons = buttons.child(if card.can_open_pane { open.on_click(cx.listener(move |_, _, _, cx| cx.emit(InboxEvent::OpenSession(sid.clone())))) } else { open });
+        if matches!(card.kind, CardKind::Error | CardKind::Changes | CardKind::Waiting) {
+            let did = card.id.clone();
+            buttons = buttons.child(
+                kit::button(SharedString::from(format!("skip-{}", card.id)), None, t(cx, "inbox.dismiss"), ButtonKind::Ghost, true, cx)
+                    .on_click(cx.listener(move |this, _, _, cx| this.dismiss(did.clone(), cx))),
+            );
+        }
+        kit::card(tint, cx)
+            .child(title)
+            .when_some(message, |d, m| d.child(kit::text(m, crate::ui::tokens::Type::BASE, Tone::Secondary, cx)))
+            .when_some(detail, |d, m| d.child(kit::code_block(m, cx)))
+            .child(buttons)
+            .when_some(self.answer_note(card, cx), |d, n| d.child(n))
+            .into_any_element()
+    }
+
+    fn render_group(&self, g: &InboxGroup, cx: &mut Context<Self>) -> AnyElement {
+        let place = match (&g.project, &g.branch) {
+            (Some(p), Some(b)) => format!("{p} / {b}"),
+            (Some(p), None) => p.clone(),
+            _ => String::new(),
+        };
+        let mut head = kit::group_header(Icon::Desktop, cx).child(kit::strong(Self::machine_name(&g.machine, cx), Tone::Primary, cx)).child(SharedString::from(place));
+        head = match g.machine.role {
+            Some(r) => head.child(kit::tag(t_args(cx, "inbox.role", &[("role", t(cx, r.key()).to_string())]), cx)),
+            None => head.child(kit::tag(SharedString::from(g.title.clone()), cx)),
+        };
+        let mut col = div().flex().flex_col().gap(Space::MD).child(head);
+        for c in &g.cards {
+            col = col.child(self.render_card(c, cx));
+        }
+        col.into_any_element()
+    }
+}
+
+impl Render for InboxView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let groups = self.groups.clone();
+        let shown: Vec<&InboxGroup> = self.state.shown(&groups).collect();
+        let mut list = div().id("inbox-list").flex_1().min_h_0().overflow_y_scroll().px(Space::XXL + Space::XXS).py(Space::XL).flex().flex_col().gap(Space::XXL);
+        if shown.is_empty() {
+            list = list.child(kit::empty_state(Icon::Inbox, t(cx, "inbox.empty.title"), t(cx, "inbox.empty.body"), cx));
+        }
+        for g in shown {
+            list = list.child(div().max_w(Size::INBOX_MAX).child(self.render_group(g, cx)));
+        }
+        div().flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col().child(
+            kit::panel(kit::Elevation::Raised, cx)
+                .bg(crate::ui::theme::theme(cx).surface)
+                .flex_1()
+                .min_h_0()
+                .flex()
+                .flex_col()
+                .overflow_hidden()
+                .child(self.header(cx))
+                .child(list),
+        )
+    }
+}

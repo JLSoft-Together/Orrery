@@ -58,3 +58,47 @@ Ngày 15/12/2026. Mục tiêu: chủ nhân xem sớm UI native Windows theo wire
 - Terminal: thay `term/session.rs` (portable-pty tự mở) bằng `TermHub` trên host-rt (SPEC-03 §3); `term/view.rs` + `paint.rs` giữ nguyên, chỉ đổi chỗ lấy model và chỗ ghi input. Session của core lúc đó có PTY thật, empty state "chưa gắn terminal" bỏ đi.
 - Composer / nút Cần bạn: gọi action workspace của `host-core` (pane-input) khi P5 bật.
 - Phím: chuyển `app/keymap.rs` sang registry `core_vm::shortcuts` (SPEC-05 §5.2).
+
+## Round 2 (15/12/2026)
+
+Mục tiêu: làm tiếp `apps/win` theo wireframe Orca, khớp tên / hành vi với kit mac (`mac.md`), không đụng `apps/core`, `apps/shell`, `apps/mac`, `apps/android`.
+
+### Đã làm
+
+- **Terminal theo theme**: `ui/term_palette.rs::for_theme`. `orrery-light` có terminal sáng như wireframe (nền `#fbfbfc`, chữ `#1c1e22`, ANSI tối giống `Themes.ansiLight` của mac, vùng chọn `#cdd9f0`); `orrery-dark` lấy từ token; galaxy đen `#000`. Màu match / match đang chọn của tìm kiếm có riêng mỗi theme. Test: chữ và ANSI 1 đến 14 đạt contrast ≥ 4.5 trên nền sáng.
+- **Inbox "Cần bạn"** (`features/inbox`): gom session chờ từ mọi máy, mỗi session 1 nhóm (máy, project / nhánh, role), card theo loại: xin quyền, câu hỏi, đang chờ, lỗi, xong có thay đổi (`GitDiffStat` mới trong DTO, đúng `types.ts`). Header có chip "N chờ" + lọc theo máy. Nút trả lời gọi trait `PaneInput` (`vm/pane_input.rs`) **chỉ khi chủ nhân bấm** (ngoại lệ 6); `DevPaneInput` (fixture / `--peers`) ghi lại + log, `UnavailablePaneInput` (core dev) báo "Chưa nối pane-input". Câu đã gửi thì khoá nút; role view chỉ xem. Nút Mở pane / Xem diff / Bỏ qua. Mở qua rail, `Ctrl+Shift+I` (mac `Cmd+I`), palette.
+- **Session mới** (`features/launch`): hộp thoại theo wireframe màn 4: chọn máy (Local, mac-mini role full, win-pc offline bị mờ), project của máy đó, agent Claude / Codex / Shell; Enter tạo, Esc huỷ. Local: mở tab terminal chạy `claude` / `codex` (login shell, giữ shell sau khi thoát; Windows `cmd.exe /K`) hoặc shell ở thư mục project. Máy ghép: chặn kèm lý do (offline / thiếu role full / "có ở SPEC-11"), giống `LaunchBlock` mac. `Ctrl+Shift+N` (mac `Cmd+N`).
+- **Máy ghép trong rail** (fixture): cây máy > project > nhánh > session; mỗi máy có dot online / offline (tooltip), tag role; máy offline gập sẵn. Crumb pane hiện tên máy. Statusbar thêm "N máy" khi có máy ghép.
+- **`Ctrl+J`**: palette nhảy (session + worktree mọi máy), tách khỏi `Ctrl+K`; `Ctrl+J` không bind trong terminal (shell giữ LF), trong terminal dùng `Ctrl+Shift+J`.
+- **IME trong ô tìm**: kit `TextInput` (entity, `EntityInputHandler`, chữ đang gõ gạch chân, caret trái / phải / Home / End, dán); logic thuần `ui/text_edit.rs`. Palette và thanh tìm của terminal dùng chung.
+- **Tương tác**: kéo tab đổi thứ tự / sang nhóm khác (ghost pill, viền focus khi thả); kéo seam đổi cỡ nhóm (vùng bắt 8 px, mỗi nhóm min 12%, đúp click chia đều); chọn chữ trong terminal (1 / 2 / 3 click: ký tự / từ / dòng, alacritty `Selection`), copy `Ctrl+Shift+C` (nối link bị ngắt dòng qua `term_core::copy::selection_text`), dán `Ctrl+Shift+V` (bracketed paste); link: giữ Ctrl (mac Cmd) rê chuột thì gạch chân URL, Ctrl + click mở trình duyệt hệ thống (`term_core::links::link_at`, chỉ http/https); tìm `Ctrl+Shift+F`: tô match + match đang chọn, Enter / Shift+Enter, cuộn tới dòng, đếm "2 / 5".
+- **Tuổi session**: 1 timer chung trong `VmModel` (1 s khi có session < 60 s, còn lại 30 s), dựng lại cây và chỉ notify khi nhãn đổi; không timer theo dòng.
+- **Font UI**: SPEC-04 §2 chốt font UI mặc định là font hệ thống (không bundle); app đặt `Segoe UI Variable Text` + fallback `Segoe UI` (mac `.SystemUIFont`) ở gốc. 9 họ UI tuỳ chọn (Inter, Be Vietnam Pro...) vẫn chờ pipeline TTF WP-04.4.
+- i18n en + vi cho mọi chuỗi mới; test arch mới: khoá i18n dùng trong code phải có ở cả 2 file.
+
+### Test
+
+- `cargo test -j 4`: **82 pass, 1 ignore** (lib 72, `tests/arch.rs` 5, `tests/ui_flows.rs` 5 `#[gpui::test]`: Inbox chỉ gửi khi bấm và chỉ 1 lần, `Ctrl+J` mở session máy ghép, IME + gõ vào palette, session mới tạo shell local, copy + tìm trong terminal).
+- `cargo clippy -j 4 --all-targets` và `--features qa-shot`: 0 cảnh báo. `cargo fmt` sạch. Chỉ build debug.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r2/`)
+
+`light-terminal-vi.png`, `inbox-light-vi.png`, `inbox-galaxy-en.png`, `new-session-galaxy-vi.png`, `jump-dark-en.png`, `find-light-en.png`, `live-peers-dark-en.png` (core dev thật port 4517, `CCM_DATA_DIR` tạm, demo fixture 4 session + máy ghép fixture). Kiểm bằng OCR (Vision) + lấy mẫu pixel vì phiên hết quota xem ảnh: nền terminal light `#fbfbfc`, galaxy `#000000`, Inbox đủ 4 card + nút + lọc máy, hộp session mới đủ máy / project / agent / footer, palette nhảy lọc "crop" ra worktree + session mac-mini, tìm "rail" có pixel màu match và match đang chọn. Đã dừng core, demo fixture, app; port 4517 trống.
+
+### Còn thiếu
+
+- `PaneInput` thật (host-core P5); Inbox chưa có ô "Nhập số khác" / gõ chữ trả lời; card trong chat view chưa có nút trả lời.
+- Máy ghép chỉ là fixture (SPEC-11 chưa có nguồn thật); tạo session trên máy ghép bị chặn.
+- Session mới chưa có worktree (Tạo mới / Có sẵn / Gốc) và model như wireframe; agent chọn lần trước chỉ nhớ trong phiên.
+- Chọn chữ chưa tự cuộn khi kéo quá mép, chưa có chọn khối (Alt), chưa gửi mouse report cho app dùng chuột; link file (`path:line`) chưa mở.
+- Kéo tab chưa tạo nhóm mới khi thả ra mép; cỡ nhóm chưa lưu qua lần mở sau.
+- Rail: tên session ở độ sâu 3 bị cắt sớm khi có tag model + tuổi (giống wireframe nhưng hẹp hơn); cần chủ nhân chốt có ẩn tag model khi hẹp không.
+- `node scripts/index-check.mjs` báo 2 lỗi cũ ở `lookup.md` (`apps/shell/src/links.rs`, `tray_waiting.rs` đã bị xoá bởi việc khác), không thuộc `apps/win`.
+
+### Kiểm trên Windows (thêm cho Round 2)
+
+- `claude` / `codex` qua `cmd.exe /K` trong ConPTY (PATH có `claude.cmd`?), có nên dùng `pwsh -NoExit -Command` thay `cmd`.
+- `Segoe UI Variable Text` có trên Windows 11; Windows 10 phải rơi về `Segoe UI`.
+- IME tiếng Việt / CJK trong `TextInput` (palette, thanh tìm) qua TSF, vị trí khung gợi ý (`bounds_for_range` trả cả ô).
+- `Ctrl+Shift+C/V/F`, `Ctrl+J` không đụng phím tắt của IME / hệ thống; `cx.open_url` mở trình duyệt mặc định.
+- Kéo tab / seam với DPI khác nhau, con trỏ `col-resize`.

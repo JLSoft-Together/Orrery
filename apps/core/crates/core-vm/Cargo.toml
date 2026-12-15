@@ -11,3 +11,11 @@ core-store = { path = "../core-store" }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+
+[features]
+bless = []
+
+[[bin]]
+name = "golden-bless"
+path = "src/bin/golden_bless.rs"
+required-features = ["bless"]

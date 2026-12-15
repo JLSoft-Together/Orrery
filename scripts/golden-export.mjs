@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { actualLock, fieldDiff, lockProblems, readLock, updateLock } from './lib/golden-lock.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const WEB = join(ROOT, 'apps/web')
@@ -18,7 +19,12 @@ const opt = (n) => {
   const i = args.indexOf(n)
   return i >= 0 ? args[i + 1] : undefined
 }
-const mode = flag('--check') ? 'check' : flag('--spike') ? 'spike' : 'write'
+const accept = opt('--accept')
+const bless = opt('--bless')
+const reason = (opt('--reason') ?? '').trim()
+const mode = flag('--check') ? 'check' : flag('--spike') ? 'spike' : flag('--diff') ? 'diff' : accept ? 'accept' : bless ? 'bless' : 'write'
+const only = mode === 'diff' || mode === 'accept' ? (accept ?? opt('--module')) : undefined
+const today = new Date().toLocaleDateString('sv-SE')
 const outArg = opt('--out')
 if (outArg !== undefined && (outArg === '' || outArg.startsWith('-'))) throw new Error('--out needs a directory path not starting with -')
 const outDir = resolve(outArg ?? DEFAULT_OUT)
@@ -91,7 +97,7 @@ function hashRef(ref) {
 }
 
 function runVitest(tz, vmode, outTmp) {
-  const files = [...new Set(GOLDEN_TARGETS.flatMap((t) => t.tests))]
+  const files = [...new Set(GOLDEN_TARGETS.filter((t) => !only || t.module === only).flatMap((t) => t.tests))]
   const r = spawnSync(
     'npx',
     ['vitest', 'run', ...files, '--reporter=dot', `--maxWorkers=${process.env.JIN_MAX_THREADS || 2}`],
@@ -146,7 +152,8 @@ function buildCases(records, tz) {
   return cases
 }
 
-const core = (c) => JSON.stringify({ ...c, env: { tz: c.env.tz, now: c.env.now } })
+const core2 = (c) => ({ ...c, env: { tz: c.env.tz, now: c.env.now } })
+const core = (c) => JSON.stringify(core2(c))
 const fileFor = (c, tzFree) => join(outDir, c.module, `${c.case}${tzFree ? '' : `@${tzSlug(c.env.tz)}`}.json`)
 
 function collect() {
@@ -155,7 +162,7 @@ function collect() {
     const perTz = {}
     for (const tz of TZS) {
       const sub = join(tmp, tzSlug(tz))
-      perTz[tz] = buildCases(runVitest(tz, mode === 'check' ? 'check' : 'write', sub), tz)
+      perTz[tz] = buildCases(runVitest(tz, mode === 'check' ? 'check' : 'write', sub).filter((r) => !only || r.module === only), tz)
     }
     return perTz
   } finally {
@@ -238,6 +245,16 @@ function spike(perTz) {
   console.log(`recall=${(recall * 100).toFixed(1)}% precision=${(precision * 100).toFixed(1)}% jaccard=${(jaccard * 100).toFixed(1)}%`)
 }
 
+if (mode === 'bless') {
+  if (!bless || !reason) throw new Error('--bless <module> needs --reason "<one sentence>"')
+  const cargoArgs = ['run', '--locked', '-q', '-j', process.env.JIN_MAX_THREADS || '2', '-p', 'core-vm', '--features', 'bless', '--bin', 'golden-bless', '--', '--module', bless, '--reason', reason]
+  if (flag('--dry')) cargoArgs.push('--dry')
+  cargoArgs.push('--date', today)
+  if (outArg) cargoArgs.push('--dir', outDir)
+  process.exit(spawnSync('cargo', cargoArgs, { cwd: join(ROOT, 'apps/core'), stdio: 'inherit' }).status ?? 1)
+}
+if (mode === 'accept' && (!reason || !GOLDEN_TARGETS.some((t) => t.module === accept))) throw new Error('--accept <module> needs a known module and --reason "<one sentence>"')
+
 const perTz = collect()
 
 if (mode === 'spike') {
@@ -247,6 +264,26 @@ if (mode === 'spike') {
 
 const { planned, problems } = planFiles(perTz)
 checkHandwritten(problems)
+
+function classify(module) {
+  const add = []
+  const mod = []
+  const del = []
+  for (const [file, c] of planned) {
+    if (module && c.module !== module) continue
+    if (!existsSync(file)) add.push(file)
+    else if (core(JSON.parse(readFileSync(file, 'utf8'))) !== core(c)) mod.push(file)
+  }
+  for (const f of existingFiles()) if (!isHand(f) && !planned.has(f) && (!module || dirname(f) === join(outDir, module))) del.push(f)
+  return { add, mod, del }
+}
+
+const rel = (f) => f.slice(outDir.length + 1)
+const writeCase = (file, c) => {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify(c, null, 2)}\n`)
+}
+const lockHash = (m) => actualLock(outDir)[m]?.hash
 
 if (mode === 'check') {
   const have = existingFiles().filter((f) => !isHand(f))
@@ -258,21 +295,58 @@ if (mode === 'check') {
     }
   }
   for (const f of have) if (!planned.has(f)) problems.push(`orphan ${f}`)
+  problems.push(...lockProblems(outDir))
   if (problems.length) {
     console.error(problems.join('\n'))
     console.error(`golden check FAILED (${problems.length})`)
     process.exit(1)
   }
-  console.log(`golden check ok: ${planned.size} generated, ${existingFiles().length - planned.size} handwritten`)
+  console.log(`golden check ok: ${planned.size} generated, ${existingFiles().length - planned.size} handwritten, lock ok`)
+} else if (mode === 'diff') {
+  const { add, mod, del } = classify(only)
+  for (const f of add) console.log(`new     ${rel(f)}`)
+  for (const f of del) console.log(`removed ${rel(f)}`)
+  for (const f of mod) {
+    const disk = JSON.parse(readFileSync(f, 'utf8'))
+    console.log(`changed ${rel(f)}`)
+    for (const d of fieldDiff(core2(disk), core2(planned.get(f))).slice(0, 12)) console.log(`  ${d.path}: ${JSON.stringify(d.old)} -> ${JSON.stringify(d.next)}`.slice(0, 200))
+  }
+  console.log(`golden diff${only ? ` ${only}` : ''}: ${add.length} new, ${mod.length} changed, ${del.length} removed`)
+} else if (mode === 'accept') {
+  const { add, mod, del } = classify(accept)
+  if (problems.length) {
+    console.error(problems.join('\n'))
+    process.exit(1)
+  }
+  if (!add.length && !mod.length && !del.length) {
+    console.log(`golden accept ${accept}: nothing to accept`)
+    process.exit(0)
+  }
+  const old = readLock(outDir)?.[accept]?.hash
+  for (const f of [...add, ...mod]) writeCase(f, planned.get(f))
+  for (const f of del) rmSync(f)
+  updateLock(outDir, [accept], [{ date: today, module: accept, old, next: lockHash(accept), changed: add.length + mod.length + del.length, reason }])
+  console.log(`golden accepted ${accept}: ${add.length} new, ${mod.length} changed, ${del.length} removed; lock and CHANGES.tsv updated`)
 } else {
   if (problems.length) {
     console.error(problems.join('\n'))
     process.exit(1)
   }
-  for (const f of existingFiles().filter((x) => !isHand(x) && !planned.has(x))) rmSync(f)
-  for (const [file, c] of planned) {
-    mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, `${JSON.stringify(c, null, 2)}\n`)
+  const { add, mod, del } = classify()
+  if (mod.length || del.length) {
+    console.error([...mod.map((f) => `changed ${rel(f)}`), ...del.map((f) => `removed ${rel(f)}`)].join('\n'))
+    console.error('existing cases would change: nothing written. Review with --diff --module <m>, then --accept <m> --reason "<why>"')
+    process.exit(1)
   }
-  console.log(`golden written: ${planned.size} cases to ${outDir}`)
+  for (const f of add) writeCase(f, planned.get(f))
+  if (!readLock(outDir)) {
+    const all = Object.keys(actualLock(outDir))
+    updateLock(outDir, all, [{ date: today, module: '*', old: '', next: '', changed: all.length, reason: 'bootstrap golden.lock' }])
+  } else if (add.length) {
+    const byModule = {}
+    for (const f of add) byModule[planned.get(f).module] = (byModule[planned.get(f).module] ?? 0) + 1
+    const rows = Object.entries(byModule).map(([m, n]) => ({ date: today, module: m, old: readLock(outDir)[m]?.hash, next: lockHash(m), changed: n, reason: `add ${n} case(s)` }))
+    updateLock(outDir, Object.keys(byModule), rows)
+  }
+  console.log(`golden written: ${add.length} new case(s), ${planned.size - add.length} unchanged, to ${outDir}`)
 }

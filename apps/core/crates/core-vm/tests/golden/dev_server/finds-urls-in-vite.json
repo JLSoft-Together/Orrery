@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-vite",
+  "source": "apps/web/src/golden/devServer.test.ts:5",
+  "sourceHash": "sha256:3cceb71b7e42c971fbb8136fc79b865ce3304ed2f638fce4417e42a6b3dca879",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "\n  VITE v7.1.0  ready in 312 ms\n\n  \u001b[32m➜\u001b[39m  \u001b[1mLocal\u001b[22m:   \u001b[36mhttp://localhost:\u001b[1m5173\u001b[22m/\u001b[39m\n  ➜  Network: http://192.168.1.20:5173/\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:5173/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

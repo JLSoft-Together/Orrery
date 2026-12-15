@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-post-log",
+  "source": "apps/web/src/golden/devServer.test.ts:61",
+  "sourceHash": "sha256:15309c03ff3f013cf20bd107b71d224fc758d5e89d07f9fdbde64998c325c56e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "ready\n[nuxt] POST http://localhost:3000/api/x 201\n"
+    ]
+  ],
+  "output": [
+    []
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

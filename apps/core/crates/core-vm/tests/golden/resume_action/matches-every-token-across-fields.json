@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "resume_action",
+  "fn": "filterSessions",
+  "case": "matches-every-token-across-fields",
+  "source": "apps/web/src/features/history/lib/resumeAction.test.ts:37",
+  "sourceHash": "sha256:191c8cc213c0a662aa84e9bef8fcafe5ca7564db91b831f446cf57be1b5f38be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "cwd": "F:/orrery",
+            "gitBranch": "main",
+            "title": "Refactor quota"
+          },
+          {
+            "cwd": "F:/launcher",
+            "model": "opus",
+            "title": "Fix tabs"
+          }
+        ],
+        "QUOTA orrery"
+      ],
+      "output": [
+        {
+          "cwd": "F:/orrery",
+          "gitBranch": "main",
+          "title": "Refactor quota"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "cwd": "F:/orrery",
+            "gitBranch": "main",
+            "title": "Refactor quota"
+          },
+          {
+            "cwd": "F:/launcher",
+            "model": "opus",
+            "title": "Fix tabs"
+          }
+        ],
+        "opus tabs"
+      ],
+      "output": [
+        {
+          "cwd": "F:/launcher",
+          "model": "opus",
+          "title": "Fix tabs"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "countText",
+  "case": "counts-an-empty-string-as-nothing",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:159",
+  "sourceHash": "sha256:e1d8d73f7844de7264219dbda53e91bf146051d457c632fe265293bcb58661d8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    ""
+  ],
+  "output": {
+    "bytes": 0,
+    "chars": 0,
+    "codePoints": 0,
+    "lines": 0,
+    "words": 0
+  },
+  "asserted": [
+    "bytes",
+    "chars",
+    "codePoints",
+    "lines",
+    "words"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

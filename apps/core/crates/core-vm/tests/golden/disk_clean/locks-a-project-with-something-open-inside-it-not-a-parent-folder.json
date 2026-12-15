@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "lockReason",
+  "case": "locks-a-project-with-something-open-inside-it-not-a-parent-folder",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:29",
+  "sourceHash": "sha256:90e8e0508cfa5e71f7e3c66a9b23adea311ce603ebaeaeb030c62754f9b984ff",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        [
+          "C:\\p\\lib"
+        ]
+      ],
+      "output": "open"
+    },
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        [
+          "C:\\"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        [
+          "C:\\other"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "locked": "self",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        []
+      ],
+      "output": "self"
+    },
+    {
+      "input": [
+        {
+          "category": "cache",
+          "group": "dev",
+          "path": "C:\\cache",
+          "size": 10
+        },
+        [
+          "C:\\cache\\x"
+        ]
+      ],
+      "output": "open"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

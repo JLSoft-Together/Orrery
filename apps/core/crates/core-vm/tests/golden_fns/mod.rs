@@ -16,6 +16,7 @@ mod inbox;
 mod inbox_answer;
 mod monitor_rows;
 mod p10_misc;
+mod p11_lib;
 mod p40;
 mod p4_monitor;
 mod p4_rail_ui;
@@ -95,6 +96,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| p10_misc::call(module, f, args, env))
             .or_else(|| p40::call(module, f, args, env))
             .or_else(|| p4_monitor::call(module, f, args, env))
-            .or_else(|| p4_rail_ui::call(module, f, args)),
+            .or_else(|| p4_rail_ui::call(module, f, args))
+            .or_else(|| p11_lib::call(module, f, args, env)),
     }
 }

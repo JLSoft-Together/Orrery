@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Decode",
+  "case": "round-trips-utf-8-text-including-astral-characters--base64decode",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:23",
+  "sourceHash": "sha256:020ff25900151ef9855b55f66101528e1508d683ee0bef0414128423ee4349c6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ""
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "YQ=="
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        "YQ"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        "aGVsbG8gd29ybGQ="
+      ],
+      "output": "hello world"
+    },
+    {
+      "input": [
+        "aGVsbG8gd29ybGQ"
+      ],
+      "output": "hello world"
+    },
+    {
+      "input": [
+        "VGnhur9uZyBWaeG7h3QgY8OzIGThuqV1"
+      ],
+      "output": "Tiếng Việt có dấu"
+    },
+    {
+      "input": [
+        "VGnhur9uZyBWaeG7h3QgY8OzIGThuqV1"
+      ],
+      "output": "Tiếng Việt có dấu"
+    },
+    {
+      "input": [
+        "8J+YgCBlbW9qaSDwnYSe"
+      ],
+      "output": "😀 emoji 𝄞"
+    },
+    {
+      "input": [
+        "8J-YgCBlbW9qaSDwnYSe"
+      ],
+      "output": "😀 emoji 𝄞"
+    },
+    {
+      "input": [
+        "YWIAYw=="
+      ],
+      "output": "ab\u0000c"
+    },
+    {
+      "input": [
+        "YWIAYw"
+      ],
+      "output": "ab\u0000c"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

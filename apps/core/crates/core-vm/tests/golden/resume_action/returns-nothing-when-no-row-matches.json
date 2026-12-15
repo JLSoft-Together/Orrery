@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "resume_action",
+  "fn": "filterSessions",
+  "case": "returns-nothing-when-no-row-matches",
+  "source": "apps/web/src/features/history/lib/resumeAction.test.ts:41",
+  "sourceHash": "sha256:a41950663ae24374b47bdfb0a5f2435c2d8947e3b9b1ceaa5a8a8ffacb1c7a59",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "F:/orrery",
+        "gitBranch": "main",
+        "title": "Refactor quota"
+      },
+      {
+        "cwd": "F:/launcher",
+        "model": "opus",
+        "title": "Fix tabs"
+      }
+    ],
+    "zzz"
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

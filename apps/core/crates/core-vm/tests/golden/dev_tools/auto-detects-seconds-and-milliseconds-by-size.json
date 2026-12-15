@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "parseStamp",
+  "case": "auto-detects-seconds-and-milliseconds-by-size",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:127",
+  "sourceHash": "sha256:c146020f78ccca26774fb10bebba61e5f23cb7b395705def35785a50dd01a20c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "1700000000"
+      ],
+      "output": {
+        "ms": 1700000000000,
+        "unit": "s"
+      }
+    },
+    {
+      "input": [
+        "1700000000123"
+      ],
+      "output": {
+        "ms": 1700000000123,
+        "unit": "ms"
+      }
+    },
+    {
+      "input": [
+        " 0 "
+      ],
+      "output": {
+        "ms": 0,
+        "unit": "s"
+      }
+    },
+    {
+      "input": [
+        "-86400"
+      ],
+      "output": {
+        "ms": -86400000,
+        "unit": "s"
+      }
+    },
+    {
+      "input": [
+        "1700000000.5"
+      ],
+      "output": {
+        "ms": 1700000000500,
+        "unit": "s"
+      }
+    }
+  ],
+  "asserted": [
+    "ms",
+    "unit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

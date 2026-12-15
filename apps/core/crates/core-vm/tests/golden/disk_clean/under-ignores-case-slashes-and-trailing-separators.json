@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "under",
+  "case": "under-ignores-case-slashes-and-trailing-separators",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:11",
+  "sourceHash": "sha256:b6b5bd0643dc3fae3914ce77364768e238231f4087ee382e73f8afc55997842e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\Work\\App\\src",
+        "c:/work/app/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "C:\\Work\\Apple",
+        "C:\\Work\\App"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "",
+        "C:\\"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

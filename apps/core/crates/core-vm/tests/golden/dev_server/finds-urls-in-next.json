@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-next",
+  "source": "apps/web/src/golden/devServer.test.ts:13",
+  "sourceHash": "sha256:ae8c7595f8848084ec7576e3b9941562359d1b5def35097f18583bf38e052076",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "   ▲ Next.js 15.1.0\n   - Local:        http://localhost:3000\n   - Network:      http://192.168.0.5:3000\n\n ✓ Ready in 1.2s\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:3000/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

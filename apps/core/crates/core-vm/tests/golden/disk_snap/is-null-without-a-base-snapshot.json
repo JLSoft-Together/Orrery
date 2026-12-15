@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "cleanCompare",
+  "case": "is-null-without-a-base-snapshot",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:22",
+  "sourceHash": "sha256:5be5c28fdecf7542e6783e135ed0071097900956b079646142a3cdd5f1f5c8f2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "rows": []
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

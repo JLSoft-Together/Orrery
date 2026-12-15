@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "parseStamp",
+  "case": "returns-null-for-empty-junk-or-out-of-range-input",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:140",
+  "sourceHash": "sha256:2224870b71749ccf1ac4b3f19313a3cda35a2283692807feba0cf3c6057b21e3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ""
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "soon"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "99999999999999999999"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

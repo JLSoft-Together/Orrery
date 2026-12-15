@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "normalizeUrl",
+  "case": "normalizes-and-labels-urls--normalizeurl",
+  "source": "apps/web/src/golden/devServer.test.ts:124",
+  "sourceHash": "sha256:83478a6bcced637726a667e7d83b56fa691e50838b97ce0c74d5d9fca2da37cc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "http://0.0.0.0:8000/."
+      ],
+      "output": "http://localhost:8000/"
+    },
+    {
+      "input": [
+        "http://localhost:80/"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "http://[::]:9000"
+      ],
+      "output": "http://localhost:9000/"
+    },
+    {
+      "input": [
+        "http://192.168.01.5:3000/a/../b/./c"
+      ],
+      "output": "http://192.168.1.5:3000/b/c"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

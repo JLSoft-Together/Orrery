@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Encode",
+  "case": "encodes-known-vectors-url-safe-without-padding",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:30",
+  "sourceHash": "sha256:665a99148925f685f53cbd0dfb83415d9cc631952355d209f4efc541084c8d29",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "foobar"
+      ],
+      "output": "Zm9vYmFy"
+    },
+    {
+      "input": [
+        "fo"
+      ],
+      "output": "Zm8="
+    },
+    {
+      "input": [
+        "é"
+      ],
+      "output": "w6k="
+    },
+    {
+      "input": [
+        "ûÿ",
+        false
+      ],
+      "output": "w7vDvw=="
+    },
+    {
+      "input": [
+        ">>>???"
+      ],
+      "output": "Pj4+Pz8/"
+    },
+    {
+      "input": [
+        ">>>???",
+        true
+      ],
+      "output": "Pj4-Pz8_"
+    },
+    {
+      "input": [
+        "fo",
+        true
+      ],
+      "output": "Zm8"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

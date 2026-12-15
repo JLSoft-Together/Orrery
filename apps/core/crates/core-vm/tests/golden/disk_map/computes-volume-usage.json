@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "volumeUsedPct",
+  "case": "computes-volume-usage",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:64",
+  "sourceHash": "sha256:62205cd2cd6e61b931b0df28a1561e1736dbbe7ebe559a9279fea843b3a7f635",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "free": 25,
+          "total": 100
+        }
+      ],
+      "output": 75
+    },
+    {
+      "input": [
+        {
+          "free": 0,
+          "total": 0
+        }
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

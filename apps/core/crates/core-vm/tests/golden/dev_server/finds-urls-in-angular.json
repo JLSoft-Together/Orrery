@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-angular",
+  "source": "apps/web/src/golden/devServer.test.ts:21",
+  "sourceHash": "sha256:70339855c3cdb66a8292f57f4bd6ccc55316bb68a745ab967552e158de717181",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "** Angular Live Development Server is listening on localhost:4200, open your browser on http://localhost:4200/ **\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:4200/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

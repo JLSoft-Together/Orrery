@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-access-log",
+  "source": "apps/web/src/golden/devServer.test.ts:57",
+  "sourceHash": "sha256:554c21f5667a13ff08b45193e8ff681f832da484f9bfd5fc46f7b4f0897aa46e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "127.0.0.1 - - [23/Nov/2026 10:00:00] \"GET / HTTP/1.1\" 200 -\nlistening\n"
+    ]
+  ],
+  "output": [
+    []
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

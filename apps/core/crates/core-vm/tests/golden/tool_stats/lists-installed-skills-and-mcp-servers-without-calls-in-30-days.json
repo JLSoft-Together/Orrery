@@ -1,0 +1,136 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tool_stats",
+  "fn": "unusedItems",
+  "case": "lists-installed-skills-and-mcp-servers-without-calls-in-30-days",
+  "source": "apps/web/src/features/history/lib/toolStats.test.ts:28",
+  "sourceHash": "sha256:1eecd4cc9fd00ba5b8fd1a8effdfa5fcf418d38bcc2d4da887c6d8c4d646d433",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cli": true,
+          "configured": [
+            {
+              "name": "github",
+              "scopes": [
+                "user"
+              ]
+            },
+            {
+              "name": "my.server",
+              "scopes": [
+                "project"
+              ]
+            },
+            {
+              "name": "figma",
+              "scopes": [
+                "local"
+              ]
+            }
+          ],
+          "dir": null,
+          "marketplaces": [],
+          "plugins": [],
+          "prereqs": {
+            "docker": true,
+            "node": true,
+            "uv": true
+          },
+          "skillDirs": {
+            "project": null,
+            "user": "/u"
+          },
+          "skills": {
+            "project": [
+              "xlsx",
+              "local-one"
+            ],
+            "user": [
+              "pdf",
+              "Docx",
+              "xlsx"
+            ]
+          }
+        },
+        {
+          "agents": [],
+          "days": 30,
+          "mcp": [],
+          "project": null,
+          "projects": [],
+          "skills": [],
+          "tools": [],
+          "used30": {
+            "mcp": [
+              "github",
+              "my_server"
+            ],
+            "skills": [
+              "pdf",
+              "docx"
+            ]
+          }
+        }
+      ],
+      "output": [
+        {
+          "kind": "mcp",
+          "name": "figma",
+          "scope": "project"
+        },
+        {
+          "kind": "skill",
+          "name": "local-one",
+          "scope": "project"
+        },
+        {
+          "kind": "skill",
+          "name": "xlsx",
+          "scope": "project"
+        }
+      ]
+    },
+    {
+      "input": [
+        null,
+        {
+          "agents": [],
+          "days": 30,
+          "mcp": [],
+          "project": null,
+          "projects": [],
+          "skills": [],
+          "tools": [],
+          "used30": {
+            "mcp": [],
+            "skills": []
+          }
+        }
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].kind",
+    "[0].name",
+    "[0].scope",
+    "[1].kind",
+    "[1].name",
+    "[1].scope",
+    "[2].kind",
+    "[2].name",
+    "[2].scope"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "decodeJwt",
+  "case": "accepts-a-bearer-prefix-surrounding-space-and-an-empty-signature--decodejwt",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:106",
+  "sourceHash": "sha256:300e3e520d3e0f5ddc1806761743af013e7cacb2703ca6b6b15977434b14fab2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "  Bearer eyJhbGciOiJub25lIn0.eyJhIjoxfQ.\n",
+    1800000000000
+  ],
+  "output": {
+    "expired": null,
+    "header": {
+      "alg": "none"
+    },
+    "notYetValid": false,
+    "ok": true,
+    "payload": {
+      "a": 1
+    },
+    "signature": "",
+    "times": []
+  },
+  "asserted": [
+    "ok",
+    "payload.a"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-marker-reach",
+  "source": "apps/web/src/golden/devServer.test.ts:77",
+  "sourceHash": "sha256:d10d415ee902e2a9392221e03f2def25dc4feeb3fe205d4a68bab03beff40427",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Server running\n\n  http://localhost:6001/\nfoo\nbar\nbaz\nhttp://localhost:6002/\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:6001/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-dup-port-lan",
+  "source": "apps/web/src/golden/devServer.test.ts:97",
+  "sourceHash": "sha256:545803c13c967e5716c15ca0bf9c14714e41e0d1a6bcd84befe18c9f3be18d84",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Local: http://192.168.1.2:3000/\nNetwork: http://10.0.0.1:3000/\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://192.168.1.2:3000/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

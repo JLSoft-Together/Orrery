@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-expo",
+  "source": "apps/web/src/golden/devServer.test.ts:29",
+  "sourceHash": "sha256:f5a7b292f17422b5894cb007d047615467798826e79a1e555d3c6603eddbb051",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Starting Metro Bundler\nWeb is waiting on http://localhost:8081\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:8081/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "keeps-a-partial-line-between-chunks",
+  "source": "apps/web/src/golden/devServer.test.ts:101",
+  "sourceHash": "sha256:d04791ba654b71083ee7675cd9659205ac0c7e58778d3d05c830b06b69fd2ac0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "  ➜  Local:   http://loc",
+      "alhost:5173/\n  ➜  Network: x\n"
+    ]
+  ],
+  "output": [
+    [],
+    [
+      "http://localhost:5173/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

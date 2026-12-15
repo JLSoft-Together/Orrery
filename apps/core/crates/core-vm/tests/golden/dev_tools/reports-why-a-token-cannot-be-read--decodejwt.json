@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "decodeJwt",
+  "case": "reports-why-a-token-cannot-be-read--decodejwt",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:111",
+  "sourceHash": "sha256:25a59e13b0cf8d8a3bbe419bdf0759fda4ce4b24da148e30a2b9b51c0504c1a0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "   ",
+        1800000000000
+      ],
+      "output": {
+        "error": "empty",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        "a.b",
+        1800000000000
+      ],
+      "output": {
+        "error": "parts",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        "a.b.c.d",
+        1800000000000
+      ],
+      "output": {
+        "error": "parts",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        ".b.c",
+        1800000000000
+      ],
+      "output": {
+        "error": "parts",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        "a$.b.c",
+        1800000000000
+      ],
+      "output": {
+        "error": "base64",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        "bm90IGpzb24.e30.x",
+        1800000000000
+      ],
+      "output": {
+        "error": "json",
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        "WzFd.e30.x",
+        1800000000000
+      ],
+      "output": {
+        "error": "json",
+        "ok": false
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "build_clean_lib",
+  "fn": "knownProjects",
+  "case": "lists-rail-projects-open-and-remembered-and-session-roots-openonly-keeps-open-on",
+  "source": "apps/web/src/features/disk/lib/buildClean.test.ts:10",
+  "sourceHash": "sha256:fbd178bdd66c7bb17e32f538a061963284b686505493f6df957a03484aedebcc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "checkouts": [
+              {
+                "path": "C:\\p1"
+              },
+              {
+                "path": "C:\\p1-wt"
+              }
+            ],
+            "history": [],
+            "live": true,
+            "root": "C:\\p1"
+          },
+          {
+            "checkouts": [
+              {
+                "path": null
+              }
+            ],
+            "history": [
+              "C:\\old2"
+            ],
+            "live": false,
+            "root": "C:\\old"
+          }
+        ],
+        [
+          "C:\\s"
+        ]
+      ],
+      "output": [
+        "C:\\p1",
+        "C:\\p1-wt",
+        "C:\\old",
+        "C:\\old2",
+        "C:\\s"
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "checkouts": [
+              {
+                "path": "C:\\p1"
+              },
+              {
+                "path": "C:\\p1-wt"
+              }
+            ],
+            "history": [],
+            "live": true,
+            "root": "C:\\p1"
+          },
+          {
+            "checkouts": [
+              {
+                "path": null
+              }
+            ],
+            "history": [
+              "C:\\old2"
+            ],
+            "live": false,
+            "root": "C:\\old"
+          }
+        ],
+        [
+          "C:\\s"
+        ],
+        true
+      ],
+      "output": [
+        "C:\\p1",
+        "C:\\p1-wt"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

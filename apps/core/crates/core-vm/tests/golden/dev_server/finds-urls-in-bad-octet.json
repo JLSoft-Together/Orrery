@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-bad-octet",
+  "source": "apps/web/src/golden/devServer.test.ts:85",
+  "sourceHash": "sha256:d2c39b5fe7ff79bd54ef4899fd009f36c483e06d404703eeebf12c063e0ebed8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Network: http://10.0.0.300:3000/\n"
+    ]
+  ],
+  "output": [
+    []
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

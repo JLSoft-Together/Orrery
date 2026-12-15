@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "urlDecode",
+  "case": "returns-null-on-malformed-escapes",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:70",
+  "sourceHash": "sha256:2e20a1b0489eeed739a6a71aac8dbe566cd7623b3fad0da9c01d420525a8a3b9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "%E0%A4%A"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "%"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

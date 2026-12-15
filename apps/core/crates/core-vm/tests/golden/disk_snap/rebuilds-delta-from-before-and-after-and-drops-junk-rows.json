@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "cleanCompare",
+  "case": "rebuilds-delta-from-before-and-after-and-drops-junk-rows",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:16",
+  "sourceHash": "sha256:842fa2b29de98b4dc712d3f9cf7ae7eed69fd21ce225e046fd412a1845450297",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "base": {
+        "at": 1,
+        "bytes": 0,
+        "id": "a",
+        "roots": []
+      },
+      "covered": true,
+      "path": "C:\\",
+      "rows": [
+        {
+          "after": 40,
+          "before": 10,
+          "delta": 999,
+          "name": "x",
+          "path": "C:\\x",
+          "state": "weird"
+        },
+        {
+          "nope": 1
+        }
+      ],
+      "top": []
+    }
+  ],
+  "output": {
+    "base": {
+      "at": 1,
+      "bytes": 0,
+      "id": "a",
+      "roots": []
+    },
+    "covered": true,
+    "path": "C:\\",
+    "rows": [
+      {
+        "after": 40,
+        "before": 10,
+        "delta": 30,
+        "name": "x",
+        "path": "C:\\x",
+        "state": "same"
+      }
+    ],
+    "top": []
+  },
+  "asserted": [
+    "covered",
+    "rows[0].after",
+    "rows[0].before",
+    "rows[0].delta",
+    "rows[0].name",
+    "rows[0].path",
+    "rows[0].state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

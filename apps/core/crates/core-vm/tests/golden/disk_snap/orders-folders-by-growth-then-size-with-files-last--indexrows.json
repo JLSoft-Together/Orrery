@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "indexRows",
+  "case": "orders-folders-by-growth-then-size-with-files-last--indexrows",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:48",
+  "sourceHash": "sha256:42d8ad42e7d999cac0350d13f704994b2ad8ea7905104602a425c772546a8c55",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "after": 50,
+        "before": 0,
+        "delta": 50,
+        "name": "a",
+        "path": "C:\\r\\a",
+        "state": "changed"
+      },
+      {
+        "after": 20,
+        "before": 100,
+        "delta": -80,
+        "name": "b",
+        "path": "C:\\r\\b",
+        "state": "changed"
+      },
+      {
+        "after": 6,
+        "before": 5,
+        "delta": 1,
+        "name": "c",
+        "path": "C:\\r\\c",
+        "state": "changed"
+      }
+    ]
+  ],
+  "output": {
+    "exact": {
+      "C:\\r\\a": {
+        "after": 50,
+        "before": 0,
+        "delta": 50,
+        "name": "a",
+        "path": "C:\\r\\a",
+        "state": "changed"
+      },
+      "C:\\r\\b": {
+        "after": 20,
+        "before": 100,
+        "delta": -80,
+        "name": "b",
+        "path": "C:\\r\\b",
+        "state": "changed"
+      },
+      "C:\\r\\c": {
+        "after": 6,
+        "before": 5,
+        "delta": 1,
+        "name": "c",
+        "path": "C:\\r\\c",
+        "state": "changed"
+      }
+    },
+    "folded": {
+      "c:\\r\\a": {
+        "after": 50,
+        "before": 0,
+        "delta": 50,
+        "name": "a",
+        "path": "C:\\r\\a",
+        "state": "changed"
+      },
+      "c:\\r\\b": {
+        "after": 20,
+        "before": 100,
+        "delta": -80,
+        "name": "b",
+        "path": "C:\\r\\b",
+        "state": "changed"
+      },
+      "c:\\r\\c": {
+        "after": 6,
+        "before": 5,
+        "delta": 1,
+        "name": "c",
+        "path": "C:\\r\\c",
+        "state": "changed"
+      }
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

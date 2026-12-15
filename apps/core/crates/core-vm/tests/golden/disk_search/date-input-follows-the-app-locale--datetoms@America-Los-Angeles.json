@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "dateToMs",
+  "case": "date-input-follows-the-app-locale--datetoms",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:69",
+  "sourceHash": "sha256:16f1efe7c155727582710b886e6c87cf71ca1fa87fe2999832aa5e0fa697e9a8",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "2026-03-09"
+  ],
+  "output": 1773039600000,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

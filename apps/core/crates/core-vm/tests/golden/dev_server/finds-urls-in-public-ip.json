@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-public-ip",
+  "source": "apps/web/src/golden/devServer.test.ts:73",
+  "sourceHash": "sha256:c9713ce2141169cfdd49a58a32a2a1c9736530e5274d18182f0bd65fae3d532d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Network: http://8.8.8.8:3000/\n"
+    ]
+  ],
+  "output": [
+    []
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

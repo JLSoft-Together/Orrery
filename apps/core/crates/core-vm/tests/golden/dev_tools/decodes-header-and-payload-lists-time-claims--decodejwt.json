@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "decodeJwt",
+  "case": "decodes-header-and-payload-lists-time-claims--decodejwt",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:77",
+  "sourceHash": "sha256:f23fe26f3f5050583ef704390624ab028aa805f5aa7cd973d6855c9b618b93b4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsIm5hbWUiOiLEkG_DoG4iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTkwMDAwMDAwMCwibmJmIjoxNzAwMDAwMDAwfQ.c2ln",
+    1800000000000
+  ],
+  "output": {
+    "expired": false,
+    "header": {
+      "alg": "HS256",
+      "typ": "JWT"
+    },
+    "notYetValid": false,
+    "ok": true,
+    "payload": {
+      "exp": 1900000000,
+      "iat": 1700000000,
+      "name": "Đoàn",
+      "nbf": 1700000000,
+      "sub": "u1"
+    },
+    "signature": "c2ln",
+    "times": [
+      {
+        "claim": "exp",
+        "ms": 1900000000000,
+        "seconds": 1900000000
+      },
+      {
+        "claim": "iat",
+        "ms": 1700000000000,
+        "seconds": 1700000000
+      },
+      {
+        "claim": "nbf",
+        "ms": 1700000000000,
+        "seconds": 1700000000
+      }
+    ]
+  },
+  "asserted": [
+    "expired",
+    "header.alg",
+    "header.typ",
+    "notYetValid",
+    "ok",
+    "payload.name",
+    "payload.sub",
+    "signature",
+    "times[0].claim",
+    "times[0].ms",
+    "times[1].claim",
+    "times[2].claim"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

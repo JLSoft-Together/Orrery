@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Decode",
+  "case": "decodes-either-alphabet-missing-padding-and-whitespace",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:40",
+  "sourceHash": "sha256:b3871ec5f9b878af3bcfdf9a2749ee089346b588a135345111c9545a5fd5119a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Pj4-Pz8_"
+      ],
+      "output": ">>>???"
+    },
+    {
+      "input": [
+        "Pj4+Pz8/"
+      ],
+      "output": ">>>???"
+    },
+    {
+      "input": [
+        "Zm8"
+      ],
+      "output": "fo"
+    },
+    {
+      "input": [
+        " Zm9v\nYmFy "
+      ],
+      "output": "foobar"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

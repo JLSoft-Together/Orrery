@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "indexRows",
+  "case": "matches-exactly-first-then-without-regard-to-case--indexrows",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:38",
+  "sourceHash": "sha256:46329540b69ccebace39406942ca37d8dc4e8ed3890764fa48c41b53b5a8c22f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "after": 2,
+        "before": 1,
+        "delta": 1,
+        "name": "Big",
+        "path": "C:\\r\\Big",
+        "state": "changed"
+      },
+      {
+        "after": 9,
+        "before": 5,
+        "delta": 4,
+        "name": "big",
+        "path": "C:\\r\\big",
+        "state": "changed"
+      }
+    ]
+  ],
+  "output": {
+    "exact": {
+      "C:\\r\\big": {
+        "after": 9,
+        "before": 5,
+        "delta": 4,
+        "name": "big",
+        "path": "C:\\r\\big",
+        "state": "changed"
+      },
+      "C:\\r\\Big": {
+        "after": 2,
+        "before": 1,
+        "delta": 1,
+        "name": "Big",
+        "path": "C:\\r\\Big",
+        "state": "changed"
+      }
+    },
+    "folded": {
+      "c:\\r\\big": {
+        "after": 9,
+        "before": 5,
+        "delta": 4,
+        "name": "big",
+        "path": "C:\\r\\big",
+        "state": "changed"
+      }
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

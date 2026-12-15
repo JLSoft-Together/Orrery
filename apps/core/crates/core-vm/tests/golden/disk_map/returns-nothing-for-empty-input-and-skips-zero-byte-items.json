@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "topSlices",
+  "case": "returns-nothing-for-empty-input-and-skips-zero-byte-items",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:81",
+  "sourceHash": "sha256:1d71366abaddedd23cdfcfc83216937e7690b7f1cc76d393298bea5a5a82ecf8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        10,
+        0
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          {
+            "dir": true,
+            "mtime": 0,
+            "name": "empty",
+            "path": "C:\\x\\empty",
+            "size": 0
+          }
+        ],
+        10,
+        0
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "handles-crlf-and-cr-line-ends",
+  "source": "apps/web/src/golden/devServer.test.ts:105",
+  "sourceHash": "sha256:9d97b48c8bc9e1da063786361a4e7fc4c5fc1f6af878aa6ffd8fe18a0a52f735",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Local: http://localhost:3001/\r\nNetwork: http://10.1.1.1:3002/\rdone\r"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:3001/",
+      "http://10.1.1.1:3002/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

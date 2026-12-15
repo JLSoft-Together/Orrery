@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "resume_action",
+  "fn": "resumeState",
+  "case": "is-free-to-resume-when-nothing-blocks",
+  "source": "apps/web/src/features/history/lib/resumeAction.test.ts:8",
+  "sourceHash": "sha256:1fb057b5e22dd4e584ba8fe4c5f714be679a1fcab9a90197b7d4309ba7a3fca4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cwd": "F:/p",
+      "hasOpenPane": false,
+      "hasTerminals": true,
+      "runningElsewhere": false,
+      "sessionId": "123e4567-e89b-12d3-a456-426614174000"
+    }
+  ],
+  "output": {
+    "action": null,
+    "reason": null
+  },
+  "asserted": [
+    "action",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

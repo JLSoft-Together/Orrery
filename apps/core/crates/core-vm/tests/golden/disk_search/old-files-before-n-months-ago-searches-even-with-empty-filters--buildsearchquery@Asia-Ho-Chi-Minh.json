@@ -1,0 +1,133 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "buildSearchQuery",
+  "case": "old-files-before-n-months-ago-searches-even-with-empty-filters--buildsearchquery",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:41",
+  "sourceHash": "sha256:e4bd214a7c19210edc09d56f1d1eca2e7471958b91ed73479d1b80de6864e7a5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "old",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794718800000,
+          "oldMonths": 3,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": {
+        "before": 1786770000000,
+        "limit": 500,
+        "only": "file",
+        "sort": "size"
+      }
+    },
+    {
+      "input": [
+        "old",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794718800000,
+          "oldMonths": 6,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": {
+        "before": 1778821200000,
+        "limit": 500,
+        "only": "file",
+        "sort": "size"
+      }
+    },
+    {
+      "input": [
+        "old",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794718800000,
+          "oldMonths": 12,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": {
+        "before": 1763182800000,
+        "limit": 500,
+        "only": "file",
+        "sort": "size"
+      }
+    },
+    {
+      "input": [
+        "old",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794718800000,
+          "oldMonths": 24,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": {
+        "before": 1731646800000,
+        "limit": 500,
+        "only": "file",
+        "sort": "size"
+      }
+    }
+  ],
+  "asserted": [
+    "before",
+    "only",
+    "sort"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

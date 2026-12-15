@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "build_clean_lib",
+  "fn": "busyIn",
+  "case": "busyin-matches-the-project-and-its-subfolders-only",
+  "source": "apps/web/src/features/disk/lib/buildClean.test.ts:19",
+  "sourceHash": "sha256:5c3e5a6fdf03b8c8a2c52dc138e28c089838e03b079322ff3e2551d174eee848",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "C:\\p\\src",
+        "name": "a"
+      },
+      {
+        "cwd": "C:\\p2",
+        "name": "b"
+      },
+      {
+        "cwd": "c:/p",
+        "name": "c"
+      }
+    ],
+    "C:\\p"
+  ],
+  "output": [
+    {
+      "cwd": "C:\\p\\src",
+      "name": "a"
+    },
+    {
+      "cwd": "c:/p",
+      "name": "c"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

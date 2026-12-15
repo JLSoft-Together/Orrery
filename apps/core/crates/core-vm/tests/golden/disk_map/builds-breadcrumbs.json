@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "breadcrumbs",
+  "case": "builds-breadcrumbs",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:110",
+  "sourceHash": "sha256:24527c09bf335e9f760434aa0862cf8b8cc432e097ec9d057d832886e378dadb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\Users\\a"
+      ],
+      "output": [
+        {
+          "label": "C:",
+          "path": "C:\\"
+        },
+        {
+          "label": "Users",
+          "path": "C:\\Users"
+        },
+        {
+          "label": "a",
+          "path": "C:\\Users\\a"
+        }
+      ]
+    },
+    {
+      "input": [
+        "/usr/lib"
+      ],
+      "output": [
+        {
+          "label": "/",
+          "path": "/"
+        },
+        {
+          "label": "usr",
+          "path": "/usr"
+        },
+        {
+          "label": "lib",
+          "path": "/usr/lib"
+        }
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].path",
+    "[1].path",
+    "[2].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

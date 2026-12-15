@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "hasCriteria",
+  "case": "hascriteria",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:53",
+  "sourceHash": "sha256:3d3477bd4a2485eb0470ce8fcb64020a9aa584afb62cdc5694935b957b5865df",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "after": null,
+          "before": null,
+          "kind": "image",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": true,
+          "sort": "size",
+          "text": ""
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "sortByDelta",
+  "case": "orders-folders-by-growth-then-size-with-files-last--sortbydelta",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:48",
+  "sourceHash": "sha256:42d8ad42e7d999cac0350d13f704994b2ad8ea7905104602a425c772546a8c55",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "dir": true,
+        "mtime": 1,
+        "name": "b",
+        "path": "C:\\r\\b",
+        "size": 20
+      },
+      {
+        "dir": false,
+        "mtime": 1,
+        "name": "f.bin",
+        "path": "C:\\r\\f.bin",
+        "size": 9999
+      },
+      {
+        "dir": true,
+        "mtime": 1,
+        "name": "c",
+        "path": "C:\\r\\c",
+        "size": 6
+      },
+      {
+        "dir": true,
+        "mtime": 1,
+        "name": "z",
+        "path": "C:\\r\\z",
+        "size": 800
+      },
+      {
+        "dir": true,
+        "mtime": 1,
+        "name": "a",
+        "path": "C:\\r\\a",
+        "size": 50
+      },
+      {
+        "dir": true,
+        "mtime": 1,
+        "name": "y",
+        "path": "C:\\r\\y",
+        "size": 700
+      }
+    ],
+    {
+      "exact": {
+        "C:\\r\\a": {
+          "after": 50,
+          "before": 0,
+          "delta": 50,
+          "name": "a",
+          "path": "C:\\r\\a",
+          "state": "changed"
+        },
+        "C:\\r\\b": {
+          "after": 20,
+          "before": 100,
+          "delta": -80,
+          "name": "b",
+          "path": "C:\\r\\b",
+          "state": "changed"
+        },
+        "C:\\r\\c": {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "name": "c",
+          "path": "C:\\r\\c",
+          "state": "changed"
+        }
+      },
+      "folded": {
+        "c:\\r\\a": {
+          "after": 50,
+          "before": 0,
+          "delta": 50,
+          "name": "a",
+          "path": "C:\\r\\a",
+          "state": "changed"
+        },
+        "c:\\r\\b": {
+          "after": 20,
+          "before": 100,
+          "delta": -80,
+          "name": "b",
+          "path": "C:\\r\\b",
+          "state": "changed"
+        },
+        "c:\\r\\c": {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "name": "c",
+          "path": "C:\\r\\c",
+          "state": "changed"
+        }
+      }
+    }
+  ],
+  "output": [
+    {
+      "dir": true,
+      "mtime": 1,
+      "name": "a",
+      "path": "C:\\r\\a",
+      "size": 50
+    },
+    {
+      "dir": true,
+      "mtime": 1,
+      "name": "c",
+      "path": "C:\\r\\c",
+      "size": 6
+    },
+    {
+      "dir": true,
+      "mtime": 1,
+      "name": "z",
+      "path": "C:\\r\\z",
+      "size": 800
+    },
+    {
+      "dir": true,
+      "mtime": 1,
+      "name": "y",
+      "path": "C:\\r\\y",
+      "size": 700
+    },
+    {
+      "dir": true,
+      "mtime": 1,
+      "name": "b",
+      "path": "C:\\r\\b",
+      "size": 20
+    },
+    {
+      "dir": false,
+      "mtime": 1,
+      "name": "f.bin",
+      "path": "C:\\r\\f.bin",
+      "size": 9999
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name",
+    "[3].name",
+    "[4].name",
+    "[5].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

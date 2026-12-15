@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_apps",
+  "fn": "groupRam",
+  "case": "groups-processes-by-app-keeps-locked-ones-out-of-kill-targets",
+  "source": "apps/web/src/features/disk/lib/diskApps.test.ts:36",
+  "sourceHash": "sha256:f599b8cafca5c31a1a72daf5ad7f9530050e2bd7b52dae0dc248d97951d91246",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cpu": 1,
+        "lock": null,
+        "name": "chrome.exe",
+        "pid": 1,
+        "ppid": 1,
+        "ramBytes": 100,
+        "start": "s1",
+        "tag": null
+      },
+      {
+        "cpu": 1,
+        "lock": null,
+        "name": "chrome.exe",
+        "pid": 2,
+        "ppid": 1,
+        "ramBytes": 300,
+        "start": "s2",
+        "tag": null
+      },
+      {
+        "cpu": 1,
+        "lock": null,
+        "name": "node.exe",
+        "pid": 3,
+        "ppid": 1,
+        "ramBytes": 50,
+        "start": "s3",
+        "tag": "dev"
+      },
+      {
+        "cpu": 1,
+        "lock": "self",
+        "name": "node.exe",
+        "pid": 4,
+        "ppid": 1,
+        "ramBytes": 70,
+        "start": "s4",
+        "tag": "self"
+      },
+      {
+        "cpu": 1,
+        "lock": "self",
+        "name": "electron.exe",
+        "pid": 5,
+        "ppid": 1,
+        "ramBytes": 500,
+        "start": "s5",
+        "tag": "self"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "count": 1,
+      "cpu": 1,
+      "key": "electron",
+      "lock": "self",
+      "name": "electron",
+      "ramBytes": 500,
+      "tag": "self",
+      "targets": []
+    },
+    {
+      "count": 2,
+      "cpu": 2,
+      "key": "chrome",
+      "lock": null,
+      "name": "chrome",
+      "ramBytes": 400,
+      "tag": null,
+      "targets": [
+        {
+          "pid": 2,
+          "start": "s2"
+        },
+        {
+          "pid": 1,
+          "start": "s1"
+        }
+      ]
+    },
+    {
+      "count": 2,
+      "cpu": 2,
+      "key": "node",
+      "lock": "self",
+      "name": "node",
+      "ramBytes": 120,
+      "tag": "self",
+      "targets": []
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[0].targets",
+    "[1].count",
+    "[1].name",
+    "[1].ramBytes",
+    "[1].targets[0].pid",
+    "[1].targets[1].pid",
+    "[2].lock",
+    "[2].name",
+    "[2].tag",
+    "[2].targets"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

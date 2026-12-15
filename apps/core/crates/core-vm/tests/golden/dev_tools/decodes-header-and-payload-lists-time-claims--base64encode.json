@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Encode",
+  "case": "decodes-header-and-payload-lists-time-claims--base64encode",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:77",
+  "sourceHash": "sha256:f23fe26f3f5050583ef704390624ab028aa805f5aa7cd973d6855c9b618b93b4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+        true
+      ],
+      "output": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+    },
+    {
+      "input": [
+        "{\"sub\":\"u1\",\"name\":\"Đoàn\",\"iat\":1700000000,\"exp\":1900000000,\"nbf\":1700000000}",
+        true
+      ],
+      "output": "eyJzdWIiOiJ1MSIsIm5hbWUiOiLEkG_DoG4iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTkwMDAwMDAwMCwibmJmIjoxNzAwMDAwMDAwfQ"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tool_stats",
+  "fn": "totalCalls",
+  "case": "normalises-mcp-names-error-rates-and-bars--totalcalls",
+  "source": "apps/web/src/features/history/lib/toolStats.test.ts:45",
+  "sourceHash": "sha256:c0bb54c90f6af6acc1c5c8ad475fd6458d1705b35abf7e6c30169d62051fc60a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "n": 2,
+        "name": "a"
+      },
+      {
+        "n": 3,
+        "name": "b"
+      }
+    ]
+  ],
+  "output": 5,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

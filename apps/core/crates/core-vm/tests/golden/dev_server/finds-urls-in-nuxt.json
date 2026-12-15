@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-nuxt",
+  "source": "apps/web/src/golden/devServer.test.ts:17",
+  "sourceHash": "sha256:d840224e238cd7c137205463adf39e6fe4f0076f0f04d54493b084194c863ea5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "  ➜ Local:    http://localhost:3000/\n  ➜ Network:  http://10.0.0.7:3000/\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:3000/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

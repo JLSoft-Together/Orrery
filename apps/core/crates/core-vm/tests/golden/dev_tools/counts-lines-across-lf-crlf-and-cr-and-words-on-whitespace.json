@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "countText",
+  "case": "counts-lines-across-lf-crlf-and-cr-and-words-on-whitespace",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:167",
+  "sourceHash": "sha256:a7b50dd6cd97d6f17425d8603bbb6b377ac0ae5f11582fb2ff3ba2645bfbae4f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\nb\r\nc\rd"
+      ],
+      "output": {
+        "bytes": 8,
+        "chars": 8,
+        "codePoints": 8,
+        "lines": 4,
+        "words": 4
+      }
+    },
+    {
+      "input": [
+        "one  two\tthree\n"
+      ],
+      "output": {
+        "bytes": 15,
+        "chars": 15,
+        "codePoints": 15,
+        "lines": 2,
+        "words": 3
+      }
+    },
+    {
+      "input": [
+        "   "
+      ],
+      "output": {
+        "bytes": 3,
+        "chars": 3,
+        "codePoints": 3,
+        "lines": 1,
+        "words": 0
+      }
+    }
+  ],
+  "asserted": [
+    "lines",
+    "words"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

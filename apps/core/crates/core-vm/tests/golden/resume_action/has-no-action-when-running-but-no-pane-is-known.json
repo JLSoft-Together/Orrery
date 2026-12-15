@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "resume_action",
+  "fn": "resumeState",
+  "case": "has-no-action-when-running-but-no-pane-is-known",
+  "source": "apps/web/src/features/history/lib/resumeAction.test.ts:17",
+  "sourceHash": "sha256:8b56bf75fb4e714a8e1290742b53f07618f52c33cd3c4cbea315fc9a10a49fe3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cwd": "F:/p",
+      "hasOpenPane": false,
+      "hasTerminals": true,
+      "runningElsewhere": true,
+      "sessionId": "123e4567-e89b-12d3-a456-426614174000"
+    }
+  ],
+  "output": {
+    "action": null,
+    "reason": "running"
+  },
+  "asserted": [
+    "action",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

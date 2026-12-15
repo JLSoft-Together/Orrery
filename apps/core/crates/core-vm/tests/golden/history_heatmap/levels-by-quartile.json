@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "history_heatmap",
+  "fn": "heatLevel",
+  "case": "levels-by-quartile",
+  "source": "apps/web/src/features/history/lib/heatmap.test.ts:15",
+  "sourceHash": "sha256:16d03041e0e2989e6d484d92e0014a07522ca27f60a08fc792320cb29b8aa50a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0,
+        10
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        1,
+        10
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        3,
+        10
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        6,
+        10
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        10,
+        10
+      ],
+      "output": 4
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-ipv6",
+  "source": "apps/web/src/golden/devServer.test.ts:41",
+  "sourceHash": "sha256:6a38417413c79354728a7a97ed95da3fc380a14f3ac65a58977bcb8043c24869",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "  ➜  Local:   http://[::1]:5173/\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:5173/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

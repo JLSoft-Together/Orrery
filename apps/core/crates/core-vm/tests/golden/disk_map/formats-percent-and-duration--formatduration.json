@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "formatDuration",
+  "case": "formats-percent-and-duration--formatduration",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:54",
+  "sourceHash": "sha256:42eac023365df267461e703d295631427a1426ea5682ef93239eed735a35a20e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        65000
+      ],
+      "output": "1:05"
+    },
+    {
+      "input": [
+        3725000
+      ],
+      "output": "1:02:05"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

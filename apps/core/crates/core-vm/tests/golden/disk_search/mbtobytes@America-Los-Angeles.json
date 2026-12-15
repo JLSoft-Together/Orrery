@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "mbToBytes",
+  "case": "mbtobytes",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:87",
+  "sourceHash": "sha256:4ef3f456ea9c6c0d6c9de640cacd6ea04cecfba5a4fb1fb7cc935a79027c4b93",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1
+      ],
+      "output": 1048576
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        -3
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "$num": "NaN"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

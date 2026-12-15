@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "countText",
+  "case": "separates-utf-16-units-code-points-and-utf-8-bytes",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:162",
+  "sourceHash": "sha256:7af53b1d527c8e95929299f751bf9e1351420725c36608948c5bf123305aa2ba",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "😀"
+      ],
+      "output": {
+        "bytes": 4,
+        "chars": 2,
+        "codePoints": 1,
+        "lines": 1,
+        "words": 1
+      }
+    },
+    {
+      "input": [
+        "Việt"
+      ],
+      "output": {
+        "bytes": 6,
+        "chars": 4,
+        "codePoints": 4,
+        "lines": 1,
+        "words": 1
+      }
+    },
+    {
+      "input": [
+        "é"
+      ],
+      "output": {
+        "bytes": 3,
+        "chars": 2,
+        "codePoints": 2,
+        "lines": 1,
+        "words": 1
+      }
+    }
+  ],
+  "asserted": [
+    "bytes",
+    "chars",
+    "codePoints",
+    "lines",
+    "words"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

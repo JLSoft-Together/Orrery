@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "relTo",
+  "case": "relto-shows-the-path-inside-the-project",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:16",
+  "sourceHash": "sha256:2c5a9f4d21689a714c51d030fb25173c90dbf509533a6c57d9d1c006cae4d1cb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\p\\android\\app\\build",
+        "C:\\p"
+      ],
+      "output": "android\\app\\build"
+    },
+    {
+      "input": [
+        "D:\\x\\build",
+        "C:\\p"
+      ],
+      "output": "D:\\x\\build"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "msToDate",
+  "case": "date-round-trip-before-covers-the-whole-picked-day--mstodate",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:59",
+  "sourceHash": "sha256:ae5a02fd0d9b8ad00008fc579a5eeeb97858877ee073684bb19e7c82f91a3fa7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1772989200000
+      ],
+      "output": "2026-03-09"
+    },
+    {
+      "input": [
+        1773075600000,
+        true
+      ],
+      "output": "2026-03-09"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

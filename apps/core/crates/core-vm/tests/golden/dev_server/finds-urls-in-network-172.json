@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-network-172",
+  "source": "apps/web/src/golden/devServer.test.ts:49",
+  "sourceHash": "sha256:1a6374748ab0fe537841783a9e921c5b57ba0861c6a22120a5bd5e64adc7c64d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Network: http://172.31.4.5:3000/path?a=b c\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://172.31.4.5:3000/path?a=b"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

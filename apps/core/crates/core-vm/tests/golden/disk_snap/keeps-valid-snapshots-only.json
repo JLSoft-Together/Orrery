@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "cleanMetas",
+  "case": "keeps-valid-snapshots-only",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:9",
+  "sourceHash": "sha256:35790368d9335f0b86b69ce8adcab55c612ec78fae8f163ebb72b542644b30c2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "x"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 5,
+            "bytes": 7,
+            "id": "a",
+            "roots": [
+              "C:\\",
+              3
+            ]
+          },
+          {
+            "at": 1,
+            "id": ""
+          },
+          {
+            "id": "b"
+          },
+          null
+        ]
+      ],
+      "output": [
+        {
+          "at": 5,
+          "bytes": 7,
+          "id": "a",
+          "roots": [
+            "C:\\"
+          ]
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].bytes",
+    "[0].id",
+    "[0].roots"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

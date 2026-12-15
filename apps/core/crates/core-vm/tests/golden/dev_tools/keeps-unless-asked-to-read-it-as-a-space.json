@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "urlDecode",
+  "case": "keeps-unless-asked-to-read-it-as-a-space",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:66",
+  "sourceHash": "sha256:e237bd7df92dc3ddb48bd037062756b7d5a1ead350948d1bb4245cfb167932ff",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a+b"
+      ],
+      "output": "a+b"
+    },
+    {
+      "input": [
+        "a+b",
+        true
+      ],
+      "output": "a b"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

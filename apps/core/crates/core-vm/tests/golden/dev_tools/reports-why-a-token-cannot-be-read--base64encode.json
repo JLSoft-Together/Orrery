@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Encode",
+  "case": "reports-why-a-token-cannot-be-read--base64encode",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:111",
+  "sourceHash": "sha256:25a59e13b0cf8d8a3bbe419bdf0759fda4ce4b24da148e30a2b9b51c0504c1a0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "not json",
+        true
+      ],
+      "output": "bm90IGpzb24"
+    },
+    {
+      "input": [
+        "{}",
+        true
+      ],
+      "output": "e30"
+    },
+    {
+      "input": [
+        "[1]",
+        true
+      ],
+      "output": "WzFd"
+    },
+    {
+      "input": [
+        "{}",
+        true
+      ],
+      "output": "e30"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

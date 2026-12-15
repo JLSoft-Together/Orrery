@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-vite-preview",
+  "source": "apps/web/src/golden/devServer.test.ts:9",
+  "sourceHash": "sha256:dbbe3d142dd23e7afd2e2b099aaa4112bb60a01fe5126fd3b294445e22c2cc5b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "  ➜  Local:   http://localhost:4173/\n  ➜  Network: use --host to expose\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:4173/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

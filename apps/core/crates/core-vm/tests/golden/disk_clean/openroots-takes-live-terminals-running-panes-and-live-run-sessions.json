@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "openRoots",
+  "case": "openroots-takes-live-terminals-running-panes-and-live-run-sessions",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:36",
+  "sourceHash": "sha256:b7fdc26d5f518ae60d37930061603617f60aa4117e78cb449d29bc2cf31fa0dc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "panes": [
+        {
+          "cwd": "C:\\A",
+          "running": true
+        },
+        {
+          "cwd": "C:\\d",
+          "running": false
+        },
+        {
+          "cwd": "C:\\e",
+          "running": true
+        }
+      ],
+      "runs": [
+        {
+          "cwd": "C:\\f",
+          "live": true
+        },
+        {
+          "cwd": "C:\\g",
+          "live": false
+        }
+      ],
+      "terminals": [
+        {
+          "cwd": "C:\\a",
+          "status": "working"
+        },
+        {
+          "cwd": "C:\\b",
+          "status": "stale"
+        },
+        {
+          "cwd": "C:\\c",
+          "endedAt": "2026",
+          "status": "idle"
+        }
+      ]
+    }
+  ],
+  "output": [
+    "C:\\a",
+    "C:\\e",
+    "C:\\f"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

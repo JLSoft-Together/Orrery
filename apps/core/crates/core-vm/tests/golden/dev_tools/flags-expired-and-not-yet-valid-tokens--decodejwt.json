@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "decodeJwt",
+  "case": "flags-expired-and-not-yet-valid-tokens--decodejwt",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:89",
+  "sourceHash": "sha256:a8bf58f258e8b1b0a4f54a8f5652212f5ecec207a9a5bf5574e1bb0160facd76",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "eyJhbGciOiJub25lIn0.eyJleHAiOjE3MDAwMDAwMDB9.c2ln",
+        1800000000000
+      ],
+      "output": {
+        "expired": true,
+        "header": {
+          "alg": "none"
+        },
+        "notYetValid": false,
+        "ok": true,
+        "payload": {
+          "exp": 1700000000
+        },
+        "signature": "c2ln",
+        "times": [
+          {
+            "claim": "exp",
+            "ms": 1700000000000,
+            "seconds": 1700000000
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        "eyJhbGciOiJub25lIn0.eyJuYmYiOjE5MDAwMDAwMDB9.c2ln",
+        1800000000000
+      ],
+      "output": {
+        "expired": null,
+        "header": {
+          "alg": "none"
+        },
+        "notYetValid": true,
+        "ok": true,
+        "payload": {
+          "nbf": 1900000000
+        },
+        "signature": "c2ln",
+        "times": [
+          {
+            "claim": "nbf",
+            "ms": 1900000000000,
+            "seconds": 1900000000
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        "eyJhbGciOiJub25lIn0.eyJleHAiOjE4MDAwMDAwMDB9.c2ln",
+        1800000000000
+      ],
+      "output": {
+        "expired": true,
+        "header": {
+          "alg": "none"
+        },
+        "notYetValid": false,
+        "ok": true,
+        "payload": {
+          "exp": 1800000000
+        },
+        "signature": "c2ln",
+        "times": [
+          {
+            "claim": "exp",
+            "ms": 1800000000000,
+            "seconds": 1800000000
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "expired",
+    "notYetValid",
+    "ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

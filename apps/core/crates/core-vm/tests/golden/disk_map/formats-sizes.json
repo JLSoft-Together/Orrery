@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "formatSize",
+  "case": "formats-sizes",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:45",
+  "sourceHash": "sha256:1aa59cec8ccd539fb502e92f20e53926a2ef9c3ce5781978145ab8c8a8736267",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0
+      ],
+      "output": "0 B"
+    },
+    {
+      "input": [
+        1536
+      ],
+      "output": "1.5 KB"
+    },
+    {
+      "input": [
+        5368709120
+      ],
+      "output": "5 GB"
+    },
+    {
+      "input": [
+        -1
+      ],
+      "output": "-"
+    },
+    {
+      "input": [
+        {
+          "$num": "NaN"
+        }
+      ],
+      "output": "-"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "-"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

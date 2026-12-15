@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "sizeSign",
+  "case": "sizesign",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:57",
+  "sourceHash": "sha256:9a4143226ebc8a28b53532deb56c4794c72c9eb5f89a5c925dd6496a7c2a86ef",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        5
+      ],
+      "output": "up"
+    },
+    {
+      "input": [
+        -5
+      ],
+      "output": "down"
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": "same"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

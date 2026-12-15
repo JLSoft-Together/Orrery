@@ -1,0 +1,127 @@
+{
+  "format": "orrery-golden/1",
+  "module": "organize_lib",
+  "fn": "ruleValid",
+  "case": "saves-only-valid-rules",
+  "source": "apps/web/src/features/disk/stores/organize.test.ts:92",
+  "sourceHash": "sha256:8bb4daf0f11b962108de2e1918afbd944d8e839a425d9f253fdb71c81b27e90c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "folder": "PDF",
+          "kind": "ext",
+          "value": " .pdf "
+        },
+        0,
+        [
+          {
+            "folder": "PDF",
+            "kind": "ext",
+            "value": " .pdf "
+          },
+          {
+            "folder": "../x",
+            "kind": "ext",
+            "value": "pdf"
+          },
+          {
+            "folder": "Big",
+            "kind": "size",
+            "value": "0"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "folder": "../x",
+          "kind": "ext",
+          "value": "pdf"
+        },
+        1,
+        [
+          {
+            "folder": "PDF",
+            "kind": "ext",
+            "value": " .pdf "
+          },
+          {
+            "folder": "../x",
+            "kind": "ext",
+            "value": "pdf"
+          },
+          {
+            "folder": "Big",
+            "kind": "size",
+            "value": "0"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "folder": "Big",
+          "kind": "size",
+          "value": "0"
+        },
+        2,
+        [
+          {
+            "folder": "PDF",
+            "kind": "ext",
+            "value": " .pdf "
+          },
+          {
+            "folder": "../x",
+            "kind": "ext",
+            "value": "pdf"
+          },
+          {
+            "folder": "Big",
+            "kind": "size",
+            "value": "0"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "folder": "Hoá đơn",
+          "kind": "name",
+          "value": "hoá đơn"
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "folder": "Big",
+          "kind": "size",
+          "value": 5
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

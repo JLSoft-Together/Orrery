@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "inProject",
+  "case": "inproject-keeps-items-of-the-filtered-project",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:20",
+  "sourceHash": "sha256:7ce1c766060b28160ffb2bf586de350717d595eb4bc6f6945ca56b1a1271a393",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        "C:\\p"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        "C:\\q"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\sub\\build",
+          "project": "C:\\p",
+          "size": 10
+        },
+        "C:\\p\\sub"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "category": "node_modules",
+          "group": "dev",
+          "path": "C:\\p\\node_modules",
+          "project": "C:\\p",
+          "size": 10
+        },
+        null
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

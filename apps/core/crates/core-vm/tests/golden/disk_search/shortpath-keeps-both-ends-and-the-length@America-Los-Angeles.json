@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "shortPath",
+  "case": "shortpath-keeps-both-ends-and-the-length",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:94",
+  "sourceHash": "sha256:a5e0de58d19c1430356af1305336d91fb0f9eb2b06d0dcb7f8431d0b85cac6fa",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\a",
+        20
+      ],
+      "output": "C:\\a"
+    },
+    {
+      "input": [
+        "C:\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\file.bin",
+        40
+      ],
+      "output": "C:\\xxxxxxxxxxxx...xxxxxxxxxxxxx\\file.bin"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

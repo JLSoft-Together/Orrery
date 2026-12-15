@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanForget",
+  "case": "forgets-a-url-so-it-shows-again",
+  "source": "apps/web/src/golden/devServer.test.ts:109",
+  "sourceHash": "sha256:61c3f271df9a1097e50609cc13d937bcb72df19bdbe11b9b4dd0459aef05a15d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "Local: http://localhost:5173/\n"
+    ],
+    "http://localhost:5173/",
+    "Local: http://localhost:5173/\n"
+  ],
+  "output": {
+    "after": [
+      "http://localhost:5173/"
+    ],
+    "before": [
+      "http://localhost:5173/"
+    ]
+  },
+  "asserted": [
+    "after",
+    "before"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

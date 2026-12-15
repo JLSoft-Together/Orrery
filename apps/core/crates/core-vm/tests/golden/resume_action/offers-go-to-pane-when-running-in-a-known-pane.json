@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "resume_action",
+  "fn": "resumeState",
+  "case": "offers-go-to-pane-when-running-in-a-known-pane",
+  "source": "apps/web/src/features/history/lib/resumeAction.test.ts:14",
+  "sourceHash": "sha256:acf608142cdaea53fd049c4bd8cc49c6f742008dc44a941db820200eabaa3854",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cwd": "F:/p",
+      "hasOpenPane": false,
+      "hasTerminals": true,
+      "paneKey": "p1",
+      "runningElsewhere": true,
+      "sessionId": "123e4567-e89b-12d3-a456-426614174000"
+    }
+  ],
+  "output": {
+    "action": "goToPane",
+    "reason": "running"
+  },
+  "asserted": [
+    "action",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

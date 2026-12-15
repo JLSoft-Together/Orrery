@@ -1,0 +1,171 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "preselect",
+  "case": "ticks-folders-of-projects-untouched-for-more-than-the-setting-never-caches-or-lo",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:64",
+  "sourceHash": "sha256:be640ab1709b663c5eb82155ecb6d825af150357db7c5ef23a2f254f169fef1a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "category": "node_modules",
+            "group": "dev",
+            "lastTouched": 1794816000000,
+            "path": "C:\\old\\node_modules",
+            "project": "C:\\old",
+            "size": 10
+          },
+          {
+            "category": "node_modules",
+            "group": "dev",
+            "lastTouched": 1799827200000,
+            "path": "C:\\new\\node_modules",
+            "project": "C:\\new",
+            "size": 10
+          },
+          {
+            "category": "build",
+            "group": "dev",
+            "lastTouched": 1792224000000,
+            "path": "C:\\open\\build",
+            "project": "C:\\open",
+            "size": 10
+          },
+          {
+            "category": "build",
+            "group": "dev",
+            "lastTouched": 1792224000000,
+            "locked": "self",
+            "path": "C:\\locked\\build",
+            "project": "C:\\locked",
+            "size": 10
+          },
+          {
+            "category": "build",
+            "group": "dev",
+            "path": "C:\\unknown\\build",
+            "project": "C:\\unknown",
+            "size": 10
+          },
+          {
+            "category": "cache",
+            "group": "dev",
+            "lastTouched": 1765440000000,
+            "path": "C:\\npm-cache",
+            "size": 10
+          }
+        ],
+        [
+          {
+            "id": "node_modules",
+            "preselect": true
+          },
+          {
+            "id": "build",
+            "preselect": true
+          },
+          {
+            "id": "cache",
+            "preselect": false
+          }
+        ],
+        30,
+        1800000000000,
+        [
+          "C:\\open"
+        ]
+      ],
+      "output": [
+        "C:\\old\\node_modules"
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "category": "node_modules",
+            "group": "dev",
+            "lastTouched": 1794816000000,
+            "path": "C:\\old\\node_modules",
+            "project": "C:\\old",
+            "size": 10
+          },
+          {
+            "category": "node_modules",
+            "group": "dev",
+            "lastTouched": 1799827200000,
+            "path": "C:\\new\\node_modules",
+            "project": "C:\\new",
+            "size": 10
+          },
+          {
+            "category": "build",
+            "group": "dev",
+            "lastTouched": 1792224000000,
+            "path": "C:\\open\\build",
+            "project": "C:\\open",
+            "size": 10
+          },
+          {
+            "category": "build",
+            "group": "dev",
+            "lastTouched": 1792224000000,
+            "locked": "self",
+            "path": "C:\\locked\\build",
+            "project": "C:\\locked",
+            "size": 10
+          },
+          {
+            "category": "build",
+            "group": "dev",
+            "path": "C:\\unknown\\build",
+            "project": "C:\\unknown",
+            "size": 10
+          },
+          {
+            "category": "cache",
+            "group": "dev",
+            "lastTouched": 1765440000000,
+            "path": "C:\\npm-cache",
+            "size": 10
+          }
+        ],
+        [
+          {
+            "id": "node_modules",
+            "preselect": true
+          },
+          {
+            "id": "build",
+            "preselect": true
+          },
+          {
+            "id": "cache",
+            "preselect": false
+          }
+        ],
+        1,
+        1800000000000,
+        []
+      ],
+      "output": [
+        "C:\\new\\node_modules",
+        "C:\\old\\node_modules",
+        "C:\\open\\build"
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

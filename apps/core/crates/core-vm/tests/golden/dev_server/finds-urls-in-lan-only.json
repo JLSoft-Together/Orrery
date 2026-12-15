@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-lan-only",
+  "source": "apps/web/src/golden/devServer.test.ts:45",
+  "sourceHash": "sha256:a407558983915b0e95ec72b0670b6e45c9224de21f068b45a95cdb094adbdc65",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "  Network: http://192.168.1.20:3000/\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://192.168.1.20:3000/"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

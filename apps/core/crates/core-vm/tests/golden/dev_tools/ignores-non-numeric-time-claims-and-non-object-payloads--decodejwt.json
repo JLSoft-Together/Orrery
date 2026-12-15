@@ -1,0 +1,64 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "decodeJwt",
+  "case": "ignores-non-numeric-time-claims-and-non-object-payloads--decodejwt",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:99",
+  "sourceHash": "sha256:474fba18274e4dd2eb239373dc6c418f91dbdfae61257a415ff648c3f65fb7f3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "eyJhbGciOiJub25lIn0.eyJleHAiOiIxOTAwMDAwMDAwIn0.c2ln",
+        1800000000000
+      ],
+      "output": {
+        "expired": null,
+        "header": {
+          "alg": "none"
+        },
+        "notYetValid": false,
+        "ok": true,
+        "payload": {
+          "exp": "1900000000"
+        },
+        "signature": "c2ln",
+        "times": []
+      }
+    },
+    {
+      "input": [
+        "eyJhbGciOiJub25lIn0.WzEsMl0.c2ln",
+        1800000000000
+      ],
+      "output": {
+        "expired": null,
+        "header": {
+          "alg": "none"
+        },
+        "notYetValid": false,
+        "ok": true,
+        "payload": [
+          1,
+          2
+        ],
+        "signature": "c2ln",
+        "times": []
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "payload",
+    "times"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

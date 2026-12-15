@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "prettyJson",
+  "case": "pretty-prints-json-with-two-spaces",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:121",
+  "sourceHash": "sha256:e2e04c0f24ac5137e416b61ed275b1745809f28f995e19fbedcf333daae41bd8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": [
+        1
+      ]
+    }
+  ],
+  "output": "{\n  \"a\": [\n    1\n  ]\n}",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

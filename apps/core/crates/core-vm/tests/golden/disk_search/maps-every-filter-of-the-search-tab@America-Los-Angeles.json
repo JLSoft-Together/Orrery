@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "buildSearchQuery",
+  "case": "maps-every-filter-of-the-search-tab",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:14",
+  "sourceHash": "sha256:17320ec0f776aa7caebcaaf25ae101f6639dbccea294525d779378633f773c0d",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "search",
+    {
+      "after": 5,
+      "before": 9,
+      "kind": "video",
+      "maxSize": 900,
+      "minSize": 100,
+      "only": "file",
+      "scoped": true,
+      "sort": "mtime",
+      "text": " *.mp4 "
+    },
+    {
+      "now": 1794772800000,
+      "oldMonths": 12,
+      "path": "C:\\r\\sub"
+    }
+  ],
+  "output": {
+    "after": 5,
+    "before": 9,
+    "kind": "video",
+    "limit": 500,
+    "maxSize": 900,
+    "minSize": 100,
+    "only": "file",
+    "query": "*.mp4",
+    "sort": "mtime",
+    "under": "C:\\r\\sub"
+  },
+  "asserted": [
+    "after",
+    "before",
+    "kind",
+    "limit",
+    "maxSize",
+    "minSize",
+    "only",
+    "query",
+    "sort",
+    "under"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

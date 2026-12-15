@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "buildSearchQuery",
+  "case": "big-files-ignore-date-and-only-filters",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:34",
+  "sourceHash": "sha256:4befe37c1d675dca0eadb9d487def496080a7b568f3b1fffe242f9bdace5b5f9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "big",
+    {
+      "after": 1,
+      "before": 2,
+      "kind": "",
+      "maxSize": null,
+      "minSize": null,
+      "only": "dir",
+      "scoped": false,
+      "sort": "size",
+      "text": ""
+    },
+    {
+      "now": 1794718800000,
+      "oldMonths": 12,
+      "path": "C:\\r\\sub"
+    }
+  ],
+  "output": {
+    "limit": 500,
+    "minSize": 104857600,
+    "only": "file",
+    "sort": "size"
+  },
+  "asserted": [
+    "only"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

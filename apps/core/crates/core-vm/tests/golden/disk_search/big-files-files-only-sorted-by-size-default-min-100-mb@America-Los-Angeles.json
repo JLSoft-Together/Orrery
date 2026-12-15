@@ -1,0 +1,79 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "buildSearchQuery",
+  "case": "big-files-files-only-sorted-by-size-default-min-100-mb",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:28",
+  "sourceHash": "sha256:292d2b8d5ed2ac4cb2a1189b7cc88275095e9b36004a2262759002aa0203d44f",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "big",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794772800000,
+          "oldMonths": 12,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": {
+        "limit": 500,
+        "minSize": 104857600,
+        "only": "file",
+        "sort": "size"
+      }
+    },
+    {
+      "input": [
+        "big",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": 1073741824,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794772800000,
+          "oldMonths": 12,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": {
+        "limit": 500,
+        "minSize": 1073741824,
+        "only": "file",
+        "sort": "size"
+      }
+    }
+  ],
+  "asserted": [
+    "minSize",
+    "only",
+    "sort"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Encode",
+  "case": "flags-expired-and-not-yet-valid-tokens--base64encode",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:89",
+  "sourceHash": "sha256:a8bf58f258e8b1b0a4f54a8f5652212f5ecec207a9a5bf5574e1bb0160facd76",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"alg\":\"none\"}",
+        true
+      ],
+      "output": "eyJhbGciOiJub25lIn0"
+    },
+    {
+      "input": [
+        "{\"exp\":1700000000}",
+        true
+      ],
+      "output": "eyJleHAiOjE3MDAwMDAwMDB9"
+    },
+    {
+      "input": [
+        "{\"alg\":\"none\"}",
+        true
+      ],
+      "output": "eyJhbGciOiJub25lIn0"
+    },
+    {
+      "input": [
+        "{\"nbf\":1900000000}",
+        true
+      ],
+      "output": "eyJuYmYiOjE5MDAwMDAwMDB9"
+    },
+    {
+      "input": [
+        "{\"alg\":\"none\"}",
+        true
+      ],
+      "output": "eyJhbGciOiJub25lIn0"
+    },
+    {
+      "input": [
+        "{\"exp\":1800000000}",
+        true
+      ],
+      "output": "eyJleHAiOjE4MDAwMDAwMDB9"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

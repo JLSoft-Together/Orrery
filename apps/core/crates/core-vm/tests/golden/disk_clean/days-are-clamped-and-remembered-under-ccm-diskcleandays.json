@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "clampDays",
+  "case": "days-are-clamped-and-remembered-under-ccm-diskcleandays",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:86",
+  "sourceHash": "sha256:db9c0181853e1e0ba81d6a0c2ee9de5732cddd44b647a97a3b579ed72d13b261",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        "abc"
+      ],
+      "output": 30
+    },
+    {
+      "input": [
+        99999
+      ],
+      "output": 3650
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

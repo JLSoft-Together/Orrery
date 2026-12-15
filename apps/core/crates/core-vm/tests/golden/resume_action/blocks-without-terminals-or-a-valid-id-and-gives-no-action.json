@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "resume_action",
+  "fn": "resumeState",
+  "case": "blocks-without-terminals-or-a-valid-id-and-gives-no-action",
+  "source": "apps/web/src/features/history/lib/resumeAction.test.ts:23",
+  "sourceHash": "sha256:a568b052a60bf00a296e0d72980aca8426e23917ced6cb2426d5e5c8cf2b972b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cwd": "F:/p",
+          "hasOpenPane": false,
+          "hasTerminals": false,
+          "runningElsewhere": false,
+          "sessionId": "123e4567-e89b-12d3-a456-426614174000"
+        }
+      ],
+      "output": {
+        "action": null,
+        "reason": "noTerminals"
+      }
+    },
+    {
+      "input": [
+        {
+          "cwd": "F:/p",
+          "hasOpenPane": false,
+          "hasTerminals": true,
+          "runningElsewhere": false,
+          "sessionId": "x"
+        }
+      ],
+      "output": {
+        "action": null,
+        "reason": "noId"
+      }
+    }
+  ],
+  "asserted": [
+    "action",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

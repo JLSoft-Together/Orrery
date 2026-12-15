@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "topSlices",
+  "case": "merges-items-beyond-the-cap-into-one-rest-slice",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:86",
+  "sourceHash": "sha256:da84aebf471d215d6980be17e2a2cc11dedb4a88aeaf0deccf12f1f0e600ca25",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "dir": false,
+        "mtime": 0,
+        "name": "f0",
+        "path": "C:\\x\\f0",
+        "size": 10
+      },
+      {
+        "dir": false,
+        "mtime": 0,
+        "name": "f1",
+        "path": "C:\\x\\f1",
+        "size": 20
+      },
+      {
+        "dir": false,
+        "mtime": 0,
+        "name": "f2",
+        "path": "C:\\x\\f2",
+        "size": 30
+      },
+      {
+        "dir": false,
+        "mtime": 0,
+        "name": "f3",
+        "path": "C:\\x\\f3",
+        "size": 40
+      },
+      {
+        "dir": false,
+        "mtime": 0,
+        "name": "f4",
+        "path": "C:\\x\\f4",
+        "size": 50
+      }
+    ],
+    3,
+    150
+  ],
+  "output": [
+    {
+      "entry": {
+        "dir": false,
+        "mtime": 0,
+        "name": "f4",
+        "path": "C:\\x\\f4",
+        "size": 50
+      },
+      "more": 0,
+      "size": 50
+    },
+    {
+      "entry": {
+        "dir": false,
+        "mtime": 0,
+        "name": "f3",
+        "path": "C:\\x\\f3",
+        "size": 40
+      },
+      "more": 0,
+      "size": 40
+    },
+    {
+      "entry": {
+        "dir": false,
+        "mtime": 0,
+        "name": "f2",
+        "path": "C:\\x\\f2",
+        "size": 30
+      },
+      "more": 0,
+      "size": 30
+    },
+    {
+      "entry": null,
+      "more": 2,
+      "size": 30
+    }
+  ],
+  "asserted": [
+    "[3].entry",
+    "[3].more",
+    "[3].size"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

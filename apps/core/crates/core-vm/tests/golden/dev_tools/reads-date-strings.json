@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "parseStamp",
+  "case": "reads-date-strings",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:135",
+  "sourceHash": "sha256:2924fb4e97361ca9c78ee8d117127d17072f8898f384490a7916e3330cea4803",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "2023-11-14T22:13:20Z"
+      ],
+      "output": {
+        "ms": 1700000000000,
+        "unit": "date"
+      }
+    },
+    {
+      "input": [
+        "2023-11-14T22:13:20.000+07:00"
+      ],
+      "output": {
+        "ms": 1699974800000,
+        "unit": "date"
+      }
+    }
+  ],
+  "asserted": [
+    "ms",
+    "unit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

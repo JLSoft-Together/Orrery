@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "base64Decode",
+  "case": "refuses-what-is-not-base64-or-not-utf-8",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:47",
+  "sourceHash": "sha256:ad34d91707faaf6dc7c2d0c284fd5d99098fabe104a94ba80962fe0bea95ba40",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a$b"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Zm9vY"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Zm=9v"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "/w=="
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

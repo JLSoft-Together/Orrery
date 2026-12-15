@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "buildSearchQuery",
+  "case": "returns-null-in-browse-mode-and-for-an-empty-search",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:8",
+  "sourceHash": "sha256:8fd5fee39876e74aaac5a3acb2afb08c46626014768a65f6eb3928d72d365f5a",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "browse",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794772800000,
+          "oldMonths": 12,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "search",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": ""
+        },
+        {
+          "now": 1794772800000,
+          "oldMonths": 12,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "search",
+        {
+          "after": null,
+          "before": null,
+          "kind": "",
+          "maxSize": null,
+          "minSize": null,
+          "only": "",
+          "scoped": false,
+          "sort": "size",
+          "text": "   "
+        },
+        {
+          "now": 1794772800000,
+          "oldMonths": 12,
+          "path": "C:\\r\\sub"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

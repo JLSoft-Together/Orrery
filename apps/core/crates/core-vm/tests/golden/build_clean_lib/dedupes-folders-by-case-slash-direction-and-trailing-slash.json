@@ -1,0 +1,34 @@
+{
+  "format": "orrery-golden/1",
+  "module": "build_clean_lib",
+  "fn": "uniqueDirs",
+  "case": "dedupes-folders-by-case-slash-direction-and-trailing-slash",
+  "source": "apps/web/src/features/disk/lib/buildClean.test.ts:6",
+  "sourceHash": "sha256:2375e97e3a2fc5d872f7aa5a647320f741955aa55e1c6979027e25fc72783466",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "C:\\a\\",
+      "c:/a",
+      null,
+      "C:\\a\\b",
+      ""
+    ]
+  ],
+  "output": [
+    "C:\\a\\",
+    "C:\\a\\b"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

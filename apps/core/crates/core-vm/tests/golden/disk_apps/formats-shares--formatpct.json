@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_apps",
+  "fn": "formatPct",
+  "case": "formats-shares--formatpct",
+  "source": "apps/web/src/features/disk/lib/diskApps.test.ts:56",
+  "sourceHash": "sha256:37df54d6509b266523838b1459b545f5be3dc6b31a7a09fc6504ca89151a3acb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        3.14
+      ],
+      "output": "3.1%"
+    },
+    {
+      "input": [
+        42.6
+      ],
+      "output": "43%"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

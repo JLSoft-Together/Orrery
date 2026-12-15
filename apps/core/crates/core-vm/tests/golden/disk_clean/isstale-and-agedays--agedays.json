@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_clean",
+  "fn": "ageDays",
+  "case": "isstale-and-agedays--agedays",
+  "source": "apps/web/src/features/disk/lib/diskClean.test.ts:76",
+  "sourceHash": "sha256:07e2440fb73eaba6839044d046363b4a081b18e3c8b4d72ff3f36eb707019ee8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1799697600000,
+        1800000000000
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        null,
+        1800000000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "organize_lib",
+  "fn": "junkPreselect",
+  "case": "preselects-broken-items-never-the-unknown-ones-and-drops-deleted-rows",
+  "source": "apps/web/src/features/disk/stores/organize.test.ts:116",
+  "sourceHash": "sha256:66447f562f5099cf619d193f65bce0b5705c39006e64c330f175aee92b2d9652",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "empty",
+        "name": "a",
+        "path": "D:\\a",
+        "state": "empty"
+      },
+      {
+        "kind": "shortcut",
+        "name": "b.lnk",
+        "path": "D:\\b.lnk",
+        "state": "broken",
+        "target": "D:\\gone"
+      },
+      {
+        "kind": "shortcut",
+        "name": "c.lnk",
+        "path": "D:\\c.lnk",
+        "state": "unknown",
+        "target": "\\\\nas\\x"
+      }
+    ]
+  ],
+  "output": [
+    "D:\\a",
+    "D:\\b.lnk"
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "groupOf",
+  "case": "uses-dir-kind-and-extension",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:71",
+  "sourceHash": "sha256:4f23832bffc5f6b67866937a2571f16d7c6614da4e8d057d7ba4c895e242e195",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dir": true,
+          "name": "a.png"
+        }
+      ],
+      "output": "dir"
+    },
+    {
+      "input": [
+        {
+          "dir": false,
+          "kind": "media",
+          "name": "a.bin"
+        }
+      ],
+      "output": "media"
+    },
+    {
+      "input": [
+        {
+          "dir": false,
+          "name": "a.zip"
+        }
+      ],
+      "output": "archive"
+    },
+    {
+      "input": [
+        {
+          "dir": false,
+          "name": "noext"
+        }
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        {
+          "dir": false,
+          "name": "x.unknownext"
+        }
+      ],
+      "output": "other"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

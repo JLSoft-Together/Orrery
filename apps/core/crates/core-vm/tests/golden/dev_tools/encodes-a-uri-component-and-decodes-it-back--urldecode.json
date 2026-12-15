@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_tools",
+  "fn": "urlDecode",
+  "case": "encodes-a-uri-component-and-decodes-it-back--urldecode",
+  "source": "apps/web/src/features/resources/lib/devTools.test.ts:62",
+  "sourceHash": "sha256:37fbd8fbee291d563753b247954b0c4d2a19c4c05416950ad48c8515d8612bad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "a%20b%26c%3Dd%2F%C3%A9%3F"
+  ],
+  "output": "a b&c=d/é?",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

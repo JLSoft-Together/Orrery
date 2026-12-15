@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "topSlices",
+  "case": "adds-the-size-the-list-did-not-cover-to-the-rest-slice",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:95",
+  "sourceHash": "sha256:a063889efbec76c38512ad9d2a27159734260de5adcfbfd75b2ef1c144679b91",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "dir": false,
+        "mtime": 0,
+        "name": "a",
+        "path": "C:\\x\\a",
+        "size": 60
+      }
+    ],
+    10,
+    100
+  ],
+  "output": [
+    {
+      "entry": {
+        "dir": false,
+        "mtime": 0,
+        "name": "a",
+        "path": "C:\\x\\a",
+        "size": 60
+      },
+      "more": 0,
+      "size": 60
+    },
+    {
+      "entry": null,
+      "more": 0,
+      "size": 40
+    }
+  ],
+  "asserted": [
+    "[1].entry",
+    "[1].more",
+    "[1].size"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

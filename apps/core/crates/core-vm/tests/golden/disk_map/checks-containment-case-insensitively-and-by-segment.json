@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_map",
+  "fn": "isUnder",
+  "case": "checks-containment-case-insensitively-and-by-segment",
+  "source": "apps/web/src/features/disk/lib/diskMap.test.ts:116",
+  "sourceHash": "sha256:4105a393104b392eed7509cbf9cc18a199598eb59df757185e4c962047110494",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\Data\\x",
+        "c:\\data"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "C:\\Database",
+        "C:\\Data"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "C:\\Data",
+        "C:\\Data\\"
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

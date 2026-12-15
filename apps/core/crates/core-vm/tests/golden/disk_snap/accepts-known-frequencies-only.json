@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_snap",
+  "fn": "cleanSchedule",
+  "case": "accepts-known-frequencies-only",
+  "source": "apps/web/src/features/disk/lib/diskSnap.test.ts:29",
+  "sourceHash": "sha256:b209562d73b88d6068307c5d6accaed8c1d2ddabe27b56c278b077af4d8a068b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "freq": "weekly",
+          "last": {
+            "at": 3,
+            "ok": false
+          },
+          "paused": false,
+          "running": true,
+          "telegram": true
+        }
+      ],
+      "output": {
+        "freq": "weekly",
+        "last": {
+          "at": 3,
+          "ok": false
+        },
+        "paused": false,
+        "running": true,
+        "telegram": true
+      }
+    },
+    {
+      "input": [
+        {
+          "freq": "hourly"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "freq": "off",
+          "last": "x"
+        }
+      ],
+      "output": {
+        "freq": "off",
+        "last": null,
+        "paused": false,
+        "running": false,
+        "telegram": false
+      }
+    }
+  ],
+  "asserted": [
+    "freq",
+    "last.at",
+    "last.ok",
+    "paused",
+    "running",
+    "telegram"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

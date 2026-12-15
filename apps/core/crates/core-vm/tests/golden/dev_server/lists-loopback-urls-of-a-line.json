@@ -1,0 +1,28 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "urlsOfLine",
+  "case": "lists-loopback-urls-of-a-line",
+  "source": "apps/web/src/golden/devServer.test.ts:120",
+  "sourceHash": "sha256:4c9d11e0e7b983d05f021273b86353fcfb70763cb5d583c1052107452d48784b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "open http://localhost:3000/a, or http://127.0.0.1:3001."
+  ],
+  "output": [
+    "http://localhost:3000/a",
+    "http://127.0.0.1:3001/"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

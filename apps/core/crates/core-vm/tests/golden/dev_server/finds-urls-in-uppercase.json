@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dev_server",
+  "fn": "scanLog",
+  "case": "finds-urls-in-uppercase",
+  "source": "apps/web/src/golden/devServer.test.ts:89",
+  "sourceHash": "sha256:cbfbd88b4bfea702198f56689735278c18755c3cad4aff6bb10aebf92684a779",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "LOCAL: HTTP://LOCALHOST:3000/Path\n"
+    ]
+  ],
+  "output": [
+    [
+      "http://localhost:3000/Path"
+    ]
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

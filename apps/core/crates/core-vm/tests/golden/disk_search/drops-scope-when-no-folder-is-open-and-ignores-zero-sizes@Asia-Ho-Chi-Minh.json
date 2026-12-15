@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_search",
+  "fn": "buildSearchQuery",
+  "case": "drops-scope-when-no-folder-is-open-and-ignores-zero-sizes",
+  "source": "apps/web/src/features/disk/lib/diskMap.search.test.ts:23",
+  "sourceHash": "sha256:32af08f1e6bef5ff076051ff45080aa385b46e2c6a34173979aa140bd87ce62e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "search",
+    {
+      "after": null,
+      "before": null,
+      "kind": "",
+      "maxSize": 0,
+      "minSize": 0,
+      "only": "",
+      "scoped": true,
+      "sort": "size",
+      "text": "a"
+    },
+    {
+      "now": 1794718800000,
+      "oldMonths": 12,
+      "path": ""
+    }
+  ],
+  "output": {
+    "limit": 500,
+    "query": "a",
+    "sort": "size"
+  },
+  "asserted": [
+    "limit",
+    "query",
+    "sort"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

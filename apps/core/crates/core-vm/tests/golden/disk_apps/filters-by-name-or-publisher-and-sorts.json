@@ -1,0 +1,439 @@
+{
+  "format": "orrery-golden/1",
+  "module": "disk_apps",
+  "fn": "filterApps",
+  "case": "filters-by-name-or-publisher-and-sorts",
+  "source": "apps/web/src/features/disk/lib/diskApps.test.ts:28",
+  "sourceHash": "sha256:7edefce6d28264f0a848cd67ee2f545138a828eeaafe7e9c5c8b8d3ef28f3cc9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Zed",
+            "installedAt": 3,
+            "lastUsed": null,
+            "location": null,
+            "name": "Zed",
+            "publisher": null,
+            "scope": "machine",
+            "size": 10,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "alpha",
+            "installedAt": 1,
+            "lastUsed": null,
+            "location": null,
+            "name": "alpha",
+            "publisher": "Acme",
+            "scope": "machine",
+            "size": 30,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Beta",
+            "installedAt": 2,
+            "lastUsed": null,
+            "location": null,
+            "name": "Beta",
+            "publisher": null,
+            "scope": "machine",
+            "size": null,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          }
+        ],
+        "",
+        "size"
+      ],
+      "output": [
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "alpha",
+          "installedAt": 1,
+          "lastUsed": null,
+          "location": null,
+          "name": "alpha",
+          "publisher": "Acme",
+          "scope": "machine",
+          "size": 30,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        },
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "Zed",
+          "installedAt": 3,
+          "lastUsed": null,
+          "location": null,
+          "name": "Zed",
+          "publisher": null,
+          "scope": "machine",
+          "size": 10,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        },
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "Beta",
+          "installedAt": 2,
+          "lastUsed": null,
+          "location": null,
+          "name": "Beta",
+          "publisher": null,
+          "scope": "machine",
+          "size": null,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Zed",
+            "installedAt": 3,
+            "lastUsed": null,
+            "location": null,
+            "name": "Zed",
+            "publisher": null,
+            "scope": "machine",
+            "size": 10,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "alpha",
+            "installedAt": 1,
+            "lastUsed": null,
+            "location": null,
+            "name": "alpha",
+            "publisher": "Acme",
+            "scope": "machine",
+            "size": 30,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Beta",
+            "installedAt": 2,
+            "lastUsed": null,
+            "location": null,
+            "name": "Beta",
+            "publisher": null,
+            "scope": "machine",
+            "size": null,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          }
+        ],
+        "",
+        "name"
+      ],
+      "output": [
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "alpha",
+          "installedAt": 1,
+          "lastUsed": null,
+          "location": null,
+          "name": "alpha",
+          "publisher": "Acme",
+          "scope": "machine",
+          "size": 30,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        },
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "Beta",
+          "installedAt": 2,
+          "lastUsed": null,
+          "location": null,
+          "name": "Beta",
+          "publisher": null,
+          "scope": "machine",
+          "size": null,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        },
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "Zed",
+          "installedAt": 3,
+          "lastUsed": null,
+          "location": null,
+          "name": "Zed",
+          "publisher": null,
+          "scope": "machine",
+          "size": 10,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Zed",
+            "installedAt": 3,
+            "lastUsed": null,
+            "location": null,
+            "name": "Zed",
+            "publisher": null,
+            "scope": "machine",
+            "size": 10,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "alpha",
+            "installedAt": 1,
+            "lastUsed": null,
+            "location": null,
+            "name": "alpha",
+            "publisher": "Acme",
+            "scope": "machine",
+            "size": 30,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Beta",
+            "installedAt": 2,
+            "lastUsed": null,
+            "location": null,
+            "name": "Beta",
+            "publisher": null,
+            "scope": "machine",
+            "size": null,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          }
+        ],
+        "",
+        "date"
+      ],
+      "output": [
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "Zed",
+          "installedAt": 3,
+          "lastUsed": null,
+          "location": null,
+          "name": "Zed",
+          "publisher": null,
+          "scope": "machine",
+          "size": 10,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        },
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "Beta",
+          "installedAt": 2,
+          "lastUsed": null,
+          "location": null,
+          "name": "Beta",
+          "publisher": null,
+          "scope": "machine",
+          "size": null,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        },
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "alpha",
+          "installedAt": 1,
+          "lastUsed": null,
+          "location": null,
+          "name": "alpha",
+          "publisher": "Acme",
+          "scope": "machine",
+          "size": 30,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Zed",
+            "installedAt": 3,
+            "lastUsed": null,
+            "location": null,
+            "name": "Zed",
+            "publisher": null,
+            "scope": "machine",
+            "size": 10,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "alpha",
+            "installedAt": 1,
+            "lastUsed": null,
+            "location": null,
+            "name": "alpha",
+            "publisher": "Acme",
+            "scope": "machine",
+            "size": 30,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          },
+          {
+            "arch": null,
+            "blocked": null,
+            "bundleId": null,
+            "id": "Beta",
+            "installedAt": 2,
+            "lastUsed": null,
+            "location": null,
+            "name": "Beta",
+            "publisher": null,
+            "scope": "machine",
+            "size": null,
+            "sizeFrom": null,
+            "source": "registry",
+            "uninstall": null,
+            "version": null
+          }
+        ],
+        "acme",
+        "size"
+      ],
+      "output": [
+        {
+          "arch": null,
+          "blocked": null,
+          "bundleId": null,
+          "id": "alpha",
+          "installedAt": 1,
+          "lastUsed": null,
+          "location": null,
+          "name": "alpha",
+          "publisher": "Acme",
+          "scope": "machine",
+          "size": 30,
+          "sizeFrom": null,
+          "source": "registry",
+          "uninstall": null,
+          "version": null
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

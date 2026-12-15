@@ -317,6 +317,7 @@ Tiến độ P-D (2026-12-16): [x] MC-D5 (SEND text / url / ảnh / file, che se
 | MC-E2 | `feature/{pipeline,machinestate}`: board 4 cột, gate / failed lên đầu, merge điền sẵn, trạng thái máy max 6 project, handoff | sonnet | MC-B1 |
 | MC-E3 | `feature/apkinstall`: offer (ticket, version, notes), LAN rồi relay `apk.chunk` 256 KiB, PackageInstaller session, FileProvider, lỗi expired / interrupted | opus | MC-A4 |
 
+Tiến độ P-E (2026-12-16): [x] MC-E1 (máy test: 5 action, ảnh chỉ RAM, `ActionAuth` chờ MC-F2; 31 test; vào từ menu Viewer khi có cap `qadev`).
 Tiến độ P-E (2026-12-15): [x] MC-E2 (board 4 cột, `ws.merge` / `ws.handoff` chỉ role full, vào từ thẻ trạng thái máy;
 `remote/command/RemoteFetch` gọi qua `host.peek`; gateway giả thiếu `machine.state` / `pipeline.get` nên chỉ thử được đường lỗi).
 

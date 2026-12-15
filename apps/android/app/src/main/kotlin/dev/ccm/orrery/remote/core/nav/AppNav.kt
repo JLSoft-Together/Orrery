@@ -31,6 +31,7 @@ import dev.ccm.orrery.remote.feature.pipeline.di.pipelineEntries
 import dev.ccm.orrery.remote.feature.queue.api.QueueRoute
 import dev.ccm.orrery.remote.feature.queue.di.queueEntries
 import dev.ccm.orrery.remote.feature.share.di.shareEntries
+import dev.ccm.orrery.remote.feature.testdev.di.testDevEntries
 import dev.ccm.orrery.remote.feature.viewers.di.viewersEntries
 import dev.ccm.orrery.remote.feature.workspace.di.workspaceEntries
 import androidx.compose.ui.res.stringResource
@@ -81,6 +82,7 @@ private fun ReadyNav(graph: AppGraph) {
             viewersEntries(graph, navigator)
             checklistEntries(graph, navigator)
             shareEntries(graph.share, navigator)
+            testDevEntries(graph.testDev, navigator)
             migrationEntries(
                 graph,
                 onPairAgain = { navigator.replace(PairingRoute()) },

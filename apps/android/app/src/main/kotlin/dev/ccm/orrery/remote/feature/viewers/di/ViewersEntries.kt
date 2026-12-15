@@ -13,6 +13,7 @@ import dev.ccm.orrery.remote.core.nav.Navigator
 import dev.ccm.orrery.remote.feature.viewers.api.ChangesRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ExplorerRoute
 import dev.ccm.orrery.remote.feature.viewers.api.FileRoute
+import dev.ccm.orrery.remote.feature.testdev.api.TestDevRoute
 import dev.ccm.orrery.remote.feature.viewers.api.RunRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ViewerMenuRoute
 import dev.ccm.orrery.remote.feature.viewers.domain.ViewerTool
@@ -30,6 +31,7 @@ val DefaultToolRoutes: ToolRoutes = mapOf(
     ViewerTool.Explorer to { machineId, root -> ExplorerRoute(machineId, root) },
     ViewerTool.Changes to { machineId, root -> ChangesRoute(machineId, root) },
     ViewerTool.Run to { machineId, root -> RunRoute(machineId, root) },
+    ViewerTool.TestDev to { machineId, _ -> TestDevRoute(machineId) },
 )
 
 fun EntryProviderScope<NavKey>.viewersEntries(graph: AppGraph, navigator: Navigator, tools: ToolRoutes = DefaultToolRoutes) {

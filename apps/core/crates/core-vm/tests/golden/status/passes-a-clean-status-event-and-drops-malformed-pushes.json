@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "parseStatusEvent",
+  "case": "passes-a-clean-status-event-and-drops-malformed-pushes",
+  "source": "apps/web/src/golden/shared.test.ts:116",
+  "sourceHash": "sha256:6843dbf0c3125d14681287ee6d15aa32fddf2b08ee2ce5edfa018eccc3b3a27a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "key": "a",
+          "status": {
+            "phase": "x",
+            "progress": 0.5,
+            "updatedAt": 3
+          }
+        }
+      ],
+      "output": {
+        "key": "a",
+        "status": {
+          "phase": "x",
+          "progress": 0.5,
+          "updatedAt": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "key": "a",
+          "status": null
+        }
+      ],
+      "output": {
+        "key": "a",
+        "status": null
+      }
+    },
+    {
+      "input": [
+        {
+          "key": "a"
+        }
+      ],
+      "output": {
+        "key": "a",
+        "status": null
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "status": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "key": "",
+          "status": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "key": "a",
+          "status": {
+            "progress": 1,
+            "updatedAt": 1
+          }
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "key",
+    "status.phase",
+    "status.progress",
+    "status.updatedAt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

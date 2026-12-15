@@ -2,6 +2,7 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
+- 2026-12-15 core-vm WP-02.8 lượt 2: `derive/{inbox,inbox/model,inbox/remote,inbox_answer,status,status/workflow}`, `js.rs`; golden +3 module (inbox, inbox_answer, status; helper `apps/web/src/golden/shared.ts`), callback ghi `calls` (`golden.ts::recordFns`, `support.rs::FnTable`); xem `core-vm-derive.md`.
 - 2026-12-15 core-vm WP-02.8 + 02.10: `collate.rs` (thay localeCompare), `derive/{local,groups,header,attention,pricing,usage,usage_view,recap,timeline}`, `HeaderSlice::derive`, golden +7 module (helper `apps/web/src/golden/usageView.ts`); xem `core-vm.md`.
 - 2026-12-15 core-vm.md new: WP-02.6/02.7/02.13: crate `apps/core/crates/core-vm` (monitor state, client, frame, diff, commit graph, golden harness), host-core `monitor/pump.rs::Pump`; xem `core-vm.md`.
 - 2026-12-15 G8 bảng Pipeline (`features/pipeline/`, Ctrl+K, đọc `.planning/pipeline.json` + WP + `wtCompare`, Merge chỉ điền lệnh) và G9 subagent theo thời gian (`map/components/AgentTimeline.vue`, `chat/turnAt.ts`); xem `web-pipeline.md`, `web-monitor.md`. Phone chưa có.

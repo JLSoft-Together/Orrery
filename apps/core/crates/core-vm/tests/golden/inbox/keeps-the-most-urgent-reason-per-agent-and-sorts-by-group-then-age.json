@@ -1,0 +1,139 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "inboxItems",
+  "case": "keeps-the-most-urgent-reason-per-agent-and-sorts-by-group-then-age",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:23",
+  "sourceHash": "sha256:6dca482b39e240eaa6da5c1845de2f8a6743228253e56f6a68b66bd95524072c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dismissed": {},
+      "doneUnseen": [
+        "done",
+        "gone"
+      ],
+      "failedRoots": [
+        "F:/r"
+      ],
+      "loops": {
+        "loop": {
+          "since": "2026-10-29T01:00:00Z"
+        },
+        "wait2": {
+          "since": "2026-10-29T00:00:00Z"
+        }
+      },
+      "stuck": [],
+      "terminals": [
+        {
+          "id": "done",
+          "status": "idle",
+          "statusSince": "2026-10-29T01:00:00Z",
+          "title": "done"
+        },
+        {
+          "id": "wait2",
+          "status": "waiting",
+          "statusSince": "2026-10-29T01:05:00Z",
+          "title": "wait2"
+        },
+        {
+          "id": "wait1",
+          "status": "waiting",
+          "statusSince": "2026-10-29T01:00:00Z",
+          "title": "wait1"
+        },
+        {
+          "id": "perm",
+          "status": "waiting",
+          "statusSince": "2026-10-29T01:09:00Z",
+          "title": "perm",
+          "waitingFor": "permission prompt"
+        },
+        {
+          "cwd": "F:\\r\\app",
+          "id": "check",
+          "status": "working",
+          "title": "check"
+        },
+        {
+          "id": "loop",
+          "status": "working",
+          "title": "loop"
+        },
+        {
+          "id": "gone",
+          "status": "stale",
+          "title": "gone"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "perm",
+      "reason": "permission",
+      "since": "2026-10-29T01:09:00Z",
+      "stamp": "permission|waiting|2026-10-29T01:09:00Z",
+      "terminalId": "perm"
+    },
+    {
+      "id": "wait1",
+      "reason": "question",
+      "since": "2026-10-29T01:00:00Z",
+      "stamp": "question|waiting|2026-10-29T01:00:00Z",
+      "terminalId": "wait1"
+    },
+    {
+      "id": "wait2",
+      "reason": "question",
+      "since": "2026-10-29T01:05:00Z",
+      "stamp": "question|waiting|2026-10-29T01:05:00Z",
+      "terminalId": "wait2"
+    },
+    {
+      "id": "loop",
+      "reason": "loop",
+      "since": "2026-10-29T01:00:00Z",
+      "stamp": "loop|working|2026-10-29T01:00:00Z",
+      "terminalId": "loop"
+    },
+    {
+      "id": "check",
+      "reason": "checks",
+      "stamp": "checks|working|",
+      "terminalId": "check"
+    },
+    {
+      "id": "done",
+      "reason": "done",
+      "since": "2026-10-29T01:00:00Z",
+      "stamp": "done|idle|2026-10-29T01:00:00Z",
+      "terminalId": "done"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].reason",
+    "[1].id",
+    "[1].reason",
+    "[2].id",
+    "[2].reason",
+    "[3].id",
+    "[3].reason",
+    "[4].id",
+    "[4].reason",
+    "[5].id",
+    "[5].reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

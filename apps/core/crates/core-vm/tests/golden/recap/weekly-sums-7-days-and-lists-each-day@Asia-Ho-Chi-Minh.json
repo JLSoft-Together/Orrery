@@ -54,7 +54,15 @@
       "history": [],
       "nowMs": 0,
       "projectOf": {
-        "$fn": "projectOf"
+        "$fn": "projectOf",
+        "calls": [
+          {
+            "input": [
+              "/r"
+            ],
+            "output": "/r"
+          }
+        ]
       },
       "response": null,
       "span": 7,

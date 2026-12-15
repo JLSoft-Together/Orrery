@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, expect, vi } from 'vitest'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { createHash } from 'node:crypto'
-import { captureThrow, deepRaw, leafPaths, toJson, track, type GoldenRecord } from './golden'
+import { captureThrow, deepRaw, leafPaths, recordFns, toJson, track, type GoldenRecord } from './golden'
 import { GOLDEN_TARGETS } from './targets'
 
 const FIXED_NOW = '2026-12-09T10:00:00.000Z'
@@ -40,8 +40,8 @@ async function install(): Promise<void> {
       const spy = vi.spyOn(ns as Record<string, never>, fn as never) as unknown as { mockImplementation: (f: never) => void }
       spy.mockImplementation(function (this: unknown, ...args: unknown[]) {
         const name = expect.getState().currentTestName
-        const raw = deepRaw(args)
-        if (!name) return original.apply(this, raw)
+        if (!name) return original.apply(this, deepRaw(args))
+        const raw = recordFns(deepRaw(args))
         const input = raw.map((a) => toJson(a))
         const res = captureThrow(() => original.apply(this, raw))
         const key = `${target.module}::${fn}`

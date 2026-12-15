@@ -1,0 +1,110 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "inboxItems",
+  "case": "leaves-out-snoozed-panes-and-steps-to-the-next-item-after-the-current-pane--inboxitems",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:79",
+  "sourceHash": "sha256:d86b6b23a117defd28b993d3cc5195de4a882a1163fb1944d4e04559d7fc1acb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dismissed": {},
+          "doneUnseen": [],
+          "failedRoots": [],
+          "loops": {},
+          "panes": [
+            {
+              "asked": true,
+              "failed": false,
+              "key": "p1"
+            },
+            {
+              "asked": false,
+              "failed": true,
+              "key": "p2"
+            }
+          ],
+          "snoozed": {
+            "$fn": "snoozed",
+            "calls": [
+              {
+                "input": [
+                  "p1"
+                ],
+                "output": true
+              },
+              {
+                "input": [
+                  "p2"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "stuck": [],
+          "terminals": []
+        }
+      ],
+      "output": [
+        {
+          "id": "pane:p2",
+          "paneKey": "p2",
+          "reason": "failed",
+          "stamp": "failed|pane|"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "dismissed": {},
+          "doneUnseen": [],
+          "failedRoots": [],
+          "loops": {},
+          "panes": [
+            {
+              "asked": true,
+              "failed": false,
+              "key": "p1"
+            },
+            {
+              "asked": false,
+              "failed": true,
+              "key": "p2"
+            }
+          ],
+          "stuck": [],
+          "terminals": []
+        }
+      ],
+      "output": [
+        {
+          "id": "pane:p1",
+          "paneKey": "p1",
+          "reason": "question",
+          "stamp": "question|pane|"
+        },
+        {
+          "id": "pane:p2",
+          "paneKey": "p2",
+          "reason": "failed",
+          "stamp": "failed|pane|"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].paneKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

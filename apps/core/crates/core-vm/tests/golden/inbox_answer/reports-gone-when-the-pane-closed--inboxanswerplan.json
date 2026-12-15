@@ -1,0 +1,191 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox_answer",
+  "fn": "inboxAnswerPlan",
+  "case": "reports-gone-when-the-pane-closed--inboxanswerplan",
+  "source": "apps/web/src/features/click-menu/components/InboxAnswer.test.ts:102",
+  "sourceHash": "sha256:d5a844a020bfe296477e75cc10201da6a350276a3065f07fa41d2d5dc2967caf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "question": "Allow?",
+          "reason": "menu",
+          "since": "1970-01-01T00:00:00.001Z",
+          "stamp": "menu|1970-01-01T00:00:00.001Z"
+        },
+        {
+          "layout": "permission|claude|20:1:Yes|21:2:No",
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 20,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 20,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "paneKey": "a",
+          "question": "Allow?",
+          "since": 1
+        },
+        true
+      ],
+      "output": {
+        "kind": "options",
+        "options": [
+          {
+            "index": 1,
+            "label": "Yes",
+            "primary": true
+          },
+          {
+            "index": 2,
+            "label": "No",
+            "primary": false
+          }
+        ],
+        "sig": "3cbfb976",
+        "stamp": "menu|1970-01-01T00:00:00.001Z"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "question": "Allow?",
+          "reason": "menu",
+          "since": "1970-01-01T00:00:00.001Z",
+          "stamp": "menu|1970-01-01T00:00:00.001Z"
+        },
+        {
+          "layout": "permission|claude|20:1:Yes|21:2:No",
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 20,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 20,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "paneKey": "a",
+          "question": "Allow?",
+          "since": 1
+        },
+        true
+      ],
+      "output": {
+        "kind": "options",
+        "options": [
+          {
+            "index": 1,
+            "label": "Yes",
+            "primary": true
+          },
+          {
+            "index": 2,
+            "label": "No",
+            "primary": false
+          }
+        ],
+        "sig": "3cbfb976",
+        "stamp": "menu|1970-01-01T00:00:00.001Z"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "question": "Allow?",
+          "reason": "menu",
+          "since": "1970-01-01T00:00:00.001Z",
+          "stamp": "menu|1970-01-01T00:00:00.001Z"
+        },
+        {
+          "layout": "permission|claude|20:1:Yes|21:2:No",
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 20,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 20,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "paneKey": "a",
+          "question": "Allow?",
+          "since": 1
+        },
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "kind",
+    "options[0].index",
+    "options[0].label",
+    "options[0].primary",
+    "options[1].index",
+    "options[1].label",
+    "options[1].primary",
+    "sig"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

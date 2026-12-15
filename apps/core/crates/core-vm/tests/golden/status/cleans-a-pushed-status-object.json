@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "cleanAgentStatus",
+  "case": "cleans-a-pushed-status-object",
+  "source": "apps/web/src/golden/shared.test.ts:106",
+  "sourceHash": "sha256:977f83f2f1d1419d8ad02a0ab82159ac4f9b9ae324480bbefba758650fb10657",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "phase": "a",
+          "progress": 0.25,
+          "updatedAt": 3
+        }
+      ],
+      "output": {
+        "phase": "a",
+        "progress": 0.25,
+        "updatedAt": 3
+      }
+    },
+    {
+      "input": [
+        {
+          "extra": true,
+          "note": "n",
+          "phase": "a",
+          "updatedAt": 4
+        }
+      ],
+      "output": {
+        "note": "n",
+        "phase": "a",
+        "updatedAt": 4
+      }
+    },
+    {
+      "input": [
+        {
+          "phase": "a"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "phase": "a",
+          "updatedAt": "3"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "note",
+    "phase",
+    "progress",
+    "updatedAt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

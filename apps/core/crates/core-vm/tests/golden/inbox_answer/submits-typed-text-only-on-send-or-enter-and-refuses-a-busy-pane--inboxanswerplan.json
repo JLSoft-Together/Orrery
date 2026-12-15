@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox_answer",
+  "fn": "inboxAnswerPlan",
+  "case": "submits-typed-text-only-on-send-or-enter-and-refuses-a-busy-pane--inboxanswerplan",
+  "source": "apps/web/src/features/click-menu/components/InboxAnswer.test.ts:113",
+  "sourceHash": "sha256:661f39db1719d005b4af25822fab71a773136931719fc03ee6022174f7310a3e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "reason": "question",
+          "stamp": "question|pane|"
+        },
+        null,
+        true
+      ],
+      "output": {
+        "kind": "text",
+        "stamp": "question|pane|"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "reason": "question",
+          "stamp": "question|pane|"
+        },
+        null,
+        true
+      ],
+      "output": {
+        "kind": "text",
+        "stamp": "question|pane|"
+      }
+    }
+  ],
+  "asserted": [
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

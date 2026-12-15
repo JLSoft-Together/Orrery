@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "mapTaskNotificationStatus",
+  "case": "maps-registry-and-task-statuses--maptasknotificationstatus",
+  "source": "apps/web/src/golden/shared.test.ts:34",
+  "sourceHash": "sha256:653ae9c3296545f7983f72e873200015652e62834461bbca8403b3acd9a3f0d2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "completed"
+      ],
+      "output": "completed"
+    },
+    {
+      "input": [
+        "failed"
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        "stopped"
+      ],
+      "output": "cancelled"
+    },
+    {
+      "input": [
+        "later"
+      ],
+      "output": "unknown"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

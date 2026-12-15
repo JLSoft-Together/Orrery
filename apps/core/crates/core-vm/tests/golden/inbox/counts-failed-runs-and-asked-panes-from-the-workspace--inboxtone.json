@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "inboxTone",
+  "case": "counts-failed-runs-and-asked-panes-from-the-workspace--inboxtone",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:72",
+  "sourceHash": "sha256:3fe9f8405fd2bd260733311c1d73b9d43a81948be0d173dc52d659ff5e445171",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "pane:sh",
+        "paneKey": "sh",
+        "reason": "question",
+        "stamp": "question|pane|"
+      },
+      {
+        "id": "pane:run",
+        "paneKey": "run",
+        "reason": "failed",
+        "stamp": "failed|pane|"
+      }
+    ]
+  ],
+  "output": "waiting",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

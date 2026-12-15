@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "sortInbox",
+  "case": "sorts-phone-rows-by-group-then-age",
+  "source": "apps/web/src/golden/shared.test.ts:144",
+  "sourceHash": "sha256:880bbcc6bee0e4a1afecf32054fbfd871916e05c43a839bcd5a04175fae5750a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "reason": "done",
+        "since": "2026-01-01T00:00:00Z"
+      },
+      {
+        "reason": "loop",
+        "since": "2026-01-02T00:00:00Z"
+      },
+      {
+        "reason": "failed"
+      },
+      {
+        "reason": "menu",
+        "since": "bad"
+      },
+      {
+        "reason": "checks",
+        "since": "2026-01-01T00:00:00Z"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "reason": "menu",
+      "since": "bad"
+    },
+    {
+      "reason": "checks",
+      "since": "2026-01-01T00:00:00Z"
+    },
+    {
+      "reason": "loop",
+      "since": "2026-01-02T00:00:00Z"
+    },
+    {
+      "reason": "failed"
+    },
+    {
+      "reason": "done",
+      "since": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "asserted": [
+    "[0].reason",
+    "[1].reason",
+    "[2].reason",
+    "[3].reason",
+    "[4].reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

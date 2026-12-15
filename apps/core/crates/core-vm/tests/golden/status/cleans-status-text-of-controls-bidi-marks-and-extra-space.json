@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "cleanStatusText",
+  "case": "cleans-status-text-of-controls-bidi-marks-and-extra-space",
+  "source": "apps/web/src/golden/shared.test.ts:87",
+  "sourceHash": "sha256:b4fe7c692cdea0561b4b0cc43ebb028287132c4a33c3fafa4df425ffd97e3959",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "  a​\tb\n  c ",
+        40
+      ],
+      "output": "a b c"
+    },
+    {
+      "input": [
+        "‮evil﻿",
+        10
+      ],
+      "output": "evil"
+    },
+    {
+      "input": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        40
+      ],
+      "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "input": [
+        "ab😀cd",
+        3
+      ],
+      "output": "ab😀"
+    },
+    {
+      "input": [
+        "ab   cd",
+        3
+      ],
+      "output": "ab"
+    },
+    {
+      "input": [
+        123,
+        40
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

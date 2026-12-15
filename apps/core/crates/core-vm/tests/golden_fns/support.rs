@@ -105,3 +105,20 @@ pub fn opt_arg<T: DeserializeOwned>(args: &[Value], i: usize) -> Result<Option<T
         Some(_) => arg(args, i).map(Some),
     }
 }
+
+pub struct FnTable(Vec<(Vec<Value>, Value)>);
+
+impl FnTable {
+    pub fn read(v: Option<&Value>) -> Option<FnTable> {
+        let calls = v?.get("calls")?.as_array()?;
+        let rows = calls
+            .iter()
+            .map(|c| (c.get("input").and_then(Value::as_array).cloned().unwrap_or_default(), c.get("output").cloned().unwrap_or(Value::Null)))
+            .collect();
+        Some(FnTable(rows))
+    }
+
+    pub fn get(&self, input: &[Value]) -> Value {
+        self.0.iter().find(|(i, _)| i.as_slice() == input).map_or(Value::Null, |(_, o)| o.clone())
+    }
+}

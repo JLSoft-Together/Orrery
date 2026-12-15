@@ -1,0 +1,210 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox_answer",
+  "fn": "inboxAnswerPlan",
+  "case": "sends-only-the-chosen-option-and-ignores-a-second-click-until-the-menu-changes--inboxanswerplan",
+  "source": "apps/web/src/features/click-menu/components/InboxAnswer.test.ts:72",
+  "sourceHash": "sha256:b74bf469bd822c86603cdb0f8d61c49f9249eeb9760e79ff244c6e5ec90a0f63",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "question": "Allow?",
+          "reason": "menu",
+          "since": "1970-01-01T00:00:00.001Z",
+          "stamp": "menu|1970-01-01T00:00:00.001Z"
+        },
+        {
+          "layout": "permission|claude|20:1:Yes|21:2:No",
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 20,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 20,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "paneKey": "a",
+          "question": "Allow?",
+          "since": 1
+        },
+        true
+      ],
+      "output": {
+        "kind": "options",
+        "options": [
+          {
+            "index": 1,
+            "label": "Yes",
+            "primary": true
+          },
+          {
+            "index": 2,
+            "label": "No",
+            "primary": false
+          }
+        ],
+        "sig": "3cbfb976",
+        "stamp": "menu|1970-01-01T00:00:00.001Z"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "question": "Allow?",
+          "reason": "menu",
+          "since": "1970-01-01T00:00:00.001Z",
+          "stamp": "menu|1970-01-01T00:00:00.001Z"
+        },
+        {
+          "layout": "permission|claude|20:1:Yes|21:2:No",
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 20,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 20,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "permission",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "paneKey": "a",
+          "question": "Allow?",
+          "since": 1
+        },
+        true
+      ],
+      "output": {
+        "kind": "options",
+        "options": [
+          {
+            "index": 1,
+            "label": "Yes",
+            "primary": true
+          },
+          {
+            "index": 2,
+            "label": "No",
+            "primary": false
+          }
+        ],
+        "sig": "3cbfb976",
+        "stamp": "menu|1970-01-01T00:00:00.001Z"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "pane:a",
+          "paneKey": "a",
+          "question": "Next?",
+          "reason": "menu",
+          "since": "1970-01-01T00:00:00.005Z",
+          "stamp": "menu|1970-01-01T00:00:00.005Z"
+        },
+        {
+          "layout": "ask|claude|13:1:Red|15:2:Green|17:3:Blue|19:4:Type something.|21:5:Chat about this",
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 13,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Red",
+                "row": 13,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Green",
+                "row": 15,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "label": "Blue",
+                "row": 17,
+                "selected": false
+              },
+              {
+                "index": 4,
+                "isOther": true,
+                "label": "Type something.",
+                "row": 19,
+                "selected": false
+              },
+              {
+                "index": 5,
+                "label": "Chat about this",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "ask",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "paneKey": "a",
+          "question": "Next?",
+          "since": 5
+        },
+        true
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "kind",
+    "options[0].index",
+    "options[0].label",
+    "options[0].primary",
+    "options[1].index",
+    "options[1].label",
+    "options[1].primary",
+    "sig"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

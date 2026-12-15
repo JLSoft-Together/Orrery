@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox_answer",
+  "fn": "inboxAnswerPlan",
+  "case": "does-not-overwrite-a-pending-prompt--inboxanswerplan",
+  "source": "apps/web/src/features/click-menu/components/InboxAnswer.test.ts:132",
+  "sourceHash": "sha256:b05cde2fde9eb55cc8fb66c532ffdfffd16067517f919b374ff96fd33df9e3a7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "id": "pane:a",
+      "paneKey": "a",
+      "reason": "question",
+      "stamp": "question|pane|"
+    },
+    null,
+    true
+  ],
+  "output": {
+    "kind": "text",
+    "stamp": "question|pane|"
+  },
+  "asserted": [
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

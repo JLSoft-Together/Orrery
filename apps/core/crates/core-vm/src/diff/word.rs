@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::js::js_space;
+
 pub const WORD_DIFF_LIMIT: usize = 250_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,13 +29,6 @@ struct Tok<'a> {
     line: usize,
     start: usize,
     len16: usize,
-}
-
-fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
 }
 
 fn class(c: char) -> u8 {

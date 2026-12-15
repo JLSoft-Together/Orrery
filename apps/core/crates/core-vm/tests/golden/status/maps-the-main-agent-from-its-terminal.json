@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "mainAgentStatus",
+  "case": "maps-the-main-agent-from-its-terminal",
+  "source": "apps/web/src/golden/shared.test.ts:46",
+  "sourceHash": "sha256:81045bd6d6c431d32c7082b59a0f0c09d0a9ccdea59808d826a17ce67b54e404",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "working"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "waiting"
+      ],
+      "output": "waiting"
+    },
+    {
+      "input": [
+        "idle"
+      ],
+      "output": "idle"
+    },
+    {
+      "input": [
+        "stale"
+      ],
+      "output": "completed"
+    },
+    {
+      "input": [
+        "error"
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        "unknown"
+      ],
+      "output": "unknown"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -52,6 +52,9 @@ pub trait SessionLike {
     fn started_at(&self) -> Option<&str>;
     fn last_activity_at(&self) -> Option<&str>;
     fn ended_at(&self) -> Option<&str>;
+    fn status_since(&self) -> Option<&str>;
+    fn waiting_for(&self) -> Option<&str>;
+    fn cwd(&self) -> Option<&str>;
 }
 
 impl SessionLike for TerminalSession {
@@ -76,6 +79,15 @@ impl SessionLike for TerminalSession {
     fn ended_at(&self) -> Option<&str> {
         self.ended_at.as_deref()
     }
+    fn status_since(&self) -> Option<&str> {
+        self.status_since.as_deref()
+    }
+    fn waiting_for(&self) -> Option<&str> {
+        self.waiting_for.as_deref()
+    }
+    fn cwd(&self) -> Option<&str> {
+        self.cwd.as_deref()
+    }
 }
 
 impl<T: SessionLike + ?Sized> SessionLike for Arc<T> {
@@ -99,6 +111,15 @@ impl<T: SessionLike + ?Sized> SessionLike for Arc<T> {
     }
     fn ended_at(&self) -> Option<&str> {
         (**self).ended_at()
+    }
+    fn status_since(&self) -> Option<&str> {
+        (**self).status_since()
+    }
+    fn waiting_for(&self) -> Option<&str> {
+        (**self).waiting_for()
+    }
+    fn cwd(&self) -> Option<&str> {
+        (**self).cwd()
     }
 }
 

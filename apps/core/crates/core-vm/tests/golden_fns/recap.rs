@@ -3,7 +3,7 @@ use core_vm::derive::recap::{build_recap, period_days, period_totals, RecapInput
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::support::{arg, val, Env, Outcome};
+use super::support::{arg, val, Env, FnTable, Outcome};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,7 +29,11 @@ pub fn call(f: &str, args: &[Value], env: &Env) -> Outcome {
             }
             "buildRecap" => {
                 let i: Input = arg(args, 0)?;
-                let project_of = |d: &str| d.to_string();
+                let table = FnTable::read(args.first().and_then(|a| a.get("projectOf")));
+                let project_of = |d: &str| match &table {
+                    Some(t) => t.get(&[Value::from(d)]).as_str().map_or_else(|| d.to_string(), str::to_string),
+                    None => d.to_string(),
+                };
                 val(build_recap(&RecapInput {
                     day: &i.day,
                     span: i.span.unwrap_or(1),

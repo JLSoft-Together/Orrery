@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "inboxItems",
+  "case": "hides-a-dismissed-row-until-its-state-changes--inboxitems",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:89",
+  "sourceHash": "sha256:45b5c900f687a59a49f53cd9865800f1cc83d4e987b55d326ea2f8fabba3e760",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dismissed": {},
+          "doneUnseen": [],
+          "failedRoots": [],
+          "loops": {},
+          "stuck": [],
+          "terminals": [
+            {
+              "id": "a",
+              "status": "waiting",
+              "statusSince": "2026-10-29T01:00:00Z",
+              "title": "a"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "a",
+          "reason": "question",
+          "since": "2026-10-29T01:00:00Z",
+          "stamp": "question|waiting|2026-10-29T01:00:00Z",
+          "terminalId": "a"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "dismissed": {
+            "a": "question|waiting|2026-10-29T01:00:00Z"
+          },
+          "doneUnseen": [],
+          "failedRoots": [],
+          "loops": {},
+          "stuck": [],
+          "terminals": [
+            {
+              "id": "a",
+              "status": "waiting",
+              "statusSince": "2026-10-29T01:00:00Z",
+              "title": "a"
+            }
+          ]
+        }
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "dismissed": {
+            "a": "question|waiting|2026-10-29T01:00:00Z"
+          },
+          "doneUnseen": [],
+          "failedRoots": [],
+          "loops": {},
+          "stuck": [],
+          "terminals": [
+            {
+              "id": "a",
+              "status": "waiting",
+              "statusSince": "2026-10-29T01:09:00Z",
+              "title": "a"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "a",
+          "reason": "question",
+          "since": "2026-10-29T01:09:00Z",
+          "stamp": "question|waiting|2026-10-29T01:09:00Z",
+          "terminalId": "a"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].stamp"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

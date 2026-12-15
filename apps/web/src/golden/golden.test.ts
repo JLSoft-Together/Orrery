@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { captureThrow, deepRaw, leafPaths, normalizePath, slugify, toJson, track, unwrap } from './golden'
+import { captureThrow, deepRaw, leafPaths, normalizePath, recordFns, slugify, toJson, track, unwrap } from './golden'
 
 describe('track', () => {
   it('records the leaf fields an equality check reads', () => {
@@ -23,6 +23,23 @@ describe('track', () => {
     expect(leafPaths(sink)).toEqual(['x.y'])
     expect(unwrap(p)).toBe(raw)
     expect(deepRaw([p.x])[0]).toBe(raw.x)
+  })
+})
+
+describe('recordFns', () => {
+  it('records each distinct call of a callback passed in an argument', () => {
+    const [opts, top] = recordFns([{ paneOf: (id: string) => (id === 'a' ? 'pa' : undefined), n: 1 }, (x: number) => x * 2]) as [
+      { paneOf: (id: string) => string | undefined; n: number },
+      (x: number) => number,
+    ]
+    const snap = toJson(opts) as { paneOf: { $fn: string; calls: unknown[] }; n: number }
+    expect(opts.paneOf('a')).toBe('pa')
+    expect(opts.paneOf('a')).toBe('pa')
+    expect(opts.paneOf('b')).toBeUndefined()
+    expect(top(2)).toBe(4)
+    expect(snap).toEqual({ n: 1, paneOf: { $fn: 'paneOf', calls: [{ input: ['a'], output: 'pa' }, { input: ['b'], output: null }] } })
+    expect(toJson(top)).toEqual({ $fn: '', calls: [{ input: [2], output: 4 }] })
+    expect(recordFns([{ a: 1 }])[0]).toEqual({ a: 1 })
   })
 })
 

@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "nextInboxItem",
+  "case": "leaves-out-snoozed-panes-and-steps-to-the-next-item-after-the-current-pane--nextinboxitem",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:79",
+  "sourceHash": "sha256:d86b6b23a117defd28b993d3cc5195de4a882a1163fb1944d4e04559d7fc1acb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "pane:p1",
+            "paneKey": "p1",
+            "reason": "question",
+            "stamp": "question|pane|"
+          },
+          {
+            "id": "pane:p2",
+            "paneKey": "p2",
+            "reason": "failed",
+            "stamp": "failed|pane|"
+          }
+        ],
+        null
+      ],
+      "output": {
+        "id": "pane:p1",
+        "paneKey": "p1",
+        "reason": "question",
+        "stamp": "question|pane|"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "pane:p1",
+            "paneKey": "p1",
+            "reason": "question",
+            "stamp": "question|pane|"
+          },
+          {
+            "id": "pane:p2",
+            "paneKey": "p2",
+            "reason": "failed",
+            "stamp": "failed|pane|"
+          }
+        ],
+        "p1"
+      ],
+      "output": {
+        "id": "pane:p2",
+        "paneKey": "p2",
+        "reason": "failed",
+        "stamp": "failed|pane|"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "pane:p1",
+            "paneKey": "p1",
+            "reason": "question",
+            "stamp": "question|pane|"
+          },
+          {
+            "id": "pane:p2",
+            "paneKey": "p2",
+            "reason": "failed",
+            "stamp": "failed|pane|"
+          }
+        ],
+        "p2"
+      ],
+      "output": {
+        "id": "pane:p1",
+        "paneKey": "p1",
+        "reason": "question",
+        "stamp": "question|pane|"
+      }
+    },
+    {
+      "input": [
+        [],
+        "p1"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "paneKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

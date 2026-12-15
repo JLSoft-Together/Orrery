@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "inboxItems",
+  "case": "puts-a-menu-above-the-permission-of-the-same-agent-and-lists-a-pane-menu-without",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:43",
+  "sourceHash": "sha256:73e04cceac0d31d4ce27f75462ba5743324d61d72161ea99114d79971716041d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dismissed": {},
+      "doneUnseen": [],
+      "failedRoots": [],
+      "loops": {},
+      "menus": [
+        {
+          "paneKey": "pa",
+          "question": "Allow?",
+          "since": 1793235660000,
+          "terminalId": "a"
+        },
+        {
+          "paneKey": "pb",
+          "question": "Pick one",
+          "since": 1793235600000
+        }
+      ],
+      "paneOf": {
+        "$fn": "paneOf",
+        "calls": [
+          {
+            "input": [
+              "a"
+            ],
+            "output": "pa"
+          }
+        ]
+      },
+      "stuck": [],
+      "terminals": [
+        {
+          "id": "a",
+          "status": "waiting",
+          "statusSince": "2026-10-29T01:00:00Z",
+          "title": "a",
+          "waitingFor": "permission prompt"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "pane:pb",
+      "paneKey": "pb",
+      "question": "Pick one",
+      "reason": "menu",
+      "since": "2026-10-29T01:00:00.000Z",
+      "stamp": "menu|2026-10-29T01:00:00.000Z"
+    },
+    {
+      "id": "a",
+      "paneKey": "pa",
+      "question": "Allow?",
+      "reason": "menu",
+      "since": "2026-10-29T01:01:00.000Z",
+      "stamp": "menu|2026-10-29T01:01:00.000Z",
+      "terminalId": "a"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].paneKey",
+    "[0].question",
+    "[0].reason",
+    "[1].id",
+    "[1].paneKey",
+    "[1].question",
+    "[1].reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

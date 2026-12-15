@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "isStatusStale",
+  "case": "rounds-progress-and-dims-after-30-minutes--isstatusstale",
+  "source": "apps/web/src/golden/shared.test.ts:126",
+  "sourceHash": "sha256:0f955b058b079633a7de48f552f0f5d037166a913c985c3e2000e397c3fc7503",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "updatedAt": 0
+        },
+        1800000
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "updatedAt": 1
+        },
+        1800000
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

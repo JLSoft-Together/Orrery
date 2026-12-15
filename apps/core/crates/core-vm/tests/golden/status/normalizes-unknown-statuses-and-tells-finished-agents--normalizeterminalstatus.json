@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "normalizeTerminalStatus",
+  "case": "normalizes-unknown-statuses-and-tells-finished-agents--normalizeterminalstatus",
+  "source": "apps/web/src/golden/shared.test.ts:55",
+  "sourceHash": "sha256:09ba9df350a5a5275b773549d224bdf83eda1148dc7b7a12a91d8823647eaf23",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "stale"
+      ],
+      "output": "stale"
+    },
+    {
+      "input": [
+        "completed"
+      ],
+      "output": "unknown"
+    },
+    {
+      "input": [
+        3
+      ],
+      "output": "unknown"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "unknown"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

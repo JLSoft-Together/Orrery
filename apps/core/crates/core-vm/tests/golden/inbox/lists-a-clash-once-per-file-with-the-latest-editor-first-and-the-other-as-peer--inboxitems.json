@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox",
+  "fn": "inboxItems",
+  "case": "lists-a-clash-once-per-file-with-the-latest-editor-first-and-the-other-as-peer--inboxitems",
+  "source": "apps/web/src/features/click-menu/lib/inbox.test.ts:60",
+  "sourceHash": "sha256:15ec009075a8c0c4541cbbb94afe1f248306ceb3c10a86eb551ac7189522e69c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "clashes": [
+        {
+          "file": "src/a.ts",
+          "fileKey": "k",
+          "peers": [
+            {
+              "at": 1000,
+              "name": "A",
+              "terminalId": "a"
+            },
+            {
+              "at": 2000,
+              "name": "B",
+              "terminalId": "b"
+            }
+          ]
+        }
+      ],
+      "dismissed": {},
+      "doneUnseen": [],
+      "failedRoots": [],
+      "loops": {},
+      "stuck": [],
+      "terminals": [
+        {
+          "id": "a",
+          "status": "idle",
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "status": "idle",
+          "title": "b"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "file": "src/a.ts",
+      "id": "clash:k",
+      "peer": "A",
+      "reason": "clash",
+      "since": "1970-01-01T00:00:01.000Z",
+      "stamp": "clash|a,b",
+      "terminalId": "b"
+    }
+  ],
+  "asserted": [
+    "[0].file",
+    "[0].id",
+    "[0].peer",
+    "[0].reason",
+    "[0].terminalId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

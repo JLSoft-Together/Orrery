@@ -33,6 +33,15 @@ impl SessionLike for Row {
     fn ended_at(&self) -> Option<&str> {
         self.s("endedAt")
     }
+    fn status_since(&self) -> Option<&str> {
+        self.s("statusSince")
+    }
+    fn waiting_for(&self) -> Option<&str> {
+        self.s("waitingFor")
+    }
+    fn cwd(&self) -> Option<&str> {
+        self.s("cwd")
+    }
 }
 
 impl TreeNode for Row {

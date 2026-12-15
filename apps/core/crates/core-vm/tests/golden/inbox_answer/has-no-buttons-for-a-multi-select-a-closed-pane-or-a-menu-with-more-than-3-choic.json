@@ -1,0 +1,204 @@
+{
+  "format": "orrery-golden/1",
+  "module": "inbox_answer",
+  "fn": "inboxAnswerPlan",
+  "case": "has-no-buttons-for-a-multi-select-a-closed-pane-or-a-menu-with-more-than-3-choic",
+  "source": "apps/web/src/features/click-menu/components/InboxAnswer.test.ts:40",
+  "sourceHash": "sha256:051a33ef4186ae2e4fe595f099a770aa5c5c56772e0c04958cd6ef003c51206e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "x",
+          "paneKey": "a",
+          "reason": "menu",
+          "stamp": "s"
+        },
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 13,
+            "highlighted": 1,
+            "items": [
+              {
+                "checked": false,
+                "index": 1,
+                "label": "Apple",
+                "row": 13,
+                "selected": true
+              },
+              {
+                "checked": false,
+                "index": 2,
+                "label": "Banana",
+                "row": 15,
+                "selected": false
+              },
+              {
+                "checked": false,
+                "index": 3,
+                "label": "Cherry",
+                "row": 17,
+                "selected": false
+              },
+              {
+                "checked": false,
+                "index": 4,
+                "isOther": true,
+                "label": "Type something",
+                "row": 19,
+                "selected": false
+              },
+              {
+                "index": 5,
+                "label": "Chat about this",
+                "row": 22,
+                "selected": false
+              },
+              {
+                "index": 6,
+                "isSubmit": true,
+                "label": "Submit",
+                "row": 20,
+                "selected": false
+              }
+            ],
+            "kind": "ask-multi",
+            "lastRow": 20,
+            "numbered": true
+          },
+          "question": "Q?"
+        },
+        true
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "id": "x",
+          "paneKey": "a",
+          "reason": "menu",
+          "stamp": "s"
+        },
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 13,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Red",
+                "row": 13,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Green",
+                "row": 15,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "label": "Blue",
+                "row": 17,
+                "selected": false
+              },
+              {
+                "index": 4,
+                "isOther": true,
+                "label": "Type something.",
+                "row": 19,
+                "selected": false
+              },
+              {
+                "index": 5,
+                "label": "Chat about this",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "ask",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "question": "Q?"
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "id": "x",
+          "reason": "menu",
+          "stamp": "s"
+        },
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 13,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Red",
+                "row": 13,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "Green",
+                "row": 15,
+                "selected": false
+              },
+              {
+                "index": 3,
+                "label": "Blue",
+                "row": 17,
+                "selected": false
+              },
+              {
+                "index": 4,
+                "isOther": true,
+                "label": "Type something.",
+                "row": 19,
+                "selected": false
+              },
+              {
+                "index": 5,
+                "label": "Chat about this",
+                "row": 21,
+                "selected": false
+              }
+            ],
+            "kind": "ask",
+            "lastRow": 21,
+            "numbered": true
+          },
+          "question": "Q?"
+        },
+        true
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

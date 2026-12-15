@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "waitReason",
+  "case": "reads-the-wait-reason-from-the-registry-text",
+  "source": "apps/web/src/golden/shared.test.ts:23",
+  "sourceHash": "sha256:469fbe6595c2ba814b4b6f71709448c558354b5e01bf55dce5cd7a6116d08531",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "permission prompt"
+      ],
+      "output": "permission"
+    },
+    {
+      "input": [
+        "  Sandbox Request "
+      ],
+      "output": "permission"
+    },
+    {
+      "input": [
+        "worker request"
+      ],
+      "output": "permission"
+    },
+    {
+      "input": [
+        "input needed"
+      ],
+      "output": "question"
+    },
+    {
+      "input": [
+        "Dialog Open"
+      ],
+      "output": "question"
+    },
+    {
+      "input": [
+        "something else"
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "other"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

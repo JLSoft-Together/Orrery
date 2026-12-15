@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "parseRemoteInbox",
+  "case": "parses-a-phone-inbox-row-and-cuts-long-text",
+  "source": "apps/web/src/golden/shared.test.ts:136",
+  "sourceHash": "sha256:17d21773afe8511344a17f7dceb75a7c517c7df98f625a8592e0e988850a9260",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "file": "a.ts",
+          "peer": "",
+          "reason": "clash",
+          "since": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "output": {
+        "file": "a.ts",
+        "reason": "clash",
+        "since": "2026-12-01T00:00:00Z"
+      }
+    },
+    {
+      "input": [
+        {
+          "file": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+          "peer": 7,
+          "reason": "note"
+        }
+      ],
+      "output": {
+        "file": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "reason": "note"
+      }
+    },
+    {
+      "input": [
+        {
+          "reason": "later"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "file",
+    "reason",
+    "since"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

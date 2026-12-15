@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "parseAgentStatus",
+  "case": "parses-a-status-file-and-clamps-progress",
+  "source": "apps/web/src/golden/shared.test.ts:96",
+  "sourceHash": "sha256:9a0952cf4f06db93cd61ea4e3ca31332f7352b56b2309f5c585e7248f1395bbe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"phase\":\"build\",\"progress\":1.5,\"note\":\"  n  \"}",
+        5
+      ],
+      "output": {
+        "note": "n",
+        "phase": "build",
+        "progress": 1,
+        "updatedAt": 5
+      }
+    },
+    {
+      "input": [
+        "﻿{\"phase\":\"x\",\"progress\":-1}",
+        1
+      ],
+      "output": {
+        "phase": "x",
+        "progress": 0,
+        "updatedAt": 1
+      }
+    },
+    {
+      "input": [
+        "{\"phase\":\"p\",\"progress\":\"0.5\",\"note\":\"\"}",
+        2
+      ],
+      "output": {
+        "phase": "p",
+        "updatedAt": 2
+      }
+    },
+    {
+      "input": [
+        "{\"phase\":\"  \"}",
+        1
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "[1]",
+        1
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "null",
+        1
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "nope",
+        1
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "note",
+    "phase",
+    "progress",
+    "updatedAt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

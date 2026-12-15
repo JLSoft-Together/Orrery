@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "status",
+  "fn": "statusMeta",
+  "case": "gives-each-status-a-glyph-a-label-and-a-tone--statusmeta",
+  "source": "apps/web/src/golden/shared.test.ts:70",
+  "sourceHash": "sha256:60053a3325f1b2d56d5c91d5511390040b592672e44614845c13840b0c9d8aea",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "working"
+      ],
+      "output": {
+        "glyph": "spinner",
+        "labelKey": "status.working",
+        "tone": "working"
+      }
+    },
+    {
+      "input": [
+        "waiting"
+      ],
+      "output": {
+        "glyph": "half",
+        "labelKey": "status.waiting",
+        "tone": "waiting"
+      }
+    },
+    {
+      "input": [
+        "idle"
+      ],
+      "output": {
+        "glyph": "ring",
+        "labelKey": "status.idle",
+        "tone": "idle"
+      }
+    },
+    {
+      "input": [
+        "completed"
+      ],
+      "output": {
+        "glyph": "check",
+        "labelKey": "status.completed",
+        "tone": "done"
+      }
+    },
+    {
+      "input": [
+        "error"
+      ],
+      "output": {
+        "glyph": "alert",
+        "labelKey": "status.error",
+        "tone": "error"
+      }
+    },
+    {
+      "input": [
+        "cancelled"
+      ],
+      "output": {
+        "glyph": "cross",
+        "labelKey": "status.cancelled",
+        "tone": "stale"
+      }
+    },
+    {
+      "input": [
+        "stale"
+      ],
+      "output": {
+        "glyph": "dash",
+        "labelKey": "status.stale",
+        "tone": "stale"
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": {
+        "glyph": "question",
+        "labelKey": "status.unknown",
+        "tone": "idle"
+      }
+    },
+    {
+      "input": [
+        "later"
+      ],
+      "output": {
+        "glyph": "question",
+        "labelKey": "status.unknown",
+        "tone": "idle"
+      }
+    }
+  ],
+  "asserted": [
+    "glyph",
+    "labelKey",
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

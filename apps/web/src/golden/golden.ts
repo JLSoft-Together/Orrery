@@ -1,4 +1,5 @@
 const RAW = Symbol('orrery.golden.raw')
+const FN_CALLS = new WeakMap<object, { input: unknown[]; output: unknown }[]>()
 
 export interface GoldenCall {
   input: unknown[]
@@ -97,7 +98,10 @@ export function toJson(v: unknown, seen = new Set<unknown>()): unknown {
   if (v === null || typeof v === 'string' || typeof v === 'boolean') return v
   if (typeof v === 'number') return Number.isFinite(v) ? v : { $num: String(v) }
   if (typeof v === 'bigint') return { $num: v.toString() }
-  if (typeof v === 'function') return { $fn: v.name }
+  if (typeof v === 'function') {
+    const calls = FN_CALLS.get(v)
+    return calls ? { $fn: v.name, calls } : { $fn: v.name }
+  }
   if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString()
   if (typeof v !== 'object') return String(v)
   if (seen.has(v)) return { $cycle: true }
@@ -119,6 +123,32 @@ export function toJson(v: unknown, seen = new Set<unknown>()): unknown {
   }
   seen.delete(v)
   return out
+}
+
+function recording(fn: (...a: unknown[]) => unknown): (...a: unknown[]) => unknown {
+  const calls: { input: unknown[]; output: unknown }[] = []
+  const seen = new Set<string>()
+  const wrapped = function (this: unknown, ...a: unknown[]) {
+    const out = fn.apply(this, a)
+    const input = a.map((x) => toJson(x) ?? null)
+    const key = JSON.stringify(input)
+    if (!seen.has(key)) {
+      seen.add(key)
+      calls.push({ input, output: toJson(out) ?? null })
+    }
+    return out
+  }
+  Object.defineProperty(wrapped, 'name', { value: fn.name })
+  FN_CALLS.set(wrapped, calls)
+  return wrapped
+}
+
+export function recordFns(args: unknown[]): unknown[] {
+  return args.map((a) => {
+    if (typeof a === 'function') return recording(a as (...x: unknown[]) => unknown)
+    if (!isPlain(a) || Array.isArray(a) || !Object.values(a).some((v) => typeof v === 'function')) return a
+    return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'function' ? recording(v as (...x: unknown[]) => unknown) : v]))
+  })
 }
 
 export function leafPaths(paths: Iterable<string>): string[] {

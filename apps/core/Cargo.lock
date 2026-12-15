@@ -3574,6 +3574,7 @@ name = "ui-api"
 version = "0.1.0"
 dependencies = [
  "core-desk",
+ "host-core",
  "serde",
  "serde_json",
  "ts-rs",

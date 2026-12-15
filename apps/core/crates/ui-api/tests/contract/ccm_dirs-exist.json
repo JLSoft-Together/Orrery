@@ -1,0 +1,22 @@
+{
+  "args": [
+    [
+      "<BASE>",
+      "<BASE>/x.apk",
+      "relative",
+      "//unc/share",
+      5,
+      null,
+      ""
+    ]
+  ],
+  "output": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "args": [],
+  "output": {
+    "ok": true,
+    "data": {
+      "prompts": [
+        {
+          "title": "x",
+          "body": "y"
+        }
+      ]
+    }
+  }
+}

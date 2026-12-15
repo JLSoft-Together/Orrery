@@ -11,6 +11,6 @@ fn table_parses_without_dropping_lines() {
 fn lookup_by_channel() {
     let r = Registry::standard();
     assert_eq!(r.state("ccm:cmdhist-list"), Some(ChannelState::Typed));
-    assert_eq!(r.state("ccm:cmdhist-remove"), Some(ChannelState::Legacy));
+    assert_eq!(r.state("ccm:cmdhist-remove"), Some(ChannelState::Typed));
     assert_eq!(r.state("ccm:nope"), None);
 }

@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 pub const MODULE: &str = "cmdhist";
-pub const CHANNELS: &[&str] = &["ccm:cmdhist-list", "ccm:cmdhist-add"];
+pub const CHANNELS: &[&str] = &["ccm:cmdhist-list", "ccm:cmdhist-add", "ccm:cmdhist-remove"];
 const MAX_PROJECT: usize = 4096;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +43,29 @@ impl FromArgs for CmdHistAddReq {
             ms: args::count(entry, "ms"),
             at: args::count(entry, "at"),
         })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CmdHistRemoveReq {
+    pub project: String,
+    pub cmd: Option<String>,
+    pub at: Option<u64>,
+}
+
+impl FromArgs for CmdHistRemoveReq {
+    fn from_args(a: &[Value]) -> Result<Self, UiError> {
+        let entry = args::nth(a, 1);
+        Ok(CmdHistRemoveReq { project: args::text(a, 0), cmd: entry.get("cmd").and_then(Value::as_str).map(str::to_owned), at: args::count(entry, "at") })
+    }
+}
+
+impl crate::wire::ToArgs for CmdHistRemoveReq {
+    fn to_args(&self) -> Vec<Value> {
+        let mut entry = serde_json::Map::new();
+        crate::wire::put(&mut entry, "at", self.at);
+        crate::wire::put(&mut entry, "cmd", self.cmd.clone());
+        vec![Value::from(self.project.clone()), Value::Object(entry)]
     }
 }
 
@@ -96,12 +119,28 @@ impl CmdHistService {
         }
         Ok(h.save(&file).is_ok())
     }
+
+    pub fn remove(&self, req: CmdHistRemoveReq) -> Result<bool, UiError> {
+        let (Some(at), Some(cmd)) = (req.at, req.cmd.as_deref()) else { return Ok(false) };
+        if !project_ok(&req.project) {
+            return Ok(false);
+        }
+        let _g = self.lock.lock().unwrap_or_else(|e| e.into_inner());
+        let file = file_for(&self.dir, &req.project);
+        let mut h = History::load(&file);
+        if !h.remove(at, cmd) {
+            return Ok(false);
+        }
+        Ok(h.save(&file).is_ok())
+    }
 }
 
 pub fn register_legacy(l: &mut Legacy, svc: Arc<CmdHistService>) {
     let s = svc.clone();
     l.on("ccm:cmdhist-list", LegacyShape::Plain, move |_, req: CmdHistListReq| s.list(req));
-    l.on("ccm:cmdhist-add", LegacyShape::Plain, move |_, req: CmdHistAddReq| svc.add(req));
+    let a = svc.clone();
+    l.on("ccm:cmdhist-add", LegacyShape::Plain, move |_, req: CmdHistAddReq| a.add(req));
+    l.on("ccm:cmdhist-remove", LegacyShape::Plain, move |_, req: CmdHistRemoveReq| svc.remove(req));
 }
 
 pub fn register(desk: &mut Desk, env: &DeskEnv) {

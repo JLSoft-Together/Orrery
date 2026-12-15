@@ -1,0 +1,10 @@
+{
+  "args": [
+    "{\"prompts\":[{\"title\":\"a\",\"body\":\"Bearer abcdefghijklmnop\"},{\"title\":\"b\"}]}"
+  ],
+  "output": {
+    "ok": true,
+    "file": "<BASE>/prompts-out.json",
+    "count": 2
+  }
+}

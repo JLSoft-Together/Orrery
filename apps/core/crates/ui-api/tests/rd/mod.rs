@@ -97,6 +97,12 @@ impl DeskIo for Host {
                 if f.exists() { json!(f.to_string_lossy()) } else { Value::Null }
             }
             "backup.relaunch" => Value::Null,
+            "restore.saveDialog" => json!(base_path("prompts-out.json")),
+            "restore.openDialog" => {
+                let f = w.base.join("prompts-in.json");
+                if f.exists() { json!(f.to_string_lossy()) } else { Value::Null }
+            }
+            "restore.previous" => json!({"unclean": true}),
             "devices.owner" | "run.owner" => params["key"].clone(),
             "layout.urlFor" => json!({"url": "http://127.0.0.1:1/x.png"}),
             _ => Value::Null,
@@ -142,7 +148,7 @@ pub fn mask(v: &mut Value) {
     match v {
         Value::Object(m) => {
             for (k, x) in m.iter_mut() {
-                if matches!(k.as_str(), "at" | "time" | "ms" | "startedAt" | "endedAt" | "mtime" | "analyzedAt" | "prebuiltAt" | "lastSeen" | "renderMs" | "checkedAt") && x.is_number() {
+                if matches!(k.as_str(), "at" | "time" | "ms" | "startedAt" | "endedAt" | "mtime" | "updatedAt" | "analyzedAt" | "prebuiltAt" | "lastSeen" | "renderMs" | "checkedAt") && x.is_number() {
                     *x = json!(0);
                 } else if (k == "id" || k == "token") && x.as_str().is_some_and(|s| s.len() >= 16 && s.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')) {
                     *x = json!("<id>");

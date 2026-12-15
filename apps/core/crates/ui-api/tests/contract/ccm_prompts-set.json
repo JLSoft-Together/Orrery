@@ -1,0 +1,27 @@
+{
+  "args": [
+    {
+      "op": "upsert",
+      "item": {
+        "id": "p1",
+        "title": "Review",
+        "body": "Review the diff",
+        "scope": "all"
+      }
+    }
+  ],
+  "output": {
+    "ok": true,
+    "version": 1,
+    "items": [
+      {
+        "id": "p1",
+        "title": "Review",
+        "body": "Review the diff",
+        "scope": "all",
+        "updatedAt": 0
+      }
+    ],
+    "id": "p1"
+  }
+}

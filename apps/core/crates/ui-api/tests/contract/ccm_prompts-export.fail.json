@@ -1,0 +1,9 @@
+{
+  "args": [
+    "{\"prompts\":5}"
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid"
+  }
+}

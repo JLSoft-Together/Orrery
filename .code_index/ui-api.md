@@ -38,7 +38,7 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 - `LegacyShape::Plain`: lỗi thành `DeskError::Failed(<code>)`; `OkError`: `{"ok": false, "error": <code>}` (hình dạng cũ ở `preview/ipc_git.rs`).
 - Chuyển 1 kênh: sửa dòng kênh trong `channels.tsv` sang `typed`, thêm vào `CHANNELS` của module, giảm `tests/inventory.lock` cho khớp (test bắt cả 2 chiều).
 - `ui-api` phụ thuộc `core-desk`, nên `core_desk::Desk::standard` KHÔNG tự gọi `ui_api::*::register`. Bên nào dựng Desk (apps/win, `ffi-swift`, hoặc glue ở WP-02.3) gọi `ui_api::cmdhist::register` SAU `Desk::standard`; `Desk::on` ghi đè handler, danh sách kênh theo module không trùng.
-- `ccm:cmdhist-remove` còn ở `core-desk/src/cmdhist.rs` với Mutex riêng; khi cả 2 bên cùng đăng ký thì add / remove không chung lock. Chuyển nốt remove ở WP-02.3.
+- `ccm:cmdhist-remove` còn ở `core-desk/src/cmdhist.rs` với Mutex riêng; khi cả 2 bên cùng đăng ký thì add / remove không chung lock. WP-02.3 đã chuyển `ccm:cmdhist-remove` vào `CmdHistService` (cùng lock).
 - Request không `deny_unknown_fields`; `FromArgs` lenient giống handler cũ (tham số sai kiểu thành chuỗi rỗng / `None`, handler trả `[]` hoặc `false`).
 
 - 9 kênh P4: request typed qua `FromArgs`, response typed; logic vẫn ở `core-desk` (service trả `Value`, `hostmap::typed` ép sang struct). `core_desk::bridge::{statusline_enable, hooks_set}` được mở `pub` cho việc này.
@@ -64,6 +64,10 @@ Xem `ui-api-disk.md`.
 ## Ext, deepseek, backup, release, build, libs, awake (WP-02.17f)
 
 Xem `ui-api-misc.md`.
+
+## Domain P3 (WP-02.3)
+
+Xem `ui-api-p3.md`.
 
 ## Liên kết
 

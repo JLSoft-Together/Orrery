@@ -1,0 +1,10 @@
+{
+  "args": [
+    "/work/app",
+    {
+      "at": 0,
+      "cmd": "git status"
+    }
+  ],
+  "output": true
+}

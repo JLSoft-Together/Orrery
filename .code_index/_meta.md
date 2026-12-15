@@ -31,3 +31,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-01.18: `RoutedWorkspace::phase()` native = P5 (40 action `Native`, `ready()` = service), Tauri giữ P4; test headless / core / links cập nhật
 - 2026-12-16 MC-H3: `scripts/dist-tauri.mjs` `phoneBackend` / `phoneLayout` (flutter mặc định, `--compose` hoặc `ORRERY_PHONE_BUILD=compose` build `apps/android` bằng gradlew assembleRelease), `remote-apk.mjs --dry`, job `android` trong `test.yml`
 - 2026-12-16 WP-08.P8.2: core-vm `prompts/`, `chat/{model,markdown,inline,view,target,commit}.rs`, `secret/`, `deepseek/{gate,status_cache}.rs` (palette đã có ở `search/`); golden 12 target 108 case + 12 unit; xem `core-vm-p8.md`
+- 2026-12-16 WP-02.3: `ui-api` `prompts/`, `restore.rs`, `local/` (16 kênh `LOCAL` của `host_core::ipc`), `cmdhist-remove`; `ui-api` phụ thuộc `host-core`; contract 29 kênh, legacy 165 -> 148; xem `ui-api-p3.md`

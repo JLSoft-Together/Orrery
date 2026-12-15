@@ -115,6 +115,9 @@ fn typed_channels_match_the_modules_that_register_them() {
     declared.extend(ui_api::build_clean::channels());
     declared.extend(ui_api::libs::channels());
     declared.extend(ui_api::power::channels());
+    declared.extend(ui_api::prompts::channels());
+    declared.extend(ui_api::restore::channels());
+    declared.extend(ui_api::local::channels().into_iter().filter(|c| reg.contains(c)));
     assert_eq!(typed, declared);
     let env = DeskEnv { data_dir: std::env::temp_dir().join(format!("ui-api-typed-{}", std::process::id())), ..DeskEnv::default() };
     let mut desk = Desk::new();
@@ -142,6 +145,9 @@ fn typed_channels_match_the_modules_that_register_them() {
     ui_api::build_clean::register(&mut desk, &env);
     ui_api::libs::register(&mut desk, &env);
     ui_api::power::register(&mut desk, &env);
+    ui_api::prompts::register(&mut desk, &env);
+    ui_api::restore::register(&mut desk, &env);
     let registered: BTreeSet<String> = desk.channels().into_iter().collect();
-    assert_eq!(registered, declared.iter().map(|c| c.to_string()).collect());
+    let desk_declared: BTreeSet<String> = declared.iter().filter(|c| !ui_api::local::CHANNELS.contains(c)).map(|c| c.to_string()).collect();
+    assert_eq!(registered, desk_declared);
 }

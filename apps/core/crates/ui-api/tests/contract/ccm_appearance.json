@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "canvas": "#101010",
+      "surface": "#202020",
+      "ink": "#eeeeee",
+      "muted": "#999999",
+      "faint": "#666666",
+      "accent": "#3366ff",
+      "dark": true
+    }
+  ],
+  "output": true
+}

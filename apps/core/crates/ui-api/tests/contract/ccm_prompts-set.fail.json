@@ -1,0 +1,17 @@
+{
+  "args": [
+    {
+      "op": "upsert",
+      "item": {
+        "id": null,
+        "title": "NullId",
+        "body": "b",
+        "scope": null
+      }
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "invalid-scope"
+  }
+}

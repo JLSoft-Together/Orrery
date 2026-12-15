@@ -1,0 +1,167 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stage_list",
+  "fn": "stageList",
+  "case": "turns-shell-and-viewer-panes-into-chips",
+  "source": "apps/web/src/features/workspace/lib/stageList.test.ts:45",
+  "sourceHash": "sha256:21c688e757ac8cd03ddde16bd61497838a84ea5ab89246609522d5b457f197fb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "p",
+            "path": "F:/work/p",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "a",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "a",
+                  "preset": "claude"
+                },
+                "paneKey": "a",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "working",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-a",
+                "task": null
+              },
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "s",
+                "kind": "shell",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "s",
+                  "preset": "shell"
+                },
+                "paneKey": "s",
+                "preset": "shell",
+                "run": null,
+                "since": 0,
+                "state": "idle",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-s",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "p",
+        "live": true,
+        "name": "p",
+        "needs": 0,
+        "root": "F:/work/p",
+        "tabKeys": [
+          "t-a",
+          "t-s"
+        ]
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "t-a",
+            0,
+            [
+              "t-a",
+              "t-s"
+            ]
+          ],
+          "output": [
+            "a",
+            "web"
+          ]
+        },
+        {
+          "input": [
+            "t-s",
+            1,
+            [
+              "t-a",
+              "t-s"
+            ]
+          ],
+          "output": [
+            "s"
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "needs": [],
+    "projects": [
+      {
+        "active": false,
+        "chips": [
+          "web",
+          "s"
+        ],
+        "dir": "F:/work/p",
+        "key": "p",
+        "name": "p",
+        "rows": [
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "a",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "a",
+              "preset": "claude"
+            },
+            "paneKey": "a",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "working",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-a",
+            "task": null
+          }
+        ]
+      }
+    ]
+  },
+  "asserted": [
+    "projects[0].chips",
+    "projects[0].dir",
+    "projects[0].rows[0].paneKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

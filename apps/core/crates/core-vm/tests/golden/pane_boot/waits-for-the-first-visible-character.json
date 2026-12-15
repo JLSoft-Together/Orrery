@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_boot",
+  "fn": "bootDone",
+  "case": "waits-for-the-first-visible-character",
+  "source": "apps/web/src/features/workspace/lib/paneBoot.test.ts:5",
+  "sourceHash": "sha256:1a2eb15d623450b0a40e5dccd9865dad99f04b87425a1711ddd8a325e6230362",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        []
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          "",
+          "   ",
+          "⠀⠀"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          "",
+          " ╭─ Claude Code"
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

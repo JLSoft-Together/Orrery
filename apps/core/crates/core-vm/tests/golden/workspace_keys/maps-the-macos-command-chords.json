@@ -1,0 +1,553 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "maps-the-macos-command-chords",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeysMore.test.ts:8",
+  "sourceHash": "sha256:433a57093ca172bd1e370e47a2ede994128c64bbd7fd40b9fc27960b41c5fa96",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyT",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "newTab"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyT",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        true
+      ],
+      "output": {
+        "t": "detachTab"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyT",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyD",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "dir": "row",
+        "t": "split"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyD",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "dir": "col",
+        "t": "split"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyW",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "closePane"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyP",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "quickOpen"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyE",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "explorer"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyF",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "search"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyA",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "attention"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyA",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "accountNext"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyJ",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "t": "oldestWait"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "BracketRight",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "step": 1,
+        "t": "cycleTab"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "BracketLeft",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "step": -1,
+        "t": "cycleTab"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Digit9",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": {
+        "index": 8,
+        "t": "tab"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Digit0",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowRight",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        true,
+        false,
+        false
+      ],
+      "output": {
+        "dir": "right",
+        "t": "focus"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowDown",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false,
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Tab",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "step": 1,
+        "t": "mru"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Tab",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "step": -1,
+        "t": "mru"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyN",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "t": "notes"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyD",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "dir",
+    "index",
+    "step",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

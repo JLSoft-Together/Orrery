@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launch_templates",
+  "fn": "templateArgsPreview",
+  "case": "builds-host-options-and-a-readable-preview--templateargspreview",
+  "source": "apps/web/src/features/workspace/lib/launchTemplates.test.ts:22",
+  "sourceHash": "sha256:9c9e15dfa9e65dc1389e6035e0cac70ca7992fd2a35727c116af04d74f752997",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "effort": "high",
+          "id": "a",
+          "model": "opus",
+          "name": "Plan",
+          "permissionMode": "plan",
+          "prompt": "read the code"
+        }
+      ],
+      "output": "claude --model opus --permission-mode plan --effort high"
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "id": "b",
+          "name": "Read",
+          "permissionMode": "read-only"
+        }
+      ],
+      "output": "codex -s read-only"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

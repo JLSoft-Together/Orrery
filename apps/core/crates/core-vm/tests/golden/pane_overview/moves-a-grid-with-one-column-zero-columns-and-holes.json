@@ -1,0 +1,77 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "moveGrid",
+  "case": "moves-a-grid-with-one-column-zero-columns-and-holes",
+  "source": "apps/web/src/features/workspace/lib/paneOverviewMore.test.ts:30",
+  "sourceHash": "sha256:98f447b807d710570b521e653ce6e29c37e8ad81a047a15e54fcdb718cf0f7f8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          true,
+          true,
+          true,
+          true
+        ],
+        1,
+        "down",
+        1
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          true,
+          true,
+          true,
+          true
+        ],
+        1,
+        "down",
+        0
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          true,
+          false,
+          false,
+          false
+        ],
+        0,
+        "down",
+        2
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          true,
+          true
+        ],
+        0,
+        "up",
+        2
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

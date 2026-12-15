@@ -1,0 +1,252 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stage_list",
+  "fn": "stageList",
+  "case": "puts-waiting-before-failed-then-oldest-first",
+  "source": "apps/web/src/features/workspace/lib/stageList.test.ts:31",
+  "sourceHash": "sha256:492a6c26a992c0b9ed2c5918109bd6fb77707bc629ede1130cf08733aedd2916",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "x",
+            "path": "F:/work/x",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "f",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "f",
+                  "preset": "claude"
+                },
+                "paneKey": "f",
+                "preset": "claude",
+                "run": null,
+                "since": 1,
+                "state": "failed",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-f",
+                "task": null
+              },
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "w2",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "w2",
+                  "preset": "claude"
+                },
+                "paneKey": "w2",
+                "preset": "claude",
+                "run": null,
+                "since": 9,
+                "state": "asked",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-w2",
+                "task": null
+              },
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "w1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "w1",
+                  "preset": "claude"
+                },
+                "paneKey": "w1",
+                "preset": "claude",
+                "run": null,
+                "since": 3,
+                "state": "asked",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-w1",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "x",
+        "live": true,
+        "name": "x",
+        "needs": 0,
+        "root": "F:/work/x",
+        "tabKeys": [
+          "t-f",
+          "t-w2",
+          "t-w1"
+        ]
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "t-f",
+            0,
+            [
+              "t-f",
+              "t-w2",
+              "t-w1"
+            ]
+          ],
+          "output": [
+            "f"
+          ]
+        },
+        {
+          "input": [
+            "t-w2",
+            1,
+            [
+              "t-f",
+              "t-w2",
+              "t-w1"
+            ]
+          ],
+          "output": [
+            "w2"
+          ]
+        },
+        {
+          "input": [
+            "t-w1",
+            2,
+            [
+              "t-f",
+              "t-w2",
+              "t-w1"
+            ]
+          ],
+          "output": [
+            "w1"
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "needs": [
+      {
+        "project": "x",
+        "row": {
+          "agent": "Claude",
+          "focused": false,
+          "group": null,
+          "key": "w1",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "key": "w1",
+            "preset": "claude"
+          },
+          "paneKey": "w1",
+          "preset": "claude",
+          "run": null,
+          "since": 3,
+          "state": "asked",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "t-w1",
+          "task": null
+        }
+      },
+      {
+        "project": "x",
+        "row": {
+          "agent": "Claude",
+          "focused": false,
+          "group": null,
+          "key": "w2",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "key": "w2",
+            "preset": "claude"
+          },
+          "paneKey": "w2",
+          "preset": "claude",
+          "run": null,
+          "since": 9,
+          "state": "asked",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "t-w2",
+          "task": null
+        }
+      },
+      {
+        "project": "x",
+        "row": {
+          "agent": "Claude",
+          "focused": false,
+          "group": null,
+          "key": "f",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "key": "f",
+            "preset": "claude"
+          },
+          "paneKey": "f",
+          "preset": "claude",
+          "run": null,
+          "since": 1,
+          "state": "failed",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "t-f",
+          "task": null
+        }
+      }
+    ],
+    "projects": [
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/x",
+        "key": "x",
+        "name": "x",
+        "rows": []
+      }
+    ]
+  },
+  "asserted": [
+    "needs[0].row.paneKey",
+    "needs[1].row.paneKey",
+    "needs[2].row.paneKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

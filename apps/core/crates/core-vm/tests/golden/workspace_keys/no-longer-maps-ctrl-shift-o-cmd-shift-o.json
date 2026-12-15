@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "no-longer-maps-ctrl-shift-o-cmd-shift-o",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:42",
+  "sourceHash": "sha256:4e182861f15bce9d5c46c53fbe9be3b84a88593a131afce353728bb6816eca67",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyO",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyO",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

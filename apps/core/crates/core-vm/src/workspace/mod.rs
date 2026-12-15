@@ -1,13 +1,24 @@
 pub mod clean;
 pub mod closed;
+pub mod drop_compass;
+pub mod explorer_pin;
+pub mod focus;
+pub mod head_actions;
+pub mod keys;
+pub mod launch;
 pub mod layout;
 pub mod model;
+pub mod overview;
+pub mod pane_state;
 pub mod persist;
 pub(crate) mod num;
 pub mod presets;
 pub mod snap;
 pub mod stage;
+pub mod stage_list;
 pub mod store;
+pub mod tab_menu;
+pub mod templates;
 pub mod undo;
 
 pub use model::{base_of, folder_name, primary_pane_key, project_of, tab_project, tab_title, Attention, Pane, PaneKind, PaneState, ShellLast, Tab};

@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "pinnedLimit",
+  "case": "shows-everything-while-the-width-is-unknown",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:24",
+  "sourceHash": "sha256:8e0fb83a547158679a1219da85a351cfcea0b021dad4eb8cd61f4cc3f925f003",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": 4
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

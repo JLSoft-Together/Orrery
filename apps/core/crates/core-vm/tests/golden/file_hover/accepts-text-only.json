@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "unavailableOf",
+  "case": "accepts-text-only",
+  "source": "apps/web/src/features/files/lib/hoverPreview.test.ts:69",
+  "sourceHash": "sha256:05833af0698b4845109bc8007b95ad774bbf44a92c9c7587e8270c85da082227",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 0,
+          "path": "/a",
+          "size": 1
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "kind": "too-large",
+          "mtimeMs": 0,
+          "path": "/a",
+          "size": 1
+        }
+      ],
+      "output": "tooLarge"
+    },
+    {
+      "input": [
+        {
+          "kind": "binary",
+          "mtimeMs": 0,
+          "path": "/a",
+          "size": 1
+        }
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        {
+          "kind": "denied",
+          "mtimeMs": 0,
+          "path": "/a",
+          "size": 1
+        }
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "other"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "alt-shift-p-p-on-macos-opens-the-prompt-library",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:83",
+  "sourceHash": "sha256:20b19ff60c0f5fa1fdada11ec7a226046149cd6dcb13f2623e25785cb9bd563b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyP",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": {
+        "t": "prompts"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyP",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "t": "prompts"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyP",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": {
+        "t": "quickOpen"
+      }
+    }
+  ],
+  "asserted": [
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

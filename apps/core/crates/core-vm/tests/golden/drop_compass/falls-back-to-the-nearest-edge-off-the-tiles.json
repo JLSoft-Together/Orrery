@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "drop_compass",
+  "fn": "compassZoneAt",
+  "case": "falls-back-to-the-nearest-edge-off-the-tiles",
+  "source": "apps/web/src/features/next/lib/dropCompass.test.ts:29",
+  "sourceHash": "sha256:59c1d154d79b8c5c18024031a04a00574c6abea32d03fcf3fba6816d1a4aacf9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "bottom": 450,
+          "left": 100,
+          "right": 500,
+          "top": 50
+        },
+        480,
+        250
+      ],
+      "output": {
+        "onTile": false,
+        "zone": "right"
+      }
+    },
+    {
+      "input": [
+        {
+          "bottom": 450,
+          "left": 100,
+          "right": 500,
+          "top": 50
+        },
+        300,
+        60
+      ],
+      "output": {
+        "onTile": false,
+        "zone": "top"
+      }
+    },
+    {
+      "input": [
+        {
+          "bottom": 450,
+          "left": 100,
+          "right": 500,
+          "top": 50
+        },
+        348,
+        250
+      ],
+      "output": {
+        "onTile": true,
+        "zone": "right"
+      }
+    },
+    {
+      "input": [
+        {
+          "bottom": 450,
+          "left": 100,
+          "right": 500,
+          "top": 50
+        },
+        300,
+        250
+      ],
+      "output": {
+        "onTile": true,
+        "zone": "center"
+      }
+    }
+  ],
+  "asserted": [
+    "onTile",
+    "zone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

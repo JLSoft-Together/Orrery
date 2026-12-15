@@ -1,0 +1,114 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "matchCards",
+  "case": "matches-vietnamese-with-decomposed-and-precomposed-accents",
+  "source": "apps/web/src/features/workspace/lib/paneOverviewMore.test.ts:11",
+  "sourceHash": "sha256:662e27927a80569c25cbb51388d0db1ab70befee023ea1c77ee76356859a9ecf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Đồ án",
+            "title": "Sửa lỗi"
+          },
+          {
+            "kind": "y",
+            "project": "café",
+            "title": "x"
+          }
+        ],
+        "sua loi"
+      ],
+      "output": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Đồ án",
+            "title": "Sửa lỗi"
+          },
+          {
+            "kind": "y",
+            "project": "café",
+            "title": "x"
+          }
+        ],
+        "SỬA"
+      ],
+      "output": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Đồ án",
+            "title": "Sửa lỗi"
+          },
+          {
+            "kind": "y",
+            "project": "café",
+            "title": "x"
+          }
+        ],
+        "café"
+      ],
+      "output": [
+        false,
+        true
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Đồ án",
+            "title": "Sửa lỗi"
+          },
+          {
+            "kind": "y",
+            "project": "café",
+            "title": "x"
+          }
+        ],
+        "   "
+      ],
+      "output": [
+        true,
+        true
+      ]
+    },
+    {
+      "input": [
+        [],
+        "x"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

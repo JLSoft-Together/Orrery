@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_menu",
+  "fn": "moveTargetOf",
+  "case": "reads-the-target-tab-back-from-a-move-id",
+  "source": "apps/web/src/features/workspace/lib/tabMenu.test.ts:44",
+  "sourceHash": "sha256:defb3d40e69975538cc9fe521d9de75fd866d413c3533e2f7899138ec56442ef",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "move:t9"
+      ],
+      "output": "t9"
+    },
+    {
+      "input": [
+        "move:"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "close"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

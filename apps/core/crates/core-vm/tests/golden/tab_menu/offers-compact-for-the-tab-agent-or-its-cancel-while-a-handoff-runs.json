@@ -1,0 +1,307 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_menu",
+  "fn": "tabMenu",
+  "case": "offers-compact-for-the-tab-agent-or-its-cancel-while-a-handoff-runs",
+  "source": "apps/web/src/features/workspace/lib/tabMenu.test.ts:69",
+  "sourceHash": "sha256:08a44d6cc84e63781813601a795ea665e59afbbc8859443009720a09e34f1430",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": false,
+          "compact": "ready",
+          "others": 0,
+          "panes": 1,
+          "targets": []
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.compact.menu"
+              ],
+              "output": "workspace.compact.menu"
+            },
+            {
+              "input": [
+                "workspace.compact.hint"
+              ],
+              "output": "workspace.compact.hint"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "hint": "workspace.compact.hint",
+          "id": "compact",
+          "label": "workspace.compact.menu"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "compact": "running",
+          "others": 0,
+          "panes": 1,
+          "targets": []
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.compact.cancel"
+              ],
+              "output": "workspace.compact.cancel"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "compact-cancel",
+          "label": "workspace.compact.cancel"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": []
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id",
+    "[3].separator",
+    "[4].id",
+    "[5].id",
+    "[5].separator",
+    "[6].id",
+    "[7].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

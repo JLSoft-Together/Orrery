@@ -1,0 +1,216 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launch_templates",
+  "fn": "chooseFor",
+  "case": "picks-the-default-of-the-project-else-the-fallback--choosefor",
+  "source": "apps/web/src/features/workspace/lib/launchTemplates.test.ts:29",
+  "sourceHash": "sha256:c6ede5194bdb99206f47a05d5411dc22ef0fa9fce90da36ef4dfaf5baccad8de",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:/Repo/",
+        {
+          "c:\\gone": {
+            "agent": "codex",
+            "template": "x"
+          },
+          "c:\\repo": {
+            "agent": "claude",
+            "template": "a"
+          }
+        },
+        [
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          },
+          {
+            "agent": "codex",
+            "id": "b",
+            "name": "Read",
+            "permissionMode": "read-only"
+          }
+        ],
+        "shell"
+      ],
+      "output": {
+        "agent": "claude",
+        "template": {
+          "agent": "claude",
+          "effort": "high",
+          "id": "a",
+          "model": "opus",
+          "name": "Plan",
+          "permissionMode": "plan",
+          "prompt": "read the code"
+        }
+      }
+    },
+    {
+      "input": [
+        "C:/gone",
+        {
+          "c:\\gone": {
+            "agent": "codex",
+            "template": "x"
+          },
+          "c:\\repo": {
+            "agent": "claude",
+            "template": "a"
+          }
+        },
+        [
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          },
+          {
+            "agent": "codex",
+            "id": "b",
+            "name": "Read",
+            "permissionMode": "read-only"
+          }
+        ],
+        "shell"
+      ],
+      "output": {
+        "agent": "codex",
+        "template": null
+      }
+    },
+    {
+      "input": [
+        "C:/new",
+        {
+          "c:\\gone": {
+            "agent": "codex",
+            "template": "x"
+          },
+          "c:\\repo": {
+            "agent": "claude",
+            "template": "a"
+          }
+        },
+        [
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          }
+        ],
+        "codex"
+      ],
+      "output": {
+        "agent": "codex",
+        "template": null
+      }
+    },
+    {
+      "input": [
+        null,
+        {
+          "c:\\gone": {
+            "agent": "codex",
+            "template": "x"
+          },
+          "c:\\repo": {
+            "agent": "claude",
+            "template": "a"
+          }
+        },
+        [
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          }
+        ],
+        "claude"
+      ],
+      "output": {
+        "agent": "claude",
+        "template": null
+      }
+    },
+    {
+      "input": [
+        "C:/repo",
+        {
+          "c:\\gone": {
+            "agent": "codex",
+            "template": "x"
+          },
+          "c:\\repo": {
+            "agent": "claude",
+            "template": "a"
+          }
+        },
+        [
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          }
+        ],
+        "shell",
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "claude"
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": {
+        "agent": "shell",
+        "template": null
+      }
+    }
+  ],
+  "asserted": [
+    "agent",
+    "template.agent",
+    "template.effort",
+    "template.id",
+    "template.model",
+    "template.name",
+    "template.permissionMode",
+    "template.prompt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

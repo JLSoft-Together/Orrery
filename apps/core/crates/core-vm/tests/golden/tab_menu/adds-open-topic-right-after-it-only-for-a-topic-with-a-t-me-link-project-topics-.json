@@ -1,0 +1,605 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_menu",
+  "fn": "tabMenu",
+  "case": "adds-open-topic-right-after-it-only-for-a-topic-with-a-t-me-link-project-topics-",
+  "source": "apps/web/src/features/workspace/lib/tabMenu.test.ts:83",
+  "sourceHash": "sha256:6b1fa338d099ae56da0880d8dddf287475cc810da05a4994795ee8f720950f11",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": [],
+          "telegram": "linked",
+          "telegramOpen": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "telegram.connect.menuLinked"
+              ],
+              "output": "telegram.connect.menuLinked"
+            },
+            {
+              "input": [
+                "telegram.connect.menuOpen"
+              ],
+              "output": "telegram.connect.menuOpen"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "telegram-link",
+          "label": "telegram.connect.menuLinked"
+        },
+        {
+          "id": "telegram-open",
+          "label": "telegram.connect.menuOpen"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": [],
+          "telegram": "linked",
+          "telegramOpen": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "telegram.connect.menuLinked"
+              ],
+              "output": "telegram.connect.menuLinked"
+            },
+            {
+              "input": [
+                "telegram.connect.menuOpen"
+              ],
+              "output": "telegram.connect.menuOpen"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "telegram-link",
+          "label": "telegram.connect.menuLinked"
+        },
+        {
+          "id": "telegram-open",
+          "label": "telegram.connect.menuOpen"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": [],
+          "telegram": "linked"
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "telegram.connect.menuLinked"
+              ],
+              "output": "telegram.connect.menuLinked"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "telegram-link",
+          "label": "telegram.connect.menuLinked"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": [],
+          "telegramOpen": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "telegram.connect.menuOpen"
+              ],
+              "output": "telegram.connect.menuOpen"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "telegram-open",
+          "label": "telegram.connect.menuOpen"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": [],
+          "telegramOpen": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "telegram.connect.menuOpen"
+              ],
+              "output": "telegram.connect.menuOpen"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "telegram-open",
+          "label": "telegram.connect.menuOpen"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 1,
+          "targets": []
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id",
+    "[3].separator",
+    "[4].id",
+    "[5].id",
+    "[5].separator",
+    "[6].id",
+    "[6].separator",
+    "[7].id",
+    "[8].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

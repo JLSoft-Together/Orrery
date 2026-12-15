@@ -1,0 +1,28 @@
+{
+  "format": "orrery-golden/1",
+  "module": "focus_mode",
+  "fn": "setFocus",
+  "case": "ignores-an-unknown-tab",
+  "source": "apps/web/src/features/workspace/lib/focusMode.test.ts:25",
+  "sourceHash": "sha256:59680c901969dda724334162d73a84de5f196b11b692f6bfaf331ece26710225",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [],
+    "x",
+    true,
+    [
+      "t1"
+    ]
+  ],
+  "output": [],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

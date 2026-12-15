@@ -1,0 +1,98 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checks",
+  "fn": "groupErrors",
+  "case": "groups-by-file-errors-first-then-by-line",
+  "source": "apps/web/src/features/files/lib/checks.test.ts:21",
+  "sourceHash": "sha256:013fa4d296859fbba437d39dc4145fc720dbff03455e368ed31d3c0181f6c3e6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "col": 1,
+        "file": "a",
+        "line": 9,
+        "message": "m",
+        "severity": "warning"
+      },
+      {
+        "col": 1,
+        "file": "b",
+        "line": 1,
+        "message": "m",
+        "severity": "error"
+      },
+      {
+        "col": 1,
+        "file": "a",
+        "line": 5,
+        "message": "m",
+        "severity": "error"
+      },
+      {
+        "col": 1,
+        "file": "a",
+        "line": 2,
+        "message": "m",
+        "severity": "error"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "file": "a",
+      "items": [
+        {
+          "col": 1,
+          "file": "a",
+          "line": 2,
+          "message": "m",
+          "severity": "error"
+        },
+        {
+          "col": 1,
+          "file": "a",
+          "line": 5,
+          "message": "m",
+          "severity": "error"
+        },
+        {
+          "col": 1,
+          "file": "a",
+          "line": 9,
+          "message": "m",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "file": "b",
+      "items": [
+        {
+          "col": 1,
+          "file": "b",
+          "line": 1,
+          "message": "m",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].file",
+    "[0].items[0].line",
+    "[0].items[1].line",
+    "[0].items[2].line",
+    "[1].file",
+    "[1].items[0].line"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

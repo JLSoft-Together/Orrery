@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_pin",
+  "fn": "fitsPush",
+  "case": "overlays-when-the-canvas-is-unmeasured",
+  "source": "apps/web/src/features/next/lib/explorerPin.test.ts:48",
+  "sourceHash": "sha256:1acf114d8cc540f78d849a0203737a68430c1faffc201e9a92b2af4490a00206",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0,
+        288
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "$num": "NaN"
+        },
+        288
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

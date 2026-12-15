@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_pin",
+  "fn": "clampExplorerWidth",
+  "case": "clamps-to-min-and-max",
+  "source": "apps/web/src/features/next/lib/explorerPin.test.ts:5",
+  "sourceHash": "sha256:45dc686b4763c88e8b6016c1ecbb54a2b1131486e0ac04ee97265e152dd620db",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        100
+      ],
+      "output": 220
+    },
+    {
+      "input": [
+        900
+      ],
+      "output": 640
+    },
+    {
+      "input": [
+        333.4
+      ],
+      "output": 333
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

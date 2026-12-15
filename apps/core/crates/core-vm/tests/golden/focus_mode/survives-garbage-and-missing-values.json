@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "focus_mode",
+  "fn": "parseFocus",
+  "case": "survives-garbage-and-missing-values",
+  "source": "apps/web/src/features/workspace/lib/focusMode.test.ts:8",
+  "sourceHash": "sha256:4e778b58eebdb44166ee1d0bfeace3687a524b43c80e79c804fd82884e916847",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{\"a\":1}"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "[1,\"t1\",null]"
+      ],
+      "output": [
+        "t1"
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launch_templates",
+  "fn": "cleanTemplate",
+  "case": "keeps-only-whitelisted-values--cleantemplate",
+  "source": "apps/web/src/features/workspace/lib/launchTemplates.test.ts:8",
+  "sourceHash": "sha256:b9c4708cf59baf3ea1879ee2de95dcf29cf754f039c4e94d8ccf66b0622bf305",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "effort": "turbo",
+          "id": "a",
+          "model": "a; rm -rf /",
+          "name": "Plan",
+          "permissionMode": "bypassPermissions",
+          "prompt": "read the code"
+        }
+      ],
+      "output": {
+        "agent": "claude",
+        "id": "a",
+        "name": "Plan",
+        "prompt": "read the code"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "effort": "high",
+          "id": "b",
+          "name": "Read",
+          "permissionMode": "read-only"
+        }
+      ],
+      "output": {
+        "agent": "codex",
+        "id": "b",
+        "name": "Read",
+        "permissionMode": "read-only"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "shell",
+          "effort": "high",
+          "id": "a",
+          "model": "opus",
+          "name": "Plan",
+          "permissionMode": "plan",
+          "prompt": "read the code"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "effort": "high",
+          "id": "a",
+          "model": "opus",
+          "name": "  ",
+          "permissionMode": "plan",
+          "prompt": "read the code"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "agent",
+    "id",
+    "name",
+    "permissionMode",
+    "prompt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

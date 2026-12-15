@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "settle",
+  "case": "moves-a-lost-selection-to-the-first-match",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:58",
+  "sourceHash": "sha256:8137a1f2b5d3bd2a3e58ba230eac8a45ca8086aa2160b211983b0fef0a2e1269",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          false,
+          true,
+          true
+        ],
+        0
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          true,
+          true
+        ],
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          false,
+          false
+        ],
+        1
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

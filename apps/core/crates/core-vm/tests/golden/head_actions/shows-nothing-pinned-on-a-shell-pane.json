@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "pinnedShown",
+  "case": "shows-nothing-pinned-on-a-shell-pane",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:42",
+  "sourceHash": "sha256:1a0c3f15b9eb7073b70830c5ae116f04c371c91704addbf64776fa48bee50a0b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": false,
+      "attach": false,
+      "chat": false,
+      "tools": false,
+      "turn": false
+    },
+    700
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

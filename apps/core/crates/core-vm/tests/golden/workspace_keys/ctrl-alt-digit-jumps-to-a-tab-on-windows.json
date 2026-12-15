@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "ctrl-alt-digit-jumps-to-a-tab-on-windows",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:34",
+  "sourceHash": "sha256:1c38b4e0d31e0849df43abc5e375c4ec89f9d7db8fc193e6af8461583859050f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "altKey": true,
+      "code": "Digit2",
+      "ctrlKey": true,
+      "getModifierState": {
+        "$fn": "getModifierState",
+        "calls": [
+          {
+            "input": [
+              "AltGraph"
+            ],
+            "output": false
+          }
+        ]
+      },
+      "isComposing": false,
+      "metaKey": false,
+      "shiftKey": false,
+      "type": "keydown"
+    },
+    false,
+    false
+  ],
+  "output": {
+    "index": 1,
+    "t": "tab"
+  },
+  "asserted": [
+    "index",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

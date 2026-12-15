@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "focus_mode",
+  "fn": "parseFocus",
+  "case": "round-trips--parsefocus",
+  "source": "apps/web/src/features/workspace/lib/focusMode.test.ts:31",
+  "sourceHash": "sha256:60683bcbcd8ae3cc3757506a86d36708e38d742f0014dbb648753caad94e6909",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "[\"t1\",\"t3\"]"
+  ],
+  "output": [
+    "t1",
+    "t3"
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

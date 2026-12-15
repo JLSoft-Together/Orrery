@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "nextQuery",
+  "case": "appends-letters-handles-backspace-ignores-named-keys",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:107",
+  "sourceHash": "sha256:eef4fedf7e342abe0ea13afdabd772770709fa6c167c9cf9bd5d5dd90ea643e7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "du",
+        {
+          "altKey": false,
+          "key": "m",
+          "metaKey": false
+        }
+      ],
+      "output": "dum"
+    },
+    {
+      "input": [
+        "dum",
+        {
+          "altKey": false,
+          "key": "Backspace",
+          "metaKey": false
+        }
+      ],
+      "output": "du"
+    },
+    {
+      "input": [
+        "",
+        {
+          "altKey": false,
+          "key": "Backspace",
+          "metaKey": false
+        }
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "du",
+        {
+          "altKey": false,
+          "key": "ArrowDown",
+          "metaKey": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "du",
+        {
+          "altKey": true,
+          "key": "x",
+          "metaKey": false
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

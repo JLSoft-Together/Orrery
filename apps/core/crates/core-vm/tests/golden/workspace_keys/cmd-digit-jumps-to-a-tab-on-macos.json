@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "cmd-digit-jumps-to-a-tab-on-macos",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:119",
+  "sourceHash": "sha256:66ddb3419010c7d0ee560b88e63b709486145036b4a41f931d179c5be8b60b14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "altKey": false,
+      "code": "Digit3",
+      "ctrlKey": false,
+      "getModifierState": {
+        "$fn": "getModifierState",
+        "calls": []
+      },
+      "isComposing": false,
+      "metaKey": true,
+      "shiftKey": false,
+      "type": "keydown"
+    },
+    true,
+    false
+  ],
+  "output": {
+    "index": 2,
+    "t": "tab"
+  },
+  "asserted": [
+    "index",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

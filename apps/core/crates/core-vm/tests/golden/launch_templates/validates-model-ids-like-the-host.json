@@ -1,0 +1,187 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launch_templates",
+  "fn": "isModelId",
+  "case": "validates-model-ids-like-the-host",
+  "source": "apps/web/src/features/workspace/lib/launchTemplates.test.ts:17",
+  "sourceHash": "sha256:72d8852318129e1b61bf80da729ee26fd0b7f462e1f246a72a6c87d1c3cf7cf5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "opus",
+        0,
+        [
+          "opus",
+          "claude-opus-4.1",
+          "gpt-5.1",
+          "o3:high"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "claude-opus-4.1",
+        1,
+        [
+          "opus",
+          "claude-opus-4.1",
+          "gpt-5.1",
+          "o3:high"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "gpt-5.1",
+        2,
+        [
+          "opus",
+          "claude-opus-4.1",
+          "gpt-5.1",
+          "o3:high"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "o3:high",
+        3,
+        [
+          "opus",
+          "claude-opus-4.1",
+          "gpt-5.1",
+          "o3:high"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "",
+        0,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "-x",
+        1,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "a b",
+        2,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "a;b",
+        3,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "$(x)",
+        4,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        5,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        5,
+        6,
+        [
+          "",
+          "-x",
+          "a b",
+          "a;b",
+          "$(x)",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          5
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

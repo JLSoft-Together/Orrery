@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "gitPill",
+  "case": "maps-change-kinds",
+  "source": "apps/web/src/features/files/lib/hoverPreview.test.ts:58",
+  "sourceHash": "sha256:2933ba106621235a0c43e47e7ff9da0f8fe0c2e5126b0f516e9ad5d9794eba34",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "binary": false,
+          "kind": null,
+          "ok": true,
+          "rel": "a",
+          "root": "/r",
+          "staged": false,
+          "text": "",
+          "tooLarge": false,
+          "untracked": false
+        }
+      ],
+      "output": "clean"
+    },
+    {
+      "input": [
+        {
+          "binary": false,
+          "kind": "modified",
+          "ok": true,
+          "rel": "a",
+          "root": "/r",
+          "staged": false,
+          "text": "",
+          "tooLarge": false,
+          "untracked": false
+        }
+      ],
+      "output": "modified"
+    },
+    {
+      "input": [
+        {
+          "binary": false,
+          "kind": "untracked",
+          "ok": true,
+          "rel": "a",
+          "root": "/r",
+          "staged": false,
+          "text": "",
+          "tooLarge": false,
+          "untracked": false
+        }
+      ],
+      "output": "new"
+    },
+    {
+      "input": [
+        {
+          "binary": false,
+          "kind": "added",
+          "ok": true,
+          "rel": "a",
+          "root": "/r",
+          "staged": false,
+          "text": "",
+          "tooLarge": false,
+          "untracked": false
+        }
+      ],
+      "output": "new"
+    },
+    {
+      "input": [
+        {
+          "error": "not-repo",
+          "ok": false
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

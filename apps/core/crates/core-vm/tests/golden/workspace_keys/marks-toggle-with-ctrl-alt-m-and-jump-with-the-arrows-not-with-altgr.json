@@ -1,0 +1,214 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "markKeyAction",
+  "case": "marks-toggle-with-ctrl-alt-m-and-jump-with-the-arrows-not-with-altgr",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeysMore.test.ts:65",
+  "sourceHash": "sha256:4050ae51efc26fa40bd5029a3706f395a5c93f497c9ce1ce08306e2ce6437913",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyM",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "t": "toggle"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowUp",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": {
+        "dir": -1,
+        "t": "jump"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowDown",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": {
+        "dir": 1,
+        "t": "jump"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyM",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": true
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyM",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": {
+        "t": "toggle"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyM",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyM",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyX",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "dir",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

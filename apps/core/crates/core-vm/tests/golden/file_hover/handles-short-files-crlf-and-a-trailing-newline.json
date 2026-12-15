@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "lineWindow",
+  "case": "handles-short-files-crlf-and-a-trailing-newline",
+  "source": "apps/web/src/features/files/lib/hoverPreview.test.ts:31",
+  "sourceHash": "sha256:9342e630834c9ec07e70a8d2801a9f12cc0b0e7f14de1ddedf18942096f06a00",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\r\nb\r\n",
+        2
+      ],
+      "output": [
+        {
+          "hit": false,
+          "n": 1,
+          "text": "a"
+        },
+        {
+          "hit": true,
+          "n": 2,
+          "text": "b"
+        }
+      ]
+    },
+    {
+      "input": [
+        "",
+        1
+      ],
+      "output": [
+        {
+          "hit": true,
+          "n": 1,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].text",
+    "[1].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

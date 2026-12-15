@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launch_templates",
+  "fn": "cleanTemplates",
+  "case": "keeps-only-whitelisted-values--cleantemplates",
+  "source": "apps/web/src/features/workspace/lib/launchTemplates.test.ts:8",
+  "sourceHash": "sha256:b9c4708cf59baf3ea1879ee2de95dcf29cf754f039c4e94d8ccf66b0622bf305",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          },
+          {
+            "agent": "claude",
+            "effort": "high",
+            "id": "a",
+            "model": "opus",
+            "name": "Plan",
+            "permissionMode": "plan",
+            "prompt": "read the code"
+          },
+          5,
+          {
+            "agent": "codex",
+            "id": "c",
+            "name": "Read",
+            "permissionMode": "read-only"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "agent": "claude",
+          "effort": "high",
+          "id": "a",
+          "model": "opus",
+          "name": "Plan",
+          "permissionMode": "plan",
+          "prompt": "read the code"
+        },
+        {
+          "agent": "codex",
+          "id": "c",
+          "name": "Read",
+          "permissionMode": "read-only"
+        }
+      ]
+    },
+    {
+      "input": [
+        "x"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "overviewState",
+  "case": "maps-rail-states-to-overview-states",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:12",
+  "sourceHash": "sha256:dff05953e1c69cc971bf6b098da64770ed6ca5f283f0e332c96e2c8b81bfc057",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "asked"
+      ],
+      "output": "asked"
+    },
+    {
+      "input": [
+        "failed"
+      ],
+      "output": "failed"
+    },
+    {
+      "input": [
+        "subagents"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "starting"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "done"
+      ],
+      "output": "done"
+    },
+    {
+      "input": [
+        "parked"
+      ],
+      "output": "idle"
+    },
+    {
+      "input": [
+        "ended"
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

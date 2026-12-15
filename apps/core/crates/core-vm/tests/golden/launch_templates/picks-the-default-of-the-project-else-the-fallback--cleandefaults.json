@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launch_templates",
+  "fn": "cleanDefaults",
+  "case": "picks-the-default-of-the-project-else-the-fallback--cleandefaults",
+  "source": "apps/web/src/features/workspace/lib/launchTemplates.test.ts:29",
+  "sourceHash": "sha256:c6ede5194bdb99206f47a05d5411dc22ef0fa9fce90da36ef4dfaf5baccad8de",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "bad": {
+        "agent": "nope"
+      },
+      "c:\\gone": {
+        "agent": "codex",
+        "template": "x"
+      },
+      "c:\\repo": {
+        "agent": "claude",
+        "template": "a"
+      }
+    }
+  ],
+  "output": {
+    "c:\\gone": {
+      "agent": "codex",
+      "template": "x"
+    },
+    "c:\\repo": {
+      "agent": "claude",
+      "template": "a"
+    }
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

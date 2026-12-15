@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "fileLabel",
+  "case": "labels-and-places--filelabel",
+  "source": "apps/web/src/features/files/lib/hoverPreview.test.ts:79",
+  "sourceHash": "sha256:d67ca3efdd6c94cf95c09064b55a30aa07c789666b05678c6d29b9ac8b902a7c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "C:\\a\\b\\c.ts"
+  ],
+  "output": "c.ts",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

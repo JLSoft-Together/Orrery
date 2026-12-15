@@ -1,0 +1,125 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stage_list",
+  "fn": "stageList",
+  "case": "has-no-needs-group-when-nobody-waits",
+  "source": "apps/web/src/features/workspace/lib/stageList.test.ts:36",
+  "sourceHash": "sha256:2b9f0ceadc4276b92ba678aea29cec8bceab5d93780160853e126e9995d3aa01",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "x",
+            "path": "F:/work/x",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "a",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "a",
+                  "preset": "claude"
+                },
+                "paneKey": "a",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "working",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-a",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "x",
+        "live": true,
+        "name": "x",
+        "needs": 0,
+        "root": "F:/work/x",
+        "tabKeys": [
+          "t-a"
+        ]
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "t-a",
+            0,
+            [
+              "t-a"
+            ]
+          ],
+          "output": [
+            "a"
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "needs": [],
+    "projects": [
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/x",
+        "key": "x",
+        "name": "x",
+        "rows": [
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "a",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "a",
+              "preset": "claude"
+            },
+            "paneKey": "a",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "working",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-a",
+            "task": null
+          }
+        ]
+      }
+    ]
+  },
+  "asserted": [
+    "needs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

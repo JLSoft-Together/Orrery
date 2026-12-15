@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "demotedKeys",
+  "case": "shows-the-phone-entry-in-the-agent-menu-only-when-a-phone-has-push-on--demotedkeys",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:65",
+  "sourceHash": "sha256:8c13cdde92db92d180571700552fd24ef76ed080348fe450d5c1dbf9e8983b21",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "attach": true,
+          "chat": true,
+          "phone": false,
+          "tools": true,
+          "turn": true
+        }
+      ],
+      "output": [
+        "worktree",
+        "split"
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "attach": true,
+          "chat": true,
+          "phone": true,
+          "tools": true,
+          "turn": true
+        }
+      ],
+      "output": [
+        "worktree",
+        "split",
+        "phone"
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": false,
+          "attach": false,
+          "chat": false,
+          "phone": true,
+          "tools": false,
+          "turn": false
+        }
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

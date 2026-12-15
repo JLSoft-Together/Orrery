@@ -1,0 +1,174 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "ctrl-on-macos-toggles-the-drop-down-terminal-other-modifiers-do-not",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:18",
+  "sourceHash": "sha256:c57e8308107f5ddf6aa2582e05a2305ef23b45df586480c606116e29e149ed6b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Backquote",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": {
+        "t": "dropTerm"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Backquote",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "t": "dropTerm"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Backquote",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Backquote",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "Backquote",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Backquote",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "Backquote",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": true,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

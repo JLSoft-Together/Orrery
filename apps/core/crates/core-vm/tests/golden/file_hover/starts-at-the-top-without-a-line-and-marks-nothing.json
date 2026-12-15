@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "lineWindow",
+  "case": "starts-at-the-top-without-a-line-and-marks-nothing",
+  "source": "apps/web/src/features/files/lib/hoverPreview.test.ts:26",
+  "sourceHash": "sha256:e6b41714472636c46d6a9eaa4ae82112fc9ab942aa47b95f06c832f163ebdac5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "row 1\nrow 2\nrow 3\nrow 4\nrow 5\nrow 6\nrow 7\nrow 8\nrow 9\nrow 10\nrow 11\nrow 12\nrow 13\nrow 14\nrow 15\nrow 16\nrow 17\nrow 18\nrow 19\nrow 20",
+    null
+  ],
+  "output": [
+    {
+      "hit": false,
+      "n": 1,
+      "text": "row 1"
+    },
+    {
+      "hit": false,
+      "n": 2,
+      "text": "row 2"
+    },
+    {
+      "hit": false,
+      "n": 3,
+      "text": "row 3"
+    },
+    {
+      "hit": false,
+      "n": 4,
+      "text": "row 4"
+    },
+    {
+      "hit": false,
+      "n": 5,
+      "text": "row 5"
+    },
+    {
+      "hit": false,
+      "n": 6,
+      "text": "row 6"
+    },
+    {
+      "hit": false,
+      "n": 7,
+      "text": "row 7"
+    },
+    {
+      "hit": false,
+      "n": 8,
+      "text": "row 8"
+    }
+  ],
+  "asserted": [
+    "[0].hit",
+    "[0].n",
+    "[1].hit",
+    "[2].hit",
+    "[3].hit",
+    "[4].hit",
+    "[5].hit",
+    "[6].hit",
+    "[7].hit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

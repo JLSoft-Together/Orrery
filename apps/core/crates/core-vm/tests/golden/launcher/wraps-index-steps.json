@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "launcher",
+  "fn": "stepIndex",
+  "case": "wraps-index-steps",
+  "source": "apps/web/src/features/workspace/lib/launcher.test.ts:17",
+  "sourceHash": "sha256:5d975ba476b18b5e1c62a2b46ba8149dee40915e5640422487c9e2cb060c0226",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0,
+        -1,
+        3
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        2,
+        1,
+        3
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        0,
+        1,
+        0
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

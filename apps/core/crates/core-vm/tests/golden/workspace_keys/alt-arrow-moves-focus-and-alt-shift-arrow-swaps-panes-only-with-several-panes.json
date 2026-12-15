@@ -1,0 +1,113 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "alt-arrow-moves-focus-and-alt-shift-arrow-swaps-panes-only-with-several-panes",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:123",
+  "sourceHash": "sha256:df3d0b3926750fa457463209cff6cef8b611a03af02973e7371a96a17bfd57d4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        true
+      ],
+      "output": {
+        "dir": "left",
+        "t": "focus"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        true
+      ],
+      "output": {
+        "dir": "left",
+        "t": "swap"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowUp",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        true
+      ],
+      "output": {
+        "dir": "up",
+        "t": "swap"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": false,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": []
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "dir",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

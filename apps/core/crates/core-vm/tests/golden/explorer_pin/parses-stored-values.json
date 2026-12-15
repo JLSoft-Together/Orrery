@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_pin",
+  "fn": "parseExplorerWidth",
+  "case": "parses-stored-values",
+  "source": "apps/web/src/features/next/lib/explorerPin.test.ts:14",
+  "sourceHash": "sha256:fb5fe18d1f296b65f954e7854adc24350f4339dd267da153fb941b4446c39d64",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": 288
+    },
+    {
+      "input": [
+        "abc"
+      ],
+      "output": 288
+    },
+    {
+      "input": [
+        "9999"
+      ],
+      "output": 640
+    },
+    {
+      "input": [
+        "300"
+      ],
+      "output": 300
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

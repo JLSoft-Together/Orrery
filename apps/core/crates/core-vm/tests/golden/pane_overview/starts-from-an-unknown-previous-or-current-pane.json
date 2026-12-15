@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "startIndex",
+  "case": "starts-from-an-unknown-previous-or-current-pane",
+  "source": "apps/web/src/features/workspace/lib/paneOverviewMore.test.ts:37",
+  "sourceHash": "sha256:f82dfbba55ff8a89d6b4fb640daa3e4c3bfe6c2250dfd47e4d7414b1113bfa83",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "a",
+        "zzz",
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "zzz",
+        null,
+        -1
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "c",
+        "",
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "c",
+        "b",
+        1
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

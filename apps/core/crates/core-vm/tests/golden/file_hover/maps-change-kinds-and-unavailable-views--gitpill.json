@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "gitPill",
+  "case": "maps-change-kinds-and-unavailable-views--gitpill",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:46",
+  "sourceHash": "sha256:d94f01169e34ed161ec478e83e6c396f500009ca0c121cbe96843fb620bb2a2d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "binary": false,
+          "kind": "deleted",
+          "ok": true,
+          "rel": "a",
+          "root": "/r",
+          "staged": false,
+          "text": "",
+          "tooLarge": false,
+          "untracked": false
+        }
+      ],
+      "output": "modified"
+    },
+    {
+      "input": [
+        {
+          "binary": false,
+          "kind": "renamed",
+          "ok": true,
+          "rel": "a",
+          "root": "/r",
+          "staged": false,
+          "text": "",
+          "tooLarge": false,
+          "untracked": false
+        }
+      ],
+      "output": "modified"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

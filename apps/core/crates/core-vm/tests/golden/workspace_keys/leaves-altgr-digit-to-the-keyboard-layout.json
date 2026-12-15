@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "leaves-altgr-digit-to-the-keyboard-layout",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:38",
+  "sourceHash": "sha256:fcd12964334cf69b9200229ea6002222b449024d139466b636567f81001d86de",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "altKey": true,
+      "code": "Digit2",
+      "ctrlKey": true,
+      "getModifierState": {
+        "$fn": "getModifierState",
+        "calls": [
+          {
+            "input": [
+              "AltGraph"
+            ],
+            "output": true
+          }
+        ]
+      },
+      "isComposing": false,
+      "metaKey": false,
+      "shiftKey": false,
+      "type": "keydown"
+    },
+    false,
+    false
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "drop_compass",
+  "fn": "compassTiles",
+  "case": "places-five-44px-tiles-around-the-pane-centre",
+  "source": "apps/web/src/features/next/lib/dropCompass.test.ts:7",
+  "sourceHash": "sha256:d88cf140c057a0cca8ff3d920edff551a3987e108c6dc7955e1d236b7ab341c3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "bottom": 450,
+      "left": 100,
+      "right": 500,
+      "top": 50
+    }
+  ],
+  "output": [
+    {
+      "left": 278,
+      "size": 44,
+      "top": 180,
+      "zone": "top"
+    },
+    {
+      "left": 230,
+      "size": 44,
+      "top": 228,
+      "zone": "left"
+    },
+    {
+      "left": 278,
+      "size": 44,
+      "top": 228,
+      "zone": "center"
+    },
+    {
+      "left": 326,
+      "size": 44,
+      "top": 228,
+      "zone": "right"
+    },
+    {
+      "left": 278,
+      "size": 44,
+      "top": 276,
+      "zone": "bottom"
+    }
+  ],
+  "asserted": [
+    "[0].top",
+    "[0].zone",
+    "[1].zone",
+    "[2].left",
+    "[2].size",
+    "[2].top",
+    "[2].zone",
+    "[3].left",
+    "[3].zone",
+    "[4].zone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

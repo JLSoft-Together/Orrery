@@ -1,6 +1,7 @@
 pub mod accounts;
 pub mod agent_tools;
 pub mod chat;
+pub mod checks;
 pub mod client;
 pub mod collate;
 pub mod derive;
@@ -11,6 +12,7 @@ pub mod disk;
 pub mod diff;
 pub mod entities;
 pub mod extensions;
+pub mod file_links;
 pub mod focus;
 pub mod frame;
 pub mod git_refs;

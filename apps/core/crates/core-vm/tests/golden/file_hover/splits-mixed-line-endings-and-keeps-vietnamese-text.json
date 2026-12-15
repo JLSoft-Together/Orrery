@@ -1,0 +1,123 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "lineWindow",
+  "case": "splits-mixed-line-endings-and-keeps-vietnamese-text",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:27",
+  "sourceHash": "sha256:f05277f22918177694913424d72f0e8b14b68ff692f7035356705b8bf1a1346e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "một\rhai\r\nba\nbốn\n",
+        3
+      ],
+      "output": [
+        {
+          "hit": false,
+          "n": 1,
+          "text": "một"
+        },
+        {
+          "hit": false,
+          "n": 2,
+          "text": "hai"
+        },
+        {
+          "hit": true,
+          "n": 3,
+          "text": "ba"
+        },
+        {
+          "hit": false,
+          "n": 4,
+          "text": "bốn"
+        }
+      ]
+    },
+    {
+      "input": [
+        "x\n\n",
+        1
+      ],
+      "output": [
+        {
+          "hit": true,
+          "n": 1,
+          "text": "x"
+        },
+        {
+          "hit": false,
+          "n": 2,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "input": [
+        "a\nb\nc",
+        2,
+        2
+      ],
+      "output": [
+        {
+          "hit": true,
+          "n": 2,
+          "text": "b"
+        },
+        {
+          "hit": false,
+          "n": 3,
+          "text": "c"
+        }
+      ]
+    },
+    {
+      "input": [
+        "\n",
+        1
+      ],
+      "output": [
+        {
+          "hit": true,
+          "n": 1,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "input": [
+        "đđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđ",
+        1
+      ],
+      "output": [
+        {
+          "hit": true,
+          "n": 1,
+          "text": "đđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđ..."
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].hit",
+    "[0].n",
+    "[0].text",
+    "[1].hit",
+    "[1].n",
+    "[1].text",
+    "[2].hit",
+    "[2].text",
+    "[3].hit",
+    "[3].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

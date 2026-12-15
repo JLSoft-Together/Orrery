@@ -1,0 +1,146 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "matchCards",
+  "case": "matches-every-typed-term-ignoring-case-and-diacritics",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:42",
+  "sourceHash": "sha256:be39dc9a04c09e355af3c17642d52a0ac6ff4de2e857cb568d46edee964fbb9d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Dumpling-5",
+            "title": "Dumpling-5 Claude"
+          },
+          {
+            "kind": "Codex",
+            "project": "idol-clicker",
+            "title": "idol-clicker Codex"
+          },
+          {
+            "kind": "Browser",
+            "project": "docs",
+            "title": "docs Browser"
+          }
+        ],
+        ""
+      ],
+      "output": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Dumpling-5",
+            "title": "Dumpling-5 Claude"
+          },
+          {
+            "kind": "Codex",
+            "project": "idol-clicker",
+            "title": "idol-clicker Codex"
+          },
+          {
+            "kind": "Browser",
+            "project": "docs",
+            "title": "docs Browser"
+          }
+        ],
+        "DUMP"
+      ],
+      "output": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Dumpling-5",
+            "title": "Dumpling-5 Claude"
+          },
+          {
+            "kind": "Codex",
+            "project": "idol-clicker",
+            "title": "idol-clicker Codex"
+          },
+          {
+            "kind": "Browser",
+            "project": "docs",
+            "title": "docs Browser"
+          }
+        ],
+        "idol codex"
+      ],
+      "output": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "Claude",
+            "project": "Dumpling-5",
+            "title": "Dumpling-5 Claude"
+          },
+          {
+            "kind": "Codex",
+            "project": "idol-clicker",
+            "title": "idol-clicker Codex"
+          },
+          {
+            "kind": "Browser",
+            "project": "docs",
+            "title": "docs Browser"
+          }
+        ],
+        "zzz"
+      ],
+      "output": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "y",
+            "project": "Đồ án",
+            "title": "x"
+          }
+        ],
+        "do an"
+      ],
+      "output": [
+        true
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checks",
+  "fn": "groupErrors",
+  "case": "orders-errors-before-warnings-then-by-line-keeping-first-seen-files",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:62",
+  "sourceHash": "sha256:865f1f5847a50e725808553efb76e075fd30963c77e4391ffeaf5e8bf02e7c78",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "b",
+            "line": 4,
+            "message": "m",
+            "severity": "warning"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 7,
+            "message": "m",
+            "severity": "warning"
+          },
+          {
+            "col": 1,
+            "file": "b",
+            "line": 9,
+            "message": "m",
+            "severity": "error"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 3,
+            "message": "m",
+            "severity": "warning"
+          },
+          {
+            "col": 1,
+            "file": "b",
+            "line": 1,
+            "message": "m",
+            "severity": "warning"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 1,
+            "message": "m",
+            "severity": "error"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "file": "b",
+          "items": [
+            {
+              "col": 1,
+              "file": "b",
+              "line": 9,
+              "message": "m",
+              "severity": "error"
+            },
+            {
+              "col": 1,
+              "file": "b",
+              "line": 1,
+              "message": "m",
+              "severity": "warning"
+            },
+            {
+              "col": 1,
+              "file": "b",
+              "line": 4,
+              "message": "m",
+              "severity": "warning"
+            }
+          ]
+        },
+        {
+          "file": "a",
+          "items": [
+            {
+              "col": 1,
+              "file": "a",
+              "line": 1,
+              "message": "m",
+              "severity": "error"
+            },
+            {
+              "col": 1,
+              "file": "a",
+              "line": 3,
+              "message": "m",
+              "severity": "warning"
+            },
+            {
+              "col": 1,
+              "file": "a",
+              "line": 7,
+              "message": "m",
+              "severity": "warning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].file",
+    "[0].items[0].line",
+    "[0].items[0].severity",
+    "[0].items[1].line",
+    "[0].items[1].severity",
+    "[0].items[2].line",
+    "[0].items[2].severity",
+    "[1].file",
+    "[1].items[0].line",
+    "[1].items[0].severity",
+    "[1].items[1].line",
+    "[1].items[1].severity",
+    "[1].items[2].line",
+    "[1].items[2].severity"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

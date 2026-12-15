@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "tailLines",
+  "case": "keeps-the-last-3-non-empty-rows",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:24",
+  "sourceHash": "sha256:545e39649954d7f0cf3bccbce893f3f78a8b15107cee2d2e8f511b1c89cc6d68",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\nb\n\nc\nd\n\n"
+      ],
+      "output": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

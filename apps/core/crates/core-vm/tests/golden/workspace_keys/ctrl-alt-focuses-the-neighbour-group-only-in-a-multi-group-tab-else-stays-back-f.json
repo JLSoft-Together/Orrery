@@ -1,0 +1,175 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "ctrl-alt-focuses-the-neighbour-group-only-in-a-multi-group-tab-else-stays-back-f",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:133",
+  "sourceHash": "sha256:4ffd68d5e1954d4bb1a2d209cc91e95230e24b536d6df4de7d0954053719ec5f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowRight",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        true,
+        true
+      ],
+      "output": {
+        "dir": "right",
+        "t": "groupFocus"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        true,
+        true
+      ],
+      "output": {
+        "dir": "left",
+        "t": "groupFocus"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        true,
+        false
+      ],
+      "output": {
+        "t": "navBack"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        true,
+        true
+      ],
+      "output": {
+        "dir": "left",
+        "t": "groupMove"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "ArrowLeft",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": true
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        true,
+        true
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "dir",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stage_list",
+  "fn": "stageList",
+  "case": "returns-nothing-for-no-clusters",
+  "source": "apps/web/src/features/workspace/lib/stageList.test.ts:53",
+  "sourceHash": "sha256:bb676b2663e5e79f1e35a18f8e01b669cd7e080dc8cf9792878ebf3abc2a8d87",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [],
+    {
+      "$fn": "",
+      "calls": []
+    }
+  ],
+  "output": {
+    "needs": [],
+    "projects": []
+  },
+  "asserted": [
+    "needs",
+    "projects"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "demotedKeys",
+  "case": "leaves-a-shell-pane-header-alone--demotedkeys",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:61",
+  "sourceHash": "sha256:f22949a6a580a40e63ba3453ee81b3a2dece17ca39ca36351eb69f264e3a2f08",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": false,
+      "attach": false,
+      "chat": false,
+      "tools": false,
+      "turn": false
+    }
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

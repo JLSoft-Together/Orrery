@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "sortCards",
+  "case": "puts-waiting-before-running-before-done-before-idle-and-keeps-tab-order-inside-a",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:7",
+  "sourceHash": "sha256:734be43d8440188578e3c4d61406ac8b33f2bc5343d144c4bd7019917034e433",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "key": "a",
+        "state": "idle"
+      },
+      {
+        "key": "b",
+        "state": "done"
+      },
+      {
+        "key": "c",
+        "state": "working"
+      },
+      {
+        "key": "d",
+        "state": "asked"
+      },
+      {
+        "key": "e",
+        "state": "working"
+      },
+      {
+        "key": "f",
+        "state": "failed"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "key": "d",
+      "state": "asked"
+    },
+    {
+      "key": "f",
+      "state": "failed"
+    },
+    {
+      "key": "c",
+      "state": "working"
+    },
+    {
+      "key": "e",
+      "state": "working"
+    },
+    {
+      "key": "b",
+      "state": "done"
+    },
+    {
+      "key": "a",
+      "state": "idle"
+    }
+  ],
+  "asserted": [
+    "[0].key",
+    "[1].key",
+    "[2].key",
+    "[3].key",
+    "[4].key",
+    "[5].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "ctrl-alt-q-jumps-to-the-next-pane-waiting-for-an-answer-on-both-platforms",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:148",
+  "sourceHash": "sha256:cab5e5abc02cb2fa4a7414a095ffc9b8d8268e64c03abdb2b65cd85b92bcbaec",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyQ",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": {
+        "t": "asked"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyQ",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "t": "asked"
+      }
+    }
+  ],
+  "asserted": [
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

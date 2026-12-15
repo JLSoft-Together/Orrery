@@ -1,0 +1,171 @@
+{
+  "format": "orrery-golden/1",
+  "module": "workspace_keys",
+  "fn": "workspaceAction",
+  "case": "ctrl-alt-p-p-on-macos-opens-go-to-project-not-altgr-p",
+  "source": "apps/web/src/features/workspace/lib/workspaceKeys.test.ts:102",
+  "sourceHash": "sha256:76380606aeef04d398f88f02fae4634af6936e47813597ccabcea16a77fc344a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyP",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": {
+        "back": false,
+        "t": "projects"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyP",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "back": false,
+        "t": "projects"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyP",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": true
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyP",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false,
+        false
+      ],
+      "output": {
+        "back": true,
+        "t": "projects"
+      }
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyP",
+          "ctrlKey": true,
+          "getModifierState": {
+            "$fn": "getModifierState",
+            "calls": [
+              {
+                "input": [
+                  "AltGraph"
+                ],
+                "output": false
+              }
+            ]
+          },
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true,
+        false
+      ],
+      "output": {
+        "back": true,
+        "t": "projects"
+      }
+    }
+  ],
+  "asserted": [
+    "back",
+    "t"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

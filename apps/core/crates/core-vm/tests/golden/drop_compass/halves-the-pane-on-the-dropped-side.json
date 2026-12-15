@@ -1,0 +1,111 @@
+{
+  "format": "orrery-golden/1",
+  "module": "drop_compass",
+  "fn": "zoneRect",
+  "case": "halves-the-pane-on-the-dropped-side",
+  "source": "apps/web/src/features/next/lib/dropCompass.test.ts:48",
+  "sourceHash": "sha256:427f950165f8637eebcc4382935a4d34fb98cb71b7aa547307a5f066814d0a77",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "height": 200,
+          "left": 10,
+          "top": 20,
+          "width": 400
+        },
+        "left"
+      ],
+      "output": {
+        "height": 200,
+        "left": 10,
+        "top": 20,
+        "width": 200
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 200,
+          "left": 10,
+          "top": 20,
+          "width": 400
+        },
+        "right"
+      ],
+      "output": {
+        "height": 200,
+        "left": 210,
+        "top": 20,
+        "width": 200
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 200,
+          "left": 10,
+          "top": 20,
+          "width": 400
+        },
+        "top"
+      ],
+      "output": {
+        "height": 100,
+        "left": 10,
+        "top": 20,
+        "width": 400
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 200,
+          "left": 10,
+          "top": 20,
+          "width": 400
+        },
+        "bottom"
+      ],
+      "output": {
+        "height": 100,
+        "left": 10,
+        "top": 120,
+        "width": 400
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 200,
+          "left": 10,
+          "top": 20,
+          "width": 400
+        },
+        "center"
+      ],
+      "output": {
+        "height": 200,
+        "left": 10,
+        "top": 20,
+        "width": 400
+      }
+    }
+  ],
+  "asserted": [
+    "height",
+    "left",
+    "top",
+    "width"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

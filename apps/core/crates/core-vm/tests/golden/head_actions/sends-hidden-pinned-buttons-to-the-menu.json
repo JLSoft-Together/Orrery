@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "pinnedHidden",
+  "case": "sends-hidden-pinned-buttons-to-the-menu",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:48",
+  "sourceHash": "sha256:9024ca1828d702fb009d9c6aa96ebd0c83f0ca8027bc1af72e825fdad5d78194",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "attach": true,
+          "chat": true,
+          "tools": true,
+          "turn": true
+        },
+        300
+      ],
+      "output": [
+        "turn",
+        "tools"
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "attach": true,
+          "chat": true,
+          "tools": true,
+          "turn": true
+        },
+        700
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

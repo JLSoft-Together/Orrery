@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "isSecretPath",
+  "case": "lets-look-alikes-and-templates-through",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:11",
+  "sourceHash": "sha256:241af41c695e069a9ad81e6feed9277c3e0fef84fa89bc0b30a31ffd1520fe62",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/p/.env.sample"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/.ENV.TEMPLATE"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/envfile"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/.environment"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/credential"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/mysecret.txt"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/id_rsa.bak"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/notes.pemx"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/.sshd/config"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/dir/.ssh"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/secrets_manager.ts"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/idol.ts"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

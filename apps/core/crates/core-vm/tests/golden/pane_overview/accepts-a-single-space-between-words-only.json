@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "nextQuery",
+  "case": "accepts-a-single-space-between-words-only",
+  "source": "apps/web/src/features/workspace/lib/paneOverview.test.ts:115",
+  "sourceHash": "sha256:853fd795844c5f1b123ac341dcb58743f6817cdca65c2cf5f08b4ba5ee1004aa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "",
+        {
+          "altKey": false,
+          "key": " ",
+          "metaKey": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "a",
+        {
+          "altKey": false,
+          "key": " ",
+          "metaKey": false
+        }
+      ],
+      "output": "a "
+    },
+    {
+      "input": [
+        "a ",
+        {
+          "altKey": false,
+          "key": " ",
+          "metaKey": false
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

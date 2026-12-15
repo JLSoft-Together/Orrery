@@ -43,3 +43,20 @@ Peers opened link, sleep defer, insert / restart / search request, `telegramType
 ## Liên kết
 
 Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md` B5. Report `.planning/native-ui/wp/WP-02.11-report.md`.
+
+## P5 mở rộng (WP-02.20)
+
+Hàm thuần port từ `features/workspace/lib` + `features/next/lib` + `features/files/lib`. Report: `.planning/native-ui/wp/WP-02.20-report.md`.
+
+| File (`core-vm/src/`) | Nội dung |
+|---|---|
+| `workspace/stage_list.rs` | `stage_list(clusters, pane_keys_of)` (needs asked → failed → since → pane key, chip pane phụ), `is_need`, `stage_word`, `stage_badge` |
+| `workspace/focus.rs` | `parse_focus`, `set_focus` (bỏ key tab đã đóng), `serialize_focus` (`ccm.workspace.focusTabs`) |
+| `workspace/overview.rs` | thẻ Ctrl+Tab: `sort_cards`, `tail_lines`, `match_cards` (gập dấu), `step_match`, `settle`, `move_grid`, `start_index`, `next_query` |
+| `workspace/head_actions.rs`, `pane_state.rs` | nút ghim header theo bề rộng (`pinned_shown`, `menu_keys`); `boot_done`, `should_boot` (+ hằng `BOOT_MAX_MS`, `BOOT_SLOW_MS`) |
+| `workspace/drop_compass.rs`, `explorer_pin.rs` | la bàn 5 ô, `drop_fit`, `zone_rect`; bề rộng Explorer (220 đến 640, ghim cần canvas >= 560, đẩy cần >= 640) |
+| `workspace/templates.rs`, `launch.rs` | `clean_template(s)`, `clean_defaults`, `choose_for`, `remember_choice` (max 50, theo thứ tự chèn nên `ProjectDefaults` là `Vec`), `launch_resumables` |
+| `workspace/tab_menu.rs`, `keys.rs` | `tab_menu` (dùng `derive::pane_menu::canonical_menu` + `compact_entry`); `workspace_action(KeyEvent, KeyEnv)` (đọc `Bindings::override_action` / `is_rebound`), `mark_key_action`, `history_key`, `pick_element_key`, `DROP_TERM_KEYS` |
+| `file_links/hover.rs`, `checks.rs` | `is_secret_path`, `line_window`, `place_popover`, `git_pill`, `unavailable_of`; `check_options`, `group_errors` |
+
+Chưa port: `projects` / `projectSwitcher` / `projectSets`, state machine `drag` (`usePaneDrag`), `pane_menu` (`layoutPaneMenu`, chờ `shortcut_text`), `insert_into`, `open_changes`, `launch_shell_with`, `close` dạng hàm riêng (đã có `store/close.rs`), model `pane_state` đầy đủ (MCP thiếu, WP-08.P5.6).

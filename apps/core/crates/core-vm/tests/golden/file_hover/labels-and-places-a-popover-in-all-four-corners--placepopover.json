@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "placePopover",
+  "case": "labels-and-places-a-popover-in-all-four-corners--placepopover",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:36",
+  "sourceHash": "sha256:36400d5662dd60e5e6287c8187a7b8c651c2f8b4e66b4ada493d639262435390",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        -50,
+        10,
+        1000,
+        800
+      ],
+      "output": {
+        "left": 8,
+        "top": 26
+      }
+    },
+    {
+      "input": [
+        2000,
+        10,
+        1000,
+        800,
+        300
+      ],
+      "output": {
+        "left": 692,
+        "top": 26
+      }
+    },
+    {
+      "input": [
+        100,
+        480,
+        1000,
+        800
+      ],
+      "output": {
+        "left": 100,
+        "top": 496
+      }
+    },
+    {
+      "input": [
+        100,
+        481,
+        1000,
+        800
+      ],
+      "output": {
+        "bottom": 333,
+        "left": 100
+      }
+    },
+    {
+      "input": [
+        100,
+        799,
+        1000,
+        800
+      ],
+      "output": {
+        "bottom": 15,
+        "left": 100
+      }
+    }
+  ],
+  "asserted": [
+    "bottom",
+    "left",
+    "top"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

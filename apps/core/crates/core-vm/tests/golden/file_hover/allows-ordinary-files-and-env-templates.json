@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "isSecretPath",
+  "case": "allows-ordinary-files-and-env-templates",
+  "source": "apps/web/src/features/files/lib/hoverPreview.test.ts:49",
+  "sourceHash": "sha256:a81ab47cdb18705e4e08536133c22f7d01a86bdeeaef06fc98a208c60bf771b4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/p/src/main.rs"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/.env.example"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/README.md"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/p/keyboard.ts"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

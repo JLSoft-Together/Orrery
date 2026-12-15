@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "tailLines",
+  "case": "keeps-lines-by-js-whitespace-rules-and-cuts-at-120-units",
+  "source": "apps/web/src/features/workspace/lib/paneOverviewMore.test.ts:5",
+  "sourceHash": "sha256:98ef2a5361e6a698da37ebbce23c1a09f0118ce6d2129dfae19795222190917d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\r\nb\r\n\r\n  \nc  ",
+        2
+      ],
+      "output": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "input": [
+        "1\n2\n3\n4",
+        0
+      ],
+      "output": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "input": [
+        "1\n2\n3\n4",
+        9
+      ],
+      "output": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "input": [
+        "đđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđ\nok"
+      ],
+      "output": [
+        "đđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđđ",
+        "ok"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

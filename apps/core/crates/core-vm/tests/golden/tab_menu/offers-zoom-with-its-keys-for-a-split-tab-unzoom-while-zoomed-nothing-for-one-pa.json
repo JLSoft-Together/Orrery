@@ -1,0 +1,492 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_menu",
+  "fn": "tabMenu",
+  "case": "offers-zoom-with-its-keys-for-a-split-tab-unzoom-while-zoomed-nothing-for-one-pa",
+  "source": "apps/web/src/features/workspace/lib/tabMenu.test.ts:52",
+  "sourceHash": "sha256:50a3934721065598e79b0ee7933e69e8ace61609b2ee1d9f62669addc7187571",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": false,
+          "dim": false,
+          "others": 0,
+          "panes": 1,
+          "targets": []
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "dim": false,
+          "others": 0,
+          "panes": 1,
+          "targets": []
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": true,
+          "others": 0,
+          "panes": 2,
+          "targets": [],
+          "zoomKeys": "Ctrl+Shift+Enter"
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.ungroup"
+              ],
+              "output": "workspace.tabActions.ungroup"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.zoom.zoom"
+              ],
+              "output": "workspace.zoom.zoom"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "zoom",
+          "label": "workspace.zoom.zoom",
+          "shortcut": "Ctrl+Shift+Enter"
+        },
+        {
+          "id": "ungroup",
+          "label": "workspace.tabActions.ungroup"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 2,
+          "targets": [],
+          "zoomed": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.ungroup"
+              ],
+              "output": "workspace.tabActions.ungroup"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.zoom.unzoom"
+              ],
+              "output": "workspace.zoom.unzoom"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "unzoom",
+          "label": "workspace.zoom.unzoom"
+        },
+        {
+          "id": "ungroup",
+          "label": "workspace.tabActions.ungroup"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "others": 0,
+          "panes": 2,
+          "targets": [],
+          "zoomed": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "workspace.tabActions.open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "workspace.tabActions.rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.ungroup"
+              ],
+              "output": "workspace.tabActions.ungroup"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "workspace.tabActions.moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.noTargets"
+              ],
+              "output": "workspace.tabActions.noTargets"
+            },
+            {
+              "input": [
+                "workspace.zoom.unzoom"
+              ],
+              "output": "workspace.zoom.unzoom"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "workspace.tabActions.close"
+            },
+            {
+              "input": [
+                "workspace.tabActions.closeOthers"
+              ],
+              "output": "workspace.tabActions.closeOthers"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "workspace.tabActions.open"
+        },
+        {
+          "id": "unzoom",
+          "label": "workspace.zoom.unzoom"
+        },
+        {
+          "id": "ungroup",
+          "label": "workspace.tabActions.ungroup"
+        },
+        {
+          "id": "rename",
+          "label": "workspace.tabActions.rename",
+          "shortcut": "F2"
+        },
+        {
+          "disabled": true,
+          "hint": "workspace.tabActions.noTargets",
+          "id": "move",
+          "label": "workspace.tabActions.moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.tabActions.close"
+        },
+        {
+          "disabled": true,
+          "id": "close-others",
+          "label": "workspace.tabActions.closeOthers"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].label",
+    "[0].shortcut",
+    "[1].id",
+    "[1].label",
+    "[2].id",
+    "[3].id",
+    "[3].separator",
+    "[4].id",
+    "[4].separator",
+    "[5].id",
+    "[5].separator",
+    "[6].id",
+    "[7].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

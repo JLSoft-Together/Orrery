@@ -1,0 +1,240 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stage_list",
+  "fn": "stageList",
+  "case": "skips-remembered-projects-and-keeps-the-rail-order",
+  "source": "apps/web/src/features/workspace/lib/stageList.test.ts:40",
+  "sourceHash": "sha256:5ee83600db8d1d3840dc96d648c0bbc650699f04e1317db6a474bf4651f31808",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "b",
+            "path": "F:/work/b",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "b1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "b1",
+                  "preset": "claude"
+                },
+                "paneKey": "b1",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "idle",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-b1",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "b",
+        "live": true,
+        "name": "b",
+        "needs": 0,
+        "root": "F:/work/b",
+        "tabKeys": [
+          "t-b1"
+        ]
+      },
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "old",
+            "path": "F:/work/old",
+            "primary": true,
+            "rows": [],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "old",
+        "live": false,
+        "name": "old",
+        "needs": 0,
+        "root": "F:/work/old",
+        "tabKeys": []
+      },
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "a",
+            "path": "F:/work/a",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "a1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "a1",
+                  "preset": "claude"
+                },
+                "paneKey": "a1",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "idle",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-a1",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "a",
+        "live": true,
+        "name": "a",
+        "needs": 0,
+        "root": "F:/work/a",
+        "tabKeys": [
+          "t-a1"
+        ]
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "t-b1",
+            0,
+            [
+              "t-b1"
+            ]
+          ],
+          "output": [
+            "b1"
+          ]
+        },
+        {
+          "input": [
+            "t-a1",
+            0,
+            [
+              "t-a1"
+            ]
+          ],
+          "output": [
+            "a1"
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "needs": [],
+    "projects": [
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/b",
+        "key": "b",
+        "name": "b",
+        "rows": [
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "b1",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "b1",
+              "preset": "claude"
+            },
+            "paneKey": "b1",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "idle",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-b1",
+            "task": null
+          }
+        ]
+      },
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/a",
+        "key": "a",
+        "name": "a",
+        "rows": [
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "a1",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "a1",
+              "preset": "claude"
+            },
+            "paneKey": "a1",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "idle",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-a1",
+            "task": null
+          }
+        ]
+      }
+    ]
+  },
+  "asserted": [
+    "projects[0].key",
+    "projects[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

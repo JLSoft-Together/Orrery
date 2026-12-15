@@ -1,0 +1,435 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stage_list",
+  "fn": "stageList",
+  "case": "pins-rows-that-need-you-on-top-out-of-their-project",
+  "source": "apps/web/src/features/workspace/lib/stageList.test.ts:22",
+  "sourceHash": "sha256:e6864015cd0b842c819b13df5105189b25e9effb32706a62e79d872367513e0b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "poker",
+            "path": "F:/work/poker",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "a",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "a",
+                  "preset": "claude"
+                },
+                "paneKey": "a",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "working",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-a",
+                "task": null
+              },
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "b",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "b",
+                  "preset": "claude"
+                },
+                "paneKey": "b",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "done",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-b",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "poker",
+        "live": true,
+        "name": "poker",
+        "needs": 0,
+        "root": "F:/work/poker",
+        "tabKeys": [
+          "t-a",
+          "t-b"
+        ]
+      },
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "ios",
+            "path": "F:/work/ios",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "c",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "c",
+                  "preset": "claude"
+                },
+                "paneKey": "c",
+                "preset": "claude",
+                "run": null,
+                "since": 0,
+                "state": "idle",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-c",
+                "task": null
+              },
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "d",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "d",
+                  "preset": "claude"
+                },
+                "paneKey": "d",
+                "preset": "claude",
+                "run": null,
+                "since": 50,
+                "state": "asked",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-d",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "ios",
+        "live": true,
+        "name": "ios",
+        "needs": 0,
+        "root": "F:/work/ios",
+        "tabKeys": [
+          "t-c",
+          "t-d"
+        ]
+      },
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "ads",
+            "path": "F:/work/ads",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "e",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "key": "e",
+                  "preset": "claude"
+                },
+                "paneKey": "e",
+                "preset": "claude",
+                "run": null,
+                "since": 10,
+                "state": "asked",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "t-e",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "ads",
+        "live": true,
+        "name": "ads",
+        "needs": 0,
+        "root": "F:/work/ads",
+        "tabKeys": [
+          "t-e"
+        ]
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "t-a",
+            0,
+            [
+              "t-a",
+              "t-b"
+            ]
+          ],
+          "output": [
+            "a"
+          ]
+        },
+        {
+          "input": [
+            "t-b",
+            1,
+            [
+              "t-a",
+              "t-b"
+            ]
+          ],
+          "output": [
+            "b"
+          ]
+        },
+        {
+          "input": [
+            "t-c",
+            0,
+            [
+              "t-c",
+              "t-d"
+            ]
+          ],
+          "output": [
+            "c"
+          ]
+        },
+        {
+          "input": [
+            "t-d",
+            1,
+            [
+              "t-c",
+              "t-d"
+            ]
+          ],
+          "output": [
+            "d"
+          ]
+        },
+        {
+          "input": [
+            "t-e",
+            0,
+            [
+              "t-e"
+            ]
+          ],
+          "output": [
+            "e"
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "needs": [
+      {
+        "project": "ads",
+        "row": {
+          "agent": "Claude",
+          "focused": false,
+          "group": null,
+          "key": "e",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "key": "e",
+            "preset": "claude"
+          },
+          "paneKey": "e",
+          "preset": "claude",
+          "run": null,
+          "since": 10,
+          "state": "asked",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "t-e",
+          "task": null
+        }
+      },
+      {
+        "project": "ios",
+        "row": {
+          "agent": "Claude",
+          "focused": false,
+          "group": null,
+          "key": "d",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "key": "d",
+            "preset": "claude"
+          },
+          "paneKey": "d",
+          "preset": "claude",
+          "run": null,
+          "since": 50,
+          "state": "asked",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "t-d",
+          "task": null
+        }
+      }
+    ],
+    "projects": [
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/poker",
+        "key": "poker",
+        "name": "poker",
+        "rows": [
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "a",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "a",
+              "preset": "claude"
+            },
+            "paneKey": "a",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "working",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-a",
+            "task": null
+          },
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "b",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "b",
+              "preset": "claude"
+            },
+            "paneKey": "b",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "done",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-b",
+            "task": null
+          }
+        ]
+      },
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/ios",
+        "key": "ios",
+        "name": "ios",
+        "rows": [
+          {
+            "agent": "Claude",
+            "focused": false,
+            "group": null,
+            "key": "c",
+            "kind": "agent",
+            "ordinal": "Claude",
+            "pane": {
+              "key": "c",
+              "preset": "claude"
+            },
+            "paneKey": "c",
+            "preset": "claude",
+            "run": null,
+            "since": 0,
+            "state": "idle",
+            "subagents": 0,
+            "tabActive": false,
+            "tabKey": "t-c",
+            "task": null
+          }
+        ]
+      },
+      {
+        "active": false,
+        "chips": [],
+        "dir": "F:/work/ads",
+        "key": "ads",
+        "name": "ads",
+        "rows": []
+      }
+    ]
+  },
+  "asserted": [
+    "needs[0].project",
+    "needs[0].row.paneKey",
+    "needs[1].project",
+    "needs[1].row.paneKey",
+    "projects[0].name",
+    "projects[0].rows[0].paneKey",
+    "projects[0].rows[1].paneKey",
+    "projects[1].name",
+    "projects[1].rows[0].paneKey",
+    "projects[2].name",
+    "projects[2].rows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checks",
+  "fn": "checkOptions",
+  "case": "keeps-check-like-scripts-and-adds-flutter-analyze",
+  "source": "apps/web/src/features/files/lib/checks.test.ts:5",
+  "sourceHash": "sha256:8d767deac9e55105a9403f76ef695500e9a6c83d22119f72f54e72bd6dac8239",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dir": "/r",
+          "groups": [
+            {
+              "file": "package.json",
+              "items": [
+                {
+                  "name": "dev",
+                  "run": "npm run dev"
+                },
+                {
+                  "name": "typecheck",
+                  "run": "npm run typecheck"
+                },
+                {
+                  "name": "test:unit",
+                  "run": "npm run test:unit"
+                },
+                {
+                  "name": "lint",
+                  "run": "npm run lint"
+                }
+              ],
+              "source": "npm"
+            }
+          ]
+        },
+        true
+      ],
+      "output": [
+        {
+          "label": "npm run typecheck",
+          "name": "typecheck",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:unit",
+          "name": "test:unit",
+          "source": "npm"
+        },
+        {
+          "label": "npm run lint",
+          "name": "lint",
+          "source": "npm"
+        },
+        {
+          "label": "flutter analyze",
+          "name": "analyze",
+          "source": "flutter"
+        }
+      ]
+    },
+    {
+      "input": [
+        null,
+        false
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].label",
+    "[1].label",
+    "[2].label",
+    "[3].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

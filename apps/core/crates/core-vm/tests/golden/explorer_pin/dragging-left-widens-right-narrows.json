@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_pin",
+  "fn": "dragWidth",
+  "case": "dragging-left-widens-right-narrows",
+  "source": "apps/web/src/features/next/lib/explorerPin.test.ts:20",
+  "sourceHash": "sha256:5454241bf5bcdd6b64b2b429e78ba22b757e677bda2c8a93cd5a9784204ab2a3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        288,
+        1000,
+        940
+      ],
+      "output": 348
+    },
+    {
+      "input": [
+        288,
+        1000,
+        1100
+      ],
+      "output": 220
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

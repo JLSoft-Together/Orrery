@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "nextQuery",
+  "case": "takes-one-utf-16-unit-and-refuses-modifiers-and-named-keys--nextquery",
+  "source": "apps/web/src/features/workspace/lib/paneOverviewMore.test.ts:48",
+  "sourceHash": "sha256:4a41d0793bd029fe001d14863b4d0cc51841e222954cb4a6ff9ba748b8b37071",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "xin chào",
+        {
+          "altKey": false,
+          "key": " ",
+          "metaKey": false
+        }
+      ],
+      "output": "xin chào "
+    },
+    {
+      "input": [
+        "a",
+        {
+          "altKey": true,
+          "key": "Backspace",
+          "metaKey": false
+        }
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "",
+        {
+          "altKey": false,
+          "key": "đ",
+          "metaKey": false
+        }
+      ],
+      "output": "đ"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

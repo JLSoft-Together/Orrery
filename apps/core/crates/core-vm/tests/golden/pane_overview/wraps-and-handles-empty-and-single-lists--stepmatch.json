@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_overview",
+  "fn": "stepMatch",
+  "case": "wraps-and-handles-empty-and-single-lists--stepmatch",
+  "source": "apps/web/src/features/workspace/lib/paneOverviewMore.test.ts:22",
+  "sourceHash": "sha256:4cf61d15650c7a406a71b8c36c5f549c76e928d0a555d15259ed71efe1c1c7ea",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        0,
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          true
+        ],
+        0,
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          true,
+          true,
+          true
+        ],
+        0,
+        -1
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          false,
+          true,
+          false
+        ],
+        1,
+        1
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

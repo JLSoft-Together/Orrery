@@ -1,0 +1,120 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_menu",
+  "fn": "tabMenu",
+  "case": "moves-into-other-tabs-of-the-project-through-a-submenu",
+  "source": "apps/web/src/features/workspace/lib/tabMenu.test.ts:26",
+  "sourceHash": "sha256:c65fbd044d0ca148f4152bbc2eee3b1ba63dc6f9fb65733a047e777b28e8f042",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "active": false,
+      "others": 2,
+      "panes": 1,
+      "targets": [
+        {
+          "key": "t2",
+          "name": "api"
+        },
+        {
+          "key": "t3",
+          "name": "web"
+        }
+      ]
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "workspace.tabActions.open"
+          ],
+          "output": "workspace.tabActions.open"
+        },
+        {
+          "input": [
+            "workspace.tabActions.rename"
+          ],
+          "output": "workspace.tabActions.rename"
+        },
+        {
+          "input": [
+            "workspace.tabActions.moveTo"
+          ],
+          "output": "workspace.tabActions.moveTo"
+        },
+        {
+          "input": [
+            "workspace.tabActions.close"
+          ],
+          "output": "workspace.tabActions.close"
+        },
+        {
+          "input": [
+            "workspace.tabActions.closeOthers"
+          ],
+          "output": "workspace.tabActions.closeOthers"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "open",
+      "label": "workspace.tabActions.open"
+    },
+    {
+      "id": "rename",
+      "label": "workspace.tabActions.rename",
+      "shortcut": "F2"
+    },
+    {
+      "children": [
+        {
+          "id": "move:t2",
+          "label": "api"
+        },
+        {
+          "id": "move:t3",
+          "label": "web"
+        }
+      ],
+      "id": "move",
+      "label": "workspace.tabActions.moveTo"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "close",
+      "label": "workspace.tabActions.close"
+    },
+    {
+      "disabled": false,
+      "id": "close-others",
+      "label": "workspace.tabActions.closeOthers"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].children[0].id",
+    "[2].children[0].label",
+    "[2].children[1].id",
+    "[2].children[1].label",
+    "[2].id",
+    "[3].separator",
+    "[4].id",
+    "[5].disabled",
+    "[5].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

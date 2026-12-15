@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_menu",
+  "fn": "tabMenu",
+  "case": "lists-rename-with-f2-then-close-actions-after-a-separator",
+  "source": "apps/web/src/features/workspace/lib/tabMenu.test.ts:15",
+  "sourceHash": "sha256:4809e9a1c3a02a0ce5f596dc8591b543d935d077ec8fdc027f8f85deeb85f890",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "active": true,
+      "others": 0,
+      "panes": 1,
+      "targets": []
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "workspace.tabActions.rename"
+          ],
+          "output": "workspace.tabActions.rename"
+        },
+        {
+          "input": [
+            "workspace.tabActions.moveTo"
+          ],
+          "output": "workspace.tabActions.moveTo"
+        },
+        {
+          "input": [
+            "workspace.tabActions.noTargets"
+          ],
+          "output": "workspace.tabActions.noTargets"
+        },
+        {
+          "input": [
+            "workspace.tabActions.close"
+          ],
+          "output": "workspace.tabActions.close"
+        },
+        {
+          "input": [
+            "workspace.tabActions.closeOthers"
+          ],
+          "output": "workspace.tabActions.closeOthers"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "rename",
+      "label": "workspace.tabActions.rename",
+      "shortcut": "F2"
+    },
+    {
+      "disabled": true,
+      "hint": "workspace.tabActions.noTargets",
+      "id": "move",
+      "label": "workspace.tabActions.moveTo"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "close",
+      "label": "workspace.tabActions.close"
+    },
+    {
+      "disabled": true,
+      "id": "close-others",
+      "label": "workspace.tabActions.closeOthers"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].label",
+    "[0].shortcut",
+    "[1].id",
+    "[2].separator",
+    "[3].id",
+    "[4].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

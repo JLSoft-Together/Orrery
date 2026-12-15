@@ -1,0 +1,34 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "demotedKeys",
+  "case": "always-moves-worktree-and-split-into-the-agent-menu--demotedkeys",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:52",
+  "sourceHash": "sha256:44a9bd6a588c2de7b91c203e5919efc864f3af4dcfdc5c944c87db604810070c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "attach": true,
+      "chat": true,
+      "tools": true,
+      "turn": true
+    }
+  ],
+  "output": [
+    "worktree",
+    "split"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

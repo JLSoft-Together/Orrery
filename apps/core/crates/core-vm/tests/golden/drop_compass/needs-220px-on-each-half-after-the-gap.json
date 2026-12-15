@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "drop_compass",
+  "fn": "dropFit",
+  "case": "needs-220px-on-each-half-after-the-gap",
+  "source": "apps/web/src/features/next/lib/dropCompass.test.ts:38",
+  "sourceHash": "sha256:c5fdbcda8eac5bbb341b3d60e7522ab10eab63fd72a9231006034265285db810",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "height": 300,
+          "width": 448
+        },
+        "right"
+      ],
+      "output": {
+        "left": 220,
+        "min": 220,
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 300,
+          "width": 446
+        },
+        "left"
+      ],
+      "output": {
+        "left": 219,
+        "min": 220,
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 412,
+          "width": 900
+        },
+        "bottom"
+      ],
+      "output": {
+        "left": 202,
+        "min": 220,
+        "ok": false
+      }
+    },
+    {
+      "input": [
+        {
+          "height": 100,
+          "width": 100
+        },
+        "center"
+      ],
+      "output": {
+        "left": 100,
+        "min": 220,
+        "ok": true
+      }
+    }
+  ],
+  "asserted": [
+    "left",
+    "min",
+    "ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

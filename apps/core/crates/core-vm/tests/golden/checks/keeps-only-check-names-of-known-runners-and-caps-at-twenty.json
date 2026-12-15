@@ -1,0 +1,578 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checks",
+  "fn": "checkOptions",
+  "case": "keeps-only-check-names-of-known-runners-and-caps-at-twenty",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:55",
+  "sourceHash": "sha256:03a4c824c64ed88cc7e001b3e9fc3444a1b719ebe993c30b6f92e6bc4d3f906a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dir": "/r",
+          "groups": [
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:e2e",
+                  "run": "npm run test:e2e"
+                },
+                {
+                  "name": "lint:fix",
+                  "run": "npm run lint:fix"
+                },
+                {
+                  "name": "check:a.b-c",
+                  "run": "npm run check:a.b-c"
+                },
+                {
+                  "name": "tests",
+                  "run": "npm run tests"
+                },
+                {
+                  "name": "unit",
+                  "run": "npm run unit"
+                },
+                {
+                  "name": "test:",
+                  "run": "npm run test:"
+                },
+                {
+                  "name": "Test",
+                  "run": "npm run Test"
+                },
+                {
+                  "name": "vet",
+                  "run": "npm run vet"
+                },
+                {
+                  "name": "analyse",
+                  "run": "npm run analyse"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test",
+                  "run": "flutter run test"
+                }
+              ],
+              "source": "flutter"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "check",
+                  "run": "cargo run check"
+                },
+                {
+                  "name": "build",
+                  "run": "cargo run build"
+                }
+              ],
+              "source": "cargo"
+            }
+          ]
+        },
+        false
+      ],
+      "output": [
+        {
+          "label": "npm run test:e2e",
+          "name": "test:e2e",
+          "source": "npm"
+        },
+        {
+          "label": "npm run lint:fix",
+          "name": "lint:fix",
+          "source": "npm"
+        },
+        {
+          "label": "npm run check:a.b-c",
+          "name": "check:a.b-c",
+          "source": "npm"
+        },
+        {
+          "label": "npm run tests",
+          "name": "tests",
+          "source": "npm"
+        },
+        {
+          "label": "npm run vet",
+          "name": "vet",
+          "source": "npm"
+        },
+        {
+          "label": "npm run analyse",
+          "name": "analyse",
+          "source": "npm"
+        },
+        {
+          "label": "cargo run check",
+          "name": "check",
+          "source": "cargo"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "dir": "/r",
+          "groups": [
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:0",
+                  "run": "npm run test:0"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:1",
+                  "run": "npm run test:1"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:2",
+                  "run": "npm run test:2"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:3",
+                  "run": "npm run test:3"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:4",
+                  "run": "npm run test:4"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:5",
+                  "run": "npm run test:5"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:6",
+                  "run": "npm run test:6"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:7",
+                  "run": "npm run test:7"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:8",
+                  "run": "npm run test:8"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:9",
+                  "run": "npm run test:9"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:10",
+                  "run": "npm run test:10"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:11",
+                  "run": "npm run test:11"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:12",
+                  "run": "npm run test:12"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:13",
+                  "run": "npm run test:13"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:14",
+                  "run": "npm run test:14"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:15",
+                  "run": "npm run test:15"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:16",
+                  "run": "npm run test:16"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:17",
+                  "run": "npm run test:17"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:18",
+                  "run": "npm run test:18"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:19",
+                  "run": "npm run test:19"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:20",
+                  "run": "npm run test:20"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:21",
+                  "run": "npm run test:21"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:22",
+                  "run": "npm run test:22"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:23",
+                  "run": "npm run test:23"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:24",
+                  "run": "npm run test:24"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:25",
+                  "run": "npm run test:25"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:26",
+                  "run": "npm run test:26"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:27",
+                  "run": "npm run test:27"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:28",
+                  "run": "npm run test:28"
+                }
+              ],
+              "source": "npm"
+            },
+            {
+              "file": "f",
+              "items": [
+                {
+                  "name": "test:29",
+                  "run": "npm run test:29"
+                }
+              ],
+              "source": "npm"
+            }
+          ]
+        },
+        true
+      ],
+      "output": [
+        {
+          "label": "npm run test:0",
+          "name": "test:0",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:1",
+          "name": "test:1",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:2",
+          "name": "test:2",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:3",
+          "name": "test:3",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:4",
+          "name": "test:4",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:5",
+          "name": "test:5",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:6",
+          "name": "test:6",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:7",
+          "name": "test:7",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:8",
+          "name": "test:8",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:9",
+          "name": "test:9",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:10",
+          "name": "test:10",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:11",
+          "name": "test:11",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:12",
+          "name": "test:12",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:13",
+          "name": "test:13",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:14",
+          "name": "test:14",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:15",
+          "name": "test:15",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:16",
+          "name": "test:16",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:17",
+          "name": "test:17",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:18",
+          "name": "test:18",
+          "source": "npm"
+        },
+        {
+          "label": "npm run test:19",
+          "name": "test:19",
+          "source": "npm"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "dir": "/r",
+          "groups": []
+        },
+        true
+      ],
+      "output": [
+        {
+          "label": "flutter analyze",
+          "name": "analyze",
+          "source": "flutter"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].label",
+    "[0].name",
+    "[0].source",
+    "[1].name",
+    "[1].source",
+    "[2].name",
+    "[2].source",
+    "[3].name",
+    "[3].source",
+    "[4].name",
+    "[4].source",
+    "[5].name",
+    "[5].source",
+    "[6].name",
+    "[6].source"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

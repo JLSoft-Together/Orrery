@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "head_actions",
+  "fn": "pinnedShown",
+  "case": "keeps-display-order-when-something-is-missing",
+  "source": "apps/web/src/features/workspace/lib/paneHeadActions.test.ts:39",
+  "sourceHash": "sha256:641289a7bc6be44217f22e2ff48ee2e26a56824944ced7c4df8ad633c08f299e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "attach": true,
+      "chat": false,
+      "tools": true,
+      "turn": true
+    },
+    300
+  ],
+  "output": [
+    "attach",
+    "turn"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

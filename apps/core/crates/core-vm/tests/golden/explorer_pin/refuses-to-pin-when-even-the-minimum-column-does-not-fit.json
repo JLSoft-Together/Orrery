@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_pin",
+  "fn": "fitPinnedWidth",
+  "case": "refuses-to-pin-when-even-the-minimum-column-does-not-fit",
+  "source": "apps/web/src/features/next/lib/explorerPin.test.ts:34",
+  "sourceHash": "sha256:7311f33b83fb6211b116eebd0e198c7bd5bffa3164e09be426d12c9900f65b84",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        787,
+        288
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        0,
+        288
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

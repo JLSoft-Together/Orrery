@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_hover",
+  "fn": "fileLabel",
+  "case": "labels-and-places-a-popover-in-all-four-corners--filelabel",
+  "source": "apps/web/src/features/files/lib/hoverPreviewMore.test.ts:36",
+  "sourceHash": "sha256:36400d5662dd60e5e6287c8187a7b8c651c2f8b4e66b4ada493d639262435390",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ""
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "/"
+      ],
+      "output": "/"
+    },
+    {
+      "input": [
+        "dir/"
+      ],
+      "output": "dir"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

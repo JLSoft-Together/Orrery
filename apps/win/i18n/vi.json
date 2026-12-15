@@ -277,6 +277,8 @@
   "os.trayOpen": "Mở Orrery",
   "os.trayQuit": "Thoát",
   "instance.switchAsk": "{other} đang chạy. Thoát nó để mở Orrery? Pane đang chạy sẽ đóng; hàng đợi prompt và lịch resume trong phiên sẽ mất.",
+  "instance.switchOk": "Thoát và mở",
+  "instance.switchCancel": "Hủy",
   "instance.notQuit": "Bản kia chưa thoát.",
   "instance.notResponding": "Orrery đang chạy nhưng không trả lời.",
   "instance.legacy": "Đóng Orrery 4.x trước rồi mở lại.",

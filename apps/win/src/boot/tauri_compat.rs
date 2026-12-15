@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use core_instance::compat::{HIDDEN_ARG, RELEASE_ID, TauriNames, filter_args, tauri_names};
 
 use super::single::{is_link, no_single};
@@ -13,6 +15,12 @@ pub fn enabled() -> bool {
 
 pub fn names() -> TauriNames {
     tauri_names(RELEASE_ID)
+}
+
+pub type OnLink = Arc<dyn Fn(&str) + Send + Sync>;
+
+pub fn links_in(args: &[String]) -> Vec<String> {
+    filter_args(args, &is_link).into_iter().filter(|a| a != HIDDEN_ARG).collect()
 }
 
 pub fn event_for(args: &[String]) -> Option<OsEvent> {
@@ -41,8 +49,9 @@ mod imp {
         legacy_alive(&super::names())
     }
 
-    pub fn hold(tx: async_channel::Sender<OsEvent>) {
+    pub fn hold(tx: async_channel::Sender<OsEvent>, on_link: super::OnLink) {
         let sink = move |args: Vec<String>| {
+            super::links_in(&args).iter().for_each(|url| on_link(url));
             if let Some(ev) = super::event_for(&args) {
                 let _ = tx.try_send(ev);
             }
@@ -74,7 +83,7 @@ mod imp {
         false
     }
 
-    pub fn hold(_tx: async_channel::Sender<OsEvent>) {}
+    pub fn hold(_tx: async_channel::Sender<OsEvent>, _on_link: super::OnLink) {}
 
     pub fn release() {}
 }
@@ -123,6 +132,12 @@ mod tests {
         assert_eq!(event_for(&s(&["C:\\o.exe", "--hidden"])), None);
         assert_eq!(event_for(&s(&["C:\\o.exe", "--inspect=9229", "http://evil"])), Some(OsEvent::ShowMain));
         assert_eq!(event_for(&s(&["--hidden", "orrery://session/m/2"])), Some(OsEvent::OpenSession { machine: "m".into(), id: "2".into() }));
+    }
+
+    #[test]
+    fn links_in_keeps_only_valid_links() {
+        assert_eq!(links_in(&s(&["C:\\o.exe", "--hidden", "orrery://session/m/1", "http://evil", "--inspect=1"])), s(&["orrery://session/m/1"]));
+        assert!(links_in(&s(&["C:\\o.exe"])).is_empty());
     }
 
     #[test]

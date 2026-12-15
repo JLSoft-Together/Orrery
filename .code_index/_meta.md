@@ -30,3 +30,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-10.1 mac bước 2 (Swift): `InstancePolicy` / `InstanceGate` nối `instanceAcquire` (đầu launch, trước prefs và `corePrepare`), `publish` sau `boot`, `.quit` bỏ `QuitGuard`, bỏ `SingleInstance.handOff`; xem `mac-core.md`
 
 - 2026-12-16 WP-08.P10.1: core-vm `settings` (registry, search, lock, bug report, error log, tour), `shortcuts` (keys, bindings, defaults, mru), `remote`, `accounts`, `telegram`, `update`, `extensions` + golden `set_*` / `sk_*` / `remote_*` / `acct_*` / `tg_*` / `upd_*` / `ext_*`; xem `core-vm-p10.md`
+- 2026-12-16 WP-10.1 win bước 2: `boot/single.rs` đi `host_core::instance` (quit qua `confirm_quit`, link qua `links::handle`), hộp thoại "Thoát và mở" / Hủy; xem `core-instance.md`, `win.md`

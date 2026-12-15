@@ -81,12 +81,12 @@ pub fn attach(_window: &gpui::Window, _key: &str) -> Box<dyn OsShell> {
 }
 
 #[cfg(windows)]
-pub fn ask(title: &str, text: &str) -> bool {
-    win::dialog::ask(title, text)
+pub fn ask(title: &str, text: &str, ok_label: &str, cancel_label: &str) -> bool {
+    win::dialog::ask(title, text, ok_label, cancel_label)
 }
 
 #[cfg(not(windows))]
-pub fn ask(title: &str, text: &str) -> bool {
+pub fn ask(title: &str, text: &str, _ok_label: &str, _cancel_label: &str) -> bool {
     eprintln!("orrery-win: {title}: {text}");
     false
 }

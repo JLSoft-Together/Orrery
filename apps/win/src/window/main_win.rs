@@ -48,8 +48,8 @@ fn pick_source(kind: &SourceKind, _notifier: Arc<dyn crate::vm::notify::Notifier
 fn attach_wiring(_root: &Entity<Root>, _wiring: Wiring, _window: &mut Window, _cx: &mut App) {
     #[cfg(feature = "host")]
     if let Some(w) = _wiring {
+        crate::boot::single::publish(&w.slot);
         _root.update(_cx, |r, cx| r.attach_host(w.rx, w.flags, _window, cx));
-        let _ = w.slot;
     }
 }
 
@@ -286,6 +286,7 @@ pub fn run(opts: StartOpts) {
             let root = cx.new(|cx| Root::new(vm, services, window, cx));
             let shell = crate::os::attach(window, &crate::app::os_hub::instance_key());
             root.update(cx, |r, cx| r.attach_os(shell, window, cx));
+            #[cfg(not(feature = "host"))]
             crate::boot::single::publish();
             cx.on_app_quit(|_| {
                 crate::boot::single::release();

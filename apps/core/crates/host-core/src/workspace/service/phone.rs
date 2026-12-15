@@ -8,13 +8,14 @@ use core_vm::workspace::{base_of, WsAction, WsOut};
 use serde_json::{json, Value};
 
 use super::acts::{live, Acts, Fail, KeyPress, AGENT_PANES};
+use super::phone_ops;
 use super::extras::{Extras, SNOOZE_UNDO_MS};
 use super::text::{fill, text};
 use crate::workspace::WorkspaceAction;
 
 pub const REPLY_STABLE_MS: u64 = 1500;
 
-fn fail(code: &str) -> Value {
+pub(super) fn fail(code: &str) -> Value {
     json!({ "ok": false, "error": code })
 }
 
@@ -29,7 +30,7 @@ fn open_error(e: &str) -> &'static str {
     }
 }
 
-fn act_error(e: &str) -> &'static str {
+pub(super) fn act_error(e: &str) -> &'static str {
     match e {
         "none" | "gone" => "notFound",
         "many" => "invalid",
@@ -38,11 +39,11 @@ fn act_error(e: &str) -> &'static str {
     }
 }
 
-fn s<'v>(v: &'v Value, k: &str) -> &'v str {
+pub(super) fn s<'v>(v: &'v Value, k: &str) -> &'v str {
     v.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
-fn log(a: &mut Acts, device: &str, template: &str, pane: Option<&str>) {
+pub(super) fn log(a: &mut Acts, device: &str, template: &str, pane: Option<&str>) {
     let t = text(&a.io.locale());
     let body = fill(t.phone_note, &[("device", device), ("text", template)]);
     let Some(note) = clean_note_text(&body) else { return };
@@ -52,7 +53,7 @@ fn log(a: &mut Acts, device: &str, template: &str, pane: Option<&str>) {
     }
 }
 
-fn agent_pane(a: &Acts, key: &str) -> Option<core_vm::workspace::Pane> {
+pub(super) fn agent_pane(a: &Acts, key: &str) -> Option<core_vm::workspace::Pane> {
     a.pane(key).filter(|p| live(p) && p.state == core_vm::workspace::PaneState::Running && AGENT_PANES.contains(&p.preset_now())).cloned()
 }
 
@@ -92,7 +93,9 @@ pub fn answer(a: &mut Acts, ex: &mut Extras, action: WorkspaceAction, args: &Val
         W::WsRename => rename(a, &device, &cmd),
         W::WsMove => move_pane(a, &device, &cmd),
         W::WsReopen => reopen(a, &device),
-        W::WsCompact => compact(a, &device, &cmd),
+        W::WsCompact => phone_ops::compact(a, &device, &cmd),
+        W::WsHandoff => phone_ops::handoff(a, &device, &cmd),
+        W::WsMerge => phone_ops::merge(a, &device, &cmd),
         W::WsSend => send(a, &device, &cmd),
         W::WsKeys => keys(a, &device, &cmd),
         W::WsMenu => menu(a, &device, &cmd),
@@ -125,22 +128,6 @@ fn open(a: &mut Acts, device: &str, cmd: &Value) -> Value {
         }
         WsOut::Open(OpenResult::Err { error, .. }) => fail(open_error(&error)),
         _ => fail("internal"),
-    }
-}
-
-fn compact(a: &mut Acts, device: &str, cmd: &Value) -> Value {
-    let key = s(cmd, "paneKey");
-    if agent_pane(a, key).is_none() {
-        return fail("notFound");
-    }
-    match super::compact::start(a, key) {
-        Ok(()) => {
-            let name = a.pane(key).map(|p| a.name_of(p, true)).unwrap_or_default();
-            let t = text(&a.io.locale());
-            log(a, device, &fill(t.compact, &[("name", &name)]), Some(key));
-            json!({ "ok": true })
-        }
-        Err(f) => fail(act_error(f.error)),
     }
 }
 

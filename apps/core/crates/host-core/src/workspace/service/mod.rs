@@ -16,11 +16,13 @@ pub mod compact_text;
 pub mod editors;
 pub mod extras;
 pub mod fake;
+pub mod handoff_merge;
 pub mod index;
 pub mod io;
 pub mod model;
 pub mod notes;
 pub mod phone;
+pub mod phone_ops;
 pub mod route;
 pub mod run;
 pub mod run_calls;
@@ -266,6 +268,8 @@ impl HostCore {
 mod tests;
 #[cfg(test)]
 mod tests_compact;
+#[cfg(test)]
+mod tests_handoff;
 #[cfg(test)]
 mod tests_panes;
 #[cfg(test)]

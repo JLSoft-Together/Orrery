@@ -18,6 +18,8 @@ pub struct Text {
     pub cancel: &'static str,
     pub hand_back: &'static str,
     pub compact: &'static str,
+    pub handoff: &'static str,
+    pub merge: &'static str,
 }
 
 const EN: Text = Text {
@@ -40,6 +42,8 @@ const EN: Text = Text {
     cancel: "Cancel",
     hand_back: "DeepSeek handed its work back to {name}",
     compact: "started Compact on {name}",
+    handoff: "prefilled handoff {file} in {name} (not submitted)",
+    merge: "typed the merge command for WP-{n} into a shell (not submitted)",
 };
 
 const VI: Text = Text {
@@ -62,6 +66,8 @@ const VI: Text = Text {
     cancel: "Huỷ",
     hand_back: "DeepSeek đã trả việc lại cho {name}",
     compact: "chạy Compact cho {name}",
+    handoff: "điền sẵn handoff {file} vào {name} (chưa gửi)",
+    merge: "gõ sẵn lệnh merge gói WP-{n} vào shell (chưa gửi)",
 };
 
 pub fn text(locale: &str) -> &'static Text {

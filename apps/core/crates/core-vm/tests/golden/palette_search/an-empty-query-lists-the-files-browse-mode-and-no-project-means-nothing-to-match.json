@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchFiles",
+  "case": "an-empty-query-lists-the-files-browse-mode-and-no-project-means-nothing-to-match",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:117",
+  "sourceHash": "sha256:dfe9bf873714f02b135a62736c2d8ccdc7565a835c0365faaf140b64d347ed1a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md"
+        ],
+        ""
+      ],
+      "output": {
+        "hits": [
+          {
+            "item": "src/app.ts",
+            "positions": [],
+            "score": 0
+          },
+          {
+            "item": "src/lib/paletteSearch.ts",
+            "positions": [],
+            "score": 0
+          },
+          {
+            "item": "README.md",
+            "positions": [],
+            "score": 0
+          },
+          {
+            "item": "docs/app-notes.md",
+            "positions": [],
+            "score": 0
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        [],
+        "x"
+      ],
+      "output": {
+        "hits": []
+      }
+    }
+  ],
+  "asserted": [
+    "hits[0].item",
+    "hits[1].item",
+    "hits[2].item",
+    "hits[3].item"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

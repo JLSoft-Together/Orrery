@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "penalises-a-late-first-match-only-up-to-20-columns",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:216",
+  "sourceHash": "sha256:246a46e1ea179d2e0b8b401cf0da5290da1f03167143bb06c1d034810651ea27",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "z",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaz"
+      ],
+      "output": {
+        "positions": [
+          30
+        ],
+        "score": 1.38
+      }
+    },
+    {
+      "input": [
+        "z",
+        "aaaaaaaaaaz"
+      ],
+      "output": {
+        "positions": [
+          10
+        ],
+        "score": 2.28
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

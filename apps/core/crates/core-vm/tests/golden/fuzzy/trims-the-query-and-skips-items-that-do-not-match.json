@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "trims-the-query-and-skips-items-that-do-not-match",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:698",
+  "sourceHash": "sha256:67f586071d0aabeb87b50eb1acf59082a2fadd5b881a2bed0f0f3d5b9db38f4d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "src/core/lib/fuzzy.ts",
+          "src/features/palette/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md",
+          "apps/web/package.json",
+          "src/main.ts"
+        ],
+        "  fuz  "
+      ],
+      "output": [
+        {
+          "item": "src/core/lib/fuzzy.ts",
+          "positions": [
+            13,
+            14,
+            15
+          ],
+          "score": 38.93
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "src/core/lib/fuzzy.ts",
+          "src/features/palette/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md",
+          "apps/web/package.json",
+          "src/main.ts"
+        ],
+        "qqq"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

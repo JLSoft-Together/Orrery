@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "handles-lowercase-that-changes-length",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:286",
+  "sourceHash": "sha256:fec8f2e885a8d8da39dc6a14b9f41544dc4b30157e355796f1dffbbbf1f814c1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "i",
+        "İx"
+      ],
+      "output": {
+        "positions": [
+          0
+        ],
+        "score": 20.939999999999998
+      }
+    },
+    {
+      "input": [
+        "x",
+        "İX"
+      ],
+      "output": {
+        "positions": [
+          2
+        ],
+        "score": 2.84
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

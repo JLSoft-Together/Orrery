@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "compareSessions",
+  "case": "puts-the-longest-waiting-first-in-needs",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:27",
+  "sourceHash": "sha256:82c4139286eeb03594b8bc33a416e5351ec6af0e347c42970d6b262fd0bdafce",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "bucket": "needs",
+          "id": "b",
+          "since": "2026-11-15T08:00:00Z"
+        },
+        {
+          "bucket": "needs",
+          "id": "a",
+          "since": "2026-11-15T10:00:00Z"
+        }
+      ],
+      "output": -7200000
+    },
+    {
+      "input": [
+        {
+          "bucket": "needs",
+          "id": "c",
+          "since": "2026-11-15T09:00:00Z"
+        },
+        {
+          "bucket": "needs",
+          "id": "a",
+          "since": "2026-11-15T10:00:00Z"
+        }
+      ],
+      "output": -3600000
+    },
+    {
+      "input": [
+        {
+          "bucket": "needs",
+          "id": "c",
+          "since": "2026-11-15T09:00:00Z"
+        },
+        {
+          "bucket": "needs",
+          "id": "b",
+          "since": "2026-11-15T08:00:00Z"
+        }
+      ],
+      "output": 3600000
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

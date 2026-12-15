@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "prefixOf",
+  "case": "prefixof-is-the-inverse--prefixof",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:57",
+  "sourceHash": "sha256:a758759465f2a25afe5b154d83ad9a08d543f183642c39033471426878cae127",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "actions"
+      ],
+      "output": ">"
+    },
+    {
+      "input": [
+        "sessions"
+      ],
+      "output": "@"
+    },
+    {
+      "input": [
+        "files"
+      ],
+      "output": "#"
+    },
+    {
+      "input": [
+        "settings"
+      ],
+      "output": ":"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

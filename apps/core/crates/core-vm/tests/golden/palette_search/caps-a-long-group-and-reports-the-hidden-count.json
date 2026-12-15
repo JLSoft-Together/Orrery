@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "cap",
+  "case": "caps-a-long-group-and-reports-the-hidden-count",
+  "source": "apps/web/src/features/palette/lib/paletteVi.test.ts:168",
+  "sourceHash": "sha256:65dc2620ed54e840c08013b297a72eae343f9766a5ab80fbb5ca74dca5400cc8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        false,
+        5
+      ],
+      "output": {
+        "hidden": 2,
+        "shown": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        true,
+        5
+      ],
+      "output": {
+        "hidden": 0,
+        "shown": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        false,
+        5
+      ],
+      "output": {
+        "hidden": 0,
+        "shown": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        false
+      ],
+      "output": {
+        "hidden": 1,
+        "shown": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "hidden",
+    "shown"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

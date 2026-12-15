@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "returns-the-matched-positions-for-highlighting",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:714",
+  "sourceHash": "sha256:0fd4da5a91c98c8f103353433d5bca666475c1189833ef646212462ed0e8e99b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "src/app.ts",
+      "src/App.vue",
+      "src/core/lib/fuzzy.ts",
+      "src/features/palette/lib/paletteSearch.ts",
+      "README.md",
+      "docs/app-notes.md",
+      "apps/web/package.json",
+      "src/main.ts"
+    ],
+    "pal"
+  ],
+  "output": [
+    {
+      "item": "src/features/palette/lib/paletteSearch.ts",
+      "positions": [
+        13,
+        14,
+        21
+      ],
+      "score": 34.53
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

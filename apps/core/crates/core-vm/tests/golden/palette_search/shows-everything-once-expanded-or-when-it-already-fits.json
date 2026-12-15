@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "cap",
+  "case": "shows-everything-once-expanded-or-when-it-already-fits",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:96",
+  "sourceHash": "sha256:687e7a8b288993d8a000d56efe69a860067ca5dac35a4197cff2d78f3f773dc7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        true
+      ],
+      "output": {
+        "hidden": 0,
+        "shown": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        false
+      ],
+      "output": {
+        "hidden": 0,
+        "shown": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "input": [
+        [],
+        false
+      ],
+      "output": {
+        "hidden": 0,
+        "shown": []
+      }
+    }
+  ],
+  "asserted": [
+    "hidden",
+    "shown"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchFiles",
+  "case": "ranks-quick-open-files-and-keeps-the-line",
+  "source": "apps/web/src/features/palette/lib/paletteVi.test.ts:223",
+  "sourceHash": "sha256:be477f60d89836e90f77f6fb99edf00c826727f2734cea759c160cf9a2cb227e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "docs/Đơn hàng.md",
+          "README.md"
+        ],
+        "app.ts:42"
+      ],
+      "output": {
+        "hits": [
+          {
+            "item": "src/app.ts",
+            "positions": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "score": 72.6
+          }
+        ],
+        "line": 42
+      }
+    },
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "docs/Đơn hàng.md",
+          "README.md"
+        ],
+        "a",
+        {
+          "min": 2
+        }
+      ],
+      "output": {
+        "hits": []
+      }
+    },
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "docs/Đơn hàng.md",
+          "README.md"
+        ],
+        "md",
+        {
+          "limit": 1
+        }
+      ],
+      "output": {
+        "hits": [
+          {
+            "item": "README.md",
+            "positions": [
+              7,
+              8
+            ],
+            "score": 17.47
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "docs/Đơn hàng.md",
+          "README.md"
+        ],
+        "đơn"
+      ],
+      "output": {
+        "hits": [
+          {
+            "item": "docs/Đơn hàng.md",
+            "positions": [
+              5,
+              6,
+              7
+            ],
+            "score": 39.43
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "hits[0].item",
+    "hits[0].positions",
+    "hits[0].score",
+    "line"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

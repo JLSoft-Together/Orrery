@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "sorts-vietnamese-names-with-diacritics-and-numbers",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:729",
+  "sourceHash": "sha256:c4f56b628eeaedc2a29ac5f1bed4df1f4f1be6b109dfe1828a725a945d3d3a9d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "bài 10.md",
+      "bài 2.md",
+      "Bài 1.md",
+      "bãi.md",
+      "bai.md"
+    ],
+    "md"
+  ],
+  "output": [
+    {
+      "item": "bai.md",
+      "positions": [
+        4,
+        5
+      ],
+      "score": 17.68
+    },
+    {
+      "item": "bãi.md",
+      "positions": [
+        4,
+        5
+      ],
+      "score": 17.68
+    },
+    {
+      "item": "Bài 1.md",
+      "positions": [
+        6,
+        7
+      ],
+      "score": 17.54
+    },
+    {
+      "item": "bài 2.md",
+      "positions": [
+        6,
+        7
+      ],
+      "score": 17.54
+    },
+    {
+      "item": "bài 10.md",
+      "positions": [
+        7,
+        8
+      ],
+      "score": 17.47
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score",
+    "[2].item",
+    "[2].positions",
+    "[2].score",
+    "[3].item",
+    "[3].positions",
+    "[3].score",
+    "[4].item",
+    "[4].positions",
+    "[4].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

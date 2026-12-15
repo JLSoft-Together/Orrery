@@ -1,0 +1,106 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "puts-known-recent-items-first-for-an-empty-query",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:397",
+  "sourceHash": "sha256:d8a08879147e13c182c26b9066dc168ecd27bbc9bcef7820ed8c2996675b0753",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "src/app.ts",
+      "src/App.vue",
+      "src/core/lib/fuzzy.ts",
+      "src/features/palette/lib/paletteSearch.ts",
+      "README.md",
+      "docs/app-notes.md",
+      "apps/web/package.json",
+      "src/main.ts"
+    ],
+    "",
+    {
+      "recent": [
+        "README.md",
+        "gone.ts",
+        "src/main.ts"
+      ]
+    }
+  ],
+  "output": [
+    {
+      "item": "README.md",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "src/main.ts",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "src/app.ts",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "src/App.vue",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "src/core/lib/fuzzy.ts",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "src/features/palette/lib/paletteSearch.ts",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "docs/app-notes.md",
+      "positions": [],
+      "score": 0
+    },
+    {
+      "item": "apps/web/package.json",
+      "positions": [],
+      "score": 0
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score",
+    "[2].item",
+    "[2].positions",
+    "[2].score",
+    "[3].item",
+    "[3].positions",
+    "[3].score",
+    "[4].item",
+    "[4].positions",
+    "[4].score",
+    "[5].item",
+    "[5].positions",
+    "[5].score",
+    "[6].item",
+    "[6].positions",
+    "[6].score",
+    "[7].item",
+    "[7].positions",
+    "[7].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

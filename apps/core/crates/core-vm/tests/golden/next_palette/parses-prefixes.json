@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "parseNextPrefix",
+  "case": "parses-prefixes",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:50",
+  "sourceHash": "sha256:550292ad5fb7957c90ed0cf6ed861bdbc562b7381a1b26ded0a6fff03ebdd264",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "@abc"
+      ],
+      "output": {
+        "mode": "sessions",
+        "text": "abc"
+      }
+    },
+    {
+      "input": [
+        "# file.ts"
+      ],
+      "output": {
+        "mode": "files",
+        "text": "file.ts"
+      }
+    },
+    {
+      "input": [
+        ">theme"
+      ],
+      "output": {
+        "mode": "commands",
+        "text": "theme"
+      }
+    },
+    {
+      "input": [
+        ": orrery"
+      ],
+      "output": {
+        "mode": "projects",
+        "text": "orrery"
+      }
+    },
+    {
+      "input": [
+        " plain "
+      ],
+      "output": {
+        "mode": null,
+        "text": "plain"
+      }
+    },
+    {
+      "input": [
+        "; fix build"
+      ],
+      "output": {
+        "mode": "prompts",
+        "text": "fix build"
+      }
+    },
+    {
+      "input": [
+        ";"
+      ],
+      "output": {
+        "mode": "prompts",
+        "text": ""
+      }
+    }
+  ],
+  "asserted": [
+    "mode",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

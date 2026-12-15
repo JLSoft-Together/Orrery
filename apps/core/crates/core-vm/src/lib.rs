@@ -25,6 +25,7 @@ pub mod pr;
 pub mod remote;
 pub mod resources;
 pub mod run;
+pub mod search;
 pub mod settings;
 pub mod share_mode;
 pub mod shortcuts;

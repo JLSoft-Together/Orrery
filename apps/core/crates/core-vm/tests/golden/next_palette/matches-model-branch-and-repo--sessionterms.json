@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "sessionTerms",
+  "case": "matches-model-branch-and-repo--sessionterms",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:75",
+  "sourceHash": "sha256:7624470fc1a9782a5693e540a1d375b85adbd0e7090749ae02277fe7688a671e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "branch": "feat_mist",
+      "cwd": "F:\\work\\web\\Orrery",
+      "model": "Opus 5.5"
+    }
+  ],
+  "output": [
+    "Opus 5.5",
+    "feat_mist",
+    "Orrery"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

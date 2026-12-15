@@ -1,0 +1,114 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "adds-a-bonus-to-recent-items-fading-with-rank",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:623",
+  "sourceHash": "sha256:b57d333d902fefe8aa532b6a625ce10f58254887d49b8347be4cc9797b5f0e79",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7"
+    ],
+    "a",
+    {
+      "recent": [
+        "a7",
+        "a6",
+        "a5",
+        "a4",
+        "a3",
+        "a2"
+      ]
+    }
+  ],
+  "output": [
+    {
+      "item": "a7",
+      "positions": [
+        0
+      ],
+      "score": 26.96
+    },
+    {
+      "item": "a6",
+      "positions": [
+        0
+      ],
+      "score": 25.96
+    },
+    {
+      "item": "a5",
+      "positions": [
+        0
+      ],
+      "score": 24.96
+    },
+    {
+      "item": "a4",
+      "positions": [
+        0
+      ],
+      "score": 23.96
+    },
+    {
+      "item": "a3",
+      "positions": [
+        0
+      ],
+      "score": 22.96
+    },
+    {
+      "item": "a2",
+      "positions": [
+        0
+      ],
+      "score": 21.96
+    },
+    {
+      "item": "a1",
+      "positions": [
+        0
+      ],
+      "score": 20.96
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score",
+    "[2].item",
+    "[2].positions",
+    "[2].score",
+    "[3].item",
+    "[3].positions",
+    "[3].score",
+    "[4].item",
+    "[4].positions",
+    "[4].score",
+    "[5].item",
+    "[5].positions",
+    "[5].score",
+    "[6].item",
+    "[6].positions",
+    "[6].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "orders-accented-ties-by-collation",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:577",
+  "sourceHash": "sha256:80eba04452af960152c21c8f9bedf1ce67b8e9806c2012ac4078d3753cc1824a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "é.ts",
+      "e.ts",
+      "f.ts",
+      "E.ts",
+      "ê.ts"
+    ],
+    "ts"
+  ],
+  "output": [
+    {
+      "item": "e.ts",
+      "positions": [
+        2,
+        3
+      ],
+      "score": 17.82
+    },
+    {
+      "item": "E.ts",
+      "positions": [
+        2,
+        3
+      ],
+      "score": 17.82
+    },
+    {
+      "item": "é.ts",
+      "positions": [
+        2,
+        3
+      ],
+      "score": 17.82
+    },
+    {
+      "item": "ê.ts",
+      "positions": [
+        2,
+        3
+      ],
+      "score": 17.82
+    },
+    {
+      "item": "f.ts",
+      "positions": [
+        2,
+        3
+      ],
+      "score": 17.82
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score",
+    "[2].item",
+    "[2].positions",
+    "[2].score",
+    "[3].item",
+    "[3].positions",
+    "[3].score",
+    "[4].item",
+    "[4].positions",
+    "[4].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchText",
+  "case": "an-accented-query-matches-exactly-first-am-must-not-hit-lam-or-don",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:70",
+  "sourceHash": "sha256:0bcd72fcf29157ccce73a9ccdb728a48fb273507f6ca5cf373f9f4d9da1a16b1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "exact": "đổi ngôn ngữ đổi",
+        "hay": "doi ngon ngu doi",
+        "label": "Đổi ngôn ngữ"
+      },
+      {
+        "exact": "làm sạch dọn",
+        "hay": "lam sach don",
+        "label": "Làm sạch"
+      },
+      {
+        "exact": "âm báo âm thanh",
+        "hay": "am bao am thanh",
+        "label": "Âm báo"
+      },
+      {
+        "exact": "open settings preferences",
+        "hay": "open settings preferences",
+        "label": "Open settings"
+      }
+    ],
+    "âm"
+  ],
+  "output": [
+    {
+      "exact": "âm báo âm thanh",
+      "hay": "am bao am thanh",
+      "label": "Âm báo"
+    }
+  ],
+  "asserted": [
+    "[0].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

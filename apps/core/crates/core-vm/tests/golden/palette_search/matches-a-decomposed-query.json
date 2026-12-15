@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchText",
+  "case": "matches-a-decomposed-query",
+  "source": "apps/web/src/features/palette/lib/paletteVi.test.ts:74",
+  "sourceHash": "sha256:c104f90185bc93195068f386b46b10d0567e041a505e3b14d9d4ed5647dc536d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "exact": "đổi ngôn ngữ đổi language",
+        "hay": "doi ngon ngu doi language",
+        "label": "Đổi ngôn ngữ"
+      },
+      {
+        "exact": "làm sạch bộ nhớ dọn dẹp",
+        "hay": "lam sach bo nho don dep",
+        "label": "Làm sạch bộ nhớ"
+      },
+      {
+        "exact": "âm báo âm thanh sound",
+        "hay": "am bao am thanh sound",
+        "label": "Âm báo"
+      },
+      {
+        "exact": "ngắt kết nối disconnect",
+        "hay": "ngat ket noi disconnect",
+        "label": "Ngắt kết nối"
+      },
+      {
+        "exact": "mở cài đặt preferences",
+        "hay": "mo cai dat preferences",
+        "label": "Mở cài đặt"
+      },
+      {
+        "exact": "đặt lại reset",
+        "hay": "dat lai reset",
+        "label": "Đặt lại"
+      },
+      {
+        "exact": "đường dẫn path",
+        "hay": "duong dan path",
+        "label": "Đường dẫn"
+      },
+      {
+        "exact": "dán paste",
+        "hay": "dan paste",
+        "label": "Dán"
+      }
+    ],
+    "ngắt"
+  ],
+  "output": [
+    {
+      "exact": "ngắt kết nối disconnect",
+      "hay": "ngat ket noi disconnect",
+      "label": "Ngắt kết nối"
+    }
+  ],
+  "asserted": [
+    "[0].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

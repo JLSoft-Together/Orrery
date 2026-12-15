@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "lets-a-later-duplicate-in-recent-override-the-earlier-rank",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:678",
+  "sourceHash": "sha256:c87510b994af94d4bc79f1e2a18bf1acfdcebfb154895332beca230782efbaf6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "x1",
+      "x2"
+    ],
+    "x",
+    {
+      "recent": [
+        "x2",
+        "x1",
+        "x2"
+      ]
+    }
+  ],
+  "output": [
+    {
+      "item": "x1",
+      "positions": [
+        0
+      ],
+      "score": 25.96
+    },
+    {
+      "item": "x2",
+      "positions": [
+        0
+      ],
+      "score": 24.96
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

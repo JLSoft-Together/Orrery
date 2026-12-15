@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "refuses-a-query-longer-than-the-target",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:15",
+  "sourceHash": "sha256:cf2979e9e1b36253c5733e9c12cc410beddf3c55fad21b6b854a17fc9c636142",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "abcdef",
+    "abc"
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

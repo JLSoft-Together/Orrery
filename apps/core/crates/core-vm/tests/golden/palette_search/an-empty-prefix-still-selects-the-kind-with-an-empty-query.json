@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "parsePrefix",
+  "case": "an-empty-prefix-still-selects-the-kind-with-an-empty-query",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:46",
+  "sourceHash": "sha256:88b018456b25595fa4b9c16b1844025664aeb74a0c86d15ac02d722d05cd67fd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ">"
+      ],
+      "output": {
+        "mode": "actions",
+        "text": ""
+      }
+    },
+    {
+      "input": [
+        "@"
+      ],
+      "output": {
+        "mode": "sessions",
+        "text": ""
+      }
+    },
+    {
+      "input": [
+        "#"
+      ],
+      "output": {
+        "mode": "files",
+        "text": ""
+      }
+    },
+    {
+      "input": [
+        ":"
+      ],
+      "output": {
+        "mode": "settings",
+        "text": ""
+      }
+    },
+    {
+      "input": [
+        "  #"
+      ],
+      "output": {
+        "mode": "files",
+        "text": ""
+      }
+    }
+  ],
+  "asserted": [
+    "mode",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

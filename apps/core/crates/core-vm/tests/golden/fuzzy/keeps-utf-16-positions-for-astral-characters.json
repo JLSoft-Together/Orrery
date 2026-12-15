@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "keeps-utf-16-positions-for-astral-characters",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:267",
+  "sourceHash": "sha256:c47ff10a0d878af2f6522889b68765348c461a106f791d123f7ee93b402e963a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "b",
+        "😀b"
+      ],
+      "output": {
+        "positions": [
+          2
+        ],
+        "score": 2.84
+      }
+    },
+    {
+      "input": [
+        "😀",
+        "a😀"
+      ],
+      "output": {
+        "positions": [
+          1,
+          2
+        ],
+        "score": 11.889999999999999
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

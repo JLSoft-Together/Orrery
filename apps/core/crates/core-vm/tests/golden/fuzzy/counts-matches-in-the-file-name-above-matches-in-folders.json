@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "counts-matches-in-the-file-name-above-matches-in-folders",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:172",
+  "sourceHash": "sha256:00d381802ebf847f2c00a7e645571840a41e535dabbe4d3fbc39f180894afc1d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "lib",
+        "lib/x/y.ts"
+      ],
+      "output": {
+        "positions": [
+          0,
+          1,
+          2
+        ],
+        "score": 22.8
+      }
+    },
+    {
+      "input": [
+        "lib",
+        "a/b/lib"
+      ],
+      "output": {
+        "positions": [
+          4,
+          5,
+          6
+        ],
+        "score": 39.66
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

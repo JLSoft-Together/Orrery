@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "respects-the-limit",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:443",
+  "sourceHash": "sha256:9130afc7ba43ac9a85970fb14a431cd15eaaf306d2ffb564f7315982558e5169",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "src/core/lib/fuzzy.ts",
+          "src/features/palette/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md",
+          "apps/web/package.json",
+          "src/main.ts"
+        ],
+        "",
+        {
+          "limit": 3
+        }
+      ],
+      "output": [
+        {
+          "item": "src/app.ts",
+          "positions": [],
+          "score": 0
+        },
+        {
+          "item": "src/App.vue",
+          "positions": [],
+          "score": 0
+        },
+        {
+          "item": "src/core/lib/fuzzy.ts",
+          "positions": [],
+          "score": 0
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "src/core/lib/fuzzy.ts",
+          "src/features/palette/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md",
+          "apps/web/package.json",
+          "src/main.ts"
+        ],
+        "s",
+        {
+          "limit": 2
+        }
+      ],
+      "output": [
+        {
+          "item": "src/app.ts",
+          "positions": [
+            0
+          ],
+          "score": 8.8
+        },
+        {
+          "item": "src/App.vue",
+          "positions": [
+            0
+          ],
+          "score": 8.78
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score",
+    "[2].item",
+    "[2].positions",
+    "[2].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

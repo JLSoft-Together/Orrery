@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "matches-accented-letters-exactly-without-folding",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:234",
+  "sourceHash": "sha256:94fda23534c9d1bea29efa94a422760f496a4ceb37183c3dd5500b7dbf1a1cb0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "đơn",
+        "docs/Đơn hàng.md"
+      ],
+      "output": {
+        "positions": [
+          5,
+          6,
+          7
+        ],
+        "score": 39.43
+      }
+    },
+    {
+      "input": [
+        "don",
+        "docs/Đơn hàng.md"
+      ],
+      "output": {
+        "positions": [
+          0,
+          1,
+          7
+        ],
+        "score": 17.68
+      }
+    },
+    {
+      "input": [
+        "hàng",
+        "docs/Đơn hàng.md"
+      ],
+      "output": {
+        "positions": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "score": 35.23
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

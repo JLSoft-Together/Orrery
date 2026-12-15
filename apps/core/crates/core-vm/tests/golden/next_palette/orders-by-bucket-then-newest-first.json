@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "compareSessions",
+  "case": "orders-by-bucket-then-newest-first",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:17",
+  "sourceHash": "sha256:fd0f5003f53a9db34ec73466f986574790d9c63c5055f94a7648937976936f4d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "bucket": "needs",
+          "id": "b",
+          "since": "2026-11-15T08:00:00Z"
+        },
+        {
+          "bucket": "recent",
+          "id": "a",
+          "since": "2026-11-15T10:00:00Z"
+        }
+      ],
+      "output": -3
+    },
+    {
+      "input": [
+        {
+          "bucket": "recent",
+          "id": "c",
+          "since": "2026-11-15T11:00:00Z"
+        },
+        {
+          "bucket": "recent",
+          "id": "a",
+          "since": "2026-11-15T10:00:00Z"
+        }
+      ],
+      "output": -3600000
+    },
+    {
+      "input": [
+        {
+          "bucket": "recent",
+          "id": "c",
+          "since": "2026-11-15T11:00:00Z"
+        },
+        {
+          "bucket": "needs",
+          "id": "b",
+          "since": "2026-11-15T08:00:00Z"
+        }
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        {
+          "bucket": "running",
+          "id": "d"
+        },
+        {
+          "bucket": "recent",
+          "id": "c",
+          "since": "2026-11-15T11:00:00Z"
+        }
+      ],
+      "output": -2
+    },
+    {
+      "input": [
+        {
+          "bucket": "running",
+          "id": "d"
+        },
+        {
+          "bucket": "needs",
+          "id": "b",
+          "since": "2026-11-15T08:00:00Z"
+        }
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

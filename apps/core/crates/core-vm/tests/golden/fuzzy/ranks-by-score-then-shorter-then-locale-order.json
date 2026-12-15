@@ -1,0 +1,135 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyFilter",
+  "case": "ranks-by-score-then-shorter-then-locale-order",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:498",
+  "sourceHash": "sha256:65f5edc23fdc72f0ba9f85f3b69dcbc897a9ea84d7fb4520ce4c896f3b31c735",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/App.vue",
+          "src/core/lib/fuzzy.ts",
+          "src/features/palette/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md",
+          "apps/web/package.json",
+          "src/main.ts"
+        ],
+        "app"
+      ],
+      "output": [
+        {
+          "item": "src/app.ts",
+          "positions": [
+            4,
+            5,
+            6
+          ],
+          "score": 39.6
+        },
+        {
+          "item": "src/App.vue",
+          "positions": [
+            4,
+            5,
+            6
+          ],
+          "score": 39.58
+        },
+        {
+          "item": "docs/app-notes.md",
+          "positions": [
+            5,
+            6,
+            7
+          ],
+          "score": 39.41
+        },
+        {
+          "item": "apps/web/package.json",
+          "positions": [
+            0,
+            1,
+            9
+          ],
+          "score": 26.58
+        },
+        {
+          "item": "src/features/palette/lib/paletteSearch.ts",
+          "positions": [
+            6,
+            13,
+            25
+          ],
+          "score": 19.88
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          "b.ts",
+          "a.ts",
+          "ab.ts"
+        ],
+        "ts"
+      ],
+      "output": [
+        {
+          "item": "a.ts",
+          "positions": [
+            2,
+            3
+          ],
+          "score": 17.82
+        },
+        {
+          "item": "b.ts",
+          "positions": [
+            2,
+            3
+          ],
+          "score": 17.82
+        },
+        {
+          "item": "ab.ts",
+          "positions": [
+            3,
+            4
+          ],
+          "score": 17.75
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].item",
+    "[0].positions",
+    "[0].score",
+    "[1].item",
+    "[1].positions",
+    "[1].score",
+    "[2].item",
+    "[2].positions",
+    "[2].score",
+    "[3].item",
+    "[3].positions",
+    "[3].score",
+    "[4].item",
+    "[4].positions",
+    "[4].score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

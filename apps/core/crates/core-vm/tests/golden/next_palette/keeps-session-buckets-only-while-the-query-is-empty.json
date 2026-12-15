@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "groupOfSession",
+  "case": "keeps-session-buckets-only-while-the-query-is-empty",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:45",
+  "sourceHash": "sha256:7972dc1b24f6f46a898a1855bfb9ebfc393f7ca4291a36837b1b62eb8465251e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "needs",
+        false
+      ],
+      "output": "needs"
+    },
+    {
+      "input": [
+        "needs",
+        true
+      ],
+      "output": "sessions"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

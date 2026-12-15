@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "parseQuickOpen",
+  "case": "does-not-cross-line-breaks",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:863",
+  "sourceHash": "sha256:6c28fd60e9ceb7354667052733aa53302e7f3189f66b7d3477c6a70ceac1cf9c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "a\nb:3"
+  ],
+  "output": {
+    "query": "a\nb:3"
+  },
+  "asserted": [
+    "query"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

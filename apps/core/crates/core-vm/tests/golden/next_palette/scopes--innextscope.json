@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "inNextScope",
+  "case": "scopes--innextscope",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:60",
+  "sourceHash": "sha256:772bee4f25d7e1607ba2d35e5aa98250614b77e0d8ee2f4b94719b0d6f93a998",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "needs",
+        "sessions"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "settings",
+        "commands"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "favorites",
+        "projects"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "files",
+        "commands"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "files",
+        "all"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "prompts",
+        "prompts"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "prompts",
+        "all"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "prompts",
+        "commands"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "settings",
+        "prompts"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

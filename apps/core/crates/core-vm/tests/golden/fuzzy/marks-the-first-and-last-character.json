@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "highlightRuns",
+  "case": "marks-the-first-and-last-character",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:903",
+  "sourceHash": "sha256:4afa09442d62f9697b3f542dd6401c8e1c68af8dbdb14a49578a953389b6554f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "abc",
+    [
+      0,
+      2
+    ]
+  ],
+  "output": [
+    {
+      "hit": true,
+      "text": "a"
+    },
+    {
+      "hit": false,
+      "text": "b"
+    },
+    {
+      "hit": true,
+      "text": "c"
+    }
+  ],
+  "asserted": [
+    "[0].hit",
+    "[0].text",
+    "[1].hit",
+    "[1].text",
+    "[2].hit",
+    "[2].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

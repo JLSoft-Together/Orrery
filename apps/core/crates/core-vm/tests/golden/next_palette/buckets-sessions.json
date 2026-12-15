@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "next_palette",
+  "fn": "bucketOf",
+  "case": "buckets-sessions",
+  "source": "apps/web/src/features/next/lib/palette.test.ts:7",
+  "sourceHash": "sha256:c11c69bda7dc29e2eafaef53a4aadf8adc226cc21e7b614d5caf4d19a90f60c1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "status": "waiting"
+        }
+      ],
+      "output": "needs"
+    },
+    {
+      "input": [
+        {
+          "status": "error"
+        }
+      ],
+      "output": "needs"
+    },
+    {
+      "input": [
+        {
+          "attention": "waiting",
+          "status": "idle"
+        }
+      ],
+      "output": "needs"
+    },
+    {
+      "input": [
+        {
+          "status": "working"
+        }
+      ],
+      "output": "running"
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "status": "idle"
+        }
+      ],
+      "output": "doneUnseen"
+    },
+    {
+      "input": [
+        {
+          "status": "idle"
+        }
+      ],
+      "output": "recent"
+    },
+    {
+      "input": [
+        {
+          "status": "stale"
+        }
+      ],
+      "output": "recent"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

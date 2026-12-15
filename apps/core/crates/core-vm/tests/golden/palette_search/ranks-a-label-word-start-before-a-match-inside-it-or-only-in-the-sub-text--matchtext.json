@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchText",
+  "case": "ranks-a-label-word-start-before-a-match-inside-it-or-only-in-the-sub-text--matchtext",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:65",
+  "sourceHash": "sha256:84815f4df509914844377c6370ca565bb690ffdd919cd4d5fccc0171cf5a4592",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "exact": "fonts a theme font",
+        "hay": "fonts a theme font",
+        "label": "Fonts"
+      },
+      {
+        "exact": "rethemed",
+        "hay": "rethemed",
+        "label": "Rethemed"
+      },
+      {
+        "exact": "theme: dracula",
+        "hay": "theme: dracula",
+        "label": "Theme: Dracula"
+      }
+    ],
+    "theme"
+  ],
+  "output": [
+    {
+      "exact": "theme: dracula",
+      "hay": "theme: dracula",
+      "label": "Theme: Dracula"
+    },
+    {
+      "exact": "rethemed",
+      "hay": "rethemed",
+      "label": "Rethemed"
+    },
+    {
+      "exact": "fonts a theme font",
+      "hay": "fonts a theme font",
+      "label": "Fonts"
+    }
+  ],
+  "asserted": [
+    "[0].label",
+    "[1].label",
+    "[2].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

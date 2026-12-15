@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "prefers-a-consecutive-run-over-scattered-letters",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:128",
+  "sourceHash": "sha256:f148f58db2f65f8bb83341cd269e38478e5eebff32284d3a93373f45dadc466b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "abc",
+        "xabcx"
+      ],
+      "output": {
+        "positions": [
+          1,
+          2,
+          3
+        ],
+        "score": 20.849999999999998
+      }
+    },
+    {
+      "input": [
+        "abc",
+        "xaxbxcx"
+      ],
+      "output": {
+        "positions": [
+          1,
+          3,
+          5
+        ],
+        "score": 6.8100000000000005
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

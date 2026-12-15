@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "parsePrefix",
+  "case": "keeps-accents-in-the-query-after-a-prefix",
+  "source": "apps/web/src/features/palette/lib/paletteVi.test.ts:151",
+  "sourceHash": "sha256:2f927905a0650e5153e7c0df80367d7862200cf36a4d9474fb3242ec2280532b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ">đổi ngôn ngữ"
+      ],
+      "output": {
+        "mode": "actions",
+        "text": "đổi ngôn ngữ"
+      }
+    },
+    {
+      "input": [
+        "@ Việt Nam "
+      ],
+      "output": {
+        "mode": "sessions",
+        "text": "Việt Nam"
+      }
+    }
+  ],
+  "asserted": [
+    "mode",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

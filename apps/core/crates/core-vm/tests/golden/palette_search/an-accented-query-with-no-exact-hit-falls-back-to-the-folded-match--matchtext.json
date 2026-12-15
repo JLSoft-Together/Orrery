@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchText",
+  "case": "an-accented-query-with-no-exact-hit-falls-back-to-the-folded-match--matchtext",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:80",
+  "sourceHash": "sha256:700b4318e71ed54ab002bd5d524d90ee916ffd6e07f60ee3966b803ffb47a139",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "exact": "am bao",
+        "hay": "am bao",
+        "label": "Am bao"
+      }
+    ],
+    "âm"
+  ],
+  "output": [
+    {
+      "exact": "am bao",
+      "hay": "am bao",
+      "label": "Am bao"
+    }
+  ],
+  "asserted": [
+    "[0].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

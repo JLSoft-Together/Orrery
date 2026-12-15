@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "joinPath",
+  "case": "joins-a-relative-path-with-the-separator-of-the-root",
+  "source": "apps/web/src/features/palette/lib/paletteVi.test.ts:218",
+  "sourceHash": "sha256:366e090e8c6852ac7de7a7dd6ed24c900a7fe1891319cf5172fd6d5ba30bbc15",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\work\\app\\",
+        "src/a/b.ts"
+      ],
+      "output": "C:\\work\\app\\src\\a\\b.ts"
+    },
+    {
+      "input": [
+        "/home/me/app//",
+        "src/a.ts"
+      ],
+      "output": "/home/me/app/src/a.ts"
+    },
+    {
+      "input": [
+        "/r",
+        "x"
+      ],
+      "output": "/r/x"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

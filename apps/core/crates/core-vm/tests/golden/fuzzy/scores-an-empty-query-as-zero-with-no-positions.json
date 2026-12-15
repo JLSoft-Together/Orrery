@@ -1,0 +1,30 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "scores-an-empty-query-as-zero-with-no-positions",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:7",
+  "sourceHash": "sha256:016395d193a34bd18435d735539f3f1f17fe39ea6f3965d752de42efae5da132",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "",
+    "anything"
+  ],
+  "output": {
+    "positions": [],
+    "score": 0
+  },
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

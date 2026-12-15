@@ -1481,4 +1481,28 @@ export const GOLDEN_TARGETS: GoldenTargetDef[] = [
     sourceFile: 'src/features/disk/lib/organize.ts',
     load: () => import('../features/disk/lib/organize'),
   },
+  {
+    module: 'fuzzy',
+    tzFree: true,
+    tests: ['src/core/lib/fuzzy.test.ts'],
+    fns: ['fuzzyScore', 'fuzzyFilter', 'parseQuickOpen', 'highlightRuns'],
+    sourceFile: 'src/core/lib/fuzzy.ts',
+    load: () => import('../core/lib/fuzzy'),
+  },
+  {
+    module: 'palette_search',
+    tzFree: true,
+    tests: ['src/features/palette/lib/paletteSearch.test.ts', 'src/features/palette/lib/paletteVi.test.ts'],
+    fns: ['parsePrefix', 'prefixOf', 'searchable', 'matchText', 'cap', 'joinPath', 'matchFiles', 'listSettings'],
+    sourceFile: 'src/features/palette/lib/paletteSearch.ts',
+    load: () => import('../features/palette/lib/paletteSearch'),
+  },
+  {
+    module: 'next_palette',
+    tzFree: true,
+    tests: ['src/features/next/lib/palette.test.ts'],
+    fns: ['bucketOf', 'compareSessions', 'cycleNextScope', 'groupOfSession', 'inNextScope', 'parseNextPrefix', 'repoName', 'sessionTerms'],
+    sourceFile: 'src/features/next/lib/palette.ts',
+    load: () => import('../features/next/lib/palette'),
+  },
 ]

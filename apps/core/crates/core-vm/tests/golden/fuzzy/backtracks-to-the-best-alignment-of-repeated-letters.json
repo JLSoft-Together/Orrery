@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "backtracks-to-the-best-alignment-of-repeated-letters",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:194",
+  "sourceHash": "sha256:5872821d3e2c23b30f7857047ce946c6c251b76abb3df35163003e4568c1ca89",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "aa",
+        "a_a_a"
+      ],
+      "output": {
+        "positions": [
+          0,
+          2
+        ],
+        "score": 18.9
+      }
+    },
+    {
+      "input": [
+        "abab",
+        "ababab"
+      ],
+      "output": {
+        "positions": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score": 47.88
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

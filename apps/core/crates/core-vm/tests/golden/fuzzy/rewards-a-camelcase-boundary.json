@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fuzzy",
+  "fn": "fuzzyScore",
+  "case": "rewards-a-camelcase-boundary",
+  "source": "apps/web/src/core/lib/fuzzy.test.ts:108",
+  "sourceHash": "sha256:83fb70146acda316c7cc7c2a688c2ee9254bd0b42aeb78bb3e0e5565983def38",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "cp",
+        "ChangesPane.vue"
+      ],
+      "output": {
+        "positions": [
+          0,
+          7
+        ],
+        "score": 17.7
+      }
+    },
+    {
+      "input": [
+        "sp",
+        "someParser.ts"
+      ],
+      "output": {
+        "positions": [
+          0,
+          4
+        ],
+        "score": 17.74
+      }
+    }
+  ],
+  "asserted": [
+    "positions",
+    "score"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

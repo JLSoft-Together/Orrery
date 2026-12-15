@@ -1,0 +1,208 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchText",
+  "case": "returns-everything-for-an-empty-or-blank-query",
+  "source": "apps/web/src/features/palette/lib/paletteVi.test.ts:144",
+  "sourceHash": "sha256:18b0fb22437fc848af7b8b28356ffd9af48a4f9764f6e66b286231040af4bf42",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "exact": "đổi ngôn ngữ đổi language",
+            "hay": "doi ngon ngu doi language",
+            "label": "Đổi ngôn ngữ"
+          },
+          {
+            "exact": "làm sạch bộ nhớ dọn dẹp",
+            "hay": "lam sach bo nho don dep",
+            "label": "Làm sạch bộ nhớ"
+          },
+          {
+            "exact": "âm báo âm thanh sound",
+            "hay": "am bao am thanh sound",
+            "label": "Âm báo"
+          },
+          {
+            "exact": "ngắt kết nối disconnect",
+            "hay": "ngat ket noi disconnect",
+            "label": "Ngắt kết nối"
+          },
+          {
+            "exact": "mở cài đặt preferences",
+            "hay": "mo cai dat preferences",
+            "label": "Mở cài đặt"
+          },
+          {
+            "exact": "đặt lại reset",
+            "hay": "dat lai reset",
+            "label": "Đặt lại"
+          },
+          {
+            "exact": "đường dẫn path",
+            "hay": "duong dan path",
+            "label": "Đường dẫn"
+          },
+          {
+            "exact": "dán paste",
+            "hay": "dan paste",
+            "label": "Dán"
+          }
+        ],
+        ""
+      ],
+      "output": [
+        {
+          "exact": "đổi ngôn ngữ đổi language",
+          "hay": "doi ngon ngu doi language",
+          "label": "Đổi ngôn ngữ"
+        },
+        {
+          "exact": "làm sạch bộ nhớ dọn dẹp",
+          "hay": "lam sach bo nho don dep",
+          "label": "Làm sạch bộ nhớ"
+        },
+        {
+          "exact": "âm báo âm thanh sound",
+          "hay": "am bao am thanh sound",
+          "label": "Âm báo"
+        },
+        {
+          "exact": "ngắt kết nối disconnect",
+          "hay": "ngat ket noi disconnect",
+          "label": "Ngắt kết nối"
+        },
+        {
+          "exact": "mở cài đặt preferences",
+          "hay": "mo cai dat preferences",
+          "label": "Mở cài đặt"
+        },
+        {
+          "exact": "đặt lại reset",
+          "hay": "dat lai reset",
+          "label": "Đặt lại"
+        },
+        {
+          "exact": "đường dẫn path",
+          "hay": "duong dan path",
+          "label": "Đường dẫn"
+        },
+        {
+          "exact": "dán paste",
+          "hay": "dan paste",
+          "label": "Dán"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "exact": "đổi ngôn ngữ đổi language",
+            "hay": "doi ngon ngu doi language",
+            "label": "Đổi ngôn ngữ"
+          },
+          {
+            "exact": "làm sạch bộ nhớ dọn dẹp",
+            "hay": "lam sach bo nho don dep",
+            "label": "Làm sạch bộ nhớ"
+          },
+          {
+            "exact": "âm báo âm thanh sound",
+            "hay": "am bao am thanh sound",
+            "label": "Âm báo"
+          },
+          {
+            "exact": "ngắt kết nối disconnect",
+            "hay": "ngat ket noi disconnect",
+            "label": "Ngắt kết nối"
+          },
+          {
+            "exact": "mở cài đặt preferences",
+            "hay": "mo cai dat preferences",
+            "label": "Mở cài đặt"
+          },
+          {
+            "exact": "đặt lại reset",
+            "hay": "dat lai reset",
+            "label": "Đặt lại"
+          },
+          {
+            "exact": "đường dẫn path",
+            "hay": "duong dan path",
+            "label": "Đường dẫn"
+          },
+          {
+            "exact": "dán paste",
+            "hay": "dan paste",
+            "label": "Dán"
+          }
+        ],
+        "   "
+      ],
+      "output": [
+        {
+          "exact": "đổi ngôn ngữ đổi language",
+          "hay": "doi ngon ngu doi language",
+          "label": "Đổi ngôn ngữ"
+        },
+        {
+          "exact": "làm sạch bộ nhớ dọn dẹp",
+          "hay": "lam sach bo nho don dep",
+          "label": "Làm sạch bộ nhớ"
+        },
+        {
+          "exact": "âm báo âm thanh sound",
+          "hay": "am bao am thanh sound",
+          "label": "Âm báo"
+        },
+        {
+          "exact": "ngắt kết nối disconnect",
+          "hay": "ngat ket noi disconnect",
+          "label": "Ngắt kết nối"
+        },
+        {
+          "exact": "mở cài đặt preferences",
+          "hay": "mo cai dat preferences",
+          "label": "Mở cài đặt"
+        },
+        {
+          "exact": "đặt lại reset",
+          "hay": "dat lai reset",
+          "label": "Đặt lại"
+        },
+        {
+          "exact": "đường dẫn path",
+          "hay": "duong dan path",
+          "label": "Đường dẫn"
+        },
+        {
+          "exact": "dán paste",
+          "hay": "dan paste",
+          "label": "Dán"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].label",
+    "[1].label",
+    "[2].label",
+    "[3].label",
+    "[4].label",
+    "[5].label",
+    "[6].label",
+    "[7].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

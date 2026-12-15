@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchFiles",
+  "case": "stays-empty-below-the-minimum-length-so-one-letter-does-not-flood-the-mixed-view",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:112",
+  "sourceHash": "sha256:7bafbb00683f2f3730f6302cac5bd5fd7ea147b3d96fcc62d4843ceb2e1e5cda",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md"
+        ],
+        "a",
+        {
+          "min": 2
+        }
+      ],
+      "output": {
+        "hits": []
+      }
+    },
+    {
+      "input": [
+        [
+          "src/app.ts",
+          "src/lib/paletteSearch.ts",
+          "README.md",
+          "docs/app-notes.md"
+        ],
+        "ap",
+        {
+          "min": 2
+        }
+      ],
+      "output": {
+        "hits": [
+          {
+            "item": "src/app.ts",
+            "positions": [
+              4,
+              5
+            ],
+            "score": 30.6
+          },
+          {
+            "item": "docs/app-notes.md",
+            "positions": [
+              5,
+              6
+            ],
+            "score": 30.41
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "hits"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

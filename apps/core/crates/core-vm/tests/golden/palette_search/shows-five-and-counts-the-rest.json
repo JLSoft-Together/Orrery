@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "cap",
+  "case": "shows-five-and-counts-the-rest",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:92",
+  "sourceHash": "sha256:22f6b8f2285ab894ed16bc22a610e1a26704b3722790aca78d3b31273858e644",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    false
+  ],
+  "output": {
+    "hidden": 2,
+    "shown": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "asserted": [
+    "hidden",
+    "shown"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

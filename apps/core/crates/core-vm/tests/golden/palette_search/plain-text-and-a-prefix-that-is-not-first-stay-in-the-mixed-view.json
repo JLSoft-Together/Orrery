@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "parsePrefix",
+  "case": "plain-text-and-a-prefix-that-is-not-first-stay-in-the-mixed-view",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:51",
+  "sourceHash": "sha256:684944ebedb96875ed0f2973472d3d9592b6de2d75572a1f25ee5c757a3fa850",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "theme"
+      ],
+      "output": {
+        "mode": null,
+        "text": "theme"
+      }
+    },
+    {
+      "input": [
+        " a > b "
+      ],
+      "output": {
+        "mode": null,
+        "text": "a > b"
+      }
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": {
+        "mode": null,
+        "text": ""
+      }
+    }
+  ],
+  "asserted": [
+    "mode",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

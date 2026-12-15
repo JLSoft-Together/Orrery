@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_search",
+  "fn": "matchText",
+  "case": "every-word-must-match-an-empty-query-keeps-everything-in-order",
+  "source": "apps/web/src/features/palette/lib/paletteSearch.test.ts:84",
+  "sourceHash": "sha256:bd9d29a0d8b3ea6dc97dcfdc014f996cf12e7f5d23f79da9253d4b7d333c1429",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "exact": "đổi ngôn ngữ đổi",
+            "hay": "doi ngon ngu doi",
+            "label": "Đổi ngôn ngữ"
+          },
+          {
+            "exact": "làm sạch dọn",
+            "hay": "lam sach don",
+            "label": "Làm sạch"
+          },
+          {
+            "exact": "âm báo âm thanh",
+            "hay": "am bao am thanh",
+            "label": "Âm báo"
+          },
+          {
+            "exact": "open settings preferences",
+            "hay": "open settings preferences",
+            "label": "Open settings"
+          }
+        ],
+        "open zzz"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          {
+            "exact": "đổi ngôn ngữ đổi",
+            "hay": "doi ngon ngu doi",
+            "label": "Đổi ngôn ngữ"
+          },
+          {
+            "exact": "làm sạch dọn",
+            "hay": "lam sach don",
+            "label": "Làm sạch"
+          },
+          {
+            "exact": "âm báo âm thanh",
+            "hay": "am bao am thanh",
+            "label": "Âm báo"
+          },
+          {
+            "exact": "open settings preferences",
+            "hay": "open settings preferences",
+            "label": "Open settings"
+          }
+        ],
+        "   "
+      ],
+      "output": [
+        {
+          "exact": "đổi ngôn ngữ đổi",
+          "hay": "doi ngon ngu doi",
+          "label": "Đổi ngôn ngữ"
+        },
+        {
+          "exact": "làm sạch dọn",
+          "hay": "lam sach don",
+          "label": "Làm sạch"
+        },
+        {
+          "exact": "âm báo âm thanh",
+          "hay": "am bao am thanh",
+          "label": "Âm báo"
+        },
+        {
+          "exact": "open settings preferences",
+          "hay": "open settings preferences",
+          "label": "Open settings"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].label",
+    "[1].label",
+    "[2].label",
+    "[3].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

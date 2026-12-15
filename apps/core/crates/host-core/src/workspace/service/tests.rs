@@ -17,7 +17,7 @@ fn service(io: FakeIo) -> (Arc<FakeIo>, WorkspaceService) {
 }
 
 fn term(alias: Option<&str>, title: Option<&str>, source: Option<&str>, status: &str) -> TermInfo {
-    TermInfo { alias: alias.map(Into::into), title: title.map(Into::into), name_source: source.map(Into::into), status: status.into(), last_activity_at: None }
+    TermInfo { alias: alias.map(Into::into), title: title.map(Into::into), name_source: source.map(Into::into), status: status.into(), ..TermInfo::default() }
 }
 
 fn ask(s: &WorkspaceService, action: WorkspaceAction, args: Value) -> Value {
@@ -191,12 +191,11 @@ fn ended_runs_beyond_twenty_are_dropped_with_their_output() {
 }
 
 #[test]
-fn pane_actions_stay_offline_until_p5() {
+fn every_action_gets_an_answer_from_the_service() {
     let (_, s) = service(run_io());
     for a in WorkspaceAction::ALL {
-        let native = matches!(a, WorkspaceAction::OwnerNotify | WorkspaceAction::FileEditors | WorkspaceAction::RunApp | WorkspaceAction::RunStatus | WorkspaceAction::RunLog);
         let out = s.ask(*a, json!({ "from": "p1", "cwd": ROOT, "lines": 1, "action": "start", "text": "x", "level": "info" }), &Caller::Url, Duration::ZERO);
-        assert_eq!(out != Asked::Offline, native, "{}", a.as_str());
+        assert_ne!(out, Asked::Offline, "{}", a.as_str());
     }
     assert!(s.ready());
     assert!(!s.focus_terminal("t", Duration::ZERO));

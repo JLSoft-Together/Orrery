@@ -31,3 +31,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 TOAST-WIRE: `facade::{toast_*, notice_action}`, `services/actions.rs` (sink mặc định), win `Notification.actions`; layer-rules FACADE thêm 5 hàm
 - 2026-12-16 WP-02.12: core-vm `search/{fuzzy,palette,next}.rs`; golden 3 target 81 case (21 tiếng Việt); xem `core-vm-search.md`
 - 2026-12-16 WP-08.P7.3: core-vm `worktree/{flow,checklist,checkpoints}.rs`, `diff_comments/{model,prompt}.rs`; golden 5 target 69 case + 10 diff thật; xem `core-vm-git.md`
+- 2026-12-16 WP-01.16: host-core `workspace/service/{acts,telegram,agent_calls,phone,summary,checklist,agent_status,extras,text}.rs`, `ModelMirror::dispatch` + persist, `ServiceIo` thêm 14 hàm, `tick` từ `services/push.rs`; xem `host-core-workspace.md`

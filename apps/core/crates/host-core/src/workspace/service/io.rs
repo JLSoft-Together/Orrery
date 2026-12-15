@@ -3,6 +3,8 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use core_vm::remote::menu::{MenuLike, TermMenu as RemoteTermMenu, TermMenuItem};
+
 use crate::core::HostCore;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -19,12 +21,44 @@ pub struct TermInfo {
     pub name_source: Option<String>,
     pub status: String,
     pub last_activity_at: Option<String>,
+    pub status_since: Option<String>,
+    pub waiting_for: Option<String>,
+    pub git_branch: Option<String>,
+    pub tool: Option<String>,
+    pub limit: Option<(Option<String>, Option<String>)>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PaneLink {
+    pub session_id: String,
+    pub terminal_id: Option<String>,
+    pub running: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShellExit {
+    pub code: i32,
 }
 
 impl TermInfo {
     pub fn from_json(v: &Value) -> TermInfo {
         let s = |k: &str| v.get(k).and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned);
-        TermInfo { alias: s("alias"), title: s("title"), name_source: s("nameSource"), status: s("status").unwrap_or_default(), last_activity_at: s("lastActivityAt") }
+        let hit = v.get("limitHit").filter(|h| h.is_object()).map(|h| {
+            let f = |k: &str| h.get(k).and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned);
+            (f("resetsAt"), f("window"))
+        });
+        TermInfo {
+            alias: s("alias"),
+            title: s("title"),
+            name_source: s("nameSource"),
+            status: s("status").unwrap_or_default(),
+            last_activity_at: s("lastActivityAt"),
+            status_since: s("statusSince"),
+            waiting_for: s("waitingFor"),
+            git_branch: s("gitBranch"),
+            tool: s("currentTool"),
+            limit: hit,
+        }
     }
 
     pub fn auto_named(&self) -> bool {
@@ -48,7 +82,43 @@ pub trait ServiceIo: Send + Sync + 'static {
     fn pref(&self, key: &str) -> Option<String>;
     fn now_ms(&self) -> u64;
     fn notes_changed(&self, _notes: &Value) {}
+    fn set_pref(&self, _key: &str, _value: &str) {}
+    fn terminals(&self) -> Vec<Value> {
+        Vec::new()
+    }
+    fn pane_link(&self, _pane_key: &str) -> Option<PaneLink> {
+        None
+    }
+    fn type_into(&self, _pane_key: &str, _bytes: &[u8]) -> Result<(), String> {
+        Err("offline".into())
+    }
+    fn menu_of(&self, _pane_key: &str) -> Option<MenuLike> {
+        None
+    }
+    fn answer_menu(&self, _pane_key: &str, _sig: &str, _index: u8) -> Result<(), String> {
+        Err("offline".into())
+    }
+    fn inbox_of(&self, _pane_key: &str) -> Option<Value> {
+        None
+    }
+    fn reveal(&self, _pane_key: &str) {}
+    fn changed(&self, _rev: u64) {}
+    fn publish_summary(&self, _summary: &Value) -> bool {
+        false
+    }
+    fn shell_exit(&self, _pane_key: &str) -> Option<ShellExit> {
+        None
+    }
+    fn tail(&self, _pane_key: &str, _lines: usize) -> Option<String> {
+        None
+    }
+    fn locale(&self) -> String {
+        "en".into()
+    }
+    fn toast(&self, _text: &str, _detail: &str) {}
+    fn watch_status(&self, _pane_key: &str, _dir: Option<&str>) {}
 }
+
 
 pub fn desk_within(io: &Arc<dyn ServiceIo>, wait: Duration, channel: &'static str, args: Value, project: Option<String>) -> Option<Option<Value>> {
     let (tx, rx) = mpsc::channel();
@@ -108,5 +178,114 @@ impl ServiceIo for HostIo {
         if let Some(core) = self.core.upgrade() {
             core.services().set_notes(notes);
         }
+    }
+
+    fn set_pref(&self, key: &str, value: &str) {
+        if let Some(prefs) = self.core.upgrade().and_then(|c| c.prefs()) {
+            let _ = prefs.apply(&[core_prefs::PrefOp::Set { key: key.to_owned(), value: value.to_owned() }]);
+        }
+    }
+
+    fn terminals(&self) -> Vec<Value> {
+        let Some(core) = self.core.upgrade() else { return Vec::new() };
+        let vm = core.vm();
+        let ids: Vec<String> = vm.snapshot().state.terminals.values().map(|t| t.id.clone()).collect();
+        vm.terminals_json(&ids).iter().filter_map(|r| serde_json::from_str(r).ok()).collect()
+    }
+
+    fn pane_link(&self, pane_key: &str) -> Option<PaneLink> {
+        let core = self.core.upgrade()?;
+        let vm = core.vm();
+        let p = vm.inputs().board.pane(pane_key)?;
+        Some(PaneLink { session_id: p.id.clone(), terminal_id: vm.terminal_of_pid(p.pid), running: p.running })
+    }
+
+    fn type_into(&self, pane_key: &str, bytes: &[u8]) -> Result<(), String> {
+        let core = self.core.upgrade().ok_or("offline")?;
+        crate::facade::term_hub(&core).send_keys(pane_key, bytes)
+    }
+
+    fn menu_of(&self, pane_key: &str) -> Option<MenuLike> {
+        let core = self.core.upgrade()?;
+        let p = core.vm().inputs().board.pane(pane_key).filter(|p| p.running)?;
+        let m = p.menu?;
+        let items = m
+            .menu
+            .items
+            .iter()
+            .map(|i| TermMenuItem {
+                index: i64::from(i.index),
+                label: i.label.clone(),
+                row: i.row as i64,
+                selected: i.selected,
+                checked: i.checked,
+                is_other: i.is_other.then_some(true),
+                is_submit: i.is_submit.then_some(true),
+            })
+            .collect();
+        let menu = RemoteTermMenu { kind: crate::monitor::menu_kind(m.menu.kind), agent: m.menu.agent.to_owned(), items, numbered: m.menu.numbered, confident: m.menu.confident };
+        Some(MenuLike { menu, question: m.question, since: m.since_ms as i64 })
+    }
+
+    fn answer_menu(&self, pane_key: &str, sig: &str, index: u8) -> Result<(), String> {
+        let core = self.core.upgrade().ok_or("offline")?;
+        let (pane, at) = crate::services::inbox::answer_keys_for(core.vm().inputs().board.pane(pane_key), sig, index)?;
+        crate::facade::term_hub(&core).answer_menu(&pane, at)
+    }
+
+    fn reveal(&self, pane_key: &str) {
+        if let Some(core) = self.core.upgrade() {
+            core.effects().reveal_pane(pane_key, true);
+        }
+    }
+
+    fn changed(&self, rev: u64) {
+        if let Some(core) = self.core.upgrade() {
+            core.effects().workspace_changed(rev);
+        }
+    }
+
+    fn publish_summary(&self, summary: &Value) -> bool {
+        self.core.upgrade().and_then(|c| c.remote().map(|r| r.publish(summary))).unwrap_or(false)
+    }
+
+    fn inbox_of(&self, pane_key: &str) -> Option<Value> {
+        let core = self.core.upgrade()?;
+        let items = core.vm().inbox();
+        let i = items.iter().find(|i| i.pane_key.as_deref() == Some(pane_key))?;
+        let mut o = serde_json::Map::new();
+        o.insert("reason".into(), serde_json::to_value(i.reason).ok()?);
+        for (k, v) in [("since", &i.since), ("file", &i.file), ("peer", &i.peer)] {
+            if let Some(v) = v.as_deref().filter(|v| !v.is_empty()) {
+                o.insert(k.into(), Value::from(v));
+            }
+        }
+        Some(Value::Object(o))
+    }
+
+    fn watch_status(&self, pane_key: &str, dir: Option<&str>) {
+        if let Some(core) = self.core.upgrade() {
+            let _ = core.call_inside("ccm:agent-status-watch", serde_json::json!([pane_key, dir]));
+        }
+    }
+
+    fn locale(&self) -> String {
+        self.core.upgrade().map(|c| c.locale().to_owned()).unwrap_or_else(|| "en".into())
+    }
+
+    fn toast(&self, text: &str, detail: &str) {
+        let Some(core) = self.core.upgrade() else { return };
+        let input = core_vm::toasts::ToastInput {
+            id: None,
+            kind: core_vm::toasts::ToastKind::Info,
+            text: text.to_owned(),
+            title: None,
+            detail: Some(detail.chars().take(200).collect()),
+            meta: None,
+            art: None,
+            timeout_ms: Some(6_000),
+            actions: Vec::new(),
+        };
+        core.services().toasts.push(&core, input);
     }
 }

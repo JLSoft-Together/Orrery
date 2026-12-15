@@ -59,7 +59,12 @@ impl PushFeed {
 }
 
 pub fn publish(core: &HostCore, facts: &Facts) {
-    if !core.is_native() || core.workspace_service().pane_count() > 0 {
+    if !core.is_native() {
+        return;
+    }
+    let service = core.workspace_service();
+    service.tick();
+    if service.pane_count() > 0 {
         return;
     }
     let Some(remote) = core.remote() else { return };

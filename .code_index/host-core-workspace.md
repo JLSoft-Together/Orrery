@@ -17,10 +17,21 @@ Bên thực thi Rust cho `WorkspaceHost` của app native. Index kế: `host-cor
 | `.../service/run_pick.rs` | `ccm.run.selected`, `selected_config`, `devices_for` (android adb, flutter theo platform project), `selected_device`, `device_for` -> `DevicePick` |
 | `.../service/run_calls.rs` | `run.app` / `run.status` / `run.log` theo `mcpRun.ts` (refused `config` / `device` / `no-session` / `not-running` / `running` / `no-config` / `waiting` sau 4 s), cursor `<id>.<epoch>.<seq>`, `lastError` |
 | `.../service/editors.rs` | `file.editors`: pane agent đang chạy từ mirror, `ccm:overlap-files` max 12 thư mục, `core_vm::agent_tools::who::who_is_editing` |
-| `.../service/fake.rs` | `FakeIo` cho test (desk theo kênh hoặc kênh + đối số đầu, `slow`) |
+| `.../service/fake.rs` | `FakeIo` cho test (desk theo kênh hoặc kênh + đối số đầu, `slow`, link pane, menu, inbox, `typed_text`, toast, watch status) |
+| `.../service/acts.rs` | `Acts` (dùng chung Telegram / MCP / phone): tên pane, `info` / `infos` (`unique_names`), `resolve` (`SessionTarget` -> pane key, `Fail { error, panes }`), `send` / `send_all` / `press` (`keys_ready`, `key_of`), `deliver` (gõ `prefill` / `type_keys` qua `ServiceIo::type_into`, chunk 3800 byte, nhiều dòng thì bracketed paste, chưa có terminal thì giữ chờ), `flush_pending`, `is_busy`, `same_project` |
+| `.../service/telegram.rs` | D19: 12 action `session.*` Telegram (status, send, sendAll, keys, tail, compact = `unavailable`, closeOwner, focus, create, resumeList, resume, answer), ghi chú Inbox + toast |
+| `.../service/agent_calls.rs` | D20: MCP `session.open` (nguồn theo `Caller`), `workspace.show`, `session.handBack`, `session.list`, `session.sendTo` (chỉ gõ, không Enter), `session.close` |
+| `.../service/phone.rs` | D18: `ws.*` điện thoại (open, close + `needsConfirm`, rename, move, reopen, send, keys, menu, reply, snooze; compact / handoff / merge = `internal`), `remote.typed`, `remote.logged`, dedupe theo `rid` (`extras.rs`: 60 s, 50 mục) |
+| `.../service/summary.rs` | D17: `build` (`core_vm::derive::remote_summary::build_summary` + `remote_menu_of`, rev theo hash), `publish` -> `ServiceIo::publish_summary` (`Remote::publish`); `remote.summary.get` |
+| `.../service/checklist.rs` | D21: `checklist.run` (`ccm:checklist` list / setCheck, `RunScript`, thread `ws-check` chờ `ServiceIo::shell_exit`, max 30 phút) |
+| `.../service/agent_status.rs` | D22: `AgentStatuses` (watch `ccm:agent-status-watch` cho pane agent đang chạy, nhận `ccm:agent-status` từ `HostCore::emit`, `WorkspaceService::status_of`) |
+| `.../service/text.rs`, `extras.rs` | chuỗi en / vi (ghi chú, confirm đóng), cache `rid` + undo snooze + `SummaryState` |
 | `apps/core/crates/host-core/tests/routing.rs` + `tests/golden/workspace_reply.json` | matrix P3..P11, golden phản hồi (viết tay theo web, so cả qua `parse_mcp_page_result`), action cần pane ở P4 vẫn tới page, headless MCP native |
 
 ## Bất biến
+
+- WP-01.16: mọi action D17..D22 có bản Rust trong `WorkspaceService::answer_as` (đủ 40 action); mutation đi qua `ModelMirror::{dispatch, mutate}` (persist `ccm.workspace.{panes,last}` qua `ServiceIo::set_pref`, `UiEffects::workspace_changed`); `WorkspaceService::tick` (mỗi frame VM, từ `services/push.rs::publish`) nạp lại mirror, đồng bộ watch status, gõ `prefill` đang chờ, publish summary khi model có pane.
+- Chỉ ngoại lệ core principle mới gõ vào pane (test `only_the_core_principle_exceptions_type_into_a_pane`): MCP `session.sendTo` (gõ, không Enter), `session.handBack`, `session.open` có prompt (gõ khi pane đã có terminal), Telegram `send` / `sendAll` / `keys` / `answer`, phone `ws.send` / `ws.keys` / `ws.reply` / `ws.menu`.
 
 - P4: chỉ `owner.notify`, `file.editors`, `run.app`, `run.status`, `run.log` route `Native`; P5 trở đi mọi action `Native` (WP-01.18 cài phần còn lại; tới đó `answer` trả `None` -> `Offline`).
 - Bản Tauri (`ShellKind::Page`) không tạo `WorkspaceService`: không giữ log run thứ 2 trong bộ nhớ.

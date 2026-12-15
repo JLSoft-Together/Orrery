@@ -4,6 +4,43 @@ use super::tree::session_status;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const TIP_FILES: usize = 3;
+pub const IGNORE_MAX: usize = 200;
+
+pub fn ignore_key(session: &str, path: &str) -> String {
+    format!("{session}\u{1f}{path}")
+}
+
+pub fn visible(clashes: Vec<Clash>, session: &str, ignored: &[String]) -> Vec<Clash> {
+    clashes.into_iter().filter(|c| !ignored.contains(&ignore_key(session, &c.path))).collect()
+}
+
+pub fn add_ignore(ignored: &mut Vec<String>, session: &str, path: &str) {
+    let k = ignore_key(session, path);
+    ignored.retain(|x| *x != k);
+    ignored.push(k);
+    let over = ignored.len().saturating_sub(IGNORE_MAX);
+    ignored.drain(..over);
+}
+
+pub fn prune_ignored(ignored: &mut Vec<String>, live: &dyn Fn(&str) -> bool) -> bool {
+    let before = ignored.len();
+    ignored.retain(|k| k.split('\u{1f}').next().is_some_and(live));
+    ignored.len() != before
+}
+
+pub fn all_keys(state: &MonitorState) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for t in state.terminals.iter().filter(|t| t.ended_at.is_none()) {
+        for c in clashes_for(state, &t.id) {
+            out.insert(ignore_key(&t.id, &c.path));
+        }
+    }
+    out
+}
+
+pub fn fresh(prev: &BTreeSet<String>, now: &BTreeSet<String>, ignored: &[String]) -> Vec<String> {
+    now.iter().filter(|k| !prev.contains(*k) && !ignored.contains(*k)).cloned().collect()
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Clash {
@@ -82,6 +119,34 @@ mod tests {
         assert_eq!(clashes_for(&s, "c").len(), 1);
         assert!(clashes_for(&s, "gone").is_empty());
         assert!(clashes_for(&s, "nobody").is_empty());
+    }
+
+    #[test]
+    fn ignore_hides_persists_and_prunes() {
+        let s = state();
+        let mut ig = Vec::new();
+        add_ignore(&mut ig, "a", "/r/x.rs");
+        add_ignore(&mut ig, "a", "/r/x.rs");
+        assert_eq!(ig.len(), 1);
+        let v = visible(clashes_for(&s, "a"), "a", &ig);
+        assert_eq!(v.iter().map(|c| c.path.as_str()).collect::<Vec<_>>(), ["/r/z.rs"]);
+        for i in 0..IGNORE_MAX + 5 {
+            add_ignore(&mut ig, "b", &format!("/f{i}"));
+        }
+        assert_eq!(ig.len(), IGNORE_MAX);
+        assert!(prune_ignored(&mut ig, &|s| s == "a"));
+        assert!(ig.is_empty());
+    }
+
+    #[test]
+    fn only_new_unignored_clashes_are_fresh() {
+        let s = state();
+        let now = all_keys(&s);
+        assert!(now.contains(&ignore_key("a", "/r/x.rs")));
+        let ig = vec![ignore_key("b", "/r/x.rs")];
+        let f = fresh(&BTreeSet::new(), &now, &ig);
+        assert!(!f.contains(&ig[0]) && f.contains(&ignore_key("a", "/r/x.rs")));
+        assert!(fresh(&now, &now, &[]).is_empty());
     }
 
     #[test]

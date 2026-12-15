@@ -1,0 +1,191 @@
+use super::commands::ToolCmd;
+use super::root::{Overlay, Page, Root};
+use crate::features::resources::ResourcesView;
+use crate::ui::kit::Dismiss;
+use gpui::{AppContext, Context, Entity, EventEmitter, Focusable, Render, Window};
+
+impl Root {
+    pub(super) fn ensure_tool_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((_, v)) = self.tool_pages.iter().find(|(p, _)| *p == page) {
+            if let Ok(run) = v.clone().downcast::<crate::features::run::RunView>() {
+                let cwd = self.workspace.read(cx).active_cwd(cx);
+                run.update(cx, |r, cx| r.set_root(cwd, cx));
+            }
+            return;
+        }
+        let view: Option<gpui::AnyView> = match page {
+            Page::History => {
+                let v = cx.new(|cx| crate::features::history::HistoryView::new(self.vm.clone(), cx));
+                let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::history::HistoryEvent, window, cx| match ev {
+                    crate::features::history::HistoryEvent::OpenSession(id) => this.open_session(id, window, cx),
+                });
+                self.keep(sub);
+                Some(v.into())
+            }
+            Page::Run => {
+                let cwd = self.workspace.read(cx).active_cwd(cx);
+                let v = cx.new(|cx| crate::features::run::RunView::new(cwd, cx));
+                let sub = cx.subscribe(&v, |this, _, ev: &crate::features::run::RunUiEvent, cx| match ev {
+                    crate::features::run::RunUiEvent::FillAgent(text) => this.fill_active_agent(text.clone(), cx),
+                });
+                self.keep(sub);
+                Some(v.into())
+            }
+            Page::Devices => Some(cx.new(crate::features::devices::DevicesView::new).into()),
+            Page::Disk => Some(cx.new(crate::features::disk::DiskView::new).into()),
+            _ => None,
+        };
+        if let Some(v) = view {
+            self.tool_pages.push((page, v));
+        }
+    }
+
+    pub(super) fn check_clashes(&mut self, active: bool, cx: &mut Context<Self>) {
+        let now = crate::vm::clash::all_keys(&self.vm.read(cx).state);
+        let prefs = crate::vm::prefs_store::try_get(cx).cloned().unwrap_or_default();
+        let fresh = crate::vm::clash::fresh(&self.clash_seen, &now, &prefs.clash_ignored);
+        let live: std::collections::HashSet<String> = self.vm.read(cx).state.terminals.iter().filter(|t| t.ended_at.is_none()).map(|t| t.id.clone()).collect();
+        if prefs.clash_ignored.iter().any(|k| k.split('\u{1f}').next().is_some_and(|s| !live.contains(s))) && !live.is_empty() {
+            crate::vm::prefs_store::update(cx, |p| {
+                crate::vm::clash::prune_ignored(&mut p.clash_ignored, &|s| live.contains(s));
+            });
+        }
+        self.clash_seen = now;
+        if fresh.is_empty() || !prefs.clash_toast || !prefs.notifications || active {
+            return;
+        }
+        let n = clash_notice(&fresh, cx);
+        self.services.notifier.post(&n);
+        self.posted.push(n);
+    }
+
+    pub fn fill_active_agent(&mut self, text: String, cx: &mut Context<Self>) {
+        let Some(id) = self.workspace.read(cx).active_session() else { return };
+        let target = crate::vm::machines::SessionRef { machine: crate::vm::machines::LOCAL_ID.to_owned(), id };
+        let input = self.services.input.clone();
+        cx.background_spawn(async move { input.insert(&target, &text) }).detach();
+    }
+
+    pub fn tool_page(&self, page: Page) -> Option<&gpui::AnyView> {
+        self.tool_pages.iter().find(|(p, _)| *p == page).map(|(_, v)| v)
+    }
+
+    pub fn dialog_id(&self) -> Option<&'static str> {
+        match &self.overlay {
+            Some(Overlay::Dialog(_, id, _)) => Some(id),
+            _ => None,
+        }
+    }
+
+    pub fn dialog(&self) -> Option<&gpui::AnyView> {
+        match &self.overlay {
+            Some(Overlay::Dialog(v, ..)) => Some(v),
+            _ => None,
+        }
+    }
+
+    pub fn open_dialog<V: Render + EventEmitter<Dismiss> + Focusable>(&mut self, id: &'static str, view: Entity<V>, window: &mut Window, cx: &mut Context<Self>) {
+        let sub = cx.subscribe_in(&view, window, |this, _, _: &Dismiss, window, cx| this.close_overlay(window, cx));
+        let h = view.focus_handle(cx);
+        window.focus(&h, cx);
+        self.overlay = Some(Overlay::Dialog(view.into(), id, sub));
+        cx.notify();
+    }
+
+    fn toggle_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
+        let target = if self.page == page { Page::Workspace } else { page };
+        self.show_page(target, window, cx);
+    }
+
+    pub fn run_tool(&mut self, tool: ToolCmd, window: &mut Window, cx: &mut Context<Self>) {
+        match tool {
+            ToolCmd::Run => self.toggle_page(Page::Run, window, cx),
+            ToolCmd::Devices => self.toggle_page(Page::Devices, window, cx),
+            ToolCmd::Disk => self.toggle_page(Page::Disk, window, cx),
+            ToolCmd::History => self.toggle_page(Page::History, window, cx),
+            ToolCmd::Resources => {
+                let vm = self.vm.clone();
+                let view = cx.new(|cx| ResourcesView::new(vm, cx));
+                self.open_dialog("resources", view, window, cx);
+            }
+            ToolCmd::DevTools => {
+                let view = cx.new(crate::features::devtools::DevToolsView::new);
+                self.open_dialog("devtools", view, window, cx);
+            }
+            ToolCmd::PlanBoard => {
+                let cwd = self.workspace.read(cx).active_cwd(cx);
+                let view = cx.new(|cx| crate::features::agent::PlanBoardView::new(cwd, cx));
+                self.open_dialog("plan", view, window, cx);
+            }
+            ToolCmd::Prompts => {
+                let vars = self.active_vars(cx);
+                let view = cx.new(|cx| crate::features::agent::PromptPickerView::new(vars, cx));
+                let sub = cx.subscribe(&view, |this, _, ev: &crate::features::agent::PickerEvent, cx| match ev {
+                    crate::features::agent::PickerEvent::Insert(text) => this.fill_active_agent(text.clone(), cx),
+                });
+                self.keep(sub);
+                self.open_dialog("prompts", view, window, cx);
+            }
+            ToolCmd::Queue => {
+                let Some(id) = self.workspace.read(cx).active_session() else { return };
+                let title = self.vm.read(cx).state.terminal(&id).map(crate::vm::tree::session_title).unwrap_or_default();
+                let view = cx.new(|cx| crate::features::agent::QueueView::new(id, title, cx));
+                let sub = cx.subscribe(&view, |this, _, ev: &crate::features::agent::QueueEvent, cx| match ev {
+                    crate::features::agent::QueueEvent::Fill(text) => this.fill_active_agent(text.clone(), cx),
+                });
+                self.keep(sub);
+                self.open_dialog("queue", view, window, cx);
+            }
+        }
+    }
+
+    fn active_vars(&self, cx: &gpui::App) -> crate::vm::prompts::VarContext {
+        let vm = self.vm.read(cx);
+        let term = self.workspace.read(cx).active_session().and_then(|id| vm.state.terminal(&id).cloned());
+        let cwd = term.as_ref().and_then(|t| t.cwd.clone()).or_else(|| self.workspace.read(cx).active_cwd(cx));
+        crate::vm::prompts::VarContext { branch: term.as_ref().and_then(|t| t.git_branch.clone()), project: cwd.as_deref().map(crate::vm::tree::project_name), cwd }
+    }
+
+    pub(super) fn sample_quota(&mut self, cx: &mut Context<Self>) {
+        let now = jiff::Timestamp::now().as_second();
+        let vm = self.vm.read(cx);
+        let (a, b) = (vm.state.limits.clone(), vm.state.codex_limits.clone());
+        self.full_at = [crate::vm::quota::observe(&mut self.quota, "claude", a.as_ref(), now), crate::vm::quota::observe(&mut self.quota, "codex", b.as_ref(), now)];
+    }
+
+    pub(super) fn auto_fill_queues(&mut self, cx: &mut Context<Self>) {
+        let statuses: Vec<(String, String)> = self.vm.read(cx).state.terminals.iter().map(|t| (t.id.clone(), t.status.clone())).collect();
+        let auto = crate::vm::prefs_store::try_get(cx).is_some_and(|p| p.queue_auto);
+        let mut fills = Vec::new();
+        for (id, st) in &statuses {
+            let prev = self.last_status.insert(id.clone(), st.clone());
+            let ready = crate::vm::prefs_store::try_get(cx).and_then(|p| p.queues.get(id)).is_some_and(|q| crate::vm::prompt_queue::should_auto_fill(q, prev.as_deref(), Some(st)));
+            if auto && ready {
+                fills.push(id.clone());
+            }
+        }
+        for id in fills {
+            let mut next = None;
+            crate::vm::prefs_store::update(cx, |p| next = p.queues.get_mut(&id).and_then(|q| q.take_next()));
+            if let Some(it) = next {
+                let target = crate::vm::machines::SessionRef { machine: crate::vm::machines::LOCAL_ID.to_owned(), id };
+                let input = self.services.input.clone();
+                cx.background_spawn(async move { input.insert(&target, &it.text) }).detach();
+            }
+        }
+    }
+}
+
+fn clash_notice(keys: &[String], cx: &gpui::App) -> crate::vm::notify::Notification {
+    let (session, path) = keys[0].split_once('\u{1f}').unwrap_or_default();
+    let file = std::path::Path::new(path).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
+    crate::vm::notify::Notification {
+        id: format!("clash:{session}:{path}"),
+        thread: "clash".into(),
+        title: crate::ui::i18n::t(cx, "agent.clash.toastTitle").to_string(),
+        body: crate::ui::i18n::t_args(cx, "agent.clash.toastBody", &[("file", file), ("count", keys.len().to_string())]).to_string(),
+        session: crate::vm::machines::SessionRef { machine: crate::vm::machines::LOCAL_ID.to_owned(), id: session.to_owned() },
+        security: false,
+        open_label: crate::ui::i18n::t(cx, "notify.open").to_string(),
+    }
+}

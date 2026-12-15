@@ -1,10 +1,17 @@
+pub mod agent;
 pub mod changes;
+pub mod devices;
+pub mod devtools;
+pub mod disk;
 pub mod files;
+pub mod history;
 pub mod inbox;
 pub mod launch;
 pub mod orbit;
 pub mod palette;
 pub mod rail;
+pub mod resources;
+pub mod run;
 pub mod settings;
 pub mod statusbar;
 pub mod usage;

@@ -1,8 +1,28 @@
 use gpui::{App, Global, SharedString};
 use ui_base::i18n::{Args, Catalog, Locale};
 
-const EN: &str = include_str!("../../i18n/en.json");
-const VI: &str = include_str!("../../i18n/vi.json");
+const EN: [&str; 5] = [
+    include_str!("../../i18n/en.json"),
+    include_str!("../../i18n/p8/en.json"),
+    include_str!("../../i18n/p9/en.json"),
+    include_str!("../../i18n/p10/en.json"),
+    include_str!("../../i18n/p11/en.json"),
+];
+const VI: [&str; 5] = [
+    include_str!("../../i18n/vi.json"),
+    include_str!("../../i18n/p8/vi.json"),
+    include_str!("../../i18n/p9/vi.json"),
+    include_str!("../../i18n/p10/vi.json"),
+    include_str!("../../i18n/p11/vi.json"),
+];
+
+pub const FILES: [(&str, &str); 5] = [
+    ("i18n/en.json", "i18n/vi.json"),
+    ("i18n/p8/en.json", "i18n/p8/vi.json"),
+    ("i18n/p9/en.json", "i18n/p9/vi.json"),
+    ("i18n/p10/en.json", "i18n/p10/vi.json"),
+    ("i18n/p11/en.json", "i18n/p11/vi.json"),
+];
 
 pub struct I18n {
     catalog: Catalog,
@@ -13,7 +33,7 @@ impl Global for I18n {}
 
 impl I18n {
     pub fn new(locale: Locale) -> I18n {
-        let catalog = Catalog::from_json(&[EN], &[VI]).unwrap_or_default();
+        let catalog = Catalog::from_json(&EN, &VI).unwrap_or_default();
         I18n { catalog, locale }
     }
 
@@ -63,10 +83,18 @@ mod tests {
 
     #[test]
     fn catalogs_parse_and_match() {
-        if let Err(e) = Catalog::from_json(&[EN], &[VI]) {
+        if let Err(e) = Catalog::from_json(&EN, &VI) {
             panic!("{e}");
         }
-        assert_eq!(keys(EN), keys(VI));
+        let mut all = Vec::new();
+        for (en, vi) in EN.iter().zip(VI.iter()) {
+            assert_eq!(keys(en), keys(vi));
+            all.extend(keys(en));
+        }
+        let n = all.len();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), n, "duplicate i18n key across files");
     }
 
     #[test]

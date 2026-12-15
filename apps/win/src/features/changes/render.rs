@@ -180,12 +180,16 @@ impl ChangesView {
 
     fn confirm_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let c = self.state.confirm.as_ref()?;
+        if let Confirm::Secrets { hits, .. } = c {
+            return Some(self.secret_layer(hits.clone(), cx));
+        }
         let (title, body, ok): (SharedString, SharedString, &str) = match c {
             Confirm::DiscardFile(f) => (t(cx, "changes.confirm.discardFile"), SharedString::from(f.path.clone()), "changes.discard"),
             Confirm::DiscardHunk { path, preview, .. } => {
                 (t(cx, "changes.confirm.discardHunk"), SharedString::from(format!("{path}\n{}", preview.join("\n"))), "changes.discardHunk")
             }
             Confirm::SwitchBranch(name) => (t_args(cx, "changes.confirm.switch", &[("name", name.clone())]), t(cx, "changes.confirm.switchBody"), "changes.branch.switchOk"),
+            Confirm::Secrets { .. } => return None,
         };
         let footer = kit::button_row()
             .child(kit::caption(t(cx, "changes.confirm.undoable"), cx).flex_1())

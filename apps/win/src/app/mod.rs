@@ -12,5 +12,6 @@ pub mod os_hub;
 pub mod root;
 mod root_modes;
 mod root_ops;
+mod root_tools;
 pub mod settings_win;
 pub mod tools;

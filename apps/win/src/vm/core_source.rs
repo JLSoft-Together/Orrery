@@ -1,3 +1,4 @@
+use super::channels::{ChannelError, Channels, Reply};
 use super::commands::CoreCommand;
 use super::dev_core::{backoff, spans_since};
 use super::dto::parse_frame;
@@ -34,6 +35,11 @@ impl CoreSlot {
     }
 
     pub fn wait_hub(&self, max: Duration) -> Option<Arc<TermHub>> {
+        self.wait_ready(max);
+        self.hub()
+    }
+
+    pub fn wait_ready(&self, max: Duration) -> Option<&Arc<HostCore>> {
         let deadline = Instant::now() + max;
         let mut ready = self.ready.lock();
         while !*ready && !self.stopped() {
@@ -42,7 +48,7 @@ impl CoreSlot {
             }
         }
         drop(ready);
-        self.hub()
+        self.core.get().filter(|_| !self.stopped())
     }
 
     fn mark_ready(&self) {
@@ -63,6 +69,23 @@ impl CoreSlot {
             facade::shutdown(core);
         }
         self.mark_ready();
+    }
+}
+
+pub struct CoreChannels {
+    slot: Arc<CoreSlot>,
+}
+
+impl CoreChannels {
+    pub fn new(slot: Arc<CoreSlot>) -> CoreChannels {
+        CoreChannels { slot }
+    }
+}
+
+impl Channels for CoreChannels {
+    fn call(&self, channel: &str, args: &[serde_json::Value]) -> Reply {
+        let core = self.slot.wait_ready(Duration::from_secs(5)).ok_or(ChannelError::Offline)?;
+        host_core::ipc::dispatch(core, host_core::ipc::CallerPage::Main, channel, args).map_err(ChannelError::from_text)
     }
 }
 

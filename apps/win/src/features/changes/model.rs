@@ -20,6 +20,7 @@ pub enum Confirm {
     DiscardFile(GitFileChange),
     DiscardHunk { path: String, hunk: usize, preview: Vec<String> },
     SwitchBranch(String),
+    Secrets { message: String, hits: Vec<crate::vm::secret_guard::SecretHit> },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

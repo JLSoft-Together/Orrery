@@ -377,3 +377,46 @@ Tốt nhất: `clash-galaxy-vi.png` (popover "File session khác đang chạy c�
 - HKCU `Run` bật / tắt từ Settings của core, không đụng tên `Orrery` của app thật ở bản debug.
 - Clipboard ảnh PNG Windows (GPUI), IME tiếng Việt / Nhật trong ô lọc overview, peek `i` khi rail đã cuộn ở DPI 125 / 150 %.
 - Agent mở qua ConPTY của PTY host (`claude.cmd` / `codex.cmd` qua shim).
+
+## Round 9 (2026-12-15): SPEC-08b P8 còn lại, P9, P10, P11 (phần lớn)
+
+### Đã làm (theo id spec)
+
+- **Nền kênh core**: `vm/channels.rs` (`ChannelHub`, `request`, `Load<T>`, `ChannelError` Offline / NotPorted / Failed có notice i18n), `CoreChannels` gọi `host_core::ipc::dispatch` trong process (chờ core max 5s), `EventBus` nhận sự kiện core qua `route_emit` -> `UiCall::Event`. Fixture: `vm/fixture_channels.rs`.
+- **P8**: CLSH-003 (bỏ qua file, max 200, dọn session đã đóng), CLSH-004 (menu "Worktree riêng" mở launcher theo repo), CLSH-005 (toast clash mới khi cửa sổ không focus, tắt được ở Settings). PQ-001/002/005/006/007/008 (picker: tìm bỏ dấu, lọc scope, biến `{branch}` `{project}` `{cwd}`, nhãn "Chỉ desktop", Enter chèn vào pane đang mở, không gửi). QUE-001..002, 004..009 (dialog hàng đợi theo pane, lưu prefs, tạm dừng, điền ngay, tự điền khi lượt working -> idle, chỉ dán, không Enter). PLN-001..005 (plan board: gom `PLAN-*` / `PROGRESS-*` / `SPEC-*` / `TODO-*`, gập, tick ghi file thật, đếm, tải lại, lỗi file đổi). SEC-001..004 (secret guard trước commit: nhóm theo file + loại, bỏ stage từng file, Huỷ primary / Vẫn commit danger, notice khi quét > 300 ms). PAL-005/006/007/008/009 (tab scope có số đếm, Tab / Shift+Tab đổi, tiền tố `>` `@` `:` `;` `#`, `;` mở picker prompt, khớp bỏ dấu). Thêm Resources dialog và DevTools (6 công cụ).
+- **P9**: RUN (trang Run theo cwd pane đang mở: detect, cấu hình, thiết bị, Chạy / Dừng / Hot reload / Hot restart chỉ khi bấm, tiến độ build, log ảo hoá max 5000 dòng, nhóm crash + "Gửi cho agent" dán vào pane không Enter, lịch sử chạy). DEV (trang Devices: `dev-snapshot` + `avd-list` gộp, chọn nhiều, AVD chạy / khởi động lạnh / xoá và chạy có hộp xác nhận, thêm qua Wi-Fi bằng IP + mã 6 số, sự kiện `dev-event`).
+- **P10**: Settings 11 trang (Chung, Giao diện, Workspace, Thông báo, Điện thoại (Remote), Thiết bị, Account, Tích hợp, Dữ liệu, Giới thiệu, Phím tắt), alias trang cũ, tìm cài đặt bỏ dấu + nhảy + nháy; Telegram (bước, bật, gửi thử), điện thoại, Remote (bật có xác nhận, thu hồi có xác nhận, danh sách máy + vai trò), account chọn, GitHub, DeepSeek, capture, backup, cập nhật, login item, awake, prompt CRUD, secret guard / queue tự điền.
+- **P11**: DSK (trang Disk: volume, breadcrumb, danh sách + thanh size, bản đồ treemap squarify, tìm trong chỉ mục, quét + tiến độ, chọn -> Thùng rác / Xoá vĩnh viễn, core hỏi xác nhận native). History (heatmap 7x24, thống kê tool, session gần đây). QTA-001..004 (dự báo "đầy ~HH:MM" ở statusbar, cần resetsAt thật, không bịa số).
+- Kit mới: `ui/kit/form.rs` (switch, checkbox, progress, bar, setting_row, section, table, stat, notice, modal, heat_cell, tile). 15 icon SVG mới. i18n tách `i18n/p8..p11` (en + vi, test cùng khoá, không trùng).
+
+### Test
+
+- `cargo test -j 2`: **383 pass, 1 ignore** (lib 332; `tests/ui_round9.rs` 6: Disk xoá đúng selection, Devices gộp + AVD cold, Run theo pane + crash dán không Enter, palette tiền tố + `;` mở picker, plan tick file thật, Settings tải kênh + NotPorted).
+- `cargo clippy --all-targets` host, `--features qa-shot`, `--target x86_64-pc-windows-msvc --no-default-features` (llvm-rc giả): 0 cảnh báo ở `orrery-win` (host-core giữ 1 cảnh báo deprecated). `cargo fmt --check` sạch. Arch test: thêm prefix `secretGuard.`, `palette.`; bỏ `vm/secret_guard.rs` khỏi quét khoá (chuỗi mẫu `os.environ`).
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r9/`)
+
+Tốt nhất: `disk.png` (2 volume, 9 thư mục + thanh size, ghi chú an toàn xoá), `run.png` (cấu hình app (debug) / (profile), 2 thiết bị, Chạy, tab Log / Crash / Lịch sử), `devices.png` (3 dòng gộp adb + AVD, Chạy / Khởi động lạnh / Xoá và chạy). Thêm: `plan.png`, `prompts.png`, `queue.png`, `devtools.png`, `set-remote.png`, `set-notify.png`, `set-accounts.png`, `disk-map.png`. Kiểm bằng OCR. Ảnh palette tab scope và chip quota chưa chụp được: cuối phiên cửa sổ GPUI không vẽ lại khung mới (render chỉ chạy lúc mở, có vẻ màn hình máy đã ngủ / khoá), các thay đổi này có test UI.
+
+### Còn thiếu
+
+- P8: AGT (turn review, commit footer), OVL, LIM, ATCH, NOT, CTX, CSD, PAD, HND, CMP, STAT, FLT; PQ-003/004 (nhập / xuất prompt), QUE-003 (sửa tại chỗ), PAL-010..016 (max 5 dòng / nhóm, tìm file, bucket session). Nút queue nằm trong palette / lệnh, chưa có nút trên ô nhập pane.
+- P9: build release / APK gửi điện thoại (G14 / G16), capture, UI test, app data, perf, ghép QR, logcat riêng.
+- P10: thêm tài khoản (cần pane login), ghép điện thoại bằng QR / wizard, nhắc nhở, office / uiGeneration (đã bỏ theo spec).
+- P11: dọn dẹp, file trùng, ứng dụng, di chuyển, snapshot / lịch quét; Usage chưa có tab plan limits chi tiết.
+- Resources: chưa kill process (cần đường xác nhận).
+
+### Đề nghị API cho host-core (không tự sửa)
+
+1. Event có kiểu: payload `run-event` / `dev-event` / `diskmap-*` hiện là JSON tự do; cần schema chung (hoặc DTO trong `ui-api`) để win / mac khỏi parse lặp.
+2. `ccm:res-kill` có bước xác nhận phía core (như `diskmap-delete`) để UI native gọi an toàn.
+3. Kênh nhập / xuất prompt (`prompts-import` / `prompts-export`) dùng hộp file native.
+4. Remote: kênh tạo mã ghép + QR (`remote-pair-start`) cho wizard native.
+5. Account: kênh mở pane đăng nhập (`accounts-login`) trả session id để UI theo dõi.
+6. Tìm file theo project cho palette `#` (`files-search`, max 50, cắt ngắn).
+
+### Kiểm trên Windows (thêm cho Round 9)
+
+- `diskmap-delete` xác nhận native + Thùng rác (Recycle Bin), `diskmap-reveal` mở Explorer.
+- Run: detect Flutter / Gradle với đường dẫn `C:\`, adb / emulator trong PATH, AVD wipe.
+- Settings: login item HKCU, awake mode, Telegram gửi thử; Tab trong palette không bị ô nhập nuốt.

@@ -62,6 +62,10 @@ pub fn install_globals(opts: &StartOpts, os_dark: bool, cx: &mut App) {
     cx.set_global(Theme::load(opts.theme.or(saved_theme).unwrap_or_else(|| ThemeId::for_os(os_dark))));
     cx.set_global(I18n::new(opts.locale.or(saved_locale).unwrap_or_else(locale_from_env)));
     cx.bind_keys(bindings());
+    crate::vm::channels::install_bus(cx);
+    if matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. }) {
+        cx.set_global(crate::vm::channels::ChannelHub(Arc::new(crate::vm::fixture_channels::sample())));
+    }
 }
 
 fn apply_start_layout(root: &Entity<Root>, opts: &StartOpts, window: &mut Window, cx: &mut App) {
@@ -120,6 +124,11 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
             Some("inbox") => r.show_page(Page::Inbox, window, cx),
             Some("orbit") => r.show_page(Page::Orbit, window, cx),
             Some("usage") => r.show_page(Page::Usage, window, cx),
+            Some(p) => {
+                if let Some(tc) = crate::app::commands::ToolCmd::parse(p) {
+                    r.run_tool(tc, window, cx);
+                }
+            }
             _ => {}
         }
         if let Some(id) = &opts.select {
@@ -136,6 +145,11 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
             Some("overview") => r.run(crate::app::commands::Command::Overview, window, cx),
             Some("jump") => r.open_palette(PaletteKind::Jump, window, cx),
             Some("palette") => r.open_palette(PaletteKind::Commands, window, cx),
+            Some(o) => {
+                if let Some(tc) = o.strip_prefix("tool:").and_then(crate::app::commands::ToolCmd::parse) {
+                    r.run_tool(tc, window, cx);
+                }
+            }
             _ => {}
         }
         if let (Some(q), Some("overview")) = (&opts.query, opts.overlay.as_deref()) {

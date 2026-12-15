@@ -4,15 +4,35 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::tokens::{Size, Space};
-use crate::vm::clash::{clashes_for, summarize};
+use crate::vm::clash::{Clash, add_ignore, clashes_for, summarize, visible};
+use crate::vm::prefs_store;
 use crate::vm::status::Status;
 use gpui::{AnyElement, Context, IntoElement, MouseButton, MouseDownEvent, Pixels, Point, div, prelude::*};
 
 pub const CLASH_PATH_CHARS: usize = 44;
 
 impl WorkspaceView {
+    pub fn clashes(&self, sid: &str, cx: &gpui::App) -> Vec<Clash> {
+        let ignored = prefs_store::try_get(cx).map(|p| p.clash_ignored.clone()).unwrap_or_default();
+        visible(clashes_for(&self.vm.read(cx).state, sid), sid, &ignored)
+    }
+
     pub fn clash_count(&self, sid: &str, cx: &gpui::App) -> usize {
-        clashes_for(&self.vm.read(cx).state, sid).len()
+        self.clashes(sid, cx).len()
+    }
+
+    pub fn ignore_clash(&mut self, sid: &str, path: &str, cx: &mut Context<Self>) {
+        prefs_store::update(cx, |p| add_ignore(&mut p.clash_ignored, sid, path));
+        cx.notify();
+    }
+
+    pub fn clash_worktree(&mut self, sid: &str, cx: &mut Context<Self>) {
+        let cwd = self.vm.read(cx).state.terminal(sid).and_then(|t| t.cwd.clone());
+        self.clash_pop = None;
+        if let Some(cwd) = cwd {
+            cx.emit(super::view::WorkspaceEvent::NewInRepo(cwd));
+        }
+        cx.notify();
     }
 
     pub fn clash_open(&self) -> Option<&str> {
@@ -52,7 +72,7 @@ impl WorkspaceView {
 
     pub(super) fn clash_layer(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (sid, at) = self.clash_pop.clone()?;
-        let clashes = clashes_for(&self.vm.read(cx).state, &sid);
+        let clashes = self.clashes(&sid, cx);
         if clashes.is_empty() {
             self.clash_pop = None;
             return None;
@@ -66,20 +86,41 @@ impl WorkspaceView {
         };
         let (shown, more) = summarize(&clashes);
         let mut body = div().flex().flex_col().gap(Space::XS).child(kit::menu_section(t(cx, "pane.clash.title"), cx));
-        for (c, who) in shown.iter().zip(names.iter()) {
+        for (i, (c, who)) in shown.iter().zip(names.iter()).enumerate() {
+            let (s2, path) = (sid.clone(), c.path.clone());
             body = body.child(
                 div()
                     .flex()
-                    .flex_col()
+                    .items_center()
+                    .gap(Space::SM)
                     .px(Space::MD)
                     .py(Space::XS)
-                    .child(kit::path_label(&c.path, CLASH_PATH_CHARS, cx))
-                    .child(kit::caption(t_args(cx, "pane.clash.with", &[("who", who.clone())]), cx)),
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .flex_col()
+                            .child(kit::path_label(&c.path, CLASH_PATH_CHARS, cx))
+                            .child(kit::caption(t_args(cx, "pane.clash.with", &[("who", who.clone())]), cx)),
+                    )
+                    .child(
+                        kit::icon_button(("clash-ignore", i), Icon::Close, cx)
+                            .tooltip(kit::tip(t(cx, "agent.clash.ignore")))
+                            .on_click(cx.listener(move |this, _, _, cx| this.ignore_clash(&s2, &path, cx))),
+                    ),
             );
         }
         if more > 0 {
             body = body.child(div().px(Space::MD).child(kit::caption(t_args(cx, "pane.clash.more", &[("count", more.to_string())]), cx)));
         }
+        let s3 = sid.clone();
+        body = body.child(kit::rule(cx).my(Space::XS)).child(
+            kit::menu_item("clash-worktree", false, cx)
+                .child(kit::icon(Icon::Branch, Tone::Secondary, cx))
+                .child(kit::truncate(t(cx, "agent.clash.worktree")))
+                .on_click(cx.listener(move |this, _, _, cx| this.clash_worktree(&s3, cx))),
+        );
         let pop = kit::floating(at, Size::PEEK_W, body, cx);
         let layer = div().absolute().size_full().on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_clash(cx))).child(pop);
         Some(layer.into_any_element())

@@ -37,6 +37,71 @@ pub enum Command {
     DeleteLayout(String),
     StartLayout(String),
     OpenProject { machine: String, path: String },
+    Tool(ToolCmd),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToolCmd {
+    Run,
+    Devices,
+    Disk,
+    History,
+    DevTools,
+    Resources,
+    PlanBoard,
+    Prompts,
+    Queue,
+}
+
+impl ToolCmd {
+    pub const ALL: [ToolCmd; 9] =
+        [ToolCmd::Run, ToolCmd::Devices, ToolCmd::Disk, ToolCmd::History, ToolCmd::DevTools, ToolCmd::Resources, ToolCmd::PlanBoard, ToolCmd::Prompts, ToolCmd::Queue];
+
+    pub fn parse(s: &str) -> Option<ToolCmd> {
+        ToolCmd::ALL.into_iter().find(|t| t.id() == s)
+    }
+
+    pub fn id(self) -> &'static str {
+        match self {
+            ToolCmd::Run => "run",
+            ToolCmd::Devices => "devices",
+            ToolCmd::Disk => "disk",
+            ToolCmd::History => "history",
+            ToolCmd::DevTools => "devtools",
+            ToolCmd::Resources => "resources",
+            ToolCmd::PlanBoard => "plan",
+            ToolCmd::Prompts => "prompts",
+            ToolCmd::Queue => "queue",
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            ToolCmd::Run => "cmd.tool.run",
+            ToolCmd::Devices => "cmd.tool.devices",
+            ToolCmd::Disk => "cmd.tool.disk",
+            ToolCmd::History => "cmd.tool.history",
+            ToolCmd::DevTools => "cmd.tool.devtools",
+            ToolCmd::Resources => "cmd.tool.resources",
+            ToolCmd::PlanBoard => "cmd.tool.plan",
+            ToolCmd::Prompts => "cmd.tool.prompts",
+            ToolCmd::Queue => "cmd.tool.queue",
+        }
+    }
+
+    fn icon(self) -> Icon {
+        match self {
+            ToolCmd::Run => Icon::Play,
+            ToolCmd::Devices => Icon::Device,
+            ToolCmd::Disk => Icon::Disk,
+            ToolCmd::History => Icon::History,
+            ToolCmd::DevTools => Icon::Tool,
+            ToolCmd::Resources => Icon::Mem,
+            ToolCmd::PlanBoard => Icon::Checklist,
+            ToolCmd::Prompts => Icon::Prompt,
+            ToolCmd::Queue => Icon::Queue,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,6 +143,9 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),
         cmd(Command::Settings, "cmd.settings", Icon::Gear, "Ctrl+,"),
     ];
+    for tc in ToolCmd::ALL {
+        v.push((Command::Tool(tc), item(t(cx, tc.key()), tc.icon(), None, Section::Commands)));
+    }
     let start = prefs_store::try_get(cx).and_then(|p| p.start_layout.clone());
     for l in prefs_store::try_get(cx).map(|p| p.layouts.clone()).unwrap_or_default() {
         let name = l.name.clone();

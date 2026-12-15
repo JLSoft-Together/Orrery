@@ -14,6 +14,7 @@ pub enum WorkspaceEvent {
     FocusMode(bool),
     Weights(Vec<f32>),
     ViewDiff(String),
+    NewInRepo(String),
 }
 
 pub fn hub_agent(l: &LocalLaunch) -> Option<PaneOpen> {

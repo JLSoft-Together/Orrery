@@ -96,10 +96,28 @@ fn every_ui_key_in_source_exists_in_both_locales() {
         "away.",
         "port.",
         "layout.",
+        "chan.",
+        "secretGuard.",
+        "palette.",
+        "prompts.",
+        "queue.",
+        "plan.",
+        "secret.",
+        "run.",
+        "devices.",
+        "set.",
+        "tele.",
+        "remote.",
+        "disk.",
+        "history.",
+        "res.",
+        "devtools.",
+        "quota.",
     ];
     let read = |f: &str| fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).expect("i18n");
-    let (en, vi) = (read("i18n/en.json"), read("i18n/vi.json"));
-    for (p, text) in src("src").into_iter().filter(|(p, _)| !p.ends_with("vm/dto.rs")) {
+    let all = |l: &str| ["", "p8/", "p9/", "p10/", "p11/"].iter().map(|d| read(&format!("i18n/{d}{l}.json"))).collect::<Vec<_>>().join("\n");
+    let (en, vi) = (all("en"), all("vi"));
+    for (p, text) in src("src").into_iter().filter(|(p, _)| !p.ends_with("vm/dto.rs") && !p.ends_with("vm/secret_guard.rs")) {
         for token in text.split('"').skip(1).step_by(2) {
             let key_like = prefixes.iter().any(|x| token.starts_with(x)) && token.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-') && token != "cmd.exe";
             if key_like {

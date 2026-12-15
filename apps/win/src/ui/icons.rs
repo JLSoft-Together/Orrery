@@ -69,6 +69,21 @@ pub enum Icon {
     Focus,
     Expand,
     List,
+    Play,
+    Stop,
+    Device,
+    Disk,
+    History,
+    Tool,
+    Phone,
+    Key,
+    Plug,
+    Queue,
+    Prompt,
+    Telegram,
+    Upload,
+    Download,
+    Checklist,
 }
 
 macro_rules! icon_table {
@@ -97,6 +112,8 @@ icon_table! {
     Comment => "comment", Commit => "commit", Undo => "undo", Check => "check", Keyboard => "keyboard", Info => "info", Refresh => "refresh",
     Account => "account", Orbit => "orbit", Chart => "chart", More => "more", Filter => "filter", Trash => "trash",
     Snooze => "snooze", Board => "board", Grid => "grid", Layout => "layout", Focus => "focus", Expand => "expand", List => "list",
+    Play => "play", Stop => "stop", Device => "device", Disk => "disk", History => "history", Tool => "tool", Phone => "phone", Key => "key",
+    Plug => "plug", Queue => "queue", Prompt => "prompt", Telegram => "telegram", Upload => "upload", Download => "download", Checklist => "checklist",
 }
 
 impl Icon {

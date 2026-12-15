@@ -30,3 +30,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 WP-03.5 term-core marks / bookmarks / lịch sử lệnh (golden TS); xem `term-core-marks.md`.
 - 2026-12-15 term-proto osc_parse khớp TS shellMarks (D;0;x null, E nonce, 133;E, unescape U+00NN); test term-core đổi thành osc_parse_matches_ts; xem `term-proto.md`.
 - 2026-12-15 win round 8: PaneInput + agent qua hub, HostUi tray / badge / login, overview IME, chip clash P8; xem `win-host.md`, `win-monitor.md`.
+- 2026-12-15 win round 9: kênh `ccm:*` qua `ChannelHub`, Run / Devices / Disk / History / Resources / DevTools, Settings 11 trang, plan board, prompt picker, queue, secret guard, palette scope, quota forecast; xem `win-tools.md`.

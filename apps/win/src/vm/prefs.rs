@@ -33,6 +33,11 @@ pub struct Prefs {
     pub commands_open: bool,
     pub project_order: Vec<String>,
     pub start_layout: Option<String>,
+    pub secret_guard: bool,
+    pub queue_auto: bool,
+    pub clash_toast: bool,
+    pub clash_ignored: Vec<String>,
+    pub queues: BTreeMap<String, super::prompt_queue::PaneQueue>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,6 +103,11 @@ impl Default for Prefs {
             commands_open: true,
             project_order: Vec::new(),
             start_layout: None,
+            secret_guard: true,
+            queue_auto: true,
+            clash_toast: true,
+            clash_ignored: Vec::new(),
+            queues: BTreeMap::new(),
         }
     }
 }
@@ -109,6 +119,9 @@ impl Prefs {
         self.group_weights.truncate(8);
         self.changes_side = self.changes_side.sanitized();
         self.files_side = self.files_side.sanitized();
+        self.clash_ignored.retain(|p| !p.is_empty() && p.len() <= 4096);
+        let over = self.clash_ignored.len().saturating_sub(super::clash::IGNORE_MAX);
+        self.clash_ignored.drain(..over);
         self.pinned.retain(|p| !p.is_empty() && p.len() <= 256);
         self.pinned.dedup();
         let extra = self.pinned.len().saturating_sub(PINNED_MAX);

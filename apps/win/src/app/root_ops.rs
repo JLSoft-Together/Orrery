@@ -39,6 +39,7 @@ impl Root {
         if page == Page::Usage && self.usage.is_none() {
             self.usage = Some(cx.new(|cx| UsageView::new(self.vm.clone(), cx)));
         }
+        self.ensure_tool_page(page, window, cx);
         self.page = page;
         let nav = match page {
             Page::Inbox => RailNav::Inbox,
@@ -115,6 +116,9 @@ impl Root {
                 _ => None,
             };
             this.close_overlay(window, cx);
+            if *ev == PaletteEvent::Prompts {
+                this.run_tool(super::commands::ToolCmd::Prompts, window, cx);
+            }
             if let Some(cmd) = cmd {
                 this.run(cmd, window, cx);
             }
@@ -126,8 +130,12 @@ impl Root {
     }
 
     pub fn open_launcher(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_launcher_in(None, window, cx);
+    }
+
+    pub fn open_launcher_in(&mut self, repo: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let vm = self.vm.read(cx);
-        let preferred = self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone()));
+        let preferred = repo.or_else(|| self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone())));
         let (agent, saved) = prefs_store::try_get(cx).map(|p| (p.launch_agent(), p.models.clone())).unwrap_or((LaunchAgent::Claude, Default::default()));
         let model = NewSessionModel::new(machines_from(&vm.tree, &vm.worktrees.table), preferred.as_deref(), agent, saved);
         let git = self.services.git.clone();

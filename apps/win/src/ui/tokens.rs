@@ -79,13 +79,13 @@ impl Size {
     pub const TREE: Pixels = px(240.0);
     pub const GUTTER: Pixels = px(44.0);
     pub const CODE_ROW: Pixels = px(18.0);
-    pub const SETTINGS_W: Pixels = px(680.0);
-    pub const SETTINGS_H: Pixels = px(480.0);
+    pub const SETTINGS_W: Pixels = px(940.0);
+    pub const SETTINGS_H: Pixels = px(660.0);
     pub const STEP: Pixels = px(36.0);
     pub const SIDE: Pixels = px(220.0);
     pub const SIDE_MIN: Pixels = px(160.0);
     pub const COMMENT_W: Pixels = px(420.0);
-    pub const SETTINGS_NAV: Pixels = px(150.0);
+    pub const SETTINGS_NAV: Pixels = px(200.0);
     pub const KEYS_W: Pixels = px(180.0);
     pub const TIMELINE_H: Pixels = px(10.0);
     pub const STRIP_W: Pixels = px(140.0);
@@ -95,6 +95,23 @@ impl Size {
     pub const MENU_W: Pixels = px(220.0);
     pub const STAT_W: Pixels = px(150.0);
     pub const BAR_LABEL_W: Pixels = px(92.0);
+    pub const SWITCH_W: Pixels = px(30.0);
+    pub const SWITCH_H: Pixels = px(18.0);
+    pub const SWITCH_KNOB: Pixels = px(14.0);
+    pub const CHECK: Pixels = px(15.0);
+    pub const CHECK_ICON: Pixels = px(11.0);
+    pub const BAR_H: Pixels = px(8.0);
+    pub const STAT_MIN: Pixels = px(120.0);
+    pub const MODAL_W: Pixels = px(760.0);
+    pub const MODAL_H: Pixels = px(560.0);
+    pub const MODAL_SM: Pixels = px(520.0);
+    pub const COL_XS: Pixels = px(56.0);
+    pub const COL_SM: Pixels = px(88.0);
+    pub const COL_MD: Pixels = px(140.0);
+    pub const COL_LG: Pixels = px(220.0);
+    pub const HEAT_CELL: Pixels = px(14.0);
+    pub const TREEMAP_H: Pixels = px(220.0);
+    pub const LOG_MAX: Pixels = px(420.0);
 }
 
 pub struct Type;

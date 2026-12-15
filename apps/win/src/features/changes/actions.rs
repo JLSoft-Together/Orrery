@@ -104,6 +104,7 @@ impl ChangesView {
                 self.write(cx, move |g, r| g.apply(r, &text, GitPatchAction::Discard).map(|_| WriteDone::Plain));
             }
             Confirm::SwitchBranch(name) => self.write(cx, move |g, r| g.switch_branch(r, &name).map(|_| WriteDone::Plain)),
+            Confirm::Secrets { message, .. } => self.commit_now(message, cx),
         }
     }
 
@@ -117,6 +118,14 @@ impl ChangesView {
         if !self.state.can_commit(&message) {
             return;
         }
+        if crate::vm::prefs_store::try_get(cx).is_none_or(|p| p.secret_guard) {
+            self.scan_then_commit(message, cx);
+        } else {
+            self.commit_now(message, cx);
+        }
+    }
+
+    pub(super) fn commit_now(&mut self, message: String, cx: &mut Context<Self>) {
         self.write(cx, move |g, r| g.commit(r, &message).map(WriteDone::Commit));
     }
 

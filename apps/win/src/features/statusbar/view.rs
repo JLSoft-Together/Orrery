@@ -29,14 +29,27 @@ fn item(cx: &App) -> Div {
     div().flex().flex_none().items_center().gap(Space::SM).whitespace_nowrap().text_size(Type::SM).text_color(Tone::Secondary.color(crate::ui::theme::theme(cx)))
 }
 
-fn quota(icon: Icon, name: SharedString, limits: Option<&PlanLimits>, tone: Tone, cx: &App) -> Option<Div> {
+pub fn full_label(at: i64, tz: &jiff::tz::TimeZone) -> String {
+    jiff::Timestamp::from_second(at).map(|t| t.to_zoned(tz.clone()).strftime("%H:%M").to_string()).unwrap_or_default()
+}
+
+fn quota(icon: Icon, name: SharedString, limits: Option<&PlanLimits>, full_at: Option<i64>, tone: Tone, cx: &App) -> Option<Div> {
     let pct = limits?.five_hour.as_ref()?.used_pct;
-    Some(item(cx).child(kit::icon(icon, Tone::Secondary, cx)).child(name).child(kit::meter(pct, tone, cx)).child(format!("{pct:.0}%")))
+    let full = full_at.map(|at| t_args(cx, "quota.fullAt", &[("time", full_label(at, &jiff::tz::TimeZone::system()))]));
+    Some(
+        item(cx)
+            .child(kit::icon(icon, Tone::Secondary, cx))
+            .child(name)
+            .child(kit::meter(pct, tone, cx))
+            .child(format!("{pct:.0}%"))
+            .when_some(full, |d, f| d.child(kit::tag(f, cx))),
+    )
 }
 
 pub fn statusbar(
     vm: &VmModel,
     shells: usize,
+    full_at: [Option<i64>; 2],
     theme_id: ThemeId,
     on_theme: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     on_usage: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -50,10 +63,10 @@ pub fn statusbar(
     let live = vm.state.terminals.iter().filter(|t| t.ended_at.is_none()).count();
     let mut bar = kit::chrome_bar(Size::STATUS_BAR, cx).id("statusbar").gap(Space::XXL).px(Space::XL).border_t_1().border_color(crate::ui::theme::theme(cx).line);
     let mut quotas = item(cx).id("sbar-usage").cursor_pointer().gap(Space::XXL).on_click(on_usage).tooltip(kit::tip(t(cx, "sbar.openUsage")));
-    if let Some(q) = quota(Icon::Claude, t(cx, "sbar.claude"), vm.state.limits.as_ref(), Tone::Status(Status::Working), cx) {
+    if let Some(q) = quota(Icon::Claude, t(cx, "sbar.claude"), vm.state.limits.as_ref(), full_at[0], Tone::Status(Status::Working), cx) {
         quotas = quotas.child(q);
     }
-    if let Some(q) = quota(Icon::Codex, t(cx, "sbar.codex"), vm.state.codex_limits.as_ref(), Tone::Status(Status::Waiting), cx) {
+    if let Some(q) = quota(Icon::Codex, t(cx, "sbar.codex"), vm.state.codex_limits.as_ref(), full_at[1], Tone::Status(Status::Waiting), cx) {
         quotas = quotas.child(q);
     }
     bar = bar.child(quotas.child(kit::icon(Icon::Chart, Tone::Tertiary, cx)));

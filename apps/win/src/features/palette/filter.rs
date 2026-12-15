@@ -1,9 +1,9 @@
 pub fn score(query: &str, label: &str) -> Option<u32> {
-    let q: Vec<char> = query.trim().to_lowercase().chars().collect();
+    let q: Vec<char> = crate::vm::fold::fold(query.trim()).chars().collect();
     if q.is_empty() {
         return Some(0);
     }
-    let l: Vec<char> = label.to_lowercase().chars().collect();
+    let l: Vec<char> = crate::vm::fold::fold(label).chars().collect();
     let hay: String = l.iter().collect();
     let needle: String = q.iter().collect();
     if let Some(pos) = hay.find(&needle) {
@@ -48,5 +48,11 @@ mod tests {
         assert_eq!(rank("t", &items, |s| s), vec![2, 0, 1]);
         assert_eq!(rank("gal", &items, |s| s), vec![2]);
         assert_eq!(rank("", &items, |s| s), vec![0, 1, 2]);
+    }
+
+    #[test]
+    fn vietnamese_marks_fold_away() {
+        assert!(score("dang", "Đăng nhập").is_some());
+        assert!(score("cai dat", "Cài đặt").is_some());
     }
 }

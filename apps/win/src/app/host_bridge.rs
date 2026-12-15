@@ -32,6 +32,7 @@ pub enum UiCall {
     TrayRefresh,
     ClipboardImage(mpsc::Sender<Option<Vec<u8>>>),
     SetClipboardImage(Vec<u8>),
+    Event(String, Value),
 }
 
 pub fn flash_of(kind: Attention) -> crate::os::Flash {
@@ -70,6 +71,7 @@ pub fn bridge(notifier: Arc<dyn Notifier>, open_label: String) -> (Arc<WinUi>, A
 pub fn route_emit(event: &str, payload: &Value) -> Option<UiCall> {
     match (event, payload) {
         ("ccm:select", Value::String(id)) if !id.is_empty() => Some(UiCall::Select(id.clone())),
+        (name, _) if crate::vm::channels::forwarded(name) => Some(UiCall::Event(name.to_owned(), payload.clone())),
         _ => None,
     }
 }

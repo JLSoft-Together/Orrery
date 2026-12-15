@@ -42,6 +42,7 @@ impl Root {
             }
             Command::OpenProject { machine, path } => self.open_project(&machine, &path, window, cx),
             Command::StartLayout(name) => prefs_store::update(cx, |p| p.start_layout = toggle_start(p.start_layout.take(), &name)),
+            Command::Tool(t) => self.run_tool(t, window, cx),
             _ => {}
         }
     }

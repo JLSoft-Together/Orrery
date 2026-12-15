@@ -9,39 +9,71 @@ use std::ops::Range;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SettingsPage {
     General,
-    Shortcuts,
+    Appearance,
+    Workspace,
+    Notify,
+    Remote,
+    Devices,
     Accounts,
+    Integrations,
+    Data,
     About,
+    Shortcuts,
 }
 
 impl SettingsPage {
-    pub const ALL: [SettingsPage; 4] = [SettingsPage::General, SettingsPage::Shortcuts, SettingsPage::Accounts, SettingsPage::About];
+    pub const ALL: [SettingsPage; 11] = [
+        SettingsPage::General,
+        SettingsPage::Appearance,
+        SettingsPage::Workspace,
+        SettingsPage::Notify,
+        SettingsPage::Remote,
+        SettingsPage::Devices,
+        SettingsPage::Accounts,
+        SettingsPage::Integrations,
+        SettingsPage::Data,
+        SettingsPage::About,
+        SettingsPage::Shortcuts,
+    ];
 
-    pub fn parse(s: &str) -> Option<SettingsPage> {
-        match s {
-            "general" => Some(SettingsPage::General),
-            "shortcuts" => Some(SettingsPage::Shortcuts),
-            "accounts" => Some(SettingsPage::Accounts),
-            "about" => Some(SettingsPage::About),
-            _ => None,
-        }
+    pub fn id(self) -> &'static str {
+        crate::vm::settings_reg::PAGES[SettingsPage::ALL.iter().position(|p| *p == self).unwrap_or(0)]
     }
 
-    fn key(self) -> &'static str {
+    pub fn parse(s: &str) -> Option<SettingsPage> {
+        let id = crate::vm::settings_reg::resolve(s)?;
+        SettingsPage::ALL.into_iter().find(|p| p.id() == id)
+    }
+
+    pub(super) fn key(self) -> &'static str {
         match self {
             SettingsPage::General => "settings.page.general",
-            SettingsPage::Shortcuts => "settings.page.shortcuts",
+            SettingsPage::Appearance => "set.page.appearance",
+            SettingsPage::Workspace => "set.page.workspace",
+            SettingsPage::Notify => "set.page.notify",
+            SettingsPage::Remote => "set.page.remote",
+            SettingsPage::Devices => "set.page.devices",
             SettingsPage::Accounts => "settings.page.accounts",
+            SettingsPage::Integrations => "set.page.integrations",
+            SettingsPage::Data => "set.page.data",
             SettingsPage::About => "settings.page.about",
+            SettingsPage::Shortcuts => "settings.page.shortcuts",
         }
     }
 
     fn icon(self) -> Icon {
         match self {
             SettingsPage::General => Icon::Gear,
-            SettingsPage::Shortcuts => Icon::Keyboard,
+            SettingsPage::Appearance => Icon::Theme,
+            SettingsPage::Workspace => Icon::Layout,
+            SettingsPage::Notify => Icon::Bell,
+            SettingsPage::Remote => Icon::Phone,
+            SettingsPage::Devices => Icon::Device,
             SettingsPage::Accounts => Icon::Account,
+            SettingsPage::Integrations => Icon::Plug,
+            SettingsPage::Data => Icon::Disk,
             SettingsPage::About => Icon::Info,
+            SettingsPage::Shortcuts => Icon::Keyboard,
         }
     }
 }
@@ -63,10 +95,10 @@ pub struct AboutInfo {
 
 impl SettingsView {
     pub(super) fn nav(&self, cx: &mut Context<Self>) -> AnyElement {
-        let mut col = kit::sidebar(cx).w(Size::SETTINGS_NAV).flex_none().h_full().flex().flex_col().gap(Space::XXS).p(Space::SM);
+        let mut col = kit::sidebar(cx).w(Size::SETTINGS_NAV).flex_none().h_full().flex().flex_col().gap(Space::XXS).p(Space::SM).child(self.search_box(cx));
         for p in SettingsPage::ALL {
             col = col.child(
-                kit::list_row(SharedString::from(format!("set-page-{}", p.key())), p == self.page, cx)
+                kit::list_row(SharedString::from(format!("settings-page-{}", p.id())), p == self.page, cx)
                     .child(kit::icon(p.icon(), Tone::Tertiary, cx))
                     .child(kit::truncate(t(cx, p.key())))
                     .on_click(cx.listener(move |this, _, _, cx| this.set_page(p, cx))),
@@ -106,37 +138,6 @@ impl SettingsView {
         div().size_full().flex().flex_col().gap(Space::SM).child(kit::caption(t(cx, "settings.shortcuts.hint"), cx)).child(list).into_any_element()
     }
 
-    pub(super) fn accounts_page(&self, cx: &mut Context<Self>) -> AnyElement {
-        let mut col = div().flex().flex_col().gap(Space::XXL).child(kit::caption(t(cx, "settings.accounts.note"), cx));
-        for (agent, key) in [("claude", "settings.accounts.claude"), ("codex", "settings.accounts.codex")] {
-            let add = kit::button(SharedString::from(format!("set-acc-add-{agent}")), Some(Icon::Plus), t(cx, "settings.accounts.add"), kit::ButtonKind::Secondary, false, cx)
-                .tooltip(kit::tip(t(cx, "settings.accounts.later")));
-            let card = kit::card(None, cx)
-                .gap(Space::XS)
-                .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap(Space::MD)
-                        .min_h(Size::OPTION_COMPACT)
-                        .child(kit::icon(Icon::Account, Tone::Secondary, cx))
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .flex()
-                                .flex_col()
-                                .child(kit::body(t(cx, "settings.accounts.thisMachine"), cx))
-                                .child(kit::caption(t(cx, "settings.accounts.thisMachine.detail"), cx)),
-                        )
-                        .child(kit::tag(t(cx, "settings.accounts.active"), cx)),
-                )
-                .child(div().flex().justify_end().child(add));
-            col = col.child(kit::field_group(t(cx, key), card, cx));
-        }
-        col.into_any_element()
-    }
-
     pub(super) fn about_page(&self, cx: &mut Context<Self>) -> AnyElement {
         let a = &self.about;
         let row = |label: SharedString, value: String, cx: &App| {
@@ -164,6 +165,7 @@ impl SettingsView {
             .gap(Space::XXL)
             .child(kit::heading(t_args(cx, "settings.about.title", &[("version", a.version.clone())]), cx))
             .child(kit::field_group(t(cx, "settings.about.app"), info, cx))
+            .child(self.update_card(cx))
             .child(kit::field_group(t(cx, "settings.help.title"), help, cx))
             .into_any_element()
     }
@@ -176,9 +178,10 @@ mod tests {
     #[test]
     fn pages_parse() {
         for p in SettingsPage::ALL {
-            let id = p.key().rsplit('.').next().unwrap_or_default();
-            assert_eq!(SettingsPage::parse(id), Some(p));
+            assert_eq!(SettingsPage::parse(p.id()), Some(p));
         }
         assert_eq!(SettingsPage::parse("x"), None);
+        assert_eq!(SettingsPage::parse("telegram"), Some(SettingsPage::Notify));
+        assert_eq!(SettingsPage::parse("github"), Some(SettingsPage::Integrations));
     }
 }

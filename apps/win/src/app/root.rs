@@ -33,6 +33,10 @@ pub enum Page {
     Inbox,
     Orbit,
     Usage,
+    Run,
+    Devices,
+    Disk,
+    History,
 }
 
 pub enum Overlay {
@@ -41,6 +45,7 @@ pub enum Overlay {
     Confirm(super::confirm::ConfirmClose),
     SaveLayout(Entity<crate::ui::kit::TextInput>, Subscription),
     DeleteLayout(String),
+    Dialog(gpui::AnyView, &'static str, Subscription),
 }
 
 pub struct Root {
@@ -50,6 +55,11 @@ pub struct Root {
     pub(super) inbox: Option<(Entity<InboxView>, Subscription)>,
     pub(super) orbit: Option<(Entity<OrbitView>, Subscription)>,
     pub(super) usage: Option<Entity<UsageView>>,
+    pub(super) tool_pages: Vec<(Page, gpui::AnyView)>,
+    pub(super) clash_seen: std::collections::BTreeSet<String>,
+    pub(super) last_status: std::collections::HashMap<String, String>,
+    pub(super) quota: crate::vm::quota::QuotaForecast,
+    pub(super) full_at: [Option<i64>; 2],
     pub(super) services: Services,
     pub(super) page: Page,
     pub(super) overlay: Option<Overlay>,
@@ -106,6 +116,7 @@ impl Root {
                     });
                 }
                 WorkspaceEvent::FocusMode(_) => cx.notify(),
+                WorkspaceEvent::NewInRepo(cwd) => this.open_launcher_in(Some(cwd.clone()), window, cx),
                 WorkspaceEvent::Weights(w) => {
                     let w = w.clone();
                     prefs_store::update(cx, |p| p.group_weights = w);
@@ -118,6 +129,9 @@ impl Root {
                     o.sync_waiting(vm.read(cx), cx);
                 }
                 this.posted.extend(out);
+                this.check_clashes(active, cx);
+                this.auto_fill_queues(cx);
+                this.sample_quota(cx);
                 cx.notify();
             }),
             cx.observe_window_activation(window, |this, window, cx| {
@@ -140,6 +154,11 @@ impl Root {
             inbox: None,
             orbit: None,
             usage: None,
+            tool_pages: Vec::new(),
+            clash_seen: Default::default(),
+            last_status: Default::default(),
+            quota: Default::default(),
+            full_at: [None, None],
             services,
             page: Page::Workspace,
             overlay: None,
@@ -217,6 +236,10 @@ impl Root {
             Page::Inbox => Some("inbox.title"),
             Page::Orbit => Some("orbit.title"),
             Page::Usage => Some("usage.title"),
+            Page::Run => Some("run.title"),
+            Page::Devices => Some("devices.title"),
+            Page::Disk => Some("disk.title"),
+            Page::History => Some("history.title"),
             Page::Workspace => None,
         };
         let place = if let Some(key) = fixed {
@@ -249,6 +272,7 @@ impl Root {
             Overlay::Confirm(c) => (super::confirm::render(c, cx), false),
             Overlay::SaveLayout(input, _) => (super::banners::save_layout_dialog(input, cx), false),
             Overlay::DeleteLayout(name) => (super::banners::delete_layout_dialog(name, cx), false),
+            Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),
         };
         let layer = kit::scrim(cx).flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
         let layer = if top { layer.pt(Space::X4L * 4.0) } else { layer.items_center() };
@@ -262,12 +286,13 @@ impl Render for Root {
         let theme_id = theme(cx).id;
         let shells = self.workspace.read(cx).shell_count();
         let on_usage = cx.listener(|this, _, window, cx| this.run(Command::Usage, window, cx));
-        let sbar = statusbar(self.vm.read(cx), shells, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, cx);
+        let sbar = statusbar(self.vm.read(cx), shells, self.full_at, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, cx);
         let page: Option<AnyElement> = match self.page {
             Page::Inbox => self.inbox.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Orbit => self.orbit.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Usage => self.usage.as_ref().map(|v| v.clone().into_any_element()),
             Page::Workspace => None,
+            other => self.tool_pages.iter().find(|(p, _)| *p == other).map(|(_, v)| v.clone().into_any_element()),
         };
         let main = page.unwrap_or_else(|| self.workspace.clone().into_any_element());
         let banners = self.banners(cx);

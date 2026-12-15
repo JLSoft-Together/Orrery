@@ -21,6 +21,7 @@ pub fn core_source(notifier: Arc<dyn Notifier>, cx: &mut App) -> (Box<dyn Sessio
     let (commands, cmd_rx) = ChannelCommands::pair();
     let source = CoreSource::new(slot.clone(), ui, fx).with_commands(cmd_rx);
     cx.set_global(PaneHosts(Arc::new(HubHost::new(slot.clone()))));
+    cx.set_global(crate::vm::channels::ChannelHub(Arc::new(crate::vm::core_source::CoreChannels::new(slot.clone()))));
     let stop = slot.clone();
     cx.on_app_quit(move |_| {
         stop.shutdown();

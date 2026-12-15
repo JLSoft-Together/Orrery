@@ -6,7 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = AppController()
 
     func applicationWillFinishLaunching(_ notification: Notification) {
-        if SingleInstance.handOff() { exit(0) }
+        controller.acquireInstance()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

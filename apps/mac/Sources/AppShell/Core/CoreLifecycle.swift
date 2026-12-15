@@ -18,7 +18,7 @@ public final class CoreLifecycle {
 
     public init() {}
 
-    func start(hooks: MacUiHooks, version: String, args: [String], failed: @escaping @MainActor (CoreBootError) -> Void) {
+    func start(hooks: MacUiHooks, version: String, args: [String], instance: InstanceHold?, events: InstanceEvents, failed: @escaping @MainActor (CoreBootError) -> Void) {
         guard booting == nil else { return }
         let slot = slot
         let ui = MacUi(hooks: hooks)
@@ -41,6 +41,7 @@ public final class CoreLifecycle {
                     host.shutdown()
                     return .failure(error)
                 }
+                instance?.publish(core: host, events: events)
                 return .success(host)
             }.value
             switch result {
@@ -95,23 +96,6 @@ public final class CoreLifecycle {
         case .start(let why), .config(let why), .unavailable(let why): alert.informativeText = L.f("host.startFailed", why)
         }
         alert.runModal()
-    }
-}
-
-public enum SingleInstance {
-    public static func others(_ running: [(pid: Int32, bundle: String?)], me: Int32, bundle: String) -> [Int32] {
-        running.filter { $0.pid != me && $0.bundle == bundle }.map(\.pid)
-    }
-
-    @MainActor
-    public static func handOff() -> Bool {
-        guard let bundle = Bundle.main.bundleIdentifier else { return false }
-        let me = ProcessInfo.processInfo.processIdentifier
-        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: bundle)
-        let pids = others(apps.map { (pid: $0.processIdentifier, bundle: $0.bundleIdentifier) }, me: me, bundle: bundle)
-        guard let first = pids.first, let other = apps.first(where: { $0.processIdentifier == first }) else { return false }
-        other.activate()
-        return true
     }
 }
 

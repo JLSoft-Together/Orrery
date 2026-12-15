@@ -19,9 +19,32 @@ public final class AppController: NSObject, NSWindowDelegate {
     private var keyMonitor: Any?
     private var statusMenu: StatusMenu?
     private var replyInput: HubPaneInput?
+    private var instance: InstanceHold?
+    private var peerQuit = false
 
     public override init() {
         super.init()
+    }
+
+    public func acquireInstance() {
+        let env = ProcessInfo.processInfo.environment
+        guard InstancePolicy.shouldAcquire(env: env, core: SourceFactory.kind(env) == .core) else { return }
+        instance = InstanceGate.acquire(version: appVersion, args: Array(CommandLine.arguments.dropFirst()))
+    }
+
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
+    }
+
+    private func handlePeer(_ action: InstanceEventAction) {
+        switch action {
+        case .show:
+            reopen()
+            NSApp.activate()
+        case .quit:
+            peerQuit = true
+            NSApp.terminate(nil)
+        }
     }
 
     public func launch() {
@@ -106,10 +129,11 @@ public final class AppController: NSObject, NSWindowDelegate {
 
     public func terminate() {
         app?.stop()
+        instance?.release()
     }
 
     public func shouldTerminate() -> NSApplication.TerminateReply {
-        if let app, ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] == nil, !QuitGuard.confirm(running: app.runningPaneCount) { return .terminateCancel }
+        if let app, ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] == nil, !peerQuit, !QuitGuard.confirm(running: app.runningPaneCount) { return .terminateCancel }
         statusMenu?.remove()
         return core.requestQuit { [weak self] in self?.app?.stop() }
     }
@@ -147,8 +171,10 @@ public final class AppController: NSObject, NSWindowDelegate {
             withdraw: { [weak self] tag in self?.poster?.withdraw(tag: tag) },
             tray: { [weak self] in self?.statusMenu?.refresh() }
         )
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
-        core.start(hooks: hooks, version: version, args: Array(CommandLine.arguments.dropFirst())) { error in
+        let events = InstanceEvents { [weak self] action in
+            Task { @MainActor in self?.handlePeer(action) }
+        }
+        core.start(hooks: hooks, version: appVersion, args: Array(CommandLine.arguments.dropFirst()), instance: instance, events: events) { error in
             CoreLog.line("error", "core boot failed")
             CoreLifecycle.alert(error)
         }

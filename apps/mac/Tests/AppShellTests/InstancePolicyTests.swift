@@ -1,0 +1,41 @@
+import XCTest
+@testable import AppShell
+@preconcurrency import OrreryFFI
+
+final class InstancePolicyTests: XCTestCase {
+    func testOwnerKeepsAndDoneExitsSilently() {
+        XCTAssertEqual(InstancePolicy.action(for: .owner), .keep)
+        XCTAssertEqual(InstancePolicy.action(for: .done), .exitSilently)
+    }
+
+    func testRefusalsAlertWithTheirOwnMessage() {
+        XCTAssertEqual(InstancePolicy.action(for: .declined), .alertAndExit("instance.declined"))
+        XCTAssertEqual(InstancePolicy.action(for: .notResponding), .alertAndExit("instance.notResponding"))
+        XCTAssertEqual(InstancePolicy.action(for: .legacyRunning), .alertAndExit("instance.legacyRunning"))
+        XCTAssertEqual(InstancePolicy.action(for: .inUse), .alertAndExit("instance.inUse"))
+    }
+
+    func testPeerEventsMapToShowOrQuit() {
+        XCTAssertEqual(InstancePolicy.eventAction(for: .show), .show)
+        XCTAssertEqual(InstancePolicy.eventAction(for: .link(url: "agent-monitor://x")), .show)
+        XCTAssertEqual(InstancePolicy.eventAction(for: .quit), .quit)
+    }
+
+    func testLegacyDetectionUsesTheTauriBundle() {
+        XCTAssertTrue(InstancePolicy.legacyRunning([nil, "dev.ccm.monitor"]))
+        XCTAssertFalse(InstancePolicy.legacyRunning([nil, "dev.ccm.orrery.shell.dev"]))
+        XCTAssertFalse(InstancePolicy.legacyRunning([]))
+    }
+
+    func testSnapshotRunsAndNonCoreSkipAcquire() {
+        XCTAssertTrue(InstancePolicy.shouldAcquire(env: [:], core: true))
+        XCTAssertFalse(InstancePolicy.shouldAcquire(env: [:], core: false))
+        XCTAssertFalse(InstancePolicy.shouldAcquire(env: ["ORRERY_SNAPSHOT_DIR": "/x"], core: true))
+    }
+
+    func testDataDirPrefersEnvThenDefaults() {
+        XCTAssertEqual(InstancePolicy.dataDir(env: ["CCM_DATA_DIR": "/a"], defaults: ["CCM_DATA_DIR": "/b"]), "/a")
+        XCTAssertEqual(InstancePolicy.dataDir(env: [:], defaults: ["CCM_DATA_DIR": "/b"]), "/b")
+        XCTAssertNil(InstancePolicy.dataDir(env: ["CCM_DATA_DIR": ""], defaults: [:]))
+    }
+}

@@ -14943,6 +14943,125 @@
           }
         }
       }
+    },
+    "instance.askQuit.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery is already running"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery đang chạy"
+          }
+        }
+      }
+    },
+    "instance.askQuit.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Orrery (%@ %@) is open. Quit it and open this one?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang mở một bản Orrery khác (%@ %@). Thoát bản đó và mở bản này?"
+          }
+        }
+      }
+    },
+    "instance.askQuit.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit and open"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát và mở"
+          }
+        }
+      }
+    },
+    "instance.declined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The running Orrery was kept open. This copy will close."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản Orrery đang chạy vẫn được giữ. Bản này sẽ đóng."
+          }
+        }
+      }
+    },
+    "instance.notResponding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The running Orrery is not responding. Close it manually, then open Orrery again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản Orrery đang chạy không phản hồi. Hãy đóng nó thủ công rồi mở lại Orrery."
+          }
+        }
+      }
+    },
+    "instance.legacyRunning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery 4.x is running. Quit it first, then open this version."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery 4.x đang chạy. Hãy thoát bản đó trước rồi mở bản này."
+          }
+        }
+      }
+    },
+    "instance.inUse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Orrery is using this data folder. This copy will close."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một bản Orrery khác đang dùng thư mục dữ liệu này. Bản này sẽ đóng."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

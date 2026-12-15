@@ -1,6 +1,6 @@
 use super::keys::encode;
 use super::select::{self, Cell, abs_of_row, cell_at};
-use super::view::{HoverLink, TerminalView};
+use super::view::{HoverLink, LinkKind, TermEvent, TerminalView};
 use alacritty_terminal::grid::Scroll;
 use alacritty_terminal::term::TermMode;
 use gpui::{
@@ -59,10 +59,11 @@ impl TerminalView {
         let m = self.session.as_ref()?.model();
         let abs = abs_of_row(&m, c.row);
         let link = link_at(&m, abs, c.col)?;
-        match link.target {
-            LinkTarget::Url { url } => Some(HoverLink { start: link.start, end: link.end, url }),
-            _ => None,
-        }
+        let kind = match link.target {
+            LinkTarget::Url { url } => LinkKind::Url(url),
+            LinkTarget::File { path, line, .. } => LinkKind::File { path, line: line.and_then(|l| u32::try_from(l).ok()) },
+        };
+        Some(HoverLink { start: link.start, end: link.end, kind })
     }
 
     pub(super) fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -70,7 +71,10 @@ impl TerminalView {
         if secondary(&ev.modifiers)
             && let Some(link) = self.link_under(ev.position)
         {
-            cx.open_url(&link.url);
+            match link.kind {
+                LinkKind::Url(url) => cx.open_url(&url),
+                LinkKind::File { path, line } => cx.emit(TermEvent::OpenFile { path, line }),
+            }
             return;
         }
         let (Some(s), Some(c)) = (self.session.clone(), self.cell_of(ev.position)) else { return };

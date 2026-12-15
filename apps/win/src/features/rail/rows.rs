@@ -94,6 +94,17 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
     }
 }
 
+pub struct SessionFit {
+    pub avail: f32,
+    pub title: f32,
+    pub tag: f32,
+    pub gap: f32,
+}
+
+pub fn show_model(f: &SessionFit) -> bool {
+    f.tag > 0.0 && f.title + f.gap + f.tag <= f.avail
+}
+
 pub fn toggle(folded: &mut HashSet<String>, key: &str) {
     if !folded.remove(key) {
         folded.insert(key.to_owned());
@@ -123,6 +134,16 @@ mod tests {
         assert_eq!(machines, [true, true, false]);
         let agent = rows.iter().find(|r| matches!(r.kind, RowKind::Agent { .. })).expect("agent");
         assert_eq!(agent.depth, 4);
+    }
+
+    #[test]
+    fn model_tag_hides_before_title_truncates() {
+        let fit = |avail: f32, title: f32| SessionFit { avail, title, tag: 40.0, gap: 8.0 };
+        assert!(show_model(&fit(200.0, 100.0)));
+        assert!(show_model(&fit(148.0, 100.0)));
+        assert!(!show_model(&fit(147.0, 100.0)));
+        assert!(!show_model(&fit(90.0, 100.0)));
+        assert!(!show_model(&SessionFit { avail: 500.0, title: 10.0, tag: 0.0, gap: 8.0 }));
     }
 
     #[test]

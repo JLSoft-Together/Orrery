@@ -1,0 +1,99 @@
+use super::launch::LaunchAgent;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+pub const FILE: &str = "prefs-v1.json";
+pub const FONT_MIN: u8 = 10;
+pub const FONT_MAX: u8 = 22;
+pub const FONT_DEFAULT: u8 = 13;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Prefs {
+    pub theme: Option<String>,
+    pub locale: Option<String>,
+    pub term_font: u8,
+    pub default_agent: LaunchAgent,
+    pub last_agent: Option<LaunchAgent>,
+    pub models: BTreeMap<String, String>,
+    pub group_weights: Vec<f32>,
+    pub notifications: bool,
+}
+
+impl Default for Prefs {
+    fn default() -> Self {
+        Prefs {
+            theme: None,
+            locale: None,
+            term_font: FONT_DEFAULT,
+            default_agent: LaunchAgent::Claude,
+            last_agent: None,
+            models: BTreeMap::new(),
+            group_weights: Vec::new(),
+            notifications: true,
+        }
+    }
+}
+
+impl Prefs {
+    pub fn sanitized(mut self) -> Prefs {
+        self.term_font = self.term_font.clamp(FONT_MIN, FONT_MAX);
+        self.group_weights.retain(|w| w.is_finite() && *w > 0.0);
+        self.group_weights.truncate(8);
+        self
+    }
+
+    pub fn launch_agent(&self) -> LaunchAgent {
+        self.last_agent.unwrap_or(self.default_agent)
+    }
+
+    pub fn model_for(&self, agent: LaunchAgent) -> Option<&str> {
+        self.models.get(agent.id()).map(String::as_str)
+    }
+
+    pub fn set_model(&mut self, agent: LaunchAgent, model: &str) {
+        self.models.insert(agent.id().to_owned(), model.to_owned());
+    }
+}
+
+pub fn dir() -> Option<PathBuf> {
+    if let Some(d) = std::env::var_os("ORRERY_WIN_PREFS_DIR") {
+        return Some(PathBuf::from(d));
+    }
+    dirs::config_dir().map(|d| d.join("orrery-win"))
+}
+
+pub fn load_from(dir: &Path) -> Prefs {
+    std::fs::read_to_string(dir.join(FILE)).ok().and_then(|t| serde_json::from_str::<Prefs>(&t).ok()).unwrap_or_default().sanitized()
+}
+
+pub fn save_to(dir: &Path, prefs: &Prefs) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!("{FILE}.tmp"));
+    std::fs::write(&tmp, serde_json::to_vec_pretty(&prefs.clone().sanitized()).map_err(std::io::Error::other)?)?;
+    std::fs::rename(tmp, dir.join(FILE))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trip_and_sanitize() {
+        let dir = std::env::temp_dir().join(format!("orrery-win-prefs-{}", std::process::id()));
+        assert_eq!(load_from(&dir), Prefs::default());
+        let mut p = Prefs { term_font: 40, last_agent: Some(LaunchAgent::Codex), group_weights: vec![1.45, f32::NAN, 1.0], ..Default::default() };
+        p.set_model(LaunchAgent::Codex, "gpt-5");
+        save_to(&dir, &p).expect("save");
+        let back = load_from(&dir);
+        assert_eq!(back.term_font, FONT_MAX);
+        assert_eq!(back.launch_agent(), LaunchAgent::Codex);
+        assert_eq!(back.model_for(LaunchAgent::Codex), Some("gpt-5"));
+        assert_eq!(back.model_for(LaunchAgent::Claude), None);
+        assert_eq!(back.group_weights.len(), 2);
+        std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"unknown\": 1}").expect("write");
+        assert_eq!(load_from(&dir).term_font, 15);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

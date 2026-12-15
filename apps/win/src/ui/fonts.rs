@@ -10,6 +10,10 @@ const FILES: [&[u8]; 3] = [
     include_bytes!("../../assets/fonts/NotoSansSymbols2-Terminal.ttf"),
 ];
 
+pub fn term_size(cx: &App) -> f32 {
+    crate::vm::prefs_store::try_get(cx).map_or(TERM_SIZE, |p| f32::from(p.term_font))
+}
+
 pub fn ui_family() -> &'static str {
     if cfg!(target_os = "windows") { "Segoe UI Variable Text" } else { ".SystemUIFont" }
 }

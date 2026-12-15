@@ -1,9 +1,11 @@
 use super::cache;
 use super::dto::Event;
+use super::git::GitSource;
 use super::machines::{MachineInfo, PeerMachine, Questions};
 use super::source::{Conn, SessionSource, SourceMsg};
 use super::state::MonitorState;
-use super::tree::{RailTree, build_all};
+use super::tree::{RailTree, build_with};
+use super::worktrees::WorktreeIndex;
 use gpui::{AppContext, Context, Task};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -30,6 +32,8 @@ pub struct VmModel {
     pub local: MachineInfo,
     pub peers: Vec<PeerMachine>,
     pub questions: Questions,
+    pub worktrees: WorktreeIndex,
+    git: Option<Arc<dyn GitSource>>,
     persist: bool,
     save_pending: bool,
     _pump: Option<Task<()>>,
@@ -47,6 +51,8 @@ impl VmModel {
             local: MachineInfo::local(),
             peers: Vec::new(),
             questions: Questions::new(),
+            worktrees: WorktreeIndex::default(),
+            git: None,
             persist: false,
             save_pending: false,
             _pump: None,
@@ -94,8 +100,47 @@ impl VmModel {
         cx.notify();
     }
 
+    pub fn set_git(&mut self, git: Arc<dyn GitSource>, cx: &mut Context<Self>) {
+        self.git = Some(git);
+        self.ensure_worktrees(cx);
+    }
+
+    pub fn refresh_worktrees(&mut self, cx: &mut Context<Self>) {
+        let ask = self.worktrees.refresh(std::time::Instant::now());
+        self.query_worktrees(ask, cx);
+        self.ensure_worktrees(cx);
+    }
+
+    fn ensure_worktrees(&mut self, cx: &mut Context<Self>) {
+        if self.git.is_none() {
+            return;
+        }
+        let cwds: Vec<String> = self.state.terminals.iter().filter_map(|t| t.cwd.clone()).collect();
+        let ask = self.worktrees.ensure(cwds.iter().map(String::as_str));
+        self.query_worktrees(ask, cx);
+    }
+
+    fn query_worktrees(&mut self, cwds: Vec<String>, cx: &mut Context<Self>) {
+        let Some(git) = self.git.clone() else { return };
+        for cwd in cwds {
+            let git = git.clone();
+            let ask = cwd.clone();
+            let task = cx.background_spawn(async move { git.worktrees(&ask).unwrap_or_default() });
+            cx.spawn(async move |this, cx| {
+                let list = task.await;
+                let _ = this.update(cx, |m, cx| {
+                    if m.worktrees.apply(&cwd, &list) {
+                        m.rebuild();
+                        cx.notify();
+                    }
+                });
+            })
+            .detach();
+        }
+    }
+
     pub fn tick(&mut self, cx: &mut Context<Self>) {
-        let next = build_all(&self.state, &self.peers, jiff::Timestamp::now());
+        let next = self.build();
         if next != *self.tree {
             self.tree = Rc::new(next);
             cx.notify();
@@ -162,6 +207,7 @@ impl VmModel {
         }
         if got_events {
             self.rebuild();
+            self.ensure_worktrees(cx);
             self.schedule_save(cx);
         }
         if changed {
@@ -169,8 +215,12 @@ impl VmModel {
         }
     }
 
+    fn build(&self) -> RailTree {
+        build_with(&self.state, &self.peers, Some(&self.worktrees.table), jiff::Timestamp::now())
+    }
+
     pub fn rebuild(&mut self) {
-        self.tree = Rc::new(build_all(&self.state, &self.peers, jiff::Timestamp::now()));
+        self.tree = Rc::new(self.build());
     }
 
     fn schedule_save(&mut self, cx: &mut Context<Self>) {
@@ -247,6 +297,9 @@ mod tests {
         vm.update(cx, |m, cx| m.tick(cx));
         cx.run_until_parked();
         assert!(notified.get() <= 1);
+        vm.update(cx, |m, cx| m.set_git(Arc::new(crate::vm::git_process::SampleGitSource), cx));
+        cx.run_until_parked();
+        vm.read_with(cx, |m, _| assert!(m.worktrees.table.lookup("/Users/dev/work/orrery-wt/fix-crop").is_some()));
         vm.read_with(cx, |m, _| {
             assert_eq!(m.tree.machines.len(), 3);
             assert_eq!(m.state_of("t-crop").map(|(i, _)| i.id.as_str()), Some("mac-mini"));

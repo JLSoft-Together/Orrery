@@ -102,3 +102,45 @@ Mục tiêu: làm tiếp `apps/win` theo wireframe Orca, khớp tên / hành vi 
 - IME tiếng Việt / CJK trong `TextInput` (palette, thanh tìm) qua TSF, vị trí khung gợi ý (`bounds_for_range` trả cả ô).
 - `Ctrl+Shift+C/V/F`, `Ctrl+J` không đụng phím tắt của IME / hệ thống; `cx.open_url` mở trình duyệt mặc định.
 - Kéo tab / seam với DPI khác nhau, con trỏ `col-resize`.
+
+## Round 3 (15/12/2026)
+
+Mục tiêu: khớp round 3 của app mac (`mac.md`), phần cần core thật đứng sau trait có stub, chạy được với nguồn dev. Không đụng `apps/core`, `apps/shell`, `apps/mac`, `apps/android`.
+
+### Đã làm
+
+- **Session mới**: thêm WORKTREE (Tạo mới / Có sẵn / Gốc, mặc định Gốc) và MODEL (Claude: mặc định CLI, opus, sonnet, haiku; Codex: mặc định, gpt-5-codex, gpt-5; giống `LaunchAgent.models` mac), `Alt+M` (mac `Opt+M`) xoay model. Có sẵn: chọn worktree phụ của project từ `WorktreeIndex`. Tạo mới: ô tên nhánh (IME), chạy `claude --worktree <nhánh>` để Claude tự tạo worktree (không có lệnh git ghi nào trong app); Codex / Shell bị chặn kèm lý do; tên nhánh sai ký tự bị chặn. Lệnh chỉ gồm token an toàn (`is_safe`). Agent lần trước + model theo agent lưu ở `prefs-v1.json` (lưu cả khi bấm Hủy, như mac).
+- **Done card**: "Xem diff" mở tab Changes (`ToolTab::Changes`) ở cwd session; "Review bằng Codex" mở tab `codex review --uncommitted` ở cwd, chỉ khi chủ nhân bấm (ngoại lệ 9), chỉ session local (máy ghép tắt nút).
+- **Changes view** (`features/changes`): danh sách file (chữ M/A/D/R/U/!/T có màu) + diff ảo hoá (`uniform_list`, gutter cũ / mới, nền cộng / trừ), nút tải lại. `GitSource` trait (`vm/git.rs`), `ProcessGitSource` chạy `git -C <cwd>` chỉ đọc (`status --porcelain=v1 -z`, `diff HEAD -M`, file mới `diff --no-index /dev/null`, `worktree list --porcelain`), `GIT_OPTIONAL_LOCKS=0`, timeout 10s rồi kill, luôn ở `background_spawn`. Fixture dùng `SampleGitSource`.
+- **Worktree**: `WorktreeIndex` (hỏi mỗi cwd 1 lần, cache trong bộ nhớ, refresh khi cửa sổ được focus, max 1 lần / 5s). Cây rail gộp session ở worktree phụ về project chính, nhánh lấy từ `git worktree list`.
+- **Files pane** (`features/files`): cây lười (mở thư mục mới `list`, nền), viewer chỉ đọc ảo hoá, file > 2 MB / nhị phân báo thay vì đọc, tìm trong file (`Ctrl+F` / `Cmd+F`, Enter / Shift+Enter, đếm "3 / 20", tô match + match đang chọn, cuộn tới dòng), mở từ palette ("Files của project này", `Ctrl+Shift+E`).
+- **Settings window** (cửa sổ riêng, `Ctrl+,` / `Cmd+,`, dòng Settings ở chân rail): theme, ngôn ngữ en / vi, cỡ chữ terminal 10 đến 22 (mặc định 13 như mac, đo lại ô và xoá cache dòng), agent mặc định, bật / tắt thông báo. Lưu `prefs-v1.json` (config dir, `ORRERY_WIN_PREFS_DIR`), ghi nền sau 400 ms. Theme / ngôn ngữ đổi từ palette, statusbar cũng được lưu.
+- **Rail**: `Space::TREE_INDENT` 10 px (trước 14), lề trái 4 px, gap trong dòng cây 6 px; chevron nằm trong `fold_slot` cùng cỡ icon, vùng bấm vẫn cả dòng 32 px. Tag model chỉ hiện khi tên + tag vừa chỗ (đo bằng text system), nếu không thì ẩn tag trước, tuổi luôn giữ (`rows.rs::show_model`, test).
+- **Tab / nhóm**: khi đang kéo tab hiện 2 vùng thả ở mép trái / phải, thả vào tạo nhóm mới (max 4, tab cuối của nhóm không tách được); cỡ nhóm lưu `group_weights` sau khi kéo seam / đúp click, áp lại khi số nhóm khớp (kể cả lần mở sau). Link file `path:line` trong terminal (Ctrl / Cmd + click) mở tab Files ở cwd terminal, mở cây tới file, cuộn và tô dòng.
+- **Thông báo (O13)**: `NotifyTracker` (báo khi đổi sang chờ / lỗi / xong có thay đổi, bỏ lần đầu), `NotifyPolicy` max 3 / project / 60s, bị giữ thì lần sau thêm "+N thông báo khác"; id theo session (thay thế), thread theo project; chỉ gửi khi cửa sổ không active và prefs bật. Trait `Notifier`: `LogNotifier` (stub dev, in log), Windows toast để sau.
+- Kit mới: `code_line` + `LineTone`, `drop_edge`, `text_width` / `tag_width`, icon `diff`, `minus`. i18n en + vi: 54 khoá mới.
+
+### Test
+
+- `cargo test -j 4`: **111 pass, 1 ignore** (lib 95, `arch` 5, `ui_flows` 5, `ui_round3` 6: nhớ agent / model qua lần mở, done card mở Changes + Review chỉ local, link file mở Files đúng dòng + tìm, Settings lưu theme / font / ngôn ngữ, cỡ nhóm áp lại, thông báo gom + giới hạn + tắt theo prefs). Unit: parse status / worktree / diff, `WorktreeIndex`, tree gộp worktree, prefs round-trip, policy, `show_model`, `indent`, layout thả mép, `resolve_link`, git thật đọc repo này.
+- `cargo clippy -j 4 --all-targets` và `--features qa-shot`: 0 cảnh báo. `cargo fmt --check` sạch. Chỉ build debug.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r3/`)
+
+Tốt nhất: `new-session-light-vi.png` (worktree + model), `changes-galaxy-en.png` (diff mẫu), `files-dark-vi.png` (cây mở tới `src/rail/fold.rs`, dòng 48 tô), `live-changes-dark-en.png` (core dev thật port 4517 + demo fixture, Changes đọc `git status` thật của repo này). Thêm `settings-light-en.png`, `inbox-galaxy-vi.png` (card xong có "Xem diff" + "Review bằng Codex"). Kiểm bằng OCR Vision + histogram màu (phiên hết quota xem ảnh): đủ chữ, text viewer có màu ink, dòng đích có nền `fill_strong`. Đã dừng core + demo fixture (theo PID), port 4517 trống, xoá prefs / cache / data tạm.
+
+### Còn thiếu
+
+- Tạo worktree cho Codex / Shell cần host (PTY host tạo `<repo>-wt/<branch>`, `claude-code-integration.md` §438); app không tự chạy git ghi.
+- `Notifier` thật: toast Windows (WinRT) và nhấn thông báo để mở session chưa có; mac chỉ stub log.
+- Changes chưa tự tải lại khi file đổi (nút tải lại + mở lại tab); chưa ghi chú theo dòng (O10). Files chưa có tô cú pháp, chưa theo dõi file đổi.
+- Vùng thả mép chỉ hiện khi đang kéo (`has_active_drag`), chưa chụp được bằng QA offscreen.
+- Settings chưa có mục font UI (chờ WP-04.4), Help vẫn là dòng tĩnh.
+- `index-check` còn 16 lỗi cũ (file `apps/shell/src/disk_*.rs` và report WP-01.7 do việc khác), không thuộc `apps/win`.
+
+### Kiểm trên Windows (thêm cho Round 3)
+
+- `git` trong PATH, `CREATE_NO_WINDOW` không bật console; `diff --no-index -- /dev/null <file>` trên Git for Windows; đường dẫn `\` trong `WorktreeTable::lookup` và `resolve_link` (test `resolve_link` chỉ chạy unix).
+- `claude --worktree` qua `cmd.exe /K` (tách token), `codex review --uncommitted` trong ConPTY.
+- Cửa sổ Settings thứ 2 (owner, vị trí, DPI), `Ctrl+,` không bị IME nuốt; prefs ở `%APPDATA%\orrery-win\prefs-v1.json`.
+- Đo chữ (`text_width`) bằng DirectWrite cho tag model; thả tab ở mép với DPI khác nhau.

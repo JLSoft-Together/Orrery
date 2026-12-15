@@ -1,4 +1,4 @@
-use super::rows::{RailRow, RowKind, flatten, toggle};
+use super::rows::{RailRow, RowKind, SessionFit, flatten, show_model, toggle};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
@@ -8,7 +8,7 @@ use crate::vm::model::VmModel;
 use crate::vm::source::Conn;
 use crate::vm::status::Status;
 use crate::vm::tree::{Provider, RailTree};
-use gpui::{AnyElement, App, Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*, uniform_list};
+use gpui::{AnyElement, App, Context, Entity, EventEmitter, IntoElement, Pixels, Render, SharedString, Subscription, Window, div, prelude::*, uniform_list};
 use std::collections::HashSet;
 use std::ops::Range;
 use std::rc::Rc;
@@ -18,6 +18,12 @@ pub enum RailEvent {
     OpenSession(String),
     OpenPalette,
     OpenInbox,
+    OpenSettings,
+}
+
+fn session_avail(depth: u8) -> Pixels {
+    let gaps = Space::SM * 4.0;
+    Size::RAIL - Space::MD * 3.0 - Size::HAIRLINE - kit::indent(depth) - Size::ICON * 3.0 - Size::AGE - gaps
 }
 
 pub struct RailView {
@@ -90,7 +96,7 @@ impl RailView {
         }
     }
 
-    fn render_row(&self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+    fn render_row(&self, ix: usize, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let row = &self.rows[ix];
         let sel = matches!(&row.kind, RowKind::Session { id, .. } if self.selected.as_deref() == Some(id));
         let mut fold = kit::fold_slot(("fold", ix)).on_click(cx.listener(move |this, _, _, cx| {
@@ -100,7 +106,7 @@ impl RailView {
         if row.foldable {
             fold = fold.child(kit::icon(if row.open { Icon::ChevronDown } else { Icon::ChevronRight }, Tone::Tertiary, cx));
         }
-        let base = kit::list_row(("rail-row", ix), sel, cx).pl(kit::indent(row.depth)).on_click(cx.listener(move |this, _, _, cx| this.click(ix, cx))).child(fold);
+        let base = kit::list_row(("rail-row", ix), sel, cx).gap(Space::SM).pl(kit::indent(row.depth)).on_click(cx.listener(move |this, _, _, cx| this.click(ix, cx))).child(fold);
         let el = match &row.kind {
             RowKind::Machine { name, count, role, reach, .. } => {
                 let label = match name {
@@ -121,11 +127,20 @@ impl RailView {
             }
             RowKind::Session { title, status, provider, model, age, .. } => {
                 let agent = if *provider == Provider::Codex { Icon::Codex } else { Icon::Claude };
+                let model = model.clone().filter(|m| {
+                    let fit = SessionFit {
+                        avail: f32::from(session_avail(row.depth)),
+                        title: f32::from(kit::text_width(window, title, Type::BASE)),
+                        tag: f32::from(kit::tag_width(window, m)),
+                        gap: f32::from(Space::SM),
+                    };
+                    show_model(&fit)
+                });
                 base.tooltip(kit::tip(t(cx, status.key())))
                     .child(kit::status_icon(*status, cx))
                     .child(kit::icon(agent, Tone::Tertiary, cx))
                     .child(kit::truncate(SharedString::from(title.clone())))
-                    .when_some(model.clone(), |r, m| r.child(kit::tag(m, cx)))
+                    .when_some(model, |r, m| r.child(kit::tag(m, cx)))
                     .child(kit::caption(age.clone().unwrap_or_default(), cx).w(Size::AGE).flex_none().text_right())
             }
             RowKind::Agent { label, status, tool } => base
@@ -177,7 +192,7 @@ impl RailView {
             }
             return kit::empty_state(Icon::Terminal, t(cx, "rail.empty.title"), t(cx, "rail.empty.body"), cx).into_any_element();
         }
-        uniform_list("rail-list", self.rows.len(), cx.processor(|this, range: Range<usize>, _, cx| range.map(|ix| this.render_row(ix, cx)).collect::<Vec<_>>()))
+        uniform_list("rail-list", self.rows.len(), cx.processor(|this, range: Range<usize>, window, cx| range.map(|ix| this.render_row(ix, window, cx)).collect::<Vec<_>>()))
             .flex_1()
             .into_any_element()
     }
@@ -190,7 +205,12 @@ impl Render for RailView {
             .child(self.header(cx))
             .child(div().flex_1().min_h_0().flex().flex_col().child(self.body(cx)))
             .child(kit::rule(cx).my(Space::XS))
-            .child(kit::list_row("rail-settings", false, cx).child(kit::icon(Icon::Gear, Tone::Secondary, cx)).child(kit::truncate(t(cx, "rail.settings"))))
+            .child(
+                kit::list_row("rail-settings", false, cx)
+                    .child(kit::icon(Icon::Gear, Tone::Secondary, cx))
+                    .child(kit::truncate(t(cx, "rail.settings")))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenSettings))),
+            )
             .child(kit::list_row("rail-help", false, cx).child(kit::icon(Icon::Help, Tone::Secondary, cx)).child(kit::truncate(t(cx, "rail.help"))))
     }
 }

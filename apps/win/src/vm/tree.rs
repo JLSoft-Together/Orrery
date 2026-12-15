@@ -2,6 +2,7 @@ use super::dto::{Agent, Terminal};
 use super::machines::{MachineInfo, PeerMachine};
 use super::state::MonitorState;
 use super::status::Status;
+use super::worktrees::WorktreeTable;
 use jiff::Timestamp;
 
 pub const MAX_AGENTS_PER_SESSION: usize = 4;
@@ -140,10 +141,19 @@ fn agents_of(state: &MonitorState, terminal_id: &str) -> Vec<AgentNode> {
         .collect()
 }
 
-pub fn build_machine(info: MachineInfo, state: &MonitorState, now: Timestamp) -> MachineNode {
+fn place(t: &Terminal, wt: Option<&WorktreeTable>) -> (String, Option<String>) {
+    let live = t.git_branch.clone().filter(|b| !b.is_empty());
+    match wt.and_then(|w| t.cwd.as_deref().and_then(|c| w.lookup(c))) {
+        Some(e) if e.linked() => (e.main.clone(), e.branch.clone().or(live)),
+        Some(e) => (e.main.clone(), live.or_else(|| e.branch.clone())),
+        None => (t.cwd.clone().unwrap_or_default(), live),
+    }
+}
+
+pub fn build_machine(info: MachineInfo, state: &MonitorState, wt: Option<&WorktreeTable>, now: Timestamp) -> MachineNode {
     let mut m = MachineNode { info, projects: Vec::new(), session_count: 0, waiting: 0, youngest: None };
     for t in &state.terminals {
-        let path = t.cwd.clone().unwrap_or_default();
+        let (path, branch) = place(t, wt);
         let name = if path.is_empty() { "~".to_owned() } else { project_name(&path) };
         let status = session_status(t);
         let secs = secs_since(t.last_activity_at.as_deref().or(t.status_since.as_deref()).or(t.started_at.as_deref()), now);
@@ -170,7 +180,6 @@ pub fn build_machine(info: MachineInfo, state: &MonitorState, now: Timestamp) ->
                 m.projects.last_mut().expect("pushed")
             }
         };
-        let branch = t.git_branch.clone().filter(|b| !b.is_empty());
         match proj.worktrees.iter_mut().find(|w| w.branch == branch) {
             Some(w) => w.sessions.push(node),
             None => proj.worktrees.push(WorktreeNode { branch, sessions: vec![node] }),
@@ -180,9 +189,13 @@ pub fn build_machine(info: MachineInfo, state: &MonitorState, now: Timestamp) ->
 }
 
 pub fn build_all(state: &MonitorState, peers: &[PeerMachine], now: Timestamp) -> RailTree {
+    build_with(state, peers, None, now)
+}
+
+pub fn build_with(state: &MonitorState, peers: &[PeerMachine], wt: Option<&WorktreeTable>, now: Timestamp) -> RailTree {
     let mut tree = RailTree::default();
-    let local = build_machine(MachineInfo::local(), state, now);
-    let machines = std::iter::once(local).chain(peers.iter().map(|p| build_machine(p.info.clone(), &p.state, now)));
+    let local = build_machine(MachineInfo::local(), state, wt, now);
+    let machines = std::iter::once(local).chain(peers.iter().map(|p| build_machine(p.info.clone(), &p.state, None, now)));
     for m in machines {
         tree.session_count += m.session_count;
         tree.waiting += m.waiting;
@@ -294,6 +307,27 @@ mod tests {
         assert_eq!(tree.waiting, 2);
         assert_eq!(tree.youngest, Some(12));
         assert!(tree.local().is_some_and(|m| m.info.is_local()));
+    }
+
+    #[test]
+    fn linked_worktrees_join_their_main_project() {
+        let snap = Snapshot {
+            terminals: vec![term("a", "/w/app", Some("main"), "working"), term("b", "/w/app-wt/feat/src", Some("feat"), "idle"), term("c", "/w/other", None, "idle")],
+            ..Default::default()
+        };
+        let state = MonitorState::from_snapshot(snap);
+        let mut wt = WorktreeTable::default();
+        let list = [
+            crate::vm::git::GitWorktree { path: "/w/app".into(), branch: Some("main".into()), ..Default::default() },
+            crate::vm::git::GitWorktree { path: "/w/app-wt/feat".into(), branch: Some("feat/x".into()), ..Default::default() },
+        ];
+        wt.merge(WorktreeTable::entries_from(&list));
+        let tree = build_with(&state, &[], Some(&wt), Timestamp::now());
+        let p = &tree.machines[0].projects;
+        assert_eq!(p.len(), 2);
+        assert_eq!(p[0].path, "/w/app");
+        let branches: Vec<_> = p[0].worktrees.iter().map(|w| w.branch.as_deref()).collect();
+        assert_eq!(branches, [Some("main"), Some("feat/x")]);
     }
 
     #[test]

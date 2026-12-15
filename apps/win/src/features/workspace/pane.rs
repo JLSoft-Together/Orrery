@@ -1,4 +1,4 @@
-use super::layout::{Tab, TabKind, ViewMode};
+use super::layout::{Tab, TabKind, ToolTab, ViewMode};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
@@ -28,8 +28,16 @@ pub fn shell_name() -> String {
 
 pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
     match &tab.kind {
+        TabKind::Tool(tool) => {
+            let (key, lead, path) = match tool {
+                ToolTab::Changes { repo } => ("tab.changes", Icon::Diff, repo),
+                ToolTab::Files { root } => ("tab.files", Icon::File, root),
+            };
+            TabInfo { label: t(cx, key), status: None, machine: None, project: Some(project_name(path)), branch: None, lead }
+        }
         TabKind::Local(l) => {
             let (label, lead) = match l.agent {
+                _ if l.review => (t(cx, "tab.review"), Icon::Codex),
                 LaunchAgent::Shell => (SharedString::from(shell_name()), Icon::Terminal),
                 LaunchAgent::Claude => (t(cx, "sbar.claude"), Icon::Claude),
                 LaunchAgent::Codex => (t(cx, "sbar.codex"), Icon::Codex),

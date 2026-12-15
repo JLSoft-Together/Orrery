@@ -48,3 +48,9 @@ pub fn seam_hit(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
 pub fn seam(hit: Stateful<Div>, cx: &App) -> Div {
     div().relative().w(Size::HAIRLINE).h_full().flex_none().bg(theme(cx).line).child(hit)
 }
+
+pub fn drop_edge(id: impl Into<ElementId>, right: bool, cx: &App) -> Stateful<Div> {
+    let th = theme(cx);
+    let d = div().id(id).absolute().top_0().bottom_0().w(Size::DROP_EDGE).border_color(th.line_strong).bg(th.focus.opacity(0.06));
+    if right { d.right_0().border_l_2() } else { d.left_0().border_r_2() }
+}

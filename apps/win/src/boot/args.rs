@@ -22,6 +22,9 @@ pub struct StartOpts {
     pub overlay: Option<String>,
     pub query: Option<String>,
     pub find: Option<String>,
+    pub prefs: bool,
+    pub tool: Option<String>,
+    pub reveal: Option<String>,
 }
 
 impl Default for StartOpts {
@@ -40,6 +43,9 @@ impl Default for StartOpts {
             overlay: None,
             query: None,
             find: None,
+            prefs: true,
+            tool: None,
+            reveal: None,
         }
     }
 }
@@ -67,6 +73,9 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
             "--overlay" => o.overlay = Some(v.to_owned()),
             "--query" => o.query = Some(v.to_owned()),
             "--find" => o.find = Some(v.to_owned()),
+            "--no-prefs" => o.prefs = false,
+            "--tool" => o.tool = Some(v.to_owned()),
+            "--reveal" => o.reveal = Some(v.to_owned()),
             "--size" => o.size = parse_size(v).unwrap_or(o.size),
             _ => {}
         }
@@ -101,5 +110,8 @@ mod tests {
         let q = p(&["--peers", "--page=inbox", "--overlay=jump", "--query=crop", "--find=orrery"]);
         assert!(q.peers);
         assert_eq!((q.page.as_deref(), q.overlay.as_deref(), q.query.as_deref(), q.find.as_deref()), (Some("inbox"), Some("jump"), Some("crop"), Some("orrery")));
+        let r = p(&["--no-prefs", "--tool=files", "--reveal=src/a.rs:12"]);
+        assert!(!r.prefs);
+        assert_eq!((r.tool.as_deref(), r.reveal.as_deref()), (Some("files"), Some("src/a.rs:12")));
     }
 }

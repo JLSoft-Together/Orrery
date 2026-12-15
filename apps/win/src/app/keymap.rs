@@ -1,10 +1,12 @@
+use crate::features::files::FindInFile;
 use crate::term::{Copy, Find, Paste};
 use gpui::{KeyBinding, NoAction, actions};
 
-actions!(orrery, [TogglePalette, Jump, NewSession, Inbox, ToggleView, NewShell, SplitRight, CloseTab, CycleTheme, Quit]);
+actions!(orrery, [TogglePalette, Jump, NewSession, Inbox, ToggleView, NewShell, SplitRight, CloseTab, CycleTheme, Quit, OpenSettings, OpenChanges, OpenFiles]);
 
 pub const ROOT_CONTEXT: &str = "Orrery";
 pub const TERMINAL_CONTEXT: &str = "Terminal";
+pub const FILES_CONTEXT: &str = "Files";
 
 pub fn bindings() -> Vec<KeyBinding> {
     let root = Some(ROOT_CONTEXT);
@@ -26,6 +28,10 @@ pub fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-shift-c", Copy, term),
         KeyBinding::new("ctrl-shift-v", Paste, term),
         KeyBinding::new("ctrl-shift-f", Find, term),
+        KeyBinding::new("ctrl-,", OpenSettings, root),
+        KeyBinding::new("ctrl-shift-g", OpenChanges, root),
+        KeyBinding::new("ctrl-shift-e", OpenFiles, root),
+        KeyBinding::new("ctrl-f", FindInFile, Some(FILES_CONTEXT)),
     ];
     if cfg!(target_os = "macos") {
         v.extend([
@@ -40,6 +46,8 @@ pub fn bindings() -> Vec<KeyBinding> {
             KeyBinding::new("cmd-c", Copy, term),
             KeyBinding::new("cmd-v", Paste, term),
             KeyBinding::new("cmd-f", Find, term),
+            KeyBinding::new("cmd-f", FindInFile, Some(FILES_CONTEXT)),
+            KeyBinding::new("cmd-,", OpenSettings, root),
             KeyBinding::new("cmd-q", Quit, None),
         ]);
     }

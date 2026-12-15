@@ -2,8 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 WP-ST-A Settings gọn: `SettingAdvanced` dùng chung (Notify / General / Remote, nhớ mở theo trang), quiet hours 1 nguồn + migrate `ccm.quiet.v2`, awake remote về General, hint ngắn `stHint.*` + InfoHint; xem `web-settings.md`.
-- 2026-12-15 web F4: chip "Nặng" ở footer + dialog cho pane ngủ / giảm scrollback / đóng (chỉ khi chủ nhân bấm, PTY giữ chạy), xem `web-workspace.md`.
 - 2026-12-15 mobile U3 + F9 (nhiều máy): `RemoteHost.setLive` / `peek` (`apps/mobile/lib/remote/remote_host.dart`), `pushWaitingOverrideProvider` / `allWaitingProvider` (`apps/mobile/lib/ui/multi_machine_providers.dart`), kv `push.waiting.v1` (`apps/mobile/lib/push/waiting_record.dart`), `AwayNotifier.back` peek máy pending; xem `apps/mobile/.code_index/mobile.md`.
 - 2026-12-15 F3 Ctrl+K `>t `: tìm trong transcript mọi session Claude / Codex (stream WS `transcriptSearch.*`, mask, max 1.5s), Enter mở chat tới lượt, Shift+Enter gõ sẵn lệnh resume; xem `web-small.md`, `core-monitor.md`.
 - 2026-12-15 F14 role thiết bị `view|chat|full` (`remote/role.rs` bảng `NEEDS`, `role_gate.rs`), F17 bounce non-Android 302 `/app/m/<m>/p/<p>`; xem `shell-remote.md`, `pwa.md`.
@@ -31,5 +29,7 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 mac R2: Inbox (`FeatureInbox`), session mới (`FeatureLaunch`), `⌘J`, `KeyField`, cây worktree + máy ghép, terminal light, title bar; xem `mac.md`.
 - 2026-12-15 mac R3: Changes / Files / Settings / thông báo / worktree git, `Space.treeIndent`; `mac.md`, `mac-kit.md`.
 - 2026-12-15 Compose MC-B2 terminal engine (`feature/terminal/{data,engine}`, `remote/host/MachinePty`, `remote/wire/PtyFeed`) + MC-B7 Quỹ đạo (`feature/monitor`, `core/prefs/ViewPrefs*`, kit `Bars`); xem `android.md`, `.planning/mobile-compose/WP-B2-report.md`, `WP-B7-report.md`.
-- 2026-12-15 win R2: terminal light theo theme, Inbox Cần bạn (`features/inbox`, `PaneInput`), session mới (`features/launch`), máy ghép trong rail, `Ctrl+J`, `TextInput` IME, kéo tab / seam, chọn chữ + copy / dán, link, tìm trong terminal, timer tuổi chung; xem `win.md`.
 - 2026-12-15 Compose MC-B1 workspace shell (`feature/workspace`, `remote/command`, `remote/link/CalmLink`, kit `OrreryNavSuite`, `ToastEffect`, `core/i18n/UiText`); xem `android.md`, `.planning/mobile-compose/WP-B1-report.md`.
+- 2026-12-15 Compose MC-B3 terminal UI (`feature/terminal/{ui,domain}`, `api/TerminalActions`, kit `KeyCap`, font Noto terminal); xem `android.md`, `.planning/mobile-compose/WP-B3-report.md`.
+- 2026-12-15 Compose MC-B5 hành động nhạy (`remote/command/{PaneKeys,RoleGate,RemoteMenu,DangerRules}`, `feature/actions`, stop trong pane actions); xem `android.md`, `.planning/mobile-compose/WP-B5-report.md`.
+- 2026-12-15 win R2-R3 (`apps/win`): Inbox, session mới (worktree + model), Changes + `GitSource`, Files, Settings, `Notifier`, worktree index; xem `win.md`.

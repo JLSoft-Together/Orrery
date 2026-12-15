@@ -14,6 +14,7 @@ pub struct PaintState {
     pub cell_h: Pixels,
     pub measured: bool,
     pub focused: bool,
+    pub font: f32,
     cache: HashMap<u64, RowCache>,
     colors: Colors,
     palette: Option<TermPalette>,
@@ -28,6 +29,7 @@ impl Default for PaintState {
             cell_h: px(17.0),
             measured: false,
             focused: false,
+            font: fonts::TERM_SIZE,
             cache: HashMap::new(),
             colors: HashMap::new(),
             palette: None,
@@ -43,15 +45,17 @@ struct Snapshot {
     cursor: Option<(u16, u16)>,
 }
 
-pub fn measure(window: &Window, st: &mut PaintState) {
+pub fn measure(window: &Window, st: &mut PaintState, font: f32) {
     let ts = window.text_system();
     let id = ts.resolve_font(&fonts::mono());
-    if let Ok(adv) = ts.advance(id, px(fonts::TERM_SIZE), 'm') {
+    if let Ok(adv) = ts.advance(id, px(font), 'm') {
         let scale = window.scale_factor();
         st.cell_w = px((f32::from(adv.width) * scale).round() / scale);
     }
-    st.cell_h = px((fonts::TERM_SIZE * 1.4).round());
+    st.cell_h = px((font * 1.4).round());
+    st.font = font;
     st.measured = true;
+    st.cache.clear();
 }
 
 pub fn grid_size(st: &PaintState, bounds: Bounds<Pixels>) -> (u16, u16) {
@@ -108,7 +112,7 @@ pub fn paint(st: &mut PaintState, session: &TermSession, palette: &TermPalette, 
     let frame = st.frame;
     for plan in snap.plans {
         let hash = plan.hash;
-        let built = shape_row(plan, st.cell_w, window, frame);
+        let built = shape_row(plan, st.cell_w, st.font, window, frame);
         st.cache.insert(hash, built);
     }
     window.paint_quad(fill(bounds, hsla(palette.bg)));

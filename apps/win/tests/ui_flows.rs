@@ -14,7 +14,7 @@ use orrery_win::window::main_win::install_globals;
 use std::sync::Arc;
 
 fn setup(cx: &mut TestAppContext) -> (gpui::Entity<Root>, Arc<DevPaneInput>, &mut VisualTestContext) {
-    cx.update(|cx| install_globals(&StartOpts::default(), false, cx));
+    cx.update(|cx| install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx));
     let vm = cx.new(|cx| VmModel::start(Box::new(FixtureSource::new()), false, cx));
     cx.run_until_parked();
     vm.update(cx, |m, cx| {
@@ -23,7 +23,7 @@ fn setup(cx: &mut TestAppContext) -> (gpui::Entity<Root>, Arc<DevPaneInput>, &mu
     });
     let input = Arc::new(DevPaneInput::default());
     let pane: Arc<dyn orrery_win::vm::pane_input::PaneInput> = input.clone();
-    let (root, vcx) = cx.add_window_view(|window, cx| Root::new(vm, pane, window, cx));
+    let (root, vcx) = cx.add_window_view(|window, cx| Root::new(vm, orrery_win::vm::services::Services::with_input(pane), window, cx));
     vcx.run_until_parked();
     (root, input, vcx)
 }

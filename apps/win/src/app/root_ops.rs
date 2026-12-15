@@ -1,0 +1,164 @@
+use super::commands::{Command, PaletteKind, catalog};
+use super::root::{Overlay, Page, Root, cycle_theme, set_locale_saved};
+use super::settings_win::open_settings;
+use crate::features::inbox::{InboxEvent, InboxView};
+use crate::features::launch::model::{NewSession as NewSessionModel, machines_from};
+use crate::features::launch::{LaunchEvent, NewSessionView};
+use crate::features::palette::{PaletteEvent, PaletteView};
+use crate::features::settings::apply_theme;
+use crate::features::workspace::layout::{LocalLaunch, ToolTab};
+use crate::ui::i18n::t;
+use crate::vm::launch::{LaunchAgent, LaunchRequest};
+use crate::vm::machines::LOCAL_ID;
+use crate::vm::prefs_store;
+use gpui::{AppContext, Context, Focusable, Window};
+
+impl Root {
+    pub fn show_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
+        if page == Page::Inbox && self.inbox.is_none() {
+            let view = cx.new(|cx| InboxView::new(self.vm.clone(), self.services.input.clone(), cx));
+            let sub = cx.subscribe_in(&view, window, |this, _, ev: &InboxEvent, window, cx| match ev {
+                InboxEvent::OpenSession(id) => this.open_session(id, window, cx),
+                InboxEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+                InboxEvent::Review(id) => this.review(id, window, cx),
+            });
+            self.inbox = Some((view, sub));
+        }
+        self.page = page;
+        self.rail.update(cx, |r, cx| r.set_inbox_active(page == Page::Inbox, cx));
+        if page == Page::Workspace {
+            self.workspace.update(cx, |w, cx| w.focus_active(window, cx));
+        }
+        cx.notify();
+    }
+
+    pub(super) fn open_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.open_session(id, window, cx));
+    }
+
+    fn local_cwd(&self, session: &str, cx: &Context<Self>) -> Option<(bool, Option<String>)> {
+        let vm = self.vm.read(cx);
+        let (m, state) = vm.state_of(session)?;
+        Some((m.id == LOCAL_ID, state.terminal(session).and_then(|t| t.cwd.clone())))
+    }
+
+    pub fn view_diff(&mut self, session: &str, window: &mut Window, cx: &mut Context<Self>) {
+        match self.local_cwd(session, cx) {
+            Some((true, Some(cwd))) => {
+                self.show_page(Page::Workspace, window, cx);
+                self.workspace.update(cx, |w, cx| w.open_tool(ToolTab::Changes { repo: cwd }, window, cx));
+            }
+            _ => self.open_session(session, window, cx),
+        }
+    }
+
+    pub fn review(&mut self, session: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((true, Some(cwd))) = self.local_cwd(session, cx) {
+            self.show_page(Page::Workspace, window, cx);
+            self.workspace.update(cx, |w, cx| w.launch_local(LocalLaunch::review(cwd), window, cx));
+        }
+    }
+
+    pub fn open_palette(&mut self, kind: PaletteKind, window: &mut Window, cx: &mut Context<Self>) {
+        if self.palette_kind() == Some(kind) {
+            self.close_overlay(window, cx);
+            return;
+        }
+        let tree = self.vm.read(cx).tree.clone();
+        let (cmds, items): (Vec<Command>, Vec<_>) = catalog(kind, &tree, cx).into_iter().unzip();
+        let placeholder = t(cx, if kind == PaletteKind::Jump { "palette.jump" } else { "palette.placeholder" });
+        let view = cx.new(|cx| PaletteView::new(items, placeholder, cx));
+        let sub = cx.subscribe_in(&view, window, |this, _, ev: &PaletteEvent, window, cx| {
+            let cmd = match (ev, &this.overlay) {
+                (PaletteEvent::Pick(ix), Some(Overlay::Palette(_, _, c, _))) => c.get(*ix).cloned(),
+                _ => None,
+            };
+            this.close_overlay(window, cx);
+            if let Some(cmd) = cmd {
+                this.run(cmd, window, cx);
+            }
+        });
+        let h = view.focus_handle(cx);
+        window.focus(&h, cx);
+        self.overlay = Some(Overlay::Palette(view, kind, cmds, sub));
+        cx.notify();
+    }
+
+    pub fn open_launcher(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let vm = self.vm.read(cx);
+        let preferred = self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone()));
+        let (agent, saved) = prefs_store::try_get(cx).map(|p| (p.launch_agent(), p.models.clone())).unwrap_or((LaunchAgent::Claude, Default::default()));
+        let model = NewSessionModel::new(machines_from(&vm.tree, &vm.worktrees.table), preferred.as_deref(), agent, saved);
+        let view = cx.new(|cx| NewSessionView::new(model, cx));
+        let sub = cx.subscribe_in(&view, window, |this, view, ev: &LaunchEvent, window, cx| {
+            let models = view.read(cx).model().saved_models().clone();
+            prefs_store::update(cx, |p| p.models.extend(models));
+            let req = match ev {
+                LaunchEvent::Create(r) => Some(r.clone()),
+                LaunchEvent::Dismiss => None,
+            };
+            this.close_overlay(window, cx);
+            if let Some(r) = req {
+                this.launch(&r, window, cx);
+            }
+        });
+        let h = view.focus_handle(cx);
+        window.focus(&h, cx);
+        self.overlay = Some(Overlay::Launch(view, sub));
+        cx.notify();
+    }
+
+    fn launch(&mut self, req: &LaunchRequest, window: &mut Window, cx: &mut Context<Self>) {
+        let (agent, model) = (req.agent, req.model.clone());
+        prefs_store::update(cx, |p| {
+            p.last_agent = Some(agent);
+            if let Some(m) = &model {
+                p.set_model(agent, m);
+            }
+        });
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.launch(req, window, cx));
+    }
+
+    pub(super) fn close_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.overlay = None;
+        if self.page == Page::Workspace {
+            self.workspace.update(cx, |w, cx| w.focus_active(window, cx));
+        }
+        cx.notify();
+    }
+
+    fn open_tool_here(&mut self, files: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(cwd) = self.workspace.read(cx).active_cwd(cx).or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())) else { return };
+        let tool = if files { ToolTab::Files { root: cwd } } else { ToolTab::Changes { repo: cwd } };
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.open_tool(tool, window, cx));
+    }
+
+    pub fn run(&mut self, cmd: Command, window: &mut Window, cx: &mut Context<Self>) {
+        match cmd {
+            Command::NewSession => self.open_launcher(window, cx),
+            Command::Inbox => self.show_page(if self.page == Page::Inbox { Page::Workspace } else { Page::Inbox }, window, cx),
+            Command::Jump => self.open_palette(PaletteKind::Jump, window, cx),
+            Command::Find => {
+                self.show_page(Page::Workspace, window, cx);
+                self.workspace.update(cx, |w, cx| w.find(window, cx));
+            }
+            Command::NewShell => {
+                self.show_page(Page::Workspace, window, cx);
+                self.workspace.update(cx, |w, cx| w.new_shell(window, cx));
+            }
+            Command::SplitRight => self.workspace.update(cx, |w, cx| w.split_right(window, cx)),
+            Command::ToggleView => self.workspace.update(cx, |w, cx| w.toggle_view(window, cx)),
+            Command::CloseTab => self.workspace.update(cx, |w, cx| w.close_active(window, cx)),
+            Command::Theme(id) => apply_theme(id, cx),
+            Command::Locale(l) => set_locale_saved(l, cx),
+            Command::OpenSession(id) => self.open_session(&id, window, cx),
+            Command::Changes => self.open_tool_here(false, window, cx),
+            Command::Files => self.open_tool_here(true, window, cx),
+            Command::Settings => open_settings(cx, |_, _| {}),
+            Command::CycleTheme => cycle_theme(cx),
+        }
+    }
+}

@@ -21,10 +21,21 @@ use std::rc::Rc;
 actions!(terminal, [Copy, Paste, Find]);
 
 #[derive(Clone, Debug, PartialEq)]
+pub enum LinkKind {
+    Url(String),
+    File { path: String, line: Option<u32> },
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct HoverLink {
     pub start: (i64, u16),
     pub end: (i64, u16),
-    pub url: String,
+    pub kind: LinkKind,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum TermEvent {
+    OpenFile { path: String, line: Option<u32> },
 }
 
 pub struct TerminalView {
@@ -41,6 +52,8 @@ pub struct TerminalView {
     pub(super) find_input: Option<(Entity<TextInput>, Subscription)>,
     _wake: Option<Task<()>>,
 }
+
+impl gpui::EventEmitter<TermEvent> for TerminalView {}
 
 impl TerminalView {
     pub fn shell(cwd: Option<PathBuf>, cx: &mut Context<Self>) -> TerminalView {
@@ -257,7 +270,7 @@ fn paint_preedit(window: &mut Window, cx: &mut App, st: &PaintState, origin: Poi
         strikethrough: None,
     };
     let force = st.cell_w * f32::from(n) / (text.chars().count().max(1) as f32);
-    let shaped = window.text_system().shape_line(SharedString::from(text.to_owned()), px(fonts::TERM_SIZE), &[run], Some(force));
+    let shaped = window.text_system().shape_line(SharedString::from(text.to_owned()), px(st.font), &[run], Some(force));
     let _ = shaped.paint(origin, st.cell_h, TextAlign::Left, None, window, cx);
 }
 
@@ -266,6 +279,7 @@ impl Render for TerminalView {
         let th = theme(cx);
         let well = hsla(th.term.bg);
         let palette = th.term.clone();
+        let font = fonts::term_size(cx);
         let focused = self.focus.is_focused(window);
         let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).relative().size_full().bg(well).px(Space::XL).py(Space::MD);
         let Some(session) = self.session.clone() else { return root };
@@ -293,8 +307,8 @@ impl Render for TerminalView {
                     |bounds, _, _| bounds,
                     move |bounds, _, window, cx| {
                         let mut s = st.borrow_mut();
-                        if !s.measured {
-                            measure(window, &mut s);
+                        if !s.measured || s.font != font {
+                            measure(window, &mut s, font);
                         }
                         s.focused = focused;
                         let (cols, rows) = grid_size(&s, bounds);

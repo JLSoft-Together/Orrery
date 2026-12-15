@@ -140,7 +140,7 @@ pub fn collect_row(palette: &TermPalette, colors: &mut Colors, model: &TermModel
     RowPlan { hash, bgs, segs }
 }
 
-pub fn shape_row(plan: RowPlan, cell_w: Pixels, window: &Window, used: u64) -> RowCache {
+pub fn shape_row(plan: RowPlan, cell_w: Pixels, font_size: f32, window: &Window, used: u64) -> RowCache {
     let lines = plan
         .segs
         .into_iter()
@@ -161,7 +161,7 @@ pub fn shape_row(plan: RowPlan, cell_w: Pixels, window: &Window, used: u64) -> R
                 strikethrough: None,
             };
             let force = cell_w * f32::from(s.cells.max(1)) / f32::from(s.text.chars().count().max(1) as u16).max(1.0);
-            (s.col, window.text_system().shape_line(SharedString::from(s.text), px(fonts::TERM_SIZE), &[run], Some(force)))
+            (s.col, window.text_system().shape_line(SharedString::from(s.text), px(font_size), &[run], Some(force)))
         })
         .collect();
     RowCache { bgs: plan.bgs, lines, used }

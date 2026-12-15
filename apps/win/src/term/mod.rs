@@ -10,4 +10,4 @@ mod view;
 
 pub use find::{FindHit, FindState};
 pub use session::{TermError, TermSession};
-pub use view::{Copy, Find, Paste, TerminalView};
+pub use view::{Copy, Find, LinkKind, Paste, TermEvent, TerminalView};

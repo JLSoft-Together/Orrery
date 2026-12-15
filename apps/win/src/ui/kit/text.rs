@@ -1,9 +1,10 @@
 use crate::ui::fonts;
 use crate::ui::icons::{Icon, sized};
 use crate::ui::theme::{Theme, theme};
+use crate::ui::tokens::Space;
 use crate::ui::tokens::{Size, Type};
 use crate::vm::status::Status;
-use gpui::{App, Div, FontWeight, Hsla, Pixels, SharedString, Svg, div, prelude::*};
+use gpui::{App, Div, FontWeight, Hsla, Pixels, SharedString, Svg, TextRun, Window, div, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Tone {
@@ -56,4 +57,16 @@ pub fn icon(i: Icon, tone: Tone, cx: &App) -> Svg {
 
 pub fn icon_lg(i: Icon, tone: Tone, cx: &App) -> Svg {
     sized(i, tone.color(theme(cx)), Size::ICON_LG)
+}
+
+pub fn text_width(window: &Window, content: &str, size: Pixels) -> Pixels {
+    if content.is_empty() {
+        return Size::NONE;
+    }
+    let run = TextRun { len: content.len(), font: fonts::ui(), color: gpui::black(), background_color: None, underline: None, strikethrough: None };
+    window.text_system().shape_line(SharedString::from(content.to_owned()), size, &[run], None).width
+}
+
+pub fn tag_width(window: &Window, content: &str) -> Pixels {
+    text_width(window, content, Type::XS) + Space::XS * 2.0 + Size::HAIRLINE * 2.0
 }

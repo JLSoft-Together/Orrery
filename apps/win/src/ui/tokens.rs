@@ -12,6 +12,7 @@ impl Space {
     pub const XXL: Pixels = px(14.0);
     pub const X3L: Pixels = px(18.0);
     pub const X4L: Pixels = px(24.0);
+    pub const TREE_INDENT: Pixels = px(10.0);
 }
 
 pub struct Radius;
@@ -39,7 +40,6 @@ impl Size {
     pub const TAB_STRIP: Pixels = px(36.0);
     pub const STATUS_BAR: Pixels = px(28.0);
     pub const RAIL: Pixels = px(264.0);
-    pub const INDENT: Pixels = px(14.0);
     pub const AGE: Pixels = px(26.0);
     pub const METER_W: Pixels = px(48.0);
     pub const METER_H: Pixels = px(6.0);
@@ -61,6 +61,13 @@ impl Size {
     pub const FIND_W: Pixels = px(340.0);
     pub const INBOX_MAX: Pixels = px(860.0);
     pub const CARET: Pixels = px(2.0);
+    pub const DROP_EDGE: Pixels = px(56.0);
+    pub const TREE: Pixels = px(240.0);
+    pub const GUTTER: Pixels = px(44.0);
+    pub const CODE_ROW: Pixels = px(18.0);
+    pub const SETTINGS_W: Pixels = px(520.0);
+    pub const SETTINGS_H: Pixels = px(440.0);
+    pub const STEP: Pixels = px(36.0);
 }
 
 pub struct Type;

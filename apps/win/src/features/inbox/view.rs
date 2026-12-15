@@ -15,6 +15,8 @@ use std::sync::Arc;
 #[derive(Clone, Debug, PartialEq)]
 pub enum InboxEvent {
     OpenSession(String),
+    ViewDiff(String),
+    Review(String),
 }
 
 pub struct InboxView {
@@ -154,8 +156,16 @@ impl InboxView {
         let open_key = if card.kind == CardKind::Changes { "inbox.viewDiff" } else { "inbox.openPane" };
         let open_kind = if card.choices.is_empty() { ButtonKind::Primary } else { ButtonKind::Secondary };
         let sid = card.session.id.clone();
+        let changes = card.kind == CardKind::Changes;
+        let open_ev = move || if changes { InboxEvent::ViewDiff(sid.clone()) } else { InboxEvent::OpenSession(sid.clone()) };
         let open = kit::button(SharedString::from(format!("open-{}", card.id)), None, t(cx, open_key), open_kind, card.can_open_pane, cx);
-        buttons = buttons.child(if card.can_open_pane { open.on_click(cx.listener(move |_, _, _, cx| cx.emit(InboxEvent::OpenSession(sid.clone())))) } else { open });
+        buttons = buttons.child(if card.can_open_pane { open.on_click(cx.listener(move |_, _, _, cx| cx.emit(open_ev()))) } else { open });
+        if changes {
+            let local = card.session.machine == crate::vm::machines::LOCAL_ID;
+            let rid = card.session.id.clone();
+            let review = kit::button(SharedString::from(format!("review-{}", card.id)), Some(Icon::Codex), t(cx, "inbox.review"), ButtonKind::Secondary, local, cx);
+            buttons = buttons.child(if local { review.on_click(cx.listener(move |_, _, _, cx| cx.emit(InboxEvent::Review(rid.clone())))) } else { review });
+        }
         if matches!(card.kind, CardKind::Error | CardKind::Changes | CardKind::Waiting) {
             let did = card.id.clone();
             buttons = buttons.child(

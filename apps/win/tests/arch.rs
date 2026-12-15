@@ -65,8 +65,30 @@ fn os_free_layers_stay_pure() {
 
 #[test]
 fn every_ui_key_in_source_exists_in_both_locales() {
-    let prefixes =
-        ["rail.", "status.", "conn.", "pane.", "term.", "ws.", "chat.", "palette.", "cmd.", "sbar.", "window.", "inbox.", "launch.", "reach.", "role.", "find.", "locale."];
+    let prefixes = [
+        "rail.",
+        "status.",
+        "conn.",
+        "pane.",
+        "term.",
+        "ws.",
+        "chat.",
+        "palette.",
+        "cmd.",
+        "sbar.",
+        "window.",
+        "inbox.",
+        "launch.",
+        "reach.",
+        "role.",
+        "find.",
+        "locale.",
+        "tab.",
+        "changes.",
+        "files.",
+        "settings.",
+        "notify.",
+    ];
     let read = |f: &str| fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).expect("i18n");
     let (en, vi) = (read("i18n/en.json"), read("i18n/vi.json"));
     for (p, text) in src("src") {

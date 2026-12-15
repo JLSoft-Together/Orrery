@@ -1,6 +1,9 @@
+pub mod changes;
+pub mod files;
 pub mod inbox;
 pub mod launch;
 pub mod palette;
 pub mod rail;
+pub mod settings;
 pub mod statusbar;
 pub mod workspace;

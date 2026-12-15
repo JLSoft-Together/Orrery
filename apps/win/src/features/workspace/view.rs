@@ -1,24 +1,17 @@
-use super::chat::chat_view;
-use super::layout::{Layout, LocalLaunch, TabId, TabKind, ViewMode};
-use super::pane::{TabInfo, header_left, mode_label, tab_info, tab_lead};
-use crate::term::TerminalView;
-use crate::ui::i18n::{t, t_args};
-use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Elevation};
-use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space};
+use super::layout::{Layout, LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
+use super::tools::{NoToolPanes, ToolPanes, resolve_link};
+use crate::term::{TermEvent, TerminalView};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::model::VmModel;
-use gpui::{
-    AnyElement, App, ClickEvent, Context, DragMoveEvent, EmptyView, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, Render, SharedString, Subscription, Window, div,
-    prelude::*,
-};
+use gpui::{AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, Window};
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum WorkspaceEvent {
     Focused(Option<String>),
+    Weights(Vec<f32>),
 }
 
 #[derive(Clone, Debug)]
@@ -30,10 +23,13 @@ pub struct DraggedTab {
 pub struct SeamDrag(pub usize);
 
 pub struct WorkspaceView {
-    vm: Entity<VmModel>,
-    layout: Layout,
-    terms: HashMap<TabId, Entity<TerminalView>>,
-    focus: FocusHandle,
+    pub(super) vm: Entity<VmModel>,
+    pub(super) layout: Layout,
+    pub(super) terms: HashMap<TabId, (Entity<TerminalView>, Subscription)>,
+    pub(super) tools: HashMap<TabId, AnyView>,
+    pub(super) panes: Rc<dyn ToolPanes>,
+    pub(super) saved_weights: Vec<f32>,
+    pub(super) focus: FocusHandle,
     _obs: Subscription,
 }
 
@@ -48,7 +44,27 @@ impl Focusable for WorkspaceView {
 impl WorkspaceView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> WorkspaceView {
         let obs = cx.observe(&vm, |_, _, cx| cx.notify());
-        WorkspaceView { vm, layout: Layout::default(), terms: HashMap::new(), focus: cx.focus_handle(), _obs: obs }
+        WorkspaceView {
+            vm,
+            layout: Layout::default(),
+            terms: HashMap::new(),
+            tools: HashMap::new(),
+            panes: Rc::new(NoToolPanes),
+            saved_weights: Vec::new(),
+            focus: cx.focus_handle(),
+            _obs: obs,
+        }
+    }
+
+    pub fn set_tool_panes(&mut self, panes: Rc<dyn ToolPanes>) {
+        self.panes = panes;
+    }
+
+    pub fn set_saved_weights(&mut self, w: Vec<f32>, cx: &mut Context<Self>) {
+        self.saved_weights = w;
+        if self.layout.apply_weights(&self.saved_weights) {
+            cx.notify();
+        }
     }
 
     pub fn layout(&self) -> &Layout {
@@ -62,7 +78,7 @@ impl WorkspaceView {
     pub fn active_session(&self) -> Option<String> {
         match &self.layout.active_tab()?.kind {
             TabKind::Session(id) => Some(id.clone()),
-            TabKind::Local(_) => None,
+            _ => None,
         }
     }
 
@@ -71,14 +87,29 @@ impl WorkspaceView {
         if tab.mode != ViewMode::Terminal {
             return None;
         }
-        self.terms.get(&tab.id).cloned()
+        self.terms.get(&tab.id).map(|(t, _)| t.clone())
     }
 
-    fn after_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn active_tool(&self) -> Option<AnyView> {
+        self.tools.get(&self.layout.active_tab()?.id).cloned()
+    }
+
+    pub(super) fn after_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let live: Vec<TabId> = self.layout.tab_ids().collect();
         self.terms.retain(|id, _| live.contains(id));
+        self.tools.retain(|id, _| live.contains(id));
+        self.layout.apply_weights(&self.saved_weights);
         self.focus_active(window, cx);
         cx.emit(WorkspaceEvent::Focused(self.active_session()));
+        cx.notify();
+    }
+
+    pub(super) fn weights_changed(&mut self, cx: &mut Context<Self>) {
+        let w = self.layout.weights();
+        if w.len() >= 2 && w != self.saved_weights {
+            self.saved_weights = w.clone();
+            cx.emit(WorkspaceEvent::Weights(w));
+        }
         cx.notify();
     }
 
@@ -87,8 +118,16 @@ impl WorkspaceView {
             window.focus(&self.focus, cx);
             return;
         };
+        if let TabKind::Tool(tool) = &tab.kind {
+            let view = self.tool_for(tab.id, tool, window, cx);
+            let panes = self.panes.clone();
+            if !panes.focus(&view, window, cx) {
+                window.focus(&self.focus, cx);
+            }
+            return;
+        }
         if tab.mode == ViewMode::Terminal
-            && let Some(term) = self.term_for(tab.id, &tab.kind, cx)
+            && let Some(term) = self.term_for(tab.id, &tab.kind, window, cx)
         {
             let h = term.focus_handle(cx);
             window.focus(&h, cx);
@@ -97,23 +136,72 @@ impl WorkspaceView {
         window.focus(&self.focus, cx);
     }
 
-    fn term_for(&mut self, id: TabId, kind: &TabKind, cx: &mut Context<Self>) -> Option<Entity<TerminalView>> {
-        if let Some(e) = self.terms.get(&id) {
+    pub(super) fn tool_for(&mut self, id: TabId, tool: &ToolTab, window: &mut Window, cx: &mut Context<Self>) -> AnyView {
+        if let Some(v) = self.tools.get(&id) {
+            return v.clone();
+        }
+        let v = self.panes.create(tool, window, cx);
+        self.tools.insert(id, v.clone());
+        v
+    }
+
+    pub fn active_cwd(&self, cx: &App) -> Option<String> {
+        match &self.layout.active_tab()?.kind {
+            TabKind::Tool(ToolTab::Changes { repo }) => Some(repo.clone()),
+            TabKind::Tool(ToolTab::Files { root }) => Some(root.clone()),
+            kind => self.tab_cwd(kind, cx),
+        }
+    }
+
+    fn tab_cwd(&self, kind: &TabKind, cx: &App) -> Option<String> {
+        match kind {
+            TabKind::Local(l) => l.cwd.clone().or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())),
+            TabKind::Session(sid) => self.vm.read(cx).state_of(sid).and_then(|(_, s)| s.terminal(sid)).and_then(|t| t.cwd.clone()),
+            TabKind::Tool(_) => None,
+        }
+    }
+
+    pub(super) fn term_for(&mut self, id: TabId, kind: &TabKind, window: &mut Window, cx: &mut Context<Self>) -> Option<Entity<TerminalView>> {
+        if let Some((e, _)) = self.terms.get(&id) {
             return Some(e.clone());
         }
         let view = match kind {
             TabKind::Local(l) => {
                 let cwd = l.cwd.as_ref().map(PathBuf::from);
-                let program = l.agent.program();
-                cx.new(|cx| TerminalView::spawn(cwd, program, cx))
+                let command = l.command.clone();
+                cx.new(|cx| TerminalView::spawn(cwd, command.as_deref(), cx))
             }
             TabKind::Session(sid) => {
                 let screen = self.vm.read(cx).screens.get(sid).cloned()?;
                 cx.new(|cx| TerminalView::screen(&screen, cx))
             }
+            TabKind::Tool(_) => return None,
         };
-        self.terms.insert(id, view.clone());
+        let cwd = self.tab_cwd(kind, cx);
+        let sub = cx.subscribe_in(&view, window, move |this: &mut Self, _, ev: &TermEvent, window, cx| match ev {
+            TermEvent::OpenFile { path, line } => this.open_file_link(path, *line, cwd.as_deref(), window, cx),
+        });
+        self.terms.insert(id, (view.clone(), sub));
         Some(view)
+    }
+
+    pub fn open_file_link(&mut self, path: &str, line: Option<u32>, cwd: Option<&str>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((root, abs)) = resolve_link(path, cwd) else { return };
+        self.open_file(&root, &abs, line, window, cx);
+    }
+
+    pub fn open_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        let tool = ToolTab::Files { root: root.to_owned() };
+        let id = self.layout.open_tool(tool.clone());
+        self.after_change(window, cx);
+        let view = self.tool_for(id, &tool, window, cx);
+        let panes = self.panes.clone();
+        panes.reveal(&view, path, line, window, cx);
+    }
+
+    pub fn open_tool(&mut self, tool: ToolTab, window: &mut Window, cx: &mut Context<Self>) {
+        self.layout.open_tool(tool);
+        self.after_change(window, cx);
     }
 
     pub fn open_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -135,13 +223,18 @@ impl WorkspaceView {
     }
 
     pub fn launch(&mut self, req: &LaunchRequest, window: &mut Window, cx: &mut Context<Self>) {
-        self.layout.launch(LocalLaunch { agent: req.agent, cwd: req.cwd.clone() });
+        self.layout.launch(LocalLaunch::from_request(req));
+        self.after_change(window, cx);
+    }
+
+    pub fn launch_local(&mut self, l: LocalLaunch, window: &mut Window, cx: &mut Context<Self>) {
+        self.layout.launch(l);
         self.after_change(window, cx);
     }
 
     pub fn split_right(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let kind = match self.layout.active_tab().map(|t| t.kind.clone()) {
-            Some(TabKind::Local(l)) => TabKind::Local(LocalLaunch { agent: crate::vm::launch::LaunchAgent::Shell, cwd: l.cwd }),
+            Some(TabKind::Local(l)) => TabKind::Local(LocalLaunch::shell_in(l.cwd)),
             _ => TabKind::Local(LocalLaunch::shell()),
         };
         if self.layout.split_right(kind, 1.0).is_some() {
@@ -175,136 +268,16 @@ impl WorkspaceView {
         }
     }
 
-    fn set_mode(&mut self, id: TabId, mode: ViewMode, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn drop_to_edge(&mut self, id: TabId, right: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let at = if right { self.layout.groups.len() } else { 0 };
+        if self.layout.drop_to_new_group(id, at) {
+            self.after_change(window, cx);
+        }
+    }
+
+    pub(super) fn set_mode(&mut self, id: TabId, mode: ViewMode, window: &mut Window, cx: &mut Context<Self>) {
         self.layout.activate(id);
         self.layout.set_mode(id, mode);
         self.after_change(window, cx);
-    }
-
-    fn pane_body(&mut self, g: usize, cx: &mut Context<Self>) -> AnyElement {
-        let Some(tab) = self.layout.groups[g].active_tab().cloned() else { return div().into_any_element() };
-        if let TabKind::Session(sid) = &tab.kind
-            && tab.mode == ViewMode::Chat
-        {
-            let vm = self.vm.read(cx);
-            return match vm.state_of(sid) {
-                Some((_, state)) => chat_view(state, sid, cx).into_any_element(),
-                None => kit::empty_state(Icon::Chat, t(cx, "ws.sessionGone"), SharedString::default(), cx).into_any_element(),
-            };
-        }
-        match self.term_for(tab.id, &tab.kind, cx) {
-            Some(term) => match term.read(cx).failed().map(str::to_owned) {
-                Some(err) => kit::empty_state(Icon::Error, t_args(cx, "term.failed", &[("error", err)]), SharedString::default(), cx).into_any_element(),
-                None => term.into_any_element(),
-            },
-            None => kit::empty_state(Icon::Terminal, t(cx, "term.notAttached.title"), t(cx, "term.notAttached.body"), cx).into_any_element(),
-        }
-    }
-
-    fn render_strip(&mut self, g: usize, infos: &[TabInfo], cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
-        let group = self.layout.groups[g].clone();
-        let focus = theme(cx).focus;
-        let mut strip = kit::tab_strip(cx).id(("strip", g));
-        for (i, (tab, info)) in group.tabs.iter().zip(infos).enumerate() {
-            let id = tab.id;
-            let close = kit::icon_button(("tab-close", id.0), Icon::Close, cx).on_click(cx.listener(move |this, _, window, cx| {
-                cx.stop_propagation();
-                this.layout.close(id);
-                this.after_change(window, cx);
-            }));
-            let lead = if info.status.is_some() { Icon::Terminal } else { info.lead };
-            let pill = kit::tab(("tab", id.0), tab_lead(info, cx), info.label.clone(), i == group.active, close, cx)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.layout.activate(id);
-                    this.after_change(window, cx);
-                }))
-                .on_drag(DraggedTab { id }, kit::drag_ghost_at(info.label.clone(), lead))
-                .drag_over::<DraggedTab>(move |s, _, _, _| s.border_color(focus))
-                .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.move_tab(d.id, g, i, window, cx)));
-            strip = strip.child(pill);
-        }
-        let end = group.tabs.len();
-        strip
-            .child(div().flex_1().h_full())
-            .child(kit::icon_button(("tab-new", g), Icon::Plus, cx).on_click(cx.listener(move |this, _, window, cx| {
-                this.layout.focused = g;
-                this.new_shell(window, cx);
-            })))
-            .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.move_tab(d.id, g, end, window, cx)))
-    }
-
-    fn render_group(&mut self, g: usize, cx: &mut Context<Self>) -> AnyElement {
-        let group = self.layout.groups[g].clone();
-        let infos: Vec<TabInfo> = {
-            let vm = self.vm.read(cx);
-            group.tabs.iter().map(|tab| tab_info(tab, vm, cx)).collect()
-        };
-        let strip = self.render_strip(g, &infos, cx);
-        let mut header = kit::pane_header(cx);
-        if let (Some(tab), Some(info)) = (group.active_tab(), infos.get(group.active)) {
-            header = header.child(header_left(info, cx)).child(div().flex_1());
-            if let (TabKind::Session(_), Some(status)) = (&tab.kind, info.status) {
-                let (term_l, chat_l, chat_on) = mode_label(tab.mode, cx);
-                let id = tab.id;
-                header = header
-                    .child(kit::status_badge(status, cx))
-                    .child(
-                        kit::segmented(cx)
-                            .child(kit::segment(("seg-term", id.0), term_l, !chat_on, cx).on_click(cx.listener(move |this, _, w, cx| this.set_mode(id, ViewMode::Terminal, w, cx))))
-                            .child(kit::segment(("seg-chat", id.0), chat_l, chat_on, cx).on_click(cx.listener(move |this, _, w, cx| this.set_mode(id, ViewMode::Chat, w, cx)))),
-                    )
-                    .child(kit::kbd("Ctrl+.", cx));
-            }
-        }
-        let body = self.pane_body(g, cx);
-        kit::panel(Elevation::Hairline, cx)
-            .rounded_none()
-            .border_0()
-            .flex_grow(group.weight)
-            .flex_basis(Size::NONE)
-            .min_w_0()
-            .h_full()
-            .flex()
-            .flex_col()
-            .child(strip)
-            .child(header)
-            .child(div().flex_1().min_h_0().child(body))
-            .into_any_element()
-    }
-
-    fn seam(&self, g: usize, cx: &mut Context<Self>) -> gpui::Div {
-        let hit = kit::seam_hit(("seam", g), cx).on_drag(SeamDrag(g), |_, _, _, cx| cx.new(|_| EmptyView)).on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
-            if ev.click_count() >= 2 {
-                this.layout.reset_seam(g);
-                cx.notify();
-            }
-        }));
-        kit::seam(hit, cx)
-    }
-}
-
-impl Render for WorkspaceView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let root = div().id("workspace").key_context("Workspace").track_focus(&self.focus).flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col();
-        if self.layout.is_empty() {
-            return root.child(kit::panel(Elevation::Hairline, cx).flex_1().child(kit::empty_state(Icon::Split, t(cx, "ws.empty.title"), t(cx, "ws.empty.body"), cx)));
-        }
-        let mut shell =
-            kit::panel(Elevation::Raised, cx).id("ws-shell").flex_1().min_h_0().flex().overflow_hidden().on_drag_move(cx.listener(|this, ev: &DragMoveEvent<SeamDrag>, _, cx| {
-                let w = f32::from(ev.bounds.size.width);
-                if w > 0.0 {
-                    let frac = f32::from(ev.event.position.x - ev.bounds.origin.x) / w;
-                    if this.layout.resize_seam(ev.drag(cx).0, frac) {
-                        cx.notify();
-                    }
-                }
-            }));
-        for g in 0..self.layout.groups.len() {
-            if g > 0 {
-                shell = shell.child(self.seam(g - 1, cx));
-            }
-            shell = shell.child(self.render_group(g, cx));
-        }
-        root.child(shell)
     }
 }

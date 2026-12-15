@@ -10,10 +10,11 @@ use crate::vm::dev_core::DevCoreSource;
 use crate::vm::fixture::FixtureSource;
 use crate::vm::fixture_peers;
 use crate::vm::model::VmModel;
-use crate::vm::pane_input::{DevPaneInput, PaneInput, UnavailablePaneInput};
+use crate::vm::prefs_store::{self, PrefsStore};
+use crate::vm::services::Services;
 use crate::vm::source::SessionSource;
 use gpui::{App, AppContext, Bounds, Context, Entity, TitlebarOptions, Window, WindowAppearance, WindowBounds, WindowOptions, px, size};
-use std::sync::Arc;
+use ui_base::i18n::Locale;
 
 fn source_for(kind: &SourceKind) -> Box<dyn SessionSource> {
     match kind {
@@ -25,8 +26,12 @@ fn source_for(kind: &SourceKind) -> Box<dyn SessionSource> {
 
 pub fn install_globals(opts: &StartOpts, os_dark: bool, cx: &mut App) {
     fonts::register(cx);
-    cx.set_global(Theme::load(opts.theme.unwrap_or_else(|| ThemeId::for_os(os_dark))));
-    cx.set_global(I18n::new(opts.locale.unwrap_or_else(locale_from_env)));
+    let store = if opts.prefs { PrefsStore::load(crate::vm::prefs::dir()) } else { PrefsStore::memory(Default::default()) };
+    let saved_theme = store.prefs.theme.as_deref().and_then(ThemeId::parse);
+    let saved_locale = store.prefs.locale.as_deref().and_then(Locale::parse);
+    cx.set_global(store);
+    cx.set_global(Theme::load(opts.theme.or(saved_theme).unwrap_or_else(|| ThemeId::for_os(os_dark))));
+    cx.set_global(I18n::new(opts.locale.or(saved_locale).unwrap_or_else(locale_from_env)));
     cx.bind_keys(bindings());
 }
 
@@ -50,10 +55,37 @@ fn apply_start_layout(root: &Entity<Root>, opts: &StartOpts, window: &mut Window
         if opts.open.is_empty() && opts.shell {
             w.new_shell(window, cx);
         }
+        let weights = prefs_store::get(cx).group_weights.clone();
+        w.set_saved_weights(weights, cx);
     });
 }
 
+fn apply_start_tool(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut Context<Root>) {
+    match opts.tool.as_deref() {
+        Some("changes") => r.run(crate::app::commands::Command::Changes, window, cx),
+        Some("files") => r.run(crate::app::commands::Command::Files, window, cx),
+        Some(spec) if spec.starts_with("diff:") => r.view_diff(&spec[5..], window, cx),
+        Some(spec) if spec.starts_with("changes:") => {
+            let ws = r.workspace().clone();
+            ws.update(cx, |w, cx| w.open_tool(crate::features::workspace::layout::ToolTab::Changes { repo: spec[8..].to_owned() }, window, cx));
+        }
+        _ => {}
+    }
+    if let Some(spec) = &opts.reveal {
+        let (path, line) = match spec.rsplit_once(':') {
+            Some((p, l)) if l.parse::<u32>().is_ok() => (p.to_owned(), l.parse().ok()),
+            _ => (spec.clone(), None),
+        };
+        let ws = r.workspace().clone();
+        ws.update(cx, |w, cx| {
+            let cwd = w.active_cwd(cx);
+            w.open_file_link(&path, line, cwd.as_deref(), window, cx);
+        });
+    }
+}
+
 fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut Context<Root>) {
+    apply_start_tool(r, opts, window, cx);
     {
         if opts.page.as_deref() == Some("inbox") {
             r.show_page(Page::Inbox, window, cx);
@@ -77,6 +109,11 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
     }
 }
 
+fn shot(_handle: gpui::AnyWindowHandle, _cx: &mut App) {
+    #[cfg(feature = "qa-shot")]
+    super::qa_shot::schedule(_handle, _cx);
+}
+
 pub fn run(opts: StartOpts) {
     gpui_kit::application().with_assets(Assets).run(move |cx| {
         let os_dark = matches!(cx.window_appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
@@ -89,7 +126,7 @@ pub fn run(opts: StartOpts) {
             let now = jiff::Timestamp::now();
             vm.update(cx, |m, cx| m.set_machines(fixture_peers::peers(now), if fixture { fixture_peers::local_questions() } else { Default::default() }, cx));
         }
-        let input: Arc<dyn PaneInput> = if fixture || opts.peers { Arc::new(DevPaneInput::default()) } else { Arc::new(UnavailablePaneInput) };
+        let services = Services::dev(fixture, opts.peers);
         let (w, h) = opts.size;
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
@@ -100,7 +137,7 @@ pub fn run(opts: StartOpts) {
         };
         let opts2 = opts.clone();
         let opened = cx.open_window(options, move |window, cx| {
-            let root = cx.new(|cx| Root::new(vm, input, window, cx));
+            let root = cx.new(|cx| Root::new(vm, services, window, cx));
             apply_start_layout(&root, &opts2, window, cx);
             root
         });
@@ -109,9 +146,12 @@ pub fn run(opts: StartOpts) {
             Ok(handle) => {
                 cx.background_executor().timer(std::time::Duration::from_millis(300)).await;
                 let _ = handle.update(cx, |root, window, cx| apply_start_ui(root, &opts3, window, cx));
-                let _handle = handle;
-                #[cfg(feature = "qa-shot")]
-                cx.update(|cx| super::qa_shot::schedule(_handle.into(), cx));
+                let _handle: gpui::AnyWindowHandle = handle.into();
+                if opts3.overlay.as_deref() == Some("settings") {
+                    cx.update(|cx| crate::app::settings_win::open_settings(cx, shot));
+                } else {
+                    cx.update(|cx| shot(_handle, cx));
+                }
             }
             Err(e) => {
                 eprintln!("orrery-win: window failed: {e}");

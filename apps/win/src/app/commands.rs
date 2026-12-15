@@ -19,6 +19,10 @@ pub enum Command {
     Theme(ThemeId),
     Locale(Locale),
     OpenSession(String),
+    Changes,
+    Files,
+    Settings,
+    CycleTheme,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +50,9 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::SplitRight, "cmd.splitRight", Icon::Split, "Ctrl+Shift+D"),
         cmd(Command::ToggleView, "cmd.toggleView", Icon::Chat, "Ctrl+."),
         cmd(Command::CloseTab, "cmd.closeTab", Icon::Close, "Ctrl+Shift+W"),
+        cmd(Command::Changes, "cmd.changes", Icon::Diff, "Ctrl+Shift+G"),
+        cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),
+        cmd(Command::Settings, "cmd.settings", Icon::Gear, "Ctrl+,"),
     ];
     for id in ThemeId::ALL {
         let name = t(cx, &format!("theme.{}", id.as_str()));

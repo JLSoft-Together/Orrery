@@ -45,6 +45,8 @@ pub enum Icon {
     Jump,
     Copy,
     Bell,
+    Diff,
+    Minus,
 }
 
 macro_rules! icon_table {
@@ -69,7 +71,7 @@ icon_table! {
     ChevronDown => "chevron-down", ChevronRight => "chevron-right", Agent => "agent", Split => "split",
     Theme => "theme", Globe => "globe", Shield => "shield", Desktop => "desktop", Clock => "clock",
     Pin => "pin", Link => "link", File => "file", ChevronUp => "chevron-up", Jump => "jump",
-    Copy => "copy", Bell => "bell",
+    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus",
 }
 
 impl Icon {

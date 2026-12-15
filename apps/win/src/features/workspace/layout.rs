@@ -1,4 +1,4 @@
-use crate::vm::launch::LaunchAgent;
+use crate::vm::launch::{LaunchAgent, LaunchRequest, REVIEW_COMMAND};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TabId(pub u64);
@@ -13,17 +13,38 @@ pub enum ViewMode {
 pub enum TabKind {
     Session(String),
     Local(LocalLaunch),
+    Tool(ToolTab),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum ToolTab {
+    Changes { repo: String },
+    Files { root: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocalLaunch {
     pub agent: LaunchAgent,
     pub cwd: Option<String>,
+    pub command: Option<String>,
+    pub review: bool,
 }
 
 impl LocalLaunch {
     pub fn shell() -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Shell, cwd: None }
+        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, review: false }
+    }
+
+    pub fn shell_in(cwd: Option<String>) -> LocalLaunch {
+        LocalLaunch { cwd, ..LocalLaunch::shell() }
+    }
+
+    pub fn from_request(r: &LaunchRequest) -> LocalLaunch {
+        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), review: false }
+    }
+
+    pub fn review(cwd: String) -> LocalLaunch {
+        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), review: true }
     }
 }
 
@@ -109,6 +130,49 @@ impl Layout {
 
     pub fn launch(&mut self, l: LocalLaunch) -> TabId {
         self.push_tab(TabKind::Local(l))
+    }
+
+    pub fn open_tool(&mut self, tool: ToolTab) -> TabId {
+        let kind = TabKind::Tool(tool);
+        let found = self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.kind == kind).map(|i| (g, i)));
+        if let Some((g, i)) = found {
+            self.groups[g].active = i;
+            self.focused = g;
+            return self.groups[g].tabs[i].id;
+        }
+        self.push_tab(kind)
+    }
+
+    pub fn drop_to_new_group(&mut self, id: TabId, at: usize) -> bool {
+        let Some(from) = self.groups.iter().position(|g| g.tabs.iter().any(|t| t.id == id)) else { return false };
+        if self.groups[from].tabs.len() == 1 || self.groups.len() >= MAX_GROUPS {
+            return false;
+        }
+        let pos = self.groups[from].tabs.iter().position(|t| t.id == id).unwrap_or(0);
+        let tab = self.groups[from].tabs.remove(pos);
+        let src = &mut self.groups[from];
+        src.active = src.active.min(src.tabs.len().saturating_sub(1));
+        let at = at.min(self.groups.len());
+        if self.groups.len() == 1 {
+            self.groups[0].weight = FIRST_GROUP_WEIGHT;
+        }
+        self.groups.insert(at, Group { tabs: vec![tab], active: 0, weight: 1.0 });
+        self.focused = at;
+        true
+    }
+
+    pub fn weights(&self) -> Vec<f32> {
+        self.groups.iter().map(|g| g.weight).collect()
+    }
+
+    pub fn apply_weights(&mut self, w: &[f32]) -> bool {
+        if w.len() != self.groups.len() || w.len() < 2 || w.iter().any(|x| !x.is_finite() || *x <= 0.0) {
+            return false;
+        }
+        for (g, x) in self.groups.iter_mut().zip(w) {
+            g.weight = *x;
+        }
+        true
     }
 
     pub fn split_right(&mut self, kind: TabKind, weight: f32) -> Option<TabId> {
@@ -285,6 +349,29 @@ mod tests {
         assert!(l.move_tab(d, 0, 9));
         assert_eq!(l.groups.len(), 1);
         assert_eq!(l.active_tab().map(|t| t.id), Some(d));
+    }
+
+    #[test]
+    fn drop_at_edge_makes_a_group_and_tools_reuse_tabs() {
+        let mut l = Layout::default();
+        let a = l.open_session("a");
+        assert!(!l.drop_to_new_group(a, 1));
+        let b = l.new_shell();
+        assert!(l.drop_to_new_group(b, 1));
+        assert_eq!(l.groups.len(), 2);
+        assert_eq!((l.focused, l.groups[1].tabs[0].id), (1, b));
+        assert_eq!(l.groups[0].weight, FIRST_GROUP_WEIGHT);
+        let c = l.new_shell();
+        assert!(l.drop_to_new_group(c, 0));
+        assert_eq!(l.groups[0].tabs[0].id, c);
+        assert_eq!(l.weights().len(), 3);
+        assert!(l.apply_weights(&[1.0, 2.0, 3.0]));
+        assert!(!l.apply_weights(&[1.0, 2.0]));
+        assert_eq!(l.groups[2].weight, 3.0);
+        let f = l.open_tool(ToolTab::Files { root: "/r".into() });
+        l.open_session("a");
+        assert_eq!(l.open_tool(ToolTab::Files { root: "/r".into() }), f);
+        assert_ne!(l.open_tool(ToolTab::Changes { repo: "/r".into() }), f);
     }
 
     #[test]

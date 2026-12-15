@@ -88,6 +88,7 @@
 "launch_templates": {"hash":"sha256:e6c015f8dabc6337cdc57f6feb59d0b1c0fad5602b81c9d8073db4c0e9d9589a","cases":7},
 "launcher": {"hash":"sha256:611666feb027d94bb116d126b1300fe0c4e4d29eefc05c3922ae6ae5115bbcc1","cases":3},
 "layout_pane_menu": {"hash":"sha256:d1f8930f1d16e106def5d10faa4628adf379a122d3aabcc2da63323385e3bb49","cases":3},
+"layouts": {"hash":"sha256:277b5bc9e7be2e5fa069d5ab82ba3338c458bb976abd3bcd84a7cecb616a33db","cases":5},
 "legacy_prompts": {"hash":"sha256:8c5aa04405cb58067fa903165ccb5dfa1eae4abe744a822a5b0a5b3c68c6ebf7","cases":3},
 "log_query": {"hash":"sha256:58de26bccbe3fe335f2340704f61fff3cdf9593887ebf1758659be1ab7be7874","cases":6},
 "log_state": {"hash":"sha256:e892828f8bbae80aa6d56fab03bb25e226362899e8c61cbc2049a15560a6dd67","cases":9},

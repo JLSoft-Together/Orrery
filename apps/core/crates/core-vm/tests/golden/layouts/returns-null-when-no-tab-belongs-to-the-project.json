@@ -1,0 +1,239 @@
+{
+  "format": "orrery-golden/1",
+  "module": "layouts",
+  "fn": "captureLayout",
+  "case": "returns-null-when-no-tab-belongs-to-the-project",
+  "source": "apps/web/src/features/workspace/lib/layouts.test.ts:52",
+  "sourceHash": "sha256:122b1521d69da4750013ad7be69775d26c2a11ed3cfa6a50c31a2f7648a6cabf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "focus": "b",
+        "key": "t1",
+        "project": "F:\\work\\orrery",
+        "root": {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "a": {
+              "pane": "b"
+            },
+            "b": {
+              "pane": "c"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.4
+        }
+      },
+      {
+        "focus": "d",
+        "key": "t2",
+        "root": {
+          "a": {
+            "pane": "d"
+          },
+          "b": {
+            "pane": "e"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      },
+      {
+        "focus": "g",
+        "key": "t3",
+        "root": {
+          "group": "F:\\work\\orrery",
+          "name": "Main",
+          "node": {
+            "a": {
+              "pane": "f"
+            },
+            "b": {
+              "pane": "g"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "tone": 2
+        }
+      },
+      {
+        "focus": "h",
+        "key": "t4",
+        "root": {
+          "pane": "h"
+        }
+      },
+      {
+        "focus": "i",
+        "key": "t5",
+        "root": {
+          "pane": "i"
+        }
+      }
+    ],
+    [
+      {
+        "agentSessionId": "11111111-2222-4333-8444-555555555555",
+        "cwd": "F:\\work\\orrery",
+        "key": "a",
+        "preset": "claude",
+        "resume": "11111111-2222-4333-8444-555555555555",
+        "state": "running"
+      },
+      {
+        "cwd": "F:\\work\\orrery",
+        "key": "b",
+        "preset": "shell",
+        "state": "running"
+      },
+      {
+        "cwd": "F:\\work\\orrery",
+        "key": "c",
+        "kind": "browser",
+        "preset": "shell",
+        "state": "running",
+        "url": "http://localhost:5173"
+      },
+      {
+        "cwd": "F:\\work\\orrery",
+        "key": "d",
+        "kind": "file",
+        "line": 12,
+        "path": "F:\\work\\orrery\\src\\a.ts",
+        "preset": "shell",
+        "state": "running"
+      },
+      {
+        "cwd": "F:\\work\\orrery\\sub",
+        "key": "e",
+        "kind": "changes",
+        "preset": "shell",
+        "root": "F:\\work\\orrery",
+        "state": "running"
+      },
+      {
+        "cwd": "F:\\work\\orrery",
+        "key": "f",
+        "kind": "log",
+        "preset": "shell",
+        "state": "running"
+      },
+      {
+        "cwd": "F:\\work\\orrery",
+        "key": "g",
+        "kind": "run",
+        "preset": "shell",
+        "state": "running"
+      },
+      {
+        "cwd": "F:\\work\\other",
+        "key": "h",
+        "preset": "codex",
+        "state": "running"
+      },
+      {
+        "agent": "claude",
+        "agentSessionId": "11111111-2222-4333-8444-555555555555",
+        "cwd": "F:\\work\\orrery",
+        "key": "i",
+        "liveCwd": "F:\\work\\orrery\\deep",
+        "preset": "shell",
+        "state": "running"
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            {
+              "agentSessionId": "11111111-2222-4333-8444-555555555555",
+              "cwd": "F:\\work\\orrery",
+              "key": "",
+              "preset": "claude",
+              "resume": "11111111-2222-4333-8444-555555555555",
+              "state": "running"
+            }
+          ],
+          "output": false
+        },
+        {
+          "input": [
+            {
+              "cwd": "F:\\work\\orrery",
+              "key": "",
+              "kind": "file",
+              "line": 12,
+              "path": "F:\\work\\orrery\\src\\a.ts",
+              "preset": "shell",
+              "state": "running"
+            }
+          ],
+          "output": false
+        },
+        {
+          "input": [
+            {
+              "cwd": "F:\\work\\orrery",
+              "key": "",
+              "kind": "log",
+              "preset": "shell",
+              "state": "running"
+            }
+          ],
+          "output": false
+        },
+        {
+          "input": [
+            {
+              "cwd": "F:\\work\\other",
+              "key": "",
+              "preset": "codex",
+              "state": "running"
+            }
+          ],
+          "output": false
+        },
+        {
+          "input": [
+            {
+              "agent": "claude",
+              "agentSessionId": "11111111-2222-4333-8444-555555555555",
+              "cwd": "F:\\work\\orrery",
+              "key": "",
+              "liveCwd": "F:\\work\\orrery\\deep",
+              "preset": "shell",
+              "state": "running"
+            }
+          ],
+          "output": false
+        }
+      ]
+    },
+    {
+      "name": "x",
+      "project": "F:\\none",
+      "resume": false
+    }
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

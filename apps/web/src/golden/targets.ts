@@ -1793,4 +1793,12 @@ export const GOLDEN_TARGETS: GoldenTargetDef[] = [
     sourceFile: 'src/features/agent-tools/lib/compactHandoff.ts',
     load: () => import('../features/agent-tools/lib/compactHandoff'),
   },
+  {
+    module: 'layouts',
+    tzFree: true,
+    tests: ['src/features/workspace/lib/layouts.test.ts'],
+    fns: ['captureLayout', 'layoutCounts'],
+    sourceFile: 'src/features/workspace/lib/layouts.ts',
+    load: () => import('../features/workspace/lib/layouts'),
+  },
 ]

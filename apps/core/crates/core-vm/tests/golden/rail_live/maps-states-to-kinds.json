@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "attnKindOf",
+  "case": "maps-states-to-kinds",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:36",
+  "sourceHash": "sha256:f4f4dc5a3809f4a9633bbf69ef84d1b115473820eeef4020789a6a829e55527b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "asked",
+        "permission"
+      ],
+      "output": "permission"
+    },
+    {
+      "input": [
+        "asked",
+        "question"
+      ],
+      "output": "question"
+    },
+    {
+      "input": [
+        "asked",
+        null
+      ],
+      "output": "question"
+    },
+    {
+      "input": [
+        "failed",
+        null
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        "done",
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "working",
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

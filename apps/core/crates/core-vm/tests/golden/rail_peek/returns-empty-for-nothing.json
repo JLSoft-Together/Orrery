@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "maskQuestion",
+  "case": "returns-empty-for-nothing",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:214",
+  "sourceHash": "sha256:4e167a00249ec572418d4bdad2849d87ab67793cfe6639889d42b83a485fef83",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    null,
+    "darwin"
+  ],
+  "output": "",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "skips-a-number-another-row-already-shows--buildrail",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:367",
+  "sourceHash": "sha256:1e54b79542e953a85323875f6e7f7c0ccf77b67bd5c11308105d3e67e1258010",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips026",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": []
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "C:\\work\\app"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app"
+            }
+          }
+        ]
+      },
+      "history": [],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips022",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": "Shell"
+          },
+          {
+            "input": [
+              {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips026",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": "Shell"
+          }
+        ]
+      },
+      "order": [],
+      "panes": [
+        {
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips022",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips024",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips026",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": []
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips022",
+          "key": "tmxfyips023",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips022"
+          }
+        },
+        {
+          "focus": "pmxfyips024",
+          "key": "tmxfyips025",
+          "name": "Shell 2",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips024"
+          }
+        },
+        {
+          "focus": "pmxfyips026",
+          "key": "tmxfyips027",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips026"
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Shell",
+              "focused": false,
+              "group": null,
+              "key": "tab:tmxfyips023",
+              "kind": "other",
+              "ordinal": "Shell",
+              "pane": {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips022",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips022",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips023",
+              "task": null
+            },
+            {
+              "agent": "Shell 2",
+              "focused": false,
+              "group": null,
+              "key": "tab:tmxfyips025",
+              "kind": "other",
+              "ordinal": "Shell 2",
+              "pane": {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips024",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips024",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips025",
+              "task": null
+            },
+            {
+              "agent": "Shell",
+              "focused": true,
+              "group": null,
+              "key": "tab:tmxfyips027",
+              "kind": "other",
+              "ordinal": "Shell",
+              "pane": {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips026",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips026",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips027",
+              "task": null,
+              "twin": "3"
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips023",
+        "tmxfyips025",
+        "tmxfyips027"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].checkouts[0].rows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

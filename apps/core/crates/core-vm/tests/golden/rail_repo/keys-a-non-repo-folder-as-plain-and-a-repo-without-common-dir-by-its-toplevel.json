@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_repo",
+  "fn": "repoFacts",
+  "case": "keys-a-non-repo-folder-as-plain-and-a-repo-without-common-dir-by-its-toplevel",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:69",
+  "sourceHash": "sha256:562441eae765e2fca8c5e7e1e92cfd479e8d2fd5e0ef62c546a43a0b279b67ed",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "D:\\notes",
+        false
+      ],
+      "output": {
+        "key": "plain:d:\\notes",
+        "main": null,
+        "repo": false,
+        "top": "D:\\notes"
+      }
+    },
+    {
+      "input": [
+        "D:\\lib",
+        true
+      ],
+      "output": {
+        "key": "repo:d:\\lib",
+        "main": "D:\\lib",
+        "repo": true,
+        "top": "D:\\lib"
+      }
+    }
+  ],
+  "asserted": [
+    "key",
+    "main",
+    "repo",
+    "top"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

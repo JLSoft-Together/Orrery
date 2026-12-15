@@ -1,0 +1,93 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "dropTargetAt",
+  "case": "finds-the-pane-under-the-pointer-never-the-source",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:91",
+  "sourceHash": "sha256:99f5226f61481dcb7c819765e80bee275576f0bd00a79e23a9965378f2d779bb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "bottom": 100,
+            "left": 0,
+            "right": 100,
+            "top": 0
+          },
+          "b": {
+            "bottom": 100,
+            "left": 108,
+            "right": 208,
+            "top": 0
+          }
+        },
+        190,
+        50,
+        "a"
+      ],
+      "output": {
+        "edge": "right",
+        "key": "b"
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "bottom": 100,
+            "left": 0,
+            "right": 100,
+            "top": 0
+          },
+          "b": {
+            "bottom": 100,
+            "left": 108,
+            "right": 208,
+            "top": 0
+          }
+        },
+        50,
+        50,
+        "a"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "bottom": 100,
+            "left": 0,
+            "right": 100,
+            "top": 0
+          },
+          "b": {
+            "bottom": 100,
+            "left": 108,
+            "right": 208,
+            "top": 0
+          }
+        },
+        104,
+        50,
+        "a"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "edge",
+    "key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "statusGroupOf",
+  "case": "keeps-all-nine-states-reachable-in-groups",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:45",
+  "sourceHash": "sha256:2b6ffdfc5fe8da905c65aabed1dac2c3ad6a666d88ed97f35743d7ef130c561c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "failed",
+        0,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "failed"
+    },
+    {
+      "input": [
+        "asked",
+        1,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "ended",
+        2,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "idle"
+    },
+    {
+      "input": [
+        "working",
+        3,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "subagents",
+        4,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "done",
+        5,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "done"
+    },
+    {
+      "input": [
+        "starting",
+        6,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "idle",
+        7,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "idle"
+    },
+    {
+      "input": [
+        "parked",
+        8,
+        [
+          "failed",
+          "asked",
+          "ended",
+          "working",
+          "subagents",
+          "done",
+          "starting",
+          "idle",
+          "parked"
+        ]
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

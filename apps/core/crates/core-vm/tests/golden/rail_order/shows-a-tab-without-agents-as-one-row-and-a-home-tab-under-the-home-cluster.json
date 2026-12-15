@@ -1,0 +1,238 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_order",
+  "fn": "applyOrder",
+  "case": "shows-a-tab-without-agents-as-one-row-and-a-home-tab-under-the-home-cluster",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:171",
+  "sourceHash": "sha256:1fa801a8789c9cb878822f9598dd8af8dae796e3e34b0a8f42d025c1b61d42ac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [
+          "plain:d:\\notes"
+        ],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "d:\\notes",
+            "path": "D:\\notes",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "npm test",
+                "focused": false,
+                "group": null,
+                "key": "tab:tmxfyips0g",
+                "kind": "other",
+                "ordinal": "npm test",
+                "pane": {
+                  "command": "npm test",
+                  "cwd": "D:\\notes",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips0f",
+                  "pendingCommand": "npm test",
+                  "preset": "shell",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips0f",
+                "preset": "shell",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips0g",
+                "task": null
+              }
+            ],
+            "tag": "folder"
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "plain:d:\\notes",
+        "live": true,
+        "name": "notes",
+        "needs": 0,
+        "root": "D:\\notes",
+        "tabKeys": [
+          "tmxfyips0g"
+        ]
+      },
+      {
+        "active": true,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": true,
+            "branch": null,
+            "groups": [],
+            "key": "home",
+            "path": null,
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Shell",
+                "focused": true,
+                "group": null,
+                "key": "tab:tmxfyips0i",
+                "kind": "other",
+                "ordinal": "Shell",
+                "pane": {
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips0h",
+                  "preset": "shell",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips0h",
+                "preset": "shell",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": true,
+                "tabKey": "tmxfyips0i",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "home",
+        "live": true,
+        "name": "",
+        "needs": 0,
+        "root": null,
+        "tabKeys": [
+          "tmxfyips0i"
+        ]
+      }
+    ],
+    []
+  ],
+  "output": [
+    {
+      "active": false,
+      "aliases": [
+        "plain:d:\\notes"
+      ],
+      "checkouts": [
+        {
+          "active": false,
+          "branch": null,
+          "groups": [],
+          "key": "d:\\notes",
+          "path": "D:\\notes",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "npm test",
+              "focused": false,
+              "group": null,
+              "key": "tab:tmxfyips0g",
+              "kind": "other",
+              "ordinal": "npm test",
+              "pane": {
+                "command": "npm test",
+                "cwd": "D:\\notes",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0f",
+                "pendingCommand": "npm test",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0f",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips0g",
+              "task": null
+            }
+          ],
+          "tag": "folder"
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "plain:d:\\notes",
+      "live": true,
+      "name": "notes",
+      "needs": 0,
+      "root": "D:\\notes",
+      "tabKeys": [
+        "tmxfyips0g"
+      ]
+    },
+    {
+      "active": true,
+      "aliases": [],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "home",
+          "path": null,
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Shell",
+              "focused": true,
+              "group": null,
+              "key": "tab:tmxfyips0i",
+              "kind": "other",
+              "ordinal": "Shell",
+              "pane": {
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0h",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0h",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips0i",
+              "task": null
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "home",
+      "live": true,
+      "name": "",
+      "needs": 0,
+      "root": null,
+      "tabKeys": [
+        "tmxfyips0i"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

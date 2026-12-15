@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "parseMode",
+  "case": "defaults-to-stage-one-pane-empty-pair--parsemode",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:8",
+  "sourceHash": "sha256:486dbea7aa05155f5391fde6ff4f33f8d22846e76061ec85364581340bbd6d7c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": "stage"
+    },
+    {
+      "input": [
+        "junk"
+      ],
+      "output": "stage"
+    },
+    {
+      "input": [
+        "grid"
+      ],
+      "output": "grid"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

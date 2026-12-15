@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "boxes",
+  "case": "moves-a-pane-to-another-edge-without-losing-panes--boxes",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:64",
+  "sourceHash": "sha256:c950722067247b97bc9a30ad4af09476bab016e054f6d43afc441cd0d09cc59d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "a": {
+              "pane": "c"
+            },
+            "b": {
+              "pane": "a"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": {
+        "a": {
+          "h": 1,
+          "w": 0.25,
+          "x": 0.25,
+          "y": 0
+        },
+        "b": {
+          "h": 1,
+          "w": 0.5,
+          "x": 0.5,
+          "y": 0
+        },
+        "c": {
+          "h": 1,
+          "w": 0.25,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "a": {
+              "pane": "c"
+            },
+            "b": {
+              "pane": "a"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": {
+        "a": {
+          "h": 1,
+          "w": 0.25,
+          "x": 0.25,
+          "y": 0
+        },
+        "b": {
+          "h": 1,
+          "w": 0.5,
+          "x": 0.5,
+          "y": 0
+        },
+        "c": {
+          "h": 1,
+          "w": 0.25,
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

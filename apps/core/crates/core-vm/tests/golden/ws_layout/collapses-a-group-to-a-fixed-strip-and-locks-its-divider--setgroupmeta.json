@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "setGroupMeta",
+  "case": "collapses-a-group-to-a-fixed-strip-and-locks-its-divider--setgroupmeta",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:220",
+  "sourceHash": "sha256:8e7ea4252302f817d4a5fa2861c33d10b7f194a67b922f8692fe618a00266a80",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "group": "A",
+        "node": {
+          "pane": "a1"
+        }
+      },
+      "b": {
+        "a": {
+          "group": "B",
+          "node": {
+            "pane": "b1"
+          }
+        },
+        "b": {
+          "group": "C",
+          "node": {
+            "pane": "c1"
+          }
+        },
+        "dir": "row",
+        "ratio": 0.5
+      },
+      "dir": "row",
+      "ratio": 0.5
+    },
+    "A",
+    {
+      "folded": true
+    }
+  ],
+  "output": {
+    "a": {
+      "folded": true,
+      "group": "A",
+      "node": {
+        "pane": "a1"
+      }
+    },
+    "b": {
+      "a": {
+        "group": "B",
+        "node": {
+          "pane": "b1"
+        }
+      },
+      "b": {
+        "group": "C",
+        "node": {
+          "pane": "c1"
+        }
+      },
+      "dir": "row",
+      "ratio": 0.5
+    },
+    "dir": "row",
+    "ratio": 0.5
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "defaultRailWidth",
+  "case": "is-264-from-1440-and-248-below--defaultrailwidth",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:57",
+  "sourceHash": "sha256:5be815c8bc495fa6867a5519e4158caecee97bddbc6e032fcb6fd61537883ca1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    1200
+  ],
+  "output": 248,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

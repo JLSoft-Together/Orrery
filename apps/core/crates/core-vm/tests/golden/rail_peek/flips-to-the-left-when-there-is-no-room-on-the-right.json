@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "placePeek",
+  "case": "flips-to-the-left-when-there-is-no-room-on-the-right",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:179",
+  "sourceHash": "sha256:647b5c800027e19ab7f626d59aa2877b019f3c924e845c5a8d5ddf7bdebffa91",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "bottom": 148,
+      "left": 900,
+      "right": 1190,
+      "top": 100
+    },
+    {
+      "h": 120,
+      "w": 288
+    },
+    {
+      "h": 800,
+      "w": 1200
+    }
+  ],
+  "output": {
+    "left": 606,
+    "side": "left",
+    "top": 100
+  },
+  "asserted": [
+    "left",
+    "side"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

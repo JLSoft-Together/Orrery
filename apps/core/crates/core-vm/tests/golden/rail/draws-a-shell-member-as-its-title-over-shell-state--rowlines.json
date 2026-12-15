@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "rowLines",
+  "case": "draws-a-shell-member-as-its-title-over-shell-state--rowlines",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:248",
+  "sourceHash": "sha256:7d04df1e6828ffbf7363c569aeff95743ea8fcf409bbdd410818b85ab1ffdedc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": true,
+          "group": "group:tmxfyips010",
+          "key": "pmxfyips011",
+          "kind": "shell",
+          "ordinal": "Shell",
+          "pane": {
+            "command": "npm run dev",
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips011",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips011",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": true,
+          "tabKey": "tmxfyips010",
+          "task": "npm run dev"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "npm run dev",
+        "second": "Shell, Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": true,
+          "group": "group:tmxfyips010",
+          "key": "pmxfyips011",
+          "kind": "shell",
+          "ordinal": "Shell",
+          "pane": {
+            "command": "npm run dev",
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips011",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips011",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": true,
+          "tabKey": "tmxfyips010",
+          "task": "Shell"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Shell",
+        "second": "Ready"
+      }
+    }
+  ],
+  "asserted": [
+    "first",
+    "second"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

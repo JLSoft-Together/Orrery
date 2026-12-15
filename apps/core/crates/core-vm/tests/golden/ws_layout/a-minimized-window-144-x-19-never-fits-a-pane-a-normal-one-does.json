@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "viewportFits",
+  "case": "a-minimized-window-144-x-19-never-fits-a-pane-a-normal-one-does",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:239",
+  "sourceHash": "sha256:be12251ee951a50de2acc7a57dde5c16817b556f27f84ac0e42a635bedda5595",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        144,
+        19
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        219,
+        900
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        1200,
+        139
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        220,
+        140
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        1360,
+        860
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

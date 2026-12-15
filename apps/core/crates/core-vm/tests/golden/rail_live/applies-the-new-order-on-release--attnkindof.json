@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "attnKindOf",
+  "case": "applies-the-new-order-on-release--attnkindof",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:103",
+  "sourceHash": "sha256:48fefde9e2eff170bba3887efa3b8754fcc59db3550d7b2576ce2ef07e99c47b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "failed",
+    null
+  ],
+  "output": "error",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

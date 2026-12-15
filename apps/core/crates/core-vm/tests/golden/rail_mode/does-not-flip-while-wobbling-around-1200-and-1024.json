@@ -1,0 +1,114 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "nextRailMode",
+  "case": "does-not-flip-while-wobbling-around-1200-and-1024",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:25",
+  "sourceHash": "sha256:66d6535c40c829f7d22d7e388dc2c475ac7101151e047cfc5daeb98d7a0caef0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "full",
+        1190
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        1210
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        1180
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        1199
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        1201
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        1177
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        1223
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "icon",
+        1030
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1010
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1040
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1001
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1047
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1020
+      ],
+      "output": "icon"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

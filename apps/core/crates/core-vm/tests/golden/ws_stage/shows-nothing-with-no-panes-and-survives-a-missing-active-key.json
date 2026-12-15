@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageKeys",
+  "case": "shows-nothing-with-no-panes-and-survives-a-missing-active-key",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:37",
+  "sourceHash": "sha256:fae20e01783d6d423f1fc2b1230b8f7094f52cdfbe15ca2e6e65f7bc1c4cccc7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": null,
+          "count": 1,
+          "keys": [],
+          "pair": {
+            "left": null,
+            "right": null
+          },
+          "single": false
+        }
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "active": "gone",
+          "count": 1,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": null,
+            "right": null
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": null,
+          "count": 1,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "c",
+            "right": null
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "c"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "attnKindOf",
+  "case": "sorts-permission-and-question-before-error-done-never-enters-oldest-first--attnkindof",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:50",
+  "sourceHash": "sha256:d6487e910cd0e418c330380401f13ab5666e8a7a416c9b15364e6d825cfda3e1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "failed",
+        null
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        "asked",
+        null
+      ],
+      "output": "question"
+    },
+    {
+      "input": [
+        "asked",
+        null
+      ],
+      "output": "question"
+    },
+    {
+      "input": [
+        "done",
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "asked",
+        null
+      ],
+      "output": "question"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

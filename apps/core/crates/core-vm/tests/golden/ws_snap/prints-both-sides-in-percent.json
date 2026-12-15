@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_snap",
+  "fn": "ratioLabel",
+  "case": "prints-both-sides-in-percent",
+  "source": "apps/web/src/features/workspace/lib/layoutSnap.test.ts:28",
+  "sourceHash": "sha256:6d1773d2cf07508b6d4075f551afaad3eaf82534eff2245387cb1ff5493f9e3d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0.62
+      ],
+      "output": "62 / 38"
+    },
+    {
+      "input": [
+        0.3333333333333333
+      ],
+      "output": "33 / 67"
+    },
+    {
+      "input": [
+        0.5
+      ],
+      "output": "50 / 50"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

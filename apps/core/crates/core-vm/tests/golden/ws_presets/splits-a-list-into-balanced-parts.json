@@ -1,0 +1,84 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_presets",
+  "fn": "chunk",
+  "case": "splits-a-list-into-balanced-parts",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:10",
+  "sourceHash": "sha256:effe8490e121c9d730f2a451d59dd0f6a64bb43034ff5c69592d5f8128977ecd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        2
+      ],
+      "output": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          "d",
+          "e"
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        3
+      ],
+      "output": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ],
+        [
+          "e"
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        3
+      ],
+      "output": [
+        [
+          "a"
+        ]
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

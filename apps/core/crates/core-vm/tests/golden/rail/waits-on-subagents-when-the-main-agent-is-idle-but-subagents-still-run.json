@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "paneState",
+  "case": "waits-on-subagents-when-the-main-agent-is-idle-but-subagents-still-run",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:90",
+  "sourceHash": "sha256:7e8fd58dc39751d85adfa74fe9120bcb9871f7e461542ac327363981c1b38ab9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "idle",
+          "subagents": 2,
+          "title": "x"
+        }
+      ],
+      "output": "subagents"
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "idle",
+          "subagents": 1,
+          "title": "x"
+        }
+      ],
+      "output": "subagents"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "working",
+          "subagents": 2,
+          "title": "x"
+        }
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "waiting",
+          "subagents": 2,
+          "title": "x"
+        }
+      ],
+      "output": "asked"
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "idle",
+          "subagents": 0,
+          "title": "x"
+        }
+      ],
+      "output": "done"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

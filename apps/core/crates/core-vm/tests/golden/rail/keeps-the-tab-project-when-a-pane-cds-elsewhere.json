@@ -1,0 +1,159 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "keeps-the-tab-project-when-a-pane-cds-elsewhere",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:225",
+  "sourceHash": "sha256:0dd22de5a2fdaba11c10caab60dea186cddcc17e287618bc6d539a298c95c138",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips0u",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": [
+          {
+            "input": [
+              "claude"
+            ],
+            "output": "Claude"
+          }
+        ]
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "C:\\work\\app"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app"
+            }
+          }
+        ]
+      },
+      "history": [],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": []
+      },
+      "order": [],
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "D:\\notes",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0u",
+          "liveCwd": "D:\\notes",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "D:\\notes",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0u",
+                "liveCwd": "D:\\notes",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": null
+          }
+        ]
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips0u",
+          "key": "tmxfyips0v",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips0u"
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": true,
+              "group": null,
+              "key": "pmxfyips0u",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "D:\\notes",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0u",
+                "liveCwd": "D:\\notes",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0u",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips0v",
+              "task": null
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips0v"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

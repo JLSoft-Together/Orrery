@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_order",
+  "fn": "applyOrder",
+  "case": "puts-pinned-clusters-first-matching-provisional-plain-keys-too",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:478",
+  "sourceHash": "sha256:1924a33a51480f45ce945dad5cff6ef1853c61d3ddd08428e43c56e21e5b06b8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "aliases": [],
+            "key": "repo:a"
+          },
+          {
+            "aliases": [
+              "plain:b"
+            ],
+            "key": "repo:b"
+          },
+          {
+            "aliases": [],
+            "key": "plain:c"
+          }
+        ],
+        [
+          "plain:b"
+        ]
+      ],
+      "output": [
+        {
+          "aliases": [
+            "plain:b"
+          ],
+          "key": "repo:b"
+        },
+        {
+          "aliases": [],
+          "key": "repo:a"
+        },
+        {
+          "aliases": [],
+          "key": "plain:c"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "aliases": [],
+            "key": "repo:a"
+          },
+          {
+            "aliases": [
+              "plain:b"
+            ],
+            "key": "repo:b"
+          },
+          {
+            "aliases": [],
+            "key": "plain:c"
+          }
+        ],
+        []
+      ],
+      "output": [
+        {
+          "aliases": [],
+          "key": "repo:a"
+        },
+        {
+          "aliases": [
+            "plain:b"
+          ],
+          "key": "repo:b"
+        },
+        {
+          "aliases": [],
+          "key": "plain:c"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].key",
+    "[1].key",
+    "[2].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

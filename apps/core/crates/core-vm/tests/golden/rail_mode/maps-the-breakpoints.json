@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "railModeFor",
+  "case": "maps-the-breakpoints",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:5",
+  "sourceHash": "sha256:9e69d00ae5b82803dae37ee049dd10a3bf1a12e4a67e5d996d1bc07010d6df30",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1600
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        1440
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        1200
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        1199
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        1024
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        1023
+      ],
+      "output": "overlay"
+    },
+    {
+      "input": [
+        1000
+      ],
+      "output": "overlay"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

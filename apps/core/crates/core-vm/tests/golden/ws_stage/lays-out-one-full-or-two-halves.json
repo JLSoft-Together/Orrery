@@ -1,0 +1,64 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageBoxes",
+  "case": "lays-out-one-full-or-two-halves",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:64",
+  "sourceHash": "sha256:98b7f8d28e6a57e3e1248ccc7c567d8029ce54535b0d93caf5e6a4ab23ce18f4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a"
+        ]
+      ],
+      "output": {
+        "a": {
+          "h": 1,
+          "w": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "output": {
+        "a": {
+          "h": 1,
+          "w": 0.5,
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "h": 1,
+          "w": 0.5,
+          "x": 0.5,
+          "y": 0
+        }
+      }
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": {}
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "puts-the-ordinal-behind-a-shared-session-name-never-on-the-name",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:160",
+  "sourceHash": "sha256:3b805ca413dc695bced9f16d9a9a7f221a98bcf9aa776bf5591970e236f91451",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips0d",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": [
+          {
+            "input": [
+              "claude"
+            ],
+            "output": "Claude"
+          }
+        ]
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "C:\\work\\app"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app"
+            }
+          }
+        ]
+      },
+      "history": [],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": []
+      },
+      "order": [],
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0b",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0d",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0b",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": {
+              "status": "idle",
+              "subagents": 0,
+              "title": "Fix login"
+            }
+          },
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0d",
+                "mintedSession": "00000000-0000-4000-8000-000000000001",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": {
+              "status": "idle",
+              "subagents": 0,
+              "title": "Fix login"
+            }
+          }
+        ]
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips0b",
+          "key": "tmxfyips0c",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips0b"
+          }
+        },
+        {
+          "focus": "pmxfyips0d",
+          "key": "tmxfyips0e",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips0d"
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": false,
+              "group": null,
+              "key": "pmxfyips0b",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0b",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0b",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips0c",
+              "task": "Fix login"
+            },
+            {
+              "agent": "Claude",
+              "focused": true,
+              "group": null,
+              "key": "pmxfyips0d",
+              "kind": "agent",
+              "ordinal": "Claude 2",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0d",
+                "mintedSession": "00000000-0000-4000-8000-000000000001",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0d",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips0e",
+              "task": "Fix login"
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips0c",
+        "tmxfyips0e"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].checkouts[0].rows[0].ordinal",
+    "[0].checkouts[0].rows[0].task",
+    "[0].checkouts[0].rows[1].ordinal",
+    "[0].checkouts[0].rows[1].task"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

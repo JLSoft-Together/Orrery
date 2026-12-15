@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "clampRailWidth",
+  "case": "uses-the-dragged-width-clamped-to-224-360--clamprailwidth",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:67",
+  "sourceHash": "sha256:fc881158712948ab529a7f72094e01a036deec67fe9f18b7e3a40877b46d8540",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "$num": "NaN"
+    }
+  ],
+  "output": 224,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

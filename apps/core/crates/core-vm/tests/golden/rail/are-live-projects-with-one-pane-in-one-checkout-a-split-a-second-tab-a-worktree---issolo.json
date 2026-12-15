@@ -1,0 +1,299 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "isSolo",
+  "case": "are-live-projects-with-one-pane-in-one-checkout-a-split-a-second-tab-a-worktree---issolo",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:458",
+  "sourceHash": "sha256:650ec8262d65e36f4b5e134cf33669298a05b7bbfda2299e2be4427a0aafe957",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": false,
+              "branch": null,
+              "groups": [],
+              "key": "c:\\work\\one",
+              "path": "C:\\work\\one",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "group": null,
+                  "key": "pmxfyips030",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "pane": {
+                    "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                    "cwd": "C:\\work\\one",
+                    "focusedAt": 1796810400000,
+                    "key": "pmxfyips030",
+                    "mintedSession": "00000000-0000-4000-8000-000000000000",
+                    "preset": "claude",
+                    "state": "starting"
+                  },
+                  "paneKey": "pmxfyips030",
+                  "preset": "claude",
+                  "run": null,
+                  "since": 1796810400000,
+                  "state": "starting",
+                  "subagents": 0,
+                  "tabActive": false,
+                  "tabKey": "tmxfyips031",
+                  "task": null
+                }
+              ],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [],
+          "key": "plain:c:\\work\\one",
+          "live": true,
+          "name": "one",
+          "needs": 0,
+          "root": "C:\\work\\one",
+          "tabKeys": [
+            "tmxfyips031"
+          ]
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": false,
+              "branch": null,
+              "groups": [
+                {
+                  "count": 2,
+                  "focused": false,
+                  "folded": false,
+                  "key": "group:tmxfyips033",
+                  "lead": "pmxfyips032",
+                  "named": false,
+                  "paneKeys": [
+                    "pmxfyips032",
+                    "pmxfyips034"
+                  ],
+                  "state": "starting",
+                  "subagents": 0,
+                  "tabActive": false,
+                  "tabKey": "tmxfyips033",
+                  "title": "Shell"
+                }
+              ],
+              "key": "c:\\work\\two",
+              "path": "C:\\work\\two",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "group": "group:tmxfyips033",
+                  "key": "pmxfyips032",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "pane": {
+                    "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                    "cwd": "C:\\work\\two",
+                    "focusedAt": 1796810400000,
+                    "key": "pmxfyips032",
+                    "mintedSession": "00000000-0000-4000-8000-000000000001",
+                    "preset": "claude",
+                    "state": "starting"
+                  },
+                  "paneKey": "pmxfyips032",
+                  "preset": "claude",
+                  "run": null,
+                  "since": 1796810400000,
+                  "state": "starting",
+                  "subagents": 0,
+                  "tabActive": false,
+                  "tabKey": "tmxfyips033",
+                  "task": null
+                },
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "group": "group:tmxfyips033",
+                  "key": "pmxfyips034",
+                  "kind": "agent",
+                  "ordinal": "Claude 2",
+                  "pane": {
+                    "agentSessionId": "00000000-0000-4000-8000-000000000002",
+                    "cwd": "C:\\work\\two",
+                    "focusedAt": 1796810400000,
+                    "key": "pmxfyips034",
+                    "mintedSession": "00000000-0000-4000-8000-000000000002",
+                    "preset": "claude",
+                    "state": "starting"
+                  },
+                  "paneKey": "pmxfyips034",
+                  "preset": "claude",
+                  "run": null,
+                  "since": 1796810400000,
+                  "state": "starting",
+                  "subagents": 0,
+                  "tabActive": false,
+                  "tabKey": "tmxfyips033",
+                  "task": null
+                }
+              ],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [],
+          "key": "plain:c:\\work\\two",
+          "live": true,
+          "name": "two",
+          "needs": 0,
+          "root": "C:\\work\\two",
+          "tabKeys": [
+            "tmxfyips033"
+          ]
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "active": true,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": true,
+              "branch": null,
+              "groups": [],
+              "key": "c:\\work\\three",
+              "path": "C:\\work\\three",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "group": null,
+                  "key": "pmxfyips035",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "pane": {
+                    "agentSessionId": "00000000-0000-4000-8000-000000000003",
+                    "cwd": "C:\\work\\three",
+                    "focusedAt": 1796810400000,
+                    "key": "pmxfyips035",
+                    "mintedSession": "00000000-0000-4000-8000-000000000003",
+                    "preset": "claude",
+                    "state": "starting"
+                  },
+                  "paneKey": "pmxfyips035",
+                  "preset": "claude",
+                  "run": null,
+                  "since": 1796810400000,
+                  "state": "starting",
+                  "subagents": 0,
+                  "tabActive": false,
+                  "tabKey": "tmxfyips036",
+                  "task": null
+                },
+                {
+                  "agent": "Claude",
+                  "focused": true,
+                  "group": null,
+                  "key": "pmxfyips037",
+                  "kind": "agent",
+                  "ordinal": "Claude 2",
+                  "pane": {
+                    "agentSessionId": "00000000-0000-4000-8000-000000000004",
+                    "cwd": "C:\\work\\three",
+                    "focusedAt": 1796810400000,
+                    "key": "pmxfyips037",
+                    "mintedSession": "00000000-0000-4000-8000-000000000004",
+                    "preset": "claude",
+                    "state": "starting"
+                  },
+                  "paneKey": "pmxfyips037",
+                  "preset": "claude",
+                  "run": null,
+                  "since": 1796810400000,
+                  "state": "starting",
+                  "subagents": 0,
+                  "tabActive": true,
+                  "tabKey": "tmxfyips038",
+                  "task": null
+                }
+              ],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [],
+          "key": "plain:c:\\work\\three",
+          "live": true,
+          "name": "three",
+          "needs": 0,
+          "root": "C:\\work\\three",
+          "tabKeys": [
+            "tmxfyips036",
+            "tmxfyips038"
+          ]
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": false,
+              "branch": null,
+              "groups": [],
+              "key": "e:\\old",
+              "path": "E:\\old",
+              "primary": true,
+              "rows": [],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [
+            "E:\\old"
+          ],
+          "key": "plain:e:\\old",
+          "live": false,
+          "name": "old",
+          "needs": 0,
+          "root": "E:\\old",
+          "tabKeys": []
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

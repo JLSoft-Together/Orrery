@@ -1,0 +1,467 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "buildLiveRows",
+  "case": "hides-model-for-shell-and-run-rows-keeps-empty-model-empty",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:117",
+  "sourceHash": "sha256:fca54487e9a4d58cc27faceb3dba6c1a768a2f3363326a53f0c0cd9ce563e650",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "checkouts": [
+              {
+                "rows": [
+                  {
+                    "agent": "Claude",
+                    "focused": false,
+                    "key": "k-agent",
+                    "kind": "agent",
+                    "paneKey": "p",
+                    "since": 5,
+                    "state": "working",
+                    "subagents": 0,
+                    "tabKey": "t"
+                  },
+                  {
+                    "agent": "Claude",
+                    "focused": false,
+                    "key": "k-shell",
+                    "kind": "shell",
+                    "paneKey": "p",
+                    "since": 5,
+                    "state": "idle",
+                    "subagents": 0,
+                    "tabKey": "t"
+                  },
+                  {
+                    "agent": "Claude",
+                    "focused": false,
+                    "key": "k-other",
+                    "kind": "other",
+                    "paneKey": "p",
+                    "since": 5,
+                    "state": "idle",
+                    "subagents": 0,
+                    "tabKey": "t"
+                  }
+                ]
+              }
+            ],
+            "key": "c1",
+            "live": true,
+            "name": "App"
+          }
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "key": "k-agent",
+                  "kind": "agent",
+                  "paneKey": "p",
+                  "since": 5,
+                  "state": "working",
+                  "subagents": 0,
+                  "tabKey": "t"
+                }
+              ],
+              "output": {
+                "ctxPct": 40,
+                "model": "Opus 5",
+                "stateText": "Đang chạy",
+                "title": "T",
+                "tool": "Bash",
+                "waitReason": "permission",
+                "waitText": "Cần duyệt"
+              }
+            },
+            {
+              "input": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "key": "k-shell",
+                  "kind": "shell",
+                  "paneKey": "p",
+                  "since": 5,
+                  "state": "idle",
+                  "subagents": 0,
+                  "tabKey": "t"
+                }
+              ],
+              "output": {
+                "ctxPct": 40,
+                "model": "Opus 5",
+                "stateText": "Đang chạy",
+                "title": "T",
+                "tool": "Bash",
+                "waitReason": "permission",
+                "waitText": "Cần duyệt"
+              }
+            },
+            {
+              "input": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "key": "k-other",
+                  "kind": "other",
+                  "paneKey": "p",
+                  "since": 5,
+                  "state": "idle",
+                  "subagents": 0,
+                  "tabKey": "t"
+                }
+              ],
+              "output": {
+                "ctxPct": 40,
+                "model": "Opus 5",
+                "stateText": "Đang chạy",
+                "title": "T",
+                "tool": "Bash",
+                "waitReason": "permission",
+                "waitText": "Cần duyệt"
+              }
+            }
+          ]
+        },
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                {
+                  "checkouts": [
+                    {
+                      "rows": [
+                        {
+                          "agent": "Claude",
+                          "focused": false,
+                          "key": "k-agent",
+                          "kind": "agent",
+                          "paneKey": "p",
+                          "since": 5,
+                          "state": "working",
+                          "subagents": 0,
+                          "tabKey": "t"
+                        },
+                        {
+                          "agent": "Claude",
+                          "focused": false,
+                          "key": "k-shell",
+                          "kind": "shell",
+                          "paneKey": "p",
+                          "since": 5,
+                          "state": "idle",
+                          "subagents": 0,
+                          "tabKey": "t"
+                        },
+                        {
+                          "agent": "Claude",
+                          "focused": false,
+                          "key": "k-other",
+                          "kind": "other",
+                          "paneKey": "p",
+                          "since": 5,
+                          "state": "idle",
+                          "subagents": 0,
+                          "tabKey": "t"
+                        }
+                      ]
+                    }
+                  ],
+                  "key": "c1",
+                  "live": true,
+                  "name": "App"
+                }
+              ],
+              "output": 3
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "agent": "Claude",
+          "attn": null,
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": 40,
+          "focused": false,
+          "key": "k-agent",
+          "model": "Opus 5",
+          "paneKey": "p",
+          "shell": false,
+          "since": 5,
+          "src": {
+            "agent": "Claude",
+            "focused": false,
+            "key": "k-agent",
+            "kind": "agent",
+            "paneKey": "p",
+            "since": 5,
+            "state": "working",
+            "subagents": 0,
+            "tabKey": "t"
+          },
+          "state": "working",
+          "stateText": "Đang chạy",
+          "subagents": 0,
+          "tabKey": "t",
+          "title": "T",
+          "tone": 3,
+          "tool": "Bash",
+          "waitText": "Cần duyệt"
+        },
+        {
+          "agent": "Claude",
+          "attn": null,
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "k-shell",
+          "model": null,
+          "paneKey": "p",
+          "shell": true,
+          "since": 5,
+          "src": {
+            "agent": "Claude",
+            "focused": false,
+            "key": "k-shell",
+            "kind": "shell",
+            "paneKey": "p",
+            "since": 5,
+            "state": "idle",
+            "subagents": 0,
+            "tabKey": "t"
+          },
+          "state": "idle",
+          "stateText": "Đang chạy",
+          "subagents": 0,
+          "tabKey": "t",
+          "title": "T",
+          "tone": 3,
+          "tool": "Bash",
+          "waitText": "Cần duyệt"
+        },
+        {
+          "agent": "Claude",
+          "attn": null,
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "k-other",
+          "model": null,
+          "paneKey": "p",
+          "shell": false,
+          "since": 5,
+          "src": {
+            "agent": "Claude",
+            "focused": false,
+            "key": "k-other",
+            "kind": "other",
+            "paneKey": "p",
+            "since": 5,
+            "state": "idle",
+            "subagents": 0,
+            "tabKey": "t"
+          },
+          "state": "idle",
+          "stateText": "Đang chạy",
+          "subagents": 0,
+          "tabKey": "t",
+          "title": "T",
+          "tone": 3,
+          "tool": "Bash",
+          "waitText": "Cần duyệt"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "checkouts": [
+              {
+                "rows": [
+                  {
+                    "agent": "Claude",
+                    "focused": false,
+                    "key": "k-agent",
+                    "kind": "agent",
+                    "paneKey": "p",
+                    "since": 5,
+                    "state": "idle",
+                    "subagents": 0,
+                    "tabKey": "t"
+                  }
+                ]
+              }
+            ],
+            "key": "c1",
+            "live": true,
+            "name": "App"
+          }
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                {
+                  "agent": "Claude",
+                  "focused": false,
+                  "key": "k-agent",
+                  "kind": "agent",
+                  "paneKey": "p",
+                  "since": 5,
+                  "state": "idle",
+                  "subagents": 0,
+                  "tabKey": "t"
+                }
+              ],
+              "output": {
+                "ctxPct": 40,
+                "model": null,
+                "stateText": "Đang chạy",
+                "title": "T",
+                "tool": "Bash",
+                "waitReason": "permission",
+                "waitText": "Cần duyệt"
+              }
+            }
+          ]
+        },
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                {
+                  "checkouts": [
+                    {
+                      "rows": [
+                        {
+                          "agent": "Claude",
+                          "focused": false,
+                          "key": "k-agent",
+                          "kind": "agent",
+                          "paneKey": "p",
+                          "since": 5,
+                          "state": "idle",
+                          "subagents": 0,
+                          "tabKey": "t"
+                        }
+                      ]
+                    }
+                  ],
+                  "key": "c1",
+                  "live": true,
+                  "name": "App"
+                }
+              ],
+              "output": 0
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "agent": "Claude",
+          "attn": null,
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": 40,
+          "focused": false,
+          "key": "k-agent",
+          "model": null,
+          "paneKey": "p",
+          "shell": false,
+          "since": 5,
+          "src": {
+            "agent": "Claude",
+            "focused": false,
+            "key": "k-agent",
+            "kind": "agent",
+            "paneKey": "p",
+            "since": 5,
+            "state": "idle",
+            "subagents": 0,
+            "tabKey": "t"
+          },
+          "state": "idle",
+          "stateText": "Đang chạy",
+          "subagents": 0,
+          "tabKey": "t",
+          "title": "T",
+          "tone": 0,
+          "tool": "Bash",
+          "waitText": "Cần duyệt"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "checkouts": [
+              {
+                "rows": [
+                  {
+                    "agent": "Claude",
+                    "focused": false,
+                    "key": "k-agent",
+                    "kind": "agent",
+                    "paneKey": "p",
+                    "since": 5,
+                    "state": "idle",
+                    "subagents": 0,
+                    "tabKey": "t"
+                  }
+                ]
+              }
+            ],
+            "key": "c1",
+            "live": false,
+            "name": "App"
+          }
+        ],
+        {
+          "$fn": "",
+          "calls": []
+        },
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].model",
+    "[0].tone",
+    "[1].model",
+    "[1].tone",
+    "[2].model",
+    "[2].tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

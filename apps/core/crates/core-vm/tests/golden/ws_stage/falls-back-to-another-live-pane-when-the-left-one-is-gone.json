@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageKeys",
+  "case": "falls-back-to-another-live-pane-when-the-left-one-is-gone",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:79",
+  "sourceHash": "sha256:7e495151eedadf63ebce9b0a4e6dd0c4c2f01412e4f26f223e991e20e03517a3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "active": "b",
+      "count": 2,
+      "keys": [
+        "b",
+        "c"
+      ],
+      "pair": {
+        "left": "a",
+        "right": "b"
+      },
+      "single": false
+    }
+  ],
+  "output": [
+    "c",
+    "b"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

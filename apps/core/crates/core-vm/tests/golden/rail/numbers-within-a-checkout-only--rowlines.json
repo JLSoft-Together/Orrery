@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "rowLines",
+  "case": "numbers-within-a-checkout-only--rowlines",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:402",
+  "sourceHash": "sha256:5826fdd6d8bf86620651868808c8a3a55989b4dbbedd89ebc992d66f16258074",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": false,
+          "group": null,
+          "key": "tab:tmxfyips02j",
+          "kind": "other",
+          "ordinal": "Shell",
+          "pane": {
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips02i",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips02i",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "tmxfyips02j",
+          "task": null
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Shell",
+        "second": "Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": true,
+          "group": null,
+          "key": "tab:tmxfyips02l",
+          "kind": "other",
+          "ordinal": "Shell",
+          "pane": {
+            "cwd": "C:\\work\\app-wt\\feat",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips02k",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips02k",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": true,
+          "tabKey": "tmxfyips02l",
+          "task": null
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Shell",
+        "second": "Ready"
+      }
+    }
+  ],
+  "asserted": [
+    "first"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

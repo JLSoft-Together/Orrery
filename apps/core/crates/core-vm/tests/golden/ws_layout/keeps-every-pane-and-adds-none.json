@@ -1,0 +1,233 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "leaves",
+  "case": "keeps-every-pane-and-adds-none",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:26",
+  "sourceHash": "sha256:ca62f374da8b9d7237747fee4f1f6951538d99998ac10fbe5609283cd379cc09",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "a": {
+              "pane": "a"
+            },
+            "b": {
+              "a": {
+                "pane": "b"
+              },
+              "b": {
+                "pane": "c"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "col",
+            "ratio": 0.3333333333333333
+          },
+          "b": {
+            "a": {
+              "pane": "d"
+            },
+            "b": {
+              "pane": "e"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "a": {
+              "pane": "a"
+            },
+            "b": {
+              "pane": "b"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "b": {
+            "a": {
+              "a": {
+                "pane": "c"
+              },
+              "b": {
+                "pane": "d"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "b": {
+              "pane": "e"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.3333333333333333
+        }
+      ],
+      "output": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "a": {
+              "pane": "a"
+            },
+            "b": {
+              "pane": "b"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "b": {
+            "a": {
+              "a": {
+                "pane": "c"
+              },
+              "b": {
+                "pane": "d"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "b": {
+              "pane": "e"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "col",
+          "ratio": 0.3333333333333333
+        }
+      ],
+      "output": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "c"
+          },
+          "b": {
+            "a": {
+              "a": {
+                "pane": "a"
+              },
+              "b": {
+                "pane": "b"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "b": {
+              "a": {
+                "pane": "d"
+              },
+              "b": {
+                "pane": "e"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.6
+        }
+      ],
+      "output": [
+        "c",
+        "a",
+        "b",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "c"
+          },
+          "b": {
+            "a": {
+              "a": {
+                "pane": "a"
+              },
+              "b": {
+                "pane": "b"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "b": {
+              "a": {
+                "pane": "d"
+              },
+              "b": {
+                "pane": "e"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "dir": "col",
+          "ratio": 0.5
+        }
+      ],
+      "output": [
+        "c",
+        "a",
+        "b",
+        "d",
+        "e"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

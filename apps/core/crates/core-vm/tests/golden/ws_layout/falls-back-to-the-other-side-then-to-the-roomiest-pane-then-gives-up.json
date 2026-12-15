@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "dockSpot",
+  "case": "falls-back-to-the-other-side-then-to-the-roomiest-pane-then-gives-up",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:111",
+  "sourceHash": "sha256:3d1cb5f91cbf32aa335c70cfcb854c792791b7779350ab3419a27a6c70ba7337",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "a": {
+              "pane": "b"
+            },
+            "b": {
+              "pane": "c"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        },
+        "c",
+        {
+          "h": 300,
+          "w": 500
+        }
+      ],
+      "output": {
+        "dir": "col",
+        "key": "a"
+      }
+    },
+    {
+      "input": [
+        {
+          "pane": "a"
+        },
+        "a",
+        {
+          "h": 600,
+          "w": 300
+        }
+      ],
+      "output": {
+        "dir": "col",
+        "key": "a"
+      }
+    },
+    {
+      "input": [
+        {
+          "pane": "a"
+        },
+        "a",
+        {
+          "h": 250,
+          "w": 400
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "dir",
+    "key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

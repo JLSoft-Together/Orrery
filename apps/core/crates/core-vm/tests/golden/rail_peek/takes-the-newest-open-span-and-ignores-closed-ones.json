@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "openSpanStart",
+  "case": "takes-the-newest-open-span-and-ignores-closed-ones",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:220",
+  "sourceHash": "sha256:73f015d6cef0eae8e32d9fc7ee62ae77fdc3eb81941ae27dab89877a3a6682f1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "end": "2026-11-27T10:00:05.000Z",
+            "start": "2026-11-27T10:00:00.000Z"
+          },
+          {
+            "start": "2026-11-27T10:01:00.000Z"
+          },
+          {
+            "start": "2026-11-27T10:02:00.000Z"
+          }
+        ]
+      ],
+      "output": 1795773720000
+    },
+    {
+      "input": [
+        [
+          {
+            "end": "2026-11-27T10:00:05.000Z",
+            "start": "2026-11-27T10:00:00.000Z"
+          }
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

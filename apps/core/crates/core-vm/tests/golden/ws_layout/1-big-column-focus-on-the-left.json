@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "boxes",
+  "case": "1-big-column-focus-on-the-left",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:50",
+  "sourceHash": "sha256:d184c84896b233d951aa34331c09a60264e2b5e31b25eebf96969d0925356b9b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "pane": "c"
+      },
+      "b": {
+        "a": {
+          "pane": "a"
+        },
+        "b": {
+          "pane": "b"
+        },
+        "dir": "col",
+        "ratio": 0.5
+      },
+      "dir": "row",
+      "ratio": 0.6
+    }
+  ],
+  "output": {
+    "a": {
+      "h": 0.5,
+      "w": 0.4,
+      "x": 0.6,
+      "y": 0
+    },
+    "b": {
+      "h": 0.5,
+      "w": 0.4,
+      "x": 0.6,
+      "y": 0.5
+    },
+    "c": {
+      "h": 1,
+      "w": 0.6,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

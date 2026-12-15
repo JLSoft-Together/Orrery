@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "attnKindOf",
+  "case": "does-not-move-rows-between-sections-while-held-adds-new-ones-drops-gone-ones--attnkindof",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:93",
+  "sourceHash": "sha256:e2cfb88052b63cf0792f959ab82d9d255b4c6537d959750453250e10bc0afdac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "failed",
+        null
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        "working",
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "idle",
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

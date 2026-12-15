@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "folds-other-scripts-like-the-browser",
+  "source": "apps/web/src/golden/text.test.ts:134",
+  "sourceHash": "sha256:b52df2d2a355692bd1a9ffe939b71cd5acce94ebf4b5afaa05df94a4e6318464",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Ærøskøbing Straße Ångström ΟΔΟΣ ﬁ 한국 Ⅻ"
+  ],
+  "output": "ærøskøbing straße angstrom οδος ﬁ 한국 ⅻ",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

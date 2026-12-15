@@ -1,0 +1,112 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_order",
+  "fn": "pinAt",
+  "case": "pins-every-cluster-above-the-drop-slot",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:484",
+  "sourceHash": "sha256:28d834c26d0960770b2a40cee8748d671133dfeb64a7209f20c4d70ad44bf840",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "aliases": [],
+            "key": "a"
+          },
+          {
+            "aliases": [],
+            "key": "b"
+          },
+          {
+            "aliases": [],
+            "key": "c"
+          }
+        ],
+        2,
+        0,
+        []
+      ],
+      "output": [
+        "c"
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "aliases": [],
+            "key": "a"
+          },
+          {
+            "aliases": [],
+            "key": "b"
+          },
+          {
+            "aliases": [],
+            "key": "c"
+          }
+        ],
+        0,
+        2,
+        [
+          "x"
+        ]
+      ],
+      "output": [
+        "b",
+        "c",
+        "a",
+        "x"
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "aliases": [],
+            "key": "a"
+          },
+          {
+            "aliases": [],
+            "key": "b"
+          }
+        ],
+        1,
+        1,
+        []
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "aliases": [],
+            "key": "a"
+          },
+          {
+            "aliases": [],
+            "key": "a"
+          }
+        ],
+        0,
+        1,
+        []
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

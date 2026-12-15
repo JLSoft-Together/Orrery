@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_split_hint",
+  "fn": "splitSuggestion",
+  "case": "takes-the-second-half-when-all-are-cramped",
+  "source": "apps/web/src/features/workspace/lib/layoutSplitHint.test.ts:20",
+  "sourceHash": "sha256:5b336817b5d5a89203ede23e40f572dfdf2d55ff409566f18595f44399fba57a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "h": 300,
+        "key": "a",
+        "w": 300
+      },
+      {
+        "h": 300,
+        "key": "b",
+        "w": 300
+      },
+      {
+        "h": 300,
+        "key": "c",
+        "w": 300
+      },
+      {
+        "h": 300,
+        "key": "d",
+        "w": 300
+      },
+      {
+        "h": 300,
+        "key": "e",
+        "w": 300
+      },
+      {
+        "h": 300,
+        "key": "f",
+        "w": 300
+      }
+    ]
+  ],
+  "output": [
+    "d",
+    "e",
+    "f"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

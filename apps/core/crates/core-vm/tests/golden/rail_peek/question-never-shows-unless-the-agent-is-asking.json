@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "peekContent",
+  "case": "question-never-shows-unless-the-agent-is-asking",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:259",
+  "sourceHash": "sha256:9c87878f64ec985daec14b4ca2f3654b6f022a089d6df9a46f61cb906aba6588",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "attn": null,
+      "cwd": "D:\\work\\api",
+      "kind": "Claude",
+      "showStatus": true,
+      "since": 1000,
+      "state": "working",
+      "title": "api",
+      "tool": "Bash",
+      "waitText": null
+    },
+    {
+      "openSpanStart": null,
+      "question": "secret?"
+    },
+    "win32"
+  ],
+  "output": {
+    "agent": true,
+    "cwd": null,
+    "empty": false,
+    "kind": "Claude",
+    "permission": false,
+    "question": null,
+    "showStatus": true,
+    "since": 1000,
+    "status": "working",
+    "title": "api",
+    "tool": "Bash",
+    "toolSince": null
+  },
+  "asserted": [
+    "question"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

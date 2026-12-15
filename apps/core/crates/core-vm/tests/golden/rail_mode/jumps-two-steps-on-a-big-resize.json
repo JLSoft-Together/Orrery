@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "nextRailMode",
+  "case": "jumps-two-steps-on-a-big-resize",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:46",
+  "sourceHash": "sha256:93039be01d1807bf4eac9f52e6355573b556faa9f4a15ec1e0a78c08bbfe9fd2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "overlay",
+        1600
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "full",
+        800
+      ],
+      "output": "overlay"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

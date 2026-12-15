@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "boxes",
+  "case": "gives-every-pane-of-a-chain-the-same-size",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:70",
+  "sourceHash": "sha256:b66d6959e00265fb26f3bd59e8cad197dfc45f354a482e08b0044e8c01bd30a9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "pane": "a"
+      },
+      "b": {
+        "a": {
+          "pane": "b"
+        },
+        "b": {
+          "pane": "c"
+        },
+        "dir": "row",
+        "ratio": 0.5
+      },
+      "dir": "row",
+      "ratio": 0.3333333333333333
+    }
+  ],
+  "output": {
+    "a": {
+      "h": 1,
+      "w": 0.3333333333333333,
+      "x": 0,
+      "y": 0
+    },
+    "b": {
+      "h": 1,
+      "w": 0.33333333333333337,
+      "x": 0.3333333333333333,
+      "y": 0
+    },
+    "c": {
+      "h": 1,
+      "w": 0.33333333333333337,
+      "x": 0.6666666666666667,
+      "y": 0
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "settleGroups",
+  "case": "unwraps-the-last-group-left-and-drops-empty-groups--settlegroups",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:144",
+  "sourceHash": "sha256:04ccee7f26fce579a58189dcf79be07ce8428898e813c60e3ef99796b5fafc25",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "group": "C:/a",
+      "node": {
+        "a": {
+          "pane": "a1"
+        },
+        "b": {
+          "pane": "a2"
+        },
+        "dir": "col",
+        "ratio": 0.5
+      }
+    },
+    {
+      "$fn": "of",
+      "calls": []
+    }
+  ],
+  "output": {
+    "project": "C:/a",
+    "root": {
+      "a": {
+        "pane": "a1"
+      },
+      "b": {
+        "pane": "a2"
+      },
+      "dir": "col",
+      "ratio": 0.5
+    }
+  },
+  "asserted": [
+    "project",
+    "root"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

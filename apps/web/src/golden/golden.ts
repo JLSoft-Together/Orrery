@@ -29,7 +29,7 @@ const childPath = (base: string, key: string, parentIsArray: boolean): string =>
   return base === '' ? key : `${base}.${key}`
 }
 
-export function track<T>(value: T, sink: Set<string>, base = ''): T {
+export function track<T>(value: T, sink: Set<string>, base = '', keep?: Map<object, unknown>): T {
   if (!isPlain(value) || Object.isFrozen(value)) return value
   const isArr = Array.isArray(value)
   const cache = new Map<string, unknown>()
@@ -41,10 +41,11 @@ export function track<T>(value: T, sink: Set<string>, base = ''): T {
       if (typeof v === 'function' || !Object.hasOwn(target, key)) return v
       const path = childPath(base, key, isArr)
       sink.add(path)
+      if (keep?.has(v as object)) return keep.get(v as object)
       if (!isPlain(v)) return v
       let p = cache.get(key)
       if (p === undefined || unwrap(p) !== v) {
-        p = track(v, sink, path)
+        p = track(v, sink, path, keep)
         cache.set(key, p)
       }
       return p
@@ -92,7 +93,7 @@ export function deepRaw<T>(v: T, seen = new Set<unknown>()): T {
   return (changed ? out : v) as T
 }
 
-export function toJson(v: unknown, seen = new Set<unknown>()): unknown {
+export function toJson(v: unknown, seen = new Set<unknown>(), undef = false): unknown {
   v = unwrap(v)
   if (v === undefined) return undefined
   if (v === null || typeof v === 'string' || typeof v === 'boolean') return v
@@ -107,17 +108,18 @@ export function toJson(v: unknown, seen = new Set<unknown>()): unknown {
   if (seen.has(v)) return { $cycle: true }
   seen.add(v)
   let out: unknown
-  if (Array.isArray(v)) out = v.map((x) => toJson(x, seen) ?? null)
-  else if (v instanceof Set) out = [...v].map((x) => toJson(x, seen) ?? null).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+  if (Array.isArray(v)) out = v.map((x) => toJson(x, seen, undef) ?? null)
+  else if (v instanceof Set) out = [...v].map((x) => toJson(x, seen, undef) ?? null).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
   else if (v instanceof Map) {
     const o: Record<string, unknown> = {}
-    for (const [k, x] of [...v.entries()].sort((l, r) => String(l[0]).localeCompare(String(r[0])))) o[String(k)] = toJson(x, seen) ?? null
+    for (const [k, x] of [...v.entries()].sort((l, r) => String(l[0]).localeCompare(String(r[0])))) o[String(k)] = toJson(x, seen, undef) ?? null
     out = o
   } else {
     const o: Record<string, unknown> = {}
     for (const k of Object.keys(v).sort()) {
-      const x = toJson((v as Record<string, unknown>)[k], seen)
+      const x = toJson((v as Record<string, unknown>)[k], seen, undef)
       if (x !== undefined) o[k] = x
+      else if (undef) o[k] = { $undef: true }
     }
     out = o
   }

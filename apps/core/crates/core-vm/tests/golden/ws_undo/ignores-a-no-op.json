@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_undo",
+  "fn": "snapshotLayout",
+  "case": "ignores-a-no-op",
+  "source": "apps/web/src/features/workspace/lib/layoutUndo.test.ts:53",
+  "sourceHash": "sha256:56d098cd59897267a517bd1727d6344bf29789e1e71854bcf9303d9539849f20",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "focus": "a",
+        "key": "t1",
+        "project": "/p",
+        "root": {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      }
+    ],
+    [
+      {
+        "key": "a"
+      },
+      {
+        "key": "b",
+        "project": "/q"
+      }
+    ],
+    "a"
+  ],
+  "output": {
+    "active": "a",
+    "projects": {
+      "a": null,
+      "b": "/q"
+    },
+    "sig": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]",
+    "tabs": [
+      {
+        "focus": "a",
+        "key": "t1",
+        "project": "/p",
+        "root": {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "sig"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

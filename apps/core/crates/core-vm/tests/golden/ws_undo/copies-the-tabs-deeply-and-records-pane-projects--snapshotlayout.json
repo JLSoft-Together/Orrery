@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_undo",
+  "fn": "snapshotLayout",
+  "case": "copies-the-tabs-deeply-and-records-pane-projects--snapshotlayout",
+  "source": "apps/web/src/features/workspace/lib/layoutUndo.test.ts:12",
+  "sourceHash": "sha256:d89a2ca237eeec173a86ee482d6a9ee8f76e07b759dc5b9de02908b6e0e3aad1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "focus": "a",
+        "key": "t1",
+        "project": "/p",
+        "root": {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      }
+    ],
+    [
+      {
+        "key": "a"
+      },
+      {
+        "key": "b",
+        "project": "/q"
+      }
+    ],
+    "a"
+  ],
+  "output": {
+    "active": "a",
+    "projects": {
+      "a": null,
+      "b": "/q"
+    },
+    "sig": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]",
+    "tabs": [
+      {
+        "focus": "a",
+        "key": "t1",
+        "project": "/p",
+        "root": {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "active",
+    "projects.a",
+    "projects.b",
+    "sig",
+    "tabs[0].root.a.pane",
+    "tabs[0].root.b.pane",
+    "tabs[0].root.dir",
+    "tabs[0].root.ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "runState",
+  "case": "maps-run-badges-building-running-work-a-failed-run-needs-you",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:124",
+  "sourceHash": "sha256:b54834f70d6948109c12351502a5093f2517c3e0dae7062c7c3fc14f09f50a95",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "busy"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "running"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "failed"
+      ],
+      "output": "failed"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

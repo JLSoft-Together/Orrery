@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "isPeekKey",
+  "case": "matches-a-bare-i-only",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:165",
+  "sourceHash": "sha256:3af954dbb2ba4019f54d59cbeb353bb805c797c0a2cf89c3eb66c719b9ba1f43",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "i",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": " ",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "i",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "i",
+          "metaKey": false,
+          "shiftKey": true
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "compactElapsed",
+  "case": "formats-elapsed-time",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:131",
+  "sourceHash": "sha256:9234e598847b90e8f75760b0c53083a45d433369f260b6d750ef170a82c585df",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        400
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        42000
+      ],
+      "output": "42s"
+    },
+    {
+      "input": [
+        134000
+      ],
+      "output": "2m 14s"
+    },
+    {
+      "input": [
+        1500000
+      ],
+      "output": "25m"
+    },
+    {
+      "input": [
+        3900000
+      ],
+      "output": "1h 05m"
+    },
+    {
+      "input": [
+        180000000
+      ],
+      "output": "2d"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

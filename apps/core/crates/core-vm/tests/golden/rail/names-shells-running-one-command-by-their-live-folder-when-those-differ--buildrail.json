@@ -1,0 +1,338 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "names-shells-running-one-command-by-their-live-folder-when-those-differ--buildrail",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:376",
+  "sourceHash": "sha256:5540271b6dde5ff8c008713fb24eccd47c9743668615b965fc077cbf83450ab2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips02b",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": [
+          {
+            "input": [
+              "claude"
+            ],
+            "output": "Claude"
+          },
+          {
+            "input": [
+              "shell"
+            ],
+            "output": "Shell"
+          }
+        ]
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "C:\\work\\app"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app"
+            }
+          }
+        ]
+      },
+      "history": [],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "command": "npm run dev",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02a",
+                "liveCwd": "C:\\work\\app\\api",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": "npm run dev"
+          },
+          {
+            "input": [
+              {
+                "command": "npm run dev",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02b",
+                "liveCwd": "C:\\work\\app\\web",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": "npm run dev"
+          },
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips028",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": "Shell"
+          }
+        ]
+      },
+      "order": [],
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips028",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "command": "npm run dev",
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips02a",
+          "liveCwd": "C:\\work\\app\\api",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "command": "npm run dev",
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips02b",
+          "liveCwd": "C:\\work\\app\\web",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips028",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": null
+          },
+          {
+            "input": [
+              {
+                "command": "npm run dev",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02a",
+                "liveCwd": "C:\\work\\app\\api",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": null
+          },
+          {
+            "input": [
+              {
+                "command": "npm run dev",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02b",
+                "liveCwd": "C:\\work\\app\\web",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": null
+          }
+        ]
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips02b",
+          "key": "tmxfyips029",
+          "project": "C:\\work\\app",
+          "root": {
+            "a": {
+              "pane": "pmxfyips028"
+            },
+            "b": {
+              "a": {
+                "pane": "pmxfyips02a"
+              },
+              "b": {
+                "pane": "pmxfyips02b"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [
+            {
+              "count": 3,
+              "focused": true,
+              "folded": false,
+              "key": "group:tmxfyips029",
+              "lead": "pmxfyips028",
+              "named": false,
+              "paneKeys": [
+                "pmxfyips028",
+                "pmxfyips02a",
+                "pmxfyips02b"
+              ],
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips029",
+              "title": "Shell"
+            }
+          ],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": false,
+              "group": "group:tmxfyips029",
+              "key": "pmxfyips028",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips028",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips028",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips029",
+              "task": null
+            },
+            {
+              "agent": "Shell",
+              "focused": false,
+              "group": "group:tmxfyips029",
+              "key": "pmxfyips02a",
+              "kind": "shell",
+              "ordinal": "Shell",
+              "pane": {
+                "command": "npm run dev",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02a",
+                "liveCwd": "C:\\work\\app\\api",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02a",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips029",
+              "task": "npm run dev",
+              "twin": "- api"
+            },
+            {
+              "agent": "Shell",
+              "focused": true,
+              "group": "group:tmxfyips029",
+              "key": "pmxfyips02b",
+              "kind": "shell",
+              "ordinal": "Shell",
+              "pane": {
+                "command": "npm run dev",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02b",
+                "liveCwd": "C:\\work\\app\\web",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02b",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips029",
+              "task": "npm run dev",
+              "twin": "- web"
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips029"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].checkouts[0].rows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

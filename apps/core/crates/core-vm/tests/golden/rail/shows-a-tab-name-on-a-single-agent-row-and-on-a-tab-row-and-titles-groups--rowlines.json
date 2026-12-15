@@ -1,0 +1,161 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "rowLines",
+  "case": "shows-a-tab-name-on-a-single-agent-row-and-on-a-tab-row-and-titles-groups--rowlines",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:282",
+  "sourceHash": "sha256:38624e10d42a075dda99b3fb2c0c503544b0698d0fd66f9d60f7ec5651b8bb72",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "Claude",
+          "focused": false,
+          "group": null,
+          "key": "pmxfyips019",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "agentSessionId": "00000000-0000-4000-8000-000000000000",
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips019",
+            "mintedSession": "00000000-0000-4000-8000-000000000000",
+            "preset": "claude",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips019",
+          "preset": "claude",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "tmxfyips01a",
+          "task": "Login bug"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Login bug",
+        "second": "Claude, Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Dev server",
+          "focused": false,
+          "group": null,
+          "key": "tab:tmxfyips01c",
+          "kind": "other",
+          "ordinal": "Dev server",
+          "pane": {
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips01b",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips01b",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "tmxfyips01c",
+          "task": null
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Dev server",
+        "second": "Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Claude",
+          "focused": false,
+          "group": "group:tmxfyips01e",
+          "key": "pmxfyips01d",
+          "kind": "agent",
+          "ordinal": "Claude",
+          "pane": {
+            "agentSessionId": "00000000-0000-4000-8000-000000000001",
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips01d",
+            "mintedSession": "00000000-0000-4000-8000-000000000001",
+            "preset": "claude",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips01d",
+          "preset": "claude",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": true,
+          "tabKey": "tmxfyips01e",
+          "task": "Fix login"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Fix login",
+        "second": "Claude, Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Claude",
+          "focused": true,
+          "group": "group:tmxfyips01e",
+          "key": "pmxfyips01f",
+          "kind": "agent",
+          "ordinal": "Claude 2",
+          "pane": {
+            "agentSessionId": "00000000-0000-4000-8000-000000000002",
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips01f",
+            "mintedSession": "00000000-0000-4000-8000-000000000002",
+            "preset": "claude",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips01f",
+          "preset": "claude",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": true,
+          "tabKey": "tmxfyips01e",
+          "task": "Fix login"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Fix login",
+        "second": "Claude 2, Ready"
+      }
+    }
+  ],
+  "asserted": [
+    "first"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

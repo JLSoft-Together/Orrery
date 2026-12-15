@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "segOf",
+  "case": "maps-mode-and-shown-count-to-the-seg",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:70",
+  "sourceHash": "sha256:55ef11bf3dff0d0c6dcdd4260ac4b1a779214a3fed2ecf48ffa772be68e3a03a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "grid",
+        2
+      ],
+      "output": "grid"
+    },
+    {
+      "input": [
+        "stage",
+        2
+      ],
+      "output": "2"
+    },
+    {
+      "input": [
+        "stage",
+        1
+      ],
+      "output": "1"
+    },
+    {
+      "input": [
+        "stage",
+        0
+      ],
+      "output": "1"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

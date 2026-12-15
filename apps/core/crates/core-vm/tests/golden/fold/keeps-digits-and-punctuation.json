@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "keeps-digits-and-punctuation",
+  "source": "apps/web/src/golden/text.test.ts:125",
+  "sourceHash": "sha256:613a9cc3aabe46e7322aa32f468e04aa7fcf157bf9495ec392707b0bfdf1f3e0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Bước 2: Kiểm tra (Lỗi #5)!"
+  ],
+  "output": "buoc 2: kiem tra (loi #5)!",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

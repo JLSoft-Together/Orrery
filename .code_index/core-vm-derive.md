@@ -26,7 +26,7 @@
 - Sort nào web dùng `localeCompare` thì dùng `collate::DEFAULT` / `NAME`; `[].sort()` mặc định so UTF-16 code unit (`encode_utf16`).
 - Thứ tự `Map` của JS giữ bằng `Vec` thứ tự chèn (inbox bucket, `live`); sort luôn `sort_by` ổn định, `Infinity - Infinity` coi là bằng.
 - `iso(ms)` của inbox: `0` / NaN -> không có `since` (giống `ms ? ... : undefined`).
-- `toolSummary.ts`, `sensitive.ts`, `secretMask.ts` không port vào core-vm: bản Rust đã có ở `core-transcript/src/toolsum.rs`, `core-sources/src/sensitive/settings.rs`, `core-desk/src/preview/deny.rs`, `core-transcript/src/mask.rs` (phía host sinh dữ liệu).
+- `toolSummary.ts`, `sensitive.ts` không port vào core-vm: bản Rust đã có ở `core-transcript/src/toolsum.rs`, `core-sources/src/sensitive/settings.rs`, `core-desk/src/preview/deny.rs` (phía host sinh dữ liệu). `secretMask.ts` port ở `core-vm::text` (WP-02.15, xem `core-vm-rail.md`).
 
 ## Golden
 

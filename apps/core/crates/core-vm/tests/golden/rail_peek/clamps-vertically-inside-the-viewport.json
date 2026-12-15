@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "placePeek",
+  "case": "clamps-vertically-inside-the-viewport",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:184",
+  "sourceHash": "sha256:36d40197f9a049f8d32cc42ab1941dffe90c35caf780b33057da65b15fd9cb09",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "bottom": 800,
+          "left": 10,
+          "right": 250,
+          "top": 780
+        },
+        {
+          "h": 120,
+          "w": 288
+        },
+        {
+          "h": 800,
+          "w": 1200
+        }
+      ],
+      "output": {
+        "left": 256,
+        "side": "right",
+        "top": 672
+      }
+    },
+    {
+      "input": [
+        {
+          "bottom": 20,
+          "left": 10,
+          "right": 250,
+          "top": -20
+        },
+        {
+          "h": 120,
+          "w": 288
+        },
+        {
+          "h": 800,
+          "w": 1200
+        }
+      ],
+      "output": {
+        "left": 256,
+        "side": "right",
+        "top": 8
+      }
+    }
+  ],
+  "asserted": [
+    "top"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageKeys",
+  "case": "falls-back-to-one-pane-when-the-right-pane-is-gone-or-narrow",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:31",
+  "sourceHash": "sha256:95f430067bb57204ca90530d7f59f7ef040c91a2e4655bfe8227069c4f31d522",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": "a",
+          "count": 2,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "a",
+            "right": "x"
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": "a",
+          "count": 2,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "a",
+            "right": "b"
+          },
+          "single": true
+        }
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": "b",
+          "count": 2,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "b",
+            "right": "b"
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

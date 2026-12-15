@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageKeys",
+  "case": "shows-the-pair-in-two-pane-mode-and-keeps-it-when-the-right-pane-takes-focus",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:25",
+  "sourceHash": "sha256:95b5c54a2df76f63224b8b0e471fb65ff00ea5a957e7f704a11bc0b349b380aa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": "a",
+          "count": 2,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "a",
+            "right": "b"
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": "b",
+          "count": 2,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "a",
+            "right": "b"
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

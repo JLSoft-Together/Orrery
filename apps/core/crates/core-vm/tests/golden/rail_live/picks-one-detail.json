@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "detailOf",
+  "case": "picks-one-detail",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:125",
+  "sourceHash": "sha256:92e4f07d2aa1515c82b4288217433203cdcee0ffe59abb9db8d64926ed0e91a3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "state": "working",
+          "stateText": "Đang chạy",
+          "tool": "Bash",
+          "waitText": null
+        }
+      ],
+      "output": "Bash"
+    },
+    {
+      "input": [
+        {
+          "state": "working",
+          "stateText": "Đang chạy",
+          "tool": null,
+          "waitText": null
+        }
+      ],
+      "output": "Đang chạy"
+    },
+    {
+      "input": [
+        {
+          "state": "asked",
+          "stateText": "Cần bạn",
+          "tool": null,
+          "waitText": "Cần duyệt"
+        }
+      ],
+      "output": "Cần duyệt"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

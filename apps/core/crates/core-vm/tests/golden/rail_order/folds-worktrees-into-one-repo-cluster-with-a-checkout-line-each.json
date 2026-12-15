@@ -1,0 +1,320 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_order",
+  "fn": "applyOrder",
+  "case": "folds-worktrees-into-one-repo-cluster-with-a-checkout-line-each",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:133",
+  "sourceHash": "sha256:7f1d96c291aacc6f5f9cec618d8486603488dfe316d8fb388e86bbb524a7fbba",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [
+          "plain:c:\\work\\app"
+        ],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "c:\\work\\app",
+            "path": "C:\\work\\app",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "pmxfyips00",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                  "cwd": "C:\\work\\app",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips00",
+                  "mintedSession": "00000000-0000-4000-8000-000000000000",
+                  "preset": "claude",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips00",
+                "preset": "claude",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips01",
+                "task": null
+              }
+            ],
+            "tag": null
+          },
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "c:\\work\\app-wt\\feat",
+            "path": "C:\\work\\app-wt\\feat",
+            "primary": false,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": null,
+                "key": "pmxfyips02",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                  "cwd": "C:\\work\\app-wt\\feat",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips02",
+                  "mintedSession": "00000000-0000-4000-8000-000000000001",
+                  "preset": "claude",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips02",
+                "preset": "claude",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips03",
+                "task": null
+              }
+            ],
+            "tag": "worktree"
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:c:\\work\\app\\.git",
+        "live": true,
+        "name": "app",
+        "needs": 0,
+        "root": "C:\\work\\app",
+        "tabKeys": [
+          "tmxfyips01",
+          "tmxfyips03"
+        ]
+      },
+      {
+        "active": true,
+        "aliases": [
+          "plain:d:\\notes"
+        ],
+        "checkouts": [
+          {
+            "active": true,
+            "branch": null,
+            "groups": [],
+            "key": "d:\\notes",
+            "path": "D:\\notes",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Shell",
+                "focused": true,
+                "group": null,
+                "key": "tab:tmxfyips05",
+                "kind": "other",
+                "ordinal": "Shell",
+                "pane": {
+                  "cwd": "D:\\notes",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips04",
+                  "preset": "shell",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips04",
+                "preset": "shell",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": true,
+                "tabKey": "tmxfyips05",
+                "task": null
+              }
+            ],
+            "tag": "folder"
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "plain:d:\\notes",
+        "live": true,
+        "name": "notes",
+        "needs": 0,
+        "root": "D:\\notes",
+        "tabKeys": [
+          "tmxfyips05"
+        ]
+      }
+    ],
+    []
+  ],
+  "output": [
+    {
+      "active": false,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": false,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": false,
+              "group": null,
+              "key": "pmxfyips00",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips00",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips00",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips01",
+              "task": null
+            }
+          ],
+          "tag": null
+        },
+        {
+          "active": false,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app-wt\\feat",
+          "path": "C:\\work\\app-wt\\feat",
+          "primary": false,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": false,
+              "group": null,
+              "key": "pmxfyips02",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                "cwd": "C:\\work\\app-wt\\feat",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02",
+                "mintedSession": "00000000-0000-4000-8000-000000000001",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips03",
+              "task": null
+            }
+          ],
+          "tag": "worktree"
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips01",
+        "tmxfyips03"
+      ]
+    },
+    {
+      "active": true,
+      "aliases": [
+        "plain:d:\\notes"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "d:\\notes",
+          "path": "D:\\notes",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Shell",
+              "focused": true,
+              "group": null,
+              "key": "tab:tmxfyips05",
+              "kind": "other",
+              "ordinal": "Shell",
+              "pane": {
+                "cwd": "D:\\notes",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips04",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips04",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips05",
+              "task": null
+            }
+          ],
+          "tag": "folder"
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "plain:d:\\notes",
+      "live": true,
+      "name": "notes",
+      "needs": 0,
+      "root": "D:\\notes",
+      "tabKeys": [
+        "tmxfyips05"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskSecrets",
+  "case": "masks-known-token-prefixes",
+  "source": "apps/web/src/golden/text.test.ts:5",
+  "sourceHash": "sha256:97761c7874ada0f5de3d293fdc5825723a4610abadbec24bd9da1b93f05c3e4f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "key sk-ant-abcdef1234567890 end",
+        "",
+        "linux"
+      ],
+      "output": "key [masked] end"
+    },
+    {
+      "input": [
+        "ghp_abcdefghijklmnop1234 and gho_abcdefghijklmnopqrst",
+        "",
+        "linux"
+      ],
+      "output": "[masked] and [masked]"
+    },
+    {
+      "input": [
+        "github_pat_abcdefghij_klmnop1234",
+        "",
+        "linux"
+      ],
+      "output": "[masked]"
+    },
+    {
+      "input": [
+        "AKIAABCDEFGHIJKLMNOP end",
+        "",
+        "linux"
+      ],
+      "output": "[masked] end"
+    },
+    {
+      "input": [
+        "xoxb-1234567890 xoxp-abc",
+        "",
+        "linux"
+      ],
+      "output": "[masked] xoxp-abc"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

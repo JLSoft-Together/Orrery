@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "folds-a-long-sentence",
+  "source": "apps/web/src/golden/text.test.ts:128",
+  "sourceHash": "sha256:d07c7c9221549fbd0aea015e5b593f1af47367165b67f7418f1e0afdffd5f9f5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Không có phiên nào đang chạy trong dự án này"
+  ],
+  "output": "khong co phien nao dang chay trong du an nay",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

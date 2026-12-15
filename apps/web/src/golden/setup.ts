@@ -26,6 +26,14 @@ const env = () => ({
   locale: Intl.DateTimeFormat().resolvedOptions().locale,
 })
 
+function inputObjects(plain: unknown[], passed: unknown[]): Map<object, unknown> {
+  const out = new Map<object, unknown>()
+  plain.forEach((v, i) => {
+    if (typeof v === 'object' && v !== null && !out.has(v)) out.set(v, passed[i])
+  })
+  return out
+}
+
 const testPathOf = (): string => relative(root, expect.getState().testPath ?? '')
 
 async function install(): Promise<void> {
@@ -41,8 +49,10 @@ async function install(): Promise<void> {
       spy.mockImplementation(function (this: unknown, ...args: unknown[]) {
         const name = expect.getState().currentTestName
         if (!name) return original.apply(this, deepRaw(args))
-        const raw = recordFns(deepRaw(args))
-        const input = raw.map((a) => toJson(a))
+        const plain = deepRaw(args)
+        const raw = recordFns(plain)
+        const input = raw.map((a) => toJson(a, undefined, target.keepUndefined === true))
+        const keep = inputObjects(plain, args)
         const res = captureThrow(() => original.apply(this, raw))
         const key = `${target.module}::${fn}`
         let p = pending.get(key)
@@ -56,18 +66,25 @@ async function install(): Promise<void> {
           throw res.error
         }
         const out = res.value
-        const isObj = typeof out === 'object' && out !== null && !(out instanceof Promise)
+        const isObj = typeof out === 'object' && out !== null && !(out instanceof Promise) && !keep.has(out)
         const snapshot = toJson(out)
         if (!isObj) p.primitive = true
         p.calls.push({ input: input as unknown[], output: snapshot, tracked: isObj })
-        return isObj ? track(out, p.touched) : out
+        if (keep.has(out as object)) return keep.get(out as object)
+        return isObj ? track(out, p.touched, '', keep) : out
       } as never)
     }
   }
 }
 
+let uuidSeq = 0
+const fixedUuid = (): `${string}-${string}-${string}-${string}-${string}` =>
+  `00000000-0000-4000-8000-${(uuidSeq++).toString(16).padStart(12, '0')}`
+
 beforeEach(async () => {
   pending = new Map()
+  uuidSeq = 0
+  if (!vi.isMockFunction(globalThis.crypto.randomUUID)) vi.spyOn(globalThis.crypto, 'randomUUID').mockImplementation(fixedUuid)
   if (!vi.isFakeTimers()) vi.useFakeTimers({ toFake: ['Date'], now: new Date(FIXED_NOW) })
   await install()
 })

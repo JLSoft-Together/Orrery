@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskSecrets",
+  "case": "replaces-a-windows-home-in-every-separator-form",
+  "source": "apps/web/src/golden/text.test.ts:35",
+  "sourceHash": "sha256:e75624702c8f9f148af5840270fe92c32e115cfea4fc16205131bc89150a087a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "c:\\users\\ME\\x and C:/Users/me/y and C:\\\\Users\\\\me\\\\z",
+    "C:\\Users\\me",
+    "win32"
+  ],
+  "output": "~\\x and ~/y and ~\\\\z",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

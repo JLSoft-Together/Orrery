@@ -1,0 +1,218 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "numbers-within-a-checkout-only--buildrail",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:402",
+  "sourceHash": "sha256:5826fdd6d8bf86620651868808c8a3a55989b4dbbedd89ebc992d66f16258074",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips02k",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": []
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "C:\\work\\app"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app"
+            }
+          },
+          {
+            "input": [
+              "C:\\work\\app-wt\\feat"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app-wt\\feat"
+            }
+          }
+        ]
+      },
+      "history": [],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02i",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": "Shell"
+          },
+          {
+            "input": [
+              {
+                "cwd": "C:\\work\\app-wt\\feat",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02k",
+                "preset": "shell",
+                "state": "starting"
+              }
+            ],
+            "output": "Shell"
+          }
+        ]
+      },
+      "order": [],
+      "panes": [
+        {
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips02i",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:\\work\\app-wt\\feat",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips02k",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": []
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips02i",
+          "key": "tmxfyips02j",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips02i"
+          }
+        },
+        {
+          "focus": "pmxfyips02k",
+          "key": "tmxfyips02l",
+          "project": "C:\\work\\app-wt\\feat",
+          "root": {
+            "pane": "pmxfyips02k"
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": false,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Shell",
+              "focused": false,
+              "group": null,
+              "key": "tab:tmxfyips02j",
+              "kind": "other",
+              "ordinal": "Shell",
+              "pane": {
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02i",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02i",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips02j",
+              "task": null
+            }
+          ],
+          "tag": null
+        },
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app-wt\\feat",
+          "path": "C:\\work\\app-wt\\feat",
+          "primary": false,
+          "rows": [
+            {
+              "agent": "Shell",
+              "focused": true,
+              "group": null,
+              "key": "tab:tmxfyips02l",
+              "kind": "other",
+              "ordinal": "Shell",
+              "pane": {
+                "cwd": "C:\\work\\app-wt\\feat",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02k",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02k",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips02l",
+              "task": null
+            }
+          ],
+          "tag": "worktree"
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips02j",
+        "tmxfyips02l"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].checkouts[0].rows",
+    "[0].checkouts[1].rows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

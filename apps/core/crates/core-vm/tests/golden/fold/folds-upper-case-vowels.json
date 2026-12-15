@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "folds-upper-case-vowels",
+  "source": "apps/web/src/golden/text.test.ts:99",
+  "sourceHash": "sha256:c1730bd5704cdd70370f5b667852f10aff08a963a67aa6f50b79bede63c0290d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "ÀÁẢÃẠ ẰẮẲẴẶ ẦẤẨẪẬ ỀẾỂỄỆ ỒỐỔỖỘ ỜỚỞỠỢ ỪỨỬỮỰ ỲÝỶỸỴ"
+  ],
+  "output": "aaaaa aaaaa aaaaa eeeee ooooo ooooo uuuuu yyyyy",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

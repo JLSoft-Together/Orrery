@@ -14,7 +14,9 @@ lib.rs
  ├ graph.rs                                   port commitGraph
  ├ diff.rs ── diff/{model, parse, blocks, word, fold, split, opts}
  ├ js.rs                                      js_space, js_trim, cut_utf16
- └ derive/ {local, groups, header, attention, pricing, usage, usage_view, recap, timeline, inbox, inbox_answer, status}
+ ├ derive/ {local, groups, header, attention, pricing, usage, usage_view, recap, timeline, inbox, inbox_answer, status, rail, rail_live, rail_peek, rail_mode}
+ ├ text/ {secret_mask, mask_text, fold}       xem core-vm-rail.md
+ └ workspace/ {layout, model, presets, snap, undo, stage, persist}   xem core-vm-workspace.md
 ```
 
 ## Entities (WP-02.7)
@@ -65,7 +67,7 @@ Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, us
 - Nguồn: spy vitest `apps/web/src/golden/{golden,setup,targets}.ts`. Sinh: `node scripts/golden-export.mjs`; `--check` không ghi. Handwritten không bị ghi đè, `sourceRef` + `sourceHash` bắt buộc.
 - Fixture `tests/golden/<module>/<case>.json`. Tên `@<tz>` cho module không `tz_free`.
 - `tests/golden.rs`: so `compare.float` / `unordered` / `known_diff`. `asserted` là cổng; `[]` (output chỉ đi vào hàm spy khác) gate cả output. Module có case `Skip` khi có case chạy thì đỏ. `GOLDEN_MODULE=<m>` lọc.
-- `tests/golden_fns/mod.rs::call(module, fn, args, env)`: commit_graph, diff, diff_blocks, split_diff, entities, session_sort, session_groups, monitor_rows, header_status, attention, inbox, inbox_answer, status, usage, usage_view, recap, timeline (0 Skip). `rows.rs::Row` = JSON lỏng cho `SessionLike` / `TreeNode`. `support.rs`: `Env`, `tz_offset_min`, `val`, `opt_arg`.
+- `tests/golden_fns/mod.rs::call(module, fn, args, env)`: commit_graph, diff, diff_blocks, split_diff, entities, session_sort, session_groups, monitor_rows, header_status, attention, inbox, inbox_answer, status, usage, usage_view, recap, timeline, rail*, secret_mask, fold, ws_* (0 Skip). `rows.rs::Row` = JSON lỏng cho `SessionLike` / `TreeNode`. `support.rs`: `Env`, `tz_offset_min`, `val`, `opt_arg`.
 - `usage_view` sinh từ helper `apps/web/src/golden/usageView.ts` (chạy store Pinia thật). Callback trong input ghi `{ "$fn", "calls" }` (`golden.ts::recordFns`, Rust `support.rs::FnTable`); `runningCommands` dùng case handwritten.
 - Lệnh: `cargo test --locked -j 2 -p core-vm --test golden`; `node scripts/golden-export.mjs --check`.
 
@@ -83,4 +85,4 @@ Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, us
 
 ## Liên kết
 
-Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md`. Report `wp/WP-02.6-report.md`, `WP-02.7`, `WP-02.8`, `WP-02.10`, `WP-02.13`. Index kế: `host-core-native.md`, `term-core.md`. Index derive: `core-vm-derive.md`. Còn: Pump gọi `HeaderSlice::derive`, host gom `InboxInput` (workspace, checks, menu queue), usage / history vào state.
+Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md`. Report `wp/WP-02.6-report.md`, `WP-02.7`, `WP-02.8`, `WP-02.10`, `WP-02.13`. Index kế: `host-core-native.md`, `term-core.md`. Index derive: `core-vm-derive.md`, rail + text: `core-vm-rail.md`, workspace: `core-vm-workspace.md`. Còn: Pump gọi `HeaderSlice::derive`, host gom `InboxInput` (workspace, checks, menu queue), usage / history vào state.

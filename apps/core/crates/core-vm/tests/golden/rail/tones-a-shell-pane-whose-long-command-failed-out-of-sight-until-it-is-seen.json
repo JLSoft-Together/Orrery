@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "paneState",
+  "case": "tones-a-shell-pane-whose-long-command-failed-out-of-sight-until-it-is-seen",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:98",
+  "sourceHash": "sha256:7d2aa8cb5b63b66a8e2c4563492bfb536a219848eef4006b9d2dd8a936212d31",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "attention": "done",
+          "key": "p",
+          "preset": "shell",
+          "shellLast": {
+            "code": 2,
+            "command": "npm test",
+            "ms": 12000
+          },
+          "state": "running"
+        },
+        null
+      ],
+      "output": "failed"
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "key": "p",
+          "preset": "shell",
+          "shellLast": {
+            "code": 0,
+            "command": "npm test",
+            "ms": 12000
+          },
+          "state": "running"
+        },
+        null
+      ],
+      "output": "done"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "shell",
+          "shellLast": {
+            "code": 2,
+            "command": "npm test",
+            "ms": 12000
+          },
+          "state": "running"
+        },
+        null
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

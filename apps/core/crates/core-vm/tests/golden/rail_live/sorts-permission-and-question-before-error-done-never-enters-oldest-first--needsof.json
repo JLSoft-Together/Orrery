@@ -1,0 +1,474 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "needsOf",
+  "case": "sorts-permission-and-question-before-error-done-never-enters-oldest-first--needsof",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:50",
+  "sourceHash": "sha256:d6487e910cd0e418c330380401f13ab5666e8a7a416c9b15364e6d825cfda3e1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "agent": "Claude",
+            "attn": "error",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "err-old",
+            "model": null,
+            "paneKey": "err-old",
+            "shell": false,
+            "since": 100,
+            "src": {},
+            "state": "failed",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-err-old",
+            "title": "err-old",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": "question",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "ask-new",
+            "model": null,
+            "paneKey": "ask-new",
+            "shell": false,
+            "since": 900,
+            "src": {},
+            "state": "asked",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-ask-new",
+            "title": "ask-new",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": "permission",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "perm-old",
+            "model": null,
+            "paneKey": "perm-old",
+            "shell": false,
+            "since": 500,
+            "src": {},
+            "state": "asked",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-perm-old",
+            "title": "perm-old",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": null,
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "done",
+            "model": null,
+            "paneKey": "done",
+            "shell": false,
+            "since": 50,
+            "src": {},
+            "state": "done",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-done",
+            "title": "done",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": "question",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "ask-none",
+            "model": null,
+            "paneKey": "ask-none",
+            "shell": false,
+            "since": 0,
+            "src": {},
+            "state": "asked",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-ask-none",
+            "title": "ask-none",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          }
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "err-old"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "ask-new"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "perm-old"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "ask-none"
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "agent": "Claude",
+          "attn": "permission",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "perm-old",
+          "model": null,
+          "paneKey": "perm-old",
+          "shell": false,
+          "since": 500,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-perm-old",
+          "title": "perm-old",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": "question",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "ask-new",
+          "model": null,
+          "paneKey": "ask-new",
+          "shell": false,
+          "since": 900,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-ask-new",
+          "title": "ask-new",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": "question",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "ask-none",
+          "model": null,
+          "paneKey": "ask-none",
+          "shell": false,
+          "since": 0,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-ask-none",
+          "title": "ask-none",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": "error",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "err-old",
+          "model": null,
+          "paneKey": "err-old",
+          "shell": false,
+          "since": 100,
+          "src": {},
+          "state": "failed",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-err-old",
+          "title": "err-old",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "agent": "Claude",
+            "attn": "error",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "err-old",
+            "model": null,
+            "paneKey": "err-old",
+            "shell": false,
+            "since": 100,
+            "src": {},
+            "state": "failed",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-err-old",
+            "title": "err-old",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": "question",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "ask-new",
+            "model": null,
+            "paneKey": "ask-new",
+            "shell": false,
+            "since": 900,
+            "src": {},
+            "state": "asked",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-ask-new",
+            "title": "ask-new",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": "permission",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "perm-old",
+            "model": null,
+            "paneKey": "perm-old",
+            "shell": false,
+            "since": 500,
+            "src": {},
+            "state": "asked",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-perm-old",
+            "title": "perm-old",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": null,
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "done",
+            "model": null,
+            "paneKey": "done",
+            "shell": false,
+            "since": 50,
+            "src": {},
+            "state": "done",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-done",
+            "title": "done",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          },
+          {
+            "agent": "Claude",
+            "attn": "question",
+            "clusterKey": "c1",
+            "clusterName": "App",
+            "ctxPct": null,
+            "focused": false,
+            "key": "ask-none",
+            "model": null,
+            "paneKey": "ask-none",
+            "shell": false,
+            "since": 0,
+            "src": {},
+            "state": "asked",
+            "stateText": null,
+            "subagents": 0,
+            "tabKey": "t-ask-none",
+            "title": "ask-none",
+            "tone": 0,
+            "tool": null,
+            "waitText": null
+          }
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "err-old"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "ask-new"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "perm-old"
+              ],
+              "output": true
+            },
+            {
+              "input": [
+                "ask-none"
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "agent": "Claude",
+          "attn": "question",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "ask-new",
+          "model": null,
+          "paneKey": "ask-new",
+          "shell": false,
+          "since": 900,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-ask-new",
+          "title": "ask-new",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": "question",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "ask-none",
+          "model": null,
+          "paneKey": "ask-none",
+          "shell": false,
+          "since": 0,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-ask-none",
+          "title": "ask-none",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": "error",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "err-old",
+          "model": null,
+          "paneKey": "err-old",
+          "shell": false,
+          "since": 100,
+          "src": {},
+          "state": "failed",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-err-old",
+          "title": "err-old",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].key",
+    "[1].key",
+    "[2].key",
+    "[3].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

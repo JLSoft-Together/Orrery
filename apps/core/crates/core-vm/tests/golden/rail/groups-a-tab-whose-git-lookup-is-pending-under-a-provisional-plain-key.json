@@ -1,0 +1,149 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "groups-a-tab-whose-git-lookup-is-pending-under-a-provisional-plain-key",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:219",
+  "sourceHash": "sha256:3444b5d893dd7cbb5721232ad89ceca0b6e3e19b43e86e3b3955f0fab4240bf1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips0s",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": [
+          {
+            "input": [
+              "claude"
+            ],
+            "output": "Claude"
+          }
+        ]
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "E:\\fresh"
+            ],
+            "output": null
+          }
+        ]
+      },
+      "history": [],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": []
+      },
+      "order": [],
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "E:\\fresh",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0s",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "E:\\fresh",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0s",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": null
+          }
+        ]
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips0s",
+          "key": "tmxfyips0t",
+          "project": "E:\\fresh",
+          "root": {
+            "pane": "pmxfyips0s"
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "e:\\fresh",
+          "path": "E:\\fresh",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": true,
+              "group": null,
+              "key": "pmxfyips0s",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "E:\\fresh",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0s",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0s",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips0t",
+              "task": null
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "plain:e:\\fresh",
+      "live": true,
+      "name": "fresh",
+      "needs": 0,
+      "root": "E:\\fresh",
+      "tabKeys": [
+        "tmxfyips0t"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

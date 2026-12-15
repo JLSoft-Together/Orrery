@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_presets",
+  "fn": "evenLayout",
+  "case": "keeps-groups-and-their-meta",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:76",
+  "sourceHash": "sha256:25dc98046a5bdceba4a425c0f84a08bea0c86687194d2119d9f1ba3c7d64acbe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "group": "p",
+        "name": "X",
+        "node": {
+          "pane": "a"
+        }
+      },
+      "b": {
+        "group": "q",
+        "node": {
+          "pane": "b"
+        }
+      },
+      "dir": "row",
+      "ratio": 0.7
+    }
+  ],
+  "output": {
+    "a": {
+      "group": "p",
+      "name": "X",
+      "node": {
+        "pane": "a"
+      }
+    },
+    "b": {
+      "group": "q",
+      "node": {
+        "pane": "b"
+      }
+    },
+    "dir": "row",
+    "ratio": 0.5
+  },
+  "asserted": [
+    "a.group",
+    "a.name",
+    "a.node.pane",
+    "b.group",
+    "b.node.pane",
+    "dir",
+    "ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

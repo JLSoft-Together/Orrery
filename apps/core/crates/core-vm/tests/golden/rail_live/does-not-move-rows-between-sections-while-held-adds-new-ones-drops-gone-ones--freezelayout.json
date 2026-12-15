@@ -1,0 +1,76 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "freezeLayout",
+  "case": "does-not-move-rows-between-sections-while-held-adds-new-ones-drops-gone-ones--freezelayout",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:93",
+  "sourceHash": "sha256:e2cfb88052b63cf0792f959ab82d9d255b4c6537d959750453250e10bc0afdac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "s:working",
+        "keys": [
+          "a"
+        ]
+      },
+      {
+        "id": "s:idle",
+        "keys": [
+          "c"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "s:failed",
+        "keys": [
+          "a"
+        ]
+      },
+      {
+        "id": "s:working",
+        "keys": [
+          "c"
+        ]
+      },
+      {
+        "id": "s:idle",
+        "keys": [
+          "d"
+        ]
+      }
+    ],
+    true
+  ],
+  "output": [
+    {
+      "id": "s:working",
+      "keys": [
+        "a"
+      ]
+    },
+    {
+      "id": "s:idle",
+      "keys": [
+        "c",
+        "d"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].keys",
+    "[1].id",
+    "[1].keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

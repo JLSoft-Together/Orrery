@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "isSignalEdge",
+  "case": "signals-only-on-a-real-change-into-asked-or-failed",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:146",
+  "sourceHash": "sha256:4e301524badc4771ac604370a5a47deec84c7441ab68fe6afa8bfe9b45912dbd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        "asked"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "working",
+        "asked"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "asked",
+        "asked"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "working",
+        "failed"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "working",
+        "done"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

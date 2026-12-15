@@ -1,0 +1,332 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_order",
+  "fn": "applyOrder",
+  "case": "falls-back-to-numbers-when-the-folders-match-and-keeps-the-line-2-ordinal-for-ag",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:386",
+  "sourceHash": "sha256:dbb16db2b4980f6f0deeecd83b1c7dbb38f26c3d45589635abe9d3416db7c0d4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": true,
+        "aliases": [
+          "plain:c:\\work\\app"
+        ],
+        "checkouts": [
+          {
+            "active": true,
+            "branch": null,
+            "groups": [
+              {
+                "count": 3,
+                "focused": false,
+                "folded": false,
+                "key": "group:tmxfyips02d",
+                "lead": "pmxfyips02c",
+                "named": false,
+                "paneKeys": [
+                  "pmxfyips02c",
+                  "pmxfyips02e",
+                  "pmxfyips02f"
+                ],
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips02d",
+                "title": "Shell"
+              }
+            ],
+            "key": "c:\\work\\app",
+            "path": "C:\\work\\app",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "focused": false,
+                "group": "group:tmxfyips02d",
+                "key": "pmxfyips02c",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "pane": {
+                  "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                  "cwd": "C:\\work\\app",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips02c",
+                  "mintedSession": "00000000-0000-4000-8000-000000000000",
+                  "preset": "claude",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips02c",
+                "preset": "claude",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips02d",
+                "task": "Fix login"
+              },
+              {
+                "agent": "Shell",
+                "focused": false,
+                "group": "group:tmxfyips02d",
+                "key": "pmxfyips02e",
+                "kind": "shell",
+                "ordinal": "Shell",
+                "pane": {
+                  "command": "npm test",
+                  "cwd": "C:\\work\\app",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips02e",
+                  "preset": "shell",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips02e",
+                "preset": "shell",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips02d",
+                "task": "npm test"
+              },
+              {
+                "agent": "Shell",
+                "focused": false,
+                "group": "group:tmxfyips02d",
+                "key": "pmxfyips02f",
+                "kind": "shell",
+                "ordinal": "Shell",
+                "pane": {
+                  "command": "npm test",
+                  "cwd": "C:\\work\\app",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips02f",
+                  "preset": "shell",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips02f",
+                "preset": "shell",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": false,
+                "tabKey": "tmxfyips02d",
+                "task": "npm test",
+                "twin": "2"
+              },
+              {
+                "agent": "Claude",
+                "focused": true,
+                "group": null,
+                "key": "pmxfyips02g",
+                "kind": "agent",
+                "ordinal": "Claude 2",
+                "pane": {
+                  "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                  "cwd": "C:\\work\\app",
+                  "focusedAt": 1796810400000,
+                  "key": "pmxfyips02g",
+                  "mintedSession": "00000000-0000-4000-8000-000000000001",
+                  "preset": "claude",
+                  "state": "starting"
+                },
+                "paneKey": "pmxfyips02g",
+                "preset": "claude",
+                "run": null,
+                "since": 1796810400000,
+                "state": "starting",
+                "subagents": 0,
+                "tabActive": true,
+                "tabKey": "tmxfyips02h",
+                "task": "Fix login"
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:c:\\work\\app\\.git",
+        "live": true,
+        "name": "app",
+        "needs": 0,
+        "root": "C:\\work\\app",
+        "tabKeys": [
+          "tmxfyips02d",
+          "tmxfyips02h"
+        ]
+      }
+    ],
+    []
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [
+            {
+              "count": 3,
+              "focused": false,
+              "folded": false,
+              "key": "group:tmxfyips02d",
+              "lead": "pmxfyips02c",
+              "named": false,
+              "paneKeys": [
+                "pmxfyips02c",
+                "pmxfyips02e",
+                "pmxfyips02f"
+              ],
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips02d",
+              "title": "Shell"
+            }
+          ],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": false,
+              "group": "group:tmxfyips02d",
+              "key": "pmxfyips02c",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02c",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02c",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips02d",
+              "task": "Fix login"
+            },
+            {
+              "agent": "Shell",
+              "focused": false,
+              "group": "group:tmxfyips02d",
+              "key": "pmxfyips02e",
+              "kind": "shell",
+              "ordinal": "Shell",
+              "pane": {
+                "command": "npm test",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02e",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02e",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips02d",
+              "task": "npm test"
+            },
+            {
+              "agent": "Shell",
+              "focused": false,
+              "group": "group:tmxfyips02d",
+              "key": "pmxfyips02f",
+              "kind": "shell",
+              "ordinal": "Shell",
+              "pane": {
+                "command": "npm test",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02f",
+                "preset": "shell",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02f",
+              "preset": "shell",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": false,
+              "tabKey": "tmxfyips02d",
+              "task": "npm test",
+              "twin": "2"
+            },
+            {
+              "agent": "Claude",
+              "focused": true,
+              "group": null,
+              "key": "pmxfyips02g",
+              "kind": "agent",
+              "ordinal": "Claude 2",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000001",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips02g",
+                "mintedSession": "00000000-0000-4000-8000-000000000001",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips02g",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips02h",
+              "task": "Fix login"
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips02d",
+        "tmxfyips02h"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "peekContent",
+  "case": "idle-agent-without-data-says-there-is-no-activity",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:263",
+  "sourceHash": "sha256:ba8d75c8b4fb78022e17af00d17d22e0ccd3b082d6684b141db63ca0367babf3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "attn": null,
+      "cwd": "D:\\work\\api",
+      "kind": "Claude",
+      "showStatus": true,
+      "since": 0,
+      "state": "idle",
+      "title": "api",
+      "tool": null,
+      "waitText": null
+    },
+    {
+      "openSpanStart": null,
+      "question": null
+    },
+    "win32"
+  ],
+  "output": {
+    "agent": true,
+    "cwd": null,
+    "empty": true,
+    "kind": "Claude",
+    "permission": false,
+    "question": null,
+    "showStatus": true,
+    "since": null,
+    "status": "idle",
+    "title": "api",
+    "tool": null,
+    "toolSince": null
+  },
+  "asserted": [
+    "empty"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

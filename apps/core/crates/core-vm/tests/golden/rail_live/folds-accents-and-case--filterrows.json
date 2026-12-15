@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "filterRows",
+  "case": "folds-accents-and-case--filterrows",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:161",
+  "sourceHash": "sha256:6452e9eee5b509b67e822d09f6b47eee10804afbe4e8ecf45f6ac858db73da6a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agent": "Claude",
+        "attn": null,
+        "branch": "feat/login",
+        "clusterKey": "c1",
+        "clusterName": "Orrery",
+        "ctxPct": null,
+        "focused": false,
+        "key": "a",
+        "model": null,
+        "paneKey": "a",
+        "shell": false,
+        "since": 1,
+        "src": {},
+        "state": "working",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-a",
+        "title": "Sửa lỗi đăng nhập",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      },
+      {
+        "agent": "Claude",
+        "attn": null,
+        "branch": "main",
+        "clusterKey": "c1",
+        "clusterName": "Đồ Án",
+        "ctxPct": null,
+        "focused": false,
+        "key": "b",
+        "model": null,
+        "paneKey": "b",
+        "shell": false,
+        "since": 2,
+        "src": {},
+        "state": "idle",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-b",
+        "title": "Claude",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      },
+      {
+        "agent": "Claude",
+        "attn": null,
+        "clusterKey": "c1",
+        "clusterName": "Orrery",
+        "ctxPct": null,
+        "focused": false,
+        "key": "c",
+        "model": null,
+        "paneKey": "c",
+        "shell": false,
+        "since": 3,
+        "src": {},
+        "state": "done",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-c",
+        "title": "Shell",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      }
+    ],
+    "DANG NHAP"
+  ],
+  "output": [
+    {
+      "agent": "Claude",
+      "attn": null,
+      "branch": "feat/login",
+      "clusterKey": "c1",
+      "clusterName": "Orrery",
+      "ctxPct": null,
+      "focused": false,
+      "key": "a",
+      "model": null,
+      "paneKey": "a",
+      "shell": false,
+      "since": 1,
+      "src": {},
+      "state": "working",
+      "stateText": null,
+      "subagents": 0,
+      "tabKey": "t-a",
+      "title": "Sửa lỗi đăng nhập",
+      "tone": 0,
+      "tool": null,
+      "waitText": null
+    }
+  ],
+  "asserted": [
+    "[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

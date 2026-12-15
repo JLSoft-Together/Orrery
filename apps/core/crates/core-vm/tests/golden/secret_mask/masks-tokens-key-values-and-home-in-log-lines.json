@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskLog",
+  "case": "masks-tokens-key-values-and-home-in-log-lines",
+  "source": "apps/web/src/golden/text.test.ts:68",
+  "sourceHash": "sha256:f4c41a699d0b1f13c7fe13f1b52a7f52e25a56b433b6a4c3b02326ffd4cd849a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/Users/a/app token: abcd1234 sk-abcdefgh12",
+        "/Users/a",
+        "darwin"
+      ],
+      "output": "~/app token: [masked] [masked]"
+    },
+    {
+      "input": [
+        "C:\\Users\\A\\build ok",
+        "C:\\Users\\a",
+        "win32"
+      ],
+      "output": "~\\build ok"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

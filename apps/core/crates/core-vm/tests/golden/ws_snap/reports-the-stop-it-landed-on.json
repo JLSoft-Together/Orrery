@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_snap",
+  "fn": "snappedStop",
+  "case": "reports-the-stop-it-landed-on",
+  "source": "apps/web/src/features/workspace/lib/layoutSnap.test.ts:21",
+  "sourceHash": "sha256:ca56b179b5db0597fa4ef436f7453a32de7675f79a30f8cc423f7b10931e6372",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0.5
+      ],
+      "output": 0.5
+    },
+    {
+      "input": [
+        0.51
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

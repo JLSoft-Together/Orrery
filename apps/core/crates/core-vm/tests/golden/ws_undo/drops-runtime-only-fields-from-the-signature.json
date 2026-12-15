@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_undo",
+  "fn": "layoutSignature",
+  "case": "drops-runtime-only-fields-from-the-signature",
+  "source": "apps/web/src/features/workspace/lib/layoutUndo.test.ts:20",
+  "sourceHash": "sha256:913a237cb231783a0a1d7bc7a9ca2042dc7cd896b76268aaad3b77bdca8d0896",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "focus": "a",
+            "folded": false,
+            "key": "t1",
+            "project": "/p",
+            "root": {
+              "a": {
+                "pane": "a"
+              },
+              "b": {
+                "pane": "b"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      ],
+      "output": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]"
+    },
+    {
+      "input": [
+        [
+          {
+            "focus": "a",
+            "key": "t1",
+            "project": "/p",
+            "root": {
+              "a": {
+                "pane": "a"
+              },
+              "b": {
+                "pane": "b"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      ],
+      "output": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

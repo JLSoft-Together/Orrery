@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "maskQuestion",
+  "case": "cuts-to-120-characters",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:209",
+  "sourceHash": "sha256:c9a2486c7c6d6d3a3a2e76f73ec4b72ad15b7bf0a2fb41f229c550969b76a6d5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ",
+    "darwin"
+  ],
+  "output": "word word word word word word word word word word word word word word word word word word word word word word word word…",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

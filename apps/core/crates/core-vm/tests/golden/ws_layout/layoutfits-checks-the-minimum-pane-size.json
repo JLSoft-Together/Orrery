@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "boxes",
+  "case": "layoutfits-checks-the-minimum-pane-size",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:90",
+  "sourceHash": "sha256:c3c69ab5a55ac12a095fd46d720e4d4b871a0ed4a9e1a494b11d2f05bf3e8611",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "a": {
+              "pane": "b"
+            },
+            "b": {
+              "pane": "c"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.3333333333333333
+        }
+      ],
+      "output": {
+        "a": {
+          "h": 1,
+          "w": 0.3333333333333333,
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "h": 1,
+          "w": 0.33333333333333337,
+          "x": 0.3333333333333333,
+          "y": 0
+        },
+        "c": {
+          "h": 1,
+          "w": 0.33333333333333337,
+          "x": 0.6666666666666667,
+          "y": 0
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "a": {
+              "pane": "b"
+            },
+            "b": {
+              "pane": "c"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.3333333333333333
+        }
+      ],
+      "output": {
+        "a": {
+          "h": 1,
+          "w": 0.3333333333333333,
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "h": 1,
+          "w": 0.33333333333333337,
+          "x": 0.3333333333333333,
+          "y": 0
+        },
+        "c": {
+          "h": 1,
+          "w": 0.33333333333333337,
+          "x": 0.6666666666666667,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

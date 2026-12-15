@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "metaOf",
+  "case": "keeps-name-colour-and-fold-through-settle-and-leaf-moves-and-cleans-bad-values--metaof",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:208",
+  "sourceHash": "sha256:5c3338c086ade591c8d04ce33350d3a57d4ef310f613cc4e34d0981f3ae259f5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "folded": false,
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tone": 99
+    }
+  ],
+  "output": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

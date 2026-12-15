@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "snoozeUntil",
+  "case": "expires-at-the-deadline-and-prunes--snoozeuntil",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:74",
+  "sourceHash": "sha256:a4676dde0d3ab18f2d01fc03de8cfbc6df392a79c91a6dac03101027e8410321",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "error",
+    60,
+    1000
+  ],
+  "output": 901000,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "shortCwd",
+  "case": "keeps-the-last-two-segments",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:191",
+  "sourceHash": "sha256:e65604d48fd641ad7af1286af4b65988fb3e5c95898becf2845641bf2f6c4711",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "D:\\work\\web\\claude-code-monitor"
+      ],
+      "output": "…/web/claude-code-monitor"
+    },
+    {
+      "input": [
+        "/home/a"
+      ],
+      "output": "home/a"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

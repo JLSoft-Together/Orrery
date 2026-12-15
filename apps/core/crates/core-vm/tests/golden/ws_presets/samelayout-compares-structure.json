@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_presets",
+  "fn": "sameLayout",
+  "case": "samelayout-compares-structure",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:97",
+  "sourceHash": "sha256:736286367e067b101fde85a116700442f2bf04cbbd4cbcb4347f443f9f557ee2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "pane": "a"
+        },
+        {
+          "pane": "a"
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "pane": "a"
+        },
+        {
+          "pane": "b"
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

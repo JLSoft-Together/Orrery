@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "peekContent",
+  "case": "shell-pane-name-kind-and-short-cwd-never-a-tool-or-question",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:268",
+  "sourceHash": "sha256:f101565575a0eaf7cfd0f7d1107b81d31ef0da4be3a3ed1349beb3fc78a7b850",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": false,
+      "attn": null,
+      "cwd": "D:\\work\\web\\app",
+      "kind": "PowerShell",
+      "showStatus": true,
+      "since": 1000,
+      "state": "asked",
+      "title": "api",
+      "tool": "Bash",
+      "waitText": null
+    },
+    {
+      "openSpanStart": 1,
+      "question": "q"
+    },
+    "win32"
+  ],
+  "output": {
+    "agent": false,
+    "cwd": "…/web/app",
+    "empty": false,
+    "kind": "PowerShell",
+    "permission": false,
+    "question": null,
+    "showStatus": true,
+    "since": 1000,
+    "status": "waiting",
+    "title": "api",
+    "tool": null,
+    "toolSince": null
+  },
+  "asserted": [
+    "cwd",
+    "empty",
+    "kind",
+    "question",
+    "tool"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

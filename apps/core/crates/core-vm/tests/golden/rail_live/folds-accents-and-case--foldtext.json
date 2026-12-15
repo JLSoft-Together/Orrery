@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "foldText",
+  "case": "folds-accents-and-case--foldtext",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:161",
+  "sourceHash": "sha256:6452e9eee5b509b67e822d09f6b47eee10804afbe4e8ecf45f6ac858db73da6a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "ĐĂNG Nhập"
+  ],
+  "output": "dang nhap",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

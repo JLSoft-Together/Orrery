@@ -9,15 +9,19 @@ mod header_status;
 mod inbox;
 mod inbox_answer;
 mod monitor_rows;
+mod rail;
+mod rail_live;
 mod recap;
 mod rows;
 mod session_groups;
 mod session_sort;
 mod split_diff;
 mod status;
+mod text;
 mod timeline;
 mod usage;
 mod usage_view;
+mod workspace;
 
 use serde_json::Value;
 use support::{Env, Outcome};
@@ -33,14 +37,28 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
         "inbox" => inbox::call(f, args, env),
         "inbox_answer" => inbox_answer::call(f, args, env),
         "monitor_rows" => monitor_rows::call(f, args, env),
+        "rail" => rail::call(f, args, env),
+        "rail_order" => rail::order(f, args, env),
+        "rail_repo" => rail::repo(f, args, env),
+        "rail_live" => rail_live::live(f, args, env),
+        "rail_peek" => rail_live::peek(f, args, env),
+        "rail_mode" => rail_live::mode(f, args, env),
         "recap" => recap::call(f, args, env),
         "session_groups" => session_groups::call(f, args, env),
         "session_sort" => session_sort::call(f, args, env),
         "split_diff" => split_diff::call(f, args, env),
         "status" => status::call(f, args, env),
         "timeline" => timeline::call(f, args, env),
+        "secret_mask" => text::secret_mask(f, args, env),
+        "fold" => text::fold_call(f, args, env),
         "usage" => usage::call(f, args, env),
         "usage_view" => usage_view::call(f, args, env),
+        "ws_layout" => workspace::layout(f, args, env),
+        "ws_presets" => workspace::presets(f, args, env),
+        "ws_snap" => workspace::snap(f, args, env),
+        "ws_split_hint" => workspace::snap(f, args, env),
+        "ws_undo" => workspace::undo(f, args, env),
+        "ws_stage" => workspace::stage(f, args, env),
         _ => None,
     }
 }

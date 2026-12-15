@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageKeys",
+  "case": "prefers-the-most-recent-pane-for-the-fallback",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:85",
+  "sourceHash": "sha256:10677207f3043accc6b6975fb22c4d3607f9bd772377ca616e083c2ef77f1ae0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "active": "b",
+      "count": 2,
+      "keys": [
+        "b",
+        "c",
+        "d"
+      ],
+      "pair": {
+        "left": "a",
+        "right": "b"
+      },
+      "recent": {
+        "$fn": "recent",
+        "calls": [
+          {
+            "input": [
+              "c"
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              "d"
+            ],
+            "output": 9
+          }
+        ]
+      },
+      "single": false
+    }
+  ],
+  "output": [
+    "d",
+    "b"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

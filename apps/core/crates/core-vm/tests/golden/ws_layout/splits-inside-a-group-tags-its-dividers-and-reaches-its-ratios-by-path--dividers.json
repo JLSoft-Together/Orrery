@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "dividers",
+  "case": "splits-inside-a-group-tags-its-dividers-and-reaches-its-ratios-by-path--dividers",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:168",
+  "sourceHash": "sha256:e731272e581ebe6f4867d52cb5c23c968e13b769f2bdb32389d83c6757e0116a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "group": "C:/a",
+        "node": {
+          "pane": "a1"
+        }
+      },
+      "b": {
+        "group": "D:/b",
+        "node": {
+          "a": {
+            "pane": "b1"
+          },
+          "b": {
+            "pane": "b2"
+          },
+          "dir": "col",
+          "ratio": 0.5
+        }
+      },
+      "dir": "row",
+      "ratio": 0.5
+    }
+  ],
+  "output": [
+    {
+      "box": {
+        "h": 1,
+        "w": 1,
+        "x": 0,
+        "y": 0
+      },
+      "dir": "row",
+      "path": "",
+      "ratio": 0.5
+    },
+    {
+      "box": {
+        "h": 1,
+        "w": 0.5,
+        "x": 0.5,
+        "y": 0
+      },
+      "dir": "col",
+      "group": "D:/b",
+      "path": "b",
+      "ratio": 0.5
+    }
+  ],
+  "asserted": [
+    "[0].path",
+    "[1].group",
+    "[1].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

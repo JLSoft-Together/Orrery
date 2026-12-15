@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "needsLayout",
+  "case": "groups-by-state-and-recency--needslayout",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:87",
+  "sourceHash": "sha256:754d86e4d0004173be6efcf6eada57fb396e322ac66011de09ed792081754ac6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agent": "Claude",
+        "attn": "question",
+        "clusterKey": "c1",
+        "clusterName": "App",
+        "ctxPct": null,
+        "focused": false,
+        "key": "b",
+        "model": null,
+        "paneKey": "b",
+        "shell": false,
+        "since": 2,
+        "src": {},
+        "state": "asked",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-b",
+        "title": "b",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      }
+    ]
+  ],
+  "output": [
+    {
+      "id": "needs",
+      "keys": [
+        "b"
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

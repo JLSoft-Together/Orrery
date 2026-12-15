@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "folds-a-mixed-decomposed-and-precomposed-string",
+  "source": "apps/web/src/golden/text.test.ts:119",
+  "sourceHash": "sha256:6f102757e93604ea1bdc51cdbbaaaa1bede2e67af7dc469e7fe0aecbda3482fc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Phiên làm việc"
+  ],
+  "output": "phien lam viec",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

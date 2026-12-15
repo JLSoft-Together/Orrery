@@ -1,0 +1,125 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_undo",
+  "fn": "samePaneSet",
+  "case": "compares-pane-sets--samepaneset",
+  "source": "apps/web/src/features/workspace/lib/layoutUndo.test.ts:25",
+  "sourceHash": "sha256:39bbd8ece6ca06f16cefdf6db5bd8a81611205ae6fb297e5bd5763f6d278bd5a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": "a",
+          "projects": {
+            "a": null,
+            "b": "/q"
+          },
+          "sig": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]",
+          "tabs": [
+            {
+              "focus": "a",
+              "key": "t1",
+              "project": "/p",
+              "root": {
+                "a": {
+                  "pane": "a"
+                },
+                "b": {
+                  "pane": "b"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        [
+          "b",
+          "a"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "active": "a",
+          "projects": {
+            "a": null,
+            "b": "/q"
+          },
+          "sig": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]",
+          "tabs": [
+            {
+              "focus": "a",
+              "key": "t1",
+              "project": "/p",
+              "root": {
+                "a": {
+                  "pane": "a"
+                },
+                "b": {
+                  "pane": "b"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        [
+          "a"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "active": "a",
+          "projects": {
+            "a": null,
+            "b": "/q"
+          },
+          "sig": "[{\"key\":\"t1\",\"root\":{\"dir\":\"row\",\"ratio\":0.5,\"a\":{\"pane\":\"a\"},\"b\":{\"pane\":\"b\"}},\"focus\":\"a\",\"project\":\"/p\"}]",
+          "tabs": [
+            {
+              "focus": "a",
+              "key": "t1",
+              "project": "/p",
+              "root": {
+                "a": {
+                  "pane": "a"
+                },
+                "b": {
+                  "pane": "b"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

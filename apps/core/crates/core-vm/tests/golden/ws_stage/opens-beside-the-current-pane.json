@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "openBeside",
+  "case": "opens-beside-the-current-pane",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:51",
+  "sourceHash": "sha256:dca11a38f121312ea081b505769fd983df2126afae182672d21812abea3798df",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "left": "a",
+          "right": null
+        },
+        "c",
+        "a"
+      ],
+      "output": {
+        "left": "a",
+        "right": "c"
+      }
+    },
+    {
+      "input": [
+        {
+          "left": "c",
+          "right": "b"
+        },
+        "c",
+        "c"
+      ],
+      "output": {
+        "left": "b",
+        "right": "c"
+      }
+    }
+  ],
+  "asserted": [
+    "left",
+    "right"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

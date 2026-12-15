@@ -1,0 +1,217 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "buildRail",
+  "case": "keeps-remembered-projects-as-rowless-clusters-after-the-live-ones",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:208",
+  "sourceHash": "sha256:3af4b0f789ea6375777d6ac4f90d522c7484ee09a1c4bb8876c79f47e3d2aff6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "activeKey": "pmxfyips0q",
+      "agentLabel": {
+        "$fn": "agentLabel",
+        "calls": [
+          {
+            "input": [
+              "claude"
+            ],
+            "output": "Claude"
+          }
+        ]
+      },
+      "factsOf": {
+        "$fn": "factsOf",
+        "calls": [
+          {
+            "input": [
+              "C:\\work\\app"
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app"
+            }
+          },
+          {
+            "input": [
+              "C:\\work\\app-wt\\feat",
+              true
+            ],
+            "output": {
+              "key": "repo:c:\\work\\app\\.git",
+              "main": "C:\\work\\app",
+              "repo": true,
+              "top": "C:\\work\\app-wt\\feat"
+            }
+          },
+          {
+            "input": [
+              "D:\\notes",
+              true
+            ],
+            "output": {
+              "key": "plain:d:\\notes",
+              "main": null,
+              "repo": false,
+              "top": "D:\\notes"
+            }
+          }
+        ]
+      },
+      "history": [
+        "C:\\work\\app-wt\\feat",
+        "D:\\notes"
+      ],
+      "labelOf": {
+        "$fn": "labelOf",
+        "calls": []
+      },
+      "order": [],
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\work\\app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0q",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "sessionOf": {
+        "$fn": "sessionOf",
+        "calls": [
+          {
+            "input": [
+              {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0q",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            ],
+            "output": null
+          }
+        ]
+      },
+      "tabs": [
+        {
+          "focus": "pmxfyips0q",
+          "key": "tmxfyips0r",
+          "project": "C:\\work\\app",
+          "root": {
+            "pane": "pmxfyips0q"
+          }
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": true,
+      "aliases": [
+        "plain:c:\\work\\app"
+      ],
+      "checkouts": [
+        {
+          "active": true,
+          "branch": null,
+          "groups": [],
+          "key": "c:\\work\\app",
+          "path": "C:\\work\\app",
+          "primary": true,
+          "rows": [
+            {
+              "agent": "Claude",
+              "focused": true,
+              "group": null,
+              "key": "pmxfyips0q",
+              "kind": "agent",
+              "ordinal": "Claude",
+              "pane": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "cwd": "C:\\work\\app",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0q",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              },
+              "paneKey": "pmxfyips0q",
+              "preset": "claude",
+              "run": null,
+              "since": 1796810400000,
+              "state": "starting",
+              "subagents": 0,
+              "tabActive": true,
+              "tabKey": "tmxfyips0r",
+              "task": null
+            }
+          ],
+          "tag": null
+        }
+      ],
+      "failed": 0,
+      "history": [
+        "C:\\work\\app-wt\\feat"
+      ],
+      "key": "repo:c:\\work\\app\\.git",
+      "live": true,
+      "name": "app",
+      "needs": 0,
+      "root": "C:\\work\\app",
+      "tabKeys": [
+        "tmxfyips0r"
+      ]
+    },
+    {
+      "active": false,
+      "aliases": [
+        "plain:d:\\notes"
+      ],
+      "checkouts": [
+        {
+          "active": false,
+          "branch": null,
+          "groups": [],
+          "key": "d:\\notes",
+          "path": "D:\\notes",
+          "primary": true,
+          "rows": [],
+          "tag": "folder"
+        }
+      ],
+      "failed": 0,
+      "history": [
+        "D:\\notes"
+      ],
+      "key": "plain:d:\\notes",
+      "live": false,
+      "name": "notes",
+      "needs": 0,
+      "root": "D:\\notes",
+      "tabKeys": []
+    }
+  ],
+  "asserted": [
+    "[0].history",
+    "[0].live",
+    "[0].name",
+    "[1].live",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

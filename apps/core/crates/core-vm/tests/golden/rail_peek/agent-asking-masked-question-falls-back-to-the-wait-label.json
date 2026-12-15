@@ -1,0 +1,129 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "peekContent",
+  "case": "agent-asking-masked-question-falls-back-to-the-wait-label",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:248",
+  "sourceHash": "sha256:16f12e5829b385d8d4ee491a7895a12f02412c0f1e481c91232afc1a4895c3e9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "attn": "question",
+          "cwd": "D:\\work\\api",
+          "kind": "Claude",
+          "showStatus": true,
+          "since": 1000,
+          "state": "asked",
+          "title": "api",
+          "tool": null,
+          "waitText": "Waiting for your answer"
+        },
+        {
+          "openSpanStart": null,
+          "question": "Use token=abcd1234efgh?"
+        },
+        "win32"
+      ],
+      "output": {
+        "agent": true,
+        "cwd": null,
+        "empty": false,
+        "kind": "Claude",
+        "permission": false,
+        "question": "Use token=[masked]",
+        "showStatus": true,
+        "since": 1000,
+        "status": "waiting",
+        "title": "api",
+        "tool": null,
+        "toolSince": null
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "attn": "question",
+          "cwd": "D:\\work\\api",
+          "kind": "Claude",
+          "showStatus": true,
+          "since": 1000,
+          "state": "asked",
+          "title": "api",
+          "tool": null,
+          "waitText": "Waiting for your answer"
+        },
+        {
+          "openSpanStart": null,
+          "question": null
+        },
+        "win32"
+      ],
+      "output": {
+        "agent": true,
+        "cwd": null,
+        "empty": false,
+        "kind": "Claude",
+        "permission": false,
+        "question": "Waiting for your answer",
+        "showStatus": true,
+        "since": 1000,
+        "status": "waiting",
+        "title": "api",
+        "tool": null,
+        "toolSince": null
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "attn": "question",
+          "cwd": "D:\\work\\api",
+          "kind": "Claude",
+          "showStatus": true,
+          "since": 1000,
+          "state": "asked",
+          "title": "api",
+          "tool": null,
+          "waitText": "Waiting for your answer"
+        },
+        {
+          "openSpanStart": null,
+          "question": null
+        },
+        "win32"
+      ],
+      "output": {
+        "agent": true,
+        "cwd": null,
+        "empty": false,
+        "kind": "Claude",
+        "permission": false,
+        "question": "Waiting for your answer",
+        "showStatus": true,
+        "since": 1000,
+        "status": "waiting",
+        "title": "api",
+        "tool": null,
+        "toolSince": null
+      }
+    }
+  ],
+  "asserted": [
+    "question",
+    "status"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

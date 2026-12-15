@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "maskQuestion",
+  "case": "masks-a-sk-key",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:206",
+  "sourceHash": "sha256:47e2249f9ef2aa03f555fe50b1fe17cd3479e7232d00cdf92560dcffcbf614ac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "use sk-abcdefghijklmnop now",
+    "darwin"
+  ],
+  "output": "use [masked] now",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

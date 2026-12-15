@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "dividers",
+  "case": "clamps-ratios-and-addresses-nested-splits-by-path--dividers",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:21",
+  "sourceHash": "sha256:de265145843d9b0a96f2ca5b7064758dd0b62c733a3335aa163eb33f2fdf3e2e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "pane": "a"
+      },
+      "b": {
+        "a": {
+          "pane": "b"
+        },
+        "b": {
+          "pane": "c"
+        },
+        "dir": "col",
+        "ratio": 0.3
+      },
+      "dir": "row",
+      "ratio": 0.85
+    }
+  ],
+  "output": [
+    {
+      "box": {
+        "h": 1,
+        "w": 1,
+        "x": 0,
+        "y": 0
+      },
+      "dir": "row",
+      "path": "",
+      "ratio": 0.85
+    },
+    {
+      "box": {
+        "h": 1,
+        "w": 0.15000000000000002,
+        "x": 0.85,
+        "y": 0
+      },
+      "dir": "col",
+      "path": "b",
+      "ratio": 0.3
+    }
+  ],
+  "asserted": [
+    "[0].dir",
+    "[0].path",
+    "[0].ratio",
+    "[1].dir",
+    "[1].path",
+    "[1].ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

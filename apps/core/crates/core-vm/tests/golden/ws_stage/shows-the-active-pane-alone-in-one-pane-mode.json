@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_stage",
+  "fn": "stageKeys",
+  "case": "shows-the-active-pane-alone-in-one-pane-mode",
+  "source": "apps/web/src/features/workspace/lib/stage.test.ts:20",
+  "sourceHash": "sha256:76f17a264daa734a3bf2aee5163e9ad9c458bc568fc9877a4a4e8cb29c7df769",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": "a",
+          "count": 1,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": null,
+            "right": null
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        {
+          "active": "b",
+          "count": 1,
+          "keys": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pair": {
+            "left": "a",
+            "right": "b"
+          },
+          "single": false
+        }
+      ],
+      "output": [
+        "b"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

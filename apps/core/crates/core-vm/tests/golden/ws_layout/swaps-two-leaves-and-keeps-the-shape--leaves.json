@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "leaves",
+  "case": "swaps-two-leaves-and-keeps-the-shape--leaves",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:74",
+  "sourceHash": "sha256:a118d1d6b31a85d720a24f453d8b40d9f157fdc62f2e41afb2b4adc97b8192ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "pane": "c"
+      },
+      "b": {
+        "a": {
+          "pane": "b"
+        },
+        "b": {
+          "pane": "a"
+        },
+        "dir": "col",
+        "ratio": 0.5
+      },
+      "dir": "row",
+      "ratio": 0.5
+    }
+  ],
+  "output": [
+    "c",
+    "b",
+    "a"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "dividers",
+  "case": "swaps-two-leaves-and-keeps-the-shape--dividers",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:74",
+  "sourceHash": "sha256:a118d1d6b31a85d720a24f453d8b40d9f157fdc62f2e41afb2b4adc97b8192ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "c"
+          },
+          "b": {
+            "a": {
+              "pane": "b"
+            },
+            "b": {
+              "pane": "a"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": [
+        {
+          "box": {
+            "h": 1,
+            "w": 1,
+            "x": 0,
+            "y": 0
+          },
+          "dir": "row",
+          "path": "",
+          "ratio": 0.5
+        },
+        {
+          "box": {
+            "h": 1,
+            "w": 0.5,
+            "x": 0.5,
+            "y": 0
+          },
+          "dir": "col",
+          "path": "b",
+          "ratio": 0.5
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "a": {
+              "pane": "b"
+            },
+            "b": {
+              "pane": "c"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": [
+        {
+          "box": {
+            "h": 1,
+            "w": 1,
+            "x": 0,
+            "y": 0
+          },
+          "dir": "row",
+          "path": "",
+          "ratio": 0.5
+        },
+        {
+          "box": {
+            "h": 1,
+            "w": 0.5,
+            "x": 0.5,
+            "y": 0
+          },
+          "dir": "col",
+          "path": "b",
+          "ratio": 0.5
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].box.h",
+    "[0].box.w",
+    "[0].box.x",
+    "[0].box.y",
+    "[0].dir",
+    "[0].path",
+    "[0].ratio",
+    "[1].box.h",
+    "[1].box.w",
+    "[1].box.x",
+    "[1].box.y",
+    "[1].dir",
+    "[1].path",
+    "[1].ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

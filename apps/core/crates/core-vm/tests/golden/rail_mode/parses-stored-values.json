@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "parseRailWidth",
+  "case": "parses-stored-values",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:73",
+  "sourceHash": "sha256:d29716d965dbe99b79a9b6df736fdd20a0374bfeab9c09638397b653b00598f0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "300"
+      ],
+      "output": 300
+    },
+    {
+      "input": [
+        "50"
+      ],
+      "output": 224
+    },
+    {
+      "input": [
+        "abc"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "0"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

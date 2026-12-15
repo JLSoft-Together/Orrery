@@ -1,0 +1,254 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "collapsedProjects",
+  "case": "summarises-collapsed-projects--collapsedprojects",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:140",
+  "sourceHash": "sha256:5ea64e60ca48d1f2835986e725e4ab165db30e2d775c0a5d51db62b32795aa1a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agent": "Claude",
+        "attn": "permission",
+        "clusterKey": "c1",
+        "clusterName": "App",
+        "ctxPct": null,
+        "focused": false,
+        "key": "a",
+        "model": null,
+        "paneKey": "a",
+        "shell": false,
+        "since": 1,
+        "src": {},
+        "state": "asked",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-a",
+        "title": "a",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      },
+      {
+        "agent": "Claude",
+        "attn": "error",
+        "clusterKey": "c1",
+        "clusterName": "App",
+        "ctxPct": null,
+        "focused": false,
+        "key": "b",
+        "model": null,
+        "paneKey": "b",
+        "shell": false,
+        "since": 2,
+        "src": {},
+        "state": "failed",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-b",
+        "title": "b",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      },
+      {
+        "agent": "Claude",
+        "attn": null,
+        "clusterKey": "c1",
+        "clusterName": "App",
+        "ctxPct": null,
+        "focused": false,
+        "key": "c",
+        "model": null,
+        "paneKey": "c",
+        "shell": false,
+        "since": 3,
+        "src": {},
+        "state": "working",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-c",
+        "title": "c",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      },
+      {
+        "agent": "Claude",
+        "attn": "question",
+        "clusterKey": "c2",
+        "clusterName": "Two",
+        "ctxPct": null,
+        "focused": false,
+        "key": "d",
+        "model": null,
+        "paneKey": "d",
+        "shell": false,
+        "since": 4,
+        "src": {},
+        "state": "asked",
+        "stateText": null,
+        "subagents": 0,
+        "tabKey": "t-d",
+        "title": "d",
+        "tone": 0,
+        "tool": null,
+        "waitText": null
+      }
+    ],
+    [
+      "c1",
+      "c2",
+      "c3"
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "a"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "b"
+          ],
+          "output": false
+        },
+        {
+          "input": [
+            "d"
+          ],
+          "output": false
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "clusterKey": "c1",
+      "failed": 1,
+      "name": "App",
+      "needs": 0,
+      "rows": [
+        {
+          "agent": "Claude",
+          "attn": "permission",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "a",
+          "model": null,
+          "paneKey": "a",
+          "shell": false,
+          "since": 1,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-a",
+          "title": "a",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": "error",
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "b",
+          "model": null,
+          "paneKey": "b",
+          "shell": false,
+          "since": 2,
+          "src": {},
+          "state": "failed",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-b",
+          "title": "b",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        },
+        {
+          "agent": "Claude",
+          "attn": null,
+          "clusterKey": "c1",
+          "clusterName": "App",
+          "ctxPct": null,
+          "focused": false,
+          "key": "c",
+          "model": null,
+          "paneKey": "c",
+          "shell": false,
+          "since": 3,
+          "src": {},
+          "state": "working",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-c",
+          "title": "c",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        }
+      ],
+      "tone": 0
+    },
+    {
+      "clusterKey": "c2",
+      "failed": 0,
+      "name": "Two",
+      "needs": 1,
+      "rows": [
+        {
+          "agent": "Claude",
+          "attn": "question",
+          "clusterKey": "c2",
+          "clusterName": "Two",
+          "ctxPct": null,
+          "focused": false,
+          "key": "d",
+          "model": null,
+          "paneKey": "d",
+          "shell": false,
+          "since": 4,
+          "src": {},
+          "state": "asked",
+          "stateText": null,
+          "subagents": 0,
+          "tabKey": "t-d",
+          "title": "d",
+          "tone": 0,
+          "tool": null,
+          "waitText": null
+        }
+      ],
+      "tone": 0
+    }
+  ],
+  "asserted": [
+    "[0].clusterKey",
+    "[0].failed",
+    "[0].needs",
+    "[1].clusterKey",
+    "[1].failed",
+    "[1].needs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "paneState",
+  "case": "reads-latched-attention-and-failures-before-live-phase",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:79",
+  "sourceHash": "sha256:e2f1be1ffa6f267184600a766e9e81c57a5e6271cb5eeb6becf26439b569803e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "error"
+        },
+        {
+          "status": "working",
+          "subagents": 0,
+          "title": "x"
+        }
+      ],
+      "output": "failed"
+    },
+    {
+      "input": [
+        {
+          "attention": "waiting",
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "working",
+          "subagents": 0,
+          "title": "x"
+        }
+      ],
+      "output": "asked"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "waiting",
+          "subagents": 0,
+          "title": "x"
+        }
+      ],
+      "output": "asked"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "exited"
+        },
+        null
+      ],
+      "output": "ended"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "working",
+          "subagents": 0,
+          "title": "x"
+        }
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "status": "idle",
+          "subagents": 0,
+          "title": "x"
+        }
+      ],
+      "output": "done"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "starting"
+        },
+        null
+      ],
+      "output": "starting"
+    },
+    {
+      "input": [
+        {
+          "key": "p",
+          "preset": "claude",
+          "state": "running"
+        },
+        null
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

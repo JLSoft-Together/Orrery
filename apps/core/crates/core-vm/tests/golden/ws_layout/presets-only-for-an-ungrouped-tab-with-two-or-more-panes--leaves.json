@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "leaves",
+  "case": "presets-only-for-an-ungrouped-tab-with-two-or-more-panes--leaves",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:84",
+  "sourceHash": "sha256:223c068760848ff3ddd7eb42b11151d810b90b11197f4d8679085572d3296737",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "pane": "a"
+        }
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

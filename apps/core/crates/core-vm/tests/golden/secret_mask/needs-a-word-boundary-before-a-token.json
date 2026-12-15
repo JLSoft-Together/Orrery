@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskSecrets",
+  "case": "needs-a-word-boundary-before-a-token",
+  "source": "apps/web/src/golden/text.test.ts:13",
+  "sourceHash": "sha256:85af44a2675b904ffe5a89e8cc316836ce38fbdd5f812f8b4d95ceb55c2d3267",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "noghp_abcdefghijklmnop1234",
+        "",
+        "linux"
+      ],
+      "output": "noghp_abcdefghijklmnop1234"
+    },
+    {
+      "input": [
+        "ask-abcdefgh1",
+        "",
+        "linux"
+      ],
+      "output": "ask-abcdefgh1"
+    },
+    {
+      "input": [
+        "AKIAABCDEFGHIJKLMNOPQ",
+        "",
+        "linux"
+      ],
+      "output": "AKIAABCDEFGHIJKLMNOPQ"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

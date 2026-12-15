@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskLog",
+  "case": "keeps-gradle-task-names-and-identifiers",
+  "source": "apps/web/src/golden/text.test.ts:57",
+  "sourceHash": "sha256:f2cdf9d1ba76c25c3d5984c2e840743d8b8559d31ae33e93da699088137d1952",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "generateDebugUnitTestResourceValues12",
+        "",
+        "linux"
+      ],
+      "output": "generateDebugUnitTestResourceValues12"
+    },
+    {
+      "input": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "",
+        "linux"
+      ],
+      "output": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "input": [
+        "abcDEF123abcDEF123abcDEF123abcDEF123",
+        "",
+        "linux"
+      ],
+      "output": "[masked]"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "rowLines",
+  "case": "silent-unnamed-rows-carry-the-ordinal-on-line-1-named-rows-on-line-2",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:502",
+  "sourceHash": "sha256:bf41010fb50c4d0e587460842c37ee417471fc9dde4fa7dac9c3cbc92dadd3db",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "Claude",
+          "kind": "agent",
+          "ordinal": "Claude 2",
+          "task": null
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Claude 2",
+        "second": "Claude, Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Claude",
+          "kind": "agent",
+          "ordinal": "Claude 2",
+          "task": "Fix login"
+        },
+        "Working"
+      ],
+      "output": {
+        "first": "Fix login",
+        "second": "Claude 2, Working"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "npm test",
+          "kind": "other",
+          "ordinal": "npm test",
+          "task": null
+        },
+        "Running"
+      ],
+      "output": {
+        "first": "npm test",
+        "second": "Running"
+      }
+    }
+  ],
+  "asserted": [
+    "first",
+    "second"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

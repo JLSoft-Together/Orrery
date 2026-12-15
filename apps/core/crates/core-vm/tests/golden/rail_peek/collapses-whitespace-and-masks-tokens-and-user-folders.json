@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "maskQuestion",
+  "case": "collapses-whitespace-and-masks-tokens-and-user-folders",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:200",
+  "sourceHash": "sha256:533a1a2980fbecf65cdbda59b2eb3fccfaf2297b435f00d482f1166891ec71f3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Run   with\n token=abcd1234efgh in C:\\Users\\jane\\app ?",
+    "win32"
+  ],
+  "output": "Run with token=[masked] in C:\\Users\\•••\\app ?",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

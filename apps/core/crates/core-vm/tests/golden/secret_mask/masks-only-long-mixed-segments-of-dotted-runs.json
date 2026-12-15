@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskLog",
+  "case": "masks-only-long-mixed-segments-of-dotted-runs",
+  "source": "apps/web/src/golden/text.test.ts:63",
+  "sourceHash": "sha256:409901d3ec1471231ddb29eed7fa2994c34cf87ea238a780d5d74bb1bb5e53a0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "com.example.VeryLongQualifiedClassNameHere.Inner",
+        "",
+        "linux"
+      ],
+      "output": "com.example.VeryLongQualifiedClassNameHere.Inner"
+    },
+    {
+      "input": [
+        "tok eyJhbGciOiJIUzI1NiJ9abcDEF123xyz.payload",
+        "/Users/a",
+        "darwin"
+      ],
+      "output": "tok [masked].payload"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

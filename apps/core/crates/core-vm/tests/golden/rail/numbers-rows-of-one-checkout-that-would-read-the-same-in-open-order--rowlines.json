@@ -1,0 +1,124 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "rowLines",
+  "case": "numbers-rows-of-one-checkout-that-would-read-the-same-in-open-order--rowlines",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:361",
+  "sourceHash": "sha256:9886f512973b43c6bbea4f630fe488d420e0c835c3e1129b1e63a5cfaecbbe1f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": false,
+          "group": null,
+          "key": "tab:tmxfyips01x",
+          "kind": "other",
+          "ordinal": "Shell",
+          "pane": {
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips01w",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips01w",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "tmxfyips01x",
+          "task": null
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Shell",
+        "second": "Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": false,
+          "group": null,
+          "key": "tab:tmxfyips01z",
+          "kind": "other",
+          "ordinal": "Shell",
+          "pane": {
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips01y",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips01y",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": false,
+          "tabKey": "tmxfyips01z",
+          "task": null,
+          "twin": "2"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Shell 2",
+        "second": "Ready"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "Shell",
+          "focused": true,
+          "group": null,
+          "key": "tab:tmxfyips021",
+          "kind": "other",
+          "ordinal": "Shell",
+          "pane": {
+            "cwd": "C:\\work\\app",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips020",
+            "preset": "shell",
+            "state": "starting"
+          },
+          "paneKey": "pmxfyips020",
+          "preset": "shell",
+          "run": null,
+          "since": 1796810400000,
+          "state": "starting",
+          "subagents": 0,
+          "tabActive": true,
+          "tabKey": "tmxfyips021",
+          "task": null,
+          "twin": "3"
+        },
+        "Ready"
+      ],
+      "output": {
+        "first": "Shell 3",
+        "second": "Ready"
+      }
+    }
+  ],
+  "asserted": [
+    "first"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

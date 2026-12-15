@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "railWidth",
+  "case": "uses-the-dragged-width-clamped-to-224-360--railwidth",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:67",
+  "sourceHash": "sha256:fc881158712948ab529a7f72094e01a036deec67fe9f18b7e3a40877b46d8540",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "full",
+        1600,
+        300
+      ],
+      "output": 300
+    },
+    {
+      "input": [
+        "full",
+        1600,
+        100
+      ],
+      "output": 224
+    },
+    {
+      "input": [
+        "full",
+        1600,
+        900
+      ],
+      "output": 360
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

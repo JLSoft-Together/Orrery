@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "edgeAt",
+  "case": "picks-the-nearest-edge-by-fraction-of-the-size",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:81",
+  "sourceHash": "sha256:0032d19353c58f20cb007cc9e7f829c8b725852496e22af46deb61b73369d006",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "bottom": 100,
+          "left": 0,
+          "right": 400,
+          "top": 0
+        },
+        10,
+        50
+      ],
+      "output": "left"
+    },
+    {
+      "input": [
+        {
+          "bottom": 100,
+          "left": 0,
+          "right": 400,
+          "top": 0
+        },
+        390,
+        50
+      ],
+      "output": "right"
+    },
+    {
+      "input": [
+        {
+          "bottom": 100,
+          "left": 0,
+          "right": 400,
+          "top": 0
+        },
+        200,
+        10
+      ],
+      "output": "top"
+    },
+    {
+      "input": [
+        {
+          "bottom": 100,
+          "left": 0,
+          "right": 400,
+          "top": 0
+        },
+        200,
+        95
+      ],
+      "output": "bottom"
+    },
+    {
+      "input": [
+        {
+          "bottom": 100,
+          "left": 0,
+          "right": 400,
+          "top": 0
+        },
+        60,
+        20
+      ],
+      "output": "left"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "folds-a-place-name",
+  "source": "apps/web/src/golden/text.test.ts:107",
+  "sourceHash": "sha256:35a5092f2c51b747b79c13e72a316e822ca682bc1c4e1fd4ce1a1429dc5c04e9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Thành phố Hồ Chí Minh"
+  ],
+  "output": "thanh pho ho chi minh",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

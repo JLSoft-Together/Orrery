@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "splitLeaf",
+  "case": "keeps-name-colour-and-fold-through-settle-and-leaf-moves-and-cleans-bad-values--splitleaf",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:208",
+  "sourceHash": "sha256:5c3338c086ade591c8d04ce33350d3a57d4ef310f613cc4e34d0981f3ae259f5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "group": "A",
+        "node": {
+          "pane": "a1"
+        }
+      },
+      "b": {
+        "a": {
+          "folded": true,
+          "group": "B",
+          "name": "API",
+          "node": {
+            "pane": "b1"
+          },
+          "tone": 3
+        },
+        "b": {
+          "group": "C",
+          "node": {
+            "pane": "c1"
+          }
+        },
+        "dir": "row",
+        "ratio": 0.5
+      },
+      "dir": "row",
+      "ratio": 0.5
+    },
+    "b1",
+    "b2",
+    "col"
+  ],
+  "output": {
+    "a": {
+      "group": "A",
+      "node": {
+        "pane": "a1"
+      }
+    },
+    "b": {
+      "a": {
+        "folded": true,
+        "group": "B",
+        "name": "API",
+        "node": {
+          "a": {
+            "pane": "b1"
+          },
+          "b": {
+            "pane": "b2"
+          },
+          "dir": "col",
+          "ratio": 0.5
+        },
+        "tone": 3
+      },
+      "b": {
+        "group": "C",
+        "node": {
+          "pane": "c1"
+        }
+      },
+      "dir": "row",
+      "ratio": 0.5
+    },
+    "dir": "row",
+    "ratio": 0.5
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

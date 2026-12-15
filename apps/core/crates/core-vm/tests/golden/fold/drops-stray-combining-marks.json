@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "drops-stray-combining-marks",
+  "source": "apps/web/src/golden/text.test.ts:122",
+  "sourceHash": "sha256:727679d57130b409d67d84ab907497a8d0e9dc1711fe8f70d8b0888fb9935635",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "ạ́ ̀x"
+  ],
+  "output": "a x",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

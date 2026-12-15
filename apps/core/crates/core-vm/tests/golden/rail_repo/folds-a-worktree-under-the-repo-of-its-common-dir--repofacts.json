@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_repo",
+  "fn": "repoFacts",
+  "case": "folds-a-worktree-under-the-repo-of-its-common-dir--repofacts",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:60",
+  "sourceHash": "sha256:b0950ce4b8fe3bc4c04f280a8fc619e2dd81ee06e5958b2622efdedc47570a1d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\work\\app",
+        true,
+        "C:\\work\\app\\.git"
+      ],
+      "output": {
+        "key": "repo:c:\\work\\app\\.git",
+        "main": "C:\\work\\app",
+        "repo": true,
+        "top": "C:\\work\\app"
+      }
+    },
+    {
+      "input": [
+        "C:\\work\\app-wt\\feat",
+        true,
+        "C:\\work\\app\\.git"
+      ],
+      "output": {
+        "key": "repo:c:\\work\\app\\.git",
+        "main": "C:\\work\\app",
+        "repo": true,
+        "top": "C:\\work\\app-wt\\feat"
+      }
+    }
+  ],
+  "asserted": [
+    "key",
+    "main"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

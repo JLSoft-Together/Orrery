@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "latestPeer",
+  "case": "flags-a-project-only-for-messages-that-arrive--latestpeer",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:597",
+  "sourceHash": "sha256:88dd3a0daa15539b241c45cd444a18cfe445a1e75ea63dbc438e0e5bf253cf59",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "peer": {
+          "at": 5,
+          "dir": "in",
+          "inside": true,
+          "kind": "message",
+          "n": 1,
+          "name": "A",
+          "other": "t9",
+          "peers": 1,
+          "until": 9000
+        }
+      },
+      {},
+      {
+        "peer": {
+          "at": 9,
+          "dir": "in",
+          "inside": true,
+          "kind": "message",
+          "n": 1,
+          "name": "z",
+          "other": "t9",
+          "peers": 1,
+          "until": 9000
+        }
+      }
+    ]
+  ],
+  "output": {
+    "at": 9,
+    "dir": "in",
+    "inside": true,
+    "kind": "message",
+    "n": 1,
+    "name": "z",
+    "other": "t9",
+    "peers": 1,
+    "until": 9000
+  },
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

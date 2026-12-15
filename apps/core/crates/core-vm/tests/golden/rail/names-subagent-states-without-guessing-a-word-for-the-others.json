@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail",
+  "fn": "stateWord",
+  "case": "names-subagent-states-without-guessing-a-word-for-the-others",
+  "source": "apps/web/src/features/rail/lib/rail.test.ts:105",
+  "sourceHash": "sha256:0929adf592322dd35f399398565072ca240b16cbe3d8167e2669cbf6cda259f2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "subagents",
+        2
+      ],
+      "output": {
+        "key": "workspace.subagentState.waiting",
+        "n": 2
+      }
+    },
+    {
+      "input": [
+        "working",
+        1
+      ],
+      "output": {
+        "key": "workspace.subagentState.working",
+        "n": 1
+      }
+    },
+    {
+      "input": [
+        "working",
+        0
+      ],
+      "output": {
+        "key": "workspace.rail.state.working"
+      }
+    },
+    {
+      "input": [
+        "done",
+        3
+      ],
+      "output": {
+        "key": "workspace.rail.state.done"
+      }
+    }
+  ],
+  "asserted": [
+    "key",
+    "n"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

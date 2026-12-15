@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_peek",
+  "fn": "peekContent",
+  "case": "permission-row-is-flagged",
+  "source": "apps/web/src/features/next/lib/railPeek.test.ts:255",
+  "sourceHash": "sha256:38f45dac9c511553ebf6bd324445f34295dc7988235c06e8f3ac7d2643d0514a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "attn": "permission",
+      "cwd": "D:\\work\\api",
+      "kind": "Claude",
+      "showStatus": true,
+      "since": 1000,
+      "state": "asked",
+      "title": "api",
+      "tool": null,
+      "waitText": null
+    },
+    {
+      "openSpanStart": null,
+      "question": null
+    },
+    "win32"
+  ],
+  "output": {
+    "agent": true,
+    "cwd": null,
+    "empty": false,
+    "kind": "Claude",
+    "permission": true,
+    "question": null,
+    "showStatus": true,
+    "since": 1000,
+    "status": "waiting",
+    "title": "api",
+    "tool": null,
+    "toolSince": null
+  },
+  "asserted": [
+    "permission"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_presets",
+  "fn": "presetLayout",
+  "case": "one-pane-is-the-zoom-not-a-tree",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:62",
+  "sourceHash": "sha256:82be1a3a52cd5b93b5f9d90073a0ca5af6192d27de67dbb8ac72c2ba965a370f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "one",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "cols2",
+        [
+          "a"
+        ]
+      ],
+      "output": {
+        "pane": "a"
+      }
+    },
+    {
+      "input": [
+        "cols2",
+        []
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -7,3 +7,5 @@ pub mod frame;
 pub mod graph;
 mod js;
 pub mod state;
+pub mod text;
+pub mod workspace;

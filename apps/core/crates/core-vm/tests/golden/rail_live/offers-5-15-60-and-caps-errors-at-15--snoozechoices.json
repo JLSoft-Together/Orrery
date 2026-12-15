@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_live",
+  "fn": "snoozeChoices",
+  "case": "offers-5-15-60-and-caps-errors-at-15--snoozechoices",
+  "source": "apps/web/src/features/next/lib/railLive.test.ts:65",
+  "sourceHash": "sha256:9983ea347f159fd58da69451034cb8cbb9850e34b0932b5ba8605c391d1e5f0c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "permission"
+      ],
+      "output": [
+        5,
+        15,
+        60
+      ]
+    },
+    {
+      "input": [
+        "question"
+      ],
+      "output": [
+        5,
+        15,
+        60
+      ]
+    },
+    {
+      "input": [
+        "error"
+      ],
+      "output": [
+        5,
+        15
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

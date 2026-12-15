@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_mode",
+  "fn": "nextRailMode",
+  "case": "does-not-flip-while-wobbling-around-a-breakpoint",
+  "source": "apps/web/src/features/next/lib/railMode.test.ts:41",
+  "sourceHash": "sha256:ffcee82073c67cc8002fe45fc5c8176feb3cf6997e359e1533c6fe1692504aa8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "icon",
+        1190
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1195
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1205
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1199
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1210
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1220
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "icon",
+        1190
+      ],
+      "output": "icon"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_presets",
+  "fn": "presetLayout",
+  "case": "3-columns-equal-widths",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:39",
+  "sourceHash": "sha256:86c64304fef728ede73e4046f81df87ff2a6264081f8a62f78d3fca346aa7c76",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "cols3",
+    [
+      "a",
+      "b",
+      "c"
+    ]
+  ],
+  "output": {
+    "a": {
+      "pane": "a"
+    },
+    "b": {
+      "a": {
+        "pane": "b"
+      },
+      "b": {
+        "pane": "c"
+      },
+      "dir": "row",
+      "ratio": 0.5
+    },
+    "dir": "row",
+    "ratio": 0.3333333333333333
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

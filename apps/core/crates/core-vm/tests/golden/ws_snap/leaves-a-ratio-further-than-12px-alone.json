@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_snap",
+  "fn": "snapRatio",
+  "case": "leaves-a-ratio-further-than-12px-alone",
+  "source": "apps/web/src/features/workspace/lib/layoutSnap.test.ts:11",
+  "sourceHash": "sha256:2130255457a099975335d12ecc25bb3f40c7a84297aaeca15357047d9a470079",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0.52,
+        1000
+      ],
+      "output": 0.52
+    },
+    {
+      "input": [
+        0.4,
+        1000
+      ],
+      "output": 0.4
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

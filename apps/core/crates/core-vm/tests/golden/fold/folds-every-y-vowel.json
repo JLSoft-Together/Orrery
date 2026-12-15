@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "fold",
+  "fn": "fold",
+  "case": "folds-every-y-vowel",
+  "source": "apps/web/src/golden/text.test.ts:96",
+  "sourceHash": "sha256:2eee9b231a9fa1b53f2f8e68a6b607773fada36373ff4367ab68ff010fcfc24e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "yỳýỷỹỵ"
+  ],
+  "output": "yyyyyy",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

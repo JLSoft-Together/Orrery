@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskSecrets",
+  "case": "replaces-the-home-folder",
+  "source": "apps/web/src/golden/text.test.ts:28",
+  "sourceHash": "sha256:97594108a9cc7ee06eb191ea9b90485eabc7ee1805e9a64b1edf8f42f33975f6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/home/me/x and /home/me",
+        "/home/me",
+        "linux"
+      ],
+      "output": "~/x and ~"
+    },
+    {
+      "input": [
+        "/Home/Me/x",
+        "/home/me",
+        "darwin"
+      ],
+      "output": "/Home/Me/x"
+    },
+    {
+      "input": [
+        "/x",
+        "/",
+        "linux"
+      ],
+      "output": "/x"
+    },
+    {
+      "input": [
+        "/x",
+        "",
+        "linux"
+      ],
+      "output": "/x"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

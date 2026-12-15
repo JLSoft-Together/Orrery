@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_layout",
+  "fn": "groupBoxes",
+  "case": "docks-a-new-group-beside-the-group-of-the-near-pane-or-into-the-project-group-al--groupboxes",
+  "source": "apps/web/src/features/workspace/lib/splitLayout.test.ts:155",
+  "sourceHash": "sha256:e8db685969ef7db978333cb20d52289671a2cddec89cc152220b38af81cf8be2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "group": "D:/b",
+        "node": {
+          "a": {
+            "pane": "b1"
+          },
+          "b": {
+            "pane": "b2"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      },
+      "b": {
+        "a": {
+          "group": "C:/a",
+          "node": {
+            "pane": "a1"
+          }
+        },
+        "b": {
+          "group": "E:/c",
+          "node": {
+            "pane": "c1"
+          }
+        },
+        "dir": "col",
+        "ratio": 0.5
+      },
+      "dir": "row",
+      "ratio": 0.5
+    }
+  ],
+  "output": {
+    "C:/a": {
+      "h": 0.5,
+      "w": 0.5,
+      "x": 0.5,
+      "y": 0
+    },
+    "D:/b": {
+      "h": 1,
+      "w": 0.5,
+      "x": 0,
+      "y": 0
+    },
+    "E:/c": {
+      "h": 0.5,
+      "w": 0.5,
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

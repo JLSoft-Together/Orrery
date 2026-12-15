@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_mask",
+  "fn": "maskSecrets",
+  "case": "masks-long-opaque-runs-but-keeps-paths",
+  "source": "apps/web/src/golden/text.test.ts:41",
+  "sourceHash": "sha256:9ed34d4e5bd46c8e29f8bfce143e339b77849bb05beb6e868dcfbea8e6f58525",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "",
+        "linux"
+      ],
+      "output": "[masked]"
+    },
+    {
+      "input": [
+        "abcDEF123abcDEF123-abcDEF123abcDEF123",
+        "",
+        "linux"
+      ],
+      "output": "[masked]"
+    },
+    {
+      "input": [
+        "/usr/local/lib/abcDEF123abcDEF123-abcDEF123abcDEF123",
+        "",
+        "linux"
+      ],
+      "output": "/usr/local/lib/abcDEF123abcDEF123-abcDEF123abcDEF123"
+    },
+    {
+      "input": [
+        "lowercase-only-run-that-is-quite-long-indeed",
+        "",
+        "linux"
+      ],
+      "output": "lowercase-only-run-that-is-quite-long-indeed"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_presets",
+  "fn": "presetAllowed",
+  "case": "presets-only-for-an-ungrouped-tab-with-two-or-more-panes",
+  "source": "apps/web/src/features/workspace/lib/layoutPresets.test.ts:84",
+  "sourceHash": "sha256:223c068760848ff3ddd7eb42b11151d810b90b11197f4d8679085572d3296737",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "pane": "a"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "a"
+          },
+          "b": {
+            "pane": "b"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "group": "p",
+          "node": {
+            "a": {
+              "pane": "a"
+            },
+            "b": {
+              "pane": "b"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

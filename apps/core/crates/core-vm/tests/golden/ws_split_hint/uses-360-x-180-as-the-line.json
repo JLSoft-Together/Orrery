@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_split_hint",
+  "fn": "isCramped",
+  "case": "uses-360-x-180-as-the-line",
+  "source": "apps/web/src/features/workspace/lib/layoutSplitHint.test.ts:29",
+  "sourceHash": "sha256:c70a22ebdc1ee704c59b96a93fcadea53c30c61543de88ddc2894076bf08def1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "h": 400,
+          "w": 359
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "h": 179,
+          "w": 360
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "h": 180,
+          "w": 360
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

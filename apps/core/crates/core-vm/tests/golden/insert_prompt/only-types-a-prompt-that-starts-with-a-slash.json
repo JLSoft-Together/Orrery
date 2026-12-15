@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "only-types-a-prompt-that-starts-with-a-slash",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:21",
+  "sourceHash": "sha256:7d7d7664a59d788fd769524b79c15abcd903e228f9bfe8d04f1ac0da88c16ad7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "live": true
+    },
+    "/review {project}",
+    {
+      "branch": "main",
+      "cwd": "D:\\work\\app",
+      "project": "app"
+    }
+  ],
+  "output": {
+    "missing": [],
+    "ok": true,
+    "patch": {
+      "prefill": "/review app",
+      "prefillNow": true
+    }
+  },
+  "asserted": [
+    "ok",
+    "patch.prefill",
+    "patch.prefillSubmit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

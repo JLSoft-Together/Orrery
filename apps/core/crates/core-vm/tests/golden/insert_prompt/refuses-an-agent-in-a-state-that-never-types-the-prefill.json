@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "refuses-an-agent-in-a-state-that-never-types-the-prefill",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:43",
+  "sourceHash": "sha256:20367f9088972f7d6dd74fc106229136599a6a0dd08dd8e638af946edbb19be6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": true,
+          "status": "error"
+        },
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "busy"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": true,
+          "status": "unknown"
+        },
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "busy"
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

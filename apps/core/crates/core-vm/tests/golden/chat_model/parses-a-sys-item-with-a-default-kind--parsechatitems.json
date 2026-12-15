@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItems",
+  "case": "parses-a-sys-item-with-a-default-kind--parsechatitems",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:137",
+  "sourceHash": "sha256:0f0b980ce5ad95a8e84bf27e1010a8160d709d46f8ab1fff5eb4eb5f482c162f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "k": "me",
+            "rev": 0,
+            "seq": 1,
+            "text": "q"
+          },
+          "junk",
+          {
+            "id": "b",
+            "k": "ai",
+            "rev": 0,
+            "seq": 2,
+            "text": "a"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "id": "a",
+          "k": "me",
+          "rev": 0,
+          "seq": 1,
+          "text": "q"
+        },
+        {
+          "id": "b",
+          "k": "ai",
+          "rev": 0,
+          "seq": 2,
+          "text": "a"
+        }
+      ]
+    },
+    {
+      "input": [
+        {}
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].k",
+    "[0].rev",
+    "[0].seq",
+    "[0].text",
+    "[1].id",
+    "[1].k",
+    "[1].rev",
+    "[1].seq",
+    "[1].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

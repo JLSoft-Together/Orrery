@@ -1,0 +1,163 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseInline",
+  "case": "parses-links-dropping-unsafe-targets-but-keeping-the-label",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:255",
+  "sourceHash": "sha256:2b76456478683342257d8403c808a295fcbd05f516d96b6e740bf151131ffd04",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "[ok](https://a.b) and [x](javascript:alert(1)) end"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "ok"
+            }
+          ],
+          "href": "https://a.b",
+          "k": "link"
+        },
+        {
+          "k": "text",
+          "v": " and x) end"
+        }
+      ]
+    },
+    {
+      "input": [
+        "see [**bold** link](http://x.y/z) now"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "see "
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "k": "text",
+                  "v": "bold"
+                }
+              ],
+              "k": "strong"
+            },
+            {
+              "k": "text",
+              "v": " link"
+            }
+          ],
+          "href": "http://x.y/z",
+          "k": "link"
+        },
+        {
+          "k": "text",
+          "v": " now"
+        }
+      ]
+    },
+    {
+      "input": [
+        "[no close(https://a.b) and [a](b"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "[no close(https://a.b) and [a](b"
+        }
+      ]
+    },
+    {
+      "input": [
+        "<img src=x onerror=alert(1)> [x](mailto:a@b.c)"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "<img src=x onerror=alert(1)> "
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "x"
+            }
+          ],
+          "href": "mailto:a@b.c",
+          "k": "link"
+        }
+      ]
+    },
+    {
+      "input": [
+        "Xin chào **đồ án** [liên kết](https://vi.wikipedia.org/wiki/Việt_Nam)"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "Xin chào "
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "đồ án"
+            }
+          ],
+          "k": "strong"
+        },
+        {
+          "k": "text",
+          "v": " "
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "liên kết"
+            }
+          ],
+          "href": "https://vi.wikipedia.org/wiki/Việt_Nam",
+          "k": "link"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].href",
+    "[0].k",
+    "[0].v",
+    "[1].c[0].c[0].k",
+    "[1].c[0].c[0].v",
+    "[1].c[0].k",
+    "[1].c[0].v",
+    "[1].c[1].k",
+    "[1].c[1].v",
+    "[1].href",
+    "[1].k",
+    "[1].v",
+    "[2].k",
+    "[2].v",
+    "[3].c[0].k",
+    "[3].c[0].v",
+    "[3].href",
+    "[3].k"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

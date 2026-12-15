@@ -1,0 +1,132 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "plans-an-insert-for-waiting-busy-and-unknown-states-and-a-truthy-compact-value",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:99",
+  "sourceHash": "sha256:c8aa24b3ae2d6957a0157116d69124555cd00b20cd4210ba1f7e72d1bfbd0fed",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": true,
+          "status": ""
+        },
+        "p",
+        {}
+      ],
+      "output": {
+        "missing": [],
+        "ok": true,
+        "patch": {
+          "prefill": "p",
+          "prefillNow": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": true,
+          "prefill": ""
+        },
+        "p",
+        {}
+      ],
+      "output": {
+        "missing": [],
+        "ok": true,
+        "patch": {
+          "prefill": "p",
+          "prefillNow": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "compact": false,
+          "live": true
+        },
+        "p",
+        {}
+      ],
+      "output": {
+        "missing": [],
+        "ok": true,
+        "patch": {
+          "prefill": "p",
+          "prefillNow": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "compact": 0,
+          "live": true
+        },
+        "p",
+        {}
+      ],
+      "output": {
+        "missing": [],
+        "ok": true,
+        "patch": {
+          "prefill": "p",
+          "prefillNow": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "compact": {
+            "a": 1
+          },
+          "live": true
+        },
+        "p",
+        {}
+      ],
+      "output": {
+        "ok": false,
+        "reason": "busy"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": true,
+          "status": "completed"
+        },
+        "p",
+        {}
+      ],
+      "output": {
+        "ok": false,
+        "reason": "busy"
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

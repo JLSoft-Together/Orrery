@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "hasControlChars",
+  "case": "refuses-a-body-that-carries-escape-ctrl-c-bracketed-paste-end-or-delete-and-keep--hascontrolchars",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:22",
+  "sourceHash": "sha256:1d2ff545d199169957f0ed8aa36e437e2dcaa4bd3dcdf5bf6170201a0804fb97",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\u001b[31mb"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a\u0003b"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "x\u001b[201~y"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "ab"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "ab"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a\u0000b"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a\tb\nc\r\nd"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

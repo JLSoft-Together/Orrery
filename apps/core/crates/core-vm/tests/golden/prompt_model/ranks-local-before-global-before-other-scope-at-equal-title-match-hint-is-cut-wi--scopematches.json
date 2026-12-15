@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "scopeMatches",
+  "case": "ranks-local-before-global-before-other-scope-at-equal-title-match-hint-is-cut-wi--scopematches",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:85",
+  "sourceHash": "sha256:86a804bac66afcb4a618aba714ef61da576712b64c2548686e441633e3fb50ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/w/other",
+        "/w/a"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/w/a",
+        "/w/a"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "/w/a",
+        "/w/a"
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

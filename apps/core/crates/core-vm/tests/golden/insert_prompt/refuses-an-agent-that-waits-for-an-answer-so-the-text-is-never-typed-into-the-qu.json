@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "refuses-an-agent-that-waits-for-an-answer-so-the-text-is-never-typed-into-the-qu",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:40",
+  "sourceHash": "sha256:a8cdd5ccf992b4ad5b3e66a4dddd32bac45649905fae87ddcd1fabd7c112a22a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "live": true,
+      "status": "waiting"
+    },
+    "p",
+    {
+      "branch": "main",
+      "cwd": "D:\\work\\app",
+      "project": "app"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "reason": "waiting"
+  },
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

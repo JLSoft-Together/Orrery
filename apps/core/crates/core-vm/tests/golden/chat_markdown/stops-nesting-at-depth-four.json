@@ -1,0 +1,79 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseInline",
+  "case": "stops-nesting-at-depth-four",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:363",
+  "sourceHash": "sha256:97779a6d967ddfa71e0b7c646388bc05bee99a620ca0acb56d05b205d901d47b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "*a **b *c **d *e* d** c* b** a*"
+  ],
+  "output": [
+    {
+      "c": [
+        {
+          "k": "text",
+          "v": "a *"
+        }
+      ],
+      "k": "em"
+    },
+    {
+      "k": "text",
+      "v": "b "
+    },
+    {
+      "c": [
+        {
+          "k": "text",
+          "v": "c *"
+        }
+      ],
+      "k": "em"
+    },
+    {
+      "k": "text",
+      "v": "d "
+    },
+    {
+      "c": [
+        {
+          "k": "text",
+          "v": "e"
+        }
+      ],
+      "k": "em"
+    },
+    {
+      "k": "text",
+      "v": " d** c* b** a*"
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].k",
+    "[1].k",
+    "[1].v",
+    "[2].c[0].k",
+    "[2].c[0].v",
+    "[2].k",
+    "[3].k",
+    "[3].v",
+    "[4].c[0].k",
+    "[4].c[0].v",
+    "[4].k",
+    "[5].k",
+    "[5].v"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

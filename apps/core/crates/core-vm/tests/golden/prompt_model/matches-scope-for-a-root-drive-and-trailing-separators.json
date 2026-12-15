@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "scopeMatches",
+  "case": "matches-scope-for-a-root-drive-and-trailing-separators",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:30",
+  "sourceHash": "sha256:9838afcdffcc38a50803d671c0248dff1b34323d6867b0133364cb1e19296ce4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\",
+        "c:/work"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "/a/b",
+        "/a/b/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "/a/b",
+        "/a/bc"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/a/b",
+        ""
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

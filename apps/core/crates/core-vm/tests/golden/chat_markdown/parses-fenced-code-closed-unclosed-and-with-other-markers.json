@@ -1,0 +1,136 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseMarkdown",
+  "case": "parses-fenced-code-closed-unclosed-and-with-other-markers",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:563",
+  "sourceHash": "sha256:92870c8f7827b124532a7f7d087071319dc31148b224d100f75a718ce5bf173a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "```ts\nconst a = 1\n```\nafter"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "lang": "ts",
+          "text": "const a = 1"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "after"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "~~~\nraw **text**\n~~~"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "lang": "",
+          "text": "raw **text**"
+        }
+      ]
+    },
+    {
+      "input": [
+        "```c++\nint x;\n``` trailing\nnext"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "lang": "c++",
+          "text": "int x;"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "next"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "````\n```\ninner\n```\n````"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "lang": "",
+          "text": "```\ninner\n```"
+        }
+      ]
+    },
+    {
+      "input": [
+        "```\nunclosed\nstill code"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "lang": "",
+          "text": "unclosed\nstill code"
+        }
+      ]
+    },
+    {
+      "input": [
+        "``not a fence``"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "code",
+              "v": "not a fence"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "   ```js title\ncode\n   ```"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "lang": "js",
+          "text": "code"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].k",
+    "[0].lang",
+    "[0].text",
+    "[1].c[0].k",
+    "[1].c[0].v",
+    "[1].k"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

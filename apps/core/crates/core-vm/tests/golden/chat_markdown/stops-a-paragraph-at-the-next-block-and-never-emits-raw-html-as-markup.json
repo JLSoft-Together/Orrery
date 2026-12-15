@@ -1,0 +1,202 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseMarkdown",
+  "case": "stops-a-paragraph-at-the-next-block-and-never-emits-raw-html-as-markup",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:1190",
+  "sourceHash": "sha256:f74d2948a8aea25e6ab7b357121db33b9d0496750bc606c35161f0225ed14a7e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "para\n# head\npara2\n- item\npara3\n> q\npara4\n```\ncode\n```\n---\nlast"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "para"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "head"
+            }
+          ],
+          "k": "h",
+          "level": 1
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "para2"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "item"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "para3"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "q"
+            }
+          ],
+          "k": "quote"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "para4"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "k": "code",
+          "lang": "",
+          "text": "code"
+        },
+        {
+          "k": "hr"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "last"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "<script>alert(1)</script>\n\n<b>hi</b> [x](javascript:alert(1)) **bold** [ok](https://a.b)"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "<script>alert(1)</script>"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "<b>hi</b> x) "
+            },
+            {
+              "c": [
+                {
+                  "k": "text",
+                  "v": "bold"
+                }
+              ],
+              "k": "strong"
+            },
+            {
+              "k": "text",
+              "v": " "
+            },
+            {
+              "c": [
+                {
+                  "k": "text",
+                  "v": "ok"
+                }
+              ],
+              "href": "https://a.b",
+              "k": "link"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].k",
+    "[1].c[0].k",
+    "[1].c[0].v",
+    "[1].c[1].c[0].k",
+    "[1].c[1].c[0].v",
+    "[1].c[1].k",
+    "[1].c[2].k",
+    "[1].c[2].v",
+    "[1].c[3].c[0].k",
+    "[1].c[3].c[0].v",
+    "[1].c[3].href",
+    "[1].c[3].k",
+    "[1].k",
+    "[1].level",
+    "[2].c[0].k",
+    "[2].c[0].v",
+    "[2].k",
+    "[3].items[0][0].k",
+    "[3].items[0][0].v",
+    "[3].k",
+    "[3].ordered",
+    "[3].start",
+    "[4].c[0].k",
+    "[4].c[0].v",
+    "[4].k",
+    "[5].c[0].k",
+    "[5].c[0].v",
+    "[5].k",
+    "[6].c[0].k",
+    "[6].c[0].v",
+    "[6].k",
+    "[7].k",
+    "[7].lang",
+    "[7].text",
+    "[8].k",
+    "[9].c[0].k",
+    "[9].c[0].v",
+    "[9].k"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

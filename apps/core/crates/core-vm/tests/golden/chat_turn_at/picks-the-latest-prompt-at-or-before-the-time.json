@@ -1,0 +1,165 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_turn_at",
+  "fn": "pickTurn",
+  "case": "picks-the-latest-prompt-at-or-before-the-time",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:577",
+  "sourceHash": "sha256:64758713820d836161b352943566568d39838fc743556d0e15b4236f4ee88191",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 100,
+            "id": "u:10",
+            "k": "me",
+            "rev": 0,
+            "seq": 10,
+            "text": "q"
+          },
+          {
+            "at": 200,
+            "id": "u:50",
+            "k": "me",
+            "rev": 0,
+            "seq": 50,
+            "text": "q"
+          },
+          {
+            "at": 300,
+            "id": "u:90",
+            "k": "me",
+            "rev": 0,
+            "seq": 90,
+            "text": "q"
+          }
+        ],
+        250
+      ],
+      "output": 50
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 100,
+            "id": "u:10",
+            "k": "me",
+            "rev": 0,
+            "seq": 10,
+            "text": "q"
+          },
+          {
+            "at": 200,
+            "id": "u:50",
+            "k": "me",
+            "rev": 0,
+            "seq": 50,
+            "text": "q"
+          }
+        ],
+        200
+      ],
+      "output": 50
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 200,
+            "id": "u:10",
+            "k": "me",
+            "rev": 0,
+            "seq": 10,
+            "text": "q"
+          },
+          {
+            "at": 200,
+            "id": "u:20",
+            "k": "me",
+            "rev": 0,
+            "seq": 20,
+            "text": "q"
+          }
+        ],
+        200
+      ],
+      "output": 20
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 200,
+            "id": "u:20",
+            "k": "me",
+            "rev": 0,
+            "seq": 20,
+            "text": "q"
+          },
+          {
+            "at": 200,
+            "id": "u:10",
+            "k": "me",
+            "rev": 0,
+            "seq": 10,
+            "text": "q"
+          }
+        ],
+        200
+      ],
+      "output": 20
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 90,
+            "id": "a",
+            "k": "ai",
+            "rev": 0,
+            "seq": 5,
+            "text": "x"
+          },
+          {
+            "at": 500,
+            "id": "u:10",
+            "k": "me",
+            "rev": 0,
+            "seq": 10,
+            "text": "q"
+          },
+          {
+            "id": "u:20",
+            "k": "me",
+            "rev": 0,
+            "seq": 20,
+            "text": "q"
+          }
+        ],
+        400
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

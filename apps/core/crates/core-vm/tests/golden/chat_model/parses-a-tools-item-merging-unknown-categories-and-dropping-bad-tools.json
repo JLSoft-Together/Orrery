@@ -1,0 +1,116 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItem",
+  "case": "parses-a-tools-item-merging-unknown-categories-and-dropping-bad-tools",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:65",
+  "sourceHash": "sha256:b20ec9a94ad62c9c9cd3cb6ea48d7740868aa43739c1ae46c97743b988298d47",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "t",
+          "items": [
+            {
+              "cat": "edit",
+              "err": true,
+              "target": "a.ts",
+              "tool": "Edit"
+            },
+            {
+              "nope": 1
+            },
+            {
+              "cat": "run",
+              "tool": ""
+            },
+            {
+              "cat": "zzz",
+              "target": "",
+              "tool": "X"
+            }
+          ],
+          "k": "tools",
+          "more": 3,
+          "seq": 2,
+          "sum": {
+            "bogus": 1,
+            "edit": 2,
+            "other": 2,
+            "read": -1,
+            "run": 0,
+            "web": "x"
+          }
+        }
+      ],
+      "output": {
+        "id": "t",
+        "items": [
+          {
+            "cat": "edit",
+            "err": true,
+            "target": "a.ts",
+            "tool": "Edit"
+          },
+          {
+            "cat": "other",
+            "tool": "X"
+          }
+        ],
+        "k": "tools",
+        "more": 3,
+        "rev": 0,
+        "seq": 2,
+        "sum": {
+          "edit": 2,
+          "other": 3
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "t",
+          "items": "y",
+          "k": "tools",
+          "more": 0,
+          "seq": 2,
+          "sum": "x"
+        }
+      ],
+      "output": {
+        "id": "t",
+        "items": [],
+        "k": "tools",
+        "rev": 0,
+        "seq": 2,
+        "sum": {}
+      }
+    }
+  ],
+  "asserted": [
+    "id",
+    "items[0].cat",
+    "items[0].err",
+    "items[0].target",
+    "items[0].tool",
+    "items[1].cat",
+    "items[1].tool",
+    "k",
+    "more",
+    "rev",
+    "seq",
+    "sum.edit",
+    "sum.other"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

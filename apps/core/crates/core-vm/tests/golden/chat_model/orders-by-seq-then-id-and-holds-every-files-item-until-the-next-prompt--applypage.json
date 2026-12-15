@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "applyPage",
+  "case": "orders-by-seq-then-id-and-holds-every-files-item-until-the-next-prompt--applypage",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:494",
+  "sourceHash": "sha256:229a809e392f8a2b7a846d9fde123abab504c90103783f10eadfc54ee8d3e39e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": null,
+      "gen": null,
+      "items": {},
+      "older": null
+    },
+    {
+      "agent": null,
+      "gen": "g",
+      "items": [
+        {
+          "id": "b",
+          "k": "ai",
+          "rev": 0,
+          "seq": 5,
+          "text": "x"
+        },
+        {
+          "id": "a",
+          "k": "ai",
+          "rev": 0,
+          "seq": 5,
+          "text": "y"
+        },
+        {
+          "files": [],
+          "id": "f1",
+          "k": "files",
+          "rev": 0,
+          "root": "",
+          "seq": 1
+        },
+        {
+          "id": "m",
+          "k": "me",
+          "rev": 0,
+          "seq": 2,
+          "text": "q"
+        },
+        {
+          "id": "n",
+          "k": "me",
+          "rev": 0,
+          "seq": 9,
+          "text": "later"
+        },
+        {
+          "files": [],
+          "id": "f2",
+          "k": "files",
+          "rev": 0,
+          "root": "",
+          "seq": 10
+        }
+      ],
+      "older": null
+    },
+    false
+  ],
+  "output": {
+    "agent": null,
+    "gen": "g",
+    "items": {
+      "a": {
+        "id": "a",
+        "k": "ai",
+        "rev": 0,
+        "seq": 5,
+        "text": "y"
+      },
+      "b": {
+        "id": "b",
+        "k": "ai",
+        "rev": 0,
+        "seq": 5,
+        "text": "x"
+      },
+      "f1": {
+        "files": [],
+        "id": "f1",
+        "k": "files",
+        "rev": 0,
+        "root": "",
+        "seq": 1
+      },
+      "f2": {
+        "files": [],
+        "id": "f2",
+        "k": "files",
+        "rev": 0,
+        "root": "",
+        "seq": 10
+      },
+      "m": {
+        "id": "m",
+        "k": "me",
+        "rev": 0,
+        "seq": 2,
+        "text": "q"
+      },
+      "n": {
+        "id": "n",
+        "k": "me",
+        "rev": 0,
+        "seq": 9,
+        "text": "later"
+      }
+    },
+    "older": null
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

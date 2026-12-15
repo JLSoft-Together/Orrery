@@ -1,0 +1,158 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "applyPage",
+  "case": "ignores-a-lower-rev-and-keeps-older-cursor-on-a-live-page--applypage",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:443",
+  "sourceHash": "sha256:da9e425ab36de6d2071e85cdd16ff7025447b14be5f75ed3c840c90f61aa4bd4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": null,
+          "gen": null,
+          "items": {},
+          "older": null
+        },
+        {
+          "agent": "codex",
+          "gen": "g",
+          "items": [
+            {
+              "id": "a",
+              "k": "ai",
+              "rev": 2,
+              "seq": 1,
+              "text": "v2"
+            }
+          ],
+          "older": 7
+        },
+        false
+      ],
+      "output": {
+        "agent": "codex",
+        "gen": "g",
+        "items": {
+          "a": {
+            "id": "a",
+            "k": "ai",
+            "rev": 2,
+            "seq": 1,
+            "text": "v2"
+          }
+        },
+        "older": 7
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "gen": "g",
+          "items": {
+            "a": {
+              "id": "a",
+              "k": "ai",
+              "rev": 2,
+              "seq": 1,
+              "text": "v2"
+            }
+          },
+          "older": 7
+        },
+        {
+          "agent": null,
+          "gen": "g",
+          "items": [
+            {
+              "id": "b",
+              "k": "ai",
+              "rev": 0,
+              "seq": 2,
+              "text": "x"
+            }
+          ],
+          "older": 99
+        },
+        false
+      ],
+      "output": {
+        "agent": "codex",
+        "gen": "g",
+        "items": {
+          "a": {
+            "id": "a",
+            "k": "ai",
+            "rev": 2,
+            "seq": 1,
+            "text": "v2"
+          },
+          "b": {
+            "id": "b",
+            "k": "ai",
+            "rev": 0,
+            "seq": 2,
+            "text": "x"
+          }
+        },
+        "older": 7
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "gen": "g",
+          "items": {
+            "a": {
+              "id": "a",
+              "k": "ai",
+              "rev": 2,
+              "seq": 1,
+              "text": "v2"
+            }
+          },
+          "older": 7
+        },
+        {
+          "agent": null,
+          "gen": "g",
+          "items": [],
+          "older": 3
+        },
+        true
+      ],
+      "output": {
+        "agent": "codex",
+        "gen": "g",
+        "items": {
+          "a": {
+            "id": "a",
+            "k": "ai",
+            "rev": 2,
+            "seq": 1,
+            "text": "v2"
+          }
+        },
+        "older": 3
+      }
+    }
+  ],
+  "asserted": [
+    "agent",
+    "gen",
+    "items",
+    "older"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

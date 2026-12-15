@@ -1,0 +1,362 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseMarkdown",
+  "case": "parses-quotes-and-tables",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:899",
+  "sourceHash": "sha256:9bccee6aafc984066e879c2ad6dfeb464cfbf838becdf91ffe0c7dacaa0cf78f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "> one\n>two\n>   three\n\n> next"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "one two   three"
+            }
+          ],
+          "k": "quote"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "next"
+            }
+          ],
+          "k": "quote"
+        }
+      ]
+    },
+    {
+      "input": [
+        "   > ok\n    > four spaces"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "ok"
+            }
+          ],
+          "k": "quote"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "> four spaces"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "| a | b |\n|---|:-:|\n| 1 | 2 |\n| 3 | x \\| y |"
+      ],
+      "output": [
+        {
+          "head": [
+            [
+              {
+                "k": "text",
+                "v": "a"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "b"
+              }
+            ]
+          ],
+          "k": "table",
+          "rows": [
+            [
+              [
+                {
+                  "k": "text",
+                  "v": "1"
+                }
+              ],
+              [
+                {
+                  "k": "text",
+                  "v": "2"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "k": "text",
+                  "v": "3"
+                }
+              ],
+              [
+                {
+                  "k": "text",
+                  "v": "x | y"
+                }
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        "a | b\n--- | ---\n1 | 2\n\nafter"
+      ],
+      "output": [
+        {
+          "head": [
+            [
+              {
+                "k": "text",
+                "v": "a"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "b"
+              }
+            ]
+          ],
+          "k": "table",
+          "rows": [
+            [
+              [
+                {
+                  "k": "text",
+                  "v": "1"
+                }
+              ],
+              [
+                {
+                  "k": "text",
+                  "v": "2"
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "after"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "| a |\n|---|\n|"
+      ],
+      "output": [
+        {
+          "head": [
+            [
+              {
+                "k": "text",
+                "v": "a"
+              }
+            ]
+          ],
+          "k": "table",
+          "rows": [
+            [
+              []
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        "x | y\n| - |"
+      ],
+      "output": [
+        {
+          "head": [
+            [
+              {
+                "k": "text",
+                "v": "x"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "y"
+              }
+            ]
+          ],
+          "k": "table",
+          "rows": []
+        }
+      ]
+    },
+    {
+      "input": [
+        "x | y\n--|--|\nrow | `c|d`"
+      ],
+      "output": [
+        {
+          "head": [
+            [
+              {
+                "k": "text",
+                "v": "x"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "y"
+              }
+            ]
+          ],
+          "k": "table",
+          "rows": [
+            [
+              [
+                {
+                  "k": "text",
+                  "v": "row"
+                }
+              ],
+              [
+                {
+                  "k": "text",
+                  "v": "`c"
+                }
+              ],
+              [
+                {
+                  "k": "text",
+                  "v": "d`"
+                }
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        "x | y\n- | : | -"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "x | y"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "| : | -"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "| Tên | Giá |\n| :-- | --: |\n| Cà phê | 30k |"
+      ],
+      "output": [
+        {
+          "head": [
+            [
+              {
+                "k": "text",
+                "v": "Tên"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "Giá"
+              }
+            ]
+          ],
+          "k": "table",
+          "rows": [
+            [
+              [
+                {
+                  "k": "text",
+                  "v": "Cà phê"
+                }
+              ],
+              [
+                {
+                  "k": "text",
+                  "v": "30k"
+                }
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].head[0][0].k",
+    "[0].head[0][0].v",
+    "[0].head[1][0].k",
+    "[0].head[1][0].v",
+    "[0].k",
+    "[0].rows[0][0][0].k",
+    "[0].rows[0][0][0].v",
+    "[0].rows[0][1][0].k",
+    "[0].rows[0][1][0].v",
+    "[0].rows[0][2][0].k",
+    "[0].rows[0][2][0].v",
+    "[0].rows[1][0][0].k",
+    "[0].rows[1][0][0].v",
+    "[0].rows[1][1][0].k",
+    "[0].rows[1][1][0].v",
+    "[1].c[0].k",
+    "[1].c[0].v",
+    "[1].items[0][0].k",
+    "[1].items[0][0].v",
+    "[1].k",
+    "[1].ordered",
+    "[1].start"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

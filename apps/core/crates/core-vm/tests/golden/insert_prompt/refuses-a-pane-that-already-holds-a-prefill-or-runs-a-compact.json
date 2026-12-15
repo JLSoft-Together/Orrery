@@ -1,0 +1,64 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "refuses-a-pane-that-already-holds-a-prefill-or-runs-a-compact",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:26",
+  "sourceHash": "sha256:dc4eed2a2861814459b6213ec6d866e32cbe3250dd46d4ae3e17d857e6b38c55",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": true,
+          "prefill": "x"
+        },
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "busy"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "compact": {
+            "step": "write"
+          },
+          "live": true
+        },
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "busy"
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

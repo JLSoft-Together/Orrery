@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "types-into-the-input-line-without-submitting-and-without-waiting-for-idle",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:8",
+  "sourceHash": "sha256:362e468e11694c6933077d40fddafd90b3a0bf4ea390ae6d0d77cf7106361a41",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "live": true
+    },
+    "Review {branch}",
+    {
+      "branch": "main",
+      "cwd": "D:\\work\\app",
+      "project": "app"
+    }
+  ],
+  "output": {
+    "missing": [],
+    "ok": true,
+    "patch": {
+      "prefill": "Review main",
+      "prefillNow": true
+    }
+  },
+  "asserted": [
+    "ok",
+    "patch.prefill",
+    "patch.prefillNow",
+    "patch.prefillSubmit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

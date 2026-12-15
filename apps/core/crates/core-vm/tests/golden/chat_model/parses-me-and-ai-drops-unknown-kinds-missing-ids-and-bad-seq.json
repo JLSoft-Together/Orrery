@@ -1,0 +1,113 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItem",
+  "case": "parses-me-and-ai-drops-unknown-kinds-missing-ids-and-bad-seq",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:12",
+  "sourceHash": "sha256:c87da472ce5d71f62b9a2be57c70c5a801658b4f3679bf7babe35de3c7be2425",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "a",
+          "k": "me",
+          "rev": 0,
+          "seq": 1,
+          "text": "hi"
+        }
+      ],
+      "output": {
+        "id": "a",
+        "k": "me",
+        "rev": 0,
+        "seq": 1,
+        "text": "hi"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "x",
+          "k": "html",
+          "seq": 1,
+          "text": "<b>"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "k": "me",
+          "seq": 1,
+          "text": "x"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "id": "",
+          "k": "me",
+          "seq": 1,
+          "text": "x"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "id": "x",
+          "k": "me",
+          "seq": -1,
+          "text": "x"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "id": "x",
+          "k": "me",
+          "seq": 1,
+          "text": 5
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "id",
+    "k",
+    "rev",
+    "seq",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

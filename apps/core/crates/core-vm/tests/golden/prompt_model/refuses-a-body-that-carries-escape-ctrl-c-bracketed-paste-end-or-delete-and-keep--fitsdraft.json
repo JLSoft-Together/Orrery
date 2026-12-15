@@ -1,0 +1,93 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "fitsDraft",
+  "case": "refuses-a-body-that-carries-escape-ctrl-c-bracketed-paste-end-or-delete-and-keep--fitsdraft",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:22",
+  "sourceHash": "sha256:1d2ff545d199169957f0ed8aa36e437e2dcaa4bd3dcdf5bf6170201a0804fb97",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "body": "a\u001b[31mb",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "a\u0003b",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "x\u001b[201~y",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "ab",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "ab",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "a\u0000b",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "a\tb\nc",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

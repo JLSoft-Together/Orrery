@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_vars",
+  "fn": "expandVars",
+  "case": "does-not-touch-other-braces-or-expand-twice",
+  "source": "apps/web/src/features/prompts/lib/promptVars.test.ts:11",
+  "sourceHash": "sha256:3dee436a3840761be53daaefba827e6d960f28f4bd845e0e37017af5792cd459",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "{file} {x} ${branch}",
+    {
+      "branch": "{cwd}",
+      "cwd": "C"
+    }
+  ],
+  "output": {
+    "missing": [],
+    "text": "{file} {x} ${cwd}"
+  },
+  "asserted": [
+    "missing",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

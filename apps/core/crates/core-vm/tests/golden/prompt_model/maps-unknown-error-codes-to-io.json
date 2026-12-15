@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "toPromptError",
+  "case": "maps-unknown-error-codes-to-io",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:54",
+  "sourceHash": "sha256:39e778d18bc5d0f7d9283ebc0f7c6ef7d462fd090f84a000295d482a79d1973f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "too-many"
+      ],
+      "output": "too-many"
+    },
+    {
+      "input": [
+        "weird"
+      ],
+      "output": "io"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

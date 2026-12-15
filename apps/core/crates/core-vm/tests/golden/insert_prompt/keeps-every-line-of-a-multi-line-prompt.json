@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "keeps-every-line-of-a-multi-line-prompt",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:17",
+  "sourceHash": "sha256:b797fcbc5239ffa1dcecce939e875cf8a827344977cb807a6cb27708e0180f14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "live": true
+    },
+    "line one\n\n  indented\nlast",
+    {
+      "branch": "main",
+      "cwd": "D:\\work\\app",
+      "project": "app"
+    }
+  ],
+  "output": {
+    "missing": [],
+    "ok": true,
+    "patch": {
+      "prefill": "line one\n\n  indented\nlast",
+      "prefillNow": true
+    }
+  },
+  "asserted": [
+    "ok",
+    "patch.prefill"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

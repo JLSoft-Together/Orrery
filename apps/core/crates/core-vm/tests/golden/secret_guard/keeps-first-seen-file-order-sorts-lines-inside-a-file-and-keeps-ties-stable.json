@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_guard",
+  "fn": "groupHits",
+  "case": "keeps-first-seen-file-order-sorts-lines-inside-a-file-and-keeps-ties-stable",
+  "source": "apps/web/src/features/secretGuard/secretGuardMore.test.ts:23",
+  "sourceHash": "sha256:cb901efd971543d15f18b3747b117b999940fa7f7fe594185945cb6a37eaa2f2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "kind": "github",
+            "line": 9,
+            "masked": "ghp_••••",
+            "path": "b.ts"
+          },
+          {
+            "kind": "aws",
+            "line": 5,
+            "masked": "ghp_••••",
+            "path": "a.ts"
+          },
+          {
+            "kind": "github",
+            "line": 2,
+            "masked": "ghp_••••",
+            "path": "b.ts"
+          },
+          {
+            "kind": "slack",
+            "line": 5,
+            "masked": "ghp_••••",
+            "path": "a.ts"
+          },
+          {
+            "kind": "github",
+            "line": 1,
+            "masked": "ghp_••••",
+            "path": "c.ts"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "hits": [
+            {
+              "kind": "github",
+              "line": 2,
+              "masked": "ghp_••••",
+              "path": "b.ts"
+            },
+            {
+              "kind": "github",
+              "line": 9,
+              "masked": "ghp_••••",
+              "path": "b.ts"
+            }
+          ],
+          "path": "b.ts"
+        },
+        {
+          "hits": [
+            {
+              "kind": "aws",
+              "line": 5,
+              "masked": "ghp_••••",
+              "path": "a.ts"
+            },
+            {
+              "kind": "slack",
+              "line": 5,
+              "masked": "ghp_••••",
+              "path": "a.ts"
+            }
+          ],
+          "path": "a.ts"
+        },
+        {
+          "hits": [
+            {
+              "kind": "github",
+              "line": 1,
+              "masked": "ghp_••••",
+              "path": "c.ts"
+            }
+          ],
+          "path": "c.ts"
+        }
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].hits[0].line",
+    "[0].hits[1].line",
+    "[0].path",
+    "[1].hits[0].kind",
+    "[1].hits[1].kind",
+    "[1].path",
+    "[2].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

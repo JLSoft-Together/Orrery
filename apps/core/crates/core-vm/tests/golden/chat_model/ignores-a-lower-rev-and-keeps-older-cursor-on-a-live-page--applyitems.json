@@ -1,0 +1,64 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "applyItems",
+  "case": "ignores-a-lower-rev-and-keeps-older-cursor-on-a-live-page--applyitems",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:443",
+  "sourceHash": "sha256:da9e425ab36de6d2071e85cdd16ff7025447b14be5f75ed3c840c90f61aa4bd4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": "codex",
+      "gen": "g",
+      "items": {
+        "a": {
+          "id": "a",
+          "k": "ai",
+          "rev": 2,
+          "seq": 1,
+          "text": "v2"
+        }
+      },
+      "older": 7
+    },
+    "g",
+    [
+      {
+        "id": "a",
+        "k": "ai",
+        "rev": 1,
+        "seq": 1,
+        "text": "v1"
+      }
+    ]
+  ],
+  "output": {
+    "log": {
+      "agent": "codex",
+      "gen": "g",
+      "items": {
+        "a": {
+          "id": "a",
+          "k": "ai",
+          "rev": 2,
+          "seq": 1,
+          "text": "v2"
+        }
+      },
+      "older": 7
+    },
+    "stale": false
+  },
+  "asserted": [
+    "log.items"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

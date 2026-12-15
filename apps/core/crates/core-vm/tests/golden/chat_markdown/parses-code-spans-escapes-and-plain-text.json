@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseInline",
+  "case": "parses-code-spans-escapes-and-plain-text",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:19",
+  "sourceHash": "sha256:383047df58710bf2319708eae4b5035daf16c76f1052804863bbd62f29787448",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a `b` c"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "a "
+        },
+        {
+          "k": "code",
+          "v": "b"
+        },
+        {
+          "k": "text",
+          "v": " c"
+        }
+      ]
+    },
+    {
+      "input": [
+        "``a ` b`` and ` x `"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "v": "a ` b"
+        },
+        {
+          "k": "text",
+          "v": " and "
+        },
+        {
+          "k": "code",
+          "v": "x"
+        }
+      ]
+    },
+    {
+      "input": [
+        "`  ` and `a\nb`"
+      ],
+      "output": [
+        {
+          "k": "code",
+          "v": ""
+        },
+        {
+          "k": "text",
+          "v": " and "
+        },
+        {
+          "k": "code",
+          "v": "a\nb"
+        }
+      ]
+    },
+    {
+      "input": [
+        "unclosed ` tick and ``two"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "unclosed "
+        },
+        {
+          "k": "code",
+          "v": "tick and"
+        },
+        {
+          "k": "text",
+          "v": "`two"
+        }
+      ]
+    },
+    {
+      "input": [
+        "\\*not em\\* \\[x\\] \\z"
+      ],
+      "output": [
+        {
+          "k": "text",
+          "v": "*not em* [x] \\z"
+        }
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].k",
+    "[0].v",
+    "[1].k",
+    "[1].v",
+    "[2].k",
+    "[2].v"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_guard",
+  "fn": "isEmptyBlock",
+  "case": "keeps-commit-skipped-and-truncated-when-a-file-is-removed--isemptyblock",
+  "source": "apps/web/src/features/secretGuard/secretGuardMore.test.ts:30",
+  "sourceHash": "sha256:e79b454c54833ffc58afc42742508f762b75f14051d25db1c13003d1e770a52f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "error": "secrets",
+          "hits": [],
+          "ok": false,
+          "skipped": [
+            "big.bin"
+          ],
+          "truncated": true
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "error": "secrets",
+          "hits": [
+            {
+              "commit": "abc1234",
+              "kind": "github",
+              "line": 1,
+              "masked": "ghp_••••",
+              "path": "a.ts"
+            }
+          ],
+          "ok": false,
+          "scanError": "timeout",
+          "skipped": [
+            "big.bin"
+          ],
+          "truncated": true
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "error": "secrets",
+          "hits": [],
+          "ok": false,
+          "scanError": ""
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

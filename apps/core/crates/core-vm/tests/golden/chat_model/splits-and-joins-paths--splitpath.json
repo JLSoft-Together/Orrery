@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "splitPath",
+  "case": "splits-and-joins-paths--splitpath",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:531",
+  "sourceHash": "sha256:6ae9750ab5ce189252dde82c0aef1d572aaeab7cd52952956f426a389e63ec51",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "src/a/b.ts"
+      ],
+      "output": {
+        "dir": "src/a/",
+        "name": "b.ts"
+      }
+    },
+    {
+      "input": [
+        "b.ts"
+      ],
+      "output": {
+        "dir": "",
+        "name": "b.ts"
+      }
+    },
+    {
+      "input": [
+        "dir/"
+      ],
+      "output": {
+        "dir": "dir/",
+        "name": ""
+      }
+    }
+  ],
+  "asserted": [
+    "dir",
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

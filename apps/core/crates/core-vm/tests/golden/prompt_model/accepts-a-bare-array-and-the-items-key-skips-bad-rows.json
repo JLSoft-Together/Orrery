@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "parseImport",
+  "case": "accepts-a-bare-array-and-the-items-key-skips-bad-rows",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:88",
+  "sourceHash": "sha256:fe72741f4daa392683c17a5b385a9bd48c954f4b26919cd03a17ca79d64f75de",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "items": [
+            {
+              "body": "x",
+              "title": "ok"
+            },
+            {
+              "body": "x",
+              "title": ""
+            },
+            "junk",
+            {
+              "body": "x",
+              "scope": "nowhere",
+              "title": "bad"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "body": "x",
+            "scope": "all",
+            "title": "ok"
+          }
+        ],
+        "skipped": 3
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "b",
+            "title": "a"
+          }
+        ]
+      ],
+      "output": {
+        "rows": [
+          {
+            "body": "b",
+            "scope": "all",
+            "title": "a"
+          }
+        ],
+        "skipped": 0
+      }
+    }
+  ],
+  "asserted": [
+    "rows[0].body",
+    "rows[0].scope",
+    "rows[0].title",
+    "skipped"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

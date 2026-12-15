@@ -1,0 +1,227 @@
+{
+  "format": "orrery-golden/1",
+  "module": "deepseek_gate",
+  "fn": "setupSteps",
+  "case": "marks-the-first-unfinished-step-next-and-the-rest-todo",
+  "source": "apps/web/src/features/deepseek/gate.test.ts:33",
+  "sourceHash": "sha256:e15e0a00e12a5f0a155fc56b45881cc29c3dc64be008653cc7e9a3da618f9e39",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "next"
+        },
+        {
+          "id": "login",
+          "state": "todo"
+        },
+        {
+          "id": "sync",
+          "state": "todo"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "busy": null,
+          "installRoute": "winget",
+          "installed": false,
+          "loggedIn": null,
+          "needsDownload": false,
+          "origin": "npm",
+          "sync": "never",
+          "syncedAt": 1,
+          "telemetry": false,
+          "version": "0.10.2"
+        }
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "next"
+        },
+        {
+          "id": "login",
+          "state": "todo"
+        },
+        {
+          "id": "sync",
+          "state": "todo"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "busy": null,
+          "installRoute": "winget",
+          "installed": true,
+          "loggedIn": false,
+          "needsDownload": false,
+          "origin": "npm",
+          "sync": "never",
+          "syncedAt": 1,
+          "telemetry": false,
+          "version": "0.10.2"
+        }
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "done"
+        },
+        {
+          "id": "login",
+          "state": "next"
+        },
+        {
+          "id": "sync",
+          "state": "todo"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "busy": null,
+          "installRoute": "winget",
+          "installed": true,
+          "loggedIn": null,
+          "needsDownload": false,
+          "origin": "npm",
+          "sync": "current",
+          "syncedAt": 1,
+          "telemetry": false,
+          "version": "0.10.2"
+        }
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "done"
+        },
+        {
+          "id": "login",
+          "state": "next"
+        },
+        {
+          "id": "sync",
+          "state": "done"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "busy": null,
+          "installRoute": "winget",
+          "installed": true,
+          "loggedIn": true,
+          "needsDownload": false,
+          "origin": "npm",
+          "sync": "never",
+          "syncedAt": 1,
+          "telemetry": false,
+          "version": "0.10.2"
+        }
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "done"
+        },
+        {
+          "id": "login",
+          "state": "done"
+        },
+        {
+          "id": "sync",
+          "state": "next"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "busy": null,
+          "installRoute": "winget",
+          "installed": true,
+          "loggedIn": true,
+          "needsDownload": false,
+          "origin": "npm",
+          "sync": "stale",
+          "syncedAt": 1,
+          "telemetry": false,
+          "version": "0.10.2"
+        }
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "done"
+        },
+        {
+          "id": "login",
+          "state": "done"
+        },
+        {
+          "id": "sync",
+          "state": "next"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "busy": null,
+          "installRoute": "winget",
+          "installed": true,
+          "loggedIn": true,
+          "needsDownload": false,
+          "origin": "npm",
+          "sync": "current",
+          "syncedAt": 1,
+          "telemetry": false,
+          "version": "0.10.2"
+        }
+      ],
+      "output": [
+        {
+          "id": "install",
+          "state": "done"
+        },
+        {
+          "id": "login",
+          "state": "done"
+        },
+        {
+          "id": "sync",
+          "state": "done"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].state",
+    "[1].id",
+    "[1].state",
+    "[2].id",
+    "[2].state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

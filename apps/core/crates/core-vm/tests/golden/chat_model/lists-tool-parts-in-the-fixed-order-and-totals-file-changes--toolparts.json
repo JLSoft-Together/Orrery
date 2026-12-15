@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "toolParts",
+  "case": "lists-tool-parts-in-the-fixed-order-and-totals-file-changes--toolparts",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:501",
+  "sourceHash": "sha256:3159861fb1d8d89bf3441e4a06ea61c5e4b410b2158f7d2f4484d4e7c408a34b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "edit": 2,
+      "other": 1,
+      "run": 0,
+      "web": 3
+    }
+  ],
+  "output": [
+    {
+      "cat": "edit",
+      "n": 2
+    },
+    {
+      "cat": "web",
+      "n": 3
+    },
+    {
+      "cat": "other",
+      "n": 1
+    }
+  ],
+  "asserted": [
+    "[0].cat",
+    "[0].n",
+    "[1].cat",
+    "[1].n",
+    "[2].cat",
+    "[2].n"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

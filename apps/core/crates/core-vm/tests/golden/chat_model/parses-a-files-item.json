@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItem",
+  "case": "parses-a-files-item",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:104",
+  "sourceHash": "sha256:7d7d0ea4d963cbaa687aad22288ef731c8777143109d5f18b2528551724c1267",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "files": [
+            {
+              "add": 3,
+              "del": 0,
+              "out": true,
+              "path": "a.ts"
+            },
+            {
+              "path": "b.ts"
+            },
+            {
+              "add": 1
+            }
+          ],
+          "id": "f",
+          "k": "files",
+          "more": 2,
+          "root": "/w",
+          "seq": 3
+        }
+      ],
+      "output": {
+        "files": [
+          {
+            "add": 3,
+            "del": 0,
+            "out": true,
+            "path": "a.ts"
+          },
+          {
+            "path": "b.ts"
+          }
+        ],
+        "id": "f",
+        "k": "files",
+        "more": 2,
+        "rev": 0,
+        "root": "/w",
+        "seq": 3
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "f",
+          "k": "files",
+          "seq": 3
+        }
+      ],
+      "output": {
+        "files": [],
+        "id": "f",
+        "k": "files",
+        "rev": 0,
+        "root": "",
+        "seq": 3
+      }
+    }
+  ],
+  "asserted": [
+    "files[0].add",
+    "files[0].del",
+    "files[0].out",
+    "files[0].path",
+    "files[1].path",
+    "id",
+    "k",
+    "more",
+    "rev",
+    "root",
+    "seq"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "applyPage",
+  "case": "upserts-by-rev-resets-on-a-new-gen-and-keeps-files-after-their-turn--applypage",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:232",
+  "sourceHash": "sha256:ee0028657cefb0a614651ee016e0ddee5c21dc1dd7518b94851c0805856d4f53",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": null,
+          "gen": null,
+          "items": {},
+          "older": null
+        },
+        {
+          "agent": "claude",
+          "gen": "g",
+          "items": [
+            {
+              "id": "m1",
+              "k": "me",
+              "rev": 0,
+              "seq": 1,
+              "text": "q"
+            },
+            {
+              "id": "a1",
+              "k": "ai",
+              "rev": 0,
+              "seq": 2,
+              "text": "old"
+            }
+          ],
+          "older": 10
+        },
+        false
+      ],
+      "output": {
+        "agent": "claude",
+        "gen": "g",
+        "items": {
+          "a1": {
+            "id": "a1",
+            "k": "ai",
+            "rev": 0,
+            "seq": 2,
+            "text": "old"
+          },
+          "m1": {
+            "id": "m1",
+            "k": "me",
+            "rev": 0,
+            "seq": 1,
+            "text": "q"
+          }
+        },
+        "older": 10
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "gen": "g",
+          "items": {
+            "a1": {
+              "id": "a1",
+              "k": "ai",
+              "rev": 1,
+              "seq": 2,
+              "text": "new"
+            },
+            "f1": {
+              "files": [],
+              "id": "f1",
+              "k": "files",
+              "rev": 0,
+              "root": "",
+              "seq": 3
+            },
+            "m1": {
+              "id": "m1",
+              "k": "me",
+              "rev": 0,
+              "seq": 1,
+              "text": "q"
+            },
+            "m2": {
+              "id": "m2",
+              "k": "me",
+              "rev": 0,
+              "seq": 4,
+              "text": "next"
+            }
+          },
+          "older": 10
+        },
+        {
+          "agent": null,
+          "gen": "g",
+          "items": [
+            {
+              "id": "m0",
+              "k": "me",
+              "rev": 0,
+              "seq": 0,
+              "text": "first"
+            }
+          ],
+          "older": null
+        },
+        true
+      ],
+      "output": {
+        "agent": "claude",
+        "gen": "g",
+        "items": {
+          "a1": {
+            "id": "a1",
+            "k": "ai",
+            "rev": 1,
+            "seq": 2,
+            "text": "new"
+          },
+          "f1": {
+            "files": [],
+            "id": "f1",
+            "k": "files",
+            "rev": 0,
+            "root": "",
+            "seq": 3
+          },
+          "m0": {
+            "id": "m0",
+            "k": "me",
+            "rev": 0,
+            "seq": 0,
+            "text": "first"
+          },
+          "m1": {
+            "id": "m1",
+            "k": "me",
+            "rev": 0,
+            "seq": 1,
+            "text": "q"
+          },
+          "m2": {
+            "id": "m2",
+            "k": "me",
+            "rev": 0,
+            "seq": 4,
+            "text": "next"
+          }
+        },
+        "older": null
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "gen": "g",
+          "items": {
+            "a1": {
+              "id": "a1",
+              "k": "ai",
+              "rev": 1,
+              "seq": 2,
+              "text": "new"
+            },
+            "f1": {
+              "files": [],
+              "id": "f1",
+              "k": "files",
+              "rev": 0,
+              "root": "",
+              "seq": 3
+            },
+            "m1": {
+              "id": "m1",
+              "k": "me",
+              "rev": 0,
+              "seq": 1,
+              "text": "q"
+            },
+            "m2": {
+              "id": "m2",
+              "k": "me",
+              "rev": 0,
+              "seq": 4,
+              "text": "next"
+            }
+          },
+          "older": 10
+        },
+        {
+          "agent": null,
+          "gen": "h",
+          "items": [],
+          "older": null
+        },
+        false
+      ],
+      "output": {
+        "agent": "claude",
+        "gen": "h",
+        "items": {},
+        "older": null
+      }
+    }
+  ],
+  "asserted": [
+    "agent",
+    "gen",
+    "items",
+    "older"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

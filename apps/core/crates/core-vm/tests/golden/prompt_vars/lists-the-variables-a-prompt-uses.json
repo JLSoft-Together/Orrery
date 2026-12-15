@@ -1,0 +1,28 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_vars",
+  "fn": "usedVars",
+  "case": "lists-the-variables-a-prompt-uses",
+  "source": "apps/web/src/features/prompts/lib/promptVars.test.ts:17",
+  "sourceHash": "sha256:9b5604e33694b11f7da6375668aacd07239cad0c970412e378dceca9749db75c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "{cwd} {branch} {cwd}"
+  ],
+  "output": [
+    "cwd",
+    "branch"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

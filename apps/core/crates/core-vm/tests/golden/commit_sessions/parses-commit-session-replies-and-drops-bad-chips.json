@@ -1,0 +1,224 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_sessions",
+  "fn": "parseCommitSessions",
+  "case": "parses-commit-session-replies-and-drops-bad-chips",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:623",
+  "sourceHash": "sha256:73aa9364f820981e083b0d590ff7f3dbada14b2e9cbfaf7848de6ff2d6b1016e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "commits": {
+            "ABCDEF1": {
+              "chips": [
+                {
+                  "agent": "claude",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": 1,
+                  "session": "sid-1",
+                  "strong": true,
+                  "turn": 120
+                },
+                {
+                  "agent": "deepseek",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": 1,
+                  "session": "sid-1",
+                  "strong": true,
+                  "turn": 120
+                },
+                {
+                  "agent": "claude",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": 0.5,
+                  "session": "b",
+                  "strong": false,
+                  "turn": 120
+                },
+                {
+                  "agent": "claude",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": 1,
+                  "session": "c",
+                  "strong": true,
+                  "turn": 120
+                }
+              ],
+              "more": 2
+            },
+            "bad": {
+              "chips": "x"
+            },
+            "empty": {
+              "chips": []
+            },
+            "odd": 5
+          },
+          "ok": true
+        }
+      ],
+      "output": {
+        "abcdef1": {
+          "chips": [
+            {
+              "agent": "claude",
+              "at": 5,
+              "cwd": "C:/w/api",
+              "label": "api",
+              "prompt": "Fix login",
+              "score": 1,
+              "session": "sid-1",
+              "strong": true,
+              "turn": 120
+            },
+            {
+              "agent": "claude",
+              "at": 5,
+              "cwd": "C:/w/api",
+              "label": "api",
+              "prompt": "Fix login",
+              "score": 0.5,
+              "session": "b",
+              "strong": false,
+              "turn": 120
+            }
+          ],
+          "more": 2
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "commits": [],
+          "ok": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "commits": {
+            "Z1": {
+              "chips": [
+                {
+                  "agent": "claude",
+                  "at": "x",
+                  "cwd": "",
+                  "label": "",
+                  "prompt": "",
+                  "score": 7,
+                  "session": "sid-1",
+                  "strong": true,
+                  "turn": 3.8
+                }
+              ],
+              "more": -3
+            }
+          },
+          "ok": true
+        }
+      ],
+      "output": {
+        "z1": {
+          "chips": [
+            {
+              "agent": "claude",
+              "at": 0,
+              "cwd": "",
+              "label": "",
+              "prompt": "",
+              "score": 1,
+              "session": "sid-1",
+              "strong": true,
+              "turn": 3
+            }
+          ],
+          "more": 0
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "commits": {
+            "Z2": {
+              "chips": [
+                {
+                  "agent": "claude",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": 1,
+                  "session": "sid-1",
+                  "strong": true,
+                  "turn": -1
+                },
+                {
+                  "agent": "claude",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": 1,
+                  "session": "",
+                  "strong": true,
+                  "turn": 120
+                },
+                {
+                  "agent": "claude",
+                  "at": 5,
+                  "cwd": "C:/w/api",
+                  "label": "api",
+                  "prompt": "Fix login",
+                  "score": "x",
+                  "session": "sid-1",
+                  "strong": true,
+                  "turn": 120
+                }
+              ]
+            }
+          },
+          "ok": true
+        }
+      ],
+      "output": {}
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

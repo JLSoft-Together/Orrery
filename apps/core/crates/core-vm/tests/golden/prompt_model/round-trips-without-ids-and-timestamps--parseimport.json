@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "parseImport",
+  "case": "round-trips-without-ids-and-timestamps--parseimport",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:82",
+  "sourceHash": "sha256:ab0baea7c786a4812d716dcb9941ce8cd56dd706d74ce0513c048819f42be1f0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "exportedAt": "1970-01-01T00:00:00.000Z",
+      "format": "orrery-saved-prompts",
+      "prompts": [
+        {
+          "body": "line1\nline2",
+          "scope": "all",
+          "title": "One"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "body": "line1\nline2",
+        "scope": "all",
+        "title": "One"
+      }
+    ],
+    "skipped": 0
+  },
+  "asserted": [
+    "rows[0].body",
+    "rows[0].scope",
+    "rows[0].title",
+    "skipped"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

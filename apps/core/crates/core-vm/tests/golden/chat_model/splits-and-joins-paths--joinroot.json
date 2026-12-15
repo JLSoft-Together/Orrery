@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "joinRoot",
+  "case": "splits-and-joins-paths--joinroot",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:531",
+  "sourceHash": "sha256:6ae9750ab5ce189252dde82c0aef1d572aaeab7cd52952956f426a389e63ec51",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\work\\api",
+        "src/a.ts"
+      ],
+      "output": "C:\\work\\api\\src\\a.ts"
+    },
+    {
+      "input": [
+        "/home/x/api/",
+        "src/a.ts"
+      ],
+      "output": "/home/x/api/src/a.ts"
+    },
+    {
+      "input": [
+        "",
+        "src/a.ts"
+      ],
+      "output": "src/a.ts"
+    },
+    {
+      "input": [
+        "C:/mixed\\root",
+        "a/b"
+      ],
+      "output": "C:/mixed\\root/a/b"
+    },
+    {
+      "input": [
+        "C:\\x\\\\",
+        "a"
+      ],
+      "output": "C:\\x\\a"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

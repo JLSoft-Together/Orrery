@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItem",
+  "case": "parses-a-sys-item-with-a-default-kind--parsechatitem",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:137",
+  "sourceHash": "sha256:0f0b980ce5ad95a8e84bf27e1010a8160d709d46f8ab1fff5eb4eb5f482c162f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "s",
+          "k": "sys",
+          "kind": "limit",
+          "seq": 4,
+          "text": "Hết lượt"
+        }
+      ],
+      "output": {
+        "id": "s",
+        "k": "sys",
+        "kind": "limit",
+        "rev": 0,
+        "seq": 4,
+        "text": "Hết lượt"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "s",
+          "k": "sys",
+          "kind": "weird",
+          "seq": 4,
+          "text": ""
+        }
+      ],
+      "output": {
+        "id": "s",
+        "k": "sys",
+        "kind": "error",
+        "rev": 0,
+        "seq": 4
+      }
+    }
+  ],
+  "asserted": [
+    "id",
+    "k",
+    "kind",
+    "rev",
+    "seq",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

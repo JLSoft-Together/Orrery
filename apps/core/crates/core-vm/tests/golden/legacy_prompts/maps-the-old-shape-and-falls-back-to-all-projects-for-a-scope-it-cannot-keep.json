@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "legacy_prompts",
+  "fn": "legacyRows",
+  "case": "maps-the-old-shape-and-falls-back-to-all-projects-for-a-scope-it-cannot-keep",
+  "source": "apps/web/src/features/prompts/lib/legacyPrompts.test.ts:7",
+  "sourceHash": "sha256:63008a5c12e849a1105f96a023e076eeee06f7a055d1f31f5cbaf542331188c7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "[{\"id\":\"1\",\"name\":\"A\",\"text\":\"one\\r\\ntwo\",\"scope\":\"global\"},{\"id\":\"2\",\"name\":\"B\",\"text\":\"b\",\"scope\":\"d:\\\\work\\\\app\"},{\"id\":\"3\",\"name\":\"C\",\"text\":\"c\",\"scope\":\"\\\\users\\\\me\\\\app\"},{\"id\":\"4\",\"name\":\"\",\"text\":\"no title\",\"scope\":\"global\"},\"junk\"]"
+  ],
+  "output": [
+    {
+      "body": "one\ntwo",
+      "scope": "all",
+      "title": "A"
+    },
+    {
+      "body": "b",
+      "scope": "d:\\work\\app",
+      "title": "B"
+    },
+    {
+      "body": "c",
+      "scope": "all",
+      "title": "C"
+    }
+  ],
+  "asserted": [
+    "[0].body",
+    "[0].scope",
+    "[0].title",
+    "[1].body",
+    "[1].scope",
+    "[1].title",
+    "[2].body",
+    "[2].scope",
+    "[2].title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

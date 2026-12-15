@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "fitsDraft",
+  "case": "rejects-blank-text-and-bad-scopes",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:12",
+  "sourceHash": "sha256:e8928a3b47538fd2f3d208d5dff2760f2baaf132846ac56db3d5f46706072a0c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "all",
+          "title": "  "
+        }
+      ],
+      "output": "invalid-title"
+    },
+    {
+      "input": [
+        {
+          "body": " \n ",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "relative/dir",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-scope"
+    },
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "D:\\work\\app",
+          "title": "t"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "/home/me/app",
+          "title": "t"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

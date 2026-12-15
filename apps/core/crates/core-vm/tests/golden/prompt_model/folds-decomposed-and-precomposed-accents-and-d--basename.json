@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "baseName",
+  "case": "folds-decomposed-and-precomposed-accents-and-d--basename",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:78",
+  "sourceHash": "sha256:c616a3fda134903df17150e50109215f1a05b294f8a757d8533437a3f37a90cf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "/w/app"
+  ],
+  "output": "app",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

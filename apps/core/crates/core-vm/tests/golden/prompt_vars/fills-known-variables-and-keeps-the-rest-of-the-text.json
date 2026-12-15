@@ -1,0 +1,34 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_vars",
+  "fn": "expandVars",
+  "case": "fills-known-variables-and-keeps-the-rest-of-the-text",
+  "source": "apps/web/src/features/prompts/lib/promptVars.test.ts:5",
+  "sourceHash": "sha256:a1fff3019bc58128e1817e6f280fab7feac8b728d2079b1f796c571ab872d377",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "On {branch} of {project} in {cwd}: go",
+    {
+      "branch": "feat/x",
+      "cwd": "D:\\work\\app",
+      "project": "app"
+    }
+  ],
+  "output": {
+    "missing": [],
+    "text": "On feat/x of app in D:\\work\\app: go"
+  },
+  "asserted": [
+    "missing",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

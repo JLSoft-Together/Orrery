@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "paletteRows",
+  "case": "lists-everything-for-an-empty-query-current-project-first-other-projects-last",
+  "source": "apps/web/src/features/prompts/lib/palettePrompts.test.ts:9",
+  "sourceHash": "sha256:8c88b2fb04908b9e2d1d66fc90551f56c55518c908b0176cc46ee6c966bb9740",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "body": "Review the diff of {branch}",
+        "id": "a",
+        "scope": "all",
+        "title": "Review diff",
+        "updatedAt": 1
+      },
+      {
+        "body": "Run the build and fix errors",
+        "id": "b",
+        "scope": "D:\\work\\app",
+        "title": "Fix build",
+        "updatedAt": 1
+      },
+      {
+        "body": "Fix the lint",
+        "id": "c",
+        "scope": "D:\\work\\other",
+        "title": "Other repo",
+        "updatedAt": 1
+      },
+      {
+        "body": "Explain the error",
+        "id": "d",
+        "scope": "all",
+        "title": "Giải thích lỗi",
+        "updatedAt": 1
+      }
+    ],
+    "",
+    "D:\\work\\app\\src"
+  ],
+  "output": [
+    {
+      "hint": "app: Run the build and fix errors",
+      "local": true,
+      "prompt": {
+        "body": "Run the build and fix errors",
+        "id": "b",
+        "scope": "D:\\work\\app",
+        "title": "Fix build",
+        "updatedAt": 1
+      }
+    },
+    {
+      "hint": "Review the diff of {branch}",
+      "local": false,
+      "prompt": {
+        "body": "Review the diff of {branch}",
+        "id": "a",
+        "scope": "all",
+        "title": "Review diff",
+        "updatedAt": 1
+      }
+    },
+    {
+      "hint": "Explain the error",
+      "local": false,
+      "prompt": {
+        "body": "Explain the error",
+        "id": "d",
+        "scope": "all",
+        "title": "Giải thích lỗi",
+        "updatedAt": 1
+      }
+    },
+    {
+      "hint": "other: Fix the lint",
+      "local": false,
+      "prompt": {
+        "body": "Fix the lint",
+        "id": "c",
+        "scope": "D:\\work\\other",
+        "title": "Other repo",
+        "updatedAt": 1
+      }
+    }
+  ],
+  "asserted": [
+    "[0].local",
+    "[0].prompt.id",
+    "[1].prompt.id",
+    "[2].prompt.id",
+    "[3].prompt.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

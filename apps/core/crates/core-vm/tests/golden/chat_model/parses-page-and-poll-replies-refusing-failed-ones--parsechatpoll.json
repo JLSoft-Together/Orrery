@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatPoll",
+  "case": "parses-page-and-poll-replies-refusing-failed-ones--parsechatpoll",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:183",
+  "sourceHash": "sha256:3f120d860e9cebb475a0cf9923f6d8711b64a58b64791d4b414b3efecf33db85",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "ok": true,
+          "reset": true
+        }
+      ],
+      "output": {
+        "reset": true
+      }
+    },
+    {
+      "input": [
+        {
+          "gen": "g:0",
+          "items": [
+            {
+              "id": "b",
+              "k": "ai",
+              "rev": 0,
+              "seq": 2,
+              "text": "x"
+            }
+          ],
+          "ok": true
+        }
+      ],
+      "output": {
+        "gen": "g:0",
+        "items": [
+          {
+            "id": "b",
+            "k": "ai",
+            "rev": 0,
+            "seq": 2,
+            "text": "x"
+          }
+        ],
+        "reset": false
+      }
+    },
+    {
+      "input": [
+        {
+          "ok": true
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "ok": false
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "gen",
+    "items[0].id",
+    "items[0].k",
+    "items[0].rev",
+    "items[0].seq",
+    "items[0].text",
+    "reset"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

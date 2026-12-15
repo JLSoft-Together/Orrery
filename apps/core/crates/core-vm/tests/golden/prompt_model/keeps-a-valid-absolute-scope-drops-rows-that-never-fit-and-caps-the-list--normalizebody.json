@@ -1,0 +1,1271 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "normalizeBody",
+  "case": "keeps-a-valid-absolute-scope-drops-rows-that-never-fit-and-caps-the-list--normalizebody",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:59",
+  "sourceHash": "sha256:11519c9995ff2412ee8d84984eb2a31a36a220cde3b3878d171510efd0f772e5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        "b"
+      ],
+      "output": "b"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    },
+    {
+      "input": [
+        "t"
+      ],
+      "output": "t"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

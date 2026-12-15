@@ -1,0 +1,77 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "safeHref",
+  "case": "keeps-http-https-and-mailto-trims-refuses-everything-else",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:5",
+  "sourceHash": "sha256:207fc232485f9228a484e0623383f662070e224c14cf993b7ba9b085312a5f26",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "https://a.b"
+      ],
+      "output": "https://a.b"
+    },
+    {
+      "input": [
+        "  HTTP://A.B/x?y=1  "
+      ],
+      "output": "HTTP://A.B/x?y=1"
+    },
+    {
+      "input": [
+        "mailto:a@b.c"
+      ],
+      "output": "mailto:a@b.c"
+    },
+    {
+      "input": [
+        "MAILTO:a@b.c"
+      ],
+      "output": "MAILTO:a@b.c"
+    },
+    {
+      "input": [
+        "file:///etc/passwd"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "javascript:alert(1)"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "data:text/html,x"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "//evil.com"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_vars",
+  "fn": "expandVars",
+  "case": "keeps-dollar-signs-in-values-literal",
+  "source": "apps/web/src/features/prompts/lib/promptVars.test.ts:14",
+  "sourceHash": "sha256:715b5e98e5e41b401779899d0aea28654fd2c806dfacb3132b05465b89d320aa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "{branch}",
+    {
+      "branch": "a$&b$'"
+    }
+  ],
+  "output": {
+    "missing": [],
+    "text": "a$&b$'"
+  },
+  "asserted": [
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

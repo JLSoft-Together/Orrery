@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_guard",
+  "fn": "kindKey",
+  "case": "maps-every-known-kind-and-falls-back-to-other",
+  "source": "apps/web/src/features/secretGuard/secretGuardMore.test.ts:15",
+  "sourceHash": "sha256:b000e028f3f975f88f9d0d03c8dc99fa19a8ece8b5f0b59245c95ca39a2321c4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "github"
+      ],
+      "output": "secretGuard.kind.github"
+    },
+    {
+      "input": [
+        "aws"
+      ],
+      "output": "secretGuard.kind.aws"
+    },
+    {
+      "input": [
+        "openai"
+      ],
+      "output": "secretGuard.kind.openai"
+    },
+    {
+      "input": [
+        "slack"
+      ],
+      "output": "secretGuard.kind.slack"
+    },
+    {
+      "input": [
+        "cloudflare"
+      ],
+      "output": "secretGuard.kind.cloudflare"
+    },
+    {
+      "input": [
+        "private-key"
+      ],
+      "output": "secretGuard.kind.private-key"
+    },
+    {
+      "input": [
+        "env"
+      ],
+      "output": "secretGuard.kind.env"
+    },
+    {
+      "input": [
+        "assignment"
+      ],
+      "output": "secretGuard.kind.assignment"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": "secretGuard.kind.other"
+    },
+    {
+      "input": [
+        "GitHub"
+      ],
+      "output": "secretGuard.kind.other"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

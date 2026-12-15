@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "refuses-a-missing-ended-or-shell-pane",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:30",
+  "sourceHash": "sha256:bc6c5460e24239ebc8548302f3d9865d7dc05eed902e90daca6c8338beecae52",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "noPane"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "live": false
+        },
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "noPane"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": false,
+          "live": true
+        },
+        "p",
+        {
+          "branch": "main",
+          "cwd": "D:\\work\\app",
+          "project": "app"
+        }
+      ],
+      "output": {
+        "ok": false,
+        "reason": "notAgent"
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

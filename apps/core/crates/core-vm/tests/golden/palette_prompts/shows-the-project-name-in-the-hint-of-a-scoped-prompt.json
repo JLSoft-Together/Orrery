@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "paletteRows",
+  "case": "shows-the-project-name-in-the-hint-of-a-scoped-prompt",
+  "source": "apps/web/src/features/prompts/lib/palettePrompts.test.ts:22",
+  "sourceHash": "sha256:1f04d56626d7126b2acdcc75f5dd0005890e9b46d035cfb95801bb167fbfb482",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "body": "Review the diff of {branch}",
+        "id": "a",
+        "scope": "all",
+        "title": "Review diff",
+        "updatedAt": 1
+      },
+      {
+        "body": "Run the build and fix errors",
+        "id": "b",
+        "scope": "D:\\work\\app",
+        "title": "Fix build",
+        "updatedAt": 1
+      },
+      {
+        "body": "Fix the lint",
+        "id": "c",
+        "scope": "D:\\work\\other",
+        "title": "Other repo",
+        "updatedAt": 1
+      },
+      {
+        "body": "Explain the error",
+        "id": "d",
+        "scope": "all",
+        "title": "Giải thích lỗi",
+        "updatedAt": 1
+      }
+    ],
+    "build",
+    "D:\\work\\app"
+  ],
+  "output": [
+    {
+      "hint": "app: Run the build and fix errors",
+      "local": true,
+      "prompt": {
+        "body": "Run the build and fix errors",
+        "id": "b",
+        "scope": "D:\\work\\app",
+        "title": "Fix build",
+        "updatedAt": 1
+      }
+    }
+  ],
+  "asserted": [
+    "[0].hint"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

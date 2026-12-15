@@ -1,0 +1,233 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "paletteRows",
+  "case": "folds-decomposed-and-precomposed-accents-and-d",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:78",
+  "sourceHash": "sha256:c616a3fda134903df17150e50109215f1a05b294f8a757d8533437a3f37a90cf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          },
+          {
+            "body": "Rename",
+            "id": "b",
+            "scope": "/w/app",
+            "title": "Đổi tên biến",
+            "updatedAt": 1
+          },
+          {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        ],
+        "giai thich",
+        null
+      ],
+      "output": [
+        {
+          "hint": "Explain",
+          "local": false,
+          "prompt": {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          },
+          {
+            "body": "Rename",
+            "id": "b",
+            "scope": "/w/app",
+            "title": "Đổi tên biến",
+            "updatedAt": 1
+          },
+          {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        ],
+        "GIẢI",
+        null
+      ],
+      "output": [
+        {
+          "hint": "Explain",
+          "local": false,
+          "prompt": {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          },
+          {
+            "body": "Rename",
+            "id": "b",
+            "scope": "/w/app",
+            "title": "Đổi tên biến",
+            "updatedAt": 1
+          },
+          {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        ],
+        "doi ten",
+        "/w/app/src"
+      ],
+      "output": [
+        {
+          "hint": "app: Rename",
+          "local": true,
+          "prompt": {
+            "body": "Rename",
+            "id": "b",
+            "scope": "/w/app",
+            "title": "Đổi tên biến",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          },
+          {
+            "body": "Rename",
+            "id": "b",
+            "scope": "/w/app",
+            "title": "Đổi tên biến",
+            "updatedAt": 1
+          },
+          {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        ],
+        "café",
+        null
+      ],
+      "output": [
+        {
+          "hint": "x",
+          "local": false,
+          "prompt": {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "Explain",
+            "id": "a",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          },
+          {
+            "body": "Rename",
+            "id": "b",
+            "scope": "/w/app",
+            "title": "Đổi tên biến",
+            "updatedAt": 1
+          },
+          {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        ],
+        "café",
+        null
+      ],
+      "output": [
+        {
+          "hint": "x",
+          "local": false,
+          "prompt": {
+            "body": "x",
+            "id": "c",
+            "scope": "all",
+            "title": "Café order",
+            "updatedAt": 1
+          }
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].prompt.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

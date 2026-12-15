@@ -1,0 +1,111 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "windowOf",
+  "case": "windows-the-list-and-decides-what-scrolling-up-does--windowof",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:556",
+  "sourceHash": "sha256:92e500561d3403710cbb0065ad0088c86dadec6997ed55067ea9cb70bb8eee23",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        4
+      ],
+      "output": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        50
+      ],
+      "output": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        0
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        -3
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

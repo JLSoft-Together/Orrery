@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "legacy_prompts",
+  "fn": "legacyRows",
+  "case": "survives-missing-or-broken-storage",
+  "source": "apps/web/src/features/prompts/lib/legacyPrompts.test.ts:21",
+  "sourceHash": "sha256:37a5d60b91f9a111ccc6a8b66cb0ac966832af5c095376fd6ae868482238ffe7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{nope"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{\"a\":1}"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

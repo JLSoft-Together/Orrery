@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "normalizeBody",
+  "case": "normalizes-line-endings",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:41",
+  "sourceHash": "sha256:004b5c5556a4528b25ed37eb3faf7723f95203db771b047b7073c65f02f5bf95",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "a\r\nb\rc\nd"
+  ],
+  "output": "a\nb\nc\nd",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

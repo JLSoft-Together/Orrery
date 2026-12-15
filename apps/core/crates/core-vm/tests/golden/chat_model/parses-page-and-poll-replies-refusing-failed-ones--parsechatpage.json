@@ -1,0 +1,99 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatPage",
+  "case": "parses-page-and-poll-replies-refusing-failed-ones--parsechatpage",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:183",
+  "sourceHash": "sha256:3f120d860e9cebb475a0cf9923f6d8711b64a58b64791d4b414b3efecf33db85",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "code": "internal",
+          "ok": false
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "gen": "g:0",
+          "items": [
+            {
+              "id": "a",
+              "k": "me",
+              "rev": 0,
+              "seq": 1,
+              "text": "q"
+            }
+          ],
+          "ok": true,
+          "older": 40
+        }
+      ],
+      "output": {
+        "agent": "claude",
+        "gen": "g:0",
+        "items": [
+          {
+            "id": "a",
+            "k": "me",
+            "rev": 0,
+            "seq": 1,
+            "text": "q"
+          }
+        ],
+        "older": 40
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "bot",
+          "gen": "g:0",
+          "items": "x",
+          "ok": true,
+          "older": -1
+        }
+      ],
+      "output": {
+        "agent": null,
+        "gen": "g:0",
+        "items": [],
+        "older": null
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "items": [],
+          "ok": true
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "agent",
+    "gen",
+    "items[0].id",
+    "items[0].k",
+    "items[0].rev",
+    "items[0].seq",
+    "items[0].text",
+    "older"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "parseImport",
+  "case": "refuses-anything-that-is-not-a-list",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:93",
+  "sourceHash": "sha256:9fd8352aa8d5df0bd1993a8e6e71e4b465ddeed6dee7834c662349e2da1ac4c2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "prompts": "no"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "text"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

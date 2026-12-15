@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "topAction",
+  "case": "windows-the-list-and-decides-what-scrolling-up-does--topaction",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:556",
+  "sourceHash": "sha256:92e500561d3403710cbb0065ad0088c86dadec6997ed55067ea9cb70bb8eee23",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        100,
+        60,
+        null,
+        false
+      ],
+      "output": "grow"
+    },
+    {
+      "input": [
+        60,
+        60,
+        500,
+        false
+      ],
+      "output": "fetch"
+    },
+    {
+      "input": [
+        60,
+        60,
+        0,
+        false
+      ],
+      "output": "fetch"
+    },
+    {
+      "input": [
+        60,
+        60,
+        500,
+        true
+      ],
+      "output": "none"
+    },
+    {
+      "input": [
+        60,
+        60,
+        null,
+        false
+      ],
+      "output": "none"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

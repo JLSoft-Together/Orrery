@@ -1,0 +1,110 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "chatView",
+  "case": "upserts-by-rev-resets-on-a-new-gen-and-keeps-files-after-their-turn--chatview",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:232",
+  "sourceHash": "sha256:ee0028657cefb0a614651ee016e0ddee5c21dc1dd7518b94851c0805856d4f53",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": "claude",
+      "gen": "g",
+      "items": {
+        "a1": {
+          "id": "a1",
+          "k": "ai",
+          "rev": 1,
+          "seq": 2,
+          "text": "new"
+        },
+        "f1": {
+          "files": [],
+          "id": "f1",
+          "k": "files",
+          "rev": 0,
+          "root": "",
+          "seq": 3
+        },
+        "m1": {
+          "id": "m1",
+          "k": "me",
+          "rev": 0,
+          "seq": 1,
+          "text": "q"
+        },
+        "m2": {
+          "id": "m2",
+          "k": "me",
+          "rev": 0,
+          "seq": 4,
+          "text": "next"
+        }
+      },
+      "older": 10
+    }
+  ],
+  "output": [
+    {
+      "id": "m1",
+      "k": "me",
+      "rev": 0,
+      "seq": 1,
+      "text": "q"
+    },
+    {
+      "id": "a1",
+      "k": "ai",
+      "rev": 1,
+      "seq": 2,
+      "text": "new"
+    },
+    {
+      "files": [],
+      "id": "f1",
+      "k": "files",
+      "rev": 0,
+      "root": "",
+      "seq": 3
+    },
+    {
+      "id": "m2",
+      "k": "me",
+      "rev": 0,
+      "seq": 4,
+      "text": "next"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].k",
+    "[0].rev",
+    "[0].seq",
+    "[0].text",
+    "[1].id",
+    "[1].k",
+    "[1].rev",
+    "[1].seq",
+    "[1].text",
+    "[2].files",
+    "[2].id",
+    "[2].k",
+    "[2].rev",
+    "[2].root",
+    "[2].seq",
+    "[3].id",
+    "[3].k",
+    "[3].rev",
+    "[3].seq",
+    "[3].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

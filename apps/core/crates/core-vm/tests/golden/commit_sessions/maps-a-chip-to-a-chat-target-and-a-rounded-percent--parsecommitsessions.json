@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "commit_sessions",
+  "fn": "parseCommitSessions",
+  "case": "maps-a-chip-to-a-chat-target-and-a-rounded-percent--parsecommitsessions",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:680",
+  "sourceHash": "sha256:d0e34d62c892a7cad4a55911190ba34bbd47e4d02d4269a3159670ff87caa4e5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "commits": {
+        "a": {
+          "chips": [
+            {
+              "agent": "claude",
+              "at": 5,
+              "cwd": "C:/w/api",
+              "label": "api",
+              "prompt": "Fix login",
+              "score": 0.505,
+              "session": "sid-1",
+              "strong": true,
+              "turn": 120
+            }
+          ],
+          "more": 0
+        }
+      },
+      "ok": true
+    }
+  ],
+  "output": {
+    "a": {
+      "chips": [
+        {
+          "agent": "claude",
+          "at": 5,
+          "cwd": "C:/w/api",
+          "label": "api",
+          "prompt": "Fix login",
+          "score": 0.505,
+          "session": "sid-1",
+          "strong": true,
+          "turn": 120
+        }
+      ],
+      "more": 0
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

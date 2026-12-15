@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "scopeMatches",
+  "case": "matches-all-the-folder-itself-and-sub-folders-only",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:70",
+  "sourceHash": "sha256:1f17a3cb1d8f9166bfd3d3b25890ecb4aacdcb5f4c9480280ae357143424ce14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "all",
+        null
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "D:\\work\\app",
+        "d:/work/app/"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "D:\\work\\app",
+        "D:\\work\\app\\src"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "D:\\work\\app",
+        "D:\\work\\app2"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "/home/me/app",
+        "/home/me/App"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "D:\\work\\app",
+        null
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

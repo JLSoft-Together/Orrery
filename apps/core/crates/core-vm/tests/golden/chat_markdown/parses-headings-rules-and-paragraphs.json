@@ -1,0 +1,215 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseMarkdown",
+  "case": "parses-headings-rules-and-paragraphs",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:411",
+  "sourceHash": "sha256:2ad07c04da61321afac3d210dd017b90bee66afeb6dd9de0f064e3afd28f4fc0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "# One\n## Two ##\n###### Six\n####### Seven\n#NoSpace\n   # Indented\n    # Code-ish"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "One"
+            }
+          ],
+          "k": "h",
+          "level": 1
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "Two"
+            }
+          ],
+          "k": "h",
+          "level": 2
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "Six"
+            }
+          ],
+          "k": "h",
+          "level": 6
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "####### Seven\n#NoSpace"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "Indented"
+            }
+          ],
+          "k": "h",
+          "level": 1
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "# Code-ish"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "---\n***\n___\n- - -\n--\n* * *"
+      ],
+      "output": [
+        {
+          "k": "hr"
+        },
+        {
+          "k": "hr"
+        },
+        {
+          "k": "hr"
+        },
+        {
+          "k": "hr"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "--"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "k": "hr"
+        }
+      ]
+    },
+    {
+      "input": [
+        "line one\nline two\n\nsecond para\r\nwith crlf\rand cr"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "line one\nline two"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "second para\nwith crlf\nand cr"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "\n\n  \n"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "# Tiêu đề lỗi\nNội dung **đậm**"
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "Tiêu đề lỗi"
+            }
+          ],
+          "k": "h",
+          "level": 1
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "Nội dung "
+            },
+            {
+              "c": [
+                {
+                  "k": "text",
+                  "v": "đậm"
+                }
+              ],
+              "k": "strong"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].k",
+    "[0].level",
+    "[1].c[0].k",
+    "[1].c[0].v",
+    "[1].c[1].c[0].k",
+    "[1].c[1].c[0].v",
+    "[1].c[1].k",
+    "[1].k",
+    "[1].level",
+    "[2].c[0].k",
+    "[2].c[0].v",
+    "[2].k",
+    "[2].level",
+    "[3].c[0].k",
+    "[3].c[0].v",
+    "[3].k",
+    "[4].c[0].k",
+    "[4].c[0].v",
+    "[4].k",
+    "[4].level",
+    "[5].c[0].k",
+    "[5].c[0].v",
+    "[5].k"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "secret_guard",
+  "fn": "withoutPath",
+  "case": "keeps-commit-skipped-and-truncated-when-a-file-is-removed--withoutpath",
+  "source": "apps/web/src/features/secretGuard/secretGuardMore.test.ts:30",
+  "sourceHash": "sha256:e79b454c54833ffc58afc42742508f762b75f14051d25db1c13003d1e770a52f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "error": "secrets",
+          "hits": [
+            {
+              "commit": "abc1234",
+              "kind": "github",
+              "line": 1,
+              "masked": "ghp_••••",
+              "path": "a.ts"
+            },
+            {
+              "kind": "github",
+              "line": 2,
+              "masked": "ghp_••••",
+              "path": "b.ts"
+            }
+          ],
+          "ok": false,
+          "skipped": [
+            "big.bin"
+          ],
+          "truncated": true
+        },
+        "b.ts"
+      ],
+      "output": {
+        "error": "secrets",
+        "hits": [
+          {
+            "commit": "abc1234",
+            "kind": "github",
+            "line": 1,
+            "masked": "ghp_••••",
+            "path": "a.ts"
+          }
+        ],
+        "ok": false,
+        "skipped": [
+          "big.bin"
+        ],
+        "truncated": true
+      }
+    },
+    {
+      "input": [
+        {
+          "error": "secrets",
+          "hits": [
+            {
+              "commit": "abc1234",
+              "kind": "github",
+              "line": 1,
+              "masked": "ghp_••••",
+              "path": "a.ts"
+            }
+          ],
+          "ok": false,
+          "skipped": [
+            "big.bin"
+          ],
+          "truncated": true
+        },
+        "a.ts"
+      ],
+      "output": {
+        "error": "secrets",
+        "hits": [],
+        "ok": false,
+        "skipped": [
+          "big.bin"
+        ],
+        "truncated": true
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "hits[0].commit",
+    "hits[0].kind",
+    "hits[0].line",
+    "hits[0].masked",
+    "hits[0].path",
+    "ok",
+    "skipped",
+    "truncated"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

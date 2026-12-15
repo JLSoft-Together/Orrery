@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "baseName",
+  "case": "titles-from-vietnamese-text-and-cuts-at-60-units--basename",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:23",
+  "sourceHash": "sha256:8a8c1ee7d82b9c775e8cdbfd4d2cbc0182ad1eb314a65a1a1a1866d6f6525b9a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ""
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "///"
+      ],
+      "output": "///"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

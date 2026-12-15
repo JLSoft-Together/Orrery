@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "parseImport",
+  "case": "skips-imported-rows-with-control-characters",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:30",
+  "sourceHash": "sha256:fcdd08078321f9a6ccd49e0d5172f0b1608ff8886c2f7a1e34c801b18e5454a8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "body": "ok",
+        "title": "a"
+      },
+      {
+        "body": "x\u001b[201~y",
+        "title": "b"
+      }
+    ]
+  ],
+  "output": {
+    "rows": [
+      {
+        "body": "ok",
+        "scope": "all",
+        "title": "a"
+      }
+    ],
+    "skipped": 1
+  },
+  "asserted": [
+    "rows[0].title",
+    "skipped"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

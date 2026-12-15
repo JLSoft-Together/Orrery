@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItem",
+  "case": "floors-counts-keeps-at-rev-default-and-the-cut-flag",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:30",
+  "sourceHash": "sha256:74493bbc851dfb9fcdc266ea6cebe8ea19bc5df1ea5fa923db0d54e9f0fa8631",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 1700000000000,
+          "cut": true,
+          "id": "a",
+          "k": "ai",
+          "rev": 3.2,
+          "seq": 2.9,
+          "text": "x"
+        }
+      ],
+      "output": {
+        "at": 1700000000000,
+        "cut": true,
+        "id": "a",
+        "k": "ai",
+        "rev": 3,
+        "seq": 2,
+        "text": "x"
+      }
+    },
+    {
+      "input": [
+        {
+          "cut": "yes",
+          "id": "a",
+          "k": "ai",
+          "seq": 2,
+          "text": "x"
+        }
+      ],
+      "output": {
+        "id": "a",
+        "k": "ai",
+        "rev": 0,
+        "seq": 2,
+        "text": "x"
+      }
+    },
+    {
+      "input": [
+        {
+          "at": -5,
+          "id": "a",
+          "k": "me",
+          "rev": -1,
+          "seq": 2,
+          "text": "Xin chào đồ án"
+        }
+      ],
+      "output": {
+        "id": "a",
+        "k": "me",
+        "rev": 0,
+        "seq": 2,
+        "text": "Xin chào đồ án"
+      }
+    }
+  ],
+  "asserted": [
+    "at",
+    "cut",
+    "id",
+    "k",
+    "rev",
+    "seq",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

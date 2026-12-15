@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "insert_prompt",
+  "fn": "planInsert",
+  "case": "reports-missing-variables-without-blocking",
+  "source": "apps/web/src/features/prompts/lib/insertPrompt.test.ts:35",
+  "sourceHash": "sha256:2b80a7c92ec1aea245cd397eb896f78a3b4b5d88fe56c8d9b0291e67b546529e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "agent": true,
+      "live": true
+    },
+    "On {branch} {project}",
+    {
+      "project": "app"
+    }
+  ],
+  "output": {
+    "missing": [
+      "branch"
+    ],
+    "ok": true,
+    "patch": {
+      "prefill": "On {branch} app",
+      "prefillNow": true
+    }
+  },
+  "asserted": [
+    "missing",
+    "ok",
+    "patch.prefill"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

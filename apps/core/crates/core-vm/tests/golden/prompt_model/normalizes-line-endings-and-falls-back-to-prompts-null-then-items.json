@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "parseImport",
+  "case": "normalizes-line-endings-and-falls-back-to-prompts-null-then-items",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:51",
+  "sourceHash": "sha256:92a2543b774899401715af29985301900de6c82f01ca5335f006de13e3131138",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "items": [
+            {
+              "body": "x\r\ny\rz",
+              "title": " a "
+            }
+          ],
+          "prompts": null
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "body": "x\ny\nz",
+            "scope": "all",
+            "title": "a"
+          }
+        ],
+        "skipped": 0
+      }
+    },
+    {
+      "input": [
+        {
+          "items": [
+            {
+              "body": "x",
+              "title": "a"
+            }
+          ],
+          "prompts": []
+        }
+      ],
+      "output": {
+        "rows": [],
+        "skipped": 0
+      }
+    },
+    {
+      "input": [
+        42
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "rows[0].body",
+    "rows[0].scope",
+    "rows[0].title",
+    "skipped"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

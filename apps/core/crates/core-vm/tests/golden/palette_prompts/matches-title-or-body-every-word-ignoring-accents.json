@@ -1,0 +1,158 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "paletteRows",
+  "case": "matches-title-or-body-every-word-ignoring-accents",
+  "source": "apps/web/src/features/prompts/lib/palettePrompts.test.ts:14",
+  "sourceHash": "sha256:82367016541406842f1612e6cf8257f6e718a87089a58aa6836a5a357afa11e7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "body": "Review the diff of {branch}",
+            "id": "a",
+            "scope": "all",
+            "title": "Review diff",
+            "updatedAt": 1
+          },
+          {
+            "body": "Run the build and fix errors",
+            "id": "b",
+            "scope": "D:\\work\\app",
+            "title": "Fix build",
+            "updatedAt": 1
+          },
+          {
+            "body": "Fix the lint",
+            "id": "c",
+            "scope": "D:\\work\\other",
+            "title": "Other repo",
+            "updatedAt": 1
+          },
+          {
+            "body": "Explain the error",
+            "id": "d",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          }
+        ],
+        "giai thich",
+        null
+      ],
+      "output": [
+        {
+          "hint": "Explain the error",
+          "local": false,
+          "prompt": {
+            "body": "Explain the error",
+            "id": "d",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "Review the diff of {branch}",
+            "id": "a",
+            "scope": "all",
+            "title": "Review diff",
+            "updatedAt": 1
+          },
+          {
+            "body": "Run the build and fix errors",
+            "id": "b",
+            "scope": "D:\\work\\app",
+            "title": "Fix build",
+            "updatedAt": 1
+          },
+          {
+            "body": "Fix the lint",
+            "id": "c",
+            "scope": "D:\\work\\other",
+            "title": "Other repo",
+            "updatedAt": 1
+          },
+          {
+            "body": "Explain the error",
+            "id": "d",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          }
+        ],
+        "lint fix",
+        null
+      ],
+      "output": [
+        {
+          "hint": "other: Fix the lint",
+          "local": false,
+          "prompt": {
+            "body": "Fix the lint",
+            "id": "c",
+            "scope": "D:\\work\\other",
+            "title": "Other repo",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "Review the diff of {branch}",
+            "id": "a",
+            "scope": "all",
+            "title": "Review diff",
+            "updatedAt": 1
+          },
+          {
+            "body": "Run the build and fix errors",
+            "id": "b",
+            "scope": "D:\\work\\app",
+            "title": "Fix build",
+            "updatedAt": 1
+          },
+          {
+            "body": "Fix the lint",
+            "id": "c",
+            "scope": "D:\\work\\other",
+            "title": "Other repo",
+            "updatedAt": 1
+          },
+          {
+            "body": "Explain the error",
+            "id": "d",
+            "scope": "all",
+            "title": "Giải thích lỗi",
+            "updatedAt": 1
+          }
+        ],
+        "nothing here",
+        null
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].prompt.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

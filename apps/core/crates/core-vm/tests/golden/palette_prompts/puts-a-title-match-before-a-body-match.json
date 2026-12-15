@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "paletteRows",
+  "case": "puts-a-title-match-before-a-body-match",
+  "source": "apps/web/src/features/prompts/lib/palettePrompts.test.ts:19",
+  "sourceHash": "sha256:7b171c36a3f72e6833aab80f4cafd8ead5b9a6dd1ff83d33d64c3da861a90f91",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "body": "fix it",
+        "id": "x",
+        "scope": "all",
+        "title": "Plain",
+        "updatedAt": 1
+      },
+      {
+        "body": "other",
+        "id": "y",
+        "scope": "all",
+        "title": "Fix it",
+        "updatedAt": 1
+      }
+    ],
+    "fix",
+    null
+  ],
+  "output": [
+    {
+      "hint": "other",
+      "local": false,
+      "prompt": {
+        "body": "other",
+        "id": "y",
+        "scope": "all",
+        "title": "Fix it",
+        "updatedAt": 1
+      }
+    },
+    {
+      "hint": "fix it",
+      "local": false,
+      "prompt": {
+        "body": "fix it",
+        "id": "x",
+        "scope": "all",
+        "title": "Plain",
+        "updatedAt": 1
+      }
+    }
+  ],
+  "asserted": [
+    "[0].prompt.id",
+    "[1].prompt.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

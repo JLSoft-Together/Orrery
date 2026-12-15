@@ -1,0 +1,315 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_markdown",
+  "fn": "parseMarkdown",
+  "case": "parses-bullet-and-ordered-lists-with-continuations",
+  "source": "apps/web/src/features/chat/markdownPure.test.ts:653",
+  "sourceHash": "sha256:e23633adc5dc55025e9a3b5e72978a43bbccde3321fcace9ac1698e61998c822",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "- a\n- b\n+ c\n* d"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "a"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "b"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "c"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "d"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "3. three\n4) four\n  continued\n5. five"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "three"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "four continued"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "five"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": true,
+          "start": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        "- item\n  more of item\n  - nested\n- last"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "item more of item"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "nested"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "last"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "1. a\n   - sub bullet\n2. b"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "a"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "sub bullet"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "b"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": true,
+          "start": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "- a\n\n- b"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "a"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        },
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "b"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "007. leading zeros\n1234567890. ten digits"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "leading zeros"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": true,
+          "start": 7
+        },
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "1234567890. ten digits"
+            }
+          ],
+          "k": "p"
+        }
+      ]
+    },
+    {
+      "input": [
+        "-no space\n-\n- "
+      ],
+      "output": [
+        {
+          "c": [
+            {
+              "k": "text",
+              "v": "-no space\n-"
+            }
+          ],
+          "k": "p"
+        },
+        {
+          "items": [
+            []
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "- Một\n- Hai **đậm**\n- [link](https://a.b)"
+      ],
+      "output": [
+        {
+          "items": [
+            [
+              {
+                "k": "text",
+                "v": "Một"
+              }
+            ],
+            [
+              {
+                "k": "text",
+                "v": "Hai "
+              },
+              {
+                "c": [
+                  {
+                    "k": "text",
+                    "v": "đậm"
+                  }
+                ],
+                "k": "strong"
+              }
+            ],
+            [
+              {
+                "c": [
+                  {
+                    "k": "text",
+                    "v": "link"
+                  }
+                ],
+                "href": "https://a.b",
+                "k": "link"
+              }
+            ]
+          ],
+          "k": "list",
+          "ordered": false,
+          "start": 1
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].c[0].k",
+    "[0].c[0].v",
+    "[0].items[0][0].k",
+    "[0].items[0][0].v",
+    "[0].items[1][0].k",
+    "[0].items[1][0].v",
+    "[0].items[1][1].c[0].k",
+    "[0].items[1][1].c[0].v",
+    "[0].items[1][1].k",
+    "[0].items[2][0].c[0].k",
+    "[0].items[2][0].c[0].v",
+    "[0].items[2][0].href",
+    "[0].items[2][0].k",
+    "[0].items[2][0].v",
+    "[0].items[3][0].k",
+    "[0].items[3][0].v",
+    "[0].k",
+    "[0].ordered",
+    "[0].start",
+    "[1].c[0].k",
+    "[1].c[0].v",
+    "[1].items[0][0].k",
+    "[1].items[0][0].v",
+    "[1].k",
+    "[1].ordered",
+    "[1].start"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

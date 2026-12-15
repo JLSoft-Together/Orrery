@@ -1,0 +1,136 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_export",
+  "fn": "paneChatTarget",
+  "case": "builds-a-target-only-for-an-agent-pane-that-has-a-session",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:586",
+  "sourceHash": "sha256:498e3ea0aa0e8c47f6d5ab0b0c0a4d1bd1e1bbcff7d9a0ee71cc049ed92e2d6f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "key": "k",
+          "preset": "shell"
+        },
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "key": "k",
+          "preset": "claude"
+        },
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "s1",
+          "cwd": "/w",
+          "key": "k",
+          "preset": "claude"
+        },
+        null
+      ],
+      "output": {
+        "agent": "claude",
+        "cwd": "/w",
+        "key": "k",
+        "session": "s1"
+      }
+    },
+    {
+      "input": [
+        {
+          "key": "k",
+          "preset": "codex",
+          "terminalId": "t"
+        },
+        {
+          "cwd": "/c",
+          "id": "codex:abc"
+        }
+      ],
+      "output": {
+        "agent": "codex",
+        "cwd": "/c",
+        "key": "k",
+        "session": "abc"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "pane",
+          "key": "k",
+          "preset": "codex"
+        },
+        {
+          "codexSessionId": "own",
+          "id": "t1"
+        }
+      ],
+      "output": {
+        "agent": "codex",
+        "cwd": "",
+        "key": "k",
+        "session": "own"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "pane",
+          "key": "k",
+          "preset": "claude"
+        },
+        {
+          "claudeSessionId": "own",
+          "cwd": "/t",
+          "id": "t1"
+        }
+      ],
+      "output": {
+        "agent": "claude",
+        "cwd": "/t",
+        "key": "k",
+        "session": "own"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "pane",
+          "cwd": "/p",
+          "key": "k",
+          "preset": "claude"
+        },
+        {
+          "claudeSessionId": "",
+          "id": "t1"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "agent",
+    "cwd",
+    "key",
+    "session"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

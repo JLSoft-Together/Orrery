@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_vars",
+  "fn": "expandVars",
+  "case": "expands-in-one-pass-over-vietnamese-text-and-lists-used-vars-in-order--expandvars",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:94",
+  "sourceHash": "sha256:41a43dba73d40a5ec7ad7b74f0b165b5e72fde48923af52a91ae92c5f2a77d4a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Sửa {project} trên {branch} ở {cwd}",
+    {
+      "branch": "",
+      "cwd": "/w",
+      "project": "đồ án"
+    }
+  ],
+  "output": {
+    "missing": [
+      "branch"
+    ],
+    "text": "Sửa đồ án trên {branch} ở /w"
+  },
+  "asserted": [
+    "missing",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

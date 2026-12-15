@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "stripControlChars",
+  "case": "strips-control-characters-before-text-reaches-the-terminal",
+  "source": "apps/web/src/features/prompts/lib/promptModel.test.ts:35",
+  "sourceHash": "sha256:09348babb42c6ca196deb3cb2fce8ad17b503799360c6b81fed34b95d3db3227",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "/clear\u001b[201~\u0003 now\nline\ttab"
+  ],
+  "output": "/clear[201~ now\nline\ttab",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

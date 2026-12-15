@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "fitsDraft",
+  "case": "trims-js-whitespace-only-including-no-break-space",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:17",
+  "sourceHash": "sha256:41f46d37643f62852f172bd30ce120488ca66aa37b621c3806aa28583bda4bf7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "all",
+          "title": " 　"
+        }
+      ],
+      "output": "invalid-title"
+    },
+    {
+      "input": [
+        {
+          "body": "﻿ \n",
+          "scope": "all",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-body"
+    },
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "\\\\server\\share",
+          "title": "t"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "body": "b",
+          "scope": "C:",
+          "title": "t"
+        }
+      ],
+      "output": "invalid-scope"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

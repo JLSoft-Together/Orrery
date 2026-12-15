@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "paletteRows",
+  "case": "ranks-local-before-global-before-other-scope-at-equal-title-match-hint-is-cut-wi",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:85",
+  "sourceHash": "sha256:86a804bac66afcb4a618aba714ef61da576712b64c2548686e441633e3fb50ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "body": "k",
+            "id": "g",
+            "scope": "all",
+            "title": "k",
+            "updatedAt": 1
+          },
+          {
+            "body": "k",
+            "id": "o",
+            "scope": "/w/other",
+            "title": "k",
+            "updatedAt": 1
+          },
+          {
+            "body": "k",
+            "id": "l2",
+            "scope": "/w/a",
+            "title": "k",
+            "updatedAt": 1
+          }
+        ],
+        "k",
+        "/w/a"
+      ],
+      "output": [
+        {
+          "hint": "a: k",
+          "local": true,
+          "prompt": {
+            "body": "k",
+            "id": "l2",
+            "scope": "/w/a",
+            "title": "k",
+            "updatedAt": 1
+          }
+        },
+        {
+          "hint": "k",
+          "local": false,
+          "prompt": {
+            "body": "k",
+            "id": "g",
+            "scope": "all",
+            "title": "k",
+            "updatedAt": 1
+          }
+        },
+        {
+          "hint": "other: k",
+          "local": false,
+          "prompt": {
+            "body": "k",
+            "id": "o",
+            "scope": "/w/other",
+            "title": "k",
+            "updatedAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "id": "l",
+            "scope": "/w/a",
+            "title": "L",
+            "updatedAt": 1
+          }
+        ],
+        "",
+        "/w/a"
+      ],
+      "output": [
+        {
+          "hint": "a: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+          "local": true,
+          "prompt": {
+            "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "id": "l",
+            "scope": "/w/a",
+            "title": "L",
+            "updatedAt": 1
+          }
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].hint",
+    "[0].prompt.id",
+    "[1].prompt.id",
+    "[2].prompt.id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

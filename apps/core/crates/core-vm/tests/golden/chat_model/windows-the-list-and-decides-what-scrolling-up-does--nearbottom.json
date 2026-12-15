@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "nearBottom",
+  "case": "windows-the-list-and-decides-what-scrolling-up-does--nearbottom",
+  "source": "apps/web/src/features/chat/chatModelPure.test.ts:556",
+  "sourceHash": "sha256:92e500561d3403710cbb0065ad0088c86dadec6997ed55067ea9cb70bb8eee23",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        560,
+        1000,
+        400
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        552,
+        1000,
+        400
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        551,
+        1000,
+        400
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        100,
+        1000,
+        400
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

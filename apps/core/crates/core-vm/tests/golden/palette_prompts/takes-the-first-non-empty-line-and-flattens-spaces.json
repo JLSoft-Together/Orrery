@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "palette_prompts",
+  "fn": "firstLine",
+  "case": "takes-the-first-non-empty-line-and-flattens-spaces",
+  "source": "apps/web/src/features/prompts/lib/palettePrompts.test.ts:28",
+  "sourceHash": "sha256:6044a753e2a4bdd32b581a564ee9bbbb6bb6625ed00a0f5a75d587621d2656b8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "\n  a   b  \nc"
+      ],
+      "output": "a b"
+    },
+    {
+      "input": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        10
+      ],
+      "output": "xxxxxxxxx…"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "prompt_model",
+  "fn": "exportText",
+  "case": "exports-with-a-fixed-time-and-keeps-vietnamese-text-unescaped",
+  "source": "apps/web/src/features/prompts/lib/promptsMore.test.ts:39",
+  "sourceHash": "sha256:2c5344e12d195cd2ec65d1a21dc9eb773de4d282b122c21d44ae55f60226c10d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "body": "Nói \"xin chào\"\ndòng 2",
+            "id": "a",
+            "scope": "/w/app",
+            "title": "Giải thích",
+            "updatedAt": 1
+          }
+        ],
+        "1970-01-02T00:00:00.000Z"
+      ],
+      "output": "{\n  \"format\": \"orrery-saved-prompts\",\n  \"version\": 1,\n  \"exportedAt\": \"1970-01-02T00:00:00.000Z\",\n  \"prompts\": [\n    {\n      \"title\": \"Giải thích\",\n      \"body\": \"Nói \\\"xin chào\\\"\\ndòng 2\",\n      \"scope\": \"/w/app\"\n    }\n  ]\n}"
+    },
+    {
+      "input": [
+        [],
+        "1970-01-01T00:00:00.000Z"
+      ],
+      "output": "{\n  \"format\": \"orrery-saved-prompts\",\n  \"version\": 1,\n  \"exportedAt\": \"1970-01-01T00:00:00.000Z\",\n  \"prompts\": []\n}"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

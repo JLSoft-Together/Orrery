@@ -7,6 +7,7 @@ mod layout_open;
 mod load;
 mod moves;
 mod open;
+mod extras;
 mod place;
 mod requests;
 mod save;
@@ -26,6 +27,7 @@ pub use agent::{SessionTarget, ShowSpec};
 pub use load::WsStorage;
 pub use env::{base36, DeepSeekGate, Namer, PendingAccount, PendingLaunch, SeqIds, WsEnv, WsIds, WsTerminal};
 pub use layout_open::{LayoutGroup, LayoutPane, LayoutTab, OpenLayout};
+pub use extras::{last_projects_of, LastProject, SearchRequest, TypedState};
 pub use requests::{Deferred, InsertRequest, RestartRequest};
 pub use open::{OpenCaller, PaneSpec, Placement, SessionOpenInput, Source};
 
@@ -56,6 +58,7 @@ pub struct WorkspaceModel {
     writes: Vec<(String, String)>,
     wakes: Vec<String>,
     requests: requests::Requests,
+    extras: extras::Extras,
 }
 
 impl WorkspaceModel {
@@ -82,6 +85,7 @@ impl WorkspaceModel {
             writes: Vec::new(),
             wakes: Vec::new(),
             requests: requests::Requests::default(),
+            extras: extras::Extras::default(),
         }
     }
 

@@ -98,6 +98,9 @@ pub enum WsAction {
     TypeKeys { target: SessionTarget, keys: String },
     InsertInto { pane_key: String, text: String },
     InsertImage(String),
+    RequestSearch { query: Value, root: Option<String> },
+    Touch { key: String, at: f64 },
+    GiveUpTyped(String),
     RequestRestart(String),
     DeliverDeferred(String),
     LaunchShellWith { cwd: String, keys: String },
@@ -188,6 +191,18 @@ impl WorkspaceModel {
             A::TypeKeys { target, keys } => self.type_keys(&target, &keys),
             A::InsertInto { pane_key, text } => {
                 self.insert_into(&pane_key, &text);
+                WsOut::None
+            }
+            A::RequestSearch { query, root } => {
+                self.request_search(query, root);
+                WsOut::None
+            }
+            A::Touch { key, at } => {
+                self.touch(&key, at);
+                WsOut::None
+            }
+            A::GiveUpTyped(k) => {
+                self.give_up_typed(&k);
                 WsOut::None
             }
             A::InsertImage(k) => {

@@ -1,0 +1,2871 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_memory_doctor",
+  "fn": "doctorPrompt",
+  "case": "builds-a-capped-cleanup-prompt",
+  "source": "apps/web/src/features/run/lib/memoryDoctor.test.ts:22",
+  "sourceHash": "sha256:bf57039faf0890627db5ee2bd478a10cc5b827ae0d80e257ceca8dc87a3e3ae3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "file": "C:/p/CLAUDE.md",
+            "kind": "missing-path",
+            "line": 3,
+            "openable": true,
+            "text": "apps/x.ts"
+          },
+          {
+            "file": "C:/h/.claude/projects/p/memory/a.md",
+            "kind": "broken-link",
+            "line": 7,
+            "openable": true,
+            "text": "ghost"
+          },
+          {
+            "file": "C:/p/CLAUDE.md",
+            "kind": "too-large",
+            "limit": 40000,
+            "line": 1,
+            "openable": true,
+            "text": "41000"
+          }
+        ],
+        "C:/p",
+        "C:/h"
+      ],
+      "output": "Clean up my Claude Code memory and CLAUDE.md files per the list below. Fix broken links and index lines, add missing MEMORY.md entries and frontmatter (name, description, type), merge or rename duplicates, update or drop stale paths, and shorten oversized files. Ask before deleting anything:\n- CLAUDE.md:3 - mentions apps/x.ts, which no longer exists in the project\n- ~/.claude/projects/p/memory/a.md:7 - [[ghost]] points to no memory\n- CLAUDE.md:1 - 41000 characters (over 40000)"
+    },
+    {
+      "input": [
+        [],
+        "C:/p",
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "file": "C:/p/m0.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m0.md"
+          },
+          {
+            "file": "C:/p/m1.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m1.md"
+          },
+          {
+            "file": "C:/p/m2.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m2.md"
+          },
+          {
+            "file": "C:/p/m3.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m3.md"
+          },
+          {
+            "file": "C:/p/m4.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m4.md"
+          },
+          {
+            "file": "C:/p/m5.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m5.md"
+          },
+          {
+            "file": "C:/p/m6.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m6.md"
+          },
+          {
+            "file": "C:/p/m7.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m7.md"
+          },
+          {
+            "file": "C:/p/m8.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m8.md"
+          },
+          {
+            "file": "C:/p/m9.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m9.md"
+          },
+          {
+            "file": "C:/p/m10.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m10.md"
+          },
+          {
+            "file": "C:/p/m11.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m11.md"
+          },
+          {
+            "file": "C:/p/m12.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m12.md"
+          },
+          {
+            "file": "C:/p/m13.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m13.md"
+          },
+          {
+            "file": "C:/p/m14.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m14.md"
+          },
+          {
+            "file": "C:/p/m15.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m15.md"
+          },
+          {
+            "file": "C:/p/m16.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m16.md"
+          },
+          {
+            "file": "C:/p/m17.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m17.md"
+          },
+          {
+            "file": "C:/p/m18.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m18.md"
+          },
+          {
+            "file": "C:/p/m19.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m19.md"
+          },
+          {
+            "file": "C:/p/m20.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m20.md"
+          },
+          {
+            "file": "C:/p/m21.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m21.md"
+          },
+          {
+            "file": "C:/p/m22.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m22.md"
+          },
+          {
+            "file": "C:/p/m23.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m23.md"
+          },
+          {
+            "file": "C:/p/m24.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m24.md"
+          },
+          {
+            "file": "C:/p/m25.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m25.md"
+          },
+          {
+            "file": "C:/p/m26.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m26.md"
+          },
+          {
+            "file": "C:/p/m27.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m27.md"
+          },
+          {
+            "file": "C:/p/m28.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m28.md"
+          },
+          {
+            "file": "C:/p/m29.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m29.md"
+          },
+          {
+            "file": "C:/p/m30.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m30.md"
+          },
+          {
+            "file": "C:/p/m31.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m31.md"
+          },
+          {
+            "file": "C:/p/m32.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m32.md"
+          },
+          {
+            "file": "C:/p/m33.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m33.md"
+          },
+          {
+            "file": "C:/p/m34.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m34.md"
+          },
+          {
+            "file": "C:/p/m35.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m35.md"
+          },
+          {
+            "file": "C:/p/m36.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m36.md"
+          },
+          {
+            "file": "C:/p/m37.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m37.md"
+          },
+          {
+            "file": "C:/p/m38.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m38.md"
+          },
+          {
+            "file": "C:/p/m39.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m39.md"
+          },
+          {
+            "file": "C:/p/m40.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m40.md"
+          },
+          {
+            "file": "C:/p/m41.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m41.md"
+          },
+          {
+            "file": "C:/p/m42.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m42.md"
+          },
+          {
+            "file": "C:/p/m43.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m43.md"
+          },
+          {
+            "file": "C:/p/m44.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m44.md"
+          },
+          {
+            "file": "C:/p/m45.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m45.md"
+          },
+          {
+            "file": "C:/p/m46.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m46.md"
+          },
+          {
+            "file": "C:/p/m47.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m47.md"
+          },
+          {
+            "file": "C:/p/m48.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m48.md"
+          },
+          {
+            "file": "C:/p/m49.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m49.md"
+          },
+          {
+            "file": "C:/p/m50.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m50.md"
+          },
+          {
+            "file": "C:/p/m51.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m51.md"
+          },
+          {
+            "file": "C:/p/m52.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m52.md"
+          },
+          {
+            "file": "C:/p/m53.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m53.md"
+          },
+          {
+            "file": "C:/p/m54.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m54.md"
+          },
+          {
+            "file": "C:/p/m55.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m55.md"
+          },
+          {
+            "file": "C:/p/m56.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m56.md"
+          },
+          {
+            "file": "C:/p/m57.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m57.md"
+          },
+          {
+            "file": "C:/p/m58.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m58.md"
+          },
+          {
+            "file": "C:/p/m59.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m59.md"
+          },
+          {
+            "file": "C:/p/m60.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m60.md"
+          },
+          {
+            "file": "C:/p/m61.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m61.md"
+          },
+          {
+            "file": "C:/p/m62.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m62.md"
+          },
+          {
+            "file": "C:/p/m63.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m63.md"
+          },
+          {
+            "file": "C:/p/m64.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m64.md"
+          },
+          {
+            "file": "C:/p/m65.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m65.md"
+          },
+          {
+            "file": "C:/p/m66.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m66.md"
+          },
+          {
+            "file": "C:/p/m67.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m67.md"
+          },
+          {
+            "file": "C:/p/m68.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m68.md"
+          },
+          {
+            "file": "C:/p/m69.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m69.md"
+          },
+          {
+            "file": "C:/p/m70.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m70.md"
+          },
+          {
+            "file": "C:/p/m71.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m71.md"
+          },
+          {
+            "file": "C:/p/m72.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m72.md"
+          },
+          {
+            "file": "C:/p/m73.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m73.md"
+          },
+          {
+            "file": "C:/p/m74.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m74.md"
+          },
+          {
+            "file": "C:/p/m75.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m75.md"
+          },
+          {
+            "file": "C:/p/m76.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m76.md"
+          },
+          {
+            "file": "C:/p/m77.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m77.md"
+          },
+          {
+            "file": "C:/p/m78.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m78.md"
+          },
+          {
+            "file": "C:/p/m79.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m79.md"
+          },
+          {
+            "file": "C:/p/m80.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m80.md"
+          },
+          {
+            "file": "C:/p/m81.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m81.md"
+          },
+          {
+            "file": "C:/p/m82.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m82.md"
+          },
+          {
+            "file": "C:/p/m83.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m83.md"
+          },
+          {
+            "file": "C:/p/m84.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m84.md"
+          },
+          {
+            "file": "C:/p/m85.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m85.md"
+          },
+          {
+            "file": "C:/p/m86.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m86.md"
+          },
+          {
+            "file": "C:/p/m87.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m87.md"
+          },
+          {
+            "file": "C:/p/m88.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m88.md"
+          },
+          {
+            "file": "C:/p/m89.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m89.md"
+          },
+          {
+            "file": "C:/p/m90.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m90.md"
+          },
+          {
+            "file": "C:/p/m91.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m91.md"
+          },
+          {
+            "file": "C:/p/m92.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m92.md"
+          },
+          {
+            "file": "C:/p/m93.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m93.md"
+          },
+          {
+            "file": "C:/p/m94.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m94.md"
+          },
+          {
+            "file": "C:/p/m95.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m95.md"
+          },
+          {
+            "file": "C:/p/m96.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m96.md"
+          },
+          {
+            "file": "C:/p/m97.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m97.md"
+          },
+          {
+            "file": "C:/p/m98.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m98.md"
+          },
+          {
+            "file": "C:/p/m99.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m99.md"
+          },
+          {
+            "file": "C:/p/m100.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m100.md"
+          },
+          {
+            "file": "C:/p/m101.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m101.md"
+          },
+          {
+            "file": "C:/p/m102.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m102.md"
+          },
+          {
+            "file": "C:/p/m103.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m103.md"
+          },
+          {
+            "file": "C:/p/m104.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m104.md"
+          },
+          {
+            "file": "C:/p/m105.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m105.md"
+          },
+          {
+            "file": "C:/p/m106.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m106.md"
+          },
+          {
+            "file": "C:/p/m107.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m107.md"
+          },
+          {
+            "file": "C:/p/m108.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m108.md"
+          },
+          {
+            "file": "C:/p/m109.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m109.md"
+          },
+          {
+            "file": "C:/p/m110.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m110.md"
+          },
+          {
+            "file": "C:/p/m111.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m111.md"
+          },
+          {
+            "file": "C:/p/m112.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m112.md"
+          },
+          {
+            "file": "C:/p/m113.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m113.md"
+          },
+          {
+            "file": "C:/p/m114.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m114.md"
+          },
+          {
+            "file": "C:/p/m115.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m115.md"
+          },
+          {
+            "file": "C:/p/m116.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m116.md"
+          },
+          {
+            "file": "C:/p/m117.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m117.md"
+          },
+          {
+            "file": "C:/p/m118.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m118.md"
+          },
+          {
+            "file": "C:/p/m119.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m119.md"
+          },
+          {
+            "file": "C:/p/m120.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m120.md"
+          },
+          {
+            "file": "C:/p/m121.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m121.md"
+          },
+          {
+            "file": "C:/p/m122.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m122.md"
+          },
+          {
+            "file": "C:/p/m123.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m123.md"
+          },
+          {
+            "file": "C:/p/m124.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m124.md"
+          },
+          {
+            "file": "C:/p/m125.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m125.md"
+          },
+          {
+            "file": "C:/p/m126.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m126.md"
+          },
+          {
+            "file": "C:/p/m127.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m127.md"
+          },
+          {
+            "file": "C:/p/m128.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m128.md"
+          },
+          {
+            "file": "C:/p/m129.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m129.md"
+          },
+          {
+            "file": "C:/p/m130.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m130.md"
+          },
+          {
+            "file": "C:/p/m131.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m131.md"
+          },
+          {
+            "file": "C:/p/m132.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m132.md"
+          },
+          {
+            "file": "C:/p/m133.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m133.md"
+          },
+          {
+            "file": "C:/p/m134.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m134.md"
+          },
+          {
+            "file": "C:/p/m135.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m135.md"
+          },
+          {
+            "file": "C:/p/m136.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m136.md"
+          },
+          {
+            "file": "C:/p/m137.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m137.md"
+          },
+          {
+            "file": "C:/p/m138.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m138.md"
+          },
+          {
+            "file": "C:/p/m139.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m139.md"
+          },
+          {
+            "file": "C:/p/m140.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m140.md"
+          },
+          {
+            "file": "C:/p/m141.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m141.md"
+          },
+          {
+            "file": "C:/p/m142.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m142.md"
+          },
+          {
+            "file": "C:/p/m143.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m143.md"
+          },
+          {
+            "file": "C:/p/m144.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m144.md"
+          },
+          {
+            "file": "C:/p/m145.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m145.md"
+          },
+          {
+            "file": "C:/p/m146.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m146.md"
+          },
+          {
+            "file": "C:/p/m147.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m147.md"
+          },
+          {
+            "file": "C:/p/m148.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m148.md"
+          },
+          {
+            "file": "C:/p/m149.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m149.md"
+          },
+          {
+            "file": "C:/p/m150.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m150.md"
+          },
+          {
+            "file": "C:/p/m151.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m151.md"
+          },
+          {
+            "file": "C:/p/m152.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m152.md"
+          },
+          {
+            "file": "C:/p/m153.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m153.md"
+          },
+          {
+            "file": "C:/p/m154.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m154.md"
+          },
+          {
+            "file": "C:/p/m155.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m155.md"
+          },
+          {
+            "file": "C:/p/m156.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m156.md"
+          },
+          {
+            "file": "C:/p/m157.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m157.md"
+          },
+          {
+            "file": "C:/p/m158.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m158.md"
+          },
+          {
+            "file": "C:/p/m159.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m159.md"
+          },
+          {
+            "file": "C:/p/m160.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m160.md"
+          },
+          {
+            "file": "C:/p/m161.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m161.md"
+          },
+          {
+            "file": "C:/p/m162.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m162.md"
+          },
+          {
+            "file": "C:/p/m163.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m163.md"
+          },
+          {
+            "file": "C:/p/m164.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m164.md"
+          },
+          {
+            "file": "C:/p/m165.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m165.md"
+          },
+          {
+            "file": "C:/p/m166.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m166.md"
+          },
+          {
+            "file": "C:/p/m167.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m167.md"
+          },
+          {
+            "file": "C:/p/m168.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m168.md"
+          },
+          {
+            "file": "C:/p/m169.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m169.md"
+          },
+          {
+            "file": "C:/p/m170.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m170.md"
+          },
+          {
+            "file": "C:/p/m171.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m171.md"
+          },
+          {
+            "file": "C:/p/m172.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m172.md"
+          },
+          {
+            "file": "C:/p/m173.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m173.md"
+          },
+          {
+            "file": "C:/p/m174.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m174.md"
+          },
+          {
+            "file": "C:/p/m175.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m175.md"
+          },
+          {
+            "file": "C:/p/m176.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m176.md"
+          },
+          {
+            "file": "C:/p/m177.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m177.md"
+          },
+          {
+            "file": "C:/p/m178.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m178.md"
+          },
+          {
+            "file": "C:/p/m179.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m179.md"
+          },
+          {
+            "file": "C:/p/m180.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m180.md"
+          },
+          {
+            "file": "C:/p/m181.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m181.md"
+          },
+          {
+            "file": "C:/p/m182.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m182.md"
+          },
+          {
+            "file": "C:/p/m183.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m183.md"
+          },
+          {
+            "file": "C:/p/m184.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m184.md"
+          },
+          {
+            "file": "C:/p/m185.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m185.md"
+          },
+          {
+            "file": "C:/p/m186.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m186.md"
+          },
+          {
+            "file": "C:/p/m187.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m187.md"
+          },
+          {
+            "file": "C:/p/m188.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m188.md"
+          },
+          {
+            "file": "C:/p/m189.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m189.md"
+          },
+          {
+            "file": "C:/p/m190.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m190.md"
+          },
+          {
+            "file": "C:/p/m191.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m191.md"
+          },
+          {
+            "file": "C:/p/m192.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m192.md"
+          },
+          {
+            "file": "C:/p/m193.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m193.md"
+          },
+          {
+            "file": "C:/p/m194.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m194.md"
+          },
+          {
+            "file": "C:/p/m195.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m195.md"
+          },
+          {
+            "file": "C:/p/m196.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m196.md"
+          },
+          {
+            "file": "C:/p/m197.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m197.md"
+          },
+          {
+            "file": "C:/p/m198.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m198.md"
+          },
+          {
+            "file": "C:/p/m199.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m199.md"
+          },
+          {
+            "file": "C:/p/m200.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m200.md"
+          },
+          {
+            "file": "C:/p/m201.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m201.md"
+          },
+          {
+            "file": "C:/p/m202.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m202.md"
+          },
+          {
+            "file": "C:/p/m203.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m203.md"
+          },
+          {
+            "file": "C:/p/m204.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m204.md"
+          },
+          {
+            "file": "C:/p/m205.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m205.md"
+          },
+          {
+            "file": "C:/p/m206.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m206.md"
+          },
+          {
+            "file": "C:/p/m207.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m207.md"
+          },
+          {
+            "file": "C:/p/m208.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m208.md"
+          },
+          {
+            "file": "C:/p/m209.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m209.md"
+          },
+          {
+            "file": "C:/p/m210.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m210.md"
+          },
+          {
+            "file": "C:/p/m211.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m211.md"
+          },
+          {
+            "file": "C:/p/m212.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m212.md"
+          },
+          {
+            "file": "C:/p/m213.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m213.md"
+          },
+          {
+            "file": "C:/p/m214.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m214.md"
+          },
+          {
+            "file": "C:/p/m215.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m215.md"
+          },
+          {
+            "file": "C:/p/m216.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m216.md"
+          },
+          {
+            "file": "C:/p/m217.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m217.md"
+          },
+          {
+            "file": "C:/p/m218.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m218.md"
+          },
+          {
+            "file": "C:/p/m219.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m219.md"
+          },
+          {
+            "file": "C:/p/m220.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m220.md"
+          },
+          {
+            "file": "C:/p/m221.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m221.md"
+          },
+          {
+            "file": "C:/p/m222.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m222.md"
+          },
+          {
+            "file": "C:/p/m223.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m223.md"
+          },
+          {
+            "file": "C:/p/m224.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m224.md"
+          },
+          {
+            "file": "C:/p/m225.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m225.md"
+          },
+          {
+            "file": "C:/p/m226.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m226.md"
+          },
+          {
+            "file": "C:/p/m227.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m227.md"
+          },
+          {
+            "file": "C:/p/m228.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m228.md"
+          },
+          {
+            "file": "C:/p/m229.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m229.md"
+          },
+          {
+            "file": "C:/p/m230.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m230.md"
+          },
+          {
+            "file": "C:/p/m231.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m231.md"
+          },
+          {
+            "file": "C:/p/m232.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m232.md"
+          },
+          {
+            "file": "C:/p/m233.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m233.md"
+          },
+          {
+            "file": "C:/p/m234.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m234.md"
+          },
+          {
+            "file": "C:/p/m235.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m235.md"
+          },
+          {
+            "file": "C:/p/m236.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m236.md"
+          },
+          {
+            "file": "C:/p/m237.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m237.md"
+          },
+          {
+            "file": "C:/p/m238.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m238.md"
+          },
+          {
+            "file": "C:/p/m239.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m239.md"
+          },
+          {
+            "file": "C:/p/m240.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m240.md"
+          },
+          {
+            "file": "C:/p/m241.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m241.md"
+          },
+          {
+            "file": "C:/p/m242.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m242.md"
+          },
+          {
+            "file": "C:/p/m243.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m243.md"
+          },
+          {
+            "file": "C:/p/m244.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m244.md"
+          },
+          {
+            "file": "C:/p/m245.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m245.md"
+          },
+          {
+            "file": "C:/p/m246.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m246.md"
+          },
+          {
+            "file": "C:/p/m247.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m247.md"
+          },
+          {
+            "file": "C:/p/m248.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m248.md"
+          },
+          {
+            "file": "C:/p/m249.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m249.md"
+          },
+          {
+            "file": "C:/p/m250.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m250.md"
+          },
+          {
+            "file": "C:/p/m251.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m251.md"
+          },
+          {
+            "file": "C:/p/m252.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m252.md"
+          },
+          {
+            "file": "C:/p/m253.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m253.md"
+          },
+          {
+            "file": "C:/p/m254.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m254.md"
+          },
+          {
+            "file": "C:/p/m255.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m255.md"
+          },
+          {
+            "file": "C:/p/m256.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m256.md"
+          },
+          {
+            "file": "C:/p/m257.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m257.md"
+          },
+          {
+            "file": "C:/p/m258.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m258.md"
+          },
+          {
+            "file": "C:/p/m259.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m259.md"
+          },
+          {
+            "file": "C:/p/m260.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m260.md"
+          },
+          {
+            "file": "C:/p/m261.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m261.md"
+          },
+          {
+            "file": "C:/p/m262.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m262.md"
+          },
+          {
+            "file": "C:/p/m263.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m263.md"
+          },
+          {
+            "file": "C:/p/m264.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m264.md"
+          },
+          {
+            "file": "C:/p/m265.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m265.md"
+          },
+          {
+            "file": "C:/p/m266.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m266.md"
+          },
+          {
+            "file": "C:/p/m267.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m267.md"
+          },
+          {
+            "file": "C:/p/m268.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m268.md"
+          },
+          {
+            "file": "C:/p/m269.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m269.md"
+          },
+          {
+            "file": "C:/p/m270.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m270.md"
+          },
+          {
+            "file": "C:/p/m271.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m271.md"
+          },
+          {
+            "file": "C:/p/m272.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m272.md"
+          },
+          {
+            "file": "C:/p/m273.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m273.md"
+          },
+          {
+            "file": "C:/p/m274.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m274.md"
+          },
+          {
+            "file": "C:/p/m275.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m275.md"
+          },
+          {
+            "file": "C:/p/m276.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m276.md"
+          },
+          {
+            "file": "C:/p/m277.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m277.md"
+          },
+          {
+            "file": "C:/p/m278.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m278.md"
+          },
+          {
+            "file": "C:/p/m279.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m279.md"
+          },
+          {
+            "file": "C:/p/m280.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m280.md"
+          },
+          {
+            "file": "C:/p/m281.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m281.md"
+          },
+          {
+            "file": "C:/p/m282.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m282.md"
+          },
+          {
+            "file": "C:/p/m283.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m283.md"
+          },
+          {
+            "file": "C:/p/m284.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m284.md"
+          },
+          {
+            "file": "C:/p/m285.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m285.md"
+          },
+          {
+            "file": "C:/p/m286.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m286.md"
+          },
+          {
+            "file": "C:/p/m287.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m287.md"
+          },
+          {
+            "file": "C:/p/m288.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m288.md"
+          },
+          {
+            "file": "C:/p/m289.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m289.md"
+          },
+          {
+            "file": "C:/p/m290.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m290.md"
+          },
+          {
+            "file": "C:/p/m291.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m291.md"
+          },
+          {
+            "file": "C:/p/m292.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m292.md"
+          },
+          {
+            "file": "C:/p/m293.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m293.md"
+          },
+          {
+            "file": "C:/p/m294.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m294.md"
+          },
+          {
+            "file": "C:/p/m295.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m295.md"
+          },
+          {
+            "file": "C:/p/m296.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m296.md"
+          },
+          {
+            "file": "C:/p/m297.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m297.md"
+          },
+          {
+            "file": "C:/p/m298.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m298.md"
+          },
+          {
+            "file": "C:/p/m299.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m299.md"
+          },
+          {
+            "file": "C:/p/m300.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m300.md"
+          },
+          {
+            "file": "C:/p/m301.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m301.md"
+          },
+          {
+            "file": "C:/p/m302.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m302.md"
+          },
+          {
+            "file": "C:/p/m303.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m303.md"
+          },
+          {
+            "file": "C:/p/m304.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m304.md"
+          },
+          {
+            "file": "C:/p/m305.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m305.md"
+          },
+          {
+            "file": "C:/p/m306.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m306.md"
+          },
+          {
+            "file": "C:/p/m307.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m307.md"
+          },
+          {
+            "file": "C:/p/m308.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m308.md"
+          },
+          {
+            "file": "C:/p/m309.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m309.md"
+          },
+          {
+            "file": "C:/p/m310.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m310.md"
+          },
+          {
+            "file": "C:/p/m311.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m311.md"
+          },
+          {
+            "file": "C:/p/m312.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m312.md"
+          },
+          {
+            "file": "C:/p/m313.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m313.md"
+          },
+          {
+            "file": "C:/p/m314.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m314.md"
+          },
+          {
+            "file": "C:/p/m315.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m315.md"
+          },
+          {
+            "file": "C:/p/m316.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m316.md"
+          },
+          {
+            "file": "C:/p/m317.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m317.md"
+          },
+          {
+            "file": "C:/p/m318.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m318.md"
+          },
+          {
+            "file": "C:/p/m319.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m319.md"
+          },
+          {
+            "file": "C:/p/m320.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m320.md"
+          },
+          {
+            "file": "C:/p/m321.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m321.md"
+          },
+          {
+            "file": "C:/p/m322.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m322.md"
+          },
+          {
+            "file": "C:/p/m323.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m323.md"
+          },
+          {
+            "file": "C:/p/m324.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m324.md"
+          },
+          {
+            "file": "C:/p/m325.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m325.md"
+          },
+          {
+            "file": "C:/p/m326.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m326.md"
+          },
+          {
+            "file": "C:/p/m327.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m327.md"
+          },
+          {
+            "file": "C:/p/m328.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m328.md"
+          },
+          {
+            "file": "C:/p/m329.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m329.md"
+          },
+          {
+            "file": "C:/p/m330.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m330.md"
+          },
+          {
+            "file": "C:/p/m331.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m331.md"
+          },
+          {
+            "file": "C:/p/m332.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m332.md"
+          },
+          {
+            "file": "C:/p/m333.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m333.md"
+          },
+          {
+            "file": "C:/p/m334.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m334.md"
+          },
+          {
+            "file": "C:/p/m335.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m335.md"
+          },
+          {
+            "file": "C:/p/m336.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m336.md"
+          },
+          {
+            "file": "C:/p/m337.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m337.md"
+          },
+          {
+            "file": "C:/p/m338.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m338.md"
+          },
+          {
+            "file": "C:/p/m339.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m339.md"
+          },
+          {
+            "file": "C:/p/m340.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m340.md"
+          },
+          {
+            "file": "C:/p/m341.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m341.md"
+          },
+          {
+            "file": "C:/p/m342.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m342.md"
+          },
+          {
+            "file": "C:/p/m343.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m343.md"
+          },
+          {
+            "file": "C:/p/m344.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m344.md"
+          },
+          {
+            "file": "C:/p/m345.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m345.md"
+          },
+          {
+            "file": "C:/p/m346.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m346.md"
+          },
+          {
+            "file": "C:/p/m347.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m347.md"
+          },
+          {
+            "file": "C:/p/m348.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m348.md"
+          },
+          {
+            "file": "C:/p/m349.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m349.md"
+          },
+          {
+            "file": "C:/p/m350.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m350.md"
+          },
+          {
+            "file": "C:/p/m351.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m351.md"
+          },
+          {
+            "file": "C:/p/m352.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m352.md"
+          },
+          {
+            "file": "C:/p/m353.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m353.md"
+          },
+          {
+            "file": "C:/p/m354.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m354.md"
+          },
+          {
+            "file": "C:/p/m355.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m355.md"
+          },
+          {
+            "file": "C:/p/m356.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m356.md"
+          },
+          {
+            "file": "C:/p/m357.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m357.md"
+          },
+          {
+            "file": "C:/p/m358.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m358.md"
+          },
+          {
+            "file": "C:/p/m359.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m359.md"
+          },
+          {
+            "file": "C:/p/m360.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m360.md"
+          },
+          {
+            "file": "C:/p/m361.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m361.md"
+          },
+          {
+            "file": "C:/p/m362.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m362.md"
+          },
+          {
+            "file": "C:/p/m363.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m363.md"
+          },
+          {
+            "file": "C:/p/m364.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m364.md"
+          },
+          {
+            "file": "C:/p/m365.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m365.md"
+          },
+          {
+            "file": "C:/p/m366.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m366.md"
+          },
+          {
+            "file": "C:/p/m367.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m367.md"
+          },
+          {
+            "file": "C:/p/m368.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m368.md"
+          },
+          {
+            "file": "C:/p/m369.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m369.md"
+          },
+          {
+            "file": "C:/p/m370.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m370.md"
+          },
+          {
+            "file": "C:/p/m371.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m371.md"
+          },
+          {
+            "file": "C:/p/m372.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m372.md"
+          },
+          {
+            "file": "C:/p/m373.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m373.md"
+          },
+          {
+            "file": "C:/p/m374.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m374.md"
+          },
+          {
+            "file": "C:/p/m375.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m375.md"
+          },
+          {
+            "file": "C:/p/m376.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m376.md"
+          },
+          {
+            "file": "C:/p/m377.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m377.md"
+          },
+          {
+            "file": "C:/p/m378.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m378.md"
+          },
+          {
+            "file": "C:/p/m379.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m379.md"
+          },
+          {
+            "file": "C:/p/m380.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m380.md"
+          },
+          {
+            "file": "C:/p/m381.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m381.md"
+          },
+          {
+            "file": "C:/p/m382.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m382.md"
+          },
+          {
+            "file": "C:/p/m383.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m383.md"
+          },
+          {
+            "file": "C:/p/m384.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m384.md"
+          },
+          {
+            "file": "C:/p/m385.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m385.md"
+          },
+          {
+            "file": "C:/p/m386.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m386.md"
+          },
+          {
+            "file": "C:/p/m387.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m387.md"
+          },
+          {
+            "file": "C:/p/m388.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m388.md"
+          },
+          {
+            "file": "C:/p/m389.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m389.md"
+          },
+          {
+            "file": "C:/p/m390.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m390.md"
+          },
+          {
+            "file": "C:/p/m391.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m391.md"
+          },
+          {
+            "file": "C:/p/m392.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m392.md"
+          },
+          {
+            "file": "C:/p/m393.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m393.md"
+          },
+          {
+            "file": "C:/p/m394.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m394.md"
+          },
+          {
+            "file": "C:/p/m395.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m395.md"
+          },
+          {
+            "file": "C:/p/m396.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m396.md"
+          },
+          {
+            "file": "C:/p/m397.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m397.md"
+          },
+          {
+            "file": "C:/p/m398.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m398.md"
+          },
+          {
+            "file": "C:/p/m399.md",
+            "kind": "not-indexed",
+            "line": 1,
+            "openable": true,
+            "text": "m399.md"
+          }
+        ],
+        "C:/p",
+        null
+      ],
+      "output": "Clean up my Claude Code memory and CLAUDE.md files per the list below. Fix broken links and index lines, add missing MEMORY.md entries and frontmatter (name, description, type), merge or rename duplicates, update or drop stale paths, and shorten oversized files. Ask before deleting anything:\n- m0.md:1 - memory file not listed in MEMORY.md\n- m1.md:1 - memory file not listed in MEMORY.md\n- m2.md:1 - memory file not listed in MEMORY.md\n- m3.md:1 - memory file not listed in MEMORY.md\n- m4.md:1 - memory file not listed in MEMORY.md\n- m5.md:1 - memory file not listed in MEMORY.md\n- m6.md:1 - memory file not listed in MEMORY.md\n- m7.md:1 - memory file not listed in MEMORY.md\n- m8.md:1 - memory file not listed in MEMORY.md\n- m9.md:1 - memory file not listed in MEMORY.md\n- m10.md:1 - memory file not listed in MEMORY.md\n- m11.md:1 - memory file not listed in MEMORY.md\n- m12.md:1 - memory file not listed in MEMORY.md\n- m13.md:1 - memory file not listed in MEMORY.md\n- m14.md:1 - memory file not listed in MEMORY.md\n- m15.md:1 - memory file not listed in MEMORY.md\n- m16.md:1 - memory file not listed in MEMORY.md\n- m17.md:1 - memory file not listed in MEMORY.md\n- m18.md:1 - memory file not listed in MEMORY.md\n- m19.md:1 - memory file not listed in MEMORY.md\n- m20.md:1 - memory file not listed in MEMORY.md\n- m21.md:1 - memory file not listed in MEMORY.md\n- m22.md:1 - memory file not listed in MEMORY.md\n- m23.md:1 - memory file not listed in MEMORY.md\n- m24.md:1 - memory file not listed in MEMORY.md\n- m25.md:1 - memory file not listed in MEMORY.md\n- m26.md:1 - memory file not listed in MEMORY.md\n- m27.md:1 - memory file not listed in MEMORY.md\n- m28.md:1 - memory file not listed in MEMORY.md\n- m29.md:1 - memory file not listed in MEMORY.md\n- m30.md:1 - memory file not listed in MEMORY.md\n- m31.md:1 - memory file not listed in MEMORY.md\n- m32.md:1 - memory file not listed in MEMORY.md\n- m33.md:1 - memory file not listed in MEMORY.md\n- m34.md:1 - memory file not listed in MEMORY.md\n- m35.md:1 - memory file not listed in MEMORY.md\n- m36.md:1 - memory file not listed in MEMORY.md\n- m37.md:1 - memory file not listed in MEMORY.md\n- m38.md:1 - memory file not listed in MEMORY.md\n- m39.md:1 - memory file not listed in MEMORY.md\n- m40.md:1 - memory file not listed in MEMORY.md\n- m41.md:1 - memory file not listed in MEMORY.md\n- m42.md:1 - memory file not listed in MEMORY.md\n- m43.md:1 - memory file not listed in MEMORY.md\n- m44.md:1 - memory file not listed in MEMORY.md\n- m45.md:1 - memory file not listed in MEMORY.md\n- m46.md:1 - memory file not listed in MEMORY.md\n- m47.md:1 - memory file not listed in MEMORY.md\n- m48.md:1 - memory file not listed in MEMORY.md\n- m49.md:1 - memory file not listed in MEMORY.md\n- m50.md:1 - memory file not listed in MEMORY.md\n- m51.md:1 - memory file not listed in MEMORY.md\n- m52.md:1 - memory file not listed in MEMORY.md\n- m53.md:1 - memory file not listed in MEMORY.md\n- m54.md:1 - memory file not listed in MEMORY.md\n- m55.md:1 - memory file not listed in MEMORY.md\n- m56.md:1 - memory file not listed in MEMORY.md\n- m57.md:1 - memory file not listed in MEMORY.md\n- m58.md:1 - memory file not listed in MEMORY.md\n- m59.md:1 - memory file not listed in MEMORY.md\n- m60.md:1 - memory file not listed in MEMORY.md\n- m61.md:1 - memory file not listed in MEMORY.md\n- m62.md:1 - memory file not listed in MEMORY.md\n- m63.md:1 - memory file not listed in MEMORY.md\n- m64.md:1 - memory file not listed in MEMORY.md\n- m65.md:1 - memory file not listed in MEMORY.md\n- m66.md:1 - memory file not listed in MEMORY.md\n- m67.md:1 - memory file not listed in MEMORY.md\n- m68.md:1 - memory file not listed in MEMORY.md\n- m69.md:1 - memory file not listed in MEMORY.md\n- m70.md:1 - memory file not listed in MEMORY.md\n- m71.md:1 - memory file not listed in MEMORY.md\n- m72.md:1 - memory file not listed in MEMORY.md\n- m73.md:1 - memory file not listed in MEMORY.md\n- m74.md:1 - memory file not listed in MEMORY.md\n- m75.md:1 - memory file not listed in MEMORY.md\n- m76.md:1 - memory file not listed in MEMORY.md\n- m77.md:1 - memory file not listed in MEMORY.md\n- m78.md:1 - memory file not listed in MEMORY.md\n- m79.md:1 - memory file not listed in MEMORY.md\n- m80.md:1 - memory file not listed in MEMORY.md\n- m81.md:1 - memory file not listed in MEMORY.md\n- m82.md:1 - memory file not listed in MEMORY.md\n- m83.md:1 - memory file not listed in MEMORY.md\n- m84.md:1 - memory file not listed in MEMORY.md\n- m85.md:1 - memory file not listed in MEMORY.md\n- m86.md:1 - memory file not listed in MEMORY.md\n- m87.md:1 - memory file not listed in MEMORY.md\n- m88.md:1 - memory file not listed in MEMORY.md\n- m89.md:1 - memory file not listed in MEMORY.md\n- m90.md:1 - memory file not listed in MEMORY.md\n- m91.md:1 - memory file not listed in MEMORY.md\n- m92.md:1 - memory file not listed in MEMORY.md\n- m93.md:1 - memory file not listed in MEMORY.md\n- m94.md:1 - memory file not listed in MEMORY.md\n- m95.md:1 - memory file not listed in MEMORY.md\n- m96.md:1 - memory file not listed in MEMORY.md\n- m97.md:1 - memory file not listed in MEMORY.md\n- m98.md:1 - memory file not listed in MEMORY.md\n- m99.md:1 - memory file not listed in MEMORY.md\n- m100.md:1 - memory file not listed in MEMORY.md\n- m101.md:1 - memory file not listed in MEMORY.md\n- m102.md:1 - memory file not listed in MEMORY.md\n- m103.md:1 - memory file not listed in MEMORY.md\n- m104.md:1 - memory file not listed in MEMORY.md\n- m105.md:1 - memory file not listed in MEMORY.md\n- m106.md:1 - memory file not listed in MEMORY.md\n- m107.md:1 - memory file not listed in MEMORY.md\n- m108.md:1 - memory file not listed in MEMORY.md\n- m109.md:1 - memory file not listed in MEMORY.md\n- m110.md:1 - memory file not listed in MEMORY.md\n- m111.md:1 - memory file not listed in MEMORY.md\n- m112.md:1 - memory file not listed in MEMORY.md\n- m113.md:1 - memory file not listed in MEMORY.md\n- m114.md:1 - memory file not listed in MEMORY.md\n- m115.md:1 - memory file not listed in MEMORY.md\n- … 284 more"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "remembers-merge-the-pair-becomes-one-row-with-link-chosen--mergedevices",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:52",
+  "sourceHash": "sha256:7f802329f613ca7763151056f5582ff14c165cd6093c4ec96bb0fbc418d679cb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "adb": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "SM_A336E",
+          "name": "A33 work phone",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "avds": [],
+      "choices": {
+        "merged": [
+          "r1|R58M"
+        ],
+        "split": []
+      },
+      "hashes": {},
+      "remote": [
+        {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "adb": {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "SM_A336E",
+          "name": "A33 work phone",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        },
+        "avd": null,
+        "key": "r:r1",
+        "kind": "phone",
+        "link": "chosen",
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "remote": {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        },
+        "suggestion": null
+      }
+    ],
+    "suggestions": []
+  },
+  "asserted": [
+    "rows[0].link",
+    "suggestions"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

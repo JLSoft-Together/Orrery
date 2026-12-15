@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "sameModel",
+  "case": "compares-models-loosely-but-needs-four-characters",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:131",
+  "sourceHash": "sha256:b7fa2b7ce8b01b117bf2ee74416e81474257d1e7fd3e9353dcfa61d0dd58def3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Samsung SM-A336E",
+        "SM_A336E"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "A33",
+        "A33"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        "SM_A336E"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

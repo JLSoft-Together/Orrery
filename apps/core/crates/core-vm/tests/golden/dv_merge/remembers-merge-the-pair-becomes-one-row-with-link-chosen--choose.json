@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "choose",
+  "case": "remembers-merge-the-pair-becomes-one-row-with-link-chosen--choose",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:52",
+  "sourceHash": "sha256:7f802329f613ca7763151056f5582ff14c165cd6093c4ec96bb0fbc418d679cb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "merged": [],
+      "split": []
+    },
+    "r1|R58M",
+    true
+  ],
+  "output": {
+    "merged": [
+      "r1|R58M"
+    ],
+    "split": []
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "normalizeLine",
+  "case": "keeps-meaningful-differences",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:35",
+  "sourceHash": "sha256:1f156535149a454dddf051065d71d4e5593b7bd1a8962ca2b962f5335eb2d46c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "error: undefined name foo"
+      ],
+      "output": "error: undefined name foo"
+    },
+    {
+      "input": [
+        "error: undefined name bar"
+      ],
+      "output": "error: undefined name bar"
+    },
+    {
+      "input": [
+        "  a   b  "
+      ],
+      "output": "a b"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

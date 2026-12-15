@@ -1,0 +1,174 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "newConfig",
+  "case": "new-configs-take-the-templates-the-flavor-only-when-the-project-declares-it",
+  "source": "apps/web/src/features/run/lib/runUiGaps.test.ts:53",
+  "sourceHash": "sha256:c0a3c1276fb8c2f887ac6275a37d20687c91546da894f2c594c3e4f896787dcc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "flutter",
+        "a",
+        "A",
+        [
+          {
+            "dir": "C:\\app",
+            "entrypoints": [
+              "lib/main.dart"
+            ],
+            "flavors": [
+              "dev"
+            ],
+            "fvm": null,
+            "kind": "flutter",
+            "name": "app",
+            "needsPubGet": false,
+            "platforms": [
+              "android",
+              "ios"
+            ],
+            "type": "app"
+          }
+        ],
+        "C:\\",
+        {
+          "android": {
+            "args": "--offline",
+            "variant": "release"
+          },
+          "flutter": {
+            "args": "--x",
+            "flavor": "dev",
+            "mode": "profile"
+          }
+        }
+      ],
+      "output": {
+        "args": "--x",
+        "attachArgs": "",
+        "beforeLaunch": [],
+        "cwd": "C:\\app",
+        "device": "selected",
+        "entrypoint": "lib/main.dart",
+        "env": {},
+        "flavor": "dev",
+        "id": "a",
+        "mode": "profile",
+        "name": "A",
+        "shared": false,
+        "type": "flutter"
+      }
+    },
+    {
+      "input": [
+        "flutter",
+        "a",
+        "A",
+        [
+          {
+            "dir": "C:\\app",
+            "entrypoints": [
+              "lib/main.dart"
+            ],
+            "flavors": [],
+            "fvm": null,
+            "kind": "flutter",
+            "name": "app",
+            "needsPubGet": false,
+            "platforms": [
+              "android",
+              "ios"
+            ],
+            "type": "app"
+          }
+        ],
+        "C:\\",
+        {
+          "android": {
+            "args": "--offline",
+            "variant": "release"
+          },
+          "flutter": {
+            "args": "--x",
+            "flavor": "dev",
+            "mode": "profile"
+          }
+        }
+      ],
+      "output": {
+        "args": "--x",
+        "attachArgs": "",
+        "beforeLaunch": [],
+        "cwd": "C:\\app",
+        "device": "selected",
+        "entrypoint": "lib/main.dart",
+        "env": {},
+        "flavor": "",
+        "id": "a",
+        "mode": "profile",
+        "name": "A",
+        "shared": false,
+        "type": "flutter"
+      }
+    },
+    {
+      "input": [
+        "android",
+        "b",
+        "B",
+        [
+          {
+            "dir": "C:\\n",
+            "framework": "native",
+            "kind": "android",
+            "modules": [],
+            "name": "n",
+            "status": "runnable"
+          }
+        ],
+        "C:\\",
+        {
+          "android": {
+            "args": "--offline",
+            "variant": "release"
+          },
+          "flutter": {
+            "args": "--x",
+            "flavor": "dev",
+            "mode": "profile"
+          }
+        }
+      ],
+      "output": {
+        "args": "--offline",
+        "beforeLaunch": [],
+        "cwd": "C:\\n",
+        "device": "selected",
+        "env": {},
+        "id": "b",
+        "module": ":app",
+        "name": "B",
+        "shared": false,
+        "type": "android",
+        "variant": "release"
+      }
+    }
+  ],
+  "asserted": [
+    "args",
+    "flavor",
+    "mode",
+    "variant"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

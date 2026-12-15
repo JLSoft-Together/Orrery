@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "maps-file-dart-frames-inside-the-root--crashblocks",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:152",
+  "sourceHash": "sha256:fdacc66c38576e96b9140c3fc57302836a7991927506cb9969fc031c056b5e39",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "[ERROR:flutter/runtime/dart_vm_initializer.cc(41)] Unhandled Exception: oops"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "#0      main (file:///C:/work/shop/lib/main.dart:7:3)"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 2000,
+      "before": [],
+      "causes": [],
+      "exception": "oops",
+      "frames": [
+        {
+          "col": 3,
+          "file": "C:/work/shop/lib/main.dart",
+          "lang": "dart",
+          "line": 7,
+          "raw": "#0      main (file:///C:/work/shop/lib/main.dart:7:3)",
+          "symbol": "main"
+        }
+      ],
+      "key": "flutter|oops|main@C:/work/shop/lib/main.dart:7",
+      "kind": "flutter",
+      "lines": [
+        "[ERROR:flutter/runtime/dart_vm_initializer.cc(41)] Unhandled Exception: oops",
+        "#0      main (file:///C:/work/shop/lib/main.dart:7:3)"
+      ],
+      "message": ""
+    }
+  ],
+  "asserted": [
+    "[0].frames"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

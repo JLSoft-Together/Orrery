@@ -1,0 +1,201 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "runBadge",
+  "case": "badge-building-beats-running-failed-only-when-the-newest-run-failed",
+  "source": "apps/web/src/features/run/lib/runUi.test.ts:24",
+  "sourceHash": "sha256:9472e349f6b1faf41cdbd3f9280953a54d728d2fb62885776e006f4415a46b38",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "a",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 1,
+            "state": "running",
+            "type": "flutter",
+            "vmServiceUri": null
+          },
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "b",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 2,
+            "state": "building",
+            "type": "flutter",
+            "vmServiceUri": null
+          }
+        ]
+      ],
+      "output": "busy"
+    },
+    {
+      "input": [
+        [
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "a",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 1,
+            "state": "running",
+            "type": "flutter",
+            "vmServiceUri": null
+          },
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "b",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 2,
+            "state": "reloading",
+            "type": "flutter",
+            "vmServiceUri": null
+          }
+        ]
+      ],
+      "output": "running"
+    },
+    {
+      "input": [
+        [
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "a",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 3,
+            "state": "stopped",
+            "type": "flutter",
+            "vmServiceUri": null
+          },
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "b",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 2,
+            "state": "failed",
+            "type": "flutter",
+            "vmServiceUri": null
+          }
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "a",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 1,
+            "state": "stopped",
+            "type": "flutter",
+            "vmServiceUri": null
+          },
+          {
+            "appId": null,
+            "configId": "c",
+            "configName": "c",
+            "cwd": "C:\\app",
+            "deviceId": null,
+            "deviceName": null,
+            "devtoolsUri": null,
+            "endedAt": null,
+            "failure": null,
+            "id": "b",
+            "mode": "debug",
+            "progress": null,
+            "startedAt": 2,
+            "state": "failed",
+            "type": "flutter",
+            "vmServiceUri": null
+          }
+        ]
+      ],
+      "output": "failed"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

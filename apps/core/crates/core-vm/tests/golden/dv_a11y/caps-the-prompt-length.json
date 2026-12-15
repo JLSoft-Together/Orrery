@@ -1,0 +1,926 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "a11yPrompt",
+  "case": "caps-the-prompt-length",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:179",
+  "sourceHash": "sha256:cc90ec1356f39edfeddd362bc14d0e26ed9645a2fcec093e2b3bb4560b3e64e8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bounds": [
+          0,
+          0,
+          40,
+          16
+        ],
+        "clickable": false,
+        "cls": "android.widget.FrameLayout",
+        "depth": 0,
+        "desc": "",
+        "parent": -1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          84,
+          84
+        ],
+        "clickable": true,
+        "cls": "android.widget.ImageButton",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "com.app:id/share",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          84,
+          84
+        ],
+        "clickable": true,
+        "cls": "android.widget.ImageButton",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "android:id/home",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "clickable": false,
+        "cls": "android.widget.TextView",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": "Hello sk-abcdefghijklmnop"
+      },
+      {
+        "bounds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "clickable": false,
+        "cls": "android.widget.ImageView",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "clickable": false,
+        "cls": "",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      }
+    ],
+    [
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 1
+      }
+    ],
+    "P",
+    {}
+  ],
+  "output": "Fix these accessibility problems found on P (Orrery check of the view tree and screenshot):\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n- @id/share (ImageButton), no text or contentDescription for screen readers\n… 123 more",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

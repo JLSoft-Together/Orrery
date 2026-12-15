@@ -1,0 +1,163 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "defaultCompare",
+  "case": "picks-the-pinned-run-as-baseline-against-the-newest-run",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:81",
+  "sourceHash": "sha256:c1d5c19c9524ee6cc61b5abef223841d8fd8b951049596441379df74a96ea945",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n3",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          },
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n2",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          },
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n1",
+            "lines": 0,
+            "pinned": true,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          },
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n0",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          }
+        ]
+      ],
+      "output": {
+        "baseline": "n1",
+        "latest": "n3"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n3",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          },
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": null,
+            "exitCode": 0,
+            "id": "x",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          }
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n3",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          },
+          {
+            "bytes": 0,
+            "config": "c",
+            "device": null,
+            "end": 4000,
+            "exitCode": 0,
+            "id": "n2",
+            "lines": 0,
+            "pinned": false,
+            "project": "/p",
+            "start": 1000,
+            "target": "app",
+            "truncated": false
+          }
+        ]
+      ],
+      "output": {
+        "baseline": "n2",
+        "latest": "n3"
+      }
+    }
+  ],
+  "asserted": [
+    "baseline",
+    "latest"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_apk_size",
+  "fn": "barSegments",
+  "case": "builds-bar-segments-by-the-chosen-size-and-drops-empty-groups",
+  "source": "apps/web/src/features/devices/lib/apkSize.test.ts:10",
+  "sourceHash": "sha256:d2aede4aa4b1680e50327d3ffac2c12e9285b83c13546ce899e084d35b0e4265",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "compressed": 30,
+            "files": 1,
+            "id": "dex",
+            "kind": "dex",
+            "size": 60,
+            "sub": null
+          },
+          {
+            "compressed": 10,
+            "files": 1,
+            "id": "res",
+            "kind": "res",
+            "size": 0,
+            "sub": null
+          },
+          {
+            "compressed": 0,
+            "files": 1,
+            "id": "assets",
+            "kind": "assets",
+            "size": 40,
+            "sub": null
+          }
+        ],
+        "compressed"
+      ],
+      "output": [
+        {
+          "id": "dex",
+          "kind": "dex",
+          "pct": 75,
+          "sub": null,
+          "value": 30
+        },
+        {
+          "id": "res",
+          "kind": "res",
+          "pct": 25,
+          "sub": null,
+          "value": 10
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "compressed": 30,
+            "files": 1,
+            "id": "dex",
+            "kind": "dex",
+            "size": 60,
+            "sub": null
+          },
+          {
+            "compressed": 0,
+            "files": 1,
+            "id": "assets",
+            "kind": "assets",
+            "size": 40,
+            "sub": null
+          }
+        ],
+        "size"
+      ],
+      "output": [
+        {
+          "id": "dex",
+          "kind": "dex",
+          "pct": 60,
+          "sub": null,
+          "value": 60
+        },
+        {
+          "id": "assets",
+          "kind": "assets",
+          "pct": 40,
+          "sub": null,
+          "value": 40
+        }
+      ]
+    },
+    {
+      "input": [
+        [],
+        "size"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].pct",
+    "[1].id",
+    "[1].pct"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

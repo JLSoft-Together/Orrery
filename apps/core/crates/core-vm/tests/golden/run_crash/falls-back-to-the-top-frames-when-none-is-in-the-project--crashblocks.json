@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "falls-back-to-the-top-frames-when-none-is-in-the-project--crashblocks",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:179",
+  "sourceHash": "sha256:e3441ace242960eb47edf18e2fff5a6bb93d2e969b7a91489c9916e9b6588046",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "I/flutter (12345): [ERROR:flutter/runtime/dart_vm_initializer.cc(41)] Unhandled Exception: Bad state: no element"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "#0      ListBase.first (dart:collection/list.dart:167:5)"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "#1      loadOrders (package:shop/orders/orders.dart:12:3)"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "<asynchronous suspension>"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "Done"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 2000,
+      "before": [],
+      "causes": [],
+      "exception": "Bad state",
+      "frames": [
+        {
+          "col": 5,
+          "dartPackage": "dart",
+          "file": "dart:collection/list.dart",
+          "lang": "dart",
+          "line": 167,
+          "raw": "#0      ListBase.first (dart:collection/list.dart:167:5)",
+          "symbol": "ListBase.first"
+        },
+        {
+          "col": 3,
+          "dartPackage": "shop",
+          "file": "orders/orders.dart",
+          "lang": "dart",
+          "line": 12,
+          "raw": "#1      loadOrders (package:shop/orders/orders.dart:12:3)",
+          "symbol": "loadOrders"
+        }
+      ],
+      "key": "flutter|Bad state|ListBase.first@dart:collection/list.dart:167|loadOrders@orders/orders.dart:12",
+      "kind": "flutter",
+      "lines": [
+        "[ERROR:flutter/runtime/dart_vm_initializer.cc(41)] Unhandled Exception: Bad state: no element",
+        "#0      ListBase.first (dart:collection/list.dart:167:5)",
+        "#1      loadOrders (package:shop/orders/orders.dart:12:3)",
+        "<asynchronous suspension>"
+      ],
+      "message": "no element"
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

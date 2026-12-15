@@ -1,0 +1,505 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "builds-a-short-bundle-with-own-frames-and-redacted-lines-before--crashblocks",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:165",
+  "sourceHash": "sha256:370a4b92a7a4c0ff7188cf0f2b686e94ae14a49d9ec12bdfb48fae650b71256b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1000,
+            "level": "D",
+            "stream": "logcat",
+            "tag": "NetClient",
+            "text": "Sending token=abc123 to user@example.com"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "FATAL EXCEPTION: main"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "Process: com.example.shop, PID: 12345"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "java.lang.RuntimeException: Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.os.Handler.dispatchMessage(Handler.java:106)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "Caused by: java.lang.IllegalStateException: cart missing"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.app.Activity.performCreate(Activity.java:8000)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\t... 11 more"
+          },
+          {
+            "at": 1000,
+            "level": "I",
+            "stream": "logcat",
+            "tag": "Process",
+            "text": "Sending signal. PID: 12345 SIG: 9"
+          },
+          {
+            "at": 9000,
+            "level": "D",
+            "stream": "logcat",
+            "tag": "NetClient",
+            "text": "Sending token=abc123 to user@example.com"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "FATAL EXCEPTION: main"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "Process: com.example.shop, PID: 12345"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "java.lang.RuntimeException: Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.os.Handler.dispatchMessage(Handler.java:106)"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "Caused by: java.lang.IllegalStateException: cart missing"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.app.Activity.performCreate(Activity.java:8000)"
+          },
+          {
+            "at": 9000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\t... 11 more"
+          },
+          {
+            "at": 9000,
+            "level": "I",
+            "stream": "logcat",
+            "tag": "Process",
+            "text": "Sending signal. PID: 12345 SIG: 9"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "at": 1000,
+          "before": [
+            "NetClient: Sending token=abc123 to user@example.com"
+          ],
+          "causes": [
+            {
+              "exception": "java.lang.IllegalStateException",
+              "message": "cart missing"
+            }
+          ],
+          "exception": "java.lang.RuntimeException",
+          "frames": [
+            {
+              "file": "ActivityThread.java",
+              "lang": "jvm",
+              "line": 3449,
+              "pkgPath": "android/app",
+              "raw": "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+              "symbol": "android.app.ActivityThread.performLaunchActivity"
+            },
+            {
+              "file": "Handler.java",
+              "lang": "jvm",
+              "line": 106,
+              "pkgPath": "android/os",
+              "raw": "at android.os.Handler.dispatchMessage(Handler.java:106)",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "file": "MainActivity.kt",
+              "lang": "jvm",
+              "line": 42,
+              "pkgPath": "com/example/shop/ui",
+              "raw": "at com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+              "symbol": "com.example.shop.ui.MainActivity.onCreate"
+            },
+            {
+              "file": "CartRepo.kt",
+              "lang": "jvm",
+              "line": 17,
+              "pkgPath": "com/example/shop/cart",
+              "raw": "at com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+              "symbol": "com.example.shop.cart.CartRepo$load$1.invoke"
+            },
+            {
+              "file": "Activity.java",
+              "lang": "jvm",
+              "line": 8000,
+              "pkgPath": "android/app",
+              "raw": "at android.app.Activity.performCreate(Activity.java:8000)",
+              "symbol": "android.app.Activity.performCreate"
+            }
+          ],
+          "key": "android|java.lang.RuntimeException|android.app.ActivityThread.performLaunchActivity@ActivityThread.java:3449|android.os.Handler.dispatchMessage@Handler.java:106|com.example.shop.ui.MainActivity.onCreate@MainActivity.kt:42",
+          "kind": "android",
+          "lines": [
+            "FATAL EXCEPTION: main",
+            "Process: com.example.shop, PID: 12345",
+            "java.lang.RuntimeException: Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing",
+            "\tat android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+            "\tat android.os.Handler.dispatchMessage(Handler.java:106)",
+            "Caused by: java.lang.IllegalStateException: cart missing",
+            "\tat com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+            "\tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+            "\tat android.app.Activity.performCreate(Activity.java:8000)",
+            "\t... 11 more"
+          ],
+          "message": "Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing"
+        },
+        {
+          "at": 9000,
+          "before": [
+            "AndroidRuntime: \tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+            "AndroidRuntime: \tat android.app.Activity.performCreate(Activity.java:8000)",
+            "AndroidRuntime: \t... 11 more",
+            "Process: Sending signal. PID: 12345 SIG: 9",
+            "NetClient: Sending token=abc123 to user@example.com"
+          ],
+          "causes": [
+            {
+              "exception": "java.lang.IllegalStateException",
+              "message": "cart missing"
+            }
+          ],
+          "exception": "java.lang.RuntimeException",
+          "frames": [
+            {
+              "file": "ActivityThread.java",
+              "lang": "jvm",
+              "line": 3449,
+              "pkgPath": "android/app",
+              "raw": "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+              "symbol": "android.app.ActivityThread.performLaunchActivity"
+            },
+            {
+              "file": "Handler.java",
+              "lang": "jvm",
+              "line": 106,
+              "pkgPath": "android/os",
+              "raw": "at android.os.Handler.dispatchMessage(Handler.java:106)",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "file": "MainActivity.kt",
+              "lang": "jvm",
+              "line": 42,
+              "pkgPath": "com/example/shop/ui",
+              "raw": "at com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+              "symbol": "com.example.shop.ui.MainActivity.onCreate"
+            },
+            {
+              "file": "CartRepo.kt",
+              "lang": "jvm",
+              "line": 17,
+              "pkgPath": "com/example/shop/cart",
+              "raw": "at com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+              "symbol": "com.example.shop.cart.CartRepo$load$1.invoke"
+            },
+            {
+              "file": "Activity.java",
+              "lang": "jvm",
+              "line": 8000,
+              "pkgPath": "android/app",
+              "raw": "at android.app.Activity.performCreate(Activity.java:8000)",
+              "symbol": "android.app.Activity.performCreate"
+            }
+          ],
+          "key": "android|java.lang.RuntimeException|android.app.ActivityThread.performLaunchActivity@ActivityThread.java:3449|android.os.Handler.dispatchMessage@Handler.java:106|com.example.shop.ui.MainActivity.onCreate@MainActivity.kt:42",
+          "kind": "android",
+          "lines": [
+            "FATAL EXCEPTION: main",
+            "Process: com.example.shop, PID: 12345",
+            "java.lang.RuntimeException: Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing",
+            "\tat android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+            "\tat android.os.Handler.dispatchMessage(Handler.java:106)",
+            "Caused by: java.lang.IllegalStateException: cart missing",
+            "\tat com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+            "\tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+            "\tat android.app.Activity.performCreate(Activity.java:8000)",
+            "\t... 11 more"
+          ],
+          "message": "Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1000,
+            "level": "D",
+            "stream": "logcat",
+            "tag": "NetClient",
+            "text": "Sending token=abc123 to user@example.com"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "FATAL EXCEPTION: main"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "Process: com.example.shop, PID: 12345"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "java.lang.RuntimeException: Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.os.Handler.dispatchMessage(Handler.java:106)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "Caused by: java.lang.IllegalStateException: cart missing"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\tat android.app.Activity.performCreate(Activity.java:8000)"
+          },
+          {
+            "at": 1000,
+            "level": "E",
+            "stream": "logcat",
+            "tag": "AndroidRuntime",
+            "text": "\t... 11 more"
+          },
+          {
+            "at": 1000,
+            "level": "I",
+            "stream": "logcat",
+            "tag": "Process",
+            "text": "Sending signal. PID: 12345 SIG: 9"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "at": 1000,
+          "before": [
+            "NetClient: Sending token=abc123 to user@example.com"
+          ],
+          "causes": [
+            {
+              "exception": "java.lang.IllegalStateException",
+              "message": "cart missing"
+            }
+          ],
+          "exception": "java.lang.RuntimeException",
+          "frames": [
+            {
+              "file": "ActivityThread.java",
+              "lang": "jvm",
+              "line": 3449,
+              "pkgPath": "android/app",
+              "raw": "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+              "symbol": "android.app.ActivityThread.performLaunchActivity"
+            },
+            {
+              "file": "Handler.java",
+              "lang": "jvm",
+              "line": 106,
+              "pkgPath": "android/os",
+              "raw": "at android.os.Handler.dispatchMessage(Handler.java:106)",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "file": "MainActivity.kt",
+              "lang": "jvm",
+              "line": 42,
+              "pkgPath": "com/example/shop/ui",
+              "raw": "at com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+              "symbol": "com.example.shop.ui.MainActivity.onCreate"
+            },
+            {
+              "file": "CartRepo.kt",
+              "lang": "jvm",
+              "line": 17,
+              "pkgPath": "com/example/shop/cart",
+              "raw": "at com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+              "symbol": "com.example.shop.cart.CartRepo$load$1.invoke"
+            },
+            {
+              "file": "Activity.java",
+              "lang": "jvm",
+              "line": 8000,
+              "pkgPath": "android/app",
+              "raw": "at android.app.Activity.performCreate(Activity.java:8000)",
+              "symbol": "android.app.Activity.performCreate"
+            }
+          ],
+          "key": "android|java.lang.RuntimeException|android.app.ActivityThread.performLaunchActivity@ActivityThread.java:3449|android.os.Handler.dispatchMessage@Handler.java:106|com.example.shop.ui.MainActivity.onCreate@MainActivity.kt:42",
+          "kind": "android",
+          "lines": [
+            "FATAL EXCEPTION: main",
+            "Process: com.example.shop, PID: 12345",
+            "java.lang.RuntimeException: Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing",
+            "\tat android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+            "\tat android.os.Handler.dispatchMessage(Handler.java:106)",
+            "Caused by: java.lang.IllegalStateException: cart missing",
+            "\tat com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+            "\tat com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+            "\tat android.app.Activity.performCreate(Activity.java:8000)",
+            "\t... 11 more"
+          ],
+          "message": "Unable to start activity ComponentInfo{com.example.shop/com.example.shop.ui.MainActivity}: java.lang.IllegalStateException: cart missing"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].frames"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "parseGradleDeps",
+  "case": "reads-plain-gradle-literals-and-plugin-versions-not-vars",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:60",
+  "sourceHash": "sha256:8853155fda6e17bacbdbb1c242c87abcd3702ffd62145298cbf6883983cdb7a0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "plugins {\n  id(\"com.google.gms.google-services\") version \"4.4.2\" apply false\n}\ndependencies {\n  implementation(\"androidx.appcompat:appcompat:1.7.0\")\n  implementation(\"com.x:y:$v\")\n  testImplementation 'junit:junit:4.13.2'\n  implementation(libs.foo)\n}"
+  ],
+  "output": [
+    {
+      "current": "4.4.2",
+      "eco": "maven",
+      "line": 2,
+      "name": "com.google.gms.google-services:com.google.gms.google-services.gradle.plugin",
+      "plugin": "com.google.gms.google-services",
+      "section": "plugins",
+      "spec": "4.4.2"
+    },
+    {
+      "current": "1.7.0",
+      "eco": "maven",
+      "line": 5,
+      "name": "androidx.appcompat:appcompat",
+      "section": "dependencies",
+      "spec": "1.7.0"
+    },
+    {
+      "current": "4.13.2",
+      "eco": "maven",
+      "line": 7,
+      "name": "junit:junit",
+      "section": "dependencies",
+      "spec": "4.13.2"
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].line",
+    "[0].name",
+    "[1].current",
+    "[1].line",
+    "[1].name",
+    "[2].current",
+    "[2].line",
+    "[2].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

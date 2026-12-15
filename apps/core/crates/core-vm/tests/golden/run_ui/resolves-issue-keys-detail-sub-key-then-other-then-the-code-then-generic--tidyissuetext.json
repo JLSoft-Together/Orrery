@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "tidyIssueText",
+  "case": "resolves-issue-keys-detail-sub-key-then-other-then-the-code-then-generic--tidyissuetext",
+  "source": "apps/web/src/features/run/lib/runUi.test.ts:14",
+  "sourceHash": "sha256:0fcf3d609d7e7fd947a974f93a2ba2923a12ecbbbf1a27cbadbf4eac84d5e159",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Install failed ()."
+  ],
+  "output": "Install failed.",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

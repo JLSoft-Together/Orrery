@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "depFileKind",
+  "case": "offers-check-for-updates-on-dependency-files-only",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:162",
+  "sourceHash": "sha256:abb275ed4d4f31fcf2dc579ac4aecd51cfb2e5d743eb5491251204a271f3be79",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "libs.versions.toml"
+      ],
+      "output": "toml"
+    },
+    {
+      "input": [
+        "build.gradle.kts"
+      ],
+      "output": "gradle"
+    },
+    {
+      "input": [
+        "settings.gradle"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "pubspec.yaml"
+      ],
+      "output": "pubspec"
+    },
+    {
+      "input": [
+        "README.md"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "app_vi.arb"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

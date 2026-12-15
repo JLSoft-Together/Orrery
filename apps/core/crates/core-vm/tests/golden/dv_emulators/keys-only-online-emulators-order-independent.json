@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_emulators",
+  "fn": "emulatorKey",
+  "case": "keys-only-online-emulators-order-independent",
+  "source": "apps/web/src/features/devices/lib/emulators.test.ts:12",
+  "sourceHash": "sha256:d0784c98af8a1dcf32326f86b36dc4065e7c29224d207e1464126f0d1d2d4179",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "alias": null,
+            "device": null,
+            "id": "emulator-5556",
+            "lastSeen": null,
+            "model": null,
+            "name": "emulator-5556",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "emulator",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "R5CT",
+            "lastSeen": null,
+            "model": null,
+            "name": "R5CT",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "usb",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "emulator-5554",
+            "lastSeen": null,
+            "model": null,
+            "name": "emulator-5554",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "emulator",
+            "transportId": null
+          },
+          {
+            "alias": null,
+            "device": null,
+            "id": "emulator-5558",
+            "lastSeen": null,
+            "model": null,
+            "name": "emulator-5558",
+            "online": false,
+            "product": null,
+            "state": "ready",
+            "transport": "emulator",
+            "transportId": null
+          }
+        ]
+      ],
+      "output": "emulator-5554,emulator-5556"
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

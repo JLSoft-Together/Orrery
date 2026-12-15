@@ -34,7 +34,7 @@ fn group_digits(int: &str, sep: char) -> String {
     out
 }
 
-fn fmt_number(n: f64, digits: usize, locale: &str) -> String {
+pub(crate) fn fmt_number(n: f64, digits: usize, locale: &str) -> String {
     let scale = 10f64.powi(digits as i32);
     let rounded = (n * scale).round() / scale;
     let text = format!("{rounded:.digits$}");

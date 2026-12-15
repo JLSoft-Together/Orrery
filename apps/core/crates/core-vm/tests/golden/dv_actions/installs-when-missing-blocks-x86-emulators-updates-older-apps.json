@@ -1,0 +1,248 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_actions",
+  "fn": "rowAction",
+  "case": "installs-when-missing-blocks-x86-emulators-updates-older-apps",
+  "source": "apps/web/src/features/devices/lib/deviceActions.test.ts:61",
+  "sourceHash": "sha256:6fbda7dfa51e908a13f266e3ca82eed5e42b39b3ff38d098c98056b757eb7a7b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": "install"
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": {
+            "abi": "x86_64",
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "emulator",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": "blocked"
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": {
+            "abi": "arm64-v8a",
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "emulator",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": "install"
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": true,
+              "ok": true,
+              "versionCode": 1,
+              "versionName": "1.3.0"
+            }
+          }
+        }
+      ],
+      "output": "update"
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": true,
+              "ok": true,
+              "versionCode": 1,
+              "versionName": "1.4.0"
+            }
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "",
+          "pkg": {
+            "R58M": {
+              "installed": true,
+              "ok": true,
+              "versionCode": 1,
+              "versionName": "1.3.0"
+            }
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": {
+            "appVersion": "1.0.0",
+            "deviceId": "d"
+          },
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": "install"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

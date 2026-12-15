@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_auto_reload",
+  "fn": "agentsFinished",
+  "case": "fires-on-working-to-idle-only",
+  "source": "apps/web/src/features/run/lib/runAutoReload.test.ts:9",
+  "sourceHash": "sha256:9a0d25924804367a5e3d6ab8d4a99ba8d15100a6efecfd5f46cdc6f720ea19f3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        [
+          {
+            "id": "a",
+            "status": "working"
+          }
+        ]
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "a": "working"
+        },
+        [
+          {
+            "id": "a",
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        {
+          "a": "idle"
+        },
+        [
+          {
+            "id": "a",
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_auto_reload",
+  "fn": "autoReloadAction",
+  "case": "hot-reloads-flutter-debug-and-custom-runs-with-an-app-id",
+  "source": "apps/web/src/features/run/lib/runAutoReload.test.ts:31",
+  "sourceHash": "sha256:0f50f5af5fcea6a21ee0716471b5929a0f74a161c646ee4be38c0c0b1c1b890d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s",
+          "mode": "debug",
+          "progress": null,
+          "startedAt": 1,
+          "state": "running",
+          "type": "flutter",
+          "vmServiceUri": null
+        }
+      ],
+      "output": "reload"
+    },
+    {
+      "input": [
+        {
+          "appId": "x",
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "running",
+          "type": "custom",
+          "vmServiceUri": null
+        }
+      ],
+      "output": "reload"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

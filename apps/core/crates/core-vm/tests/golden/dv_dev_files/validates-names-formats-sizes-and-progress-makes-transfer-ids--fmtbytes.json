@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_dev_files",
+  "fn": "fmtBytes",
+  "case": "validates-names-formats-sizes-and-progress-makes-transfer-ids--fmtbytes",
+  "source": "apps/web/src/features/devices/lib/devFiles.test.ts:19",
+  "sourceHash": "sha256:aa87d3e538de18f0e49337d87cfff25bb2fa7749c86c8c509220bf92d28830e0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1536
+      ],
+      "output": "1.5 KB"
+    },
+    {
+      "input": [
+        5242880
+      ],
+      "output": "5.0 MB"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "isErrorLine",
+  "case": "error-lines-in-raw-build-output",
+  "source": "apps/web/src/features/run/lib/runUiGaps.test.ts:31",
+  "sourceHash": "sha256:775210de6c943593a886ed0367ad5c69a1d75e9842ca8049a9f7b01c52d20a85",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "e: file:///a/Main.kt:3:5 Unresolved reference"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "FAILURE: Build failed with an exception."
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "BUILD FAILED in 3s"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "lib/main.dart:5:3: Error: Expected ';'"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "* What went wrong:"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "> Task :app:compileDebugKotlin"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "BUILD SUCCESSFUL in 2s"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "Running Gradle task"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

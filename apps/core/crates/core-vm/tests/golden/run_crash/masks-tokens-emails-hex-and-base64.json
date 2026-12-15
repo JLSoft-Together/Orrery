@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "redactLine",
+  "case": "masks-tokens-emails-hex-and-base64",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:159",
+  "sourceHash": "sha256:43649fa3eeb594856c129ed80d3333f526f478149ebdace2cc349989a808ae3a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc mail bob@corp.io key 0123456789abcdef0123456789abcdef blob QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0123+/== api_key=xyz"
+  ],
+  "output": "Authorization: [redacted] [redacted] mail [email] key [redacted] blob [redacted] api_key=[redacted]",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

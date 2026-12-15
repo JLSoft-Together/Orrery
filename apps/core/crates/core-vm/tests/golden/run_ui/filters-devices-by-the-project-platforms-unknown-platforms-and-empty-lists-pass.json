@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "fitsPlatforms",
+  "case": "filters-devices-by-the-project-platforms-unknown-platforms-and-empty-lists-pass",
+  "source": "apps/web/src/features/run/lib/runUiGaps.test.ts:21",
+  "sourceHash": "sha256:21107f203839e6dec02012f134b838544cfabd4be827e27db69e4ed21e516193",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "emulator": false,
+          "id": "android-arm64",
+          "name": "android-arm64",
+          "platform": "android-arm64",
+          "source": "flutter",
+          "state": "ready"
+        },
+        [
+          "android",
+          "ios"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "emulator": false,
+          "id": "web-javascript",
+          "name": "web-javascript",
+          "platform": "web-javascript",
+          "source": "flutter",
+          "state": "ready"
+        },
+        [
+          "android",
+          "ios"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "emulator": false,
+          "id": "windows-x64",
+          "name": "windows-x64",
+          "platform": "windows-x64",
+          "source": "flutter",
+          "state": "ready"
+        },
+        [
+          "android",
+          "ios"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "emulator": false,
+          "id": "darwin",
+          "name": "darwin",
+          "platform": "darwin",
+          "source": "flutter",
+          "state": "ready"
+        },
+        [
+          "macos"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "emulator": false,
+          "id": "fuchsia",
+          "name": "fuchsia",
+          "platform": "fuchsia",
+          "source": "flutter",
+          "state": "ready"
+        },
+        [
+          "android",
+          "ios"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "emulator": false,
+          "id": "web-javascript",
+          "name": "web-javascript",
+          "platform": "web-javascript",
+          "source": "flutter",
+          "state": "ready"
+        },
+        []
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_perf",
+  "fn": "compareSamples",
+  "case": "compares-with-lower-better-and-ignores-noise",
+  "source": "apps/web/src/features/devices/lib/devPerf.test.ts:18",
+  "sourceHash": "sha256:8c6cf44e573ce59cbcfb54a10ad70beec9313168b9127e88915a22677cfd902a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "at": 2,
+      "coldStart": null,
+      "device": "Pixel 7",
+      "frames": {
+        "janky": 18,
+        "jankyPct": 2,
+        "p50": 8.4,
+        "p90": 12,
+        "p95": 18,
+        "p99": 40,
+        "total": 900
+      },
+      "id": "b",
+      "kind": "measure",
+      "memory": {
+        "graphics": 15000,
+        "javaHeap": 9000,
+        "nativeHeap": 12000,
+        "totalPss": 80500,
+        "totalRss": null
+      },
+      "pkg": "com.example.demo"
+    },
+    {
+      "at": 1,
+      "coldStart": null,
+      "device": "Pixel 7",
+      "frames": {
+        "janky": 50,
+        "jankyPct": 5,
+        "p50": 8,
+        "p90": 14,
+        "p95": 18,
+        "p99": 32,
+        "total": 1000
+      },
+      "id": "a",
+      "kind": "measure",
+      "memory": {
+        "graphics": 15000,
+        "javaHeap": 7000,
+        "nativeHeap": 12000,
+        "totalPss": 80000,
+        "totalRss": null
+      },
+      "pkg": "com.example.demo"
+    }
+  ],
+  "output": [
+    {
+      "base": 5,
+      "cur": 2,
+      "delta": -3,
+      "key": "jankyPct",
+      "trend": "better",
+      "unit": "pct"
+    },
+    {
+      "base": 8,
+      "cur": 8.4,
+      "delta": 0.40000000000000036,
+      "key": "p50",
+      "trend": "same",
+      "unit": "ms"
+    },
+    {
+      "base": 14,
+      "cur": 12,
+      "delta": -2,
+      "key": "p90",
+      "trend": "better",
+      "unit": "ms"
+    },
+    {
+      "base": 18,
+      "cur": 18,
+      "delta": 0,
+      "key": "p95",
+      "trend": "same",
+      "unit": "ms"
+    },
+    {
+      "base": 32,
+      "cur": 40,
+      "delta": 8,
+      "key": "p99",
+      "trend": "worse",
+      "unit": "ms"
+    },
+    {
+      "base": 80000,
+      "cur": 80500,
+      "delta": 500,
+      "key": "totalPss",
+      "trend": "same",
+      "unit": "kb"
+    },
+    {
+      "base": 7000,
+      "cur": 9000,
+      "delta": 2000,
+      "key": "javaHeap",
+      "trend": "worse",
+      "unit": "kb"
+    },
+    {
+      "base": 12000,
+      "cur": 12000,
+      "delta": 0,
+      "key": "nativeHeap",
+      "trend": "same",
+      "unit": "kb"
+    },
+    {
+      "base": 15000,
+      "cur": 15000,
+      "delta": 0,
+      "key": "graphics",
+      "trend": "same",
+      "unit": "kb"
+    }
+  ],
+  "asserted": [
+    "[0].key",
+    "[0].trend",
+    "[1].key",
+    "[1].trend",
+    "[2].key",
+    "[2].trend",
+    "[3].key",
+    "[3].trend",
+    "[4].key",
+    "[4].trend",
+    "[5].key",
+    "[5].trend",
+    "[6].key",
+    "[6].trend",
+    "[7].key",
+    "[7].trend",
+    "[8].key",
+    "[8].trend"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

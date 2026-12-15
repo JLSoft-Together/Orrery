@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "restores-when-a-step-throws",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:98",
+  "sourceHash": "sha256:4d5fc329617a190b4fef8d1dce0a8ef1aeb267fbee3e4f26329ddb674541b736",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "offers-start-for-a-stopped-emulator-and-nothing-while-a-phone-is-revoking",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:181",
+  "sourceHash": "sha256:7173ac57bc678a1ee1c7323f9125e7c302d3fe10c6dc494fa4dabc05eae4b6dd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": [],
+          "avds": [
+            {
+              "abi": "arm64-v8a",
+              "api": 35,
+              "device": "pixel_7",
+              "displayName": "Medium Phone API 35",
+              "name": "Medium_Phone_API_35",
+              "serial": null,
+              "tag": null
+            }
+          ],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": null,
+            "avd": {
+              "abi": "arm64-v8a",
+              "api": 35,
+              "device": "pixel_7",
+              "displayName": "Medium Phone API 35",
+              "name": "Medium_Phone_API_35",
+              "serial": null,
+              "tag": null
+            },
+            "key": "v:Medium_Phone_API_35",
+            "kind": "emulator",
+            "link": null,
+            "model": "pixel_7, API 35",
+            "name": "Medium Phone API 35",
+            "remote": null,
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "input": [
+        {
+          "adb": [],
+          "avds": [],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": [
+            {
+              "deviceId": "r1",
+              "lastSeen": 2,
+              "model": "SM-A336E",
+              "name": "Galaxy A33",
+              "pairedAt": 1,
+              "platform": "android",
+              "revoking": true,
+              "state": "connected"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": null,
+            "avd": null,
+            "key": "r:r1",
+            "kind": "phone",
+            "link": null,
+            "model": "SM-A336E",
+            "name": "Galaxy A33",
+            "remote": {
+              "deviceId": "r1",
+              "lastSeen": 2,
+              "model": "SM-A336E",
+              "name": "Galaxy A33",
+              "pairedAt": 1,
+              "platform": "android",
+              "revoking": true,
+              "state": "connected"
+            },
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    }
+  ],
+  "asserted": [
+    "rows[0].adb",
+    "rows[0].avd",
+    "rows[0].remote.revoking"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

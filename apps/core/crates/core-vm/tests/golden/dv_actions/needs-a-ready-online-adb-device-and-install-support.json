@@ -1,0 +1,194 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_actions",
+  "fn": "rowAction",
+  "case": "needs-a-ready-online-adb-device-and-install-support",
+  "source": "apps/web/src/features/devices/lib/deviceActions.test.ts:51",
+  "sourceHash": "sha256:3b50122f8a9aab841b35bc12e8b45bc19ac66e265739d45efc154a281666a2bb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": false,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "unauthorized"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": false,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "installed": false,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {}
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "id": "R58M",
+            "online": true,
+            "state": "ready"
+          },
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {
+            "R58M": {
+              "error": "denied",
+              "ok": false
+            }
+          }
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_perf",
+  "fn": "perfPrompt",
+  "case": "formats-values-deltas-and-the-agent-prompt--perfprompt",
+  "source": "apps/web/src/features/devices/lib/devPerf.test.ts:35",
+  "sourceHash": "sha256:14367d628fddc290693f60b2af5faadbdc250351d52d201ddc27df71f3e374b0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 1793271600000,
+          "coldStart": null,
+          "device": "Pixel 7",
+          "frames": {
+            "janky": 18,
+            "jankyPct": 2,
+            "p50": 8,
+            "p90": 12,
+            "p95": 18,
+            "p99": 32,
+            "total": 900
+          },
+          "id": "b",
+          "kind": "measure",
+          "memory": {
+            "graphics": 15000,
+            "javaHeap": 7000,
+            "nativeHeap": 12000,
+            "totalPss": 80000,
+            "totalRss": null
+          },
+          "pkg": "com.example.demo"
+        },
+        {
+          "at": 1793268000000,
+          "coldStart": null,
+          "device": "Pixel 7",
+          "frames": {
+            "janky": 50,
+            "jankyPct": 5,
+            "p50": 8,
+            "p90": 14,
+            "p95": 18,
+            "p99": 32,
+            "total": 1000
+          },
+          "id": "a",
+          "kind": "measure",
+          "memory": {
+            "graphics": 15000,
+            "javaHeap": 7000,
+            "nativeHeap": 12000,
+            "totalPss": 80000,
+            "totalRss": null
+          },
+          "pkg": "com.example.demo"
+        }
+      ],
+      "output": "Performance snapshot of com.example.demo on Pixel 7 (2026-10-29 11:00 UTC, measured by Orrery):\n- Frames: 900 rendered, 18 janky (2.00 %), p50 8 ms, p90 12 ms, p95 18 ms, p99 32 ms\n- Memory: total PSS 78.1 MB, Java heap 6.8 MB, native heap 11.7 MB, graphics 14.6 MB\n\nCompared with 2026-10-29 10:00 UTC:\n- janky frames: 5.00 % → 2.00 % (−3.00 pt, better)\n- frame p90: 14 ms → 12 ms (−2 ms, better)"
+    },
+    {
+      "input": [
+        {
+          "at": 0,
+          "coldStart": {
+            "launchState": "COLD",
+            "totalMs": 812,
+            "waitMs": 820
+          },
+          "device": "Pixel 7",
+          "frames": null,
+          "id": "c",
+          "kind": "cold",
+          "memory": null,
+          "pkg": "com.example.demo"
+        },
+        null
+      ],
+      "output": "Performance snapshot of com.example.demo on Pixel 7 (1970-01-01 00:00 UTC, measured by Orrery):\n- Cold start (am start -W -S): TotalTime 812 ms, WaitTime 820 ms (COLD)"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

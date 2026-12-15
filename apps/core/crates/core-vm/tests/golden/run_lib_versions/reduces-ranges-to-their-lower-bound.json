@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "rangeBase",
+  "case": "reduces-ranges-to-their-lower-bound",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:90",
+  "sourceHash": "sha256:2ebb602bad298632d72b2468c4f74c9b5d9434cdd788586e3b00b1026d50b92d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "^1.2.3"
+      ],
+      "output": "1.2.3"
+    },
+    {
+      "input": [
+        "v2.0.0-beta.1"
+      ],
+      "output": "2.0.0-beta.1"
+    },
+    {
+      "input": [
+        "npm:other@1.0.0"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "*"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

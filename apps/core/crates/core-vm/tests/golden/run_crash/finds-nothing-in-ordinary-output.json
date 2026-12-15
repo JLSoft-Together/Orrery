@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "finds-nothing-in-ordinary-output",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:108",
+  "sourceHash": "sha256:ba86e19660134a60eaf734c301c457f7d0f9add4530c1b823ffd879981a3d25f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "Exception handling is fine"
+      },
+      {
+        "at": 1000,
+        "level": "I",
+        "stream": "logcat",
+        "tag": "MyTag",
+        "text": "All good"
+      }
+    ]
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

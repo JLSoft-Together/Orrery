@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "reports-devices-whose-restore-failed",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:109",
+  "sourceHash": "sha256:7c75808901b3e43f4ac717b1431652f60517f2813ca45fe47ffb3a830c4ce079",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

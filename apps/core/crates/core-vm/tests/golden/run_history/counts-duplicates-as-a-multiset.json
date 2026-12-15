@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "compareRuns",
+  "case": "counts-duplicates-as-a-multiset",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:52",
+  "sourceHash": "sha256:a1e126d674b1b045112e96175c8d01fb7215a19ac3ae9574784caba5dc5f7005",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "bytes": 0,
+      "config": "c",
+      "device": null,
+      "end": 4000,
+      "exitCode": 0,
+      "id": "a",
+      "lines": 0,
+      "pinned": false,
+      "project": "/p",
+      "start": 1000,
+      "target": "app",
+      "truncated": false
+    },
+    {
+      "bytes": 0,
+      "config": "c",
+      "device": null,
+      "end": 4000,
+      "exitCode": 0,
+      "id": "a",
+      "lines": 0,
+      "pinned": false,
+      "project": "/p",
+      "start": 1000,
+      "target": "app",
+      "truncated": false
+    },
+    [
+      {
+        "at": 0,
+        "stream": "app",
+        "text": "x"
+      },
+      {
+        "at": 1,
+        "stream": "app",
+        "text": "x"
+      },
+      {
+        "at": 2,
+        "stream": "app",
+        "text": "x"
+      }
+    ],
+    [
+      {
+        "at": 0,
+        "stream": "app",
+        "text": "x"
+      }
+    ]
+  ],
+  "output": {
+    "newCode": 0,
+    "newMs": 3000,
+    "oldCode": 0,
+    "oldMs": 3000,
+    "onlyNew": [],
+    "onlyOld": [
+      {
+        "index": 1,
+        "text": "x"
+      },
+      {
+        "index": 2,
+        "text": "x"
+      }
+    ],
+    "totalOnlyNew": 0,
+    "totalOnlyOld": 2
+  },
+  "asserted": [
+    "totalOnlyNew",
+    "totalOnlyOld"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_memory_doctor",
+  "fn": "groupFindings",
+  "case": "groups-by-file-with-short-paths",
+  "source": "apps/web/src/features/run/lib/memoryDoctor.test.ts:14",
+  "sourceHash": "sha256:f10f6c4ca6c87ac00ac1774779e43df84920dcc92f30eafe9fc4bc493d9da548",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "file": "C:/p/CLAUDE.md",
+        "kind": "missing-path",
+        "line": 3,
+        "openable": true,
+        "text": "apps/x.ts"
+      },
+      {
+        "file": "C:/h/.claude/projects/p/memory/a.md",
+        "kind": "broken-link",
+        "line": 7,
+        "openable": true,
+        "text": "ghost"
+      },
+      {
+        "file": "C:/p/CLAUDE.md",
+        "kind": "too-large",
+        "limit": 40000,
+        "line": 1,
+        "openable": true,
+        "text": "41000"
+      }
+    ],
+    "C:/p",
+    "C:/h"
+  ],
+  "output": [
+    {
+      "file": "C:/p/CLAUDE.md",
+      "findings": [
+        {
+          "file": "C:/p/CLAUDE.md",
+          "kind": "missing-path",
+          "line": 3,
+          "openable": true,
+          "text": "apps/x.ts"
+        },
+        {
+          "file": "C:/p/CLAUDE.md",
+          "kind": "too-large",
+          "limit": 40000,
+          "line": 1,
+          "openable": true,
+          "text": "41000"
+        }
+      ],
+      "openable": true,
+      "shown": "CLAUDE.md"
+    },
+    {
+      "file": "C:/h/.claude/projects/p/memory/a.md",
+      "findings": [
+        {
+          "file": "C:/h/.claude/projects/p/memory/a.md",
+          "kind": "broken-link",
+          "line": 7,
+          "openable": true,
+          "text": "ghost"
+        }
+      ],
+      "openable": true,
+      "shown": "~/.claude/projects/p/memory/a.md"
+    }
+  ],
+  "asserted": [
+    "[0].findings",
+    "[0].shown",
+    "[1].findings",
+    "[1].shown"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

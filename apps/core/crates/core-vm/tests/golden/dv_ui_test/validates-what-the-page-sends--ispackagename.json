@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_ui_test",
+  "fn": "isPackageName",
+  "case": "validates-what-the-page-sends--ispackagename",
+  "source": "apps/web/src/features/devices/lib/deviceUiTest.test.ts:36",
+  "sourceHash": "sha256:8d5d045d4b6578c4008d75de47f3753f25fc697d6b98959c25a4482b3b120918",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "com.example.app"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "com"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

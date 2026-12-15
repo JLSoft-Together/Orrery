@@ -1,0 +1,170 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "issueKey",
+  "case": "resolves-issue-keys-detail-sub-key-then-other-then-the-code-then-generic--issuekey",
+  "source": "apps/web/src/features/run/lib/runUi.test.ts:14",
+  "sourceHash": "sha256:0fcf3d609d7e7fd947a974f93a2ba2923a12ecbbbf1a27cbadbf4eac84d5e159",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "code": "install",
+          "detail": "signature"
+        },
+        [
+          "fail"
+        ],
+        {
+          "$fn": "te",
+          "calls": [
+            {
+              "input": [
+                "run.fail.install.signature"
+              ],
+              "output": true
+            }
+          ]
+        }
+      ],
+      "output": {
+        "key": "run.fail.install.signature",
+        "params": {
+          "code": "install",
+          "detail": "signature"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "code": "install",
+          "detail": "weird"
+        },
+        [
+          "fail"
+        ],
+        {
+          "$fn": "te",
+          "calls": [
+            {
+              "input": [
+                "run.fail.install.weird"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "run.fail.install.other"
+              ],
+              "output": true
+            }
+          ]
+        }
+      ],
+      "output": {
+        "key": "run.fail.install.other",
+        "params": {
+          "code": "install",
+          "detail": "weird"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "code": "sdk-missing"
+        },
+        [
+          "fail",
+          "env"
+        ],
+        {
+          "$fn": "te",
+          "calls": [
+            {
+              "input": [
+                "run.fail.sdk-missing.other"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "run.fail.sdk-missing"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "run.env.sdk-missing.other"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "run.env.sdk-missing"
+              ],
+              "output": true
+            }
+          ]
+        }
+      ],
+      "output": {
+        "key": "run.env.sdk-missing",
+        "params": {
+          "code": "sdk-missing",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "code": "nope"
+        },
+        [
+          "error"
+        ],
+        {
+          "$fn": "te",
+          "calls": [
+            {
+              "input": [
+                "run.error.nope.other"
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "run.error.nope"
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": {
+        "key": "run.error.unknown",
+        "params": {
+          "code": "nope",
+          "detail": ""
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "key",
+    "params.code",
+    "params.detail"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

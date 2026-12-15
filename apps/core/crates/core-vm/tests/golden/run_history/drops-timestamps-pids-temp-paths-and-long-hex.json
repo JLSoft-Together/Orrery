@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "normalizeLine",
+  "case": "drops-timestamps-pids-temp-paths-and-long-hex",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:24",
+  "sourceHash": "sha256:e62aa0d56e57aa47727cef081bd3c1074f2ceaa6b9e91ecdb3051a952473add4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "2026-11-23T09:20:11.123Z build started"
+      ],
+      "output": "<ts> build started"
+    },
+    {
+      "input": [
+        "11-23 09:20:11.123  1234  5678 I App: hi"
+      ],
+      "output": "<ts> 1234 5678 I App: hi"
+    },
+    {
+      "input": [
+        "[09:20:11] pid 4242 ready"
+      ],
+      "output": "[<ts>] pid <pid> ready"
+    },
+    {
+      "input": [
+        "E/App(12345): boom"
+      ],
+      "output": "E/App(<pid>): boom"
+    },
+    {
+      "input": [
+        "writing C:\\Users\\x\\AppData\\Local\\Temp\\build_ab12\\out.txt now"
+      ],
+      "output": "writing <tmp> now"
+    },
+    {
+      "input": [
+        "cache /tmp/flutter_x1/y done"
+      ],
+      "output": "cache <tmp> done"
+    },
+    {
+      "input": [
+        "commit 9f3a1c0b7d2e applied"
+      ],
+      "output": "commit <hex> applied"
+    },
+    {
+      "input": [
+        "Built in 12.3s"
+      ],
+      "output": "Built in <dur>"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

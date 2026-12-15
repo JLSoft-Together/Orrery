@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_apk_size",
+  "fn": "fmtDelta",
+  "case": "formats-sizes-and-signed-deltas--fmtdelta",
+  "source": "apps/web/src/features/devices/lib/apkSize.test.ts:17",
+  "sourceHash": "sha256:9481d913a8b12f48c675e5646da75a862d285ac0d94009ed5b5f6f9deb0c899d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        2048,
+        "en"
+      ],
+      "output": "+2 KB"
+    },
+    {
+      "input": [
+        -100,
+        "en"
+      ],
+      "output": "−100 B"
+    },
+    {
+      "input": [
+        0,
+        "en"
+      ],
+      "output": "0 B"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

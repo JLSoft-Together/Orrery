@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_ui_test",
+  "fn": "fontValue",
+  "case": "font-scale-snaps-to-a-preset-or-none",
+  "source": "apps/web/src/features/devices/lib/deviceUiTest.test.ts:19",
+  "sourceHash": "sha256:272310ac505320050bf4c2946b85638db2f43c85c783d9fdac5f802299a5ccd3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1.3
+      ],
+      "output": 1.3
+    },
+    {
+      "input": [
+        1.299999
+      ],
+      "output": 1.3
+    },
+    {
+      "input": [
+        1.1
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "frameFile",
+  "case": "maps-package-dart-frames-to-lib-and-skips-flutter-dart--framefile",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:145",
+  "sourceHash": "sha256:401b2a0e7cc7c10b7829d1a532875de60021029a385ccf24bc1dd8aa81f772a7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "col": 5,
+          "dartPackage": "shop",
+          "file": "home/home_page.dart",
+          "lang": "dart",
+          "line": 105,
+          "raw": "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)",
+          "symbol": "_HomePageState.build"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": "lib/home/home_page.dart"
+    },
+    {
+      "input": [
+        {
+          "col": 27,
+          "dartPackage": "flutter",
+          "file": "src/widgets/framework.dart",
+          "lang": "dart",
+          "line": 5592,
+          "raw": "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)",
+          "symbol": "StatefulElement.build"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "col": 5,
+          "dartPackage": "dart",
+          "file": "dart:collection/list.dart",
+          "lang": "dart",
+          "line": 167,
+          "raw": "#0      ListBase.first (dart:collection/list.dart:167:5)",
+          "symbol": "ListBase.first"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "col": 3,
+          "dartPackage": "shop",
+          "file": "orders/orders.dart",
+          "lang": "dart",
+          "line": 12,
+          "raw": "#1      loadOrders (package:shop/orders/orders.dart:12:3)",
+          "symbol": "loadOrders"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": "lib/orders/orders.dart"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

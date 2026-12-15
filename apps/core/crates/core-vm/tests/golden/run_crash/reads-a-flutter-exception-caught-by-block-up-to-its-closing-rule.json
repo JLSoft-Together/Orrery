@@ -1,0 +1,159 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "reads-a-flutter-exception-caught-by-block-up-to-its-closing-rule",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:90",
+  "sourceHash": "sha256:ea7fdd00d72c0274d2e052f14c52eb9a2e2435936dad1c4769b000e0bb323a2d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "Reloaded 1 of 512 libraries"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "The following _Exception was thrown building HomePage(dirty, state: _HomePageState#1a2b3):"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "Exception: boom"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": ""
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "The relevant error-causing widget was:"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "  HomePage HomePage:file:///C:/work/shop/lib/main.dart:20:13"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": ""
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "When the exception was thrown, this was the stack:"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "(elided 2 frames from dart:async)"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": ""
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "════════════════════════════════════════════════════════════════════════════════════════════════════"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "next line"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 2000,
+      "before": [
+        "Reloaded 1 of 512 libraries"
+      ],
+      "causes": [],
+      "exception": "_Exception",
+      "frames": [
+        {
+          "col": 5,
+          "dartPackage": "shop",
+          "file": "home/home_page.dart",
+          "lang": "dart",
+          "line": 105,
+          "raw": "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)",
+          "symbol": "_HomePageState.build"
+        },
+        {
+          "col": 27,
+          "dartPackage": "flutter",
+          "file": "src/widgets/framework.dart",
+          "lang": "dart",
+          "line": 5592,
+          "raw": "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)",
+          "symbol": "StatefulElement.build"
+        }
+      ],
+      "key": "flutter|_Exception|_HomePageState.build@home/home_page.dart:105|StatefulElement.build@src/widgets/framework.dart:5592",
+      "kind": "flutter",
+      "lines": [
+        "══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════",
+        "The following _Exception was thrown building HomePage(dirty, state: _HomePageState#1a2b3):",
+        "Exception: boom",
+        "",
+        "The relevant error-causing widget was:",
+        "  HomePage HomePage:file:///C:/work/shop/lib/main.dart:20:13",
+        "",
+        "When the exception was thrown, this was the stack:",
+        "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)",
+        "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)",
+        "(elided 2 frames from dart:async)",
+        "",
+        "════════════════════════════════════════════════════════════════════════════════════════════════════"
+      ],
+      "message": "Exception: boom"
+    }
+  ],
+  "asserted": [
+    "[0].exception",
+    "[0].frames[0].col",
+    "[0].frames[0].dartPackage",
+    "[0].frames[0].file",
+    "[0].frames[0].line",
+    "[0].frames[1].col",
+    "[0].frames[1].dartPackage",
+    "[0].frames[1].file",
+    "[0].frames[1].line",
+    "[0].kind",
+    "[0].lines",
+    "[0].message"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

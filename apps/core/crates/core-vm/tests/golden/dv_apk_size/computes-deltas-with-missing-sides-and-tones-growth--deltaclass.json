@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_apk_size",
+  "fn": "deltaClass",
+  "case": "computes-deltas-with-missing-sides-and-tones-growth--deltaclass",
+  "source": "apps/web/src/features/devices/lib/apkSize.test.ts:26",
+  "sourceHash": "sha256:52618a7fa569cf85136f70e95656ef5668acd176c08347e470d670160e1006d4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1
+      ],
+      "output": "text-diff-del"
+    },
+    {
+      "input": [
+        -1
+      ],
+      "output": "text-diff-add"
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": "text-ink-faint"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

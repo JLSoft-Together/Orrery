@@ -1,0 +1,127 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "parseVersionsToml",
+  "case": "reads-version-catalogs-refs-rich-versions-plugins-skips-bom-managed-entries",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:45",
+  "sourceHash": "sha256:c15361086498699016bcfc19fa1425ed198777539d808a66dbdce87e7d8f42b9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "[versions]\nagp = \"8.5.0\"\nkotlin = \"2.0.0\" # comment\ncoreKtx = { strictly = \"1.13.1\" }\ncompose-bom = \"2024.06.00\"\n\n[libraries]\nandroidx-core-ktx = { group = \"androidx.core\", name = \"core-ktx\", version.ref = \"coreKtx\" }\ncompose-bom = { module = \"androidx.compose:compose-bom\", version.ref = \"compose-bom\" }\ncompose-ui = { group = \"androidx.compose.ui\", name = \"ui\" }\nokhttp = \"com.squareup.okhttp3:okhttp:4.12.0\"\nretrofit = { module = \"com.squareup.retrofit2:retrofit\", version = \"2.11.0\" }\ngson = { module = \"com.google.code.gson:gson\", version = { ref = \"kotlin\" } }\n\n[plugins]\nandroid-application = { id = \"com.android.application\", version.ref = \"agp\" }\nkotlin-android = { id = \"org.jetbrains.kotlin.android\", version.ref = \"kotlin\" }\nksp = \"com.google.devtools.ksp:2.0.0-1.0.22\"\n"
+  ],
+  "output": [
+    {
+      "current": "1.13.1",
+      "eco": "maven",
+      "line": 8,
+      "name": "androidx.core:core-ktx",
+      "ref": "coreKtx",
+      "section": "libraries",
+      "spec": "1.13.1"
+    },
+    {
+      "current": "2024.06.00",
+      "eco": "maven",
+      "line": 9,
+      "name": "androidx.compose:compose-bom",
+      "ref": "compose-bom",
+      "section": "libraries",
+      "spec": "2024.06.00"
+    },
+    {
+      "current": "4.12.0",
+      "eco": "maven",
+      "line": 11,
+      "name": "com.squareup.okhttp3:okhttp",
+      "section": "libraries",
+      "spec": "4.12.0"
+    },
+    {
+      "current": "2.11.0",
+      "eco": "maven",
+      "line": 12,
+      "name": "com.squareup.retrofit2:retrofit",
+      "section": "libraries",
+      "spec": "2.11.0"
+    },
+    {
+      "current": "2.0.0",
+      "eco": "maven",
+      "line": 13,
+      "name": "com.google.code.gson:gson",
+      "ref": "kotlin",
+      "section": "libraries",
+      "spec": "2.0.0"
+    },
+    {
+      "current": "8.5.0",
+      "eco": "maven",
+      "line": 16,
+      "name": "com.android.application:com.android.application.gradle.plugin",
+      "plugin": "com.android.application",
+      "ref": "agp",
+      "section": "plugins",
+      "spec": "8.5.0"
+    },
+    {
+      "current": "2.0.0",
+      "eco": "maven",
+      "line": 17,
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin",
+      "plugin": "org.jetbrains.kotlin.android",
+      "ref": "kotlin",
+      "section": "plugins",
+      "spec": "2.0.0"
+    },
+    {
+      "current": "2.0.0-1.0.22",
+      "eco": "maven",
+      "line": 18,
+      "name": "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin",
+      "plugin": "com.google.devtools.ksp",
+      "section": "plugins",
+      "spec": "2.0.0-1.0.22"
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].line",
+    "[0].name",
+    "[0].ref",
+    "[1].current",
+    "[1].line",
+    "[1].name",
+    "[1].ref",
+    "[2].current",
+    "[2].line",
+    "[2].name",
+    "[3].current",
+    "[3].line",
+    "[3].name",
+    "[4].current",
+    "[4].line",
+    "[4].name",
+    "[4].ref",
+    "[5].current",
+    "[5].line",
+    "[5].name",
+    "[5].plugin",
+    "[5].ref",
+    "[6].current",
+    "[6].line",
+    "[6].name",
+    "[6].ref",
+    "[7].current",
+    "[7].line",
+    "[7].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

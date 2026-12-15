@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_i18n_report",
+  "fn": "i18nReportText",
+  "case": "writes-a-copyable-list-marking-cut-lists",
+  "source": "apps/web/src/features/run/lib/i18nReport.test.ts:30",
+  "sourceHash": "sha256:2183fcc199654c25f8f8405c834af9dcebe97aadb061e0c56fb5eb097197a8dc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "base": {
+              "files": [
+                "app/res/values/strings.xml"
+              ],
+              "keys": 3,
+              "locale": "default"
+            },
+            "dir": "app/res",
+            "kind": "android",
+            "locales": [
+              {
+                "counts": {
+                  "extra": 0,
+                  "missing": 2,
+                  "same": 1
+                },
+                "extra": [],
+                "files": [
+                  "res/values-vi/strings.xml"
+                ],
+                "keys": 1,
+                "locale": "vi",
+                "missing": [
+                  {
+                    "file": "b.xml",
+                    "key": "a",
+                    "line": 3
+                  }
+                ],
+                "same": [
+                  {
+                    "file": "v.xml",
+                    "key": "c",
+                    "line": 4
+                  }
+                ]
+              },
+              {
+                "counts": {
+                  "extra": 0,
+                  "missing": 0,
+                  "same": 0
+                },
+                "extra": [],
+                "files": [
+                  "res/values-vi/strings.xml"
+                ],
+                "keys": 1,
+                "locale": "de",
+                "missing": [],
+                "same": []
+              }
+            ]
+          }
+        ],
+        {
+          "extra": "Extra",
+          "missing": "Missing",
+          "same": "Same"
+        }
+      ],
+      "output": "# app/res (android, base default)\n## vi\nMissing (2):\n  a  b.xml:3\n  …\nSame (1):\n  c  v.xml:4"
+    },
+    {
+      "input": [
+        [
+          {
+            "base": {
+              "files": [
+                "app/res/values/strings.xml"
+              ],
+              "keys": 3,
+              "locale": "default"
+            },
+            "dir": "app/res",
+            "kind": "android",
+            "locales": [
+              {
+                "counts": {
+                  "extra": 0,
+                  "missing": 0,
+                  "same": 0
+                },
+                "extra": [],
+                "files": [
+                  "res/values-vi/strings.xml"
+                ],
+                "keys": 1,
+                "locale": "vi",
+                "missing": [],
+                "same": []
+              }
+            ]
+          }
+        ],
+        {
+          "extra": "E",
+          "missing": "M",
+          "same": "S"
+        }
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

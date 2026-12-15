@@ -1,0 +1,320 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "configChanges",
+  "case": "apply-saves-changed-and-new-configs-deletes-removed-ones-and-keeps-every-generat",
+  "source": "apps/web/src/features/run/lib/runUi.test.ts:32",
+  "sourceHash": "sha256:3154584aa67df88cbd104db28a7a60fc4558a62f0b116f979b0c087774f7b963",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "a",
+            "mode": "debug",
+            "name": "a",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "b",
+            "mode": "debug",
+            "name": "b",
+            "shared": false,
+            "type": "flutter"
+          }
+        ],
+        [
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "a",
+            "mode": "debug",
+            "name": "a",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "b",
+            "mode": "debug",
+            "name": "b",
+            "shared": false,
+            "type": "flutter"
+          }
+        ]
+      ],
+      "output": {
+        "remove": [],
+        "save": []
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "a",
+            "mode": "debug",
+            "name": "a",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "b",
+            "mode": "debug",
+            "name": "b",
+            "shared": false,
+            "type": "flutter"
+          }
+        ],
+        [
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "a",
+            "mode": "debug",
+            "name": "A",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "c",
+            "mode": "debug",
+            "name": "c",
+            "shared": false,
+            "type": "flutter"
+          }
+        ]
+      ],
+      "output": {
+        "remove": [
+          "b"
+        ],
+        "save": [
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "a",
+            "mode": "debug",
+            "name": "A",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "c",
+            "mode": "debug",
+            "name": "c",
+            "shared": false,
+            "type": "flutter"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-1",
+            "mode": "debug",
+            "name": "auto-1",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-2",
+            "mode": "debug",
+            "name": "auto-2",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-3",
+            "mode": "debug",
+            "name": "auto-3",
+            "shared": false,
+            "type": "flutter"
+          }
+        ],
+        [
+          {
+            "args": "--x",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-1",
+            "mode": "debug",
+            "name": "auto-1",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-2",
+            "mode": "debug",
+            "name": "auto-2",
+            "shared": false,
+            "type": "flutter"
+          }
+        ]
+      ],
+      "output": {
+        "remove": [],
+        "save": [
+          {
+            "args": "--x",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-1",
+            "mode": "debug",
+            "name": "auto-1",
+            "shared": false,
+            "type": "flutter"
+          },
+          {
+            "args": "",
+            "attachArgs": "",
+            "beforeLaunch": [],
+            "cwd": "C:\\app",
+            "device": "selected",
+            "entrypoint": "lib/main.dart",
+            "env": {},
+            "flavor": "",
+            "id": "auto-2",
+            "mode": "debug",
+            "name": "auto-2",
+            "shared": false,
+            "type": "flutter"
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "remove",
+    "save[0].id",
+    "save[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

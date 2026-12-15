@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "matchesFilter",
+  "case": "filters-and-counts-by-role--matchesfilter",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:123",
+  "sourceHash": "sha256:c01454fe01faf618c8db884be1b3a73f50000d570bac5e9860ee576fe194a22a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": {
+            "alias": null,
+            "device": null,
+            "id": "R58M",
+            "lastSeen": null,
+            "model": "SM_A336E",
+            "name": "SM_A336E",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "usb",
+            "transportId": null
+          },
+          "avd": null,
+          "key": "r:r1",
+          "kind": "phone",
+          "link": "hash",
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "remote": {
+            "adbSerialHash": "aa",
+            "deviceId": "r1",
+            "lastSeen": 2,
+            "model": "SM-A336E",
+            "name": "Galaxy A33",
+            "pairedAt": 1,
+            "platform": "android",
+            "state": "connected"
+          },
+          "suggestion": null
+        },
+        "emulator"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "adb": {
+            "alias": null,
+            "device": null,
+            "id": "WIFI",
+            "lastSeen": null,
+            "model": "X",
+            "name": "X",
+            "online": true,
+            "product": null,
+            "state": "ready",
+            "transport": "wifi",
+            "transportId": null
+          },
+          "avd": null,
+          "key": "a:WIFI",
+          "kind": "phone",
+          "link": null,
+          "model": "X",
+          "name": "X",
+          "remote": null,
+          "suggestion": null
+        },
+        "emulator"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": {
+            "abi": "arm64-v8a",
+            "api": 35,
+            "device": "pixel_7",
+            "displayName": "Medium Phone API 35",
+            "name": "Medium_Phone_API_35",
+            "serial": null,
+            "tag": null
+          },
+          "key": "v:Medium_Phone_API_35",
+          "kind": "emulator",
+          "link": null,
+          "model": "pixel_7, API 35",
+          "name": "Medium Phone API 35",
+          "remote": null,
+          "suggestion": null
+        },
+        "emulator"
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

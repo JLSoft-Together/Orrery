@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_auto_reload",
+  "fn": "agentsFinished",
+  "case": "ignores-errors-waiting-and-sessions-first-seen-idle",
+  "source": "apps/web/src/features/run/lib/runAutoReload.test.ts:16",
+  "sourceHash": "sha256:111980e55bed817b4c2ade0cec686c24174fecb15628c8a49ac405520ea66af4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        [
+          {
+            "id": "a",
+            "status": "working"
+          },
+          {
+            "id": "b",
+            "status": "working"
+          }
+        ]
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "a": "working",
+          "b": "working"
+        },
+        [
+          {
+            "id": "a",
+            "status": "error"
+          },
+          {
+            "id": "b",
+            "status": "waiting"
+          },
+          {
+            "id": "c",
+            "status": "idle"
+          }
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

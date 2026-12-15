@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "runStep",
+  "case": "android-pipeline-step-flutter-is-indeterminate",
+  "source": "apps/web/src/features/run/lib/runUiGaps.test.ts:46",
+  "sourceHash": "sha256:3cb6599a6bb617a7ca5fb3171d7f2cd102e2a921674b5f63126acbbbc76b1326",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "state": "installing",
+          "type": "android"
+        }
+      ],
+      "output": {
+        "n": 2,
+        "total": 3
+      }
+    },
+    {
+      "input": [
+        {
+          "state": "running",
+          "type": "android"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "state": "starting",
+          "type": "flutter"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "n",
+    "total"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_ui_test",
+  "fn": "shortActivity",
+  "case": "lists-deep-links-first-then-exported-activities-with-the-launcher-on-top--shortactivity",
+  "source": "apps/web/src/features/devices/lib/deviceUiTest.test.ts:25",
+  "sourceHash": "sha256:b5065be514fe3e494ab995d1f6125d0aec73e72bda4e09322550cb717f917088",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "com.app.Main",
+        "com.app"
+      ],
+      "output": ".Main"
+    },
+    {
+      "input": [
+        "org.x.Main",
+        "com.app"
+      ],
+      "output": "org.x.Main"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "a11yCheck",
+  "case": "checks-touch-targets-and-labels-without-pixels",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:99",
+  "sourceHash": "sha256:a1a06c73ab0068b4740d99a06c9a5691126968ce18de49567c6da548df4b6dd5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              40,
+              16
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              84,
+              84
+            ],
+            "clickable": true,
+            "cls": "android.widget.ImageButton",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "com.app:id/share",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              200,
+              126
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": "OK"
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              30,
+              30
+            ],
+            "clickable": false,
+            "cls": "android.widget.ImageView",
+            "depth": 1,
+            "desc": "",
+            "focusable": true,
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              40,
+              16
+            ],
+            "clickable": false,
+            "cls": "androidx.recyclerview.widget.RecyclerView",
+            "depth": 1,
+            "desc": "",
+            "focusable": true,
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              20,
+              20
+            ],
+            "clickable": true,
+            "cls": "android.widget.ImageView",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.android.systemui",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        {
+          "density": 420,
+          "pixels": null,
+          "screen": {
+            "height": 800,
+            "width": 400
+          }
+        }
+      ],
+      "output": {
+        "contrast": "no-image",
+        "density": 420,
+        "findings": [
+          {
+            "kind": "no-label",
+            "node": 1
+          },
+          {
+            "hDp": 32,
+            "kind": "small-target",
+            "node": 1,
+            "wDp": 32
+          },
+          {
+            "kind": "no-label",
+            "node": 3
+          },
+          {
+            "hDp": 11,
+            "kind": "small-target",
+            "node": 3,
+            "wDp": 11
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              40,
+              16
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              84,
+              84
+            ],
+            "clickable": true,
+            "cls": "android.widget.ImageButton",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "com.app:id/share",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              200,
+              126
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": "OK"
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              30,
+              30
+            ],
+            "clickable": false,
+            "cls": "android.widget.ImageView",
+            "depth": 1,
+            "desc": "",
+            "focusable": true,
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              40,
+              16
+            ],
+            "clickable": false,
+            "cls": "androidx.recyclerview.widget.RecyclerView",
+            "depth": 1,
+            "desc": "",
+            "focusable": true,
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              0,
+              20,
+              20
+            ],
+            "clickable": true,
+            "cls": "android.widget.ImageView",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.android.systemui",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        {
+          "density": 0,
+          "pixels": null,
+          "screen": {
+            "height": 800,
+            "width": 400
+          }
+        }
+      ],
+      "output": {
+        "contrast": "no-image",
+        "density": null,
+        "findings": [
+          {
+            "kind": "no-label",
+            "node": 1
+          },
+          {
+            "kind": "no-label",
+            "node": 3
+          }
+        ],
+        "truncated": false
+      }
+    }
+  ],
+  "asserted": [
+    "density",
+    "findings[0].kind",
+    "findings[0].node",
+    "findings[1].hDp",
+    "findings[1].kind",
+    "findings[1].node",
+    "findings[1].wDp",
+    "findings[2].kind",
+    "findings[2].node",
+    "findings[3].kind",
+    "findings[3].node"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

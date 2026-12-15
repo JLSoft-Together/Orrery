@@ -416,6 +416,23 @@ impl Re {
         None
     }
 
+    pub(crate) fn find_all(&self, text: &str) -> Vec<(usize, Vec<Option<String>>)> {
+        let t: Vec<char> = text.chars().collect();
+        let mut out = Vec::new();
+        let mut s = 0;
+        while s <= t.len() {
+            match self.run_at(&t, s) {
+                Some(caps) => {
+                    let (a, b) = caps[0].unwrap_or((s, s));
+                    out.push((a, caps.iter().map(|c| c.map(|(x, y)| t[x..y].iter().collect())).collect()));
+                    s = if b > a { b } else { s + 1 };
+                }
+                None => s += 1,
+            }
+        }
+        out
+    }
+
     pub(crate) fn is_match(&self, text: &str) -> bool {
         self.search(text).is_some()
     }

@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_auto_reload",
+  "fn": "autoReloadAction",
+  "case": "reruns-android-skips-release-profile-and-anything-not-running",
+  "source": "apps/web/src/features/run/lib/runAutoReload.test.ts:36",
+  "sourceHash": "sha256:d6c0407e70d8c177e89473e89f441aa837c51f1c7ff21bb4ee73d5ce5967ffbc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "running",
+          "type": "android",
+          "vmServiceUri": null
+        }
+      ],
+      "output": "rerun"
+    },
+    {
+      "input": [
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s",
+          "mode": "release",
+          "progress": null,
+          "startedAt": 1,
+          "state": "running",
+          "type": "flutter",
+          "vmServiceUri": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s",
+          "mode": "debug",
+          "progress": null,
+          "startedAt": 1,
+          "state": "building",
+          "type": "flutter",
+          "vmServiceUri": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "running",
+          "type": "custom",
+          "vmServiceUri": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

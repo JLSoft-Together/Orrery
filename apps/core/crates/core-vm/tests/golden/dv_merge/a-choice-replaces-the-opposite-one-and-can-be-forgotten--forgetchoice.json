@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "forgetChoice",
+  "case": "a-choice-replaces-the-opposite-one-and-can-be-forgotten--forgetchoice",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:65",
+  "sourceHash": "sha256:b8f826570b59f95ba1be9133ae601561909d621956aadf355535ec7f1786790c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "merged": [],
+      "split": [
+        "r1|R58M"
+      ]
+    },
+    "r1|R58M"
+  ],
+  "output": {
+    "merged": [],
+    "split": []
+  },
+  "asserted": [
+    "merged",
+    "split"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

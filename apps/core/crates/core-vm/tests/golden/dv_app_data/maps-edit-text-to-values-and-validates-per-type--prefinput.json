@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_app_data",
+  "fn": "prefInput",
+  "case": "maps-edit-text-to-values-and-validates-per-type--prefinput",
+  "source": "apps/web/src/features/devices/lib/appData.test.ts:16",
+  "sourceHash": "sha256:098f93b42f4ed1146ad64fd03b1e78feb792b1f4fc02e3018ccbc1fda37151b1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "key": "s",
+      "type": "set",
+      "value": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "output": "a\nb",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

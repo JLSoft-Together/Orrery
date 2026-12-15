@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "contrastRatio",
+  "case": "computes-wcag-ratios",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:40",
+  "sourceHash": "sha256:bc186bf2e912df6fb6a00fff1f1fdd768b0ed579e466f1810eb6c73662bda194",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "output": 21
+    },
+    {
+      "input": [
+        [
+          119,
+          119,
+          119
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "output": 4.478089453577214
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30
+        ],
+        [
+          10,
+          20,
+          30
+        ]
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "drops-revoked-remote-devices-and-keeps-revoking-ones",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:88",
+  "sourceHash": "sha256:b945bbfb2cc78079bb0e421c15c25b4f1498a96420e5c0e3c756f13922c7a600",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "adb": [],
+      "avds": [],
+      "choices": {
+        "merged": [],
+        "split": []
+      },
+      "hashes": {},
+      "remote": [
+        {
+          "deviceId": "x",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "revoked"
+        },
+        {
+          "deviceId": "y",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "revoking": true,
+          "state": "connected"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "adb": null,
+        "avd": null,
+        "key": "r:y",
+        "kind": "phone",
+        "link": null,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "remote": {
+          "deviceId": "y",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "revoking": true,
+          "state": "connected"
+        },
+        "suggestion": null
+      }
+    ],
+    "suggestions": []
+  },
+  "asserted": [
+    "rows[0].remote.deviceId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

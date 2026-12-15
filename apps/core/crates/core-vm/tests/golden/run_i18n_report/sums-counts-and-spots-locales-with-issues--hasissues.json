@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_i18n_report",
+  "fn": "hasIssues",
+  "case": "sums-counts-and-spots-locales-with-issues--hasissues",
+  "source": "apps/web/src/features/run/lib/i18nReport.test.ts:24",
+  "sourceHash": "sha256:3fd22d1755f1c38a5919f29e0c1e91c8ad40f7056ebf6bd125047b626a0ce7ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "counts": {
+            "extra": 0,
+            "missing": 2,
+            "same": 1
+          },
+          "extra": [],
+          "files": [
+            "res/values-vi/strings.xml"
+          ],
+          "keys": 1,
+          "locale": "vi",
+          "missing": [
+            {
+              "file": "b.xml",
+              "key": "a",
+              "line": 3
+            }
+          ],
+          "same": [
+            {
+              "file": "v.xml",
+              "key": "c",
+              "line": 4
+            }
+          ]
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "counts": {
+            "extra": 0,
+            "missing": 0,
+            "same": 0
+          },
+          "extra": [],
+          "files": [
+            "res/values-vi/strings.xml"
+          ],
+          "keys": 1,
+          "locale": "de",
+          "missing": [],
+          "same": []
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "counts": {
+            "extra": 0,
+            "missing": 0,
+            "same": 0
+          },
+          "error": "invalid",
+          "extra": [],
+          "files": [
+            "res/values-vi/strings.xml"
+          ],
+          "keys": 1,
+          "locale": "vi",
+          "missing": [],
+          "same": []
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

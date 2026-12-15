@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "cancel-during-the-build-marks-every-device-cancelled-and-changes-nothing-on-them",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:131",
+  "sourceHash": "sha256:85d06063edf5bce3e5fb6d79d4972fd0b40ffb9b8824d6e0c360bb82d55b49d8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

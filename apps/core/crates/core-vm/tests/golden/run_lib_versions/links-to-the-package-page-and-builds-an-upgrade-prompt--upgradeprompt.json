@@ -1,0 +1,159 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "upgradePrompt",
+  "case": "links-to-the-package-page-and-builds-an-upgrade-prompt--upgradeprompt",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:118",
+  "sourceHash": "sha256:5eb274823236c5a52e60181c587b148e3d5cf325c18f8de58db8e6b98112a663",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "package.json",
+        [
+          {
+            "bump": "major",
+            "current": "1.0.0",
+            "eco": "npm",
+            "latest": "2.1.0",
+            "latestPre": false,
+            "line": 1,
+            "lookup": {
+              "checkedAt": 1,
+              "eco": "npm",
+              "name": "a",
+              "ok": true,
+              "pre": "3.0.0-beta.1",
+              "registry": "npm",
+              "stable": "2.1.0"
+            },
+            "name": "a",
+            "section": "dependencies",
+            "spec": "^1.0.0",
+            "status": "outdated"
+          },
+          {
+            "bump": "patch",
+            "current": "2.0.0-rc.1",
+            "eco": "npm",
+            "latest": "2.0.0-rc.2",
+            "latestPre": true,
+            "line": 1,
+            "lookup": {
+              "checkedAt": 1,
+              "eco": "npm",
+              "name": "b",
+              "ok": true,
+              "pre": "2.0.0-rc.2",
+              "registry": "npm",
+              "stable": "1.9.0"
+            },
+            "name": "b",
+            "section": "dependencies",
+            "spec": "2.0.0-rc.1",
+            "status": "outdated"
+          },
+          {
+            "bump": "none",
+            "current": "1.0.0",
+            "eco": "npm",
+            "latest": "1.0.0",
+            "latestPre": false,
+            "line": 1,
+            "lookup": {
+              "checkedAt": 1,
+              "eco": "npm",
+              "name": "c",
+              "ok": true,
+              "pre": null,
+              "registry": "npm",
+              "stable": "1.0.0"
+            },
+            "name": "c",
+            "section": "dependencies",
+            "spec": "1.0.0",
+            "status": "current"
+          },
+          {
+            "bump": "none",
+            "current": "1.0.0",
+            "eco": "npm",
+            "latest": null,
+            "latestPre": false,
+            "line": 1,
+            "lookup": {
+              "eco": "npm",
+              "error": "not-found",
+              "name": "d",
+              "ok": false
+            },
+            "name": "d",
+            "section": "dependencies",
+            "spec": "1.0.0",
+            "status": "error"
+          }
+        ]
+      ],
+      "output": "Upgrade these libraries in package.json, keeping the file's style (version catalogs: change the [versions] entry). Check each changelog for breaking changes (major bumps first), then build the project and fix any errors:\n- a: ^1.0.0 → 2.1.0 (major)\n- b: 2.0.0-rc.1 → 2.0.0-rc.2 (patch)"
+    },
+    {
+      "input": [
+        "x",
+        [
+          {
+            "bump": "none",
+            "current": "1.0.0",
+            "eco": "npm",
+            "latest": "1.0.0",
+            "latestPre": false,
+            "line": 1,
+            "lookup": {
+              "checkedAt": 1,
+              "eco": "npm",
+              "name": "c",
+              "ok": true,
+              "pre": null,
+              "registry": "npm",
+              "stable": "1.0.0"
+            },
+            "name": "c",
+            "section": "dependencies",
+            "spec": "1.0.0",
+            "status": "current"
+          },
+          {
+            "bump": "none",
+            "current": "1.0.0",
+            "eco": "npm",
+            "latest": null,
+            "latestPre": false,
+            "line": 1,
+            "lookup": {
+              "eco": "npm",
+              "error": "not-found",
+              "name": "d",
+              "ok": false
+            },
+            "name": "d",
+            "section": "dependencies",
+            "spec": "1.0.0",
+            "status": "error"
+          }
+        ]
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

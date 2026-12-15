@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "a-failure-on-one-device-does-not-stop-the-others-and-still-restores-that-device",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:77",
+  "sourceHash": "sha256:91369b1e08968682a48d0379ab0d9687072d1e3bf9f4ead6f3e4ca96d9420543",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

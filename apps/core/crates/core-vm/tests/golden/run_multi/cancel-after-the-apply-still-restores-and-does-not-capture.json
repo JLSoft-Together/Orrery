@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "cancel-after-the-apply-still-restores-and-does-not-capture",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:144",
+  "sourceHash": "sha256:96e87b4625bb95a5bc8855d0fb5ab3ca5dcbefaef84c0dd15df7a38ff2b7cebc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

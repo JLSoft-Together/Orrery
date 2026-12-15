@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_dev_files",
+  "fn": "joinPath",
+  "case": "builds-breadcrumbs-and-parents-inside-the-scope-root--joinpath",
+  "source": "apps/web/src/features/devices/lib/devFiles.test.ts:5",
+  "sourceHash": "sha256:6e9cbb75416f355fd1cfd8a744698c1d62c00644054f21552b3faf7d48b82d0f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "/",
+    "a"
+  ],
+  "output": "/a",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

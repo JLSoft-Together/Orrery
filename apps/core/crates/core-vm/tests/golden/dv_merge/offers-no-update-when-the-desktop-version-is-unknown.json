@@ -1,0 +1,79 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "offers-no-update-when-the-desktop-version-is-unknown",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:162",
+  "sourceHash": "sha256:91539eb47aeca24d0e70383c75e5c647db9ada6279de2c1319658736e3b6dad6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "adb": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "SM_A336E",
+          "name": "SM_A336E",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "avds": [],
+      "choices": {
+        "merged": [],
+        "split": []
+      },
+      "hashes": {},
+      "remote": []
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "adb": {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "SM_A336E",
+          "name": "SM_A336E",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        },
+        "avd": null,
+        "key": "a:R58M",
+        "kind": "phone",
+        "link": null,
+        "model": "SM_A336E",
+        "name": "SM_A336E",
+        "remote": null,
+        "suggestion": null
+      }
+    ],
+    "suggestions": []
+  },
+  "asserted": [
+    "rows[0].adb.id",
+    "rows[0].adb.online",
+    "rows[0].adb.state",
+    "rows[0].avd",
+    "rows[0].remote"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

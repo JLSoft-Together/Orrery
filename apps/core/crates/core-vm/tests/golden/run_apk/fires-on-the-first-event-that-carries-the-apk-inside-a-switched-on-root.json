@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_apk",
+  "fn": "shouldAutoOffer",
+  "case": "fires-on-the-first-event-that-carries-the-apk-inside-a-switched-on-root",
+  "source": "apps/web/src/features/run/lib/runApk.test.ts:27",
+  "sourceHash": "sha256:f362f88ea2d79199836935e3c7833ec5928e835d1e6d7f3968903550f52c30db",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "building",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [
+          "C:/work/app"
+        ],
+        []
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        null,
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [
+          "C:/work/app"
+        ],
+        []
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

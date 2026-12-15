@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_ui_test",
+  "fn": "densitySteps",
+  "case": "density-steps-sit-around-the-physical-density--densitysteps",
+  "source": "apps/web/src/features/devices/lib/deviceUiTest.test.ts:10",
+  "sourceHash": "sha256:20815daf05415c950fcc45ffbffa30674c056f09d6ababab6f92ce1b8c655d99",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        400
+      ],
+      "output": [
+        {
+          "key": "small",
+          "value": 340
+        },
+        {
+          "key": "default",
+          "value": 0
+        },
+        {
+          "key": "large",
+          "value": 460
+        },
+        {
+          "key": "larger",
+          "value": 520
+        }
+      ]
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": [
+        {
+          "key": "default",
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].key",
+    "[0].value",
+    "[1].value",
+    "[2].value",
+    "[3].value"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

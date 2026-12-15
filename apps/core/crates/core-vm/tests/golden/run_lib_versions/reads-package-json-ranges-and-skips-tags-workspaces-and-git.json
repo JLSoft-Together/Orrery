@@ -1,0 +1,79 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "parsePackageJson",
+  "case": "reads-package-json-ranges-and-skips-tags-workspaces-and-git",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:79",
+  "sourceHash": "sha256:90b457155a0afabfbb29b7ab911c806e17669185b00de7b1d5e6520008eb33f2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\n  \"dependencies\": {\n    \"vue\": \"^3.5.0\",\n    \"@vue/shared\": \"~3.4.1\",\n    \"local\": \"workspace:*\",\n    \"gh\": \"github:a/b\",\n    \"tag\": \"latest\"\n  },\n  \"devDependencies\": {\n    \"vitest\": \">=2.0.0 <3\",\n    \"x\": \"1.x\"\n  }\n}"
+      ],
+      "output": [
+        {
+          "current": "3.5.0",
+          "eco": "npm",
+          "line": 3,
+          "name": "vue",
+          "section": "dependencies",
+          "spec": "^3.5.0"
+        },
+        {
+          "current": "3.4.1",
+          "eco": "npm",
+          "line": 4,
+          "name": "@vue/shared",
+          "section": "dependencies",
+          "spec": "~3.4.1"
+        },
+        {
+          "current": "2.0.0",
+          "eco": "npm",
+          "line": 10,
+          "name": "vitest",
+          "section": "devDependencies",
+          "spec": ">=2.0.0 <3"
+        },
+        {
+          "current": "1.0",
+          "eco": "npm",
+          "line": 11,
+          "name": "x",
+          "section": "devDependencies",
+          "spec": "1.x"
+        }
+      ]
+    },
+    {
+      "input": [
+        "{"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].name",
+    "[0].section",
+    "[1].current",
+    "[1].name",
+    "[1].section",
+    "[2].current",
+    "[2].name",
+    "[2].section",
+    "[3].current",
+    "[3].name",
+    "[3].section"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

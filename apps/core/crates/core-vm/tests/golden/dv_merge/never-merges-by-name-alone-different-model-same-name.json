@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "never-merges-by-name-alone-different-model-same-name",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:40",
+  "sourceHash": "sha256:99bf86d0893e57b03df559edc5e309447f07183a9afeadbcf15fc8d83ac1c5ac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "adb": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "Redmi Note 12",
+          "name": "Pixel 8",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "avds": [],
+      "choices": {
+        "merged": [],
+        "split": []
+      },
+      "hashes": {},
+      "remote": [
+        {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "Pixel 8",
+          "name": "Pixel 8",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "adb": null,
+        "avd": null,
+        "key": "r:r1",
+        "kind": "phone",
+        "link": null,
+        "model": "Pixel 8",
+        "name": "Pixel 8",
+        "remote": {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "Pixel 8",
+          "name": "Pixel 8",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        },
+        "suggestion": null
+      },
+      {
+        "adb": {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "Redmi Note 12",
+          "name": "Pixel 8",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        },
+        "avd": null,
+        "key": "a:R58M",
+        "kind": "phone",
+        "link": null,
+        "model": "Redmi Note 12",
+        "name": "Pixel 8",
+        "remote": null,
+        "suggestion": null
+      }
+    ],
+    "suggestions": []
+  },
+  "asserted": [
+    "rows",
+    "suggestions"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

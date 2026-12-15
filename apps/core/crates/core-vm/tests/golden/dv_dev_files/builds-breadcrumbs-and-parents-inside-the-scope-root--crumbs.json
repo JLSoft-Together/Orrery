@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_dev_files",
+  "fn": "crumbs",
+  "case": "builds-breadcrumbs-and-parents-inside-the-scope-root--crumbs",
+  "source": "apps/web/src/features/devices/lib/devFiles.test.ts:5",
+  "sourceHash": "sha256:6e9cbb75416f355fd1cfd8a744698c1d62c00644054f21552b3faf7d48b82d0f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/sdcard",
+        "/sdcard/Download/a b"
+      ],
+      "output": [
+        {
+          "label": "/sdcard",
+          "path": "/sdcard"
+        },
+        {
+          "label": "Download",
+          "path": "/sdcard/Download"
+        },
+        {
+          "label": "a b",
+          "path": "/sdcard/Download/a b"
+        }
+      ]
+    },
+    {
+      "input": [
+        "/",
+        "/files/x"
+      ],
+      "output": [
+        {
+          "label": "/",
+          "path": "/"
+        },
+        {
+          "label": "files",
+          "path": "/files"
+        },
+        {
+          "label": "x",
+          "path": "/files/x"
+        }
+      ]
+    },
+    {
+      "input": [
+        "/sdcard",
+        "/data/local/tmp"
+      ],
+      "output": [
+        {
+          "label": "/sdcard",
+          "path": "/sdcard"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].label",
+    "[0].path",
+    "[1].label",
+    "[1].path",
+    "[2].label",
+    "[2].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

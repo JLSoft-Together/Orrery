@@ -1,0 +1,142 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "a11yPrompt",
+  "case": "describes-every-problem-kind-and-skips-unknown-nodes",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:165",
+  "sourceHash": "sha256:8bdc2a117c00a5197846111de22821e174f1206e0c8426644c2fd6e157e1da0a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bounds": [
+          0,
+          0,
+          40,
+          16
+        ],
+        "clickable": false,
+        "cls": "android.widget.FrameLayout",
+        "depth": 0,
+        "desc": "",
+        "parent": -1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          84,
+          84
+        ],
+        "clickable": true,
+        "cls": "android.widget.ImageButton",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "com.app:id/share",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          84,
+          84
+        ],
+        "clickable": true,
+        "cls": "android.widget.ImageButton",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "android:id/home",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "clickable": false,
+        "cls": "android.widget.TextView",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": "Hello sk-abcdefghijklmnop"
+      },
+      {
+        "bounds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "clickable": false,
+        "cls": "android.widget.ImageView",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "clickable": false,
+        "cls": "",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      }
+    ],
+    [
+      {
+        "bg": "#ffffff",
+        "fg": "#aaaaaa",
+        "kind": "low-contrast",
+        "node": 3,
+        "ratio": 2.5
+      },
+      {
+        "kind": "dup-label",
+        "label": "Back",
+        "node": 1
+      },
+      {
+        "kind": "no-label",
+        "node": 99
+      }
+    ],
+    "P",
+    {}
+  ],
+  "output": "Fix these accessibility problems found on P (Orrery check of the view tree and screenshot):\n- \"Hello [redacted]\" (TextView), text contrast about 2.5:1 (#aaaaaa on #ffffff, estimated from the screenshot), needs 4.5:1 (3:1 for large text)\n- @id/share (ImageButton), same contentDescription as a sibling: \"Back\"",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

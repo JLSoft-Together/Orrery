@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "a-desktop-without-the-new-fields-still-lists-remote-devices",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:108",
+  "sourceHash": "sha256:1064f49e657d642f6c7b8f86faced301a7dd2f010038a5fe9e806470100e2742",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "adb": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "Other",
+          "name": "Other",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "avds": [],
+      "choices": {
+        "merged": [],
+        "split": []
+      },
+      "hashes": {},
+      "remote": [
+        {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "adb": null,
+        "avd": null,
+        "key": "r:r1",
+        "kind": "phone",
+        "link": null,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "remote": {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        },
+        "suggestion": null
+      },
+      {
+        "adb": {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "Other",
+          "name": "Other",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        },
+        "avd": null,
+        "key": "a:R58M",
+        "kind": "phone",
+        "link": null,
+        "model": "Other",
+        "name": "Other",
+        "remote": null,
+        "suggestion": null
+      }
+    ],
+    "suggestions": []
+  },
+  "asserted": [
+    "rows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

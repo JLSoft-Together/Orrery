@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_inspect",
+  "fn": "pathTo",
+  "case": "names-ids-classes-and-bounds--pathto",
+  "source": "apps/web/src/features/devices/lib/deviceInspect.test.ts:25",
+  "sourceHash": "sha256:9ec983507aca0a87e898d3509e4fb614b7f086c06a718de7714bec18ff3bd4c0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "clickable": false,
+        "cls": "android.widget.FrameLayout",
+        "depth": 0,
+        "desc": "",
+        "parent": -1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          1500,
+          1080,
+          2000
+        ],
+        "clickable": false,
+        "cls": "android.widget.LinearLayout",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          40,
+          1800,
+          1040,
+          1950
+        ],
+        "clickable": true,
+        "cls": "android.widget.Button",
+        "depth": 2,
+        "desc": "",
+        "parent": 1,
+        "pkg": "com.app",
+        "resId": "com.app:id/login_button",
+        "text": "Sign in"
+      },
+      {
+        "bounds": [
+          100,
+          1600,
+          100,
+          1700
+        ],
+        "clickable": false,
+        "cls": "android.view.View",
+        "depth": 2,
+        "desc": "",
+        "parent": 1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      }
+    ],
+    2
+  ],
+  "output": [
+    0,
+    1,
+    2
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

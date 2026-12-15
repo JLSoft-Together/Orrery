@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "moveItem",
+  "case": "validates-names-env-keys-and-flavors-moves-steps-blank-configs-point-at-the-firs--moveitem",
+  "source": "apps/web/src/features/run/lib/runUi.test.ts:44",
+  "sourceHash": "sha256:f342e0744a78627eb6baa905cc4b638b6c4b8ccdd8e11850ad64b69367a5d5a2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        2,
+        -1
+      ],
+      "output": [
+        "a",
+        "c",
+        "b"
+      ]
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        0,
+        -1
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

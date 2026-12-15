@@ -19,6 +19,10 @@ mod p10_misc;
 mod rail;
 mod rail_live;
 mod recap;
+mod run_a;
+mod run_b;
+mod run_c;
+mod run_d;
 mod remote;
 mod rows;
 mod session_groups;
@@ -81,6 +85,10 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| remote::call(module, f, args, env))
             .or_else(|| accounts::call(module, f, args, env))
             .or_else(|| agent_tools::call(module, f, args, env))
+            .or_else(|| run_a::call(module, f, args, env))
+            .or_else(|| run_b::call(module, f, args, env))
+            .or_else(|| run_c::call(module, f, args, env))
+            .or_else(|| run_d::call(module, f, args, env))
             .or_else(|| p10_misc::call(module, f, args, env)),
     }
 }

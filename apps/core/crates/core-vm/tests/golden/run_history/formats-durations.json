@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "formatDuration",
+  "case": "formats-durations",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:67",
+  "sourceHash": "sha256:fd430656c0c2b544683317660964c54386b2f0056c8eb9061973b5ecd162562e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        420
+      ],
+      "output": "420 ms"
+    },
+    {
+      "input": [
+        3200
+      ],
+      "output": "3.2 s"
+    },
+    {
+      "input": [
+        125000
+      ],
+      "output": "2 m 05 s"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_inspect",
+  "fn": "nodeSearch",
+  "case": "searches-by-id-then-text-then-description",
+  "source": "apps/web/src/features/devices/lib/deviceInspect.test.ts:34",
+  "sourceHash": "sha256:f36a4b4b09b7f8cd11b3bee9986b2a04ba7fe71e9e07eea9c80e360995a234b9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "bounds": [
+            40,
+            1800,
+            1040,
+            1950
+          ],
+          "clickable": true,
+          "cls": "android.widget.Button",
+          "depth": 2,
+          "desc": "",
+          "parent": 1,
+          "pkg": "com.app",
+          "resId": "com.app:id/login_button",
+          "text": "Sign in"
+        }
+      ],
+      "output": {
+        "caseSensitive": true,
+        "q": "login_button",
+        "regex": false,
+        "word": true
+      }
+    },
+    {
+      "input": [
+        {
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clickable": false,
+          "cls": "android.view.View",
+          "depth": 0,
+          "desc": "",
+          "parent": -1,
+          "pkg": "com.app",
+          "resId": "",
+          "text": "Sign in"
+        }
+      ],
+      "output": {
+        "caseSensitive": true,
+        "q": "Sign in",
+        "regex": false,
+        "word": false
+      }
+    },
+    {
+      "input": [
+        {
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clickable": false,
+          "cls": "android.view.View",
+          "depth": 0,
+          "desc": "",
+          "parent": -1,
+          "pkg": "com.app",
+          "resId": "android:id/title",
+          "text": ""
+        }
+      ],
+      "output": {
+        "caseSensitive": true,
+        "q": "title",
+        "regex": false,
+        "word": true
+      }
+    },
+    {
+      "input": [
+        {
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clickable": false,
+          "cls": "android.view.View",
+          "depth": 0,
+          "desc": "Back",
+          "parent": -1,
+          "pkg": "com.app",
+          "resId": "",
+          "text": ""
+        }
+      ],
+      "output": {
+        "caseSensitive": true,
+        "q": "Back",
+        "regex": false,
+        "word": true
+      }
+    },
+    {
+      "input": [
+        {
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clickable": false,
+          "cls": "android.view.View",
+          "depth": 0,
+          "desc": "",
+          "parent": -1,
+          "pkg": "com.app",
+          "resId": "",
+          "text": ""
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clickable": false,
+          "cls": "android.view.View",
+          "depth": 0,
+          "desc": "",
+          "parent": -1,
+          "pkg": "com.app",
+          "resId": "",
+          "text": "a\nb"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "caseSensitive",
+    "q",
+    "regex",
+    "word"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

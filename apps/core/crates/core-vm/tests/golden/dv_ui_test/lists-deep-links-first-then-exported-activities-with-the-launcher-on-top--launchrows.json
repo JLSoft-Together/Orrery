@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_ui_test",
+  "fn": "launchRows",
+  "case": "lists-deep-links-first-then-exported-activities-with-the-launcher-on-top--launchrows",
+  "source": "apps/web/src/features/devices/lib/deviceUiTest.test.ts:25",
+  "sourceHash": "sha256:b5065be514fe3e494ab995d1f6125d0aec73e72bda4e09322550cb717f917088",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "activity": "com.app.Detail",
+        "exported": true,
+        "launcher": false,
+        "links": [
+          "myapp://d"
+        ]
+      },
+      {
+        "activity": "com.app.Main",
+        "exported": true,
+        "launcher": true,
+        "links": []
+      },
+      {
+        "activity": "com.app.Private",
+        "exported": false,
+        "launcher": false,
+        "links": []
+      }
+    ]
+  ],
+  "output": [
+    {
+      "activity": "com.app.Detail",
+      "key": "u:myapp://d:com.app.Detail",
+      "kind": "uri",
+      "launcher": false,
+      "target": "myapp://d"
+    },
+    {
+      "activity": "com.app.Main",
+      "key": "a:com.app.Main",
+      "kind": "activity",
+      "launcher": true,
+      "target": "com.app.Main"
+    },
+    {
+      "activity": "com.app.Detail",
+      "key": "a:com.app.Detail",
+      "kind": "activity",
+      "launcher": false,
+      "target": "com.app.Detail"
+    }
+  ],
+  "asserted": [
+    "[0].kind",
+    "[0].target",
+    "[1].kind",
+    "[1].target",
+    "[2].kind",
+    "[2].target"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_perf",
+  "fn": "fmtValue",
+  "case": "formats-values-deltas-and-the-agent-prompt--fmtvalue",
+  "source": "apps/web/src/features/devices/lib/devPerf.test.ts:35",
+  "sourceHash": "sha256:14367d628fddc290693f60b2af5faadbdc250351d52d201ddc27df71f3e374b0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    80000,
+    "kb"
+  ],
+  "output": "78.1 MB",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

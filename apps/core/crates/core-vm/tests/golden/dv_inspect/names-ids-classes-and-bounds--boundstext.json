@@ -1,0 +1,30 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_inspect",
+  "fn": "boundsText",
+  "case": "names-ids-classes-and-bounds--boundstext",
+  "source": "apps/web/src/features/devices/lib/deviceInspect.test.ts:25",
+  "sourceHash": "sha256:9ec983507aca0a87e898d3509e4fb614b7f086c06a718de7714bec18ff3bd4c0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      1,
+      2,
+      3,
+      4
+    ]
+  ],
+  "output": "[1,2][3,4]",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

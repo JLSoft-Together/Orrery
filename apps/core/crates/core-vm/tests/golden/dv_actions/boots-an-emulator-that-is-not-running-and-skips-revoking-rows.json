@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_actions",
+  "fn": "rowAction",
+  "case": "boots-an-emulator-that-is-not-running-and-skips-revoking-rows",
+  "source": "apps/web/src/features/devices/lib/deviceActions.test.ts:46",
+  "sourceHash": "sha256:1a7bea615fbd394510834ee6cf2e25a8b3610dd8dffecd1b4c4f4618f8f98d27",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": {
+            "abi": "x86_64",
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "emulator",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {}
+        }
+      ],
+      "output": "boot"
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": {
+            "abi": "x86",
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": {
+            "deviceId": "d",
+            "revoking": true
+          },
+          "suggestion": null
+        },
+        {
+          "canInstall": true,
+          "desktopVersion": "1.4.0",
+          "pkg": {}
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

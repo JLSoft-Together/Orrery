@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_actions",
+  "fn": "isX86Emulator",
+  "case": "spots-x86-emulators",
+  "source": "apps/web/src/features/devices/lib/deviceActions.test.ts:37",
+  "sourceHash": "sha256:4e57826f6c3aa4ded73468b02f1ac42c81fbeb6b1af04b2beca60af894a8b792",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": {
+            "abi": "x86_64",
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": {
+            "abi": "arm64-v8a",
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": {
+            "abi": null,
+            "name": "Pixel_7"
+          },
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "parseChoices",
+  "case": "persists-choices-in-localstorage-under-ccm-devicemerge-and-survives-bad-data",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:72",
+  "sourceHash": "sha256:645ad2eab1bdbecbe8870fa7047f4e1b3850f392cd58c5ca64cd71096b3423e1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{nope"
+      ],
+      "output": {
+        "merged": [],
+        "split": []
+      }
+    },
+    {
+      "input": [
+        "{\"merged\":[1,\"x\"],\"split\":\"y\"}"
+      ],
+      "output": {
+        "merged": [
+          "x"
+        ],
+        "split": []
+      }
+    }
+  ],
+  "asserted": [
+    "merged",
+    "split"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

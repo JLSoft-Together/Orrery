@@ -1,0 +1,204 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_release_check",
+  "fn": "fixPrompt",
+  "case": "builds-a-prefill-with-failures-first-and-relative-file-line",
+  "source": "apps/web/src/features/run/lib/releaseCheck.test.ts:32",
+  "sourceHash": "sha256:a6d1f70cab38d08fb774c7dbd2100c3881ec64f8140a7b478f134045dc61299c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cert": null,
+          "dir": "C:/p/app",
+          "findings": [
+            {
+              "detail": "x",
+              "file": "C:/p/app/build.gradle",
+              "line": 20,
+              "rule": "minify",
+              "section": "build",
+              "status": "warn"
+            },
+            {
+              "detail": "x",
+              "file": "C:/p/app/build.gradle",
+              "line": 5,
+              "rule": "version-code",
+              "section": "version",
+              "status": "ok"
+            },
+            {
+              "detail": "x",
+              "file": "C:/p/app/build.gradle",
+              "line": 21,
+              "rule": "debuggable",
+              "section": "build",
+              "status": "fail"
+            },
+            {
+              "detail": "x",
+              "file": null,
+              "line": null,
+              "rule": "cert",
+              "section": "signing",
+              "status": "unknown"
+            }
+          ],
+          "kind": "android",
+          "name": ":app",
+          "released": null,
+          "version": {
+            "code": 5,
+            "name": "1.0"
+          }
+        },
+        [
+          {
+            "detail": "x",
+            "file": "C:/p/app/build.gradle",
+            "line": 20,
+            "rule": "minify",
+            "section": "build",
+            "status": "warn"
+          },
+          {
+            "detail": "x",
+            "file": "C:/p/app/build.gradle",
+            "line": 5,
+            "rule": "version-code",
+            "section": "version",
+            "status": "ok"
+          },
+          {
+            "detail": "x",
+            "file": "C:/p/app/build.gradle",
+            "line": 21,
+            "rule": "debuggable",
+            "section": "build",
+            "status": "fail"
+          },
+          {
+            "detail": "x",
+            "file": null,
+            "line": null,
+            "rule": "cert",
+            "section": "signing",
+            "status": "unknown"
+          }
+        ],
+        "C:/p",
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                {
+                  "detail": "x",
+                  "file": "C:/p/app/build.gradle",
+                  "line": 21,
+                  "rule": "debuggable",
+                  "section": "build",
+                  "status": "fail"
+                }
+              ],
+              "output": "debuggable msg"
+            },
+            {
+              "input": [
+                {
+                  "detail": "x",
+                  "file": "C:/p/app/build.gradle",
+                  "line": 20,
+                  "rule": "minify",
+                  "section": "build",
+                  "status": "warn"
+                }
+              ],
+              "output": "minify msg"
+            }
+          ]
+        }
+      ],
+      "output": "Pre-release check of :app (Android) found these problems. Fix the FAIL items before publishing to Google Play; for WARN items fix them or tell me why they are fine. Keep debug-only code debug-only, do not touch signing keys or keystore passwords, and do not build a release:\n- [FAIL] debuggable msg (app/build.gradle:21)\n- [WARN] minify msg (app/build.gradle:20)"
+    },
+    {
+      "input": [
+        {
+          "cert": null,
+          "dir": "C:/p/app",
+          "findings": [
+            {
+              "detail": "x",
+              "file": "C:/p/app/build.gradle",
+              "line": 20,
+              "rule": "minify",
+              "section": "build",
+              "status": "warn"
+            },
+            {
+              "detail": "x",
+              "file": "C:/p/app/build.gradle",
+              "line": 5,
+              "rule": "version-code",
+              "section": "version",
+              "status": "ok"
+            },
+            {
+              "detail": "x",
+              "file": "C:/p/app/build.gradle",
+              "line": 21,
+              "rule": "debuggable",
+              "section": "build",
+              "status": "fail"
+            },
+            {
+              "detail": "x",
+              "file": null,
+              "line": null,
+              "rule": "cert",
+              "section": "signing",
+              "status": "unknown"
+            }
+          ],
+          "kind": "android",
+          "name": ":app",
+          "released": null,
+          "version": {
+            "code": 5,
+            "name": "1.0"
+          }
+        },
+        [
+          {
+            "detail": "x",
+            "file": "C:/p/app/build.gradle",
+            "line": 1,
+            "rule": "version-code",
+            "section": "version",
+            "status": "ok"
+          }
+        ],
+        "C:/p",
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

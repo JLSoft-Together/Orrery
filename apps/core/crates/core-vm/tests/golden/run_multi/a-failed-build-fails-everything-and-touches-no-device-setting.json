@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "a-failed-build-fails-everything-and-touches-no-device-setting",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:116",
+  "sourceHash": "sha256:1226e694ccb28e9feb68a9fe294c262ebcb3e32c76dd910112f4c45eeafb2cee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

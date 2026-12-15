@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "parses-raw-threadtime-brief-lines-without-a-tag-field",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:68",
+  "sourceHash": "sha256:77b1730002328418909cc5f362f311560af9f85e29338d423ec18c8629ab9bab",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "10-29 12:03:41.123 12345 12345 E AndroidRuntime: FATAL EXCEPTION: main"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "10-29 12:03:41.123 12345 12345 E AndroidRuntime: java.lang.NullPointerException"
+      },
+      {
+        "at": 2000,
+        "stream": "app",
+        "text": "E/AndroidRuntime(12345): \tat com.example.shop.App.onCreate(App.java:9)"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 2000,
+      "before": [],
+      "causes": [],
+      "exception": "java.lang.NullPointerException",
+      "frames": [
+        {
+          "file": "App.java",
+          "lang": "jvm",
+          "line": 9,
+          "pkgPath": "com/example/shop",
+          "raw": "at com.example.shop.App.onCreate(App.java:9)",
+          "symbol": "com.example.shop.App.onCreate"
+        }
+      ],
+      "key": "android|java.lang.NullPointerException|com.example.shop.App.onCreate@App.java:9",
+      "kind": "android",
+      "lines": [
+        "FATAL EXCEPTION: main",
+        "java.lang.NullPointerException",
+        "\tat com.example.shop.App.onCreate(App.java:9)"
+      ],
+      "message": ""
+    }
+  ],
+  "asserted": [
+    "[0].exception",
+    "[0].frames",
+    "[0].kind",
+    "[0].message"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "lists-an-offline-avd-and-one-row-per-running-emulator-with-its-avd-name",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:93",
+  "sourceHash": "sha256:49321b6cd4a0a9255800d888de95cda6ff6337e39f4aef9cfecffe62217da358",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": [],
+          "avds": [
+            {
+              "abi": "arm64-v8a",
+              "api": 35,
+              "device": "pixel_7",
+              "displayName": "Medium Phone API 35",
+              "name": "Medium_Phone_API_35",
+              "serial": null,
+              "tag": null
+            }
+          ],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": null,
+            "avd": {
+              "abi": "arm64-v8a",
+              "api": 35,
+              "device": "pixel_7",
+              "displayName": "Medium Phone API 35",
+              "name": "Medium_Phone_API_35",
+              "serial": null,
+              "tag": null
+            },
+            "key": "v:Medium_Phone_API_35",
+            "kind": "emulator",
+            "link": null,
+            "model": "pixel_7, API 35",
+            "name": "Medium Phone API 35",
+            "remote": null,
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "input": [
+        {
+          "adb": [
+            {
+              "alias": null,
+              "device": null,
+              "id": "emulator-5554",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "sdk_gphone",
+              "online": true,
+              "product": null,
+              "state": "ready",
+              "transport": "emulator",
+              "transportId": null
+            }
+          ],
+          "avds": [
+            {
+              "abi": "arm64-v8a",
+              "api": 35,
+              "device": "pixel_7",
+              "displayName": "Medium Phone API 35",
+              "name": "Medium_Phone_API_35",
+              "serial": "emulator-5554",
+              "tag": null
+            }
+          ],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": {
+              "alias": null,
+              "device": null,
+              "id": "emulator-5554",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "sdk_gphone",
+              "online": true,
+              "product": null,
+              "state": "ready",
+              "transport": "emulator",
+              "transportId": null
+            },
+            "avd": {
+              "abi": "arm64-v8a",
+              "api": 35,
+              "device": "pixel_7",
+              "displayName": "Medium Phone API 35",
+              "name": "Medium_Phone_API_35",
+              "serial": "emulator-5554",
+              "tag": null
+            },
+            "key": "v:Medium_Phone_API_35",
+            "kind": "emulator",
+            "link": null,
+            "model": "pixel_7, API 35",
+            "name": "Medium Phone API 35",
+            "remote": null,
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    }
+  ],
+  "asserted": [
+    "rows[0].adb.id",
+    "rows[0].key",
+    "rows[0].kind",
+    "rows[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

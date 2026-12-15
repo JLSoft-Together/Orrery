@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "sortVulns",
+  "case": "puts-vulnerable-libraries-first-in-the-upgrade-prompt--sortvulns",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:130",
+  "sourceHash": "sha256:201a4e4e9d111c1c6fadf7a0743e4b986ca261c5efc1f146a788a6b4ec7ac50a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "aliases": [],
+        "fixed": "1.0.2",
+        "id": "GHSA-low",
+        "severity": "low",
+        "summary": ""
+      },
+      {
+        "aliases": [],
+        "fixed": "1.1.0",
+        "id": "GHSA-crit",
+        "severity": "critical",
+        "summary": ""
+      }
+    ]
+  ],
+  "output": [
+    {
+      "aliases": [],
+      "fixed": "1.1.0",
+      "id": "GHSA-crit",
+      "severity": "critical",
+      "summary": ""
+    },
+    {
+      "aliases": [],
+      "fixed": "1.0.2",
+      "id": "GHSA-low",
+      "severity": "low",
+      "summary": ""
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

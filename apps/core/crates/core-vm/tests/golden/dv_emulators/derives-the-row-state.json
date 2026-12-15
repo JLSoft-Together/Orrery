@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_emulators",
+  "fn": "avdState",
+  "case": "derives-the-row-state",
+  "source": "apps/web/src/features/devices/lib/emulators.test.ts:22",
+  "sourceHash": "sha256:158cae9cea221fb4cfa43a38c6dcbb70499853a4652ed191c22478b490153826",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "abi": "x86_64",
+          "api": 34,
+          "device": "pixel_7",
+          "displayName": "P",
+          "name": "P",
+          "serial": "emulator-5554",
+          "tag": null
+        },
+        [
+          "P"
+        ]
+      ],
+      "output": "running"
+    },
+    {
+      "input": [
+        {
+          "abi": "x86_64",
+          "api": 34,
+          "device": "pixel_7",
+          "displayName": "P",
+          "name": "P",
+          "serial": null,
+          "tag": null
+        },
+        [
+          "P"
+        ]
+      ],
+      "output": "starting"
+    },
+    {
+      "input": [
+        {
+          "abi": "x86_64",
+          "api": 34,
+          "device": "pixel_7",
+          "displayName": "P",
+          "name": "P",
+          "serial": null,
+          "tag": null
+        },
+        []
+      ],
+      "output": "stopped"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

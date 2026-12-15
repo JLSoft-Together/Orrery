@@ -1,0 +1,388 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_inspect",
+  "fn": "nodeAt",
+  "case": "picks-the-smallest-box-under-the-point",
+  "source": "apps/web/src/features/devices/lib/deviceInspect.test.ts:17",
+  "sourceHash": "sha256:99ca8e984089f774c4ae52e3a4453837cb620e033e9d491f7efbb7f42656263c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              1500,
+              1080,
+              2000
+            ],
+            "clickable": false,
+            "cls": "android.widget.LinearLayout",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              40,
+              1800,
+              1040,
+              1950
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "com.app:id/login_button",
+            "text": "Sign in"
+          },
+          {
+            "bounds": [
+              100,
+              1600,
+              100,
+              1700
+            ],
+            "clickable": false,
+            "cls": "android.view.View",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        500,
+        1850
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              1500,
+              1080,
+              2000
+            ],
+            "clickable": false,
+            "cls": "android.widget.LinearLayout",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              40,
+              1800,
+              1040,
+              1950
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "com.app:id/login_button",
+            "text": "Sign in"
+          },
+          {
+            "bounds": [
+              100,
+              1600,
+              100,
+              1700
+            ],
+            "clickable": false,
+            "cls": "android.view.View",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        500,
+        1600
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              1500,
+              1080,
+              2000
+            ],
+            "clickable": false,
+            "cls": "android.widget.LinearLayout",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              40,
+              1800,
+              1040,
+              1950
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "com.app:id/login_button",
+            "text": "Sign in"
+          },
+          {
+            "bounds": [
+              100,
+              1600,
+              100,
+              1700
+            ],
+            "clickable": false,
+            "cls": "android.view.View",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        500,
+        100
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              1500,
+              1080,
+              2000
+            ],
+            "clickable": false,
+            "cls": "android.widget.LinearLayout",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              40,
+              1800,
+              1040,
+              1950
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "com.app:id/login_button",
+            "text": "Sign in"
+          },
+          {
+            "bounds": [
+              100,
+              1600,
+              100,
+              1700
+            ],
+            "clickable": false,
+            "cls": "android.view.View",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        2000,
+        100
+      ],
+      "output": -1
+    },
+    {
+      "input": [
+        [
+          {
+            "bounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clickable": false,
+            "cls": "android.widget.FrameLayout",
+            "depth": 0,
+            "desc": "",
+            "parent": -1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              0,
+              1500,
+              1080,
+              2000
+            ],
+            "clickable": false,
+            "cls": "android.widget.LinearLayout",
+            "depth": 1,
+            "desc": "",
+            "parent": 0,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          },
+          {
+            "bounds": [
+              40,
+              1800,
+              1040,
+              1950
+            ],
+            "clickable": true,
+            "cls": "android.widget.Button",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "com.app:id/login_button",
+            "text": "Sign in"
+          },
+          {
+            "bounds": [
+              100,
+              1600,
+              100,
+              1700
+            ],
+            "clickable": false,
+            "cls": "android.view.View",
+            "depth": 2,
+            "desc": "",
+            "parent": 1,
+            "pkg": "com.app",
+            "resId": "",
+            "text": ""
+          }
+        ],
+        100,
+        1650
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

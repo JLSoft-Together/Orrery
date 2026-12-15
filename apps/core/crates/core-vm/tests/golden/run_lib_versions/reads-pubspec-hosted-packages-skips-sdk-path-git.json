@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "parsePubspec",
+  "case": "reads-pubspec-hosted-packages-skips-sdk-path-git",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:69",
+  "sourceHash": "sha256:4b95080bba22ed2b11e2b737287dfa8ef24d45c3f418dcbc19a11de57eb10e7d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "name: app\ndependencies:\n  flutter:\n    sdk: flutter\n  http: ^1.2.0\n  intl: \">=0.18.0 <0.20.0\"\n  local:\n    path: ../local\n  hosted_pkg:\n    hosted: https://x\n    version: ^2.0.0\n  any_pkg: any\ndev_dependencies:\n  lints: 4.0.0 # pinned\nflutter:\n  uses-material-design: true\n"
+  ],
+  "output": [
+    {
+      "current": "1.2.0",
+      "eco": "pub",
+      "line": 5,
+      "name": "http",
+      "section": "dependencies",
+      "spec": "^1.2.0"
+    },
+    {
+      "current": "0.18.0",
+      "eco": "pub",
+      "line": 6,
+      "name": "intl",
+      "section": "dependencies",
+      "spec": ">=0.18.0 <0.20.0"
+    },
+    {
+      "current": "2.0.0",
+      "eco": "pub",
+      "line": 9,
+      "name": "hosted_pkg",
+      "section": "dependencies",
+      "spec": "^2.0.0"
+    },
+    {
+      "current": "4.0.0",
+      "eco": "pub",
+      "line": 14,
+      "name": "lints",
+      "section": "dev_dependencies",
+      "spec": "4.0.0"
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].line",
+    "[0].name",
+    "[0].section",
+    "[1].current",
+    "[1].line",
+    "[1].name",
+    "[1].section",
+    "[2].current",
+    "[2].line",
+    "[2].name",
+    "[2].section",
+    "[3].current",
+    "[3].line",
+    "[3].name",
+    "[3].section"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

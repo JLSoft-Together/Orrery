@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_app_data",
+  "fn": "schemaPrompt",
+  "case": "builds-a-schema-prompt-without-rows",
+  "source": "apps/web/src/features/devices/lib/appData.test.ts:5",
+  "sourceHash": "sha256:8b28da2ab2e08d39844ba84fcbe762ad7e9c63fdf2b6be1130e57442efff4772",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "com.app",
+    "app.db",
+    {
+      "name": "user",
+      "rows": 12,
+      "sql": "CREATE TABLE user (id INTEGER)\n",
+      "type": "table"
+    }
+  ],
+  "output": "SQLite table `user` in `app.db` of com.app:\n\n```sql\nCREATE TABLE user (id INTEGER)\n```\n",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

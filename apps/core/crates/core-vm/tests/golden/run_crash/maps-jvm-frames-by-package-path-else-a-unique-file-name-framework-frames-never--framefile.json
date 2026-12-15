@@ -1,0 +1,233 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "frameFile",
+  "case": "maps-jvm-frames-by-package-path-else-a-unique-file-name-framework-frames-never--framefile",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:134",
+  "sourceHash": "sha256:0d3e124498157ed31925368e79ca02dbe229e28086bad8e21e02de2c420f0373",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "file": "ActivityThread.java",
+          "lang": "jvm",
+          "line": 3449,
+          "pkgPath": "android/app",
+          "raw": "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)",
+          "symbol": "android.app.ActivityThread.performLaunchActivity"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "file": "Handler.java",
+          "lang": "jvm",
+          "line": 106,
+          "pkgPath": "android/os",
+          "raw": "at android.os.Handler.dispatchMessage(Handler.java:106)",
+          "symbol": "android.os.Handler.dispatchMessage"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "file": "MainActivity.kt",
+          "lang": "jvm",
+          "line": 42,
+          "pkgPath": "com/example/shop/ui",
+          "raw": "at com.example.shop.ui.MainActivity.onCreate(MainActivity.kt:42)",
+          "symbol": "com.example.shop.ui.MainActivity.onCreate"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": "app/src/main/java/com/example/shop/ui/MainActivity.kt"
+    },
+    {
+      "input": [
+        {
+          "file": "CartRepo.kt",
+          "lang": "jvm",
+          "line": 17,
+          "pkgPath": "com/example/shop/cart",
+          "raw": "at com.example.shop.cart.CartRepo$load$1.invoke(CartRepo.kt:17)",
+          "symbol": "com.example.shop.cart.CartRepo$load$1.invoke"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": "app/src/main/java/com/example/shop/data/CartRepo.kt"
+    },
+    {
+      "input": [
+        {
+          "file": "Activity.java",
+          "lang": "jvm",
+          "line": 8000,
+          "pkgPath": "android/app",
+          "raw": "at android.app.Activity.performCreate(Activity.java:8000)",
+          "symbol": "android.app.Activity.performCreate"
+        },
+        {
+          "all": [
+            "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+            "app/src/main/java/com/example/shop/data/CartRepo.kt",
+            "app/build/generated/source/MainActivity.kt",
+            "lib/home/home_page.dart",
+            "lib/orders/orders.dart",
+            "lib/main.dart"
+          ],
+          "byName": {
+            "CartRepo.kt": [
+              "app/src/main/java/com/example/shop/data/CartRepo.kt"
+            ],
+            "home_page.dart": [
+              "lib/home/home_page.dart"
+            ],
+            "main.dart": [
+              "lib/main.dart"
+            ],
+            "MainActivity.kt": [
+              "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+              "app/build/generated/source/MainActivity.kt"
+            ],
+            "orders.dart": [
+              "lib/orders/orders.dart"
+            ]
+          }
+        },
+        "C:\\work\\shop"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

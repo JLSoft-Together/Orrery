@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "closeNames",
+  "case": "treats-names-as-close-when-they-share-a-token-or-one-contains-the-other",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:137",
+  "sourceHash": "sha256:8005e6be2b5f364dd3e793e932b8124a1090ecdcf87c6a699faf9b657ec21dce",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Galaxy A33",
+        "A33 work phone"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "SM-A336E",
+        "sm_a336e"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "Kitchen tablet",
+        "Desk unit"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

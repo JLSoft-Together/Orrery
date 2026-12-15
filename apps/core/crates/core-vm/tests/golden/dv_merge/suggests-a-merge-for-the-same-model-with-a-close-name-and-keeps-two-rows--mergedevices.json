@@ -1,0 +1,127 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "suggests-a-merge-for-the-same-model-with-a-close-name-and-keeps-two-rows--mergedevices",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:27",
+  "sourceHash": "sha256:0c4d56cb79fba30aa13c0aabcd23ca3de51e56a946cb85c0eddae0092e01e0c7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "adb": [
+        {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "SM_A336E",
+          "name": "A33 work phone",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        }
+      ],
+      "avds": [],
+      "choices": {
+        "merged": [],
+        "split": []
+      },
+      "hashes": {
+        "R58M": "ffff"
+      },
+      "remote": [
+        {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "rows": [
+      {
+        "adb": {
+          "alias": null,
+          "device": null,
+          "id": "R58M",
+          "lastSeen": null,
+          "model": "SM_A336E",
+          "name": "A33 work phone",
+          "online": true,
+          "product": null,
+          "state": "ready",
+          "transport": "usb",
+          "transportId": null
+        },
+        "avd": null,
+        "key": "a:R58M",
+        "kind": "phone",
+        "link": null,
+        "model": "SM_A336E",
+        "name": "A33 work phone",
+        "remote": null,
+        "suggestion": null
+      },
+      {
+        "adb": null,
+        "avd": null,
+        "key": "r:r1",
+        "kind": "phone",
+        "link": null,
+        "model": "SM-A336E",
+        "name": "Galaxy A33",
+        "remote": {
+          "deviceId": "r1",
+          "lastSeen": 2,
+          "model": "SM-A336E",
+          "name": "Galaxy A33",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        },
+        "suggestion": {
+          "adbId": "R58M",
+          "adbName": "A33 work phone",
+          "key": "r1|R58M",
+          "remoteId": "r1",
+          "remoteName": "Galaxy A33"
+        }
+      }
+    ],
+    "suggestions": [
+      {
+        "adbId": "R58M",
+        "adbName": "A33 work phone",
+        "key": "r1|R58M",
+        "remoteId": "r1",
+        "remoteName": "Galaxy A33"
+      }
+    ]
+  },
+  "asserted": [
+    "rows[0].remote",
+    "rows[1].remote",
+    "rows[1].suggestion.adbId",
+    "suggestions[0].adbId",
+    "suggestions[0].adbName",
+    "suggestions[0].key",
+    "suggestions[0].remoteId",
+    "suggestions[0].remoteName"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

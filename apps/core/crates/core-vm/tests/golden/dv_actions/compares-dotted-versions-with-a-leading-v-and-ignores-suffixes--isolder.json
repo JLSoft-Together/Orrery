@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_actions",
+  "fn": "isOlder",
+  "case": "compares-dotted-versions-with-a-leading-v-and-ignores-suffixes--isolder",
+  "source": "apps/web/src/features/devices/lib/deviceActions.test.ts:17",
+  "sourceHash": "sha256:b1b74f594b4f0c409198063024942452023f39aab80a6809624e1a062fa95e81",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "1.3.9",
+        "1.4.0"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "1.4.0",
+        "1.4.0"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "x",
+        "1.4.0"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

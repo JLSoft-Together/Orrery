@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "vulnQueriesOf",
+  "case": "puts-vulnerable-libraries-first-in-the-upgrade-prompt--vulnqueriesof",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:130",
+  "sourceHash": "sha256:201a4e4e9d111c1c6fadf7a0743e4b986ca261c5efc1f146a788a6b4ec7ac50a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "current": "1.0.0",
+        "eco": "npm",
+        "line": 1,
+        "name": "a",
+        "section": "dependencies",
+        "spec": "^1.0.0"
+      },
+      {
+        "current": "1.0.0",
+        "eco": "npm",
+        "line": 2,
+        "name": "b",
+        "section": "dependencies",
+        "spec": "1.0.0"
+      },
+      {
+        "current": "x y",
+        "eco": "npm",
+        "line": 3,
+        "name": "c",
+        "section": "dependencies",
+        "spec": "x y"
+      },
+      {
+        "current": "1.0.0",
+        "eco": "npm",
+        "line": 1,
+        "name": "a",
+        "section": "dependencies",
+        "spec": "^1.0.0"
+      },
+      {
+        "current": "1.0.0",
+        "eco": "npm",
+        "line": 2,
+        "name": "b",
+        "section": "dependencies",
+        "spec": "1.0.0"
+      },
+      {
+        "current": "x y",
+        "eco": "npm",
+        "line": 3,
+        "name": "c",
+        "section": "dependencies",
+        "spec": "x y"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "eco": "npm",
+      "name": "a",
+      "version": "1.0.0"
+    },
+    {
+      "eco": "npm",
+      "name": "b",
+      "version": "1.0.0"
+    }
+  ],
+  "asserted": [
+    "[0].eco",
+    "[0].name",
+    "[0].version",
+    "[1].eco",
+    "[1].name",
+    "[1].version"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

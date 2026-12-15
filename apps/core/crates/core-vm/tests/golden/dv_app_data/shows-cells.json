@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_app_data",
+  "fn": "cellText",
+  "case": "shows-cells",
+  "source": "apps/web/src/features/devices/lib/appData.test.ts:10",
+  "sourceHash": "sha256:46f77665e416a839b8bcd2fa42e44b4f8f5aa59a24ad421c9e96eae356bca95b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": "NULL"
+    },
+    {
+      "input": [
+        {
+          "blob": 4
+        }
+      ],
+      "output": "BLOB, 4 B"
+    },
+    {
+      "input": [
+        3.5
+      ],
+      "output": "3.5"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

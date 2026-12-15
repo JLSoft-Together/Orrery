@@ -1,0 +1,210 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_apk",
+  "fn": "shouldAutoOffer",
+  "case": "does-not-fire-again-after-a-reload-outside-the-project-or-without-the-switch",
+  "source": "apps/web/src/features/run/lib/runApk.test.ts:33",
+  "sourceHash": "sha256:b8f66ff2d2f8f7ef857e6f0039c9f93bb75affeaa2c4ab8f8b7ada19e26695e0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "running",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [
+          "C:/work/app"
+        ],
+        []
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [
+          "C:/work/app"
+        ],
+        [
+          "s1"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "D:/other",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [
+          "C:/work/app"
+        ],
+        []
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        {
+          "apk": {
+            "applicationId": "com.ex",
+            "path": "x",
+            "size": 10,
+            "variant": "debug"
+          },
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [],
+        []
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        {
+          "appId": null,
+          "configId": "c",
+          "configName": "c",
+          "cwd": "C:/work/app",
+          "deviceId": null,
+          "deviceName": null,
+          "devtoolsUri": null,
+          "endedAt": null,
+          "failure": null,
+          "id": "s1",
+          "mode": null,
+          "progress": null,
+          "startedAt": 1,
+          "state": "installing",
+          "type": "android",
+          "vmServiceUri": null
+        },
+        [
+          "C:/work/app"
+        ],
+        []
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

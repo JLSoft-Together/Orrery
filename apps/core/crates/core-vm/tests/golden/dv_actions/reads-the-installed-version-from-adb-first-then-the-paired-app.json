@@ -1,0 +1,111 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_actions",
+  "fn": "installedVersion",
+  "case": "reads-the-installed-version-from-adb-first-then-the-paired-app",
+  "source": "apps/web/src/features/devices/lib/deviceActions.test.ts:29",
+  "sourceHash": "sha256:55866ba4699033f5c792f6cc61534c93c336da6592de364a45018f1a9858b18e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": {
+            "appVersion": "1.0.0",
+            "deviceId": "d"
+          },
+          "suggestion": null
+        },
+        {
+          "installed": true,
+          "ok": true,
+          "versionCode": 1,
+          "versionName": "1.2.0"
+        }
+      ],
+      "output": "1.2.0"
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": {
+            "appVersion": "1.0.0",
+            "deviceId": "d"
+          },
+          "suggestion": null
+        },
+        {
+          "installed": false,
+          "ok": true
+        }
+      ],
+      "output": "1.0.0"
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": {
+            "appVersion": "1.0.0",
+            "deviceId": "d"
+          },
+          "suggestion": null
+        },
+        null
+      ],
+      "output": "1.0.0"
+    },
+    {
+      "input": [
+        {
+          "adb": null,
+          "avd": null,
+          "key": "k",
+          "kind": "phone",
+          "link": null,
+          "model": "Pixel",
+          "name": "Pixel",
+          "remote": null,
+          "suggestion": null
+        },
+        {
+          "error": "denied",
+          "ok": false
+        }
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

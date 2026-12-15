@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "exitTone",
+  "case": "tones-the-exit-code",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:74",
+  "sourceHash": "sha256:bf5d7cc3beeea66604ba39c403b3a499314856365682bfe4e911d0bfec1c8675",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "end": 1,
+          "exitCode": 0
+        }
+      ],
+      "output": "ok"
+    },
+    {
+      "input": [
+        {
+          "end": 1,
+          "exitCode": 2
+        }
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        {
+          "end": 1,
+          "exitCode": null
+        }
+      ],
+      "output": "unknown"
+    },
+    {
+      "input": [
+        {
+          "end": null,
+          "exitCode": null
+        }
+      ],
+      "output": "unknown"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

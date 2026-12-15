@@ -1,0 +1,194 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_merge",
+  "fn": "mergeDevices",
+  "case": "offers-nothing-for-an-offline-or-unauthorized-adb-device",
+  "source": "apps/web/src/features/devices/lib/mergeDevices.test.ts:186",
+  "sourceHash": "sha256:58aff24246381ef204102c2bdf6929c3f19d2545a7d0634222a399bba64c5a10",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "adb": [
+            {
+              "alias": null,
+              "device": null,
+              "id": "R58M",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "SM_A336E",
+              "online": true,
+              "product": null,
+              "state": "unauthorized",
+              "transport": "usb",
+              "transportId": null
+            }
+          ],
+          "avds": [],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": {
+              "alias": null,
+              "device": null,
+              "id": "R58M",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "SM_A336E",
+              "online": true,
+              "product": null,
+              "state": "unauthorized",
+              "transport": "usb",
+              "transportId": null
+            },
+            "avd": null,
+            "key": "a:R58M",
+            "kind": "phone",
+            "link": null,
+            "model": "SM_A336E",
+            "name": "SM_A336E",
+            "remote": null,
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "input": [
+        {
+          "adb": [
+            {
+              "alias": null,
+              "device": null,
+              "id": "R58M",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "SM_A336E",
+              "online": false,
+              "product": null,
+              "state": "ready",
+              "transport": "usb",
+              "transportId": null
+            }
+          ],
+          "avds": [],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": {
+              "alias": null,
+              "device": null,
+              "id": "R58M",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "SM_A336E",
+              "online": false,
+              "product": null,
+              "state": "ready",
+              "transport": "usb",
+              "transportId": null
+            },
+            "avd": null,
+            "key": "a:R58M",
+            "kind": "phone",
+            "link": null,
+            "model": "SM_A336E",
+            "name": "SM_A336E",
+            "remote": null,
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "input": [
+        {
+          "adb": [
+            {
+              "alias": null,
+              "device": null,
+              "id": "R58M",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "SM_A336E",
+              "online": true,
+              "product": null,
+              "state": "ready",
+              "transport": "usb",
+              "transportId": null
+            }
+          ],
+          "avds": [],
+          "choices": {
+            "merged": [],
+            "split": []
+          },
+          "hashes": {},
+          "remote": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "adb": {
+              "alias": null,
+              "device": null,
+              "id": "R58M",
+              "lastSeen": null,
+              "model": "SM_A336E",
+              "name": "SM_A336E",
+              "online": true,
+              "product": null,
+              "state": "ready",
+              "transport": "usb",
+              "transportId": null
+            },
+            "avd": null,
+            "key": "a:R58M",
+            "kind": "phone",
+            "link": null,
+            "model": "SM_A336E",
+            "name": "SM_A336E",
+            "remote": null,
+            "suggestion": null
+          }
+        ],
+        "suggestions": []
+      }
+    }
+  ],
+  "asserted": [
+    "rows[0].adb.online",
+    "rows[0].adb.state",
+    "rows[0].avd",
+    "rows[0].remote"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_release_check",
+  "fn": "countStatus",
+  "case": "groups-by-section-in-a-fixed-order-worst-first--countstatus",
+  "source": "apps/web/src/features/run/lib/releaseCheck.test.ts:18",
+  "sourceHash": "sha256:adbe42c3a723cb8a6eeed5d1bdd9cdd8aa2a551b44a7940516a2fe57f45083a4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "detail": "x",
+        "file": "C:/p/app/build.gradle",
+        "line": 20,
+        "rule": "minify",
+        "section": "build",
+        "status": "warn"
+      },
+      {
+        "detail": "x",
+        "file": "C:/p/app/build.gradle",
+        "line": 5,
+        "rule": "version-code",
+        "section": "version",
+        "status": "ok"
+      },
+      {
+        "detail": "x",
+        "file": "C:/p/app/build.gradle",
+        "line": 21,
+        "rule": "debuggable",
+        "section": "build",
+        "status": "fail"
+      },
+      {
+        "detail": "x",
+        "file": null,
+        "line": null,
+        "rule": "cert",
+        "section": "signing",
+        "status": "unknown"
+      }
+    ]
+  ],
+  "output": {
+    "fail": 1,
+    "ok": 1,
+    "unknown": 1,
+    "warn": 1
+  },
+  "asserted": [
+    "fail",
+    "ok",
+    "unknown",
+    "warn"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

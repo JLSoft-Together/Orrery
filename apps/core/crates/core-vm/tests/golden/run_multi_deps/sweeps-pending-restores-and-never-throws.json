@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi_deps",
+  "fn": "issueText",
+  "case": "sweeps-pending-restores-and-never-throws",
+  "source": "apps/web/src/features/run/lib/multiRunDeps.test.ts:73",
+  "sourceHash": "sha256:08665f607bc56be66d78d7f943ac8eed246ece1247b690992ca057ea7a7e1843",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    null
+  ],
+  "output": "build",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_ui",
+  "fn": "projectMark",
+  "case": "project-marks-framework-unsure-state-and-reason",
+  "source": "apps/web/src/features/run/lib/runUiGaps.test.ts:37",
+  "sourceHash": "sha256:5f82f1cf1943b0e12a208632ac15049eabdb4b1256cf6c54b493144e07f71978",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "dir": "C:\\app",
+          "entrypoints": [
+            "lib/main.dart"
+          ],
+          "flavors": [
+            "dev"
+          ],
+          "fvm": null,
+          "kind": "flutter",
+          "name": "app",
+          "needsPubGet": false,
+          "platforms": [
+            "android",
+            "ios"
+          ],
+          "type": "app"
+        }
+      ],
+      "output": {
+        "kind": "flutter",
+        "label": "type.app",
+        "reason": null,
+        "runnable": true,
+        "unsure": false
+      }
+    },
+    {
+      "input": [
+        {
+          "dir": "C:\\app",
+          "entrypoints": [
+            "lib/main.dart"
+          ],
+          "flavors": [
+            "dev"
+          ],
+          "fvm": null,
+          "kind": "flutter",
+          "name": "app",
+          "needsPubGet": false,
+          "platforms": [
+            "android",
+            "ios"
+          ],
+          "type": "package"
+        }
+      ],
+      "output": {
+        "kind": "flutter",
+        "label": "type.package",
+        "reason": "package",
+        "runnable": false,
+        "unsure": true
+      }
+    },
+    {
+      "input": [
+        {
+          "dir": "C:\\app",
+          "entrypoints": [
+            "lib/main.dart"
+          ],
+          "example": "C:\\app\\example",
+          "flavors": [
+            "dev"
+          ],
+          "fvm": null,
+          "kind": "flutter",
+          "name": "app",
+          "needsPubGet": false,
+          "platforms": [
+            "android",
+            "ios"
+          ],
+          "type": "plugin"
+        }
+      ],
+      "output": {
+        "kind": "flutter",
+        "label": "type.plugin",
+        "reason": "pluginExample",
+        "runnable": true,
+        "unsure": false
+      }
+    },
+    {
+      "input": [
+        {
+          "dir": "C:\\n",
+          "framework": "native",
+          "kind": "android",
+          "modules": [],
+          "name": "n",
+          "status": "no-app"
+        }
+      ],
+      "output": {
+        "kind": "android",
+        "label": "framework.native",
+        "reason": "no-app",
+        "runnable": false,
+        "unsure": true
+      }
+    },
+    {
+      "input": [
+        {
+          "dir": "C:\\n",
+          "framework": "native",
+          "kind": "android",
+          "modules": [
+            {
+              "dir": "C:\\n\\app",
+              "guessed": true,
+              "launcher": true,
+              "manifest": null,
+              "path": ":app",
+              "type": "unknown"
+            }
+          ],
+          "name": "n",
+          "status": "unknown"
+        }
+      ],
+      "output": {
+        "kind": "android",
+        "label": "framework.native",
+        "reason": "unknown",
+        "runnable": true,
+        "unsure": true
+      }
+    }
+  ],
+  "asserted": [
+    "kind",
+    "label",
+    "reason",
+    "runnable",
+    "unsure"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

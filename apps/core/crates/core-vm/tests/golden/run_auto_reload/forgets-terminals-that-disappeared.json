@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_auto_reload",
+  "fn": "agentsFinished",
+  "case": "forgets-terminals-that-disappeared",
+  "source": "apps/web/src/features/run/lib/runAutoReload.test.ts:22",
+  "sourceHash": "sha256:bbb25df967a7fcc481a4ee76650e8c94811e631f87b4b3cc440b575cf48d91e0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        [
+          {
+            "id": "a",
+            "status": "working"
+          }
+        ]
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "a": "working"
+        },
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

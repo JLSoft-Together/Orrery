@@ -1,0 +1,220 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "maps-package-dart-frames-to-lib-and-skips-flutter-dart--crashblocks",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:145",
+  "sourceHash": "sha256:401b2a0e7cc7c10b7829d1a532875de60021029a385ccf24bc1dd8aa81f772a7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "Reloaded 1 of 512 libraries"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "The following _Exception was thrown building HomePage(dirty, state: _HomePageState#1a2b3):"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "Exception: boom"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": ""
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "The relevant error-causing widget was:"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "  HomePage HomePage:file:///C:/work/shop/lib/main.dart:20:13"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": ""
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "When the exception was thrown, this was the stack:"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "(elided 2 frames from dart:async)"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": ""
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "════════════════════════════════════════════════════════════════════════════════════════════════════"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "next line"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "at": 2000,
+          "before": [
+            "Reloaded 1 of 512 libraries"
+          ],
+          "causes": [],
+          "exception": "_Exception",
+          "frames": [
+            {
+              "col": 5,
+              "dartPackage": "shop",
+              "file": "home/home_page.dart",
+              "lang": "dart",
+              "line": 105,
+              "raw": "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)",
+              "symbol": "_HomePageState.build"
+            },
+            {
+              "col": 27,
+              "dartPackage": "flutter",
+              "file": "src/widgets/framework.dart",
+              "lang": "dart",
+              "line": 5592,
+              "raw": "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)",
+              "symbol": "StatefulElement.build"
+            }
+          ],
+          "key": "flutter|_Exception|_HomePageState.build@home/home_page.dart:105|StatefulElement.build@src/widgets/framework.dart:5592",
+          "kind": "flutter",
+          "lines": [
+            "══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════",
+            "The following _Exception was thrown building HomePage(dirty, state: _HomePageState#1a2b3):",
+            "Exception: boom",
+            "",
+            "The relevant error-causing widget was:",
+            "  HomePage HomePage:file:///C:/work/shop/lib/main.dart:20:13",
+            "",
+            "When the exception was thrown, this was the stack:",
+            "#0      _HomePageState.build (package:shop/home/home_page.dart:105:5)",
+            "#1      StatefulElement.build (package:flutter/src/widgets/framework.dart:5592:27)",
+            "(elided 2 frames from dart:async)",
+            "",
+            "════════════════════════════════════════════════════════════════════════════════════════════════════"
+          ],
+          "message": "Exception: boom"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "I/flutter (12345): [ERROR:flutter/runtime/dart_vm_initializer.cc(41)] Unhandled Exception: Bad state: no element"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "#0      ListBase.first (dart:collection/list.dart:167:5)"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "#1      loadOrders (package:shop/orders/orders.dart:12:3)"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "<asynchronous suspension>"
+          },
+          {
+            "at": 2000,
+            "stream": "app",
+            "text": "Done"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "at": 2000,
+          "before": [],
+          "causes": [],
+          "exception": "Bad state",
+          "frames": [
+            {
+              "col": 5,
+              "dartPackage": "dart",
+              "file": "dart:collection/list.dart",
+              "lang": "dart",
+              "line": 167,
+              "raw": "#0      ListBase.first (dart:collection/list.dart:167:5)",
+              "symbol": "ListBase.first"
+            },
+            {
+              "col": 3,
+              "dartPackage": "shop",
+              "file": "orders/orders.dart",
+              "lang": "dart",
+              "line": 12,
+              "raw": "#1      loadOrders (package:shop/orders/orders.dart:12:3)",
+              "symbol": "loadOrders"
+            }
+          ],
+          "key": "flutter|Bad state|ListBase.first@dart:collection/list.dart:167|loadOrders@orders/orders.dart:12",
+          "kind": "flutter",
+          "lines": [
+            "[ERROR:flutter/runtime/dart_vm_initializer.cc(41)] Unhandled Exception: Bad state: no element",
+            "#0      ListBase.first (dart:collection/list.dart:167:5)",
+            "#1      loadOrders (package:shop/orders/orders.dart:12:3)",
+            "<asynchronous suspension>"
+          ],
+          "message": "no element"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].frames"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

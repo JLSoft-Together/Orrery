@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_lib_versions",
+  "fn": "libPage",
+  "case": "links-to-the-package-page-and-builds-an-upgrade-prompt--libpage",
+  "source": "apps/web/src/features/run/lib/libVersions.test.ts:118",
+  "sourceHash": "sha256:5eb274823236c5a52e60181c587b148e3d5cf325c18f8de58db8e6b98112a663",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "maven",
+        "androidx.core:core-ktx",
+        "google"
+      ],
+      "output": "https://maven.google.com/web/index.html#androidx.core:core-ktx"
+    },
+    {
+      "input": [
+        "maven",
+        "com.squareup.okhttp3:okhttp",
+        "central"
+      ],
+      "output": "https://central.sonatype.com/artifact/com.squareup.okhttp3/okhttp/versions"
+    },
+    {
+      "input": [
+        "pub",
+        "http",
+        "pub"
+      ],
+      "output": "https://pub.dev/packages/http/changelog"
+    },
+    {
+      "input": [
+        "npm",
+        "../x",
+        "npm"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

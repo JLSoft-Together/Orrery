@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "variantOf",
+  "case": "does-nothing-without-devices",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:173",
+  "sourceHash": "sha256:0c44e48fbd733b819a52c6cc3e63008f597a3a1418a1f355bfd79643a229e9c0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "dark"
+  ],
+  "output": {
+    "fontScale": null,
+    "id": "dark",
+    "night": true
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

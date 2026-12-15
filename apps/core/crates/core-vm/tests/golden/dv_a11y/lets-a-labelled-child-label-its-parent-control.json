@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "a11yCheck",
+  "case": "lets-a-labelled-child-label-its-parent-control",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:121",
+  "sourceHash": "sha256:2950bbcb2ba892804fa5aacc2db9e7bb3579069e306e7104eeaaa39b8c7f1a8e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bounds": [
+          0,
+          0,
+          40,
+          16
+        ],
+        "clickable": false,
+        "cls": "android.widget.FrameLayout",
+        "depth": 0,
+        "desc": "",
+        "parent": -1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          40,
+          8
+        ],
+        "clickable": true,
+        "cls": "android.widget.LinearLayout",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          1,
+          1,
+          30,
+          7
+        ],
+        "clickable": false,
+        "cls": "android.widget.TextView",
+        "depth": 2,
+        "desc": "",
+        "parent": 1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": "Settings"
+      }
+    ],
+    {
+      "density": null,
+      "pixels": null,
+      "screen": {
+        "height": 16,
+        "width": 40
+      }
+    }
+  ],
+  "output": {
+    "contrast": "no-image",
+    "density": null,
+    "findings": [],
+    "truncated": false
+  },
+  "asserted": [
+    "findings"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

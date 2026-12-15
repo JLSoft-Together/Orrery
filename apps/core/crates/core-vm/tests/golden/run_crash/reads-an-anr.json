@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "crashBlocks",
+  "case": "reads-an-anr",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:79",
+  "sourceHash": "sha256:9d25b368bf8f54aacf3e5593ea28978e8f4cec8e456fb093142edd3b9001878f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1000,
+        "level": "E",
+        "stream": "logcat",
+        "tag": "ActivityManager",
+        "text": "ANR in com.example.shop (com.example.shop/.ui.MainActivity)"
+      },
+      {
+        "at": 1000,
+        "level": "E",
+        "stream": "logcat",
+        "tag": "ActivityManager",
+        "text": "PID: 12345"
+      },
+      {
+        "at": 1000,
+        "level": "E",
+        "stream": "logcat",
+        "tag": "ActivityManager",
+        "text": "Reason: Input dispatching timed out"
+      },
+      {
+        "at": 1000,
+        "level": "I",
+        "stream": "logcat",
+        "tag": "Choreographer",
+        "text": "other"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 1000,
+      "before": [],
+      "causes": [],
+      "exception": "ANR in com.example.shop",
+      "frames": [],
+      "key": "anr|ANR in com.example.shop",
+      "kind": "anr",
+      "lines": [
+        "ANR in com.example.shop (com.example.shop/.ui.MainActivity)",
+        "PID: 12345",
+        "Reason: Input dispatching timed out"
+      ],
+      "message": "Input dispatching timed out"
+    }
+  ],
+  "asserted": [
+    "[0].exception",
+    "[0].kind",
+    "[0].lines",
+    "[0].message"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

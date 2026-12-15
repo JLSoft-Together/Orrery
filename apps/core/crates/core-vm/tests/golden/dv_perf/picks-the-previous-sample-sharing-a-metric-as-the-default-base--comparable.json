@@ -1,0 +1,186 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_perf",
+  "fn": "comparable",
+  "case": "picks-the-previous-sample-sharing-a-metric-as-the-default-base--comparable",
+  "source": "apps/web/src/features/devices/lib/devPerf.test.ts:26",
+  "sourceHash": "sha256:6804473558530b4246d6fd260dc2db53a50f032975276711bae59c24df0209ca",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 4,
+        "coldStart": null,
+        "device": "Pixel 7",
+        "frames": {
+          "janky": 50,
+          "jankyPct": 5,
+          "p50": 8,
+          "p90": 14,
+          "p95": 18,
+          "p99": 32,
+          "total": 1000
+        },
+        "id": "d",
+        "kind": "measure",
+        "memory": {
+          "graphics": 15000,
+          "javaHeap": 7000,
+          "nativeHeap": 12000,
+          "totalPss": 80000,
+          "totalRss": null
+        },
+        "pkg": "com.example.demo"
+      },
+      {
+        "at": 3,
+        "coldStart": {
+          "launchState": "COLD",
+          "totalMs": 800,
+          "waitMs": 820
+        },
+        "device": "Pixel 7",
+        "frames": null,
+        "id": "c",
+        "kind": "cold",
+        "memory": null,
+        "pkg": "com.example.demo"
+      },
+      {
+        "at": 2,
+        "coldStart": null,
+        "device": "Pixel 7",
+        "frames": {
+          "janky": 50,
+          "jankyPct": 5,
+          "p50": 8,
+          "p90": 14,
+          "p95": 18,
+          "p99": 32,
+          "total": 1000
+        },
+        "id": "b",
+        "kind": "measure",
+        "memory": {
+          "graphics": 15000,
+          "javaHeap": 7000,
+          "nativeHeap": 12000,
+          "totalPss": 80000,
+          "totalRss": null
+        },
+        "pkg": "com.example.demo"
+      },
+      {
+        "at": 1,
+        "coldStart": null,
+        "device": "Pixel 7",
+        "frames": {
+          "janky": 50,
+          "jankyPct": 5,
+          "p50": 8,
+          "p90": 14,
+          "p95": 18,
+          "p99": 32,
+          "total": 1000
+        },
+        "id": "a",
+        "kind": "measure",
+        "memory": {
+          "graphics": 15000,
+          "javaHeap": 7000,
+          "nativeHeap": 12000,
+          "totalPss": 80000,
+          "totalRss": null
+        },
+        "pkg": "com.example.demo"
+      }
+    ],
+    {
+      "at": 4,
+      "coldStart": null,
+      "device": "Pixel 7",
+      "frames": {
+        "janky": 50,
+        "jankyPct": 5,
+        "p50": 8,
+        "p90": 14,
+        "p95": 18,
+        "p99": 32,
+        "total": 1000
+      },
+      "id": "d",
+      "kind": "measure",
+      "memory": {
+        "graphics": 15000,
+        "javaHeap": 7000,
+        "nativeHeap": 12000,
+        "totalPss": 80000,
+        "totalRss": null
+      },
+      "pkg": "com.example.demo"
+    }
+  ],
+  "output": [
+    {
+      "at": 2,
+      "coldStart": null,
+      "device": "Pixel 7",
+      "frames": {
+        "janky": 50,
+        "jankyPct": 5,
+        "p50": 8,
+        "p90": 14,
+        "p95": 18,
+        "p99": 32,
+        "total": 1000
+      },
+      "id": "b",
+      "kind": "measure",
+      "memory": {
+        "graphics": 15000,
+        "javaHeap": 7000,
+        "nativeHeap": 12000,
+        "totalPss": 80000,
+        "totalRss": null
+      },
+      "pkg": "com.example.demo"
+    },
+    {
+      "at": 1,
+      "coldStart": null,
+      "device": "Pixel 7",
+      "frames": {
+        "janky": 50,
+        "jankyPct": 5,
+        "p50": 8,
+        "p90": 14,
+        "p95": 18,
+        "p99": 32,
+        "total": 1000
+      },
+      "id": "a",
+      "kind": "measure",
+      "memory": {
+        "graphics": 15000,
+        "javaHeap": 7000,
+        "nativeHeap": 12000,
+        "totalPss": 80000,
+        "totalRss": null
+      },
+      "pkg": "com.example.demo"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

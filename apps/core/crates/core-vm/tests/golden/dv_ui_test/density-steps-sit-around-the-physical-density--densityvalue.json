@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_ui_test",
+  "fn": "densityValue",
+  "case": "density-steps-sit-around-the-physical-density--densityvalue",
+  "source": "apps/web/src/features/devices/lib/deviceUiTest.test.ts:10",
+  "sourceHash": "sha256:20815daf05415c950fcc45ffbffa30674c056f09d6ababab6f92ce1b8c655d99",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "animationsOff": false,
+          "changed": [],
+          "density": {
+            "override": null,
+            "physical": 400
+          },
+          "fontScale": 1,
+          "locale": {
+            "current": null,
+            "pkg": null,
+            "supported": true
+          },
+          "night": "no",
+          "sdk": 34
+        }
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        {
+          "animationsOff": false,
+          "changed": [],
+          "density": {
+            "override": 400,
+            "physical": 400
+          },
+          "fontScale": 1,
+          "locale": {
+            "current": null,
+            "pkg": null,
+            "supported": true
+          },
+          "night": "no",
+          "sdk": 34
+        }
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        {
+          "animationsOff": false,
+          "changed": [],
+          "density": {
+            "override": 460,
+            "physical": 400
+          },
+          "fontScale": 1,
+          "locale": {
+            "current": null,
+            "pkg": null,
+            "supported": true
+          },
+          "night": "no",
+          "sdk": 34
+        }
+      ],
+      "output": 460
+    },
+    {
+      "input": [
+        {
+          "animationsOff": false,
+          "changed": [],
+          "density": {
+            "override": 333,
+            "physical": 400
+          },
+          "fontScale": 1,
+          "locale": {
+            "current": null,
+            "pkg": null,
+            "supported": true
+          },
+          "night": "no",
+          "sdk": 34
+        }
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

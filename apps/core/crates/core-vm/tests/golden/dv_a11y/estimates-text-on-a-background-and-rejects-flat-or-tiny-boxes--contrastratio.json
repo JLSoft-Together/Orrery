@@ -1,0 +1,34 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "contrastRatio",
+  "case": "estimates-text-on-a-background-and-rejects-flat-or-tiny-boxes--contrastratio",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:46",
+  "sourceHash": "sha256:26aaa8deab6c8fe075e6602dd6a3ea59d2a611f3576b308231cba82cefd33f31",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      170,
+      170,
+      170
+    ],
+    [
+      255,
+      255,
+      255
+    ]
+  ],
+  "output": 2.3231230535045992,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "a11yCounts",
+  "case": "builds-a-prompt-with-file-hits-and-counts--a11ycounts",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:157",
+  "sourceHash": "sha256:39305dc34da357374694fd547db3e8c350403dbd8d8434ce171a7f4add343f0d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "hDp": 32,
+        "kind": "small-target",
+        "node": 1,
+        "wDp": 32
+      },
+      {
+        "kind": "no-label",
+        "node": 2
+      },
+      {
+        "hDp": 32,
+        "kind": "small-target",
+        "node": 2,
+        "wDp": 32
+      }
+    ]
+  ],
+  "output": {
+    "dup-label": 0,
+    "low-contrast": 0,
+    "no-label": 2,
+    "small-target": 2
+  },
+  "asserted": [
+    "no-label",
+    "small-target"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

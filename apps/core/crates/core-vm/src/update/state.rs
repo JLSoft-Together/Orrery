@@ -40,7 +40,7 @@ pub fn progress_percent(s: Option<&UpdateState>) -> f64 {
     }
 }
 
-fn to_fixed(x: f64, digits: u32) -> String {
+pub(crate) fn to_fixed(x: f64, digits: u32) -> String {
     if x < 0.0 {
         return format!("-{}", to_fixed(-x, digits));
     }

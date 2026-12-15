@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_history",
+  "fn": "compareRuns",
+  "case": "lists-lines-present-on-one-side-only-ignoring-noise",
+  "source": "apps/web/src/features/run/lib/runHistory.test.ts:42",
+  "sourceHash": "sha256:7406a033d34889e3f56b6f358cd403082bf57b0020c611828be975edcd2cac05",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "bytes": 0,
+      "config": "c",
+      "device": null,
+      "end": 5000,
+      "exitCode": 1,
+      "id": "a",
+      "lines": 0,
+      "pinned": false,
+      "project": "/p",
+      "start": 0,
+      "target": "app",
+      "truncated": false
+    },
+    {
+      "bytes": 0,
+      "config": "c",
+      "device": null,
+      "end": 3000,
+      "exitCode": 0,
+      "id": "a",
+      "lines": 0,
+      "pinned": false,
+      "project": "/p",
+      "start": 0,
+      "target": "app",
+      "truncated": false
+    },
+    [
+      {
+        "at": 0,
+        "stream": "app",
+        "text": "10:00:01 start"
+      },
+      {
+        "at": 1,
+        "stream": "app",
+        "text": "error: foo"
+      },
+      {
+        "at": 2,
+        "stream": "app",
+        "text": "pid 11 ok"
+      },
+      {
+        "at": 3,
+        "stream": "app",
+        "text": "same"
+      }
+    ],
+    [
+      {
+        "at": 0,
+        "stream": "app",
+        "text": "10:05:09 start"
+      },
+      {
+        "at": 1,
+        "stream": "app",
+        "text": "pid 99 ok"
+      },
+      {
+        "at": 2,
+        "stream": "app",
+        "text": "same"
+      },
+      {
+        "at": 3,
+        "stream": "app",
+        "text": "warn: new"
+      }
+    ]
+  ],
+  "output": {
+    "newCode": 0,
+    "newMs": 3000,
+    "oldCode": 1,
+    "oldMs": 5000,
+    "onlyNew": [
+      {
+        "index": 3,
+        "text": "warn: new"
+      }
+    ],
+    "onlyOld": [
+      {
+        "index": 1,
+        "text": "error: foo"
+      }
+    ],
+    "totalOnlyNew": 1,
+    "totalOnlyOld": 1
+  },
+  "asserted": [
+    "newCode",
+    "newMs",
+    "oldCode",
+    "oldMs",
+    "onlyNew[0].text",
+    "onlyOld[0].index",
+    "onlyOld[0].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

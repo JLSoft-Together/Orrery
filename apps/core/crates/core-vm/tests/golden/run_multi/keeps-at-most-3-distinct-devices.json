@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_multi",
+  "fn": "pickDevices",
+  "case": "keeps-at-most-3-distinct-devices",
+  "source": "apps/web/src/features/run/lib/multiRun.test.ts:36",
+  "sourceHash": "sha256:78a05959e84aedc4ba6e776684c990d8e927d68d84508540fe77a28ba12ccf6b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "a",
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ]
+  ],
+  "output": [
+    "a",
+    "b",
+    "c"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

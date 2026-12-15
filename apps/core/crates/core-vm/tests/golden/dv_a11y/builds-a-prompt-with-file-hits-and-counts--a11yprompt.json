@@ -1,0 +1,151 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_a11y",
+  "fn": "a11yPrompt",
+  "case": "builds-a-prompt-with-file-hits-and-counts--a11yprompt",
+  "source": "apps/web/src/features/devices/lib/deviceA11y.golden.test.ts:157",
+  "sourceHash": "sha256:39305dc34da357374694fd547db3e8c350403dbd8d8434ce171a7f4add343f0d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bounds": [
+          0,
+          0,
+          40,
+          16
+        ],
+        "clickable": false,
+        "cls": "android.widget.FrameLayout",
+        "depth": 0,
+        "desc": "",
+        "parent": -1,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          84,
+          84
+        ],
+        "clickable": true,
+        "cls": "android.widget.ImageButton",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "com.app:id/share",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          84,
+          84
+        ],
+        "clickable": true,
+        "cls": "android.widget.ImageButton",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "android:id/home",
+        "text": ""
+      },
+      {
+        "bounds": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "clickable": false,
+        "cls": "android.widget.TextView",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": "Hello sk-abcdefghijklmnop"
+      },
+      {
+        "bounds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "clickable": false,
+        "cls": "android.widget.ImageView",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      },
+      {
+        "bounds": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "clickable": false,
+        "cls": "",
+        "depth": 1,
+        "desc": "",
+        "parent": 0,
+        "pkg": "com.app",
+        "resId": "",
+        "text": ""
+      }
+    ],
+    [
+      {
+        "kind": "no-label",
+        "node": 1
+      },
+      {
+        "hDp": 32,
+        "kind": "small-target",
+        "node": 1,
+        "wDp": 32
+      },
+      {
+        "kind": "no-label",
+        "node": 2
+      },
+      {
+        "hDp": 32,
+        "kind": "small-target",
+        "node": 2,
+        "wDp": 32
+      }
+    ],
+    "Pixel 7",
+    {
+      "1": [
+        "app/src/main/res/layout/main.xml:12",
+        "app/Main.kt:3"
+      ]
+    }
+  ],
+  "output": "Fix these accessibility problems found on Pixel 7 (Orrery check of the view tree and screenshot):\n- @id/share (ImageButton), no text or contentDescription for screen readers, @app/src/main/res/layout/main.xml:12, @app/Main.kt:3\n- @id/share (ImageButton), touch target 32×32 dp, needs 48×48 dp, @app/src/main/res/layout/main.xml:12, @app/Main.kt:3\n- @id/android:home (ImageButton), no text or contentDescription for screen readers\n- @id/android:home (ImageButton), touch target 32×32 dp, needs 48×48 dp",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

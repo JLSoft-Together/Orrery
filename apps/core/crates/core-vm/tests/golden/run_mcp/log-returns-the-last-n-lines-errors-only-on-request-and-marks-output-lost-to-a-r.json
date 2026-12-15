@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_mcp",
+  "fn": "isErrorLine",
+  "case": "log-returns-the-last-n-lines-errors-only-on-request-and-marks-output-lost-to-a-r",
+  "source": "apps/web/src/features/run/lib/mcpRun.test.ts:117",
+  "sourceHash": "sha256:51bc2a13968412d5d5c454e46d04eb3c6556be1f3be2af434bb8253f5df81806",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "at": 0,
+      "stream": "app",
+      "text": "terror is fine"
+    }
+  ],
+  "output": false,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

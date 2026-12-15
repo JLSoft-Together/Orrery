@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "run_crash",
+  "fn": "frameFile",
+  "case": "maps-file-dart-frames-inside-the-root--framefile",
+  "source": "apps/web/src/features/run/lib/runCrash.test.ts:152",
+  "sourceHash": "sha256:fdacc66c38576e96b9140c3fc57302836a7991927506cb9969fc031c056b5e39",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "col": 3,
+      "file": "C:/work/shop/lib/main.dart",
+      "lang": "dart",
+      "line": 7,
+      "raw": "#0      main (file:///C:/work/shop/lib/main.dart:7:3)",
+      "symbol": "main"
+    },
+    {
+      "all": [
+        "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+        "app/src/main/java/com/example/shop/data/CartRepo.kt",
+        "app/build/generated/source/MainActivity.kt",
+        "lib/home/home_page.dart",
+        "lib/orders/orders.dart",
+        "lib/main.dart"
+      ],
+      "byName": {
+        "CartRepo.kt": [
+          "app/src/main/java/com/example/shop/data/CartRepo.kt"
+        ],
+        "home_page.dart": [
+          "lib/home/home_page.dart"
+        ],
+        "main.dart": [
+          "lib/main.dart"
+        ],
+        "MainActivity.kt": [
+          "app/src/main/java/com/example/shop/ui/MainActivity.kt",
+          "app/build/generated/source/MainActivity.kt"
+        ],
+        "orders.dart": [
+          "lib/orders/orders.dart"
+        ]
+      }
+    },
+    "C:\\work\\shop"
+  ],
+  "output": "lib/main.dart",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

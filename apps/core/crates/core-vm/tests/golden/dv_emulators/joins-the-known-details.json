@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "dv_emulators",
+  "fn": "avdDetails",
+  "case": "joins-the-known-details",
+  "source": "apps/web/src/features/devices/lib/emulators.test.ts:17",
+  "sourceHash": "sha256:fa68353c9df599e8fedb46d990f393aad34a28517e2499c2402e7ac8a8671813",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "abi": "x86_64",
+          "api": 34,
+          "device": "pixel_7",
+          "displayName": "P",
+          "name": "P",
+          "serial": null,
+          "tag": null
+        },
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                34
+              ],
+              "output": "API 34"
+            }
+          ]
+        }
+      ],
+      "output": "API 34, x86_64, pixel_7"
+    },
+    {
+      "input": [
+        {
+          "abi": "x86_64",
+          "api": null,
+          "device": null,
+          "displayName": "P",
+          "name": "P",
+          "serial": null,
+          "tag": null
+        },
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": "x86_64"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

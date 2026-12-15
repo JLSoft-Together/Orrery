@@ -1,0 +1,127 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "laneSessions",
+  "case": "orders-projects-without-needs-by-latest-activity",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:86",
+  "sourceHash": "sha256:80c5dacc1758b4ec0583f28e6f1ce4dee0e5f25b56f8869cdf24d36ff0e5e446",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "cwd": "/w/app",
+            "id": "a",
+            "lastActivityAt": "2026-11-11T10:00:00Z",
+            "status": "idle"
+          },
+          {
+            "cwd": "/w/api",
+            "id": "b",
+            "lastActivityAt": "2026-11-11T11:00:00Z",
+            "provider": "codex",
+            "status": "working"
+          },
+          {
+            "cwd": "/w/app",
+            "id": "d",
+            "lastActivityAt": "2026-11-11T08:00:00Z",
+            "status": "stale"
+          },
+          {
+            "cwd": "/w/app",
+            "id": "e",
+            "lastActivityAt": "2026-11-11T12:00:00Z",
+            "status": "working"
+          }
+        ],
+        "project"
+      ],
+      "output": [
+        {
+          "active": [
+            "e",
+            "a"
+          ],
+          "ended": [
+            "d"
+          ],
+          "key": "\\w\\app",
+          "latest": 1794398400000,
+          "name": "app",
+          "needs": 0,
+          "provider": null
+        },
+        {
+          "active": [
+            "b"
+          ],
+          "ended": [],
+          "key": "\\w\\api",
+          "latest": 1794394800000,
+          "name": "api",
+          "needs": 0,
+          "provider": null
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "cwd": "/w/app",
+            "id": "a",
+            "lastActivityAt": "2026-11-11T10:00:00Z",
+            "status": "idle"
+          },
+          {
+            "cwd": "/w/api",
+            "id": "b",
+            "lastActivityAt": "2026-11-11T11:00:00Z",
+            "provider": "codex",
+            "status": "working"
+          }
+        ],
+        "project"
+      ],
+      "output": [
+        {
+          "active": [
+            "b"
+          ],
+          "ended": [],
+          "key": "\\w\\api",
+          "latest": 1794394800000,
+          "name": "api",
+          "needs": 0,
+          "provider": null
+        },
+        {
+          "active": [
+            "a"
+          ],
+          "ended": [],
+          "key": "\\w\\app",
+          "latest": 1794391200000,
+          "name": "app",
+          "needs": 0,
+          "provider": null
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

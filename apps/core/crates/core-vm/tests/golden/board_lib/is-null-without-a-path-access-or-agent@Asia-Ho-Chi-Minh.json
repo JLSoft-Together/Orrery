@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "fileAction",
+  "case": "is-null-without-a-path-access-or-agent",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:20",
+  "sourceHash": "sha256:77120ad233ed4847caf6cb8360c8464c76800c2e94fce325fbb1a50422080a0b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "a",
+            "id": "s",
+            "start": "2026-11-11T10:00:00Z",
+            "terminalId": "t",
+            "tool": "Edit"
+          }
+        ],
+        "a"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "agentId": "a",
+            "id": "s",
+            "path": "a.ts",
+            "start": "2026-11-11T10:00:00Z",
+            "terminalId": "t",
+            "tool": "Edit"
+          }
+        ],
+        "a"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "a",
+            "id": "s",
+            "path": "a.ts",
+            "start": "2026-11-11T10:00:00Z",
+            "terminalId": "t",
+            "tool": "Edit"
+          }
+        ],
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

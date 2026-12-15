@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "etaSummaryOf",
+  "case": "combines-two-windows-from-samples",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:81",
+  "sourceHash": "sha256:41428e6794c14ae6db76f76fc931d3eca362f73932ac58b10b143b6cdc0798bf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "resetsAt": null,
+      "samples": [
+        {
+          "at": 1796634000000,
+          "pct": 10
+        },
+        {
+          "at": 1796637600000,
+          "pct": 40
+        }
+      ]
+    },
+    null,
+    1796637600000
+  ],
+  "output": {
+    "etaMs": 7200000,
+    "noData": false,
+    "perHour": 30
+  },
+  "asserted": [
+    "noData",
+    "perHour"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

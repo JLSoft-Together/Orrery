@@ -1,0 +1,319 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardMenu",
+  "case": "lists-fork-session-only-when-the-card-knows-whether-it-can-fork--cardmenu",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:24",
+  "sourceHash": "sha256:e01a1feedd7a38028d3986eca267efb1dc011f5c41f973affba3fe73120ecaec",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "codex": false,
+          "ended": false,
+          "hasAlias": false,
+          "hasCwd": true,
+          "hasNote": false,
+          "info": [],
+          "originalTitle": "orig",
+          "pinned": false,
+          "snoozeChoices": [
+            15,
+            60
+          ],
+          "snoozed": false,
+          "starred": false,
+          "title": "T",
+          "waiting": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "terminal.rename"
+              ],
+              "output": "terminal.rename"
+            },
+            {
+              "input": [
+                "terminal.noteAdd"
+              ],
+              "output": "terminal.noteAdd"
+            },
+            {
+              "input": [
+                "terminal.pin"
+              ],
+              "output": "terminal.pin"
+            },
+            {
+              "input": [
+                "favorites.star"
+              ],
+              "output": "favorites.star"
+            }
+          ]
+        },
+        []
+      ],
+      "output": {
+        "head": [
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:rename",
+            "label": "terminal.rename"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:note",
+            "label": "terminal.noteAdd"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:pin",
+            "label": "terminal.pin"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:star",
+            "label": "favorites.star"
+          }
+        ],
+        "tail": []
+      }
+    },
+    {
+      "input": [
+        {
+          "codex": false,
+          "ended": false,
+          "fork": true,
+          "hasAlias": false,
+          "hasCwd": true,
+          "hasNote": false,
+          "info": [],
+          "originalTitle": "orig",
+          "pinned": false,
+          "snoozeChoices": [
+            15,
+            60
+          ],
+          "snoozed": false,
+          "starred": false,
+          "title": "T",
+          "waiting": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "terminal.rename"
+              ],
+              "output": "terminal.rename"
+            },
+            {
+              "input": [
+                "terminal.noteAdd"
+              ],
+              "output": "terminal.noteAdd"
+            },
+            {
+              "input": [
+                "terminal.pin"
+              ],
+              "output": "terminal.pin"
+            },
+            {
+              "input": [
+                "forkV117.menu"
+              ],
+              "output": "forkV117.menu"
+            },
+            {
+              "input": [
+                "favorites.star"
+              ],
+              "output": "favorites.star"
+            }
+          ]
+        },
+        []
+      ],
+      "output": {
+        "head": [
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:rename",
+            "label": "terminal.rename"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:note",
+            "label": "terminal.noteAdd"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:pin",
+            "label": "terminal.pin"
+          },
+          {
+            "disabled": false,
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:fork",
+            "label": "forkV117.menu"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:star",
+            "label": "favorites.star"
+          }
+        ],
+        "tail": []
+      }
+    },
+    {
+      "input": [
+        {
+          "codex": false,
+          "ended": false,
+          "fork": false,
+          "hasAlias": false,
+          "hasCwd": true,
+          "hasNote": false,
+          "info": [],
+          "originalTitle": "orig",
+          "pinned": false,
+          "snoozeChoices": [
+            15,
+            60
+          ],
+          "snoozed": false,
+          "starred": false,
+          "title": "T",
+          "waiting": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "terminal.rename"
+              ],
+              "output": "terminal.rename"
+            },
+            {
+              "input": [
+                "terminal.noteAdd"
+              ],
+              "output": "terminal.noteAdd"
+            },
+            {
+              "input": [
+                "terminal.pin"
+              ],
+              "output": "terminal.pin"
+            },
+            {
+              "input": [
+                "forkV117.menu"
+              ],
+              "output": "forkV117.menu"
+            },
+            {
+              "input": [
+                "forkV117.unavailable"
+              ],
+              "output": "forkV117.unavailable"
+            },
+            {
+              "input": [
+                "favorites.star"
+              ],
+              "output": "favorites.star"
+            }
+          ]
+        },
+        []
+      ],
+      "output": {
+        "head": [
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:rename",
+            "label": "terminal.rename"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:note",
+            "label": "terminal.noteAdd"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:pin",
+            "label": "terminal.pin"
+          },
+          {
+            "disabled": true,
+            "hint": "forkV117.unavailable",
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:fork",
+            "label": "forkV117.menu"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:star",
+            "label": "favorites.star"
+          }
+        ],
+        "tail": []
+      }
+    }
+  ],
+  "asserted": [
+    "head[0].id",
+    "head[1].id",
+    "head[2].id",
+    "head[3].disabled",
+    "head[3].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

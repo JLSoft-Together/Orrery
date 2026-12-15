@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_forecast",
+  "fn": "forecastFullAt",
+  "case": "recomputes-when-samples-or-resetsat-change",
+  "source": "apps/web/src/features/quota/forecast.test.ts:78",
+  "sourceHash": "sha256:070fec2a1eaa7a33fb6c4c4266f70a0a31d549485dbd7821d593f8f4ee26b5da",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1795370400000,
+            "pct": 10
+          },
+          {
+            "at": 1795371600000,
+            "pct": 30
+          }
+        ],
+        1795371660000,
+        1795406400000
+      ],
+      "output": 1795375800000
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1795370400000,
+            "pct": 10
+          },
+          {
+            "at": 1795371600000,
+            "pct": 30
+          },
+          {
+            "at": 1795371660000,
+            "pct": 32
+          }
+        ],
+        1795371660000,
+        1795406400000
+      ],
+      "output": 1795375554545.4546
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1795370400000,
+            "pct": 10
+          },
+          {
+            "at": 1795371600000,
+            "pct": 30
+          },
+          {
+            "at": 1795371660000,
+            "pct": 32
+          }
+        ],
+        1795371660000,
+        1795406460000
+      ],
+      "output": 1795375554545.4546
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

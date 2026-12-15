@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "newestTurnAfter",
+  "case": "ignores-older-turns-and-unset-time",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:80",
+  "sourceHash": "sha256:130f826bf7c4311709e034957334b778149b6e68f58a6ef689cf88ee118a9bd5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 5000,
+            "id": "3",
+            "label": "after:t"
+          },
+          {
+            "at": 4000,
+            "id": "2",
+            "label": "before:t"
+          },
+          {
+            "at": 1000,
+            "id": "1",
+            "label": "after:old"
+          }
+        ],
+        9000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 5000,
+            "id": "3",
+            "label": "after:t"
+          },
+          {
+            "at": 4000,
+            "id": "2",
+            "label": "before:t"
+          },
+          {
+            "at": 1000,
+            "id": "1",
+            "label": "after:old"
+          }
+        ],
+        0
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

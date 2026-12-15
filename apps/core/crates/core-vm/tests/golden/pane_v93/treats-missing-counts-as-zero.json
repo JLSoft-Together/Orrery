@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "turnSummary",
+  "case": "treats-missing-counts-as-zero",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:66",
+  "sourceHash": "sha256:768022b1f953f5edf691f875b3febf03b447bf86e07ef87f7f2f616d5efe843b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "path": "x",
+        "status": "A"
+      }
+    ]
+  ],
+  "output": {
+    "added": 0,
+    "files": 1,
+    "more": 0,
+    "removed": 0,
+    "top": [
+      {
+        "path": "x",
+        "status": "A"
+      }
+    ]
+  },
+  "asserted": [
+    "added",
+    "more",
+    "removed"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

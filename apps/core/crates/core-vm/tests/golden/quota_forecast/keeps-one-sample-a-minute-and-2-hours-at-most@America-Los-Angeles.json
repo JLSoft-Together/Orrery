@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_forecast",
+  "fn": "pushSample",
+  "case": "keeps-one-sample-a-minute-and-2-hours-at-most",
+  "source": "apps/web/src/features/quota/forecast.test.ts:40",
+  "sourceHash": "sha256:2e33b3a8c4123fb6e98b25d32ce6dd3c7b625caf5a7e79db9fce0991d58177c0",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        1795370400000,
+        10
+      ],
+      "output": [
+        {
+          "at": 1795370400000,
+          "pct": 10
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1795370400000,
+            "pct": 10
+          }
+        ],
+        1795370420000,
+        11
+      ],
+      "output": [
+        {
+          "at": 1795370420000,
+          "pct": 11
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1795370420000,
+            "pct": 11
+          }
+        ],
+        1795381200000,
+        20
+      ],
+      "output": [
+        {
+          "at": 1795381200000,
+          "pct": 20
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].pct"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

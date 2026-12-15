@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "clockLabel",
+  "case": "pads-the-clock",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:39",
+  "sourceHash": "sha256:b910068d7648b4af666346ca67bed644808dca6f4f0b019baa836bbb712fbc06",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    1794416700000
+  ],
+  "output": "09:05",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

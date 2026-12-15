@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardMenu",
+  "case": "lists-info-lines-as-disabled-rows",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:58",
+  "sourceHash": "sha256:a445632ccf5ef20f1306e5fa15365158c2b4d58f0d902ea19a750293f8159119",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "codex": false,
+      "ended": false,
+      "hasAlias": false,
+      "hasCwd": true,
+      "hasNote": false,
+      "info": [
+        {
+          "kind": "usage",
+          "label": "RAM 50 MB"
+        }
+      ],
+      "originalTitle": "orig",
+      "pinned": false,
+      "snoozeChoices": [
+        15,
+        60
+      ],
+      "snoozed": false,
+      "starred": false,
+      "title": "T",
+      "waiting": false
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "terminal.rename"
+          ],
+          "output": "terminal.rename"
+        },
+        {
+          "input": [
+            "terminal.noteAdd"
+          ],
+          "output": "terminal.noteAdd"
+        },
+        {
+          "input": [
+            "terminal.pin"
+          ],
+          "output": "terminal.pin"
+        },
+        {
+          "input": [
+            "favorites.star"
+          ],
+          "output": "favorites.star"
+        }
+      ]
+    },
+    []
+  ],
+  "output": {
+    "head": [
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:rename",
+        "label": "terminal.rename"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:note",
+        "label": "terminal.noteAdd"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:pin",
+        "label": "terminal.pin"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:star",
+        "label": "favorites.star"
+      },
+      {
+        "separator": true
+      },
+      {
+        "disabled": true,
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:info-usage",
+        "label": "RAM 50 MB"
+      }
+    ],
+    "tail": []
+  },
+  "asserted": [
+    "head[0].id",
+    "head[1].id",
+    "head[2].id",
+    "head[3].id",
+    "head[4].separator",
+    "head[5].disabled",
+    "head[5].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

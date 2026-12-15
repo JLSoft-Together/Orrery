@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "provider_lib",
+  "fn": "codexMode",
+  "case": "recognizes-codex-modes--codexmode",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:83",
+  "sourceHash": "sha256:c5ed34f6f4831c47f7d81f32022cf8adafbeb52afaab5e0f39d7c1c5ee9ce354",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "exec"
+      ],
+      "output": "exec"
+    },
+    {
+      "input": [
+        "app-server"
+      ],
+      "output": "app-server"
+    },
+    {
+      "input": [
+        "weird"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

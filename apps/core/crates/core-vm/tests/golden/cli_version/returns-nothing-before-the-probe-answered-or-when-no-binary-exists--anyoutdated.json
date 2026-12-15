@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cli_version",
+  "fn": "anyOutdated",
+  "case": "returns-nothing-before-the-probe-answered-or-when-no-binary-exists--anyoutdated",
+  "source": "apps/web/src/features/next/lib/cliVersion.test.ts:46",
+  "sourceHash": "sha256:a7e68300200df89ff889909ded19c79bde9efb6366026f63379c476765e428b8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    []
+  ],
+  "output": false,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

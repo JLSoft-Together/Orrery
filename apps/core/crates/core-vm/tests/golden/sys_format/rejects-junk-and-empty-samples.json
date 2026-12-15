@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "parseSample",
+  "case": "rejects-junk-and-empty-samples",
+  "source": "apps/web/src/features/footerSys/format.test.ts:62",
+  "sourceHash": "sha256:11ea4e63a85328328fe26376da3639934b9b7c6637277450c038f3e532d41bfa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "x"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "cpu": null,
+          "ram": null
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

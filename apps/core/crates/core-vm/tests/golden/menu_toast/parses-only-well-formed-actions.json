@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "menu_toast",
+  "fn": "parseMenuToastAction",
+  "case": "parses-only-well-formed-actions",
+  "source": "apps/web/src/features/click-menu/lib/menuToast.test.ts:78",
+  "sourceHash": "sha256:f033340412a17c9748c4cb8a727c2faef0dc6ef6c65313e3ccd2316cd68925be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "paneKey": "p",
+          "sig": "s",
+          "type": "open"
+        }
+      ],
+      "output": {
+        "paneKey": "p",
+        "sig": "s",
+        "type": "open"
+      }
+    },
+    {
+      "input": [
+        {
+          "index": 1,
+          "paneKey": "p",
+          "sig": "s",
+          "type": "answer"
+        }
+      ],
+      "output": {
+        "index": 1,
+        "paneKey": "p",
+        "sig": "s",
+        "type": "answer"
+      }
+    },
+    {
+      "input": [
+        {
+          "index": "1",
+          "paneKey": "p",
+          "sig": "s",
+          "type": "answer"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "index": 1.5,
+          "paneKey": "p",
+          "sig": "s",
+          "type": "answer"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "paneKey": "p",
+          "sig": "s",
+          "type": "x"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "index",
+    "paneKey",
+    "sig",
+    "type"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

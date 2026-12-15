@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "sysTips",
+  "case": "leaves-out-a-missing-metric",
+  "source": "apps/web/src/features/footerSys/format.test.ts:46",
+  "sourceHash": "sha256:04c1dc2c15f5f65ad7ec5704d43353efbf86cd4eae4346637716e26a13ced2ba",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cpu": null,
+      "ram": 71.2,
+      "threads": 20,
+      "totalBytes": 68719476736,
+      "usedBytes": 48962627174.4
+    },
+    "en",
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "footerSys.ramTip",
+            {
+              "total": "64",
+              "used": "45.6"
+            }
+          ],
+          "output": "RAM 45.6 / 64 GB"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "cpu": "",
+    "ram": "RAM 45.6 / 64 GB"
+  },
+  "asserted": [
+    "cpu"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

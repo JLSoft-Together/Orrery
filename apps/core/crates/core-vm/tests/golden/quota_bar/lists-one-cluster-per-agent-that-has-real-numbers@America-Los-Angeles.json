@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "quotaAgents",
+  "case": "lists-one-cluster-per-agent-that-has-real-numbers",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:11",
+  "sourceHash": "sha256:8ea52c85618c9c1a0321cbaffa320f5e17ca8cb6518ab2d75123d4448e7eabbd",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "fiveHour": {
+        "usedPct": 42.4
+      },
+      "sevenDay": {
+        "usedPct": 91
+      },
+      "updatedAt": "2026-11-19T17:59:00.000Z"
+    },
+    {
+      "fiveHour": {
+        "usedPct": 5
+      },
+      "updatedAt": "2026-11-19T17:59:00.000Z"
+    },
+    1795111200000
+  ],
+  "output": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "stale": false,
+      "windows": [
+        {
+          "fullAt": null,
+          "key": "5h",
+          "resetsAt": null,
+          "tone": "ok",
+          "used": 42
+        },
+        {
+          "fullAt": null,
+          "key": "7d",
+          "resetsAt": null,
+          "tone": "critical",
+          "used": 91
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "stale": false,
+      "windows": [
+        {
+          "fullAt": null,
+          "key": "5h",
+          "resetsAt": null,
+          "tone": "ok",
+          "used": 5
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].name",
+    "[0].windows[0].key",
+    "[0].windows[0].tone",
+    "[0].windows[0].used",
+    "[0].windows[1].key",
+    "[0].windows[1].tone",
+    "[0].windows[1].used",
+    "[1].id",
+    "[1].windows"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "model_lib",
+  "fn": "effortLabel",
+  "case": "prefers-catalog-names-and-localizes-effort--effortlabel",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:54",
+  "sourceHash": "sha256:68256d009e57de54a51b662d2b4de7caf15972cd687a24aaf79fd0e53abfa8bc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "high",
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "effort.high"
+              ],
+              "output": "T:effort.high"
+            }
+          ]
+        }
+      ],
+      "output": "T:effort.high"
+    },
+    {
+      "input": [
+        "ultra",
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": "ultra"
+    },
+    {
+      "input": [
+        null,
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

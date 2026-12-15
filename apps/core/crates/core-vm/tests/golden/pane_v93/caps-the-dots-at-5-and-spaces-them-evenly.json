@@ -1,0 +1,98 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "orbitDots",
+  "case": "caps-the-dots-at-5-and-spaces-them-evenly",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:14",
+  "sourceHash": "sha256:eab24cd8fccd09e255537a4f1dfc63c4e12de8cdd8404f164efad756f59dc78e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "s0",
+            "status": "working"
+          },
+          {
+            "id": "s1",
+            "status": "working"
+          },
+          {
+            "id": "s2",
+            "status": "working"
+          },
+          {
+            "id": "s3",
+            "status": "working"
+          },
+          {
+            "id": "s4",
+            "status": "working"
+          },
+          {
+            "id": "s5",
+            "status": "working"
+          },
+          {
+            "id": "s6",
+            "status": "working"
+          },
+          {
+            "id": "s7",
+            "status": "working"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "angle": 0,
+          "id": "s0",
+          "status": "working"
+        },
+        {
+          "angle": 72,
+          "id": "s1",
+          "status": "working"
+        },
+        {
+          "angle": 144,
+          "id": "s2",
+          "status": "working"
+        },
+        {
+          "angle": 216,
+          "id": "s3",
+          "status": "working"
+        },
+        {
+          "angle": 288,
+          "id": "s4",
+          "status": "working"
+        }
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].angle",
+    "[1].angle",
+    "[2].angle",
+    "[3].angle",
+    "[4].angle"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

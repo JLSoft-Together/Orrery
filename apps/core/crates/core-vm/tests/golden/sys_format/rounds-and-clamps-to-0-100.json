@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "sysPct",
+  "case": "rounds-and-clamps-to-0-100",
+  "source": "apps/web/src/features/footerSys/format.test.ts:10",
+  "sourceHash": "sha256:7074a9c6ad7b53247b0f3250dee5ba94d0c6793676e36236c1782db953080407",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        23.4
+      ],
+      "output": 23
+    },
+    {
+      "input": [
+        23.5
+      ],
+      "output": 24
+    },
+    {
+      "input": [
+        -3
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        140
+      ],
+      "output": 100
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

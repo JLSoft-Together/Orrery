@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "resetRelative",
+  "case": "rounds-seconds-up-and-handles-missing-or-past-times",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:72",
+  "sourceHash": "sha256:b0120aede30b86ddb2318192ffccacae137e835749e362c9eb49dff5d16be32d",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1795111220000,
+        1795111200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": "1 min"
+    },
+    {
+      "input": [
+        null,
+        1795111200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        1795111199999,
+        1795111200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

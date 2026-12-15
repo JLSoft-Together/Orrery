@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_slots",
+  "fn": "slotTip",
+  "case": "builds-a-tooltip",
+  "source": "apps/web/src/features/footerSys/slots.test.ts:37",
+  "sourceHash": "sha256:2773676483011887f5826edd487e1b91aee9bb5db66692d8d0ba5e4baad3771a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        2,
+        4,
+        [
+          {
+            "n": 2,
+            "name": "x"
+          }
+        ]
+      ],
+      "output": "2/4\nx: 2"
+    },
+    {
+      "input": [
+        0,
+        4,
+        []
+      ],
+      "output": "0/4"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

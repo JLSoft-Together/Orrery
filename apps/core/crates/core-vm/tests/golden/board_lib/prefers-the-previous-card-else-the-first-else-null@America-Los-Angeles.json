@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "boardFocusTarget",
+  "case": "prefers-the-previous-card-else-the-first-else-null",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:114",
+  "sourceHash": "sha256:377475c6cd650c861ca34d943f8706ea673150aaee798b64b6efd8bee55db9c2",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        "b"
+      ],
+      "output": "b"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        "z"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        null
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        [],
+        "a"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

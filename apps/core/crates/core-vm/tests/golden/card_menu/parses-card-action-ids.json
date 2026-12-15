@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardActionOf",
+  "case": "parses-card-action-ids",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:72",
+  "sourceHash": "sha256:7e3ee1a7e1ce319ce390e23ac3d3f5937bc9fdef4a199750e674f76fa3a17f05",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "card:tools"
+      ],
+      "output": "tools"
+    },
+    {
+      "input": [
+        "card:open:vscode"
+      ],
+      "output": "open:vscode"
+    },
+    {
+      "input": [
+        "copy-name"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

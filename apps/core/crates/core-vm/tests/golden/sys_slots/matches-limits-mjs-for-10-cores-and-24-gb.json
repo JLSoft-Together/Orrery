@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_slots",
+  "fn": "slotCap",
+  "case": "matches-limits-mjs-for-10-cores-and-24-gb",
+  "source": "apps/web/src/features/footerSys/slots.test.ts:7",
+  "sourceHash": "sha256:215c21b82c794a857d1696cf7151577feacd7b26d9e18ff120d7b6935226f7f0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    10,
+    25769803776
+  ],
+  "output": 4,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

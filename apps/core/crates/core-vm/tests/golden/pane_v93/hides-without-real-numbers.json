@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "meterState",
+  "case": "hides-without-real-numbers",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:29",
+  "sourceHash": "sha256:7dd6db60b49d030e869cbdc6fbf740bdc6e1c0476ee48f324e77d47a30046403",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        500000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        0,
+        500000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        100,
+        0
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "$num": "NaN"
+        },
+        5
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        100,
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

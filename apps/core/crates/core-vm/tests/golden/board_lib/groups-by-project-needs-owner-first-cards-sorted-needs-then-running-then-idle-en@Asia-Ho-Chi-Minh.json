@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "laneSessions",
+  "case": "groups-by-project-needs-owner-first-cards-sorted-needs-then-running-then-idle-en",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:79",
+  "sourceHash": "sha256:ddac92d125547376dcdab46b480a6f6bf8a5841bebf0e82bf5b4bcf0a13b86aa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "/w/app",
+        "id": "a",
+        "lastActivityAt": "2026-11-11T10:00:00Z",
+        "status": "idle"
+      },
+      {
+        "cwd": "/w/api",
+        "id": "b",
+        "lastActivityAt": "2026-11-11T11:00:00Z",
+        "provider": "codex",
+        "status": "working"
+      },
+      {
+        "cwd": "/w/app",
+        "id": "c",
+        "lastActivityAt": "2026-11-11T09:00:00Z",
+        "status": "waiting"
+      },
+      {
+        "cwd": "/w/app",
+        "id": "d",
+        "lastActivityAt": "2026-11-11T08:00:00Z",
+        "status": "stale"
+      },
+      {
+        "cwd": "/w/app",
+        "id": "e",
+        "lastActivityAt": "2026-11-11T12:00:00Z",
+        "status": "working"
+      }
+    ],
+    "project"
+  ],
+  "output": [
+    {
+      "active": [
+        "c",
+        "e",
+        "a"
+      ],
+      "ended": [
+        "d"
+      ],
+      "key": "\\w\\app",
+      "latest": 1794398400000,
+      "name": "app",
+      "needs": 1,
+      "provider": null
+    },
+    {
+      "active": [
+        "b"
+      ],
+      "ended": [],
+      "key": "\\w\\api",
+      "latest": 1794394800000,
+      "name": "api",
+      "needs": 0,
+      "provider": null
+    }
+  ],
+  "asserted": [
+    "[0].active",
+    "[0].ended",
+    "[0].name",
+    "[0].needs",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "menu_toast",
+  "fn": "buildMenuToastPayload",
+  "case": "builds-entries-with-sig-and-options",
+  "source": "apps/web/src/features/click-menu/lib/menuToast.test.ts:52",
+  "sourceHash": "sha256:453ae4a506b49b9d7b3309d63161dd31f3560a87c59d27f8dfad709968493ba7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dismiss": "Dismiss",
+      "enabled": true,
+      "open": "Open",
+      "rows": [
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 0,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 1,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 2,
+                "selected": false
+              }
+            ],
+            "kind": "ask",
+            "lastRow": 2,
+            "numbered": true
+          },
+          "paneKey": "p1",
+          "place": "orrery",
+          "question": "Q?",
+          "terminalId": "t1",
+          "title": "Q?"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "dismiss": "Dismiss",
+    "enabled": true,
+    "entries": [
+      {
+        "options": [
+          {
+            "index": 1,
+            "label": "Yes"
+          },
+          {
+            "index": 2,
+            "label": "No"
+          }
+        ],
+        "paneKey": "p1",
+        "place": "orrery",
+        "sig": "66c788ba",
+        "terminalId": "t1",
+        "title": "Q?"
+      }
+    ],
+    "open": "Open"
+  },
+  "asserted": [
+    "entries[0].options[0].index",
+    "entries[0].options[0].label",
+    "entries[0].options[1].index",
+    "entries[0].options[1].label",
+    "entries[0].paneKey",
+    "entries[0].place",
+    "entries[0].sig",
+    "entries[0].terminalId",
+    "entries[0].title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

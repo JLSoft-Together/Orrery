@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "gbLabel",
+  "case": "drops-a-zero-decimal",
+  "source": "apps/web/src/features/footerSys/format.test.ts:52",
+  "sourceHash": "sha256:0f58af76e18c7641e16f86bd9f6a8f4d9d973d6c5d97e58130855116d3609d6b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    17179869184,
+    "en"
+  ],
+  "output": "16",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

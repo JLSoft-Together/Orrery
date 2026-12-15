@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "clipStatus",
+  "case": "keeps-short-text-and-clips-long-text-to-40-chars-with-an-ellipsis",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:105",
+  "sourceHash": "sha256:880b7c41552670bb8e1ed150cb759e561add08c509bf1defcea08ebe8615fe71",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Editing a.ts"
+      ],
+      "output": "Editing a.ts"
+    },
+    {
+      "input": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

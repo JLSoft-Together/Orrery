@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "windowEta",
+  "case": "projects-the-time-to-100-percent-from-the-last-60-minutes",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:19",
+  "sourceHash": "sha256:22ed418ef6cf794afbd74032c977c97976aaed599f74f28e6e998fe36dadd4fd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1796634000000,
+        "pct": 40
+      },
+      {
+        "at": 1796637600000,
+        "pct": 70
+      }
+    ],
+    1796637600000,
+    null
+  ],
+  "output": {
+    "etaMs": 3600000,
+    "perHour": 30,
+    "reason": "ok"
+  },
+  "asserted": [
+    "etaMs",
+    "perHour",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

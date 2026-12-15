@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "phone_chip",
+  "fn": "phoneChip",
+  "case": "counts-connected-and-paired-phones-skipping-revoked-ones",
+  "source": "apps/web/src/features/next/lib/phoneChip.test.ts:17",
+  "sourceHash": "sha256:a843bef66a5b296d9e0002ff7629b00bb16622739aba03d0efa4aceb70d7da98",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "addresses": [],
+          "devices": [
+            {
+              "deviceId": "a",
+              "lastSeen": 1,
+              "name": "a",
+              "pairedAt": 1,
+              "platform": "android",
+              "state": "connected"
+            },
+            {
+              "deviceId": "b",
+              "lastSeen": 1,
+              "name": "b",
+              "pairedAt": 1,
+              "platform": "android",
+              "state": "idle"
+            },
+            {
+              "deviceId": "c",
+              "lastSeen": 1,
+              "name": "c",
+              "pairedAt": 1,
+              "platform": "android",
+              "state": "revoked"
+            }
+          ],
+          "enabled": true,
+          "keepAwake": true,
+          "listening": true,
+          "port": 4320,
+          "relay": "off"
+        },
+        [],
+        1000000
+      ],
+      "output": {
+        "blocked": 0,
+        "connected": 1,
+        "paired": 2,
+        "pushOn": 0,
+        "pushReady": 0,
+        "show": true,
+        "tone": "live"
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [],
+          "devices": [
+            {
+              "deviceId": "a",
+              "lastSeen": 1,
+              "name": "a",
+              "pairedAt": 1,
+              "platform": "android",
+              "state": "idle"
+            }
+          ],
+          "enabled": true,
+          "keepAwake": true,
+          "listening": true,
+          "port": 4320,
+          "relay": "off"
+        },
+        [],
+        1000000
+      ],
+      "output": {
+        "blocked": 0,
+        "connected": 0,
+        "paired": 1,
+        "pushOn": 0,
+        "pushReady": 0,
+        "show": true,
+        "tone": "idle"
+      }
+    }
+  ],
+  "asserted": [
+    "connected",
+    "paired",
+    "show",
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

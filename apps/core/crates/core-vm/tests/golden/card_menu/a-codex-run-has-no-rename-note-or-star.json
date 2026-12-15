@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardMenu",
+  "case": "a-codex-run-has-no-rename-note-or-star",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:54",
+  "sourceHash": "sha256:7ff410b6a6a552f7ed81d47838a4c0bdcb52b0f326d85cffd214739a6ed609ed",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "codex": true,
+      "ended": false,
+      "hasAlias": false,
+      "hasCwd": true,
+      "hasNote": false,
+      "info": [],
+      "originalTitle": "orig",
+      "pinned": false,
+      "snoozeChoices": [
+        15,
+        60
+      ],
+      "snoozed": false,
+      "starred": false,
+      "title": "T",
+      "waiting": false
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "terminal.pin"
+          ],
+          "output": "terminal.pin"
+        }
+      ]
+    },
+    []
+  ],
+  "output": {
+    "head": [
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:pin",
+        "label": "terminal.pin"
+      }
+    ],
+    "tail": []
+  },
+  "asserted": [
+    "head[0].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

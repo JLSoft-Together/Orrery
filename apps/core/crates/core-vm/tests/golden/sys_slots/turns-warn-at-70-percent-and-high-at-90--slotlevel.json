@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_slots",
+  "fn": "slotLevel",
+  "case": "turns-warn-at-70-percent-and-high-at-90--slotlevel",
+  "source": "apps/web/src/features/footerSys/slots.test.ts:20",
+  "sourceHash": "sha256:9e291fa43fabe6e77bef4e69aedf25533142ae3f85154cabbe4b55ee82e17aed",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        2,
+        4
+      ],
+      "output": "ok"
+    },
+    {
+      "input": [
+        3,
+        4
+      ],
+      "output": "warn"
+    },
+    {
+      "input": [
+        4,
+        4
+      ],
+      "output": "high"
+    },
+    {
+      "input": [
+        1,
+        0
+      ],
+      "output": "ok"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

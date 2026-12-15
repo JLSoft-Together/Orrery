@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "laneSessions",
+  "case": "keeps-sessions-without-cwd-in-a-nameless-project-lane",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:97",
+  "sourceHash": "sha256:e7bf814b259a23b44c348918970a5482f24905df043df4a0d5781dc8a4e9faaf",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "x",
+        "status": "idle"
+      }
+    ],
+    "project"
+  ],
+  "output": [
+    {
+      "active": [
+        "x"
+      ],
+      "ended": [],
+      "key": "~",
+      "latest": 0,
+      "name": "",
+      "needs": 0,
+      "provider": null
+    }
+  ],
+  "asserted": [
+    "[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

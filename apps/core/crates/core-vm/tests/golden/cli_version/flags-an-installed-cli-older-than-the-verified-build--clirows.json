@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cli_version",
+  "fn": "cliRows",
+  "case": "flags-an-installed-cli-older-than-the-verified-build--clirows",
+  "source": "apps/web/src/features/next/lib/cliVersion.test.ts:16",
+  "sourceHash": "sha256:04aa066a2c2d66c5363fea37e1a797a27d9ae58956d5bbf0767f6700f340ec8f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "claude": "2.1.200",
+      "codex": "0.150.0"
+    }
+  ],
+  "output": [
+    {
+      "id": "claude",
+      "installed": "2.1.200",
+      "newer": false,
+      "outdated": true,
+      "verified": "2.1.289"
+    },
+    {
+      "id": "codex",
+      "installed": "0.150.0",
+      "newer": false,
+      "outdated": true,
+      "verified": "0.162.0"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].newer",
+    "[0].outdated",
+    "[0].verified",
+    "[1].id",
+    "[1].newer",
+    "[1].outdated"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "format": "orrery-golden/1",
+  "module": "menu_toast",
+  "fn": "itemForAnswer",
+  "case": "drops-a-stale-signature-an-unknown-index-or-a-menu-that-no-longer-has-toast-opti",
+  "source": "apps/web/src/features/click-menu/lib/menuToast.test.ts:71",
+  "sourceHash": "sha256:33c3ff0b43c3cc2fc0a12e6111d1591c51170423250fd5c87e2b088f20ccf3f4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "confident": true,
+          "firstRow": 0,
+          "highlighted": 1,
+          "items": [
+            {
+              "index": 1,
+              "label": "Yes",
+              "row": 1,
+              "selected": true
+            },
+            {
+              "index": 2,
+              "label": "No",
+              "row": 2,
+              "selected": false
+            }
+          ],
+          "kind": "ask",
+          "lastRow": 2,
+          "numbered": true
+        },
+        "Q?",
+        {
+          "index": 1,
+          "paneKey": "p",
+          "sig": "deadbeef",
+          "type": "answer"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "confident": true,
+          "firstRow": 0,
+          "highlighted": 1,
+          "items": [
+            {
+              "index": 1,
+              "label": "Yes",
+              "row": 1,
+              "selected": true
+            },
+            {
+              "index": 2,
+              "label": "No",
+              "row": 2,
+              "selected": false
+            }
+          ],
+          "kind": "ask",
+          "lastRow": 2,
+          "numbered": true
+        },
+        "Q?",
+        {
+          "index": 3,
+          "paneKey": "p",
+          "sig": "66c788ba",
+          "type": "answer"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "confident": true,
+          "firstRow": 0,
+          "highlighted": 1,
+          "items": [
+            {
+              "index": 1,
+              "label": "Yes",
+              "row": 1,
+              "selected": true
+            },
+            {
+              "index": 2,
+              "label": "No",
+              "row": 2,
+              "selected": false
+            }
+          ],
+          "kind": "ask-multi",
+          "lastRow": 2,
+          "numbered": true
+        },
+        "Q?",
+        {
+          "index": 1,
+          "paneKey": "p",
+          "sig": "67e7dda2",
+          "type": "answer"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

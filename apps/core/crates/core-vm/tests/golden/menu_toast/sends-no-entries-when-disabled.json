@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "menu_toast",
+  "fn": "buildMenuToastPayload",
+  "case": "sends-no-entries-when-disabled",
+  "source": "apps/web/src/features/click-menu/lib/menuToast.test.ts:58",
+  "sourceHash": "sha256:0e56b54e07f8546c2dfefbcdde48b6ecfb370f38192380f50754c83091c5d1d0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dismiss": "Dismiss",
+      "enabled": false,
+      "open": "Open",
+      "rows": [
+        {
+          "menu": {
+            "agent": "claude",
+            "confident": true,
+            "firstRow": 0,
+            "highlighted": 1,
+            "items": [
+              {
+                "index": 1,
+                "label": "Yes",
+                "row": 1,
+                "selected": true
+              },
+              {
+                "index": 2,
+                "label": "No",
+                "row": 2,
+                "selected": false
+              }
+            ],
+            "kind": "ask",
+            "lastRow": 2,
+            "numbered": true
+          },
+          "paneKey": "p1",
+          "place": "orrery",
+          "question": "Q?",
+          "terminalId": "t1",
+          "title": "Q?"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "dismiss": "Dismiss",
+    "enabled": false,
+    "entries": [],
+    "open": "Open"
+  },
+  "asserted": [
+    "entries"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

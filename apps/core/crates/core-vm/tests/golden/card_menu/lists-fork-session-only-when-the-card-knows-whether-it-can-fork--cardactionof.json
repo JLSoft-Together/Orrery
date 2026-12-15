@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardActionOf",
+  "case": "lists-fork-session-only-when-the-card-knows-whether-it-can-fork--cardactionof",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:24",
+  "sourceHash": "sha256:e01a1feedd7a38028d3986eca267efb1dc011f5c41f973affba3fe73120ecaec",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "card:fork"
+  ],
+  "output": "fork",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

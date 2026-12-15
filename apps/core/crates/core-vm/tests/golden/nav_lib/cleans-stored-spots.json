@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "nav_lib",
+  "fn": "cleanSpots",
+  "case": "cleans-stored-spots",
+  "source": "apps/web/src/features/files/lib/navigation.test.ts:56",
+  "sourceHash": "sha256:a36279f6cbfda4927f94e7fc851258e1c57818ec2a0571fef643d7f020bd6531",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "line": 2,
+            "path": "/a",
+            "text": "x"
+          },
+          {
+            "at": 1,
+            "line": 0,
+            "path": "/b",
+            "text": ""
+          },
+          null,
+          "x"
+        ],
+        10
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 2,
+          "path": "/a",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "input": [
+        {},
+        10
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].line",
+    "[0].path",
+    "[0].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

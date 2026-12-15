@@ -1,0 +1,147 @@
+{
+  "format": "orrery-golden/1",
+  "module": "nav_lib",
+  "fn": "mergeEdit",
+  "case": "merges-edits-on-nearby-lines-of-the-same-file",
+  "source": "apps/web/src/features/files/lib/navigation.test.ts:21",
+  "sourceHash": "sha256:97f9b3a27ea181449658f6ec6d0bb9a8405b7a31f7828794e38175693f38f37d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        {
+          "at": 1,
+          "line": 10,
+          "path": "/r/a.ts",
+          "text": "one"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 10,
+          "path": "/r/a.ts",
+          "text": "one"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "line": 10,
+            "path": "/r/a.ts",
+            "text": "one"
+          }
+        ],
+        {
+          "at": 1,
+          "line": 12,
+          "path": "/r/a.ts",
+          "text": "two"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 12,
+          "path": "/r/a.ts",
+          "text": "two"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "line": 12,
+            "path": "/r/a.ts",
+            "text": "two"
+          }
+        ],
+        {
+          "at": 1,
+          "line": 40,
+          "path": "/r/a.ts",
+          "text": "x"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 40,
+          "path": "/r/a.ts",
+          "text": "x"
+        },
+        {
+          "at": 1,
+          "line": 12,
+          "path": "/r/a.ts",
+          "text": "two"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "line": 40,
+            "path": "/r/a.ts",
+            "text": "x"
+          },
+          {
+            "at": 1,
+            "line": 12,
+            "path": "/r/a.ts",
+            "text": "two"
+          }
+        ],
+        {
+          "at": 1,
+          "line": 12,
+          "path": "/r/b.ts",
+          "text": "x"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 12,
+          "path": "/r/b.ts",
+          "text": "x"
+        },
+        {
+          "at": 1,
+          "line": 40,
+          "path": "/r/a.ts",
+          "text": "x"
+        },
+        {
+          "at": 1,
+          "line": 12,
+          "path": "/r/a.ts",
+          "text": "two"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[1].line",
+    "[1].path",
+    "[2].line",
+    "[2].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

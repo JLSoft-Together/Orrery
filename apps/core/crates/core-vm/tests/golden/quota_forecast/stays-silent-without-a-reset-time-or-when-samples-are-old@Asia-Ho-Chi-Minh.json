@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_forecast",
+  "fn": "forecastFullAt",
+  "case": "stays-silent-without-a-reset-time-or-when-samples-are-old",
+  "source": "apps/web/src/features/quota/forecast.test.ts:32",
+  "sourceHash": "sha256:97df651688f9e45af4261ae7daf2ac3b73d8f5f11b1d87e4a3fb8829e991b7c8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1795316400000,
+            "pct": 40
+          },
+          {
+            "at": 1795317600000,
+            "pct": 60
+          }
+        ],
+        1795317600000,
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1795316400000,
+            "pct": 40
+          },
+          {
+            "at": 1795317600000,
+            "pct": 60
+          }
+        ],
+        1795323600000,
+        1795352400000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

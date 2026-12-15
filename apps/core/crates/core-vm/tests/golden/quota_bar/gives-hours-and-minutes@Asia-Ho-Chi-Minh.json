@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "resetRelative",
+  "case": "gives-hours-and-minutes",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:61",
+  "sourceHash": "sha256:89b1b882686bd9be7ecfddecf42b81b0ee54601eb98b2054b095b3bf6fff4b02",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1795064700000,
+        1795057200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": "2 h 5 min"
+    },
+    {
+      "input": [
+        1795064700000,
+        1795057200000,
+        {
+          "d": "ngày",
+          "h": "giờ",
+          "lessThanMin": "dưới 1 phút",
+          "min": "phút"
+        }
+      ],
+      "output": "2 giờ 5 phút"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

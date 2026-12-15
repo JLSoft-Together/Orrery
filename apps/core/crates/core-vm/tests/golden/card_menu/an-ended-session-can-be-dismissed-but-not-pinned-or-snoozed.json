@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardMenu",
+  "case": "an-ended-session-can-be-dismissed-but-not-pinned-or-snoozed",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:47",
+  "sourceHash": "sha256:12dc829b23112a44c64cc9778675db48a689ada6f1da19305e74a162997976bf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "codex": false,
+      "ended": true,
+      "hasAlias": false,
+      "hasCwd": true,
+      "hasNote": false,
+      "info": [],
+      "originalTitle": "orig",
+      "pinned": false,
+      "snoozeChoices": [
+        15,
+        60
+      ],
+      "snoozed": false,
+      "starred": false,
+      "title": "T",
+      "waiting": true
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "terminal.rename"
+          ],
+          "output": "terminal.rename"
+        },
+        {
+          "input": [
+            "terminal.noteAdd"
+          ],
+          "output": "terminal.noteAdd"
+        },
+        {
+          "input": [
+            "favorites.star"
+          ],
+          "output": "favorites.star"
+        },
+        {
+          "input": [
+            "terminal.dismiss",
+            {
+              "title": "T"
+            }
+          ],
+          "output": "terminal.dismiss:{\"title\":\"T\"}"
+        }
+      ]
+    },
+    []
+  ],
+  "output": {
+    "head": [
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:rename",
+        "label": "terminal.rename"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:note",
+        "label": "terminal.noteAdd"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:star",
+        "label": "favorites.star"
+      }
+    ],
+    "tail": [
+      {
+        "separator": true
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:dismiss",
+        "label": "terminal.dismiss:{\"title\":\"T\"}"
+      }
+    ]
+  },
+  "asserted": [
+    "head[0].id",
+    "head[1].id",
+    "head[2].id",
+    "tail[0].separator",
+    "tail[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

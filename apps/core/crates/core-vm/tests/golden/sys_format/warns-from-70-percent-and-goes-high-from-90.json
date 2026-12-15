@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "sysLevel",
+  "case": "warns-from-70-percent-and-goes-high-from-90",
+  "source": "apps/web/src/features/footerSys/format.test.ts:20",
+  "sourceHash": "sha256:fd15f960c89bf4fbcd2d62cd31210c9c3cda198fad2a3c4a902d91e8b3820d35",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        69
+      ],
+      "output": "ok"
+    },
+    {
+      "input": [
+        70
+      ],
+      "output": "warn"
+    },
+    {
+      "input": [
+        89
+      ],
+      "output": "warn"
+    },
+    {
+      "input": [
+        90
+      ],
+      "output": "high"
+    },
+    {
+      "input": [
+        100
+      ],
+      "output": "high"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "ok"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

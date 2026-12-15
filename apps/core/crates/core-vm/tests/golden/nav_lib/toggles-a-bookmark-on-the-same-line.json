@@ -1,0 +1,93 @@
+{
+  "format": "orrery-golden/1",
+  "module": "nav_lib",
+  "fn": "toggleSpot",
+  "case": "toggles-a-bookmark-on-the-same-line",
+  "source": "apps/web/src/features/files/lib/navigation.test.ts:14",
+  "sourceHash": "sha256:51096e5e5c2b99da7b4174b8408ff65553c1bb0c2b2c929c5051bde3b25b9d59",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        {
+          "at": 1,
+          "line": 4,
+          "path": "/r/a.ts",
+          "text": "x"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 4,
+          "path": "/r/a.ts",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "line": 4,
+            "path": "/r/a.ts",
+            "text": "x"
+          }
+        ],
+        {
+          "at": 1,
+          "line": 5,
+          "path": "/r/a.ts",
+          "text": "x"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "line": 5,
+          "path": "/r/a.ts",
+          "text": "x"
+        },
+        {
+          "at": 1,
+          "line": 4,
+          "path": "/r/a.ts",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "line": 4,
+            "path": "/r/a.ts",
+            "text": "x"
+          }
+        ],
+        {
+          "at": 1,
+          "line": 4,
+          "path": "/r/A.ts",
+          "text": "x"
+        }
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

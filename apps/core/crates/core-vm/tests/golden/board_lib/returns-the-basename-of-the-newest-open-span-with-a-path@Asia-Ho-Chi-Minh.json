@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "fileAction",
+  "case": "returns-the-basename-of-the-newest-open-span-with-a-path",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:8",
+  "sourceHash": "sha256:d8c9f4256b3e98f919ac173792821bbc2a97a5bcef84c4c3357a777fb5a5dba3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "a",
+        "id": "1",
+        "path": "src/old.ts",
+        "start": "2026-11-11T10:00:00Z",
+        "terminalId": "t",
+        "tool": "Edit"
+      },
+      {
+        "access": "read",
+        "agentId": "a",
+        "id": "2",
+        "path": "C:\\w\\src\\new.ts",
+        "start": "2026-11-11T10:05:00Z",
+        "terminalId": "t",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "a",
+        "end": "2026-11-11T10:09:01Z",
+        "id": "3",
+        "path": "x/closed.ts",
+        "start": "2026-11-11T10:09:00Z",
+        "terminalId": "t",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "other",
+        "id": "4",
+        "path": "x/other.ts",
+        "start": "2026-11-11T10:10:00Z",
+        "terminalId": "t",
+        "tool": "Edit"
+      }
+    ],
+    "a"
+  ],
+  "output": {
+    "access": "read",
+    "file": "new.ts"
+  },
+  "asserted": [
+    "access",
+    "file"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

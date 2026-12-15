@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "burnLabel",
+  "case": "keeps-one-decimal-under-10-percent-an-hour",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:89",
+  "sourceHash": "sha256:edaeb0bfb1456bf9762793e006de9a634b91240aff86bcff4feb0fa03c6f6139",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        9.04
+      ],
+      "output": "9%"
+    },
+    {
+      "input": [
+        2.46
+      ],
+      "output": "2.5%"
+    },
+    {
+      "input": [
+        31.4
+      ],
+      "output": "31%"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

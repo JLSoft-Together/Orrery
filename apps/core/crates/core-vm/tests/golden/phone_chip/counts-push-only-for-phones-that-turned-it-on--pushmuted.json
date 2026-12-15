@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "phone_chip",
+  "fn": "pushMuted",
+  "case": "counts-push-only-for-phones-that-turned-it-on--pushmuted",
+  "source": "apps/web/src/features/next/lib/phoneChip.test.ts:23",
+  "sourceHash": "sha256:49b0f7527f4c045638398bd5920a190f971b2da61a6b4e8358728cfb74c7fdfd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "blocked": 0,
+          "connected": 0,
+          "paired": 4,
+          "pushOn": 1,
+          "pushReady": 2,
+          "show": true,
+          "tone": "idle"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "blocked": 0,
+          "connected": 0,
+          "paired": 1,
+          "pushOn": 0,
+          "pushReady": 1,
+          "show": true,
+          "tone": "idle"
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "blocked": 0,
+          "connected": 0,
+          "paired": 1,
+          "pushOn": 0,
+          "pushReady": 0,
+          "show": true,
+          "tone": "idle"
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

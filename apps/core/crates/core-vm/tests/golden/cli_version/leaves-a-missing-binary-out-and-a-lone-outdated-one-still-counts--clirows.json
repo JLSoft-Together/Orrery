@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cli_version",
+  "fn": "cliRows",
+  "case": "leaves-a-missing-binary-out-and-a-lone-outdated-one-still-counts--clirows",
+  "source": "apps/web/src/features/next/lib/cliVersion.test.ts:40",
+  "sourceHash": "sha256:cf43af62ca022df5198b19cc860ac7a56c081c6a4ef0776592eb0b06caf67a36",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "claude": null,
+      "codex": "0.150.0"
+    }
+  ],
+  "output": [
+    {
+      "id": "codex",
+      "installed": "0.150.0",
+      "newer": false,
+      "outdated": true,
+      "verified": "0.162.0"
+    }
+  ],
+  "asserted": [
+    "[0].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

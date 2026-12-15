@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "windowEta",
+  "case": "has-no-data-with-fewer-than-2-samples-or-under-the-minimum-span",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:9",
+  "sourceHash": "sha256:9b7eda9f441b557fe6213c55cfbba1d1ae22a31f8adbacc440068bdc48ce9aad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        1796637600000,
+        null
+      ],
+      "output": {
+        "etaMs": null,
+        "perHour": null,
+        "reason": "nodata"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1796637600000,
+            "pct": 50
+          }
+        ],
+        1796637600000,
+        null
+      ],
+      "output": {
+        "etaMs": null,
+        "perHour": null,
+        "reason": "nodata"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1796637000000,
+            "pct": 40
+          },
+          {
+            "at": 1796637600000,
+            "pct": 50
+          }
+        ],
+        1796637600000,
+        null
+      ],
+      "output": {
+        "etaMs": null,
+        "perHour": null,
+        "reason": "nodata"
+      }
+    }
+  ],
+  "asserted": [
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

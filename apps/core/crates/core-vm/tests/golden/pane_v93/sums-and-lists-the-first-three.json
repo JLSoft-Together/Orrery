@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "turnSummary",
+  "case": "sums-and-lists-the-first-three",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:56",
+  "sourceHash": "sha256:b55714417390521a91dac621e28380a83b114452a8aadbfdd734aadc173d4408",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "added": 1,
+        "path": "a",
+        "removed": 1,
+        "status": "M"
+      },
+      {
+        "added": 2,
+        "path": "b",
+        "removed": 1,
+        "status": "M"
+      },
+      {
+        "added": 3,
+        "path": "c",
+        "removed": 1,
+        "status": "M"
+      },
+      {
+        "added": 4,
+        "path": "d",
+        "removed": 1,
+        "status": "M"
+      },
+      {
+        "added": 5,
+        "path": "e",
+        "removed": 1,
+        "status": "M"
+      }
+    ]
+  ],
+  "output": {
+    "added": 15,
+    "files": 5,
+    "more": 2,
+    "removed": 5,
+    "top": [
+      {
+        "added": 1,
+        "path": "a",
+        "removed": 1,
+        "status": "M"
+      },
+      {
+        "added": 2,
+        "path": "b",
+        "removed": 1,
+        "status": "M"
+      },
+      {
+        "added": 3,
+        "path": "c",
+        "removed": 1,
+        "status": "M"
+      }
+    ]
+  },
+  "asserted": [
+    "added",
+    "files",
+    "more",
+    "removed",
+    "top[0].path",
+    "top[1].path",
+    "top[2].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

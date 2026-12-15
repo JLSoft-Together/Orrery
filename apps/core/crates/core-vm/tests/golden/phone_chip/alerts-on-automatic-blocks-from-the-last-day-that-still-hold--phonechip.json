@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "phone_chip",
+  "fn": "phoneChip",
+  "case": "alerts-on-automatic-blocks-from-the-last-day-that-still-hold--phonechip",
+  "source": "apps/web/src/features/next/lib/phoneChip.test.ts:31",
+  "sourceHash": "sha256:6616af721e8ad49d8238814a26afc60ef1180480d248f5c4a6e2e6d941625ef7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "addresses": [],
+      "devices": [
+        {
+          "deviceId": "x",
+          "lastSeen": 1,
+          "name": "x",
+          "pairedAt": 1,
+          "platform": "android",
+          "state": "connected"
+        }
+      ],
+      "enabled": true,
+      "keepAwake": true,
+      "listening": true,
+      "port": 4320,
+      "relay": "off"
+    },
+    [
+      {
+        "at": 940,
+        "count": 5,
+        "key": "a",
+        "level": 1,
+        "source": "relay",
+        "until": null,
+        "why": "token"
+      },
+      {
+        "at": -89000,
+        "count": 5,
+        "key": "b",
+        "level": 1,
+        "source": "relay",
+        "until": null,
+        "why": "token"
+      },
+      {
+        "at": 940,
+        "count": 5,
+        "key": "c",
+        "level": 1,
+        "source": "manual",
+        "until": null,
+        "why": "token"
+      },
+      {
+        "at": 940,
+        "count": 5,
+        "key": "d",
+        "level": 1,
+        "source": "relay",
+        "until": 999,
+        "why": "token"
+      },
+      {
+        "at": 990,
+        "count": 5,
+        "key": "e",
+        "level": 1,
+        "source": "lan",
+        "until": 1600,
+        "why": "token"
+      }
+    ],
+    1000000
+  ],
+  "output": {
+    "blocked": 2,
+    "connected": 1,
+    "paired": 1,
+    "pushOn": 0,
+    "pushReady": 0,
+    "show": true,
+    "tone": "alert"
+  },
+  "asserted": [
+    "blocked",
+    "connected",
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

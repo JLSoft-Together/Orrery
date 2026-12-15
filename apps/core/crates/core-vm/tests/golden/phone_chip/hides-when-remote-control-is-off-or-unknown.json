@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "phone_chip",
+  "fn": "phoneChip",
+  "case": "hides-when-remote-control-is-off-or-unknown",
+  "source": "apps/web/src/features/next/lib/phoneChip.test.ts:11",
+  "sourceHash": "sha256:b2fbd36cb3fd87889e39fc3d33b9080aff33298456ac2d84519ad1f33323e195",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        [],
+        1000000
+      ],
+      "output": {
+        "blocked": 0,
+        "connected": 0,
+        "paired": 0,
+        "pushOn": 0,
+        "pushReady": 0,
+        "show": false,
+        "tone": "idle"
+      }
+    },
+    {
+      "input": [
+        {
+          "addresses": [],
+          "devices": [
+            {
+              "deviceId": "a",
+              "lastSeen": 1,
+              "name": "a",
+              "pairedAt": 1,
+              "platform": "android",
+              "state": "connected"
+            }
+          ],
+          "enabled": false,
+          "keepAwake": true,
+          "listening": true,
+          "port": 4320,
+          "relay": "off"
+        },
+        [
+          {
+            "at": 1000,
+            "count": 5,
+            "key": "k",
+            "level": 1,
+            "source": "relay",
+            "until": null,
+            "why": "token"
+          }
+        ],
+        1000000
+      ],
+      "output": {
+        "blocked": 0,
+        "connected": 0,
+        "paired": 1,
+        "pushOn": 0,
+        "pushReady": 0,
+        "show": false,
+        "tone": "idle"
+      }
+    }
+  ],
+  "asserted": [
+    "blocked",
+    "connected",
+    "show",
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

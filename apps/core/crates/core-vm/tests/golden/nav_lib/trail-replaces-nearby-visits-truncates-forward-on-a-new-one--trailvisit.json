@@ -1,0 +1,176 @@
+{
+  "format": "orrery-golden/1",
+  "module": "nav_lib",
+  "fn": "trailVisit",
+  "case": "trail-replaces-nearby-visits-truncates-forward-on-a-new-one--trailvisit",
+  "source": "apps/web/src/features/files/lib/navigation.test.ts:30",
+  "sourceHash": "sha256:fc2a761bde1ccc41be9e50bb38816da46852a78f6f5e195e4bc8c8cb86550d03",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "pos": -1,
+          "spots": []
+        },
+        {
+          "line": 1,
+          "path": "/a"
+        }
+      ],
+      "output": {
+        "pos": 0,
+        "spots": [
+          {
+            "line": 1,
+            "path": "/a"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "pos": 0,
+          "spots": [
+            {
+              "line": 1,
+              "path": "/a"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "path": "/a"
+        }
+      ],
+      "output": {
+        "pos": 0,
+        "spots": [
+          {
+            "line": 3,
+            "path": "/a"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "pos": 0,
+          "spots": [
+            {
+              "line": 3,
+              "path": "/a"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "path": "/b"
+        }
+      ],
+      "output": {
+        "pos": 1,
+        "spots": [
+          {
+            "line": 3,
+            "path": "/a"
+          },
+          {
+            "line": 1,
+            "path": "/b"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "pos": 1,
+          "spots": [
+            {
+              "line": 3,
+              "path": "/a"
+            },
+            {
+              "line": 1,
+              "path": "/b"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "path": "/c"
+        }
+      ],
+      "output": {
+        "pos": 2,
+        "spots": [
+          {
+            "line": 3,
+            "path": "/a"
+          },
+          {
+            "line": 1,
+            "path": "/b"
+          },
+          {
+            "line": 1,
+            "path": "/c"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "pos": 0,
+          "spots": [
+            {
+              "line": 3,
+              "path": "/a"
+            },
+            {
+              "line": 1,
+              "path": "/b"
+            },
+            {
+              "line": 1,
+              "path": "/c"
+            }
+          ]
+        },
+        {
+          "line": 9,
+          "path": "/d"
+        }
+      ],
+      "output": {
+        "pos": 1,
+        "spots": [
+          {
+            "line": 3,
+            "path": "/a"
+          },
+          {
+            "line": 9,
+            "path": "/d"
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "spots[0].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "account_quota",
+  "fn": "accountQuotaRows",
+  "case": "maps-homekey-to-rows-and-never-invents-numbers",
+  "source": "apps/web/src/features/next/lib/accountQuota.test.ts:11",
+  "sourceHash": "sha256:de211c74f93bb5b69f8264705ca773887d43e7b327189c199f8a7ec84f254e53",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "a": {
+        "fiveHour": {
+          "usedPct": 24.4
+        },
+        "sevenDay": {
+          "usedPct": 41
+        },
+        "updatedAt": "2026-12-07T03:00:00.000Z"
+      }
+    },
+    [
+      {
+        "email": "a@x.vn",
+        "homeKey": "a",
+        "id": "a",
+        "loggedIn": true,
+        "plan": null
+      },
+      {
+        "email": "b@x.vn",
+        "homeKey": "b",
+        "id": "b",
+        "loggedIn": true,
+        "plan": null
+      },
+      {
+        "email": "c@x.vn",
+        "homeKey": "c",
+        "id": "c",
+        "loggedIn": false,
+        "plan": null
+      }
+    ],
+    1796612400000
+  ],
+  "output": [
+    {
+      "email": "a@x.vn",
+      "exhaustedUntil": null,
+      "five": {
+        "resetsAt": null,
+        "used": 24
+      },
+      "homeKey": "a",
+      "id": "a",
+      "plan": null,
+      "seven": {
+        "resetsAt": null,
+        "used": 41
+      },
+      "tone": "ok"
+    },
+    {
+      "email": "b@x.vn",
+      "exhaustedUntil": null,
+      "five": null,
+      "homeKey": "b",
+      "id": "b",
+      "plan": null,
+      "seven": null,
+      "tone": "ok"
+    }
+  ],
+  "asserted": [
+    "[0].five.used",
+    "[0].id",
+    "[1].five",
+    "[1].id",
+    "[1].seven"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

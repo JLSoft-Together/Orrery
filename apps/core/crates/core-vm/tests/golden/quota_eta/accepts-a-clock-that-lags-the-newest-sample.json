@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "windowEta",
+  "case": "accepts-a-clock-that-lags-the-newest-sample",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:54",
+  "sourceHash": "sha256:5d83086a74feabad1b8bb7a0c41f886b10130a98f49273bc82e09855a1c368f8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1796634600000,
+        "pct": 40
+      },
+      {
+        "at": 1796637630000,
+        "pct": 70
+      }
+    ],
+    1796637600000,
+    null
+  ],
+  "output": {
+    "etaMs": 3030000,
+    "perHour": 35.64356435643565,
+    "reason": "ok"
+  },
+  "asserted": [
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

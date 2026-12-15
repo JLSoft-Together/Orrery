@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "parseGroupBy",
+  "case": "falls-back-to-status",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:62",
+  "sourceHash": "sha256:e74f2cc2229398aea875a7d05b1121016c504317cc46ca527d1ac7ddcc51099e",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "project"
+      ],
+      "output": "project"
+    },
+    {
+      "input": [
+        "agent"
+      ],
+      "output": "agent"
+    },
+    {
+      "input": [
+        "nope"
+      ],
+      "output": "status"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "status"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

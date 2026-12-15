@@ -1,0 +1,643 @@
+{
+  "format": "orrery-golden/1",
+  "module": "map_menu",
+  "fn": "nodeMenu",
+  "case": "nests-many-peers-in-a-submenu-and-leaves-cards-and-lone-sessions-alone",
+  "source": "apps/web/src/features/map/lib/mapMenu.test.ts:31",
+  "sourceHash": "sha256:4d5185b257ecc62ba2f9f430d902a694ed76f4f1c29e81f06c76de73457c75a3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "branch": false,
+          "canJump": false,
+          "children": 0,
+          "collapsed": false,
+          "cwd": true,
+          "description": false,
+          "detailsOpen": false,
+          "peers": [
+            {
+              "name": "s0",
+              "terminalId": "t0"
+            },
+            {
+              "name": "s1",
+              "terminalId": "t1"
+            },
+            {
+              "name": "s2",
+              "terminalId": "t2"
+            },
+            {
+              "name": "s3",
+              "terminalId": "t3"
+            },
+            {
+              "name": "s4",
+              "terminalId": "t4"
+            }
+          ],
+          "picked": 0,
+          "scope": "map",
+          "sessionId": true,
+          "workspace": "off"
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "map.menu.copySummary"
+              ],
+              "output": "map.menu.copySummary"
+            },
+            {
+              "input": [
+                "map.menu.copy"
+              ],
+              "output": "map.menu.copy"
+            },
+            {
+              "input": [
+                "map.menu.copyName"
+              ],
+              "output": "map.menu.copyName"
+            },
+            {
+              "input": [
+                "map.menu.copyAgentId"
+              ],
+              "output": "map.menu.copyAgentId"
+            },
+            {
+              "input": [
+                "map.menu.copySessionId"
+              ],
+              "output": "map.menu.copySessionId"
+            },
+            {
+              "input": [
+                "map.menu.copyCwd"
+              ],
+              "output": "map.menu.copyCwd"
+            },
+            {
+              "input": [
+                "map.menu.copyBranch"
+              ],
+              "output": "map.menu.copyBranch"
+            },
+            {
+              "input": [
+                "map.menu.copySessionTree"
+              ],
+              "output": "map.menu.copySessionTree"
+            },
+            {
+              "input": [
+                "agentMenu.details"
+              ],
+              "output": "agentMenu.details"
+            },
+            {
+              "input": [
+                "map.menu.zoomNode"
+              ],
+              "output": "map.menu.zoomNode"
+            },
+            {
+              "input": [
+                "agentMenu.focus"
+              ],
+              "output": "agentMenu.focus"
+            },
+            {
+              "input": [
+                "peer.goTo",
+                {
+                  "name": "s0"
+                }
+              ],
+              "output": "peer.goTo:{\"name\":\"s0\"}"
+            },
+            {
+              "input": [
+                "peer.goTo",
+                {
+                  "name": "s1"
+                }
+              ],
+              "output": "peer.goTo:{\"name\":\"s1\"}"
+            },
+            {
+              "input": [
+                "peer.goTo",
+                {
+                  "name": "s2"
+                }
+              ],
+              "output": "peer.goTo:{\"name\":\"s2\"}"
+            },
+            {
+              "input": [
+                "peer.goTo",
+                {
+                  "name": "s3"
+                }
+              ],
+              "output": "peer.goTo:{\"name\":\"s3\"}"
+            },
+            {
+              "input": [
+                "peer.goTo",
+                {
+                  "name": "s4"
+                }
+              ],
+              "output": "peer.goTo:{\"name\":\"s4\"}"
+            },
+            {
+              "input": [
+                "peerMap.goToMenu"
+              ],
+              "output": "peerMap.goToMenu"
+            }
+          ]
+        },
+        false
+      ],
+      "output": [
+        {
+          "disabled": false,
+          "icon": {
+            "$fn": ""
+          },
+          "id": "copy-summary",
+          "label": "map.menu.copySummary",
+          "shortcut": "Ctrl+C"
+        },
+        {
+          "children": [
+            {
+              "disabled": false,
+              "id": "copy-name",
+              "label": "map.menu.copyName"
+            },
+            {
+              "disabled": false,
+              "id": "copy-agent-id",
+              "label": "map.menu.copyAgentId"
+            },
+            {
+              "disabled": false,
+              "id": "copy-session-id",
+              "label": "map.menu.copySessionId"
+            },
+            {
+              "disabled": false,
+              "id": "copy-cwd",
+              "label": "map.menu.copyCwd"
+            },
+            {
+              "disabled": true,
+              "id": "copy-branch",
+              "label": "map.menu.copyBranch"
+            },
+            {
+              "separator": true
+            },
+            {
+              "id": "copy-session-tree",
+              "label": "map.menu.copySessionTree"
+            }
+          ],
+          "icon": {
+            "$fn": ""
+          },
+          "id": "copy",
+          "label": "map.menu.copy"
+        },
+        {
+          "separator": true
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "details",
+          "label": "agentMenu.details",
+          "shortcut": "Enter"
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "zoom-node",
+          "label": "map.menu.zoomNode"
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "show-session",
+          "label": "agentMenu.focus"
+        },
+        {
+          "separator": true
+        },
+        {
+          "children": [
+            {
+              "id": "go-peer:t0",
+              "label": "peer.goTo:{\"name\":\"s0\"}"
+            },
+            {
+              "id": "go-peer:t1",
+              "label": "peer.goTo:{\"name\":\"s1\"}"
+            },
+            {
+              "id": "go-peer:t2",
+              "label": "peer.goTo:{\"name\":\"s2\"}"
+            },
+            {
+              "id": "go-peer:t3",
+              "label": "peer.goTo:{\"name\":\"s3\"}"
+            },
+            {
+              "id": "go-peer:t4",
+              "label": "peer.goTo:{\"name\":\"s4\"}"
+            }
+          ],
+          "icon": {
+            "$fn": ""
+          },
+          "id": "go-peer",
+          "label": "peerMap.goToMenu"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "branch": false,
+          "canJump": false,
+          "children": 0,
+          "collapsed": false,
+          "cwd": true,
+          "description": false,
+          "detailsOpen": false,
+          "peers": [
+            {
+              "name": "s0",
+              "terminalId": "t0"
+            },
+            {
+              "name": "s1",
+              "terminalId": "t1"
+            },
+            {
+              "name": "s2",
+              "terminalId": "t2"
+            },
+            {
+              "name": "s3",
+              "terminalId": "t3"
+            },
+            {
+              "name": "s4",
+              "terminalId": "t4"
+            }
+          ],
+          "picked": 0,
+          "scope": "card",
+          "sessionId": true,
+          "workspace": "off"
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "map.menu.copySummary"
+              ],
+              "output": "map.menu.copySummary"
+            },
+            {
+              "input": [
+                "map.menu.copy"
+              ],
+              "output": "map.menu.copy"
+            },
+            {
+              "input": [
+                "map.menu.copyName"
+              ],
+              "output": "map.menu.copyName"
+            },
+            {
+              "input": [
+                "map.menu.copyAgentId"
+              ],
+              "output": "map.menu.copyAgentId"
+            },
+            {
+              "input": [
+                "map.menu.copySessionId"
+              ],
+              "output": "map.menu.copySessionId"
+            },
+            {
+              "input": [
+                "map.menu.copyCwd"
+              ],
+              "output": "map.menu.copyCwd"
+            },
+            {
+              "input": [
+                "map.menu.copyBranch"
+              ],
+              "output": "map.menu.copyBranch"
+            },
+            {
+              "input": [
+                "map.menu.copySessionTree"
+              ],
+              "output": "map.menu.copySessionTree"
+            },
+            {
+              "input": [
+                "agentMenu.details"
+              ],
+              "output": "agentMenu.details"
+            }
+          ]
+        },
+        false
+      ],
+      "output": [
+        {
+          "disabled": false,
+          "icon": {
+            "$fn": ""
+          },
+          "id": "copy-summary",
+          "label": "map.menu.copySummary",
+          "shortcut": "Ctrl+C"
+        },
+        {
+          "children": [
+            {
+              "disabled": false,
+              "id": "copy-name",
+              "label": "map.menu.copyName"
+            },
+            {
+              "disabled": false,
+              "id": "copy-agent-id",
+              "label": "map.menu.copyAgentId"
+            },
+            {
+              "disabled": false,
+              "id": "copy-session-id",
+              "label": "map.menu.copySessionId"
+            },
+            {
+              "disabled": false,
+              "id": "copy-cwd",
+              "label": "map.menu.copyCwd"
+            },
+            {
+              "disabled": true,
+              "id": "copy-branch",
+              "label": "map.menu.copyBranch"
+            },
+            {
+              "separator": true
+            },
+            {
+              "id": "copy-session-tree",
+              "label": "map.menu.copySessionTree"
+            }
+          ],
+          "icon": {
+            "$fn": ""
+          },
+          "id": "copy",
+          "label": "map.menu.copy"
+        },
+        {
+          "separator": true
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "details",
+          "label": "agentMenu.details"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "branch": false,
+          "canJump": false,
+          "children": 0,
+          "collapsed": false,
+          "cwd": true,
+          "description": false,
+          "detailsOpen": false,
+          "picked": 0,
+          "scope": "map",
+          "sessionId": true,
+          "workspace": "off"
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "map.menu.copySummary"
+              ],
+              "output": "map.menu.copySummary"
+            },
+            {
+              "input": [
+                "map.menu.copy"
+              ],
+              "output": "map.menu.copy"
+            },
+            {
+              "input": [
+                "map.menu.copyName"
+              ],
+              "output": "map.menu.copyName"
+            },
+            {
+              "input": [
+                "map.menu.copyAgentId"
+              ],
+              "output": "map.menu.copyAgentId"
+            },
+            {
+              "input": [
+                "map.menu.copySessionId"
+              ],
+              "output": "map.menu.copySessionId"
+            },
+            {
+              "input": [
+                "map.menu.copyCwd"
+              ],
+              "output": "map.menu.copyCwd"
+            },
+            {
+              "input": [
+                "map.menu.copyBranch"
+              ],
+              "output": "map.menu.copyBranch"
+            },
+            {
+              "input": [
+                "map.menu.copySessionTree"
+              ],
+              "output": "map.menu.copySessionTree"
+            },
+            {
+              "input": [
+                "agentMenu.details"
+              ],
+              "output": "agentMenu.details"
+            },
+            {
+              "input": [
+                "map.menu.zoomNode"
+              ],
+              "output": "map.menu.zoomNode"
+            },
+            {
+              "input": [
+                "agentMenu.focus"
+              ],
+              "output": "agentMenu.focus"
+            }
+          ]
+        },
+        false
+      ],
+      "output": [
+        {
+          "disabled": false,
+          "icon": {
+            "$fn": ""
+          },
+          "id": "copy-summary",
+          "label": "map.menu.copySummary",
+          "shortcut": "Ctrl+C"
+        },
+        {
+          "children": [
+            {
+              "disabled": false,
+              "id": "copy-name",
+              "label": "map.menu.copyName"
+            },
+            {
+              "disabled": false,
+              "id": "copy-agent-id",
+              "label": "map.menu.copyAgentId"
+            },
+            {
+              "disabled": false,
+              "id": "copy-session-id",
+              "label": "map.menu.copySessionId"
+            },
+            {
+              "disabled": false,
+              "id": "copy-cwd",
+              "label": "map.menu.copyCwd"
+            },
+            {
+              "disabled": true,
+              "id": "copy-branch",
+              "label": "map.menu.copyBranch"
+            },
+            {
+              "separator": true
+            },
+            {
+              "id": "copy-session-tree",
+              "label": "map.menu.copySessionTree"
+            }
+          ],
+          "icon": {
+            "$fn": ""
+          },
+          "id": "copy",
+          "label": "map.menu.copy"
+        },
+        {
+          "separator": true
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "details",
+          "label": "agentMenu.details",
+          "shortcut": "Enter"
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "zoom-node",
+          "label": "map.menu.zoomNode"
+        },
+        {
+          "icon": {
+            "$fn": ""
+          },
+          "id": "show-session",
+          "label": "agentMenu.focus"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].children[0].id",
+    "[1].children[1].id",
+    "[1].children[2].id",
+    "[1].children[3].id",
+    "[1].children[4].id",
+    "[1].children[5].separator",
+    "[1].children[6].id",
+    "[1].id",
+    "[2].separator",
+    "[3].id",
+    "[4].id",
+    "[5].id",
+    "[6].separator",
+    "[7].children[0].id",
+    "[7].children[1].id",
+    "[7].children[2].id",
+    "[7].children[3].id",
+    "[7].children[4].id",
+    "[7].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

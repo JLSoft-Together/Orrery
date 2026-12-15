@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_forecast",
+  "fn": "pushSample",
+  "case": "drops-history-when-the-percentage-falls-after-a-reset--pushsample",
+  "source": "apps/web/src/features/quota/forecast.test.ts:49",
+  "sourceHash": "sha256:9519ae514d1491b55ae0284c57b1dbe188225856066d0b131d4654adb9ae2b61",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1795370400000,
+        "pct": 80
+      },
+      {
+        "at": 1795371600000,
+        "pct": 90
+      }
+    ],
+    1795372200000,
+    2
+  ],
+  "output": [
+    {
+      "at": 1795372200000,
+      "pct": 2
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].pct"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "columnTemplate",
+  "case": "builds-the-grid-template",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:33",
+  "sourceHash": "sha256:69eccca9e1a99ff912fa39918307246af2625f87ceaf78d9f506470868b63608",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      false,
+      true,
+      false,
+      true
+    ]
+  ],
+  "output": "minmax(0, 1fr) 40px minmax(0, 1fr) 40px",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

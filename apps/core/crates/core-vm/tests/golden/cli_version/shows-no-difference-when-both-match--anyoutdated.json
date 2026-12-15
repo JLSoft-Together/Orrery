@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cli_version",
+  "fn": "anyOutdated",
+  "case": "shows-no-difference-when-both-match--anyoutdated",
+  "source": "apps/web/src/features/next/lib/cliVersion.test.ts:35",
+  "sourceHash": "sha256:3227148381c1ca268dc3667393ef65873c05e9d4d99102fa82f782ce564e645e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "claude",
+        "installed": "2.1.289",
+        "newer": false,
+        "outdated": false,
+        "verified": "2.1.289"
+      },
+      {
+        "id": "codex",
+        "installed": "0.162.0",
+        "newer": false,
+        "outdated": false,
+        "verified": "0.162.0"
+      }
+    ]
+  ],
+  "output": false,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

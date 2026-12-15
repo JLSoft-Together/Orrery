@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "provider_lib",
+  "fn": "contextPctOf",
+  "case": "never-applies-the-claude-auto-compact-buffer-to-codex-agents",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:67",
+  "sourceHash": "sha256:623947464792699f17c15cbcc6150d4f046294360669323c2cdc88c8f6b62fd2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "contextTokens": 50000,
+          "contextWindow": 200000,
+          "provider": "codex"
+        }
+      ],
+      "output": 25
+    },
+    {
+      "input": [
+        {
+          "contextTokens": 50000,
+          "contextWindow": 200000
+        }
+      ],
+      "output": 29.94011976047904
+    },
+    {
+      "input": [
+        {
+          "contextPct": 31,
+          "contextTokens": 50000,
+          "contextWindow": 200000,
+          "provider": "codex"
+        }
+      ],
+      "output": 31
+    },
+    {
+      "input": [
+        {
+          "provider": "codex"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

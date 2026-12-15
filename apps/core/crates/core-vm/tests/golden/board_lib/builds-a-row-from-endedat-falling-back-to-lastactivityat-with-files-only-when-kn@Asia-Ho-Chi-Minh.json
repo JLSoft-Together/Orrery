@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "doneRow",
+  "case": "builds-a-row-from-endedat-falling-back-to-lastactivityat-with-files-only-when-kn",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:42",
+  "sourceHash": "sha256:3949b1436fe4044f773d7c359a39e8f28c989920f4f019ec114cd97b2f372a0b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "endedAt": "2026-11-11T07:02:00.000Z",
+          "id": "a"
+        },
+        "T",
+        "p"
+      ],
+      "output": {
+        "at": 1794380520000,
+        "files": null,
+        "id": "a",
+        "project": "p",
+        "time": "14:02",
+        "title": "T"
+      }
+    },
+    {
+      "input": [
+        {
+          "diff": {
+            "at": "",
+            "deletions": 0,
+            "files": 3,
+            "insertions": 1,
+            "untracked": 0
+          },
+          "id": "b",
+          "lastActivityAt": "2026-11-11T01:00:00.000Z"
+        },
+        "T",
+        "p"
+      ],
+      "output": {
+        "at": 1794358800000,
+        "files": 3,
+        "id": "b",
+        "project": "p",
+        "time": "08:00",
+        "title": "T"
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "c"
+        },
+        "T",
+        "p"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "endedAt": "nope",
+          "id": "d"
+        },
+        "T",
+        "p"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "files",
+    "time"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

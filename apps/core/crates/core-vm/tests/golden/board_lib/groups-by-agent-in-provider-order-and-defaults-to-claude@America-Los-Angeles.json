@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "laneSessions",
+  "case": "groups-by-agent-in-provider-order-and-defaults-to-claude",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:91",
+  "sourceHash": "sha256:6f927ce3d42afb6e803f0dae39b2a475168ee095f74591b88f963bcf205e6895",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "/w/app",
+        "id": "a",
+        "lastActivityAt": "2026-11-11T10:00:00Z",
+        "status": "idle"
+      },
+      {
+        "cwd": "/w/api",
+        "id": "b",
+        "lastActivityAt": "2026-11-11T11:00:00Z",
+        "provider": "codex",
+        "status": "working"
+      },
+      {
+        "cwd": "/w/app",
+        "id": "c",
+        "lastActivityAt": "2026-11-11T09:00:00Z",
+        "status": "waiting"
+      },
+      {
+        "cwd": "/w/app",
+        "id": "d",
+        "lastActivityAt": "2026-11-11T08:00:00Z",
+        "status": "stale"
+      },
+      {
+        "cwd": "/w/app",
+        "id": "e",
+        "lastActivityAt": "2026-11-11T12:00:00Z",
+        "status": "working"
+      }
+    ],
+    "agent"
+  ],
+  "output": [
+    {
+      "active": [
+        "c",
+        "e",
+        "a"
+      ],
+      "ended": [
+        "d"
+      ],
+      "key": "claude",
+      "latest": 1794398400000,
+      "name": "",
+      "needs": 1,
+      "provider": "claude"
+    },
+    {
+      "active": [
+        "b"
+      ],
+      "ended": [],
+      "key": "codex",
+      "latest": 1794394800000,
+      "name": "",
+      "needs": 0,
+      "provider": "codex"
+    }
+  ],
+  "asserted": [
+    "[0].active",
+    "[0].provider",
+    "[1].active",
+    "[1].provider"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

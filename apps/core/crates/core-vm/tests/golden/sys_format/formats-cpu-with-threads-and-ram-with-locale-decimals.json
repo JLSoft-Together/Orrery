@@ -1,0 +1,106 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "sysTips",
+  "case": "formats-cpu-with-threads-and-ram-with-locale-decimals",
+  "source": "apps/web/src/features/footerSys/format.test.ts:41",
+  "sourceHash": "sha256:b964f55256a3b34c32f5201bf20ce1a7b5b09d8e21d2c28fac90c97d5916ed27",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        },
+        "vi",
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "footerSys.cpuTip",
+                {
+                  "pct": 23,
+                  "threads": 20
+                }
+              ],
+              "output": "CPU 23%, 20 luồng"
+            },
+            {
+              "input": [
+                "footerSys.ramTip",
+                {
+                  "total": "64",
+                  "used": "45,6"
+                }
+              ],
+              "output": "RAM 45,6 / 64 GB"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "cpu": "CPU 23%, 20 luồng",
+        "ram": "RAM 45,6 / 64 GB"
+      }
+    },
+    {
+      "input": [
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        },
+        "en",
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "footerSys.cpuTip",
+                {
+                  "pct": 23,
+                  "threads": 20
+                }
+              ],
+              "output": "CPU 23%, 20 luồng"
+            },
+            {
+              "input": [
+                "footerSys.ramTip",
+                {
+                  "total": "64",
+                  "used": "45.6"
+                }
+              ],
+              "output": "RAM 45.6 / 64 GB"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "cpu": "CPU 23%, 20 luồng",
+        "ram": "RAM 45.6 / 64 GB"
+      }
+    }
+  ],
+  "asserted": [
+    "cpu",
+    "ram"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

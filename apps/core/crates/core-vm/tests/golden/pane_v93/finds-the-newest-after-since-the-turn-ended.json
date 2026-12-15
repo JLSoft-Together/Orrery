@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "newestTurnAfter",
+  "case": "finds-the-newest-after-since-the-turn-ended",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:77",
+  "sourceHash": "sha256:4c335d5d38320d32d970ab416a18e22596f3ec06d94e97e2b5c92c6aa8e6e3a4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 5000,
+        "id": "3",
+        "label": "after:t"
+      },
+      {
+        "at": 4000,
+        "id": "2",
+        "label": "before:t"
+      },
+      {
+        "at": 1000,
+        "id": "1",
+        "label": "after:old"
+      }
+    ],
+    4500
+  ],
+  "output": {
+    "at": 5000,
+    "id": "3",
+    "label": "after:t"
+  },
+  "asserted": [
+    "id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

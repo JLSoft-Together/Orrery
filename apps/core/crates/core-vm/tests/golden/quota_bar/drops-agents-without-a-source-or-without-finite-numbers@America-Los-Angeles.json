@@ -1,0 +1,76 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "quotaAgents",
+  "case": "drops-agents-without-a-source-or-without-finite-numbers",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:22",
+  "sourceHash": "sha256:a6be7d888c077041c8b2c2afb9c66c20cb9713bb5e8eb0370ac4a0bbaf507316",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        null,
+        1795111200000
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        {
+          "updatedAt": "2026-11-19T17:59:00.000Z"
+        },
+        {
+          "fiveHour": {
+            "usedPct": {
+              "$num": "NaN"
+            }
+          },
+          "updatedAt": "2026-11-19T17:59:00.000Z"
+        },
+        1795111200000
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        null,
+        {
+          "sevenDay": {
+            "usedPct": 10
+          },
+          "updatedAt": "2026-11-19T17:59:00.000Z"
+        },
+        1795111200000
+      ],
+      "output": [
+        {
+          "id": "codex",
+          "name": "Codex",
+          "stale": false,
+          "windows": [
+            {
+              "fullAt": null,
+              "key": "7d",
+              "resetsAt": null,
+              "tone": "ok",
+              "used": 10
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

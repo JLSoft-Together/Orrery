@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "summarizeEta",
+  "case": "is-no-data-when-every-window-lacks-data",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:65",
+  "sourceHash": "sha256:4331cae307a8a0773dc0b409eea06baa82c6b47d502c9dad931b414ad12b6a84",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      null,
+      {
+        "etaMs": null,
+        "perHour": null,
+        "reason": "nodata"
+      }
+    ]
+  ],
+  "output": {
+    "etaMs": null,
+    "noData": true,
+    "perHour": null
+  },
+  "asserted": [
+    "etaMs",
+    "noData",
+    "perHour"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "sortDone",
+  "case": "sorts-newest-first-and-splits-after-three--sortdone",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:50",
+  "sourceHash": "sha256:f6cf72d7635d54ef27272350fe4496dbde28daa1c2466ef6d1586acd8baa0524",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1,
+        "files": null,
+        "id": "r1",
+        "project": "",
+        "time": "",
+        "title": ""
+      },
+      {
+        "at": 2,
+        "files": null,
+        "id": "r2",
+        "project": "",
+        "time": "",
+        "title": ""
+      },
+      {
+        "at": 3,
+        "files": null,
+        "id": "r3",
+        "project": "",
+        "time": "",
+        "title": ""
+      },
+      {
+        "at": 4,
+        "files": null,
+        "id": "r4",
+        "project": "",
+        "time": "",
+        "title": ""
+      },
+      {
+        "at": 5,
+        "files": null,
+        "id": "r5",
+        "project": "",
+        "time": "",
+        "title": ""
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 5,
+      "files": null,
+      "id": "r5",
+      "project": "",
+      "time": "",
+      "title": ""
+    },
+    {
+      "at": 4,
+      "files": null,
+      "id": "r4",
+      "project": "",
+      "time": "",
+      "title": ""
+    },
+    {
+      "at": 3,
+      "files": null,
+      "id": "r3",
+      "project": "",
+      "time": "",
+      "title": ""
+    },
+    {
+      "at": 2,
+      "files": null,
+      "id": "r2",
+      "project": "",
+      "time": "",
+      "title": ""
+    },
+    {
+      "at": 1,
+      "files": null,
+      "id": "r1",
+      "project": "",
+      "time": "",
+      "title": ""
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id",
+    "[3].id",
+    "[4].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "parseSample",
+  "case": "accepts-the-core-payload",
+  "source": "apps/web/src/features/footerSys/format.test.ts:58",
+  "sourceHash": "sha256:790cd9b3b14ffb5c1faf77529f7bd8eb1c87cac81ccd157b9f0e2a1843417a30",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cpu": 12.5,
+      "ram": 40,
+      "threads": 8,
+      "totalBytes": 100,
+      "usedBytes": 40
+    }
+  ],
+  "output": {
+    "cpu": 12.5,
+    "ram": 40,
+    "threads": 8,
+    "totalBytes": 100,
+    "usedBytes": 40
+  },
+  "asserted": [
+    "cpu",
+    "ram",
+    "threads",
+    "totalBytes",
+    "usedBytes"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "windowEta",
+  "case": "reports-a-window-already-at-the-limit",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:41",
+  "sourceHash": "sha256:9d3b6010d4c05716dfb8e06193a906eaada24db8699753be5980447ae20b4fc8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1796635200000,
+        "pct": 80
+      },
+      {
+        "at": 1796637600000,
+        "pct": 100
+      }
+    ],
+    1796637600000,
+    1796641200000
+  ],
+  "output": {
+    "etaMs": null,
+    "perHour": 30,
+    "reason": "limit"
+  },
+  "asserted": [
+    "etaMs",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

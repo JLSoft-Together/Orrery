@@ -1,0 +1,157 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardMenu",
+  "case": "offers-every-action-the-hover-buttons-had",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:35",
+  "sourceHash": "sha256:18f231fb0e5f7d27a4d1390b02e491d0ebae2096c09012358458cce62768b5f2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "codex": false,
+      "ended": false,
+      "hasAlias": false,
+      "hasCwd": true,
+      "hasNote": false,
+      "info": [],
+      "originalTitle": "orig",
+      "pinned": false,
+      "snoozeChoices": [
+        15,
+        60
+      ],
+      "snoozed": false,
+      "starred": false,
+      "title": "T",
+      "waiting": false
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "terminal.rename"
+          ],
+          "output": "terminal.rename"
+        },
+        {
+          "input": [
+            "terminal.noteAdd"
+          ],
+          "output": "terminal.noteAdd"
+        },
+        {
+          "input": [
+            "terminal.pin"
+          ],
+          "output": "terminal.pin"
+        },
+        {
+          "input": [
+            "favorites.star"
+          ],
+          "output": "favorites.star"
+        },
+        {
+          "input": [
+            "open.app.explorer"
+          ],
+          "output": "open.app.explorer"
+        },
+        {
+          "input": [
+            "open.title",
+            {
+              "app": "open.app.explorer"
+            }
+          ],
+          "output": "open.title:{\"app\":\"open.app.explorer\"}"
+        },
+        {
+          "input": [
+            "open.app.vscode"
+          ],
+          "output": "open.app.vscode"
+        },
+        {
+          "input": [
+            "open.title",
+            {
+              "app": "open.app.vscode"
+            }
+          ],
+          "output": "open.title:{\"app\":\"open.app.vscode\"}"
+        }
+      ]
+    },
+    [
+      "explorer",
+      "vscode"
+    ]
+  ],
+  "output": {
+    "head": [
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:rename",
+        "label": "terminal.rename"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:note",
+        "label": "terminal.noteAdd"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:pin",
+        "label": "terminal.pin"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:star",
+        "label": "favorites.star"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:open:explorer",
+        "label": "open.title:{\"app\":\"open.app.explorer\"}"
+      },
+      {
+        "icon": {
+          "$fn": ""
+        },
+        "id": "card:open:vscode",
+        "label": "open.title:{\"app\":\"open.app.vscode\"}"
+      }
+    ],
+    "tail": []
+  },
+  "asserted": [
+    "head[0].id",
+    "head[1].id",
+    "head[2].id",
+    "head[3].id",
+    "head[4].id",
+    "head[5].id",
+    "tail"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

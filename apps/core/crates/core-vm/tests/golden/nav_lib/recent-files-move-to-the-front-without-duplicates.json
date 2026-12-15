@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "nav_lib",
+  "fn": "pushRecent",
+  "case": "recent-files-move-to-the-front-without-duplicates",
+  "source": "apps/web/src/features/files/lib/navigation.test.ts:7",
+  "sourceHash": "sha256:146fcca0f2ad334d1ed14581231ba96cd6abaa18c920e0e927336ea0e1c1e32e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        {
+          "at": 1,
+          "path": "C:\\r\\a.ts"
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "path": "C:\\r\\a.ts"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "path": "C:\\r\\a.ts"
+          }
+        ],
+        {
+          "at": 2,
+          "path": "C:\\r\\b.ts"
+        }
+      ],
+      "output": [
+        {
+          "at": 2,
+          "path": "C:\\r\\b.ts"
+        },
+        {
+          "at": 1,
+          "path": "C:\\r\\a.ts"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 2,
+            "path": "C:\\r\\b.ts"
+          },
+          {
+            "at": 1,
+            "path": "C:\\r\\a.ts"
+          }
+        ],
+        {
+          "at": 3,
+          "path": "c:/r/a.ts"
+        }
+      ],
+      "output": [
+        {
+          "at": 3,
+          "path": "c:/r/a.ts"
+        },
+        {
+          "at": 2,
+          "path": "C:\\r\\b.ts"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 2,
+            "path": "C:\\r\\b.ts"
+          },
+          {
+            "at": 1,
+            "path": "C:\\r\\a.ts"
+          }
+        ],
+        {
+          "at": 4,
+          "path": "z"
+        },
+        2
+      ],
+      "output": [
+        {
+          "at": 4,
+          "path": "z"
+        },
+        {
+          "at": 2,
+          "path": "C:\\r\\b.ts"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[1].at"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

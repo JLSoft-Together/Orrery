@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "map_menu",
+  "fn": "peerTarget",
+  "case": "reads-the-target-session-back-from-the-entry-id",
+  "source": "apps/web/src/features/map/lib/mapMenu.test.ts:41",
+  "sourceHash": "sha256:486d04ebe8e448cc5a6501970fefb32ec308e48556f1d8d511ba008bd2303368",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "go-peer:pid:42"
+      ],
+      "output": "pid:42"
+    },
+    {
+      "input": [
+        "go-peer"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "go-peer:"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "details"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

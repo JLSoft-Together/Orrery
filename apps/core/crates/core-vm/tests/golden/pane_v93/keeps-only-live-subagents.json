@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "orbitEntries",
+  "case": "keeps-only-live-subagents",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:7",
+  "sourceHash": "sha256:43e2dd7b72a6122ab1531c28e1271b4fbb0cb31820a12c30ab5fd498c24de1b1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "m",
+        "role": "main",
+        "status": "working"
+      },
+      {
+        "currentTool": "Read",
+        "id": "a",
+        "role": "subagent",
+        "status": "working"
+      },
+      {
+        "id": "b",
+        "role": "subagent",
+        "status": "completed"
+      },
+      {
+        "id": "c",
+        "role": "subagent",
+        "status": "idle"
+      },
+      {
+        "id": "d",
+        "role": "subagent",
+        "status": "waiting"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "id": "a",
+      "name": "",
+      "status": "working",
+      "tool": "Read",
+      "type": ""
+    },
+    {
+      "id": "d",
+      "name": "",
+      "status": "waiting",
+      "tool": null,
+      "type": ""
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].tool",
+    "[1].id",
+    "[1].tool"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "windowEta",
+  "case": "keeps-the-eta-when-no-reset-time-is-known",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:59",
+  "sourceHash": "sha256:e3f771b4b77c58a71451bf5a3078b4b2b947285d51d6742b5f972e9a8a87c4ae",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1796634000000,
+        "pct": 40
+      },
+      {
+        "at": 1796637600000,
+        "pct": 50
+      }
+    ],
+    1796637600000,
+    null
+  ],
+  "output": {
+    "etaMs": 18000000,
+    "perHour": 10,
+    "reason": "ok"
+  },
+  "asserted": [
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

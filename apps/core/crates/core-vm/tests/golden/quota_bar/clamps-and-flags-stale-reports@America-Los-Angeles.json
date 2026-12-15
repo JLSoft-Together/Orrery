@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "quotaAgents",
+  "case": "clamps-and-flags-stale-reports",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:28",
+  "sourceHash": "sha256:b0aff44459f446797422b742956f7698f94131e5dabb97d6777b0562bbceef69",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 140
+          },
+          "updatedAt": "2026-11-19T17:29:00.000Z"
+        },
+        null,
+        1795111200000
+      ],
+      "output": [
+        {
+          "id": "claude",
+          "name": "Claude Code",
+          "stale": true,
+          "windows": [
+            {
+              "fullAt": null,
+              "key": "5h",
+              "resetsAt": null,
+              "tone": "critical",
+              "used": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 1
+          },
+          "updatedAt": "2026-11-19T17:59:00.000Z"
+        },
+        null,
+        1795111200000
+      ],
+      "output": [
+        {
+          "id": "claude",
+          "name": "Claude Code",
+          "stale": false,
+          "windows": [
+            {
+              "fullAt": null,
+              "key": "5h",
+              "resetsAt": null,
+              "tone": "ok",
+              "used": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].stale",
+    "[0].windows[0].used"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "menu_queue_lib",
+  "fn": "nextInQueue",
+  "case": "nextinqueue-with-a-single-entry-stays-on-it",
+  "source": "apps/web/src/features/click-menu/stores/menuQueue.test.ts:95",
+  "sourceHash": "sha256:a218e18ee9e5095a3a64488409f053e2edf80dba268b7a5f58225500a40cf04d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a"
+        ],
+        "a"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        [],
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

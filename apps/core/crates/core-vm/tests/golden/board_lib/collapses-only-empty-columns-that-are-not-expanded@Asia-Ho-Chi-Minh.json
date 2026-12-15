@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "board_lib",
+  "fn": "isStrip",
+  "case": "collapses-only-empty-columns-that-are-not-expanded",
+  "source": "apps/web/src/features/map/lib/boardV95.test.ts:28",
+  "sourceHash": "sha256:fe37983f1694e7aab15b2c46383c78eecbb3b24f8e7d4c363af23cdaac870018",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0,
+        false
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        0,
+        true
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        2,
+        false
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

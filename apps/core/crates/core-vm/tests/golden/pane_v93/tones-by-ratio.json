@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "meterState",
+  "case": "tones-by-ratio",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:37",
+  "sourceHash": "sha256:f5439d06df7ad6863e04819df3377499d900a223cf64ee3fa4d10d2f9f8745a8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        399999,
+        500000
+      ],
+      "output": {
+        "fill": 0.799998,
+        "max": 500000,
+        "now": 399999,
+        "ratio": 0.799998,
+        "tone": "ok"
+      }
+    },
+    {
+      "input": [
+        400000,
+        500000
+      ],
+      "output": {
+        "fill": 0.8,
+        "max": 500000,
+        "now": 400000,
+        "ratio": 0.8,
+        "tone": "warn"
+      }
+    },
+    {
+      "input": [
+        500000,
+        500000
+      ],
+      "output": {
+        "fill": 1,
+        "max": 500000,
+        "now": 500000,
+        "ratio": 1,
+        "tone": "warn"
+      }
+    },
+    {
+      "input": [
+        500001,
+        500000
+      ],
+      "output": {
+        "fill": 1,
+        "max": 500000,
+        "now": 500001,
+        "ratio": 1.000002,
+        "tone": "over"
+      }
+    }
+  ],
+  "asserted": [
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

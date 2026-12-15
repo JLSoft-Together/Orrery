@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cli_version",
+  "fn": "doctorCommand",
+  "case": "builds-fixed-commands-never-taking-text-from-the-probe--doctorcommand",
+  "source": "apps/web/src/features/next/lib/cliVersion.test.ts:53",
+  "sourceHash": "sha256:998de8059f02b65f8b374d74a19d695488df91c86ea665ae5c983e4c7b05ecc7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "codex"
+  ],
+  "output": "codex doctor",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

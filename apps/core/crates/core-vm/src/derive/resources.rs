@@ -96,7 +96,7 @@ fn group_digits(int: &str, sep: char) -> String {
     out
 }
 
-fn format_number(x: f64, max_fraction: usize, locale: &str) -> String {
+pub(crate) fn format_number(x: f64, max_fraction: usize, locale: &str) -> String {
     let (group, decimal) = if locale.starts_with("vi") { ('.', ',') } else { (',', '.') };
     let scale = 10f64.powi(max_fraction as i32);
     let rounded = (x * scale).round() / scale;

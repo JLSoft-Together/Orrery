@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "resetRelative",
+  "case": "gives-minutes-only-whole-hours-and-days-without-minutes",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:66",
+  "sourceHash": "sha256:31815dfbec8d8d60c2900cdb317814cf4909d78d6d4e459f0435de23d28fc560",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1795059900000,
+        1795057200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": "45 min"
+    },
+    {
+      "input": [
+        1795068000000,
+        1795057200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": "3 h"
+    },
+    {
+      "input": [
+        1795152600000,
+        1795057200000,
+        {
+          "d": "d",
+          "h": "h",
+          "lessThanMin": "under 1 min",
+          "min": "min"
+        }
+      ],
+      "output": "1 d 2 h"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

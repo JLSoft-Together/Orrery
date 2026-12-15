@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "turnSummary",
+  "case": "is-null-for-no-files",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:52",
+  "sourceHash": "sha256:b264d6049b9f2aade12c3119279c2dc081b54e12e1ee09ff1118be16177867a9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    []
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

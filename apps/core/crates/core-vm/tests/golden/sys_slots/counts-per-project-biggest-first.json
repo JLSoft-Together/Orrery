@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_slots",
+  "fn": "groupSlots",
+  "case": "counts-per-project-biggest-first",
+  "source": "apps/web/src/features/footerSys/slots.test.ts:30",
+  "sourceHash": "sha256:40c5bd3e583c426bd5f502dff2c5cb3b0423d35fa758a314b20f54f3d1205d37",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "b",
+      "a",
+      "b",
+      "c",
+      "a",
+      "b"
+    ]
+  ],
+  "output": [
+    {
+      "n": 3,
+      "name": "b"
+    },
+    {
+      "n": 2,
+      "name": "a"
+    },
+    {
+      "n": 1,
+      "name": "c"
+    }
+  ],
+  "asserted": [
+    "[0].n",
+    "[0].name",
+    "[1].n",
+    "[1].name",
+    "[2].n",
+    "[2].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

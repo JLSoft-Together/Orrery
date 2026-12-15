@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "account_quota",
+  "fn": "toLimitsByHome",
+  "case": "keeps-the-worst-window-per-home-and-skips-homes-without-numbers",
+  "source": "apps/web/src/features/next/lib/accountQuota.test.ts:39",
+  "sourceHash": "sha256:f00370396024f02230e97e1672f4ab56be725ff0a8869fd8ec53a67ceee4a4e3",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "fiveHour": {
+              "usedPct": 10
+            },
+            "sevenDay": {
+              "resetsAt": "2026-12-07T18:00:01.000Z",
+              "usedPct": 70
+            },
+            "updatedAt": "2026-12-07T18:00:00.000Z"
+          },
+          "b": {
+            "updatedAt": "2026-12-07T18:00:00.000Z"
+          }
+        }
+      ],
+      "output": {
+        "a": {
+          "resetsAt": 1796666401000,
+          "usedPct": 70
+        }
+      }
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": {}
+    }
+  ],
+  "asserted": [
+    "a.resetsAt",
+    "a.usedPct"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

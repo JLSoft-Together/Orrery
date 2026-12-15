@@ -1,0 +1,253 @@
+{
+  "format": "orrery-golden/1",
+  "module": "card_menu",
+  "fn": "cardMenu",
+  "case": "adds-snooze-choices-for-a-waiting-session-and-remind-now-once-snoozed",
+  "source": "apps/web/src/features/monitor/lib/cardMenu.test.ts:41",
+  "sourceHash": "sha256:28bf698f030c0a0204245b639d67eb4fd8f8b9450bd8184c24fa206bd0c82241",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "codex": false,
+          "ended": false,
+          "hasAlias": false,
+          "hasCwd": true,
+          "hasNote": false,
+          "info": [],
+          "originalTitle": "orig",
+          "pinned": false,
+          "snoozeChoices": [
+            15,
+            60
+          ],
+          "snoozed": false,
+          "starred": false,
+          "title": "T",
+          "waiting": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "terminal.rename"
+              ],
+              "output": "terminal.rename"
+            },
+            {
+              "input": [
+                "terminal.noteAdd"
+              ],
+              "output": "terminal.noteAdd"
+            },
+            {
+              "input": [
+                "terminal.pin"
+              ],
+              "output": "terminal.pin"
+            },
+            {
+              "input": [
+                "favorites.star"
+              ],
+              "output": "favorites.star"
+            },
+            {
+              "input": [
+                "snooze.label"
+              ],
+              "output": "snooze.label"
+            },
+            {
+              "input": [
+                "snooze.minutes",
+                {
+                  "n": 15
+                }
+              ],
+              "output": "snooze.minutes:{\"n\":15}"
+            },
+            {
+              "input": [
+                "snooze.minutes",
+                {
+                  "n": 60
+                }
+              ],
+              "output": "snooze.minutes:{\"n\":60}"
+            }
+          ]
+        },
+        []
+      ],
+      "output": {
+        "head": [
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:rename",
+            "label": "terminal.rename"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:note",
+            "label": "terminal.noteAdd"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:pin",
+            "label": "terminal.pin"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:star",
+            "label": "favorites.star"
+          },
+          {
+            "children": [
+              {
+                "id": "card:snooze:15",
+                "label": "snooze.minutes:{\"n\":15}"
+              },
+              {
+                "id": "card:snooze:60",
+                "label": "snooze.minutes:{\"n\":60}"
+              }
+            ],
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:snooze",
+            "label": "snooze.label"
+          }
+        ],
+        "tail": []
+      }
+    },
+    {
+      "input": [
+        {
+          "codex": false,
+          "ended": false,
+          "hasAlias": false,
+          "hasCwd": true,
+          "hasNote": false,
+          "info": [],
+          "originalTitle": "orig",
+          "pinned": false,
+          "snoozeChoices": [
+            15,
+            60
+          ],
+          "snoozed": true,
+          "starred": false,
+          "title": "T",
+          "waiting": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "terminal.rename"
+              ],
+              "output": "terminal.rename"
+            },
+            {
+              "input": [
+                "terminal.noteAdd"
+              ],
+              "output": "terminal.noteAdd"
+            },
+            {
+              "input": [
+                "terminal.pin"
+              ],
+              "output": "terminal.pin"
+            },
+            {
+              "input": [
+                "favorites.star"
+              ],
+              "output": "favorites.star"
+            },
+            {
+              "input": [
+                "snooze.undo"
+              ],
+              "output": "snooze.undo"
+            }
+          ]
+        },
+        []
+      ],
+      "output": {
+        "head": [
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:rename",
+            "label": "terminal.rename"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:note",
+            "label": "terminal.noteAdd"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:pin",
+            "label": "terminal.pin"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:star",
+            "label": "favorites.star"
+          },
+          {
+            "icon": {
+              "$fn": ""
+            },
+            "id": "card:unsnooze",
+            "label": "snooze.undo"
+          }
+        ],
+        "tail": []
+      }
+    }
+  ],
+  "asserted": [
+    "head[0].id",
+    "head[1].id",
+    "head[2].id",
+    "head[3].id",
+    "head[4].children[0].id",
+    "head[4].children[1].id",
+    "head[4].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

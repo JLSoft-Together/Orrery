@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "windowEta",
+  "case": "treats-a-small-drop-as-zero-speed-never-negative",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:37",
+  "sourceHash": "sha256:a79a3f26a87c38dcf9698d5b002b941f52a46f8677009d5fad3b90eb30e31906",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1796635200000,
+        "pct": 31
+      },
+      {
+        "at": 1796637600000,
+        "pct": 30
+      }
+    ],
+    1796637600000,
+    null
+  ],
+  "output": {
+    "etaMs": null,
+    "perHour": 0,
+    "reason": "idle"
+  },
+  "asserted": [
+    "perHour"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_format",
+  "fn": "sysChanged",
+  "case": "needs-a-move-of-1-point-on-cpu-or-ram",
+  "source": "apps/web/src/features/footerSys/format.test.ts:31",
+  "sourceHash": "sha256:1cf5d7cc2c0c1118a105b071dc6c8def4e4468281879b629764b237d8291fe5b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        },
+        {
+          "cpu": 23.9,
+          "ram": 71.9,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        },
+        {
+          "cpu": 24.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        },
+        {
+          "cpu": 23.4,
+          "ram": 70.1,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "cpu": 23.4,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        },
+        {
+          "cpu": null,
+          "ram": 71.2,
+          "threads": 20,
+          "totalBytes": 68719476736,
+          "usedBytes": 48962627174.4
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

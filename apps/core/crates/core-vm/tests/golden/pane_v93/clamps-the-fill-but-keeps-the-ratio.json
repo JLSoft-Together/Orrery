@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_v93",
+  "fn": "meterState",
+  "case": "clamps-the-fill-but-keeps-the-ratio",
+  "source": "apps/web/src/features/workspace/lib/paneV93.test.ts:44",
+  "sourceHash": "sha256:3ee189b66d066f316f1ee12eb285a6bff8d7bc21bf08f6ed314c3357df328976",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    750000,
+    500000
+  ],
+  "output": {
+    "fill": 1,
+    "max": 500000,
+    "now": 750000,
+    "ratio": 1.5,
+    "tone": "over"
+  },
+  "asserted": [
+    "fill",
+    "ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

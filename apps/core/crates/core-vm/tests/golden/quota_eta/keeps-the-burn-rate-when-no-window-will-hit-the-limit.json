@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_eta",
+  "fn": "summarizeEta",
+  "case": "keeps-the-burn-rate-when-no-window-will-hit-the-limit",
+  "source": "apps/web/src/features/next/lib/quotaEta.test.ts:77",
+  "sourceHash": "sha256:41b3e31b3a9a721a90c6b794a47a94f3420cb258b266da79f50fa13df0a46359",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "etaMs": null,
+        "perHour": 0,
+        "reason": "idle"
+      }
+    ]
+  ],
+  "output": {
+    "etaMs": null,
+    "noData": false,
+    "perHour": 0
+  },
+  "asserted": [
+    "etaMs",
+    "noData",
+    "perHour"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

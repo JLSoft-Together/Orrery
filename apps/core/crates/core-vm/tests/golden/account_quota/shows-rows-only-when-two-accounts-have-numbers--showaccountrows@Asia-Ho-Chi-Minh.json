@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "account_quota",
+  "fn": "showAccountRows",
+  "case": "shows-rows-only-when-two-accounts-have-numbers--showaccountrows",
+  "source": "apps/web/src/features/next/lib/accountQuota.test.ts:29",
+  "sourceHash": "sha256:24a265fa5b38f83a4c7707b06116e3877edbcf797895b51af1e65e59041a3f03",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "email": null,
+            "exhaustedUntil": null,
+            "five": {
+              "resetsAt": null,
+              "used": 5
+            },
+            "homeKey": "a",
+            "id": "a",
+            "plan": null,
+            "seven": null,
+            "tone": "ok"
+          },
+          {
+            "email": null,
+            "exhaustedUntil": null,
+            "five": null,
+            "homeKey": "b",
+            "id": "b",
+            "plan": null,
+            "seven": null,
+            "tone": "ok"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          {
+            "email": null,
+            "exhaustedUntil": null,
+            "five": {
+              "resetsAt": null,
+              "used": 5
+            },
+            "homeKey": "a",
+            "id": "a",
+            "plan": null,
+            "seven": null,
+            "tone": "ok"
+          },
+          {
+            "email": null,
+            "exhaustedUntil": null,
+            "five": null,
+            "homeKey": "b",
+            "id": "b",
+            "plan": null,
+            "seven": {
+              "resetsAt": null,
+              "used": 9
+            },
+            "tone": "ok"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          {
+            "email": null,
+            "exhaustedUntil": null,
+            "five": null,
+            "homeKey": "a",
+            "id": "a",
+            "plan": null,
+            "seven": null,
+            "tone": "ok"
+          }
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

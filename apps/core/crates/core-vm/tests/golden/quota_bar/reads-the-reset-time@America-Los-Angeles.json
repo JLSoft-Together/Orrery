@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_bar",
+  "fn": "quotaAgents",
+  "case": "reads-the-reset-time",
+  "source": "apps/web/src/features/next/lib/quotaBar.test.ts:36",
+  "sourceHash": "sha256:7068af7afe253986ba1540105813d64100cf951f3970137b9e2ca1e1a8f9627a",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "fiveHour": {
+        "resetsAt": "2026-11-19T19:00:00.000Z",
+        "usedPct": 1
+      },
+      "updatedAt": "2026-11-19T17:59:00.000Z"
+    },
+    null,
+    1795111200000
+  ],
+  "output": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "stale": false,
+      "windows": [
+        {
+          "fullAt": null,
+          "key": "5h",
+          "resetsAt": 1795114800000,
+          "tone": "ok",
+          "used": 1
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].windows[0].resetsAt"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

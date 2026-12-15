@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "sys_slots",
+  "fn": "slotCap",
+  "case": "never-exceeds-6-and-never-below-1",
+  "source": "apps/web/src/features/footerSys/slots.test.ts:13",
+  "sourceHash": "sha256:acc2e6589ff02dca568dbdc012f19fa7372cd1b4dc1eb61a21626f9f3e701f2c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        64,
+        137438953472
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        1,
+        1073741824
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

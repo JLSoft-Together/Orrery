@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "model_lib",
+  "fn": "modelLabel",
+  "case": "prefers-catalog-names-and-localizes-effort--modellabel",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:54",
+  "sourceHash": "sha256:68256d009e57de54a51b662d2b4de7caf15972cd687a24aaf79fd0e53abfa8bc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "claude-opus-5-5[1m]",
+    1000000,
+    {
+      "claude-opus-5-5": "Opus 5.5 New"
+    }
+  ],
+  "output": "Opus 5.5 New, 1M",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

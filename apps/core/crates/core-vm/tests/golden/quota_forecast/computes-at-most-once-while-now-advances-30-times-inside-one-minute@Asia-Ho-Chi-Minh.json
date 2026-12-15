@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "quota_forecast",
+  "fn": "forecastFullAt",
+  "case": "computes-at-most-once-while-now-advances-30-times-inside-one-minute",
+  "source": "apps/web/src/features/quota/forecast.test.ts:67",
+  "sourceHash": "sha256:0c5d0a16a71991fed83697313b46bb71916a99222d03d35b2e63ea7083df57c4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1795316400000,
+            "pct": 10
+          },
+          {
+            "at": 1795317600000,
+            "pct": 30
+          }
+        ],
+        1795317660000,
+        1795352400000
+      ],
+      "output": 1795321800000
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1795316400000,
+            "pct": 10
+          },
+          {
+            "at": 1795317600000,
+            "pct": 30
+          }
+        ],
+        1795317721000,
+        1795352400000
+      ],
+      "output": 1795321800000
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

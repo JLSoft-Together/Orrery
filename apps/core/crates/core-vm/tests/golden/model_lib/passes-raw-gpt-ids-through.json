@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "model_lib",
+  "fn": "modelLabel",
+  "case": "passes-raw-gpt-ids-through",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:61",
+  "sourceHash": "sha256:569eb0a7de2f199559dbd1aa5e005b0a62cc7a47112a65aaf962debc132f42b2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "gpt-6-luna",
+    258400
+  ],
+  "output": "gpt-6-luna",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

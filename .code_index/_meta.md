@@ -2,6 +2,7 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
+- 2026-12-15 core-vm WP-02.8 + 02.10: `collate.rs` (thay localeCompare), `derive/{local,groups,header,attention,pricing,usage,usage_view,recap,timeline}`, `HeaderSlice::derive`, golden +7 module (helper `apps/web/src/golden/usageView.ts`); xem `core-vm.md`.
 - 2026-12-15 core-vm.md new: WP-02.6/02.7/02.13: crate `apps/core/crates/core-vm` (monitor state, client, frame, diff, commit graph, golden harness), host-core `monitor/pump.rs::Pump`; xem `core-vm.md`.
 - 2026-12-15 G8 bảng Pipeline (`features/pipeline/`, Ctrl+K, đọc `.planning/pipeline.json` + WP + `wtCompare`, Merge chỉ điền lệnh) và G9 subagent theo thời gian (`map/components/AgentTimeline.vue`, `chat/turnAt.ts`); xem `web-pipeline.md`, `web-monitor.md`. Phone chưa có.
 - 2026-12-15 G7 slot agent + màu 70/90% (`web-small.md`), G29 top 8 + Shift chạy (`web-workspace.md`).
@@ -16,8 +17,6 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 MCP orrery thiếu (Windows): shim PowerShell, shim sau pane agent, NO_PROXY, mcp retry; `host-core.md`.
 - 2026-12-15 Compose P-0: `apps/android` (Gradle KTS, Nav3, AppGraph, theme), crate `ffi-remote` (UniFFI, rule `layer-rules`), spike migrator D2 đạt, spike terminal D5 B GO; xem `android.md`, `.planning/mobile-compose/P0-report.md`.
 - 2026-12-15 native P1 WP-01.4/01.5/01.12/01.17: `host_core::{mcp, serve, episodes, monitor}`, `pty/host.rs`, `workspace/{page,gate}.rs`, `core_http::TrustedTap`, test `core-bin/tests/pty_exit.rs`; xem `host-core.md`, `shell.md`.
-- 2026-12-15 Khung app mac SwiftUI (`apps/mac`): package OrreryKit, kit OrreryUI (token, 20+ widget), rail cây, workspace split, terminal SwiftTerm, chat view, nguồn WS dev / fixture; xem `mac.md`, `scripts/mac-arch-check.mjs`.
-- 2026-12-15 Khung app Windows GPUI (`apps/win`): kit + token, rail cây, workspace split + tab pill, terminal PTY (renderer spike s1), chat view, palette, statusbar, nguồn WS dev / fixture, galaxy đen thuần; xem `win.md`.
 - 2026-12-15 WP-01.7 / 01.8 / 01.9 (mac): remote, preview, ipc files / chat, bug report, vault, disk dời vào host-core; xem `host-core-io.md`, `shell-disk.md`, `shell-remote.md`.
 - 2026-12-15 Compose P-A xong (A7 Home) + P-B: workspace shell + `remote/command` (B1), terminal engine / UI (B2, B3), chat đọc (B4a), hành động nhạy `feature/actions` (B5), queue (B6), Quỹ đạo (B7); xem `android.md`, `.planning/mobile-compose/WP-*-report.md`.
 - 2026-12-15 mac round 4: git ghi (stage / unstage hunk + file, commit, switch branch, discard có xác nhận), ghi chú diff gửi agent (O10, `PaneInput`), syntax highlight nhẹ, worktree mới trong Session mới, Settings Shortcuts / Accounts / Help, thông báo security, wrap / cuộn ngang, `ResizableSplit`, chip Xem thay đổi; xem `mac.md`, `mac-kit.md`.
@@ -30,3 +29,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 win round 6 (`apps/win`): board 4 cột + strip + thẻ gọn, compact view, command panel, banner vắng mặt / xung đột port, snooze + ghi chú (`terminal.snooze` / `terminal.note`, máy ghép lưu local), rail peek / chọn nhiều + thao tác nhóm / kéo đổi thứ tự ghim / 3 bề rộng, workspace mở lại pane `Ctrl+Shift+T`, tổng quan `Ctrl+Tab`, focus mode, layout có tên, đi tới project; xem `win-monitor.md`.
 - 2026-12-15 win round 7 (`apps/win`): chạy trên core thật in-process (host-core path dep, feature `host`, `CoreSource` + `CoreSlot`, `WinUi` / `WinEffects`, terminal session / shell qua `TermHub`, env riêng port 4437 + `ccm-native-win-dev`), Inbox + thông báo bỏ snooze, phím rail (focus, ↑ ↓, Shift, `i`, Alt đổi project), kéo hàng rail vào workspace, overview lọc + tail, layout mở khi khởi động; xem `win-host.md`, `win-monitor.md`.
 - 2026-12-15 WP-03.5 term-core marks / bookmarks / lịch sử lệnh (golden TS); xem `term-core-marks.md`.
+- 2026-12-15 term-proto osc_parse khớp TS shellMarks (D;0;x null, E nonce, 133;E, unescape U+00NN); test term-core đổi thành osc_parse_matches_ts; xem `term-proto.md`.

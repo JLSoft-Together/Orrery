@@ -32,12 +32,11 @@ fn parse_shell_integration(rest: &str, vscode: bool) -> Option<Mark> {
         "B" => Some(Mark::CommandStart),
         "C" => Some(Mark::Executed),
         "D" => Some(Mark::Finished(arg.and_then(exit_code))),
-        "E" if vscode => {
+        "E" => {
             let raw = arg.unwrap_or("");
-            let (cmd, nonce) = match raw.split_once(';') {
-                Some((c, n)) => (c, Some(n.to_owned())),
-                None => (raw, None),
-            };
+            let mut parts = raw.split(';');
+            let cmd = parts.next().unwrap_or("");
+            let nonce = parts.next().map(str::to_owned);
             Some(Mark::CommandLine { command: unescape(cmd).chars().take(COMMAND_MAX).collect(), nonce })
         }
         "P" if vscode => arg?.strip_prefix("Cwd=").map(|v| Mark::Cwd(unescape(v))),
@@ -107,7 +106,7 @@ fn percent_decode(text: &str) -> String {
 }
 
 fn exit_code(arg: &str) -> Option<i64> {
-    let first = arg.split(';').next()?;
+    let first = arg;
     let digits = first.strip_prefix('-').unwrap_or(first);
     if digits.is_empty() || digits.len() > 10 || !digits.bytes().all(|b| b.is_ascii_digit()) {
         return None;
@@ -117,27 +116,28 @@ fn exit_code(arg: &str) -> Option<i64> {
 
 pub fn unescape(text: &str) -> String {
     let b = text.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(b.len());
+    let mut out = String::with_capacity(text.len());
     let mut i = 0;
     while i < b.len() {
         if b[i] == b'\\' {
             if b.get(i + 1) == Some(&b'\\') {
-                out.push(b'\\');
+                out.push('\\');
                 i += 2;
                 continue;
             }
             if b.get(i + 1) == Some(&b'x') {
                 if let Some(v) = b.get(i + 2..i + 4).and_then(|h| std::str::from_utf8(h).ok()).and_then(|h| u8::from_str_radix(h, 16).ok()) {
-                    out.push(v);
+                    out.push(char::from(v));
                     i += 4;
                     continue;
                 }
             }
         }
-        out.push(b[i]);
-        i += 1;
+        let ch = text[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
     }
-    String::from_utf8_lossy(&out).into_owned()
+    out
 }
 
 #[cfg(test)]
@@ -148,11 +148,38 @@ mod tests {
     fn exit_codes_are_numbers_or_none() {
         assert_eq!(parse_osc("633;D"), Some(Mark::Finished(None)));
         assert_eq!(parse_osc("633;D;-1"), Some(Mark::Finished(Some(-1))));
-        assert_eq!(parse_osc("133;D;1;aid=9"), Some(Mark::Finished(Some(1))));
+        assert_eq!(parse_osc("133;D;1"), Some(Mark::Finished(Some(1))));
+        assert_eq!(parse_osc("133;D;1;aid=9"), Some(Mark::Finished(None)));
         assert_eq!(parse_osc("633;D;x"), Some(Mark::Finished(None)));
         assert_eq!(parse_osc("633;D;99999999999"), Some(Mark::Finished(None)));
-        assert_eq!(parse_osc("133;E;ls"), None);
+        assert_eq!(parse_osc("633;D;0;x"), Some(Mark::Finished(None)));
         assert_eq!(parse_osc("633;Q"), None);
+    }
+
+    #[test]
+    fn command_line_nonce_is_second_field_only() {
+        assert_eq!(
+            parse_osc("633;E;a;b;c"),
+            Some(Mark::CommandLine { command: "a".into(), nonce: Some("b".into()) })
+        );
+        assert_eq!(parse_osc("633;E;ls"), Some(Mark::CommandLine { command: "ls".into(), nonce: None }));
+        assert_eq!(parse_osc("633;E"), Some(Mark::CommandLine { command: String::new(), nonce: None }));
+    }
+
+    #[test]
+    fn osc133_command_line_is_read_like_633() {
+        assert_eq!(parse_osc("133;E;ls"), Some(Mark::CommandLine { command: "ls".into(), nonce: None }));
+        assert_eq!(
+            parse_osc("133;E;a;b;c"),
+            Some(Mark::CommandLine { command: "a".into(), nonce: Some("b".into()) })
+        );
+    }
+
+    #[test]
+    fn unescape_high_bytes_become_code_points() {
+        assert_eq!(unescape("\\xe9"), "\u{e9}");
+        assert_eq!(unescape("a\\x80b\\xff"), "a\u{80}b\u{ff}");
+        assert_eq!(unescape("h\u{e9}\\x41"), "h\u{e9}A");
     }
 
     #[test]

@@ -7,7 +7,7 @@
 | File | Vai trò |
 |---|---|
 | `apps/core/crates/term-proto/src/osc.rs::OscScanner` | scanner OSC theo chunk, `Mark`; prefix nhận: 633, 133, 7, 9;9, 8, 52 |
-| `apps/core/crates/term-proto/src/osc_parse.rs::parse_osc` | parse body OSC; `parse_osc7`, `parse_osc9_cwd` khớp `shellCwd.ts` |
+| `apps/core/crates/term-proto/src/osc_parse.rs::parse_osc` | parse body OSC; `parse_osc7`, `parse_osc9_cwd` khớp `shellCwd.ts`; 633 và 133 khớp `shellMarks.ts` (D chỉ số thuần, E nonce = field 2, `\xNN` thành U+00NN) |
 | `apps/core/crates/term-proto/src/control.rs::MainToCore` | hợp đồng NDJSON main <-> core (dời từ core-pty, khớp `ptyControl.ts`) |
 | `apps/core/crates/term-proto/src/message.rs::ServerMsg` | text frame host -> client (`gone`, `exit`, `error`, `cwd`, `branch`, `owners`, `cmd`) |
 

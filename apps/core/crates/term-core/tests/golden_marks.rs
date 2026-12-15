@@ -25,20 +25,16 @@ fn mark_json(m: Option<Mark>) -> Value {
     }
 }
 
-const PROTO_DIFFS: &[&str] = &["D;0;x", "E;a;b;c"];
-
 #[test]
-fn osc633_parse_matches_ts_except_known_term_proto_diffs() {
+fn osc_parse_matches_ts() {
     let g = load("marks.json");
-    let mut diffs = Vec::new();
     for c in g["parses"].as_array().unwrap() {
         let data = s(&c["data"]);
-        let got = mark_json(parse_osc(&format!("633;{data}")));
-        if got != c["expect"] {
-            diffs.push(data.to_owned());
+        for prefix in ["633", "133"] {
+            let got = mark_json(parse_osc(&format!("{prefix};{data}")));
+            assert_eq!(got, c["expect"], "{prefix};{data}");
         }
     }
-    assert_eq!(diffs, PROTO_DIFFS);
 }
 
 #[test]

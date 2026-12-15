@@ -103,7 +103,7 @@ impl WorkspaceView {
                             .child(kit::segment(("seg-term", id.0), term_l, !chat_on, cx).on_click(cx.listener(move |this, _, w, cx| this.set_mode(id, ViewMode::Terminal, w, cx))))
                             .child(kit::segment(("seg-chat", id.0), chat_l, chat_on, cx).on_click(cx.listener(move |this, _, w, cx| this.set_mode(id, ViewMode::Chat, w, cx)))),
                     )
-                    .child(kit::kbd("Ctrl+.", cx));
+                    .child(kit::kbd("Ctrl+Alt+V", cx));
             }
         }
         if self.in_focus_mode() && g == self.layout.focused {

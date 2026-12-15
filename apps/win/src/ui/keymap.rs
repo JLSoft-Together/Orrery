@@ -235,6 +235,17 @@ mod tests {
         assert!(action_for("wsTab").is_none());
     }
 
+    #[test]
+    fn terminal_predicate_matches_root_but_not_a_focused_terminal() {
+        let p = predicate(Some("Orrery"), true).expect("predicate");
+        let root = gpui::KeyContext::parse("Orrery").expect("ctx");
+        let term = gpui::KeyContext::parse("Terminal").expect("ctx");
+        assert!(p.depth_of(std::slice::from_ref(&root)).is_some());
+        assert!(p.depth_of(&[root.clone(), term.clone()]).is_none());
+        let plain = predicate(Some("Orrery"), false).expect("predicate");
+        assert!(plain.depth_of(&[root, term]).is_some());
+    }
+
     #[gpui::test]
     fn builds_one_binding_per_bound_command(cx: &mut TestAppContext) {
         let b = Bindings::default();

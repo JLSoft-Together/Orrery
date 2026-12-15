@@ -172,8 +172,8 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
     let cmd = |c: Command, key: &str, icon: Icon, hint: &str| (c, item(t(cx, key), icon, Some(hint), Section::Commands));
     let mut v = vec![
         cmd(Command::NewSession, "cmd.newSession", Icon::Plus, "Ctrl+Shift+N"),
-        cmd(Command::NewShell, "cmd.newShell", Icon::Terminal, "Ctrl+Alt+T"),
-        cmd(Command::ReopenClosed, "cmd.reopen", Icon::Undo, "Ctrl+Shift+T"),
+        cmd(Command::NewShell, "cmd.newShell", Icon::Terminal, "Ctrl+Shift+T"),
+        cmd(Command::ReopenClosed, "cmd.reopen", Icon::Undo, "Ctrl+Shift+Z"),
         cmd(Command::Overview, "cmd.overview", Icon::Grid, "Ctrl+Tab"),
         cmd(Command::FocusMode, "cmd.focusMode", Icon::Focus, "Ctrl+Shift+Enter"),
         cmd(Command::Projects, "cmd.projects", Icon::Folder, "Ctrl+Alt+P"),
@@ -186,7 +186,7 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::Jump, "cmd.jump", Icon::Jump, "Ctrl+J"),
         cmd(Command::Find, "cmd.find", Icon::Search, "Ctrl+Shift+F"),
         cmd(Command::SplitRight, "cmd.splitRight", Icon::Split, "Ctrl+Shift+D"),
-        cmd(Command::ToggleView, "cmd.toggleView", Icon::Chat, "Ctrl+."),
+        cmd(Command::ToggleView, "cmd.toggleView", Icon::Chat, "Ctrl+Alt+V"),
         cmd(Command::CloseTab, "cmd.closeTab", Icon::Close, "Ctrl+Shift+W"),
         cmd(Command::Changes, "cmd.changes", Icon::Diff, "Ctrl+Shift+G"),
         cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),

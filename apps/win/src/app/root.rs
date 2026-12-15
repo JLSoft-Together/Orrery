@@ -1,8 +1,5 @@
 use super::commands::{Command, PaletteKind};
-use super::keymap::{
-    CloseTab, CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenOrbit, OpenSettings, OpenUsage, PaneOverview, Quit,
-    ROOT_CONTEXT, ReopenClosed, SplitRight, SwitchProject, ToggleCompact, ToggleFocusMode, TogglePalette, ToggleView,
-};
+use super::keymap::{CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleView};
 use super::notify_hub::NotifyHub;
 use super::os_hub::OsHub;
 use super::tools::AppToolPanes;
@@ -308,37 +305,28 @@ impl Render for Root {
         let overlay = self.overlay_layer(cx);
         let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());
         let compact = self.compact;
-        kit::canvas_fill(cx)
+        let frame = kit::canvas_fill(cx)
             .id("root")
             .key_context(ROOT_CONTEXT)
             .relative()
             .flex()
             .flex_col()
-            .on_action(cx.listener(|this, _: &TogglePalette, window, cx| this.open_palette(PaletteKind::Commands, window, cx)))
             .on_action(cx.listener(|this, _: &Jump, window, cx| this.open_palette(PaletteKind::Jump, window, cx)))
             .on_action(cx.listener(|this, _: &NewSession, window, cx| this.run(Command::NewSession, window, cx)))
             .on_action(cx.listener(|this, _: &Inbox, window, cx| this.run(Command::Inbox, window, cx)))
             .on_action(cx.listener(|this, _: &ToggleView, window, cx| this.run(Command::ToggleView, window, cx)))
-            .on_action(cx.listener(|this, _: &NewShell, window, cx| this.run(Command::NewShell, window, cx)))
-            .on_action(cx.listener(|this, _: &SplitRight, window, cx| this.run(Command::SplitRight, window, cx)))
-            .on_action(cx.listener(|this, _: &CloseTab, window, cx| this.run(Command::CloseTab, window, cx)))
             .on_action(cx.listener(|_, _: &CycleTheme, _, cx| cycle_theme(cx)))
-            .on_action(cx.listener(|this, _: &OpenSettings, window, cx| this.run(Command::Settings, window, cx)))
             .on_action(cx.listener(|this, _: &OpenChanges, window, cx| this.run(Command::Changes, window, cx)))
-            .on_action(cx.listener(|this, _: &OpenFiles, window, cx| this.run(Command::Files, window, cx)))
             .on_action(cx.listener(|this, _: &OpenOrbit, window, cx| this.run(Command::Orbit, window, cx)))
             .on_action(cx.listener(|this, _: &OpenUsage, window, cx| this.run(Command::Usage, window, cx)))
-            .on_action(cx.listener(|this, _: &ReopenClosed, window, cx| this.run(Command::ReopenClosed, window, cx)))
-            .on_action(cx.listener(|this, _: &PaneOverview, window, cx| this.run(Command::Overview, window, cx)))
-            .on_action(cx.listener(|this, _: &ToggleFocusMode, window, cx| this.run(Command::FocusMode, window, cx)))
-            .on_action(cx.listener(|this, _: &SwitchProject, window, cx| this.run(Command::Projects, window, cx)))
             .on_action(cx.listener(|this, _: &ToggleCompact, window, cx| this.run(Command::Compact, window, cx)))
             .on_action(cx.listener(|this, _: &CycleRailMode, window, cx| this.run(Command::RailMode, window, cx)))
             .on_action(cx.listener(|this, _: &FocusRail, window, cx| {
                 let rail = this.rail.clone();
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));
             }))
-            .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()))
+            .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()));
+        super::keymap_cmd::attach(frame, cx)
             .child(div().flex_1().min_h_0().flex().when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))
             .when_some(overlay, |d, o| d.child(o))

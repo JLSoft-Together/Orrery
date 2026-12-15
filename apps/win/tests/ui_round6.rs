@@ -1,6 +1,7 @@
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use orrery_win::app::commands::{Command, PaletteKind};
-use orrery_win::app::keymap::{OpenOrbit, ReopenClosed};
+use orrery_win::app::keymap::OpenOrbit;
+use orrery_win::ui::keymap::WsReopen;
 use orrery_win::app::root::{Page, Root};
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::rail::{BulkItem, MenuItem};
@@ -163,7 +164,7 @@ fn reopen_overview_focus_layouts_and_projects(cx: &mut TestAppContext) {
         w.close_active(window, cx);
         assert_eq!(w.closed_count(), 1);
     });
-    cx.dispatch_action(ReopenClosed);
+    cx.dispatch_action(WsReopen);
     cx.run_until_parked();
     assert_eq!(tabs(&root, cx).len(), 3);
     ws.update_in(cx, |w, window, cx| {

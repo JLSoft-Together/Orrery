@@ -10,6 +10,7 @@ pub mod host_extras;
 #[cfg(feature = "host")]
 mod host_pump;
 pub mod keymap;
+pub mod keymap_cmd;
 pub mod notify_hub;
 pub mod os_hub;
 pub mod root;

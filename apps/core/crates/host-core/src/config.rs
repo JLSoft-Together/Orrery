@@ -6,6 +6,24 @@ use core_serve::config::{parse_port, ServeConfig};
 pub const DEV_PORT: u16 = 4419;
 pub const LINK_SCHEME: &str = "agent-monitor";
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BootOptions {
+    pub desk: bool,
+    pub mcp: bool,
+}
+
+impl Default for BootOptions {
+    fn default() -> Self {
+        BootOptions { desk: true, mcp: true }
+    }
+}
+
+impl BootOptions {
+    pub fn headless() -> BootOptions {
+        BootOptions { desk: false, mcp: false }
+    }
+}
+
 pub struct ShellConfig {
     pub serve: ServeConfig,
     pub port: u16,
@@ -110,14 +128,33 @@ fn core_name() -> &'static str {
     }
 }
 
-pub fn pick_core_bin(env: Option<String>, exe: Option<&Path>, repo: &Path) -> PathBuf {
+pub fn newest_repo_core(repo: &Path) -> Option<PathBuf> {
+    let target = repo.join("apps").join("core").join("target");
+    ["debug", "release"]
+        .iter()
+        .map(|p| target.join(p).join(core_name()))
+        .filter_map(|p| std::fs::metadata(&p).ok().filter(|m| m.is_file()).and_then(|m| m.modified().ok()).map(|t| (t, p)))
+        .max_by_key(|(t, _)| *t)
+        .map(|(_, p)| p)
+}
+
+pub fn pick_core_bin_for(env: Option<String>, exe: Option<&Path>, repo: &Path, debug: bool) -> PathBuf {
     if let Some(p) = env.filter(|p| !p.trim().is_empty()) {
         return PathBuf::from(p.trim());
     }
     if let Some(next) = exe.map(|d| d.join(core_name())).filter(|p| p.is_file()) {
         return next;
     }
+    if debug {
+        if let Some(p) = newest_repo_core(repo) {
+            return p;
+        }
+    }
     repo.join("apps").join("core").join("target").join("release").join(core_name())
+}
+
+pub fn pick_core_bin(env: Option<String>, exe: Option<&Path>, repo: &Path) -> PathBuf {
+    pick_core_bin_for(env, exe, repo, cfg!(debug_assertions))
 }
 
 pub fn pick_web_dist(env: Option<String>, exe: Option<&Path>, repo: &Path) -> PathBuf {
@@ -132,7 +169,13 @@ pub fn pick_web_dist(env: Option<String>, exe: Option<&Path>, repo: &Path) -> Pa
 
 impl ShellConfig {
     pub fn from_env(args: &[String]) -> Result<ShellConfig, String> {
-        let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+        let cfg = ShellConfig::from_lookup(args, &|k| std::env::var(k).ok())?;
+        crate::resources::apply_layout_env(&cfg.data_dir, exe_dir().as_deref(), &repo_root());
+        Ok(cfg)
+    }
+
+    pub fn from_lookup(args: &[String], lookup: &dyn Fn(&str) -> Option<String>) -> Result<ShellConfig, String> {
+        let var = |k: &str| lookup(k).filter(|v| !v.is_empty());
         let dev = cfg!(debug_assertions);
         let port = match var("CCM_PORT") {
             None if dev => DEV_PORT,
@@ -164,7 +207,6 @@ impl ShellConfig {
         };
         let serve = ServeConfig::from_vars(&get, false).map_err(|e| e.to_string())?;
         let data_dir = serve.monitor.data_dir.clone();
-        crate::resources::apply_layout_env(&data_dir, exe.as_deref(), &repo);
         let webview_dir = var("CCM_SHELL_WEBVIEW_DIR").map_or_else(|| data_dir.join("shell-webview"), PathBuf::from);
         Ok(ShellConfig {
             serve,
@@ -207,6 +249,43 @@ mod tests {
     }
 
     #[test]
+    fn a_debug_build_takes_the_newest_repo_core_and_release_keeps_the_release_path() {
+        let repo = test_temp_dir().join(format!("core-bin-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&repo);
+        let target = repo.join("apps").join("core").join("target");
+        for p in ["debug", "release"] {
+            std::fs::create_dir_all(target.join(p)).unwrap();
+        }
+        let release = target.join("release").join(core_name());
+        let debug = target.join("debug").join(core_name());
+        std::fs::write(&release, b"r").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(&debug, b"d").unwrap();
+        assert_eq!(pick_core_bin_for(None, None, &repo, true), debug);
+        assert_eq!(pick_core_bin_for(None, None, &repo, false), release);
+        let _ = std::fs::remove_dir_all(repo);
+    }
+
+    #[test]
+    fn a_lookup_builds_the_config_without_the_process_env() {
+        let data = test_temp_dir().join(format!("cfg-lookup-{}", std::process::id()));
+        let d = data.to_string_lossy().into_owned();
+        let get = |k: &str| match k {
+            "CCM_PORT" => Some("4555".to_owned()),
+            "CCM_DATA_DIR" => Some(d.clone()),
+            "CCM_CORE_BIN" => Some("/x/orrery-core".to_owned()),
+            _ => None,
+        };
+        let cfg = ShellConfig::from_lookup(&["--hidden".to_owned()], &get).unwrap();
+        assert_eq!(cfg.port, 4555);
+        assert_eq!(cfg.data_dir, data);
+        assert_eq!(cfg.core_bin, PathBuf::from("/x/orrery-core"));
+        assert!(cfg.hidden);
+        assert_eq!(cfg.key.len(), 64);
+        assert!(ShellConfig::from_lookup(&[], &|k| if k == "CCM_PORT" { Some("nope".into()) } else { None }).is_err());
+    }
+
+    #[test]
     fn release_devtools_need_the_whole_e2e_environment() {
         let full = |k: &str| match k {
             "CCM_E2E_DEVTOOLS" => Some("1".to_owned()),
@@ -238,7 +317,7 @@ mod tests {
     fn the_core_binary_comes_from_env_then_next_to_the_exe_then_the_repo() {
         let repo = PathBuf::from("/repo");
         assert_eq!(pick_core_bin(Some(" /x/core ".into()), None, &repo), PathBuf::from("/x/core"));
-        let fallback = pick_core_bin(None, Some(Path::new("/definitely/missing")), &repo);
+        let fallback = pick_core_bin_for(None, Some(Path::new("/definitely/missing")), &repo, true);
         assert_eq!(fallback, repo.join("apps").join("core").join("target").join("release").join(core_name()));
         assert_eq!(pick_web_dist(None, None, &repo), repo.join("apps").join("web").join("dist"));
         assert_eq!(pick_web_dist(Some("/w".into()), None, &repo), PathBuf::from("/w"));

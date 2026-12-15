@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use super::{Listener, Pump, PumpConfig, PumpSource, VmError};
 use crate::sync::lock;
 
-fn terminal(id: &str, status: &str) -> TerminalSession {
+pub(super) fn terminal(id: &str, status: &str) -> TerminalSession {
     serde_json::from_value(json!({ "id": id, "title": id, "status": status, "startedAt": "2026-10-07T10:00:00.000Z" })).unwrap()
 }
 
@@ -24,10 +24,10 @@ fn snapshot_event(terminals: &[TerminalSession]) -> MonitorEvent {
 }
 
 #[derive(Default)]
-struct Fake {
+pub(super) struct Fake {
     listener: Mutex<Option<Listener>>,
-    seq: Mutex<i64>,
-    terminals: Mutex<Vec<TerminalSession>>,
+    pub(super) seq: Mutex<i64>,
+    pub(super) terminals: Mutex<Vec<TerminalSession>>,
     resyncs: AtomicUsize,
     resync_gate: Mutex<Option<Receiver<()>>>,
     sent: Mutex<Vec<Value>>,
@@ -49,12 +49,12 @@ impl Fake {
         f(Arc::new(ServerMessage::broadcast(seq, events)));
     }
 
-    fn emit(&self, events: Vec<MonitorEvent>) {
+    pub(super) fn emit(&self, events: Vec<MonitorEvent>) {
         let next = *lock(&self.seq) + 1;
         self.emit_at(next, events);
     }
 
-    fn created(&self, id: &str, status: &str) {
+    pub(super) fn created(&self, id: &str, status: &str) {
         self.emit(vec![MonitorEvent::TerminalCreated(Box::new(terminal(id, status)))]);
     }
 }
@@ -100,7 +100,7 @@ impl FrameSink for Recorder {
     }
 }
 
-fn wait_until(what: &str, mut done: impl FnMut() -> bool) {
+pub(super) fn wait_until(what: &str, mut done: impl FnMut() -> bool) {
     let until = Instant::now() + Duration::from_secs(5);
     while !done() {
         assert!(Instant::now() < until, "timed out waiting for {what}");
@@ -117,7 +117,7 @@ fn rig(capacity: usize, seed: &[TerminalSession]) -> (Arc<Fake>, Arc<Recorder>, 
     *lock(&fake.terminals) = seed.to_vec();
     *lock(&fake.seq) = 1;
     let rec = Arc::new(Recorder::default());
-    let pump = Pump::with_source(fake.clone(), rec.clone(), PumpConfig { capacity });
+    let pump = Pump::with_source(fake.clone(), rec.clone(), PumpConfig { capacity, ..PumpConfig::default() });
     wait_until("first frame", || pump.snapshot().rev.0 >= 1);
     (fake, rec, pump)
 }
@@ -234,7 +234,7 @@ fn a_real_trusted_tap_feeds_the_pump() {
     let server = rt.block_on(core_http::start(core_http::Config::new(0, dir.clone()), store.clone(), core_http::Hooks::default())).unwrap();
     let tap = server.take_trusted_tap().expect("trusted");
     let rec = Arc::new(Recorder::default());
-    let pump = Pump::start(tap, rec.clone());
+    let pump = Pump::start(tap, rec.clone(), PumpConfig::default());
     wait_until("first frame", || pump.snapshot().rev.0 >= 1);
     store.with(|s| s.upsert_terminal(terminal("t1", "working")));
     wait_until("t1", || has(&pump, "t1"));

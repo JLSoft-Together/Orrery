@@ -303,17 +303,18 @@ impl HostCore {
 |---|---|---|
 | `prepare(cfg) -> Arc<HostCore>`, `attach(core, ui, ShellKind::Native(fx))`, `shutdown(core)`, `confirm_quit(core) async` | `HostCore` mục 5.2 | 2.1 khởi động, gắn vỏ, mục 3 thoát |
 | `boot(core)` | Desk boot + wire (`hosts::call`), `start_mcp`, serve nhúng (`start_serve`, đợi `/health`); `PortInUse` / `Start` như `prepare`. Tách khỏi `prepare` để test façade không bind cổng (WP-06.0) | 2.1 khởi động, mục 3.1 bước 6 |
+| `boot_with(core, BootOptions { desk, mcp })`, `config_from(version, args, get) -> HostConfig` | `boot` = `boot_with(BootOptions::default())`; `BootOptions::headless()` tắt Desk + MCP (test, không ghi `orrery-mcp.json`). `config_from` dựng config từ hàm tra cứu (`ShellConfig::from_lookup`), không đọc / ghi env process (WP-HC-WIRE) | 2.1 khởi động |
 | `monitor_attach(core, sink) -> (snapshot, MonitorGuard)`, `monitor_send(core, json, reply)` | `HostCore::monitor` (TrustedTap trong process, cùng JSON với WS `/ws`) | cầu tạm cho `FfiCoreSource` tới khi `vm` có frame thật (WP-02.16) |
 | `mac_adopt_login_shell_path()` | `mac_env::adopt_login_shell_path` | 2.1 boot phụ, mục 3.1 bước 1 |
 | `appearance_bounds()`, `set_appearance_bounds(b)` | `appearance` | 2.1 boot phụ |
 | `instance_acquire(data_dir) -> Acquire` | `core_instance::acquire` | mục 3.2 |
-| `vm(core) -> VmHandle` (`start(sink)`, `set_focus`, `set_visible`, `observe`, `send`) | pump `host-core::monitor` + `core-vm` | 2.1 view model, SPEC-02 B4 |
-| `term_hub(core) -> TermHub` (`open(TermOpen, cols, rows, sink) -> TermPane`, `owners(pids)`; pane `input` / `resize` / `detach` / `kill`) | `PtyHost::endpoint` + `term_core::PtyClient` trên runtime riêng (token, URL không qua FFI). Byte qua UniFFI `Vec<u8>` (WP-06.0), C ABI `orrery_term_*` để sau khi S2 đo | 2.1 terminal, SPEC-03 mục 4.2 |
-| `web_boot(core, slot) -> WebBootDto`, `web_nav(kind, url) -> NavDecision`, `ipc_dispatch(core, page, ch, args) async` | `web`, `ipc::dispatch` | 2.1 webview, SPEC-07 |
+| `vm(core) -> VmHandle` (`start(sink)`, `set_focus`, `set_visible`, `focus_session`, `observe(view) -> ObserveGuard`, `send(json)`, `set_rail_context`, `set_inbox_context`, `set_usage_query`, `terminals_json`, `terminal_of_pid`, `answer_plan`) | pump `host-core::monitor` + `core-vm`; frame có `header`, `rail` (heads + `RailDelta`), `inbox`, `usage` (WP-HC-WIRE) | 2.1 view model, SPEC-02 B4 |
+| `term_hub(core) -> TermHub` (`open(TermOpen, cols, rows, sink) -> TermPane`, `owners(pids)`, `owner_of(pid)`, `send_keys(owner, bytes)`, `menu_choices(owner)`, `answer_menu(owner, item)` chỉ khi chủ nhân bấm; pane `input` / `resize` / `detach` / `kill` / `bookmarks` / `toggle_bookmark`; event `Ready` có `cols` / `rows`, `Resized`, `Marks`) | `PtyHost::endpoint` + `term_core::PtyClient` trên runtime riêng (token, URL không qua FFI). Byte qua UniFFI `Vec<u8>` (WP-06.0), C ABI `orrery_term_*` để sau khi S2 đo | 2.1 terminal, SPEC-03 mục 4.2 |
+| `web_boot(core, slot) -> WebBootDto`, `web_nav(kind, url) -> NavDecision`, `ipc_dispatch(core, page, ch, args)` (sync, gọi ngoài main thread; WP-HC-WIRE) | `web`, `ipc::dispatch` | 2.1 webview, SPEC-07 |
 | `tray_state(core) -> TrayState` | `HostCore::tray_state` (hàm của `HostCore`, không thuộc `HostUi`; SPEC-01 mục 4.1) | mục 5.2 |
 | `flush_prefs(core)` | `Prefs::flush` (quit, trước installer update, relaunch; X15) | mục 3 thoát, 9 |
 | `handle_link(core, url)` | `hc::links::handle` (deep link, qua `LinkRate` / `LinkGate`) | mục 3.2, 5.6 |
-| `notice_reply(core, ev)` | `HostCore::notice_reply` → `hc::services::inbox::send_text` (ngoại lệ #10, R3 C6; SPEC-01 mục 13.1, WP-01.19) | notification có ô trả lời |
+| `notice_reply(core, ev)` | WP-HC-WIRE: `VmHandle::reply_bytes` (item inbox còn đúng `stamp` + pane, plan `Text`, `clean_answer_text`) rồi `TermHub::send_keys(pane, text + Enter)` (ngoại lệ #10, R3 C6; SPEC-01 mục 13.1, WP-01.19) | notification có ô trả lời |
 | `login_item_get(core)`, `login_item_set(core, on)` | `host-core::autostart` (LaunchAgent plist, SPEC-10 mục 3.5) | mục 5.5 |
 | `log_line(level, tag, text)`, `install_panic_hook(core)` | `log`, panic hook | mục 7, mục 6 |
 | `e2e_attach(core, adapter)` (chỉ feature `e2e`) | crate E2E (SPEC-09) | 8.1 |

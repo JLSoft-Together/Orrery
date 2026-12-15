@@ -95,6 +95,10 @@ impl Bridge for WorkspaceBridge {
 }
 
 impl HostCore {
+    pub fn mcp_enabled(&self) -> bool {
+        self.mcp_on.load(Ordering::SeqCst)
+    }
+
     pub fn start_mcp(self: &Arc<Self>) {
         self.mcp_on.store(true, Ordering::SeqCst);
         self.try_start_mcp();

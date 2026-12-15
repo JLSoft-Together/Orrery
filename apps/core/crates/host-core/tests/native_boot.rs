@@ -65,3 +65,48 @@ fn boot_serves_the_monitor_and_shutdown_stops_it() {
     let _ = std::fs::remove_dir_all(dir);
     let _ = std::fs::remove_dir_all(second);
 }
+
+#[test]
+fn a_headless_boot_streams_real_vm_frames_with_the_header() {
+    let port = free_port();
+    let (core, dir) = prepare("vm", port);
+    facade::attach(&core, Arc::new(FakeUi::new()), Arc::new(FakeEffects::new()));
+    let frames: Arc<Mutex<Vec<facade::Frame>>> = Arc::default();
+    let sink = frames.clone();
+    let vm = facade::vm(&core);
+    vm.start(Box::new(move |f| sink.lock().unwrap().push(f)));
+    assert_eq!(frames.lock().unwrap().len(), 1);
+    facade::boot_with(&core, facade::BootOptions::headless()).expect("boot");
+    assert!(core.desk().is_none());
+    assert!(!core.mcp_enabled());
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < deadline && !frames.lock().unwrap().iter().any(|f| f.frame.full && f.frame.header.is_some()) {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(frames.lock().unwrap().iter().any(|f| f.frame.full && f.frame.header.is_some()));
+    assert!(vm.running());
+    let guard = vm.observe(facade::VmView::Usage);
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < deadline && !frames.lock().unwrap().iter().any(|f| f.usage.is_some()) {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(frames.lock().unwrap().iter().any(|f| f.usage.is_some()));
+    drop(guard);
+    vm.send("{\"type\":\"resync\"}").expect("resync");
+    facade::shutdown(&core);
+    assert!(!vm.running());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn config_from_reads_only_the_given_lookup() {
+    let get = |k: &str| match k {
+        "CCM_PORT" => Some("4561".to_owned()),
+        "CCM_DATA_DIR" => Some("/tmp/orrery-config-from".to_owned()),
+        _ => None,
+    };
+    let cfg = facade::config_from("1.2.3", &[], &get).expect("config");
+    assert_eq!((cfg.version.as_str(), cfg.port), ("1.2.3", 4561));
+    assert_eq!(cfg.data_dir, PathBuf::from("/tmp/orrery-config-from"));
+    assert_eq!(cfg.app_key.len(), 64);
+}

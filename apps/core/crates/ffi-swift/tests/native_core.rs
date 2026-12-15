@@ -85,18 +85,75 @@ fn boot_serves_the_monitor_and_the_pty_hub_through_the_ffi() {
     assert!(!tap.is_open());
     let resync = core.monitor_send("{\"type\":\"resync\"}".into(), messages.clone()).unwrap();
     assert!(resync.is_some_and(|s| s.contains("\"snapshot\"")));
+    let frames = Arc::new(Frames::default());
+    let vm = core.vm();
+    vm.start(frames.clone());
+    assert!(frames.wait(|f| f.iter().any(|x| x.full && x.header.is_some())));
+    let guard = vm.observe(VmViewDto::Usage);
+    assert!(frames.wait(|f| f.iter().any(|x| x.usage.is_some())));
+    drop(guard);
+    vm.set_rail_context(Some("{\"tabs\":[],\"panes\":[]}".into())).unwrap();
+    assert!(vm.set_usage_query("{".into()).is_err());
+    assert!(vm.inbox().is_empty());
+    let found = core.ipc_dispatch("main".into(), "ccm:files-search".into(), format!("[{:?}, \"nothing-matches-this\"]", dir.to_string_lossy())).unwrap();
+    assert_eq!(found, "[]");
+    assert!(core.ipc_dispatch("main".into(), "ccm:nope".into(), "[]".into()).is_err());
+    assert!(core.notice_reply("p".into(), "i".into(), "s".into(), "yes".into()).is_err());
     if core_bin().is_some() {
         let hub = core.term_hub();
         assert!(Arc::ptr_eq(&hub, &core.term_hub()));
         let sink = Arc::new(Sink::default());
         let pane = hub.open(TermOpenDto::Shell { cwd: Some(dir.to_string_lossy().into_owned()) }, 80, 24, sink.clone()).unwrap();
         assert!(sink.wait(|e| e.iter().any(|x| matches!(x, TermEventDto::Ready { .. }))));
+        let (id, pid) = sink.0.lock().unwrap().iter().find_map(|x| if let TermEventDto::Ready { id, pid, cols, rows, .. } = x { assert_eq!((*cols, *rows), (80, 24)); Some((id.clone(), *pid)) } else { None }).unwrap();
+        assert_eq!(hub.owner_of(pid).as_deref(), Some(id.as_str()));
+        assert!(hub.menu_choices(id.clone()).is_none());
         assert!(pane.input(b"echo orrery-ffi-$((40+2))\n".to_vec()));
         assert!(sink.wait(|e| text_of(e).contains("orrery-ffi-42")), "{}", sink.text());
+        hub.send_keys(id.clone(), b"echo orrery-keys-$((1+2))\n".to_vec()).unwrap();
+        assert!(sink.wait(|e| text_of(e).contains("orrery-keys-3")), "{}", sink.text());
+        assert!(hub.answer_menu(id.clone(), 0).is_err());
+        assert!(pane.toggle_bookmark(0).added.is_some());
+        assert_eq!(pane.bookmarks().len(), 1);
         assert!(hub.owners(vec![]).is_empty());
         pane.kill();
         assert!(sink.wait(|e| e.iter().any(|x| matches!(x, TermEventDto::Exit { .. } | TermEventDto::Gone | TermEventDto::Closed))));
     }
+    core.shutdown();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[derive(Default)]
+struct Frames(Mutex<Vec<FrameDto>>);
+
+impl VmObserver for Frames {
+    fn on_frame(&self, frame: FrameDto) {
+        self.0.lock().unwrap().push(frame);
+    }
+}
+
+impl Frames {
+    fn wait(&self, what: impl Fn(&[FrameDto]) -> bool) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while Instant::now() < deadline {
+            if what(&self.0.lock().unwrap()) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(30));
+        }
+        false
+    }
+}
+
+#[test]
+fn prepare_env_takes_only_the_given_map() {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("ffi-env-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let env = std::collections::HashMap::from([("CCM_DATA_DIR".to_owned(), dir.to_string_lossy().into_owned()), ("CCM_PORT".to_owned(), "4563".to_owned())]);
+    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+    assert_eq!(PathBuf::from(core.data_dir()), dir);
+    let bad = std::collections::HashMap::from([("CCM_PORT".to_owned(), "nope".to_owned())]);
+    assert!(matches!(block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, bad, false)), Err(OrreryError::Config { .. })));
     core.shutdown();
     let _ = std::fs::remove_dir_all(dir);
 }

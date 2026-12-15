@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use host_core::facade::{HostConfig, HostCore, ShellConfig};
@@ -28,6 +29,14 @@ pub async fn core_prepare(cfg: HostConfigDto) -> Result<Arc<CoreHandle>, OrreryE
 }
 
 #[uniffi::export]
+pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, inherit: bool) -> Result<Arc<CoreHandle>, OrreryError> {
+    let get = |k: &str| env.get(k).cloned().or_else(|| if inherit { std::env::var(k).ok() } else { None });
+    let hc = host_core::facade::config_from(&cfg.version, &cfg.args, &get).map_err(|reason| OrreryError::Config { reason })?;
+    let core = host_core::facade::prepare(hc)?;
+    Ok(Arc::new(CoreHandle { core, hub: OnceLock::new() }))
+}
+
+#[uniffi::export]
 impl CoreHandle {
     pub fn attach(&self, ui: Arc<dyn HostUiCallback>, fx: Arc<dyn UiEffectsCallback>) {
         host_core::facade::attach(&self.core, Arc::new(MacUiBridge::new(ui)), Arc::new(MacEffectsBridge::new(fx)));
@@ -35,6 +44,10 @@ impl CoreHandle {
 
     pub fn boot(&self) -> Result<(), OrreryError> {
         host_core::facade::boot(&self.core).map_err(Into::into)
+    }
+
+    pub fn boot_with(&self, desk: bool, mcp: bool) -> Result<(), OrreryError> {
+        host_core::facade::boot_with(&self.core, host_core::facade::BootOptions { desk, mcp }).map_err(Into::into)
     }
 
     pub fn monitor_attach(&self, observer: Arc<dyn MonitorObserver>) -> Option<Arc<MonitorTapFfi>> {
@@ -59,6 +72,22 @@ impl CoreHandle {
 
     pub fn vm(&self) -> Arc<VmHandleFfi> {
         Arc::new(VmHandleFfi::new(host_core::facade::vm(&self.core)))
+    }
+
+    pub fn ipc_dispatch(&self, page: String, channel: String, args_json: String) -> Result<String, OrreryError> {
+        let args: serde_json::Value = serde_json::from_str(&args_json).map_err(|e| OrreryError::Unavailable { reason: format!("args: {e}") })?;
+        let list = match args {
+            serde_json::Value::Array(a) => a,
+            serde_json::Value::Null => Vec::new(),
+            other => vec![other],
+        };
+        let out = host_core::facade::ipc_dispatch(&self.core, &page, &channel, &list).map_err(|reason| OrreryError::Unavailable { reason })?;
+        Ok(out.to_string())
+    }
+
+    pub fn notice_reply(&self, pane_key: String, item_id: String, stamp: String, text: String) -> Result<(), OrreryError> {
+        let ev = host_core::facade::NoticeReplyEvent { pane_key, item_id, stamp, text };
+        host_core::facade::notice_reply(&self.core, &ev).map_err(|reason| OrreryError::Unavailable { reason })
     }
 
     pub fn data_dir(&self) -> String {

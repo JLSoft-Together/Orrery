@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex, RwLock};
@@ -10,22 +9,46 @@ use core_serve::TrustedTap;
 use core_store::ServerMessage;
 use core_vm::client::{Client, Focus, Received};
 use core_vm::entities::terminal_order;
+use core_vm::derive::inbox::InboxItem;
+use core_vm::derive::usage::UsageView;
 use core_vm::frame::{Changes, DerivedView, Frame, FrameSink, Rev, SliceMask, VmSnapshot};
 
+use super::derived::{Derived, DerivedOut, Trigger};
+use super::inputs::VmInputs;
+use super::rail_feed::RailFrame;
 use super::source::{Listener, PumpSource, VmError};
 use crate::sync::lock;
 
 pub const CHANNEL_CAPACITY: usize = 4096;
 const IDLE_WAIT_MS: u64 = 1_000;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone)]
 pub struct PumpConfig {
     pub capacity: usize,
+    pub inputs: Arc<VmInputs>,
 }
 
 impl Default for PumpConfig {
     fn default() -> Self {
-        PumpConfig { capacity: CHANNEL_CAPACITY }
+        PumpConfig { capacity: CHANNEL_CAPACITY, inputs: Arc::default() }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct VmFrame {
+    pub frame: Frame,
+    pub rail: Option<RailFrame>,
+    pub inbox: Option<Arc<Vec<InboxItem>>>,
+    pub usage: Option<Arc<UsageView>>,
+}
+
+pub trait VmSink: Send + Sync {
+    fn on_vm_frame(&self, frame: VmFrame);
+}
+
+impl<T: FrameSink + ?Sized> VmSink for T {
+    fn on_vm_frame(&self, frame: VmFrame) {
+        self.on_frame(frame.frame);
     }
 }
 
@@ -44,7 +67,7 @@ struct Control {
 struct Shared {
     snapshot: RwLock<Arc<VmSnapshot>>,
     control: Mutex<Control>,
-    observers: Mutex<HashMap<DerivedView, usize>>,
+    inputs: Arc<VmInputs>,
     lost: AtomicU64,
     stop: AtomicBool,
     frames: AtomicU64,
@@ -63,19 +86,20 @@ fn listener(tx: SyncSender<Input>, shared: Arc<Shared>) -> Listener {
 }
 
 pub struct ObserveGuard {
-    shared: Arc<Shared>,
+    inputs: Arc<VmInputs>,
     view: DerivedView,
+}
+
+impl ObserveGuard {
+    pub fn new(inputs: Arc<VmInputs>, view: DerivedView) -> ObserveGuard {
+        inputs.observe(view);
+        ObserveGuard { inputs, view }
+    }
 }
 
 impl Drop for ObserveGuard {
     fn drop(&mut self) {
-        let mut map = lock(&self.shared.observers);
-        if let Some(n) = map.get_mut(&self.view) {
-            *n = n.saturating_sub(1);
-            if *n == 0 {
-                map.remove(&self.view);
-            }
-        }
+        self.inputs.unobserve(self.view);
     }
 }
 
@@ -88,22 +112,37 @@ pub struct Pump {
 }
 
 impl Pump {
-    pub fn start(tap: TrustedTap, sink: Arc<dyn FrameSink>) -> Pump {
-        Pump::with_source(Arc::new(tap), sink, PumpConfig::default())
+    pub fn start(tap: TrustedTap, sink: Arc<dyn VmSink>, config: PumpConfig) -> Pump {
+        Pump::with_source(Arc::new(tap), sink, config)
     }
 
-    pub fn with_source(source: Arc<dyn PumpSource>, sink: Arc<dyn FrameSink>, config: PumpConfig) -> Pump {
+    pub fn with_source(source: Arc<dyn PumpSource>, sink: Arc<dyn VmSink>, config: PumpConfig) -> Pump {
         let (tx, rx) = sync_channel(config.capacity.max(1));
+        let inputs = config.inputs.clone();
+        let waker_tx = tx.clone();
+        inputs.set_waker(Some(Arc::new(move || {
+            let _ = waker_tx.try_send(Input::Wake);
+        })));
         let shared = Arc::new(Shared {
             snapshot: RwLock::new(Arc::new(VmSnapshot::default())),
             control: Mutex::new(Control::default()),
-            observers: Mutex::new(HashMap::new()),
+            inputs,
             lost: AtomicU64::new(0),
             stop: AtomicBool::new(false),
             frames: AtomicU64::new(0),
         });
         let (initial, guard) = source.attach(listener(tx.clone(), shared.clone()));
-        let worker = Worker { client: Client::default(), source: source.clone(), sink, shared: shared.clone(), started: Instant::now(), rev: 0, stale: false, order: Vec::new() };
+        let worker = Worker {
+            client: Client::default(),
+            source: source.clone(),
+            sink,
+            shared: shared.clone(),
+            started: Instant::now(),
+            rev: 0,
+            stale: false,
+            order: Vec::new(),
+            derived: Derived::default(),
+        };
         let thread = std::thread::Builder::new().name("orrery-vm-pump".into()).spawn(move || worker.run(initial, rx)).ok();
         Pump { shared, tx, source, thread, guard: Some(guard) }
     }
@@ -131,12 +170,15 @@ impl Pump {
     }
 
     pub fn observe(&self, view: DerivedView) -> ObserveGuard {
-        *lock(&self.shared.observers).entry(view).or_insert(0) += 1;
-        ObserveGuard { shared: self.shared.clone(), view }
+        ObserveGuard::new(self.shared.inputs.clone(), view)
     }
 
     pub fn observed(&self, view: DerivedView) -> bool {
-        lock(&self.shared.observers).get(&view).is_some_and(|n| *n > 0)
+        self.shared.inputs.observed(view)
+    }
+
+    pub fn inputs(&self) -> &Arc<VmInputs> {
+        &self.shared.inputs
     }
 
     pub fn send(&self, m: ClientMessage) -> Result<(), VmError> {
@@ -154,6 +196,7 @@ impl Pump {
 
     pub fn stop(&mut self) {
         self.shared.stop.store(true, Ordering::SeqCst);
+        self.shared.inputs.set_waker(None);
         self.wake();
         if let Some(t) = self.thread.take() {
             let _ = t.join();
@@ -171,12 +214,13 @@ impl Drop for Pump {
 struct Worker {
     client: Client,
     source: Arc<dyn PumpSource>,
-    sink: Arc<dyn FrameSink>,
+    sink: Arc<dyn VmSink>,
     shared: Arc<Shared>,
     started: Instant,
     rev: u64,
     stale: bool,
     order: Vec<Arc<str>>,
+    derived: Derived,
 }
 
 impl Worker {
@@ -195,6 +239,7 @@ impl Worker {
                 self.flush();
                 continue;
             }
+            self.refresh();
             let wait = self.client.due().map_or(IDLE_WAIT_MS, |due| due.saturating_sub(self.now()).max(1));
             match rx.recv_timeout(Duration::from_millis(wait)) {
                 Ok(Input::Msg(m)) => self.handle(&m),
@@ -248,6 +293,33 @@ impl Worker {
         }
     }
 
+    fn derive(&mut self, slices: SliceMask, full: bool) -> DerivedOut {
+        let wall = wall_ms();
+        let inputs = self.shared.inputs.clone();
+        let tick = self.derived.tick_due(wall, inputs.header_every_ms);
+        let dirty = inputs.take();
+        let state = self.client.state().clone();
+        self.derived.compute(&state, &inputs, wall, Trigger { slices, full, dirty, tick })
+    }
+
+    fn refresh(&mut self) {
+        if !self.client.state().has_data {
+            return;
+        }
+        let out = self.derive(SliceMask::default(), false);
+        if out.is_empty() {
+            return;
+        }
+        let base_rev = Rev(self.rev);
+        self.rev += 1;
+        let rev = Rev(self.rev);
+        let state = self.client.state().clone();
+        *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(VmSnapshot { rev, stale: self.stale, state });
+        self.shared.frames.fetch_add(1, Ordering::SeqCst);
+        let frame = Frame { rev, base_rev, full: false, changes: Changes::default(), terminal_order: None, order_changed: false, header: out.header, urgent: false };
+        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage });
+    }
+
     fn publish(&mut self, mut changes: Changes, urgent: bool) {
         let full = changes.slices.contains(SliceMask::SNAPSHOT);
         if full && self.stale {
@@ -257,6 +329,7 @@ impl Worker {
         if changes.is_empty() && !full {
             return;
         }
+        let out = self.derive(changes.slices, full);
         let base_rev = Rev(self.rev);
         self.rev += 1;
         let rev = Rev(self.rev);
@@ -273,6 +346,7 @@ impl Worker {
         }
         *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(VmSnapshot { rev, stale: self.stale, state });
         self.shared.frames.fetch_add(1, Ordering::SeqCst);
-        self.sink.on_frame(Frame { rev, base_rev, full, changes, terminal_order: terminal_order_out, order_changed, header: None, urgent });
+        let frame = Frame { rev, base_rev, full, changes, terminal_order: terminal_order_out, order_changed, header: out.header, urgent };
+        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage });
     }
 }

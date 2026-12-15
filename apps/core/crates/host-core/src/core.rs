@@ -99,6 +99,8 @@ pub struct HostCore {
     prefs: OnceLock<Arc<core_prefs::Prefs>>,
     web_token: OnceLock<String>,
     vm: OnceLock<Arc<crate::frames::VmHandle>>,
+    pub(crate) term_board: Arc<crate::term_hub::TermBoard>,
+    pub(crate) term_hub: OnceLock<Arc<crate::term_hub::TermHub>>,
     before_stop: Mutex<Vec<Hook>>,
     at_stop: Mutex<Vec<Hook>>,
 }
@@ -126,6 +128,8 @@ impl HostCore {
             remote: OnceLock::new(),
             preview: OnceLock::new(),
             disk: Default::default(),
+            term_board: Default::default(),
+            term_hub: OnceLock::new(),
             origin,
             version: cfg.version,
             serve_cfg: cfg.serve,
@@ -220,7 +224,7 @@ impl HostCore {
     }
 
     pub fn vm(&self) -> Arc<crate::frames::VmHandle> {
-        self.vm.get_or_init(|| Arc::new(crate::frames::VmHandle::new())).clone()
+        self.vm.get_or_init(|| Arc::new(crate::frames::VmHandle::new(self.term_board.clone()))).clone()
     }
 
     pub(crate) fn arc(&self) -> Option<Arc<HostCore>> {

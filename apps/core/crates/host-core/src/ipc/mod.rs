@@ -1,5 +1,6 @@
 pub mod chat;
 pub mod files;
+pub mod search;
 
 use std::path::{Path, PathBuf};
 
@@ -212,6 +213,9 @@ pub fn dispatch(core: &HostCore, page: CallerPage<'_>, channel: &str, args: &[Va
     }
     if files::handles(channel) {
         return files::dispatch(core, channel, args);
+    }
+    if channel == search::CHANNEL {
+        return search::dispatch(args);
     }
     if crate::remote::handles(channel) {
         let progress = |step: &str| core.emit(crate::remote::RELAY_PROGRESS, json!({ "step": step }));

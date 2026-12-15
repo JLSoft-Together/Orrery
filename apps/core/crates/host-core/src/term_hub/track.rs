@@ -1,0 +1,150 @@
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use term_core::bookmarks::{Bookmark, TermBookmarks, Toggle};
+use term_core::history::{finish_plan, CmdEntry};
+use term_core::marks::{FinishedCommand, ShellMarks};
+use term_core::menu::{read_screen, Gate, MenuState, SeenMenu, MENU_THROTTLE_MS};
+use term_core::{ModelConfig, TermModel};
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MarksDelta {
+    pub finished: Vec<FinishedCommand>,
+    pub dropped: Vec<u64>,
+    pub running: Option<u64>,
+    pub running_changed: bool,
+    pub bookmarks: Vec<Bookmark>,
+    pub bookmarks_dropped: Vec<u64>,
+    pub history: Vec<CmdEntry>,
+}
+
+impl MarksDelta {
+    pub fn is_empty(&self) -> bool {
+        !self.running_changed && self.finished.is_empty() && self.dropped.is_empty() && self.bookmarks.is_empty() && self.bookmarks_dropped.is_empty() && self.history.is_empty()
+    }
+}
+
+pub fn wall_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
+}
+
+pub struct Track {
+    pub model: TermModel,
+    pub marks: ShellMarks,
+    pub bookmarks: TermBookmarks,
+    pub menu: MenuState,
+    running: Option<u64>,
+    cols: u16,
+    rows: u16,
+}
+
+impl Track {
+    pub fn new(cols: u16, rows: u16) -> Track {
+        Track { model: TermModel::new(ModelConfig::new(cols.max(2), rows.max(1))), marks: ShellMarks::new(), bookmarks: TermBookmarks::new(), menu: MenuState::new(), running: None, cols: cols.max(2), rows: rows.max(1) }
+    }
+
+    pub fn size(&self) -> (u16, u16) {
+        (self.cols, self.rows)
+    }
+
+    pub fn ready(&mut self, si: Option<&str>, replay: bool, now: u64) {
+        self.marks.attach(si, replay, now);
+    }
+
+    pub fn reset(&mut self) -> MarksDelta {
+        self.marks.reset();
+        self.bookmarks.clear();
+        self.running = None;
+        MarksDelta { dropped: self.marks.take_dropped(), bookmarks_dropped: self.bookmarks.list_mut().take_dropped(), ..MarksDelta::default() }
+    }
+
+    pub fn resize(&mut self, cols: u16, rows: u16) {
+        self.cols = cols.max(2);
+        self.rows = rows.max(1);
+        self.model.resize(self.cols, self.rows);
+    }
+
+    pub fn feed(&mut self, bytes: &[u8], now: u64) -> MarksDelta {
+        let at = self.model.feed(bytes);
+        let finished = self.marks.feed(&self.model, &at, now);
+        self.marks.prune(&self.model);
+        let oldest = self.model.oldest_abs();
+        self.bookmarks.list_mut().prune(oldest);
+        let mut out = MarksDelta::default();
+        for done in &finished {
+            let plan = finish_plan(done, self.marks.is_active(), true);
+            if let Some((line, code)) = plan.error_bookmark {
+                if let Some(id) = self.bookmarks.add_error(line, code) {
+                    out.bookmarks.extend(self.bookmarks.list().get(id).cloned());
+                }
+            }
+            out.history.extend(plan.history);
+        }
+        out.finished = finished;
+        out.dropped = self.marks.take_dropped();
+        out.bookmarks_dropped = self.bookmarks.list_mut().take_dropped();
+        let running = self.marks.running_id();
+        out.running = running;
+        if running != self.running {
+            self.running = running;
+            out.running_changed = true;
+        }
+        if !at.is_empty() || !bytes.is_empty() {
+            self.menu.schedule(now, MENU_THROTTLE_MS);
+        }
+        out
+    }
+
+    pub fn toggle_bookmark(&mut self, line: i64) -> Toggle {
+        self.bookmarks.toggle(line)
+    }
+
+    pub fn bookmarks(&self) -> Vec<Bookmark> {
+        self.bookmarks.list().sorted().into_iter().cloned().collect()
+    }
+
+    pub fn menu_deadline(&self) -> Option<u64> {
+        self.menu.deadline()
+    }
+
+    pub fn poll_menu(&mut self, now: u64) -> Option<Option<SeenMenu>> {
+        let model = &self.model;
+        let tick = self.menu.poll(now, Gate { enabled: false, observe: true }, || read_screen(model))?;
+        tick.seen_changed.then(|| self.menu.seen().cloned())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_shell_command_adds_an_error_bookmark_and_a_history_entry() {
+        let mut t = Track::new(80, 24);
+        t.ready(Some("n1"), false, 1_000);
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"\x1b]633;A\x07$ \x1b]633;B\x07");
+        bytes.extend_from_slice(b"\x1b]633;E;false;n1\x07\x1b]633;C\x07\r\n");
+        bytes.extend_from_slice(b"\x1b]633;D;2\x07");
+        let d = t.feed(&bytes, 2_000);
+        assert_eq!(d.finished.len(), 1, "{d:?}");
+        assert_eq!(d.finished[0].exit_code, 2);
+        assert_eq!(d.history.len(), 1);
+        assert_eq!(d.history[0].cmd, "false");
+        assert_eq!(d.bookmarks.len(), 1);
+        assert_eq!(t.bookmarks().len(), 1);
+        let cleared = t.reset();
+        assert_eq!(cleared.bookmarks_dropped.len(), 1);
+        assert_eq!(t.size(), (80, 24));
+    }
+
+    #[test]
+    fn a_numbered_menu_on_screen_is_seen_after_the_throttle() {
+        let mut t = Track::new(80, 24);
+        let screen = "Do you want to proceed?\r\n\u{276f} 1. Yes\r\n  2. No, and tell Claude what to do differently (esc)\r\n\r\nEnter to confirm \u{b7} Esc to cancel\r\n";
+        t.feed(screen.as_bytes(), 0);
+        assert!(t.poll_menu(10).is_none());
+        let seen = t.poll_menu(MENU_THROTTLE_MS + 1).flatten().expect("menu");
+        assert_eq!(seen.menu.items.len(), 2);
+        assert!(t.poll_menu(MENU_THROTTLE_MS * 3).is_none());
+    }
+}

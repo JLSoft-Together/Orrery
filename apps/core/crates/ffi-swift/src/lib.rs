@@ -6,15 +6,17 @@ mod monitor;
 mod term;
 mod ui;
 mod vm;
+mod vm_dto;
 
 pub use dto::*;
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
 pub use error::OrreryError;
-pub use handle::{core_prepare, CoreHandle};
+pub use handle::{core_prepare, core_prepare_env, CoreHandle};
 pub use monitor::{MonitorObserver, MonitorTapFfi};
-pub use term::{TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
+pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use ui::{HostUiCallback, MacUiBridge};
-pub use vm::{VmHandleFfi, VmObserver};
+pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
+pub use vm_dto::*;
 
 uniffi::setup_scaffolding!("orrery_core");
 

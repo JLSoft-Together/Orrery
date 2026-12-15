@@ -1,0 +1,188 @@
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use core_store::TerminalSession;
+use core_vm::derive::inbox::{inbox_items, InboxClash, InboxInput, InboxItem, InboxMenu, InboxNote, InboxPane};
+use core_vm::derive::inbox_answer::{inbox_answer_plan, AnswerMenu, AnswerMenuItem, InboxAnswerEntry, InboxAnswerPlan, MenuKind};
+use core_vm::entities::terminal_order;
+use core_vm::state::MonitorState;
+use serde::Deserialize;
+use term_core::menu::{TermMenu, TermMenuKind};
+
+use super::rail_feed::RailContext;
+use crate::term_hub::BoardPane;
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct InboxContext {
+    pub loops: HashMap<String, String>,
+    pub stuck: HashSet<String>,
+    pub failed_roots: Vec<String>,
+    pub done_unseen: HashSet<String>,
+    pub notes: Option<HashMap<String, InboxNote>>,
+    pub clashes: Vec<InboxClash>,
+    pub panes: Vec<InboxPane>,
+    pub pane_of: HashMap<String, String>,
+    pub dismissed: HashMap<String, String>,
+    pub snoozed: HashSet<String>,
+}
+
+impl InboxContext {
+    pub fn parse(json: &str) -> Result<InboxContext, String> {
+        serde_json::from_str(json).map_err(|e| format!("inbox context: {e}"))
+    }
+}
+
+pub fn menu_kind(k: TermMenuKind) -> MenuKind {
+    match k {
+        TermMenuKind::Ask => MenuKind::Ask,
+        TermMenuKind::AskMulti => MenuKind::AskMulti,
+        TermMenuKind::Permission => MenuKind::Permission,
+        TermMenuKind::Plan => MenuKind::Plan,
+        TermMenuKind::Picker => MenuKind::Picker,
+        TermMenuKind::CodexApproval => MenuKind::CodexApproval,
+    }
+}
+
+pub fn answer_menu(m: &TermMenu) -> AnswerMenu {
+    AnswerMenu {
+        kind: menu_kind(m.kind),
+        agent: m.agent.to_owned(),
+        items: m.items.iter().map(|i| AnswerMenuItem { index: i64::from(i.index), label: i.label.clone(), row: i.row as i64, is_other: i.is_other, is_submit: i.is_submit }).collect(),
+        numbered: m.numbered,
+    }
+}
+
+pub fn terminal_of_pid(state: &MonitorState, pid: u32) -> Option<String> {
+    if pid == 0 {
+        return None;
+    }
+    let pid = u64::from(pid);
+    let terms = || state.terminals.values();
+    terms().find(|t| t.process_id == Some(pid)).or_else(|| terms().find(|t| t.parent_process_id == Some(pid))).map(|t| t.id.clone())
+}
+
+pub fn inbox_menus(state: &MonitorState, panes: &[BoardPane]) -> Vec<InboxMenu> {
+    panes
+        .iter()
+        .filter(|p| p.running)
+        .filter_map(|p| {
+            let m = p.menu.as_ref()?;
+            Some(InboxMenu { pane_key: p.id.clone(), terminal_id: terminal_of_pid(state, p.pid), question: m.question.clone(), since: m.since_ms as f64 })
+        })
+        .collect()
+}
+
+pub fn build_inbox(state: &MonitorState, ctx: &InboxContext, rail: Option<&RailContext>, board: &[BoardPane], now_ms: i64) -> Vec<InboxItem> {
+    let terminals: Vec<Arc<TerminalSession>> = terminal_order(&state.terminals).iter().filter_map(|id| state.terminals.get(id).cloned()).collect();
+    let menus = inbox_menus(state, board);
+    let mut pane_of: HashMap<String, String> = HashMap::new();
+    for p in board {
+        if let Some(t) = terminal_of_pid(state, p.pid) {
+            pane_of.entry(t).or_insert_with(|| p.id.clone());
+        }
+    }
+    for p in rail.map(|r| r.panes.as_slice()).unwrap_or_default() {
+        if let Some(t) = p.terminal_id.as_ref() {
+            pane_of.insert(t.clone(), p.key.clone());
+        }
+    }
+    for (t, p) in &ctx.pane_of {
+        pane_of.insert(t.clone(), p.clone());
+    }
+    let find = |id: &str| pane_of.get(id).cloned();
+    let snoozed = |id: &str| ctx.snoozed.contains(id) || state.snoozes.get(id).is_some_and(|s| s.until.0 > now_ms as f64);
+    let input = InboxInput {
+        terminals: &terminals,
+        loops: &ctx.loops,
+        stuck: &ctx.stuck,
+        failed_roots: &ctx.failed_roots,
+        done_unseen: &ctx.done_unseen,
+        notes: ctx.notes.as_ref(),
+        menus: &menus,
+        clashes: &ctx.clashes,
+        panes: &ctx.panes,
+        pane_of: Some(&find),
+        snoozed: Some(&snoozed),
+        dismissed: &ctx.dismissed,
+    };
+    inbox_items(&input)
+}
+
+pub fn answer_plan(item: &InboxItem, pane: Option<&BoardPane>) -> Option<InboxAnswerPlan> {
+    let entry = pane.and_then(|p| p.menu.as_ref()).map(|m| InboxAnswerEntry { menu: answer_menu(&m.menu), question: m.question.clone() });
+    inbox_answer_plan(item, entry.as_ref(), pane.is_some_and(|p| p.running))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::term_hub::BoardMenu;
+    use core_vm::derive::inbox::InboxReason;
+    use core_vm::derive::inbox_answer::InboxAnswerPlan;
+    use term_core::menu::TermMenuItem;
+
+    fn menu() -> TermMenu {
+        TermMenu {
+            kind: TermMenuKind::Permission,
+            agent: "claude",
+            items: vec![
+                TermMenuItem { index: 1, label: "Yes".into(), row: 3, selected: true, checked: None, is_other: false, is_submit: false },
+                TermMenuItem { index: 2, label: "No".into(), row: 4, selected: false, checked: None, is_other: false, is_submit: false },
+            ],
+            highlighted: Some(1),
+            numbered: true,
+            confident: true,
+            first_row: 3,
+            last_row: 4,
+        }
+    }
+
+    fn state_with_pid(pid: u64) -> MonitorState {
+        let mut st = MonitorState::default();
+        let snap: core_store::MonitorSnapshot = serde_json::from_value(serde_json::json!({
+            "protocolVersion": 1, "collectorStartedAt": "2026-12-15T00:00:00.000Z", "supportedClaudeVersion": "2.1.289",
+            "terminals": [{ "id": "t1", "title": "App", "status": "waiting", "processId": pid, "statusSince": "2026-12-15T00:00:00.000Z", "waitingFor": "permission" }],
+            "agents": [], "activity": []
+        }))
+        .unwrap();
+        st.hydrate(&snap, &mut core_vm::frame::Changes::default());
+        st
+    }
+
+    #[test]
+    fn a_term_menu_becomes_an_answer_menu_with_the_same_keys() {
+        let a = answer_menu(&menu());
+        assert_eq!(a.kind, MenuKind::Permission);
+        assert_eq!(a.items[1].index, 2);
+        assert_eq!(a.items[1].row, 4);
+        assert_eq!(a.agent, "claude");
+    }
+
+    #[test]
+    fn a_hub_menu_turns_into_an_inbox_item_with_answer_options() {
+        let st = state_with_pid(4242);
+        let board = vec![BoardPane { id: "pty-1".into(), pid: 4242, running: true, menu: Some(BoardMenu { menu: menu(), question: "Run it?".into(), since_ms: 1_000 }) }];
+        let items = build_inbox(&st, &InboxContext::default(), None, &board, 0);
+        let item = items.iter().find(|i| i.reason == InboxReason::Menu).expect("menu item");
+        assert_eq!(item.pane_key.as_deref(), Some("pty-1"));
+        assert_eq!(item.terminal_id.as_deref(), Some("t1"));
+        match answer_plan(item, board.first()) {
+            Some(InboxAnswerPlan::Options { options, .. }) => assert_eq!(options.len(), 2),
+            other => panic!("{other:?}"),
+        }
+        let ended = BoardPane { running: false, ..board[0].clone() };
+        assert!(answer_plan(item, Some(&ended)).is_none());
+    }
+
+    #[test]
+    fn a_snoozed_terminal_does_not_ask() {
+        let mut st = state_with_pid(1);
+        let snoozes: core_store::extra::Dict<core_store::extra::SnoozeEntry> = serde_json::from_value(serde_json::json!({ "t1": { "until": 9e15 } })).unwrap();
+        st.snoozes = snoozes;
+        let items = build_inbox(&st, &InboxContext::default(), None, &[], 0);
+        assert!(items.iter().all(|i| i.terminal_id.as_deref() != Some("t1")), "{items:?}");
+        assert_eq!(terminal_of_pid(&st, 1).as_deref(), Some("t1"));
+        assert!(terminal_of_pid(&st, 0).is_none());
+    }
+}

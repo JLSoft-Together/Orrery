@@ -138,7 +138,9 @@ fn prepare_attach_boot_and_shutdown_through_the_ffi() {
     assert!(core.web_boot("pane".into()).is_none());
     let frames = Arc::new(Frames::default());
     core.vm().start(frames.clone());
-    assert_eq!(*frames.0.lock().unwrap(), vec![FrameDto { rev: 0, full: true, terminals: vec![] }]);
+    let got = frames.0.lock().unwrap().clone();
+    assert_eq!(got.len(), 1);
+    assert_eq!((got[0].rev, got[0].full, got[0].terminals.clone(), got[0].header.clone()), (0, true, vec![], None));
     core.shutdown();
     core.shutdown();
     let _ = std::fs::remove_dir_all(dir);

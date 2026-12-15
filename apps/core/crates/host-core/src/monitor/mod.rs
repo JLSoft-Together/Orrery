@@ -1,14 +1,33 @@
+mod derived;
+mod inbox_feed;
+mod inputs;
 mod pump;
+mod rail_feed;
 mod source;
+mod vm;
+mod zone;
 #[cfg(test)]
 mod pump_tests;
+#[cfg(test)]
+mod vm_tests;
 
 use std::sync::Arc;
 
 use core_serve::{TapError, TapGuard, TrustedTap};
-use core_vm::frame::FrameSink;
+pub use derived::DerivedOut;
+pub use inbox_feed::{answer_menu, answer_plan, build_inbox, menu_kind, terminal_of_pid, InboxContext};
+pub use inputs::{VmInputs, HEADER_EVERY_MS};
+pub use pump::{ObserveGuard, Pump, PumpConfig, VmFrame, VmSink, CHANNEL_CAPACITY};
+pub use rail_feed::{probe_facts, RailCheckoutHead, RailContext, RailFeed, RailFrame, RailHead};
+pub use vm::{VmFrameSink, VmHandle, VmView};
+pub use zone::{local_offset_min, HostZone};
 
-pub use pump::{ObserveGuard, Pump, PumpConfig, CHANNEL_CAPACITY};
+pub use core_vm::derive::header::{HeaderSlice, LimitKey, LimitLevel, LimitRisk, WorstLimit};
+pub use core_vm::derive::inbox::{inbox_group_of, InboxGroup, InboxItem, InboxNote, InboxReason, NoteLevel};
+pub use core_vm::derive::inbox_answer::{InboxAnswerOption, InboxAnswerPlan};
+pub use core_vm::derive::rail::{PeerDir, PeerKind, RailDelta, RailGroup, RailGroupProject, RailItem, RailPeer, RailRow, RailState, RowKind, RunBadge};
+pub use core_vm::derive::usage::{Aggregate, DayRow, GroupRow, OriginFilter, PreviousWindow, ProjectRow, SeriesKey, SeriesValues, UsageMetric, UsageQuery, UsageRange, UsageView};
+pub use core_vm::frame::{Changes, DerivedView, Rev, SliceMask, VmSnapshot};
 pub use source::{Listener, PumpSource, VmError};
 use serde_json::Value;
 
@@ -33,8 +52,8 @@ impl Monitor {
         self.tap.snapshot()
     }
 
-    pub fn pump(&self, sink: Arc<dyn FrameSink>) -> Pump {
-        Pump::start(self.tap.clone(), sink)
+    pub fn pump(&self, sink: Arc<dyn VmSink>, config: PumpConfig) -> Pump {
+        Pump::start(self.tap.clone(), sink, config)
     }
 }
 

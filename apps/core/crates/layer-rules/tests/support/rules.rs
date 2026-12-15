@@ -107,6 +107,8 @@ pub const FACADE: &[&str] = &[
     "prepare",
     "attach",
     "boot",
+    "boot_with",
+    "config_from",
     "monitor_attach",
     "monitor_send",
     "shutdown",

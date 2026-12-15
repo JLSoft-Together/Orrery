@@ -1,15 +1,28 @@
 use std::sync::Arc;
 
-pub use crate::config::ShellConfig;
+pub use crate::config::{BootOptions, ShellConfig};
 pub use crate::core::{BootError, HostConfig, HostCore, ShellKind};
 pub use crate::effects::{NativeDialog, NullEffects, UiEffects};
-pub use crate::frames::{Frame, FrameSink, VmHandle};
+pub use crate::frames::{Frame, FrameSink, VmHandle, VmView};
+pub use crate::monitor::{
+    inbox_group_of, Aggregate, Changes, DayRow, GroupRow, HeaderSlice, HostZone, InboxAnswerOption, InboxAnswerPlan, InboxContext, InboxGroup, InboxItem, InboxNote,
+    InboxReason, LimitKey, LimitLevel, LimitRisk, NoteLevel, ObserveGuard, OriginFilter, PeerDir, PeerKind, PreviousWindow, ProjectRow, RailCheckoutHead, RailContext,
+    RailDelta, RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, RailState, Rev, RowKind, RunBadge, SeriesKey, SeriesValues, SliceMask,
+    UsageMetric, UsageQuery, UsageRange, UsageView, VmSnapshot, WorstLimit,
+};
 pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
-pub use crate::term_hub::{TermEvent, TermHub, TermOpen, TermPane, TermSink};
+pub use crate::term_hub::{
+    BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
+};
 pub use crate::web::WebBoot;
 pub use core_serve::TapGuard as MonitorGuard;
+
+pub fn config_from(version: &str, args: &[String], get: &dyn Fn(&str) -> Option<String>) -> Result<HostConfig, String> {
+    let shell = ShellConfig::from_lookup(args, get)?;
+    Ok(HostConfig { version: version.to_owned(), serve: shell.serve, data_dir: shell.data_dir, core_bin: shell.core_bin, port: shell.port, app_key: shell.key })
+}
 
 pub fn prepare(cfg: HostConfig) -> Result<Arc<HostCore>, BootError> {
     let core = HostCore::prepare(cfg)?;
@@ -33,10 +46,14 @@ pub fn attach(core: &Arc<HostCore>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>)
 }
 
 pub fn boot(core: &Arc<HostCore>) -> Result<(), BootError> {
+    boot_with(core, BootOptions::default())
+}
+
+pub fn boot_with(core: &Arc<HostCore>, opts: BootOptions) -> Result<(), BootError> {
     if core.stopped.load(std::sync::atomic::Ordering::SeqCst) {
         return Err(BootError::Start("stopped".into()));
     }
-    if core.desk().is_none() {
+    if opts.desk && core.desk().is_none() {
         let desk = crate::desk_wire::boot(&crate::desk_wire::env_for(&core.data_dir, &core.version));
         let weak = Arc::downgrade(core);
         let host: crate::desk_wire::HostCall = Arc::new(move |caller, method, params| match weak.upgrade() {
@@ -44,7 +61,6 @@ pub fn boot(core: &Arc<HostCore>) -> Result<(), BootError> {
             None => Err("stopped".into()),
         });
         crate::desk_wire::wire(core, desk, host, Arc::new(|_, _| {}));
-        core.start_mcp();
         let weak = Arc::downgrade(core);
         core.before_stop(move || {
             if let Some(core) = weak.upgrade() {
@@ -52,8 +68,25 @@ pub fn boot(core: &Arc<HostCore>) -> Result<(), BootError> {
             }
         });
     }
+    if opts.mcp {
+        core.start_mcp();
+    }
     match core.start_serve(None) {
-        Ok(_) => Ok(()),
+        Ok(_) => {
+            let vm = core.vm();
+            if !vm.bound() {
+                vm.bind(core.monitor());
+                let weak = Arc::downgrade(core);
+                core.before_stop(move || {
+                    if let Some(core) = weak.upgrade() {
+                        let vm = core.vm();
+                        vm.stop();
+                        vm.bind(None);
+                    }
+                });
+            }
+            Ok(())
+        }
         Err(crate::serve::ServeError::PortInUse) => Err(BootError::PortInUse),
         Err(e) => Err(BootError::Start(format!("{e:?}"))),
     }
@@ -70,7 +103,16 @@ pub fn monitor_send(core: &HostCore, msg: &str, reply: impl Fn(Arc<str>) + Send 
 }
 
 pub fn term_hub(core: &Arc<HostCore>) -> Arc<TermHub> {
-    Arc::new(TermHub::new(Arc::downgrade(core)))
+    core.term_hub.get_or_init(|| Arc::new(TermHub::new(Arc::downgrade(core)))).clone()
+}
+
+pub fn ipc_dispatch(core: &HostCore, page: &str, channel: &str, args: &[serde_json::Value]) -> Result<serde_json::Value, String> {
+    crate::ipc::dispatch(core, crate::ipc::CallerPage::of(page), channel, args)
+}
+
+pub fn notice_reply(core: &Arc<HostCore>, ev: &NoticeReplyEvent) -> Result<(), String> {
+    let bytes = core.vm().reply_bytes(&ev.pane_key, &ev.item_id, &ev.stamp, &ev.text)?;
+    term_hub(core).send_keys(&ev.pane_key, &bytes)
 }
 
 pub fn shutdown(core: &HostCore) {
@@ -106,6 +148,10 @@ mod tests {
         assert!(core.is_native());
         assert!(!core.workspace().ready());
         assert!(Arc::ptr_eq(&vm(&core), &vm(&core)));
+        assert!(Arc::ptr_eq(&term_hub(&core), &term_hub(&core)));
+        assert!(ipc_dispatch(&core, "main", "ccm:nope", &[]).is_err());
+        let ev = NoticeReplyEvent { pane_key: "p".into(), item_id: "i".into(), stamp: "s".into(), text: "yes".into() };
+        assert_eq!(notice_reply(&core, &ev), Err("inbox item gone".into()));
         assert!(web_boot(&core, "app").is_some());
         shutdown(&core);
         assert!(core.stopped.load(std::sync::atomic::Ordering::SeqCst));

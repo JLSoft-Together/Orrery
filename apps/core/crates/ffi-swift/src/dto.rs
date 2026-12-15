@@ -1,7 +1,7 @@
 use std::fmt;
 
 use host_core::facade::{
-    Attention, Capture, Confirm, DialogKind, Frame, NativeDialog, Notice, NoticeReply, Pick, SaveAs, Target, ToastAction, UserDir, WebBoot,
+    Attention, Capture, Confirm, DialogKind, NativeDialog, Notice, NoticeReply, Pick, SaveAs, Target, ToastAction, UserDir, WebBoot,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -25,19 +25,6 @@ impl fmt::Debug for WebBootDto {
 impl From<WebBoot> for WebBootDto {
     fn from(b: WebBoot) -> Self {
         WebBootDto { url: b.url, init_script: b.init_script }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
-pub struct FrameDto {
-    pub rev: u64,
-    pub full: bool,
-    pub terminals: Vec<String>,
-}
-
-impl From<Frame> for FrameDto {
-    fn from(f: Frame) -> Self {
-        FrameDto { rev: f.rev, full: f.full, terminals: f.terminals }
     }
 }
 

@@ -1,7 +1,8 @@
-use super::view::{FilesView, FindInFile, TreePhase, Viewer};
+use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase, Viewer};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, CodeLine, LineTone, Tone};
+use crate::ui::kit::{self, CodeLine, LineTone, SplitSpec, Tone};
+use crate::ui::syntax::{START, tokenize};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::files::FileError;
 use crate::vm::tree::project_name;
@@ -36,6 +37,7 @@ impl FilesView {
                     .pl(kit::indent(r.depth))
                     .child(fold)
                     .child(kit::icon(if is_dir { Icon::Folder } else { Icon::File }, Tone::Tertiary, cx))
+                    .tooltip(kit::tip(SharedString::from(r.entry.path.clone())))
                     .child(kit::truncate(SharedString::from(r.entry.name.clone())))
                     .when(r.loading, |d| d.child(kit::icon(Icon::Working, Tone::Tertiary, cx)))
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -50,22 +52,18 @@ impl FilesView {
             .collect()
     }
 
-    fn code_rows(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let lines = self.lines.clone();
-        let current = self.find.current().cloned();
-        range
-            .filter_map(|ix| lines.get(ix).map(|l| (ix, l)))
-            .map(|(ix, l)| {
-                let marks = self.find.on_line(ix);
-                let cur = current.as_ref().filter(|m| m.line == ix).map(|m| m.range.clone());
-                let tone = if self.target == Some(ix) { LineTone::Target } else { LineTone::Plain };
-                let gutters = [u32::try_from(ix + 1).ok()];
-                kit::code_line(("fv-line", ix), CodeLine { gutters: &gutters, text: l, tone, marks: &marks, current: cur }, cx).into_any_element()
-            })
-            .collect()
+    fn code_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+        let Some(l) = self.lines.get(ix).cloned() else { return div().into_any_element() };
+        let marks = self.find.on_line(ix);
+        let cur = self.find.current().filter(|m| m.line == ix).map(|m| m.range.clone());
+        let tone = if self.target == Some(ix) { LineTone::Target } else { LineTone::Plain };
+        let gutters = [u32::try_from(ix + 1).ok()];
+        let spans = self.lang.map(|lang| tokenize(lang, &l, self.states.get(ix).copied().unwrap_or(START)).0).unwrap_or_default();
+        let wrap = self.wrap(cx);
+        kit::code_line(("fv-line", ix), CodeLine { gutters: &gutters, text: &l, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false }, cx).into_any_element()
     }
 
-    fn tree_panel(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn tree_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let body: AnyElement = match &self.phase {
             TreePhase::Loading => kit::shimmer(6, cx).into_any_element(),
             TreePhase::Empty => kit::caption(t(cx, "files.emptyDir"), cx).p(Space::MD).into_any_element(),
@@ -75,10 +73,10 @@ impl FilesView {
                 .size_full()
                 .into_any_element(),
         };
-        kit::sidebar(cx).w(Size::TREE).child(body).into_any_element()
+        body
     }
 
-    fn viewer_panel(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn viewer_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let msg = |icon, title: SharedString, body: SharedString, cx: &mut Context<Self>| kit::empty_state(icon, title, body, cx).into_any_element();
         match &self.viewer {
             Viewer::None => msg(Icon::File, t(cx, "files.pick.title"), t(cx, "files.pick.body"), cx),
@@ -86,11 +84,13 @@ impl FilesView {
             Viewer::Binary(n) => msg(Icon::File, t(cx, "files.binary"), SharedString::from(size_label(*n)), cx),
             Viewer::TooLarge(n) => msg(Icon::File, t(cx, "files.tooLarge"), SharedString::from(size_label(*n)), cx),
             Viewer::Failed(e) => msg(Icon::Error, t(cx, "files.err.title"), t(cx, error_key(*e)), cx),
-            Viewer::Text => uniform_list("files-code", self.lines.len(), cx.processor(|this, r: Range<usize>, _, cx| this.code_rows(r, cx)))
-                .track_scroll(&self.code_scroll)
-                .size_full()
-                .py(Space::SM)
-                .into_any_element(),
+            Viewer::Text => {
+                let (widest, wrap) = (self.widest, self.wrap(cx));
+                let mut scroll = std::mem::take(&mut self.code);
+                let view = kit::code_view("files-code", widest, wrap, &mut scroll, cx, |this, ix, _, cx| this.code_row(ix, cx));
+                self.code = scroll;
+                div().size_full().py(Space::SM).child(view).into_any_element()
+            }
         }
     }
 
@@ -122,7 +122,13 @@ impl Render for FilesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let name = self.open.as_deref().map(|p| p.strip_prefix(self.tree.root.as_str()).unwrap_or(p).trim_start_matches(['/', '\\']).to_owned()).unwrap_or_default();
         let label = self.find_label(cx);
+        let (side, wrap) = (self.side(cx), self.wrap(cx));
         let head = kit::pane_header(cx)
+            .child(
+                kit::toggle_button("files-side", Icon::Sidebar, !side.collapsed, cx)
+                    .tooltip(kit::tip(t(cx, "files.toggleSide")))
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_side(cx))),
+            )
             .child(kit::icon(Icon::Folder, Tone::Tertiary, cx))
             .child(kit::strong(SharedString::from(project_name(&self.tree.root)), Tone::Primary, cx).flex_none())
             .child(kit::crumb_sep(cx))
@@ -140,16 +146,22 @@ impl Render for FilesView {
                     .child(kit::caption(label, cx).flex_none())
                     .child(kit::icon_button("files-prev", Icon::ChevronUp, cx).on_click(cx.listener(|this, _, _, cx| this.step(false, cx))))
                     .child(kit::icon_button("files-next", Icon::ChevronDown, cx).on_click(cx.listener(|this, _, _, cx| this.step(true, cx)))),
-            );
+            )
+            .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
+        let spec = SplitSpec { id: "files-split", width: side.width, collapsed: side.collapsed };
+        let (tree, viewer) = (self.tree_panel(cx), self.viewer_panel(cx));
+        let body = kit::resizable_split(spec, tree, viewer, cx, |this: &mut FilesView, w, cx| this.set_side_width(w, cx));
         div()
             .id("files")
             .key_context("Files")
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &FindInFile, window, cx| this.focus_find(window, cx)))
+            .on_action(cx.listener(|this, _: &ToggleSidePanel, _, cx| this.toggle_side(cx)))
+            .on_action(cx.listener(|this, _: &ToggleWrap, _, cx| this.toggle_wrap(cx)))
             .size_full()
             .flex()
             .flex_col()
             .child(head)
-            .child(div().flex_1().min_h_0().flex().child(self.tree_panel(cx)).child(div().flex_1().min_w_0().h_full().child(self.viewer_panel(cx))))
+            .child(div().flex_1().min_h_0().flex().child(body))
     }
 }

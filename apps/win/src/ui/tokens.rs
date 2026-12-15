@@ -65,9 +65,14 @@ impl Size {
     pub const TREE: Pixels = px(240.0);
     pub const GUTTER: Pixels = px(44.0);
     pub const CODE_ROW: Pixels = px(18.0);
-    pub const SETTINGS_W: Pixels = px(520.0);
-    pub const SETTINGS_H: Pixels = px(440.0);
+    pub const SETTINGS_W: Pixels = px(680.0);
+    pub const SETTINGS_H: Pixels = px(480.0);
     pub const STEP: Pixels = px(36.0);
+    pub const SIDE: Pixels = px(220.0);
+    pub const SIDE_MIN: Pixels = px(160.0);
+    pub const COMMENT_W: Pixels = px(420.0);
+    pub const SETTINGS_NAV: Pixels = px(150.0);
+    pub const KEYS_W: Pixels = px(180.0);
 }
 
 pub struct Type;

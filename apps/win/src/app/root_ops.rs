@@ -157,7 +157,7 @@ impl Root {
             Command::OpenSession(id) => self.open_session(&id, window, cx),
             Command::Changes => self.open_tool_here(false, window, cx),
             Command::Files => self.open_tool_here(true, window, cx),
-            Command::Settings => open_settings(cx, |_, _| {}),
+            Command::Settings => open_settings(cx, crate::features::settings::SettingsPage::General, |_, _| {}),
             Command::CycleTheme => cycle_theme(cx),
         }
     }

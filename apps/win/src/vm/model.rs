@@ -297,7 +297,7 @@ mod tests {
         vm.update(cx, |m, cx| m.tick(cx));
         cx.run_until_parked();
         assert!(notified.get() <= 1);
-        vm.update(cx, |m, cx| m.set_git(Arc::new(crate::vm::git_process::SampleGitSource), cx));
+        vm.update(cx, |m, cx| m.set_git(Arc::new(crate::vm::git_sample::SampleGitSource::default()), cx));
         cx.run_until_parked();
         vm.read_with(cx, |m, _| assert!(m.worktrees.table.lookup("/Users/dev/work/orrery-wt/fix-crop").is_some()));
         vm.read_with(cx, |m, _| {

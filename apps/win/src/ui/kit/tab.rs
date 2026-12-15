@@ -22,16 +22,15 @@ pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<Sh
         .gap(Space::SM)
         .px(Space::LG)
         .rounded_full()
-        .border_1()
         .text_size(Type::SM)
         .cursor_pointer()
         .child(lead)
         .child(truncate(label))
         .child(close.child(icon(Icon::Close, Tone::Tertiary, cx)));
     if active {
-        d.bg(th.raised).text_color(th.ink).border_color(th.line_strong).shadow(shadow(Elevation::Raised, cx))
+        d.bg(th.raised).text_color(th.ink).border_1().border_color(th.line_strong).shadow(shadow(Elevation::Raised, cx))
     } else {
-        d.text_color(th.ink_muted).border_color(gpui::transparent_black()).hover(move |s| s.bg(hover))
+        d.text_color(th.ink_muted).hover(move |s| s.bg(hover))
     }
 }
 

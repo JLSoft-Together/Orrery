@@ -2,4 +2,4 @@ mod render;
 pub mod tree;
 mod view;
 
-pub use view::{FilesView, FindInFile, TreePhase, Viewer};
+pub use view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase, Viewer};

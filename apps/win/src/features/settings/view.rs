@@ -1,3 +1,4 @@
+use super::pages::{AboutInfo, SettingsPage, ShortcutItem};
 use crate::ui::i18n::{set_locale, t};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
@@ -11,6 +12,9 @@ use ui_base::i18n::Locale;
 
 pub struct SettingsView {
     focus: FocusHandle,
+    pub(super) page: SettingsPage,
+    pub(super) shortcuts: Vec<ShortcutItem>,
+    pub(super) about: AboutInfo,
 }
 
 impl Focusable for SettingsView {
@@ -42,8 +46,17 @@ pub fn step_term_size(delta: i8, cx: &mut App) {
 }
 
 impl SettingsView {
-    pub fn new(cx: &mut Context<Self>) -> SettingsView {
-        SettingsView { focus: cx.focus_handle() }
+    pub fn new(page: SettingsPage, shortcuts: Vec<ShortcutItem>, about: AboutInfo, cx: &mut Context<Self>) -> SettingsView {
+        SettingsView { focus: cx.focus_handle(), page, shortcuts, about }
+    }
+
+    pub fn page(&self) -> SettingsPage {
+        self.page
+    }
+
+    pub fn set_page(&mut self, page: SettingsPage, cx: &mut Context<Self>) {
+        self.page = page;
+        cx.notify();
     }
 
     fn row(label: SharedString, control: impl IntoElement, cx: &App) -> gpui::Div {
@@ -124,9 +137,24 @@ impl Render for SettingsView {
             }
             kit::field_group(title, card, cx)
         };
-        let look = vec![self.theme_row(cx), self.locale_row(cx)];
-        let term = vec![self.font_row(cx)];
-        let sess = vec![self.agent_row(cx), self.notify_row(cx)];
+        let content: gpui::AnyElement = match self.page {
+            SettingsPage::General => {
+                let look = vec![self.theme_row(cx), self.locale_row(cx)];
+                let term = vec![self.font_row(cx)];
+                let sess = vec![self.agent_row(cx), self.notify_row(cx)];
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(Space::XXL)
+                    .child(group(t(cx, "settings.appearance"), look, cx))
+                    .child(group(t(cx, "settings.terminal"), term, cx))
+                    .child(group(t(cx, "settings.sessions"), sess, cx))
+                    .into_any_element()
+            }
+            SettingsPage::Shortcuts => self.shortcuts_page(cx),
+            SettingsPage::About => self.about_page(cx),
+        };
+        let nav = self.nav(cx);
         kit::canvas_fill(cx)
             .id("settings")
             .key_context("Settings")
@@ -143,13 +171,9 @@ impl Render for SettingsView {
                 div()
                     .flex_1()
                     .min_h_0()
-                    .p(Space::X3L)
                     .flex()
-                    .flex_col()
-                    .gap(Space::XXL)
-                    .child(group(t(cx, "settings.appearance"), look, cx))
-                    .child(group(t(cx, "settings.terminal"), term, cx))
-                    .child(group(t(cx, "settings.sessions"), sess, cx)),
+                    .child(nav)
+                    .child(div().id("settings-body").flex_1().min_w_0().h_full().overflow_y_scroll().p(Space::X3L).flex().flex_col().child(content)),
             )
     }
 }

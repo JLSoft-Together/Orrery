@@ -47,6 +47,15 @@ pub enum Icon {
     Bell,
     Diff,
     Minus,
+    Sidebar,
+    Wrap,
+    Comment,
+    Commit,
+    Undo,
+    Check,
+    Keyboard,
+    Info,
+    Refresh,
 }
 
 macro_rules! icon_table {
@@ -71,7 +80,8 @@ icon_table! {
     ChevronDown => "chevron-down", ChevronRight => "chevron-right", Agent => "agent", Split => "split",
     Theme => "theme", Globe => "globe", Shield => "shield", Desktop => "desktop", Clock => "clock",
     Pin => "pin", Link => "link", File => "file", ChevronUp => "chevron-up", Jump => "jump",
-    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus",
+    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", Wrap => "wrap",
+    Comment => "comment", Commit => "commit", Undo => "undo", Check => "check", Keyboard => "keyboard", Info => "info", Refresh => "refresh",
 }
 
 impl Icon {

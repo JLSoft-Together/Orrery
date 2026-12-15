@@ -1,0 +1,107 @@
+use super::OsEvent;
+
+const SESSION_PREFIX: &str = "orrery://session/";
+const URL_MAX: usize = 512;
+
+fn unreserved(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~')
+}
+
+fn encode_segment(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if unreserved(b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+fn decode_segment(s: &str) -> Option<String> {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            let hex = s.get(i + 1..i + 3)?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+pub fn session_url(machine: &str, id: &str) -> String {
+    format!("{SESSION_PREFIX}{}/{}", encode_segment(machine), encode_segment(id))
+}
+
+pub fn parse_session_url(url: &str) -> Option<(String, String)> {
+    if url.len() > URL_MAX || url.chars().any(char::is_control) {
+        return None;
+    }
+    let rest = url.strip_prefix(SESSION_PREFIX)?;
+    let rest = rest.strip_suffix('/').unwrap_or(rest);
+    let (machine, id) = rest.split_once('/')?;
+    if id.contains('/') || id.contains(['?', '#']) || machine.contains(['?', '#']) {
+        return None;
+    }
+    let (machine, id) = (decode_segment(machine)?, decode_segment(id)?);
+    if machine.is_empty() || id.is_empty() || machine.chars().chain(id.chars()).any(char::is_control) {
+        return None;
+    }
+    Some((machine, id))
+}
+
+pub fn event_for_args(args: &[String]) -> OsEvent {
+    args.iter().find_map(|a| parse_session_url(a)).map(|(machine, id)| OsEvent::OpenSession { machine, id }).unwrap_or(OsEvent::ShowMain)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_valid_urls() {
+        assert_eq!(parse_session_url("orrery://session/local/abc-1"), Some(("local".into(), "abc-1".into())));
+        assert_eq!(parse_session_url("orrery://session/local/abc/"), Some(("local".into(), "abc".into())));
+        let url = session_url("my box", "a/b?c");
+        assert_eq!(url, "orrery://session/my%20box/a%2Fb%3Fc");
+        assert_eq!(parse_session_url(&url), Some(("my box".into(), "a/b?c".into())));
+    }
+
+    #[test]
+    fn rejects_bad_urls() {
+        for bad in [
+            "",
+            "orrery://session/",
+            "orrery://session/local",
+            "orrery://session/local/",
+            "orrery://session//id",
+            "orrery://session/a/b/c",
+            "orrery://session/a/b?x=1",
+            "orrery://other/a/b",
+            "agent-monitor://session/a/b",
+            "orrery://session/a/b\n",
+            "orrery://session/a/%0A",
+            "orrery://session/a/%zz",
+            "orrery://session/a/%4",
+        ] {
+            assert_eq!(parse_session_url(bad), None, "{bad}");
+        }
+        let long = format!("orrery://session/m/{}", "x".repeat(600));
+        assert_eq!(parse_session_url(&long), None);
+    }
+
+    #[test]
+    fn args_pick_first_session() {
+        let args = vec!["--hidden".to_string(), "orrery://session/m/1".to_string(), "orrery://session/m/2".to_string()];
+        assert_eq!(event_for_args(&args), OsEvent::OpenSession { machine: "m".into(), id: "1".into() });
+        assert_eq!(event_for_args(&["agent-monitor://focus?k=a".to_string()]), OsEvent::ShowMain);
+        assert_eq!(event_for_args(&[]), OsEvent::ShowMain);
+    }
+}

@@ -1,6 +1,9 @@
-use crate::ui::kit::{LineTone, Tone};
+use crate::ui::kit::{LineTone, Tone, widest_line};
+use crate::ui::syntax::{Lang, LineState, line_states};
+use crate::vm::comments::{DiffComment, is_stale};
 use crate::vm::diff::{DiffRow, DiffRowKind, diff_counts, parse_diff};
-use crate::vm::git::{GitChangeKind, GitError, GitFileChange};
+use crate::vm::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange};
+use crate::vm::git_patch::DiffPatch;
 use crate::vm::status::Status;
 use std::rc::Rc;
 
@@ -13,20 +16,90 @@ pub enum Phase {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub enum Confirm {
+    DiscardFile(GitFileChange),
+    DiscardHunk { path: String, hunk: usize, preview: Vec<String> },
+    SwitchBranch(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Note {
+    Key(&'static str),
+    Committed(String),
+    Failed(String),
+    Sent(usize),
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DiffBuild {
+    pub rows: Vec<DiffRow>,
+    pub hunk_of_row: Vec<Option<usize>>,
+    pub patch: DiffPatch,
+    pub states: Vec<LineState>,
+    pub widest: usize,
+}
+
+pub fn build_diff(text: &str, path: &str) -> DiffBuild {
+    let rows = parse_diff(text);
+    let mut hunk = None;
+    let hunk_of_row = rows
+        .iter()
+        .map(|r| {
+            if r.kind == DiffRowKind::Hunk {
+                hunk = Some(hunk.map_or(0, |h| h + 1));
+                return hunk;
+            }
+            None
+        })
+        .collect();
+    let states = Lang::detect(path).map(|l| line_states(l, rows.iter().map(|r| r.text.as_str()))).unwrap_or_default();
+    let widest = widest_line(&rows.iter().map(|r| r.text.as_str()).collect::<Vec<_>>());
+    DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest }
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct ChangesState {
     pub phase: Phase,
     pub files: Vec<GitFileChange>,
     pub selected: Option<String>,
-    pub rows: Rc<Vec<DiffRow>>,
+    pub side: GitDiffSide,
+    pub diff: Rc<DiffBuild>,
     pub added: usize,
     pub removed: usize,
     pub diff_loading: bool,
+    pub branches: Vec<GitBranch>,
+    pub busy: bool,
+    pub note: Option<Note>,
+    pub confirm: Option<Confirm>,
+    pub sel: Option<(usize, usize)>,
+    pub comments: Vec<DiffComment>,
+    pub next_id: u64,
 }
 
 impl Default for ChangesState {
     fn default() -> Self {
-        ChangesState { phase: Phase::Loading, files: Vec::new(), selected: None, rows: Rc::new(Vec::new()), added: 0, removed: 0, diff_loading: false }
+        ChangesState {
+            phase: Phase::Loading,
+            files: Vec::new(),
+            selected: None,
+            side: GitDiffSide::Unstaged,
+            diff: Rc::new(DiffBuild::default()),
+            added: 0,
+            removed: 0,
+            diff_loading: false,
+            branches: Vec::new(),
+            busy: false,
+            note: None,
+            confirm: None,
+            sel: None,
+            comments: Vec::new(),
+            next_id: 1,
+        }
     }
+}
+
+pub fn side_for(change: &GitFileChange) -> GitDiffSide {
+    if change.unstaged { GitDiffSide::Unstaged } else { GitDiffSide::Staged }
 }
 
 impl ChangesState {
@@ -36,8 +109,12 @@ impl ChangesState {
                 self.phase = if files.is_empty() { Phase::Empty } else { Phase::Ready };
                 let keep = files.iter().find(|f| Some(&f.path) == self.selected.as_ref()).or(files.first()).cloned();
                 self.files = files;
-                if keep.is_none() {
-                    self.clear_diff();
+                match &keep {
+                    None => self.clear_diff(),
+                    Some(k) if Some(&k.path) != self.selected.as_ref() => self.side = side_for(k),
+                    Some(k) if self.side == GitDiffSide::Unstaged && !k.unstaged => self.side = GitDiffSide::Staged,
+                    Some(k) if self.side == GitDiffSide::Staged && !k.staged => self.side = GitDiffSide::Unstaged,
+                    _ => {}
                 }
                 keep
             }
@@ -54,30 +131,82 @@ impl ChangesState {
         self.files.iter().find(|f| f.path == path)
     }
 
+    pub fn current(&self) -> Option<&GitFileChange> {
+        self.selected.as_deref().and_then(|p| self.change(p))
+    }
+
     pub fn begin_diff(&mut self, path: &str) {
+        if self.selected.as_deref() != Some(path) {
+            self.sel = None;
+        }
         self.selected = Some(path.to_owned());
         self.diff_loading = true;
     }
 
-    pub fn set_diff(&mut self, rows: Vec<DiffRow>) {
-        let (a, r) = diff_counts(&rows);
-        self.rows = Rc::new(rows);
+    pub fn set_diff(&mut self, build: DiffBuild) {
+        let (a, r) = diff_counts(&build.rows);
+        self.sel = self.sel.filter(|(_, e)| *e < build.rows.len());
+        self.diff = Rc::new(build);
         self.added = a;
         self.removed = r;
         self.diff_loading = false;
+        self.reconcile();
+    }
+
+    fn reconcile(&mut self) {
+        let Some(path) = self.selected.clone() else { return };
+        let texts: Vec<&str> = self.diff.rows.iter().filter(|r| is_code(r.kind)).map(|r| r.text.as_str()).collect();
+        for c in self.comments.iter_mut().filter(|c| c.path == path) {
+            c.stale = is_stale(c, &texts);
+        }
+    }
+
+    pub fn staged_count(&self) -> usize {
+        self.files.iter().filter(|f| f.staged).count()
+    }
+
+    pub fn can_commit(&self, message: &str) -> bool {
+        !self.busy && self.staged_count() > 0 && !message.trim().is_empty()
+    }
+
+    pub fn can_apply_hunks(&self) -> bool {
+        self.diff.patch.can_apply() && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
+    }
+
+    pub fn current_branch(&self) -> Option<&str> {
+        self.branches.iter().find(|b| b.current).map(|b| b.name.as_str())
+    }
+
+    pub fn select_row(&mut self, ix: usize, extend: bool) {
+        if !self.diff.rows.get(ix).is_some_and(|r| is_code(r.kind)) {
+            return;
+        }
+        self.sel = match (self.sel, extend) {
+            (Some((a, _)), true) => Some((a, ix)),
+            _ => Some((ix, ix)),
+        };
+    }
+
+    pub fn sel_range(&self) -> Option<(usize, usize)> {
+        self.sel.map(|(a, b)| (a.min(b), a.max(b)))
+    }
+
+    pub fn is_selected(&self, ix: usize) -> bool {
+        self.sel_range().is_some_and(|(a, b)| (a..=b).contains(&ix))
     }
 
     fn clear_diff(&mut self) {
         self.selected = None;
-        self.rows = Rc::new(Vec::new());
+        self.diff = Rc::new(DiffBuild::default());
         self.added = 0;
         self.removed = 0;
         self.diff_loading = false;
+        self.sel = None;
     }
 }
 
-pub fn parse(text: &str) -> Vec<DiffRow> {
-    parse_diff(text)
+pub fn is_code(kind: DiffRowKind) -> bool {
+    matches!(kind, DiffRowKind::Added | DiffRowKind::Removed | DiffRowKind::Context)
 }
 
 pub fn line_tone(kind: DiffRowKind) -> LineTone {
@@ -104,17 +233,18 @@ pub fn error_key(e: &GitError) -> &'static str {
         GitError::Unavailable => "changes.err.unavailable",
         GitError::NotRepository => "changes.err.notRepo",
         GitError::TimedOut => "changes.err.timeout",
-        GitError::Failed(_) => "changes.err.failed",
+        GitError::Failed(_) | GitError::Rejected(_) => "changes.err.failed",
+        GitError::InvalidName => "changes.err.invalid",
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vm::git_process::SAMPLE_DIFF;
+    use crate::vm::git_sample::SAMPLE_DIFF;
 
     fn change(p: &str) -> GitFileChange {
-        GitFileChange { path: p.into(), old_path: None, kind: GitChangeKind::Modified, staged: false }
+        GitFileChange::new(p, GitChangeKind::Modified, false)
     }
 
     #[test]
@@ -122,19 +252,44 @@ mod tests {
         let mut s = ChangesState::default();
         assert_eq!(s.set_files(Ok(vec![change("a"), change("b")])).map(|c| c.path), Some("a".into()));
         s.begin_diff("b");
-        s.set_diff(parse(SAMPLE_DIFF));
-        assert_eq!((s.added, s.removed), (4, 2));
+        s.set_diff(build_diff(SAMPLE_DIFF, "b.rs"));
+        assert_eq!((s.added, s.removed), (5, 2));
+        assert_eq!(s.diff.hunk_of_row.iter().flatten().count(), 2);
+        assert!(!s.diff.states.is_empty());
         assert_eq!(s.set_files(Ok(vec![change("a"), change("b")])).map(|c| c.path), Some("b".into()));
         assert_eq!(s.set_files(Ok(vec![])), None);
         assert_eq!(s.phase, Phase::Empty);
-        assert!(s.rows.is_empty());
+        assert!(s.diff.rows.is_empty());
         s.set_files(Err(GitError::NotRepository));
-        assert_eq!(
-            error_key(match &s.phase {
-                Phase::Failed(e) => e,
-                _ => unreachable!(),
-            }),
-            "changes.err.notRepo"
-        );
+        assert_eq!(error_key(&GitError::Rejected("x".into())), "changes.err.failed");
+    }
+
+    #[test]
+    fn side_follows_stage_state() {
+        let mut s = ChangesState::default();
+        let mut staged = change("a");
+        (staged.staged, staged.unstaged) = (true, false);
+        s.set_files(Ok(vec![staged.clone()]));
+        assert_eq!(s.side, GitDiffSide::Staged);
+        assert_eq!(s.staged_count(), 1);
+        assert!(s.can_commit("msg") && !s.can_commit("  "));
+        s.busy = true;
+        assert!(!s.can_commit("msg"));
+    }
+
+    #[test]
+    fn row_selection_extends_and_skips_meta() {
+        let mut s = ChangesState::default();
+        s.set_files(Ok(vec![change("a")]));
+        s.begin_diff("a");
+        s.set_diff(build_diff(SAMPLE_DIFF, "a.rs"));
+        s.select_row(0, false);
+        assert_eq!(s.sel, None);
+        let first = s.diff.rows.iter().position(|r| is_code(r.kind)).expect("code row");
+        s.select_row(first + 3, false);
+        s.select_row(first, true);
+        assert_eq!(s.sel_range(), Some((first, first + 3)));
+        assert!(s.is_selected(first + 1));
+        assert!(s.can_apply_hunks());
     }
 }

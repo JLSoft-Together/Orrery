@@ -10,6 +10,10 @@ pub enum AnswerOutcome {
 
 pub trait PaneInput: Send + Sync {
     fn answer(&self, target: &SessionRef, key: &str) -> AnswerOutcome;
+
+    fn insert(&self, _target: &SessionRef, _text: &str) -> AnswerOutcome {
+        AnswerOutcome::Unavailable
+    }
 }
 
 pub struct UnavailablePaneInput;
@@ -38,6 +42,12 @@ impl PaneInput for DevPaneInput {
         self.sent.lock().push(line);
         AnswerOutcome::Sent
     }
+
+    fn insert(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
+        eprintln!("orrery-win: pane-input insert (dev stub) {}/{} {} chars", target.machine, target.id, text.chars().count());
+        self.sent.lock().push(format!("{}/{}+{text}", target.machine, target.id));
+        AnswerOutcome::Sent
+    }
 }
 
 #[cfg(test)]
@@ -49,6 +59,9 @@ mod tests {
         let dev = DevPaneInput::default();
         assert_eq!(dev.answer(&SessionRef::new("local", "t1"), "2"), AnswerOutcome::Sent);
         assert_eq!(dev.sent(), ["local/t1=2"]);
+        assert_eq!(dev.insert(&SessionRef::new("local", "t1"), "note"), AnswerOutcome::Sent);
+        assert_eq!(dev.sent()[1], "local/t1+note");
+        assert_eq!(UnavailablePaneInput.insert(&SessionRef::new("local", "t1"), "x"), AnswerOutcome::Unavailable);
         assert_eq!(UnavailablePaneInput.answer(&SessionRef::new("local", "t1"), "1"), AnswerOutcome::Unavailable);
     }
 }

@@ -16,27 +16,17 @@ pub enum ButtonKind {
 pub fn button(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<SharedString>, kind: ButtonKind, enabled: bool, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let (bg, ink, border) = match (kind, enabled) {
-        (_, false) => (th.fill, th.ink_faint, th.fill),
-        (ButtonKind::Primary, true) => (th.ink, th.canvas, th.ink),
-        (ButtonKind::Secondary, true) => (th.surface, th.ink, th.line_strong),
-        (ButtonKind::Ghost, true) => (gpui::transparent_black(), th.ink_muted, gpui::transparent_black()),
-        (ButtonKind::Danger, true) => (th.error, th.canvas, th.error),
+        (_, false) => (th.fill, th.ink_faint, None),
+        (ButtonKind::Primary, true) => (th.ink, th.canvas, None),
+        (ButtonKind::Secondary, true) => (th.surface, th.ink, Some(th.line_strong)),
+        (ButtonKind::Ghost, true) => (gpui::transparent_black(), th.ink_muted, None),
+        (ButtonKind::Danger, true) => (th.error, th.canvas, None),
     };
     let hover = th.hover;
-    let mut b = div()
-        .id(id)
-        .flex()
-        .flex_none()
-        .items_center()
-        .gap(Space::SM)
-        .h(Size::CONTROL)
-        .px(Space::XL)
-        .rounded(Radius::CONTROL)
-        .border_1()
-        .border_color(border)
-        .bg(bg)
-        .text_color(ink)
-        .text_size(Type::SM);
+    let mut b = div().id(id).flex().flex_none().items_center().gap(Space::SM).h(Size::CONTROL).px(Space::XL).rounded(Radius::CONTROL).bg(bg).text_color(ink).text_size(Type::SM);
+    if let Some(c) = border {
+        b = b.border_1().border_color(c);
+    }
     if matches!(kind, ButtonKind::Primary | ButtonKind::Danger) {
         b = b.font_weight(FontWeight::SEMIBOLD);
     }
@@ -100,13 +90,14 @@ pub fn kbd(content: impl Into<SharedString>, cx: &App) -> Div {
 }
 
 pub fn segmented(cx: &App) -> Div {
-    div().flex().flex_none().rounded(Radius::CONTROL).border_1().border_color(theme(cx).line_strong).overflow_hidden()
+    let th = theme(cx);
+    div().flex().flex_none().items_center().gap(Space::XXS).p(Space::XXS).rounded(Radius::CONTROL).border_1().border_color(th.line_strong).bg(th.control)
 }
 
 pub fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let hover = th.hover;
-    let d = div().id(id).px(Space::MD).h(Size::SEG).flex().items_center().text_size(Type::SM).cursor_pointer().child(label.into());
+    let d = div().id(id).px(Space::MD).h(Size::SEG).flex().items_center().rounded(Radius::TAG).text_size(Type::SM).cursor_pointer().child(label.into());
     if on { d.bg(th.fill_strong).text_color(th.ink) } else { d.text_color(th.ink_faint).hover(move |s| s.bg(hover)) }
 }
 
@@ -117,4 +108,9 @@ pub fn text_field(value: &str, placeholder: SharedString, focused: bool, cx: &Ap
     let row = div().flex().flex_1().min_w_0().items_center().overflow_hidden().whitespace_nowrap();
     let row = if value.is_empty() { row.child(caret).child(content) } else { row.child(content).child(caret) };
     div().flex().items_center().gap(Space::MD).h(Size::CONTROL).text_size(Type::MD).child(icon(Icon::Search, Tone::Tertiary, cx)).child(row)
+}
+
+pub fn toggle_button(id: impl Into<ElementId>, ic: Icon, on: bool, cx: &App) -> Stateful<Div> {
+    let b = icon_button(id, ic, cx);
+    if on { b.bg(theme(cx).fill_strong) } else { b }
 }

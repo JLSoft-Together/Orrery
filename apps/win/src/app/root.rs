@@ -1,6 +1,7 @@
 use super::commands::{Command, PaletteKind};
 use super::keymap::{CloseTab, CycleTheme, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenSettings, Quit, ROOT_CONTEXT, SplitRight, TogglePalette, ToggleView};
 use super::notify_hub::NotifyHub;
+use super::os_hub::OsHub;
 use super::tools::AppToolPanes;
 use crate::features::inbox::InboxView;
 use crate::features::launch::NewSessionView;
@@ -42,6 +43,7 @@ pub struct Root {
     pub(super) overlay: Option<Overlay>,
     pub(super) hub: NotifyHub,
     pub(super) posted: Vec<Notification>,
+    pub(super) os: Option<OsHub>,
     title: String,
     _subs: Vec<Subscription>,
 }
@@ -51,7 +53,7 @@ impl Root {
         let rail = cx.new(|cx| RailView::new(vm.clone(), cx));
         let workspace = cx.new(|cx| WorkspaceView::new(vm.clone(), cx));
         let weights = prefs_store::try_get(cx).map(|p| p.group_weights.clone()).unwrap_or_default();
-        let panes = Rc::new(AppToolPanes { git: services.git.clone(), files: services.files.clone() });
+        let panes = Rc::new(AppToolPanes { services: services.clone(), vm: vm.downgrade() });
         workspace.update(cx, |w, cx| {
             w.set_tool_panes(panes);
             w.set_saved_weights(weights, cx);
@@ -65,7 +67,8 @@ impl Root {
                 RailEvent::OpenInbox => this.show_page(Page::Inbox, window, cx),
                 RailEvent::OpenSettings => this.run(Command::Settings, window, cx),
             }),
-            cx.subscribe_in(&workspace, window, |this, _, ev: &WorkspaceEvent, _, cx| match ev {
+            cx.subscribe_in(&workspace, window, |this, _, ev: &WorkspaceEvent, window, cx| match ev {
+                WorkspaceEvent::ViewDiff(id) => this.view_diff(id, window, cx),
                 WorkspaceEvent::Focused(id) => this.rail.update(cx, |r, cx| r.select(id.clone(), cx)),
                 WorkspaceEvent::Weights(w) => {
                     let w = w.clone();
@@ -75,6 +78,9 @@ impl Root {
             cx.observe_in(&vm, window, |this, vm, window, cx| {
                 let active = window.is_window_active();
                 let out = this.hub.observe(vm.read(cx), active, cx);
+                if let Some(o) = this.os.as_mut() {
+                    o.sync_waiting(vm.read(cx), cx);
+                }
                 this.posted.extend(out);
                 cx.notify();
             }),
@@ -87,7 +93,11 @@ impl Root {
         let h = workspace.focus_handle(cx);
         window.focus(&h, cx);
         let hub = NotifyHub::new(services.notifier.clone());
-        Root { vm, rail, workspace, inbox: None, services, page: Page::Workspace, overlay: None, hub, posted: Vec::new(), title: String::new(), _subs: subs }
+        Root { vm, rail, workspace, inbox: None, services, page: Page::Workspace, overlay: None, hub, posted: Vec::new(), os: None, title: String::new(), _subs: subs }
+    }
+
+    pub(super) fn keep(&mut self, sub: Subscription) {
+        self._subs.push(sub);
     }
 
     pub fn vm(&self) -> &Entity<VmModel> {

@@ -12,6 +12,7 @@ use std::rc::Rc;
 pub enum WorkspaceEvent {
     Focused(Option<String>),
     Weights(Vec<f32>),
+    ViewDiff(String),
 }
 
 #[derive(Clone, Debug)]

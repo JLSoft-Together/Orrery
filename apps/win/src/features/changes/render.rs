@@ -1,0 +1,247 @@
+use super::model::{Confirm, Note, Phase, error_key, kind_tone};
+use super::view::{ChangesView, CommitStaged, Menu, ToggleChangesSide, ToggleChangesWrap};
+use crate::ui::i18n::{t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, ButtonKind, SplitSpec, Tone};
+use crate::ui::tokens::{Size, Space};
+use crate::vm::git::{GitDiffSide, GitStageState};
+use crate::vm::status::Status;
+use crate::vm::tree::project_name;
+use gpui::{AnyElement, ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, Render, SharedString, Window, div, prelude::*, uniform_list};
+use std::ops::Range;
+
+impl ChangesView {
+    fn file_rows(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let chars = kit::path_chars(kit::side_width(self.side_panel(cx).width), Size::ICON * 6.0);
+        range
+            .filter_map(|ix| self.state.files.get(ix).map(|f| (ix, f.clone())))
+            .map(|(ix, f)| {
+                let sel = self.state.selected.as_deref() == Some(f.path.as_str());
+                let (p1, p2, p3) = (f.path.clone(), f.path.clone(), f.path.clone());
+                let tip = match &f.old_path {
+                    Some(old) => format!("{}\n{}", f.path, t_args(cx, "changes.renamedFrom", &[("path", old.clone())])),
+                    None => f.path.clone(),
+                };
+                let (stage_icon, stage_key) = match f.stage_state() {
+                    GitStageState::Staged => (Icon::Check, "changes.unstage"),
+                    GitStageState::Partial => (Icon::Minus, "changes.stage"),
+                    GitStageState::Unstaged => (Icon::Plus, "changes.stage"),
+                };
+                let stage = kit::toggle_button(("chg-stage", ix), stage_icon, f.staged, cx)
+                    .tooltip(kit::tip(t(cx, stage_key)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.toggle_stage(&p2, cx)));
+                let mut row = kit::list_row(("chg-file", ix), sel, cx)
+                    .tooltip(kit::tip(SharedString::from(tip)))
+                    .child(stage)
+                    .child(kit::strong(f.kind.letter(), kind_tone(f.kind), cx).w(Space::LG).flex_none())
+                    .child(kit::path_label(&f.path, chars, cx))
+                    .on_click(cx.listener(move |this, _, _, cx| this.select(&p1, false, cx)));
+                if f.unstaged {
+                    row = row.child(
+                        kit::icon_button(("chg-discard", ix), Icon::Undo, cx)
+                            .tooltip(kit::tip(t(cx, "changes.discard")))
+                            .on_click(cx.listener(move |this, _, _, cx| this.request_discard(&p3, cx))),
+                    );
+                }
+                row.into_any_element()
+            })
+            .collect()
+    }
+
+    fn note_line(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let note = self.state.note.as_ref()?;
+        let (text, tone): (SharedString, Tone) = match note {
+            Note::Key(k) => (t(cx, k), Tone::Status(Status::Error)),
+            Note::Failed(m) => (SharedString::from(m.clone()), Tone::Status(Status::Error)),
+            Note::Committed(s) => (t_args(cx, "changes.commit.done", &[("summary", s.clone())]), Tone::Status(Status::Done)),
+            Note::Sent(n) => (t_args(cx, "changes.comment.sent", &[("count", n.to_string())]), Tone::Status(Status::Done)),
+        };
+        Some(
+            div()
+                .flex()
+                .items_start()
+                .gap(Space::SM)
+                .px(Space::MD)
+                .py(Space::XS)
+                .child(kit::strong(text, tone, cx).flex_1().min_w_0())
+                .child(kit::icon_button("chg-note-x", Icon::Close, cx).on_click(cx.listener(|this, _, _, cx| this.dismiss_note(cx))))
+                .into_any_element(),
+        )
+    }
+
+    fn commit_box(&self, cx: &mut Context<Self>) -> AnyElement {
+        let msg = self.commit_input.read(cx).text().to_owned();
+        let staged = self.state.staged_count();
+        let enabled = self.state.can_commit(&msg);
+        let label = t_args(cx, "changes.commit", &[("count", staged.to_string())]);
+        div()
+            .flex()
+            .flex_col()
+            .gap(Space::SM)
+            .p(Space::MD)
+            .child(self.commit_input.clone())
+            .child(
+                kit::button("chg-commit", Some(Icon::Commit), label, ButtonKind::Primary, enabled, cx)
+                    .tooltip(kit::tip(t(cx, "changes.commit.hint")))
+                    .on_click(cx.listener(|this, _, _, cx| this.commit(cx))),
+            )
+            .into_any_element()
+    }
+
+    fn side_panel_el(&self, cx: &mut Context<Self>) -> AnyElement {
+        let any_unstaged = self.state.files.iter().any(|f| f.unstaged);
+        let any_staged = self.state.files.iter().any(|f| f.staged);
+        let head = div()
+            .flex()
+            .items_center()
+            .gap(Space::XS)
+            .px(Space::MD)
+            .h(Size::GROUP_HEAD)
+            .child(kit::caption(t_args(cx, "changes.files", &[("count", self.state.files.len().to_string())]), cx).flex_1())
+            .when(any_unstaged, |d| {
+                d.child(
+                    kit::icon_button("chg-stage-all", Icon::Plus, cx).tooltip(kit::tip(t(cx, "changes.stageAll"))).on_click(cx.listener(|this, _, _, cx| this.stage_all(true, cx))),
+                )
+            })
+            .when(any_staged, |d| {
+                d.child(
+                    kit::icon_button("chg-unstage-all", Icon::Minus, cx)
+                        .tooltip(kit::tip(t(cx, "changes.unstageAll")))
+                        .on_click(cx.listener(|this, _, _, cx| this.stage_all(false, cx))),
+                )
+            });
+        let files = uniform_list("chg-files", self.state.files.len(), cx.processor(|this, r: Range<usize>, _, cx| this.file_rows(r, cx))).flex_1().min_h_0();
+        div().size_full().flex().flex_col().child(head).child(files).children(self.note_line(cx)).child(kit::rule(cx)).child(self.commit_box(cx)).into_any_element()
+    }
+
+    fn header(&self, cx: &mut Context<Self>) -> AnyElement {
+        let s = &self.state;
+        let side = self.side_panel(cx);
+        let summary = t_args(cx, "changes.summary", &[("files", s.files.len().to_string()), ("add", s.added.to_string()), ("del", s.removed.to_string())]);
+        let branch = SharedString::from(s.current_branch().map(str::to_owned).unwrap_or_else(|| t(cx, "changes.branch.none").to_string()));
+        let seg = kit::segmented(cx)
+            .child(
+                kit::segment("chg-side-u", t(cx, "changes.side.unstaged"), s.side == GitDiffSide::Unstaged, cx)
+                    .on_click(cx.listener(|this, _, _, cx| this.set_side(GitDiffSide::Unstaged, cx))),
+            )
+            .child(
+                kit::segment("chg-side-s", t(cx, "changes.side.staged"), s.side == GitDiffSide::Staged, cx)
+                    .on_click(cx.listener(|this, _, _, cx| this.set_side(GitDiffSide::Staged, cx))),
+            );
+        kit::pane_header(cx)
+            .child(
+                kit::toggle_button("chg-sidebar", Icon::Sidebar, !side.collapsed, cx)
+                    .tooltip(kit::tip(t(cx, "changes.toggleSide")))
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_side(cx))),
+            )
+            .child(kit::icon(Icon::Folder, Tone::Tertiary, cx))
+            .child(kit::strong(SharedString::from(project_name(&self.repo)), Tone::Primary, cx).flex_none())
+            .child(kit::chip("chg-branch", Some(Icon::Branch), branch, cx).cursor_pointer().on_click(cx.listener(|this, _, _, cx| this.toggle_menu(Menu::Branches, cx))))
+            .child(kit::caption(summary, cx).flex_1().min_w_0())
+            .when(s.busy, |d| d.child(kit::icon(Icon::Working, Tone::Tertiary, cx)))
+            .child(seg)
+            .child(kit::toggle_button("chg-wrap", Icon::Wrap, self.wrap(cx), cx).tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))))
+            .child(kit::icon_button("chg-reload", Icon::Refresh, cx).tooltip(kit::tip(t(cx, "changes.reload"))).on_click(cx.listener(|this, _, _, cx| this.load(cx))))
+            .into_any_element()
+    }
+
+    fn menu_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let menu = self.menu.clone()?;
+        let mut pop = kit::popover(cx).absolute().top(Size::PANE_HEAD).right(Space::XL).w(Size::CARD_MAX / 2.0).flex().flex_col().p(Space::XS);
+        match menu {
+            Menu::Branches => {
+                pop = pop.child(kit::menu_section(t(cx, "changes.branch.switch"), cx));
+                for (i, b) in self.state.branches.iter().enumerate() {
+                    let name = b.name.clone();
+                    pop = pop.child(
+                        kit::menu_item(("chg-br", i), b.current, cx)
+                            .child(kit::icon(if b.current { Icon::Check } else { Icon::Branch }, Tone::Tertiary, cx))
+                            .child(kit::truncate(SharedString::from(b.name.clone())))
+                            .on_click(cx.listener(move |this, _, _, cx| this.request_switch(&name, cx))),
+                    );
+                }
+            }
+            Menu::Targets(targets) => {
+                pop = pop.child(kit::menu_section(t(cx, "changes.comment.pick"), cx));
+                for (i, target) in targets.into_iter().enumerate() {
+                    let title = SharedString::from(target.title.clone());
+                    pop = pop.child(
+                        kit::menu_item(("chg-tg", i), false, cx)
+                            .child(kit::icon(Icon::Agent, Tone::Tertiary, cx))
+                            .child(kit::truncate(title))
+                            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.send_to(&target, cx))),
+                    );
+                }
+            }
+        }
+        Some(pop.into_any_element())
+    }
+
+    fn confirm_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let c = self.state.confirm.as_ref()?;
+        let (title, body, ok): (SharedString, SharedString, &str) = match c {
+            Confirm::DiscardFile(f) => (t(cx, "changes.confirm.discardFile"), SharedString::from(f.path.clone()), "changes.discard"),
+            Confirm::DiscardHunk { path, preview, .. } => {
+                (t(cx, "changes.confirm.discardHunk"), SharedString::from(format!("{path}\n{}", preview.join("\n"))), "changes.discardHunk")
+            }
+            Confirm::SwitchBranch(name) => (t_args(cx, "changes.confirm.switch", &[("name", name.clone())]), t(cx, "changes.confirm.switchBody"), "changes.branch.switchOk"),
+        };
+        let footer = kit::button_row()
+            .child(kit::caption(t(cx, "changes.confirm.undoable"), cx).flex_1())
+            .child(kit::button("chg-cancel", None, t(cx, "changes.cancel"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.cancel_pending(cx))))
+            .child(kit::button("chg-ok", None, t(cx, ok), ButtonKind::Danger, true, cx).on_click(cx.listener(|this, _, _, cx| this.confirm_pending(cx))));
+        let dialog = kit::dialog(Icon::Error, title, kit::code_block(body, cx), footer, cx).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation());
+        Some(
+            kit::scrim(cx)
+                .flex()
+                .items_center()
+                .justify_center()
+                .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.cancel_pending(cx)))
+                .child(dialog)
+                .into_any_element(),
+        )
+    }
+
+    fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
+        if ev.keystroke.key == "escape" {
+            if self.state.confirm.is_some() {
+                self.cancel_pending(cx);
+            } else if self.menu.take().is_some() || self.state.sel.is_some() {
+                self.clear_selection(cx);
+            }
+        }
+    }
+}
+
+impl Render for ChangesView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let body: AnyElement = match &self.state.phase {
+            Phase::Loading => kit::shimmer(6, cx).p(Space::XL).into_any_element(),
+            Phase::Empty => kit::empty_state(Icon::Done, t(cx, "changes.empty.title"), t(cx, "changes.empty.body"), cx).into_any_element(),
+            Phase::Failed(e) => kit::empty_state(Icon::Error, t(cx, "changes.err.title"), t(cx, error_key(e)), cx).into_any_element(),
+            Phase::Ready => {
+                let side = self.side_panel(cx);
+                let spec = SplitSpec { id: "chg-split", width: side.width, collapsed: side.collapsed };
+                let (list, diff) = (self.side_panel_el(cx), self.diff_panel(cx));
+                kit::resizable_split(spec, list, diff, cx, |this: &mut ChangesView, w, cx| this.set_side_width(w, cx)).into_any_element()
+            }
+        };
+        let (menu, confirm) = (self.menu_layer(cx), self.confirm_layer(cx));
+        div()
+            .id("changes")
+            .key_context("Changes")
+            .track_focus(&self.focus)
+            .relative()
+            .size_full()
+            .flex()
+            .flex_col()
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+            .on_action(cx.listener(|this, _: &ToggleChangesSide, _, cx| this.toggle_side(cx)))
+            .on_action(cx.listener(|this, _: &ToggleChangesWrap, _, cx| this.toggle_wrap(cx)))
+            .on_action(cx.listener(|this, _: &CommitStaged, _, cx| this.commit(cx)))
+            .child(self.header(cx))
+            .child(div().flex_1().min_h_0().child(body))
+            .children(menu)
+            .children(confirm)
+    }
+}

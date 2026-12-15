@@ -1,7 +1,7 @@
 use super::chat::chat_view;
 use super::layout::{TabKind, ViewMode};
 use super::pane::{TabInfo, header_left, mode_label, tab_info, tab_lead};
-use super::view::{DraggedTab, SeamDrag, WorkspaceView};
+use super::view::{DraggedTab, SeamDrag, WorkspaceEvent, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Elevation};
@@ -75,9 +75,17 @@ impl WorkspaceView {
         let mut header = kit::pane_header(cx);
         if let (Some(tab), Some(info)) = (group.active_tab(), infos.get(group.active)) {
             header = header.child(header_left(info, cx)).child(div().flex_1());
-            if let (TabKind::Session(_), Some(status)) = (&tab.kind, info.status) {
+            if let (TabKind::Session(sid), Some(status)) = (&tab.kind, info.status) {
                 let (term_l, chat_l, chat_on) = mode_label(tab.mode, cx);
                 let id = tab.id;
+                if let Some(n) = info.changes {
+                    let sid = sid.clone();
+                    header = header.child(
+                        kit::chip(("pane-changes", id.0), Some(Icon::Diff), t_args(cx, "pane.viewChanges", &[("count", n.to_string())]), cx)
+                            .cursor_pointer()
+                            .on_click(cx.listener(move |_, _, _, cx| cx.emit(WorkspaceEvent::ViewDiff(sid.clone())))),
+                    );
+                }
                 header = header
                     .child(kit::status_badge(status, cx))
                     .child(

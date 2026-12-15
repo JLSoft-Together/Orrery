@@ -1,0 +1,110 @@
+use super::model::{Note, is_code};
+use super::view::{ChangesView, Menu};
+use crate::vm::comments::{COMMENTS_MAX, CommentTarget, DiffComment, build_prompt, snippet};
+use crate::vm::pane_input::AnswerOutcome;
+use crate::vm::tree::project_name;
+use gpui::{Context, Focusable, Window};
+
+impl ChangesView {
+    pub fn click_row(&mut self, ix: usize, extend: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.state.select_row(ix, extend);
+        if self.state.sel.is_some() {
+            let h = self.comment_input.focus_handle(cx);
+            window.focus(&h, cx);
+        }
+        cx.notify();
+    }
+
+    pub fn clear_selection(&mut self, cx: &mut Context<Self>) {
+        self.state.sel = None;
+        self.comment_input.update(cx, |i, cx| i.set_text("", cx));
+        cx.notify();
+    }
+
+    pub fn draft_for_selection(&self) -> Option<DiffComment> {
+        let (a, b) = self.state.sel_range()?;
+        let path = self.state.selected.clone()?;
+        let rows = &self.state.diff.rows;
+        let picked: Vec<_> = rows.get(a..=b)?.iter().filter(|r| is_code(r.kind)).collect();
+        let line = |r: &crate::vm::diff::DiffRow| r.new_line.or(r.old_line);
+        Some(DiffComment {
+            id: self.state.next_id,
+            path,
+            start_line: picked.first().and_then(|r| line(r)),
+            end_line: picked.last().and_then(|r| line(r)),
+            snippet: snippet(picked.iter().map(|r| r.text.as_str())),
+            text: String::new(),
+            stale: false,
+        })
+    }
+
+    pub fn save_comment(&mut self, cx: &mut Context<Self>) {
+        let text = self.comment_input.read(cx).text().trim().to_owned();
+        if text.is_empty() || self.state.comments.len() >= COMMENTS_MAX {
+            return;
+        }
+        let Some(mut c) = self.draft_for_selection() else { return };
+        c.text = text;
+        self.state.next_id += 1;
+        self.state.comments.push(c);
+        self.clear_selection(cx);
+    }
+
+    pub fn remove_comment(&mut self, id: u64, cx: &mut Context<Self>) {
+        self.state.comments.retain(|c| c.id != id);
+        cx.notify();
+    }
+
+    pub fn clear_comments(&mut self, cx: &mut Context<Self>) {
+        self.state.comments.clear();
+        self.menu = None;
+        cx.notify();
+    }
+
+    pub fn comment_targets(&self, cx: &Context<Self>) -> Vec<CommentTarget> {
+        (self.deps.targets)(cx)
+    }
+
+    pub fn request_send(&mut self, cx: &mut Context<Self>) {
+        if self.state.comments.is_empty() {
+            return;
+        }
+        let targets = self.comment_targets(cx);
+        match targets.len() {
+            0 => {
+                self.state.note = Some(Note::Key("changes.comment.noTarget"));
+                cx.notify();
+            }
+            1 => self.send_to(&targets[0], cx),
+            _ => self.toggle_menu(Menu::Targets(targets), cx),
+        }
+    }
+
+    pub fn send_to(&mut self, target: &CommentTarget, cx: &mut Context<Self>) {
+        self.menu = None;
+        let (prompt, included) = build_prompt(&self.state.comments, &project_name(&self.repo));
+        self.state.note = Some(match self.deps.input.insert(&target.session, &prompt) {
+            AnswerOutcome::Sent => {
+                self.state.comments.drain(..included);
+                Note::Sent(included)
+            }
+            AnswerOutcome::Unavailable => Note::Key("changes.comment.unavailable"),
+            AnswerOutcome::Refused => Note::Key("changes.comment.refused"),
+        });
+        cx.notify();
+    }
+}
+
+impl ChangesView {
+    pub fn set_comment_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.comment_input.update(cx, |i, cx| i.set_text(text, cx));
+    }
+
+    pub fn set_commit_message(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.commit_input.update(cx, |i, cx| i.set_text(text, cx));
+    }
+
+    pub fn menu(&self) -> Option<&Menu> {
+        self.menu.as_ref()
+    }
+}

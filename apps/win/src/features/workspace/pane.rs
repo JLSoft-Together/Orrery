@@ -16,6 +16,7 @@ pub struct TabInfo {
     pub project: Option<String>,
     pub branch: Option<String>,
     pub lead: Icon,
+    pub changes: Option<u32>,
 }
 
 pub fn shell_name() -> String {
@@ -33,7 +34,7 @@ pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
                 ToolTab::Changes { repo } => ("tab.changes", Icon::Diff, repo),
                 ToolTab::Files { root } => ("tab.files", Icon::File, root),
             };
-            TabInfo { label: t(cx, key), status: None, machine: None, project: Some(project_name(path)), branch: None, lead }
+            TabInfo { label: t(cx, key), status: None, machine: None, project: Some(project_name(path)), branch: None, lead, changes: None }
         }
         TabKind::Local(l) => {
             let (label, lead) = match l.agent {
@@ -43,7 +44,7 @@ pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
                 LaunchAgent::Codex => (t(cx, "sbar.codex"), Icon::Codex),
             };
             let project = l.cwd.as_deref().map(project_name).or_else(|| dirs::home_dir().map(|h| project_name(&h.to_string_lossy())));
-            TabInfo { label, status: None, machine: None, project, branch: None, lead }
+            TabInfo { label, status: None, machine: None, project, branch: None, lead, changes: None }
         }
         TabKind::Session(id) => match vm.state_of(id).and_then(|(m, s)| s.terminal(id).map(|t| (m, t))) {
             Some((m, term)) => TabInfo {
@@ -53,8 +54,9 @@ pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
                 project: term.cwd.as_deref().map(project_name),
                 branch: term.git_branch.clone(),
                 lead: Icon::Terminal,
+                changes: term.diff.as_ref().map(|d| d.files).filter(|n| *n > 0 && m.is_local() && term.cwd.is_some()),
             },
-            None => TabInfo { label: t(cx, "ws.sessionGone"), status: Some(Status::Stale), machine: None, project: None, branch: None, lead: Icon::Terminal },
+            None => TabInfo { label: t(cx, "ws.sessionGone"), status: Some(Status::Stale), machine: None, project: None, branch: None, lead: Icon::Terminal, changes: None },
         },
     }
 }

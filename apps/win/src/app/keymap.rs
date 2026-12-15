@@ -1,12 +1,14 @@
-use crate::features::files::FindInFile;
+use crate::features::changes::{CommitStaged, ToggleChangesSide, ToggleChangesWrap};
+use crate::features::files::{FindInFile, ToggleSidePanel, ToggleWrap};
 use crate::term::{Copy, Find, Paste};
-use gpui::{KeyBinding, NoAction, actions};
+use gpui::{KeyBinding, NoAction, OperatingSystem, actions};
 
 actions!(orrery, [TogglePalette, Jump, NewSession, Inbox, ToggleView, NewShell, SplitRight, CloseTab, CycleTheme, Quit, OpenSettings, OpenChanges, OpenFiles]);
 
 pub const ROOT_CONTEXT: &str = "Orrery";
 pub const TERMINAL_CONTEXT: &str = "Terminal";
 pub const FILES_CONTEXT: &str = "Files";
+pub const CHANGES_CONTEXT: &str = "Changes";
 
 pub fn bindings() -> Vec<KeyBinding> {
     let root = Some(ROOT_CONTEXT);
@@ -32,6 +34,11 @@ pub fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-shift-g", OpenChanges, root),
         KeyBinding::new("ctrl-shift-e", OpenFiles, root),
         KeyBinding::new("ctrl-f", FindInFile, Some(FILES_CONTEXT)),
+        KeyBinding::new("ctrl-b", ToggleSidePanel, Some(FILES_CONTEXT)),
+        KeyBinding::new("alt-z", ToggleWrap, Some(FILES_CONTEXT)),
+        KeyBinding::new("ctrl-b", ToggleChangesSide, Some(CHANGES_CONTEXT)),
+        KeyBinding::new("alt-z", ToggleChangesWrap, Some(CHANGES_CONTEXT)),
+        KeyBinding::new("ctrl-enter", CommitStaged, Some(CHANGES_CONTEXT)),
     ];
     if cfg!(target_os = "macos") {
         v.extend([
@@ -48,10 +55,54 @@ pub fn bindings() -> Vec<KeyBinding> {
             KeyBinding::new("cmd-f", Find, term),
             KeyBinding::new("cmd-f", FindInFile, Some(FILES_CONTEXT)),
             KeyBinding::new("cmd-,", OpenSettings, root),
+            KeyBinding::new("cmd-b", ToggleSidePanel, Some(FILES_CONTEXT)),
+            KeyBinding::new("cmd-b", ToggleChangesSide, Some(CHANGES_CONTEXT)),
+            KeyBinding::new("cmd-enter", CommitStaged, Some(CHANGES_CONTEXT)),
             KeyBinding::new("cmd-q", Quit, None),
         ]);
     }
     v
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShortcutRow {
+    pub key: String,
+    pub keys: String,
+    pub scope: &'static str,
+}
+
+pub fn action_key(name: &str) -> String {
+    format!("keys.{}", name.rsplit("::").next().unwrap_or(name))
+}
+
+fn scope(b: &KeyBinding) -> &'static str {
+    let p = b.predicate().map(|p| p.to_string()).unwrap_or_default();
+    if p.contains(TERMINAL_CONTEXT) {
+        "keys.scope.terminal"
+    } else if p.contains(FILES_CONTEXT) {
+        "keys.scope.files"
+    } else if p.contains(CHANGES_CONTEXT) {
+        "keys.scope.changes"
+    } else {
+        "keys.scope.app"
+    }
+}
+
+pub fn shortcut_rows() -> Vec<ShortcutRow> {
+    let os = if cfg!(target_os = "macos") { OperatingSystem::Mac } else { OperatingSystem::Windows };
+    let mut rows: Vec<ShortcutRow> = Vec::new();
+    for b in bindings().iter().filter(|b| !b.action().partial_eq(&NoAction)) {
+        let keys = b.keystrokes().iter().map(|k| k.display(os).to_string()).collect::<Vec<_>>().join(" ");
+        let (key, scope) = (action_key(b.action().name()), scope(b));
+        match rows.iter_mut().find(|r| r.key == key && r.scope == scope) {
+            Some(r) => {
+                r.keys.push_str(", ");
+                r.keys.push_str(&keys);
+            }
+            None => rows.push(ShortcutRow { key, keys, scope }),
+        }
+    }
+    rows
 }
 
 #[cfg(test)]
@@ -65,5 +116,21 @@ mod tests {
         assert_eq!(muted.len(), 2);
         assert!(b.iter().any(|k| k.action().partial_eq(&Jump)));
         assert!(b.iter().any(|k| k.action().partial_eq(&Copy)));
+    }
+
+    #[test]
+    fn shortcut_rows_have_labels_in_both_locales() {
+        let rows = shortcut_rows();
+        assert!(rows.len() > 15);
+        let read = |f: &str| std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).expect("i18n");
+        let (en, vi) = (read("i18n/en.json"), read("i18n/vi.json"));
+        for r in &rows {
+            assert!(!r.keys.is_empty());
+            for k in [r.key.as_str(), r.scope] {
+                let q = format!("\"{k}\":");
+                assert!(en.contains(&q) && vi.contains(&q), "missing {k}");
+            }
+        }
+        assert!(rows.iter().any(|r| r.key == "keys.TogglePalette" && r.keys.contains('K')));
     }
 }

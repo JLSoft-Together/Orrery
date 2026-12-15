@@ -1,5 +1,7 @@
 use thiserror::Error;
 
+pub use super::git_parse::{commit_summary, parse_branches, parse_status, parse_worktrees};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum GitChangeKind {
     Modified,
@@ -25,12 +27,38 @@ impl GitChangeKind {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GitStageState {
+    Unstaged,
+    Partial,
+    Staged,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GitFileChange {
     pub path: String,
     pub old_path: Option<String>,
     pub kind: GitChangeKind,
     pub staged: bool,
+    pub unstaged: bool,
+}
+
+impl GitFileChange {
+    pub fn new(path: &str, kind: GitChangeKind, staged: bool) -> GitFileChange {
+        GitFileChange { path: path.to_owned(), old_path: None, kind, staged, unstaged: !staged }
+    }
+
+    pub fn stage_state(&self) -> GitStageState {
+        match (self.staged, self.unstaged) {
+            (true, true) => GitStageState::Partial,
+            (true, false) => GitStageState::Staged,
+            _ => GitStageState::Unstaged,
+        }
+    }
+
+    pub fn paths(&self) -> Vec<String> {
+        std::iter::once(self.path.clone()).chain(self.old_path.clone()).collect()
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -39,6 +67,25 @@ pub struct GitWorktree {
     pub branch: Option<String>,
     pub bare: bool,
     pub detached: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GitBranch {
+    pub name: String,
+    pub current: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum GitDiffSide {
+    Unstaged,
+    Staged,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GitPatchAction {
+    Stage,
+    Unstage,
+    Discard,
 }
 
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
@@ -51,12 +98,48 @@ pub enum GitError {
     TimedOut,
     #[error("git failed ({0})")]
     Failed(i32),
+    #[error("{0}")]
+    Rejected(String),
+    #[error("invalid name")]
+    InvalidName,
 }
 
 pub trait GitSource: Send + Sync {
     fn status(&self, repo: &str) -> Result<Vec<GitFileChange>, GitError>;
     fn diff(&self, repo: &str, change: &GitFileChange) -> Result<String, GitError>;
     fn worktrees(&self, repo: &str) -> Result<Vec<GitWorktree>, GitError>;
+
+    fn diff_side(&self, repo: &str, change: &GitFileChange, _side: GitDiffSide) -> Result<String, GitError> {
+        self.diff(repo, change)
+    }
+
+    fn branches(&self, _repo: &str) -> Result<Vec<GitBranch>, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn stage(&self, _repo: &str, _paths: &[String]) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn unstage(&self, _repo: &str, _paths: &[String]) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn apply(&self, _repo: &str, _patch: &str, _action: GitPatchAction) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn discard(&self, _repo: &str, _change: &GitFileChange) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn commit(&self, _repo: &str, _message: &str) -> Result<String, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn switch_branch(&self, _repo: &str, _name: &str) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
 }
 
 pub struct UnavailableGitSource;
@@ -75,64 +158,22 @@ impl GitSource for UnavailableGitSource {
     }
 }
 
-fn kind(x: char, y: char) -> GitChangeKind {
-    if x == '?' && y == '?' {
-        return GitChangeKind::Untracked;
-    }
-    if x == 'U' || y == 'U' || (x == 'A' && y == 'A') || (x == 'D' && y == 'D') {
-        return GitChangeKind::Conflicted;
-    }
-    if matches!(x, 'R' | 'C') || matches!(y, 'R' | 'C') {
-        return GitChangeKind::Renamed;
-    }
-    if x == 'D' || y == 'D' {
-        return GitChangeKind::Deleted;
-    }
-    if x == 'A' {
-        return GitChangeKind::Added;
-    }
-    if x == 'T' || y == 'T' {
-        return GitChangeKind::TypeChanged;
-    }
-    GitChangeKind::Modified
-}
+pub const REF_NAME_MAX: usize = 120;
 
-pub fn parse_status(raw: &str) -> Vec<GitFileChange> {
-    let mut fields = raw.split('\0').filter(|f| !f.is_empty());
-    let mut out = Vec::new();
-    while let Some(entry) = fields.next() {
-        let mut chars = entry.chars();
-        let (Some(x), Some(y), Some(' ')) = (chars.next(), chars.next(), chars.next()) else { continue };
-        let path: String = chars.collect();
-        if path.is_empty() {
-            continue;
-        }
-        let renamed = matches!(x, 'R' | 'C') || matches!(y, 'R' | 'C');
-        let old_path = if renamed { fields.next().map(str::to_owned) } else { None };
-        out.push(GitFileChange { path, old_path, kind: kind(x, y), staged: x != ' ' && x != '?' });
+pub fn is_valid_ref_name(name: &str) -> bool {
+    if name.is_empty() || name.chars().count() > REF_NAME_MAX || name == "@" || name == "HEAD" {
+        return false;
     }
-    out
-}
-
-pub fn parse_worktrees(raw: &str) -> Vec<GitWorktree> {
-    let mut out = Vec::new();
-    let mut cur: Option<GitWorktree> = None;
-    for line in raw.lines() {
-        if line.is_empty() {
-            out.extend(cur.take());
-        } else if let Some(p) = line.strip_prefix("worktree ") {
-            out.extend(cur.take());
-            cur = Some(GitWorktree { path: p.to_owned(), ..Default::default() });
-        } else if let (Some(c), Some(r)) = (cur.as_mut(), line.strip_prefix("branch ")) {
-            c.branch = Some(r.strip_prefix("refs/heads/").unwrap_or(r).to_owned());
-        } else if let (Some(c), "bare") = (cur.as_mut(), line) {
-            c.bare = true;
-        } else if let (Some(c), "detached") = (cur.as_mut(), line) {
-            c.detached = true;
-        }
+    if name.starts_with(['-', '/']) || name.ends_with(['/', '.']) || name.ends_with(".lock") {
+        return false;
     }
-    out.extend(cur);
-    out
+    if name.contains("..") || name.contains("//") || name.contains("@{") {
+        return false;
+    }
+    if name.chars().any(|c| matches!(c, ' ' | '~' | '^' | ':' | '?' | '*' | '[' | '\\') || c.is_control()) {
+        return false;
+    }
+    name.split('/').all(|p| !p.is_empty() && !p.starts_with('.'))
 }
 
 #[cfg(test)]
@@ -140,28 +181,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn status_porcelain_z() {
-        let raw = " M src/a.rs\0A  new.rs\0R  b.rs\0old_b.rs\0?? notes.md\0UU c.rs\0 D gone.rs\0";
-        let v = parse_status(raw);
-        assert_eq!(v.len(), 6);
-        assert_eq!((v[0].kind, v[0].staged), (GitChangeKind::Modified, false));
-        assert_eq!((v[1].kind, v[1].staged), (GitChangeKind::Added, true));
-        assert_eq!((v[2].kind, v[2].old_path.as_deref()), (GitChangeKind::Renamed, Some("old_b.rs")));
-        assert_eq!(v[3].kind, GitChangeKind::Untracked);
-        assert_eq!(v[4].kind, GitChangeKind::Conflicted);
-        assert_eq!(v[5].kind, GitChangeKind::Deleted);
-        assert!(parse_status("").is_empty());
+    fn stage_state_and_paths() {
+        let mut c = GitFileChange::new("a.rs", GitChangeKind::Modified, true);
+        assert_eq!(c.stage_state(), GitStageState::Staged);
+        c.unstaged = true;
+        assert_eq!(c.stage_state(), GitStageState::Partial);
+        c.old_path = Some("b.rs".into());
+        assert_eq!(c.paths(), ["a.rs", "b.rs"]);
+        assert_eq!(GitFileChange::new("x", GitChangeKind::Untracked, false).stage_state(), GitStageState::Unstaged);
     }
 
     #[test]
-    fn worktree_porcelain() {
-        let raw =
-            "worktree /r/app\nHEAD abc\nbranch refs/heads/main\n\nworktree /r/app-wt/feat\nHEAD def\nbranch refs/heads/feat/x\n\nworktree /r/app-wt/tmp\nHEAD 123\ndetached\n";
-        let v = parse_worktrees(raw);
-        assert_eq!(v.len(), 3);
-        assert_eq!(v[0].branch.as_deref(), Some("main"));
-        assert_eq!(v[1].path, "/r/app-wt/feat");
-        assert_eq!(v[1].branch.as_deref(), Some("feat/x"));
-        assert!(v[2].detached && v[2].branch.is_none());
+    fn ref_names() {
+        for ok in ["main", "feat/native-ui", "fix-1.2", "a_b"] {
+            assert!(is_valid_ref_name(ok), "{ok}");
+        }
+        for bad in ["", "-x", "a..b", "a b", "x.lock", "a/", "/a", "HEAD", "a~1", "a^", "a:b", "a//b", "a/.b", "x\u{7}"] {
+            assert!(!is_valid_ref_name(bad), "{bad}");
+        }
     }
 }

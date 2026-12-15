@@ -144,3 +144,52 @@ Tốt nhất: `new-session-light-vi.png` (worktree + model), `changes-galaxy-en.
 - `claude --worktree` qua `cmd.exe /K` (tách token), `codex review --uncommitted` trong ConPTY.
 - Cửa sổ Settings thứ 2 (owner, vị trí, DPI), `Ctrl+,` không bị IME nuốt; prefs ở `%APPDATA%\orrery-win\prefs-v1.json`.
 - Đo chữ (`text_width`) bằng DirectWrite cho tag model; thả tab ở mép với DPI khác nhau.
+
+## Round 4 (15/12/2026)
+
+Mục tiêu: khớp round 4 của app mac, cộng 3 yêu cầu chủ nhân giữa chừng (cột trái kéo được, nền dòng diff tràn mép, soát nút bo góc). Không đụng `apps/core`, `apps/shell`, `apps/mac`, `apps/android`.
+
+### Đã làm
+
+- **Git ghi (chỉ khi chủ nhân bấm)**: `GitSource` thêm `diff_side`, `branches`, `stage`, `unstage`, `apply` (hunk, `--cached` / `--reverse`), `discard`, `commit`, `switch_branch` (mặc định `Unavailable`). `ProcessGitSource` chạy ở `background_spawn`, lệnh ghi chỉ `add`, `restore`, `rm --cached`, `apply`, `clean -f` 1 file untracked, `commit -m` (timeout 60s), `switch` (tên qua `is_valid_ref_name`); chạy ở top-level repo (`rev-parse --show-toplevel`, cache), lỗi trả 3 dòng stderr đầu. Không `push`, `reset`, `--force`. Changes: nút stage / bỏ stage từng file + tất cả, segmented Chưa stage / Đã stage, nút Stage đoạn / Bỏ stage đoạn / Bỏ đoạn trên dòng hunk, ô commit + nút "Commit (N)" (`Ctrl+Enter`), chip nhánh mở menu đổi nhánh. Bỏ thay đổi file / đoạn và đổi nhánh khi còn thay đổi chưa commit phải qua hộp xác nhận. `busy` khoá nút khi git đang chạy.
+- **Ghi chú theo dòng (O10)**: bấm dòng diff để chọn, Shift + bấm mở rộng dải, ô ghi chú (Enter lưu, Esc huỷ), thanh ghi chú (đếm, xoá từng cái, Xoá hết, nhãn "đã đổi" khi snippet không còn trong diff). "Gửi cho agent" dựng prompt (snippet 4 dòng x 200 ký tự, max 6000) rồi gọi `PaneInput::insert` (dán, không Enter, DCM-005) chỉ khi bấm; nhiều pane agent cùng repo thì hiện menu chọn.
+- **Syntax highlight** (`ui/syntax`, subagent viết): swift, kotlin, rust, ts, js, json, md, yaml, toml; `line_states` chạy nền 1 lượt khi mở file / diff, chỉ tokenize dòng đang thấy, dòng > 4096 byte bỏ qua; test 2 MB và UTF-8 lạ không panic. Màu từ token `syn-*`, kéo lightness tới contrast ≥ 3.2 trên surface cả 3 theme.
+- **Changes tự tải lại**: `RepoWatcher` (`FsWatcher` = crate `notify` đệ quy, thread riêng gom 400 ms, max 2s, bỏ `target`, `node_modules`, `.git/objects`...; `.git/index`, `HEAD`, `refs` vẫn tính), không poll.
+- **Windows (`os/`, subagent viết, `cfg(windows)` sau trait)**: toast WinRT (`toast_xml` thuần có test, tag / group theo session / project, chỉ nút Open), tray icon (cửa sổ message-only, tooltip + icon badge số chờ `badge_rgba`, menu Mở / Thoát, click trái hiện cửa sổ, dựng lại khi Explorer restart), single instance (mutex `Local\orrery-win-<hash8>`, instance sau gửi `WM_COPYDATA` rồi thoát), DWM dark titlebar + màu caption / chữ theo theme (Win11), AUMID, `build.rs` nhúng icon + VERSIONINFO (chỉ khi host và target đều Windows). Root nối qua `app/os_hub.rs`; ngoài Windows là `NoopShell` + `LogNotifier`.
+- **Settings**: cột trái General / Shortcuts / About. Shortcuts là danh sách chỉ đọc dựng từ `keymap::bindings()` (gộp theo action + phạm vi, nhãn `keys.*` en + vi có test). About: phiên bản, bản build, bộ UI, file cài đặt, mục trợ giúp ngắn. Cửa sổ 680 x 480.
+- **Wrap / cuộn ngang** (`kit::code_view`, nút ở header Files + Changes, `Alt+Z`, lưu prefs `code_wrap`): wrap dùng `list` (cao thay đổi), tắt wrap dùng `uniform_list` cuộn ngang theo dòng dài nhất.
+- **Yêu cầu chủ nhân giữa chừng**:
+  - `kit::resizable_split` (mac `ResizableSplit`): cột trái mặc định 220, min 160, max 45%, kéo seam 1px (vùng bắt 8px), đúp click trả về mặc định, lưu `changes_side` / `files_side` trong prefs, ẩn / hiện bằng nút + `Ctrl+B`. Hàng file: tên + thư mục mờ cắt giữa, tooltip đường dẫn đầy đủ (có "đổi tên từ").
+  - Nền dòng diff / dòng chọn / dòng đích tràn mép (gutter + code tới mép phải, wrap bật hay tắt), bo 0, không khe; gutter đậm hơn (`row_fill`, test 3 theme). Đo pixel ảnh: cột x = mép phải có nền trừ / cộng liền nhau.
+  - Soát nút bo góc: nền, viền, bo trên cùng 1 div; viền chỉ còn ở Secondary (bỏ viền trùng màu nền ở Primary / Danger / tắt); `segmented` bỏ `overflow_hidden` (GPUI cắt theo hình chữ nhật nên nền segment lòi góc vuông ở 2 đầu), thay bằng khung có padding + segment bo riêng; tab chỉ có viền khi active. Thêm `--page=gallery` chụp mọi trạng thái nút.
+  - Không tự mở Changes khi session xong lượt: thêm chip "Xem thay đổi (N)" ở header pane session (session local có diff), chỉ mở khi bấm.
+
+### Test
+
+- `cargo test -j 4`: **183 pass, 1 ignore** (lib 163, `arch` 5, `ui_flows` 5, `ui_round3` 6, `ui_round4` 4: stage + commit chỉ khi bấm, discard / switch chờ xác nhận, ghi chú chỉ gửi khi bấm + menu nhiều pane, watcher tick tải lại + cột trái lưu prefs). Unit mới: parse branch / commit, ref name, `DiffPatch`, repo git tạm thật (stage hunk, unstage hunk, discard, switch, commit rỗng bị từ chối), lệnh ghi chỉ trong danh sách cho phép, watcher lọc + gom + tick thật, prompt / stale, `merge_highlights`, `row_fill`, `clamp_side`, `middle_ellipsis`, syntax 30 test, os 14 test.
+- `cargo clippy -j 4 --all-targets`: 0 cảnh báo. `cargo fmt --check` sạch. Chỉ build debug.
+- `cargo clippy --target x86_64-pc-windows-msvc --all-targets`: 0 cảnh báo, nhưng phải đặt `llvm-rc` giả lên PATH (build.rs của `gpui-pre` cần llvm-rc để nhúng manifest; máy mac không có). Chỉ là check, chưa link.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r4/`)
+
+Tốt nhất: `changes-light-vi.png` (fixture: cột trái hẹp, tên + thư mục cắt giữa, nút stage, Chưa stage / Đã stage, Stage đoạn / Bỏ đoạn, ô commit), `live-changes-dark-en.png` (core dev thật port 4517 + demo fixture, `git status` thật 852 file, Commit (194)), `live-files-galaxy-vi.png` (file Rust có màu syntax, nền đen), `gallery-galaxy.png` (mọi trạng thái nút). Thêm `gallery-orrery-light.png`, `gallery-orrery-dark.png`, `settings-shortcuts-galaxy.png`. Phiên hết quota xem ảnh: kiểm bằng OCR Vision + lấy mẫu pixel (nền dòng tràn mép phải, gutter đậm hơn dòng, galaxy `#000000`, có pixel màu syntax). Đã dừng core + demo fixture theo PID, port 4517 trống, xoá data / prefs / cache tạm.
+
+### Còn thiếu
+
+- `PaneInput::insert` thật (host-core P5); core dev hiện báo "Chưa nối pane-input".
+- Ghi chú diff chỉ giữ trong bộ nhớ của tab Changes (DCM-004 lưu theo repo chưa làm); chưa có ghi chú trong chế độ split diff (chỉ có inline).
+- Commit chưa có Amend, Cancel (kill git) và secret guard (SGD-001); đổi nhánh chưa tạo nhánh mới.
+- Mac round 4 có thêm worktree mới trong Session mới, Settings Accounts, thông báo security: chưa làm ở Windows.
+- Menu tray chữ cứng tiếng Anh, chưa qua i18n; protocol `orrery://` chưa đăng ký (toast bấm Open cần nó); manifest của app chưa nhúng vì `gpui-pre` đã nhúng manifest id 1 (bật bằng `ORRERY_WIN_MANIFEST=1` nếu cần).
+- Trạng thái hover / pressed của nút không chụp được offscreen; cần chủ nhân xem bằng mắt trên máy.
+- `index-check` còn 2 lỗi cũ (report WP-01.7, WP-01.9), không thuộc `apps/win`.
+
+### Kiểm trên Windows (thêm cho Round 4)
+
+- Build thật (`cargo build`): llvm-rc / rc.exe chạy, không trùng resource manifest; icon exe + Details có VERSIONINFO.
+- Tray: icon hiện (vòng lặp GPUI có dispatch message cho cửa sổ message-only), click trái hiện cửa sổ, menu phải đúng chỗ con trỏ, badge số chờ đúng cỡ + nền trong suốt, về 0 thì icon gốc, Explorer restart thì icon trở lại, thoát không để icon ma.
+- Single instance: lần mở thứ 2 thoát, lần đầu nhận `ShowMain` / `OpenSession` và lên foreground.
+- Titlebar: dark / light theo theme đang chọn sau khi GPUI tự đặt theo OS; màu caption / chữ trên Win11 (build ≥ 22000), Win10 chỉ dark / light.
+- Toast: AUMID + `DisplayName` trong HKCU, toast thay thế nhau theo session, nút Open.
+- `git apply --cached` qua stdin trên Git for Windows (CRLF, `core.autocrlf`), `git switch` khi file đang mở bị khoá; `notify` (ReadDirectoryChangesW) với repo lớn.
+- `Ctrl+B`, `Alt+Z`, `Ctrl+Enter` không bị IME / hệ thống nuốt; kéo seam cột trái với DPI khác nhau.

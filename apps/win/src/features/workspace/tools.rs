@@ -38,11 +38,10 @@ pub fn resolve_link(path: &str, cwd: Option<&str>) -> Option<(String, String)> {
     Some((root, abs.to_string_lossy().into_owned()))
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 
-    #[cfg(unix)]
     #[test]
     fn links_resolve_against_cwd() {
         assert_eq!(resolve_link("src/a.rs", Some("/r")), Some(("/r".into(), "/r/src/a.rs".into())));

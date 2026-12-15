@@ -126,7 +126,10 @@ pub fn run(opts: StartOpts) {
             let now = jiff::Timestamp::now();
             vm.update(cx, |m, cx| m.set_machines(fixture_peers::peers(now), if fixture { fixture_peers::local_questions() } else { Default::default() }, cx));
         }
-        let services = Services::dev(fixture, opts.peers);
+        let mut services = Services::dev(fixture, opts.peers);
+        if !fixture {
+            services.notifier = crate::os::notifier(crate::app::os_hub::AUMID);
+        }
         let (w, h) = opts.size;
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
@@ -135,9 +138,21 @@ pub fn run(opts: StartOpts) {
             app_id: Some("dev.ccm.monitor".into()),
             ..Default::default()
         };
+        if opts.page.as_deref() == Some("gallery") {
+            let g = cx.open_window(options, |_, cx| cx.new(|_| super::gallery::KitGallery));
+            cx.spawn(async move |cx| {
+                if let Ok(h) = g.await {
+                    cx.update(|cx| shot(h.into(), cx));
+                }
+            })
+            .detach();
+            return;
+        }
         let opts2 = opts.clone();
         let opened = cx.open_window(options, move |window, cx| {
             let root = cx.new(|cx| Root::new(vm, services, window, cx));
+            let shell = crate::os::attach(window, &crate::app::os_hub::instance_key());
+            root.update(cx, |r, cx| r.attach_os(shell, window, cx));
             apply_start_layout(&root, &opts2, window, cx);
             root
         });
@@ -147,8 +162,8 @@ pub fn run(opts: StartOpts) {
                 cx.background_executor().timer(std::time::Duration::from_millis(300)).await;
                 let _ = handle.update(cx, |root, window, cx| apply_start_ui(root, &opts3, window, cx));
                 let _handle: gpui::AnyWindowHandle = handle.into();
-                if opts3.overlay.as_deref() == Some("settings") {
-                    cx.update(|cx| crate::app::settings_win::open_settings(cx, shot));
+                if let Some(page) = opts3.overlay.as_deref().and_then(settings_page) {
+                    cx.update(|cx| crate::app::settings_win::open_settings(cx, page, shot));
                 } else {
                     cx.update(|cx| shot(_handle, cx));
                 }
@@ -167,4 +182,13 @@ pub fn run(opts: StartOpts) {
         .detach();
         cx.activate(true);
     });
+}
+
+fn settings_page(overlay: &str) -> Option<crate::features::settings::SettingsPage> {
+    let rest = overlay.strip_prefix("settings")?;
+    match rest.strip_prefix(':') {
+        Some(p) => crate::features::settings::SettingsPage::parse(p),
+        None if rest.is_empty() => Some(crate::features::settings::SettingsPage::General),
+        None => None,
+    }
 }

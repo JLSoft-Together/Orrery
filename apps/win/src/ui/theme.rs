@@ -73,10 +73,54 @@ pub struct Theme {
     pub diff_add: Hsla,
     pub diff_del: Hsla,
     pub shadow: Hsla,
+    pub syntax: SyntaxColors,
     pub term: TermPalette,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SyntaxColors {
+    pub keyword: Hsla,
+    pub string: Hsla,
+    pub number: Hsla,
+    pub comment: Hsla,
+    pub ty: Hsla,
+    pub func: Hsla,
+    pub key: Hsla,
+}
+
 impl Global for Theme {}
+
+pub const SYNTAX_MIN_CONTRAST: f32 = 3.2;
+
+fn lum(c: Hsla) -> f32 {
+    let r = Rgba::from(c);
+    let ch = |v: f32| if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+    0.2126 * ch(r.r) + 0.7152 * ch(r.g) + 0.0722 * ch(r.b)
+}
+
+pub fn contrast_ratio(a: Hsla, b: Hsla) -> f32 {
+    let (x, y) = (lum(a), lum(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+pub fn readable(c: Hsla, bg: Hsla, min: f32) -> Hsla {
+    let darken = lum(bg) > 0.4;
+    let mut out = Hsla { a: 1.0, ..c };
+    for _ in 0..40 {
+        if contrast_ratio(out, bg) >= min {
+            break;
+        }
+        out.l = (out.l + if darken { -0.025 } else { 0.025 }).clamp(0.0, 1.0);
+    }
+    out
+}
+
+impl SyntaxColors {
+    fn readable_on(self, bg: Hsla) -> SyntaxColors {
+        let r = |c| readable(c, bg, SYNTAX_MIN_CONTRAST);
+        SyntaxColors { keyword: r(self.keyword), string: r(self.string), number: r(self.number), comment: r(self.comment), ty: r(self.ty), func: r(self.func), key: r(self.key) }
+    }
+}
 
 pub fn hsla(c: Rgba8) -> Hsla {
     Rgba { r: f32::from(c.r) / 255.0, g: f32::from(c.g) / 255.0, b: f32::from(c.b) / 255.0, a: f32::from(c.a) / 255.0 }.into()
@@ -124,6 +168,16 @@ impl Theme {
             diff_add: c("diff-add", Rgba8::rgb(0x7f, 0xe0, 0xb2)),
             diff_del: c("diff-del", Rgba8::rgb(0xff, 0xa3, 0xab)),
             shadow: hsla(Rgba8::rgb(0, 0, 0).with_alpha(if dark { 0x8c } else { 0x24 })),
+            syntax: SyntaxColors {
+                keyword: c("syn-keyword", Rgba8::rgb(0xc6, 0x78, 0xdd)),
+                string: c("syn-string", Rgba8::rgb(0x98, 0xc3, 0x79)),
+                number: c("syn-number", Rgba8::rgb(0xd1, 0x9a, 0x66)),
+                comment: c("syn-comment", ink.with_alpha(0x99)),
+                ty: c("syn-type", Rgba8::rgb(0xe5, 0xc0, 0x7b)),
+                func: c("syn-func", Rgba8::rgb(0x61, 0xaf, 0xef)),
+                key: c("syn-var", Rgba8::rgb(0xe0, 0x6c, 0x75)),
+            }
+            .readable_on(c("surface", base)),
             term,
         }
         .galaxy_black()
@@ -213,6 +267,17 @@ mod tests {
             for bg in [t.canvas, t.surface, t.chrome] {
                 assert!(contrast(t.ink, bg) >= 4.5, "{}", id.as_str());
                 assert!(contrast(t.ink_faint, bg) >= 4.5, "{}", id.as_str());
+            }
+        }
+    }
+
+    #[test]
+    fn syntax_colors_readable() {
+        for id in ThemeId::ALL {
+            let t = Theme::load(id);
+            let s = t.syntax;
+            for c in [s.keyword, s.string, s.number, s.comment, s.ty, s.func, s.key] {
+                assert!(contrast(c, t.surface) >= 3.0 && contrast(c, t.canvas) >= 3.0, "{} {:?}", id.as_str(), c);
             }
         }
     }

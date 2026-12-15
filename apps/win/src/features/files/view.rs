@@ -1,13 +1,15 @@
 use super::tree::{FileTree, FindCursor, TreeRow, find, split_lines};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{InputEvent, TextInput};
+use crate::ui::kit::{CodeScroll, InputEvent, TextInput, widest_line};
+use crate::ui::syntax::{Lang, LineState, line_states};
 use crate::vm::files::{FileError, FileRead, FileSource, READ_LIMIT};
+use crate::vm::prefs_store;
 use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, ScrollStrategy, Subscription, UniformListScrollHandle, Window, actions};
 use std::rc::Rc;
 use std::sync::Arc;
 
-actions!(files, [FindInFile]);
+actions!(files, [FindInFile, ToggleSidePanel, ToggleWrap]);
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Viewer {
@@ -35,12 +37,15 @@ pub struct FilesView {
     pub(super) open: Option<String>,
     pub(super) viewer: Viewer,
     pub(super) lines: Arc<Vec<String>>,
+    pub(super) lang: Option<Lang>,
+    pub(super) states: Arc<Vec<LineState>>,
+    pub(super) widest: usize,
     pub(super) find: FindCursor,
     pub(super) query: String,
     pub(super) target: Option<usize>,
     pub(super) input: Entity<TextInput>,
     pub(super) tree_scroll: UniformListScrollHandle,
-    pub(super) code_scroll: UniformListScrollHandle,
+    pub(super) code: CodeScroll,
     pub(super) focus: FocusHandle,
     token: u64,
     search_token: u64,
@@ -67,12 +72,15 @@ impl FilesView {
             open: None,
             viewer: Viewer::None,
             lines: Arc::new(Vec::new()),
+            lang: None,
+            states: Arc::new(Vec::new()),
+            widest: 0,
             find: FindCursor::default(),
             query: String::new(),
             target: None,
             input,
             tree_scroll: UniformListScrollHandle::new(),
-            code_scroll: UniformListScrollHandle::new(),
+            code: CodeScroll::default(),
             focus: cx.focus_handle(),
             token: 0,
             search_token: 0,
@@ -189,22 +197,31 @@ impl FilesView {
         self.token += 1;
         let mine = self.token;
         let (src, p) = (self.src.clone(), path.to_owned());
+        let lang = Lang::detect(path);
+        self.lang = lang;
+        self.states = Arc::new(Vec::new());
         let task = cx.background_spawn(async move {
-            match src.read(&p, READ_LIMIT) {
+            let (viewer, lines) = match src.read(&p, READ_LIMIT) {
                 Ok(FileRead::Text(text)) => (Viewer::Text, split_lines(&text)),
                 Ok(FileRead::Binary(n)) => (Viewer::Binary(n), Vec::new()),
                 Ok(FileRead::TooLarge(n)) => (Viewer::TooLarge(n), Vec::new()),
                 Err(e) => (Viewer::Failed(e), Vec::new()),
-            }
+            };
+            let states = lang.map(|l| line_states(l, lines.iter().map(String::as_str))).unwrap_or_default();
+            let widest = widest_line(&lines);
+            (viewer, lines, states, widest)
         });
         cx.spawn(async move |this, cx| {
-            let (viewer, lines) = task.await;
+            let (viewer, lines, states, widest) = task.await;
             let _ = this.update(cx, |v, cx| {
                 if v.token != mine {
                     return;
                 }
                 v.viewer = viewer;
+                v.code.sync(lines.len());
                 v.lines = Arc::new(lines);
+                v.states = Arc::new(states);
+                v.widest = widest;
                 let q = v.query.clone();
                 v.search(&q, cx);
                 v.scroll_to_target();
@@ -217,7 +234,7 @@ impl FilesView {
 
     fn scroll_to_target(&self) {
         if let Some(l) = self.target.filter(|l| *l < self.lines.len()) {
-            self.code_scroll.scroll_to_item(l, ScrollStrategy::Center);
+            self.code.scroll_to(l);
         }
     }
 
@@ -248,7 +265,7 @@ impl FilesView {
 
     fn scroll_to_match(&self) {
         if let Some(m) = self.find.current() {
-            self.code_scroll.scroll_to_item(m.line, ScrollStrategy::Center);
+            self.code.scroll_to(m.line);
         }
     }
 
@@ -259,5 +276,30 @@ impl FilesView {
 
     pub fn set_query(&mut self, q: &str, cx: &mut Context<Self>) {
         self.input.update(cx, |i, cx| i.set_text(q, cx));
+    }
+}
+
+impl FilesView {
+    pub fn wrap(&self, cx: &App) -> bool {
+        prefs_store::try_get(cx).is_some_and(|p| p.code_wrap)
+    }
+
+    pub fn toggle_wrap(&mut self, cx: &mut Context<Self>) {
+        prefs_store::update(cx, |p| p.code_wrap = !p.code_wrap);
+        cx.notify();
+    }
+
+    pub fn side(&self, cx: &App) -> crate::vm::prefs::SidePanel {
+        prefs_store::try_get(cx).map(|p| p.files_side).unwrap_or_default()
+    }
+
+    pub fn toggle_side(&mut self, cx: &mut Context<Self>) {
+        prefs_store::update(cx, |p| p.files_side.collapsed = !p.files_side.collapsed);
+        cx.notify();
+    }
+
+    pub fn set_side_width(&mut self, w: Option<f32>, cx: &mut Context<Self>) {
+        prefs_store::update(cx, |p| p.files_side.width = w);
+        cx.notify();
     }
 }

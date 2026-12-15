@@ -19,6 +19,22 @@ pub struct Prefs {
     pub models: BTreeMap<String, String>,
     pub group_weights: Vec<f32>,
     pub notifications: bool,
+    pub changes_side: SidePanel,
+    pub files_side: SidePanel,
+    pub code_wrap: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SidePanel {
+    pub width: Option<f32>,
+    pub collapsed: bool,
+}
+
+impl SidePanel {
+    pub fn sanitized(self) -> SidePanel {
+        SidePanel { width: self.width.filter(|w| w.is_finite() && *w > 0.0 && *w < 10_000.0), collapsed: self.collapsed }
+    }
 }
 
 impl Default for Prefs {
@@ -32,6 +48,9 @@ impl Default for Prefs {
             models: BTreeMap::new(),
             group_weights: Vec::new(),
             notifications: true,
+            changes_side: SidePanel::default(),
+            files_side: SidePanel::default(),
+            code_wrap: false,
         }
     }
 }
@@ -41,6 +60,8 @@ impl Prefs {
         self.term_font = self.term_font.clamp(FONT_MIN, FONT_MAX);
         self.group_weights.retain(|w| w.is_finite() && *w > 0.0);
         self.group_weights.truncate(8);
+        self.changes_side = self.changes_side.sanitized();
+        self.files_side = self.files_side.sanitized();
         self
     }
 
@@ -83,7 +104,14 @@ mod tests {
     fn round_trip_and_sanitize() {
         let dir = std::env::temp_dir().join(format!("orrery-win-prefs-{}", std::process::id()));
         assert_eq!(load_from(&dir), Prefs::default());
-        let mut p = Prefs { term_font: 40, last_agent: Some(LaunchAgent::Codex), group_weights: vec![1.45, f32::NAN, 1.0], ..Default::default() };
+        let mut p = Prefs {
+            term_font: 40,
+            changes_side: SidePanel { width: Some(f32::INFINITY), collapsed: true },
+            files_side: SidePanel { width: Some(300.0), collapsed: false },
+            last_agent: Some(LaunchAgent::Codex),
+            group_weights: vec![1.45, f32::NAN, 1.0],
+            ..Default::default()
+        };
         p.set_model(LaunchAgent::Codex, "gpt-5");
         save_to(&dir, &p).expect("save");
         let back = load_from(&dir);
@@ -92,6 +120,8 @@ mod tests {
         assert_eq!(back.model_for(LaunchAgent::Codex), Some("gpt-5"));
         assert_eq!(back.model_for(LaunchAgent::Claude), None);
         assert_eq!(back.group_weights.len(), 2);
+        assert_eq!(back.changes_side, SidePanel { width: None, collapsed: true });
+        assert_eq!(back.files_side.width, Some(300.0));
         std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"unknown\": 1}").expect("write");
         assert_eq!(load_from(&dir).term_font, 15);
         let _ = std::fs::remove_dir_all(&dir);

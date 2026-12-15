@@ -1,4 +1,5 @@
-use crate::features::settings::SettingsView;
+use super::keymap::shortcut_rows;
+use crate::features::settings::{AboutInfo, SettingsPage, SettingsView, ShortcutItem};
 use crate::ui::i18n::t;
 use crate::ui::tokens::Size;
 use gpui::{AnyWindowHandle, App, AppContext, Bounds, Focusable, Global, TitlebarOptions, WindowBounds, WindowHandle, WindowOptions, size};
@@ -8,9 +9,28 @@ struct SettingsWindow(Option<WindowHandle<SettingsView>>);
 
 impl Global for SettingsWindow {}
 
-pub fn open_settings(cx: &mut App, on_open: impl FnOnce(AnyWindowHandle, &mut App) + 'static) {
+pub fn about_info() -> AboutInfo {
+    AboutInfo {
+        version: env!("CARGO_PKG_VERSION").to_owned(),
+        build: format!("{} {}", if cfg!(debug_assertions) { "debug" } else { "release" }, std::env::consts::ARCH),
+        prefs_dir: crate::vm::prefs::dir().map(|d| d.to_string_lossy().into_owned()),
+        gpui: "gpui-pre 0.3.16, gpui-kit 0.13.0".to_owned(),
+    }
+}
+
+pub fn shortcut_items() -> Vec<ShortcutItem> {
+    let mut rows = shortcut_rows();
+    rows.sort_by_key(|r| r.scope != "keys.scope.app");
+    rows.into_iter().map(|r| ShortcutItem { key: r.key, keys: r.keys, scope: r.scope }).collect()
+}
+
+pub fn open_settings(cx: &mut App, page: SettingsPage, on_open: impl FnOnce(AnyWindowHandle, &mut App) + 'static) {
     if let Some(h) = cx.try_global::<SettingsWindow>().and_then(|w| w.0)
-        && h.update(cx, |_, window, _| window.activate_window()).is_ok()
+        && h.update(cx, |v, window, cx| {
+            v.set_page(page, cx);
+            window.activate_window();
+        })
+        .is_ok()
     {
         on_open(h.into(), cx);
         return;
@@ -24,8 +44,8 @@ pub fn open_settings(cx: &mut App, on_open: impl FnOnce(AnyWindowHandle, &mut Ap
         app_id: Some("dev.ccm.monitor".into()),
         ..Default::default()
     };
-    let opened = cx.open_window(options, |window, cx| {
-        let view = cx.new(SettingsView::new);
+    let opened = cx.open_window(options, move |window, cx| {
+        let view = cx.new(|cx| SettingsView::new(page, shortcut_items(), about_info(), cx));
         let h = view.focus_handle(cx);
         window.focus(&h, cx);
         view

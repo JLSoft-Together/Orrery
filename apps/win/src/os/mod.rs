@@ -1,0 +1,93 @@
+mod badge;
+mod instance;
+mod links;
+mod theme;
+mod toast;
+#[cfg(windows)]
+mod win;
+
+use std::sync::Arc;
+
+pub use badge::badge_rgba;
+pub use instance::{COPYDATA_ID, Instance, InstanceGuard, acquire_instance, class_name, decode_copydata, encode_copydata, filter_args, hash8, mutex_name};
+pub use links::{event_for_args, parse_session_url, session_url};
+pub use theme::colorref;
+pub use toast::{toast_group, toast_tag, toast_xml};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OsEvent {
+    ShowMain,
+    OpenSession { machine: String, id: String },
+    Quit,
+}
+
+pub trait OsShell {
+    fn set_theme(&self, dark: bool, caption: gpui::Hsla, text: gpui::Hsla);
+    fn set_waiting(&self, count: usize, tooltip: &str);
+    fn events(&self) -> async_channel::Receiver<OsEvent>;
+}
+
+pub struct NoopShell {
+    rx: async_channel::Receiver<OsEvent>,
+    _tx: async_channel::Sender<OsEvent>,
+}
+
+impl Default for NoopShell {
+    fn default() -> Self {
+        let (tx, rx) = async_channel::unbounded();
+        NoopShell { rx, _tx: tx }
+    }
+}
+
+impl OsShell for NoopShell {
+    fn set_theme(&self, _dark: bool, _caption: gpui::Hsla, _text: gpui::Hsla) {}
+    fn set_waiting(&self, _count: usize, _tooltip: &str) {}
+    fn events(&self) -> async_channel::Receiver<OsEvent> {
+        self.rx.clone()
+    }
+}
+
+#[cfg(windows)]
+pub fn attach(window: &gpui::Window, key: &str) -> Box<dyn OsShell> {
+    match win::shell::WinShell::attach(window, key) {
+        Some(shell) => Box::new(shell),
+        None => Box::new(NoopShell::default()),
+    }
+}
+
+#[cfg(not(windows))]
+pub fn attach(_window: &gpui::Window, _key: &str) -> Box<dyn OsShell> {
+    Box::new(NoopShell::default())
+}
+
+#[cfg(windows)]
+pub fn set_app_id(aumid: &str) {
+    win::appid::set(aumid);
+}
+
+#[cfg(not(windows))]
+pub fn set_app_id(_aumid: &str) {}
+
+#[cfg(windows)]
+pub fn notifier(aumid: &str) -> Arc<dyn crate::vm::notify::Notifier> {
+    Arc::new(win::toast::ToastNotifier::new(aumid))
+}
+
+#[cfg(not(windows))]
+pub fn notifier(_aumid: &str) -> Arc<dyn crate::vm::notify::Notifier> {
+    Arc::new(crate::vm::notify::LogNotifier)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn noop_shell_never_yields() {
+        let shell = NoopShell::default();
+        shell.set_waiting(3, "x");
+        shell.set_theme(true, gpui::black(), gpui::white());
+        assert!(shell.events().try_recv().is_err());
+        assert!(!shell.events().is_closed());
+    }
+}

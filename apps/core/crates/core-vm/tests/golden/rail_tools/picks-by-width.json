@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_tools",
+  "fn": "footModeFor",
+  "case": "picks-by-width",
+  "source": "apps/web/src/features/next/lib/railTools.test.ts:40",
+  "sourceHash": "sha256:f60439934d3fa888aeeafdaf13e4ccfc4d5dcd5b0300680c4bd56a0fd8de30b4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        343,
+        false
+      ],
+      "output": "beside"
+    },
+    {
+      "input": [
+        247,
+        false
+      ],
+      "output": "under"
+    },
+    {
+      "input": [
+        150,
+        false
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        300,
+        true
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        0,
+        false
+      ],
+      "output": "under"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

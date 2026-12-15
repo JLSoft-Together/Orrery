@@ -1,0 +1,79 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "selectionPanes",
+  "case": "expands-tab-rows-to-their-panes-without-duplicates",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:58",
+  "sourceHash": "sha256:0559728b701dde392ed577c52c6afe0db1168cbb030702f7289e53dba1f0584c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "p1",
+      "tab:t2",
+      "gone"
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "p1"
+          ],
+          "output": {
+            "paneKey": "p1",
+            "tabKey": "t1",
+            "tabRow": false
+          }
+        },
+        {
+          "input": [
+            "tab:t2"
+          ],
+          "output": {
+            "paneKey": "p2",
+            "tabKey": "t2",
+            "tabRow": true
+          }
+        },
+        {
+          "input": [
+            "gone"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "t2"
+          ],
+          "output": [
+            "p2",
+            "p3",
+            "p1"
+          ]
+        }
+      ]
+    }
+  ],
+  "output": [
+    "p1",
+    "p2",
+    "p3"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

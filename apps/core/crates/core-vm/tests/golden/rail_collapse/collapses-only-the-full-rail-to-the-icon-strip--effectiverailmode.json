@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_collapse",
+  "fn": "effectiveRailMode",
+  "case": "collapses-only-the-full-rail-to-the-icon-strip--effectiverailmode",
+  "source": "apps/web/src/features/next/lib/railCollapse.test.ts:9",
+  "sourceHash": "sha256:6ed921b07d6f91b3e51bc6ff52204f7c778f20cccce5e55c302846532b22998c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "full",
+        true
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "full",
+        false
+      ],
+      "output": "full"
+    },
+    {
+      "input": [
+        "icon",
+        true
+      ],
+      "output": "icon"
+    },
+    {
+      "input": [
+        "overlay",
+        true
+      ],
+      "output": "overlay"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

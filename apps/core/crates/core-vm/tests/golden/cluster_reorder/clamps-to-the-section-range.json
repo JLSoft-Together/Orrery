@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cluster_reorder",
+  "fn": "reorderSlot",
+  "case": "clamps-to-the-section-range",
+  "source": "apps/web/src/features/rail/lib/clusterReorder.test.ts:19",
+  "sourceHash": "sha256:b8f4dbf05bb6a19faf59c8518bf5c6031463572173b1bbd0360e8425fb554feb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        5,
+        [
+          1,
+          3
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        500,
+        [
+          0,
+          2
+        ]
+      ],
+      "output": 2
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

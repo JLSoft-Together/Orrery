@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_text",
+  "fn": "rowToolLine",
+  "case": "shows-the-tool-only-while-working",
+  "source": "apps/web/src/features/next/lib/rowText.test.ts:23",
+  "sourceHash": "sha256:228390025156f1521562217871709bf60ee968da501978ce397d1ef7e37f4ee0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "state": "working",
+          "stateText": "x",
+          "tool": "Edit src/app.ts",
+          "waitText": null
+        }
+      ],
+      "output": "Edit src/app.ts"
+    },
+    {
+      "input": [
+        {
+          "state": "asked",
+          "stateText": null,
+          "tool": null,
+          "waitText": "Cần duyệt"
+        }
+      ],
+      "output": "Cần duyệt"
+    },
+    {
+      "input": [
+        {
+          "state": "idle",
+          "stateText": "Rảnh",
+          "tool": "Edit",
+          "waitText": null
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

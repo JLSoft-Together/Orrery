@@ -1,0 +1,219 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_drag",
+  "fn": "dropTarget",
+  "case": "never-detaches-a-whole-tab-or-a-lone-pane",
+  "source": "apps/web/src/features/rail/lib/railDrag.test.ts:46",
+  "sourceHash": "sha256:e0b3eaea9c800cb75907e79445c7da2074365ff21106630bfe1cc6290fcc980e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cluster": "a",
+          "detachable": false,
+          "kind": "pane",
+          "paneKey": "p1",
+          "tabKey": "t1",
+          "title": "Claude"
+        },
+        280,
+        [
+          {
+            "bottom": 300,
+            "key": "a",
+            "top": 0
+          },
+          {
+            "bottom": 400,
+            "key": "b",
+            "top": 310
+          }
+        ],
+        [
+          {
+            "bottom": 72,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 40
+          },
+          {
+            "bottom": 112,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 72
+          },
+          {
+            "bottom": 152,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 112
+          },
+          {
+            "bottom": 192,
+            "cluster": "a",
+            "tabKey": "t2",
+            "top": 152
+          },
+          {
+            "bottom": 232,
+            "cluster": "a",
+            "tabKey": "t3",
+            "top": 192
+          },
+          {
+            "bottom": 360,
+            "cluster": "b",
+            "tabKey": "t4",
+            "top": 320
+          }
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "cluster": "a",
+          "detachable": false,
+          "kind": "pane",
+          "paneKey": "p1",
+          "tabKey": "t1",
+          "title": "Claude"
+        },
+        153,
+        [
+          {
+            "bottom": 300,
+            "key": "a",
+            "top": 0
+          },
+          {
+            "bottom": 400,
+            "key": "b",
+            "top": 310
+          }
+        ],
+        [
+          {
+            "bottom": 72,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 40
+          },
+          {
+            "bottom": 112,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 72
+          },
+          {
+            "bottom": 152,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 112
+          },
+          {
+            "bottom": 192,
+            "cluster": "a",
+            "tabKey": "t2",
+            "top": 152
+          },
+          {
+            "bottom": 232,
+            "cluster": "a",
+            "tabKey": "t3",
+            "top": 192
+          },
+          {
+            "bottom": 360,
+            "cluster": "b",
+            "tabKey": "t4",
+            "top": 320
+          }
+        ]
+      ],
+      "output": {
+        "tabKey": "t2",
+        "type": "merge"
+      }
+    },
+    {
+      "input": [
+        {
+          "cluster": "a",
+          "detachable": false,
+          "kind": "tab",
+          "paneKey": null,
+          "tabKey": "t1",
+          "title": "Claude"
+        },
+        10,
+        [
+          {
+            "bottom": 300,
+            "key": "a",
+            "top": 0
+          },
+          {
+            "bottom": 400,
+            "key": "b",
+            "top": 310
+          }
+        ],
+        [
+          {
+            "bottom": 72,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 40
+          },
+          {
+            "bottom": 112,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 72
+          },
+          {
+            "bottom": 152,
+            "cluster": "a",
+            "tabKey": "t1",
+            "top": 112
+          },
+          {
+            "bottom": 192,
+            "cluster": "a",
+            "tabKey": "t2",
+            "top": 152
+          },
+          {
+            "bottom": 232,
+            "cluster": "a",
+            "tabKey": "t3",
+            "top": 192
+          },
+          {
+            "bottom": 360,
+            "cluster": "b",
+            "tabKey": "t4",
+            "top": 320
+          }
+        ]
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "tabKey",
+    "type"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

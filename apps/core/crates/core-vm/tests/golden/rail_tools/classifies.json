@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_tools",
+  "fn": "isToolRow",
+  "case": "classifies",
+  "source": "apps/web/src/features/next/lib/railTools.test.ts:17",
+  "sourceHash": "sha256:1b9642d2254a1c33075cbad04f18c67ee8be7fcdd29adc942c11f1afedb950e2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "key": "a",
+          "src": {
+            "kind": "agent",
+            "pane": {
+              "kind": "term"
+            }
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "key": "f",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "dirty": true,
+              "kind": "file"
+            }
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "key": "g",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "kind": "file"
+            }
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "key": "c",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "count": 3,
+              "kind": "changes"
+            }
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "key": "r",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "kind": "run"
+            }
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "key": "t",
+          "src": {
+            "kind": "other",
+            "pane": {}
+          }
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

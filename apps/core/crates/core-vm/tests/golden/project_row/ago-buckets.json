@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_row",
+  "fn": "agoOf",
+  "case": "ago-buckets",
+  "source": "apps/web/src/features/rail/lib/projectRow.test.ts:28",
+  "sourceHash": "sha256:50cfde755228b66456e0b45373b334d000300ce33a5f9560d03b290b9d0791aa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        863995000,
+        864000000
+      ],
+      "output": {
+        "key": "now"
+      }
+    },
+    {
+      "input": [
+        863700000,
+        864000000
+      ],
+      "output": {
+        "key": "minutes",
+        "n": 5
+      }
+    },
+    {
+      "input": [
+        853200000,
+        864000000
+      ],
+      "output": {
+        "key": "hours",
+        "n": 3
+      }
+    },
+    {
+      "input": [
+        777600000,
+        864000000
+      ],
+      "output": {
+        "key": "yesterday"
+      }
+    },
+    {
+      "input": [
+        604800000,
+        864000000
+      ],
+      "output": {
+        "key": "days",
+        "n": 3
+      }
+    }
+  ],
+  "asserted": [
+    "key",
+    "n"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

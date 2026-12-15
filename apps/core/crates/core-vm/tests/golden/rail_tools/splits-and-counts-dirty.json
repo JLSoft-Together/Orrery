@@ -1,0 +1,121 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_tools",
+  "fn": "splitTools",
+  "case": "splits-and-counts-dirty",
+  "source": "apps/web/src/features/next/lib/railTools.test.ts:20",
+  "sourceHash": "sha256:6ee26056ad6d8919ec92431e98543a9d337d93e4cf9bc843963954279e6dd93b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "a",
+      "f",
+      "g",
+      "c",
+      "r"
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "a"
+          ],
+          "output": {
+            "key": "a",
+            "src": {
+              "kind": "agent",
+              "pane": {
+                "kind": "term"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "f"
+          ],
+          "output": {
+            "key": "f",
+            "src": {
+              "kind": "other",
+              "pane": {
+                "dirty": true,
+                "kind": "file"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "g"
+          ],
+          "output": {
+            "key": "g",
+            "src": {
+              "kind": "other",
+              "pane": {
+                "kind": "file"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "c"
+          ],
+          "output": {
+            "key": "c",
+            "src": {
+              "kind": "other",
+              "pane": {
+                "count": 3,
+                "kind": "changes"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "r"
+          ],
+          "output": {
+            "key": "r",
+            "src": {
+              "kind": "other",
+              "pane": {
+                "kind": "run"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "output": {
+    "dirty": 1,
+    "main": [
+      "a",
+      "r"
+    ],
+    "tools": [
+      "f",
+      "g",
+      "c"
+    ]
+  },
+  "asserted": [
+    "dirty",
+    "main",
+    "tools"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

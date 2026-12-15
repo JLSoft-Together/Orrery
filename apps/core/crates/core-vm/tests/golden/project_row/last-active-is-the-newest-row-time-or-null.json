@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_row",
+  "fn": "lastActive",
+  "case": "last-active-is-the-newest-row-time-or-null",
+  "source": "apps/web/src/features/rail/lib/projectRow.test.ts:23",
+  "sourceHash": "sha256:0298f0366e57ee8fdddf9d987bc83f42d3f59911ad1b61ecacf80ee8897b2a64",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "checkouts": [
+            {
+              "rows": [
+                {
+                  "since": 5,
+                  "state": "idle"
+                },
+                {
+                  "since": 9,
+                  "state": "idle"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "output": 9
+    },
+    {
+      "input": [
+        {
+          "checkouts": [
+            {
+              "rows": []
+            }
+          ]
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

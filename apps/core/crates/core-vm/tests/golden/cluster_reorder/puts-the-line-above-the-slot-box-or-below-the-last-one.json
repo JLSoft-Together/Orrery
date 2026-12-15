@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cluster_reorder",
+  "fn": "lineEdge",
+  "case": "puts-the-line-above-the-slot-box-or-below-the-last-one",
+  "source": "apps/web/src/features/rail/lib/clusterReorder.test.ts:50",
+  "sourceHash": "sha256:a109b5b01d94f7075fa3e41d2d083c06f089d921c6fa37cb6ea1ddec4b45dfbe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        1
+      ],
+      "output": 37
+    },
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        3
+      ],
+      "output": 123
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

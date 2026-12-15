@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_row",
+  "fn": "runCounts",
+  "case": "counts-running-and-waiting-rows",
+  "source": "apps/web/src/features/rail/lib/projectRow.test.ts:19",
+  "sourceHash": "sha256:7b67bc1548404f87d94bf0be3663ee55960c6a24442f1daf7852488c0bfd0c08",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "checkouts": [
+        {
+          "rows": [
+            {
+              "since": 1,
+              "state": "working"
+            },
+            {
+              "since": 1,
+              "state": "subagents"
+            },
+            {
+              "since": 1,
+              "state": "asked"
+            },
+            {
+              "since": 1,
+              "state": "idle"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "output": {
+    "running": 2,
+    "waiting": 1
+  },
+  "asserted": [
+    "running",
+    "waiting"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "isMenuKey",
+  "case": "contextmenu-key-and-shift-f10-open-the-menu",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:189",
+  "sourceHash": "sha256:5e63543b2c34b27527e7f4b26d0d7078465153fd8ee00a0e978567842dc0c5a4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "ContextMenu",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "F10",
+          "metaKey": false,
+          "shiftKey": true
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "F10",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": true,
+          "key": "F10",
+          "metaKey": false,
+          "shiftKey": true
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "clickSelect",
+  "case": "first-toggle-seeds-with-the-focused-row",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:13",
+  "sourceHash": "sha256:3773dcd5c1c2669bff344749ebe83b5673fe3fda66946abc79779e6e9635d50b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "anchor": null,
+      "keys": []
+    },
+    "c",
+    [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    {
+      "range": false,
+      "toggle": true
+    },
+    "a"
+  ],
+  "output": {
+    "anchor": "c",
+    "keys": [
+      "a",
+      "c"
+    ]
+  },
+  "asserted": [
+    "anchor",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

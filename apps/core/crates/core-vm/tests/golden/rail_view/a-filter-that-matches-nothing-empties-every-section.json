@@ -1,0 +1,267 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_view",
+  "fn": "buildSections",
+  "case": "a-filter-that-matches-nothing-empties-every-section",
+  "source": "apps/web/src/features/rail/lib/railView.test.ts:42",
+  "sourceHash": "sha256:cef171beb28808c88ebd13e76d45ce48c0b7a0137311a22bd5598b791b1b6edd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "a",
+            "path": "/w/a",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "r1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "r1",
+                "state": "working",
+                "tabKey": "t-r1",
+                "task": "Fix login"
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:busy",
+        "live": true,
+        "name": "busy",
+        "needs": 0,
+        "root": "/w/busy",
+        "tabKeys": []
+      },
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "c",
+            "path": "/w/c",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "r3",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "r3",
+                "state": "idle",
+                "tabKey": "t-r3",
+                "task": null
+              },
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "r4",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "r4",
+                "state": "done",
+                "tabKey": "t-r4",
+                "task": null
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:calm",
+        "live": true,
+        "name": "calm",
+        "needs": 0,
+        "root": "/w/calm",
+        "tabKeys": []
+      },
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": null,
+            "groups": [],
+            "key": "d",
+            "path": "/w/d",
+            "primary": true,
+            "rows": [],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:closed",
+        "live": false,
+        "name": "closed",
+        "needs": 0,
+        "root": "/w/closed",
+        "tabKeys": []
+      }
+    ],
+    "zzz",
+    {
+      "$fn": "label",
+      "calls": [
+        {
+          "input": [
+            {
+              "active": false,
+              "aliases": [],
+              "checkouts": [
+                {
+                  "active": false,
+                  "branch": null,
+                  "groups": [],
+                  "key": "a",
+                  "path": "/w/a",
+                  "primary": true,
+                  "rows": [
+                    {
+                      "agent": "Claude",
+                      "group": null,
+                      "key": "r1",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "r1",
+                      "state": "working",
+                      "tabKey": "t-r1",
+                      "task": "Fix login"
+                    }
+                  ],
+                  "tag": null
+                }
+              ],
+              "failed": 0,
+              "history": [],
+              "key": "repo:busy",
+              "live": true,
+              "name": "busy",
+              "needs": 0,
+              "root": "/w/busy",
+              "tabKeys": []
+            }
+          ],
+          "output": "busy"
+        },
+        {
+          "input": [
+            {
+              "active": false,
+              "aliases": [],
+              "checkouts": [
+                {
+                  "active": false,
+                  "branch": null,
+                  "groups": [],
+                  "key": "c",
+                  "path": "/w/c",
+                  "primary": true,
+                  "rows": [
+                    {
+                      "agent": "Claude",
+                      "group": null,
+                      "key": "r3",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "r3",
+                      "state": "idle",
+                      "tabKey": "t-r3",
+                      "task": null
+                    },
+                    {
+                      "agent": "Claude",
+                      "group": null,
+                      "key": "r4",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "r4",
+                      "state": "done",
+                      "tabKey": "t-r4",
+                      "task": null
+                    }
+                  ],
+                  "tag": null
+                }
+              ],
+              "failed": 0,
+              "history": [],
+              "key": "repo:calm",
+              "live": true,
+              "name": "calm",
+              "needs": 0,
+              "root": "/w/calm",
+              "tabKeys": []
+            }
+          ],
+          "output": "calm"
+        },
+        {
+          "input": [
+            {
+              "active": false,
+              "aliases": [],
+              "checkouts": [
+                {
+                  "active": false,
+                  "branch": null,
+                  "groups": [],
+                  "key": "d",
+                  "path": "/w/d",
+                  "primary": true,
+                  "rows": [],
+                  "tag": null
+                }
+              ],
+              "failed": 0,
+              "history": [],
+              "key": "repo:closed",
+              "live": false,
+              "name": "closed",
+              "needs": 0,
+              "root": "/w/closed",
+              "tabKeys": []
+            }
+          ],
+          "output": "closed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "agents": [],
+    "opened": [],
+    "others": []
+  },
+  "asserted": [
+    "agents",
+    "opened",
+    "others"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

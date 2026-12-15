@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_tools",
+  "fn": "parseToolsOpen",
+  "case": "open-set--parsetoolsopen",
+  "source": "apps/web/src/features/next/lib/railTools.test.ts:31",
+  "sourceHash": "sha256:7cb9d9aa981eb40acf6947a48fe5f75ff8bdd19a3df7da0040000ac93e3c5bc6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "[\"a\",1]"
+      ],
+      "output": [
+        "a"
+      ]
+    },
+    {
+      "input": [
+        "{bad"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

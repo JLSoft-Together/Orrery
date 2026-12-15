@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_row",
+  "fn": "projectTone",
+  "case": "tone-is-stable-and-in-range",
+  "source": "apps/web/src/features/rail/lib/projectRow.test.ts:8",
+  "sourceHash": "sha256:178d075e49266d691b675f6875512835a2c131fbb62080ca1be4dd6acebb1490",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "repo:/a"
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        "repo:/a"
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        "bb"
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        "home"
+      ],
+      "output": 7
+    },
+    {
+      "input": [
+        "plain:/x/y"
+      ],
+      "output": 3
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

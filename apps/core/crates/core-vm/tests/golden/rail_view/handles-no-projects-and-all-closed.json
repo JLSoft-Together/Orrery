@@ -1,0 +1,212 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_view",
+  "fn": "buildSections",
+  "case": "handles-no-projects-and-all-closed",
+  "source": "apps/web/src/features/rail/lib/railView.test.ts:36",
+  "sourceHash": "sha256:995399edad48764d100764940a0533ecab8b0721846367d54723c74bdd734652",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        "",
+        {
+          "$fn": "label",
+          "calls": []
+        }
+      ],
+      "output": {
+        "agents": [],
+        "opened": [],
+        "others": []
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "active": false,
+            "aliases": [],
+            "checkouts": [
+              {
+                "active": false,
+                "branch": null,
+                "groups": [],
+                "key": "d",
+                "path": "/w/d",
+                "primary": true,
+                "rows": [],
+                "tag": null
+              }
+            ],
+            "failed": 0,
+            "history": [],
+            "key": "repo:closed",
+            "live": false,
+            "name": "closed",
+            "needs": 0,
+            "root": "/w/closed",
+            "tabKeys": []
+          },
+          {
+            "active": false,
+            "aliases": [],
+            "checkouts": [
+              {
+                "active": false,
+                "branch": null,
+                "groups": [],
+                "key": "h",
+                "path": "/w/h",
+                "primary": true,
+                "rows": [],
+                "tag": null
+              }
+            ],
+            "failed": 0,
+            "history": [],
+            "key": "repo:old",
+            "live": false,
+            "name": "old",
+            "needs": 0,
+            "root": "/w/old",
+            "tabKeys": []
+          }
+        ],
+        "",
+        {
+          "$fn": "label",
+          "calls": [
+            {
+              "input": [
+                {
+                  "active": false,
+                  "aliases": [],
+                  "checkouts": [
+                    {
+                      "active": false,
+                      "branch": null,
+                      "groups": [],
+                      "key": "d",
+                      "path": "/w/d",
+                      "primary": true,
+                      "rows": [],
+                      "tag": null
+                    }
+                  ],
+                  "failed": 0,
+                  "history": [],
+                  "key": "repo:closed",
+                  "live": false,
+                  "name": "closed",
+                  "needs": 0,
+                  "root": "/w/closed",
+                  "tabKeys": []
+                }
+              ],
+              "output": "closed"
+            },
+            {
+              "input": [
+                {
+                  "active": false,
+                  "aliases": [],
+                  "checkouts": [
+                    {
+                      "active": false,
+                      "branch": null,
+                      "groups": [],
+                      "key": "h",
+                      "path": "/w/h",
+                      "primary": true,
+                      "rows": [],
+                      "tag": null
+                    }
+                  ],
+                  "failed": 0,
+                  "history": [],
+                  "key": "repo:old",
+                  "live": false,
+                  "name": "old",
+                  "needs": 0,
+                  "root": "/w/old",
+                  "tabKeys": []
+                }
+              ],
+              "output": "old"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "agents": [],
+        "opened": [],
+        "others": [
+          {
+            "active": false,
+            "aliases": [],
+            "checkouts": [
+              {
+                "active": false,
+                "branch": null,
+                "groups": [],
+                "key": "d",
+                "path": "/w/d",
+                "primary": true,
+                "rows": [],
+                "tag": null
+              }
+            ],
+            "failed": 0,
+            "history": [],
+            "key": "repo:closed",
+            "live": false,
+            "name": "closed",
+            "needs": 0,
+            "root": "/w/closed",
+            "tabKeys": []
+          },
+          {
+            "active": false,
+            "aliases": [],
+            "checkouts": [
+              {
+                "active": false,
+                "branch": null,
+                "groups": [],
+                "key": "h",
+                "path": "/w/h",
+                "primary": true,
+                "rows": [],
+                "tag": null
+              }
+            ],
+            "failed": 0,
+            "history": [],
+            "key": "repo:old",
+            "live": false,
+            "name": "old",
+            "needs": 0,
+            "root": "/w/old",
+            "tabKeys": []
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "agents",
+    "opened",
+    "others"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

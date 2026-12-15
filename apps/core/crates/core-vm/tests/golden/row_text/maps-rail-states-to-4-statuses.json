@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_text",
+  "fn": "rowStatusOf",
+  "case": "maps-rail-states-to-4-statuses",
+  "source": "apps/web/src/features/next/lib/rowText.test.ts:5",
+  "sourceHash": "sha256:dee9e08523b4996569842688a2a8e0a7f5b4912512a9608256943d8359237b59",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "failed"
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        "asked"
+      ],
+      "output": "waiting"
+    },
+    {
+      "input": [
+        "working"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "subagents"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "starting"
+      ],
+      "output": "working"
+    },
+    {
+      "input": [
+        "done"
+      ],
+      "output": "idle"
+    },
+    {
+      "input": [
+        "parked"
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

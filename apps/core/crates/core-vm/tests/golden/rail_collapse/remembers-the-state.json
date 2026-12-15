@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_collapse",
+  "fn": "parseRailCollapsed",
+  "case": "remembers-the-state",
+  "source": "apps/web/src/features/next/lib/railCollapse.test.ts:19",
+  "sourceHash": "sha256:7e2b7b27a66b3d4defab1639b08cda703ea0ba9338e0ca76ae61578bdf70a37d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "0"
+  ],
+  "output": false,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

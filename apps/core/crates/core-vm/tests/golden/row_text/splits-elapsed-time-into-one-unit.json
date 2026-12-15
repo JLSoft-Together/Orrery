@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_text",
+  "fn": "elapsedParts",
+  "case": "splits-elapsed-time-into-one-unit",
+  "source": "apps/web/src/features/next/lib/rowText.test.ts:15",
+  "sourceHash": "sha256:2e8e7aa6750c7e618771517d1388d767798b2fdf690cefe72e3f88681d2a4884",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        38000
+      ],
+      "output": {
+        "n": 38,
+        "unit": "s"
+      }
+    },
+    {
+      "input": [
+        260000
+      ],
+      "output": {
+        "n": 4,
+        "unit": "m"
+      }
+    },
+    {
+      "input": [
+        10800000
+      ],
+      "output": {
+        "n": 3,
+        "unit": "h"
+      }
+    },
+    {
+      "input": [
+        180000000
+      ],
+      "output": {
+        "n": 2,
+        "unit": "d"
+      }
+    }
+  ],
+  "asserted": [
+    "n",
+    "unit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

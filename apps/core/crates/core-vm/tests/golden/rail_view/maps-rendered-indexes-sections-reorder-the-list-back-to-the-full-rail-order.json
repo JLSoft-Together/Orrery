@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_view",
+  "fn": "railMoveIndexes",
+  "case": "maps-rendered-indexes-sections-reorder-the-list-back-to-the-full-rail-order",
+  "source": "apps/web/src/features/rail/lib/railView.test.ts:93",
+  "sourceHash": "sha256:4fb3baf652a4bb31cafddbc07faa3f4933be2517b7f981186a4b2904115df13b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "c",
+          "a",
+          "d"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        0,
+        2
+      ],
+      "output": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          "c",
+          "a",
+          "d"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        2,
+        0
+      ],
+      "output": [
+        3,
+        2
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

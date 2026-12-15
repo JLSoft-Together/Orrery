@@ -1,0 +1,161 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "pruneSelection",
+  "case": "drops-rows-that-went-away-and-keeps-the-same-object-when-nothing-did",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:49",
+  "sourceHash": "sha256:0907193a28c9c193bac6df69acac6c44f58bbf40ca23294c97a78c1f7073dc84",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "anchor": "a",
+          "keys": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "a",
+                0,
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "output": true
+            },
+            {
+              "input": [
+                "b",
+                1,
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "output": true
+            }
+          ]
+        }
+      ],
+      "output": {
+        "anchor": "a",
+        "keys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "anchor": "a",
+          "keys": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "a",
+                0,
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "b",
+                1,
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "output": true
+            },
+            {
+              "input": [
+                "a"
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": {
+        "anchor": "b",
+        "keys": [
+          "b"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "anchor": "a",
+          "keys": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "a",
+                0,
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "output": false
+            },
+            {
+              "input": [
+                "b",
+                1,
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "output": false
+            }
+          ]
+        }
+      ],
+      "output": {
+        "anchor": null,
+        "keys": []
+      }
+    }
+  ],
+  "asserted": [
+    "anchor",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

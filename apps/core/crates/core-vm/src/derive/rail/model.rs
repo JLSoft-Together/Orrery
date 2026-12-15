@@ -136,8 +136,8 @@ pub struct RailGroupProject {
     pub count: usize,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct RailGroup {
     pub key: String,
     pub tab_key: String,

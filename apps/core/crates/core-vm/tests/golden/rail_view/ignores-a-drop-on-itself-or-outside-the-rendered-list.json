@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_view",
+  "fn": "railMoveIndexes",
+  "case": "ignores-a-drop-on-itself-or-outside-the-rendered-list",
+  "source": "apps/web/src/features/rail/lib/railView.test.ts:99",
+  "sourceHash": "sha256:025b97c71c4d5eaad94f1a02ab09e94ca9dc038f0d18a854801752a16466dd28",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        1,
+        1
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        0,
+        3
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        0,
+        0
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

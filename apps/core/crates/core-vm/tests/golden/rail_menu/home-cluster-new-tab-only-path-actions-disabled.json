@@ -1,0 +1,230 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "projectMenu",
+  "case": "home-cluster-new-tab-only-path-actions-disabled",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:99",
+  "sourceHash": "sha256:4c4349912d82a79f1de03080f475df0ff215b7a9b085450e10fe22bacb4485c5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "anchored": true,
+      "canDown": true,
+      "canUp": true,
+      "collapsed": false,
+      "deepseek": true,
+      "dir": null,
+      "env": true,
+      "explorer": true,
+      "home": true,
+      "i18n": true,
+      "layouts": [],
+      "live": true,
+      "mac": false,
+      "reveal": true,
+      "run": true,
+      "scripts": true,
+      "viewers": {
+        "changes": true,
+        "file": true,
+        "log": true
+      }
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "workspace.preset.claude"
+          ],
+          "output": "claude"
+        },
+        {
+          "input": [
+            "workspace.preset.codex"
+          ],
+          "output": "codex"
+        },
+        {
+          "input": [
+            "workspace.preset.deepseek"
+          ],
+          "output": "deepseek"
+        },
+        {
+          "input": [
+            "workspace.preset.shell"
+          ],
+          "output": "shell"
+        },
+        {
+          "input": [
+            "workspace.open.browser"
+          ],
+          "output": "browser"
+        },
+        {
+          "input": [
+            "workspace.open.openFile"
+          ],
+          "output": "openFile"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.newTab"
+          ],
+          "output": "newTab"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.showExplorer"
+          ],
+          "output": "showExplorer"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.copyPath"
+          ],
+          "output": "copyPath"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.fileManager"
+          ],
+          "output": "fileManager"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.moveUp"
+          ],
+          "output": "moveUp"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.moveDown"
+          ],
+          "output": "moveDown"
+        },
+        {
+          "input": [
+            "workspace.rail.menu.collapse"
+          ],
+          "output": "collapse"
+        },
+        {
+          "input": [
+            "workspace.rail.closeProject"
+          ],
+          "output": "closeProject"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "children": [
+        {
+          "id": "new:claude",
+          "label": "claude"
+        },
+        {
+          "id": "new:codex",
+          "label": "codex"
+        },
+        {
+          "id": "new:deepseek",
+          "label": "deepseek"
+        },
+        {
+          "id": "new:shell",
+          "label": "shell"
+        },
+        {
+          "id": "new:browser",
+          "label": "browser"
+        },
+        {
+          "id": "new:file",
+          "label": "openFile"
+        }
+      ],
+      "id": "new",
+      "label": "newTab"
+    },
+    {
+      "separator": true
+    },
+    {
+      "disabled": true,
+      "id": "explorer",
+      "label": "showExplorer"
+    },
+    {
+      "disabled": true,
+      "id": "copy-path",
+      "label": "copyPath"
+    },
+    {
+      "disabled": true,
+      "id": "reveal",
+      "label": "fileManager"
+    },
+    {
+      "separator": true
+    },
+    {
+      "disabled": false,
+      "id": "move-up",
+      "label": "moveUp",
+      "shortcut": "Alt+↑"
+    },
+    {
+      "disabled": false,
+      "id": "move-down",
+      "label": "moveDown",
+      "shortcut": "Alt+↓"
+    },
+    {
+      "id": "toggle",
+      "label": "collapse",
+      "shortcut": "←"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "close-project",
+      "label": "closeProject"
+    }
+  ],
+  "asserted": [
+    "[0].children[0].id",
+    "[0].children[1].id",
+    "[0].children[2].id",
+    "[0].children[3].id",
+    "[0].children[4].id",
+    "[0].children[5].id",
+    "[0].id",
+    "[10].id",
+    "[1].separator",
+    "[2].id",
+    "[3].disabled",
+    "[3].id",
+    "[4].disabled",
+    "[4].id",
+    "[5].separator",
+    "[6].id",
+    "[7].id",
+    "[8].id",
+    "[9].separator"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

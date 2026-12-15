@@ -1,0 +1,187 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "emptyMenu",
+  "case": "offers-open-project-and-collapse-expand-all",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:184",
+  "sourceHash": "sha256:aae2637f44220bf51f6ea48e96ddf0e31dca7005a4b12f3f6d94179232897a2f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "any": true,
+          "open": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.rail.openProject"
+              ],
+              "output": "openProject"
+            },
+            {
+              "input": [
+                "railCollapse.others"
+              ],
+              "output": "others"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.collapseAll"
+              ],
+              "output": "collapseAll"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.expandAll"
+              ],
+              "output": "expandAll"
+            },
+            {
+              "input": [
+                "railCollapse.auto"
+              ],
+              "output": "auto"
+            },
+            {
+              "input": [
+                "railCollapse.off"
+              ],
+              "output": "off"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open-project",
+          "label": "openProject"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "collapse-others",
+          "label": "others"
+        },
+        {
+          "id": "collapse-all",
+          "label": "collapseAll"
+        },
+        {
+          "id": "expand-all",
+          "label": "expandAll"
+        },
+        {
+          "separator": true
+        },
+        {
+          "hint": "off",
+          "id": "auto-collapse",
+          "label": "auto"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "any": true,
+          "open": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "railCollapse.others"
+              ],
+              "output": "others"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.collapseAll"
+              ],
+              "output": "collapseAll"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.expandAll"
+              ],
+              "output": "expandAll"
+            },
+            {
+              "input": [
+                "railCollapse.auto"
+              ],
+              "output": "auto"
+            },
+            {
+              "input": [
+                "railCollapse.off"
+              ],
+              "output": "off"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "collapse-others",
+          "label": "others"
+        },
+        {
+          "id": "collapse-all",
+          "label": "collapseAll"
+        },
+        {
+          "id": "expand-all",
+          "label": "expandAll"
+        },
+        {
+          "separator": true
+        },
+        {
+          "hint": "off",
+          "id": "auto-collapse",
+          "label": "auto"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "any": false,
+          "open": false
+        },
+        {
+          "$fn": "t",
+          "calls": []
+        }
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[1].separator",
+    "[2].id",
+    "[3].id",
+    "[3].separator",
+    "[4].id",
+    "[5].separator",
+    "[6].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

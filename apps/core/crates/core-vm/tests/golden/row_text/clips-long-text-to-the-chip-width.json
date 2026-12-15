@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_text",
+  "fn": "clipText",
+  "case": "clips-long-text-to-the-chip-width",
+  "source": "apps/web/src/features/next/lib/rowText.test.ts:38",
+  "sourceHash": "sha256:def305feaa1afb942c34b539fcea624a1e36a8adb0be06f252c78f603f5cfd7e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "short"
+      ],
+      "output": "short"
+    },
+    {
+      "input": [
+        "Bash npm run qa -- --no-e2e --jobs=2 --base=origin/master"
+      ],
+      "output": "Bash npm run qa -- --no-e2e --jobs=2 --…"
+    },
+    {
+      "input": [
+        "ừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừ"
+      ],
+      "output": "ừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừừ…"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

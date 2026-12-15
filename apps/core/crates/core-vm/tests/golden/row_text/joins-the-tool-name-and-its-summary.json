@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_text",
+  "fn": "toolLine",
+  "case": "joins-the-tool-name-and-its-summary",
+  "source": "apps/web/src/features/next/lib/rowText.test.ts:29",
+  "sourceHash": "sha256:5a1a46379ebf9b031d00a21bd5ade2972ec4637c77ddf08c62af414de1e42385",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Edit",
+        "relay_wrangler.rs"
+      ],
+      "output": "Edit relay_wrangler.rs"
+    },
+    {
+      "input": [
+        "Bash",
+        "  npm   test "
+      ],
+      "output": "Bash npm test"
+    },
+    {
+      "input": [
+        "Read",
+        "Read"
+      ],
+      "output": "Read"
+    },
+    {
+      "input": [
+        "Grep",
+        null
+      ],
+      "output": "Grep"
+    },
+    {
+      "input": [
+        null,
+        "cart.ts"
+      ],
+      "output": "cart.ts"
+    },
+    {
+      "input": [
+        null,
+        ""
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

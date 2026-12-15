@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "extendSelect",
+  "case": "grows-and-shrinks-from-the-anchor",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:39",
+  "sourceHash": "sha256:26b735374a2bdd58f42611e65cb59736b303c73b3da860b8f5078134c1600a9d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "anchor": null,
+          "keys": []
+        },
+        "b",
+        "c",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ],
+      "output": {
+        "anchor": "b",
+        "keys": [
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "anchor": "b",
+          "keys": [
+            "b",
+            "c"
+          ]
+        },
+        "c",
+        "d",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ],
+      "output": {
+        "anchor": "b",
+        "keys": [
+          "b",
+          "c",
+          "d"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "anchor": "b",
+          "keys": [
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "d",
+        "a",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ],
+      "output": {
+        "anchor": "b",
+        "keys": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "anchor",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

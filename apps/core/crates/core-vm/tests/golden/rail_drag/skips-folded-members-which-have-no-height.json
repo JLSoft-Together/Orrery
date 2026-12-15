@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_drag",
+  "fn": "dropTarget",
+  "case": "skips-folded-members-which-have-no-height",
+  "source": "apps/web/src/features/rail/lib/railDrag.test.ts:52",
+  "sourceHash": "sha256:131cb1c537d9ddd852d2dba18917b6b908551a563c802455e7f64730d03921a9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cluster": "a",
+      "detachable": false,
+      "kind": "pane",
+      "paneKey": "p1",
+      "tabKey": "t5",
+      "title": "Claude"
+    },
+    40,
+    [
+      {
+        "bottom": 300,
+        "key": "a",
+        "top": 0
+      },
+      {
+        "bottom": 400,
+        "key": "b",
+        "top": 310
+      }
+    ],
+    [
+      {
+        "bottom": 40,
+        "cluster": "a",
+        "tabKey": "t2",
+        "top": 40
+      },
+      {
+        "bottom": 80,
+        "cluster": "a",
+        "tabKey": "t1",
+        "top": 40
+      }
+    ]
+  ],
+  "output": {
+    "tabKey": "t1",
+    "type": "merge"
+  },
+  "asserted": [
+    "tabKey",
+    "type"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

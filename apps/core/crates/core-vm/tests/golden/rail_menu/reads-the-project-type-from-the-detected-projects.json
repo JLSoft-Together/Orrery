@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "projectKindOf",
+  "case": "reads-the-project-type-from-the-detected-projects",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:82",
+  "sourceHash": "sha256:4c2fb7498cf3df926b47ec741ac7b52922cc93ac05acca566db0c50ce9637ae7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [],
+        true
+      ],
+      "output": "other"
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "android"
+          }
+        ],
+        true
+      ],
+      "output": "android"
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "android"
+          },
+          {
+            "kind": "flutter"
+          }
+        ],
+        true
+      ],
+      "output": "flutter"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

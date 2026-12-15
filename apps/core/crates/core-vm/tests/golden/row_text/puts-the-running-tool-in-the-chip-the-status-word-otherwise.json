@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_text",
+  "fn": "chipHead",
+  "case": "puts-the-running-tool-in-the-chip-the-status-word-otherwise",
+  "source": "apps/web/src/features/next/lib/rowText.test.ts:47",
+  "sourceHash": "sha256:54259beac3b564e15b944a9190d3234321b15d88c46dbf66809f7f2edb7a306e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "state": "working",
+          "tool": "Edit cart.ts"
+        },
+        "Đang chạy"
+      ],
+      "output": "Edit cart.ts"
+    },
+    {
+      "input": [
+        {
+          "state": "working",
+          "tool": null
+        },
+        "Đang chạy"
+      ],
+      "output": "Đang chạy"
+    },
+    {
+      "input": [
+        {
+          "state": "asked",
+          "tool": "Edit cart.ts"
+        },
+        "Chờ"
+      ],
+      "output": "Chờ"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

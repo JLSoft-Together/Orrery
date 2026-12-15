@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "clickSelect",
+  "case": "plain-click-clears",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:9",
+  "sourceHash": "sha256:82a0e97d7a50eda5af05daa58ba1a056b615c983cfde1ff538fc844be450cc2e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "anchor": "a",
+      "keys": [
+        "a",
+        "b"
+      ]
+    },
+    "c",
+    [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    {
+      "range": false,
+      "toggle": false
+    },
+    "a"
+  ],
+  "output": {
+    "anchor": null,
+    "keys": []
+  },
+  "asserted": [
+    "anchor",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

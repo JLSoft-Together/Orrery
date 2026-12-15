@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_tools",
+  "fn": "toolDetail",
+  "case": "details",
+  "source": "apps/web/src/features/next/lib/railTools.test.ts:26",
+  "sourceHash": "sha256:3a002f84ca1e74cd473dcebd5daf20ecdcb9196ad8a366196712407e406c3516",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "key": "f",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "dirty": true,
+              "kind": "file"
+            }
+          }
+        }
+      ],
+      "output": {
+        "kind": "dirty"
+      }
+    },
+    {
+      "input": [
+        {
+          "key": "c",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "count": 3,
+              "kind": "changes"
+            }
+          }
+        }
+      ],
+      "output": {
+        "kind": "files",
+        "n": 3
+      }
+    },
+    {
+      "input": [
+        {
+          "key": "g",
+          "src": {
+            "kind": "other",
+            "pane": {
+              "kind": "file"
+            }
+          }
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "kind",
+    "n"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

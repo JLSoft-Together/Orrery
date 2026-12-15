@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "clickSelect",
+  "case": "shift-selects-the-range-from-the-focused-row",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:27",
+  "sourceHash": "sha256:f5ffa24e553ffd1ee8b1676395cd425c70f01b577e805960e7c5d6e1d95ffb68",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "anchor": null,
+      "keys": []
+    },
+    "d",
+    [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    {
+      "range": true,
+      "toggle": false
+    },
+    "b"
+  ],
+  "output": {
+    "anchor": "b",
+    "keys": [
+      "b",
+      "c",
+      "d"
+    ]
+  },
+  "asserted": [
+    "anchor",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

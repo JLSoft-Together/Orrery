@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_row",
+  "fn": "monogram",
+  "case": "monogram-is-the-first-letter-upper-case",
+  "source": "apps/web/src/features/rail/lib/projectRow.test.ts:13",
+  "sourceHash": "sha256:d4e341dcd53938634fab6f1b6c2198b91a3612cef4e4ff1611722255b65934f6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "orrery"
+      ],
+      "output": "O"
+    },
+    {
+      "input": [
+        "  -deck"
+      ],
+      "output": "D"
+    },
+    {
+      "input": [
+        "~"
+      ],
+      "output": "?"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

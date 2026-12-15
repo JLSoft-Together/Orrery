@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "selectionFacts",
+  "case": "group-needs-two-tabs-ungroup-a-split-tab",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:70",
+  "sourceHash": "sha256:b97b887de08aada8ac88763af4e32cd61d4f1b3675c22d6ff2a64ebd6fce5bf0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "p1",
+          "p2"
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "p1"
+              ],
+              "output": {
+                "key": "t1",
+                "size": 1
+              }
+            },
+            {
+              "input": [
+                "p2"
+              ],
+              "output": {
+                "key": "t2",
+                "size": 2
+              }
+            }
+          ]
+        }
+      ],
+      "output": {
+        "group": true,
+        "ungroup": true
+      }
+    },
+    {
+      "input": [
+        [
+          "p2",
+          "p3"
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "p2"
+              ],
+              "output": {
+                "key": "t2",
+                "size": 2
+              }
+            },
+            {
+              "input": [
+                "p3"
+              ],
+              "output": {
+                "key": "t2",
+                "size": 2
+              }
+            }
+          ]
+        }
+      ],
+      "output": {
+        "group": false,
+        "ungroup": true
+      }
+    },
+    {
+      "input": [
+        [
+          "p1"
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "p1"
+              ],
+              "output": {
+                "key": "t1",
+                "size": 1
+              }
+            }
+          ]
+        }
+      ],
+      "output": {
+        "group": false,
+        "ungroup": false
+      }
+    }
+  ],
+  "asserted": [
+    "group",
+    "ungroup"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

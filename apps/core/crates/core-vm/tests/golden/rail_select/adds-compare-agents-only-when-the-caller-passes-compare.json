@@ -1,0 +1,192 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "selectionMenu",
+  "case": "adds-compare-agents-only-when-the-caller-passes-compare",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:86",
+  "sourceHash": "sha256:ddeafe1e62e209fa88d11b906f9cbbcb94846cee0668d7b687df93999370dee9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "compare": true,
+          "count": 2,
+          "group": true,
+          "ungroup": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "railSelect.group"
+              ],
+              "output": "railSelect.group"
+            },
+            {
+              "input": [
+                "railSelect.ungroup"
+              ],
+              "output": "railSelect.ungroup"
+            },
+            {
+              "input": [
+                "compareF7.menu"
+              ],
+              "output": "compareF7.menu"
+            },
+            {
+              "input": [
+                "railSelect.close",
+                {
+                  "n": 2
+                },
+                2
+              ],
+              "output": "railSelect.close:{\"n\":2}"
+            },
+            {
+              "input": [
+                "railSelect.clear"
+              ],
+              "output": "railSelect.clear"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "disabled": false,
+          "id": "sel-group",
+          "label": "railSelect.group"
+        },
+        {
+          "disabled": true,
+          "id": "sel-ungroup",
+          "label": "railSelect.ungroup"
+        },
+        {
+          "disabled": false,
+          "id": "sel-compare",
+          "label": "compareF7.menu"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "sel-close",
+          "label": "railSelect.close:{\"n\":2}"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "sel-clear",
+          "label": "railSelect.clear",
+          "shortcut": "Esc"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "compare": false,
+          "count": 4,
+          "group": true,
+          "ungroup": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "railSelect.group"
+              ],
+              "output": "railSelect.group"
+            },
+            {
+              "input": [
+                "railSelect.ungroup"
+              ],
+              "output": "railSelect.ungroup"
+            },
+            {
+              "input": [
+                "compareF7.menu"
+              ],
+              "output": "compareF7.menu"
+            },
+            {
+              "input": [
+                "railSelect.close",
+                {
+                  "n": 4
+                },
+                4
+              ],
+              "output": "railSelect.close:{\"n\":4}"
+            },
+            {
+              "input": [
+                "railSelect.clear"
+              ],
+              "output": "railSelect.clear"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "disabled": false,
+          "id": "sel-group",
+          "label": "railSelect.group"
+        },
+        {
+          "disabled": true,
+          "id": "sel-ungroup",
+          "label": "railSelect.ungroup"
+        },
+        {
+          "disabled": true,
+          "id": "sel-compare",
+          "label": "compareF7.menu"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "sel-close",
+          "label": "railSelect.close:{\"n\":4}"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "sel-clear",
+          "label": "railSelect.clear",
+          "shortcut": "Esc"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].disabled",
+    "[2].id",
+    "[3].separator",
+    "[4].id",
+    "[5].separator",
+    "[6].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

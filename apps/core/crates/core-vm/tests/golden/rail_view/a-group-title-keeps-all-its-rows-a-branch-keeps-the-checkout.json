@@ -1,0 +1,296 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_view",
+  "fn": "filterCluster",
+  "case": "a-group-title-keeps-all-its-rows-a-branch-keeps-the-checkout",
+  "source": "apps/web/src/features/rail/lib/railView.test.ts:69",
+  "sourceHash": "sha256:eb727691cba5ed44e033b0043b01d14397c8ccde9c3743383f94c34ed5ec2db9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": false,
+              "branch": "feature/x",
+              "groups": [
+                {
+                  "key": "group:t1",
+                  "title": "Pair"
+                }
+              ],
+              "key": "g",
+              "path": "/w/g",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "group": "group:t1",
+                  "key": "x1",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "x1",
+                  "state": "working",
+                  "tabKey": "t-x1",
+                  "task": "Alpha task"
+                },
+                {
+                  "agent": "Claude",
+                  "group": "group:t1",
+                  "key": "x2",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "x2",
+                  "state": "idle",
+                  "tabKey": "t-x2",
+                  "task": "Beta task"
+                },
+                {
+                  "agent": "Claude",
+                  "group": null,
+                  "key": "x3",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "x3",
+                  "state": "idle",
+                  "tabKey": "t-x3",
+                  "task": "Gamma"
+                }
+              ],
+              "tag": null
+            },
+            {
+              "active": false,
+              "branch": "hotfix",
+              "groups": [],
+              "key": "wt",
+              "path": "/w/wt",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "group": null,
+                  "key": "y1",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "y1",
+                  "state": "idle",
+                  "tabKey": "t-y1",
+                  "task": "Other"
+                }
+              ],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [],
+          "key": "repo:orrery",
+          "live": true,
+          "name": "orrery",
+          "needs": 0,
+          "root": "/w/orrery",
+          "tabKeys": []
+        },
+        "pair",
+        "orrery"
+      ],
+      "output": {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": "feature/x",
+            "groups": [
+              {
+                "key": "group:t1",
+                "title": "Pair"
+              }
+            ],
+            "key": "g",
+            "path": "/w/g",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": "group:t1",
+                "key": "x1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "x1",
+                "state": "working",
+                "tabKey": "t-x1",
+                "task": "Alpha task"
+              },
+              {
+                "agent": "Claude",
+                "group": "group:t1",
+                "key": "x2",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "x2",
+                "state": "idle",
+                "tabKey": "t-x2",
+                "task": "Beta task"
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:orrery",
+        "live": true,
+        "name": "orrery",
+        "needs": 0,
+        "root": "/w/orrery",
+        "tabKeys": []
+      }
+    },
+    {
+      "input": [
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": false,
+              "branch": "feature/x",
+              "groups": [
+                {
+                  "key": "group:t1",
+                  "title": "Pair"
+                }
+              ],
+              "key": "g",
+              "path": "/w/g",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "group": "group:t1",
+                  "key": "x1",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "x1",
+                  "state": "working",
+                  "tabKey": "t-x1",
+                  "task": "Alpha task"
+                },
+                {
+                  "agent": "Claude",
+                  "group": "group:t1",
+                  "key": "x2",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "x2",
+                  "state": "idle",
+                  "tabKey": "t-x2",
+                  "task": "Beta task"
+                },
+                {
+                  "agent": "Claude",
+                  "group": null,
+                  "key": "x3",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "x3",
+                  "state": "idle",
+                  "tabKey": "t-x3",
+                  "task": "Gamma"
+                }
+              ],
+              "tag": null
+            },
+            {
+              "active": false,
+              "branch": "hotfix",
+              "groups": [],
+              "key": "wt",
+              "path": "/w/wt",
+              "primary": true,
+              "rows": [
+                {
+                  "agent": "Claude",
+                  "group": null,
+                  "key": "y1",
+                  "kind": "agent",
+                  "ordinal": "Claude",
+                  "paneKey": "y1",
+                  "state": "idle",
+                  "tabKey": "t-y1",
+                  "task": "Other"
+                }
+              ],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [],
+          "key": "repo:orrery",
+          "live": true,
+          "name": "orrery",
+          "needs": 0,
+          "root": "/w/orrery",
+          "tabKeys": []
+        },
+        "hotfix",
+        "orrery"
+      ],
+      "output": {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": "hotfix",
+            "groups": [],
+            "key": "wt",
+            "path": "/w/wt",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "y1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "y1",
+                "state": "idle",
+                "tabKey": "t-y1",
+                "task": "Other"
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:orrery",
+        "live": true,
+        "name": "orrery",
+        "needs": 0,
+        "root": "/w/orrery",
+        "tabKeys": []
+      }
+    }
+  ],
+  "asserted": [
+    "checkouts[0].groups",
+    "checkouts[0].key",
+    "checkouts[0].rows[0].key",
+    "checkouts[0].rows[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

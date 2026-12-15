@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cluster_reorder",
+  "fn": "reorderSlot",
+  "case": "picks-the-slot-above-the-first-box-whose-middle-is-below-the-pointer",
+  "source": "apps/web/src/features/rail/lib/clusterReorder.test.ts:12",
+  "sourceHash": "sha256:ebb1ed515a4bbae90501a7087df2c8e90801bcb59a87354a8d7a0d4a77376102",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        5
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        25
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        70
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          {
+            "bottom": 40,
+            "top": 0
+          },
+          {
+            "bottom": 80,
+            "top": 40
+          },
+          {
+            "bottom": 120,
+            "top": 80
+          }
+        ],
+        500
+      ],
+      "output": 3
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "cluster_reorder",
+  "fn": "dropIndex",
+  "case": "maps-a-slot-to-the-target-index-of-the-dragged-cluster",
+  "source": "apps/web/src/features/rail/lib/clusterReorder.test.ts:26",
+  "sourceHash": "sha256:7fc424eb1d57f6454a6be83d07421fa51569dd2c3d427659713429273eb44d90",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        2,
+        0
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        0,
+        3
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        0,
+        2
+      ],
+      "output": 1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

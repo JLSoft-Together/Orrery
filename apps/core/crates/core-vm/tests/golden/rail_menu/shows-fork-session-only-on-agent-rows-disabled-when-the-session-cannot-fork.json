@@ -1,0 +1,1361 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "rowMenu",
+  "case": "shows-fork-session-only-on-agent-rows-disabled-when-the-session-cannot-fork",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:19",
+  "sourceHash": "sha256:e1af7264df664a38ae4dac678a53503e9b1c2c7cff4f2934cd1c784d37fecb1b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": true,
+          "cwd": "C:\\r\\alpha",
+          "deepseek": true,
+          "explorer": true,
+          "fork": true,
+          "linked": true,
+          "others": 1,
+          "tabRow": false,
+          "targets": [
+            {
+              "key": "t2",
+              "title": "Review"
+            }
+          ]
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.rail.menu.focus"
+              ],
+              "output": "focus"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitRight"
+              ],
+              "output": "splitRight"
+            },
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "splitV97.otherProject"
+              ],
+              "output": "otherProject"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitDown"
+              ],
+              "output": "splitDown"
+            },
+            {
+              "input": [
+                "workspace.railGroup.renameTab"
+              ],
+              "output": "renameTab"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveOut"
+              ],
+              "output": "moveOut"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyCwd"
+              ],
+              "output": "copyCwd"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showInMonitor"
+              ],
+              "output": "showInMonitor"
+            },
+            {
+              "input": [
+                "forkV117.menu"
+              ],
+              "output": "menu"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.close"
+              ],
+              "output": "close"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.closeOthers"
+              ],
+              "output": "closeOthers"
+            },
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "focus",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "split:row:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:row:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:row:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:row:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:row:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:row:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-right",
+          "label": "splitRight"
+        },
+        {
+          "children": [
+            {
+              "id": "split:col:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:col:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:col:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:col:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:col:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:col:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-down",
+          "label": "splitDown"
+        },
+        {
+          "disabled": false,
+          "id": "move-out",
+          "label": "moveOut"
+        },
+        {
+          "id": "rename-tab",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "children": [
+            {
+              "id": "move-to:t2",
+              "label": "Review"
+            }
+          ],
+          "disabled": false,
+          "id": "move-to",
+          "label": "moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "copy-cwd",
+          "label": "copyCwd"
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": false,
+          "id": "monitor",
+          "label": "showInMonitor"
+        },
+        {
+          "disabled": false,
+          "id": "fork",
+          "label": "menu"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        },
+        {
+          "disabled": false,
+          "id": "close-others",
+          "label": "closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "cwd": "C:\\r\\alpha",
+          "deepseek": true,
+          "explorer": true,
+          "fork": true,
+          "linked": true,
+          "others": 1,
+          "tabRow": false,
+          "targets": [
+            {
+              "key": "t2",
+              "title": "Review"
+            }
+          ]
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.rail.menu.focus"
+              ],
+              "output": "focus"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitRight"
+              ],
+              "output": "splitRight"
+            },
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "splitV97.otherProject"
+              ],
+              "output": "otherProject"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitDown"
+              ],
+              "output": "splitDown"
+            },
+            {
+              "input": [
+                "workspace.railGroup.renameTab"
+              ],
+              "output": "renameTab"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveOut"
+              ],
+              "output": "moveOut"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyCwd"
+              ],
+              "output": "copyCwd"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showInMonitor"
+              ],
+              "output": "showInMonitor"
+            },
+            {
+              "input": [
+                "forkV117.menu"
+              ],
+              "output": "menu"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.close"
+              ],
+              "output": "close"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.closeOthers"
+              ],
+              "output": "closeOthers"
+            },
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "focus",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "split:row:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:row:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:row:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:row:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:row:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:row:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-right",
+          "label": "splitRight"
+        },
+        {
+          "children": [
+            {
+              "id": "split:col:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:col:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:col:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:col:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:col:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:col:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-down",
+          "label": "splitDown"
+        },
+        {
+          "disabled": false,
+          "id": "move-out",
+          "label": "moveOut"
+        },
+        {
+          "id": "rename-tab",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "children": [
+            {
+              "id": "move-to:t2",
+              "label": "Review"
+            }
+          ],
+          "disabled": false,
+          "id": "move-to",
+          "label": "moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "copy-cwd",
+          "label": "copyCwd"
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": false,
+          "id": "monitor",
+          "label": "showInMonitor"
+        },
+        {
+          "disabled": false,
+          "id": "fork",
+          "label": "menu"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        },
+        {
+          "disabled": false,
+          "id": "close-others",
+          "label": "closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "cwd": "C:\\r\\alpha",
+          "deepseek": true,
+          "explorer": true,
+          "fork": false,
+          "linked": true,
+          "others": 1,
+          "tabRow": false,
+          "targets": [
+            {
+              "key": "t2",
+              "title": "Review"
+            }
+          ]
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.rail.menu.focus"
+              ],
+              "output": "focus"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitRight"
+              ],
+              "output": "splitRight"
+            },
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "splitV97.otherProject"
+              ],
+              "output": "otherProject"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitDown"
+              ],
+              "output": "splitDown"
+            },
+            {
+              "input": [
+                "workspace.railGroup.renameTab"
+              ],
+              "output": "renameTab"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveOut"
+              ],
+              "output": "moveOut"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyCwd"
+              ],
+              "output": "copyCwd"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showInMonitor"
+              ],
+              "output": "showInMonitor"
+            },
+            {
+              "input": [
+                "forkV117.menu"
+              ],
+              "output": "menu"
+            },
+            {
+              "input": [
+                "forkV117.unavailable"
+              ],
+              "output": "unavailable"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.close"
+              ],
+              "output": "close"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.closeOthers"
+              ],
+              "output": "closeOthers"
+            },
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "focus",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "split:row:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:row:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:row:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:row:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:row:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:row:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-right",
+          "label": "splitRight"
+        },
+        {
+          "children": [
+            {
+              "id": "split:col:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:col:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:col:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:col:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:col:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:col:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-down",
+          "label": "splitDown"
+        },
+        {
+          "disabled": false,
+          "id": "move-out",
+          "label": "moveOut"
+        },
+        {
+          "id": "rename-tab",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "children": [
+            {
+              "id": "move-to:t2",
+              "label": "Review"
+            }
+          ],
+          "disabled": false,
+          "id": "move-to",
+          "label": "moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "copy-cwd",
+          "label": "copyCwd"
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": false,
+          "id": "monitor",
+          "label": "showInMonitor"
+        },
+        {
+          "disabled": true,
+          "hint": "unavailable",
+          "id": "fork",
+          "label": "menu"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        },
+        {
+          "disabled": false,
+          "id": "close-others",
+          "label": "closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": true,
+          "cwd": "C:\\r\\alpha",
+          "deepseek": true,
+          "explorer": true,
+          "linked": true,
+          "others": 1,
+          "tabRow": false,
+          "targets": [
+            {
+              "key": "t2",
+              "title": "Review"
+            }
+          ]
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.rail.menu.focus"
+              ],
+              "output": "focus"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitRight"
+              ],
+              "output": "splitRight"
+            },
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "splitV97.otherProject"
+              ],
+              "output": "otherProject"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitDown"
+              ],
+              "output": "splitDown"
+            },
+            {
+              "input": [
+                "workspace.railGroup.renameTab"
+              ],
+              "output": "renameTab"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveOut"
+              ],
+              "output": "moveOut"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyCwd"
+              ],
+              "output": "copyCwd"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showInMonitor"
+              ],
+              "output": "showInMonitor"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.close"
+              ],
+              "output": "close"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.closeOthers"
+              ],
+              "output": "closeOthers"
+            },
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "focus",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "split:row:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:row:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:row:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:row:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:row:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:row:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-right",
+          "label": "splitRight"
+        },
+        {
+          "children": [
+            {
+              "id": "split:col:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:col:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:col:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:col:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:col:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:col:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-down",
+          "label": "splitDown"
+        },
+        {
+          "disabled": false,
+          "id": "move-out",
+          "label": "moveOut"
+        },
+        {
+          "id": "rename-tab",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "children": [
+            {
+              "id": "move-to:t2",
+              "label": "Review"
+            }
+          ],
+          "disabled": false,
+          "id": "move-to",
+          "label": "moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "copy-cwd",
+          "label": "copyCwd"
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": false,
+          "id": "monitor",
+          "label": "showInMonitor"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        },
+        {
+          "disabled": false,
+          "id": "close-others",
+          "label": "closeOthers"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "agent": false,
+          "cwd": "C:\\r\\alpha",
+          "deepseek": true,
+          "explorer": true,
+          "fork": true,
+          "linked": true,
+          "others": 1,
+          "tabRow": false,
+          "targets": [
+            {
+              "key": "t2",
+              "title": "Review"
+            }
+          ]
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.rail.menu.focus"
+              ],
+              "output": "focus"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitRight"
+              ],
+              "output": "splitRight"
+            },
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "splitV97.otherProject"
+              ],
+              "output": "otherProject"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.splitDown"
+              ],
+              "output": "splitDown"
+            },
+            {
+              "input": [
+                "workspace.railGroup.renameTab"
+              ],
+              "output": "renameTab"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveTo"
+              ],
+              "output": "moveTo"
+            },
+            {
+              "input": [
+                "workspace.tabActions.moveOut"
+              ],
+              "output": "moveOut"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyCwd"
+              ],
+              "output": "copyCwd"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.close"
+              ],
+              "output": "close"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.closeOthers"
+              ],
+              "output": "closeOthers"
+            },
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "focus",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "split:row:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:row:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:row:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:row:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:row:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:row:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-right",
+          "label": "splitRight"
+        },
+        {
+          "children": [
+            {
+              "id": "split:col:claude",
+              "label": "claude"
+            },
+            {
+              "id": "split:col:codex",
+              "label": "codex"
+            },
+            {
+              "id": "split:col:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "split:col:shell",
+              "label": "shell"
+            },
+            {
+              "id": "split:col:browser",
+              "label": "browser"
+            },
+            {
+              "id": "split:col:project",
+              "label": "otherProject"
+            }
+          ],
+          "id": "split-down",
+          "label": "splitDown"
+        },
+        {
+          "disabled": false,
+          "id": "move-out",
+          "label": "moveOut"
+        },
+        {
+          "id": "rename-tab",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "children": [
+            {
+              "id": "move-to:t2",
+              "label": "Review"
+            }
+          ],
+          "disabled": false,
+          "id": "move-to",
+          "label": "moveTo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "copy-cwd",
+          "label": "copyCwd"
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        },
+        {
+          "disabled": false,
+          "id": "close-others",
+          "label": "closeOthers"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[10].disabled",
+    "[10].id",
+    "[10].separator",
+    "[11].id",
+    "[11].separator",
+    "[12].id",
+    "[13].id",
+    "[1].children[0].id",
+    "[1].children[1].id",
+    "[1].children[2].id",
+    "[1].children[3].id",
+    "[1].children[4].id",
+    "[1].children[5].id",
+    "[1].id",
+    "[2].children[0].id",
+    "[2].children[1].id",
+    "[2].children[2].id",
+    "[2].children[3].id",
+    "[2].children[4].id",
+    "[2].children[5].id",
+    "[2].id",
+    "[3].id",
+    "[4].id",
+    "[5].children[0].id",
+    "[5].id",
+    "[6].separator",
+    "[7].id",
+    "[8].id",
+    "[9].id",
+    "[9].separator"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_collapse",
+  "fn": "isRailToggleKey",
+  "case": "matches-ctrl-shift-b-on-windows-and-cmd-shift-b-on-macos",
+  "source": "apps/web/src/features/next/lib/railCollapse.test.ts:29",
+  "sourceHash": "sha256:417bec6f67675a00523ed0afa3326e4fa9ddefd494484f81f6a3da785c3ab324",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": true,
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": false,
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": false,
+          "isComposing": false,
+          "metaKey": true,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": true,
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        true
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": true,
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": false,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "code": "KeyB",
+          "ctrlKey": true,
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyE",
+          "ctrlKey": true,
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": true,
+          "isComposing": true,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keydown"
+        },
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "code": "KeyB",
+          "ctrlKey": true,
+          "isComposing": false,
+          "metaKey": false,
+          "shiftKey": true,
+          "type": "keyup"
+        },
+        false
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

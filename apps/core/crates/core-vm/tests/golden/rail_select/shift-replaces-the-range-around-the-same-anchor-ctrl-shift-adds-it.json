@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "clickSelect",
+  "case": "shift-replaces-the-range-around-the-same-anchor-ctrl-shift-adds-it",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:31",
+  "sourceHash": "sha256:45b7a6f040681bc8c257332f1cf8e76728268d58b07a853d7479bce97b1f8ca7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "anchor": "b",
+          "keys": [
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "a",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        {
+          "range": true,
+          "toggle": false
+        },
+        "d"
+      ],
+      "output": {
+        "anchor": "b",
+        "keys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "anchor": "e",
+          "keys": [
+            "e"
+          ]
+        },
+        "c",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        {
+          "range": true,
+          "toggle": true
+        },
+        null
+      ],
+      "output": {
+        "anchor": "e",
+        "keys": [
+          "e",
+          "c",
+          "d"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

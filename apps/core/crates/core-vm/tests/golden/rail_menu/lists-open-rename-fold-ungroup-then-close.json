@@ -1,0 +1,166 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "groupMenu",
+  "case": "lists-open-rename-fold-ungroup-then-close",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:166",
+  "sourceHash": "sha256:ad3f4d5dba9df8b28b02bbeb8cb982098b75d394e105bbe2b045db2b28ba1887",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "folded": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.fold"
+              ],
+              "output": "fold"
+            },
+            {
+              "input": [
+                "workspace.tabActions.ungroup"
+              ],
+              "output": "ungroup"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "close"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "open"
+        },
+        {
+          "id": "rename",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "id": "fold",
+          "label": "fold",
+          "shortcut": "←"
+        },
+        {
+          "id": "ungroup",
+          "label": "ungroup"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "folded": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.tabActions.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.tabActions.rename"
+              ],
+              "output": "rename"
+            },
+            {
+              "input": [
+                "workspace.tabActions.unfold"
+              ],
+              "output": "unfold"
+            },
+            {
+              "input": [
+                "workspace.tabActions.ungroup"
+              ],
+              "output": "ungroup"
+            },
+            {
+              "input": [
+                "workspace.tabActions.close"
+              ],
+              "output": "close"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "open",
+          "label": "open"
+        },
+        {
+          "id": "rename",
+          "label": "rename",
+          "shortcut": "F2"
+        },
+        {
+          "id": "unfold",
+          "label": "unfold",
+          "shortcut": "→"
+        },
+        {
+          "id": "ungroup",
+          "label": "ungroup"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "close"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id",
+    "[3].id",
+    "[4].separator",
+    "[5].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

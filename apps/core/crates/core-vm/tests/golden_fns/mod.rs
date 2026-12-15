@@ -18,6 +18,7 @@ mod monitor_rows;
 mod p10_misc;
 mod p40;
 mod p4_monitor;
+mod p4_rail_ui;
 mod rail;
 mod rail_live;
 mod recap;
@@ -93,6 +94,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| run_d::call(module, f, args, env))
             .or_else(|| p10_misc::call(module, f, args, env))
             .or_else(|| p40::call(module, f, args, env))
-            .or_else(|| p4_monitor::call(module, f, args, env)),
+            .or_else(|| p4_monitor::call(module, f, args, env))
+            .or_else(|| p4_rail_ui::call(module, f, args)),
     }
 }

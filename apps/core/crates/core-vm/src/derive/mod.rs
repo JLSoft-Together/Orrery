@@ -27,3 +27,6 @@ pub mod phone_chip;
 pub mod provider;
 pub mod compact;
 pub mod menus;
+pub mod rail_ui;
+pub mod pane_menu;
+pub mod rail_menu;

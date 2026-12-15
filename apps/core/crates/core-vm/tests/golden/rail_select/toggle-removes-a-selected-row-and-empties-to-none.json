@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_select",
+  "fn": "clickSelect",
+  "case": "toggle-removes-a-selected-row-and-empties-to-none",
+  "source": "apps/web/src/features/rail/lib/railSelect.test.ts:21",
+  "sourceHash": "sha256:1701f6f64eebe2608ecb71efdc9a6a0591bd4de7b741dd67d460750e77952453",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "anchor": "c",
+          "keys": [
+            "a",
+            "c"
+          ]
+        },
+        "c",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        {
+          "range": false,
+          "toggle": true
+        },
+        null
+      ],
+      "output": {
+        "anchor": "c",
+        "keys": [
+          "a"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "anchor": "c",
+          "keys": [
+            "a"
+          ]
+        },
+        "a",
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        {
+          "range": false,
+          "toggle": true
+        },
+        null
+      ],
+      "output": {
+        "anchor": null,
+        "keys": []
+      }
+    }
+  ],
+  "asserted": [
+    "anchor",
+    "keys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

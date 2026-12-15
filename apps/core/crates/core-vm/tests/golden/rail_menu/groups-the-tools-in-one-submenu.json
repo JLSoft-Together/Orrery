@@ -1,0 +1,888 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_menu",
+  "fn": "projectMenu",
+  "case": "groups-the-tools-in-one-submenu",
+  "source": "apps/web/src/features/rail/lib/railMenu.test.ts:66",
+  "sourceHash": "sha256:ab310836274caf094343d793d3f127d8aa530bd2c1dd31bb6252ee12163ac834",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "anchored": true,
+          "buildClean": true,
+          "canDown": true,
+          "canUp": true,
+          "collapsed": false,
+          "deepseek": true,
+          "dir": "C:\\r\\alpha",
+          "env": true,
+          "explorer": true,
+          "home": false,
+          "i18n": true,
+          "layouts": [],
+          "live": true,
+          "mac": false,
+          "perms": true,
+          "reveal": true,
+          "run": true,
+          "scripts": true,
+          "viewers": {
+            "changes": true,
+            "file": true,
+            "log": true
+          }
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "workspace.open.openFile"
+              ],
+              "output": "openFile"
+            },
+            {
+              "input": [
+                "workspace.open.changes"
+              ],
+              "output": "changes"
+            },
+            {
+              "input": [
+                "workspace.log.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.newTab"
+              ],
+              "output": "newTab"
+            },
+            {
+              "input": [
+                "run.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.scripts.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.plan.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.envCheck.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.i18nScan.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "permAdvisor.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "buildClean.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.tools"
+              ],
+              "output": "tools"
+            },
+            {
+              "input": [
+                "workspace.layouts.save"
+              ],
+              "output": "save"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.layouts"
+              ],
+              "output": "layouts"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyPath"
+              ],
+              "output": "copyPath"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.fileManager"
+              ],
+              "output": "fileManager"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.moveUp"
+              ],
+              "output": "moveUp"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.moveDown"
+              ],
+              "output": "moveDown"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.collapse"
+              ],
+              "output": "collapse"
+            },
+            {
+              "input": [
+                "workspace.rail.closeProject"
+              ],
+              "output": "closeProject"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "children": [
+            {
+              "id": "new:claude",
+              "label": "claude"
+            },
+            {
+              "id": "new:codex",
+              "label": "codex"
+            },
+            {
+              "id": "new:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "new:shell",
+              "label": "shell"
+            },
+            {
+              "id": "new:browser",
+              "label": "browser"
+            },
+            {
+              "id": "new:file",
+              "label": "openFile"
+            },
+            {
+              "id": "new:changes",
+              "label": "changes"
+            },
+            {
+              "id": "new:log",
+              "label": "open"
+            }
+          ],
+          "id": "new",
+          "label": "newTab"
+        },
+        {
+          "id": "run",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "scripts",
+              "label": "open"
+            },
+            {
+              "id": "plan",
+              "label": "open"
+            },
+            {
+              "id": "env",
+              "label": "open"
+            },
+            {
+              "id": "i18n",
+              "label": "open"
+            },
+            {
+              "id": "perms",
+              "label": "open"
+            },
+            {
+              "id": "build-clean",
+              "label": "open"
+            }
+          ],
+          "id": "tools",
+          "label": "tools"
+        },
+        {
+          "children": [
+            {
+              "id": "layout-save",
+              "label": "save"
+            }
+          ],
+          "id": "layouts",
+          "label": "layouts"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": false,
+          "id": "copy-path",
+          "label": "copyPath"
+        },
+        {
+          "disabled": false,
+          "id": "reveal",
+          "label": "fileManager"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "move-up",
+          "label": "moveUp",
+          "shortcut": "Alt+↑"
+        },
+        {
+          "disabled": false,
+          "id": "move-down",
+          "label": "moveDown",
+          "shortcut": "Alt+↓"
+        },
+        {
+          "id": "toggle",
+          "label": "collapse",
+          "shortcut": "←"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close-project",
+          "label": "closeProject"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "anchored": true,
+          "canDown": true,
+          "canUp": true,
+          "collapsed": false,
+          "deepseek": true,
+          "dir": "C:\\r\\alpha",
+          "env": true,
+          "explorer": true,
+          "ghIssue": true,
+          "home": false,
+          "i18n": true,
+          "layouts": [],
+          "live": true,
+          "mac": false,
+          "reveal": true,
+          "run": true,
+          "scripts": true,
+          "viewers": {
+            "changes": true,
+            "file": true,
+            "log": true
+          },
+          "wtSweep": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "workspace.open.openFile"
+              ],
+              "output": "openFile"
+            },
+            {
+              "input": [
+                "workspace.open.changes"
+              ],
+              "output": "changes"
+            },
+            {
+              "input": [
+                "workspace.log.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.newTab"
+              ],
+              "output": "newTab"
+            },
+            {
+              "input": [
+                "run.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.scripts.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.plan.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.envCheck.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "workspace.i18nScan.open"
+              ],
+              "output": "open"
+            },
+            {
+              "input": [
+                "v117git.issue.menu"
+              ],
+              "output": "menu"
+            },
+            {
+              "input": [
+                "v117git.sweep.menu"
+              ],
+              "output": "menu"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.tools"
+              ],
+              "output": "tools"
+            },
+            {
+              "input": [
+                "workspace.layouts.save"
+              ],
+              "output": "save"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.layouts"
+              ],
+              "output": "layouts"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyPath"
+              ],
+              "output": "copyPath"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.fileManager"
+              ],
+              "output": "fileManager"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.moveUp"
+              ],
+              "output": "moveUp"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.moveDown"
+              ],
+              "output": "moveDown"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.collapse"
+              ],
+              "output": "collapse"
+            },
+            {
+              "input": [
+                "workspace.rail.closeProject"
+              ],
+              "output": "closeProject"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "children": [
+            {
+              "id": "new:claude",
+              "label": "claude"
+            },
+            {
+              "id": "new:codex",
+              "label": "codex"
+            },
+            {
+              "id": "new:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "new:shell",
+              "label": "shell"
+            },
+            {
+              "id": "new:browser",
+              "label": "browser"
+            },
+            {
+              "id": "new:file",
+              "label": "openFile"
+            },
+            {
+              "id": "new:changes",
+              "label": "changes"
+            },
+            {
+              "id": "new:log",
+              "label": "open"
+            }
+          ],
+          "id": "new",
+          "label": "newTab"
+        },
+        {
+          "id": "run",
+          "label": "open"
+        },
+        {
+          "children": [
+            {
+              "id": "scripts",
+              "label": "open"
+            },
+            {
+              "id": "plan",
+              "label": "open"
+            },
+            {
+              "id": "env",
+              "label": "open"
+            },
+            {
+              "id": "i18n",
+              "label": "open"
+            },
+            {
+              "id": "gh-issue",
+              "label": "menu"
+            },
+            {
+              "id": "wt-sweep",
+              "label": "menu"
+            }
+          ],
+          "id": "tools",
+          "label": "tools"
+        },
+        {
+          "children": [
+            {
+              "id": "layout-save",
+              "label": "save"
+            }
+          ],
+          "id": "layouts",
+          "label": "layouts"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": false,
+          "id": "copy-path",
+          "label": "copyPath"
+        },
+        {
+          "disabled": false,
+          "id": "reveal",
+          "label": "fileManager"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "move-up",
+          "label": "moveUp",
+          "shortcut": "Alt+↑"
+        },
+        {
+          "disabled": false,
+          "id": "move-down",
+          "label": "moveDown",
+          "shortcut": "Alt+↓"
+        },
+        {
+          "id": "toggle",
+          "label": "collapse",
+          "shortcut": "←"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close-project",
+          "label": "closeProject"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "anchored": true,
+          "canDown": true,
+          "canUp": true,
+          "collapsed": false,
+          "deepseek": true,
+          "dir": null,
+          "env": true,
+          "explorer": true,
+          "ghIssue": true,
+          "home": true,
+          "i18n": true,
+          "layouts": [],
+          "live": true,
+          "mac": false,
+          "reveal": true,
+          "run": true,
+          "scripts": true,
+          "viewers": {
+            "changes": true,
+            "file": true,
+            "log": true
+          },
+          "wtSweep": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.preset.claude"
+              ],
+              "output": "claude"
+            },
+            {
+              "input": [
+                "workspace.preset.codex"
+              ],
+              "output": "codex"
+            },
+            {
+              "input": [
+                "workspace.preset.deepseek"
+              ],
+              "output": "deepseek"
+            },
+            {
+              "input": [
+                "workspace.preset.shell"
+              ],
+              "output": "shell"
+            },
+            {
+              "input": [
+                "workspace.open.browser"
+              ],
+              "output": "browser"
+            },
+            {
+              "input": [
+                "workspace.open.openFile"
+              ],
+              "output": "openFile"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.newTab"
+              ],
+              "output": "newTab"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.showExplorer"
+              ],
+              "output": "showExplorer"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.copyPath"
+              ],
+              "output": "copyPath"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.fileManager"
+              ],
+              "output": "fileManager"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.moveUp"
+              ],
+              "output": "moveUp"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.moveDown"
+              ],
+              "output": "moveDown"
+            },
+            {
+              "input": [
+                "workspace.rail.menu.collapse"
+              ],
+              "output": "collapse"
+            },
+            {
+              "input": [
+                "workspace.rail.closeProject"
+              ],
+              "output": "closeProject"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "children": [
+            {
+              "id": "new:claude",
+              "label": "claude"
+            },
+            {
+              "id": "new:codex",
+              "label": "codex"
+            },
+            {
+              "id": "new:deepseek",
+              "label": "deepseek"
+            },
+            {
+              "id": "new:shell",
+              "label": "shell"
+            },
+            {
+              "id": "new:browser",
+              "label": "browser"
+            },
+            {
+              "id": "new:file",
+              "label": "openFile"
+            }
+          ],
+          "id": "new",
+          "label": "newTab"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": true,
+          "id": "explorer",
+          "label": "showExplorer"
+        },
+        {
+          "disabled": true,
+          "id": "copy-path",
+          "label": "copyPath"
+        },
+        {
+          "disabled": true,
+          "id": "reveal",
+          "label": "fileManager"
+        },
+        {
+          "separator": true
+        },
+        {
+          "disabled": false,
+          "id": "move-up",
+          "label": "moveUp",
+          "shortcut": "Alt+↑"
+        },
+        {
+          "disabled": false,
+          "id": "move-down",
+          "label": "moveDown",
+          "shortcut": "Alt+↓"
+        },
+        {
+          "id": "toggle",
+          "label": "collapse",
+          "shortcut": "←"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close-project",
+          "label": "closeProject"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].children[0].id",
+    "[0].children[1].id",
+    "[0].children[2].id",
+    "[0].children[3].id",
+    "[0].children[4].id",
+    "[0].children[5].id",
+    "[0].children[6].id",
+    "[0].children[7].id",
+    "[0].id",
+    "[10].id",
+    "[11].id",
+    "[12].separator",
+    "[13].id",
+    "[1].id",
+    "[1].separator",
+    "[2].children[0].id",
+    "[2].children[1].id",
+    "[2].children[2].id",
+    "[2].children[3].id",
+    "[2].children[4].id",
+    "[2].children[5].id",
+    "[2].id",
+    "[3].id",
+    "[4].id",
+    "[4].separator",
+    "[5].id",
+    "[5].separator",
+    "[6].id",
+    "[7].id",
+    "[8].id",
+    "[8].separator",
+    "[9].id",
+    "[9].separator"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

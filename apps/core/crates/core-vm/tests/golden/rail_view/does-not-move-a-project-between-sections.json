@@ -1,0 +1,248 @@
+{
+  "format": "orrery-golden/1",
+  "module": "rail_view",
+  "fn": "buildSections",
+  "case": "does-not-move-a-project-between-sections",
+  "source": "apps/web/src/features/rail/lib/railView.test.ts:83",
+  "sourceHash": "sha256:ae632f8053481143a8a0cf386628914ccac31758e2bb5aa405a6db8c7e1eb81a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": "feature/x",
+            "groups": [
+              {
+                "key": "group:t1",
+                "title": "Pair"
+              }
+            ],
+            "key": "g",
+            "path": "/w/g",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": "group:t1",
+                "key": "x1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "x1",
+                "state": "working",
+                "tabKey": "t-x1",
+                "task": "Alpha task"
+              },
+              {
+                "agent": "Claude",
+                "group": "group:t1",
+                "key": "x2",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "x2",
+                "state": "idle",
+                "tabKey": "t-x2",
+                "task": "Beta task"
+              },
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "x3",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "x3",
+                "state": "idle",
+                "tabKey": "t-x3",
+                "task": "Gamma"
+              }
+            ],
+            "tag": null
+          },
+          {
+            "active": false,
+            "branch": "hotfix",
+            "groups": [],
+            "key": "wt",
+            "path": "/w/wt",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "y1",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "y1",
+                "state": "idle",
+                "tabKey": "t-y1",
+                "task": "Other"
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:orrery",
+        "live": true,
+        "name": "orrery",
+        "needs": 0,
+        "root": "/w/orrery",
+        "tabKeys": []
+      }
+    ],
+    "gamma",
+    {
+      "$fn": "label",
+      "calls": [
+        {
+          "input": [
+            {
+              "active": false,
+              "aliases": [],
+              "checkouts": [
+                {
+                  "active": false,
+                  "branch": "feature/x",
+                  "groups": [
+                    {
+                      "key": "group:t1",
+                      "title": "Pair"
+                    }
+                  ],
+                  "key": "g",
+                  "path": "/w/g",
+                  "primary": true,
+                  "rows": [
+                    {
+                      "agent": "Claude",
+                      "group": "group:t1",
+                      "key": "x1",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "x1",
+                      "state": "working",
+                      "tabKey": "t-x1",
+                      "task": "Alpha task"
+                    },
+                    {
+                      "agent": "Claude",
+                      "group": "group:t1",
+                      "key": "x2",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "x2",
+                      "state": "idle",
+                      "tabKey": "t-x2",
+                      "task": "Beta task"
+                    },
+                    {
+                      "agent": "Claude",
+                      "group": null,
+                      "key": "x3",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "x3",
+                      "state": "idle",
+                      "tabKey": "t-x3",
+                      "task": "Gamma"
+                    }
+                  ],
+                  "tag": null
+                },
+                {
+                  "active": false,
+                  "branch": "hotfix",
+                  "groups": [],
+                  "key": "wt",
+                  "path": "/w/wt",
+                  "primary": true,
+                  "rows": [
+                    {
+                      "agent": "Claude",
+                      "group": null,
+                      "key": "y1",
+                      "kind": "agent",
+                      "ordinal": "Claude",
+                      "paneKey": "y1",
+                      "state": "idle",
+                      "tabKey": "t-y1",
+                      "task": "Other"
+                    }
+                  ],
+                  "tag": null
+                }
+              ],
+              "failed": 0,
+              "history": [],
+              "key": "repo:orrery",
+              "live": true,
+              "name": "orrery",
+              "needs": 0,
+              "root": "/w/orrery",
+              "tabKeys": []
+            }
+          ],
+          "output": "orrery"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "agents": [
+      {
+        "active": false,
+        "aliases": [],
+        "checkouts": [
+          {
+            "active": false,
+            "branch": "feature/x",
+            "groups": [],
+            "key": "g",
+            "path": "/w/g",
+            "primary": true,
+            "rows": [
+              {
+                "agent": "Claude",
+                "group": null,
+                "key": "x3",
+                "kind": "agent",
+                "ordinal": "Claude",
+                "paneKey": "x3",
+                "state": "idle",
+                "tabKey": "t-x3",
+                "task": "Gamma"
+              }
+            ],
+            "tag": null
+          }
+        ],
+        "failed": 0,
+        "history": [],
+        "key": "repo:orrery",
+        "live": true,
+        "name": "orrery",
+        "needs": 0,
+        "root": "/w/orrery",
+        "tabKeys": []
+      }
+    ],
+    "opened": [],
+    "others": []
+  },
+  "asserted": [
+    "agents[0].checkouts[0].rows[0].state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -88,3 +88,7 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 19:06 P1 lượt 5 commit 3f3e524d (WP-01.11/01.13/01.14a done, 02.0f review; core 3243/0, shell 52/0). Tiếp: WP-06.0 OrreryFFI vào apps/mac sau khi mac lượt 6 xong.
 - [x] 19:10 Mac lượt 6 commit 3a4da298 (203 test), Win lượt 6 commit c9c7322d (234 test). [~] Giao WP-06.0: app mac chạy lõi thật qua FFI (bundle debug .dev, data dir riêng). Đang chạy: native P2, G8 QA.
 - [x] 19:17 Handoff mới: .planning/HANDOFF-2026-12-15-1917.md (đang chạy: WP-06.0, native P2, G8 QA).
+- [x] 19:19 WP-03.4 commit (term-core menu, golden 23 fixture khớp TS, term-core 91/0). WP-02.6 core-vm xong, commit chung khi WP-02.7 + 02.13 về (cùng crate). Đang chạy: WP-06.0, WP-02.7, WP-02.13, G8 QA.
+- [~] 19:20 Giao Windows lượt 7: app win chạy lõi thật in-process (host-core facade, HostUi GPUI, CoreSource) + lấp gap lượt 6. Không sửa host-core (WP-06.0 đang sửa).
+- [x] 19:25 G8 QA xong, commit cedaca8a (fix top bar landscape; report .planning/mobile-compose/G8-QA-report.md). Mở: IME đôi khi không bật, offline 76s khi socket treo. Commit 60eb5675 sửa golden usage. Compose vẫn tạm dừng.
+- [x] 19:40 Commit e174896a core-vm (WP-02.6/02.7/02.13) + host-core Pump + core-http typed tap. wp-status đã ghi 4 WP. [~] index core-vm (haiku). Chờ: apps/shell + apps/win Cargo.lock cần cập nhật (host-core thêm core-vm/term-core) — làm sau khi WP-06.0 + win lượt 7 về.

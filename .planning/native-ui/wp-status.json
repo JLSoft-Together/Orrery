@@ -31,7 +31,7 @@
 "WP-09.12": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"qa/_template, qa/monitor, qa/dogfood, bug_pool/README xong; parity-ids-check.mjs chờ WP-09.11; key công tắc metrics Preview chờ WP settings"},
 "WP-02.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
 "WP-EX.1": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-09"},
-"WP-02.6": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-09","why":"phần web + script + file golden xong; core-vm/tests/golden.rs chờ crate core-vm (WP-02.7+)"},
+"WP-02.6": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"crate core-vm + harness golden.rs (asserted gating, unordered, known_diff, TZ LA DST) + graph.rs; commit_graph 10/10; commit e174896a"},
 "WP-01.V": {"s":"done","m":"mac","model":"opus","commit":"41545980","at":"2026-12-09"},
 "WP-03.S1": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"tối ưu 10/12 (opt2): #1 0 frame > 100 ms, #3 PS gõ p95 1,65 ms, #7 6 pane 59,9 fps đạt; #2a cuộn p95 17,80 ms (0 frame > 33 ms) chưa đạt ngưỡng 16,7, đề xuất ngưỡng vsync + 1,5 ms chờ chủ nhân; #4/#5 QA tay"},
 "WP-05.1": {"s":"review","m":"win","model":"sonnet","at":"2026-12-10","wait":"G0","why":"giữ tray-icon 0.28 (R3 không xảy ra), 35 test, kịch bản 1, 2, 7 đo tự động; chờ QA tay 3-6, 8, 9 + DPI (REPORT s4-tray-win)"},
@@ -58,5 +58,8 @@
 "WP-01.11": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"host_core::ipc::dispatch (16 kênh cục bộ + tầng 2, 3), ccm.rs mỏng, bỏ Deref + alias; core 3234 pass, shell 52; E2E p2-p6, tier2 như mốc; vỏ còn vài file ngoài loại (b) (report); chưa commit; Windows chờ chủ nhân"},
 "WP-01.13": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"tests/headless.rs 2 test: MCP HTTP thật, FakeUi chỉ emit, strong_count 1; chưa commit"},
 "WP-01.14a": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G3","why":"RoutedWorkspace (P3 mọi action Page), NullEffects; host-core 926 pass; chưa commit"},
-"WP-02.0f": {"s":"review","m":"mac","model":"opus","at":"2026-12-15","why":"façade + ffi-swift + mac-core.mjs + smoke Swift 2/2; còn xcodebuild test trong app (WP-06.0 thêm target OrreryFFI); chưa commit"}
+"WP-02.0f": {"s":"review","m":"mac","model":"opus","at":"2026-12-15","why":"façade + ffi-swift + mac-core.mjs + smoke Swift 2/2; còn xcodebuild test trong app (WP-06.0 thêm target OrreryFFI); chưa commit"},
+"WP-02.7": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G2","why":"core-vm client/entities/state/frame, host-core monitor Pump (stale + resync), core-http attach_typed; commit e174896a; apps/shell + apps/win Cargo.lock cần cập nhật"},
+"WP-02.13": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-15","why":"diff parse/blocks/word/fold/split/opts, golden 33 sinh + 24 tay (10 diff thật); parse 5 MB 33,8 ms debug; commit e174896a"},
+"WP-03.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-15","wait":"G2","why":"term-core menu, golden 23 fixture + 14 tay + 10 .bin khớp TS; commit 3a51c91c"}
 }

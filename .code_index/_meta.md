@@ -2,6 +2,7 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
+- 2026-12-15 core-vm.md new: WP-02.6/02.7/02.13: crate `apps/core/crates/core-vm` (monitor state, client, frame, diff, commit graph, golden harness), host-core `monitor/pump.rs::Pump`; xem `core-vm.md`.
 - 2026-12-15 G8 bảng Pipeline (`features/pipeline/`, Ctrl+K, đọc `.planning/pipeline.json` + WP + `wtCompare`, Merge chỉ điền lệnh) và G9 subagent theo thời gian (`map/components/AgentTimeline.vue`, `chat/turnAt.ts`); xem `web-pipeline.md`, `web-monitor.md`. Phone chưa có.
 - 2026-12-15 G7 slot agent + màu 70/90% (`web-small.md`), G29 top 8 + Shift chạy (`web-workspace.md`).
 - 2026-12-15 F16 Nhật ký truy cập: `remote/access_log.rs` (500 dòng lưu `access.json`, gộp trùng, quota dòng lỗi), dòng `closed`, op `not-me` (thu hồi + chặn IP), phone `access.mine` (20 dòng, IP che), web `RemoteAccessLog.vue` nút Không phải tôi, PWA `SettingsAccess.vue`; xem `shell-remote.md`, `web-remote.md`, `pwa.md`.
@@ -17,10 +18,6 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 native P1 WP-01.4/01.5/01.12/01.17: `host_core::{mcp, serve, episodes, monitor}`, `pty/host.rs`, `workspace/{page,gate}.rs`, `core_http::TrustedTap`, test `core-bin/tests/pty_exit.rs`; xem `host-core.md`, `shell.md`.
 - 2026-12-15 Khung app mac SwiftUI (`apps/mac`): package OrreryKit, kit OrreryUI (token, 20+ widget), rail cây, workspace split, terminal SwiftTerm, chat view, nguồn WS dev / fixture; xem `mac.md`, `scripts/mac-arch-check.mjs`.
 - 2026-12-15 Khung app Windows GPUI (`apps/win`): kit + token, rail cây, workspace split + tab pill, terminal PTY (renderer spike s1), chat view, palette, statusbar, nguồn WS dev / fixture, galaxy đen thuần; xem `win.md`.
-- 2026-12-15 native P1 WP-01.6: host method của Desk vào `host_core::hosts::{mod,confirm,run,devices,extra,telegram}`, `update`, `notice`, `collector`, `HostBridge` / `Keychain`, vỏ giữ phần remote / preview / disk; WP-03.2: `term-core` client PTY WS (`client`, `flow`, `reattach`); xem `host-core.md`, `shell-hosts.md`, `term-core.md`.
-- 2026-12-15 mac R2: Inbox (`FeatureInbox`), session mới (`FeatureLaunch`), `⌘J`, `KeyField`, cây worktree + máy ghép, terminal light, title bar; xem `mac.md`.
-- 2026-12-15 mac R3: Changes / Files / Settings / thông báo / worktree git, `Space.treeIndent`; `mac.md`, `mac-kit.md`.
-- 2026-12-15 win R2-R3 (`apps/win`): Inbox, session mới (worktree + model), Changes + `GitSource`, Files, Settings, `Notifier`, worktree index; xem `win.md`.
 - 2026-12-15 WP-01.7 / 01.8 / 01.9 (mac): remote, preview, ipc files / chat, bug report, vault, disk dời vào host-core; xem `host-core-io.md`, `shell-disk.md`, `shell-remote.md`.
 - 2026-12-15 Compose P-A xong (A7 Home) + P-B: workspace shell + `remote/command` (B1), terminal engine / UI (B2, B3), chat đọc (B4a), hành động nhạy `feature/actions` (B5), queue (B6), Quỹ đạo (B7); xem `android.md`, `.planning/mobile-compose/WP-*-report.md`.
 - 2026-12-15 mac round 4: git ghi (stage / unstage hunk + file, commit, switch branch, discard có xác nhận), ghi chú diff gửi agent (O10, `PaneInput`), syntax highlight nhẹ, worktree mới trong Session mới, Settings Shortcuts / Accounts / Help, thông báo security, wrap / cuộn ngang, `ResizableSplit`, chip Xem thay đổi; xem `mac.md`, `mac-kit.md`.

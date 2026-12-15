@@ -1,6 +1,6 @@
 # term-core: model terminal headless (WP-03.3)
 
-Đường vào: `apps/core/crates/term-core/src/lib.rs`. Hiện có model headless + client PTY WS (WP-03.2); `PaneHandle`, analysis worker (menu / marks / links / search) là WP 03.4 đến 03.7. Deps: `alacritty_terminal` 0.26 (không serde), `memchr`, `serde_json` (dump), `term-proto`, `tokio`, `tokio-tungstenite`, `futures-util`; dev: `core-pty` (Hub thật).
+Đường vào: `apps/core/crates/term-core/src/lib.rs`. Hiện có model headless + client PTY WS (WP-03.2); `PaneHandle`, analysis worker (marks / links / search) là WP 03.5 đến 03.7. Deps: `alacritty_terminal` 0.26 (không serde), `memchr`, `serde_json` (dump), `term-proto`, `tokio`, `tokio-tungstenite`, `futures-util`; dev: `core-pty` (Hub thật).
 
 ## File chính
 
@@ -54,6 +54,10 @@
 - Backpressure: `Own` ngừng đọc socket khi consumer giữ > 4 MiB `Chunk` chưa drop (TCP đầy làm `Meter` server giữ `Gate`). `View` không gate (đọc liên tục; server đóng 4001 sau 8 MiB nếu không đọc): consumer phải drain, bỏ khung vẽ chứ không bỏ byte. Consumer phải drop `Chunk` sau khi feed vào model.
 - `resized` từ client khác đặt `resized_by_other`; `input` kế tiếp (chỉ `Own`) gửi `claim` trước; `ready` đặt lại cờ.
 - Chưa có: `TermHub` / `PaneId` / `TermSink` gộp model + client, `flush_sync` DEC 2026.
+
+## Click menu (WP-03.4)
+
+`menu/`: `screen` (`read_screen`), `parse` (`parse_term_menu`, chỉ `confident`), `question`, `keys` (`plan_menu_keys`, `plan_confirm_keys`), `click` (`plan_click`), `hit` (`row_at`, `is_plain_click`, `MouseGate`), `state` (`MenuState`, `parse_screen`; throttle 100 ms, ẩn 1000 ms). Test: `tests/golden_menu.rs`, `menu_state.rs`.
 
 ## links, copy, problems, search
 

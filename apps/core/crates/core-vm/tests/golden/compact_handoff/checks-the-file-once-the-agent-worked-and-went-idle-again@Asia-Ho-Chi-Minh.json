@@ -1,0 +1,93 @@
+{
+  "format": "orrery-golden/1",
+  "module": "compact_handoff",
+  "fn": "compactTick",
+  "case": "checks-the-file-once-the-agent-worked-and-went-idle-again",
+  "source": "apps/web/src/features/agent-tools/lib/compactHandoff.test.ts:23",
+  "sourceHash": "sha256:d881de74a953ad4c8d118ccfaaf2bb4f981c7c8a3f831806d3471fdc2b42dfb9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": false
+        },
+        {
+          "compactions": 0,
+          "status": "idle"
+        }
+      ],
+      "output": {
+        "action": null,
+        "flow": {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": false
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": false
+        },
+        {
+          "compactions": 0,
+          "status": "working"
+        }
+      ],
+      "output": {
+        "action": null,
+        "flow": {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": true
+        },
+        {
+          "compactions": 0,
+          "status": "idle"
+        }
+      ],
+      "output": {
+        "action": "check",
+        "flow": {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": false
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "action",
+    "flow.worked"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,2 +1,3 @@
 date	module	old	new	changed	reason
 2026-12-16	*			206	bootstrap golden.lock
+2026-12-16	compact_handoff		7b54370c6b21	10	add 10 case(s)

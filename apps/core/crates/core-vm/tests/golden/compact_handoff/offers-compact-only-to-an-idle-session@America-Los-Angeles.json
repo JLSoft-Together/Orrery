@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "compact_handoff",
+  "fn": "compactState",
+  "case": "offers-compact-only-to-an-idle-session",
+  "source": "apps/web/src/features/agent-tools/lib/compactHandoff.test.ts:14",
+  "sourceHash": "sha256:7ce28e1b1d6abae3ac034b55bdc19eac46637f61a90d5df4def03e0bee748e28",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "idle",
+        null
+      ],
+      "output": "ready"
+    },
+    {
+      "input": [
+        "working",
+        null
+      ],
+      "output": "busy"
+    },
+    {
+      "input": [
+        "waiting",
+        null
+      ],
+      "output": "asking"
+    },
+    {
+      "input": [
+        null,
+        null
+      ],
+      "output": "unlinked"
+    },
+    {
+      "input": [
+        "stale",
+        null
+      ],
+      "output": "unlinked"
+    },
+    {
+      "input": [
+        "idle",
+        {
+          "base": 0,
+          "file": "f.md",
+          "step": "writing",
+          "worked": false
+        }
+      ],
+      "output": "running"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

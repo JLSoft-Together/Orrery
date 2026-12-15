@@ -1,4 +1,5 @@
 pub mod clean;
+pub mod compact;
 pub mod closed;
 pub mod drag;
 pub mod drag_types;

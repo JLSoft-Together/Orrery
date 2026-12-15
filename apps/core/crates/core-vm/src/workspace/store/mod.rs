@@ -1,6 +1,7 @@
 mod action;
 mod agent;
 mod close;
+mod compact_flow;
 mod env;
 mod groups;
 mod layout_open;
@@ -27,6 +28,7 @@ pub use agent::{SessionTarget, ShowSpec};
 pub use load::WsStorage;
 pub use env::{base36, DeepSeekGate, Namer, PendingAccount, PendingLaunch, SeqIds, WsEnv, WsIds, WsTerminal};
 pub use layout_open::{LayoutGroup, LayoutPane, LayoutTab, OpenLayout};
+pub use compact_flow::{CompactEnv, CompactNotice, CompactTick};
 pub use extras::{last_projects_of, LastProject, SearchRequest, TypedState};
 pub use requests::{Deferred, InsertRequest, RestartRequest};
 pub use open::{OpenCaller, PaneSpec, Placement, SessionOpenInput, Source};

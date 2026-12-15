@@ -17,3 +17,14 @@ Report: `.planning/native-ui/wp/WP-08.P5.4-report.md`.
 
 - Golden thêm 5 target: `project_switcher` 7, `project_sets` 13, `layout_pane_menu` 3, `pane_context_menu` 4, `tab_strip` 10. Không golden (không có TS thuần để spy): `suggestPairs` (golden sắp key object nên mất thứ tự chèn), `dayOf` (Date local), drag, requests: unit `tests/p54_unit.rs` 15.
 - `detach` không đọc override (TS cũng cố định `Ctrl+Alt+T` / `Alt+Cmd+T`).
+
+## P5.2 bù action + Compact (WP-08.P5.2, WP-08.Compact)
+
+| File (`core-vm/src/`) | Nội dung |
+|---|---|
+| `workspace/store/extras.rs` | `request_search` / `take_search`, `touch` / `last_seen`, `recent_tabs` (MRU), `last_projects` + `last_moved_dirs`, `dirty_panes`, `telegram_inbound` / `telegram_keys`, `typed_state` + `give_up_typed` (host giữ timeout `telegramTyped`); `WsAction::{RequestSearch, Touch, GiveUpTyped}` |
+| `workspace/compact.rs` | `compactHandoff.ts`: `handoff_file(cwd, LocalStamp)`, `compact_state`, `compact_tick`, `CompactFlow`, `COMPACT_STEP_TIMEOUT_MS` 10 phút |
+| `workspace/store/compact_flow.rs` | máy trạng thái `useCompact.ts` trên `WorkspaceModel`: `compact_state_of`, `compact_start` (chỉ khi status `idle`), `compact_cancel`, `compact_tick` -> `Idle / Check{file} / Resumed`, `compact_file_checked` (host đọc file rồi báo), `compact_stop_auto`, `compact_sweep(now)` -> (notices, còn cần timer); trả `CompactNotice{key, name, file}`, host dịch + hiện; prefill `/compact` và dòng resume qua `Translate` |
+
+- Chỉ bước tiếp khi pane rảnh: `start` cần `idle`; `Check` chỉ khi agent đã `working` / `waiting` rồi quay lại `idle`; đúng như TS, `Resume` chạy khi `compactions` tăng (không xét status). Auto = true mới arm Enter (`prefillSubmit` + `prefillAuto` = `now`); gõ tay hoặc quá 10 phút thì `auto` -> false, chỉ còn điền sẵn.
+- Golden `compact_handoff` (5 case x 2 tz). Unit `tests/p5c_unit.rs` 12 (có "pane bận thì không gửi"), `tests/p52_unit.rs` 7.

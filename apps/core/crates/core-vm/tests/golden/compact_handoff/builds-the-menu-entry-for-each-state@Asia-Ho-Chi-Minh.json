@@ -1,0 +1,118 @@
+{
+  "format": "orrery-golden/1",
+  "module": "compact_handoff",
+  "fn": "compactEntry",
+  "case": "builds-the-menu-entry-for-each-state",
+  "source": "apps/web/src/features/agent-tools/lib/compactHandoff.test.ts:39",
+  "sourceHash": "sha256:ff16a624400156318e506b67332d12012b11dec2ce66150ecc4fff7f1cfb1fac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        {
+          "$fn": "t",
+          "calls": []
+        }
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "ready",
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.compact.menu"
+              ],
+              "output": "workspace.compact.menu"
+            },
+            {
+              "input": [
+                "workspace.compact.hint"
+              ],
+              "output": "workspace.compact.hint"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "disabled": false,
+          "hint": "workspace.compact.hint",
+          "id": "compact",
+          "label": "workspace.compact.menu"
+        }
+      ]
+    },
+    {
+      "input": [
+        "busy",
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.compact.menu"
+              ],
+              "output": "workspace.compact.menu"
+            },
+            {
+              "input": [
+                "workspace.compact.block.busy"
+              ],
+              "output": "workspace.compact.block.busy"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "disabled": true,
+          "hint": "workspace.compact.block.busy",
+          "id": "compact",
+          "label": "workspace.compact.menu"
+        }
+      ]
+    },
+    {
+      "input": [
+        "running",
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.compact.cancel"
+              ],
+              "output": "workspace.compact.cancel"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "compact-cancel",
+          "label": "workspace.compact.cancel"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].disabled",
+    "[0].hint",
+    "[0].id",
+    "[0].label"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

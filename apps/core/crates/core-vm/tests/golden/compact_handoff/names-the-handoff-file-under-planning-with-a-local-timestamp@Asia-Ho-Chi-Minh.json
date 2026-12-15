@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "compact_handoff",
+  "fn": "handoffFile",
+  "case": "names-the-handoff-file-under-planning-with-a-local-timestamp",
+  "source": "apps/web/src/features/agent-tools/lib/compactHandoff.test.ts:8",
+  "sourceHash": "sha256:7f86aabf94401996a622fd41c3d76767468f6c0dfad809b9400c5dd54bc97980",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\work\\app\\",
+        "2026-10-16T02:05:00.000Z"
+      ],
+      "output": "C:\\work\\app\\.planning\\HANDOFF-2026-10-16-0905.md"
+    },
+    {
+      "input": [
+        "/Users/me/app",
+        "2026-10-16T02:05:00.000Z"
+      ],
+      "output": "/Users/me/app/.planning/HANDOFF-2026-10-16-0905.md"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

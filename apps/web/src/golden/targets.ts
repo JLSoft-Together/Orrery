@@ -1785,4 +1785,12 @@ export const GOLDEN_TARGETS: GoldenTargetDef[] = [
     sourceFile: 'src/features/workspace/lib/tabStrip.ts',
     load: () => import('../features/workspace/lib/tabStrip'),
   },
+  {
+    module: 'compact_handoff',
+    tzFree: false,
+    tests: ['src/features/agent-tools/lib/compactHandoff.test.ts'],
+    fns: ['handoffFile', 'compactState', 'compactTick', 'compactEntry'],
+    sourceFile: 'src/features/agent-tools/lib/compactHandoff.ts',
+    load: () => import('../features/agent-tools/lib/compactHandoff'),
+  },
 ]

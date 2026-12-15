@@ -39,6 +39,7 @@
 "cluster_reorder": {"hash":"sha256:baad482cb5bb0c379864f311909e9f1f287801866168599b7e59471e5f42a2a6","cases":7},
 "commit_graph": {"hash":"sha256:87dfbbfa24e82b7ab621379df3488a309a63bce3171975364f984ae225228191","cases":10},
 "commit_sessions": {"hash":"sha256:8d65299db76f92097248b82532dc54974647de8894c32c453844e611c7d6d01c","cases":4},
+"compact_handoff": {"hash":"sha256:7b54370c6b21933be9cc608e2144c831b41a42c84fb08bfbeac5506281d5f724","cases":10},
 "deepseek_gate": {"hash":"sha256:0599214186391030c22855395e5f3029c149a536dd8b81505f5541f9f8b2383b","cases":3},
 "dev_server": {"hash":"sha256:6cc6d52ad2aaf523bdda7a752fa19d3a3f50132681a8f7aba524668eeabf711f","cases":31},
 "dev_tools": {"hash":"sha256:c6bf6dbecad4dd621fae985dc540c4b40abce77585bcca5d3e208ce9951ff162","cases":28},

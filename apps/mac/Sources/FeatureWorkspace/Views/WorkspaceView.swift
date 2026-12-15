@@ -126,6 +126,10 @@ struct PaneHeader: View {
                 FilterChip(L.f("ws.viewChanges", n), icon: .diff, selected: false) { hooks.openTool(.changes, tab) }
                     .help(L.s("ws.viewChanges.help"))
             }
+            if model.isFocusMode {
+                FilterChip(L.s("ws.focus.chip"), icon: .focus, selected: true) { hooks.toggleFocus() }
+                    .help(L.s("ws.focus.exit"))
+            }
             if let status = info.status { StatusBadge(status) }
             if tab.sessionId != nil {
                 Segmented(
@@ -148,6 +152,10 @@ struct PaneHeader: View {
             out.append(MenuEntry(id: "files", title: L.s(CommandId.files.titleKey), icon: .folder) { hooks.openTool(.files, tab) })
             out.append(MenuEntry(id: "changes", title: L.s(CommandId.changes.titleKey), icon: .diff) { hooks.openTool(.changes, tab) })
         }
+        out.append(MenuEntry(id: "reopen", title: L.s("ws.menu.reopen"), icon: .reopen, disabled: !model.layout.canReopen) { hooks.reopenClosed() })
+        out.append(MenuEntry(id: "layouts", title: L.s("ws.menu.layouts"), icon: .layouts) { hooks.showLayouts() })
+        out.append(MenuEntry(id: "overview", title: L.s("ws.menu.overview"), icon: .overview) { hooks.showOverview() })
+        out.append(MenuEntry(id: "focus", title: L.s(model.isFocusMode ? "ws.menu.focus.off" : "ws.menu.focus.on"), icon: .focus) { hooks.toggleFocus() })
         out.append(MenuEntry(id: "split", title: L.s(CommandId.splitRight.titleKey), icon: .split) { hooks.splitRight() })
         out.append(MenuEntry(id: "close", title: L.s(CommandId.closeTab.titleKey), icon: .close) { hooks.closeTab(tab.id) })
         return out

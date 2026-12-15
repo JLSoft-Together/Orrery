@@ -12,6 +12,8 @@ public struct MonitorState: Sendable, Equatable {
     public private(set) var spans = SpanLog()
     public private(set) var usage: UsageSnapshot?
     public private(set) var favorites: [Favorite] = []
+    public private(set) var snoozes: [String: SnoozeEntry] = [:]
+    public private(set) var portConflicts: [PortConflict] = []
     public private(set) var lastSeq: Int?
     private var rawTerminals: [String: JSONValue] = [:]
     private var rawAgents: [String: JSONValue] = [:]
@@ -85,6 +87,8 @@ public struct MonitorState: Sendable, Equatable {
             u.roots = r
             usage = u
         case .favorites(let f): favorites = f
+        case .snoozes(let m): snoozes = m
+        case .portConflicts(let c): portConflicts = c
         case .ignored: break
         }
     }
@@ -98,6 +102,8 @@ public struct MonitorState: Sendable, Equatable {
         codexLimits = snap.codexLimits
         usage = snap.usage
         favorites = snap.favorites ?? []
+        snoozes = snap.snoozes ?? [:]
+        portConflicts = snap.portConflicts ?? []
         rawTerminals = [:]
         rawAgents = [:]
         if case .array(let list)? = raw?["terminals"] {

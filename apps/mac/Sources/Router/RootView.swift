@@ -23,7 +23,30 @@ public struct RootView: View {
     public var body: some View {
         VStack(spacing: 0) {
             TitleBarView(title: app.windowTitle, chrome: app.chrome)
-            HStack(spacing: 0) {
+            if app.compact {
+                CompactView(model: app.orbit, actions: app.compactActions) { app.toggleCompact() }
+            } else {
+                shell
+            }
+        }
+        .id(app.languageRevision)
+        .kitSurface(.canvas)
+        .overlay { overlay }
+        .ignoresSafeArea()
+        .environment(app.theme)
+        .environment(app.clock)
+        .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
+        .onChange(of: app.monitor.state, initial: true) { app.refresh() }
+        .onChange(of: app.monitor.isStale) { app.refresh() }
+        .onChange(of: app.worktrees.table) { app.refresh() }
+        .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
+        .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.palette) }
+        .task { app.start() }
+    }
+
+    @ViewBuilder private var shell: some View {
+        HStack(spacing: 0) {
+            if !app.focusMode {
                 RailView(
                     model: app.rail,
                     selectedSession: app.workspace.focusedSession,
@@ -39,28 +62,22 @@ public struct RootView: View {
                         help: { app.showHelp() },
                         sessionMenu: { app.sessionMenu($0) },
                         projectMenu: { app.projectMenu($0) },
-                        rename: { app.rename($0, alias: $1) }
+                        rename: { app.rename($0, alias: $1) },
+                        bulkMenu: { app.bulkMenu($0) },
+                        movePin: { app.movePin($0, to: $1) }
                     )
                 )
                 .hairline(.trailing)
-                main
-                    .padding(Space.md)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .zIndex(1)
             }
-            StatusBarView(app: app)
+            VStack(spacing: Space.md) {
+                SignalBanners(app: app)
+                main.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(Space.md)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .id(app.languageRevision)
-        .kitSurface(.canvas)
-        .overlay { overlay }
-        .ignoresSafeArea()
-        .environment(app.theme)
-        .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
-        .onChange(of: app.monitor.state, initial: true) { app.refresh() }
-        .onChange(of: app.monitor.isStale) { app.refresh() }
-        .onChange(of: app.worktrees.table) { app.refresh() }
-        .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
-        .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.palette) }
-        .task { app.start() }
+        if !app.focusMode { StatusBarView(app: app) }
     }
 
     @ViewBuilder private var main: some View {
@@ -96,6 +113,22 @@ public struct RootView: View {
             )
         case .newSession(let model):
             NewSessionSheet(model: model, create: { app.launch($0) }, dismiss: { app.overlay = nil })
+        case .note(let ref):
+            SessionNoteDialog(
+                title: app.session(ref)?.displayName ?? ref.id, text: $app.noteDraft, hasNote: app.session(ref)?.note != nil,
+                save: { app.saveNote() }, delete: { app.deleteNote() }, cancel: { app.overlay = nil }
+            )
+        case .projects:
+            CommandPalette(placeholder: L.s("projects.placeholder"), items: app.projectItems()) { app.overlay = nil }
+        case .layouts:
+            LayoutsDialog(store: app.layouts, canSave: !app.workspace.layout.isEmpty, actions: app.layoutsActions)
+        case .overview:
+            if app.overview != nil {
+                PaneOverviewView(
+                    overview: Binding(get: { app.overview ?? PaneOverview(items: []) }, set: { app.overview = $0 }),
+                    commit: { app.commitOverview($0) }, dismiss: { app.dismissOverview() }
+                )
+            }
         case nil:
             EmptyView()
         }
@@ -108,7 +141,11 @@ public struct RootView: View {
             newShell: { app.perform(.newShell) },
             splitRight: { app.perform(.splitRight) },
             closeTab: { app.closeTab($0) },
-            openTool: { app.openTool($0, for: $1) }
+            openTool: { app.openTool($0, for: $1) },
+            toggleFocus: { app.perform(.focusMode) },
+            reopenClosed: { app.perform(.reopenClosed) },
+            showLayouts: { app.perform(.layouts) },
+            showOverview: { app.perform(.overview) }
         )
     }
 }

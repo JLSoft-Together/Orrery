@@ -1,0 +1,38 @@
+import Foundation
+import OrreryBridge
+import OrreryUI
+
+public struct RailActions {
+    public var openSession: (SessionRef) -> Void
+    public var search: () -> Void
+    public var inbox: () -> Void
+    public var orbit: () -> Void
+    public var settings: () -> Void
+    public var help: () -> Void
+    public var sessionMenu: (SessionRef) -> [MenuEntry]
+    public var projectMenu: (SessionRef) -> [MenuEntry]
+    public var rename: (SessionRef, String?) -> Void
+    public var bulkMenu: ([SessionRef]) -> [MenuEntry]
+    public var movePin: (SessionRef, SessionRef) -> Void
+
+    public init(
+        openSession: @escaping (SessionRef) -> Void, search: @escaping () -> Void, inbox: @escaping () -> Void,
+        orbit: @escaping () -> Void = {}, settings: @escaping () -> Void, help: @escaping () -> Void,
+        sessionMenu: @escaping (SessionRef) -> [MenuEntry] = { _ in [] }, projectMenu: @escaping (SessionRef) -> [MenuEntry] = { _ in [] },
+        rename: @escaping (SessionRef, String?) -> Void = { _, _ in },
+        bulkMenu: @escaping ([SessionRef]) -> [MenuEntry] = { _ in [] },
+        movePin: @escaping (SessionRef, SessionRef) -> Void = { _, _ in }
+    ) {
+        self.openSession = openSession
+        self.search = search
+        self.inbox = inbox
+        self.orbit = orbit
+        self.settings = settings
+        self.help = help
+        self.sessionMenu = sessionMenu
+        self.projectMenu = projectMenu
+        self.rename = rename
+        self.bulkMenu = bulkMenu
+        self.movePin = movePin
+    }
+}

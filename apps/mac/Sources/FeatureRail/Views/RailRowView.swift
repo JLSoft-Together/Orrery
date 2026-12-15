@@ -5,6 +5,8 @@ import OrreryUI
 struct RailRowView: View {
     let row: RailRow
     let selected: Bool
+    let bulk: [SessionRef]
+    let mode: RailWidthMode
     @Bindable var model: RailModel
     let actions: RailActions
     let onTap: () -> Void
@@ -14,6 +16,8 @@ struct RailRowView: View {
         if let ref = row.session, row.isSession, model.rename.ref == ref {
             InlineRenameField(L.s("orbit.rename.placeholder"), text: $model.rename.draft, commit: commit, cancel: { model.rename.cancel() })
                 .padding(.leading, CGFloat(row.depth) * Space.treeIndent + Size.foldSlot)
+        } else if row.isSession {
+            listRow.kitContextMenu(menu).modifier(RailSessionInteractions(row: row, model: model, actions: actions))
         } else {
             listRow.kitContextMenu(menu)
         }
@@ -22,7 +26,9 @@ struct RailRowView: View {
     private var menu: [MenuEntry] {
         guard let ref = row.session else { return [] }
         switch row.kind {
-        case .session: return actions.sessionMenu(ref)
+        case .session:
+            if bulk.count > 1, bulk.contains(ref) { return actions.bulkMenu(bulk) }
+            return actions.sessionMenu(ref)
         case .project: return actions.projectMenu(ref)
         default: return []
         }
@@ -32,6 +38,8 @@ struct RailRowView: View {
         if let (ref, alias) = model.endRename() { actions.rename(ref, alias) }
     }
 
+    private var full: Bool { mode == .full }
+
     private var listRow: some View {
         ListRow(
             row.title, depth: row.depth, fold: row.foldable ? row.expanded : nil, selected: selected,
@@ -39,7 +47,7 @@ struct RailRowView: View {
         ) {
             leading
         } extra: {
-            if let model = row.model { Tag(model) }
+            if full, let model = row.model { Tag(model) }
         } trailing: {
             trailing
         }
@@ -64,19 +72,21 @@ struct RailRowView: View {
     @ViewBuilder private var trailing: some View {
         switch row.kind {
         case .machine(let reach, let count, let role, let local):
-            if local { Tag(L.s("machine.tag.local")) }
-            if let role { RoleBadge(role) }
+            if full, local { Tag(L.s("machine.tag.local")) }
+            if full, let role { RoleBadge(role) }
             if reach != .online { KitText(L.s(reach.labelKey), .small, tone: .tertiary) }
-            KitText("\(count)", .small, tone: .tertiary)
+            if full { KitText("\(count)", .small, tone: .tertiary) }
         case .project(let count):
             if row.marked { KitIcon(.star, size: .sm, tone: .accent).accessibilityLabel(L.s("rail.starred")) }
-            KitText("\(count)", .small, tone: .tertiary)
+            if full { KitText("\(count)", .small, tone: .tertiary) }
         case .worktree(let count, let linked):
-            if linked { Tag(L.s("rail.worktree")) }
-            KitText("\(count)", .small, tone: .tertiary)
-        case .session(_, _, _, let age, _):
+            if full, linked { Tag(L.s("rail.worktree")) }
+            if full { KitText("\(count)", .small, tone: .tertiary) }
+        case .session(_, _, _, let since, _):
+            if full, row.snoozed { KitIcon(.snooze, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.snoozed")) }
+            if full, row.noted { KitIcon(.comment, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.noted")) }
             if row.marked { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
-            KitText(age, .small, tone: .tertiary).frame(minWidth: Space.x4, alignment: .trailing)
+            AgeText(since).frame(minWidth: Space.x4, alignment: .trailing)
         case .agent:
             EmptyView()
         }

@@ -24,7 +24,13 @@ public final class OrbitModel {
     public private(set) var machines: [(id: String, name: String)] = []
     public private(set) var selected: SessionRef?
     public private(set) var detail: SessionDetail?
+    public private(set) var board: [BoardColumn] = []
+    public private(set) var expanded: Set<BoardColumnKind> = []
+    public private(set) var commands: [CommandRow] = []
+    public private(set) var compact = CompactGroups()
+    public var commandsOpen: Bool { didSet { defaults.set(commandsOpen, forKey: Self.commandsKey) } }
     public var rename = AliasEdit()
+    public static let commandsKey = "ccm.mac.orbit.commands.v1"
     @ObservationIgnored private var inputs: [OrbitMachineInput] = []
     @ObservationIgnored private var order: [String: Int] = [:]
     @ObservationIgnored private let defaults: UserDefaults
@@ -33,6 +39,7 @@ public final class OrbitModel {
         self.defaults = defaults
         layout = OrbitLayout(rawValue: defaults.string(forKey: Self.layoutKey) ?? "") ?? .grid
         grouping = OrbitGrouping(rawValue: defaults.string(forKey: Self.groupingKey) ?? "") ?? .status
+        commandsOpen = defaults.bool(forKey: Self.commandsKey)
     }
 
     public func update(_ inputs: [OrbitMachineInput], pins: Set<String>, now: Date = Date()) {
@@ -46,7 +53,16 @@ public final class OrbitModel {
             counts = OrbitArrange.counts(next)
             rearrange(freeze: holding)
         }
+        let nextCompact = CompactGroups.build(OrbitArrange.sorted(next), now: now)
+        if nextCompact != compact { compact = nextCompact }
+        let nextCommands = CommandRows.build(inputs)
+        if nextCommands != commands { commands = nextCommands }
         refreshDetail(now: now)
+    }
+
+    public func toggleStrip(_ kind: BoardColumnKind) {
+        if expanded.contains(kind) { expanded.remove(kind) } else { expanded.insert(kind) }
+        rearrange(freeze: false)
     }
 
     public func select(_ ref: SessionRef?) {
@@ -90,5 +106,7 @@ public final class OrbitModel {
         let next = OrbitArrange.sections(shown, grouping: grouping, keepOrder: frozen)
         order = Dictionary(next.flatMap(\.cards).enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })
         if next != sections { sections = next }
+        let nextBoard = BoardBuilder.columns(shown, expanded: expanded)
+        if nextBoard != board { board = nextBoard }
     }
 }

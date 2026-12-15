@@ -54,8 +54,10 @@ public struct SessionDetail: Sendable, Equatable {
     public var model: String?
     public var status: SessionStatus
     public var detail: String?
-    public var since: String
-    public var started: String
+    public var detailSince: String?
+    public var since: String?
+    public var started: String?
+    public var note: String?
     public var diff: GitDiffStat?
     public var contextPct: Double?
     public var ended: Bool
@@ -76,8 +78,8 @@ public enum SessionDetailBuilder {
             ref: SessionRef(machine: machine.id, id: t.id), title: t.displayName, alias: t.alias,
             project: Format.lastPathComponent(t.cwd) ?? t.displayName, branch: t.gitBranch, cwd: t.cwd,
             machine: machine.name, isLocal: machine.isLocal, provider: t.provider ?? main?.provider ?? .claude,
-            model: main?.model, status: t.status, detail: OrbitCardBuilder.detail(t, main: main, now: now),
-            since: Format.age(t.statusSince ?? t.lastActivityAt, now: now), started: Format.age(t.startedAt, now: now),
+            model: main?.model, status: t.status, detail: OrbitCardBuilder.detail(t, main: main),
+            detailSince: OrbitCardBuilder.detailSince(t, main: main), since: t.statusSince ?? t.lastActivityAt, started: t.startedAt, note: t.note,
             diff: t.diff, contextPct: main?.contextPct, ended: t.isEnded,
             canStop: machine.isLocal && machine.reach == .online && !t.isEnded && (t.processId.map(ProcessGuard.allows) ?? false),
             lanes: lanes(agents, spans: spans, range: range, now: now),

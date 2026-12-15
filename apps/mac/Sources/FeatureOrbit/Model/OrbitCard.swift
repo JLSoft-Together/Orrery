@@ -52,17 +52,22 @@ public struct OrbitCard: Sendable, Equatable, Identifiable {
     public var status: SessionStatus
     public var bucket: OrbitBucket
     public var detail: String?
+    public var detailSince: String?
     public var file: FileAction?
     public var subagents: [SessionStatus]
     public var diff: GitDiffStat?
-    public var age: String
+    public var since: String?
     public var activity: String
     public var pinned: Bool
     public var contextPct: Double?
     public var cwd: String?
+    public var note: String?
+    public var snooze: SnoozeEntry?
 
     public var needsOwner: Bool { bucket == .needs }
     public var failed: Bool { status == .error }
+
+    public func snoozed(at now: Date) -> Bool { snooze?.active(at: now) ?? false }
 }
 
 public enum OrbitCardBuilder {
@@ -83,28 +88,30 @@ public enum OrbitCardBuilder {
             project: Format.lastPathComponent(t.cwd) ?? t.displayName, branch: t.gitBranch,
             machine: machine.name, isLocal: machine.isLocal, provider: t.provider ?? main?.provider ?? .claude,
             model: Format.shortModel(main?.model), status: t.status, bucket: bucket,
-            detail: detail(t, main: main, now: now),
+            detail: detail(t, main: main), detailSince: detailSince(t, main: main),
             file: t.status == .working ? fileAction(state.spans.spans(of: t.id)) : nil,
             subagents: subs.map(\.status).sorted { rank($0) < rank($1) },
             diff: (t.diff?.files ?? 0) > 0 ? t.diff : nil,
-            age: Format.age(t.lastActivityAt ?? t.startedAt, now: now),
+            since: t.lastActivityAt ?? t.startedAt,
             activity: t.lastActivityAt ?? t.startedAt ?? "",
-            pinned: pins.contains(SessionPins.key(ref)), contextPct: main?.contextPct, cwd: t.cwd
+            pinned: pins.contains(SessionPins.key(ref)), contextPct: main?.contextPct, cwd: t.cwd,
+            note: t.note, snooze: state.snoozes[t.id].flatMap { $0.since == t.statusSince ? $0 : nil }
         )
     }
 
-    static func detail(_ t: TerminalSession, main: Agent?, now: Date) -> String? {
+    static func detail(_ t: TerminalSession, main: Agent?) -> String? {
         switch t.status {
-        case .waiting:
-            let since = Format.age(t.statusSince, now: now)
-            let reason = t.waitingFor.map { String($0.prefix(40)) }
-            return [reason, since.isEmpty ? nil : since].compactMap { $0 }.joined(separator: ", ")
-        case .working:
-            guard let tool = main?.currentTool else { return nil }
-            let since = Format.age(main?.currentToolStartedAt, now: now)
-            return since.isEmpty ? tool : "\(tool) \(since)"
-        default:
-            return nil
+        case .waiting: t.waitingFor.map { String($0.prefix(40)) }
+        case .working: main?.currentTool
+        default: nil
+        }
+    }
+
+    static func detailSince(_ t: TerminalSession, main: Agent?) -> String? {
+        switch t.status {
+        case .waiting: t.statusSince
+        case .working: main?.currentTool == nil ? nil : main?.currentToolStartedAt
+        default: nil
         }
     }
 

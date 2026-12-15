@@ -23,6 +23,8 @@ public enum AppOverlay {
     case commands, jump
     case newSession(NewSessionModel)
     case confirm(ConfirmRequest)
+    case note(SessionRef)
+    case projects, layouts, overview
 }
 
 public struct TitleChrome: Sendable, Equatable {
@@ -64,7 +66,16 @@ public final class AppModel {
     public var overlay: AppOverlay?
     public var chrome = TitleChrome(height: Size.titleBar, leading: Size.trafficLights)
     public let machineName: String
-    @ObservationIgnored private var ticker: Task<Void, Never>?
+    public let clock = AgeClock()
+    public var compact = false
+    public var awaySummary: AwaySummary?
+    public var noteDraft = ""
+    public var dismissedConflicts: Set<String> = []
+    public var overview: PaneOverview?
+    public let layouts: LayoutStore
+    @ObservationIgnored var overviewByKey = false
+    @ObservationIgnored var away = AwayTracker()
+    @ObservationIgnored var lastSlowTick = Date.distantPast
 
     public init(
         monitor: MonitorStore, theme: ThemeStore, hub: MachineHub = MachineHub(), defaults: UserDefaults = .standard,
@@ -85,6 +96,7 @@ public final class AppModel {
         self.orbit = OrbitModel(defaults: defaults)
         self.usage = UsageModel(defaults: defaults)
         self.pins = SessionPins(defaults: defaults)
+        self.layouts = LayoutStore(defaults: defaults)
         self.machineName = L.s("machine.local")
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
         settings.onLanguage = { [weak self] in self?.languageRevision += 1 }
@@ -100,16 +112,18 @@ public final class AppModel {
     public func start() {
         monitor.start()
         refresh()
-        ticker = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(30))
-                self?.refresh()
-            }
-        }
+        clock.onTick { [weak self] now in self?.clockTick(now) }
+        clock.start()
+    }
+
+    func clockTick(_ now: Date) {
+        guard now.timeIntervalSince(lastSlowTick) >= 30 else { return }
+        lastSlowTick = now
+        refresh()
     }
 
     public func stop() {
-        ticker?.cancel()
+        clock.stop()
         monitor.stop()
         terminals.closeAll()
     }
@@ -119,9 +133,10 @@ public final class AppModel {
         worktrees.ensure(monitor.state.orderedTerminals.compactMap(\.cwd))
         rail.update(
             machines.map { RailMachineInput(info: $0.info, state: $0.state) }, noBranch: L.s("rail.noBranch"), worktrees: worktrees.table,
-            pins: pins.keys, favorites: Set(monitor.state.favorites.map(\.dir))
+            pins: pins.keys, favorites: Set(monitor.state.favorites.map(\.dir)), pinOrder: pins.order
         )
         refreshMonitorPages(machines)
+        observeAway(machines)
         notifier?.observe(notifyInputs(machines))
         inbox.update(machines.map { InboxMachineInput(info: $0.info, state: $0.state, questions: hub.questions(machine: $0.info.id)) })
         for m in machines {
@@ -219,12 +234,19 @@ public final class AppModel {
         case .changes: openTool(.changes, cwd: toolCwd)
         case .settings: openSettingsWindow?()
         case .nextTheme: theme.cycle()
+        case .compact: toggleCompact()
+        case .commandPanel: toggleCommandPanel()
+        case .reopenClosed: reopenClosed()
+        case .overview: showOverview()
+        case .focusMode: toggleFocusMode()
+        case .projects: toggle(.projects)
+        case .layouts: showLayouts()
         }
     }
 
     private func toggle(_ kind: AppOverlay) {
         switch (overlay, kind) {
-        case (.commands, .commands), (.jump, .jump): overlay = nil
+        case (.commands, .commands), (.jump, .jump), (.projects, .projects): overlay = nil
         default: overlay = kind
         }
     }

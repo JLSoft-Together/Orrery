@@ -214,6 +214,8 @@ public struct MonitorSnapshot: Sendable, Codable, Equatable {
     public var modelNames: [String: String]?
     public var usage: UsageSnapshot?
     public var favorites: [Favorite]?
+    public var snoozes: [String: SnoozeEntry]?
+    public var portConflicts: [PortConflict]?
 
     public init(terminals: [TerminalSession], agents: [Agent], activity: [ActivityEvent] = [], limits: PlanLimits? = nil) {
         self.terminals = terminals
@@ -226,7 +228,7 @@ public struct MonitorSnapshot: Sendable, Codable, Equatable {
 }
 
 extension MonitorSnapshot {
-    enum Keys: String, CodingKey { case terminals, agents, activity, limits, codexLimits, modelNames, usage, favorites }
+    enum Keys: String, CodingKey { case terminals, agents, activity, limits, codexLimits, modelNames, usage, favorites, snoozes, portConflicts, resources }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -238,6 +240,22 @@ extension MonitorSnapshot {
         modelNames = try? c.decodeIfPresent([String: String].self, forKey: .modelNames)
         usage = try? c.decodeIfPresent(UsageSnapshot.self, forKey: .usage)
         favorites = (try? c.decodeIfPresent(LossyArray<Favorite>.self, forKey: .favorites))?.items
+        snoozes = try? c.decodeIfPresent([String: SnoozeEntry].self, forKey: .snoozes)
+        portConflicts = (try? c.decodeIfPresent(LossyArray<PortConflict>.self, forKey: .portConflicts))?.items
+            ?? (try? c.decodeIfPresent(ResourceConflicts.self, forKey: .resources))?.conflicts
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(terminals, forKey: .terminals)
+        try c.encode(agents, forKey: .agents)
+        try c.encode(activity, forKey: .activity)
+        try c.encodeIfPresent(limits, forKey: .limits)
+        try c.encodeIfPresent(codexLimits, forKey: .codexLimits)
+        try c.encodeIfPresent(modelNames, forKey: .modelNames)
+        try c.encodeIfPresent(usage, forKey: .usage)
+        try c.encodeIfPresent(favorites, forKey: .favorites)
+        try c.encodeIfPresent(snoozes, forKey: .snoozes)
     }
 }
 

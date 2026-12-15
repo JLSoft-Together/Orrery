@@ -47,14 +47,22 @@ struct SessionDetailView: View {
             HStack(spacing: Space.sm) {
                 StatusBadge(detail.status)
                 if let d = detail.detail, !d.isEmpty { KitText(d, .small, tone: .secondary) }
-                if !detail.since.isEmpty { KitText(L.f("orbit.detail.since", detail.since), .small, tone: .tertiary) }
+                AgeText(detail.detailSince)
+                ClockReader { now in
+                    let since = Format.age(detail.since, now: now)
+                    if !since.isEmpty { KitText(L.f("orbit.detail.since", since), .small, tone: .tertiary) }
+                }
             }
+            if let note = detail.note { InlineNote(note, icon: .comment) }
             FlowRow(spacing: Space.xs) {
                 Tag(detail.machine)
                 Tag(detail.project)
                 if let b = detail.branch { Tag(b, mono: true) }
                 if let m = detail.model { Tag(m, mono: true) }
-                if !detail.started.isEmpty { Tag(L.f("orbit.detail.started", detail.started)) }
+                ClockReader { now in
+                    let started = Format.age(detail.started, now: now)
+                    if !started.isEmpty { Tag(L.f("orbit.detail.started", started)) }
+                }
                 if let pct = detail.contextPct { Tag(L.f("orbit.context", Int(pct.rounded())), tone: pct >= 90 ? .status(.error) : pct >= 70 ? .status(.waiting) : .tertiary) }
                 if let d = detail.diff, d.files > 0 { Tag("\(d.files)  +\(d.insertions) -\(d.deletions)", tone: .status(.done), mono: true) }
             }
@@ -66,6 +74,7 @@ struct SessionDetailView: View {
                 KitButton(L.s(model.cards.first { $0.ref == detail.ref }?.pinned == true ? "orbit.action.unpin" : "orbit.action.pin"), icon: .pin, variant: .ghost) {
                     actions.togglePin(detail.ref)
                 }
+                if detail.isLocal { KitButton(L.s(detail.note == nil ? "note.add" : "note.edit"), icon: .comment, variant: .ghost) { actions.note(detail.ref) } }
                 if detail.canStop { KitButton(L.s("orbit.action.stop"), icon: .stop, variant: .ghost) { actions.stop(detail.ref) } }
                 if detail.ended { KitButton(L.s("orbit.action.dismiss"), icon: .close, variant: .ghost) { actions.dismiss(detail.ref) } }
             }

@@ -60,6 +60,7 @@ extension AppModel {
 
     public func appBecameActive() {
         worktrees.refreshAll()
+        returnFromAway()
     }
 
     func notifyInputs(_ machines: [MachineState]) -> [NotifyInput] {

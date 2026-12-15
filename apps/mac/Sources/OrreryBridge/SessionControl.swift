@@ -5,15 +5,20 @@ import Darwin
 @MainActor
 @Observable
 public final class SessionPins {
-    public static let prefKey = "ccm.mac.pins.v1"
+    public static let prefKey = "ccm.mac.pins.v2"
+    public static let legacyKey = "ccm.mac.pins.v1"
     public static let cap = 200
 
+    public private(set) var order: [String]
     public private(set) var keys: Set<String>
     @ObservationIgnored private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        keys = Set(defaults.stringArray(forKey: Self.prefKey) ?? [])
+        let stored = defaults.stringArray(forKey: Self.prefKey) ?? (defaults.stringArray(forKey: Self.legacyKey) ?? []).sorted()
+        var seen = Set<String>()
+        order = stored.filter { seen.insert($0).inserted }
+        keys = seen
     }
 
     public nonisolated static func key(_ ref: SessionRef) -> String { "\(ref.machine)|\(ref.id)" }
@@ -21,16 +26,47 @@ public final class SessionPins {
     public func isPinned(_ ref: SessionRef) -> Bool { keys.contains(Self.key(ref)) }
 
     public func toggle(_ ref: SessionRef) {
+        set(ref, pinned: !isPinned(ref))
+    }
+
+    public func set(_ ref: SessionRef, pinned: Bool) {
         let k = Self.key(ref)
-        if keys.contains(k) { keys.remove(k) } else if keys.count < Self.cap { keys.insert(k) }
-        defaults.set(keys.sorted(), forKey: Self.prefKey)
+        if pinned, !keys.contains(k), order.count < Self.cap {
+            order.append(k)
+        } else if !pinned, keys.contains(k) {
+            order.removeAll { $0 == k }
+        } else {
+            return
+        }
+        save()
+    }
+
+    public func move(_ ref: SessionRef, to target: SessionRef) {
+        let k = Self.key(ref)
+        let t = Self.key(target)
+        guard let next = Self.moved(order, k, to: t) else { return }
+        order = next
+        save()
+    }
+
+    public nonisolated static func moved(_ order: [String], _ key: String, to target: String) -> [String]? {
+        guard key != target, let from = order.firstIndex(of: key), let to = order.firstIndex(of: target) else { return nil }
+        var next = order.filter { $0 != key }
+        let at = (next.firstIndex(of: target) ?? next.count) + (from < to ? 1 : 0)
+        next.insert(key, at: at)
+        return next == order ? nil : next
     }
 
     public func prune(alive: Set<String>) {
-        let next = keys.intersection(alive)
-        guard next != keys else { return }
-        keys = next
-        defaults.set(keys.sorted(), forKey: Self.prefKey)
+        let next = order.filter { alive.contains($0) }
+        guard next != order else { return }
+        order = next
+        save()
+    }
+
+    private func save() {
+        keys = Set(order)
+        defaults.set(order, forKey: Self.prefKey)
     }
 }
 

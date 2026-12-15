@@ -6,9 +6,36 @@ import OrreryUI
 @MainActor
 @Observable
 public final class WorkspaceModel {
-    public var layout = WorkspaceLayout()
+    public var layout = WorkspaceLayout() { didSet { track() } }
+    public private(set) var mru: [String] = []
+    public private(set) var focusTabs: Set<String> = []
 
     public init() {}
+
+    public var isFocusMode: Bool {
+        guard let id = layout.focusedTab?.id else { return false }
+        return focusTabs.contains(id)
+    }
+
+    public func toggleFocus() {
+        guard let id = layout.focusedTab?.id else { return }
+        if focusTabs.contains(id) { focusTabs.remove(id) } else { focusTabs.insert(id) }
+    }
+
+    public func activate(_ tabId: String) {
+        layout.activate(tabId)
+    }
+
+    private func track() {
+        let live = Set(layout.allTabs.map(\.id))
+        var next = mru.filter { live.contains($0) }
+        if let id = layout.focusedTab?.id, next.first != id {
+            next.removeAll { $0 == id }
+            next.insert(id, at: 0)
+        }
+        if next != mru { mru = next }
+        if !focusTabs.isSubset(of: live) { focusTabs.formIntersection(live) }
+    }
 
     public var focusedTab: PaneTab? { layout.focusedTab }
     public var focusedSession: SessionRef? { layout.focusedTab?.session }
@@ -47,12 +74,22 @@ public struct WorkspaceHooks {
     public var splitRight: () -> Void
     public var closeTab: (String) -> Void
     public var openTool: (PaneSource, PaneTab) -> Void
+    public var toggleFocus: () -> Void
+    public var reopenClosed: () -> Void
+    public var showLayouts: () -> Void
+    public var showOverview: () -> Void
 
     public init(
         header: @escaping (PaneTab) -> PaneHeaderInfo, tabStatus: @escaping (PaneTab) -> SessionStatus?,
         newShell: @escaping () -> Void, splitRight: @escaping () -> Void, closeTab: @escaping (String) -> Void,
-        openTool: @escaping (PaneSource, PaneTab) -> Void = { _, _ in }
+        openTool: @escaping (PaneSource, PaneTab) -> Void = { _, _ in },
+        toggleFocus: @escaping () -> Void = {}, reopenClosed: @escaping () -> Void = {},
+        showLayouts: @escaping () -> Void = {}, showOverview: @escaping () -> Void = {}
     ) {
+        self.toggleFocus = toggleFocus
+        self.reopenClosed = reopenClosed
+        self.showLayouts = showLayouts
+        self.showOverview = showOverview
         self.openTool = openTool
         self.header = header
         self.tabStatus = tabStatus

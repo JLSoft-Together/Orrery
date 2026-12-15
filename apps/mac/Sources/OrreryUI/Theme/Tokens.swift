@@ -75,6 +75,16 @@ public enum Size {
     public static let detailPanel: CGFloat = 440
     public static let statColumn: CGFloat = 76
     public static let quotaMeter: CGFloat = 160
+    public static let boardStrip: CGFloat = 40
+    public static let boardColumn: CGFloat = 260
+    public static let commandBar: CGFloat = 32
+    public static let commandPanel: CGFloat = 220
+    public static let commandColumn: CGFloat = 180
+    public static let compactWidth: CGFloat = 720
+    public static let peek: CGFloat = 288
+    public static let noteField: CGFloat = 120
+    public static let overview: CGFloat = 900
+    public static let overviewCard: CGFloat = 260
 }
 
 public enum IconSize: CGFloat, Sendable {

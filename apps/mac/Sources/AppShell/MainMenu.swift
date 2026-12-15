@@ -49,6 +49,10 @@ enum MainMenu {
             command(.splitRight, target),
             .separator(),
             command(.closeTab, target),
+            command(.reopenClosed, target),
+            .separator(),
+            command(.layouts, target),
+            command(.projects, target),
         ]))
         main.addItem(submenu(L.s("menu.edit"), [
             item(L.s("menu.undo"), Selector(("undo:")), Shortcut("z", .command)),
@@ -73,6 +77,11 @@ enum MainMenu {
             command(.usage, target),
             command(.files, target),
             command(.changes, target),
+            .separator(),
+            command(.overview, target),
+            command(.focusMode, target),
+            command(.compact, target),
+            command(.commandPanel, target),
             .separator(),
             submenu(L.s("cmd.theme"), themes),
             .separator(),

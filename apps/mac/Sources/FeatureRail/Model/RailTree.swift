@@ -15,9 +15,11 @@ public struct RailSessionNode: Sendable, Equatable, Identifiable {
     public var status: SessionStatus
     public var provider: Provider
     public var model: String?
-    public var age: String
+    public var since: String?
     public var agents: [RailAgentNode]
     public var pinned = false
+    public var snoozed = false
+    public var noted = false
 }
 
 public struct RailWorktreeNode: Sendable, Equatable, Identifiable {
@@ -63,11 +65,11 @@ public struct RailTree: Sendable, Equatable {
 
     public static func build(
         _ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), gitFile: ((String) -> String?)? = nil, worktrees: WorktreeTable? = nil,
-        pins: Set<String> = [], favorites: Set<String> = []
+        pins: Set<String> = [], favorites: Set<String> = [], pinOrder: [String] = []
     ) -> RailTree {
         let tree = buildTree(inputs, noBranch: noBranch, now: now, gitFile: gitFile, worktrees: worktrees)
         guard !pins.isEmpty || !favorites.isEmpty else { return tree }
-        return RailMarks.apply(tree, inputs: inputs, pins: pins, favorites: favorites)
+        return RailMarks.apply(tree, inputs: inputs, pins: pins, favorites: favorites, order: pinOrder)
     }
 
     static func buildTree(_ inputs: [RailMachineInput], noBranch: String, now: Date, gitFile: ((String) -> String?)?, worktrees: WorktreeTable?) -> RailTree {
@@ -130,8 +132,10 @@ public struct RailTree: Sendable, Equatable {
             status: t.status,
             provider: t.provider ?? main?.provider ?? .claude,
             model: Format.shortModel(main?.model),
-            age: Format.age(t.lastActivityAt ?? t.startedAt, now: now),
-            agents: hierarchy(subs, mainId: main?.id)
+            since: t.lastActivityAt ?? t.startedAt,
+            agents: hierarchy(subs, mainId: main?.id),
+            snoozed: SnoozeRules.isSnoozed(t, in: state.snoozes, now: now),
+            noted: !(t.note ?? "").isEmpty
         )
     }
 

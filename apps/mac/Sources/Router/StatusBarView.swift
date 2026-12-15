@@ -24,11 +24,8 @@ struct StatusBarView: View {
         .frame(height: Size.statusBar)
         .kitSurface(.chrome)
         .hairline(.top)
-        .task {
-            while !Task.isCancelled {
-                ramMB = Self.footprintMB()
-                try? await Task.sleep(for: .seconds(30))
-            }
+        .onChange(of: app.clock.now, initial: true) { old, now in
+            if ramMB == 0 || now.timeIntervalSince(old) >= 30 || app.clock.ticks % 3 == 0 { ramMB = Self.footprintMB() }
         }
     }
 

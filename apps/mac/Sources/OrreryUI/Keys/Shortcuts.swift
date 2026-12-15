@@ -33,12 +33,13 @@ public struct Shortcut: Sendable, Hashable {
         if mods.contains(.option) { s += "⌥" }
         if mods.contains(.shift) { s += "⇧" }
         if mods.contains(.command) { s += "⌘" }
-        return s + key.uppercased()
+        return s + (key == "\t" ? "⇥" : key.uppercased())
     }
 }
 
 public enum CommandId: String, Sendable, CaseIterable {
     case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, settings, nextTheme
+    case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts
 
     public var titleKey: String { "cmd.\(rawValue)" }
 
@@ -58,6 +59,13 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .changes: Shortcut("g", [.command, .shift])
         case .settings: Shortcut(",", .command)
         case .nextTheme: nil
+        case .compact: Shortcut("m", [.command, .shift])
+        case .commandPanel: Shortcut("`", .control)
+        case .reopenClosed: Shortcut("t", [.command, .shift])
+        case .overview: Shortcut("\t", .control)
+        case .focusMode: Shortcut(".", .command)
+        case .projects: Shortcut("p", [.control, .option])
+        case .layouts: Shortcut("l", [.command, .option])
         }
     }
 
@@ -77,6 +85,13 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .changes: .diff
         case .settings: .settings
         case .nextTheme: .theme
+        case .compact: .compact
+        case .commandPanel: .command
+        case .reopenClosed: .reopen
+        case .overview: .overview
+        case .focusMode: .focus
+        case .projects: .project
+        case .layouts: .layouts
         }
     }
 }

@@ -10,12 +10,17 @@ public struct OrbitActions {
     public var togglePin: (SessionRef) -> Void
     public var stop: (SessionRef) -> Void
     public var dismiss: (SessionRef) -> Void
+    public var note: (SessionRef) -> Void
+    public var snooze: (SessionRef, Int?) -> Void
 
     public init(
         open: @escaping (SessionRef) -> Void, viewChanges: @escaping (SessionRef) -> Void, menu: @escaping (SessionRef) -> [MenuEntry],
         rename: @escaping (SessionRef, String?) -> Void, togglePin: @escaping (SessionRef) -> Void,
-        stop: @escaping (SessionRef) -> Void, dismiss: @escaping (SessionRef) -> Void
+        stop: @escaping (SessionRef) -> Void, dismiss: @escaping (SessionRef) -> Void,
+        note: @escaping (SessionRef) -> Void = { _ in }, snooze: @escaping (SessionRef, Int?) -> Void = { _, _ in }
     ) {
+        self.note = note
+        self.snooze = snooze
         self.open = open
         self.viewChanges = viewChanges
         self.menu = menu
@@ -42,8 +47,10 @@ public struct OrbitView: View {
             PageHeader(.orbit, title: L.s("orbit.title")) {
                 summary
                 Spacer(minLength: Space.md)
-                Segmented([(OrbitLayout.grid, L.s("orbit.layout.grid")), (.list, L.s("orbit.layout.list"))], selection: $model.layout)
-                Segmented([(OrbitGrouping.status, L.s("orbit.group.status")), (.project, L.s("orbit.group.project"))], selection: $model.grouping)
+                Segmented([(OrbitLayout.board, L.s("orbit.layout.board")), (.grid, L.s("orbit.layout.grid")), (.list, L.s("orbit.layout.list"))], selection: $model.layout)
+                if model.layout != .board {
+                    Segmented([(OrbitGrouping.status, L.s("orbit.group.status")), (.project, L.s("orbit.group.project"))], selection: $model.grouping)
+                }
             }
             OrbitFilterBar(model: model)
             HStack(spacing: 0) {
@@ -54,6 +61,7 @@ public struct OrbitView: View {
                         .hairline(.leading)
                 }
             }
+            CommandPanelView(model: model, actions: actions)
         }
         .elevation(.raised, surface: .surface)
     }
@@ -83,6 +91,8 @@ public struct OrbitView: View {
             EmptyState(.search, title: L.s("orbit.noMatch.title"), message: L.s("orbit.noMatch.message")) {
                 KitButton(L.s("orbit.filter.clear"), icon: .close) { model.filter = OrbitFilter() }
             }
+        } else if model.layout == .board {
+            BoardView(model: model, actions: actions)
         } else {
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: Space.xl, pinnedViews: [.sectionHeaders]) {
@@ -107,7 +117,7 @@ public struct OrbitView: View {
             KitGrid(section.cards, minWidth: Size.orbitCard) { card in
                 OrbitCardView(card: card, selected: model.selected == card.ref, renaming: model.renaming == card.ref, model: model, actions: actions)
             }
-        case .list:
+        case .list, .board:
             LazyVStack(alignment: .leading, spacing: Space.xxs) {
                 ForEach(section.cards) { card in
                     OrbitRowView(card: card, selected: model.selected == card.ref, model: model, actions: actions)

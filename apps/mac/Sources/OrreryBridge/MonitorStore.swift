@@ -92,6 +92,20 @@ public final class MonitorStore {
         case .dismiss(let id):
             guard let t = state.terminals[id], t.isEnded else { return nil }
             return .terminalRemoved(id)
+        case .note(let id, let note):
+            guard state.terminals[id] != nil else { return nil }
+            return .terminalUpdated(.object(["id": .string(id), "note": note.map { .string($0) } ?? .null]))
+        case .snooze(let id, let minutes):
+            guard let t = state.terminals[id] else { return nil }
+            var map = state.snoozes
+            if let minutes {
+                guard SnoozeRules.allowed(t), let e = SnoozeRules.entry(minutes: minutes, now: Date(), since: t.statusSince) else { return nil }
+                map[id] = e
+            } else {
+                guard map[id] != nil else { return nil }
+                map[id] = nil
+            }
+            return .snoozes(map)
         case .toolSpans, .favoriteToggle:
             return nil
         }
@@ -115,6 +129,7 @@ extension MonitorState {
         s.codexLimits = codexLimits
         s.usage = usage
         s.favorites = favorites
+        s.snoozes = snoozes.isEmpty ? nil : snoozes
         return s
     }
 }

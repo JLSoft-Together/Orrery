@@ -2,7 +2,7 @@ import Foundation
 import OrreryBridge
 
 public enum OrbitLayout: String, Sendable, CaseIterable {
-    case grid, list
+    case grid, list, board
 }
 
 public enum OrbitGrouping: String, Sendable, CaseIterable {

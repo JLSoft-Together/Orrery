@@ -24,7 +24,7 @@ public struct InboxCard: Sendable, Equatable, Identifiable {
     public var detail: String?
     public var choices: [AnswerChoice]
     public var questionId: String?
-    public var age: String
+    public var since: String?
     public var canAnswer: Bool
     public var canOpenPane: Bool
     public var diff: GitDiffStat?
@@ -63,7 +63,7 @@ public enum InboxBuilder {
     public static func build(_ inputs: [InboxMachineInput], dismissed: Set<String> = [], now: Date = Date()) -> [InboxGroup] {
         var groups: [InboxGroup] = []
         for input in inputs {
-            for t in input.state.orderedTerminals {
+            for t in input.state.orderedTerminals where !SnoozeRules.isSnoozed(t, in: input.state.snoozes, now: now) {
                 guard let card = card(t, input: input, now: now), !dismissed.contains(card.id) else { continue }
                 groups.append(InboxGroup(
                     id: "\(input.info.id)/\(t.id)", machine: input.info,
@@ -82,10 +82,10 @@ public enum InboxBuilder {
         let ref = SessionRef(machine: input.info.id, id: t.id)
         let main = input.state.agents(of: t.id).first { $0.role == .main }
         let provider = t.provider ?? main?.provider ?? .claude
-        let age = Format.age(t.statusSince ?? t.lastActivityAt, now: now)
+        let since = t.statusSince ?? t.lastActivityAt
         var c = InboxCard(
             id: "", session: ref, kind: .waiting, status: t.status, provider: provider, message: nil, detail: nil,
-            choices: [], questionId: nil, age: age, canAnswer: input.info.canAnswer, canOpenPane: input.info.canOpenPane, diff: nil
+            choices: [], questionId: nil, since: since, canAnswer: input.info.canAnswer, canOpenPane: input.info.canOpenPane, diff: nil
         )
         switch t.status {
         case .waiting:

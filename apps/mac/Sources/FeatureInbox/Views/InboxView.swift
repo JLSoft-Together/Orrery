@@ -93,9 +93,9 @@ struct InboxCardView: View {
                 KitText(L.s("inbox.kind.\(card.kind.rawValue)"), .bodyStrong, tone: .status(card.status))
                 Tag(card.provider.rawValue)
                 Spacer(minLength: Space.md)
-                if !card.age.isEmpty {
+                if card.since != nil {
                     KitIcon(.waiting, size: .sm, tone: .tertiary)
-                    KitText(card.age, .small, tone: .tertiary)
+                    AgeText(card.since)
                 }
             }
             if let message = card.message, !message.isEmpty { KitText(message, .body, tone: .secondary, lines: 3) }

@@ -18,6 +18,8 @@ public enum MonitorEvent: Sendable, Equatable {
     case usageScan(UsageScan)
     case usageRoots([String: String])
     case favorites([Favorite])
+    case snoozes([String: SnoozeEntry])
+    case portConflicts([PortConflict])
     case ignored(String)
 }
 
@@ -43,6 +45,7 @@ public enum MonitorWire {
     private struct Buckets: Decodable { var buckets: [UsageBucket] }
     private struct Roots: Decodable { var roots: [String: String] }
     private struct Favorites: Decodable { var favorites: [Favorite] }
+    private struct Snoozes: Decodable { var snoozes: [String: SnoozeEntry] }
 
     public static func parse(_ data: Data) -> ServerMessage? {
         guard let raw = try? JSONDecoder().decode(RawMessage.self, from: data) else { return nil }
@@ -77,6 +80,8 @@ public enum MonitorWire {
         case "usage.scan": return payload.decode(UsageScan.self).map { .usageScan($0) } ?? .ignored(type)
         case "usage.roots": return payload.decode(Roots.self).map { .usageRoots($0.roots) } ?? .ignored(type)
         case "favorites.updated": return payload.decode(Favorites.self).map { .favorites($0.favorites) } ?? .ignored(type)
+        case "snooze.updated": return payload.decode(Snoozes.self).map { .snoozes($0.snoozes) } ?? .ignored(type)
+        case "resources": return payload.decode(ResourceConflicts.self).map { .portConflicts($0.conflicts ?? []) } ?? .ignored(type)
         default: return .ignored(type)
         }
     }
@@ -89,6 +94,8 @@ public enum ClientCommand: Sendable, Equatable {
     case alias(terminalId: String, alias: String?)
     case dismiss(terminalId: String)
     case favoriteToggle(terminalId: String)
+    case note(terminalId: String, note: String?)
+    case snooze(terminalId: String, minutes: Int?)
 
     public var json: String {
         let object: [String: Any] = {
@@ -97,6 +104,8 @@ public enum ClientCommand: Sendable, Equatable {
             case .alias(let t, let a): ["type": "terminal.alias", "terminalId": t, "alias": a.map { $0 as Any } ?? NSNull()]
             case .dismiss(let t): ["type": "terminal.dismiss", "terminalId": t]
             case .favoriteToggle(let t): ["type": "favorite.toggle", "terminalId": t]
+            case .note(let t, let n): ["type": "terminal.note", "terminalId": t, "note": n.map { $0 as Any } ?? NSNull()]
+            case .snooze(let t, let m): ["type": "terminal.snooze", "terminalId": t, "minutes": m.map { $0 as Any } ?? NSNull()]
             }
         }()
         let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()

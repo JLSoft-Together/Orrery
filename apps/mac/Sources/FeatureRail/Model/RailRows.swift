@@ -5,7 +5,7 @@ public enum RailRowKind: Sendable, Equatable {
     case machine(reach: MachineReach, count: Int, role: PeerRole?, local: Bool)
     case project(count: Int)
     case worktree(count: Int, linked: Bool)
-    case session(status: SessionStatus, provider: Provider, model: String?, age: String, hasChildren: Bool)
+    case session(status: SessionStatus, provider: Provider, model: String?, since: String?, hasChildren: Bool)
     case agent(status: SessionStatus, model: String?, hasChildren: Bool)
 }
 
@@ -18,6 +18,9 @@ public struct RailRow: Sendable, Equatable, Identifiable {
     public var foldKey: String
     public var session: SessionRef?
     public var marked = false
+    public var snoozed = false
+    public var noted = false
+    public var parent: String?
 
     public var foldable: Bool {
         switch kind {
@@ -63,8 +66,9 @@ public enum RailFlatten {
                         let sOpen = !s.agents.isEmpty && collapsed.contains(openKey(sid))
                         out.append(RailRow(
                             id: sid, title: s.title, depth: 3,
-                            kind: .session(status: s.status, provider: s.provider, model: s.model, age: s.age, hasChildren: !s.agents.isEmpty),
-                            expanded: sOpen, foldKey: openKey(sid), session: ref, marked: s.pinned
+                            kind: .session(status: s.status, provider: s.provider, model: s.model, since: s.since, hasChildren: !s.agents.isEmpty),
+                            expanded: sOpen, foldKey: openKey(sid), session: ref, marked: s.pinned,
+                            snoozed: s.snoozed, noted: s.noted, parent: wid
                         ))
                         if sOpen { appendAgents(s.agents, depth: 4, prefix: prefix, session: ref, collapsed: collapsed, into: &out) }
                     }

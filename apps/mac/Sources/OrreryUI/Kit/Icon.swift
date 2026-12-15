@@ -78,6 +78,21 @@ public enum Icon: String, Sendable, CaseIterable {
     case list = "list.bullet"
     case timeline = "chart.bar.xaxis"
     case openPane = "macwindow"
+    case snooze = "bell.slash"
+    case alarm = "alarm"
+    case board = "rectangle.split.3x1"
+    case compact = "rectangle.compress.vertical"
+    case expand = "arrow.up.left.and.arrow.down.right"
+    case command = "apple.terminal"
+    case away = "figure.walk.arrival"
+    case port = "network"
+    case layouts = "square.grid.3x1.below.line.grid.1x2"
+    case reopen = "arrow.uturn.left.circle"
+    case overview = "square.grid.3x3"
+    case focus = "scope"
+    case project = "folder.badge.gearshape"
+    case drag = "line.3.horizontal"
+    case select = "checkmark.square"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

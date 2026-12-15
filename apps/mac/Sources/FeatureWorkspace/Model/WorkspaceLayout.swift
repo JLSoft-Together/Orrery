@@ -8,7 +8,7 @@ public enum PaneSource: Sendable, Equatable, Hashable {
     case files
 }
 
-public enum PaneMode: String, Sendable, Equatable {
+public enum PaneMode: String, Sendable, Equatable, Codable {
     case terminal, chat
 
     public var toggled: PaneMode { self == .terminal ? .chat : .terminal }
@@ -52,9 +52,10 @@ public struct WorkspaceLayout: Sendable, Equatable {
     public static let maxGroups = 4
     public static let minWeight = 0.15
 
-    public private(set) var groups: [PaneGroup] = []
-    public private(set) var focusedGroupId: String?
-    private var counter = 0
+    public internal(set) var groups: [PaneGroup] = []
+    public internal(set) var focusedGroupId: String?
+    public internal(set) var closed: [ClosedPane] = []
+    var counter = 0
 
     public init() {}
 
@@ -62,16 +63,16 @@ public struct WorkspaceLayout: Sendable, Equatable {
     public var focusedTab: PaneTab? { focusedGroup?.active }
     public var isEmpty: Bool { groups.allSatisfy { $0.tabs.isEmpty } }
 
-    private mutating func nextId(_ prefix: String) -> String {
+    mutating func nextId(_ prefix: String) -> String {
         counter += 1
         return "\(prefix)\(counter)"
     }
 
-    private func index(ofGroup id: String?) -> Int? {
+    func index(ofGroup id: String?) -> Int? {
         groups.firstIndex { $0.id == id }
     }
 
-    private mutating func ensureGroup() -> Int {
+    mutating func ensureGroup() -> Int {
         if let i = index(ofGroup: focusedGroupId) { return i }
         if !groups.isEmpty {
             focusedGroupId = groups[0].id
@@ -117,7 +118,7 @@ public struct WorkspaceLayout: Sendable, Equatable {
         add(PaneTab(id: nextId("t"), source: .shell, title: title, cwd: cwd, command: command))
     }
 
-    private mutating func add(_ tab: PaneTab) -> String {
+    mutating func add(_ tab: PaneTab) -> String {
         let gi = ensureGroup()
         groups[gi].tabs.append(tab)
         groups[gi].activeId = tab.id
@@ -138,6 +139,7 @@ public struct WorkspaceLayout: Sendable, Equatable {
     public mutating func close(_ tabId: String) {
         guard let gi = groups.firstIndex(where: { $0.tabs.contains { $0.id == tabId } }) else { return }
         let ti = groups[gi].tabs.firstIndex { $0.id == tabId }!
+        recordClosed(groups[gi].tabs[ti], groupId: groups[gi].id, groupIndex: gi, tabIndex: ti)
         groups[gi].tabs.remove(at: ti)
         if groups[gi].activeId == tabId {
             let tabs = groups[gi].tabs

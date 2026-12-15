@@ -196,3 +196,36 @@ Nguồn: `.planning/native-ui/wireframe-orca/index.html` (4 màn, đã duyệt),
 4. Quota chỉ lấy `limits` / `codexLimits` gốc; `byHome` (nhiều tài khoản) chưa hiện.
 5. Ngoài test đo bằng Canvas, chưa đo bằng Instruments; app chưa có timer chung cho tuổi (đang làm mới 30 s / lần qua `refresh`).
 6. Kiểm bằng mắt: hook giới hạn số ảnh đọc trong phiên, round này QA bằng đo pixel + `state-*.txt`; cần chủ nhân xem ảnh ở scratchpad.
+
+## Round 6 (2026-12-15)
+
+### Đã làm
+
+1. Board (Quỹ đạo > Bảng): 4 cột Đang chạy / Cần bạn / Lỗi / Đã xong (`BoardBuilder`; idle + ended vào Đã xong, `error` vào Lỗi); cột trống thu thành strip 40 px chữ dọc (`VerticalLabel`), bấm mở, nút thu lại khi cột trống đang mở; cột Cần bạn có viền + nền warning. Giữ thứ tự khi rê chuột như grid.
+2. Lệnh đang chạy (MON-028): thanh 32 px dưới Quỹ đạo "Lệnh đang chạy: N, lâu nhất <lệnh> <tuổi>", ⌃` hoặc bấm thanh mở bảng (session, lệnh, tool, subagent, tuổi, nút mở pane); dòng đang chờ có icon + chữ Đang chờ; ẩn khi 0 lệnh; pref `ccm.mac.orbit.commands.v1`.
+3. Chế độ gọn (⇧⌘M, menu View, palette): ẩn rail + status bar; nhóm Đang chờ chữ lớn (lý do, thời gian chờ, ≥ 5 phút đỏ + icon đồng hồ, session đang hoãn xếp cuối + giờ hết hoãn, nút Hoãn 15 phút / Nhắc lại ngay), Đang chạy, Session khác; bấm dòng mở pane và thoát chế độ gọn; Esc / nút Đầy đủ thoát; trống thì "Mọi thứ yên ổn".
+4. Banner vắng mặt (MON-030): app mất active ≥ 2 phút, quay lại thì banner "Trong lúc chủ nhân vắng (N phút)": đang chờ / lỗi / đã xong (chip + tối đa 3 nút mở session), số session mới / kết thúc, subagent xong / lỗi, compact, giới hạn 5h tăng; không có gì thì không hiện. Banner xung đột port (MON-031) từ `resources.conflicts` (15 phút): "Port X đang bị <tên> giữ (pid)", nút Xem (mở chi tiết session giữ port hoặc session lỗi) + Bỏ qua.
+5. Hoãn + ghi chú: `terminal.snooze` (15 phút / 1 giờ, chỉ session đang chờ, khớp `since` như core) và `terminal.note` (max 1000) qua WS, optimistic; menu chuột phải session (rail, Quỹ đạo, chế độ gọn) có Thêm / Sửa ghi chú, Hoãn, Nhắc lại ngay; hộp ghi chú (`SessionNoteDialog`, ⌘↩ lưu, Xoá ghi chú). Ghi chú hiện trên thẻ, chi tiết session, peek; Inbox ẩn session đang hoãn. Máy ghép: tắt.
+6. Rail: peek khi rê 400 ms (thẻ 288 bên phải rail, không mở pane, không lấy focus: trạng thái, lý do / tool + tuổi, câu hỏi đã mask secret cắt 120 ký tự, tag, ghi chú, hoãn tới, 4 dòng hoạt động cuối, nút Mở); chọn nhiều ⌘ click / ⇧ click, Esc bỏ chọn, thanh "Đã chọn N", menu hàng loạt Ghim / Bỏ ghim / Hoãn / Đóng pane (qua xác nhận); kéo thả đổi thứ tự session ghim trong cùng worktree (`SessionPins.order`, pref `ccm.mac.pins.v2`, đọc v1 cũ); 3 chế độ theo bề rộng rail kéo được (full ≥ 200, compact ≥ 120, icons 56; pref `ccm.mac.rail.width.v1`, đúp chuột về 264); icon hoãn / ghi chú trên hàng.
+7. Workspace P5: mở lại pane vừa đóng ⇧⌘T (stack 10, về đúng nhóm / vị trí, shell không chạy lại lệnh agent); bố cục có tên ⌥⌘L (lưu, mở, xoá 2 bước; `ccm.mac.layouts.v1` max 20; session đã mất thì bỏ qua); tổng quan pane ⌃Tab (lưới thẻ theo MRU, lọc, tail terminal 6 dòng, giữ Ctrl rồi thả là chuyển, ⇧⌃Tab lùi, Enter / bấm); chế độ tập trung ⌘. (ẩn rail + status bar, chip Tập trung để thoát); Đi tới project ⌃⌥P (palette: sao, branch, số session, cần bạn, đang mở). Menu "..." của pane có đủ các mục này.
+8. 1 timer chung: `AgeClock` (10 s) thay timer 30 s của AppModel và vòng RAM của status bar; mọi nhãn tuổi (rail, Quỹ đạo, Inbox, chi tiết, board, lệnh) dùng `AgeText` / `ClockReader` đọc clock từ environment, dữ liệu dòng giữ ISO nên cây rail / thẻ không đổi theo giờ (không dựng lại list mỗi tick).
+9. Kit: `Banner`, `VerticalLabel`, `AgeText`, `ClockReader`, icon + token mới. Chuỗi: 99 khoá mới en + vi. `Package.swift` không đổi.
+
+### Test
+
+- `xcodebuild … -skipPackagePluginValidation build test`: TEST SUCCEEDED, 203 test, 0 fail (mới: `MonitorP6Tests` 5, `BoardTests` 7, FeatureRailTests lên 31, FeatureWorkspaceTests thêm reopen / layout / overview / focus / project). Test hiệu năng Quỹ đạo vẫn xanh.
+- `node scripts/mac-arch-check.mjs`: 175 file, 0 vi phạm. `node scripts/index-check.mjs`: 66 file, 0 lỗi.
+
+### Chạy thử
+
+- Fixture 2 theme (galaxy, orrery-light) x 9 cảnh mới (`board`, `compact`, `note`, `away`, `overview`, `layouts`, `projects`, `bulk`, `focus`) ở `/private/tmp/claude-501/s/735000351143/scratchpad/mac-r6/`. Ảnh chính: `mac-galaxy-board.png`, `mac-orrery-light-compact.png`, `mac-galaxy-away.png`, `mac-galaxy-overview.png`.
+- WS dev: serve cổng 4417 (data tạm) + `demo-fixture.mjs --sessions=6`: Live 6 session, board running 2 / needs 2 / failed strip / done 2, 5 lệnh đang chạy; hoãn gửi `terminal.snooze` và core trả `snooze.updated`; ghi chú gửi `terminal.note` và core trả lại note "QA note" (`mac-r6/live/state-*.txt`). Đã dừng đúng PID của serve, `tail`, fixture (không pkill theo pattern); cổng 4417 trống; xoá data tạm.
+
+### Còn thiếu
+
+1. Chưa xem ảnh bằng mắt (hook giới hạn số ảnh đọc trong phiên); peek, kéo thả ghim, giữ-thả Ctrl của ⌃Tab chưa chụp / chưa thử bằng chuột thật, cần chủ nhân kiểm tay.
+2. Không có toast trong app mac: mở lại pane chỉ qua ⇧⌘T / menu, chưa có toast Hoàn tác; Đi tới project chưa có ⌘↩ mở tab mới, chưa bước P khi giữ ⌃⌥, chưa quên project (Shift+Delete); `ProjectSwitch` / `ProjectMRU` đã có nhưng palette chưa dùng MRU.
+3. Bố cục: chưa có "mở khi khởi động", đổi tên chỉ có API (`LayoutStore.rename`), chưa có trong hộp; shell khôi phục không chạy lại lệnh agent (cố ý).
+4. Tổng quan pane: `FieldKey` chưa có trái / phải nên chỉ lên / xuống / trang.
+5. Chế độ gọn là chế độ trong cửa sổ chính, chưa có cửa sổ phụ từ tray; bấm dòng mở pane trong app, không focus cửa sổ terminal ngoài.
+6. Banner vắng mặt chưa có nhóm "lỗi lặp" (chưa có dữ liệu loop ở mac); port conflict chỉ khi core gửi `resources` (sampler chạy ở shell, serve dev không gửi nên chưa thấy banner live).

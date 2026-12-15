@@ -25,7 +25,7 @@ struct OrbitCardView: View {
                 }
                 Spacer(minLength: Space.xs)
                 if card.pinned { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
-                KitText(card.age, .small, tone: .tertiary)
+                AgeText(card.since)
             }
             HStack(spacing: Space.xs) {
                 KitText(card.isLocal ? card.project : "\(card.machine) / \(card.project)", .small, tone: .secondary, truncation: .middle)
@@ -33,6 +33,13 @@ struct OrbitCardView: View {
                 if let m = card.model { Tag(m) }
             }
             OrbitStatusLine(card: card)
+            if let note = card.note {
+                HStack(spacing: Space.xs) {
+                    KitIcon(.comment, size: .sm, tone: .tertiary).accessibilityLabel(L.s("note.title"))
+                    KitText(note, .small, tone: .secondary)
+                }
+                .onTapGesture { actions.note(card.ref) }
+            }
             HStack(spacing: Space.sm) {
                 if !card.subagents.isEmpty {
                     StatusDots(card.subagents)
@@ -74,6 +81,13 @@ struct OrbitStatusLine: View {
             } else if let d = card.detail, !d.isEmpty {
                 KitText(d, .small, tone: .secondary)
             }
+            AgeText(card.detailSince)
+            ClockReader { now in
+                if card.snoozed(at: now) {
+                    KitIcon(.snooze, size: .sm, tone: .tertiary)
+                    KitText(L.f("snooze.until", Format.clock(card.snooze?.untilDate ?? now)), .small, tone: .tertiary)
+                }
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -92,12 +106,13 @@ struct OrbitRowView: View {
         } extra: {
             KitText(L.s(card.status.labelKey), .small, tone: .status(card.status))
             if let d = card.detail, !d.isEmpty { KitText(d, .small, tone: .tertiary) }
+            AgeText(card.detailSince)
             KitText(card.isLocal ? card.project : "\(card.machine) / \(card.project)", .small, tone: .tertiary)
             if !card.subagents.isEmpty { StatusDots(card.subagents) }
         } trailing: {
             if card.pinned { KitIcon(.pin, size: .sm, tone: .accent) }
             if let d = card.diff, card.isLocal { Tag("\(d.files)", tone: .status(.done), mono: true) }
-            KitText(card.age, .small, tone: .tertiary)
+            AgeText(card.since)
         }
         .kitContextMenu(actions.menu(card.ref))
     }

@@ -40,7 +40,9 @@ extension AppModel {
             rename: { [weak self] in self?.rename($0, alias: $1) },
             togglePin: { [weak self] in self?.togglePin($0) },
             stop: { [weak self] in self?.requestStop($0) },
-            dismiss: { [weak self] in self?.dismiss($0) }
+            dismiss: { [weak self] in self?.dismiss($0) },
+            note: { [weak self] in self?.beginNote($0) },
+            snooze: { [weak self] in self?.snooze($0, minutes: $1) }
         )
     }
 
@@ -56,6 +58,7 @@ extension AppModel {
             MenuEntry(id: "pin", title: L.s(pinned ? "orbit.action.unpin" : "orbit.action.pin"), icon: .pin) { [weak self] in self?.togglePin(ref) },
             MenuEntry(id: "star", title: L.s("orbit.action.star"), icon: .star, disabled: !local) { [weak self] in self?.toggleFavorite(ref) },
         ]
+        out += signalEntries(ref, t)
         if local, (t.diff?.files ?? 0) > 0 {
             out.append(MenuEntry(id: "changes", title: L.f("orbit.viewChanges", t.diff?.files ?? 0), icon: .diff) { [weak self] in self?.viewDiff(ref) })
         }

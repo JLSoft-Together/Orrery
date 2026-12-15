@@ -19,6 +19,10 @@ public enum Format {
 
     public static func age(_ iso: String?, now: Date = Date()) -> String {
         guard let d = date(iso) else { return "" }
+        return age(d, now: now)
+    }
+
+    public static func age(_ d: Date, now: Date = Date()) -> String {
         let s = max(0, Int(now.timeIntervalSince(d)))
         if s < 60 { return "\(s)s" }
         if s < 3600 { return "\(s / 60)m" }
@@ -48,6 +52,10 @@ public enum Format {
 
     public static func clock(_ iso: String?) -> String {
         guard let d = date(iso) else { return "" }
+        return clock(d)
+    }
+
+    public static func clock(_ d: Date) -> String {
         let c = Calendar.current.dateComponents([.hour, .minute], from: d)
         return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
     }

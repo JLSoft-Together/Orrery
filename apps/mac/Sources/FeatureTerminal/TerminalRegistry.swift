@@ -57,6 +57,14 @@ public final class TerminalRegistry {
         return clean
     }
 
+    public func tail(_ tabId: String, lines: Int = 6) -> [String] {
+        guard let v = views[tabId] else { return [] }
+        guard let snap = v.terminalContentSnapshot(region: .viewport) else { return [] }
+        var out = snap.rows.map(\.text)
+        while out.last?.isEmpty == true { out.removeLast() }
+        return Array(out.suffix(lines))
+    }
+
     public func close(_ tabId: String) {
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil

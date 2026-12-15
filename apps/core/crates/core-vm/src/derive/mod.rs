@@ -10,6 +10,7 @@ pub mod rail_live;
 pub mod rail_mode;
 pub mod rail_peek;
 pub mod rail_tree;
+pub mod statusbar;
 pub mod recap;
 pub mod status;
 pub mod timeline;

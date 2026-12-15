@@ -34,13 +34,4 @@
 
 Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md` B1, B2. Report `.planning/native-ui/wp/WP-02.9-report.md`, `WP-02.15-report.md`.
 
-## Cây sidebar (WP-08.P4.17)
-
-`apps/core/crates/core-vm/src/derive/rail_tree/{mod,fold}.rs`: cây `machine > project > worktree > session` thay rail 3 mode + 3 cách gom. Model mới (không có TS gốc, không golden): test `tests/rail_tree.rs`. Report `.planning/native-ui/wp/WP-08.P4.17-report.md`.
-
-- `build_rail_tree(&RailTreeInput { machines, fold, now_ms, tasks }) -> RailTree { pages, nodes, sessions, needs }`: `nodes` là danh sách phẳng đã áp fold (UI virtualize như rail cũ). Id nút: `m:<máy>`, `p:<cluster.key>`, `w:<checkout.key>`, `s:<row.key>`; `depth` 0 đến 3. Cấp worktree chỉ có khi `rail::shows_checkouts`, ngược lại session nằm ngay dưới project (depth 2).
-- Hàng session: `dot` (= `stage_badge`: working / waiting / error / completed / idle / stale), `agent`, `model` (`pane.launch.model`), `age` (`compact_elapsed`, ẩn khi không có `since`), `paneKey` / `tabKey` để nối pin, snooze, chọn nhiều, kéo (P4.2 giữ nguyên, khoá theo pane key). Nút cha cộng dồn `sessions` / `needs` (asked) / `failed`.
-- Máy: `MachineInput { id, name, local, clusters }`; chỉ `local` cho tới khi WP-11.3 cấp máy ghép (cùng hàm dựng, id `m:<id>`).
-- `fold::TreeFold { version, default, folded, opened, scrollTop }` lưu ở khoá `ccm.rail.tree` (bump `TREE_VERSION` khi đổi mặc định). Mặc định: project không live thì gập; `FoldDefault::Needs` gập thêm project live không có hàng asked / failed. `set` / `toggle` chỉ ghi ngoại lệ so với mặc định, `prune(alive)` bỏ id đã biến mất.
-- `migrate_legacy(group, collapsed)`: `ccm.next.railGroup = status` thành `FoldDefault::Needs`, `project` / `job` thành `Live`; `ccm.next.railCollapsed` (mảng key project) thành `folded: ["p:<key>"]`. `load_tree_fold` ưu tiên khoá mới, sai version thì migrate lại.
-- `app_pages(needs, tasks)`: Search, Inbox (badge = số cần bạn), Tasks; `PALETTE_PAGES` (usage, history, devices, disk, extensions, telegram) cho Ctrl+K.
+Cây sidebar + status bar native: `core-vm-rail-tree.md`.

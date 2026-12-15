@@ -1,0 +1,169 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "wordDiff",
+  "case": "handwritten-word-diff-utf16-columns",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diffBlocks.ts:149",
+  "sourceHash": "sha256:b7903c24d2ae587a739032c8411c89ae1ff474075f31e4cd8d13d3b020e081de",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "xin chào 😀 thế giới"
+        ],
+        [
+          "xin chào 😎 thế giới!"
+        ]
+      ],
+      "output": {
+        "new": [
+          [
+            {
+              "end": 11,
+              "start": 9
+            },
+            {
+              "end": 21,
+              "start": 20
+            }
+          ]
+        ],
+        "old": [
+          [
+            {
+              "end": 11,
+              "start": 9
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "xin chào 😀 thế giới"
+        ],
+        [
+          "xin chào 😎 thế giới!"
+        ],
+        "chars"
+      ],
+      "output": {
+        "new": [
+          [
+            {
+              "end": 11,
+              "start": 9
+            },
+            {
+              "end": 21,
+              "start": 20
+            }
+          ]
+        ],
+        "old": [
+          [
+            {
+              "end": 11,
+              "start": 9
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "a b",
+          "tab\tx"
+        ],
+        [
+          "a b",
+          "tab\ty"
+        ],
+        "words"
+      ],
+      "output": {
+        "new": [
+          [
+            {
+              "end": 2,
+              "start": 1
+            }
+          ],
+          [
+            {
+              "end": 5,
+              "start": 4
+            }
+          ]
+        ],
+        "old": [
+          [
+            {
+              "end": 2,
+              "start": 1
+            }
+          ],
+          [
+            {
+              "end": 5,
+              "start": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "é"
+        ],
+        [
+          "é"
+        ]
+      ],
+      "output": {
+        "new": [
+          []
+        ],
+        "old": [
+          []
+        ]
+      }
+    },
+    {
+      "input": [
+        [],
+        [
+          "new line"
+        ]
+      ],
+      "output": {
+        "new": [
+          [
+            {
+              "end": 8,
+              "start": 0
+            }
+          ]
+        ],
+        "old": []
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

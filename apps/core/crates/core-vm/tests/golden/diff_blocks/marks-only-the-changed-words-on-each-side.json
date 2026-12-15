@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "wordDiff",
+  "case": "marks-only-the-changed-words-on-each-side",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:63",
+  "sourceHash": "sha256:9a4b377382ca2316436bbc3ca7f8d7f3180adbb75bcbc402bd099b3da5862ae2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "const a = foo(1)"
+    ],
+    [
+      "const a = bar(1, 2)"
+    ]
+  ],
+  "output": {
+    "new": [
+      [
+        {
+          "end": 13,
+          "start": 10
+        },
+        {
+          "end": 18,
+          "start": 15
+        }
+      ]
+    ],
+    "old": [
+      [
+        {
+          "end": 13,
+          "start": 10
+        }
+      ]
+    ]
+  },
+  "asserted": [
+    "new[0][0].end",
+    "new[0][0].start",
+    "new[0][1].end",
+    "new[0][1].start",
+    "old[0][0].end",
+    "old[0][0].start"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

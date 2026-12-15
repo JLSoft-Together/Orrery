@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "wordDiff",
+  "case": "marks-single-characters-in-chars-mode",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:105",
+  "sourceHash": "sha256:ed15fbe5b404e56ab7ad59c39f6e9ed352806f80752f8146e664003e595f6eb3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "color"
+    ],
+    [
+      "colour"
+    ],
+    "chars"
+  ],
+  "output": {
+    "new": [
+      [
+        {
+          "end": 5,
+          "start": 4
+        }
+      ]
+    ],
+    "old": [
+      []
+    ]
+  },
+  "asserted": [
+    "new[0][0].end",
+    "new[0][0].start",
+    "old"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "mapRow",
+  "case": "is-the-identity-with-no-fragments",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:100",
+  "sourceHash": "sha256:a2bb8b72e187361a28d2e402bdfb6c083768d834a80ed681d452e8ce1d753c6c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    42,
+    [],
+    "right"
+  ],
+  "output": 42,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

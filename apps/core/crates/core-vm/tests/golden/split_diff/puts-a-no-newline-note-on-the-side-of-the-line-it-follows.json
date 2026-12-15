@@ -1,0 +1,177 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "puts-a-no-newline-note-on-the-side-of-the-line-it-follows",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:50",
+  "sourceHash": "sha256:37f025e23aed5c40a117ec2ec7423ef19b1b1c5014435cc9a3ca2cb1d10c8e1c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,2 +1,2 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " a",
+              "text": "a",
+              "type": "ctx"
+            },
+            {
+              "old": 2,
+              "raw": "-b",
+              "text": "b",
+              "type": "del"
+            },
+            {
+              "raw": "\\ No newline at end of file",
+              "text": "No newline at end of file",
+              "type": "note"
+            },
+            {
+              "new": 2,
+              "raw": "+b",
+              "text": "b",
+              "type": "add"
+            }
+          ],
+          "newCount": 2,
+          "newStart": 1,
+          "oldCount": 2,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "f.ts",
+      "oldPath": "f.ts",
+      "path": "f.ts",
+      "removed": 1
+    },
+    [
+      {
+        "adds": [
+          {
+            "new": 2,
+            "raw": "+b",
+            "text": "b",
+            "type": "add"
+          }
+        ],
+        "dels": [
+          {
+            "old": 2,
+            "raw": "-b",
+            "text": "b",
+            "type": "del"
+          }
+        ],
+        "from": 1,
+        "hunk": 0,
+        "line1": 1,
+        "line2": 2,
+        "to": 4,
+        "type": "modified",
+        "vcsLine1": 1,
+        "vcsLine2": 2
+      }
+    ],
+    {
+      "collapse": false,
+      "context": 3,
+      "expanded": []
+    }
+  ],
+  "output": {
+    "frags": [
+      {
+        "block": 0,
+        "l1End": 3,
+        "l1Start": 1,
+        "l2End": 2,
+        "l2Start": 1,
+        "type": "modified"
+      }
+    ],
+    "left": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 1,
+          "old": 1,
+          "raw": " a",
+          "text": "a",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "old": 2,
+          "raw": "-b",
+          "text": "b",
+          "type": "del"
+        }
+      },
+      {
+        "kind": "note",
+        "text": "No newline at end of file"
+      }
+    ],
+    "right": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 1,
+          "old": 1,
+          "raw": " a",
+          "text": "a",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 2,
+          "raw": "+b",
+          "text": "b",
+          "type": "add"
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "frags[0].l1End",
+    "frags[0].l1Start",
+    "frags[0].l2End",
+    "frags[0].l2Start",
+    "left[0].kind",
+    "left[0].line.text",
+    "left[1].kind",
+    "left[1].line.text",
+    "left[2].kind",
+    "right[0].kind",
+    "right[0].line.text",
+    "right[1].kind",
+    "right[1].line.text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "changeBlocks",
+  "case": "handles-zero-count-hunk-starts-new-file-deletion-at-the-top",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:23",
+  "sourceHash": "sha256:9fb0cd81ece5060debdcbf82d45984c84efee89f8487ed4b182743d7ac2c5ca1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -0,0 +1,2 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "raw": "+x",
+                  "text": "x",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "raw": "+y",
+                  "text": "y",
+                  "type": "add"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "f.ts",
+          "oldPath": "f.ts",
+          "path": "f.ts",
+          "removed": 0
+        }
+      ],
+      "output": [
+        {
+          "adds": [
+            {
+              "new": 1,
+              "raw": "+x",
+              "text": "x",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+y",
+              "text": "y",
+              "type": "add"
+            }
+          ],
+          "dels": [],
+          "from": 0,
+          "hunk": 0,
+          "line1": 0,
+          "line2": 2,
+          "to": 2,
+          "type": "added",
+          "vcsLine1": 0,
+          "vcsLine2": 0
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,2 +0,0 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-x",
+                  "text": "x",
+                  "type": "del"
+                },
+                {
+                  "old": 2,
+                  "raw": "-y",
+                  "text": "y",
+                  "type": "del"
+                }
+              ],
+              "newCount": 0,
+              "newStart": 0,
+              "oldCount": 2,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "f.ts",
+          "oldPath": "f.ts",
+          "path": "f.ts",
+          "removed": 2
+        }
+      ],
+      "output": [
+        {
+          "adds": [],
+          "dels": [
+            {
+              "old": 1,
+              "raw": "-x",
+              "text": "x",
+              "type": "del"
+            },
+            {
+              "old": 2,
+              "raw": "-y",
+              "text": "y",
+              "type": "del"
+            }
+          ],
+          "from": 0,
+          "hunk": 0,
+          "line1": 0,
+          "line2": 0,
+          "to": 2,
+          "type": "deleted",
+          "vcsLine1": 0,
+          "vcsLine2": 2
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].line1",
+    "[0].line2",
+    "[0].type",
+    "[0].vcsLine1",
+    "[0].vcsLine2"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

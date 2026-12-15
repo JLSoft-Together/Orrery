@@ -1,0 +1,164 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-ea5dd5f478",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/spikes/native/.gitattributes b/spikes/native/.gitattributes\nnew file mode 100644\nindex 00000000..291377b6\n--- /dev/null\n+++ b/spikes/native/.gitattributes\n@@ -0,0 +1 @@\n+*.bin binary\ndiff --git a/spikes/native/s2-term-mac/fixtures/01-plain.bin b/spikes/native/s2-term-mac/fixtures/01-plain.bin\nindex d9f27ebd..b1ac4a96 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/01-plain.bin and b/spikes/native/s2-term-mac/fixtures/01-plain.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/02-sgr.bin b/spikes/native/s2-term-mac/fixtures/02-sgr.bin\nindex 3f7eddd8..59a7d2ac 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/02-sgr.bin and b/spikes/native/s2-term-mac/fixtures/02-sgr.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/04-wrap.bin b/spikes/native/s2-term-mac/fixtures/04-wrap.bin\nindex 9331d050..7d48b5f9 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/04-wrap.bin and b/spikes/native/s2-term-mac/fixtures/04-wrap.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/05-scroll.bin b/spikes/native/s2-term-mac/fixtures/05-scroll.bin\nindex 77a54a74..1883f927 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/05-scroll.bin and b/spikes/native/s2-term-mac/fixtures/05-scroll.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/06-erase.bin b/spikes/native/s2-term-mac/fixtures/06-erase.bin\nindex 343e581d..a645b8d4 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/06-erase.bin and b/spikes/native/s2-term-mac/fixtures/06-erase.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/07-region.bin b/spikes/native/s2-term-mac/fixtures/07-region.bin\nindex 743bfe88..f0a52c65 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/07-region.bin and b/spikes/native/s2-term-mac/fixtures/07-region.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/08-altscreen.bin b/spikes/native/s2-term-mac/fixtures/08-altscreen.bin\nindex 7947dbe9..ac574c49 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/08-altscreen.bin and b/spikes/native/s2-term-mac/fixtures/08-altscreen.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/09-wide.bin b/spikes/native/s2-term-mac/fixtures/09-wide.bin\nindex bb42eb6f..47d3bc23 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/09-wide.bin and b/spikes/native/s2-term-mac/fixtures/09-wide.bin differ\ndiff --git a/spikes/native/s2-term-mac/fixtures/10-insdel.bin b/spikes/native/s2-term-mac/fixtures/10-insdel.bin\nindex 35b42cd6..69034293 100644\nBinary files a/spikes/native/s2-term-mac/fixtures/10-insdel.bin and b/spikes/native/s2-term-mac/fixtures/10-insdel.bin differ\n"
+  ],
+  "output": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+*.bin binary",
+              "text": "*.bin binary",
+              "type": "add"
+            }
+          ],
+          "newCount": 1,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": "spikes/native/.gitattributes",
+      "oldPath": null,
+      "path": "spikes/native/.gitattributes",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/01-plain.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/01-plain.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/01-plain.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/02-sgr.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/02-sgr.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/02-sgr.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/04-wrap.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/04-wrap.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/04-wrap.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/05-scroll.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/05-scroll.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/05-scroll.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/06-erase.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/06-erase.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/06-erase.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/07-region.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/07-region.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/07-region.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/08-altscreen.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/08-altscreen.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/08-altscreen.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/09-wide.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/09-wide.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/09-wide.bin",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": true,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "spikes/native/s2-term-mac/fixtures/10-insdel.bin",
+      "oldPath": "spikes/native/s2-term-mac/fixtures/10-insdel.bin",
+      "path": "spikes/native/s2-term-mac/fixtures/10-insdel.bin",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

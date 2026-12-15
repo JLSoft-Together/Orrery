@@ -1,0 +1,284 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "handwritten-split-model-real-07139580b4-aligned",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/splitDiff.ts:45",
+  "sourceHash": "sha256:e9b0eaa190341d55558bb6bc3d6cdd17dddf92de74b02e3671c86865cd63047a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -33,6 +33,7 @@ Còn chờ chủ nhân (đang giữ mặc định):",
+          "lines": [
+            {
+              "new": 33,
+              "old": 33,
+              "raw": " ## 3b. Compose: TẠM DỪNG (chủ nhân 15:2x, dồn tài nguyên cho mac + Windows)",
+              "text": "## 3b. Compose: TẠM DỪNG (chủ nhân 15:2x, dồn tài nguyên cho mac + Windows)",
+              "type": "ctx"
+            },
+            {
+              "new": 34,
+              "old": 34,
+              "raw": " - Đã commit `c0316a60` (main tree, unit test 155 file xanh): P-0, P-A (MC-00.5, A1..A8 gồm Home A7), P-B B2..B9 (B1 một phần), C1, E2. Tick tiến độ trong `.planning/PLAN-mobile-compose.md` mục 7, report `.planning/mobile-compose/WP-*-report.md`.",
+              "text": "- Đã commit `c0316a60` (main tree, unit test 155 file xanh): P-0, P-A (MC-00.5, A1..A8 gồm Home A7), P-B B2..B9 (B1 một phần), C1, E2. Tick tiến độ trong `.planning/PLAN-mobile-compose.md` mục 7, report `.planning/mobile-compose/WP-*-report.md`.",
+              "type": "ctx"
+            },
+            {
+              "new": 35,
+              "old": 35,
+              "raw": " - 3 WP dở trong worktree (chưa merge, chưa commit): `.claude/worktrees/mc-b8` (MC-B8 media/clip/checklist), `.claude/worktrees/mc-c2` (MC-C2 diff), `.claude/worktrees/mc-f1` (MC-F1 settings). Report dở: `.planning/mobile-compose/WP-B8|C2|F1-report.md` (nếu agent kịp ghi). Làm tiếp: đọc report, hoàn tất trong worktree, merge tay vào main, `./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug`, xoá worktree + branch `wp/mc-*`.",
+              "text": "- 3 WP dở trong worktree (chưa merge, chưa commit): `.claude/worktrees/mc-b8` (MC-B8 media/clip/checklist), `.claude/worktrees/mc-c2` (MC-C2 diff), `.claude/worktrees/mc-f1` (MC-F1 settings). Report dở: `.planning/mobile-compose/WP-B8|C2|F1-report.md` (nếu agent kịp ghi). Làm tiếp: đọc report, hoàn tất trong worktree, merge tay vào main, `./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug`, xoá worktree + branch `wp/mc-*`.",
+              "type": "ctx"
+            },
+            {
+              "new": 36,
+              "raw": "+- Báo cáo cuối agent Compose: main 1093 test xanh (unit + Roborazzi + assembleDebug). B8 code + test viết xong, compile xanh, chưa chạy test (merge tay hunk ChatComposer, ChatSendScreen, ChatEntries, AppGraph, AppNav, Manifest). F1 chưa compile lần nào. C2 thiếu màn diff, DI, hunk chat, test. Chờ chủ nhân kiểm trên máy thật: dialog kit full width trừ 24dp, gõ tiếng Việt terminal (Gboard VN / Laban), khoảng 80 ảnh Roborazzi chưa ai xem, danger luôn hỏi bằng dialog (chưa có app lock).",
+              "text": "- Báo cáo cuối agent Compose: main 1093 test xanh (unit + Roborazzi + assembleDebug). B8 code + test viết xong, compile xanh, chưa chạy test (merge tay hunk ChatComposer, ChatSendScreen, ChatEntries, AppGraph, AppNav, Manifest). F1 chưa compile lần nào. C2 thiếu màn diff, DI, hunk chat, test. Chờ chủ nhân kiểm trên máy thật: dialog kit full width trừ 24dp, gõ tiếng Việt terminal (Gboard VN / Laban), khoảng 80 ảnh Roborazzi chưa ai xem, danger luôn hỏi bằng dialog (chưa có app lock).",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "old": 36,
+              "raw": " - Còn lại: B1 hoàn chỉnh, C3, C4, D1..D5, E1, E3, F1..F4, G1..G6, cổng P-A trên máy thật (relay, tắt Wi-Fi).",
+              "text": "- Còn lại: B1 hoàn chỉnh, C3, C4, D1..D5, E1, E3, F1..F4, G1..G6, cổng P-A trên máy thật (relay, tắt Wi-Fi).",
+              "type": "ctx"
+            },
+            {
+              "new": 38,
+              "old": 37,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 39,
+              "old": 38,
+              "raw": " ## 4. Quyết định và ràng buộc",
+              "text": "## 4. Quyết định và ràng buộc",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 33,
+          "oldCount": 6,
+          "oldStart": 33,
+          "section": "Còn chờ chủ nhân (đang giữ mặc định):"
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/HANDOFF-2026-12-15-1505.md",
+      "oldPath": ".planning/HANDOFF-2026-12-15-1505.md",
+      "path": ".planning/HANDOFF-2026-12-15-1505.md",
+      "removed": 0
+    },
+    [
+      {
+        "adds": [
+          {
+            "new": 36,
+            "raw": "+- Báo cáo cuối agent Compose: main 1093 test xanh (unit + Roborazzi + assembleDebug). B8 code + test viết xong, compile xanh, chưa chạy test (merge tay hunk ChatComposer, ChatSendScreen, ChatEntries, AppGraph, AppNav, Manifest). F1 chưa compile lần nào. C2 thiếu màn diff, DI, hunk chat, test. Chờ chủ nhân kiểm trên máy thật: dialog kit full width trừ 24dp, gõ tiếng Việt terminal (Gboard VN / Laban), khoảng 80 ảnh Roborazzi chưa ai xem, danger luôn hỏi bằng dialog (chưa có app lock).",
+            "text": "- Báo cáo cuối agent Compose: main 1093 test xanh (unit + Roborazzi + assembleDebug). B8 code + test viết xong, compile xanh, chưa chạy test (merge tay hunk ChatComposer, ChatSendScreen, ChatEntries, AppGraph, AppNav, Manifest). F1 chưa compile lần nào. C2 thiếu màn diff, DI, hunk chat, test. Chờ chủ nhân kiểm trên máy thật: dialog kit full width trừ 24dp, gõ tiếng Việt terminal (Gboard VN / Laban), khoảng 80 ảnh Roborazzi chưa ai xem, danger luôn hỏi bằng dialog (chưa có app lock).",
+            "type": "add"
+          }
+        ],
+        "dels": [],
+        "from": 3,
+        "hunk": 0,
+        "line1": 35,
+        "line2": 36,
+        "to": 4,
+        "type": "added",
+        "vcsLine1": 35,
+        "vcsLine2": 35
+      }
+    ],
+    {
+      "collapse": false,
+      "context": 3,
+      "expanded": [],
+      "align": true
+    }
+  ],
+  "output": {
+    "frags": [
+      {
+        "block": 0,
+        "l1End": 4,
+        "l1Start": 3,
+        "l2End": 4,
+        "l2Start": 3,
+        "type": "added"
+      }
+    ],
+    "left": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 33,
+          "old": 33,
+          "raw": " ## 3b. Compose: TẠM DỪNG (chủ nhân 15:2x, dồn tài nguyên cho mac + Windows)",
+          "text": "## 3b. Compose: TẠM DỪNG (chủ nhân 15:2x, dồn tài nguyên cho mac + Windows)",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 34,
+          "old": 34,
+          "raw": " - Đã commit `c0316a60` (main tree, unit test 155 file xanh): P-0, P-A (MC-00.5, A1..A8 gồm Home A7), P-B B2..B9 (B1 một phần), C1, E2. Tick tiến độ trong `.planning/PLAN-mobile-compose.md` mục 7, report `.planning/mobile-compose/WP-*-report.md`.",
+          "text": "- Đã commit `c0316a60` (main tree, unit test 155 file xanh): P-0, P-A (MC-00.5, A1..A8 gồm Home A7), P-B B2..B9 (B1 một phần), C1, E2. Tick tiến độ trong `.planning/PLAN-mobile-compose.md` mục 7, report `.planning/mobile-compose/WP-*-report.md`.",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 35,
+          "old": 35,
+          "raw": " - 3 WP dở trong worktree (chưa merge, chưa commit): `.claude/worktrees/mc-b8` (MC-B8 media/clip/checklist), `.claude/worktrees/mc-c2` (MC-C2 diff), `.claude/worktrees/mc-f1` (MC-F1 settings). Report dở: `.planning/mobile-compose/WP-B8|C2|F1-report.md` (nếu agent kịp ghi). Làm tiếp: đọc report, hoàn tất trong worktree, merge tay vào main, `./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug`, xoá worktree + branch `wp/mc-*`.",
+          "text": "- 3 WP dở trong worktree (chưa merge, chưa commit): `.claude/worktrees/mc-b8` (MC-B8 media/clip/checklist), `.claude/worktrees/mc-c2` (MC-C2 diff), `.claude/worktrees/mc-f1` (MC-F1 settings). Report dở: `.planning/mobile-compose/WP-B8|C2|F1-report.md` (nếu agent kịp ghi). Làm tiếp: đọc report, hoàn tất trong worktree, merge tay vào main, `./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug`, xoá worktree + branch `wp/mc-*`.",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "pad"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 37,
+          "old": 36,
+          "raw": " - Còn lại: B1 hoàn chỉnh, C3, C4, D1..D5, E1, E3, F1..F4, G1..G6, cổng P-A trên máy thật (relay, tắt Wi-Fi).",
+          "text": "- Còn lại: B1 hoàn chỉnh, C3, C4, D1..D5, E1, E3, F1..F4, G1..G6, cổng P-A trên máy thật (relay, tắt Wi-Fi).",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 38,
+          "old": 37,
+          "raw": " ",
+          "text": "",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 39,
+          "old": 38,
+          "raw": " ## 4. Quyết định và ràng buộc",
+          "text": "## 4. Quyết định và ràng buộc",
+          "type": "ctx"
+        }
+      }
+    ],
+    "right": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 33,
+          "old": 33,
+          "raw": " ## 3b. Compose: TẠM DỪNG (chủ nhân 15:2x, dồn tài nguyên cho mac + Windows)",
+          "text": "## 3b. Compose: TẠM DỪNG (chủ nhân 15:2x, dồn tài nguyên cho mac + Windows)",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 34,
+          "old": 34,
+          "raw": " - Đã commit `c0316a60` (main tree, unit test 155 file xanh): P-0, P-A (MC-00.5, A1..A8 gồm Home A7), P-B B2..B9 (B1 một phần), C1, E2. Tick tiến độ trong `.planning/PLAN-mobile-compose.md` mục 7, report `.planning/mobile-compose/WP-*-report.md`.",
+          "text": "- Đã commit `c0316a60` (main tree, unit test 155 file xanh): P-0, P-A (MC-00.5, A1..A8 gồm Home A7), P-B B2..B9 (B1 một phần), C1, E2. Tick tiến độ trong `.planning/PLAN-mobile-compose.md` mục 7, report `.planning/mobile-compose/WP-*-report.md`.",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 35,
+          "old": 35,
+          "raw": " - 3 WP dở trong worktree (chưa merge, chưa commit): `.claude/worktrees/mc-b8` (MC-B8 media/clip/checklist), `.claude/worktrees/mc-c2` (MC-C2 diff), `.claude/worktrees/mc-f1` (MC-F1 settings). Report dở: `.planning/mobile-compose/WP-B8|C2|F1-report.md` (nếu agent kịp ghi). Làm tiếp: đọc report, hoàn tất trong worktree, merge tay vào main, `./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug`, xoá worktree + branch `wp/mc-*`.",
+          "text": "- 3 WP dở trong worktree (chưa merge, chưa commit): `.claude/worktrees/mc-b8` (MC-B8 media/clip/checklist), `.claude/worktrees/mc-c2` (MC-C2 diff), `.claude/worktrees/mc-f1` (MC-F1 settings). Report dở: `.planning/mobile-compose/WP-B8|C2|F1-report.md` (nếu agent kịp ghi). Làm tiếp: đọc report, hoàn tất trong worktree, merge tay vào main, `./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug`, xoá worktree + branch `wp/mc-*`.",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 36,
+          "raw": "+- Báo cáo cuối agent Compose: main 1093 test xanh (unit + Roborazzi + assembleDebug). B8 code + test viết xong, compile xanh, chưa chạy test (merge tay hunk ChatComposer, ChatSendScreen, ChatEntries, AppGraph, AppNav, Manifest). F1 chưa compile lần nào. C2 thiếu màn diff, DI, hunk chat, test. Chờ chủ nhân kiểm trên máy thật: dialog kit full width trừ 24dp, gõ tiếng Việt terminal (Gboard VN / Laban), khoảng 80 ảnh Roborazzi chưa ai xem, danger luôn hỏi bằng dialog (chưa có app lock).",
+          "text": "- Báo cáo cuối agent Compose: main 1093 test xanh (unit + Roborazzi + assembleDebug). B8 code + test viết xong, compile xanh, chưa chạy test (merge tay hunk ChatComposer, ChatSendScreen, ChatEntries, AppGraph, AppNav, Manifest). F1 chưa compile lần nào. C2 thiếu màn diff, DI, hunk chat, test. Chờ chủ nhân kiểm trên máy thật: dialog kit full width trừ 24dp, gõ tiếng Việt terminal (Gboard VN / Laban), khoảng 80 ảnh Roborazzi chưa ai xem, danger luôn hỏi bằng dialog (chưa có app lock).",
+          "type": "add"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 37,
+          "old": 36,
+          "raw": " - Còn lại: B1 hoàn chỉnh, C3, C4, D1..D5, E1, E3, F1..F4, G1..G6, cổng P-A trên máy thật (relay, tắt Wi-Fi).",
+          "text": "- Còn lại: B1 hoàn chỉnh, C3, C4, D1..D5, E1, E3, F1..F4, G1..G6, cổng P-A trên máy thật (relay, tắt Wi-Fi).",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 38,
+          "old": 37,
+          "raw": " ",
+          "text": "",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 39,
+          "old": 38,
+          "raw": " ## 4. Quyết định và ràng buộc",
+          "text": "## 4. Quyết định và ràng buộc",
+          "type": "ctx"
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

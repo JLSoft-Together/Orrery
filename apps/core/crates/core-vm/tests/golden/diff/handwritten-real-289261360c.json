@@ -1,0 +1,575 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-289261360c",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/apps/core/.gitattributes b/apps/core/.gitattributes\nindex cb9a9171..80e82fb4 100644\n--- a/apps/core/.gitattributes\n+++ b/apps/core/.gitattributes\n@@ -1,3 +1,4 @@\n *.dart text eol=lf\n crates/*/tests/fixtures/** -text\n crates/*/tests/golden/** -text\n+crates/ui-base/i18n/*.json text eol=lf\ndiff --git a/docs/qa/native/gates/G0.md b/docs/qa/native/gates/G0.md\nindex 4b123076..1558341c 100644\n--- a/docs/qa/native/gates/G0.md\n+++ b/docs/qa/native/gates/G0.md\n@@ -94,4 +94,4 @@ Hướng dẫn nằm trong REPORT của từng spike. Mặc định: các mục\n \n ### Ghi duyệt\n \n-- [ ] G0 duyệt (chủ nhân ghi \"OK G0\" rồi chạy `pipeline.mjs answer`): ngày ____ ghi chú ____\n+- [x] G0 duyệt (chủ nhân ghi \"OK G0\" rồi chạy `pipeline.mjs answer`): ngày 10/12/2026, ghi chú: chủ nhân \"ok G0\", mọi câu còn mở ở mục 4 giữ mặc định đang ghi; QA tay và soak mac làm song song, không chặn P1.\ndiff --git a/package-lock.json b/package-lock.json\nindex b9389888..46407adf 100644\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -15,6 +15,7 @@\n         \"concurrently\": \"^9.1.2\",\n         \"playwright\": \"1.65.0\",\n         \"pngjs\": \"^5.0.0\",\n+        \"tsx\": \"^4.23.15\",\n         \"typescript\": \"^5.9.3\"\n       }\n     },\n@@ -4580,6 +4581,25 @@\n       \"dev\": true,\n       \"license\": \"0BSD\"\n     },\n+    \"node_modules/tsx\": {\n+      \"version\": \"4.23.15\",\n+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",\n+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",\n+      \"dev\": true,\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"esbuild\": \"~0.28.0\"\n+      },\n+      \"bin\": {\n+        \"tsx\": \"dist/cli.mjs\"\n+      },\n+      \"engines\": {\n+        \"node\": \">=18.0.0\"\n+      },\n+      \"optionalDependencies\": {\n+        \"fsevents\": \"~2.3.3\"\n+      }\n+    },\n     \"node_modules/typescript\": {\n       \"version\": \"5.9.3\",\n       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",\ndiff --git a/package.json b/package.json\nindex 3ae19f3c..80efea92 100644\n--- a/package.json\n+++ b/package.json\n@@ -24,6 +24,7 @@\n     \"concurrently\": \"^9.1.2\",\n     \"playwright\": \"1.65.0\",\n     \"pngjs\": \"^5.0.0\",\n+    \"tsx\": \"^4.23.15\",\n     \"typescript\": \"^5.9.3\"\n   },\n   \"allowScripts\": {\ndiff --git a/scripts/i18n-export.mjs b/scripts/i18n-export.mjs\nindex e942ebaf..ffa09911 100644\n--- a/scripts/i18n-export.mjs\n+++ b/scripts/i18n-export.mjs\n@@ -1,6 +1,6 @@\n import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'\n import path from 'node:path'\n-import { fileURLToPath } from 'node:url'\n+import { fileURLToPath, pathToFileURL } from 'node:url'\n import { tsImport } from 'tsx/esm/api'\n import { createI18n } from 'vue-i18n'\n \n@@ -68,7 +68,7 @@ export function goldenEntries(locale, flat, translate) {\n }\n \n async function main() {\n-  const load = async (f) => (await tsImport(path.join(WEB_I18N, f), import.meta.url)).default\n+  const load = async (f) => (await tsImport(pathToFileURL(path.join(WEB_I18N, f)).href, import.meta.url)).default\n   const messages = { en: await load('en.ts'), vi: await load('vi.ts') }\n   const flats = { en: flatten(messages.en), vi: flatten(messages.vi) }\n   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: unflatten(flats.en), vi: unflatten(flats.vi) }, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false })\n"
+  ],
+  "output": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,3 +1,4 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " *.dart text eol=lf",
+              "text": "*.dart text eol=lf",
+              "type": "ctx"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " crates/*/tests/fixtures/** -text",
+              "text": "crates/*/tests/fixtures/** -text",
+              "type": "ctx"
+            },
+            {
+              "new": 3,
+              "old": 3,
+              "raw": " crates/*/tests/golden/** -text",
+              "text": "crates/*/tests/golden/** -text",
+              "type": "ctx"
+            },
+            {
+              "new": 4,
+              "raw": "+crates/ui-base/i18n/*.json text eol=lf",
+              "text": "crates/ui-base/i18n/*.json text eol=lf",
+              "type": "add"
+            }
+          ],
+          "newCount": 4,
+          "newStart": 1,
+          "oldCount": 3,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "apps/core/.gitattributes",
+      "oldPath": "apps/core/.gitattributes",
+      "path": "apps/core/.gitattributes",
+      "removed": 0
+    },
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -94,4 +94,4 @@ Hướng dẫn nằm trong REPORT của từng spike. Mặc định: các mục",
+          "lines": [
+            {
+              "new": 94,
+              "old": 94,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 95,
+              "old": 95,
+              "raw": " ### Ghi duyệt",
+              "text": "### Ghi duyệt",
+              "type": "ctx"
+            },
+            {
+              "new": 96,
+              "old": 96,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "old": 97,
+              "raw": "-- [ ] G0 duyệt (chủ nhân ghi \"OK G0\" rồi chạy `pipeline.mjs answer`): ngày ____ ghi chú ____",
+              "text": "- [ ] G0 duyệt (chủ nhân ghi \"OK G0\" rồi chạy `pipeline.mjs answer`): ngày ____ ghi chú ____",
+              "type": "del"
+            },
+            {
+              "new": 97,
+              "raw": "+- [x] G0 duyệt (chủ nhân ghi \"OK G0\" rồi chạy `pipeline.mjs answer`): ngày 10/12/2026, ghi chú: chủ nhân \"ok G0\", mọi câu còn mở ở mục 4 giữ mặc định đang ghi; QA tay và soak mac làm song song, không chặn P1.",
+              "text": "- [x] G0 duyệt (chủ nhân ghi \"OK G0\" rồi chạy `pipeline.mjs answer`): ngày 10/12/2026, ghi chú: chủ nhân \"ok G0\", mọi câu còn mở ở mục 4 giữ mặc định đang ghi; QA tay và soak mac làm song song, không chặn P1.",
+              "type": "add"
+            }
+          ],
+          "newCount": 4,
+          "newStart": 94,
+          "oldCount": 4,
+          "oldStart": 94,
+          "section": "Hướng dẫn nằm trong REPORT của từng spike. Mặc định: các mục"
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "docs/qa/native/gates/G0.md",
+      "oldPath": "docs/qa/native/gates/G0.md",
+      "path": "docs/qa/native/gates/G0.md",
+      "removed": 1
+    },
+    {
+      "added": 20,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -15,6 +15,7 @@",
+          "lines": [
+            {
+              "new": 15,
+              "old": 15,
+              "raw": "         \"concurrently\": \"^9.1.2\",",
+              "text": "        \"concurrently\": \"^9.1.2\",",
+              "type": "ctx"
+            },
+            {
+              "new": 16,
+              "old": 16,
+              "raw": "         \"playwright\": \"1.65.0\",",
+              "text": "        \"playwright\": \"1.65.0\",",
+              "type": "ctx"
+            },
+            {
+              "new": 17,
+              "old": 17,
+              "raw": "         \"pngjs\": \"^5.0.0\",",
+              "text": "        \"pngjs\": \"^5.0.0\",",
+              "type": "ctx"
+            },
+            {
+              "new": 18,
+              "raw": "+        \"tsx\": \"^4.23.15\",",
+              "text": "        \"tsx\": \"^4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "old": 18,
+              "raw": "         \"typescript\": \"^5.9.3\"",
+              "text": "        \"typescript\": \"^5.9.3\"",
+              "type": "ctx"
+            },
+            {
+              "new": 20,
+              "old": 19,
+              "raw": "       }",
+              "text": "      }",
+              "type": "ctx"
+            },
+            {
+              "new": 21,
+              "old": 20,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 15,
+          "oldCount": 6,
+          "oldStart": 15,
+          "section": ""
+        },
+        {
+          "header": "@@ -4580,6 +4581,25 @@",
+          "lines": [
+            {
+              "new": 4581,
+              "old": 4580,
+              "raw": "       \"dev\": true,",
+              "text": "      \"dev\": true,",
+              "type": "ctx"
+            },
+            {
+              "new": 4582,
+              "old": 4581,
+              "raw": "       \"license\": \"0BSD\"",
+              "text": "      \"license\": \"0BSD\"",
+              "type": "ctx"
+            },
+            {
+              "new": 4583,
+              "old": 4582,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 4584,
+              "raw": "+    \"node_modules/tsx\": {",
+              "text": "    \"node_modules/tsx\": {",
+              "type": "add"
+            },
+            {
+              "new": 4585,
+              "raw": "+      \"version\": \"4.23.15\",",
+              "text": "      \"version\": \"4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 4586,
+              "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "type": "add"
+            },
+            {
+              "new": 4587,
+              "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "type": "add"
+            },
+            {
+              "new": 4588,
+              "raw": "+      \"dev\": true,",
+              "text": "      \"dev\": true,",
+              "type": "add"
+            },
+            {
+              "new": 4589,
+              "raw": "+      \"license\": \"MIT\",",
+              "text": "      \"license\": \"MIT\",",
+              "type": "add"
+            },
+            {
+              "new": 4590,
+              "raw": "+      \"dependencies\": {",
+              "text": "      \"dependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4591,
+              "raw": "+        \"esbuild\": \"~0.28.0\"",
+              "text": "        \"esbuild\": \"~0.28.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4592,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4593,
+              "raw": "+      \"bin\": {",
+              "text": "      \"bin\": {",
+              "type": "add"
+            },
+            {
+              "new": 4594,
+              "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+              "text": "        \"tsx\": \"dist/cli.mjs\"",
+              "type": "add"
+            },
+            {
+              "new": 4595,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4596,
+              "raw": "+      \"engines\": {",
+              "text": "      \"engines\": {",
+              "type": "add"
+            },
+            {
+              "new": 4597,
+              "raw": "+        \"node\": \">=18.0.0\"",
+              "text": "        \"node\": \">=18.0.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4598,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4599,
+              "raw": "+      \"optionalDependencies\": {",
+              "text": "      \"optionalDependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4600,
+              "raw": "+        \"fsevents\": \"~2.3.3\"",
+              "text": "        \"fsevents\": \"~2.3.3\"",
+              "type": "add"
+            },
+            {
+              "new": 4601,
+              "raw": "+      }",
+              "text": "      }",
+              "type": "add"
+            },
+            {
+              "new": 4602,
+              "raw": "+    },",
+              "text": "    },",
+              "type": "add"
+            },
+            {
+              "new": 4603,
+              "old": 4583,
+              "raw": "     \"node_modules/typescript\": {",
+              "text": "    \"node_modules/typescript\": {",
+              "type": "ctx"
+            },
+            {
+              "new": 4604,
+              "old": 4584,
+              "raw": "       \"version\": \"5.9.3\",",
+              "text": "      \"version\": \"5.9.3\",",
+              "type": "ctx"
+            },
+            {
+              "new": 4605,
+              "old": 4585,
+              "raw": "       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+              "text": "      \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 25,
+          "newStart": 4581,
+          "oldCount": 6,
+          "oldStart": 4580,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "package-lock.json",
+      "oldPath": "package-lock.json",
+      "path": "package-lock.json",
+      "removed": 0
+    },
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -24,6 +24,7 @@",
+          "lines": [
+            {
+              "new": 24,
+              "old": 24,
+              "raw": "     \"concurrently\": \"^9.1.2\",",
+              "text": "    \"concurrently\": \"^9.1.2\",",
+              "type": "ctx"
+            },
+            {
+              "new": 25,
+              "old": 25,
+              "raw": "     \"playwright\": \"1.65.0\",",
+              "text": "    \"playwright\": \"1.65.0\",",
+              "type": "ctx"
+            },
+            {
+              "new": 26,
+              "old": 26,
+              "raw": "     \"pngjs\": \"^5.0.0\",",
+              "text": "    \"pngjs\": \"^5.0.0\",",
+              "type": "ctx"
+            },
+            {
+              "new": 27,
+              "raw": "+    \"tsx\": \"^4.23.15\",",
+              "text": "    \"tsx\": \"^4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "old": 27,
+              "raw": "     \"typescript\": \"^5.9.3\"",
+              "text": "    \"typescript\": \"^5.9.3\"",
+              "type": "ctx"
+            },
+            {
+              "new": 29,
+              "old": 28,
+              "raw": "   },",
+              "text": "  },",
+              "type": "ctx"
+            },
+            {
+              "new": 30,
+              "old": 29,
+              "raw": "   \"allowScripts\": {",
+              "text": "  \"allowScripts\": {",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 24,
+          "oldCount": 6,
+          "oldStart": 24,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "package.json",
+      "oldPath": "package.json",
+      "path": "package.json",
+      "removed": 0
+    },
+    {
+      "added": 2,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,6 +1,6 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'",
+              "text": "import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'",
+              "type": "ctx"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " import path from 'node:path'",
+              "text": "import path from 'node:path'",
+              "type": "ctx"
+            },
+            {
+              "old": 3,
+              "raw": "-import { fileURLToPath } from 'node:url'",
+              "text": "import { fileURLToPath } from 'node:url'",
+              "type": "del"
+            },
+            {
+              "new": 3,
+              "raw": "+import { fileURLToPath, pathToFileURL } from 'node:url'",
+              "text": "import { fileURLToPath, pathToFileURL } from 'node:url'",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "old": 4,
+              "raw": " import { tsImport } from 'tsx/esm/api'",
+              "text": "import { tsImport } from 'tsx/esm/api'",
+              "type": "ctx"
+            },
+            {
+              "new": 5,
+              "old": 5,
+              "raw": " import { createI18n } from 'vue-i18n'",
+              "text": "import { createI18n } from 'vue-i18n'",
+              "type": "ctx"
+            },
+            {
+              "new": 6,
+              "old": 6,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 6,
+          "newStart": 1,
+          "oldCount": 6,
+          "oldStart": 1,
+          "section": ""
+        },
+        {
+          "header": "@@ -68,7 +68,7 @@ export function goldenEntries(locale, flat, translate) {",
+          "lines": [
+            {
+              "new": 68,
+              "old": 68,
+              "raw": " }",
+              "text": "}",
+              "type": "ctx"
+            },
+            {
+              "new": 69,
+              "old": 69,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 70,
+              "old": 70,
+              "raw": " async function main() {",
+              "text": "async function main() {",
+              "type": "ctx"
+            },
+            {
+              "old": 71,
+              "raw": "-  const load = async (f) => (await tsImport(path.join(WEB_I18N, f), import.meta.url)).default",
+              "text": "  const load = async (f) => (await tsImport(path.join(WEB_I18N, f), import.meta.url)).default",
+              "type": "del"
+            },
+            {
+              "new": 71,
+              "raw": "+  const load = async (f) => (await tsImport(pathToFileURL(path.join(WEB_I18N, f)).href, import.meta.url)).default",
+              "text": "  const load = async (f) => (await tsImport(pathToFileURL(path.join(WEB_I18N, f)).href, import.meta.url)).default",
+              "type": "add"
+            },
+            {
+              "new": 72,
+              "old": 72,
+              "raw": "   const messages = { en: await load('en.ts'), vi: await load('vi.ts') }",
+              "text": "  const messages = { en: await load('en.ts'), vi: await load('vi.ts') }",
+              "type": "ctx"
+            },
+            {
+              "new": 73,
+              "old": 73,
+              "raw": "   const flats = { en: flatten(messages.en), vi: flatten(messages.vi) }",
+              "text": "  const flats = { en: flatten(messages.en), vi: flatten(messages.vi) }",
+              "type": "ctx"
+            },
+            {
+              "new": 74,
+              "old": 74,
+              "raw": "   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: unflatten(flats.en), vi: unflatten(flats.vi) }, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false })",
+              "text": "  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: unflatten(flats.en), vi: unflatten(flats.vi) }, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false })",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 68,
+          "oldCount": 7,
+          "oldStart": 68,
+          "section": "export function goldenEntries(locale, flat, translate) {"
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "scripts/i18n-export.mjs",
+      "oldPath": "scripts/i18n-export.mjs",
+      "path": "scripts/i18n-export.mjs",
+      "removed": 2
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

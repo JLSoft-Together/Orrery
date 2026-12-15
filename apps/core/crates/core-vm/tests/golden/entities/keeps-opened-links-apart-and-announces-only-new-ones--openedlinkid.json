@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "entities",
+  "fn": "openedLinkId",
+  "case": "keeps-opened-links-apart-and-announces-only-new-ones--openedlinkid",
+  "source": "apps/web/src/app/stores/peers.test.ts:143",
+  "sourceHash": "sha256:9df1adb11d0d876108cbae7df4ddea6c47aad79f3c40e1c4f729514566176a9c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-10-16T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a",
+        "b"
+      ],
+      "output": "opened:a>b"
+    },
+    {
+      "input": [
+        "a",
+        "b"
+      ],
+      "output": "opened:a>b"
+    },
+    {
+      "input": [
+        "a",
+        "c"
+      ],
+      "output": "opened:a>c"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

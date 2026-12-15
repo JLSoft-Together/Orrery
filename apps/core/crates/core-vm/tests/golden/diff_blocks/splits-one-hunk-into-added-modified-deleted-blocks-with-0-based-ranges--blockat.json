@@ -1,0 +1,311 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "blockAt",
+  "case": "splits-one-hunk-into-added-modified-deleted-blocks-with-0-based-ranges--blockat",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:9",
+  "sourceHash": "sha256:e2dc22ee23684f77561afd9813c400d178f9ab8b75adddec7335f6532ade978d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "adds": [
+              {
+                "new": 2,
+                "raw": "+B",
+                "text": "B",
+                "type": "add"
+              }
+            ],
+            "dels": [
+              {
+                "old": 2,
+                "raw": "-b",
+                "text": "b",
+                "type": "del"
+              }
+            ],
+            "from": 1,
+            "hunk": 0,
+            "line1": 1,
+            "line2": 2,
+            "to": 3,
+            "type": "modified",
+            "vcsLine1": 1,
+            "vcsLine2": 2
+          },
+          {
+            "adds": [
+              {
+                "new": 4,
+                "raw": "+new",
+                "text": "new",
+                "type": "add"
+              }
+            ],
+            "dels": [],
+            "from": 4,
+            "hunk": 0,
+            "line1": 3,
+            "line2": 4,
+            "to": 5,
+            "type": "added",
+            "vcsLine1": 3,
+            "vcsLine2": 3
+          },
+          {
+            "adds": [],
+            "dels": [
+              {
+                "old": 5,
+                "raw": "-e",
+                "text": "e",
+                "type": "del"
+              }
+            ],
+            "from": 6,
+            "hunk": 0,
+            "line1": 5,
+            "line2": 5,
+            "to": 7,
+            "type": "deleted",
+            "vcsLine1": 4,
+            "vcsLine2": 5
+          }
+        ],
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "adds": [
+              {
+                "new": 2,
+                "raw": "+B",
+                "text": "B",
+                "type": "add"
+              }
+            ],
+            "dels": [
+              {
+                "old": 2,
+                "raw": "-b",
+                "text": "b",
+                "type": "del"
+              }
+            ],
+            "from": 1,
+            "hunk": 0,
+            "line1": 1,
+            "line2": 2,
+            "to": 3,
+            "type": "modified",
+            "vcsLine1": 1,
+            "vcsLine2": 2
+          },
+          {
+            "adds": [
+              {
+                "new": 4,
+                "raw": "+new",
+                "text": "new",
+                "type": "add"
+              }
+            ],
+            "dels": [],
+            "from": 4,
+            "hunk": 0,
+            "line1": 3,
+            "line2": 4,
+            "to": 5,
+            "type": "added",
+            "vcsLine1": 3,
+            "vcsLine2": 3
+          },
+          {
+            "adds": [],
+            "dels": [
+              {
+                "old": 5,
+                "raw": "-e",
+                "text": "e",
+                "type": "del"
+              }
+            ],
+            "from": 6,
+            "hunk": 0,
+            "line1": 5,
+            "line2": 5,
+            "to": 7,
+            "type": "deleted",
+            "vcsLine1": 4,
+            "vcsLine2": 5
+          }
+        ],
+        3
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "adds": [
+              {
+                "new": 2,
+                "raw": "+B",
+                "text": "B",
+                "type": "add"
+              }
+            ],
+            "dels": [
+              {
+                "old": 2,
+                "raw": "-b",
+                "text": "b",
+                "type": "del"
+              }
+            ],
+            "from": 1,
+            "hunk": 0,
+            "line1": 1,
+            "line2": 2,
+            "to": 3,
+            "type": "modified",
+            "vcsLine1": 1,
+            "vcsLine2": 2
+          },
+          {
+            "adds": [
+              {
+                "new": 4,
+                "raw": "+new",
+                "text": "new",
+                "type": "add"
+              }
+            ],
+            "dels": [],
+            "from": 4,
+            "hunk": 0,
+            "line1": 3,
+            "line2": 4,
+            "to": 5,
+            "type": "added",
+            "vcsLine1": 3,
+            "vcsLine2": 3
+          },
+          {
+            "adds": [],
+            "dels": [
+              {
+                "old": 5,
+                "raw": "-e",
+                "text": "e",
+                "type": "del"
+              }
+            ],
+            "from": 6,
+            "hunk": 0,
+            "line1": 5,
+            "line2": 5,
+            "to": 7,
+            "type": "deleted",
+            "vcsLine1": 4,
+            "vcsLine2": 5
+          }
+        ],
+        5
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          {
+            "adds": [
+              {
+                "new": 2,
+                "raw": "+B",
+                "text": "B",
+                "type": "add"
+              }
+            ],
+            "dels": [
+              {
+                "old": 2,
+                "raw": "-b",
+                "text": "b",
+                "type": "del"
+              }
+            ],
+            "from": 1,
+            "hunk": 0,
+            "line1": 1,
+            "line2": 2,
+            "to": 3,
+            "type": "modified",
+            "vcsLine1": 1,
+            "vcsLine2": 2
+          },
+          {
+            "adds": [
+              {
+                "new": 4,
+                "raw": "+new",
+                "text": "new",
+                "type": "add"
+              }
+            ],
+            "dels": [],
+            "from": 4,
+            "hunk": 0,
+            "line1": 3,
+            "line2": 4,
+            "to": 5,
+            "type": "added",
+            "vcsLine1": 3,
+            "vcsLine2": 3
+          },
+          {
+            "adds": [],
+            "dels": [
+              {
+                "old": 5,
+                "raw": "-e",
+                "text": "e",
+                "type": "del"
+              }
+            ],
+            "from": 6,
+            "hunk": 0,
+            "line1": 5,
+            "line2": 5,
+            "to": 7,
+            "type": "deleted",
+            "vcsLine1": 4,
+            "vcsLine2": 5
+          }
+        ],
+        0
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

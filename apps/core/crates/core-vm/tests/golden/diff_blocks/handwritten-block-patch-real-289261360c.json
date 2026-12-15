@@ -1,0 +1,763 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "blockPatch",
+  "case": "handwritten-block-patch-real-289261360c",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diffBlocks.ts:101",
+  "sourceHash": "sha256:78be14abb5bc87b026bad3425de085a38a1cbe7096ec84e87eee8fd7bc393054",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 20,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -15,6 +15,7 @@",
+              "lines": [
+                {
+                  "new": 15,
+                  "old": 15,
+                  "raw": "         \"concurrently\": \"^9.1.2\",",
+                  "text": "        \"concurrently\": \"^9.1.2\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 16,
+                  "old": 16,
+                  "raw": "         \"playwright\": \"1.65.0\",",
+                  "text": "        \"playwright\": \"1.65.0\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 17,
+                  "old": 17,
+                  "raw": "         \"pngjs\": \"^5.0.0\",",
+                  "text": "        \"pngjs\": \"^5.0.0\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 18,
+                  "raw": "+        \"tsx\": \"^4.23.15\",",
+                  "text": "        \"tsx\": \"^4.23.15\",",
+                  "type": "add"
+                },
+                {
+                  "new": 19,
+                  "old": 18,
+                  "raw": "         \"typescript\": \"^5.9.3\"",
+                  "text": "        \"typescript\": \"^5.9.3\"",
+                  "type": "ctx"
+                },
+                {
+                  "new": 20,
+                  "old": 19,
+                  "raw": "       }",
+                  "text": "      }",
+                  "type": "ctx"
+                },
+                {
+                  "new": 21,
+                  "old": 20,
+                  "raw": "     },",
+                  "text": "    },",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 7,
+              "newStart": 15,
+              "oldCount": 6,
+              "oldStart": 15,
+              "section": ""
+            },
+            {
+              "header": "@@ -4580,6 +4581,25 @@",
+              "lines": [
+                {
+                  "new": 4581,
+                  "old": 4580,
+                  "raw": "       \"dev\": true,",
+                  "text": "      \"dev\": true,",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4582,
+                  "old": 4581,
+                  "raw": "       \"license\": \"0BSD\"",
+                  "text": "      \"license\": \"0BSD\"",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4583,
+                  "old": 4582,
+                  "raw": "     },",
+                  "text": "    },",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4584,
+                  "raw": "+    \"node_modules/tsx\": {",
+                  "text": "    \"node_modules/tsx\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4585,
+                  "raw": "+      \"version\": \"4.23.15\",",
+                  "text": "      \"version\": \"4.23.15\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4586,
+                  "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+                  "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4587,
+                  "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+                  "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4588,
+                  "raw": "+      \"dev\": true,",
+                  "text": "      \"dev\": true,",
+                  "type": "add"
+                },
+                {
+                  "new": 4589,
+                  "raw": "+      \"license\": \"MIT\",",
+                  "text": "      \"license\": \"MIT\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4590,
+                  "raw": "+      \"dependencies\": {",
+                  "text": "      \"dependencies\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4591,
+                  "raw": "+        \"esbuild\": \"~0.28.0\"",
+                  "text": "        \"esbuild\": \"~0.28.0\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4592,
+                  "raw": "+      },",
+                  "text": "      },",
+                  "type": "add"
+                },
+                {
+                  "new": 4593,
+                  "raw": "+      \"bin\": {",
+                  "text": "      \"bin\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4594,
+                  "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+                  "text": "        \"tsx\": \"dist/cli.mjs\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4595,
+                  "raw": "+      },",
+                  "text": "      },",
+                  "type": "add"
+                },
+                {
+                  "new": 4596,
+                  "raw": "+      \"engines\": {",
+                  "text": "      \"engines\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4597,
+                  "raw": "+        \"node\": \">=18.0.0\"",
+                  "text": "        \"node\": \">=18.0.0\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4598,
+                  "raw": "+      },",
+                  "text": "      },",
+                  "type": "add"
+                },
+                {
+                  "new": 4599,
+                  "raw": "+      \"optionalDependencies\": {",
+                  "text": "      \"optionalDependencies\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4600,
+                  "raw": "+        \"fsevents\": \"~2.3.3\"",
+                  "text": "        \"fsevents\": \"~2.3.3\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4601,
+                  "raw": "+      }",
+                  "text": "      }",
+                  "type": "add"
+                },
+                {
+                  "new": 4602,
+                  "raw": "+    },",
+                  "text": "    },",
+                  "type": "add"
+                },
+                {
+                  "new": 4603,
+                  "old": 4583,
+                  "raw": "     \"node_modules/typescript\": {",
+                  "text": "    \"node_modules/typescript\": {",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4604,
+                  "old": 4584,
+                  "raw": "       \"version\": \"5.9.3\",",
+                  "text": "      \"version\": \"5.9.3\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4605,
+                  "old": 4585,
+                  "raw": "       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+                  "text": "      \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 25,
+              "newStart": 4581,
+              "oldCount": 6,
+              "oldStart": 4580,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "package-lock.json",
+          "oldPath": "package-lock.json",
+          "path": "package-lock.json",
+          "removed": 0
+        },
+        {
+          "adds": [
+            {
+              "new": 4584,
+              "raw": "+    \"node_modules/tsx\": {",
+              "text": "    \"node_modules/tsx\": {",
+              "type": "add"
+            },
+            {
+              "new": 4585,
+              "raw": "+      \"version\": \"4.23.15\",",
+              "text": "      \"version\": \"4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 4586,
+              "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "type": "add"
+            },
+            {
+              "new": 4587,
+              "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "type": "add"
+            },
+            {
+              "new": 4588,
+              "raw": "+      \"dev\": true,",
+              "text": "      \"dev\": true,",
+              "type": "add"
+            },
+            {
+              "new": 4589,
+              "raw": "+      \"license\": \"MIT\",",
+              "text": "      \"license\": \"MIT\",",
+              "type": "add"
+            },
+            {
+              "new": 4590,
+              "raw": "+      \"dependencies\": {",
+              "text": "      \"dependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4591,
+              "raw": "+        \"esbuild\": \"~0.28.0\"",
+              "text": "        \"esbuild\": \"~0.28.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4592,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4593,
+              "raw": "+      \"bin\": {",
+              "text": "      \"bin\": {",
+              "type": "add"
+            },
+            {
+              "new": 4594,
+              "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+              "text": "        \"tsx\": \"dist/cli.mjs\"",
+              "type": "add"
+            },
+            {
+              "new": 4595,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4596,
+              "raw": "+      \"engines\": {",
+              "text": "      \"engines\": {",
+              "type": "add"
+            },
+            {
+              "new": 4597,
+              "raw": "+        \"node\": \">=18.0.0\"",
+              "text": "        \"node\": \">=18.0.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4598,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4599,
+              "raw": "+      \"optionalDependencies\": {",
+              "text": "      \"optionalDependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4600,
+              "raw": "+        \"fsevents\": \"~2.3.3\"",
+              "text": "        \"fsevents\": \"~2.3.3\"",
+              "type": "add"
+            },
+            {
+              "new": 4601,
+              "raw": "+      }",
+              "text": "      }",
+              "type": "add"
+            },
+            {
+              "new": 4602,
+              "raw": "+    },",
+              "text": "    },",
+              "type": "add"
+            }
+          ],
+          "dels": [],
+          "from": 3,
+          "hunk": 1,
+          "line1": 4583,
+          "line2": 4602,
+          "to": 22,
+          "type": "added",
+          "vcsLine1": 4582,
+          "vcsLine2": 4582
+        }
+      ],
+      "output": "diff --git a/package-lock.json b/package-lock.json\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -4581,6 +4581,25 @@\n       \"dev\": true,\n       \"license\": \"0BSD\"\n     },\n+    \"node_modules/tsx\": {\n+      \"version\": \"4.23.15\",\n+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",\n+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",\n+      \"dev\": true,\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"esbuild\": \"~0.28.0\"\n+      },\n+      \"bin\": {\n+        \"tsx\": \"dist/cli.mjs\"\n+      },\n+      \"engines\": {\n+        \"node\": \">=18.0.0\"\n+      },\n+      \"optionalDependencies\": {\n+        \"fsevents\": \"~2.3.3\"\n+      }\n+    },\n     \"node_modules/typescript\": {\n       \"version\": \"5.9.3\",\n       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",\n"
+    },
+    {
+      "input": [
+        {
+          "added": 20,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -15,6 +15,7 @@",
+              "lines": [
+                {
+                  "new": 15,
+                  "old": 15,
+                  "raw": "         \"concurrently\": \"^9.1.2\",",
+                  "text": "        \"concurrently\": \"^9.1.2\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 16,
+                  "old": 16,
+                  "raw": "         \"playwright\": \"1.65.0\",",
+                  "text": "        \"playwright\": \"1.65.0\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 17,
+                  "old": 17,
+                  "raw": "         \"pngjs\": \"^5.0.0\",",
+                  "text": "        \"pngjs\": \"^5.0.0\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 18,
+                  "raw": "+        \"tsx\": \"^4.23.15\",",
+                  "text": "        \"tsx\": \"^4.23.15\",",
+                  "type": "add"
+                },
+                {
+                  "new": 19,
+                  "old": 18,
+                  "raw": "         \"typescript\": \"^5.9.3\"",
+                  "text": "        \"typescript\": \"^5.9.3\"",
+                  "type": "ctx"
+                },
+                {
+                  "new": 20,
+                  "old": 19,
+                  "raw": "       }",
+                  "text": "      }",
+                  "type": "ctx"
+                },
+                {
+                  "new": 21,
+                  "old": 20,
+                  "raw": "     },",
+                  "text": "    },",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 7,
+              "newStart": 15,
+              "oldCount": 6,
+              "oldStart": 15,
+              "section": ""
+            },
+            {
+              "header": "@@ -4580,6 +4581,25 @@",
+              "lines": [
+                {
+                  "new": 4581,
+                  "old": 4580,
+                  "raw": "       \"dev\": true,",
+                  "text": "      \"dev\": true,",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4582,
+                  "old": 4581,
+                  "raw": "       \"license\": \"0BSD\"",
+                  "text": "      \"license\": \"0BSD\"",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4583,
+                  "old": 4582,
+                  "raw": "     },",
+                  "text": "    },",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4584,
+                  "raw": "+    \"node_modules/tsx\": {",
+                  "text": "    \"node_modules/tsx\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4585,
+                  "raw": "+      \"version\": \"4.23.15\",",
+                  "text": "      \"version\": \"4.23.15\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4586,
+                  "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+                  "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4587,
+                  "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+                  "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4588,
+                  "raw": "+      \"dev\": true,",
+                  "text": "      \"dev\": true,",
+                  "type": "add"
+                },
+                {
+                  "new": 4589,
+                  "raw": "+      \"license\": \"MIT\",",
+                  "text": "      \"license\": \"MIT\",",
+                  "type": "add"
+                },
+                {
+                  "new": 4590,
+                  "raw": "+      \"dependencies\": {",
+                  "text": "      \"dependencies\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4591,
+                  "raw": "+        \"esbuild\": \"~0.28.0\"",
+                  "text": "        \"esbuild\": \"~0.28.0\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4592,
+                  "raw": "+      },",
+                  "text": "      },",
+                  "type": "add"
+                },
+                {
+                  "new": 4593,
+                  "raw": "+      \"bin\": {",
+                  "text": "      \"bin\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4594,
+                  "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+                  "text": "        \"tsx\": \"dist/cli.mjs\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4595,
+                  "raw": "+      },",
+                  "text": "      },",
+                  "type": "add"
+                },
+                {
+                  "new": 4596,
+                  "raw": "+      \"engines\": {",
+                  "text": "      \"engines\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4597,
+                  "raw": "+        \"node\": \">=18.0.0\"",
+                  "text": "        \"node\": \">=18.0.0\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4598,
+                  "raw": "+      },",
+                  "text": "      },",
+                  "type": "add"
+                },
+                {
+                  "new": 4599,
+                  "raw": "+      \"optionalDependencies\": {",
+                  "text": "      \"optionalDependencies\": {",
+                  "type": "add"
+                },
+                {
+                  "new": 4600,
+                  "raw": "+        \"fsevents\": \"~2.3.3\"",
+                  "text": "        \"fsevents\": \"~2.3.3\"",
+                  "type": "add"
+                },
+                {
+                  "new": 4601,
+                  "raw": "+      }",
+                  "text": "      }",
+                  "type": "add"
+                },
+                {
+                  "new": 4602,
+                  "raw": "+    },",
+                  "text": "    },",
+                  "type": "add"
+                },
+                {
+                  "new": 4603,
+                  "old": 4583,
+                  "raw": "     \"node_modules/typescript\": {",
+                  "text": "    \"node_modules/typescript\": {",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4604,
+                  "old": 4584,
+                  "raw": "       \"version\": \"5.9.3\",",
+                  "text": "      \"version\": \"5.9.3\",",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4605,
+                  "old": 4585,
+                  "raw": "       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+                  "text": "      \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 25,
+              "newStart": 4581,
+              "oldCount": 6,
+              "oldStart": 4580,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "package-lock.json",
+          "oldPath": "package-lock.json",
+          "path": "package-lock.json",
+          "removed": 0
+        },
+        {
+          "adds": [
+            {
+              "new": 4584,
+              "raw": "+    \"node_modules/tsx\": {",
+              "text": "    \"node_modules/tsx\": {",
+              "type": "add"
+            },
+            {
+              "new": 4585,
+              "raw": "+      \"version\": \"4.23.15\",",
+              "text": "      \"version\": \"4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 4586,
+              "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "type": "add"
+            },
+            {
+              "new": 4587,
+              "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "type": "add"
+            },
+            {
+              "new": 4588,
+              "raw": "+      \"dev\": true,",
+              "text": "      \"dev\": true,",
+              "type": "add"
+            },
+            {
+              "new": 4589,
+              "raw": "+      \"license\": \"MIT\",",
+              "text": "      \"license\": \"MIT\",",
+              "type": "add"
+            },
+            {
+              "new": 4590,
+              "raw": "+      \"dependencies\": {",
+              "text": "      \"dependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4591,
+              "raw": "+        \"esbuild\": \"~0.28.0\"",
+              "text": "        \"esbuild\": \"~0.28.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4592,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4593,
+              "raw": "+      \"bin\": {",
+              "text": "      \"bin\": {",
+              "type": "add"
+            },
+            {
+              "new": 4594,
+              "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+              "text": "        \"tsx\": \"dist/cli.mjs\"",
+              "type": "add"
+            },
+            {
+              "new": 4595,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4596,
+              "raw": "+      \"engines\": {",
+              "text": "      \"engines\": {",
+              "type": "add"
+            },
+            {
+              "new": 4597,
+              "raw": "+        \"node\": \">=18.0.0\"",
+              "text": "        \"node\": \">=18.0.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4598,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4599,
+              "raw": "+      \"optionalDependencies\": {",
+              "text": "      \"optionalDependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4600,
+              "raw": "+        \"fsevents\": \"~2.3.3\"",
+              "text": "        \"fsevents\": \"~2.3.3\"",
+              "type": "add"
+            },
+            {
+              "new": 4601,
+              "raw": "+      }",
+              "text": "      }",
+              "type": "add"
+            },
+            {
+              "new": 4602,
+              "raw": "+    },",
+              "text": "    },",
+              "type": "add"
+            }
+          ],
+          "dels": [],
+          "from": 3,
+          "hunk": 1,
+          "line1": 4583,
+          "line2": 4602,
+          "to": 22,
+          "type": "added",
+          "vcsLine1": 4582,
+          "vcsLine2": 4582
+        },
+        1
+      ],
+      "output": "diff --git a/package-lock.json b/package-lock.json\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -4583,2 +4583,21 @@\n     },\n+    \"node_modules/tsx\": {\n+      \"version\": \"4.23.15\",\n+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",\n+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",\n+      \"dev\": true,\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"esbuild\": \"~0.28.0\"\n+      },\n+      \"bin\": {\n+        \"tsx\": \"dist/cli.mjs\"\n+      },\n+      \"engines\": {\n+        \"node\": \">=18.0.0\"\n+      },\n+      \"optionalDependencies\": {\n+        \"fsevents\": \"~2.3.3\"\n+      }\n+    },\n     \"node_modules/typescript\": {\n"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

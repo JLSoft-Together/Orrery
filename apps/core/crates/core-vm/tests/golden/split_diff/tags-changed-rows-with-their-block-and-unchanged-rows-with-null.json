@@ -1,0 +1,501 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "tags-changed-rows-with-their-block-and-unchanged-rows-with-null",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:30",
+  "sourceHash": "sha256:57ce19b0197b29b2eb22a7f6285d1079cab70460441dc0a158685052cf5f033f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 4,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,10 +1,11 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " a",
+              "text": "a",
+              "type": "ctx"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " b",
+              "text": "b",
+              "type": "ctx"
+            },
+            {
+              "old": 3,
+              "raw": "-X",
+              "text": "X",
+              "type": "del"
+            },
+            {
+              "new": 3,
+              "raw": "+Y1",
+              "text": "Y1",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "raw": "+Y2",
+              "text": "Y2",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "old": 4,
+              "raw": " c",
+              "text": "c",
+              "type": "ctx"
+            },
+            {
+              "new": 6,
+              "old": 5,
+              "raw": " d",
+              "text": "d",
+              "type": "ctx"
+            },
+            {
+              "old": 6,
+              "raw": "-D1",
+              "text": "D1",
+              "type": "del"
+            },
+            {
+              "old": 7,
+              "raw": "-D2",
+              "text": "D2",
+              "type": "del"
+            },
+            {
+              "new": 7,
+              "old": 8,
+              "raw": " e",
+              "text": "e",
+              "type": "ctx"
+            },
+            {
+              "new": 8,
+              "old": 9,
+              "raw": " f",
+              "text": "f",
+              "type": "ctx"
+            },
+            {
+              "new": 9,
+              "raw": "+I1",
+              "text": "I1",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+I2",
+              "text": "I2",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "old": 10,
+              "raw": " g",
+              "text": "g",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 11,
+          "newStart": 1,
+          "oldCount": 10,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "f.ts",
+      "oldPath": "f.ts",
+      "path": "f.ts",
+      "removed": 3
+    },
+    [
+      {
+        "adds": [
+          {
+            "new": 3,
+            "raw": "+Y1",
+            "text": "Y1",
+            "type": "add"
+          },
+          {
+            "new": 4,
+            "raw": "+Y2",
+            "text": "Y2",
+            "type": "add"
+          }
+        ],
+        "dels": [
+          {
+            "old": 3,
+            "raw": "-X",
+            "text": "X",
+            "type": "del"
+          }
+        ],
+        "from": 2,
+        "hunk": 0,
+        "line1": 2,
+        "line2": 4,
+        "to": 5,
+        "type": "modified",
+        "vcsLine1": 2,
+        "vcsLine2": 3
+      },
+      {
+        "adds": [],
+        "dels": [
+          {
+            "old": 6,
+            "raw": "-D1",
+            "text": "D1",
+            "type": "del"
+          },
+          {
+            "old": 7,
+            "raw": "-D2",
+            "text": "D2",
+            "type": "del"
+          }
+        ],
+        "from": 7,
+        "hunk": 0,
+        "line1": 6,
+        "line2": 6,
+        "to": 9,
+        "type": "deleted",
+        "vcsLine1": 5,
+        "vcsLine2": 7
+      },
+      {
+        "adds": [
+          {
+            "new": 9,
+            "raw": "+I1",
+            "text": "I1",
+            "type": "add"
+          },
+          {
+            "new": 10,
+            "raw": "+I2",
+            "text": "I2",
+            "type": "add"
+          }
+        ],
+        "dels": [],
+        "from": 11,
+        "hunk": 0,
+        "line1": 8,
+        "line2": 10,
+        "to": 13,
+        "type": "added",
+        "vcsLine1": 9,
+        "vcsLine2": 9
+      }
+    ],
+    {
+      "collapse": false,
+      "context": 3,
+      "expanded": []
+    }
+  ],
+  "output": {
+    "frags": [
+      {
+        "block": 0,
+        "l1End": 3,
+        "l1Start": 2,
+        "l2End": 4,
+        "l2Start": 2,
+        "type": "modified"
+      },
+      {
+        "block": 1,
+        "l1End": 7,
+        "l1Start": 5,
+        "l2End": 6,
+        "l2Start": 6,
+        "type": "deleted"
+      },
+      {
+        "block": 2,
+        "l1End": 9,
+        "l1Start": 9,
+        "l2End": 10,
+        "l2Start": 8,
+        "type": "added"
+      }
+    ],
+    "left": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 1,
+          "old": 1,
+          "raw": " a",
+          "text": "a",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 2,
+          "old": 2,
+          "raw": " b",
+          "text": "b",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "old": 3,
+          "raw": "-X",
+          "text": "X",
+          "type": "del"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 5,
+          "old": 4,
+          "raw": " c",
+          "text": "c",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 6,
+          "old": 5,
+          "raw": " d",
+          "text": "d",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "old": 6,
+          "raw": "-D1",
+          "text": "D1",
+          "type": "del"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "old": 7,
+          "raw": "-D2",
+          "text": "D2",
+          "type": "del"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 7,
+          "old": 8,
+          "raw": " e",
+          "text": "e",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 8,
+          "old": 9,
+          "raw": " f",
+          "text": "f",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 11,
+          "old": 10,
+          "raw": " g",
+          "text": "g",
+          "type": "ctx"
+        }
+      }
+    ],
+    "right": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 1,
+          "old": 1,
+          "raw": " a",
+          "text": "a",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 2,
+          "old": 2,
+          "raw": " b",
+          "text": "b",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 3,
+          "raw": "+Y1",
+          "text": "Y1",
+          "type": "add"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 4,
+          "raw": "+Y2",
+          "text": "Y2",
+          "type": "add"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 5,
+          "old": 4,
+          "raw": " c",
+          "text": "c",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 6,
+          "old": 5,
+          "raw": " d",
+          "text": "d",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 7,
+          "old": 8,
+          "raw": " e",
+          "text": "e",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 8,
+          "old": 9,
+          "raw": " f",
+          "text": "f",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 2,
+        "kind": "line",
+        "line": {
+          "new": 9,
+          "raw": "+I1",
+          "text": "I1",
+          "type": "add"
+        }
+      },
+      {
+        "block": 2,
+        "kind": "line",
+        "line": {
+          "new": 10,
+          "raw": "+I2",
+          "text": "I2",
+          "type": "add"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 11,
+          "old": 10,
+          "raw": " g",
+          "text": "g",
+          "type": "ctx"
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "left[0].block",
+    "left[0].kind",
+    "left[1].block",
+    "left[1].kind",
+    "left[2].block",
+    "left[2].kind",
+    "left[3].block",
+    "left[3].kind",
+    "left[4].block",
+    "left[4].kind",
+    "left[5].block",
+    "left[5].kind",
+    "left[6].block",
+    "left[6].kind",
+    "left[7].block",
+    "left[7].kind",
+    "left[8].block",
+    "left[8].kind",
+    "left[9].block",
+    "left[9].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

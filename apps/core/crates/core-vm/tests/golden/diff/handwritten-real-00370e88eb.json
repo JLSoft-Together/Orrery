@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-00370e88eb",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/.planning/HANDOFF-2026-12-10-0200.md b/.planning/archive/HANDOFF-2026-12-10-0200.md\nsimilarity index 100%\nrename from .planning/HANDOFF-2026-12-10-0200.md\nrename to .planning/archive/HANDOFF-2026-12-10-0200.md\n"
+  ],
+  "output": [
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": true,
+      "newPath": ".planning/archive/HANDOFF-2026-12-10-0200.md",
+      "oldPath": ".planning/HANDOFF-2026-12-10-0200.md",
+      "path": ".planning/archive/HANDOFF-2026-12-10-0200.md",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

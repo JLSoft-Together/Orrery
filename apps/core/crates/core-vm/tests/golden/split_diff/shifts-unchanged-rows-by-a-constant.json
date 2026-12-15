@@ -1,0 +1,155 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "mapRow",
+  "case": "shifts-unchanged-rows-by-a-constant",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:85",
+  "sourceHash": "sha256:bf81d450146d6b60056c6e47fd9ad2efddc64e82bd6c69bd9b066cf83ddf4e5e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1.5,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 1.5
+    },
+    {
+      "input": [
+        3,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        7,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        9,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 10
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

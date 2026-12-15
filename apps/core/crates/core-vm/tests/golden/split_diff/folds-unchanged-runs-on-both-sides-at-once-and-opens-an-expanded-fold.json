@@ -1,0 +1,899 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "folds-unchanged-runs-on-both-sides-at-once-and-opens-an-expanded-fold",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:36",
+  "sourceHash": "sha256:034537154af69e3d88f05b7195a8b6949cb1bbc797dd6d6c12d6891ec8f6e5d1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,20 +1,20 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " L1",
+                  "text": "L1",
+                  "type": "ctx"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " L2",
+                  "text": "L2",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " L3",
+                  "text": "L3",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4,
+                  "old": 4,
+                  "raw": " L4",
+                  "text": "L4",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 5,
+                  "raw": " L5",
+                  "text": "L5",
+                  "type": "ctx"
+                },
+                {
+                  "new": 6,
+                  "old": 6,
+                  "raw": " L6",
+                  "text": "L6",
+                  "type": "ctx"
+                },
+                {
+                  "new": 7,
+                  "old": 7,
+                  "raw": " L7",
+                  "text": "L7",
+                  "type": "ctx"
+                },
+                {
+                  "new": 8,
+                  "old": 8,
+                  "raw": " L8",
+                  "text": "L8",
+                  "type": "ctx"
+                },
+                {
+                  "new": 9,
+                  "old": 9,
+                  "raw": " L9",
+                  "text": "L9",
+                  "type": "ctx"
+                },
+                {
+                  "old": 10,
+                  "raw": "-L10",
+                  "text": "L10",
+                  "type": "del"
+                },
+                {
+                  "new": 10,
+                  "raw": "+X",
+                  "text": "X",
+                  "type": "add"
+                },
+                {
+                  "new": 11,
+                  "old": 11,
+                  "raw": " L11",
+                  "text": "L11",
+                  "type": "ctx"
+                },
+                {
+                  "new": 12,
+                  "old": 12,
+                  "raw": " L12",
+                  "text": "L12",
+                  "type": "ctx"
+                },
+                {
+                  "new": 13,
+                  "old": 13,
+                  "raw": " L13",
+                  "text": "L13",
+                  "type": "ctx"
+                },
+                {
+                  "new": 14,
+                  "old": 14,
+                  "raw": " L14",
+                  "text": "L14",
+                  "type": "ctx"
+                },
+                {
+                  "new": 15,
+                  "old": 15,
+                  "raw": " L15",
+                  "text": "L15",
+                  "type": "ctx"
+                },
+                {
+                  "new": 16,
+                  "old": 16,
+                  "raw": " L16",
+                  "text": "L16",
+                  "type": "ctx"
+                },
+                {
+                  "new": 17,
+                  "old": 17,
+                  "raw": " L17",
+                  "text": "L17",
+                  "type": "ctx"
+                },
+                {
+                  "new": 18,
+                  "old": 18,
+                  "raw": " L18",
+                  "text": "L18",
+                  "type": "ctx"
+                },
+                {
+                  "new": 19,
+                  "old": 19,
+                  "raw": " L19",
+                  "text": "L19",
+                  "type": "ctx"
+                },
+                {
+                  "new": 20,
+                  "old": 20,
+                  "raw": " L20",
+                  "text": "L20",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 20,
+              "newStart": 1,
+              "oldCount": 20,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "f.ts",
+          "oldPath": "f.ts",
+          "path": "f.ts",
+          "removed": 1
+        },
+        [
+          {
+            "adds": [
+              {
+                "new": 10,
+                "raw": "+X",
+                "text": "X",
+                "type": "add"
+              }
+            ],
+            "dels": [
+              {
+                "old": 10,
+                "raw": "-L10",
+                "text": "L10",
+                "type": "del"
+              }
+            ],
+            "from": 9,
+            "hunk": 0,
+            "line1": 9,
+            "line2": 10,
+            "to": 11,
+            "type": "modified",
+            "vcsLine1": 9,
+            "vcsLine2": 10
+          }
+        ],
+        {
+          "collapse": true,
+          "context": 2,
+          "expanded": []
+        }
+      ],
+      "output": {
+        "frags": [
+          {
+            "block": 0,
+            "l1End": 4,
+            "l1Start": 3,
+            "l2End": 4,
+            "l2Start": 3,
+            "type": "modified"
+          }
+        ],
+        "left": [
+          {
+            "count": 7,
+            "key": "0:0",
+            "kind": "fold"
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 8,
+              "old": 8,
+              "raw": " L8",
+              "text": "L8",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 9,
+              "old": 9,
+              "raw": " L9",
+              "text": "L9",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": 0,
+            "kind": "line",
+            "line": {
+              "old": 10,
+              "raw": "-L10",
+              "text": "L10",
+              "type": "del"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 11,
+              "old": 11,
+              "raw": " L11",
+              "text": "L11",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 12,
+              "old": 12,
+              "raw": " L12",
+              "text": "L12",
+              "type": "ctx"
+            }
+          },
+          {
+            "count": 8,
+            "key": "0:12",
+            "kind": "fold"
+          }
+        ],
+        "right": [
+          {
+            "count": 7,
+            "key": "0:0",
+            "kind": "fold"
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 8,
+              "old": 8,
+              "raw": " L8",
+              "text": "L8",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 9,
+              "old": 9,
+              "raw": " L9",
+              "text": "L9",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": 0,
+            "kind": "line",
+            "line": {
+              "new": 10,
+              "raw": "+X",
+              "text": "X",
+              "type": "add"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 11,
+              "old": 11,
+              "raw": " L11",
+              "text": "L11",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 12,
+              "old": 12,
+              "raw": " L12",
+              "text": "L12",
+              "type": "ctx"
+            }
+          },
+          {
+            "count": 8,
+            "key": "0:12",
+            "kind": "fold"
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,20 +1,20 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " L1",
+                  "text": "L1",
+                  "type": "ctx"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " L2",
+                  "text": "L2",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " L3",
+                  "text": "L3",
+                  "type": "ctx"
+                },
+                {
+                  "new": 4,
+                  "old": 4,
+                  "raw": " L4",
+                  "text": "L4",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 5,
+                  "raw": " L5",
+                  "text": "L5",
+                  "type": "ctx"
+                },
+                {
+                  "new": 6,
+                  "old": 6,
+                  "raw": " L6",
+                  "text": "L6",
+                  "type": "ctx"
+                },
+                {
+                  "new": 7,
+                  "old": 7,
+                  "raw": " L7",
+                  "text": "L7",
+                  "type": "ctx"
+                },
+                {
+                  "new": 8,
+                  "old": 8,
+                  "raw": " L8",
+                  "text": "L8",
+                  "type": "ctx"
+                },
+                {
+                  "new": 9,
+                  "old": 9,
+                  "raw": " L9",
+                  "text": "L9",
+                  "type": "ctx"
+                },
+                {
+                  "old": 10,
+                  "raw": "-L10",
+                  "text": "L10",
+                  "type": "del"
+                },
+                {
+                  "new": 10,
+                  "raw": "+X",
+                  "text": "X",
+                  "type": "add"
+                },
+                {
+                  "new": 11,
+                  "old": 11,
+                  "raw": " L11",
+                  "text": "L11",
+                  "type": "ctx"
+                },
+                {
+                  "new": 12,
+                  "old": 12,
+                  "raw": " L12",
+                  "text": "L12",
+                  "type": "ctx"
+                },
+                {
+                  "new": 13,
+                  "old": 13,
+                  "raw": " L13",
+                  "text": "L13",
+                  "type": "ctx"
+                },
+                {
+                  "new": 14,
+                  "old": 14,
+                  "raw": " L14",
+                  "text": "L14",
+                  "type": "ctx"
+                },
+                {
+                  "new": 15,
+                  "old": 15,
+                  "raw": " L15",
+                  "text": "L15",
+                  "type": "ctx"
+                },
+                {
+                  "new": 16,
+                  "old": 16,
+                  "raw": " L16",
+                  "text": "L16",
+                  "type": "ctx"
+                },
+                {
+                  "new": 17,
+                  "old": 17,
+                  "raw": " L17",
+                  "text": "L17",
+                  "type": "ctx"
+                },
+                {
+                  "new": 18,
+                  "old": 18,
+                  "raw": " L18",
+                  "text": "L18",
+                  "type": "ctx"
+                },
+                {
+                  "new": 19,
+                  "old": 19,
+                  "raw": " L19",
+                  "text": "L19",
+                  "type": "ctx"
+                },
+                {
+                  "new": 20,
+                  "old": 20,
+                  "raw": " L20",
+                  "text": "L20",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 20,
+              "newStart": 1,
+              "oldCount": 20,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "f.ts",
+          "oldPath": "f.ts",
+          "path": "f.ts",
+          "removed": 1
+        },
+        [
+          {
+            "adds": [
+              {
+                "new": 10,
+                "raw": "+X",
+                "text": "X",
+                "type": "add"
+              }
+            ],
+            "dels": [
+              {
+                "old": 10,
+                "raw": "-L10",
+                "text": "L10",
+                "type": "del"
+              }
+            ],
+            "from": 9,
+            "hunk": 0,
+            "line1": 9,
+            "line2": 10,
+            "to": 11,
+            "type": "modified",
+            "vcsLine1": 9,
+            "vcsLine2": 10
+          }
+        ],
+        {
+          "collapse": true,
+          "context": 2,
+          "expanded": [
+            "0:0"
+          ]
+        }
+      ],
+      "output": {
+        "frags": [
+          {
+            "block": 0,
+            "l1End": 10,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 9,
+            "type": "modified"
+          }
+        ],
+        "left": [
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 1,
+              "old": 1,
+              "raw": " L1",
+              "text": "L1",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 2,
+              "old": 2,
+              "raw": " L2",
+              "text": "L2",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 3,
+              "old": 3,
+              "raw": " L3",
+              "text": "L3",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 4,
+              "old": 4,
+              "raw": " L4",
+              "text": "L4",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 5,
+              "old": 5,
+              "raw": " L5",
+              "text": "L5",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 6,
+              "old": 6,
+              "raw": " L6",
+              "text": "L6",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 7,
+              "old": 7,
+              "raw": " L7",
+              "text": "L7",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 8,
+              "old": 8,
+              "raw": " L8",
+              "text": "L8",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 9,
+              "old": 9,
+              "raw": " L9",
+              "text": "L9",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": 0,
+            "kind": "line",
+            "line": {
+              "old": 10,
+              "raw": "-L10",
+              "text": "L10",
+              "type": "del"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 11,
+              "old": 11,
+              "raw": " L11",
+              "text": "L11",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 12,
+              "old": 12,
+              "raw": " L12",
+              "text": "L12",
+              "type": "ctx"
+            }
+          },
+          {
+            "count": 8,
+            "key": "0:12",
+            "kind": "fold"
+          }
+        ],
+        "right": [
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 1,
+              "old": 1,
+              "raw": " L1",
+              "text": "L1",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 2,
+              "old": 2,
+              "raw": " L2",
+              "text": "L2",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 3,
+              "old": 3,
+              "raw": " L3",
+              "text": "L3",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 4,
+              "old": 4,
+              "raw": " L4",
+              "text": "L4",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 5,
+              "old": 5,
+              "raw": " L5",
+              "text": "L5",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 6,
+              "old": 6,
+              "raw": " L6",
+              "text": "L6",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 7,
+              "old": 7,
+              "raw": " L7",
+              "text": "L7",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 8,
+              "old": 8,
+              "raw": " L8",
+              "text": "L8",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 9,
+              "old": 9,
+              "raw": " L9",
+              "text": "L9",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": 0,
+            "kind": "line",
+            "line": {
+              "new": 10,
+              "raw": "+X",
+              "text": "X",
+              "type": "add"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 11,
+              "old": 11,
+              "raw": " L11",
+              "text": "L11",
+              "type": "ctx"
+            }
+          },
+          {
+            "block": null,
+            "kind": "line",
+            "line": {
+              "new": 12,
+              "old": 12,
+              "raw": " L12",
+              "text": "L12",
+              "type": "ctx"
+            }
+          },
+          {
+            "count": 8,
+            "key": "0:12",
+            "kind": "fold"
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "frags[0].l1End",
+    "frags[0].l1Start",
+    "frags[0].l2End",
+    "frags[0].l2Start",
+    "left[0].count",
+    "left[0].key",
+    "left[0].kind",
+    "left[1].kind",
+    "left[1].line.text",
+    "left[2].kind",
+    "left[2].line.text",
+    "left[3].kind",
+    "left[3].line.text",
+    "left[4].kind",
+    "left[4].line.text",
+    "left[5].kind",
+    "left[5].line.text",
+    "left[6].count",
+    "left[6].kind",
+    "right[0].count",
+    "right[0].kind",
+    "right[1].kind",
+    "right[1].line.text",
+    "right[2].kind",
+    "right[2].line.text",
+    "right[3].kind",
+    "right[3].line.text",
+    "right[4].kind",
+    "right[4].line.text",
+    "right[5].kind",
+    "right[5].line.text",
+    "right[6].count",
+    "right[6].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

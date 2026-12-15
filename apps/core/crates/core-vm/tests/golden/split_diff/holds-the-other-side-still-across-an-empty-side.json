@@ -1,0 +1,122 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "mapRow",
+  "case": "holds-the-other-side-still-across-an-empty-side",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:95",
+  "sourceHash": "sha256:abe38d0fe9254ec517c6a3c8ceb5539e71404fb89c49384fb8e0c1a88bdefa44",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        5,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        6.5,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        9,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "right"
+      ],
+      "output": 9
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

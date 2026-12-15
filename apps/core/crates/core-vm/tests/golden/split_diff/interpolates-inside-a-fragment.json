@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "mapRow",
+  "case": "interpolates-inside-a-fragment",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:91",
+  "sourceHash": "sha256:3d57d8862395a1e9c0de905c52c330a639b652e88d7ed621aa3ab6d09edacc3a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        2.5,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "left"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        3,
+        [
+          {
+            "block": 0,
+            "l1End": 3,
+            "l1Start": 2,
+            "l2End": 4,
+            "l2Start": 2,
+            "type": "modified"
+          },
+          {
+            "block": 1,
+            "l1End": 7,
+            "l1Start": 5,
+            "l2End": 6,
+            "l2Start": 6,
+            "type": "deleted"
+          },
+          {
+            "block": 2,
+            "l1End": 9,
+            "l1Start": 9,
+            "l2End": 10,
+            "l2Start": 8,
+            "type": "added"
+          }
+        ],
+        "right"
+      ],
+      "output": 2.5
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

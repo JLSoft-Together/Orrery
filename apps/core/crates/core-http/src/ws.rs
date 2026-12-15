@@ -26,6 +26,8 @@ pub type Outbox = UnboundedSender<Arc<str>>;
 
 pub type TapFn = Arc<dyn Fn(Arc<str>) + Send + Sync>;
 
+pub type TypedTapFn = Arc<dyn Fn(Arc<ServerMessage>) + Send + Sync>;
+
 #[derive(Clone)]
 enum Sink {
     Channel(Outbox),
@@ -65,6 +67,7 @@ impl ClientContext {
 pub struct Clients {
     map: Mutex<HashMap<u64, Outbox>>,
     taps: Mutex<HashMap<u64, TapFn>>,
+    typed: Mutex<HashMap<u64, TypedTapFn>>,
     next: AtomicU64,
     next_tap: AtomicU64,
 }
@@ -106,9 +109,28 @@ impl Clients {
 
     pub(crate) fn remove_tap(&self, id: u64) {
         self.lock_taps().remove(&id);
+        self.lock_typed().remove(&id);
+    }
+
+    fn lock_typed(&self) -> std::sync::MutexGuard<'_, HashMap<u64, TypedTapFn>> {
+        self.typed.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub(crate) fn add_typed_tap(&self, f: TypedTapFn) -> u64 {
+        let id = self.next_tap.fetch_add(1, Ordering::SeqCst) + 1;
+        self.lock_typed().insert(id, f);
+        id
     }
 
     pub fn broadcast(&self, message: &ServerMessage) -> Result<(), String> {
+        let typed: Vec<TypedTapFn> = self.lock_typed().values().cloned().collect();
+        if !typed.is_empty() {
+            let shared = Arc::new(message.clone());
+            for f in typed {
+                let shared = shared.clone();
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || f(shared)));
+            }
+        }
         let taps: Vec<TapFn> = self.lock_taps().values().cloned().collect();
         let map = self.lock();
         if map.is_empty() && taps.is_empty() {

@@ -1,0 +1,716 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-d854784d28",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/.planning/RELEASE-4.0.0.md b/.planning/RELEASE-4.0.0.md\nindex 06c696f1..e667193f 100644\n--- a/.planning/RELEASE-4.0.0.md\n+++ b/.planning/RELEASE-4.0.0.md\n@@ -1,53 +1,61 @@\n # Release 4.0.0 (2026-11-11)\n \n-Orrery 4 runs entirely on Rust: Tauri shell + `orrery-core`, no Electron and no Node in the installer. / Orrery 4 chạy hoàn toàn bằng Rust: vỏ Tauri + `orrery-core`, bộ cài không còn Electron và Node.\n+Orrery 4 runs entirely on Rust (Tauri + `orrery-core`), no Electron, no Node. / Orrery 4 chạy hoàn toàn bằng Rust (Tauri + `orrery-core`), không còn Electron, Node.\n \n ## English\n-- Monitor has a new Board tab: four columns (Needs you, Running, Idle, Done today) with one card per session; Alt+1 / Alt+2 switch to Orbit\n-- New Orbit tab: sessions on priority rings around you (needs you inside, running in the middle, idle outside), a detail panel, and a focus view of one system with tool arcs and a tool feed (Enter in, Esc back)\n-- Running commands panel at the bottom of Monitor: every running tool with its full command (secrets masked, home shown as ~), how long it has run and a button that opens the pane; toggle it with the bar or the ` key\n-- Agents show by icon (Claude, Codex, DeepSeek) instead of a text label on Board cards\n-- New lightweight app: Orrery now runs on Tauri with a Rust core instead of Electron and Node; the installer is 84% smaller and the app uses about half the RAM (see below). Settings, layouts and GitHub tokens carry over; the old Electron app is removed on Windows, your data stays\n-- Telegram: sign in to your Telegram account again once (Settings → Telegram) to scan topics and send large files; the bot keeps working without it\n-- The portable Windows build is gone: use the Setup installer\n-- Lighter UI under load: events are batched per frame, off-screen cards and map nodes skip layout, hidden panes pause their output and clocks\n-- Office (pixel-art room view) is not in this version; it comes back later\n-- No more blur in toolbars, menus and dialogs (less GPU work)\n-- Guide: Monitor and Workspace tours are three short steps each\n-- XML Layout Preview is installed only when you want it: Settings → Integrations, or the Install button in an XML pane\n-- Linux builds are dropped (Windows and macOS only)\n-- Fixes: a shell server is named after the process that listens (no more `cut` / `tee`), subagent start time is exact, macOS paths under /tmp and /var are handled\n-\n-## Speed and memory (MacBook Pro M5, 24 GB RAM, 1 TB SSD, same UI code, vs Electron + Node)\n-| Scenario | RAM Electron + Node | RAM 4.0 | CPU Electron + Node | CPU 4.0 |\n-|---|---|---|---|---|\n-| Monitor, no sessions | 651 MB | 291 MB (−55%) | 0.6% | 0.3% |\n-| 6 sessions × 3 subagents | 672 MB | 314 MB (−53%) | 6.2% | 2.5% (−60%) |\n-| 30 sessions × 6 subagents | 755 MB | 308 MB (−59%) | 19.0% | 5.4% (−72%) |\n-\n-Installer: macOS arm64 147 MB → 24 MB (−84%), Windows Setup 147 MB → 19 MB (−87%); installed app 325 MB → 54 MB; first usage scan of 4.29 GB transcripts 6.70 → 2.17 CPU-seconds (3.1x faster). CPU is percent of one core; RAM is the RSS of every app process, WebKit included.\n+\n+**New**\n+- Board tab: 4 columns (Needs you · Running · Idle · Done today), 1 card per session\n+- Orbit tab: sessions on priority rings, detail panel, focus view per session (Enter / Esc)\n+- Running commands panel: every running tool, full command (secrets masked), run time, open pane (key `)\n+- Alt+1 / Alt+2 switch Board / Orbit; agents shown by icon\n+\n+**Lighter**\n+- Installer −84% (macOS 147 → 24 MB, Windows 147 → 19 MB), installed 325 → 54 MB\n+- RAM about −55%, CPU up to −72% (table below)\n+- UI stays smooth under load; no blur (less GPU)\n+\n+**Heads-up**\n+- Settings, layouts, GitHub tokens carry over; Windows removes the old Electron app, data stays\n+- Telegram: sign in again once (Settings → Telegram) for topic scan and large files; the bot works without it\n+- Removed: Windows portable (use Setup), Linux builds\n+- Office (pixel-art room) is out for now, back later\n+- XML Layout Preview installs on demand (Settings → Integrations or the XML pane)\n+\n+**Fixes**\n+- Shell servers named after the listening process (no more `cut` / `tee`)\n+- Exact subagent start time; macOS /tmp and /var paths\n \n ## Tiếng Việt\n-- Monitor có tab Bảng mới: 4 cột (Cần anh, Đang chạy, Rảnh, Xong hôm nay), mỗi session 1 thẻ; Alt+1 / Alt+2 chuyển sang Quỹ đạo\n-- Tab Quỹ đạo mới: session xếp trên các vòng ưu tiên quanh bạn (cần anh ở trong, đang chạy ở giữa, rảnh ở ngoài), panel chi tiết, và màn tiêu điểm 1 hệ có vệt tool và dòng tool (Enter vào, Esc ra)\n-- Panel \"Lệnh đang chạy\" ở dưới Monitor: mọi tool đang chạy kèm lệnh đầy đủ (che secret, home hiện là ~), thời gian đã chạy và nút mở pane; bấm thanh hoặc phím ` để ẩn / hiện\n-- Agent trên thẻ Bảng hiện bằng icon (Claude, Codex, DeepSeek), không ghi chữ\n-- App mới nhẹ hơn: Orrery chạy trên Tauri với core Rust thay Electron + Node; bộ cài nhỏ hơn 84%, app dùng khoảng một nửa RAM (xem bảng dưới). Settings, layout và token GitHub được giữ; trên Windows bản Electron cũ tự gỡ, dữ liệu giữ nguyên\n-- Telegram: đăng nhập lại tài khoản Telegram 1 lần (Settings → Telegram) để quét topic và gửi file lớn; bot vẫn chạy khi chưa đăng nhập lại\n-- Bỏ bản Windows portable: dùng bộ cài Setup\n-- UI nhẹ hơn khi tải nặng: gộp event theo frame, thẻ và node ngoài màn hình không layout, pane ẩn tạm dừng output và đồng hồ\n-- Bản này chưa có Office (phòng pixel-art), bản sau mới có lại\n-- Bỏ blur ở toolbar, menu, dialog (đỡ GPU)\n-- Hướng dẫn: tour Monitor và Workspace còn 3 step ngắn mỗi tour\n-- XML Layout Preview chỉ cài khi cần: Settings → Integrations, hoặc nút Cài trong pane XML\n-- Bỏ bản Linux (chỉ còn Windows và macOS)\n-- Sửa: server chạy từ shell mang tên process đang listen (không còn hiện `cut` / `tee`), giờ bắt đầu subagent chính xác, đường dẫn /tmp và /var trên macOS đúng\n-\n-## Tốc độ và RAM (MacBook Pro M5, 24 GB RAM, 1 TB SSD, cùng code giao diện, so với Electron + Node)\n-| Kịch bản | RAM Electron + Node | RAM 4.0 | CPU Electron + Node | CPU 4.0 |\n-|---|---|---|---|---|\n-| Monitor, không session | 651 MB | 291 MB (−55%) | 0,6% | 0,3% |\n-| 6 session × 3 subagent | 672 MB | 314 MB (−53%) | 6,2% | 2,5% (−60%) |\n-| 30 session × 6 subagent | 755 MB | 308 MB (−59%) | 19,0% | 5,4% (−72%) |\n-\n-Bộ cài: macOS arm64 147 MB → 24 MB (−84%), Windows Setup 147 MB → 19 MB (−87%); app đã cài 325 MB → 54 MB; quét usage lần đầu 4,29 GB transcript 6,70 → 2,17 CPU-giây (nhanh hơn 3,1 lần). CPU = % một core; RAM = tổng RSS mọi process của app, gồm WebKit.\n+\n+**Mới**\n+- Tab Bảng: 4 cột (Cần anh · Đang chạy · Rảnh · Xong hôm nay), mỗi session 1 thẻ\n+- Tab Quỹ đạo: session trên các vòng ưu tiên, panel chi tiết, màn tiêu điểm từng session (Enter / Esc)\n+- Panel Lệnh đang chạy: mọi tool đang chạy, lệnh đầy đủ (che secret), thời gian chạy, mở pane (phím `)\n+- Alt+1 / Alt+2 chuyển Bảng / Quỹ đạo; agent hiện bằng icon\n+\n+**Nhẹ hơn**\n+- Bộ cài −84% (macOS 147 → 24 MB, Windows 147 → 19 MB), app đã cài 325 → 54 MB\n+- RAM giảm khoảng 55%, CPU giảm tới 72% (bảng dưới)\n+- UI mượt khi tải nặng; bỏ blur (đỡ GPU)\n+\n+**Cần biết**\n+- Settings, layout, token GitHub được giữ; Windows tự gỡ bản Electron cũ, dữ liệu giữ nguyên\n+- Telegram: đăng nhập lại 1 lần (Settings → Telegram) để quét topic, gửi file lớn; bot vẫn chạy khi chưa đăng nhập\n+- Bỏ: bản Windows portable (dùng Setup), bản Linux\n+- Office (phòng pixel-art) tạm chưa có, bản sau có lại\n+- XML Layout Preview chỉ cài khi cần (Settings → Integrations hoặc pane XML)\n+\n+**Sửa**\n+- Server chạy từ shell mang tên process đang listen (hết `cut` / `tee`)\n+- Giờ bắt đầu subagent chính xác; đường dẫn /tmp, /var trên macOS\n+\n+## Speed / Tốc độ (MacBook Pro M5 24 GB, vs Electron + Node)\n+\n+| | RAM | CPU |\n+|---|---|---|\n+| Idle / Không session | 651 → 291 MB | 0.6 → 0.3% |\n+| 6 × 3 subagents | 672 → 314 MB | 6.2 → 2.5% |\n+| 30 × 6 subagents | 755 → 308 MB | 19.0 → 5.4% |\n+\n+First usage scan 4.29 GB: 3.1× faster / Quét usage lần đầu 4,29 GB: nhanh hơn 3,1 lần. CPU = % 1 core; RAM = RSS mọi process, gồm WebKit.\ndiff --git a/apps/mobile/rust_builder/cargokit/run_build_tool.sh b/apps/mobile/rust_builder/cargokit/run_build_tool.sh\nold mode 100644\nnew mode 100755\n"
+  ],
+  "output": [
+    {
+      "added": 55,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,53 +1,61 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " # Release 4.0.0 (2026-11-11)",
+              "text": "# Release 4.0.0 (2026-11-11)",
+              "type": "ctx"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "old": 3,
+              "raw": "-Orrery 4 runs entirely on Rust: Tauri shell + `orrery-core`, no Electron and no Node in the installer. / Orrery 4 chạy hoàn toàn bằng Rust: vỏ Tauri + `orrery-core`, bộ cài không còn Electron và Node.",
+              "text": "Orrery 4 runs entirely on Rust: Tauri shell + `orrery-core`, no Electron and no Node in the installer. / Orrery 4 chạy hoàn toàn bằng Rust: vỏ Tauri + `orrery-core`, bộ cài không còn Electron và Node.",
+              "type": "del"
+            },
+            {
+              "new": 3,
+              "raw": "+Orrery 4 runs entirely on Rust (Tauri + `orrery-core`), no Electron, no Node. / Orrery 4 chạy hoàn toàn bằng Rust (Tauri + `orrery-core`), không còn Electron, Node.",
+              "text": "Orrery 4 runs entirely on Rust (Tauri + `orrery-core`), no Electron, no Node. / Orrery 4 chạy hoàn toàn bằng Rust (Tauri + `orrery-core`), không còn Electron, Node.",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "old": 4,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 5,
+              "old": 5,
+              "raw": " ## English",
+              "text": "## English",
+              "type": "ctx"
+            },
+            {
+              "old": 6,
+              "raw": "-- Monitor has a new Board tab: four columns (Needs you, Running, Idle, Done today) with one card per session; Alt+1 / Alt+2 switch to Orbit",
+              "text": "- Monitor has a new Board tab: four columns (Needs you, Running, Idle, Done today) with one card per session; Alt+1 / Alt+2 switch to Orbit",
+              "type": "del"
+            },
+            {
+              "old": 7,
+              "raw": "-- New Orbit tab: sessions on priority rings around you (needs you inside, running in the middle, idle outside), a detail panel, and a focus view of one system with tool arcs and a tool feed (Enter in, Esc back)",
+              "text": "- New Orbit tab: sessions on priority rings around you (needs you inside, running in the middle, idle outside), a detail panel, and a focus view of one system with tool arcs and a tool feed (Enter in, Esc back)",
+              "type": "del"
+            },
+            {
+              "old": 8,
+              "raw": "-- Running commands panel at the bottom of Monitor: every running tool with its full command (secrets masked, home shown as ~), how long it has run and a button that opens the pane; toggle it with the bar or the ` key",
+              "text": "- Running commands panel at the bottom of Monitor: every running tool with its full command (secrets masked, home shown as ~), how long it has run and a button that opens the pane; toggle it with the bar or the ` key",
+              "type": "del"
+            },
+            {
+              "old": 9,
+              "raw": "-- Agents show by icon (Claude, Codex, DeepSeek) instead of a text label on Board cards",
+              "text": "- Agents show by icon (Claude, Codex, DeepSeek) instead of a text label on Board cards",
+              "type": "del"
+            },
+            {
+              "old": 10,
+              "raw": "-- New lightweight app: Orrery now runs on Tauri with a Rust core instead of Electron and Node; the installer is 84% smaller and the app uses about half the RAM (see below). Settings, layouts and GitHub tokens carry over; the old Electron app is removed on Windows, your data stays",
+              "text": "- New lightweight app: Orrery now runs on Tauri with a Rust core instead of Electron and Node; the installer is 84% smaller and the app uses about half the RAM (see below). Settings, layouts and GitHub tokens carry over; the old Electron app is removed on Windows, your data stays",
+              "type": "del"
+            },
+            {
+              "old": 11,
+              "raw": "-- Telegram: sign in to your Telegram account again once (Settings → Telegram) to scan topics and send large files; the bot keeps working without it",
+              "text": "- Telegram: sign in to your Telegram account again once (Settings → Telegram) to scan topics and send large files; the bot keeps working without it",
+              "type": "del"
+            },
+            {
+              "old": 12,
+              "raw": "-- The portable Windows build is gone: use the Setup installer",
+              "text": "- The portable Windows build is gone: use the Setup installer",
+              "type": "del"
+            },
+            {
+              "old": 13,
+              "raw": "-- Lighter UI under load: events are batched per frame, off-screen cards and map nodes skip layout, hidden panes pause their output and clocks",
+              "text": "- Lighter UI under load: events are batched per frame, off-screen cards and map nodes skip layout, hidden panes pause their output and clocks",
+              "type": "del"
+            },
+            {
+              "old": 14,
+              "raw": "-- Office (pixel-art room view) is not in this version; it comes back later",
+              "text": "- Office (pixel-art room view) is not in this version; it comes back later",
+              "type": "del"
+            },
+            {
+              "old": 15,
+              "raw": "-- No more blur in toolbars, menus and dialogs (less GPU work)",
+              "text": "- No more blur in toolbars, menus and dialogs (less GPU work)",
+              "type": "del"
+            },
+            {
+              "old": 16,
+              "raw": "-- Guide: Monitor and Workspace tours are three short steps each",
+              "text": "- Guide: Monitor and Workspace tours are three short steps each",
+              "type": "del"
+            },
+            {
+              "old": 17,
+              "raw": "-- XML Layout Preview is installed only when you want it: Settings → Integrations, or the Install button in an XML pane",
+              "text": "- XML Layout Preview is installed only when you want it: Settings → Integrations, or the Install button in an XML pane",
+              "type": "del"
+            },
+            {
+              "old": 18,
+              "raw": "-- Linux builds are dropped (Windows and macOS only)",
+              "text": "- Linux builds are dropped (Windows and macOS only)",
+              "type": "del"
+            },
+            {
+              "old": 19,
+              "raw": "-- Fixes: a shell server is named after the process that listens (no more `cut` / `tee`), subagent start time is exact, macOS paths under /tmp and /var are handled",
+              "text": "- Fixes: a shell server is named after the process that listens (no more `cut` / `tee`), subagent start time is exact, macOS paths under /tmp and /var are handled",
+              "type": "del"
+            },
+            {
+              "old": 20,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 21,
+              "raw": "-## Speed and memory (MacBook Pro M5, 24 GB RAM, 1 TB SSD, same UI code, vs Electron + Node)",
+              "text": "## Speed and memory (MacBook Pro M5, 24 GB RAM, 1 TB SSD, same UI code, vs Electron + Node)",
+              "type": "del"
+            },
+            {
+              "old": 22,
+              "raw": "-| Scenario | RAM Electron + Node | RAM 4.0 | CPU Electron + Node | CPU 4.0 |",
+              "text": "| Scenario | RAM Electron + Node | RAM 4.0 | CPU Electron + Node | CPU 4.0 |",
+              "type": "del"
+            },
+            {
+              "old": 23,
+              "raw": "-|---|---|---|---|---|",
+              "text": "|---|---|---|---|---|",
+              "type": "del"
+            },
+            {
+              "old": 24,
+              "raw": "-| Monitor, no sessions | 651 MB | 291 MB (−55%) | 0.6% | 0.3% |",
+              "text": "| Monitor, no sessions | 651 MB | 291 MB (−55%) | 0.6% | 0.3% |",
+              "type": "del"
+            },
+            {
+              "old": 25,
+              "raw": "-| 6 sessions × 3 subagents | 672 MB | 314 MB (−53%) | 6.2% | 2.5% (−60%) |",
+              "text": "| 6 sessions × 3 subagents | 672 MB | 314 MB (−53%) | 6.2% | 2.5% (−60%) |",
+              "type": "del"
+            },
+            {
+              "old": 26,
+              "raw": "-| 30 sessions × 6 subagents | 755 MB | 308 MB (−59%) | 19.0% | 5.4% (−72%) |",
+              "text": "| 30 sessions × 6 subagents | 755 MB | 308 MB (−59%) | 19.0% | 5.4% (−72%) |",
+              "type": "del"
+            },
+            {
+              "old": 27,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 28,
+              "raw": "-Installer: macOS arm64 147 MB → 24 MB (−84%), Windows Setup 147 MB → 19 MB (−87%); installed app 325 MB → 54 MB; first usage scan of 4.29 GB transcripts 6.70 → 2.17 CPU-seconds (3.1x faster). CPU is percent of one core; RAM is the RSS of every app process, WebKit included.",
+              "text": "Installer: macOS arm64 147 MB → 24 MB (−84%), Windows Setup 147 MB → 19 MB (−87%); installed app 325 MB → 54 MB; first usage scan of 4.29 GB transcripts 6.70 → 2.17 CPU-seconds (3.1x faster). CPU is percent of one core; RAM is the RSS of every app process, WebKit included.",
+              "type": "del"
+            },
+            {
+              "new": 6,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 7,
+              "raw": "+**New**",
+              "text": "**New**",
+              "type": "add"
+            },
+            {
+              "new": 8,
+              "raw": "+- Board tab: 4 columns (Needs you · Running · Idle · Done today), 1 card per session",
+              "text": "- Board tab: 4 columns (Needs you · Running · Idle · Done today), 1 card per session",
+              "type": "add"
+            },
+            {
+              "new": 9,
+              "raw": "+- Orbit tab: sessions on priority rings, detail panel, focus view per session (Enter / Esc)",
+              "text": "- Orbit tab: sessions on priority rings, detail panel, focus view per session (Enter / Esc)",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+- Running commands panel: every running tool, full command (secrets masked), run time, open pane (key `)",
+              "text": "- Running commands panel: every running tool, full command (secrets masked), run time, open pane (key `)",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "raw": "+- Alt+1 / Alt+2 switch Board / Orbit; agents shown by icon",
+              "text": "- Alt+1 / Alt+2 switch Board / Orbit; agents shown by icon",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 13,
+              "raw": "+**Lighter**",
+              "text": "**Lighter**",
+              "type": "add"
+            },
+            {
+              "new": 14,
+              "raw": "+- Installer −84% (macOS 147 → 24 MB, Windows 147 → 19 MB), installed 325 → 54 MB",
+              "text": "- Installer −84% (macOS 147 → 24 MB, Windows 147 → 19 MB), installed 325 → 54 MB",
+              "type": "add"
+            },
+            {
+              "new": 15,
+              "raw": "+- RAM about −55%, CPU up to −72% (table below)",
+              "text": "- RAM about −55%, CPU up to −72% (table below)",
+              "type": "add"
+            },
+            {
+              "new": 16,
+              "raw": "+- UI stays smooth under load; no blur (less GPU)",
+              "text": "- UI stays smooth under load; no blur (less GPU)",
+              "type": "add"
+            },
+            {
+              "new": 17,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 18,
+              "raw": "+**Heads-up**",
+              "text": "**Heads-up**",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "raw": "+- Settings, layouts, GitHub tokens carry over; Windows removes the old Electron app, data stays",
+              "text": "- Settings, layouts, GitHub tokens carry over; Windows removes the old Electron app, data stays",
+              "type": "add"
+            },
+            {
+              "new": 20,
+              "raw": "+- Telegram: sign in again once (Settings → Telegram) for topic scan and large files; the bot works without it",
+              "text": "- Telegram: sign in again once (Settings → Telegram) for topic scan and large files; the bot works without it",
+              "type": "add"
+            },
+            {
+              "new": 21,
+              "raw": "+- Removed: Windows portable (use Setup), Linux builds",
+              "text": "- Removed: Windows portable (use Setup), Linux builds",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+- Office (pixel-art room) is out for now, back later",
+              "text": "- Office (pixel-art room) is out for now, back later",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "raw": "+- XML Layout Preview installs on demand (Settings → Integrations or the XML pane)",
+              "text": "- XML Layout Preview installs on demand (Settings → Integrations or the XML pane)",
+              "type": "add"
+            },
+            {
+              "new": 24,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 25,
+              "raw": "+**Fixes**",
+              "text": "**Fixes**",
+              "type": "add"
+            },
+            {
+              "new": 26,
+              "raw": "+- Shell servers named after the listening process (no more `cut` / `tee`)",
+              "text": "- Shell servers named after the listening process (no more `cut` / `tee`)",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+- Exact subagent start time; macOS /tmp and /var paths",
+              "text": "- Exact subagent start time; macOS /tmp and /var paths",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "old": 29,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 29,
+              "old": 30,
+              "raw": " ## Tiếng Việt",
+              "text": "## Tiếng Việt",
+              "type": "ctx"
+            },
+            {
+              "old": 31,
+              "raw": "-- Monitor có tab Bảng mới: 4 cột (Cần anh, Đang chạy, Rảnh, Xong hôm nay), mỗi session 1 thẻ; Alt+1 / Alt+2 chuyển sang Quỹ đạo",
+              "text": "- Monitor có tab Bảng mới: 4 cột (Cần anh, Đang chạy, Rảnh, Xong hôm nay), mỗi session 1 thẻ; Alt+1 / Alt+2 chuyển sang Quỹ đạo",
+              "type": "del"
+            },
+            {
+              "old": 32,
+              "raw": "-- Tab Quỹ đạo mới: session xếp trên các vòng ưu tiên quanh bạn (cần anh ở trong, đang chạy ở giữa, rảnh ở ngoài), panel chi tiết, và màn tiêu điểm 1 hệ có vệt tool và dòng tool (Enter vào, Esc ra)",
+              "text": "- Tab Quỹ đạo mới: session xếp trên các vòng ưu tiên quanh bạn (cần anh ở trong, đang chạy ở giữa, rảnh ở ngoài), panel chi tiết, và màn tiêu điểm 1 hệ có vệt tool và dòng tool (Enter vào, Esc ra)",
+              "type": "del"
+            },
+            {
+              "old": 33,
+              "raw": "-- Panel \"Lệnh đang chạy\" ở dưới Monitor: mọi tool đang chạy kèm lệnh đầy đủ (che secret, home hiện là ~), thời gian đã chạy và nút mở pane; bấm thanh hoặc phím ` để ẩn / hiện",
+              "text": "- Panel \"Lệnh đang chạy\" ở dưới Monitor: mọi tool đang chạy kèm lệnh đầy đủ (che secret, home hiện là ~), thời gian đã chạy và nút mở pane; bấm thanh hoặc phím ` để ẩn / hiện",
+              "type": "del"
+            },
+            {
+              "old": 34,
+              "raw": "-- Agent trên thẻ Bảng hiện bằng icon (Claude, Codex, DeepSeek), không ghi chữ",
+              "text": "- Agent trên thẻ Bảng hiện bằng icon (Claude, Codex, DeepSeek), không ghi chữ",
+              "type": "del"
+            },
+            {
+              "old": 35,
+              "raw": "-- App mới nhẹ hơn: Orrery chạy trên Tauri với core Rust thay Electron + Node; bộ cài nhỏ hơn 84%, app dùng khoảng một nửa RAM (xem bảng dưới). Settings, layout và token GitHub được giữ; trên Windows bản Electron cũ tự gỡ, dữ liệu giữ nguyên",
+              "text": "- App mới nhẹ hơn: Orrery chạy trên Tauri với core Rust thay Electron + Node; bộ cài nhỏ hơn 84%, app dùng khoảng một nửa RAM (xem bảng dưới). Settings, layout và token GitHub được giữ; trên Windows bản Electron cũ tự gỡ, dữ liệu giữ nguyên",
+              "type": "del"
+            },
+            {
+              "old": 36,
+              "raw": "-- Telegram: đăng nhập lại tài khoản Telegram 1 lần (Settings → Telegram) để quét topic và gửi file lớn; bot vẫn chạy khi chưa đăng nhập lại",
+              "text": "- Telegram: đăng nhập lại tài khoản Telegram 1 lần (Settings → Telegram) để quét topic và gửi file lớn; bot vẫn chạy khi chưa đăng nhập lại",
+              "type": "del"
+            },
+            {
+              "old": 37,
+              "raw": "-- Bỏ bản Windows portable: dùng bộ cài Setup",
+              "text": "- Bỏ bản Windows portable: dùng bộ cài Setup",
+              "type": "del"
+            },
+            {
+              "old": 38,
+              "raw": "-- UI nhẹ hơn khi tải nặng: gộp event theo frame, thẻ và node ngoài màn hình không layout, pane ẩn tạm dừng output và đồng hồ",
+              "text": "- UI nhẹ hơn khi tải nặng: gộp event theo frame, thẻ và node ngoài màn hình không layout, pane ẩn tạm dừng output và đồng hồ",
+              "type": "del"
+            },
+            {
+              "old": 39,
+              "raw": "-- Bản này chưa có Office (phòng pixel-art), bản sau mới có lại",
+              "text": "- Bản này chưa có Office (phòng pixel-art), bản sau mới có lại",
+              "type": "del"
+            },
+            {
+              "old": 40,
+              "raw": "-- Bỏ blur ở toolbar, menu, dialog (đỡ GPU)",
+              "text": "- Bỏ blur ở toolbar, menu, dialog (đỡ GPU)",
+              "type": "del"
+            },
+            {
+              "old": 41,
+              "raw": "-- Hướng dẫn: tour Monitor và Workspace còn 3 step ngắn mỗi tour",
+              "text": "- Hướng dẫn: tour Monitor và Workspace còn 3 step ngắn mỗi tour",
+              "type": "del"
+            },
+            {
+              "old": 42,
+              "raw": "-- XML Layout Preview chỉ cài khi cần: Settings → Integrations, hoặc nút Cài trong pane XML",
+              "text": "- XML Layout Preview chỉ cài khi cần: Settings → Integrations, hoặc nút Cài trong pane XML",
+              "type": "del"
+            },
+            {
+              "old": 43,
+              "raw": "-- Bỏ bản Linux (chỉ còn Windows và macOS)",
+              "text": "- Bỏ bản Linux (chỉ còn Windows và macOS)",
+              "type": "del"
+            },
+            {
+              "old": 44,
+              "raw": "-- Sửa: server chạy từ shell mang tên process đang listen (không còn hiện `cut` / `tee`), giờ bắt đầu subagent chính xác, đường dẫn /tmp và /var trên macOS đúng",
+              "text": "- Sửa: server chạy từ shell mang tên process đang listen (không còn hiện `cut` / `tee`), giờ bắt đầu subagent chính xác, đường dẫn /tmp và /var trên macOS đúng",
+              "type": "del"
+            },
+            {
+              "old": 45,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 46,
+              "raw": "-## Tốc độ và RAM (MacBook Pro M5, 24 GB RAM, 1 TB SSD, cùng code giao diện, so với Electron + Node)",
+              "text": "## Tốc độ và RAM (MacBook Pro M5, 24 GB RAM, 1 TB SSD, cùng code giao diện, so với Electron + Node)",
+              "type": "del"
+            },
+            {
+              "old": 47,
+              "raw": "-| Kịch bản | RAM Electron + Node | RAM 4.0 | CPU Electron + Node | CPU 4.0 |",
+              "text": "| Kịch bản | RAM Electron + Node | RAM 4.0 | CPU Electron + Node | CPU 4.0 |",
+              "type": "del"
+            },
+            {
+              "old": 48,
+              "raw": "-|---|---|---|---|---|",
+              "text": "|---|---|---|---|---|",
+              "type": "del"
+            },
+            {
+              "old": 49,
+              "raw": "-| Monitor, không session | 651 MB | 291 MB (−55%) | 0,6% | 0,3% |",
+              "text": "| Monitor, không session | 651 MB | 291 MB (−55%) | 0,6% | 0,3% |",
+              "type": "del"
+            },
+            {
+              "old": 50,
+              "raw": "-| 6 session × 3 subagent | 672 MB | 314 MB (−53%) | 6,2% | 2,5% (−60%) |",
+              "text": "| 6 session × 3 subagent | 672 MB | 314 MB (−53%) | 6,2% | 2,5% (−60%) |",
+              "type": "del"
+            },
+            {
+              "old": 51,
+              "raw": "-| 30 session × 6 subagent | 755 MB | 308 MB (−59%) | 19,0% | 5,4% (−72%) |",
+              "text": "| 30 session × 6 subagent | 755 MB | 308 MB (−59%) | 19,0% | 5,4% (−72%) |",
+              "type": "del"
+            },
+            {
+              "old": 52,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 53,
+              "raw": "-Bộ cài: macOS arm64 147 MB → 24 MB (−84%), Windows Setup 147 MB → 19 MB (−87%); app đã cài 325 MB → 54 MB; quét usage lần đầu 4,29 GB transcript 6,70 → 2,17 CPU-giây (nhanh hơn 3,1 lần). CPU = % một core; RAM = tổng RSS mọi process của app, gồm WebKit.",
+              "text": "Bộ cài: macOS arm64 147 MB → 24 MB (−84%), Windows Setup 147 MB → 19 MB (−87%); app đã cài 325 MB → 54 MB; quét usage lần đầu 4,29 GB transcript 6,70 → 2,17 CPU-giây (nhanh hơn 3,1 lần). CPU = % một core; RAM = tổng RSS mọi process của app, gồm WebKit.",
+              "type": "del"
+            },
+            {
+              "new": 30,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 31,
+              "raw": "+**Mới**",
+              "text": "**Mới**",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+- Tab Bảng: 4 cột (Cần anh · Đang chạy · Rảnh · Xong hôm nay), mỗi session 1 thẻ",
+              "text": "- Tab Bảng: 4 cột (Cần anh · Đang chạy · Rảnh · Xong hôm nay), mỗi session 1 thẻ",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "raw": "+- Tab Quỹ đạo: session trên các vòng ưu tiên, panel chi tiết, màn tiêu điểm từng session (Enter / Esc)",
+              "text": "- Tab Quỹ đạo: session trên các vòng ưu tiên, panel chi tiết, màn tiêu điểm từng session (Enter / Esc)",
+              "type": "add"
+            },
+            {
+              "new": 34,
+              "raw": "+- Panel Lệnh đang chạy: mọi tool đang chạy, lệnh đầy đủ (che secret), thời gian chạy, mở pane (phím `)",
+              "text": "- Panel Lệnh đang chạy: mọi tool đang chạy, lệnh đầy đủ (che secret), thời gian chạy, mở pane (phím `)",
+              "type": "add"
+            },
+            {
+              "new": 35,
+              "raw": "+- Alt+1 / Alt+2 chuyển Bảng / Quỹ đạo; agent hiện bằng icon",
+              "text": "- Alt+1 / Alt+2 chuyển Bảng / Quỹ đạo; agent hiện bằng icon",
+              "type": "add"
+            },
+            {
+              "new": 36,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+**Nhẹ hơn**",
+              "text": "**Nhẹ hơn**",
+              "type": "add"
+            },
+            {
+              "new": 38,
+              "raw": "+- Bộ cài −84% (macOS 147 → 24 MB, Windows 147 → 19 MB), app đã cài 325 → 54 MB",
+              "text": "- Bộ cài −84% (macOS 147 → 24 MB, Windows 147 → 19 MB), app đã cài 325 → 54 MB",
+              "type": "add"
+            },
+            {
+              "new": 39,
+              "raw": "+- RAM giảm khoảng 55%, CPU giảm tới 72% (bảng dưới)",
+              "text": "- RAM giảm khoảng 55%, CPU giảm tới 72% (bảng dưới)",
+              "type": "add"
+            },
+            {
+              "new": 40,
+              "raw": "+- UI mượt khi tải nặng; bỏ blur (đỡ GPU)",
+              "text": "- UI mượt khi tải nặng; bỏ blur (đỡ GPU)",
+              "type": "add"
+            },
+            {
+              "new": 41,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 42,
+              "raw": "+**Cần biết**",
+              "text": "**Cần biết**",
+              "type": "add"
+            },
+            {
+              "new": 43,
+              "raw": "+- Settings, layout, token GitHub được giữ; Windows tự gỡ bản Electron cũ, dữ liệu giữ nguyên",
+              "text": "- Settings, layout, token GitHub được giữ; Windows tự gỡ bản Electron cũ, dữ liệu giữ nguyên",
+              "type": "add"
+            },
+            {
+              "new": 44,
+              "raw": "+- Telegram: đăng nhập lại 1 lần (Settings → Telegram) để quét topic, gửi file lớn; bot vẫn chạy khi chưa đăng nhập",
+              "text": "- Telegram: đăng nhập lại 1 lần (Settings → Telegram) để quét topic, gửi file lớn; bot vẫn chạy khi chưa đăng nhập",
+              "type": "add"
+            },
+            {
+              "new": 45,
+              "raw": "+- Bỏ: bản Windows portable (dùng Setup), bản Linux",
+              "text": "- Bỏ: bản Windows portable (dùng Setup), bản Linux",
+              "type": "add"
+            },
+            {
+              "new": 46,
+              "raw": "+- Office (phòng pixel-art) tạm chưa có, bản sau có lại",
+              "text": "- Office (phòng pixel-art) tạm chưa có, bản sau có lại",
+              "type": "add"
+            },
+            {
+              "new": 47,
+              "raw": "+- XML Layout Preview chỉ cài khi cần (Settings → Integrations hoặc pane XML)",
+              "text": "- XML Layout Preview chỉ cài khi cần (Settings → Integrations hoặc pane XML)",
+              "type": "add"
+            },
+            {
+              "new": 48,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 49,
+              "raw": "+**Sửa**",
+              "text": "**Sửa**",
+              "type": "add"
+            },
+            {
+              "new": 50,
+              "raw": "+- Server chạy từ shell mang tên process đang listen (hết `cut` / `tee`)",
+              "text": "- Server chạy từ shell mang tên process đang listen (hết `cut` / `tee`)",
+              "type": "add"
+            },
+            {
+              "new": 51,
+              "raw": "+- Giờ bắt đầu subagent chính xác; đường dẫn /tmp, /var trên macOS",
+              "text": "- Giờ bắt đầu subagent chính xác; đường dẫn /tmp, /var trên macOS",
+              "type": "add"
+            },
+            {
+              "new": 52,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 53,
+              "raw": "+## Speed / Tốc độ (MacBook Pro M5 24 GB, vs Electron + Node)",
+              "text": "## Speed / Tốc độ (MacBook Pro M5 24 GB, vs Electron + Node)",
+              "type": "add"
+            },
+            {
+              "new": 54,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 55,
+              "raw": "+| | RAM | CPU |",
+              "text": "| | RAM | CPU |",
+              "type": "add"
+            },
+            {
+              "new": 56,
+              "raw": "+|---|---|---|",
+              "text": "|---|---|---|",
+              "type": "add"
+            },
+            {
+              "new": 57,
+              "raw": "+| Idle / Không session | 651 → 291 MB | 0.6 → 0.3% |",
+              "text": "| Idle / Không session | 651 → 291 MB | 0.6 → 0.3% |",
+              "type": "add"
+            },
+            {
+              "new": 58,
+              "raw": "+| 6 × 3 subagents | 672 → 314 MB | 6.2 → 2.5% |",
+              "text": "| 6 × 3 subagents | 672 → 314 MB | 6.2 → 2.5% |",
+              "type": "add"
+            },
+            {
+              "new": 59,
+              "raw": "+| 30 × 6 subagents | 755 → 308 MB | 19.0 → 5.4% |",
+              "text": "| 30 × 6 subagents | 755 → 308 MB | 19.0 → 5.4% |",
+              "type": "add"
+            },
+            {
+              "new": 60,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 61,
+              "raw": "+First usage scan 4.29 GB: 3.1× faster / Quét usage lần đầu 4,29 GB: nhanh hơn 3,1 lần. CPU = % 1 core; RAM = RSS mọi process, gồm WebKit.",
+              "text": "First usage scan 4.29 GB: 3.1× faster / Quét usage lần đầu 4,29 GB: nhanh hơn 3,1 lần. CPU = % 1 core; RAM = RSS mọi process, gồm WebKit.",
+              "type": "add"
+            }
+          ],
+          "newCount": 61,
+          "newStart": 1,
+          "oldCount": 53,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/RELEASE-4.0.0.md",
+      "oldPath": ".planning/RELEASE-4.0.0.md",
+      "path": ".planning/RELEASE-4.0.0.md",
+      "removed": 47
+    },
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "apps/mobile/rust_builder/cargokit/run_build_tool.sh",
+      "oldPath": "apps/mobile/rust_builder/cargokit/run_build_tool.sh",
+      "path": "apps/mobile/rust_builder/cargokit/run_build_tool.sh",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

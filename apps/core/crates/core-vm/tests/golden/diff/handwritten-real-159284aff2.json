@@ -1,0 +1,223 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-159284aff2",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/.code_index/README.md b/.code_index/README.md\nindex 9b164194..8dfae096 100644\n--- a/.code_index/README.md\n+++ b/.code_index/README.md\n@@ -2,7 +2,7 @@\n \n Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `path::Symbol`; native UI: `lookup-native.md`), rồi 1-2 file module (mỗi file tối đa 8 KB). Không đọc `archive/` khi làm task (lịch sử, đường dẫn có thể đã chết).\n \n-- Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md` + `mobile-inbox.md` (Hộp thư v119); bản Kotlin Compose đang viết: `android.md`. App macOS SwiftUI native (khung sớm): `mac.md`, kit OrreryUI: `mac-kit.md`. App Windows GPUI (khung sớm): `win.md`, kit + syntax: `win-kit.md`.\n+- Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md` + `mobile-inbox.md` (Hộp thư v119); bản Kotlin Compose đang viết: `android.md` + `android-features.md`. App macOS SwiftUI native (khung sớm): `mac.md`, kit OrreryUI: `mac-kit.md`. App Windows GPUI (khung sớm): `win.md`, kit + syntax: `win-kit.md`.\n - Tính năng: `features.md` (1 dòng mỗi tính năng). Thay đổi gần đây: `_meta.md`.\n - Mẫu 1 file module: tiêu đề, \"Đường vào\", bảng \"File chính\", \"Bất biến\" (chỉ điều không được phá), \"Liên kết\" (plan, E2E, file index kế). Không kể lịch sử v-số (chỉ link plan), mỗi dòng có `path` hoặc `path::Symbol`.\n - Sau mỗi task: sửa file module bị ảnh hưởng + thêm 1 dòng `_meta.md`; \"tại sao\" ghi ở đây hoặc `.planning/`, không ghi vào source. Chạy `node scripts/index-check.mjs` (0 đường chết, file module tối đa 8 KB).\ndiff --git a/.code_index/android-features.md b/.code_index/android-features.md\nnew file mode 100644\nindex 00000000..0c5218f7\n--- /dev/null\n+++ b/.code_index/android-features.md\n@@ -0,0 +1,16 @@\n+# android-features: feature của app Compose (`apps/android`)\n+\n+Tầng chung + design system ở `android.md`. Path dưới `app/src/main/kotlin/dev/ccm/orrery/remote/`. Report từng WP: `.planning/mobile-compose/WP-<id>-report.md`.\n+\n+| Path | Vai trò |\n+|---|---|\n+| `feature/home` | MC-A7: `domain` (nhóm máy union-find, nhãn, tally, switch rows), `data/RemoteHomeSource` (cũng là `MachineSwitcher`), `api/MachineSwitchUi` (chip + sheet cho workspace), `HomeViewModel` |\n+| `feature/workspace` | MC-B1: shell 4 tab (`OrreryNavSuite`, slot `WorkspaceSlots` monitor / inbox / settings), grid / single / tablet split >= 720dp, pane actions + open pane + `confirm.ask`, skeleton + timeout 10 s; `di/ComingSoon` cho tab chưa có |\n+| `feature/chat` | B4a đọc + B4b gửi (`ChatSender`, composer, ask, stop, danger, outbox RAM; `machineHomeRoute`): `ChatHomeRoute` (hộp thư, search), `ChatRoute` (`LazyColumn` đảo, key `chat-<id>`), markdown thuần ở `domain` parse trên Default + cache theo item, `ChatWatcher` (watch / older / pause); kit `OrreryCodeBlock` |\n+| `feature/terminal` | B2: `TerminalModel` parse 1 thread / pane, UI đọc `TerminalFrame` bất biến; `PtyStreams` (max 4, input gộp 30 ms, queue offline 8 KiB chỉ gửi khi bấm, tail 64 KiB, không `pty.resize`); `MachinePty`, `PtyFeed` giữ thứ tự. B3: `TerminalPaneScreen`, `TerminalSurface` (zoom lưu `ViewPrefs.termFonts`), `DirectInput` + `ImeDiff`, `StickyMods`, `ReadPage`, `TerminalActions` qua `MachineCommands` |\n+| `feature/actions` | MC-B5: `StopController`, `MenuAnswerer` (undo 3 s rồi gửi, chỉ từ cú bấm), `DangerController` (chưa có app lock thì dialog), host composable cho dialog |\n+| `feature/prompts` | MC-B9: saved prompts (cap `prompts`, `prompts.save` / `delete`), strip + sheet qua `ComposerSlots.prompts`, giữ `kind` + `extra` cho G4 |\n+| `feature/queue` | MC-B6: `QueueFlow` (phase ready / sending / pendingUndo / snoozed / stale), trả lời qua `MenuAnswerer`, `ws.reply` + `DangerController`, `ws.snooze` undo 5 s; api `QueueRoute`, `QueueEntry.{count,OpenButton,Nudge}`; kit `OrreryNote`, `OrreryPill`, `SwipeActionBox` |\n+| `feature/pipeline`, `feature/machinestate` | MC-E2: board G8 (`ws.merge`), trạng thái máy max 6 project (`ws.handoff`), dữ liệu qua `remote/command/RemoteFetch` (`host.peek` cho máy không live) |\n+| `feature/viewers` | MC-C1: `ExplorerRoute`, `FileRoute`, `ViewerMenuRoute` (map `tools` để C2-C4 đăng ký), tokenizer thuần + `CodeView` `LazyColumn`, `ViewerApi` qua `MachineCommands` (`watch` đếm tham chiếu), sửa file có xung đột `base` |\n+| `feature/monitor` | MC-B7 Quỹ đạo: `MonitorEntry.Tab / Detail / TimelineStrip` (workspace host), domain thuần (parse, filter, timeline G9, activity); `core/prefs/ViewPrefsRepository` 1 instance `graph.viewPrefs` (`files/view_prefs.json` cùng format Flutter) |\n"
+  ],
+  "output": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -2,7 +2,7 @@",
+          "lines": [
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 3,
+              "old": 3,
+              "raw": " Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `path::Symbol`; native UI: `lookup-native.md`), rồi 1-2 file module (mỗi file tối đa 8 KB). Không đọc `archive/` khi làm task (lịch sử, đường dẫn có thể đã chết).",
+              "text": "Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `path::Symbol`; native UI: `lookup-native.md`), rồi 1-2 file module (mỗi file tối đa 8 KB). Không đọc `archive/` khi làm task (lịch sử, đường dẫn có thể đã chết).",
+              "type": "ctx"
+            },
+            {
+              "new": 4,
+              "old": 4,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "old": 5,
+              "raw": "-- Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md` + `mobile-inbox.md` (Hộp thư v119); bản Kotlin Compose đang viết: `android.md`. App macOS SwiftUI native (khung sớm): `mac.md`, kit OrreryUI: `mac-kit.md`. App Windows GPUI (khung sớm): `win.md`, kit + syntax: `win-kit.md`.",
+              "text": "- Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md` + `mobile-inbox.md` (Hộp thư v119); bản Kotlin Compose đang viết: `android.md`. App macOS SwiftUI native (khung sớm): `mac.md`, kit OrreryUI: `mac-kit.md`. App Windows GPUI (khung sớm): `win.md`, kit + syntax: `win-kit.md`.",
+              "type": "del"
+            },
+            {
+              "new": 5,
+              "raw": "+- Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md` + `mobile-inbox.md` (Hộp thư v119); bản Kotlin Compose đang viết: `android.md` + `android-features.md`. App macOS SwiftUI native (khung sớm): `mac.md`, kit OrreryUI: `mac-kit.md`. App Windows GPUI (khung sớm): `win.md`, kit + syntax: `win-kit.md`.",
+              "text": "- Module: `rust-core.md` + `core-*.md` (Rust `apps/core`), `shell*.md` (Tauri `apps/shell`), `web-*.md` (`apps/web`), `pwa.md`, `relay.md`, `protocol.md`, `office.md`, `tokens-export.md` (script xuất token theme sang JSON). App điện thoại: `apps/mobile/.code_index/mobile.md` + `mobile-inbox.md` (Hộp thư v119); bản Kotlin Compose đang viết: `android.md` + `android-features.md`. App macOS SwiftUI native (khung sớm): `mac.md`, kit OrreryUI: `mac-kit.md`. App Windows GPUI (khung sớm): `win.md`, kit + syntax: `win-kit.md`.",
+              "type": "add"
+            },
+            {
+              "new": 6,
+              "old": 6,
+              "raw": " - Tính năng: `features.md` (1 dòng mỗi tính năng). Thay đổi gần đây: `_meta.md`.",
+              "text": "- Tính năng: `features.md` (1 dòng mỗi tính năng). Thay đổi gần đây: `_meta.md`.",
+              "type": "ctx"
+            },
+            {
+              "new": 7,
+              "old": 7,
+              "raw": " - Mẫu 1 file module: tiêu đề, \"Đường vào\", bảng \"File chính\", \"Bất biến\" (chỉ điều không được phá), \"Liên kết\" (plan, E2E, file index kế). Không kể lịch sử v-số (chỉ link plan), mỗi dòng có `path` hoặc `path::Symbol`.",
+              "text": "- Mẫu 1 file module: tiêu đề, \"Đường vào\", bảng \"File chính\", \"Bất biến\" (chỉ điều không được phá), \"Liên kết\" (plan, E2E, file index kế). Không kể lịch sử v-số (chỉ link plan), mỗi dòng có `path` hoặc `path::Symbol`.",
+              "type": "ctx"
+            },
+            {
+              "new": 8,
+              "old": 8,
+              "raw": " - Sau mỗi task: sửa file module bị ảnh hưởng + thêm 1 dòng `_meta.md`; \"tại sao\" ghi ở đây hoặc `.planning/`, không ghi vào source. Chạy `node scripts/index-check.mjs` (0 đường chết, file module tối đa 8 KB).",
+              "text": "- Sau mỗi task: sửa file module bị ảnh hưởng + thêm 1 dòng `_meta.md`; \"tại sao\" ghi ở đây hoặc `.planning/`, không ghi vào source. Chạy `node scripts/index-check.mjs` (0 đường chết, file module tối đa 8 KB).",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 2,
+          "oldCount": 7,
+          "oldStart": 2,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".code_index/README.md",
+      "oldPath": ".code_index/README.md",
+      "path": ".code_index/README.md",
+      "removed": 1
+    },
+    {
+      "added": 16,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,16 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+# android-features: feature của app Compose (`apps/android`)",
+              "text": "# android-features: feature của app Compose (`apps/android`)",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 3,
+              "raw": "+Tầng chung + design system ở `android.md`. Path dưới `app/src/main/kotlin/dev/ccm/orrery/remote/`. Report từng WP: `.planning/mobile-compose/WP-<id>-report.md`.",
+              "text": "Tầng chung + design system ở `android.md`. Path dưới `app/src/main/kotlin/dev/ccm/orrery/remote/`. Report từng WP: `.planning/mobile-compose/WP-<id>-report.md`.",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "raw": "+| Path | Vai trò |",
+              "text": "| Path | Vai trò |",
+              "type": "add"
+            },
+            {
+              "new": 6,
+              "raw": "+|---|---|",
+              "text": "|---|---|",
+              "type": "add"
+            },
+            {
+              "new": 7,
+              "raw": "+| `feature/home` | MC-A7: `domain` (nhóm máy union-find, nhãn, tally, switch rows), `data/RemoteHomeSource` (cũng là `MachineSwitcher`), `api/MachineSwitchUi` (chip + sheet cho workspace), `HomeViewModel` |",
+              "text": "| `feature/home` | MC-A7: `domain` (nhóm máy union-find, nhãn, tally, switch rows), `data/RemoteHomeSource` (cũng là `MachineSwitcher`), `api/MachineSwitchUi` (chip + sheet cho workspace), `HomeViewModel` |",
+              "type": "add"
+            },
+            {
+              "new": 8,
+              "raw": "+| `feature/workspace` | MC-B1: shell 4 tab (`OrreryNavSuite`, slot `WorkspaceSlots` monitor / inbox / settings), grid / single / tablet split >= 720dp, pane actions + open pane + `confirm.ask`, skeleton + timeout 10 s; `di/ComingSoon` cho tab chưa có |",
+              "text": "| `feature/workspace` | MC-B1: shell 4 tab (`OrreryNavSuite`, slot `WorkspaceSlots` monitor / inbox / settings), grid / single / tablet split >= 720dp, pane actions + open pane + `confirm.ask`, skeleton + timeout 10 s; `di/ComingSoon` cho tab chưa có |",
+              "type": "add"
+            },
+            {
+              "new": 9,
+              "raw": "+| `feature/chat` | B4a đọc + B4b gửi (`ChatSender`, composer, ask, stop, danger, outbox RAM; `machineHomeRoute`): `ChatHomeRoute` (hộp thư, search), `ChatRoute` (`LazyColumn` đảo, key `chat-<id>`), markdown thuần ở `domain` parse trên Default + cache theo item, `ChatWatcher` (watch / older / pause); kit `OrreryCodeBlock` |",
+              "text": "| `feature/chat` | B4a đọc + B4b gửi (`ChatSender`, composer, ask, stop, danger, outbox RAM; `machineHomeRoute`): `ChatHomeRoute` (hộp thư, search), `ChatRoute` (`LazyColumn` đảo, key `chat-<id>`), markdown thuần ở `domain` parse trên Default + cache theo item, `ChatWatcher` (watch / older / pause); kit `OrreryCodeBlock` |",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+| `feature/terminal` | B2: `TerminalModel` parse 1 thread / pane, UI đọc `TerminalFrame` bất biến; `PtyStreams` (max 4, input gộp 30 ms, queue offline 8 KiB chỉ gửi khi bấm, tail 64 KiB, không `pty.resize`); `MachinePty`, `PtyFeed` giữ thứ tự. B3: `TerminalPaneScreen`, `TerminalSurface` (zoom lưu `ViewPrefs.termFonts`), `DirectInput` + `ImeDiff`, `StickyMods`, `ReadPage`, `TerminalActions` qua `MachineCommands` |",
+              "text": "| `feature/terminal` | B2: `TerminalModel` parse 1 thread / pane, UI đọc `TerminalFrame` bất biến; `PtyStreams` (max 4, input gộp 30 ms, queue offline 8 KiB chỉ gửi khi bấm, tail 64 KiB, không `pty.resize`); `MachinePty`, `PtyFeed` giữ thứ tự. B3: `TerminalPaneScreen`, `TerminalSurface` (zoom lưu `ViewPrefs.termFonts`), `DirectInput` + `ImeDiff`, `StickyMods`, `ReadPage`, `TerminalActions` qua `MachineCommands` |",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "raw": "+| `feature/actions` | MC-B5: `StopController`, `MenuAnswerer` (undo 3 s rồi gửi, chỉ từ cú bấm), `DangerController` (chưa có app lock thì dialog), host composable cho dialog |",
+              "text": "| `feature/actions` | MC-B5: `StopController`, `MenuAnswerer` (undo 3 s rồi gửi, chỉ từ cú bấm), `DangerController` (chưa có app lock thì dialog), host composable cho dialog |",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "raw": "+| `feature/prompts` | MC-B9: saved prompts (cap `prompts`, `prompts.save` / `delete`), strip + sheet qua `ComposerSlots.prompts`, giữ `kind` + `extra` cho G4 |",
+              "text": "| `feature/prompts` | MC-B9: saved prompts (cap `prompts`, `prompts.save` / `delete`), strip + sheet qua `ComposerSlots.prompts`, giữ `kind` + `extra` cho G4 |",
+              "type": "add"
+            },
+            {
+              "new": 13,
+              "raw": "+| `feature/queue` | MC-B6: `QueueFlow` (phase ready / sending / pendingUndo / snoozed / stale), trả lời qua `MenuAnswerer`, `ws.reply` + `DangerController`, `ws.snooze` undo 5 s; api `QueueRoute`, `QueueEntry.{count,OpenButton,Nudge}`; kit `OrreryNote`, `OrreryPill`, `SwipeActionBox` |",
+              "text": "| `feature/queue` | MC-B6: `QueueFlow` (phase ready / sending / pendingUndo / snoozed / stale), trả lời qua `MenuAnswerer`, `ws.reply` + `DangerController`, `ws.snooze` undo 5 s; api `QueueRoute`, `QueueEntry.{count,OpenButton,Nudge}`; kit `OrreryNote`, `OrreryPill`, `SwipeActionBox` |",
+              "type": "add"
+            },
+            {
+              "new": 14,
+              "raw": "+| `feature/pipeline`, `feature/machinestate` | MC-E2: board G8 (`ws.merge`), trạng thái máy max 6 project (`ws.handoff`), dữ liệu qua `remote/command/RemoteFetch` (`host.peek` cho máy không live) |",
+              "text": "| `feature/pipeline`, `feature/machinestate` | MC-E2: board G8 (`ws.merge`), trạng thái máy max 6 project (`ws.handoff`), dữ liệu qua `remote/command/RemoteFetch` (`host.peek` cho máy không live) |",
+              "type": "add"
+            },
+            {
+              "new": 15,
+              "raw": "+| `feature/viewers` | MC-C1: `ExplorerRoute`, `FileRoute`, `ViewerMenuRoute` (map `tools` để C2-C4 đăng ký), tokenizer thuần + `CodeView` `LazyColumn`, `ViewerApi` qua `MachineCommands` (`watch` đếm tham chiếu), sửa file có xung đột `base` |",
+              "text": "| `feature/viewers` | MC-C1: `ExplorerRoute`, `FileRoute`, `ViewerMenuRoute` (map `tools` để C2-C4 đăng ký), tokenizer thuần + `CodeView` `LazyColumn`, `ViewerApi` qua `MachineCommands` (`watch` đếm tham chiếu), sửa file có xung đột `base` |",
+              "type": "add"
+            },
+            {
+              "new": 16,
+              "raw": "+| `feature/monitor` | MC-B7 Quỹ đạo: `MonitorEntry.Tab / Detail / TimelineStrip` (workspace host), domain thuần (parse, filter, timeline G9, activity); `core/prefs/ViewPrefsRepository` 1 instance `graph.viewPrefs` (`files/view_prefs.json` cùng format Flutter) |",
+              "text": "| `feature/monitor` | MC-B7 Quỹ đạo: `MonitorEntry.Tab / Detail / TimelineStrip` (workspace host), domain thuần (parse, filter, timeline G9, activity); `core/prefs/ViewPrefsRepository` 1 instance `graph.viewPrefs` (`files/view_prefs.json` cùng format Flutter) |",
+              "type": "add"
+            }
+          ],
+          "newCount": 16,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": ".code_index/android-features.md",
+      "oldPath": null,
+      "path": ".code_index/android-features.md",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

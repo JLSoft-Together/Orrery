@@ -2,9 +2,11 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use core_store::ServerMessage;
+
 use crate::client::{parse_client_message, ClientMessage};
 use crate::server::{MessageHook, StoreHandle};
-use crate::ws::{ClientContext, Clients, TapFn};
+use crate::ws::{ClientContext, Clients, TapFn, TypedTapFn};
 
 pub const TAP_CLIENT_ID: u64 = u64::MAX;
 
@@ -77,6 +79,19 @@ impl StoreTap {
         })
     }
 
+    pub fn snapshot_message(&self) -> ServerMessage {
+        self.store.with(|s| s.snapshot_message())
+    }
+
+    pub fn attach_typed(&self, f: impl Fn(Arc<ServerMessage>) + Send + Sync + 'static) -> (ServerMessage, TapGuard) {
+        let f: TypedTapFn = Arc::new(f);
+        self.store.with(|s| {
+            let snapshot = s.snapshot_message();
+            let id = self.clients.add_typed_tap(f);
+            (snapshot, TapGuard { clients: self.clients.clone(), id })
+        })
+    }
+
     pub fn send(&self, msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {
         let kind = msg.get("type").and_then(Value::as_str).ok_or(TapError::Invalid)?;
         if !TAP_ALLOWED.contains(&kind) {
@@ -121,6 +136,14 @@ impl TrustedTap {
 
     pub fn attach(&self, f: impl Fn(Arc<str>) + Send + Sync + 'static) -> (String, TapGuard) {
         self.tap.attach(f)
+    }
+
+    pub fn snapshot_message(&self) -> ServerMessage {
+        self.tap.snapshot_message()
+    }
+
+    pub fn attach_typed(&self, f: impl Fn(Arc<ServerMessage>) + Send + Sync + 'static) -> (ServerMessage, TapGuard) {
+        self.tap.attach_typed(f)
     }
 
     pub fn send(&self, msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {

@@ -13,6 +13,10 @@ core-serve = { path = "../core-serve" }
 core-transcript = { path = "../core-transcript" }
 core-remote-proto = { path = "../core-remote-proto" }
 core-prefs = { path = "../core-prefs" }
+core-vm = { path = "../core-vm" }
+core-store = { path = "../core-store" }
+core-http = { path = "../core-http" }
+term-core = { path = "../term-core" }
 base64 = "0.22"
 getrandom = "0.3"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
@@ -42,10 +46,6 @@ socket2 = { version = "0.6", features = ["all"] }
 zeroize = "1"
 regex = "1"
 vt100 = "0.16"
-
-[dev-dependencies]
-core-http = { path = "../core-http" }
-core-store = { path = "../core-store" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_Pipes", "Win32_Security_Cryptography", "Win32_Networking_WinSock", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Registry"] }

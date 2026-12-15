@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "changeBlocks",
+  "case": "keeps-a-no-newline-note-inside-its-block",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:28",
+  "sourceHash": "sha256:3dea2b09f3f8a8503a1283f8c95aeabecb55806c458ff945646192b9a9d4bdf2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,2 +1,2 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " a",
+              "text": "a",
+              "type": "ctx"
+            },
+            {
+              "old": 2,
+              "raw": "-b",
+              "text": "b",
+              "type": "del"
+            },
+            {
+              "raw": "\\ No newline at end of file",
+              "text": "No newline at end of file",
+              "type": "note"
+            },
+            {
+              "new": 2,
+              "raw": "+b",
+              "text": "b",
+              "type": "add"
+            },
+            {
+              "raw": "\\ No newline at end of file",
+              "text": "No newline at end of file",
+              "type": "note"
+            }
+          ],
+          "newCount": 2,
+          "newStart": 1,
+          "oldCount": 2,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "f.ts",
+      "oldPath": "f.ts",
+      "path": "f.ts",
+      "removed": 1
+    }
+  ],
+  "output": [
+    {
+      "adds": [
+        {
+          "new": 2,
+          "raw": "+b",
+          "text": "b",
+          "type": "add"
+        }
+      ],
+      "dels": [
+        {
+          "old": 2,
+          "raw": "-b",
+          "text": "b",
+          "type": "del"
+        }
+      ],
+      "from": 1,
+      "hunk": 0,
+      "line1": 1,
+      "line2": 2,
+      "to": 5,
+      "type": "modified",
+      "vcsLine1": 1,
+      "vcsLine2": 2
+    }
+  ],
+  "asserted": [
+    "[0].from",
+    "[0].to",
+    "[0].type"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

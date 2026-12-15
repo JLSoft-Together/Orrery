@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "entities",
+  "fn": "peerLinkId",
+  "case": "hydrates-links-from-the-snapshot-without-pulses",
+  "source": "apps/web/src/app/stores/peers.test.ts:40",
+  "sourceHash": "sha256:5dd39087dc132085faa77f4428fc61a6231d7abb5402e670b1ce35ceb9c040d8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-10-16T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "t1",
+    "t2"
+  ],
+  "output": "t1>t2",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

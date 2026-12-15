@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "entities",
+  "fn": "peerLinkId",
+  "case": "keeps-talking-with-for-8-s-on-the-side-that-replied",
+  "source": "apps/web/src/app/stores/peers.test.ts:92",
+  "sourceHash": "sha256:6643f6fd28310a138cafa92dd21cc56ef4a5a7010fc12a0ee87bc6b5ef531f45",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-10-16T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "t1",
+        "t2"
+      ],
+      "output": "t1>t2"
+    },
+    {
+      "input": [
+        "t1",
+        "t2"
+      ],
+      "output": "t1>t2"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

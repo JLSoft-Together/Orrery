@@ -1,0 +1,698 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-466dbbf6f5",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/.planning/PROGRESS.md b/.planning/PROGRESS.md\nindex 502da6cf..43137f26 100644\n--- a/.planning/PROGRESS.md\n+++ b/.planning/PROGRESS.md\n@@ -124,3 +124,11 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.\n - [x] 2026-12-15 Push/role gói xong: kind clash (ccm:remote-push-clash, push_alert.rs) + crash (remote.crash từ qa_lab watch), Android machineRoleProvider khoá nút + kênh alerts. shell 782/3 fail thuộc G8/G9 đang dở. Chưa khoá: pane open/close/rename, git/file ghi (desktop vẫn chặn).\n - [x] 2026-12-15 G13 Release board xong (core-desk release_board/, ui-api typed releaseBoard 3 kênh, ReleaseBoardPanel). G8/G9/G12 phone xong (pipeline.get, ws.merge prefill, PipelinePage, SubagentTimelineStrip tự dựng từ snapshot.agents, HomeStatesTile). Main sửa host-core actions 39->40 (WsMerge). Kiểm toàn bộ: core 2374 pass / fail sẵn (core-monitor windows, run_auth, pty::branch); shell 785/0; web 4122/4122; vue-tsc ok; flutter 982/13 (môi trường); shim ok; index 58/0. Chưa commit (cần chủ nhân cho phép).\n - [x] 2026-12-15 05:00 Handoff mới: .planning/HANDOFF-2026-12-15-0500.md. Hết cụm việc đêm, tắt caffeinate.\n+\n+## Phiên 2026-12-15 sáng (sau HANDOFF-0500)\n+- [x] Commit 15aa5dad (feat v120 gaps) + 0043ee6d (planning). Chưa push, master +107.\n+- [x] Pipeline v120-de-xuat: đóng hết pha (đã xong từ trước).\n+- [~] Agent sonnet: app Android khoá pane / git / file theo role + toast lỗi `role` (mục 4 handoff).\n+- [~] Agent sonnet: docs/orrery-remote.md + docs/features-history.md cho v120 (mục 3 handoff).\n+- [x] Docs: orrery-remote.md +§15-20 (role, push, pipeline, APK, adb, guest), features-history v120. Chờ agent Android xong thì sửa §1/§15 phần khoá nút.\n+- [x] Android role gating (agent): pane / file / git / clip / checklist khoá theo role, toast errRoleDenied dùng chung (commands.dart errorText, async_panel viewerErrorText). analyze sạch, test 989 pass / 13 fail môi trường, role_gate_test 7 pass. Docs §1/§15 sửa khớp. Treo: 4 file chỉ đổi format do dart format (image_prep, waiting_sink, away_summary, stop_action_test).\ndiff --git a/.planning/pipeline.json b/.planning/pipeline.json\nindex 9856c5de..e6776655 100644\n--- a/.planning/pipeline.json\n+++ b/.planning/pipeline.json\n@@ -13,57 +13,69 @@\n     },\n     {\n       \"id\": \"w2\",\n-      \"status\": \"running\",\n-      \"at\": \"2026-12-14T16:51:29.976Z\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:51.910Z\"\n     },\n     {\n       \"id\": \"w3\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:51.981Z\"\n     },\n     {\n       \"id\": \"w4\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.053Z\"\n     },\n     {\n       \"id\": \"w5\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.127Z\"\n     },\n     {\n       \"id\": \"w6\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.200Z\"\n     },\n     {\n       \"id\": \"settings\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.272Z\"\n     },\n     {\n       \"id\": \"r2a\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.340Z\"\n     },\n     {\n       \"id\": \"r2b\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.410Z\"\n     },\n     {\n       \"id\": \"r2c\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.479Z\"\n     },\n     {\n       \"id\": \"r2d\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.552Z\"\n     },\n     {\n       \"id\": \"r2e\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.620Z\"\n     },\n     {\n       \"id\": \"r2f\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.689Z\"\n     },\n     {\n       \"id\": \"r2g\",\n-      \"status\": \"todo\"\n+      \"status\": \"done\",\n+      \"at\": \"2026-12-15T01:58:52.758Z\"\n     }\n   ],\n-  \"updatedAt\": \"2026-12-14T16:51:29.976Z\"\n-}\n\\ No newline at end of file\n+  \"updatedAt\": \"2026-12-15T01:58:52.758Z\"\n+}\n"
+  ],
+  "output": [
+    {
+      "added": 8,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -124,3 +124,11 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.",
+          "lines": [
+            {
+              "new": 124,
+              "old": 124,
+              "raw": " - [x] 2026-12-15 Push/role gói xong: kind clash (ccm:remote-push-clash, push_alert.rs) + crash (remote.crash từ qa_lab watch), Android machineRoleProvider khoá nút + kênh alerts. shell 782/3 fail thuộc G8/G9 đang dở. Chưa khoá: pane open/close/rename, git/file ghi (desktop vẫn chặn).",
+              "text": "- [x] 2026-12-15 Push/role gói xong: kind clash (ccm:remote-push-clash, push_alert.rs) + crash (remote.crash từ qa_lab watch), Android machineRoleProvider khoá nút + kênh alerts. shell 782/3 fail thuộc G8/G9 đang dở. Chưa khoá: pane open/close/rename, git/file ghi (desktop vẫn chặn).",
+              "type": "ctx"
+            },
+            {
+              "new": 125,
+              "old": 125,
+              "raw": " - [x] 2026-12-15 G13 Release board xong (core-desk release_board/, ui-api typed releaseBoard 3 kênh, ReleaseBoardPanel). G8/G9/G12 phone xong (pipeline.get, ws.merge prefill, PipelinePage, SubagentTimelineStrip tự dựng từ snapshot.agents, HomeStatesTile). Main sửa host-core actions 39->40 (WsMerge). Kiểm toàn bộ: core 2374 pass / fail sẵn (core-monitor windows, run_auth, pty::branch); shell 785/0; web 4122/4122; vue-tsc ok; flutter 982/13 (môi trường); shim ok; index 58/0. Chưa commit (cần chủ nhân cho phép).",
+              "text": "- [x] 2026-12-15 G13 Release board xong (core-desk release_board/, ui-api typed releaseBoard 3 kênh, ReleaseBoardPanel). G8/G9/G12 phone xong (pipeline.get, ws.merge prefill, PipelinePage, SubagentTimelineStrip tự dựng từ snapshot.agents, HomeStatesTile). Main sửa host-core actions 39->40 (WsMerge). Kiểm toàn bộ: core 2374 pass / fail sẵn (core-monitor windows, run_auth, pty::branch); shell 785/0; web 4122/4122; vue-tsc ok; flutter 982/13 (môi trường); shim ok; index 58/0. Chưa commit (cần chủ nhân cho phép).",
+              "type": "ctx"
+            },
+            {
+              "new": 126,
+              "old": 126,
+              "raw": " - [x] 2026-12-15 05:00 Handoff mới: .planning/HANDOFF-2026-12-15-0500.md. Hết cụm việc đêm, tắt caffeinate.",
+              "text": "- [x] 2026-12-15 05:00 Handoff mới: .planning/HANDOFF-2026-12-15-0500.md. Hết cụm việc đêm, tắt caffeinate.",
+              "type": "ctx"
+            },
+            {
+              "new": 127,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 128,
+              "raw": "+## Phiên 2026-12-15 sáng (sau HANDOFF-0500)",
+              "text": "## Phiên 2026-12-15 sáng (sau HANDOFF-0500)",
+              "type": "add"
+            },
+            {
+              "new": 129,
+              "raw": "+- [x] Commit 15aa5dad (feat v120 gaps) + 0043ee6d (planning). Chưa push, master +107.",
+              "text": "- [x] Commit 15aa5dad (feat v120 gaps) + 0043ee6d (planning). Chưa push, master +107.",
+              "type": "add"
+            },
+            {
+              "new": 130,
+              "raw": "+- [x] Pipeline v120-de-xuat: đóng hết pha (đã xong từ trước).",
+              "text": "- [x] Pipeline v120-de-xuat: đóng hết pha (đã xong từ trước).",
+              "type": "add"
+            },
+            {
+              "new": 131,
+              "raw": "+- [~] Agent sonnet: app Android khoá pane / git / file theo role + toast lỗi `role` (mục 4 handoff).",
+              "text": "- [~] Agent sonnet: app Android khoá pane / git / file theo role + toast lỗi `role` (mục 4 handoff).",
+              "type": "add"
+            },
+            {
+              "new": 132,
+              "raw": "+- [~] Agent sonnet: docs/orrery-remote.md + docs/features-history.md cho v120 (mục 3 handoff).",
+              "text": "- [~] Agent sonnet: docs/orrery-remote.md + docs/features-history.md cho v120 (mục 3 handoff).",
+              "type": "add"
+            },
+            {
+              "new": 133,
+              "raw": "+- [x] Docs: orrery-remote.md +§15-20 (role, push, pipeline, APK, adb, guest), features-history v120. Chờ agent Android xong thì sửa §1/§15 phần khoá nút.",
+              "text": "- [x] Docs: orrery-remote.md +§15-20 (role, push, pipeline, APK, adb, guest), features-history v120. Chờ agent Android xong thì sửa §1/§15 phần khoá nút.",
+              "type": "add"
+            },
+            {
+              "new": 134,
+              "raw": "+- [x] Android role gating (agent): pane / file / git / clip / checklist khoá theo role, toast errRoleDenied dùng chung (commands.dart errorText, async_panel viewerErrorText). analyze sạch, test 989 pass / 13 fail môi trường, role_gate_test 7 pass. Docs §1/§15 sửa khớp. Treo: 4 file chỉ đổi format do dart format (image_prep, waiting_sink, away_summary, stop_action_test).",
+              "text": "- [x] Android role gating (agent): pane / file / git / clip / checklist khoá theo role, toast errRoleDenied dùng chung (commands.dart errorText, async_panel viewerErrorText). analyze sạch, test 989 pass / 13 fail môi trường, role_gate_test 7 pass. Docs §1/§15 sửa khớp. Treo: 4 file chỉ đổi format do dart format (image_prep, waiting_sink, away_summary, stop_action_test).",
+              "type": "add"
+            }
+          ],
+          "newCount": 11,
+          "newStart": 124,
+          "oldCount": 3,
+          "oldStart": 124,
+          "section": "Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`."
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/PROGRESS.md",
+      "oldPath": ".planning/PROGRESS.md",
+      "path": ".planning/PROGRESS.md",
+      "removed": 0
+    },
+    {
+      "added": 28,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -13,57 +13,69 @@",
+          "lines": [
+            {
+              "new": 13,
+              "old": 13,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 14,
+              "old": 14,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 15,
+              "old": 15,
+              "raw": "       \"id\": \"w2\",",
+              "text": "      \"id\": \"w2\",",
+              "type": "ctx"
+            },
+            {
+              "old": 16,
+              "raw": "-      \"status\": \"running\",",
+              "text": "      \"status\": \"running\",",
+              "type": "del"
+            },
+            {
+              "old": 17,
+              "raw": "-      \"at\": \"2026-12-14T16:51:29.976Z\"",
+              "text": "      \"at\": \"2026-12-14T16:51:29.976Z\"",
+              "type": "del"
+            },
+            {
+              "new": 16,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 17,
+              "raw": "+      \"at\": \"2026-12-15T01:58:51.910Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:51.910Z\"",
+              "type": "add"
+            },
+            {
+              "new": 18,
+              "old": 18,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 19,
+              "old": 19,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 20,
+              "old": 20,
+              "raw": "       \"id\": \"w3\",",
+              "text": "      \"id\": \"w3\",",
+              "type": "ctx"
+            },
+            {
+              "old": 21,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 21,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+      \"at\": \"2026-12-15T01:58:51.981Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:51.981Z\"",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "old": 22,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 24,
+              "old": 23,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 25,
+              "old": 24,
+              "raw": "       \"id\": \"w4\",",
+              "text": "      \"id\": \"w4\",",
+              "type": "ctx"
+            },
+            {
+              "old": 25,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 26,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.053Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.053Z\"",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "old": 26,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 29,
+              "old": 27,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 30,
+              "old": 28,
+              "raw": "       \"id\": \"w5\",",
+              "text": "      \"id\": \"w5\",",
+              "type": "ctx"
+            },
+            {
+              "old": 29,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 31,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.127Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.127Z\"",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "old": 30,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 34,
+              "old": 31,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 35,
+              "old": 32,
+              "raw": "       \"id\": \"w6\",",
+              "text": "      \"id\": \"w6\",",
+              "type": "ctx"
+            },
+            {
+              "old": 33,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 36,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.200Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.200Z\"",
+              "type": "add"
+            },
+            {
+              "new": 38,
+              "old": 34,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 39,
+              "old": 35,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 40,
+              "old": 36,
+              "raw": "       \"id\": \"settings\",",
+              "text": "      \"id\": \"settings\",",
+              "type": "ctx"
+            },
+            {
+              "old": 37,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 41,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 42,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.272Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.272Z\"",
+              "type": "add"
+            },
+            {
+              "new": 43,
+              "old": 38,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 44,
+              "old": 39,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 45,
+              "old": 40,
+              "raw": "       \"id\": \"r2a\",",
+              "text": "      \"id\": \"r2a\",",
+              "type": "ctx"
+            },
+            {
+              "old": 41,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 46,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 47,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.340Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.340Z\"",
+              "type": "add"
+            },
+            {
+              "new": 48,
+              "old": 42,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 49,
+              "old": 43,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 50,
+              "old": 44,
+              "raw": "       \"id\": \"r2b\",",
+              "text": "      \"id\": \"r2b\",",
+              "type": "ctx"
+            },
+            {
+              "old": 45,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 51,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 52,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.410Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.410Z\"",
+              "type": "add"
+            },
+            {
+              "new": 53,
+              "old": 46,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 54,
+              "old": 47,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 55,
+              "old": 48,
+              "raw": "       \"id\": \"r2c\",",
+              "text": "      \"id\": \"r2c\",",
+              "type": "ctx"
+            },
+            {
+              "old": 49,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 56,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 57,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.479Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.479Z\"",
+              "type": "add"
+            },
+            {
+              "new": 58,
+              "old": 50,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 59,
+              "old": 51,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 60,
+              "old": 52,
+              "raw": "       \"id\": \"r2d\",",
+              "text": "      \"id\": \"r2d\",",
+              "type": "ctx"
+            },
+            {
+              "old": 53,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 61,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 62,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.552Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.552Z\"",
+              "type": "add"
+            },
+            {
+              "new": 63,
+              "old": 54,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 64,
+              "old": 55,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 65,
+              "old": 56,
+              "raw": "       \"id\": \"r2e\",",
+              "text": "      \"id\": \"r2e\",",
+              "type": "ctx"
+            },
+            {
+              "old": 57,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 66,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 67,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.620Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.620Z\"",
+              "type": "add"
+            },
+            {
+              "new": 68,
+              "old": 58,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 69,
+              "old": 59,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 70,
+              "old": 60,
+              "raw": "       \"id\": \"r2f\",",
+              "text": "      \"id\": \"r2f\",",
+              "type": "ctx"
+            },
+            {
+              "old": 61,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 71,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 72,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.689Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.689Z\"",
+              "type": "add"
+            },
+            {
+              "new": 73,
+              "old": 62,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 74,
+              "old": 63,
+              "raw": "     {",
+              "text": "    {",
+              "type": "ctx"
+            },
+            {
+              "new": 75,
+              "old": 64,
+              "raw": "       \"id\": \"r2g\",",
+              "text": "      \"id\": \"r2g\",",
+              "type": "ctx"
+            },
+            {
+              "old": 65,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "new": 76,
+              "raw": "+      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "add"
+            },
+            {
+              "new": 77,
+              "raw": "+      \"at\": \"2026-12-15T01:58:52.758Z\"",
+              "text": "      \"at\": \"2026-12-15T01:58:52.758Z\"",
+              "type": "add"
+            },
+            {
+              "new": 78,
+              "old": 66,
+              "raw": "     }",
+              "text": "    }",
+              "type": "ctx"
+            },
+            {
+              "new": 79,
+              "old": 67,
+              "raw": "   ],",
+              "text": "  ],",
+              "type": "ctx"
+            },
+            {
+              "old": 68,
+              "raw": "-  \"updatedAt\": \"2026-12-14T16:51:29.976Z\"",
+              "text": "  \"updatedAt\": \"2026-12-14T16:51:29.976Z\"",
+              "type": "del"
+            },
+            {
+              "old": 69,
+              "raw": "-}",
+              "text": "}",
+              "type": "del"
+            },
+            {
+              "raw": "\\ No newline at end of file",
+              "text": "No newline at end of file",
+              "type": "note"
+            },
+            {
+              "new": 80,
+              "raw": "+  \"updatedAt\": \"2026-12-15T01:58:52.758Z\"",
+              "text": "  \"updatedAt\": \"2026-12-15T01:58:52.758Z\"",
+              "type": "add"
+            },
+            {
+              "new": 81,
+              "raw": "+}",
+              "text": "}",
+              "type": "add"
+            }
+          ],
+          "newCount": 69,
+          "newStart": 13,
+          "oldCount": 57,
+          "oldStart": 13,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/pipeline.json",
+      "oldPath": ".planning/pipeline.json",
+      "path": ".planning/pipeline.json",
+      "removed": 16
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

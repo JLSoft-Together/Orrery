@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "readDiffOpts",
+  "case": "handwritten-read-diff-opts-old-layout-key-and-words-false",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diffOpts.ts:36",
+  "sourceHash": "sha256:eb511cd2d271fb77edc4fccb918bb63597a95d503e4f161481287ae7fc04eef3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "{\"words\":false}",
+    "split"
+  ],
+  "output": {
+    "align": false,
+    "collapse": true,
+    "context": 3,
+    "highlight": "lines",
+    "layout": "split",
+    "sync": true,
+    "whitespace": "none"
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

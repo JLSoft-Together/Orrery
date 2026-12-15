@@ -1,6 +1,15 @@
+mod pump;
+mod source;
+#[cfg(test)]
+mod pump_tests;
+
 use std::sync::Arc;
 
 use core_serve::{TapError, TapGuard, TrustedTap};
+use core_vm::frame::FrameSink;
+
+pub use pump::{ObserveGuard, Pump, PumpConfig, CHANNEL_CAPACITY};
+pub use source::{Listener, PumpSource, VmError};
 use serde_json::Value;
 
 use crate::core::HostCore;
@@ -22,6 +31,10 @@ impl Monitor {
 
     pub fn snapshot(&self) -> String {
         self.tap.snapshot()
+    }
+
+    pub fn pump(&self, sink: Arc<dyn FrameSink>) -> Pump {
+        Pump::start(self.tap.clone(), sink)
     }
 }
 

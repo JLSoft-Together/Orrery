@@ -1,0 +1,288 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "keeps-both-sides-aligned-across-hunk-gaps-partial-diff",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:58",
+  "sourceHash": "sha256:c77486aeb72b50ef380dcc29801ffc5040276286e49cfce2e023ee72b7838bba",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 2,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,2 +1,2 @@",
+          "lines": [
+            {
+              "old": 1,
+              "raw": "-a",
+              "text": "a",
+              "type": "del"
+            },
+            {
+              "new": 1,
+              "raw": "+A",
+              "text": "A",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " b",
+              "text": "b",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 2,
+          "newStart": 1,
+          "oldCount": 2,
+          "oldStart": 1,
+          "section": ""
+        },
+        {
+          "header": "@@ -10,2 +10,2 @@",
+          "lines": [
+            {
+              "new": 10,
+              "old": 10,
+              "raw": " j",
+              "text": "j",
+              "type": "ctx"
+            },
+            {
+              "old": 11,
+              "raw": "-k",
+              "text": "k",
+              "type": "del"
+            },
+            {
+              "new": 11,
+              "raw": "+K",
+              "text": "K",
+              "type": "add"
+            }
+          ],
+          "newCount": 2,
+          "newStart": 10,
+          "oldCount": 2,
+          "oldStart": 10,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "f.ts",
+      "oldPath": "f.ts",
+      "path": "f.ts",
+      "removed": 2
+    },
+    [
+      {
+        "adds": [
+          {
+            "new": 1,
+            "raw": "+A",
+            "text": "A",
+            "type": "add"
+          }
+        ],
+        "dels": [
+          {
+            "old": 1,
+            "raw": "-a",
+            "text": "a",
+            "type": "del"
+          }
+        ],
+        "from": 0,
+        "hunk": 0,
+        "line1": 0,
+        "line2": 1,
+        "to": 2,
+        "type": "modified",
+        "vcsLine1": 0,
+        "vcsLine2": 1
+      },
+      {
+        "adds": [
+          {
+            "new": 11,
+            "raw": "+K",
+            "text": "K",
+            "type": "add"
+          }
+        ],
+        "dels": [
+          {
+            "old": 11,
+            "raw": "-k",
+            "text": "k",
+            "type": "del"
+          }
+        ],
+        "from": 1,
+        "hunk": 1,
+        "line1": 10,
+        "line2": 11,
+        "to": 3,
+        "type": "modified",
+        "vcsLine1": 10,
+        "vcsLine2": 11
+      }
+    ],
+    {
+      "collapse": false,
+      "context": 3,
+      "expanded": []
+    }
+  ],
+  "output": {
+    "frags": [
+      {
+        "block": 0,
+        "l1End": 1,
+        "l1Start": 0,
+        "l2End": 1,
+        "l2Start": 0,
+        "type": "modified"
+      },
+      {
+        "block": 1,
+        "l1End": 5,
+        "l1Start": 4,
+        "l2End": 5,
+        "l2Start": 4,
+        "type": "modified"
+      }
+    ],
+    "left": [
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "old": 1,
+          "raw": "-a",
+          "text": "a",
+          "type": "del"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 2,
+          "old": 2,
+          "raw": " b",
+          "text": "b",
+          "type": "ctx"
+        }
+      },
+      {
+        "kind": "gap"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 10,
+          "old": 10,
+          "raw": " j",
+          "text": "j",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "old": 11,
+          "raw": "-k",
+          "text": "k",
+          "type": "del"
+        }
+      }
+    ],
+    "right": [
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 1,
+          "raw": "+A",
+          "text": "A",
+          "type": "add"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 2,
+          "old": 2,
+          "raw": " b",
+          "text": "b",
+          "type": "ctx"
+        }
+      },
+      {
+        "kind": "gap"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 10,
+          "old": 10,
+          "raw": " j",
+          "text": "j",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 11,
+          "raw": "+K",
+          "text": "K",
+          "type": "add"
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "frags[0].l1Start",
+    "frags[0].l2Start",
+    "frags[1].l1Start",
+    "frags[1].l2Start",
+    "left[0].kind",
+    "left[0].line.text",
+    "left[1].kind",
+    "left[1].line.text",
+    "left[2].kind",
+    "left[3].kind",
+    "left[3].line.text",
+    "left[4].kind",
+    "left[4].line.text",
+    "right[0].kind",
+    "right[0].line.text",
+    "right[1].kind",
+    "right[1].line.text",
+    "right[2].kind",
+    "right[3].kind",
+    "right[3].line.text",
+    "right[4].kind",
+    "right[4].line.text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

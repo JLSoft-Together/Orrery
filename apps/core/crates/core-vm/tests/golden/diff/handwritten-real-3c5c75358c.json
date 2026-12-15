@@ -1,0 +1,534 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-3c5c75358c",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/.planning/HANDOFF-2026-12-15-1505.md b/.planning/HANDOFF-2026-12-15-1505.md\nnew file mode 100644\nindex 00000000..e448ebf3\n--- /dev/null\n+++ b/.planning/HANDOFF-2026-12-15-1505.md\n@@ -0,0 +1,56 @@\n+# HANDOFF: Orrery (2026-12-15 15:05)\n+\n+Đọc file này là làm tiếp được. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn. File này thay `.planning/archive/HANDOFF-2026-12-15-1108.md`.\n+Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất), native: `.planning/native-ui/PROGRESS.md`.\n+\n+## 1. Đang ở đâu\n+- `/Users/jin/work/web/Orrery`, nhánh `master` = `3a4f22a5`. **11 commit chưa push** (chủ nhân: commit được, KHÔNG push vì push chạy CI; push khi chủ nhân bảo).\n+- Mục tiêu (chủ nhân chốt): release 4.1.2 hoãn tới khi xong native UI (mac SwiftUI + Windows GPUI, không webview, hướng Orca) và app Android Kotlin + Compose.\n+- 3 agent có thể còn chạy (chết theo session cũ; nếu chết thì xem working tree + report rồi giao lại):\n+  - Mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity, + sửa dòng diff full width bo 0, + sửa nút bo góc lòi 2 vạch thẳng). Report: `.planning/native-ui/wp/MAC-SKELETON-report.md` mục \"Round 5\".\n+  - Windows lượt 5 (đuổi kịp mac r4: worktree mới, thông báo security, Accounts, lưu ghi chú diff, tray i18n, `orrery://`; + Quỹ đạo/Usage/chi tiết/rail). Report: `WIN-SKELETON-report.md` \"Round 5\".\n+  - Compose: ghép MC-A7 Home từ worktree `.claude/worktrees/agent-a1bc49f8566530fb7` (merge tay AppNav/AppGraph, không chép đè; xong thì xoá worktree + branch), rồi P-B. Report: `.planning/mobile-compose/WP-*-report.md`.\n+- Bị chặn: FFI mac (`ffi-swift`, WP-02.0f) chờ WP-01.11 → 01.13 → 01.14a.\n+\n+## 2. Phiên này đã làm (commit, chưa push)\n+- Native P1 (lõi chuyển từ shell Tauri sang `host-core`): WP-01.2..01.10, 01.12, 01.17, 03.2, 03.8 (commit `0423e0f1`, `dfccfc6e`, `f8f3d503`, `3a4f22a5`). Test lần cuối: host-core 900/0 (1 test flaky lần đầu, chạy lại xanh), shell 54/0 (phần lớn test đã dời vào host-core). Report `.planning/native-ui/wp/WP-01.*-report.md`.\n+- Mac `apps/mac` (SwiftUI, AppKit lifecycle, package OrreryKit, kit OrreryUI = design system): lượt 1-4 (`f3958508`, `e93574bf`, `c48c5836`, `bb1af925`), 124 test. Dữ liệu tạm qua `DevCoreSource` (WS core dev), chưa FFI.\n+- Windows `apps/win` (GPUI, chạy + chụp QA trên mac qua backend macos): lượt 1-4 (`4adc2dab`, `dc6736f3`, `28b392b0`, `68190373`), 183 test, clippy target windows sạch (cần llvm-rc giả). Chưa build/chạy thật trên Windows.\n+- Compose `apps/android` P-A (`b12b33e6`): lõi, kit, ghép QR, chuyển dữ liệu Flutter (xoá kho cũ ngay), strings từ arb.\n+- Fix MCP Windows `c7a414f1` (đã push trước đó). Hook jin-workflow `open-diff` tắt mặc định (`92f19c8` trong `~/.jin/jin-workflow`, chưa push).\n+- Ảnh QA gửi Telegram; bản chép ở `apps/mac/build/qa/`, `apps/win/target/qa/` (gitignore). Chủ nhân dặn: xong hết thì xoá ảnh QA cho nhẹ.\n+\n+## 3. Việc tiếp (theo thứ tự)\n+1. `git status`; nghiệm thu agent nào đã xong (đọc mục Round 5 / WP report), chạy test (`xcodebuild -project apps/mac/Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test` sau `xcodegen generate`; `cd apps/win && cargo test -j 4`; `cd apps/android && ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest`), commit chỉ đúng thư mục bằng `git commit -- <paths>` (nhớ `git add` file mới trước; trước đó từng lỡ gộp rename staged của agent khác).\n+2. Báo từng phase qua Telegram (`mcp__orrery__telegram_send`, ảnh phải nằm trong project, chép sang `apps/*/build|target/qa/`).\n+3. Native P1 tiếp: WP-01.11, 01.13, 01.14a → mở khoá WP-02.0f `ffi-swift` để app mac dùng lõi thật (thay `DevCoreSource`, terminal nối PtyHost, `PaneInput` thật).\n+4. Mac / Windows lượt 6: theo `.planning/PLAN-orca-ui.md` + SPEC-08a/08b phần còn thiếu; giữ 2 bản cùng tên kit.\n+5. Compose P-B trở đi theo `.planning/PLAN-mobile-compose.md`.\n+Còn chờ chủ nhân (đang giữ mặc định):\n+- (a) Ghép máy xa: role `chat` được trả lời menu (theo SPEC-11), wireframe ghi cần `full`. Mặc định: theo SPEC-11.\n+- (b) Đề xuất jin-library chưa làm: `android/arb2xml`, `ios/git-readonly-source`, `rust/git-readonly`, `ios/syntax-lite`, `gpui/resizable-split`.\n+\n+## 4. Quyết định và ràng buộc\n+- Chi tiết: `.planning/DECISIONS.md` + `.planning/native-ui/DECISIONS.md` (mục 2026-12-15). Đừng đề xuất lại:\n+  - Galaxy native = đen thuần #000, không sao.\n+  - Code clean, chia feature + module, kit = design system, feature chỉ ghép kit + token, pattern viết 1 lần.\n+  - Thụt lề cây `treeIndent` 10; thiếu chỗ ẩn tag model trước.\n+  - Panel trái diff/Files kéo chỉnh (220, min 160, max 45%, nhớ, thu gọn).\n+  - Dòng diff tô full width, bo 0.\n+  - Control bo góc dùng 1 shape (không vạch thẳng hai đầu).\n+  - Không bao giờ tự mở file / Changes khi xong lượt; chỉ nút \"Xem thay đổi\".\n+  - Compose: minSdk 26, compile/target 37, Termux terminal, light + dark.\n+  - Báo phase qua Telegram.\n+- Git: commit được, KHÔNG push, không tag/release. Không trailer. Không comment trong code.\n+- Không kill app Orrery thật (port 4317); core dev dùng port khác (4417/4517) + `CCM_DATA_DIR` tạm, chạy `tail -f /dev/null | orrery-core serve --dev`.\n+- Quirk:\n+  - Hook giới hạn 30 ảnh/phiên: QA bằng OCR/pixel.\n+  - resource-guard chặn khi CPU > 90% (emulator): dùng `-j 2` hoặc chờ.\n+  - xcodebuild cần `-skipPackagePluginValidation`.\n+  - SourceKit báo \"No such module\" trong editor là giả, tin xcodebuild.\n+\n+## 5. File cần đọc lại\n+1. `.planning/native-ui/DECISIONS.md`, `.planning/DECISIONS.md` (cuối)\n+2. `.planning/native-ui/wp/MAC-SKELETON-report.md`, `WIN-SKELETON-report.md`, `wp-status.json`, `EXECUTION.md`\n+3. `.planning/PLAN-mobile-compose.md`, `.planning/mobile-compose/`\n+4. `.code_index/mac.md`, `mac-kit.md`, `win.md`, `win-kit.md`, `android.md`, `host-core.md`\ndiff --git a/.planning/PROGRESS.md b/.planning/PROGRESS.md\nindex 5542b759..9a405a28 100644\n--- a/.planning/PROGRESS.md\n+++ b/.planning/PROGRESS.md\n@@ -75,3 +75,9 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.\n - [x] 11:47 Compose P-A commit b12b33e6; khung Windows commit 4adc2dab (49 test). Không push. [~] Giao: Compose merge A7 + P-B; Win lượt 2; mac lượt 2; native P1 WP-01.6.\n - [x] 11:59 Mac lượt 2 commit e93574bf (63 test). [~] Giao mac lượt 3 (model picker, diff/review, worktree git, thông báo gom, Files, Settings, snapshot test).\n - [~] 14:01 Hết quota 5h lúc ~13h làm 5 agent dừng; đã resume: WP-01.10, mac lượt 3, win lượt 2, Compose A7+P-B. WP-01.6/03.2 done, 03.8 review (cargo fmt đổi 24 file term-core, giữ format như lần dart format). Chờ 01.10 xong mới commit P1 (file đan nhau).\n+- [x] 14:03 P1 lượt 3 commit f8f3d503 (WP-01.6, 01.10, 03.2, 03.8; core 378/0 các crate chạm, shell 664/0). Win lượt 2 commit dc6736f3 (82 test). Không push.\n+- [x] 14:16 Mac lượt 3 commit c48c5836 (94 test). Lỡ gộp rename staged của agent P1 vào commit, đã reset --soft và commit lại chỉ file mac (rename P1 vẫn staged). [~] Giao mac lượt 4 (git ghi, comment diff, highlight, tạo worktree, settings).\n+- [x] 14:27 Win lượt 3 commit 28b392b0 (111 test). [~] Giao win lượt 4 (git ghi, comment diff, highlight, watcher, tích hợp Windows cfg).\n+- [x] 14:41 Mac lượt 4 commit bb1af925 (124 test). Hook open-diff tắt, jin-workflow 92f19c8. [~] Giao mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity).\n+- [x] 14:52 Win lượt 4 commit 68190373 (183 test, clippy target windows sạch). [~] Giao win lượt 5 (đuổi kịp mac r4 + Quỹ đạo/Usage/chi tiết/rail).\n+- [x] 15:05 P1 lượt 4 commit 3a4f22a5 (WP-01.7/01.8/01.9). Handoff mới: .planning/HANDOFF-2026-12-15-1505.md\ndiff --git a/.planning/HANDOFF-2026-12-15-1108.md b/.planning/archive/HANDOFF-2026-12-15-1108.md\nsimilarity index 100%\nrename from .planning/HANDOFF-2026-12-15-1108.md\nrename to .planning/archive/HANDOFF-2026-12-15-1108.md\ndiff --git a/.planning/native-ui/DECISIONS.md b/.planning/native-ui/DECISIONS.md\nindex 05574fe6..6168bc22 100644\n--- a/.planning/native-ui/DECISIONS.md\n+++ b/.planning/native-ui/DECISIONS.md\n@@ -57,3 +57,5 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ\n - 2026-12-15 Chủ nhân: thu nhỏ thụt lề (indent) mỗi tầng cây rail để tên session rộng hơn; token chung treeIndent; thiếu chỗ thì ẩn tag model trước, giữ tuổi.\n - 2026-12-15 Chủ nhân: panel danh sách file bên trái của diff chiếm nhiều chỗ, phải kéo chỉnh được: mặc định hẹp ~220, min 160, max 45%, nhớ độ rộng, thu gọn được; áp cả cây Files; component kit ResizableSplit dùng chung.\n - 2026-12-15 Native: lượt xong có file sửa thì chỉ hiện nút Xem thay đổi (toast + chip pane header + card Inbox), không tự mở tab Changes / file.\n+- 2026-12-15 Chủ nhân: dòng diff tô màu phải full width (gutter tới mép phải), bo góc 0, các dòng liền nhau không khe; áp cả dòng chọn / highlight.\n+- 2026-12-15 Chủ nhân: nút bo góc bị 2 vạch thẳng ở hai đầu; mọi control bo góc dùng 1 shape cho nền + viền + clip, không border chữ nhật / thanh chỉ báo rời.\n"
+  ],
+  "output": [
+    {
+      "added": 56,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,56 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+# HANDOFF: Orrery (2026-12-15 15:05)",
+              "text": "# HANDOFF: Orrery (2026-12-15 15:05)",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 3,
+              "raw": "+Đọc file này là làm tiếp được. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn. File này thay `.planning/archive/HANDOFF-2026-12-15-1108.md`.",
+              "text": "Đọc file này là làm tiếp được. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn. File này thay `.planning/archive/HANDOFF-2026-12-15-1108.md`.",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "raw": "+Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất), native: `.planning/native-ui/PROGRESS.md`.",
+              "text": "Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất), native: `.planning/native-ui/PROGRESS.md`.",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 6,
+              "raw": "+## 1. Đang ở đâu",
+              "text": "## 1. Đang ở đâu",
+              "type": "add"
+            },
+            {
+              "new": 7,
+              "raw": "+- `/Users/jin/work/web/Orrery`, nhánh `master` = `3a4f22a5`. **11 commit chưa push** (chủ nhân: commit được, KHÔNG push vì push chạy CI; push khi chủ nhân bảo).",
+              "text": "- `/Users/jin/work/web/Orrery`, nhánh `master` = `3a4f22a5`. **11 commit chưa push** (chủ nhân: commit được, KHÔNG push vì push chạy CI; push khi chủ nhân bảo).",
+              "type": "add"
+            },
+            {
+              "new": 8,
+              "raw": "+- Mục tiêu (chủ nhân chốt): release 4.1.2 hoãn tới khi xong native UI (mac SwiftUI + Windows GPUI, không webview, hướng Orca) và app Android Kotlin + Compose.",
+              "text": "- Mục tiêu (chủ nhân chốt): release 4.1.2 hoãn tới khi xong native UI (mac SwiftUI + Windows GPUI, không webview, hướng Orca) và app Android Kotlin + Compose.",
+              "type": "add"
+            },
+            {
+              "new": 9,
+              "raw": "+- 3 agent có thể còn chạy (chết theo session cũ; nếu chết thì xem working tree + report rồi giao lại):",
+              "text": "- 3 agent có thể còn chạy (chết theo session cũ; nếu chết thì xem working tree + report rồi giao lại):",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+  - Mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity, + sửa dòng diff full width bo 0, + sửa nút bo góc lòi 2 vạch thẳng). Report: `.planning/native-ui/wp/MAC-SKELETON-report.md` mục \"Round 5\".",
+              "text": "  - Mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity, + sửa dòng diff full width bo 0, + sửa nút bo góc lòi 2 vạch thẳng). Report: `.planning/native-ui/wp/MAC-SKELETON-report.md` mục \"Round 5\".",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "raw": "+  - Windows lượt 5 (đuổi kịp mac r4: worktree mới, thông báo security, Accounts, lưu ghi chú diff, tray i18n, `orrery://`; + Quỹ đạo/Usage/chi tiết/rail). Report: `WIN-SKELETON-report.md` \"Round 5\".",
+              "text": "  - Windows lượt 5 (đuổi kịp mac r4: worktree mới, thông báo security, Accounts, lưu ghi chú diff, tray i18n, `orrery://`; + Quỹ đạo/Usage/chi tiết/rail). Report: `WIN-SKELETON-report.md` \"Round 5\".",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "raw": "+  - Compose: ghép MC-A7 Home từ worktree `.claude/worktrees/agent-a1bc49f8566530fb7` (merge tay AppNav/AppGraph, không chép đè; xong thì xoá worktree + branch), rồi P-B. Report: `.planning/mobile-compose/WP-*-report.md`.",
+              "text": "  - Compose: ghép MC-A7 Home từ worktree `.claude/worktrees/agent-a1bc49f8566530fb7` (merge tay AppNav/AppGraph, không chép đè; xong thì xoá worktree + branch), rồi P-B. Report: `.planning/mobile-compose/WP-*-report.md`.",
+              "type": "add"
+            },
+            {
+              "new": 13,
+              "raw": "+- Bị chặn: FFI mac (`ffi-swift`, WP-02.0f) chờ WP-01.11 → 01.13 → 01.14a.",
+              "text": "- Bị chặn: FFI mac (`ffi-swift`, WP-02.0f) chờ WP-01.11 → 01.13 → 01.14a.",
+              "type": "add"
+            },
+            {
+              "new": 14,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 15,
+              "raw": "+## 2. Phiên này đã làm (commit, chưa push)",
+              "text": "## 2. Phiên này đã làm (commit, chưa push)",
+              "type": "add"
+            },
+            {
+              "new": 16,
+              "raw": "+- Native P1 (lõi chuyển từ shell Tauri sang `host-core`): WP-01.2..01.10, 01.12, 01.17, 03.2, 03.8 (commit `0423e0f1`, `dfccfc6e`, `f8f3d503`, `3a4f22a5`). Test lần cuối: host-core 900/0 (1 test flaky lần đầu, chạy lại xanh), shell 54/0 (phần lớn test đã dời vào host-core). Report `.planning/native-ui/wp/WP-01.*-report.md`.",
+              "text": "- Native P1 (lõi chuyển từ shell Tauri sang `host-core`): WP-01.2..01.10, 01.12, 01.17, 03.2, 03.8 (commit `0423e0f1`, `dfccfc6e`, `f8f3d503`, `3a4f22a5`). Test lần cuối: host-core 900/0 (1 test flaky lần đầu, chạy lại xanh), shell 54/0 (phần lớn test đã dời vào host-core). Report `.planning/native-ui/wp/WP-01.*-report.md`.",
+              "type": "add"
+            },
+            {
+              "new": 17,
+              "raw": "+- Mac `apps/mac` (SwiftUI, AppKit lifecycle, package OrreryKit, kit OrreryUI = design system): lượt 1-4 (`f3958508`, `e93574bf`, `c48c5836`, `bb1af925`), 124 test. Dữ liệu tạm qua `DevCoreSource` (WS core dev), chưa FFI.",
+              "text": "- Mac `apps/mac` (SwiftUI, AppKit lifecycle, package OrreryKit, kit OrreryUI = design system): lượt 1-4 (`f3958508`, `e93574bf`, `c48c5836`, `bb1af925`), 124 test. Dữ liệu tạm qua `DevCoreSource` (WS core dev), chưa FFI.",
+              "type": "add"
+            },
+            {
+              "new": 18,
+              "raw": "+- Windows `apps/win` (GPUI, chạy + chụp QA trên mac qua backend macos): lượt 1-4 (`4adc2dab`, `dc6736f3`, `28b392b0`, `68190373`), 183 test, clippy target windows sạch (cần llvm-rc giả). Chưa build/chạy thật trên Windows.",
+              "text": "- Windows `apps/win` (GPUI, chạy + chụp QA trên mac qua backend macos): lượt 1-4 (`4adc2dab`, `dc6736f3`, `28b392b0`, `68190373`), 183 test, clippy target windows sạch (cần llvm-rc giả). Chưa build/chạy thật trên Windows.",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "raw": "+- Compose `apps/android` P-A (`b12b33e6`): lõi, kit, ghép QR, chuyển dữ liệu Flutter (xoá kho cũ ngay), strings từ arb.",
+              "text": "- Compose `apps/android` P-A (`b12b33e6`): lõi, kit, ghép QR, chuyển dữ liệu Flutter (xoá kho cũ ngay), strings từ arb.",
+              "type": "add"
+            },
+            {
+              "new": 20,
+              "raw": "+- Fix MCP Windows `c7a414f1` (đã push trước đó). Hook jin-workflow `open-diff` tắt mặc định (`92f19c8` trong `~/.jin/jin-workflow`, chưa push).",
+              "text": "- Fix MCP Windows `c7a414f1` (đã push trước đó). Hook jin-workflow `open-diff` tắt mặc định (`92f19c8` trong `~/.jin/jin-workflow`, chưa push).",
+              "type": "add"
+            },
+            {
+              "new": 21,
+              "raw": "+- Ảnh QA gửi Telegram; bản chép ở `apps/mac/build/qa/`, `apps/win/target/qa/` (gitignore). Chủ nhân dặn: xong hết thì xoá ảnh QA cho nhẹ.",
+              "text": "- Ảnh QA gửi Telegram; bản chép ở `apps/mac/build/qa/`, `apps/win/target/qa/` (gitignore). Chủ nhân dặn: xong hết thì xoá ảnh QA cho nhẹ.",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "raw": "+## 3. Việc tiếp (theo thứ tự)",
+              "text": "## 3. Việc tiếp (theo thứ tự)",
+              "type": "add"
+            },
+            {
+              "new": 24,
+              "raw": "+1. `git status`; nghiệm thu agent nào đã xong (đọc mục Round 5 / WP report), chạy test (`xcodebuild -project apps/mac/Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test` sau `xcodegen generate`; `cd apps/win && cargo test -j 4`; `cd apps/android && ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest`), commit chỉ đúng thư mục bằng `git commit -- <paths>` (nhớ `git add` file mới trước; trước đó từng lỡ gộp rename staged của agent khác).",
+              "text": "1. `git status`; nghiệm thu agent nào đã xong (đọc mục Round 5 / WP report), chạy test (`xcodebuild -project apps/mac/Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test` sau `xcodegen generate`; `cd apps/win && cargo test -j 4`; `cd apps/android && ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest`), commit chỉ đúng thư mục bằng `git commit -- <paths>` (nhớ `git add` file mới trước; trước đó từng lỡ gộp rename staged của agent khác).",
+              "type": "add"
+            },
+            {
+              "new": 25,
+              "raw": "+2. Báo từng phase qua Telegram (`mcp__orrery__telegram_send`, ảnh phải nằm trong project, chép sang `apps/*/build|target/qa/`).",
+              "text": "2. Báo từng phase qua Telegram (`mcp__orrery__telegram_send`, ảnh phải nằm trong project, chép sang `apps/*/build|target/qa/`).",
+              "type": "add"
+            },
+            {
+              "new": 26,
+              "raw": "+3. Native P1 tiếp: WP-01.11, 01.13, 01.14a → mở khoá WP-02.0f `ffi-swift` để app mac dùng lõi thật (thay `DevCoreSource`, terminal nối PtyHost, `PaneInput` thật).",
+              "text": "3. Native P1 tiếp: WP-01.11, 01.13, 01.14a → mở khoá WP-02.0f `ffi-swift` để app mac dùng lõi thật (thay `DevCoreSource`, terminal nối PtyHost, `PaneInput` thật).",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+4. Mac / Windows lượt 6: theo `.planning/PLAN-orca-ui.md` + SPEC-08a/08b phần còn thiếu; giữ 2 bản cùng tên kit.",
+              "text": "4. Mac / Windows lượt 6: theo `.planning/PLAN-orca-ui.md` + SPEC-08a/08b phần còn thiếu; giữ 2 bản cùng tên kit.",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "raw": "+5. Compose P-B trở đi theo `.planning/PLAN-mobile-compose.md`.",
+              "text": "5. Compose P-B trở đi theo `.planning/PLAN-mobile-compose.md`.",
+              "type": "add"
+            },
+            {
+              "new": 29,
+              "raw": "+Còn chờ chủ nhân (đang giữ mặc định):",
+              "text": "Còn chờ chủ nhân (đang giữ mặc định):",
+              "type": "add"
+            },
+            {
+              "new": 30,
+              "raw": "+- (a) Ghép máy xa: role `chat` được trả lời menu (theo SPEC-11), wireframe ghi cần `full`. Mặc định: theo SPEC-11.",
+              "text": "- (a) Ghép máy xa: role `chat` được trả lời menu (theo SPEC-11), wireframe ghi cần `full`. Mặc định: theo SPEC-11.",
+              "type": "add"
+            },
+            {
+              "new": 31,
+              "raw": "+- (b) Đề xuất jin-library chưa làm: `android/arb2xml`, `ios/git-readonly-source`, `rust/git-readonly`, `ios/syntax-lite`, `gpui/resizable-split`.",
+              "text": "- (b) Đề xuất jin-library chưa làm: `android/arb2xml`, `ios/git-readonly-source`, `rust/git-readonly`, `ios/syntax-lite`, `gpui/resizable-split`.",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "raw": "+## 4. Quyết định và ràng buộc",
+              "text": "## 4. Quyết định và ràng buộc",
+              "type": "add"
+            },
+            {
+              "new": 34,
+              "raw": "+- Chi tiết: `.planning/DECISIONS.md` + `.planning/native-ui/DECISIONS.md` (mục 2026-12-15). Đừng đề xuất lại:",
+              "text": "- Chi tiết: `.planning/DECISIONS.md` + `.planning/native-ui/DECISIONS.md` (mục 2026-12-15). Đừng đề xuất lại:",
+              "type": "add"
+            },
+            {
+              "new": 35,
+              "raw": "+  - Galaxy native = đen thuần #000, không sao.",
+              "text": "  - Galaxy native = đen thuần #000, không sao.",
+              "type": "add"
+            },
+            {
+              "new": 36,
+              "raw": "+  - Code clean, chia feature + module, kit = design system, feature chỉ ghép kit + token, pattern viết 1 lần.",
+              "text": "  - Code clean, chia feature + module, kit = design system, feature chỉ ghép kit + token, pattern viết 1 lần.",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+  - Thụt lề cây `treeIndent` 10; thiếu chỗ ẩn tag model trước.",
+              "text": "  - Thụt lề cây `treeIndent` 10; thiếu chỗ ẩn tag model trước.",
+              "type": "add"
+            },
+            {
+              "new": 38,
+              "raw": "+  - Panel trái diff/Files kéo chỉnh (220, min 160, max 45%, nhớ, thu gọn).",
+              "text": "  - Panel trái diff/Files kéo chỉnh (220, min 160, max 45%, nhớ, thu gọn).",
+              "type": "add"
+            },
+            {
+              "new": 39,
+              "raw": "+  - Dòng diff tô full width, bo 0.",
+              "text": "  - Dòng diff tô full width, bo 0.",
+              "type": "add"
+            },
+            {
+              "new": 40,
+              "raw": "+  - Control bo góc dùng 1 shape (không vạch thẳng hai đầu).",
+              "text": "  - Control bo góc dùng 1 shape (không vạch thẳng hai đầu).",
+              "type": "add"
+            },
+            {
+              "new": 41,
+              "raw": "+  - Không bao giờ tự mở file / Changes khi xong lượt; chỉ nút \"Xem thay đổi\".",
+              "text": "  - Không bao giờ tự mở file / Changes khi xong lượt; chỉ nút \"Xem thay đổi\".",
+              "type": "add"
+            },
+            {
+              "new": 42,
+              "raw": "+  - Compose: minSdk 26, compile/target 37, Termux terminal, light + dark.",
+              "text": "  - Compose: minSdk 26, compile/target 37, Termux terminal, light + dark.",
+              "type": "add"
+            },
+            {
+              "new": 43,
+              "raw": "+  - Báo phase qua Telegram.",
+              "text": "  - Báo phase qua Telegram.",
+              "type": "add"
+            },
+            {
+              "new": 44,
+              "raw": "+- Git: commit được, KHÔNG push, không tag/release. Không trailer. Không comment trong code.",
+              "text": "- Git: commit được, KHÔNG push, không tag/release. Không trailer. Không comment trong code.",
+              "type": "add"
+            },
+            {
+              "new": 45,
+              "raw": "+- Không kill app Orrery thật (port 4317); core dev dùng port khác (4417/4517) + `CCM_DATA_DIR` tạm, chạy `tail -f /dev/null | orrery-core serve --dev`.",
+              "text": "- Không kill app Orrery thật (port 4317); core dev dùng port khác (4417/4517) + `CCM_DATA_DIR` tạm, chạy `tail -f /dev/null | orrery-core serve --dev`.",
+              "type": "add"
+            },
+            {
+              "new": 46,
+              "raw": "+- Quirk:",
+              "text": "- Quirk:",
+              "type": "add"
+            },
+            {
+              "new": 47,
+              "raw": "+  - Hook giới hạn 30 ảnh/phiên: QA bằng OCR/pixel.",
+              "text": "  - Hook giới hạn 30 ảnh/phiên: QA bằng OCR/pixel.",
+              "type": "add"
+            },
+            {
+              "new": 48,
+              "raw": "+  - resource-guard chặn khi CPU > 90% (emulator): dùng `-j 2` hoặc chờ.",
+              "text": "  - resource-guard chặn khi CPU > 90% (emulator): dùng `-j 2` hoặc chờ.",
+              "type": "add"
+            },
+            {
+              "new": 49,
+              "raw": "+  - xcodebuild cần `-skipPackagePluginValidation`.",
+              "text": "  - xcodebuild cần `-skipPackagePluginValidation`.",
+              "type": "add"
+            },
+            {
+              "new": 50,
+              "raw": "+  - SourceKit báo \"No such module\" trong editor là giả, tin xcodebuild.",
+              "text": "  - SourceKit báo \"No such module\" trong editor là giả, tin xcodebuild.",
+              "type": "add"
+            },
+            {
+              "new": 51,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 52,
+              "raw": "+## 5. File cần đọc lại",
+              "text": "## 5. File cần đọc lại",
+              "type": "add"
+            },
+            {
+              "new": 53,
+              "raw": "+1. `.planning/native-ui/DECISIONS.md`, `.planning/DECISIONS.md` (cuối)",
+              "text": "1. `.planning/native-ui/DECISIONS.md`, `.planning/DECISIONS.md` (cuối)",
+              "type": "add"
+            },
+            {
+              "new": 54,
+              "raw": "+2. `.planning/native-ui/wp/MAC-SKELETON-report.md`, `WIN-SKELETON-report.md`, `wp-status.json`, `EXECUTION.md`",
+              "text": "2. `.planning/native-ui/wp/MAC-SKELETON-report.md`, `WIN-SKELETON-report.md`, `wp-status.json`, `EXECUTION.md`",
+              "type": "add"
+            },
+            {
+              "new": 55,
+              "raw": "+3. `.planning/PLAN-mobile-compose.md`, `.planning/mobile-compose/`",
+              "text": "3. `.planning/PLAN-mobile-compose.md`, `.planning/mobile-compose/`",
+              "type": "add"
+            },
+            {
+              "new": 56,
+              "raw": "+4. `.code_index/mac.md`, `mac-kit.md`, `win.md`, `win-kit.md`, `android.md`, `host-core.md`",
+              "text": "4. `.code_index/mac.md`, `mac-kit.md`, `win.md`, `win-kit.md`, `android.md`, `host-core.md`",
+              "type": "add"
+            }
+          ],
+          "newCount": 56,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": ".planning/HANDOFF-2026-12-15-1505.md",
+      "oldPath": null,
+      "path": ".planning/HANDOFF-2026-12-15-1505.md",
+      "removed": 0
+    },
+    {
+      "added": 6,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -75,3 +75,9 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.",
+          "lines": [
+            {
+              "new": 75,
+              "old": 75,
+              "raw": " - [x] 11:47 Compose P-A commit b12b33e6; khung Windows commit 4adc2dab (49 test). Không push. [~] Giao: Compose merge A7 + P-B; Win lượt 2; mac lượt 2; native P1 WP-01.6.",
+              "text": "- [x] 11:47 Compose P-A commit b12b33e6; khung Windows commit 4adc2dab (49 test). Không push. [~] Giao: Compose merge A7 + P-B; Win lượt 2; mac lượt 2; native P1 WP-01.6.",
+              "type": "ctx"
+            },
+            {
+              "new": 76,
+              "old": 76,
+              "raw": " - [x] 11:59 Mac lượt 2 commit e93574bf (63 test). [~] Giao mac lượt 3 (model picker, diff/review, worktree git, thông báo gom, Files, Settings, snapshot test).",
+              "text": "- [x] 11:59 Mac lượt 2 commit e93574bf (63 test). [~] Giao mac lượt 3 (model picker, diff/review, worktree git, thông báo gom, Files, Settings, snapshot test).",
+              "type": "ctx"
+            },
+            {
+              "new": 77,
+              "old": 77,
+              "raw": " - [~] 14:01 Hết quota 5h lúc ~13h làm 5 agent dừng; đã resume: WP-01.10, mac lượt 3, win lượt 2, Compose A7+P-B. WP-01.6/03.2 done, 03.8 review (cargo fmt đổi 24 file term-core, giữ format như lần dart format). Chờ 01.10 xong mới commit P1 (file đan nhau).",
+              "text": "- [~] 14:01 Hết quota 5h lúc ~13h làm 5 agent dừng; đã resume: WP-01.10, mac lượt 3, win lượt 2, Compose A7+P-B. WP-01.6/03.2 done, 03.8 review (cargo fmt đổi 24 file term-core, giữ format như lần dart format). Chờ 01.10 xong mới commit P1 (file đan nhau).",
+              "type": "ctx"
+            },
+            {
+              "new": 78,
+              "raw": "+- [x] 14:03 P1 lượt 3 commit f8f3d503 (WP-01.6, 01.10, 03.2, 03.8; core 378/0 các crate chạm, shell 664/0). Win lượt 2 commit dc6736f3 (82 test). Không push.",
+              "text": "- [x] 14:03 P1 lượt 3 commit f8f3d503 (WP-01.6, 01.10, 03.2, 03.8; core 378/0 các crate chạm, shell 664/0). Win lượt 2 commit dc6736f3 (82 test). Không push.",
+              "type": "add"
+            },
+            {
+              "new": 79,
+              "raw": "+- [x] 14:16 Mac lượt 3 commit c48c5836 (94 test). Lỡ gộp rename staged của agent P1 vào commit, đã reset --soft và commit lại chỉ file mac (rename P1 vẫn staged). [~] Giao mac lượt 4 (git ghi, comment diff, highlight, tạo worktree, settings).",
+              "text": "- [x] 14:16 Mac lượt 3 commit c48c5836 (94 test). Lỡ gộp rename staged của agent P1 vào commit, đã reset --soft và commit lại chỉ file mac (rename P1 vẫn staged). [~] Giao mac lượt 4 (git ghi, comment diff, highlight, tạo worktree, settings).",
+              "type": "add"
+            },
+            {
+              "new": 80,
+              "raw": "+- [x] 14:27 Win lượt 3 commit 28b392b0 (111 test). [~] Giao win lượt 4 (git ghi, comment diff, highlight, watcher, tích hợp Windows cfg).",
+              "text": "- [x] 14:27 Win lượt 3 commit 28b392b0 (111 test). [~] Giao win lượt 4 (git ghi, comment diff, highlight, watcher, tích hợp Windows cfg).",
+              "type": "add"
+            },
+            {
+              "new": 81,
+              "raw": "+- [x] 14:41 Mac lượt 4 commit bb1af925 (124 test). Hook open-diff tắt, jin-workflow 92f19c8. [~] Giao mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity).",
+              "text": "- [x] 14:41 Mac lượt 4 commit bb1af925 (124 test). Hook open-diff tắt, jin-workflow 92f19c8. [~] Giao mac lượt 5 (Quỹ đạo, Usage, chi tiết session, rail parity).",
+              "type": "add"
+            },
+            {
+              "new": 82,
+              "raw": "+- [x] 14:52 Win lượt 4 commit 68190373 (183 test, clippy target windows sạch). [~] Giao win lượt 5 (đuổi kịp mac r4 + Quỹ đạo/Usage/chi tiết/rail).",
+              "text": "- [x] 14:52 Win lượt 4 commit 68190373 (183 test, clippy target windows sạch). [~] Giao win lượt 5 (đuổi kịp mac r4 + Quỹ đạo/Usage/chi tiết/rail).",
+              "type": "add"
+            },
+            {
+              "new": 83,
+              "raw": "+- [x] 15:05 P1 lượt 4 commit 3a4f22a5 (WP-01.7/01.8/01.9). Handoff mới: .planning/HANDOFF-2026-12-15-1505.md",
+              "text": "- [x] 15:05 P1 lượt 4 commit 3a4f22a5 (WP-01.7/01.8/01.9). Handoff mới: .planning/HANDOFF-2026-12-15-1505.md",
+              "type": "add"
+            }
+          ],
+          "newCount": 9,
+          "newStart": 75,
+          "oldCount": 3,
+          "oldStart": 75,
+          "section": "Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`."
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/PROGRESS.md",
+      "oldPath": ".planning/PROGRESS.md",
+      "path": ".planning/PROGRESS.md",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": true,
+      "newPath": ".planning/archive/HANDOFF-2026-12-15-1108.md",
+      "oldPath": ".planning/HANDOFF-2026-12-15-1108.md",
+      "path": ".planning/archive/HANDOFF-2026-12-15-1108.md",
+      "removed": 0
+    },
+    {
+      "added": 2,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -57,3 +57,5 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ",
+          "lines": [
+            {
+              "new": 57,
+              "old": 57,
+              "raw": " - 2026-12-15 Chủ nhân: thu nhỏ thụt lề (indent) mỗi tầng cây rail để tên session rộng hơn; token chung treeIndent; thiếu chỗ thì ẩn tag model trước, giữ tuổi.",
+              "text": "- 2026-12-15 Chủ nhân: thu nhỏ thụt lề (indent) mỗi tầng cây rail để tên session rộng hơn; token chung treeIndent; thiếu chỗ thì ẩn tag model trước, giữ tuổi.",
+              "type": "ctx"
+            },
+            {
+              "new": 58,
+              "old": 58,
+              "raw": " - 2026-12-15 Chủ nhân: panel danh sách file bên trái của diff chiếm nhiều chỗ, phải kéo chỉnh được: mặc định hẹp ~220, min 160, max 45%, nhớ độ rộng, thu gọn được; áp cả cây Files; component kit ResizableSplit dùng chung.",
+              "text": "- 2026-12-15 Chủ nhân: panel danh sách file bên trái của diff chiếm nhiều chỗ, phải kéo chỉnh được: mặc định hẹp ~220, min 160, max 45%, nhớ độ rộng, thu gọn được; áp cả cây Files; component kit ResizableSplit dùng chung.",
+              "type": "ctx"
+            },
+            {
+              "new": 59,
+              "old": 59,
+              "raw": " - 2026-12-15 Native: lượt xong có file sửa thì chỉ hiện nút Xem thay đổi (toast + chip pane header + card Inbox), không tự mở tab Changes / file.",
+              "text": "- 2026-12-15 Native: lượt xong có file sửa thì chỉ hiện nút Xem thay đổi (toast + chip pane header + card Inbox), không tự mở tab Changes / file.",
+              "type": "ctx"
+            },
+            {
+              "new": 60,
+              "raw": "+- 2026-12-15 Chủ nhân: dòng diff tô màu phải full width (gutter tới mép phải), bo góc 0, các dòng liền nhau không khe; áp cả dòng chọn / highlight.",
+              "text": "- 2026-12-15 Chủ nhân: dòng diff tô màu phải full width (gutter tới mép phải), bo góc 0, các dòng liền nhau không khe; áp cả dòng chọn / highlight.",
+              "type": "add"
+            },
+            {
+              "new": 61,
+              "raw": "+- 2026-12-15 Chủ nhân: nút bo góc bị 2 vạch thẳng ở hai đầu; mọi control bo góc dùng 1 shape cho nền + viền + clip, không border chữ nhật / thanh chỉ báo rời.",
+              "text": "- 2026-12-15 Chủ nhân: nút bo góc bị 2 vạch thẳng ở hai đầu; mọi control bo góc dùng 1 shape cho nền + viền + clip, không border chữ nhật / thanh chỉ báo rời.",
+              "type": "add"
+            }
+          ],
+          "newCount": 5,
+          "newStart": 57,
+          "oldCount": 3,
+          "oldStart": 57,
+          "section": "Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ"
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/native-ui/DECISIONS.md",
+      "oldPath": ".planning/native-ui/DECISIONS.md",
+      "path": ".planning/native-ui/DECISIONS.md",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

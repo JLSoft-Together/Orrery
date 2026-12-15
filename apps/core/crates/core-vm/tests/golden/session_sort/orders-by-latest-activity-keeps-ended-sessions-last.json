@@ -3,7 +3,7 @@
   "module": "session_sort",
   "fn": "sortSessions",
   "case": "orders-by-latest-activity-keeps-ended-sessions-last",
-  "source": "apps/web/src/features/usage/stores/usage.test.ts:257",
+  "source": "apps/web/src/features/usage/stores/usage.test.ts:262",
   "sourceHash": "sha256:4240e35bff922e9bffbb9326344c3067e722604a4b66c8d419c40f2b72fb6e44",
   "env": {
     "tz": "Asia/Ho_Chi_Minh",

@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "entities",
+  "fn": "peerLinkId",
+  "case": "pulses-a-new-link-and-every-count-that-grows",
+  "source": "apps/web/src/app/stores/peers.test.ts:48",
+  "sourceHash": "sha256:8e32cf9029b2940c76159ec9d7a8687c18411b6c3576614079ef02d933b8ab30",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-10-16T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "t1",
+        "t2"
+      ],
+      "output": "t1>t2"
+    },
+    {
+      "input": [
+        "t1",
+        "t2"
+      ],
+      "output": "t1>t2"
+    },
+    {
+      "input": [
+        "t1",
+        "t2"
+      ],
+      "output": "t1>t2"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

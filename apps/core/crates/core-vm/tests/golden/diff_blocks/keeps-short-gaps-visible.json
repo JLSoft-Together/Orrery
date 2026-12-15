@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "foldRows",
+  "case": "keeps-short-gaps-visible",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:95",
+  "sourceHash": "sha256:eca0914588a58c19cb3de22142fc84b9d9a90a9c481b6a931ba8e3de87368656",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      true,
+      false,
+      false,
+      true
+    ],
+    0
+  ],
+  "output": [
+    {
+      "from": 0,
+      "kind": "rows",
+      "to": 4
+    }
+  ],
+  "asserted": [
+    "[0].from",
+    "[0].kind",
+    "[0].to"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

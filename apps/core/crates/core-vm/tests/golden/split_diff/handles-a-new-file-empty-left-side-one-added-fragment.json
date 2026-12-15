@@ -1,0 +1,135 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "handles-a-new-file-empty-left-side-one-added-fragment",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:69",
+  "sourceHash": "sha256:7a7a745b9a05cf5c58e31ad9cbd2126a517798d69b26d29cbc4e0e802cccabf2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 2,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,2 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+x",
+              "text": "x",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+y",
+              "text": "y",
+              "type": "add"
+            }
+          ],
+          "newCount": 2,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": "n.md",
+      "oldPath": null,
+      "path": "n.md",
+      "removed": 0
+    },
+    [
+      {
+        "adds": [
+          {
+            "new": 1,
+            "raw": "+x",
+            "text": "x",
+            "type": "add"
+          },
+          {
+            "new": 2,
+            "raw": "+y",
+            "text": "y",
+            "type": "add"
+          }
+        ],
+        "dels": [],
+        "from": 0,
+        "hunk": 0,
+        "line1": 0,
+        "line2": 2,
+        "to": 2,
+        "type": "added",
+        "vcsLine1": 0,
+        "vcsLine2": 0
+      }
+    ],
+    {
+      "collapse": false,
+      "context": 3,
+      "expanded": []
+    }
+  ],
+  "output": {
+    "frags": [
+      {
+        "block": 0,
+        "l1End": 0,
+        "l1Start": 0,
+        "l2End": 2,
+        "l2Start": 0,
+        "type": "added"
+      }
+    ],
+    "left": [],
+    "right": [
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 1,
+          "raw": "+x",
+          "text": "x",
+          "type": "add"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 2,
+          "raw": "+y",
+          "text": "y",
+          "type": "add"
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "frags[0].block",
+    "frags[0].l1End",
+    "frags[0].l1Start",
+    "frags[0].l2End",
+    "frags[0].l2Start",
+    "frags[0].type",
+    "left",
+    "right[0].kind",
+    "right[0].line.text",
+    "right[1].kind",
+    "right[1].line.text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

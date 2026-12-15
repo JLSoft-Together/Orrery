@@ -1,0 +1,989 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "splitModel",
+  "case": "handwritten-split-model-real-289261360c-aligned",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/splitDiff.ts:45",
+  "sourceHash": "sha256:e9b0eaa190341d55558bb6bc3d6cdd17dddf92de74b02e3671c86865cd63047a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    {
+      "added": 20,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -15,6 +15,7 @@",
+          "lines": [
+            {
+              "new": 15,
+              "old": 15,
+              "raw": "         \"concurrently\": \"^9.1.2\",",
+              "text": "        \"concurrently\": \"^9.1.2\",",
+              "type": "ctx"
+            },
+            {
+              "new": 16,
+              "old": 16,
+              "raw": "         \"playwright\": \"1.65.0\",",
+              "text": "        \"playwright\": \"1.65.0\",",
+              "type": "ctx"
+            },
+            {
+              "new": 17,
+              "old": 17,
+              "raw": "         \"pngjs\": \"^5.0.0\",",
+              "text": "        \"pngjs\": \"^5.0.0\",",
+              "type": "ctx"
+            },
+            {
+              "new": 18,
+              "raw": "+        \"tsx\": \"^4.23.15\",",
+              "text": "        \"tsx\": \"^4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "old": 18,
+              "raw": "         \"typescript\": \"^5.9.3\"",
+              "text": "        \"typescript\": \"^5.9.3\"",
+              "type": "ctx"
+            },
+            {
+              "new": 20,
+              "old": 19,
+              "raw": "       }",
+              "text": "      }",
+              "type": "ctx"
+            },
+            {
+              "new": 21,
+              "old": 20,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 15,
+          "oldCount": 6,
+          "oldStart": 15,
+          "section": ""
+        },
+        {
+          "header": "@@ -4580,6 +4581,25 @@",
+          "lines": [
+            {
+              "new": 4581,
+              "old": 4580,
+              "raw": "       \"dev\": true,",
+              "text": "      \"dev\": true,",
+              "type": "ctx"
+            },
+            {
+              "new": 4582,
+              "old": 4581,
+              "raw": "       \"license\": \"0BSD\"",
+              "text": "      \"license\": \"0BSD\"",
+              "type": "ctx"
+            },
+            {
+              "new": 4583,
+              "old": 4582,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 4584,
+              "raw": "+    \"node_modules/tsx\": {",
+              "text": "    \"node_modules/tsx\": {",
+              "type": "add"
+            },
+            {
+              "new": 4585,
+              "raw": "+      \"version\": \"4.23.15\",",
+              "text": "      \"version\": \"4.23.15\",",
+              "type": "add"
+            },
+            {
+              "new": 4586,
+              "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+              "type": "add"
+            },
+            {
+              "new": 4587,
+              "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+              "type": "add"
+            },
+            {
+              "new": 4588,
+              "raw": "+      \"dev\": true,",
+              "text": "      \"dev\": true,",
+              "type": "add"
+            },
+            {
+              "new": 4589,
+              "raw": "+      \"license\": \"MIT\",",
+              "text": "      \"license\": \"MIT\",",
+              "type": "add"
+            },
+            {
+              "new": 4590,
+              "raw": "+      \"dependencies\": {",
+              "text": "      \"dependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4591,
+              "raw": "+        \"esbuild\": \"~0.28.0\"",
+              "text": "        \"esbuild\": \"~0.28.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4592,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4593,
+              "raw": "+      \"bin\": {",
+              "text": "      \"bin\": {",
+              "type": "add"
+            },
+            {
+              "new": 4594,
+              "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+              "text": "        \"tsx\": \"dist/cli.mjs\"",
+              "type": "add"
+            },
+            {
+              "new": 4595,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4596,
+              "raw": "+      \"engines\": {",
+              "text": "      \"engines\": {",
+              "type": "add"
+            },
+            {
+              "new": 4597,
+              "raw": "+        \"node\": \">=18.0.0\"",
+              "text": "        \"node\": \">=18.0.0\"",
+              "type": "add"
+            },
+            {
+              "new": 4598,
+              "raw": "+      },",
+              "text": "      },",
+              "type": "add"
+            },
+            {
+              "new": 4599,
+              "raw": "+      \"optionalDependencies\": {",
+              "text": "      \"optionalDependencies\": {",
+              "type": "add"
+            },
+            {
+              "new": 4600,
+              "raw": "+        \"fsevents\": \"~2.3.3\"",
+              "text": "        \"fsevents\": \"~2.3.3\"",
+              "type": "add"
+            },
+            {
+              "new": 4601,
+              "raw": "+      }",
+              "text": "      }",
+              "type": "add"
+            },
+            {
+              "new": 4602,
+              "raw": "+    },",
+              "text": "    },",
+              "type": "add"
+            },
+            {
+              "new": 4603,
+              "old": 4583,
+              "raw": "     \"node_modules/typescript\": {",
+              "text": "    \"node_modules/typescript\": {",
+              "type": "ctx"
+            },
+            {
+              "new": 4604,
+              "old": 4584,
+              "raw": "       \"version\": \"5.9.3\",",
+              "text": "      \"version\": \"5.9.3\",",
+              "type": "ctx"
+            },
+            {
+              "new": 4605,
+              "old": 4585,
+              "raw": "       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+              "text": "      \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 25,
+          "newStart": 4581,
+          "oldCount": 6,
+          "oldStart": 4580,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "package-lock.json",
+      "oldPath": "package-lock.json",
+      "path": "package-lock.json",
+      "removed": 0
+    },
+    [
+      {
+        "adds": [
+          {
+            "new": 18,
+            "raw": "+        \"tsx\": \"^4.23.15\",",
+            "text": "        \"tsx\": \"^4.23.15\",",
+            "type": "add"
+          }
+        ],
+        "dels": [],
+        "from": 3,
+        "hunk": 0,
+        "line1": 17,
+        "line2": 18,
+        "to": 4,
+        "type": "added",
+        "vcsLine1": 17,
+        "vcsLine2": 17
+      },
+      {
+        "adds": [
+          {
+            "new": 4584,
+            "raw": "+    \"node_modules/tsx\": {",
+            "text": "    \"node_modules/tsx\": {",
+            "type": "add"
+          },
+          {
+            "new": 4585,
+            "raw": "+      \"version\": \"4.23.15\",",
+            "text": "      \"version\": \"4.23.15\",",
+            "type": "add"
+          },
+          {
+            "new": 4586,
+            "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+            "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+            "type": "add"
+          },
+          {
+            "new": 4587,
+            "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+            "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+            "type": "add"
+          },
+          {
+            "new": 4588,
+            "raw": "+      \"dev\": true,",
+            "text": "      \"dev\": true,",
+            "type": "add"
+          },
+          {
+            "new": 4589,
+            "raw": "+      \"license\": \"MIT\",",
+            "text": "      \"license\": \"MIT\",",
+            "type": "add"
+          },
+          {
+            "new": 4590,
+            "raw": "+      \"dependencies\": {",
+            "text": "      \"dependencies\": {",
+            "type": "add"
+          },
+          {
+            "new": 4591,
+            "raw": "+        \"esbuild\": \"~0.28.0\"",
+            "text": "        \"esbuild\": \"~0.28.0\"",
+            "type": "add"
+          },
+          {
+            "new": 4592,
+            "raw": "+      },",
+            "text": "      },",
+            "type": "add"
+          },
+          {
+            "new": 4593,
+            "raw": "+      \"bin\": {",
+            "text": "      \"bin\": {",
+            "type": "add"
+          },
+          {
+            "new": 4594,
+            "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+            "text": "        \"tsx\": \"dist/cli.mjs\"",
+            "type": "add"
+          },
+          {
+            "new": 4595,
+            "raw": "+      },",
+            "text": "      },",
+            "type": "add"
+          },
+          {
+            "new": 4596,
+            "raw": "+      \"engines\": {",
+            "text": "      \"engines\": {",
+            "type": "add"
+          },
+          {
+            "new": 4597,
+            "raw": "+        \"node\": \">=18.0.0\"",
+            "text": "        \"node\": \">=18.0.0\"",
+            "type": "add"
+          },
+          {
+            "new": 4598,
+            "raw": "+      },",
+            "text": "      },",
+            "type": "add"
+          },
+          {
+            "new": 4599,
+            "raw": "+      \"optionalDependencies\": {",
+            "text": "      \"optionalDependencies\": {",
+            "type": "add"
+          },
+          {
+            "new": 4600,
+            "raw": "+        \"fsevents\": \"~2.3.3\"",
+            "text": "        \"fsevents\": \"~2.3.3\"",
+            "type": "add"
+          },
+          {
+            "new": 4601,
+            "raw": "+      }",
+            "text": "      }",
+            "type": "add"
+          },
+          {
+            "new": 4602,
+            "raw": "+    },",
+            "text": "    },",
+            "type": "add"
+          }
+        ],
+        "dels": [],
+        "from": 3,
+        "hunk": 1,
+        "line1": 4583,
+        "line2": 4602,
+        "to": 22,
+        "type": "added",
+        "vcsLine1": 4582,
+        "vcsLine2": 4582
+      }
+    ],
+    {
+      "collapse": false,
+      "context": 3,
+      "expanded": [],
+      "align": true
+    }
+  ],
+  "output": {
+    "frags": [
+      {
+        "block": 0,
+        "l1End": 4,
+        "l1Start": 3,
+        "l2End": 4,
+        "l2Start": 3,
+        "type": "added"
+      },
+      {
+        "block": 1,
+        "l1End": 30,
+        "l1Start": 11,
+        "l2End": 30,
+        "l2Start": 11,
+        "type": "added"
+      }
+    ],
+    "left": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 15,
+          "old": 15,
+          "raw": "         \"concurrently\": \"^9.1.2\",",
+          "text": "        \"concurrently\": \"^9.1.2\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 16,
+          "old": 16,
+          "raw": "         \"playwright\": \"1.65.0\",",
+          "text": "        \"playwright\": \"1.65.0\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 17,
+          "old": 17,
+          "raw": "         \"pngjs\": \"^5.0.0\",",
+          "text": "        \"pngjs\": \"^5.0.0\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "pad"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 19,
+          "old": 18,
+          "raw": "         \"typescript\": \"^5.9.3\"",
+          "text": "        \"typescript\": \"^5.9.3\"",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 20,
+          "old": 19,
+          "raw": "       }",
+          "text": "      }",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 21,
+          "old": 20,
+          "raw": "     },",
+          "text": "    },",
+          "type": "ctx"
+        }
+      },
+      {
+        "kind": "gap"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4581,
+          "old": 4580,
+          "raw": "       \"dev\": true,",
+          "text": "      \"dev\": true,",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4582,
+          "old": 4581,
+          "raw": "       \"license\": \"0BSD\"",
+          "text": "      \"license\": \"0BSD\"",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4583,
+          "old": 4582,
+          "raw": "     },",
+          "text": "    },",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": 1,
+        "kind": "pad"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4603,
+          "old": 4583,
+          "raw": "     \"node_modules/typescript\": {",
+          "text": "    \"node_modules/typescript\": {",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4604,
+          "old": 4584,
+          "raw": "       \"version\": \"5.9.3\",",
+          "text": "      \"version\": \"5.9.3\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4605,
+          "old": 4585,
+          "raw": "       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+          "text": "      \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+          "type": "ctx"
+        }
+      }
+    ],
+    "right": [
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 15,
+          "old": 15,
+          "raw": "         \"concurrently\": \"^9.1.2\",",
+          "text": "        \"concurrently\": \"^9.1.2\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 16,
+          "old": 16,
+          "raw": "         \"playwright\": \"1.65.0\",",
+          "text": "        \"playwright\": \"1.65.0\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 17,
+          "old": 17,
+          "raw": "         \"pngjs\": \"^5.0.0\",",
+          "text": "        \"pngjs\": \"^5.0.0\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 0,
+        "kind": "line",
+        "line": {
+          "new": 18,
+          "raw": "+        \"tsx\": \"^4.23.15\",",
+          "text": "        \"tsx\": \"^4.23.15\",",
+          "type": "add"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 19,
+          "old": 18,
+          "raw": "         \"typescript\": \"^5.9.3\"",
+          "text": "        \"typescript\": \"^5.9.3\"",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 20,
+          "old": 19,
+          "raw": "       }",
+          "text": "      }",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 21,
+          "old": 20,
+          "raw": "     },",
+          "text": "    },",
+          "type": "ctx"
+        }
+      },
+      {
+        "kind": "gap"
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4581,
+          "old": 4580,
+          "raw": "       \"dev\": true,",
+          "text": "      \"dev\": true,",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4582,
+          "old": 4581,
+          "raw": "       \"license\": \"0BSD\"",
+          "text": "      \"license\": \"0BSD\"",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4583,
+          "old": 4582,
+          "raw": "     },",
+          "text": "    },",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4584,
+          "raw": "+    \"node_modules/tsx\": {",
+          "text": "    \"node_modules/tsx\": {",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4585,
+          "raw": "+      \"version\": \"4.23.15\",",
+          "text": "      \"version\": \"4.23.15\",",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4586,
+          "raw": "+      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+          "text": "      \"resolved\": \"https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz\",",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4587,
+          "raw": "+      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+          "text": "      \"integrity\": \"sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==\",",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4588,
+          "raw": "+      \"dev\": true,",
+          "text": "      \"dev\": true,",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4589,
+          "raw": "+      \"license\": \"MIT\",",
+          "text": "      \"license\": \"MIT\",",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4590,
+          "raw": "+      \"dependencies\": {",
+          "text": "      \"dependencies\": {",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4591,
+          "raw": "+        \"esbuild\": \"~0.28.0\"",
+          "text": "        \"esbuild\": \"~0.28.0\"",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4592,
+          "raw": "+      },",
+          "text": "      },",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4593,
+          "raw": "+      \"bin\": {",
+          "text": "      \"bin\": {",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4594,
+          "raw": "+        \"tsx\": \"dist/cli.mjs\"",
+          "text": "        \"tsx\": \"dist/cli.mjs\"",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4595,
+          "raw": "+      },",
+          "text": "      },",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4596,
+          "raw": "+      \"engines\": {",
+          "text": "      \"engines\": {",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4597,
+          "raw": "+        \"node\": \">=18.0.0\"",
+          "text": "        \"node\": \">=18.0.0\"",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4598,
+          "raw": "+      },",
+          "text": "      },",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4599,
+          "raw": "+      \"optionalDependencies\": {",
+          "text": "      \"optionalDependencies\": {",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4600,
+          "raw": "+        \"fsevents\": \"~2.3.3\"",
+          "text": "        \"fsevents\": \"~2.3.3\"",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4601,
+          "raw": "+      }",
+          "text": "      }",
+          "type": "add"
+        }
+      },
+      {
+        "block": 1,
+        "kind": "line",
+        "line": {
+          "new": 4602,
+          "raw": "+    },",
+          "text": "    },",
+          "type": "add"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4603,
+          "old": 4583,
+          "raw": "     \"node_modules/typescript\": {",
+          "text": "    \"node_modules/typescript\": {",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4604,
+          "old": 4584,
+          "raw": "       \"version\": \"5.9.3\",",
+          "text": "      \"version\": \"5.9.3\",",
+          "type": "ctx"
+        }
+      },
+      {
+        "block": null,
+        "kind": "line",
+        "line": {
+          "new": 4605,
+          "old": 4585,
+          "raw": "       \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+          "text": "      \"resolved\": \"https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz\",",
+          "type": "ctx"
+        }
+      }
+    ]
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

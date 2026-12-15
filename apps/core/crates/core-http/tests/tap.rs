@@ -146,6 +146,31 @@ async fn the_trusted_tap_is_handed_out_once_and_takes_every_client_message() {
     server.shutdown().await;
 }
 
+#[tokio::test]
+async fn a_typed_tap_gets_the_same_snapshot_and_batches_as_the_json_tap() {
+    let (server, store) = serve(dist_with_index("ok"), |_| {}, Hooks::default()).await;
+    let trusted = server.take_trusted_tap().expect("trusted");
+    let (f, json_got) = recorder();
+    let (json_snapshot, _json_guard) = trusted.attach(f);
+    let typed_got: Arc<Mutex<Vec<Arc<core_store::ServerMessage>>>> = Arc::new(Mutex::new(Vec::new()));
+    let sink = typed_got.clone();
+    let (snapshot, guard) = trusted.attach_typed(move |m| sink.lock().unwrap().push(m));
+    assert_eq!(serde_json::to_string(&snapshot).unwrap(), json_snapshot);
+    assert_eq!(serde_json::to_string(&trusted.snapshot_message()).unwrap(), trusted.snapshot());
+    store.with(|s| s.upsert_terminal(terminal("t1", "one")));
+    wait_for(|| typed_got.lock().unwrap().len() >= 1 && json_got.lock().unwrap().len() >= 1).await;
+    store.with(|s| s.upsert_terminal(terminal("t2", "two")));
+    wait_for(|| typed_got.lock().unwrap().len() >= 2 && json_got.lock().unwrap().len() >= 2).await;
+    let typed: Vec<String> = typed_got.lock().unwrap().iter().map(|m| serde_json::to_string(m.as_ref()).unwrap()).collect();
+    assert_eq!(typed, *json_got.lock().unwrap());
+    drop(guard);
+    store.with(|s| s.upsert_terminal(terminal("t3", "three")));
+    wait_for(|| json_got.lock().unwrap().len() >= 3).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(typed_got.lock().unwrap().len(), 2);
+    server.shutdown().await;
+}
+
 #[test]
 fn only_core_http_builds_a_trusted_tap() {
     let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");

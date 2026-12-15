@@ -1,0 +1,219 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_blocks",
+  "fn": "changeBlocks",
+  "case": "numbers-a-window-in-the-middle-of-a-full-context-hunk-and-keeps-cr--changeblocks",
+  "source": "apps/web/src/features/git/lib/diffBlocks.test.ts:43",
+  "sourceHash": "sha256:4b0c29ac41d0b041b4b99a3509f7fc04ce3224f6980b5f9846492cba62023534",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,20 +1,20 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " l0\r",
+              "text": "l0",
+              "type": "ctx"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " l1\r",
+              "text": "l1",
+              "type": "ctx"
+            },
+            {
+              "new": 3,
+              "old": 3,
+              "raw": " l2\r",
+              "text": "l2",
+              "type": "ctx"
+            },
+            {
+              "new": 4,
+              "old": 4,
+              "raw": " l3\r",
+              "text": "l3",
+              "type": "ctx"
+            },
+            {
+              "new": 5,
+              "old": 5,
+              "raw": " l4\r",
+              "text": "l4",
+              "type": "ctx"
+            },
+            {
+              "new": 6,
+              "old": 6,
+              "raw": " l5\r",
+              "text": "l5",
+              "type": "ctx"
+            },
+            {
+              "new": 7,
+              "old": 7,
+              "raw": " l6\r",
+              "text": "l6",
+              "type": "ctx"
+            },
+            {
+              "new": 8,
+              "old": 8,
+              "raw": " l7\r",
+              "text": "l7",
+              "type": "ctx"
+            },
+            {
+              "new": 9,
+              "old": 9,
+              "raw": " l8\r",
+              "text": "l8",
+              "type": "ctx"
+            },
+            {
+              "new": 10,
+              "old": 10,
+              "raw": " l9\r",
+              "text": "l9",
+              "type": "ctx"
+            },
+            {
+              "old": 11,
+              "raw": "-old\r",
+              "text": "old",
+              "type": "del"
+            },
+            {
+              "new": 11,
+              "raw": "+new\r",
+              "text": "new",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "old": 12,
+              "raw": " l11\r",
+              "text": "l11",
+              "type": "ctx"
+            },
+            {
+              "new": 13,
+              "old": 13,
+              "raw": " l12\r",
+              "text": "l12",
+              "type": "ctx"
+            },
+            {
+              "new": 14,
+              "old": 14,
+              "raw": " l13\r",
+              "text": "l13",
+              "type": "ctx"
+            },
+            {
+              "new": 15,
+              "old": 15,
+              "raw": " l14\r",
+              "text": "l14",
+              "type": "ctx"
+            },
+            {
+              "new": 16,
+              "old": 16,
+              "raw": " l15\r",
+              "text": "l15",
+              "type": "ctx"
+            },
+            {
+              "new": 17,
+              "old": 17,
+              "raw": " l16\r",
+              "text": "l16",
+              "type": "ctx"
+            },
+            {
+              "new": 18,
+              "old": 18,
+              "raw": " l17\r",
+              "text": "l17",
+              "type": "ctx"
+            },
+            {
+              "new": 19,
+              "old": 19,
+              "raw": " l18\r",
+              "text": "l18",
+              "type": "ctx"
+            },
+            {
+              "new": 20,
+              "old": 20,
+              "raw": " l19\r",
+              "text": "l19",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 20,
+          "newStart": 1,
+          "oldCount": 20,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "f.ts",
+      "oldPath": "f.ts",
+      "path": "f.ts",
+      "removed": 1
+    }
+  ],
+  "output": [
+    {
+      "adds": [
+        {
+          "new": 11,
+          "raw": "+new\r",
+          "text": "new",
+          "type": "add"
+        }
+      ],
+      "dels": [
+        {
+          "old": 11,
+          "raw": "-old\r",
+          "text": "old",
+          "type": "del"
+        }
+      ],
+      "from": 10,
+      "hunk": 0,
+      "line1": 10,
+      "line2": 11,
+      "to": 12,
+      "type": "modified",
+      "vcsLine1": 10,
+      "vcsLine2": 11
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

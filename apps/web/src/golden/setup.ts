@@ -14,6 +14,7 @@ interface Pending {
   calls: { input: unknown[]; output: unknown; tracked: boolean }[]
   touched: Set<string>
   primitive: boolean
+  env: ReturnType<typeof env>
 }
 
 const results: GoldenRecord[] = []
@@ -46,7 +47,7 @@ async function install(): Promise<void> {
         const key = `${target.module}::${fn}`
         let p = pending.get(key)
         if (!p) {
-          p = { module: target.module, fn, calls: [], touched: new Set(), primitive: false }
+          p = { module: target.module, fn, calls: [], touched: new Set(), primitive: false, env: env() }
           pending.set(key, p)
         }
         if (!res.ok) {
@@ -74,10 +75,9 @@ beforeEach(async () => {
 afterEach(() => {
   const testPath = testPathOf()
   const testName = expect.getState().currentTestName ?? ''
-  const e = env()
   for (const p of pending.values()) {
     const asserted = p.primitive && p.touched.size === 0 ? ['$'] : leafPaths(p.touched)
-    results.push({ testPath, testName, module: p.module, fn: p.fn, calls: p.calls, asserted, env: e })
+    results.push({ testPath, testName, module: p.module, fn: p.fn, calls: p.calls, asserted, env: p.env })
   }
   pending = new Map()
 })

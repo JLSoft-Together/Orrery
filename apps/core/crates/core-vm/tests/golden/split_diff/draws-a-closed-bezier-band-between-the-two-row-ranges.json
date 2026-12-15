@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "connectorPath",
+  "case": "draws-a-closed-bezier-band-between-the-two-row-ranges",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:106",
+  "sourceHash": "sha256:82a8c14c1b27adfa2acbc3c116682df8e3e5b00495e1b296196e9f4bcb3e5944",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "block": 0,
+      "l1End": 3,
+      "l1Start": 2,
+      "l2End": 4,
+      "l2Start": 2,
+      "type": "modified"
+    },
+    20,
+    0,
+    0,
+    40
+  ],
+  "output": "M0 40 C20 40 20 40 40 40 L40 80 C20 80 20 60 0 60 Z",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

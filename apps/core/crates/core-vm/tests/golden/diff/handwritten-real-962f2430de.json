@@ -1,0 +1,403 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff",
+  "fn": "parseUnifiedDiff",
+  "case": "handwritten-real-962f2430de",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/lib/diff.ts:51",
+  "sourceHash": "sha256:77feb82ada0ebd123e4c1aedd52fc815eb2a31abe71b748e47d3088435826a14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "vi"
+  },
+  "input": [
+    "diff --git a/.planning/RELEASE-v2.3.0.md b/.planning/RELEASE-v2.3.0.md\ndeleted file mode 100644\nindex 549fc878..00000000\n--- a/.planning/RELEASE-v2.3.0.md\n+++ /dev/null\n@@ -1,20 +0,0 @@\n-## Office\n-- Theme packs and a new 3D office style (beta).\n-- Full screen fills the whole screen with the office.\n-- The office draws much less per frame, idles at 30 fps and lightens itself on slow GPUs.\n-\n-## Workspace\n-- Restore a workspace with only the projects you pick running; restored sessions start two at a time.\n-- VS Code style auto save in the file editor (off by default: after a delay, on focus change or on window change).\n-- HTML files render in the file viewer like Markdown.\n-- Atom Material icons for file panes and project folders.\n-\n-## Monitor\n-- The header now sits in the window title bar.\n-- The session bar, activity panel and timeline view are gone; the Sessions panel starts hidden.\n-- The agent map is lighter: fewer forced reflows, no endless motion, and no token +N badge on nodes.\n-\n-## Fixes\n-- Resizing a terminal pane no longer duplicates the shell prompt.\n-- Dropping a file no longer opens the attachment tray.\n-- The terminal scrollbar uses the pane's right padding.\ndiff --git a/.planning/pipeline.json b/.planning/pipeline.json\ndeleted file mode 100644\nindex fe2a3949..00000000\n--- a/.planning/pipeline.json\n+++ /dev/null\n@@ -1,35 +0,0 @@\n-{\n-  \"kind\": \"v97-mobile\",\n-  \"args\": \"Orrery Remote v97: làm theo .planning/PLAN-v97-mobile.md + PROGRESS-2026-11-12-v97.md, brief .planning/wp/v97/; chạy liên tục, commit từng gói ĐẠT, push feat/v97-mobile cuối mỗi lượt\",\n-  \"dir\": \"D:\\\\work\\\\web\\\\claude-code-monitor\",\n-  \"status\": \"running\",\n-  \"startedAt\": \"2026-11-11T18:32:55.008Z\",\n-  \"phases\": [\n-    {\n-      \"id\": \"wave1\",\n-      \"status\": \"done\",\n-      \"at\": \"2026-11-11T19:03:58.326Z\",\n-      \"note\": \"WP-0/2/3/9 ĐẠT, WP-1 chờ đo trên máy\"\n-    },\n-    {\n-      \"id\": \"wave2\",\n-      \"status\": \"done\",\n-      \"at\": \"2026-11-11T19:56:01.286Z\",\n-      \"note\": \"WP-4/9/10 ĐẠT\"\n-    },\n-    {\n-      \"id\": \"wave3\",\n-      \"status\": \"running\",\n-      \"at\": \"2026-11-11T19:56:01.426Z\"\n-    },\n-    {\n-      \"id\": \"wave4\",\n-      \"status\": \"todo\"\n-    },\n-    {\n-      \"id\": \"wave5\",\n-      \"status\": \"todo\"\n-    }\n-  ],\n-  \"updatedAt\": \"2026-11-11T19:56:01.430Z\"\n-}\n"
+  ],
+  "output": [
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,20 +0,0 @@",
+          "lines": [
+            {
+              "old": 1,
+              "raw": "-## Office",
+              "text": "## Office",
+              "type": "del"
+            },
+            {
+              "old": 2,
+              "raw": "-- Theme packs and a new 3D office style (beta).",
+              "text": "- Theme packs and a new 3D office style (beta).",
+              "type": "del"
+            },
+            {
+              "old": 3,
+              "raw": "-- Full screen fills the whole screen with the office.",
+              "text": "- Full screen fills the whole screen with the office.",
+              "type": "del"
+            },
+            {
+              "old": 4,
+              "raw": "-- The office draws much less per frame, idles at 30 fps and lightens itself on slow GPUs.",
+              "text": "- The office draws much less per frame, idles at 30 fps and lightens itself on slow GPUs.",
+              "type": "del"
+            },
+            {
+              "old": 5,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 6,
+              "raw": "-## Workspace",
+              "text": "## Workspace",
+              "type": "del"
+            },
+            {
+              "old": 7,
+              "raw": "-- Restore a workspace with only the projects you pick running; restored sessions start two at a time.",
+              "text": "- Restore a workspace with only the projects you pick running; restored sessions start two at a time.",
+              "type": "del"
+            },
+            {
+              "old": 8,
+              "raw": "-- VS Code style auto save in the file editor (off by default: after a delay, on focus change or on window change).",
+              "text": "- VS Code style auto save in the file editor (off by default: after a delay, on focus change or on window change).",
+              "type": "del"
+            },
+            {
+              "old": 9,
+              "raw": "-- HTML files render in the file viewer like Markdown.",
+              "text": "- HTML files render in the file viewer like Markdown.",
+              "type": "del"
+            },
+            {
+              "old": 10,
+              "raw": "-- Atom Material icons for file panes and project folders.",
+              "text": "- Atom Material icons for file panes and project folders.",
+              "type": "del"
+            },
+            {
+              "old": 11,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 12,
+              "raw": "-## Monitor",
+              "text": "## Monitor",
+              "type": "del"
+            },
+            {
+              "old": 13,
+              "raw": "-- The header now sits in the window title bar.",
+              "text": "- The header now sits in the window title bar.",
+              "type": "del"
+            },
+            {
+              "old": 14,
+              "raw": "-- The session bar, activity panel and timeline view are gone; the Sessions panel starts hidden.",
+              "text": "- The session bar, activity panel and timeline view are gone; the Sessions panel starts hidden.",
+              "type": "del"
+            },
+            {
+              "old": 15,
+              "raw": "-- The agent map is lighter: fewer forced reflows, no endless motion, and no token +N badge on nodes.",
+              "text": "- The agent map is lighter: fewer forced reflows, no endless motion, and no token +N badge on nodes.",
+              "type": "del"
+            },
+            {
+              "old": 16,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 17,
+              "raw": "-## Fixes",
+              "text": "## Fixes",
+              "type": "del"
+            },
+            {
+              "old": 18,
+              "raw": "-- Resizing a terminal pane no longer duplicates the shell prompt.",
+              "text": "- Resizing a terminal pane no longer duplicates the shell prompt.",
+              "type": "del"
+            },
+            {
+              "old": 19,
+              "raw": "-- Dropping a file no longer opens the attachment tray.",
+              "text": "- Dropping a file no longer opens the attachment tray.",
+              "type": "del"
+            },
+            {
+              "old": 20,
+              "raw": "-- The terminal scrollbar uses the pane's right padding.",
+              "text": "- The terminal scrollbar uses the pane's right padding.",
+              "type": "del"
+            }
+          ],
+          "newCount": 0,
+          "newStart": 0,
+          "oldCount": 20,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": true,
+      "isNew": false,
+      "isRename": false,
+      "newPath": null,
+      "oldPath": ".planning/RELEASE-v2.3.0.md",
+      "path": ".planning/RELEASE-v2.3.0.md",
+      "removed": 20
+    },
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,35 +0,0 @@",
+          "lines": [
+            {
+              "old": 1,
+              "raw": "-{",
+              "text": "{",
+              "type": "del"
+            },
+            {
+              "old": 2,
+              "raw": "-  \"kind\": \"v97-mobile\",",
+              "text": "  \"kind\": \"v97-mobile\",",
+              "type": "del"
+            },
+            {
+              "old": 3,
+              "raw": "-  \"args\": \"Orrery Remote v97: làm theo .planning/PLAN-v97-mobile.md + PROGRESS-2026-11-12-v97.md, brief .planning/wp/v97/; chạy liên tục, commit từng gói ĐẠT, push feat/v97-mobile cuối mỗi lượt\",",
+              "text": "  \"args\": \"Orrery Remote v97: làm theo .planning/PLAN-v97-mobile.md + PROGRESS-2026-11-12-v97.md, brief .planning/wp/v97/; chạy liên tục, commit từng gói ĐẠT, push feat/v97-mobile cuối mỗi lượt\",",
+              "type": "del"
+            },
+            {
+              "old": 4,
+              "raw": "-  \"dir\": \"D:\\\\work\\\\web\\\\claude-code-monitor\",",
+              "text": "  \"dir\": \"D:\\\\work\\\\web\\\\claude-code-monitor\",",
+              "type": "del"
+            },
+            {
+              "old": 5,
+              "raw": "-  \"status\": \"running\",",
+              "text": "  \"status\": \"running\",",
+              "type": "del"
+            },
+            {
+              "old": 6,
+              "raw": "-  \"startedAt\": \"2026-11-11T18:32:55.008Z\",",
+              "text": "  \"startedAt\": \"2026-11-11T18:32:55.008Z\",",
+              "type": "del"
+            },
+            {
+              "old": 7,
+              "raw": "-  \"phases\": [",
+              "text": "  \"phases\": [",
+              "type": "del"
+            },
+            {
+              "old": 8,
+              "raw": "-    {",
+              "text": "    {",
+              "type": "del"
+            },
+            {
+              "old": 9,
+              "raw": "-      \"id\": \"wave1\",",
+              "text": "      \"id\": \"wave1\",",
+              "type": "del"
+            },
+            {
+              "old": 10,
+              "raw": "-      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "del"
+            },
+            {
+              "old": 11,
+              "raw": "-      \"at\": \"2026-11-11T19:03:58.326Z\",",
+              "text": "      \"at\": \"2026-11-11T19:03:58.326Z\",",
+              "type": "del"
+            },
+            {
+              "old": 12,
+              "raw": "-      \"note\": \"WP-0/2/3/9 ĐẠT, WP-1 chờ đo trên máy\"",
+              "text": "      \"note\": \"WP-0/2/3/9 ĐẠT, WP-1 chờ đo trên máy\"",
+              "type": "del"
+            },
+            {
+              "old": 13,
+              "raw": "-    },",
+              "text": "    },",
+              "type": "del"
+            },
+            {
+              "old": 14,
+              "raw": "-    {",
+              "text": "    {",
+              "type": "del"
+            },
+            {
+              "old": 15,
+              "raw": "-      \"id\": \"wave2\",",
+              "text": "      \"id\": \"wave2\",",
+              "type": "del"
+            },
+            {
+              "old": 16,
+              "raw": "-      \"status\": \"done\",",
+              "text": "      \"status\": \"done\",",
+              "type": "del"
+            },
+            {
+              "old": 17,
+              "raw": "-      \"at\": \"2026-11-11T19:56:01.286Z\",",
+              "text": "      \"at\": \"2026-11-11T19:56:01.286Z\",",
+              "type": "del"
+            },
+            {
+              "old": 18,
+              "raw": "-      \"note\": \"WP-4/9/10 ĐẠT\"",
+              "text": "      \"note\": \"WP-4/9/10 ĐẠT\"",
+              "type": "del"
+            },
+            {
+              "old": 19,
+              "raw": "-    },",
+              "text": "    },",
+              "type": "del"
+            },
+            {
+              "old": 20,
+              "raw": "-    {",
+              "text": "    {",
+              "type": "del"
+            },
+            {
+              "old": 21,
+              "raw": "-      \"id\": \"wave3\",",
+              "text": "      \"id\": \"wave3\",",
+              "type": "del"
+            },
+            {
+              "old": 22,
+              "raw": "-      \"status\": \"running\",",
+              "text": "      \"status\": \"running\",",
+              "type": "del"
+            },
+            {
+              "old": 23,
+              "raw": "-      \"at\": \"2026-11-11T19:56:01.426Z\"",
+              "text": "      \"at\": \"2026-11-11T19:56:01.426Z\"",
+              "type": "del"
+            },
+            {
+              "old": 24,
+              "raw": "-    },",
+              "text": "    },",
+              "type": "del"
+            },
+            {
+              "old": 25,
+              "raw": "-    {",
+              "text": "    {",
+              "type": "del"
+            },
+            {
+              "old": 26,
+              "raw": "-      \"id\": \"wave4\",",
+              "text": "      \"id\": \"wave4\",",
+              "type": "del"
+            },
+            {
+              "old": 27,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "old": 28,
+              "raw": "-    },",
+              "text": "    },",
+              "type": "del"
+            },
+            {
+              "old": 29,
+              "raw": "-    {",
+              "text": "    {",
+              "type": "del"
+            },
+            {
+              "old": 30,
+              "raw": "-      \"id\": \"wave5\",",
+              "text": "      \"id\": \"wave5\",",
+              "type": "del"
+            },
+            {
+              "old": 31,
+              "raw": "-      \"status\": \"todo\"",
+              "text": "      \"status\": \"todo\"",
+              "type": "del"
+            },
+            {
+              "old": 32,
+              "raw": "-    }",
+              "text": "    }",
+              "type": "del"
+            },
+            {
+              "old": 33,
+              "raw": "-  ],",
+              "text": "  ],",
+              "type": "del"
+            },
+            {
+              "old": 34,
+              "raw": "-  \"updatedAt\": \"2026-11-11T19:56:01.430Z\"",
+              "text": "  \"updatedAt\": \"2026-11-11T19:56:01.430Z\"",
+              "type": "del"
+            },
+            {
+              "old": 35,
+              "raw": "-}",
+              "text": "}",
+              "type": "del"
+            }
+          ],
+          "newCount": 0,
+          "newStart": 0,
+          "oldCount": 35,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": true,
+      "isNew": false,
+      "isRename": false,
+      "newPath": null,
+      "oldPath": ".planning/pipeline.json",
+      "path": ".planning/pipeline.json",
+      "removed": 35
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

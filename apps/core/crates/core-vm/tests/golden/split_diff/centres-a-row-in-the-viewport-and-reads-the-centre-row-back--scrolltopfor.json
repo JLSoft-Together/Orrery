@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "split_diff",
+  "fn": "scrollTopFor",
+  "case": "centres-a-row-in-the-viewport-and-reads-the-centre-row-back--scrolltopfor",
+  "source": "apps/web/src/features/git/lib/splitDiff.test.ts:117",
+  "sourceHash": "sha256:9dbcba77988f26469a7c76c62bd539b11d3cd7dd2a4fc095417f386290468ff7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        10,
+        20,
+        100
+      ],
+      "output": 150
+    },
+    {
+      "input": [
+        1,
+        20,
+        100
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

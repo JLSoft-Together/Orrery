@@ -1,0 +1,29 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync, utimesSync, rmSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { parseArgs, sameFile } from './mac-core.mjs'
+
+test('parseArgs ignores the undefined arch Xcode gives scheme pre-actions', () => {
+  const host = process.arch === 'arm64' ? 'arm64' : 'x86_64'
+  assert.deepEqual(parseArgs(['--xcode'], { NATIVE_ARCH_ACTUAL: 'undefined_arch' }).archs, [host])
+  assert.deepEqual(parseArgs([], { NATIVE_ARCH_ACTUAL: 'x86_64' }).archs, ['x86_64'])
+  assert.deepEqual(parseArgs(['--universal'], {}).archs, ['arm64', 'x86_64'])
+  assert.equal(parseArgs([], { CONFIGURATION: 'Release' }).release, true)
+  assert.equal(parseArgs([], { CONFIGURATION: 'Debug' }).release, false)
+})
+
+test('sameFile skips a copy only when the target is as new and as big', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'mac-core-'))
+  const a = path.join(dir, 'a')
+  const b = path.join(dir, 'b')
+  writeFileSync(a, 'xyz')
+  assert.equal(sameFile(a, b), false)
+  writeFileSync(b, 'xyz')
+  utimesSync(b, new Date(Date.now() + 5000), new Date(Date.now() + 5000))
+  assert.equal(sameFile(a, b), true)
+  writeFileSync(b, 'xy')
+  assert.equal(sameFile(a, b), false)
+  rmSync(dir, { recursive: true, force: true })
+})

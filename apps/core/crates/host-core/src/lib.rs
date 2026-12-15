@@ -35,6 +35,7 @@ pub mod resources;
 pub mod serve;
 pub mod stdio;
 pub mod strings;
+pub mod term_hub;
 pub mod sync;
 pub mod testing;
 pub mod text;

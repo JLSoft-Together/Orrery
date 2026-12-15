@@ -23,7 +23,7 @@ export function parseArgs(argv, env = process.env) {
   }
   const release = argv.includes('--release') || /^(Release|QA)$/.test(env.CONFIGURATION || '')
   const universal = argv.includes('--universal')
-  const native = env.NATIVE_ARCH_ACTUAL || (process.arch === 'arm64' ? 'arm64' : 'x86_64')
+  const native = ARCHS[env.NATIVE_ARCH_ACTUAL] ? env.NATIVE_ARCH_ACTUAL : process.arch === 'arm64' ? 'arm64' : 'x86_64'
   const archs = universal ? Object.keys(ARCHS) : [native]
   const frameworks = path.resolve(value('--frameworks') || path.join(MAC, 'Frameworks'))
   const swiftOut = path.resolve(value('--swift-out') || path.join(MAC, 'Sources', 'OrreryFFI'))
@@ -139,8 +139,15 @@ function buildBins(dir, opts, env) {
   for (const [name, list] of Object.entries(outs)) {
     const dest = path.join(dir, name)
     if (list.length > 1) run('lipo', ['-create', ...list, '-output', dest])
-    else copyFileSync(list[0], dest)
+    else if (!sameFile(list[0], dest)) copyFileSync(list[0], dest)
   }
+}
+
+export function sameFile(src, dest) {
+  if (!existsSync(dest)) return false
+  const a = statSync(src)
+  const b = statSync(dest)
+  return a.size === b.size && b.mtimeMs >= a.mtimeMs
 }
 
 export function build(opts, env = withToolPath(process.env)) {

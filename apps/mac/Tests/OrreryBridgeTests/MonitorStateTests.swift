@@ -89,7 +89,11 @@ final class MonitorStateTests: XCTestCase {
 
     func testSourceFactory() {
         XCTAssertTrue(SourceFactory.make(environment: ["ORRERY_SOURCE": "fixture"]) is FixtureSource)
-        let dev = SourceFactory.make(environment: ["ORRERY_DEV_CORE_URL": "ws://127.0.0.1:4417/ws"]) as? DevCoreSource
+        let dev = SourceFactory.make(environment: ["ORRERY_SOURCE": "dev", "ORRERY_DEV_CORE_URL": "ws://127.0.0.1:4417/ws"]) as? DevCoreSource
         XCTAssertEqual(dev?.url.port, 4417)
+        XCTAssertEqual((SourceFactory.make(environment: ["ORRERY_SOURCE": "dev"]) as? DevCoreSource)?.url.port, 4417)
+        XCTAssertTrue(SourceFactory.make(environment: [:], slot: CoreSlot()) is FfiCoreSource)
+        XCTAssertTrue(SourceFactory.make(environment: [:]) is FixtureSource)
+        XCTAssertEqual(SourceFactory.kind([:]), .core)
     }
 }

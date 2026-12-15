@@ -16,7 +16,23 @@ let package = Package(
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
-        .target(name: "OrreryBridge", swiftSettings: strict),
+        .binaryTarget(name: "OrreryCore", path: "Frameworks/OrreryCore.xcframework"),
+        .target(
+            name: "OrreryFFI",
+            dependencies: ["OrreryCore"],
+            path: "Sources/OrreryFFI",
+            swiftSettings: [.swiftLanguageMode(.v5)],
+            linkerSettings: [
+                .linkedFramework("Security"),
+                .linkedFramework("SystemConfiguration"),
+                .linkedFramework("CoreFoundation"),
+                .linkedFramework("CoreServices"),
+                .linkedFramework("AppKit"),
+                .linkedLibrary("iconv"),
+                .linkedLibrary("resolv"),
+            ]
+        ),
+        .target(name: "OrreryBridge", dependencies: ["OrreryFFI"], swiftSettings: strict),
         .target(
             name: "OrreryUI",
             dependencies: ["OrreryBridge"],
@@ -46,7 +62,8 @@ let package = Package(
             ],
             swiftSettings: strict
         ),
-        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "FeatureSettings", "FeatureNotify"], swiftSettings: strict),
+        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify"], swiftSettings: strict),
+        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryBridge", "OrreryFFI"], swiftSettings: strict),
         .testTarget(
             name: "OrreryBridgeTests",
             dependencies: ["OrreryBridge"],

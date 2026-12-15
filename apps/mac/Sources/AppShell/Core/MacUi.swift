@@ -1,0 +1,151 @@
+import AppKit
+import Synchronization
+import UniformTypeIdentifiers
+@preconcurrency import OrreryFFI
+
+struct MacUiHooks: Sendable {
+    let show: @MainActor @Sendable () -> Void
+    let settings: @MainActor @Sendable () -> Void
+    let quit: @MainActor @Sendable () -> Void
+}
+
+enum MainHop {
+    static func run<T: Sendable>(_ work: @MainActor () -> T) -> T {
+        if Thread.isMainThread { return MainActor.assumeIsolated { work() } }
+        return DispatchQueue.main.sync { MainActor.assumeIsolated { work() } }
+    }
+
+    static func post(_ work: @escaping @MainActor @Sendable () -> Void) {
+        DispatchQueue.main.async { MainActor.assumeIsolated { work() } }
+    }
+}
+
+final class MacUi: HostUiCallback {
+    struct Flags: Sendable {
+        var visible = false
+        var focused = false
+    }
+
+    let hooks: MacUiHooks
+    let flags = Mutex(Flags())
+
+    init(hooks: MacUiHooks) {
+        self.hooks = hooks
+    }
+
+    func setWindow(visible: Bool, focused: Bool) {
+        flags.withLock { $0 = Flags(visible: visible, focused: focused) }
+    }
+
+    func emit(target: TargetDto, event: String, payloadJson: String) {}
+    func isUiThread() -> Bool { Thread.isMainThread }
+    func hasMain() -> Bool { true }
+    func mainVisible() -> Bool { flags.withLock { $0.visible } }
+    func windowFocused() -> Bool { flags.withLock { $0.focused } }
+    func showMain() { MainHop.post(hooks.show) }
+
+    func confirm(req: ConfirmDto) -> UInt32? {
+        MainHop.run { MacDialogs.confirm(req) }
+    }
+
+    func pick(req: PickDto) -> [String]? {
+        MainHop.run { MacDialogs.pick(req) }
+    }
+
+    func saveAs(req: SaveAsDto) -> String? {
+        MainHop.run { MacDialogs.saveAs(req) }
+    }
+
+    func notify(notice: NoticeDto) {}
+    func withdraw(tag: String) {}
+    func trayRefresh() {}
+    func windowBackground(hex: String) {}
+    func capture(what: CaptureDto) -> Data? { nil }
+    func resource(rel: String) -> String? { nil }
+    func loginItem(set: Bool?) -> Bool? { nil }
+    func readPageStorage(deadlineMs: UInt64) -> String? { nil }
+
+    func badge(count: UInt32, attention: Bool) {
+        MainHop.post { NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil }
+    }
+
+    func attention(kind: AttentionDto) {
+        guard kind != .stop else { return }
+        let critical = kind == .critical
+        MainHop.post { _ = NSApp.requestUserAttention(critical ? .criticalRequest : .informationalRequest) }
+    }
+
+    func clipboardText() -> String? {
+        MainHop.run { NSPasteboard.general.string(forType: .string) }
+    }
+
+    func setClipboardText(text: String) -> Bool {
+        MainHop.run {
+            NSPasteboard.general.clearContents()
+            return NSPasteboard.general.setString(text, forType: .string)
+        }
+    }
+
+    func clipboardImagePng() -> Data? {
+        MainHop.run {
+            guard let image = NSImage(pasteboard: NSPasteboard.general), let tiff = image.tiffRepresentation else { return nil }
+            return NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+        }
+    }
+
+    func setClipboardImage(bytes: Data) -> Bool {
+        MainHop.run {
+            guard let image = NSImage(data: bytes) else { return false }
+            NSPasteboard.general.clearContents()
+            return NSPasteboard.general.writeObjects([image])
+        }
+    }
+
+    func openUrl(url: String) -> Bool {
+        guard let u = URL(string: url), let scheme = u.scheme?.lowercased(), ["http", "https", "mailto"].contains(scheme) else { return false }
+        return MainHop.run { NSWorkspace.shared.open(u) }
+    }
+
+    func openPath(path: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: path) else { return false }
+        return MainHop.run { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
+    }
+
+    func reveal(path: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: path) else { return false }
+        MainHop.post { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+        return true
+    }
+
+    func userDir(dir: UserDirDto) -> String? {
+        MacDialogs.userDir(dir)
+    }
+
+    func quit(restart: Bool) {
+        MainHop.post(hooks.quit)
+    }
+
+    func fontInstalled(family: String) -> Bool {
+        MainHop.run { NSFontManager.shared.availableFontFamilies.contains(family) }
+    }
+}
+
+final class MacEffects: UiEffectsCallback {
+    let hooks: MacUiHooks
+
+    init(hooks: MacUiHooks) {
+        self.hooks = hooks
+    }
+
+    func focusWindow() { MainHop.post(hooks.show) }
+    func revealPane(paneKey: String, focus: Bool) { MainHop.post(hooks.show) }
+    func workspaceChanged(rev: UInt64) {}
+
+    func openDialog(dialog: NativeDialogDto) {
+        switch dialog {
+        case .settings: MainHop.post(hooks.settings)
+        case .about: MainHop.post { NSApp.orderFrontStandardAboutPanel(nil) }
+        case .confirm(let req): MainHop.post { _ = MacDialogs.confirm(req) }
+        }
+    }
+}

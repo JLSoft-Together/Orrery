@@ -5,7 +5,7 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 ## Đường vào
 
 - `apps/core/crates/host-core/src/ipc/mod.rs::dispatch(core, CallerPage, channel, args)`: kênh `ccm:*` của trang, 1 bản cài.
-- `apps/core/crates/host-core/src/facade.rs`: lối vào duy nhất của `ffi-swift` (`prepare`, `attach`, `shutdown`, `vm`, `web_boot`, `mac_adopt_login_shell_path`, `log_line` + `pub use` type).
+- `apps/core/crates/host-core/src/facade.rs`: lối vào duy nhất của `ffi-swift` (`prepare`, `attach`, `boot` (Desk + MCP + serve nhúng), `monitor_attach` / `monitor_send` (TrustedTap), `term_hub`, `shutdown`, `vm`, `web_boot`, `mac_adopt_login_shell_path`, `log_line` + `pub use` type). WP-06.0.
 - `apps/core/crates/ffi-swift/src/lib.rs`: UniFFI namespace `orrery_core`, staticlib `libffi_swift.a`.
 - `scripts/mac-core.mjs`: build `OrreryCore.xcframework` + `OrreryCore.swift` (SPEC-06 mục 1.4).
 
@@ -20,7 +20,7 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 | `apps/core/crates/host-core/src/web.rs` | `WebBoot { url, init_script }` (`Debug` = `<redacted>`), `embed_query` (`app`, `workspace`, `root`), `HostCore::web_boot`, `web_token` (64 hex, 1 lần / core) |
 | `apps/core/crates/host-core/src/frames.rs` | `VmHandle` khung: `start(sink)` gửi 1 `Frame { rev 0, full, terminals [] }`; WP-02.16 thay bằng frame thật |
 | `apps/core/crates/host-core/tests/headless.rs` | G1 headless: `FakeUi` + `FakeWorkspace`, MCP HTTP thật (`tools/list`, `list_servers`, `todo_*`, `list_sessions`, `open_session` -> `unavailable`), chỉ `emit` tới UI, `strong_count == 1` sau `shutdown`; native không page -> `unavailable` |
-| `apps/core/crates/ffi-swift/src/{handle,ui,effects,vm,dto,error}.rs` | `core_prepare` (async, config từ `ShellConfig::from_env`), `CoreHandle` (`attach`, `shutdown`, `web_boot`, `vm`, `data_dir`), `HostUiCallback` -> `MacUiBridge: HostUi`, `UiEffectsCallback` -> `MacEffectsBridge`, `VmObserver`, DTO, `OrreryError` |
+| `apps/core/crates/ffi-swift/src/{handle,ui,effects,vm,monitor,term,dto,error}.rs` | `core_prepare` (async, config từ `ShellConfig::from_env`), `CoreHandle` (`attach`, `boot`, `monitor_attach` -> `MonitorTapFfi`, `monitor_send`, `term_hub` -> `TermHubFfi` (`open`, `owners`) -> `TermPaneFfi`, `shutdown`, `web_boot`, `vm`, `data_dir`), `HostUiCallback`, `UiEffectsCallback`, `VmObserver`, `MonitorObserver`, `TermSinkCallback`, DTO, `OrreryError` (+ `Unavailable`) |
 | `apps/core/crates/ffi-swift/tests/no_secret.rs` | Record UniFFI không có field `app_key`/`token`/`secret`/`password`/`api_key`, allowlist `WebBootDto` |
 | `apps/core/crates/ffi-swift/smoke/` | SwiftPM smoke (XCTest gọi `corePrepare` / `attach` / `webBoot` / `vm`); `Frameworks/`, `Sources/OrreryFFI/` sinh bởi `mac-core.mjs`, gitignore |
 
@@ -39,3 +39,8 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 - Spec: `.planning/native-ui/SPEC-01-host-core.md` mục 7, WP-01.11/13/14a; `SPEC-02-ui-api-core-vm.md` WP-02.0f; `SPEC-06-mac-swiftui.md` mục 1.4, 2.1.
 - Report: `.planning/native-ui/wp/WP-01.11-report.md`, `WP-01.13-report.md`, `WP-01.14a-report.md`, `WP-02.0f-report.md`.
 - Index kế: `host-core.md`, `host-core-io.md`, `shell.md`.
+
+## WP-06.0
+
+- `host-core/src/term_hub.rs`: `TermHub` (runtime tokio 2 luồng riêng, `PtyHost::endpoint` + `term_core::PtyClient`), `TermOpen` (`Attach` own / view, `Shell` integrate, `Agent` claude / codex + model, shim), `TermEvent`, `owners_of`, `TermPane` (`input`, `resize`, `detach`, `kill`). Token / URL hub không ra khỏi Rust.
+- Test: `host-core/tests/native_boot.rs` (boot serve thật cổng trống, snapshot qua tap, `PortInUse` lần 2, shutdown tắt `/health`), `ffi-swift/tests/native_core.rs` (prepare + boot + tap + resync + shell PTY hub `echo` qua FFI).

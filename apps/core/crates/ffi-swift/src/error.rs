@@ -7,6 +7,7 @@ pub enum OrreryError {
     PortInUse,
     Start { reason: String },
     Config { reason: String },
+    Unavailable { reason: String },
 }
 
 impl fmt::Display for OrreryError {

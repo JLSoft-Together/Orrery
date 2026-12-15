@@ -5,17 +5,34 @@ import FeatureWorkspace
 
 struct WorkspacePaneInput: PaneInput {
     let paste: @MainActor @Sendable (String, String) -> Bool
+    var pasteSession: @MainActor @Sendable (String, SessionRef) -> Bool = { _, _ in false }
     let fallback: any PaneInput
 
     func insert(_ text: String, into target: PaneTarget) async -> PaneInputResult {
         switch target {
-        case .tab(let id): await paste(text, id) ? .pasted : .unavailable
-        case .session: await fallback.insert(text, into: target)
+        case .tab(let id): return await paste(text, id) ? .pasted : .unavailable
+        case .session(let ref):
+            if await pasteSession(text, ref) { return .pasted }
+            return await fallback.insert(text, into: target)
         }
     }
 }
 
 extension AppModel {
+    public func useHub(_ hub: any TerminalHub) {
+        terminals.hub = hub
+        let terms = terminals
+        let paste: @MainActor @Sendable (String, String) -> Bool = { text, id in terms.paste(text, tabId: id) }
+        let pasteSession: @MainActor @Sendable (String, SessionRef) -> Bool = { [weak self] text, ref in
+            guard let self else { return false }
+            return self.workspace.layout.allTabs.contains { tab in tab.session == ref && terms.isLiveHub(tab.id) && terms.paste(text, tabId: tab.id) }
+        }
+        let pid: @Sendable (SessionRef) async -> Int? = { [weak self] ref in
+            await MainActor.run { self?.session(ref)?.processId }
+        }
+        paneInput = WorkspacePaneInput(paste: paste, pasteSession: pasteSession, fallback: HubPaneInput(hub: hub, pid: pid))
+    }
+
     func commentTargets(repo: String) -> [CommentTarget] {
         let root = projectRoot(repo)
         let tabs = workspace.layout.allTabs.filter { tab in

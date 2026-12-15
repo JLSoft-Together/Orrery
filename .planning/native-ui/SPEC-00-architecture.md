@@ -302,11 +302,13 @@ impl HostCore {
 | Hàm façade | Bọc | Dùng ở SPEC-06 |
 |---|---|---|
 | `prepare(cfg) -> Arc<HostCore>`, `attach(core, ui, ShellKind::Native(fx))`, `shutdown(core)`, `confirm_quit(core) async` | `HostCore` mục 5.2 | 2.1 khởi động, gắn vỏ, mục 3 thoát |
+| `boot(core)` | Desk boot + wire (`hosts::call`), `start_mcp`, serve nhúng (`start_serve`, đợi `/health`); `PortInUse` / `Start` như `prepare`. Tách khỏi `prepare` để test façade không bind cổng (WP-06.0) | 2.1 khởi động, mục 3.1 bước 6 |
+| `monitor_attach(core, sink) -> (snapshot, MonitorGuard)`, `monitor_send(core, json, reply)` | `HostCore::monitor` (TrustedTap trong process, cùng JSON với WS `/ws`) | cầu tạm cho `FfiCoreSource` tới khi `vm` có frame thật (WP-02.16) |
 | `mac_adopt_login_shell_path()` | `mac_env::adopt_login_shell_path` | 2.1 boot phụ, mục 3.1 bước 1 |
 | `appearance_bounds()`, `set_appearance_bounds(b)` | `appearance` | 2.1 boot phụ |
 | `instance_acquire(data_dir) -> Acquire` | `core_instance::acquire` | mục 3.2 |
 | `vm(core) -> VmHandle` (`start(sink)`, `set_focus`, `set_visible`, `observe`, `send`) | pump `host-core::monitor` + `core-vm` | 2.1 view model, SPEC-02 B4 |
-| `term_hub(core) -> TermHub` | `PtyHost` + `term-core` (token không qua FFI) | 2.1 terminal, SPEC-03 mục 4.2 |
+| `term_hub(core) -> TermHub` (`open(TermOpen, cols, rows, sink) -> TermPane`, `owners(pids)`; pane `input` / `resize` / `detach` / `kill`) | `PtyHost::endpoint` + `term_core::PtyClient` trên runtime riêng (token, URL không qua FFI). Byte qua UniFFI `Vec<u8>` (WP-06.0), C ABI `orrery_term_*` để sau khi S2 đo | 2.1 terminal, SPEC-03 mục 4.2 |
 | `web_boot(core, slot) -> WebBootDto`, `web_nav(kind, url) -> NavDecision`, `ipc_dispatch(core, page, ch, args) async` | `web`, `ipc::dispatch` | 2.1 webview, SPEC-07 |
 | `tray_state(core) -> TrayState` | `HostCore::tray_state` (hàm của `HostCore`, không thuộc `HostUi`; SPEC-01 mục 4.1) | mục 5.2 |
 | `flush_prefs(core)` | `Prefs::flush` (quit, trước installer update, relaunch; X15) | mục 3 thoát, 9 |

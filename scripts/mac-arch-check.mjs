@@ -6,12 +6,14 @@ import { checkFile, formatText } from './native-arch-check.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const mac = path.join(root, 'apps/mac')
 const files = []
+const GENERATED = new Set(['Sources/OrreryFFI'])
 
 function walk(dir) {
   let ents
   try { ents = fs.readdirSync(dir, { withFileTypes: true }) } catch { return }
   for (const e of ents) {
     const p = path.join(dir, e.name)
+    if (e.isDirectory() && GENERATED.has(path.relative(mac, p).split(path.sep).join('/'))) continue
     if (e.isDirectory()) walk(p)
     else if (e.name.endsWith('.swift')) files.push(p)
   }

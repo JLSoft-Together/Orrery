@@ -106,6 +106,9 @@ pub const INSTANCE_FILES: &[&str] = &["\"instance.lock\"", "\"ctl.sock\"", "\"in
 pub const FACADE: &[&str] = &[
     "prepare",
     "attach",
+    "boot",
+    "monitor_attach",
+    "monitor_send",
     "shutdown",
     "confirm_quit",
     "mac_adopt_login_shell_path",

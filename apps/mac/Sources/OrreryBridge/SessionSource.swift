@@ -45,15 +45,32 @@ public struct FixtureSource: SessionSource {
 }
 
 public enum SourceFactory {
-    public static func make(environment: [String: String] = ProcessInfo.processInfo.environment) -> any SessionSource {
-        if environment["ORRERY_SOURCE"] == "fixture" {
+    public enum Kind: Sendable, Equatable {
+        case fixture, dev, core
+    }
+
+    public static func kind(_ environment: [String: String]) -> Kind {
+        switch environment["ORRERY_SOURCE"] {
+        case "fixture": .fixture
+        case "dev": .dev
+        default: .core
+        }
+    }
+
+    public static func make(environment: [String: String] = ProcessInfo.processInfo.environment, slot: CoreSlot? = nil) -> any SessionSource {
+        switch kind(environment) {
+        case .fixture:
             let scale = environment["ORRERY_FIXTURE_SCALE"].flatMap(FixtureScale.parse)
             let snap = scale.map { SampleData.scaled(sessions: $0.sessions, agents: $0.agents) } ?? SampleData.fixtureSnapshot()
             return FixtureSource(snapshot: snap, spans: SampleData.spans(for: snap))
+        case .dev:
+            let raw = environment["ORRERY_DEV_CORE_URL"] ?? "ws://127.0.0.1:4417/ws"
+            guard let url = URL(string: raw) else { return FixtureSource() }
+            return DevCoreSource(url: url)
+        case .core:
+            guard let slot else { return FixtureSource() }
+            return FfiCoreSource(slot: slot)
         }
-        let raw = environment["ORRERY_DEV_CORE_URL"] ?? "ws://127.0.0.1:4317/ws"
-        guard let url = URL(string: raw) else { return FixtureSource() }
-        return DevCoreSource(url: url)
     }
 }
 

@@ -2,6 +2,8 @@ mod dto;
 mod effects;
 mod error;
 mod handle;
+mod monitor;
+mod term;
 mod ui;
 mod vm;
 
@@ -9,6 +11,8 @@ pub use dto::*;
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
 pub use error::OrreryError;
 pub use handle::{core_prepare, CoreHandle};
+pub use monitor::{MonitorObserver, MonitorTapFfi};
+pub use term::{TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{VmHandleFfi, VmObserver};
 

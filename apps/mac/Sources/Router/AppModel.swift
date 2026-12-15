@@ -58,7 +58,7 @@ public final class AppModel {
     @ObservationIgnored public let files: any FileSource
     @ObservationIgnored public var notifier: Notifier?
     @ObservationIgnored public var openSettingsWindow: (() -> Void)?
-    @ObservationIgnored public private(set) var paneInput: any PaneInput = LoggingPaneInput()
+    @ObservationIgnored public internal(set) var paneInput: any PaneInput = LoggingPaneInput()
     @ObservationIgnored var changesModels: [String: ChangesModel] = [:]
     @ObservationIgnored var filesModels: [String: FilesModel] = [:]
     @ObservationIgnored let defaults: UserDefaults

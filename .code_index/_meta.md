@@ -2,6 +2,7 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
+- 2026-12-15 mac WP-06.0: core Rust thật qua FFI (`mac-core.md` mới; `host-core-native.md` thêm `term_hub`, `boot`, tap monitor).
 - 2026-12-15 core-vm WP-02.15 + 02.9 + 02.11 phần 1: `text/{secret_mask,mask_text,fold}`, `derive/{rail,rail_live,rail_peek,rail_mode}`, `workspace/{layout,model,presets,snap,undo,stage,persist}`; golden +14 module (helper `apps/web/src/golden/text.ts`, spy giữ danh tính output, `keepUndefined`, `crypto.randomUUID` cố định); xem `core-vm-rail.md`, `core-vm-workspace.md`.
 - 2026-12-15 core-vm WP-02.8 lượt 2: `derive/{inbox,inbox/model,inbox/remote,inbox_answer,status,status/workflow}`, `js.rs`; golden +3 module (inbox, inbox_answer, status; helper `apps/web/src/golden/shared.ts`), callback ghi `calls` (`golden.ts::recordFns`, `support.rs::FnTable`); xem `core-vm-derive.md`.
 - 2026-12-15 core-vm WP-02.8 + 02.10: `collate.rs` (thay localeCompare), `derive/{local,groups,header,attention,pricing,usage,usage_view,recap,timeline}`, `HeaderSlice::derive`, golden +7 module (helper `apps/web/src/golden/usageView.ts`); xem `core-vm.md`.
@@ -29,5 +30,3 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 win round 7 (`apps/win`): chạy trên core thật in-process (host-core path dep, feature `host`, `CoreSource` + `CoreSlot`, `WinUi` / `WinEffects`, terminal session / shell qua `TermHub`, env riêng port 4437 + `ccm-native-win-dev`), Inbox + thông báo bỏ snooze, phím rail (focus, ↑ ↓, Shift, `i`, Alt đổi project), kéo hàng rail vào workspace, overview lọc + tail, layout mở khi khởi động; xem `win-host.md`, `win-monitor.md`.
 - 2026-12-15 WP-03.5 term-core marks / bookmarks / lịch sử lệnh (golden TS); xem `term-core-marks.md`.
 - 2026-12-15 term-proto osc_parse khớp TS shellMarks (D;0;x null, E nonce, 133;E, unescape U+00NN); test term-core đổi thành osc_parse_matches_ts; xem `term-proto.md`.
-- 2026-12-15 win round 8: PaneInput + agent qua hub, HostUi tray / badge / login, overview IME, chip clash P8; xem `win-host.md`, `win-monitor.md`.
-- 2026-12-15 win round 9: kênh `ccm:*` qua `ChannelHub`, Run / Devices / Disk / History / Resources / DevTools, Settings 11 trang, plan board, prompt picker, queue, secret guard, palette scope, quota forecast; xem `win-tools.md`.

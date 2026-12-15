@@ -9,6 +9,8 @@ import FeatureNotify
 @MainActor
 public final class AppController: NSObject, NSWindowDelegate {
     public private(set) var app: AppModel?
+    public let core = CoreLifecycle()
+    private let lookup = SessionLookup()
     private var window: NSWindow?
     private var menuTarget: MenuTarget?
     private var toolbar: TitleToolbar?
@@ -22,18 +24,20 @@ public final class AppController: NSObject, NSWindowDelegate {
 
     public func launch() {
         let env = ProcessInfo.processInfo.environment
-        let bundleId = Bundle.main.bundleIdentifier ?? "dev.ccm.orrery.shell"
+        let bundleId = Bundle.main.bundleIdentifier ?? "dev.ccm.orrery.shell.dev"
         L.language = UserDefaults.standard.string(forKey: Prefs.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
         let theme = ThemeStore(override: env["ORRERY_THEME"])
-        let source = SourceFactory.make(environment: env)
+        let useCore = SourceFactory.kind(env) == .core
+        let source = SourceFactory.make(environment: env, slot: useCore ? core.slot : nil)
         let cache = source is FixtureSource ? nil : SnapshotCache.standard(bundleId: bundleId)
         let monitor = MonitorStore(source: source, cache: cache, seed: cache?.load())
         let app = AppModel(
-            monitor: monitor, theme: theme, hub: MachineHub.make(environment: env),
+            monitor: monitor, theme: theme, hub: MachineHub.make(environment: env, localSink: useCore ? HubAnswerSink(input: HubPaneInput(hub: FfiTerminalHub(slot: core.slot), pid: lookup.pid)) : nil),
             git: GitSourceFactory.make(environment: env), files: FileSourceFactory.make(environment: env)
         )
         if source is FixtureSource { app.processes = RecordingProcessControl() }
         self.app = app
+        lookup.bind(app)
         let settings = SettingsWindow(app: app)
         settingsWindow = settings
         app.openSettingsWindow = { settings.show() }
@@ -43,10 +47,14 @@ public final class AppController: NSObject, NSWindowDelegate {
         menuTarget = target
         NSApp.mainMenu = MainMenu.build(target: target)
         installNotifier(app: app, env: env)
+        if useCore { startCore(app: app) }
         trackTheme()
         trackLanguage()
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.app?.appBecameActive() }
+            MainActor.assumeIsolated {
+                self?.app?.appBecameActive()
+                self?.core.window(visible: true, focused: true)
+            }
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue
@@ -56,7 +64,10 @@ public final class AppController: NSObject, NSWindowDelegate {
             return consumed ? nil : event
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.app?.appResigned() }
+            MainActor.assumeIsolated {
+                self?.app?.appResigned()
+                self?.core.window(visible: self?.window?.isVisible ?? false, focused: false)
+            }
         }
         window.makeKeyAndOrderFront(nil)
         measureChrome()
@@ -84,6 +95,28 @@ public final class AppController: NSObject, NSWindowDelegate {
 
     public func terminate() {
         app?.stop()
+    }
+
+    public func shouldTerminate() -> NSApplication.TerminateReply {
+        core.requestQuit { [weak self] in self?.app?.stop() }
+    }
+
+    private func startCore(app: AppModel) {
+        app.useHub(FfiTerminalHub(slot: core.slot))
+        let hooks = MacUiHooks(
+            show: { [weak self] in
+                self?.window?.makeKeyAndOrderFront(nil)
+                NSApp.activate()
+            },
+            settings: { [weak self] in self?.settingsWindow?.show() },
+            quit: { NSApp.terminate(nil) }
+        )
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
+        core.start(hooks: hooks, version: version, args: Array(CommandLine.arguments.dropFirst())) { error in
+            CoreLog.line("error", "core boot failed")
+            CoreLifecycle.alert(error)
+        }
+        core.window(visible: true, focused: true)
     }
 
     private func makeWindow(app: AppModel) -> NSWindow {

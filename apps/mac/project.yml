@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
+  preGenCommand: node ../../scripts/mac-core.mjs
 packages:
   OrreryKit:
     path: .
@@ -26,12 +27,23 @@ targets:
     dependencies:
       - package: OrreryKit
         product: AppShell
+    preBuildScripts:
+      - name: Build Rust core
+        script: node "$SRCROOT/../../scripts/mac-core.mjs" --xcode
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/Frameworks/.stamp
+    postBuildScripts:
+      - name: Copy orrery-core
+        script: node "$SRCROOT/../../scripts/mac-core.mjs" --copy-bins "$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH"
+        basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.orrery.shell
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.orrery.shell.dev
         PRODUCT_NAME: Orrery
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_APP_SANDBOX: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
     info:
       path: App/Info-Orrery.plist
       properties:
@@ -51,10 +63,12 @@ schemes:
     build:
       targets:
         Orrery: all
+      preActions:
+        - name: Build Rust core
+          script: node "$SRCROOT/../../scripts/mac-core.mjs" --xcode
+          settingsTarget: Orrery
     run:
       config: Debug
-      environmentVariables:
-        ORRERY_DEV_CORE_URL: ws://127.0.0.1:4317/ws
     test:
       config: Debug
       targets:
@@ -71,3 +85,4 @@ schemes:
         - package: OrreryKit/OrreryUISnapshotTests
         - package: OrreryKit/FeatureOrbitTests
         - package: OrreryKit/FeatureUsageTests
+        - package: OrreryKit/AppShellTests

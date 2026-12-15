@@ -173,7 +173,7 @@ struct PaneContent: View {
                 EmptyState(.hosts, title: L.s("remote.pane.title"), message: L.s("remote.pane.message"))
                     .kitSurface(.surface)
             } else {
-                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, palette: app.theme.palette, focused: focused)
+                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.palette, focused: focused)
                     .kitSurface(.well)
             }
         case .chat:

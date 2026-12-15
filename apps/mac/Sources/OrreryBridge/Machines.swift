@@ -128,13 +128,13 @@ public final class MachineHub {
         self.peerSink = peerSink
     }
 
-    public static func make(environment: [String: String] = ProcessInfo.processInfo.environment) -> MachineHub {
+    public static func make(environment: [String: String] = ProcessInfo.processInfo.environment, localSink: (any AnswerSink)? = nil) -> MachineHub {
         let fixture = environment["ORRERY_SOURCE"] == "fixture"
         let peers = fixture || environment["ORRERY_PEERS"] == "fixture"
         return MachineHub(
             peers: peers ? SampleData.peers() : [],
             localQuestions: fixture ? SampleData.localQuestions() : [:],
-            localSink: fixture ? RecordingAnswerSink() : UnavailableAnswerSink(),
+            localSink: fixture ? RecordingAnswerSink() : (localSink ?? UnavailableAnswerSink()),
             peerSink: peers ? RecordingAnswerSink() : UnavailableAnswerSink()
         )
     }

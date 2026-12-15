@@ -5,8 +5,9 @@ import OrreryBridge
 
 @MainActor
 public final class TerminalRegistry {
-    private var views: [String: LocalProcessTerminalView] = [:]
+    private var views: [String: TerminalView] = [:]
     private var applied: [String: Palette] = [:]
+    public var hub: (any TerminalHub)?
     public static let fontRange = 10...22
     public var fontSize: CGFloat = 13 {
         didSet {
@@ -21,10 +22,13 @@ public final class TerminalRegistry {
 
     public var count: Int { views.count }
 
-    public func view(for tabId: String, cwd: String?, command: String? = nil, palette: Palette) -> LocalProcessTerminalView {
+    public func view(for tabId: String, cwd: String?, command: String? = nil, processId: Int? = nil, palette: Palette) -> TerminalView {
         if let v = views[tabId] {
             apply(palette, to: v, id: tabId)
             return v
+        }
+        if let hub, processId != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
+            return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
         let v = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
         v.font = FontRegistry.codeFont(size: fontSize)
@@ -44,6 +48,29 @@ public final class TerminalRegistry {
         return v
     }
 
+    private func hubView(tabId: String, hub: any TerminalHub, cwd: String?, command: String?, processId: Int?, palette: Palette) -> TerminalView {
+        let v = HubTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
+        v.font = FontRegistry.codeFont(size: fontSize)
+        v.optionAsMetaKey = false
+        apply(palette, to: v, id: tabId)
+        views[tabId] = v
+        let session = processId != nil
+        let dir = Self.directory(cwd)
+        v.start(
+            hub: hub,
+            owner: {
+                guard let pid = processId else { return nil }
+                return await hub.owners([pid])[pid]
+            },
+            plan: { owner in HubPlan.open(owner: owner, hasSession: session, cwd: dir, command: command) }
+        )
+        return v
+    }
+
+    public func isLiveHub(_ tabId: String) -> Bool {
+        (views[tabId] as? HubTerminalView)?.isLive ?? false
+    }
+
     @discardableResult
     public func paste(_ text: String, tabId: String) -> Bool {
         guard let v = views[tabId] else { return false }
@@ -52,9 +79,7 @@ public final class TerminalRegistry {
     }
 
     nonisolated static func pasteClean(_ text: String) -> String {
-        var clean = text.replacingOccurrences(of: "\u{1b}", with: "").replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
-        while clean.last == "\n" || clean.last == " " { clean.removeLast() }
-        return clean
+        PasteText.clean(text)
     }
 
     public func tail(_ tabId: String, lines: Int = 6) -> [String] {
@@ -68,7 +93,8 @@ public final class TerminalRegistry {
     public func close(_ tabId: String) {
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil
-        v.terminate()
+        if let local = v as? LocalProcessTerminalView { local.terminate() }
+        if let linked = v as? HubTerminalView { linked.close() }
         v.removeFromSuperview()
     }
 
@@ -80,7 +106,7 @@ public final class TerminalRegistry {
         for (id, v) in views { apply(palette, to: v, id: id) }
     }
 
-    private func apply(_ p: Palette, to v: LocalProcessTerminalView, id: String) {
+    private func apply(_ p: Palette, to v: TerminalView, id: String) {
         guard applied[id] != p else { return }
         applied[id] = p
         let t = p.terminal

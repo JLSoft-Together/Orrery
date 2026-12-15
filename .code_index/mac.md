@@ -4,6 +4,7 @@ Wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`), SPEC-06 §1 (A
 
 ## Đường vào
 
+- Core Rust thật qua FFI (mặc định): `mac-core.md`. `ORRERY_SOURCE=dev` = WS dev.
 - `cd apps/mac && xcodegen generate`; `xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`.
 - Luật: `node scripts/mac-arch-check.mjs` (file ≤ 400 dòng, model ≤ 300, không comment, `Feature*` / `Router` không style thô).
 - Env: `ORRERY_SOURCE=fixture` (+ `ORRERY_FIXTURE_SCALE=30x6`), `ORRERY_PEERS=fixture`, `ORRERY_DEV_CORE_URL`, `ORRERY_THEME`; Debug `ORRERY_SNAPSHOT_DIR` / `_THEMES` / `_SCENES` (`workspace,inbox,jump,palette,newSession,changes,comments,confirm,worktree,files,settings*,orbit,orbitList,orbitProject,orbitDetail,rename,renameCommit,stopConfirm,usage`; cảnh orbit / usage ghi thêm `state-<cảnh>.txt`) / `_QUIT`, `ORRERY_DEMO_LAYOUT=1`, `ORRERY_DEMO_ROOT` / `_FILE` / `_QUERY`.

@@ -2126,6 +2126,57 @@
         }
       }
     },
+    "terminal.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal unavailable: the core PTY hub did not answer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal chưa dùng được: PTY hub của core không trả lời"
+          }
+        }
+      }
+    },
+    "host.portInUse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Orrery core is already using this port. Close it or set CCM_PORT."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một core Orrery khác đang dùng cổng này. Đóng nó hoặc đặt CCM_PORT."
+          }
+        }
+      }
+    },
+    "host.startFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery core could not start: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không khởi động được core Orrery: %@"
+          }
+        }
+      }
+    },
     "status.sessions": {
       "extractionState": "manual",
       "localizations": {

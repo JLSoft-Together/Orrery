@@ -7,7 +7,9 @@ pub use crate::frames::{Frame, FrameSink, VmHandle};
 pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
+pub use crate::term_hub::{TermEvent, TermHub, TermOpen, TermPane, TermSink};
 pub use crate::web::WebBoot;
+pub use core_serve::TapGuard as MonitorGuard;
 
 pub fn prepare(cfg: HostConfig) -> Result<Arc<HostCore>, BootError> {
     let core = HostCore::prepare(cfg)?;
@@ -28,6 +30,47 @@ pub fn prepare(cfg: HostConfig) -> Result<Arc<HostCore>, BootError> {
 
 pub fn attach(core: &Arc<HostCore>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>) {
     core.attach(ui, ShellKind::Native(fx));
+}
+
+pub fn boot(core: &Arc<HostCore>) -> Result<(), BootError> {
+    if core.stopped.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err(BootError::Start("stopped".into()));
+    }
+    if core.desk().is_none() {
+        let desk = crate::desk_wire::boot(&crate::desk_wire::env_for(&core.data_dir, &core.version));
+        let weak = Arc::downgrade(core);
+        let host: crate::desk_wire::HostCall = Arc::new(move |caller, method, params| match weak.upgrade() {
+            Some(core) => crate::hosts::call(&core, caller, method, params).unwrap_or_else(|| Err(format!("no host for {method}"))),
+            None => Err("stopped".into()),
+        });
+        crate::desk_wire::wire(core, desk, host, Arc::new(|_, _| {}));
+        core.start_mcp();
+        let weak = Arc::downgrade(core);
+        core.before_stop(move || {
+            if let Some(core) = weak.upgrade() {
+                core.clean_desk();
+            }
+        });
+    }
+    match core.start_serve(None) {
+        Ok(_) => Ok(()),
+        Err(crate::serve::ServeError::PortInUse) => Err(BootError::PortInUse),
+        Err(e) => Err(BootError::Start(format!("{e:?}"))),
+    }
+}
+
+pub fn monitor_attach(core: &HostCore, sink: impl Fn(Arc<str>) + Send + Sync + 'static) -> Option<(String, MonitorGuard)> {
+    core.monitor().map(|m| m.attach(sink))
+}
+
+pub fn monitor_send(core: &HostCore, msg: &str, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, String> {
+    let value: serde_json::Value = serde_json::from_str(msg).map_err(|_| "invalid".to_owned())?;
+    let monitor = core.monitor().ok_or_else(|| "offline".to_owned())?;
+    monitor.send(value, reply).map_err(|e| e.to_string())
+}
+
+pub fn term_hub(core: &Arc<HostCore>) -> Arc<TermHub> {
+    Arc::new(TermHub::new(Arc::downgrade(core)))
 }
 
 pub fn shutdown(core: &HostCore) {

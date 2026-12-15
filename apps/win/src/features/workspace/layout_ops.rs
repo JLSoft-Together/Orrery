@@ -1,0 +1,181 @@
+use super::layout::{Group, Layout, LocalLaunch, MAX_GROUPS, Tab, TabId, TabKind, ToolTab, ViewMode};
+use crate::vm::launch::LaunchAgent;
+use crate::vm::layouts::{SavedGroup, SavedLayout, SavedTab};
+
+pub const CLOSED_MAX: usize = 10;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ClosedTab {
+    pub kind: TabKind,
+    pub mode: ViewMode,
+    pub group: usize,
+    pub index: usize,
+}
+
+pub fn reopen_kind(kind: &TabKind) -> TabKind {
+    match kind {
+        TabKind::Local(l) => TabKind::Local(LocalLaunch::shell_in(l.cwd.clone())),
+        k => k.clone(),
+    }
+}
+
+fn saved_tab(kind: &TabKind) -> Option<SavedTab> {
+    Some(match kind {
+        TabKind::Session(id) => SavedTab::Session { id: id.clone() },
+        TabKind::Local(l) if l.review => return None,
+        TabKind::Local(l) => SavedTab::Shell { cwd: l.cwd.clone() },
+        TabKind::Tool(ToolTab::Changes { repo }) => SavedTab::Changes { repo: repo.clone() },
+        TabKind::Tool(ToolTab::Files { root }) => SavedTab::Files { root: root.clone() },
+    })
+}
+
+fn kind_of(t: &SavedTab) -> TabKind {
+    match t {
+        SavedTab::Session { id } => TabKind::Session(id.clone()),
+        SavedTab::Shell { cwd } => TabKind::Local(LocalLaunch::shell_in(cwd.clone())),
+        SavedTab::Changes { repo } => TabKind::Tool(ToolTab::Changes { repo: repo.clone() }),
+        SavedTab::Files { root } => TabKind::Tool(ToolTab::Files { root: root.clone() }),
+    }
+}
+
+fn same(a: &TabKind, b: &TabKind) -> bool {
+    match (a, b) {
+        (TabKind::Local(x), TabKind::Local(y)) => !x.review && x.agent == LaunchAgent::Shell && y.agent == LaunchAgent::Shell && x.cwd == y.cwd,
+        _ => a == b,
+    }
+}
+
+impl Layout {
+    pub fn position(&self, id: TabId) -> Option<(usize, usize)> {
+        self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.id == id).map(|i| (g, i)))
+    }
+
+    pub fn tab(&self, id: TabId) -> Option<&Tab> {
+        self.position(id).map(|(g, i)| &self.groups[g].tabs[i])
+    }
+
+    pub fn closed_entry(&self, id: TabId) -> Option<ClosedTab> {
+        let (g, i) = self.position(id)?;
+        let t = &self.groups[g].tabs[i];
+        Some(ClosedTab { kind: t.kind.clone(), mode: t.mode, group: g, index: i })
+    }
+
+    pub fn place_back(&mut self, c: &ClosedTab) -> TabId {
+        let kind = reopen_kind(&c.kind);
+        if !matches!(kind, TabKind::Local(_))
+            && let Some((g, i)) = self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.kind == kind).map(|i| (g, i)))
+        {
+            self.groups[g].active = i;
+            self.focused = g;
+            return self.groups[g].tabs[i].id;
+        }
+        let id = self.new_id();
+        let tab = Tab { id, kind, mode: c.mode };
+        if let Some(grp) = self.groups.get_mut(c.group) {
+            let at = c.index.min(grp.tabs.len());
+            grp.tabs.insert(at, tab);
+            grp.active = at;
+            self.focused = c.group;
+        } else if self.groups.len() < MAX_GROUPS {
+            self.groups.push(Group { tabs: vec![tab], active: 0, weight: 1.0 });
+            self.focused = self.groups.len() - 1;
+        } else {
+            let g = self.focused.min(self.groups.len() - 1);
+            self.groups[g].tabs.push(tab);
+            self.groups[g].active = self.groups[g].tabs.len() - 1;
+            self.focused = g;
+        }
+        id
+    }
+
+    pub fn to_saved(&self, name: &str) -> SavedLayout {
+        let groups = self
+            .groups
+            .iter()
+            .map(|g| {
+                let tabs: Vec<SavedTab> = g.tabs.iter().filter_map(|t| saved_tab(&t.kind)).collect();
+                SavedGroup { active: g.active.min(tabs.len().saturating_sub(1)), tabs, weight: g.weight }
+            })
+            .collect();
+        SavedLayout { name: name.to_owned(), groups, focused: self.focused }.sanitized()
+    }
+
+    pub fn restored(&self, saved: &SavedLayout, exists: &dyn Fn(&str) -> bool) -> Layout {
+        let mut pool: Vec<Option<Tab>> = self.groups.iter().flat_map(|g| g.tabs.iter().cloned().map(Some)).collect();
+        let mut out = Layout { groups: Vec::new(), focused: 0, next: self.next };
+        for sg in saved.groups.iter().take(MAX_GROUPS) {
+            let mut tabs = Vec::new();
+            for st in &sg.tabs {
+                if let SavedTab::Session { id } = st
+                    && !exists(id)
+                {
+                    continue;
+                }
+                let kind = kind_of(st);
+                let reused = pool.iter_mut().find(|t| t.as_ref().is_some_and(|t| same(&t.kind, &kind))).and_then(Option::take);
+                let tab = match reused {
+                    Some(t) => t,
+                    None => Tab { id: out.new_id(), kind, mode: ViewMode::Terminal },
+                };
+                tabs.push(tab);
+            }
+            if !tabs.is_empty() {
+                let active = sg.active.min(tabs.len() - 1);
+                out.groups.push(Group { tabs, active, weight: sg.weight });
+            }
+        }
+        let keep: Vec<Tab> = pool.into_iter().flatten().filter(|t| matches!(t.kind, TabKind::Local(_))).collect();
+        if !keep.is_empty() {
+            match out.groups.last_mut() {
+                Some(g) => g.tabs.extend(keep),
+                None => out.groups.push(Group { tabs: keep, active: 0, weight: 1.0 }),
+            }
+        }
+        out.focused = saved.focused.min(out.groups.len().saturating_sub(1));
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closed_tabs_return_to_their_place() {
+        let mut l = Layout::default();
+        let a = l.open_session("a");
+        let b = l.new_shell();
+        l.split_right(TabKind::Session("c".into()), 1.0);
+        let c = l.closed_entry(b).expect("entry");
+        assert!(l.close(b));
+        let back = l.place_back(&c);
+        assert_eq!(l.position(back), Some((0, 1)));
+        assert_ne!(back, b);
+        let ca = l.closed_entry(a).expect("a");
+        assert_eq!(l.place_back(&ca), a);
+        let far = ClosedTab { group: 9, ..c };
+        let id = l.place_back(&far);
+        assert_eq!(l.position(id).map(|p| p.0), Some(2));
+    }
+
+    #[test]
+    fn saved_layout_round_trip_keeps_running_shells() {
+        let mut l = Layout::default();
+        l.open_session("a");
+        let shell = l.launch(LocalLaunch::shell_in(Some("/r".into())));
+        l.open_tool(ToolTab::Files { root: "/r".into() });
+        l.split_right(TabKind::Session("gone".into()), 1.0);
+        let saved = l.to_saved("work");
+        assert_eq!(saved.tab_count(), 4);
+        let mut other = Layout::default();
+        let keep = other.new_shell();
+        other.next = l.next;
+        other.groups[0].tabs.extend(l.groups[0].tabs.iter().filter(|t| t.id == shell).cloned());
+        let back = other.restored(&saved, &|id| id != "gone");
+        assert_eq!(back.groups.len(), 1);
+        let ids: Vec<TabId> = back.groups[0].tabs.iter().map(|t| t.id).collect();
+        assert!(ids.contains(&shell) && ids.contains(&keep));
+        assert_eq!(back.groups[0].tabs.len(), 4);
+        assert!(back.tab_ids().all(|id| back.position(id).is_some()));
+    }
+}

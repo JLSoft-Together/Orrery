@@ -238,3 +238,46 @@ Tốt nhất: `orbit-detail-galaxy-vi.png` (fixture + máy ghép, chi tiết t-r
 - `git worktree add` trên Git for Windows với đường dẫn `C:\…\repo-wt\branch`, thư mục có dấu cách.
 - Menu chuột phải (anchored) gần mép màn hình / DPI khác nhau; `Ctrl+Shift+O` / `Ctrl+Shift+U` không bị IME nuốt.
 - Đo lại `--load=30x6` bản release trên DirectX (frame khi cuộn Quỹ đạo, CPU idle với churn 300 ms).
+
+## Round 6 (15/12/2026)
+
+Mục tiêu: cùng phạm vi mac round 6 (board, compact, command panel, banner, snooze, ghi chú, rail peek / chọn nhiều / kéo ghim / 3 bề rộng, workspace P5). Không đụng `apps/core`, `apps/shell`, `apps/mac`, `apps/android`.
+
+### Đã làm
+
+- **Board** (Quỹ đạo, segmented Danh sách / Board, lưu `orbit_board`): 4 cột Đang chạy / Cần bạn / Lỗi / Xong (`vm/board.rs::board`, idle / ended / stale vào Xong), mỗi cột `uniform_list`; cột rỗng thu thành strip 40 px (icon + số), bấm mở / thu. Thẻ đầy đủ 2 dòng (trạng thái icon + chữ + màu, provider, project, tool / lý do chờ, tuổi, ghim / snooze / ghi chú) hoặc thẻ gọn 1 dòng (nút `orbit-density`, lưu `board_compact`). Bấm thẻ chỉ chọn + chi tiết, không mở pane. Lọc / tìm áp cả board. Không có session thì empty state.
+- **Compact view** (`Ctrl+Shift+M`, palette): ẩn rail + status bar, ép trang Quỹ đạo ở board; nút "Phóng to" hoặc Esc (khi không có gì đang chọn) để thoát.
+- **Command panel** (MON-028): thanh "Lệnh đang chạy: N, lâu nhất 9m: npm run qa" + bảng session / lệnh (mono, cắt 120) / tool / thời gian / nút mở pane; dòng chờ nền warning + icon Shield + chữ "Đang chờ"; ẩn khi 0 lệnh; phím `` ` `` (không khi đang gõ ô tìm, không modifier), lưu `commands_open`. Nguồn: `currentTool` + `currentToolSummary` + `currentToolStartedAt` (thêm vào DTO Agent).
+- **Banner vắng mặt** (`vm/away.rs`): mất focus cửa sổ thì ghi trạng thái, quay lại sau ≥ 2 phút mới hiện: số phút, chip session đang chờ + đã xong (bấm mở pane), facts started / ended / agent xong / lỗi từ activity, nút đóng.
+- **Banner xung đột port**: `resources.conflicts` (DTO mới `PortConflict`), hiện 15 phút sau lần lỗi: "Port X của <session> đang bị <process> (pid, session) giữ", nút Mở session + Bỏ qua (nhớ theo `session|port|at`).
+- **Snooze** (menu rail khi session cần bạn: 15 phút / 1 giờ / bỏ): `vm/marks.rs::Snoozes` (tự nhả khi hết hạn hoặc `statusSince` đổi), gửi `terminal.snooze` cho core, đọc thêm `snapshot.snoozes` + `snooze.updated`. Session snooze không tính vào số "Cần bạn" (rail, palette project), ẩn khỏi Inbox chưa làm (xem Còn thiếu), board xếp cuối cột kèm icon.
+- **Ghi chú session**: menu "Ghi chú…" sửa inline trên hàng rail (Enter / Esc). Session local: patch `note` + gửi `terminal.note` (core có sẵn); máy ghép / không có kênh lệnh: lưu local `prefs.notes` (max 200). Icon ghi chú trên rail, board; nội dung trong peek.
+- **Rail**: 3 bề rộng full 264 / gọn 208 (ẩn hàng agent, icon agent, tag model) / chỉ icon 48 (chỉ hàng session, tooltip tên + trạng thái), nút `rail-mode` + `Ctrl+Shift+B`, lưu `rail_mode`. Peek: rê 400 ms (grace 120 ms) hiện thẻ 288 px (trạng thái, tool + thời gian, câu chờ cắt 120, ghi chú, hoạt động gần nhất, nút Mở pane); không mở pane; đóng khi cuộn, bấm, rời chuột. Chọn nhiều: Ctrl (mac Cmd)+click bật / tắt, Shift+click chọn dải, Esc bỏ; chuột phải trên vùng chọn ≥ 2 mở menu Ghim tất cả / Bỏ ghim / Đóng pane… (một hộp xác nhận cho cả nhóm) / Bỏ chọn. Kéo thả hàng đã ghim để đổi thứ tự (`pin_order`, lưu `prefs.pinned` theo thứ tự).
+- **Workspace P5**: mở lại pane vừa đóng `Ctrl+Shift+T` (stack 10, về đúng nhóm + vị trí, shell local mở lại thành shell mới ở cùng cwd, session đã biến mất bị bỏ qua; "Terminal mới" chuyển sang `Ctrl+Alt+T`); tổng quan pane `Ctrl+Tab` (lưới thẻ theo MRU, mũi tên / Tab / Enter / Esc, thả Ctrl là chuyển); focus mode `Ctrl+Shift+Enter` theo tab (ẩn rail + nhóm khác, chip "Thoát focus"); layout có tên: palette "Lưu layout" (hộp tên), "Mở layout: X", "Xoá layout: X" (xác nhận), max 20 (`vm/layouts.rs`), khôi phục giữ nguyên shell đang chạy (dùng lại TabId), bỏ session không còn; đi tới project `Ctrl+Alt+P` (palette Projects: số cần bạn / tổng, nhánh; Enter về tab gần nhất của project, không có thì mở session cần bạn nhất, không có session thì shell local ở thư mục project).
+- **Kit**: `banner`, `sidebar_w`, `floating` (context_menu dựng trên nó), `menu_item` có pressed (`active` = `fill_strong`); icon mới `snooze`, `board`, `grid`, `layout`, `focus`, `expand`, `list`; token `RAIL_COMPACT`, `RAIL_ICONS`, `PEEK_W`, `BOARD_*`, `OVERVIEW_*`, `CMD_*`, `BANNER`. i18n en + vi: ~70 khoá mới (prefix `away.`, `port.`, `layout.` vào test arch).
+- Cờ QA mới: `--board`, `--compact`, `--rail=full|compact|icons`, `--peek=<sid>`, `--multi=a,b`, `--focus`, `--away`, `--overlay=projects|layout|overview`.
+
+### Test
+
+- `cargo test -j 4`: **234 pass, 1 ignore** (lib 198, `arch` 5, `perf_orbit` 3, `ui_flows` 5, `ui_round3` 6, `ui_round4` 4, `ui_round5` 7, `ui_round6` 6: board + command + compact không mở pane, snooze bỏ khỏi đếm + ghi chú core / local, rail 3 chế độ + chọn nhiều + ghim hàng loạt + đổi thứ tự ghim, peek không mở pane, mở lại pane + tổng quan + focus + lưu / mở / xoá layout + đi tới project, banner vắng mặt + port).
+- Hiệu năng (debug): derive Quỹ đạo 30 x 6 2.5 ms, update 5.7 ms, frame 5.4 ms; board + rail gọn (update + frame) 10.2 ms, budget 60 ms.
+- `cargo clippy --all-targets` (host, `--features qa-shot`, `--target x86_64-pc-windows-msvc` với llvm-rc giả): 0 cảnh báo. `cargo fmt --check` sạch. Chỉ build debug.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r6/`)
+
+Tốt nhất: `board-galaxy-vi.png` (board 4 cột + chi tiết + command panel 4 lệnh + banner port, nền `#000000`), `compact-dark-en.png` (compact: không rail / status bar, nút Expand), `rail-peek-light-vi.png` (rail gọn + peek + banner vắng mặt), `rail-icons-multi-dark-vi.png` (rail chỉ icon + tổng quan pane). Thêm `projects-galaxy-en.png`, `focus-light-en.png` (focus mode + hộp lưu layout), `live-board-dark-vi.png` (core dev thật port 4517, `CCM_DATA_DIR` tạm, 0 session: "Trực tiếp" + empty state). Kiểm bằng OCR Vision + histogram màu (phiên hết quota xem ảnh). Đã dừng core theo PID, port 4517 trống, xoá data / prefs tạm.
+
+### Còn thiếu
+
+- Inbox chưa ẩn session đang snooze (chỉ rail, palette, board, đếm cần bạn); thông báo OS chưa bỏ qua snooze. Snooze chỉ cho session local.
+- Hover / pressed của menu chưa chụp được offscreen (đã có style `active`).
+- Peek mở bằng phím `i`, Shift+mũi tên mở rộng chọn, kéo hàng sang workspace (RAIL-020/021), Alt+mũi tên đổi thứ tự project: chưa làm.
+- Overview chưa có ô lọc và tail terminal (KEY-006), chưa che nội dung khi share mode. Layout chưa có "mở khi khởi động" và "tự chạy agent" (LAY-007): shell khôi phục là shell trống.
+- Compact chưa có cửa sổ phụ mở từ tray (MON-032), chưa nhóm "Đang chờ" chữ lớn (MON-033).
+- Banner port: "Mở session" mở pane của session bị lỗi, chưa có dialog Resources (P11).
+
+### Kiểm trên Windows (thêm cho Round 6)
+
+- `Ctrl+Tab` / thả Ctrl (ModifiersChanged) trên Windows, `Ctrl+Shift+Enter`, `Ctrl+Alt+P`, `Ctrl+Alt+T` không bị AltGr / IME nuốt; phím `` ` `` trên layout bàn phím không phải US.
+- Peek (anchored) gần mép dưới màn hình, DPI 125 / 150 %; kéo thả hàng ghim trên rail.
+- Hiệu năng board 30 x 6 bản release trên DirectX, CPU idle khi rail chỉ icon.

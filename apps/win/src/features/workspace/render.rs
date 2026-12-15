@@ -41,8 +41,7 @@ impl WorkspaceView {
             let id = tab.id;
             let close = kit::icon_button(("tab-close", id.0), Icon::Close, cx).on_click(cx.listener(move |this, _, window, cx| {
                 cx.stop_propagation();
-                this.layout.close(id);
-                this.after_change(window, cx);
+                this.close_tab(id, window, cx);
             }));
             let lead = if info.status.is_some() { Icon::Terminal } else { info.lead };
             let pill = kit::tab(("tab", id.0), tab_lead(info, cx), info.label.clone(), i == group.active, close, cx)
@@ -96,6 +95,13 @@ impl WorkspaceView {
                     .child(kit::kbd("Ctrl+.", cx));
             }
         }
+        if self.in_focus_mode() && g == self.layout.focused {
+            header = header.child(
+                kit::chip(("focus-exit", g), Some(Icon::Focus), t(cx, "ws.focus.exit"), cx)
+                    .cursor_pointer()
+                    .on_click(cx.listener(|this, _, window, cx| this.toggle_focus_mode(window, cx))),
+            );
+        }
         let body = self.pane_body(g, window, cx);
         kit::panel(Elevation::Hairline, cx)
             .rounded_none()
@@ -147,16 +153,21 @@ impl Render for WorkspaceView {
                 }
             },
         ));
+        let focus_mode = self.in_focus_mode();
         for g in 0..self.layout.groups.len() {
-            if g > 0 {
+            if focus_mode && g != self.layout.focused {
+                continue;
+            }
+            if g > 0 && !focus_mode {
                 shell = shell.child(self.seam(g - 1, cx));
             }
             shell = shell.child(self.render_group(g, window, cx));
         }
-        let dragging = cx.has_active_drag() && self.layout.groups.len() < super::layout::MAX_GROUPS;
+        let dragging = !focus_mode && cx.has_active_drag() && self.layout.groups.len() < super::layout::MAX_GROUPS;
         if dragging {
             shell = shell.child(self.edge(false, cx)).child(self.edge(true, cx));
         }
-        root.child(shell)
+        let overlay = self.overview_layer(cx);
+        root.relative().child(shell).children(overlay)
     }
 }

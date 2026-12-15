@@ -18,7 +18,7 @@ Feature chỉ ghép kit + token (`apps/win/tests/arch.rs` chặn `px(` / màu / 
 | Chia cột | `resizable_split(SplitSpec { id, width, collapsed }, side, main, cx, on_width)`: cột trái mặc định `Size::SIDE`, min `SIDE_MIN`, max 45% (`clamp_side`), kéo qua `seam_hit` trên `split_divider` (payload `SideDrag(id)`), đúp click trả về mặc định (`on_width(None)`), `collapsed` ẩn cả cột + seam. `path_label(path, chars)` = tên file + thư mục mờ cắt giữa (`middle_ellipsis`, `split_path`, `path_chars`) |
 | Code | `code_line(CodeLine { gutters, text, tone, marks, current, spans, wrap, selected })`: nền dòng + gutter tô từ mép tới mép (`row_fill`: gutter đậm hơn dòng, `ROW_TINT` 0.16 / `GUTTER_TINT` 0.28, chọn thêm `focus` 0.22), bo 0, không khe; `merge_highlights` gộp màu syntax + nền match tìm không chồng. `code_view(id, widest, wrap, &mut CodeScroll, cx, row)`: wrap = `list` (cao thay đổi), không wrap = `uniform_list` `Unconstrained` + `with_width_from_item(widest)` (cuộn ngang, nội dung rộng = max(viewport, dòng dài nhất)); `CodeScroll::{sync, scroll_to}`, `widest_line` |
 | Timeline | `timeline_strip(&[Segment], tall, cx)`: track bo `Radius::TAG`, đoạn tuyệt đối theo tỉ lệ (min 0.4%), màu `seg_color` (chạy = working, xong = done nhạt, lỗi = error) |
-| Nổi | `context_menu(pos, content)` (deferred + anchored tại con trỏ, chặn mouse down lan ra ngoài), `popover`, `tip`, `dialog`, `field_group`, `option_card`, `radio`, `field_box`, `DragGhost` |
+| Nổi | `context_menu(pos, content)` / `floating(pos, width, content)` (deferred + anchored, chặn mouse down lan ra ngoài; `menu_item` có pressed `fill_strong`), `banner(icon, status)` (nền tint status, viền), `sidebar_w(width)`, `popover`, `tip`, `dialog`, `field_group`, `option_card`, `radio`, `field_box`, `DragGhost` |
 | Nhập, rỗng | `TextInput` (IME), `text_field`, `empty_state`, `shimmer` |
 
 ## Syntax (`ui/syntax`)
@@ -27,4 +27,4 @@ Feature chỉ ghép kit + token (`apps/win/tests/arch.rs` chặn `px(` / màu / 
 
 ## Gallery QA
 
-`orrery-win --page=gallery --theme=<id>` (build `--features qa-shot`, env `ORRERY_WIN_SHOT`) vẽ `window/gallery.rs::KitGallery`: mọi kiểu nút bật / tắt, icon / toggle, chip, segmented, tab, menu, dòng code cộng / trừ / chọn. Icon mới round 5: `account`, `orbit`, `chart`, `more`, `filter`, `trash`. Hover / pressed không chụp được offscreen.
+`orrery-win --page=gallery --theme=<id>` (build `--features qa-shot`, env `ORRERY_WIN_SHOT`) vẽ `window/gallery.rs::KitGallery`: mọi kiểu nút bật / tắt, icon / toggle, chip, segmented, tab, menu, dòng code cộng / trừ / chọn. Icon mới round 5: `account`, `orbit`, `chart`, `more`, `filter`, `trash`; round 6: `snooze`, `board`, `grid`, `layout`, `focus`, `expand`, `list` (token `RAIL_COMPACT` / `RAIL_ICONS`, `PEEK_W`, `BOARD_*`, `OVERVIEW_*`, `CMD_*`, `BANNER`). Hover / pressed không chụp được offscreen.

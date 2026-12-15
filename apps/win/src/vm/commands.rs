@@ -8,6 +8,8 @@ pub enum CoreCommand {
     Alias { id: String, alias: Option<String> },
     Dismiss { id: String },
     ToolSpans { since: String },
+    Note { id: String, note: Option<String> },
+    Snooze { id: String, minutes: Option<i64> },
 }
 
 impl CoreCommand {
@@ -16,6 +18,8 @@ impl CoreCommand {
             CoreCommand::Alias { id, alias } => json!({"type": "terminal.alias", "terminalId": id, "alias": alias}),
             CoreCommand::Dismiss { id } => json!({"type": "terminal.dismiss", "terminalId": id}),
             CoreCommand::ToolSpans { since } => json!({"type": "toolSpans.get", "since": since}),
+            CoreCommand::Note { id, note } => json!({"type": "terminal.note", "terminalId": id, "note": note}),
+            CoreCommand::Snooze { id, minutes } => json!({"type": "terminal.snooze", "terminalId": id, "minutes": minutes}),
         }
         .to_string()
     }
@@ -78,6 +82,10 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&CoreCommand::Alias { id: "t".into(), alias: clean_alias("   ") }.to_json()).unwrap_or_default();
         assert_eq!(v["alias"], serde_json::Value::Null);
         assert!(CoreCommand::Dismiss { id: "x".into() }.to_json().contains("terminal.dismiss"));
+        let n: serde_json::Value = serde_json::from_str(&CoreCommand::Note { id: "t".into(), note: None }.to_json()).unwrap_or_default();
+        assert_eq!(n, json!({"type": "terminal.note", "terminalId": "t", "note": null}));
+        let z: serde_json::Value = serde_json::from_str(&CoreCommand::Snooze { id: "t".into(), minutes: Some(15) }.to_json()).unwrap_or_default();
+        assert_eq!(z, json!({"type": "terminal.snooze", "terminalId": "t", "minutes": 15}));
         assert_eq!(clean_alias(&"x".repeat(200)).map(|s| s.len()), Some(ALIAS_MAX));
         let (c, rx) = ChannelCommands::pair();
         assert!(c.send(CoreCommand::ToolSpans { since: "s".into() }));

@@ -17,6 +17,8 @@ pub struct SessionNode {
     pub age: Option<String>,
     pub agents: Vec<AgentNode>,
     pub pinned: bool,
+    pub snoozed: bool,
+    pub note: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -170,6 +172,8 @@ pub fn build_machine(info: MachineInfo, state: &MonitorState, wt: Option<&Worktr
             age: secs.map(age_label),
             agents: agents_of(state, &t.id),
             pinned: false,
+            snoozed: false,
+            note: t.note.clone().filter(|n| !n.is_empty()),
         };
         m.session_count += 1;
         if status.needs_owner() {
@@ -210,15 +214,16 @@ pub fn build_with(state: &MonitorState, peers: &[PeerMachine], wt: Option<&Workt
     tree
 }
 
-pub fn apply_pins(tree: &mut RailTree, pinned: &std::collections::BTreeSet<String>) {
-    if pinned.is_empty() {
+pub fn apply_pins(tree: &mut RailTree, order: &[String]) {
+    if order.is_empty() {
         return;
     }
+    let rank = |id: &str| order.iter().position(|p| p == id);
     for w in tree.machines.iter_mut().flat_map(|m| m.projects.iter_mut()).flat_map(|p| p.worktrees.iter_mut()) {
         for s in &mut w.sessions {
-            s.pinned = pinned.contains(&s.id);
+            s.pinned = rank(&s.id).is_some();
         }
-        w.sessions.sort_by_key(|s| !s.pinned);
+        w.sessions.sort_by_key(|s| rank(&s.id).unwrap_or(usize::MAX));
     }
 }
 
@@ -348,11 +353,14 @@ mod tests {
     fn pins_float_to_top_of_their_worktree() {
         let now = Timestamp::now();
         let mut tree = build(&MonitorState::from_snapshot(crate::vm::fixture::snapshot(now)), now);
-        let set: std::collections::BTreeSet<String> = ["t-review".to_owned()].into();
-        apply_pins(&mut tree, &set);
+        apply_pins(&mut tree, &["t-review".to_owned()]);
         let w = &tree.machines[0].projects[0].worktrees[0];
         assert_eq!(w.sessions[0].id, "t-review");
         assert!(w.sessions[0].pinned && !w.sessions[1].pinned);
+        let mut both = build(&MonitorState::from_snapshot(crate::vm::fixture::snapshot(now)), now);
+        apply_pins(&mut both, &["t-rail".to_owned(), "t-review".to_owned()]);
+        let ids: Vec<&str> = both.machines[0].projects[0].worktrees[0].sessions.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(&ids[..2], ["t-rail", "t-review"]);
     }
 
     #[test]

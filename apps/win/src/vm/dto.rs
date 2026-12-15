@@ -1,5 +1,7 @@
+use super::dto_marks::{PortConflict, SnoozeEntry, SnoozesData};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -8,6 +10,8 @@ pub struct Terminal {
     pub title: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub alias: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -66,6 +70,8 @@ pub struct Agent {
     pub current_tool: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_tool_summary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_tool_started_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub started_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -199,6 +205,8 @@ pub struct ResourceTotals {
 pub struct Resources {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub totals: Option<ResourceTotals>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub conflicts: Vec<PortConflict>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -215,6 +223,8 @@ pub struct Snapshot {
     pub resources: Option<Resources>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage: Option<UsageSnapshot>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub snoozes: Option<BTreeMap<String, SnoozeEntry>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -235,6 +245,7 @@ pub enum Event {
     UsageReset(UsageSnapshot),
     UsageUpdated(Vec<UsageBucket>),
     UsageScan(UsageScan),
+    Snoozes(BTreeMap<String, SnoozeEntry>),
 }
 
 #[derive(Deserialize)]
@@ -282,6 +293,7 @@ pub fn parse_event(v: Value) -> Option<Event> {
         "usage.reset" => Event::UsageReset(serde_json::from_value(p).ok()?),
         "usage.updated" => Event::UsageUpdated(serde_json::from_value::<UsageBuckets>(p).ok()?.buckets),
         "usage.scan" => Event::UsageScan(serde_json::from_value(p).ok()?),
+        "snooze.updated" => Event::Snoozes(serde_json::from_value::<SnoozesData>(p).ok()?.snoozes),
         _ => return None,
     })
 }

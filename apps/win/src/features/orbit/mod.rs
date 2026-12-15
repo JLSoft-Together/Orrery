@@ -1,3 +1,5 @@
+mod board;
+mod commands;
 mod detail;
 mod render;
 mod view;

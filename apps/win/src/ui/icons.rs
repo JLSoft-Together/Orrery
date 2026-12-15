@@ -62,6 +62,13 @@ pub enum Icon {
     More,
     Filter,
     Trash,
+    Snooze,
+    Board,
+    Grid,
+    Layout,
+    Focus,
+    Expand,
+    List,
 }
 
 macro_rules! icon_table {
@@ -89,6 +96,7 @@ icon_table! {
     Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", Wrap => "wrap",
     Comment => "comment", Commit => "commit", Undo => "undo", Check => "check", Keyboard => "keyboard", Info => "info", Refresh => "refresh",
     Account => "account", Orbit => "orbit", Chart => "chart", More => "more", Filter => "filter", Trash => "trash",
+    Snooze => "snooze", Board => "board", Grid => "grid", Layout => "layout", Focus => "focus", Expand => "expand", List => "list",
 }
 
 impl Icon {

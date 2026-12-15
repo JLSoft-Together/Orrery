@@ -32,6 +32,7 @@ impl Root {
             let sub = cx.subscribe_in(&view, window, |this, _, ev: &OrbitEvent, window, cx| match ev {
                 OrbitEvent::OpenSession(id) => this.open_session(id, window, cx),
                 OrbitEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+                OrbitEvent::ExitCompact => this.set_compact(false, window, cx),
             });
             self.orbit = Some((view, sub));
         }
@@ -99,7 +100,14 @@ impl Root {
         }
         let tree = self.vm.read(cx).tree.clone();
         let (cmds, items): (Vec<Command>, Vec<_>) = catalog(kind, &tree, cx).into_iter().unzip();
-        let placeholder = t(cx, if kind == PaletteKind::Jump { "palette.jump" } else { "palette.placeholder" });
+        let placeholder = t(
+            cx,
+            match kind {
+                PaletteKind::Jump => "palette.jump",
+                PaletteKind::Projects => "palette.projectSearch",
+                PaletteKind::Commands => "palette.placeholder",
+            },
+        );
         let view = cx.new(|cx| PaletteView::new(items, placeholder, cx));
         let sub = cx.subscribe_in(&view, window, |this, _, ev: &PaletteEvent, window, cx| {
             let cmd = match (ev, &this.overlay) {
@@ -194,6 +202,8 @@ impl Root {
             Command::Files => self.open_tool_here(true, window, cx),
             Command::Settings => open_settings(cx, crate::features::settings::SettingsPage::General, |_, _| {}),
             Command::CycleTheme => cycle_theme(cx),
+            Command::Projects => self.open_palette(PaletteKind::Projects, window, cx),
+            other => self.run_r6(other, window, cx),
         }
     }
 }

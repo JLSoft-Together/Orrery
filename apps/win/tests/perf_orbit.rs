@@ -81,3 +81,38 @@ fn orbit_update_and_frame_30x6(cx: &mut TestAppContext) {
     assert!(rows > SESSIONS * 2);
     assert!(u < FRAME_BUDGET && f < FRAME_BUDGET, "update {u:?} frame {f:?}");
 }
+
+#[gpui::test]
+fn board_and_rail_modes_30x6(cx: &mut TestAppContext) {
+    cx.update(|cx| install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx));
+    let vm = cx.new(|_| VmModel::empty());
+    vm.update(cx, |m, cx| m.apply_batch(vec![SourceMsg::Events(loaded())], cx));
+    let services = Services::with_input(Arc::new(DevPaneInput::default()));
+    let (root, cx) = cx.add_window_view(|window, cx| Root::new(vm.clone(), services, window, cx));
+    root.update_in(cx, |r, window, cx| {
+        r.show_page(Page::Orbit, window, cx);
+        if let Some(o) = r.orbit().cloned() {
+            o.update(cx, |o, cx| o.set_board_mode(true, cx));
+        }
+        r.rail().update(cx, |rv, cx| rv.set_mode(orrery_win::vm::prefs::RailMode::Compact, cx));
+    });
+    cx.run_until_parked();
+    let draw = |cx: &mut gpui::VisualTestContext| {
+        let r = root.clone();
+        cx.draw(point(px(0.0), px(0.0)), size(px(1440.0), px(900.0)), move |_, _| r.into_any_element());
+    };
+    draw(cx);
+    let mut total = Duration::ZERO;
+    for tick in 1..=u64::from(ROUNDS) {
+        let t0 = Instant::now();
+        vm.update(cx, |m, cx| m.apply_batch(vec![SourceMsg::Events(churn(jiff::Timestamp::now(), tick, SESSIONS, AGENTS))], cx));
+        cx.run_until_parked();
+        draw(cx);
+        total += t0.elapsed();
+    }
+    let per = total / ROUNDS;
+    eprintln!("board 30x6: update + frame {per:?} (debug build)");
+    let n = root.read_with(cx, |r, cx| r.orbit().map(|o| o.read(cx).data().board.total()).unwrap_or(0));
+    assert_eq!(n, SESSIONS);
+    assert!(per < FRAME_BUDGET, "board took {per:?}");
+}

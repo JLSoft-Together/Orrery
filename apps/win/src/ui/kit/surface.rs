@@ -58,7 +58,28 @@ pub fn popover(cx: &App) -> Div {
 }
 
 pub fn menu_item(id: impl Into<ElementId>, selected: bool, cx: &App) -> Stateful<Div> {
-    super::list_row::list_row(id, selected, cx)
+    let pressed = theme(cx).fill_strong;
+    super::list_row::list_row(id, selected, cx).active(move |s| s.bg(pressed))
+}
+
+pub fn banner(ic: Icon, status: crate::vm::status::Status, cx: &App) -> Div {
+    let th = theme(cx);
+    let c = status.color(th);
+    div()
+        .min_h(Size::BANNER)
+        .flex_none()
+        .flex()
+        .items_center()
+        .gap(Space::MD)
+        .px(Space::XL)
+        .py(Space::XS)
+        .rounded(Radius::CONTROL)
+        .border_1()
+        .border_color(crate::ui::theme::mix(th.line, c, 0.5))
+        .bg(crate::ui::theme::mix(th.surface, c, super::list_row::ATTENTION_TINT))
+        .text_size(crate::ui::tokens::Type::SM)
+        .text_color(th.ink)
+        .child(super::text::icon(ic, Tone::Status(status), cx))
 }
 
 pub fn menu_section(label: impl Into<SharedString>, cx: &App) -> Div {
@@ -94,8 +115,12 @@ pub fn shimmer(rows: usize, cx: &App) -> Div {
 }
 
 pub fn sidebar(cx: &App) -> Div {
+    sidebar_w(Size::RAIL, cx)
+}
+
+pub fn sidebar_w(width: gpui::Pixels, cx: &App) -> Div {
     let th = theme(cx);
-    div().w(Size::RAIL).flex_none().h_full().flex().flex_col().p(Space::MD).gap(Space::XXS).bg(th.chrome).border_r_1().border_color(th.line)
+    div().w(width).flex_none().h_full().flex().flex_col().p(Space::MD).gap(Space::XXS).bg(th.chrome).border_r_1().border_color(th.line)
 }
 
 pub fn canvas_fill(cx: &App) -> Div {

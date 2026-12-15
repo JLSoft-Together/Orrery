@@ -1,4 +1,5 @@
 use crate::vm::machines::{MachineReach, PeerRole};
+use crate::vm::prefs::RailMode;
 use crate::vm::status::Status;
 use crate::vm::tree::{MachineNode, Provider, RailTree};
 use std::collections::HashSet;
@@ -8,7 +9,7 @@ pub enum RowKind {
     Machine { id: String, name: Option<String>, count: usize, role: Option<PeerRole>, reach: MachineReach },
     Project { name: String },
     Worktree { branch: Option<String>, count: usize },
-    Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String>, pinned: bool },
+    Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String>, pinned: bool, snoozed: bool, note: bool },
     Agent { label: String, status: Status, tool: Option<String> },
 }
 
@@ -83,6 +84,8 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
                         model: s.model.clone(),
                         age: s.age.clone(),
                         pinned: s.pinned,
+                        snoozed: s.snoozed,
+                        note: s.note.is_some(),
                     },
                 });
                 if !s_open {
@@ -100,6 +103,33 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
             }
         }
     }
+}
+
+pub fn flatten_mode(tree: &RailTree, folded: &HashSet<String>, mode: RailMode) -> Vec<RailRow> {
+    let rows = flatten(tree, folded);
+    match mode {
+        RailMode::Full => rows,
+        RailMode::Compact => rows.into_iter().filter(|r| !matches!(r.kind, RowKind::Agent { .. })).collect(),
+        RailMode::Icons => {
+            flatten(tree, &HashSet::new()).into_iter().filter(|r| matches!(r.kind, RowKind::Session { .. })).map(|r| RailRow { depth: 0, foldable: false, ..r }).collect()
+        }
+    }
+}
+
+pub fn session_ids(rows: &[RailRow]) -> Vec<&str> {
+    rows.iter()
+        .filter_map(|r| match &r.kind {
+            RowKind::Session { id, .. } => Some(id.as_str()),
+            _ => None,
+        })
+        .collect()
+}
+
+pub fn range_ids(rows: &[RailRow], from: &str, to: &str) -> Vec<String> {
+    let ids = session_ids(rows);
+    let (Some(a), Some(b)) = (ids.iter().position(|x| *x == from), ids.iter().position(|x| *x == to)) else { return vec![to.to_owned()] };
+    let (lo, hi) = (a.min(b), a.max(b));
+    ids[lo..=hi].iter().map(|s| (*s).to_owned()).collect()
 }
 
 pub struct SessionFit {
@@ -142,6 +172,21 @@ mod tests {
         assert_eq!(machines, [true, true, false]);
         let agent = rows.iter().find(|r| matches!(r.kind, RowKind::Agent { .. })).expect("agent");
         assert_eq!(agent.depth, 4);
+    }
+
+    #[test]
+    fn modes_and_ranges() {
+        let t = tree();
+        let full = flatten_mode(&t, &HashSet::new(), RailMode::Full);
+        let compact = flatten_mode(&t, &HashSet::new(), RailMode::Compact);
+        let icons = flatten_mode(&t, &HashSet::new(), RailMode::Icons);
+        assert!(compact.len() < full.len() && compact.iter().all(|r| !matches!(r.kind, RowKind::Agent { .. })));
+        assert_eq!(icons.len(), 7);
+        assert!(icons.iter().all(|r| r.depth == 0));
+        let ids = session_ids(&full);
+        let span = range_ids(&full, ids[2], ids[0]);
+        assert_eq!(span, ids[..3].iter().map(|s| (*s).to_owned()).collect::<Vec<_>>());
+        assert_eq!(range_ids(&full, "nope", ids[1]), [ids[1].to_owned()]);
     }
 
     #[test]

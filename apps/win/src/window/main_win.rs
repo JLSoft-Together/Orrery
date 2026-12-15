@@ -105,8 +105,12 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
         if let (Some(q), Some(o)) = (&opts.query, r.orbit().cloned()) {
             o.update(cx, |o, cx| o.set_query(q, cx));
         }
+        apply_round6(r, opts, window, cx);
         match opts.overlay.as_deref() {
             Some("new") => r.open_launcher(window, cx),
+            Some("projects") => r.open_palette(PaletteKind::Projects, window, cx),
+            Some("layout") => r.open_save_layout(window, cx),
+            Some("overview") => r.run(crate::app::commands::Command::Overview, window, cx),
             Some("jump") => r.open_palette(PaletteKind::Jump, window, cx),
             Some("palette") => r.open_palette(PaletteKind::Commands, window, cx),
             _ => {}
@@ -121,6 +125,53 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
                 term.update(cx, |t, cx| t.set_find_query(q, cx));
             }
         }
+    }
+}
+
+fn apply_round6(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut Context<Root>) {
+    let mode = match opts.rail.as_deref() {
+        Some("icons") => Some(crate::vm::prefs::RailMode::Icons),
+        Some("compact") => Some(crate::vm::prefs::RailMode::Compact),
+        Some("full") => Some(crate::vm::prefs::RailMode::Full),
+        _ => None,
+    };
+    let rail = r.rail().clone();
+    rail.update(cx, |rv, cx| {
+        if let Some(m) = mode {
+            rv.set_mode(m, cx);
+        }
+        for id in &opts.multi {
+            rv.toggle_multi(id, cx);
+        }
+        if let Some(id) = &opts.peek {
+            rv.show_peek(id, cx);
+        }
+    });
+    if opts.board
+        && let Some(o) = r.orbit().cloned()
+    {
+        o.update(cx, |o, cx| o.set_board_mode(true, cx));
+    }
+    if opts.compact {
+        r.set_compact(true, window, cx);
+    }
+    if opts.focus {
+        let ws = r.workspace().clone();
+        ws.update(cx, |w, cx| w.toggle_focus_mode(window, cx));
+    }
+    if opts.away {
+        let now = jiff::Timestamp::now();
+        r.away_left_at(now.checked_sub(jiff::SignedDuration::from_secs(600)).unwrap_or(now), cx);
+        let vm = r.vm().clone();
+        vm.update(cx, |m, cx| {
+            let mut snap = m.state.to_snapshot();
+            snap.resources = Some(crate::vm::dto::Resources { totals: None, conflicts: m.state.conflicts.clone() });
+            if let Some(t) = snap.terminals.iter_mut().find(|t| t.id == "t-rail") {
+                t.status = "idle".into();
+            }
+            m.apply_batch(vec![crate::vm::source::SourceMsg::Events(vec![crate::vm::dto::Event::Snapshot(Box::new(snap))])], cx);
+        });
+        r.away_back_at(now, cx);
     }
 }
 

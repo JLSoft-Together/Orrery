@@ -1,0 +1,150 @@
+use super::commands::{CoreCommand, clean_alias};
+use super::dto::Event;
+use super::marks::{clean_note, move_pin, set_local_note};
+use super::model::VmModel;
+use super::tree::RailTree;
+use gpui::Context;
+
+fn now_ms() -> i64 {
+    jiff::Timestamp::now().as_millisecond()
+}
+
+impl VmModel {
+    pub fn set_pinned(&mut self, ids: impl IntoIterator<Item = String>, cx: &mut Context<Self>) {
+        self.pin_order = ids.into_iter().collect();
+        self.pinned = self.pin_order.iter().cloned().collect();
+        self.after_local_change(cx);
+    }
+
+    fn save_pins(&mut self, cx: &mut Context<Self>) {
+        let list = self.pin_order.clone();
+        super::prefs_store::update(cx, |p| p.pinned = list);
+        self.after_local_change(cx);
+    }
+
+    pub fn toggle_pin(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
+        let on = !self.pinned.remove(id);
+        if on {
+            self.pinned.insert(id.to_owned());
+            self.pin_order.push(id.to_owned());
+        } else {
+            self.pin_order.retain(|p| p != id);
+        }
+        self.save_pins(cx);
+        on
+    }
+
+    pub fn set_pins(&mut self, ids: &[String], on: bool, cx: &mut Context<Self>) {
+        for id in ids {
+            if on && self.pinned.insert(id.clone()) {
+                self.pin_order.push(id.clone());
+            } else if !on && self.pinned.remove(id) {
+                self.pin_order.retain(|p| p != id);
+            }
+        }
+        self.save_pins(cx);
+    }
+
+    pub fn move_pin(&mut self, id: &str, before: &str, cx: &mut Context<Self>) -> bool {
+        let moved = move_pin(&mut self.pin_order, id, before);
+        if moved {
+            self.save_pins(cx);
+        }
+        moved
+    }
+
+    pub fn rename(&mut self, id: &str, raw: &str, cx: &mut Context<Self>) -> bool {
+        if self.state.terminal(id).is_none() {
+            return false;
+        }
+        let alias = clean_alias(raw);
+        let mut patch = serde_json::Map::new();
+        patch.insert("id".into(), id.into());
+        patch.insert("alias".into(), alias.clone().map_or(serde_json::Value::Null, Into::into));
+        self.state.apply(Event::TerminalPatch(patch));
+        self.after_local_change(cx);
+        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Alias { id: id.to_owned(), alias }))
+    }
+
+    pub fn dismiss(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
+        if !self.state.terminal(id).is_some_and(|t| t.ended_at.is_some()) {
+            return false;
+        }
+        self.state.apply(Event::TerminalRemoved(id.to_owned()));
+        self.after_local_change(cx);
+        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Dismiss { id: id.to_owned() }))
+    }
+
+    pub fn set_local_notes(&mut self, notes: std::collections::BTreeMap<String, String>, cx: &mut Context<Self>) {
+        self.local_notes = notes;
+        self.after_local_change(cx);
+    }
+
+    pub fn note_of(&self, id: &str) -> Option<&str> {
+        let core = self.state.terminal(id).and_then(|t| t.note.as_deref());
+        core.or_else(|| self.local_notes.get(id).map(String::as_str)).filter(|n| !n.is_empty())
+    }
+
+    pub fn set_note(&mut self, id: &str, raw: &str, cx: &mut Context<Self>) -> bool {
+        let note = clean_note(raw);
+        let via_core = self.state.terminal(id).is_some() && self.commands.is_some();
+        if via_core {
+            let mut patch = serde_json::Map::new();
+            patch.insert("id".into(), id.into());
+            patch.insert("note".into(), note.clone().map_or(serde_json::Value::Null, Into::into));
+            self.state.apply(Event::TerminalPatch(patch));
+            if let Some(c) = &self.commands {
+                c.send(CoreCommand::Note { id: id.to_owned(), note: note.clone() });
+            }
+        }
+        set_local_note(&mut self.local_notes, id, if via_core { None } else { note });
+        let notes = self.local_notes.clone();
+        super::prefs_store::update(cx, |p| p.notes = notes);
+        self.after_local_change(cx);
+        via_core
+    }
+
+    pub fn snoozed_until(&self, id: &str) -> Option<i64> {
+        let t = self.state.terminal(id)?;
+        self.snoozes.until(t, &self.state.snoozes, now_ms())
+    }
+
+    pub fn is_snoozed(&self, id: &str) -> bool {
+        self.snoozed_until(id).is_some()
+    }
+
+    pub fn snooze(&mut self, id: &str, minutes: Option<i64>, cx: &mut Context<Self>) -> bool {
+        let Some(t) = self.state.terminal(id).cloned() else { return false };
+        self.snoozes.set(&t, minutes, now_ms());
+        if minutes.is_none() {
+            self.state.snoozes.remove(id);
+        }
+        if let Some(c) = &self.commands {
+            c.send(CoreCommand::Snooze { id: id.to_owned(), minutes });
+        }
+        self.after_local_change(cx);
+        true
+    }
+
+    pub(super) fn apply_snoozes(&self, tree: &mut RailTree) {
+        let now = now_ms();
+        let mut freed = 0usize;
+        for m in &mut tree.machines {
+            let mut local_freed = 0usize;
+            let state = if m.info.is_local() { Some(&self.state) } else { None };
+            for s in m.projects.iter_mut().flat_map(|p| p.worktrees.iter_mut()).flat_map(|w| w.sessions.iter_mut()) {
+                if s.note.is_none() {
+                    s.note = self.local_notes.get(&s.id).cloned();
+                }
+                let Some(t) = state.and_then(|st| st.terminal(&s.id)) else { continue };
+                s.snoozed = self.snoozes.until(t, &self.state.snoozes, now).is_some();
+                if s.snoozed && s.status.needs_owner() {
+                    local_freed += 1;
+                }
+            }
+            m.waiting = m.waiting.saturating_sub(local_freed);
+            freed += local_freed;
+        }
+        tree.waiting = tree.waiting.saturating_sub(freed);
+    }
+}

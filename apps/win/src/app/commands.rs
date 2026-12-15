@@ -2,6 +2,7 @@ use crate::features::palette::{PaletteItem, Section};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::theme::ThemeId;
+use crate::vm::prefs_store;
 use crate::vm::tree::{MachineNode, RailTree};
 use gpui::{App, SharedString};
 use ui_base::i18n::Locale;
@@ -25,12 +26,23 @@ pub enum Command {
     CycleTheme,
     Orbit,
     Usage,
+    ReopenClosed,
+    Overview,
+    FocusMode,
+    Projects,
+    Compact,
+    RailMode,
+    SaveLayout,
+    OpenLayout(String),
+    DeleteLayout(String),
+    OpenProject { machine: String, path: String },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PaletteKind {
     Commands,
     Jump,
+    Projects,
 }
 
 fn machine_label(m: &MachineNode, cx: &App) -> String {
@@ -45,7 +57,14 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
     let cmd = |c: Command, key: &str, icon: Icon, hint: &str| (c, item(t(cx, key), icon, Some(hint), Section::Commands));
     let mut v = vec![
         cmd(Command::NewSession, "cmd.newSession", Icon::Plus, "Ctrl+Shift+N"),
-        cmd(Command::NewShell, "cmd.newShell", Icon::Terminal, "Ctrl+Shift+T"),
+        cmd(Command::NewShell, "cmd.newShell", Icon::Terminal, "Ctrl+Alt+T"),
+        cmd(Command::ReopenClosed, "cmd.reopen", Icon::Undo, "Ctrl+Shift+T"),
+        cmd(Command::Overview, "cmd.overview", Icon::Grid, "Ctrl+Tab"),
+        cmd(Command::FocusMode, "cmd.focusMode", Icon::Focus, "Ctrl+Shift+Enter"),
+        cmd(Command::Projects, "cmd.projects", Icon::Folder, "Ctrl+Alt+P"),
+        cmd(Command::Compact, "cmd.compact", Icon::Board, "Ctrl+Shift+M"),
+        cmd(Command::RailMode, "cmd.railMode", Icon::Sidebar, "Ctrl+Shift+B"),
+        cmd(Command::SaveLayout, "cmd.saveLayout", Icon::Layout, ""),
         cmd(Command::Inbox, "cmd.inbox", Icon::Inbox, "Ctrl+Shift+I"),
         cmd(Command::Orbit, "cmd.orbit", Icon::Orbit, "Ctrl+Shift+O"),
         cmd(Command::Usage, "cmd.usage", Icon::Chart, "Ctrl+Shift+U"),
@@ -58,6 +77,12 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),
         cmd(Command::Settings, "cmd.settings", Icon::Gear, "Ctrl+,"),
     ];
+    for l in prefs_store::try_get(cx).map(|p| p.layouts.clone()).unwrap_or_default() {
+        let name = l.name.clone();
+        let label = t_args(cx, "cmd.openLayout", &[("name", name.clone())]);
+        v.push((Command::OpenLayout(name.clone()), item(label, Icon::Layout, None, Section::Commands)));
+        v.push((Command::DeleteLayout(name.clone()), item(t_args(cx, "cmd.deleteLayout", &[("name", name)]), Icon::Trash, None, Section::Commands)));
+    }
     for id in ThemeId::ALL {
         let name = t(cx, &format!("theme.{}", id.as_str()));
         v.push((Command::Theme(id), item(t_args(cx, "cmd.theme", &[("name", name.to_string())]), Icon::Theme, None, Section::Commands)));
@@ -92,9 +117,34 @@ pub fn worktrees(tree: &RailTree, cx: &App) -> Vec<(Command, PaletteItem)> {
     v
 }
 
+pub fn projects(tree: &RailTree, cx: &App) -> Vec<(Command, PaletteItem)> {
+    let mut v = Vec::new();
+    for m in &tree.machines {
+        for p in &m.projects {
+            let sessions: Vec<_> = p.worktrees.iter().flat_map(|w| &w.sessions).collect();
+            let needs = sessions.iter().filter(|s| s.status.needs_owner() && !s.snoozed).count();
+            let branch = p.worktrees.first().and_then(|w| w.branch.clone());
+            let mut label = format!("{} / {}", p.name, machine_label(m, cx));
+            if let Some(b) = branch {
+                label.push_str(&format!(" / {b}"));
+            }
+            let hint = if needs > 0 {
+                t_args(cx, "palette.projectNeeds", &[("count", needs.to_string()), ("total", sessions.len().to_string())])
+            } else {
+                t_args(cx, "palette.projectCount", &[("count", sessions.len().to_string())])
+            };
+            let icon = if needs > 0 { Icon::Waiting } else { Icon::Folder };
+            let cmd = Command::OpenProject { machine: m.info.id.clone(), path: p.path.clone() };
+            v.push((cmd, PaletteItem { label: SharedString::from(label), icon, hint: Some(hint), section: Section::Projects }));
+        }
+    }
+    v
+}
+
 pub fn catalog(kind: PaletteKind, tree: &RailTree, cx: &App) -> Vec<(Command, PaletteItem)> {
     match kind {
         PaletteKind::Commands => commands(cx).into_iter().chain(sessions(tree, cx)).collect(),
         PaletteKind::Jump => sessions(tree, cx).into_iter().chain(worktrees(tree, cx)).collect(),
+        PaletteKind::Projects => projects(tree, cx),
     }
 }

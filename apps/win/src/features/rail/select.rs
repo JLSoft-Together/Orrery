@@ -1,0 +1,84 @@
+use super::menu::BulkItem;
+use super::rows::{RowKind, range_ids};
+use super::view::{RailEvent, RailView};
+use gpui::{Context, Modifiers};
+
+#[derive(Clone, Debug)]
+pub struct DraggedPin(pub String);
+
+impl RailView {
+    pub fn multi(&self) -> &[String] {
+        &self.multi
+    }
+
+    pub fn clear_multi(&mut self, cx: &mut Context<Self>) {
+        if !self.multi.is_empty() {
+            self.multi.clear();
+            cx.notify();
+        }
+    }
+
+    pub fn toggle_multi(&mut self, id: &str, cx: &mut Context<Self>) {
+        if self.multi.is_empty()
+            && let Some(cur) = self.selected.clone().filter(|c| c != id)
+        {
+            self.multi.push(cur);
+        }
+        match self.multi.iter().position(|x| x == id) {
+            Some(i) => {
+                self.multi.remove(i);
+            }
+            None => self.multi.push(id.to_owned()),
+        }
+        self.anchor = Some(id.to_owned());
+        cx.notify();
+    }
+
+    pub fn extend_multi(&mut self, id: &str, cx: &mut Context<Self>) {
+        let from = self.anchor.clone().or_else(|| self.selected.clone()).unwrap_or_else(|| id.to_owned());
+        self.multi = range_ids(&self.rows, &from, id);
+        cx.notify();
+    }
+
+    pub(super) fn click_session(&mut self, id: String, mods: Modifiers, cx: &mut Context<Self>) {
+        let secondary = if cfg!(target_os = "macos") { mods.platform } else { mods.control };
+        if secondary {
+            self.toggle_multi(&id, cx);
+        } else if mods.shift {
+            self.extend_multi(&id, cx);
+        } else {
+            self.multi.clear();
+            self.anchor = Some(id.clone());
+            self.open(id, cx);
+        }
+    }
+
+    pub fn bulk(&mut self, item: BulkItem, cx: &mut Context<Self>) {
+        self.menu = None;
+        let ids = self.multi.clone();
+        match item {
+            BulkItem::Pin | BulkItem::Unpin => {
+                let on = item == BulkItem::Pin;
+                self.vm.update(cx, |m, cx| m.set_pins(&ids, on, cx));
+            }
+            BulkItem::Close => {
+                let closable: Vec<String> = ids.into_iter().filter(|id| self.facts(id, cx).is_some_and(|f| (f.open && !f.ended) || (f.ended && f.local))).collect();
+                if !closable.is_empty() {
+                    cx.emit(RailEvent::CloseMany(closable));
+                }
+            }
+            BulkItem::Clear => self.multi.clear(),
+        }
+        cx.notify();
+    }
+
+    pub(super) fn drop_pin(&mut self, from: &str, onto: &str, cx: &mut Context<Self>) {
+        let (from, onto) = (from.to_owned(), onto.to_owned());
+        self.vm.update(cx, |m, cx| m.move_pin(&from, &onto, cx));
+    }
+
+    pub(super) fn prune_multi(&mut self) {
+        let live: Vec<&str> = self.rows.iter().filter_map(|r| if let RowKind::Session { id, .. } = &r.kind { Some(id.as_str()) } else { None }).collect();
+        self.multi.retain(|m| live.contains(&m.as_str()));
+    }
+}

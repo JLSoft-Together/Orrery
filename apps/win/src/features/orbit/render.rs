@@ -52,6 +52,16 @@ impl OrbitView {
                     .on_click(cx.listener(move |this, _, _, cx| this.set_provider(p, cx))),
             );
         }
+        let board = self.board_mode();
+        let mut views = kit::segmented(cx)
+            .child(kit::segment("orbit-v-list", t(cx, "orbit.view.list"), !board, cx).on_click(cx.listener(|this, _, _, cx| this.set_board_mode(false, cx))))
+            .child(kit::segment("orbit-v-board", t(cx, "orbit.view.board"), board, cx).on_click(cx.listener(|this, _, _, cx| this.set_board_mode(true, cx))));
+        if self.compact {
+            views = kit::segmented(cx);
+        }
+        let density = kit::toggle_button("orbit-density", Icon::List, self.board_compact, cx)
+            .tooltip(kit::tip(t(cx, "orbit.view.dense")))
+            .on_click(cx.listener(|this, _, _, cx| this.toggle_board_compact(cx)));
         div()
             .flex()
             .flex_none()
@@ -62,6 +72,8 @@ impl OrbitView {
             .child(div().w(Size::FIND_W).flex_none().child(kit::field_box(cx).child(div().flex_1().min_w_0().child(self.search.clone()))))
             .child(chips.flex_1().min_w_0())
             .child(seg)
+            .when(!self.compact, |d| d.child(views))
+            .when(board, |d| d.child(density))
     }
 
     fn lane_row(&self, ix: usize, li: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -210,9 +222,17 @@ impl OrbitView {
 
 impl Render for OrbitView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let header = kit::page_header(Icon::Orbit, t(cx, "orbit.title"), cx).child(div().flex_1()).child(self.summary(cx));
+        let mut header = kit::page_header(Icon::Orbit, t(cx, "orbit.title"), cx).child(div().flex_1()).child(self.summary(cx));
+        if self.compact {
+            header = header.child(
+                kit::button("orbit-expand", Some(Icon::Expand), t(cx, "orbit.expand"), kit::ButtonKind::Secondary, true, cx)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(super::view::OrbitEvent::ExitCompact))),
+            );
+        }
         let detail = self.detail_panel(cx);
-        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().pt(Space::XS).child(self.list(cx))).children(detail);
+        let main = if self.board_mode() && !self.data.sessions.is_empty() { self.board_view(cx) } else { self.list(cx) };
+        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().pt(Space::XS).child(main)).children(detail);
+        let commands = self.command_panel(cx);
         let menu = self.menu_layer(cx);
         kit::canvas_fill(cx)
             .id("orbit")
@@ -222,20 +242,27 @@ impl Render for OrbitView {
             .min_w_0()
             .flex()
             .flex_col()
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
-                if ev.keystroke.key == "escape" {
-                    if this.menu.is_some() {
-                        this.close_menu(cx);
-                    } else {
-                        this.select(None, cx);
-                    }
-                }
-            }))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_menu(cx)))
             .child(header)
             .child(self.toolbar(cx))
             .child(kit::rule(cx))
             .child(body)
+            .children(commands)
             .children(menu)
+    }
+}
+
+impl OrbitView {
+    fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let typing = gpui::Focusable::focus_handle(self.search.read(cx), cx).is_focused(window);
+        match ev.keystroke.key.as_str() {
+            "escape" if self.menu.is_some() => self.close_menu(cx),
+            "escape" if self.selected.is_some() => self.select(None, cx),
+            "escape" if self.compact => cx.emit(super::view::OrbitEvent::ExitCompact),
+            "`" if !typing && !ev.keystroke.modifiers.modified() => self.toggle_commands(cx),
+            _ => return,
+        }
+        cx.stop_propagation();
     }
 }

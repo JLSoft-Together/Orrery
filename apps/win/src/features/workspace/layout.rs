@@ -72,7 +72,7 @@ impl Group {
 pub struct Layout {
     pub groups: Vec<Group>,
     pub focused: usize,
-    next: u64,
+    pub(super) next: u64,
 }
 
 pub const MAX_GROUPS: usize = 4;
@@ -80,7 +80,7 @@ pub const FIRST_GROUP_WEIGHT: f32 = 1.45;
 pub const MIN_GROUP_FRAC: f32 = 0.12;
 
 impl Layout {
-    fn new_id(&mut self) -> TabId {
+    pub(super) fn new_id(&mut self) -> TabId {
         self.next += 1;
         TabId(self.next)
     }
@@ -101,7 +101,7 @@ impl Layout {
         self.groups.iter().flat_map(|g| g.tabs.iter().map(|t| t.id))
     }
 
-    fn push_tab(&mut self, kind: TabKind) -> TabId {
+    pub(super) fn push_tab(&mut self, kind: TabKind) -> TabId {
         let id = self.new_id();
         let tab = Tab { id, kind, mode: ViewMode::Terminal };
         if self.groups.is_empty() {

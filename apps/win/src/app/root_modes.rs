@@ -1,0 +1,147 @@
+use super::commands::Command;
+use super::root::{Overlay, Page, Root};
+use crate::ui::i18n::{t, t_args};
+use crate::ui::kit::{InputEvent, TextInput};
+use crate::vm::layouts::{clean_name, upsert};
+use crate::vm::machines::LOCAL_ID;
+use crate::vm::prefs_store;
+use crate::vm::state::MonitorState;
+use gpui::{AppContext, Context, Focusable, Window};
+
+impl Root {
+    pub(super) fn run_r6(&mut self, cmd: Command, window: &mut Window, cx: &mut Context<Self>) {
+        match cmd {
+            Command::ReopenClosed => {
+                self.show_page(Page::Workspace, window, cx);
+                self.workspace.update(cx, |w, cx| w.reopen_closed(window, cx));
+            }
+            Command::Overview => {
+                self.show_page(Page::Workspace, window, cx);
+                self.workspace.update(cx, |w, cx| w.open_overview(true, window, cx));
+            }
+            Command::FocusMode => {
+                self.show_page(Page::Workspace, window, cx);
+                self.workspace.update(cx, |w, cx| w.toggle_focus_mode(window, cx));
+                cx.notify();
+            }
+            Command::Compact => self.set_compact(!self.compact, window, cx),
+            Command::RailMode => self.rail.update(cx, |r, cx| r.cycle_mode(cx)),
+            Command::SaveLayout => self.open_save_layout(window, cx),
+            Command::OpenLayout(name) => self.open_layout(&name, window, cx),
+            Command::DeleteLayout(name) => {
+                self.overlay = Some(Overlay::DeleteLayout(name));
+                cx.notify();
+            }
+            Command::OpenProject { machine, path } => self.open_project(&machine, &path, window, cx),
+            _ => {}
+        }
+    }
+
+    pub fn compact(&self) -> bool {
+        self.compact
+    }
+
+    pub fn set_compact(&mut self, on: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.compact = on;
+        if on {
+            self.show_page(Page::Orbit, window, cx);
+        }
+        if let Some(o) = self.orbit().cloned() {
+            o.update(cx, |o, cx| o.set_compact(on, cx));
+        }
+        cx.notify();
+    }
+
+    pub fn away_summary(&self) -> Option<&crate::vm::away::AwaySummary> {
+        self.away_summary.as_ref()
+    }
+
+    fn with_states<R>(&self, cx: &Context<Self>, f: impl FnOnce(&[&MonitorState]) -> R) -> R {
+        let vm = self.vm.read(cx);
+        let states: Vec<&MonitorState> = std::iter::once(&vm.state).chain(vm.peers.iter().map(|p| &p.state)).collect();
+        f(&states)
+    }
+
+    pub fn away_left_at(&mut self, now: jiff::Timestamp, cx: &mut Context<Self>) {
+        let mut tracker = std::mem::take(&mut self.away);
+        self.with_states(cx, |s| tracker.leave(s, now));
+        self.away = tracker;
+    }
+
+    pub fn away_back_at(&mut self, now: jiff::Timestamp, cx: &mut Context<Self>) {
+        let mut tracker = std::mem::take(&mut self.away);
+        let sum = self.with_states(cx, |s| tracker.back(s, now));
+        self.away = tracker;
+        if sum.is_some() {
+            self.away_summary = sum;
+            cx.notify();
+        }
+    }
+
+    pub fn dismiss_away(&mut self, cx: &mut Context<Self>) {
+        self.away_summary = None;
+        cx.notify();
+    }
+
+    pub fn open_save_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let n = prefs_store::try_get(cx).map_or(0, |p| p.layouts.len()) + 1;
+        let input = cx.new(|cx| TextInput::new(t(cx, "layout.nameHint"), None, cx));
+        let default = t_args(cx, "layout.defaultName", &[("n", n.to_string())]).to_string();
+        input.update(cx, |i, cx| i.set_text(&default, cx));
+        let sub = cx.subscribe_in(&input, window, |_, _, _: &InputEvent, _, _| {});
+        let h = input.focus_handle(cx);
+        window.focus(&h, cx);
+        self.overlay = Some(Overlay::SaveLayout(input, sub));
+        cx.notify();
+    }
+
+    pub fn save_layout_named(&mut self, raw: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(name) = clean_name(raw) else { return false };
+        let saved = self.workspace.read(cx).save_layout(&name);
+        if saved.tab_count() == 0 {
+            return false;
+        }
+        prefs_store::update(cx, |p| upsert(&mut p.layouts, saved));
+        self.close_overlay(window, cx);
+        true
+    }
+
+    pub fn commit_save_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(Overlay::SaveLayout(input, _)) = &self.overlay else { return };
+        let text = input.read(cx).text().to_owned();
+        self.save_layout_named(&text, window, cx);
+    }
+
+    pub fn open_layout(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(saved) = prefs_store::try_get(cx).and_then(|p| p.layouts.iter().find(|l| l.name == name).cloned()) else { return };
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.restore_layout(&saved, window, cx));
+    }
+
+    pub fn confirm_delete_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(Overlay::DeleteLayout(name)) = self.overlay.take() else { return };
+        prefs_store::update(cx, |p| p.layouts.retain(|l| l.name != name));
+        self.close_overlay(window, cx);
+    }
+
+    pub fn open_project(&mut self, machine: &str, path: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        if self.workspace.update(cx, |w, cx| w.focus_project(path, window, cx)) {
+            return;
+        }
+        let first = {
+            let tree = self.vm.read(cx).tree.clone();
+            let project = tree.machines.iter().filter(|m| m.info.id == machine).flat_map(|m| &m.projects).find(|p| p.path == path).cloned();
+            project.and_then(|p| {
+                let mut all: Vec<_> = p.worktrees.into_iter().flat_map(|w| w.sessions).collect();
+                all.sort_by_key(|s| (crate::vm::orbit::rank(s.status), s.id.clone()));
+                all.into_iter().next().map(|s| s.id)
+            })
+        };
+        match first {
+            Some(id) => self.open_session(&id, window, cx),
+            None if machine == LOCAL_ID && !path.is_empty() => self.workspace.update(cx, |w, cx| w.new_shell_in(path, window, cx)),
+            None => {}
+        }
+    }
+}

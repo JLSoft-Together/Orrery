@@ -1,5 +1,8 @@
 pub mod chat;
 pub mod layout;
+pub mod layout_ops;
+mod ops;
+mod overview;
 mod pane;
 mod render;
 pub mod tools;

@@ -11,6 +11,7 @@ use std::rc::Rc;
 #[derive(Clone, Debug, PartialEq)]
 pub enum WorkspaceEvent {
     Focused(Option<String>),
+    FocusMode(bool),
     Weights(Vec<f32>),
     ViewDiff(String),
 }
@@ -31,6 +32,11 @@ pub struct WorkspaceView {
     pub(super) panes: Rc<dyn ToolPanes>,
     pub(super) saved_weights: Vec<f32>,
     pub(super) focus: FocusHandle,
+    pub(super) closed: Vec<super::layout_ops::ClosedTab>,
+    pub(super) mru: Vec<TabId>,
+    pub(super) overview: Option<super::overview::Overview>,
+    pub(super) focus_tab: Option<TabId>,
+    pub(super) was_focus_mode: bool,
     _obs: Subscription,
 }
 
@@ -53,6 +59,11 @@ impl WorkspaceView {
             panes: Rc::new(NoToolPanes),
             saved_weights: Vec::new(),
             focus: cx.focus_handle(),
+            closed: Vec::new(),
+            mru: Vec::new(),
+            overview: None,
+            focus_tab: None,
+            was_focus_mode: false,
             _obs: obs,
         }
     }
@@ -100,8 +111,14 @@ impl WorkspaceView {
         self.terms.retain(|id, _| live.contains(id));
         self.tools.retain(|id, _| live.contains(id));
         self.layout.apply_weights(&self.saved_weights);
+        self.touch_mru();
         self.focus_active(window, cx);
         cx.emit(WorkspaceEvent::Focused(self.active_session()));
+        let fm = self.in_focus_mode();
+        if fm != self.was_focus_mode {
+            self.was_focus_mode = fm;
+            cx.emit(WorkspaceEvent::FocusMode(fm));
+        }
         cx.notify();
     }
 
@@ -230,6 +247,7 @@ impl WorkspaceView {
         let mut closed = false;
         while let Some((g, i)) = self.layout.find_session(id) {
             let tab = self.layout.groups[g].tabs[i].id;
+            self.remember(tab);
             if !self.layout.close(tab) {
                 break;
             }
@@ -276,8 +294,7 @@ impl WorkspaceView {
 
     pub fn close_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(id) = self.layout.active_tab().map(|t| t.id) {
-            self.layout.close(id);
-            self.after_change(window, cx);
+            self.close_tab(id, window, cx);
         }
     }
 

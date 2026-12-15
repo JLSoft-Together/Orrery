@@ -5,7 +5,29 @@ use gpui::{KeyBinding, NoAction, OperatingSystem, actions};
 
 actions!(
     orrery,
-    [TogglePalette, Jump, NewSession, Inbox, ToggleView, NewShell, SplitRight, CloseTab, CycleTheme, Quit, OpenSettings, OpenChanges, OpenFiles, OpenOrbit, OpenUsage]
+    [
+        TogglePalette,
+        Jump,
+        NewSession,
+        Inbox,
+        ToggleView,
+        NewShell,
+        SplitRight,
+        CloseTab,
+        CycleTheme,
+        Quit,
+        OpenSettings,
+        OpenChanges,
+        OpenFiles,
+        OpenOrbit,
+        OpenUsage,
+        ReopenClosed,
+        PaneOverview,
+        ToggleFocusMode,
+        SwitchProject,
+        ToggleCompact,
+        CycleRailMode
+    ]
 );
 
 pub const ROOT_CONTEXT: &str = "Orrery";
@@ -26,7 +48,13 @@ pub fn bindings() -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-shift-n", NewSession, root),
         KeyBinding::new("ctrl-shift-i", Inbox, root),
         KeyBinding::new("ctrl-.", ToggleView, root),
-        KeyBinding::new("ctrl-shift-t", NewShell, root),
+        KeyBinding::new("ctrl-alt-t", NewShell, root),
+        KeyBinding::new("ctrl-shift-t", ReopenClosed, root),
+        KeyBinding::new("ctrl-tab", PaneOverview, root),
+        KeyBinding::new("ctrl-shift-enter", ToggleFocusMode, root),
+        KeyBinding::new("ctrl-alt-p", SwitchProject, root),
+        KeyBinding::new("ctrl-shift-m", ToggleCompact, root),
+        KeyBinding::new("ctrl-shift-b", CycleRailMode, root),
         KeyBinding::new("ctrl-shift-d", SplitRight, root),
         KeyBinding::new("ctrl-shift-w", CloseTab, root),
         KeyBinding::new("ctrl-shift-l", CycleTheme, root),
@@ -53,6 +81,9 @@ pub fn bindings() -> Vec<KeyBinding> {
             KeyBinding::new("cmd-i", Inbox, root),
             KeyBinding::new("cmd-.", ToggleView, root),
             KeyBinding::new("cmd-t", NewShell, root),
+            KeyBinding::new("cmd-shift-t", ReopenClosed, root),
+            KeyBinding::new("cmd-shift-enter", ToggleFocusMode, root),
+            KeyBinding::new("cmd-shift-m", ToggleCompact, root),
             KeyBinding::new("cmd-d", SplitRight, root),
             KeyBinding::new("cmd-w", CloseTab, root),
             KeyBinding::new("cmd-c", Copy, term),

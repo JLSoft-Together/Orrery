@@ -1,4 +1,5 @@
 use super::dto::{Activity, ActivityData, Agent, Event, LimitWindow, PlanLimits, ResourceTotals, Resources, Snapshot, Terminal};
+use super::dto_marks::{PortConflict, PortHolder};
 use super::source::{Conn, SessionSource, SourceMsg};
 use async_channel::Sender;
 use jiff::{SignedDuration, Timestamp};
@@ -78,11 +79,24 @@ pub fn snapshot(now: Timestamp) -> Snapshot {
         terminals: vec![
             term(now, Spec { id: "t-rail", title: "Fix rail fold state", cwd: &format!("{w}/orrery"), branch: "feat/native-ui", status: "working", provider: "claude", age: 120 }),
             term(now, Spec { id: "t-review", title: "Review SPEC-04", cwd: &format!("{w}/orrery"), branch: "feat/native-ui", status: "waiting", provider: "codex", age: 540 }),
-            term(now, Spec { id: "t-log", title: "Update changelog", cwd: &format!("{w}/orrery"), branch: "master", status: "idle", provider: "claude", age: 3600 }),
+            Terminal {
+                note: Some("Ship after the SPEC-04 review lands".into()),
+                ..term(now, Spec { id: "t-log", title: "Update changelog", cwd: &format!("{w}/orrery"), branch: "master", status: "idle", provider: "claude", age: 3600 })
+            },
         ],
         agents: vec![
-            main_agent("t-rail", "claude-opus-4-7", "working"),
-            main_agent("t-review", "gpt-5-codex", "waiting"),
+            Agent {
+                current_tool: Some("Bash".into()),
+                current_tool_summary: Some("cargo test -p core-vm rail".into()),
+                current_tool_started_at: ago(now, 30),
+                ..main_agent("t-rail", "claude-opus-4-7", "working")
+            },
+            Agent {
+                current_tool: Some("Bash".into()),
+                current_tool_summary: Some("npm run qa".into()),
+                current_tool_started_at: ago(now, 540),
+                ..main_agent("t-review", "gpt-5-codex", "waiting")
+            },
             main_agent("t-log", "claude-sonnet-4-6", "idle"),
             Agent {
                 id: "t-rail-sub1".into(),
@@ -134,9 +148,15 @@ pub fn snapshot(now: Timestamp) -> Snapshot {
             ..Default::default()
         }),
         codex_limits: Some(PlanLimits { five_hour: Some(LimitWindow { used_pct: 78.0, resets_at: ahead(now, 2400) }), plan: Some("plus".into()), ..Default::default() }),
-        resources: Some(Resources { totals: Some(ResourceTotals { ram_bytes: 1.2e9 }) }),
+        resources: Some(Resources { totals: Some(ResourceTotals { ram_bytes: 1.2e9 }), conflicts: vec![port_conflict(now)] }),
         usage: Some(super::fixture_orbit::usage(now)),
+        snoozes: None,
     }
+}
+
+pub fn port_conflict(now: Timestamp) -> PortConflict {
+    let holder = PortHolder { pid: 48213, name: "node".into(), session_id: Some("t-log".into()) };
+    PortConflict { port: 5173, session_id: "t-rail".into(), at: (now.as_millisecond() - 45_000) as f64, holder: Some(holder) }
 }
 
 pub const SCREEN_RAIL: &str = "\x1b[90mClaude Code v2.1.289   opus   ~/work/orrery\x1b[0m\r\n\r\n\x1b[34m>\x1b[0m the rail forgets its fold state after a restart, please fix\r\n\r\n\x1b[32m\u{25cf}\x1b[0m Reading the fold state first.\r\n\x1b[32m\u{25cf}\x1b[0m Read(src/rail/fold.rs) \x1b[90m48 lines\x1b[0m\r\n\x1b[32m\u{25cf}\x1b[0m Read(src/rail/prefs.rs) \x1b[90m31 lines\x1b[0m\r\n\x1b[32m\u{25cf}\x1b[0m Update(src/rail/fold.rs)\r\n  \x1b[90m\u{2514} Added 3 lines, removed 1 line\x1b[0m\r\n    \x1b[90m41\x1b[0m  \x1b[31m- let open = HashSet::new();\x1b[0m\r\n    \x1b[90m41\x1b[0m  \x1b[32m+ let open = prefs.load(\"rail.fold.v2\")\x1b[0m\r\n    \x1b[90m42\x1b[0m  \x1b[32m+     .unwrap_or_default();\x1b[0m\r\n    \x1b[90m43\x1b[0m  \x1b[32m+ prefs.bump_if_stale(&open);\x1b[0m\r\n\r\n\x1b[33m\u{25cf}\x1b[0m Bash(cargo test -p core-vm rail)\r\n\x1b[33m\u{256d}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{256e}\x1b[0m\r\n\x1b[33m\u{2502}\x1b[0m Run this command?                  \x1b[33m\u{2502}\x1b[0m\r\n\x1b[33m\u{2502}\x1b[0m \x1b[33m> 1. Yes\x1b[0m                           \x1b[33m\u{2502}\x1b[0m\r\n\x1b[33m\u{2502}\x1b[0m   2. Yes, and don't ask again      \x1b[33m\u{2502}\x1b[0m\r\n\x1b[33m\u{2502}\x1b[0m   3. No, tell Claude what to do    \x1b[33m\u{2502}\x1b[0m\r\n\x1b[33m\u{2570}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{256f}\x1b[0m\r\n";

@@ -1,6 +1,6 @@
 # win: app Windows GPUI (`apps/win`, khung sớm)
 
-Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`), cây module SPEC-05 §1.2. Workspace Cargo riêng, toolchain 1.100.1, pin `gpui-kit =0.13.0` + `gpui-pre =0.3.16` (`apps/win/GPUI_PIN.md`). Chạy được trên mac để dev / test / chụp. Kit + token + syntax: `win-kit.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 1-5).
+Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`), cây module SPEC-05 §1.2. Workspace Cargo riêng, toolchain 1.100.1, pin `gpui-kit =0.13.0` + `gpui-pre =0.3.16` (`apps/win/GPUI_PIN.md`). Chạy được trên mac để dev / test / chụp. Kit + token + syntax: `win-kit.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 1-6). Board, banner, snooze / ghi chú, rail peek / chọn nhiều / 3 bề rộng, workspace P5: `win-monitor.md`.
 
 ## Đường vào
 
@@ -35,7 +35,7 @@ Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orc
 - Không tự mở Changes / file khi session xong lượt: chỉ chip ở header pane, card Inbox, thông báo; mở khi chủ nhân bấm.
 - Changes tự tải lại theo `RepoWatcher` (đã gom), không poll.
 - Thông báo chỉ khi cửa sổ không active + prefs bật. "Review with Codex" chỉ khi bấm, chỉ local.
-- Phím: `ctrl-shift-o` Quỹ đạo, `ctrl-shift-u` Usage; `ctrl-k` / `ctrl-j` không bind trong Terminal; `ctrl-b` ẩn cột trái, `alt-z` wrap (Files, Changes), `ctrl-enter` commit (Changes).
+- Phím: `ctrl-shift-o` Quỹ đạo, `ctrl-shift-u` Usage, round 6 xem `win-monitor.md`; `ctrl-k` / `ctrl-j` không bind trong Terminal; `ctrl-b` ẩn cột trái, `alt-z` wrap (Files, Changes), `ctrl-enter` commit (Changes).
 - Quỹ đạo / rail: chọn session chỉ hiện chi tiết, pane chỉ mở khi bấm nút / menu. Đóng pane hay xoá session đã xong luôn qua `ConfirmClose`; không có kill process của core (core chưa có lệnh).
 - Usage chỉ hiện số từ `usage.*` / `limits`; chưa có dữ liệu thì empty state, không ước tính.
 - Thông báo xin quyền (`waitingFor` chứa `permission` hoặc câu hỏi kind Permission) = `NotifyKind::Security`: bỏ giới hạn / gom, id riêng mỗi lần, thread `security`, toast `scenario=reminder`.

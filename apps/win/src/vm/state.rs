@@ -1,4 +1,5 @@
 use super::dto::{Activity, Agent, Event, PlanLimits, Snapshot, Terminal, ToolSpan, UsageBucket, UsageScan, UsageSnapshot, apply_patch};
+use super::dto_marks::{PortConflict, SnoozeEntry};
 use std::collections::{BTreeMap, VecDeque};
 
 pub const MAX_ACTIVITY: usize = 400;
@@ -40,6 +41,8 @@ pub struct MonitorState {
     pub ram_bytes: Option<f64>,
     pub spans: VecDeque<ToolSpan>,
     pub usage: UsageState,
+    pub conflicts: Vec<PortConflict>,
+    pub snoozes: BTreeMap<String, SnoozeEntry>,
     pub rev: u64,
 }
 
@@ -95,6 +98,7 @@ impl MonitorState {
             codex_limits: self.codex_limits.clone(),
             resources: None,
             usage: None,
+            snoozes: Some(self.snoozes.clone()).filter(|m| !m.is_empty()),
         }
     }
 
@@ -107,7 +111,10 @@ impl MonitorState {
                 self.activity = s.activity.into_iter().rev().take(MAX_ACTIVITY).rev().collect();
                 self.limits = s.limits;
                 self.codex_limits = s.codex_limits;
-                self.ram_bytes = s.resources.and_then(|r| r.totals).map(|t| t.ram_bytes);
+                let res = s.resources.unwrap_or_default();
+                self.ram_bytes = res.totals.map(|t| t.ram_bytes);
+                self.conflicts = res.conflicts;
+                self.snoozes = s.snoozes.unwrap_or_default();
                 if let Some(u) = s.usage {
                     self.usage.reset(u);
                 }
@@ -140,7 +147,11 @@ impl MonitorState {
             }
             Event::Limits(l) => self.limits = Some(l),
             Event::CodexLimits(l) => self.codex_limits = Some(l),
-            Event::Resources(r) => self.ram_bytes = r.totals.map(|t| t.ram_bytes),
+            Event::Resources(r) => {
+                self.ram_bytes = r.totals.map(|t| t.ram_bytes);
+                self.conflicts = r.conflicts;
+            }
+            Event::Snoozes(m) => self.snoozes = m,
             Event::ToolSpan(s) => self.upsert_span(s),
             Event::ToolSpans(list) => {
                 for s in list {

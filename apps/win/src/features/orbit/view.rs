@@ -1,11 +1,13 @@
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{InputEvent, TextInput};
+use crate::vm::board::{Board, BoardColumn, CommandRow, board, running_commands};
 use crate::vm::machines::SessionRef;
 use crate::vm::model::VmModel;
 use crate::vm::orbit::{OrbitFilter, OrbitSession, StatusFilter, build_sessions, counts_by_filter, machines_of};
 use crate::vm::orbit_detail::{SessionDetail, detail};
 use crate::vm::orbit_lanes::{Lane, OrbitRow, lanes, rows};
+use crate::vm::prefs_store;
 use crate::vm::tree::Provider;
 use gpui::{App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Pixels, Point, Subscription};
 use jiff::tz::TimeZone;
@@ -16,6 +18,7 @@ use std::rc::Rc;
 pub enum OrbitEvent {
     OpenSession(String),
     ViewDiff(String),
+    ExitCompact,
 }
 
 #[derive(Default)]
@@ -24,6 +27,9 @@ pub struct OrbitData {
     pub lanes: Vec<Lane>,
     pub rows: Vec<OrbitRow>,
     pub counts: HashMap<StatusFilter, usize>,
+    pub board: Board,
+    pub commands: Vec<CommandRow>,
+    pub snoozed: HashSet<String>,
 }
 
 pub struct OrbitView {
@@ -37,6 +43,11 @@ pub struct OrbitView {
     pub(super) menu: Option<(SessionRef, Point<Pixels>)>,
     pub(super) tz: TimeZone,
     pub(super) focus: FocusHandle,
+    pub(super) board_mode: bool,
+    pub(super) board_compact: bool,
+    pub(super) commands_open: bool,
+    pub(super) compact: bool,
+    pub(super) open_columns: HashSet<BoardColumn>,
     refreshes: usize,
     _subs: Vec<Subscription>,
 }
@@ -61,6 +72,7 @@ impl OrbitView {
                 }
             }),
         ];
+        let (board_mode, board_compact, commands_open) = prefs_store::try_get(cx).map_or((false, false, true), |p| (p.orbit_board, p.board_compact, p.commands_open));
         let mut v = OrbitView {
             vm,
             data: Rc::new(OrbitData::default()),
@@ -72,6 +84,11 @@ impl OrbitView {
             menu: None,
             tz: TimeZone::system(),
             focus: cx.focus_handle(),
+            board_mode,
+            board_compact,
+            commands_open,
+            compact: false,
+            open_columns: HashSet::new(),
             refreshes: 0,
             _subs: subs,
         };
@@ -104,12 +121,19 @@ impl OrbitView {
         let now = jiff::Timestamp::now();
         let vm = self.vm.read(cx);
         let pinned: HashSet<String> = vm.pinned.iter().cloned().collect();
-        let sessions = build_sessions(&machines_of(&vm.local, &vm.state, &vm.peers), &pinned, now);
+        let machines = machines_of(&vm.local, &vm.state, &vm.peers);
+        let mut sessions = build_sessions(&machines, &pinned, now);
+        for s in sessions.iter_mut().filter(|s| s.note.is_none() && s.is_local()) {
+            s.note = vm.local_notes.get(&s.id).cloned();
+        }
+        let snoozed: HashSet<String> = sessions.iter().filter(|s| s.is_local() && vm.is_snoozed(&s.id)).map(|s| s.id.clone()).collect();
         let counts = counts_by_filter(&sessions);
         let lanes = lanes(&sessions, &self.filter);
         let rows = rows(&sessions, &lanes, &self.toggled);
+        let board = board(&sessions, &self.filter, &snoozed);
+        let commands = running_commands(&machines, now);
         self.detail = self.selected.as_ref().and_then(|r| vm.state_of(&r.id).filter(|(m, _)| m.id == r.machine).map(|(_, s)| Rc::new(detail(s, &r.id, now, &self.tz))));
-        self.data = Rc::new(OrbitData { sessions, lanes, rows, counts });
+        self.data = Rc::new(OrbitData { sessions, lanes, rows, counts, board, commands, snoozed });
         cx.notify();
     }
 
@@ -117,8 +141,53 @@ impl OrbitView {
         let d = &self.data;
         let lanes = lanes(&d.sessions, &self.filter);
         let rows = rows(&d.sessions, &lanes, &self.toggled);
-        self.data = Rc::new(OrbitData { sessions: d.sessions.clone(), lanes, rows, counts: d.counts.clone() });
+        let board = board(&d.sessions, &self.filter, &d.snoozed);
+        self.data = Rc::new(OrbitData { sessions: d.sessions.clone(), lanes, rows, counts: d.counts.clone(), board, commands: d.commands.clone(), snoozed: d.snoozed.clone() });
         cx.notify();
+    }
+
+    pub fn board_mode(&self) -> bool {
+        self.board_mode || self.compact
+    }
+
+    pub fn set_board_mode(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.board_mode = on;
+        prefs_store::update(cx, |p| p.orbit_board = on);
+        cx.notify();
+    }
+
+    pub fn toggle_board_compact(&mut self, cx: &mut Context<Self>) {
+        self.board_compact = !self.board_compact;
+        let on = self.board_compact;
+        prefs_store::update(cx, |p| p.board_compact = on);
+        cx.notify();
+    }
+
+    pub fn commands_open(&self) -> bool {
+        self.commands_open
+    }
+
+    pub fn toggle_commands(&mut self, cx: &mut Context<Self>) {
+        self.commands_open = !self.commands_open;
+        let on = self.commands_open;
+        prefs_store::update(cx, |p| p.commands_open = on);
+        cx.notify();
+    }
+
+    pub fn set_compact(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.compact = on;
+        cx.notify();
+    }
+
+    pub fn toggle_column(&mut self, c: BoardColumn, cx: &mut Context<Self>) {
+        if !self.open_columns.remove(&c) {
+            self.open_columns.insert(c);
+        }
+        cx.notify();
+    }
+
+    pub fn column_ids(&self, c: BoardColumn) -> Vec<&str> {
+        self.data.board.column(c).iter().map(|&i| self.data.sessions[i].id.as_str()).collect()
     }
 
     pub fn set_status_filter(&mut self, f: StatusFilter, cx: &mut Context<Self>) {

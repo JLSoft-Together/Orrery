@@ -1,0 +1,202 @@
+use super::rows::{RailRow, RowKind, SessionFit, show_model};
+use super::select::DraggedPin;
+use super::view::{RailEvent, RailNav, RailView, session_avail};
+use crate::ui::i18n::{os_name, t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, Tone};
+use crate::ui::theme::theme;
+use crate::ui::tokens::{Size, Space, Type};
+use crate::vm::machines::MachineReach;
+use crate::vm::prefs::RailMode;
+use crate::vm::source::Conn;
+use crate::vm::status::Status;
+use crate::vm::tree::Provider;
+use gpui::{AnyElement, ClickEvent, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, Stateful, Window, div, prelude::*, uniform_list};
+use std::ops::Range;
+
+impl RailView {
+    fn session_row(&self, row: &RailRow, base: Stateful<gpui::Div>, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let RowKind::Session { id, title, status, provider, model, age, pinned, snoozed, note } = &row.kind else { return base.into_any_element() };
+        let full = self.mode == RailMode::Full;
+        let agent = if *provider == Provider::Codex { Icon::Codex } else { Icon::Claude };
+        let model = model.clone().filter(|m| {
+            let fit = SessionFit {
+                avail: f32::from(session_avail(self.width(), row.depth, full)),
+                title: f32::from(kit::text_width(window, title, Type::BASE)),
+                tag: f32::from(kit::tag_width(window, m)),
+                gap: f32::from(Space::SM),
+            };
+            full && show_model(&fit) && !pinned && !snoozed && !note
+        });
+        let editing = self.renaming.as_ref().filter(|(r, _)| r == id).map(|(_, i)| i.clone());
+        let name: AnyElement = match editing {
+            Some(input) => div().flex_1().min_w_0().child(input).into_any_element(),
+            None => kit::truncate(SharedString::from(title.clone())).into_any_element(),
+        };
+        let (menu_id, hover_id) = (id.clone(), id.clone());
+        let mut r = base
+            .tooltip(kit::tip(t(cx, status.key())))
+            .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_menu(&menu_id, ev.position, cx)))
+            .on_hover(cx.listener(move |this, on: &bool, _, cx| this.hover_row(&hover_id, *on, cx)))
+            .child(kit::status_icon(*status, cx))
+            .when(full, |r| r.child(kit::icon(agent, Tone::Tertiary, cx)))
+            .child(name)
+            .when(*note, |r| r.child(kit::icon(Icon::Comment, Tone::Tertiary, cx)))
+            .when(*snoozed, |r| r.child(kit::icon(Icon::Snooze, Tone::Tertiary, cx)))
+            .when(*pinned, |r| r.child(kit::icon(Icon::Pin, Tone::Accent, cx)))
+            .when_some(model, |r, m| r.child(kit::tag(m, cx)))
+            .child(kit::caption(age.clone().unwrap_or_default(), cx).w(Size::AGE).flex_none().text_right());
+        if *pinned {
+            let focus = theme(cx).focus;
+            let (drag, onto) = (id.clone(), id.clone());
+            r = r
+                .on_drag(DraggedPin(drag), kit::drag_ghost_at(SharedString::from(title.clone()), Icon::Pin))
+                .drag_over::<DraggedPin>(move |s, _, _, _| s.border_t_2().border_color(focus))
+                .on_drop(cx.listener(move |this, d: &DraggedPin, _, cx| this.drop_pin(&d.0, &onto, cx)));
+        }
+        r.into_any_element()
+    }
+
+    fn icon_row(&self, ix: usize, row: &RailRow, sel: bool, cx: &mut Context<Self>) -> AnyElement {
+        let RowKind::Session { id, title, status, .. } = &row.kind else { return div().into_any_element() };
+        let (menu_id, hover_id) = (id.clone(), id.clone());
+        kit::list_row(("rail-row", ix), sel, cx)
+            .justify_center()
+            .px(Space::XXS)
+            .tooltip(kit::tip(SharedString::from(format!("{title}, {}", t(cx, status.key())))))
+            .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| this.click(ix, ev.modifiers(), cx)))
+            .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_menu(&menu_id, ev.position, cx)))
+            .on_hover(cx.listener(move |this, on: &bool, _, cx| this.hover_row(&hover_id, *on, cx)))
+            .child(kit::status_icon(*status, cx))
+            .into_any_element()
+    }
+
+    fn render_row(&self, ix: usize, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let row = &self.rows[ix];
+        let sel = matches!(&row.kind, RowKind::Session { id, .. } if self.selected.as_deref() == Some(id) || self.multi.contains(id));
+        if self.mode == RailMode::Icons {
+            return self.icon_row(ix, row, sel, cx);
+        }
+        let mut fold = kit::fold_slot(("fold", ix)).on_click(cx.listener(move |this, _, _, cx| {
+            cx.stop_propagation();
+            this.fold(ix, cx);
+        }));
+        if row.foldable {
+            fold = fold.child(kit::icon(if row.open { Icon::ChevronDown } else { Icon::ChevronRight }, Tone::Tertiary, cx));
+        }
+        let base = kit::list_row(("rail-row", ix), sel, cx)
+            .gap(Space::SM)
+            .pl(kit::indent(row.depth))
+            .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| this.click(ix, ev.modifiers(), cx)))
+            .child(fold);
+        let base = if sel && self.multi.len() > 1 { base.border_1().border_color(theme(cx).accent) } else { base };
+        match &row.kind {
+            RowKind::Machine { name, count, role, reach, .. } => {
+                let label = match name {
+                    Some(n) => t_args(cx, "rail.peer", &[("name", n.clone()), ("count", count.to_string())]),
+                    None => t_args(cx, "rail.machine", &[("os", os_name().into()), ("count", count.to_string())]),
+                };
+                let (tone, reach_key) = match reach {
+                    MachineReach::Online => (Tone::Status(Status::Done), "reach.online"),
+                    MachineReach::Stale => (Tone::Status(Status::Waiting), "reach.stale"),
+                    MachineReach::Offline => (Tone::Tertiary, "reach.offline"),
+                };
+                base.tooltip(kit::tip(t(cx, reach_key)))
+                    .child(kit::dot(tone, cx))
+                    .child(kit::truncate(label))
+                    .when_some(*role, |r, role| r.child(kit::tag(t(cx, role.key()), cx)))
+                    .into_any_element()
+            }
+            RowKind::Project { name } => base.child(kit::icon(Icon::Folder, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(name.clone()))).into_any_element(),
+            RowKind::Worktree { branch, count } => {
+                let name: SharedString = branch.clone().map_or_else(|| t(cx, "rail.noBranch"), SharedString::from);
+                base.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(name)).child(kit::count(*count, cx)).into_any_element()
+            }
+            RowKind::Session { .. } => self.session_row(row, base, window, cx),
+            RowKind::Agent { label, status, tool } => base
+                .text_size(Type::SM)
+                .tooltip(kit::tip(t(cx, status.key())))
+                .child(kit::status_icon(*status, cx))
+                .child(kit::icon(Icon::Agent, Tone::Tertiary, cx))
+                .child(kit::truncate(SharedString::from(label.clone())))
+                .when_some(tool.clone(), |r, tool| r.child(kit::tag(tool, cx)))
+                .into_any_element(),
+        }
+    }
+
+    fn nav_row(&self, id: &'static str, icon: Icon, key: &str, nav: RailNav, cx: &mut Context<Self>) -> Stateful<gpui::Div> {
+        let on = self.nav == nav && nav != RailNav::None;
+        let row = kit::list_row(id, on, cx).child(kit::icon(icon, Tone::Secondary, cx));
+        if self.mode == RailMode::Icons {
+            return row.justify_center().px(Space::XXS).tooltip(kit::tip(t(cx, key)));
+        }
+        row.child(kit::truncate(t(cx, key)).text_color(Tone::Primary.color(theme(cx))))
+    }
+
+    fn mode_button(&self, cx: &mut Context<Self>) -> Stateful<gpui::Div> {
+        kit::icon_button("rail-mode", Icon::Sidebar, cx).tooltip(kit::tip(t_args(cx, "rail.mode.tip", &[("mode", t(cx, self.mode.next().key()).to_string())]))).on_click(
+            cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                this.cycle_mode(cx);
+            }),
+        )
+    }
+
+    pub(super) fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let waiting = self.tree.waiting;
+        let icons = self.mode == RailMode::Icons;
+        let search =
+            kit::list_row("rail-search", false, cx).child(kit::icon(Icon::Search, Tone::Secondary, cx)).on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenPalette)));
+        let search = if icons {
+            search.justify_center().px(Space::XXS)
+        } else {
+            search.child(kit::truncate(t(cx, "rail.search"))).child(kit::kbd("Ctrl+K", cx)).child(self.mode_button(cx))
+        };
+        let mut col = div().flex().flex_col().gap(Space::XXS);
+        if icons {
+            col = col.child(kit::list_row("rail-mode-row", false, cx).justify_center().px(Space::XXS).child(self.mode_button(cx)));
+        }
+        col.child(search)
+            .child(
+                self.nav_row("rail-inbox", Icon::Inbox, "rail.inbox", RailNav::Inbox, cx)
+                    .when(waiting > 0 && !icons, |r| r.child(kit::attention_badge(waiting, cx)))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenInbox))),
+            )
+            .child(
+                self.nav_row("rail-orbit", Icon::Orbit, "rail.orbit", RailNav::Orbit, cx)
+                    .when(!icons, |r| r.child(kit::count(self.tree.session_count, cx)))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenOrbit))),
+            )
+            .when(!icons, |c| {
+                c.child(kit::list_row("rail-tasks", false, cx).child(kit::icon(Icon::Tasks, Tone::Secondary, cx)).child(kit::truncate(t(cx, "rail.tasks"))))
+                    .child(kit::menu_section(t(cx, "rail.projects"), cx))
+            })
+            .when(icons, |c| c.child(kit::rule(cx).my(Space::XS)))
+    }
+
+    pub(super) fn footer(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_col()
+            .gap(Space::XXS)
+            .child(self.nav_row("rail-settings", Icon::Gear, "rail.settings", RailNav::None, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenSettings))))
+            .child(self.nav_row("rail-help", Icon::Help, "rail.help", RailNav::None, cx))
+    }
+
+    pub(super) fn body(&self, cx: &mut Context<Self>) -> AnyElement {
+        let vm = self.vm.read(cx);
+        let waiting_first_data = matches!(vm.conn, Conn::Connecting) && !vm.received;
+        if self.tree.session_count == 0 {
+            if waiting_first_data {
+                return kit::shimmer(5, cx).into_any_element();
+            }
+            if self.mode == RailMode::Icons {
+                return div().into_any_element();
+            }
+            return kit::empty_state(Icon::Terminal, t(cx, "rail.empty.title"), t(cx, "rail.empty.body"), cx).into_any_element();
+        }
+        uniform_list("rail-list", self.rows.len(), cx.processor(|this, range: Range<usize>, window, cx| range.map(|ix| this.render_row(ix, window, cx)).collect::<Vec<_>>()))
+            .flex_1()
+            .into_any_element()
+    }
+}

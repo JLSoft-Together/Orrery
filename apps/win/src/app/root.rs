@@ -1,6 +1,7 @@
 use super::commands::{Command, PaletteKind};
 use super::keymap::{
-    CloseTab, CycleTheme, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenOrbit, OpenSettings, OpenUsage, Quit, ROOT_CONTEXT, SplitRight, TogglePalette, ToggleView,
+    CloseTab, CycleRailMode, CycleTheme, Inbox, Jump, NewSession, NewShell, OpenChanges, OpenFiles, OpenOrbit, OpenSettings, OpenUsage, PaneOverview, Quit, ROOT_CONTEXT,
+    ReopenClosed, SplitRight, SwitchProject, ToggleCompact, ToggleFocusMode, TogglePalette, ToggleView,
 };
 use super::notify_hub::NotifyHub;
 use super::os_hub::OsHub;
@@ -38,6 +39,8 @@ pub enum Overlay {
     Palette(Entity<PaletteView>, PaletteKind, Vec<Command>, Subscription),
     Launch(Entity<NewSessionView>, Subscription),
     Confirm(super::confirm::ConfirmClose),
+    SaveLayout(Entity<crate::ui::kit::TextInput>, Subscription),
+    DeleteLayout(String),
 }
 
 pub struct Root {
@@ -53,6 +56,10 @@ pub struct Root {
     pub(super) hub: NotifyHub,
     pub(super) posted: Vec<Notification>,
     pub(super) os: Option<OsHub>,
+    pub(super) compact: bool,
+    pub(super) away: crate::vm::away::AwayTracker,
+    pub(super) away_summary: Option<crate::vm::away::AwaySummary>,
+    pub(super) dismissed_conflicts: std::collections::HashSet<String>,
     title: String,
     _subs: Vec<Subscription>,
 }
@@ -69,9 +76,11 @@ impl Root {
         });
         let git = services.git.clone();
         let pins = prefs_store::try_get(cx).map(|p| p.pinned.clone()).unwrap_or_default();
+        let notes = prefs_store::try_get(cx).map(|p| p.notes.clone()).unwrap_or_default();
         vm.update(cx, |m, cx| {
             m.set_git(git, cx);
             m.set_pinned(pins, cx);
+            m.set_local_notes(notes, cx);
         });
         let subs = vec![
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
@@ -81,6 +90,7 @@ impl Root {
                 RailEvent::OpenOrbit => this.show_page(Page::Orbit, window, cx),
                 RailEvent::ViewDiff(id) => this.view_diff(id, window, cx),
                 RailEvent::CloseSession(id) => this.request_close(id, window, cx),
+                RailEvent::CloseMany(ids) => this.request_close_many(ids, window, cx),
                 RailEvent::ShowInOrbit(id) => this.show_in_orbit(id, window, cx),
                 RailEvent::OpenSettings => this.run(Command::Settings, window, cx),
             }),
@@ -93,6 +103,7 @@ impl Root {
                         r.set_open(open, cx);
                     });
                 }
+                WorkspaceEvent::FocusMode(_) => cx.notify(),
                 WorkspaceEvent::Weights(w) => {
                     let w = w.clone();
                     prefs_store::update(cx, |p| p.group_weights = w);
@@ -108,8 +119,12 @@ impl Root {
                 cx.notify();
             }),
             cx.observe_window_activation(window, |this, window, cx| {
+                let now = jiff::Timestamp::now();
                 if window.is_window_active() {
                     this.vm.update(cx, |m, cx| m.refresh_worktrees(cx));
+                    this.away_back_at(now, cx);
+                } else {
+                    this.away_left_at(now, cx);
                 }
             }),
         ];
@@ -129,6 +144,10 @@ impl Root {
             hub,
             posted: Vec::new(),
             os: None,
+            compact: false,
+            away: Default::default(),
+            away_summary: None,
+            dismissed_conflicts: Default::default(),
             title: String::new(),
             _subs: subs,
         }
@@ -226,6 +245,8 @@ impl Root {
             Overlay::Palette(p, ..) => (p.clone().into_any_element(), true),
             Overlay::Launch(v, _) => (v.clone().into_any_element(), false),
             Overlay::Confirm(c) => (super::confirm::render(c, cx), false),
+            Overlay::SaveLayout(input, _) => (super::banners::save_layout_dialog(input, cx), false),
+            Overlay::DeleteLayout(name) => (super::banners::delete_layout_dialog(name, cx), false),
         };
         let layer = kit::scrim(cx).flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
         let layer = if top { layer.pt(Space::X4L * 4.0) } else { layer.items_center() };
@@ -247,7 +268,11 @@ impl Render for Root {
             Page::Workspace => None,
         };
         let main = page.unwrap_or_else(|| self.workspace.clone().into_any_element());
+        let banners = self.banners(cx);
+        let main = div().flex_1().min_w_0().flex().flex_col().children(banners).child(main);
         let overlay = self.overlay_layer(cx);
+        let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());
+        let compact = self.compact;
         kit::canvas_fill(cx)
             .id("root")
             .key_context(ROOT_CONTEXT)
@@ -268,9 +293,15 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &OpenFiles, window, cx| this.run(Command::Files, window, cx)))
             .on_action(cx.listener(|this, _: &OpenOrbit, window, cx| this.run(Command::Orbit, window, cx)))
             .on_action(cx.listener(|this, _: &OpenUsage, window, cx| this.run(Command::Usage, window, cx)))
+            .on_action(cx.listener(|this, _: &ReopenClosed, window, cx| this.run(Command::ReopenClosed, window, cx)))
+            .on_action(cx.listener(|this, _: &PaneOverview, window, cx| this.run(Command::Overview, window, cx)))
+            .on_action(cx.listener(|this, _: &ToggleFocusMode, window, cx| this.run(Command::FocusMode, window, cx)))
+            .on_action(cx.listener(|this, _: &SwitchProject, window, cx| this.run(Command::Projects, window, cx)))
+            .on_action(cx.listener(|this, _: &ToggleCompact, window, cx| this.run(Command::Compact, window, cx)))
+            .on_action(cx.listener(|this, _: &CycleRailMode, window, cx| this.run(Command::RailMode, window, cx)))
             .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()))
-            .child(div().flex_1().min_h_0().flex().child(self.rail.clone()).child(main))
-            .child(sbar)
+            .child(div().flex_1().min_h_0().flex().when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
+            .when(!compact, |d| d.child(sbar))
             .when_some(overlay, |d, o| d.child(o))
     }
 }

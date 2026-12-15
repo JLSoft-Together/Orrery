@@ -28,6 +28,10 @@ pub fn timeline_strip(segs: &[Segment], tall: bool, cx: &App) -> Div {
 }
 
 pub fn context_menu(at: Point<Pixels>, content: impl IntoElement, cx: &App) -> AnyElement {
-    let menu = popover(cx).w(Size::MENU_W).flex().flex_col().p(Space::XS).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(content);
+    floating(at, Size::MENU_W, content, cx)
+}
+
+pub fn floating(at: Point<Pixels>, width: Pixels, content: impl IntoElement, cx: &App) -> AnyElement {
+    let menu = popover(cx).w(width).flex().flex_col().p(Space::XS).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(content);
     deferred(anchored().position(at).snap_to_window_with_margin(Space::MD).child(menu)).with_priority(2).into_any_element()
 }

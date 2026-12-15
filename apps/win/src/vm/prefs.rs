@@ -1,4 +1,5 @@
 use super::launch::LaunchAgent;
+use super::layouts::{SavedLayout, sanitize_all};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -24,6 +25,39 @@ pub struct Prefs {
     pub files_side: SidePanel,
     pub code_wrap: bool,
     pub pinned: Vec<String>,
+    pub notes: BTreeMap<String, String>,
+    pub layouts: Vec<SavedLayout>,
+    pub rail_mode: RailMode,
+    pub orbit_board: bool,
+    pub board_compact: bool,
+    pub commands_open: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RailMode {
+    #[default]
+    Full,
+    Compact,
+    Icons,
+}
+
+impl RailMode {
+    pub fn next(self) -> RailMode {
+        match self {
+            RailMode::Full => RailMode::Compact,
+            RailMode::Compact => RailMode::Icons,
+            RailMode::Icons => RailMode::Full,
+        }
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            RailMode::Full => "rail.mode.full",
+            RailMode::Compact => "rail.mode.compact",
+            RailMode::Icons => "rail.mode.icons",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -54,6 +88,12 @@ impl Default for Prefs {
             files_side: SidePanel::default(),
             code_wrap: false,
             pinned: Vec::new(),
+            notes: BTreeMap::new(),
+            layouts: Vec::new(),
+            rail_mode: RailMode::Full,
+            orbit_board: false,
+            board_compact: false,
+            commands_open: true,
         }
     }
 }
@@ -69,6 +109,12 @@ impl Prefs {
         self.pinned.dedup();
         let extra = self.pinned.len().saturating_sub(PINNED_MAX);
         self.pinned.drain(..extra);
+        self.notes.retain(|k, v| !k.is_empty() && k.len() <= 256 && !v.is_empty() && v.len() <= 4000);
+        while self.notes.len() > super::marks::LOCAL_NOTES_MAX {
+            let Some(k) = self.notes.keys().next().cloned() else { break };
+            self.notes.remove(&k);
+        }
+        sanitize_all(&mut self.layouts);
         self
     }
 

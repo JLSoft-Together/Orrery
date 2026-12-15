@@ -1,5 +1,5 @@
 use super::cache;
-use super::commands::{CoreCommand, SessionCommands, clean_alias};
+use super::commands::SessionCommands;
 use super::dto::Event;
 use super::git::GitSource;
 use super::machines::{MachineInfo, PeerMachine, Questions};
@@ -35,8 +35,11 @@ pub struct VmModel {
     pub questions: Questions,
     pub worktrees: WorktreeIndex,
     pub pinned: std::collections::BTreeSet<String>,
+    pub pin_order: Vec<String>,
+    pub snoozes: super::marks::Snoozes,
+    pub local_notes: std::collections::BTreeMap<String, String>,
     git: Option<Arc<dyn GitSource>>,
-    commands: Option<Arc<dyn SessionCommands>>,
+    pub(super) commands: Option<Arc<dyn SessionCommands>>,
     persist: bool,
     save_pending: bool,
     _pump: Option<Task<()>>,
@@ -56,6 +59,9 @@ impl VmModel {
             questions: Questions::new(),
             worktrees: WorktreeIndex::default(),
             pinned: Default::default(),
+            pin_order: Vec::new(),
+            snoozes: Default::default(),
+            local_notes: Default::default(),
             git: None,
             commands: None,
             persist: false,
@@ -109,45 +115,7 @@ impl VmModel {
         self.commands = Some(commands);
     }
 
-    pub fn set_pinned(&mut self, ids: impl IntoIterator<Item = String>, cx: &mut Context<Self>) {
-        self.pinned = ids.into_iter().collect();
-        self.after_local_change(cx);
-    }
-
-    pub fn toggle_pin(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
-        let on = !self.pinned.remove(id);
-        if on {
-            self.pinned.insert(id.to_owned());
-        }
-        let list: Vec<String> = self.pinned.iter().cloned().collect();
-        super::prefs_store::update(cx, |p| p.pinned = list);
-        self.after_local_change(cx);
-        on
-    }
-
-    pub fn rename(&mut self, id: &str, raw: &str, cx: &mut Context<Self>) -> bool {
-        if self.state.terminal(id).is_none() {
-            return false;
-        }
-        let alias = clean_alias(raw);
-        let mut patch = serde_json::Map::new();
-        patch.insert("id".into(), id.into());
-        patch.insert("alias".into(), alias.clone().map_or(serde_json::Value::Null, Into::into));
-        self.state.apply(Event::TerminalPatch(patch));
-        self.after_local_change(cx);
-        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Alias { id: id.to_owned(), alias }))
-    }
-
-    pub fn dismiss(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
-        if !self.state.terminal(id).is_some_and(|t| t.ended_at.is_some()) {
-            return false;
-        }
-        self.state.apply(Event::TerminalRemoved(id.to_owned()));
-        self.after_local_change(cx);
-        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Dismiss { id: id.to_owned() }))
-    }
-
-    fn after_local_change(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn after_local_change(&mut self, cx: &mut Context<Self>) {
         self.rebuild();
         cx.notify();
     }
@@ -269,7 +237,8 @@ impl VmModel {
 
     fn build(&self) -> RailTree {
         let mut tree = build_with(&self.state, &self.peers, Some(&self.worktrees.table), jiff::Timestamp::now());
-        super::tree::apply_pins(&mut tree, &self.pinned);
+        super::tree::apply_pins(&mut tree, &self.pin_order);
+        self.apply_snoozes(&mut tree);
         tree
     }
 

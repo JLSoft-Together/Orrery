@@ -12,6 +12,7 @@ pub struct ConfirmClose {
     pub title: String,
     pub live: bool,
     pub ended: bool,
+    pub more: Vec<String>,
 }
 
 pub fn render(c: &ConfirmClose, cx: &mut Context<Root>) -> AnyElement {
@@ -29,9 +30,8 @@ pub fn render(c: &ConfirmClose, cx: &mut Context<Root>) -> AnyElement {
         )
         .child(kit::button("close-ok", None, t(cx, ok_key), ButtonKind::Danger, true, cx).on_click(cx.listener(|this, _, window, cx| this.confirm_close(window, cx))));
     let title = t_args(cx, "rail.close.title", &[("title", c.title.clone())]);
-    kit::dialog(Icon::Close, title, kit::code_block(SharedString::from(c.session.clone()), cx), footer, cx)
-        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .into_any_element()
+    let ids = std::iter::once(c.session.as_str()).chain(c.more.iter().map(String::as_str)).collect::<Vec<_>>().join(", ");
+    kit::dialog(Icon::Close, title, kit::code_block(SharedString::from(ids), cx), footer, cx).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).into_any_element()
 }
 
 impl Root {
@@ -44,15 +44,42 @@ impl Root {
             return;
         }
         let live = matches!(session_status(term), Status::Working | Status::Waiting);
-        self.overlay = Some(Overlay::Confirm(ConfirmClose { session: id.to_owned(), title: session_title(term), live, ended }));
+        self.overlay = Some(Overlay::Confirm(ConfirmClose { session: id.to_owned(), title: session_title(term), live, ended, more: Vec::new() }));
         cx.notify();
+    }
+
+    pub fn request_close_many(&mut self, ids: &[String], window: &mut Window, cx: &mut Context<Self>) {
+        let ws = self.workspace.read(cx);
+        let vm = self.vm.read(cx);
+        let mut live = false;
+        let picked: Vec<String> = ids
+            .iter()
+            .filter(|id| {
+                let Some(term) = vm.state_of(id).and_then(|(_, s)| s.terminal(id)) else { return false };
+                live |= matches!(session_status(term), Status::Working | Status::Waiting);
+                term.ended_at.is_some() || ws.has_session(id)
+            })
+            .cloned()
+            .collect();
+        match picked.as_slice() {
+            [] => {}
+            [one] => self.request_close(&one.clone(), window, cx),
+            [first, rest @ ..] => {
+                let title = t_args(cx, "rail.bulk.count", &[("count", picked.len().to_string())]).to_string();
+                self.overlay = Some(Overlay::Confirm(ConfirmClose { session: first.clone(), title, live, ended: false, more: rest.to_vec() }));
+                cx.notify();
+            }
+        }
     }
 
     pub fn confirm_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(Overlay::Confirm(c)) = self.overlay.take() else { return };
-        self.workspace.update(cx, |w, cx| w.close_session(&c.session, window, cx));
-        if c.ended {
-            self.vm.update(cx, |m, cx| m.dismiss(&c.session, cx));
+        for id in std::iter::once(&c.session).chain(c.more.iter()) {
+            self.workspace.update(cx, |w, cx| w.close_session(id, window, cx));
+            let ended = self.vm.read(cx).state.terminal(id).is_some_and(|t| t.ended_at.is_some());
+            if ended {
+                self.vm.update(cx, |m, cx| m.dismiss(id, cx));
+            }
         }
         self.close_overlay(window, cx);
     }

@@ -93,6 +93,9 @@ fn every_ui_key_in_source_exists_in_both_locales() {
         "os.",
         "orbit.",
         "usage.",
+        "away.",
+        "port.",
+        "layout.",
     ];
     let read = |f: &str| fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).expect("i18n");
     let (en, vi) = (read("i18n/en.json"), read("i18n/vi.json"));

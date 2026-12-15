@@ -68,6 +68,7 @@ pub struct OrbitSession {
     pub pinned: bool,
     pub tool: Option<String>,
     pub strip: Vec<Segment>,
+    pub note: Option<String>,
     key: String,
 }
 
@@ -194,6 +195,7 @@ pub fn build_sessions(machines: &[(&MachineInfo, &MonitorState)], pinned: &HashS
                 pinned: pinned.contains(&t.id),
                 tool,
                 strip: segments(spans.iter().copied(), from, now, MAX_SEGMENTS),
+                note: t.note.clone().filter(|n| !n.is_empty()),
                 key,
             });
         }

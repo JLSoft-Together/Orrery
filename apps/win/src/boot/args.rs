@@ -27,6 +27,13 @@ pub struct StartOpts {
     pub tool: Option<String>,
     pub reveal: Option<String>,
     pub select: Option<String>,
+    pub rail: Option<String>,
+    pub compact: bool,
+    pub board: bool,
+    pub away: bool,
+    pub focus: bool,
+    pub peek: Option<String>,
+    pub multi: Vec<String>,
 }
 
 impl Default for StartOpts {
@@ -49,6 +56,13 @@ impl Default for StartOpts {
             tool: None,
             reveal: None,
             select: None,
+            rail: None,
+            compact: false,
+            board: false,
+            away: false,
+            focus: false,
+            peek: None,
+            multi: Vec::new(),
         }
     }
 }
@@ -86,6 +100,13 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
             "--tool" => o.tool = Some(v.to_owned()),
             "--reveal" => o.reveal = Some(v.to_owned()),
             "--select" => o.select = Some(v.to_owned()),
+            "--rail" => o.rail = Some(v.to_owned()),
+            "--compact" => o.compact = true,
+            "--board" => o.board = true,
+            "--away" => o.away = true,
+            "--focus" => o.focus = true,
+            "--peek" => o.peek = Some(v.to_owned()),
+            "--multi" => o.multi = v.split(',').filter(|s| !s.is_empty()).map(str::to_owned).collect(),
             "--size" => o.size = parse_size(v).unwrap_or(o.size),
             _ => {}
         }
@@ -125,5 +146,8 @@ mod tests {
         let r = p(&["--no-prefs", "--tool=files", "--reveal=src/a.rs:12"]);
         assert!(!r.prefs);
         assert_eq!((r.tool.as_deref(), r.reveal.as_deref()), (Some("files"), Some("src/a.rs:12")));
+        let s = p(&["--rail=icons", "--compact", "--board", "--away", "--focus", "--peek=t", "--multi=a,b"]);
+        assert_eq!((s.rail.as_deref(), s.compact, s.board, s.away, s.focus, s.peek.as_deref()), (Some("icons"), true, true, true, true, Some("t")));
+        assert_eq!(s.multi, ["a", "b"]);
     }
 }

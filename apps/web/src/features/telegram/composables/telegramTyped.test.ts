@@ -56,4 +56,18 @@ describe('Telegram typed by main and pane links', () => {
     expect(ctx.toasts.list.some((t) => t.detail === 'fix the bug')).toBe(true)
     onEvent!({ state: {} })
   })
+
+  it('a shell pane counts as an agent pane while claude or codex typed in it is live', () => {
+    const sh = pane('shell', 'c')
+    expect(ctx.mod.paneLinks(ctx.ws.panes)).toEqual([])
+    expect(ctx.ws.sessionPanes('C:\\work\\A')).toEqual([])
+    ctx.ws.update(sh.key, { agent: 'claude' })
+    expect(ctx.mod.paneLinks(ctx.ws.panes)[0]).toMatchObject({ pane: 'pty-c', terminal: 'term-c', preset: 'claude' })
+    expect(ctx.ws.sessionPanes('C:\\work\\A').map((p) => p.key)).toEqual([sh.key])
+    ctx.ws.update(sh.key, { agent: 'codex' })
+    expect(ctx.mod.paneLinks(ctx.ws.panes)[0]).toMatchObject({ preset: 'codex' })
+    ctx.ws.update(sh.key, { agent: undefined })
+    expect(ctx.mod.paneLinks(ctx.ws.panes)).toEqual([])
+    expect(ctx.ws.sessionPanes('C:\\work\\A')).toEqual([])
+  })
 })

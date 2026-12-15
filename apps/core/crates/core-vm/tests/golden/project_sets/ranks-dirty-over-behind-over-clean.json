@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "gitState",
+  "case": "ranks-dirty-over-behind-over-clean",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:108",
+  "sourceHash": "sha256:c4d1f8cf7dcf707387deb63bcbf69c993bc79310fd8de94c95dfc7a137a29657",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "ahead": 0,
+          "behind": 3,
+          "branch": "m",
+          "changed": 2
+        }
+      ],
+      "output": "dirty"
+    },
+    {
+      "input": [
+        {
+          "ahead": 0,
+          "behind": 3,
+          "branch": "m",
+          "changed": 0
+        }
+      ],
+      "output": "behind"
+    },
+    {
+      "input": [
+        {
+          "ahead": 1,
+          "behind": 0,
+          "branch": "m",
+          "changed": 0
+        }
+      ],
+      "output": "clean"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_switcher",
+  "fn": "projectEntries",
+  "case": "merges-rail-history-and-favourites-by-folder-most-recent-first",
+  "source": "apps/web/src/features/workspace/lib/projectSwitcher.test.ts:21",
+  "sourceHash": "sha256:b5fe305a5357fc2515a70cdd1ab07d48a8022130a3b474b27843ede871f966a7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "clusters": [
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [],
+          "failed": 0,
+          "history": [],
+          "key": "plain:null",
+          "live": false,
+          "name": "Home",
+          "needs": 0,
+          "root": null,
+          "tabKeys": [
+            "h"
+          ]
+        },
+        {
+          "active": true,
+          "aliases": [],
+          "checkouts": [
+            {
+              "active": true,
+              "branch": "main",
+              "groups": [],
+              "key": "k",
+              "path": "F:a",
+              "primary": true,
+              "rows": [],
+              "tag": null
+            }
+          ],
+          "failed": 0,
+          "history": [],
+          "key": "plain:F:\\a",
+          "live": false,
+          "name": "a",
+          "needs": 1,
+          "root": "F:\\a",
+          "tabKeys": [
+            "t1",
+            "t2"
+          ]
+        },
+        {
+          "active": false,
+          "aliases": [],
+          "checkouts": [],
+          "failed": 0,
+          "history": [
+            "F:\\b\\sub"
+          ],
+          "key": "plain:F:\\b",
+          "live": false,
+          "name": "b",
+          "needs": 0,
+          "root": "F:\\b",
+          "tabKeys": []
+        }
+      ],
+      "favorites": [
+        {
+          "dir": "F:\\fav",
+          "label": "Fav"
+        },
+        {
+          "dir": "F:\\a"
+        }
+      ],
+      "mru": [
+        {
+          "at": 30,
+          "dir": "f:\\b\\sub"
+        },
+        {
+          "at": 10,
+          "dir": "F:\\old"
+        },
+        {
+          "at": 20,
+          "dir": "F:\\a\\"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "active": false,
+      "branch": null,
+      "dir": "F:\\b",
+      "failed": 0,
+      "favorite": false,
+      "key": "f:\\b",
+      "live": false,
+      "name": "b",
+      "needs": 0,
+      "tabKeys": [],
+      "tabs": 0,
+      "usedAt": 30
+    },
+    {
+      "active": true,
+      "branch": "main",
+      "dir": "F:\\a",
+      "failed": 0,
+      "favorite": true,
+      "key": "f:\\a",
+      "live": false,
+      "name": "a",
+      "needs": 1,
+      "tabKeys": [
+        "t1",
+        "t2"
+      ],
+      "tabs": 2,
+      "usedAt": 20
+    },
+    {
+      "active": false,
+      "branch": null,
+      "dir": "F:\\old",
+      "failed": 0,
+      "favorite": false,
+      "key": "f:\\old",
+      "live": false,
+      "name": "old",
+      "needs": 0,
+      "tabKeys": [],
+      "tabs": 0,
+      "usedAt": 10
+    },
+    {
+      "active": false,
+      "branch": null,
+      "dir": "F:\\fav",
+      "failed": 0,
+      "favorite": true,
+      "key": "f:\\fav",
+      "live": false,
+      "name": "Fav",
+      "needs": 0,
+      "tabKeys": [],
+      "tabs": 0,
+      "usedAt": 0
+    }
+  ],
+  "asserted": [
+    "[0].dir",
+    "[1].active",
+    "[1].branch",
+    "[1].dir",
+    "[1].favorite",
+    "[1].needs",
+    "[1].tabs",
+    "[1].usedAt",
+    "[2].dir",
+    "[3].dir",
+    "[3].favorite",
+    "[3].name",
+    "[3].tabs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

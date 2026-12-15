@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_strip",
+  "fn": "flashKind",
+  "case": "flashes-once-for-a-latched-attention-mark",
+  "source": "apps/web/src/features/workspace/lib/tabStrip.test.ts:89",
+  "sourceHash": "sha256:ea16f7489b2299f5c181b11ff0535c17201b58766b756f1f0d95f53d8d51bac9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "status": "idle"
+        },
+        {
+          "attention": "done",
+          "status": "idle"
+        }
+      ],
+      "output": "done"
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "status": "idle"
+        },
+        {
+          "attention": "done",
+          "status": "idle"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "attention": "done",
+          "status": "idle"
+        },
+        {
+          "status": "idle"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

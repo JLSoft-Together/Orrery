@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "addSet",
+  "case": "adds-a-set-with-a-default-name-and-rejects-fewer-than-2-distinct-projects",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:64",
+  "sourceHash": "sha256:e6a46dcc69dda032bbae39049fe60816f41c455d2f35b9087b1c05e96fe37182",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "  "
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id1"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "Orrery + jin-workflow"
+        }
+      ]
+    },
+    {
+      "input": [
+        [],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/WORK/ORRERY"
+            }
+          ],
+          "name": "x"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id2"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

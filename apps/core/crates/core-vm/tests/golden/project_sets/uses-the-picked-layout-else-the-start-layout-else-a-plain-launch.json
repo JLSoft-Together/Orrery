@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "planItem",
+  "case": "uses-the-picked-layout-else-the-start-layout-else-a-plain-launch",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:99",
+  "sourceHash": "sha256:9fb90cd7215c29a84b442276498fc68b0ee5f43603f8ff1c578329cd935773d0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "layoutId": "a",
+          "root": "/work/Orrery"
+        },
+        [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "openOnStart": true
+          }
+        ]
+      ],
+      "output": {
+        "kind": "layout",
+        "layoutId": "a"
+      }
+    },
+    {
+      "input": [
+        {
+          "layoutId": "gone",
+          "root": "/work/Orrery"
+        },
+        [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "openOnStart": true
+          }
+        ]
+      ],
+      "output": {
+        "kind": "layout",
+        "layoutId": "b"
+      }
+    },
+    {
+      "input": [
+        {
+          "root": "/work/Orrery"
+        },
+        [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "openOnStart": true
+          }
+        ]
+      ],
+      "output": {
+        "kind": "layout",
+        "layoutId": "b"
+      }
+    },
+    {
+      "input": [
+        {
+          "root": "/work/Orrery"
+        },
+        [
+          {
+            "id": "a"
+          }
+        ]
+      ],
+      "output": {
+        "kind": "launch"
+      }
+    }
+  ],
+  "asserted": [
+    "kind",
+    "layoutId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

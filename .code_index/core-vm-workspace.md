@@ -60,3 +60,5 @@ Hàm thuần port từ `features/workspace/lib` + `features/next/lib` + `feature
 | `file_links/hover.rs`, `checks.rs` | `is_secret_path`, `line_window`, `place_popover`, `git_pill`, `unavailable_of`; `check_options`, `group_errors` |
 
 Chưa port: `projects` / `projectSwitcher` / `projectSets`, state machine `drag` (`usePaneDrag`), `pane_menu` (`layoutPaneMenu`, chờ `shortcut_text`), `insert_into`, `open_changes`, `launch_shell_with`, `close` dạng hàm riêng (đã có `store/close.rs`), model `pane_state` đầy đủ (MCP thiếu, WP-08.P5.6).
+
+Tiếp: `core-vm-workspace-p54.md` (project switcher / sets, pane menu, drag, insert_into).

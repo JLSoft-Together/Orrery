@@ -8,6 +8,7 @@ mod load;
 mod moves;
 mod open;
 mod place;
+mod requests;
 mod save;
 
 use std::collections::BTreeMap;
@@ -25,6 +26,7 @@ pub use agent::{SessionTarget, ShowSpec};
 pub use load::WsStorage;
 pub use env::{base36, DeepSeekGate, Namer, PendingAccount, PendingLaunch, SeqIds, WsEnv, WsIds, WsTerminal};
 pub use layout_open::{LayoutGroup, LayoutPane, LayoutTab, OpenLayout};
+pub use requests::{Deferred, InsertRequest, RestartRequest};
 pub use open::{OpenCaller, PaneSpec, Placement, SessionOpenInput, Source};
 
 pub const RECENT_LIMIT: usize = 8;
@@ -53,6 +55,7 @@ pub struct WorkspaceModel {
     baseline: Baseline,
     writes: Vec<(String, String)>,
     wakes: Vec<String>,
+    requests: requests::Requests,
 }
 
 impl WorkspaceModel {
@@ -78,6 +81,7 @@ impl WorkspaceModel {
             baseline: (Vec::new(), Vec::new(), None),
             writes: Vec::new(),
             wakes: Vec::new(),
+            requests: requests::Requests::default(),
         }
     }
 
@@ -220,6 +224,7 @@ impl WorkspaceModel {
     pub fn remove(&mut self, key: &str) {
         let Some(i) = self.panes.iter().position(|p| p.key == key) else { return };
         self.panes.remove(i);
+        self.drop_deferred(key);
         let Some(t) = self.tab_of_root(key) else { return };
         self.unzoom(t);
         match super::layout::remove_leaf(&self.tabs[t].root, key) {

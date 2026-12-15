@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "recordDay",
+  "case": "adds-roots-once-per-day-and-reports-no-change-on-repeat",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:15",
+  "sourceHash": "sha256:ecd4d3bb266b7b369c241612e39f54bc2f1a8a6eb459a8e41b7982c08dc83ec6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        "2026-12-01",
+        [
+          "/work/Orrery",
+          "/work/jin-workflow"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-12-01": {
+            "\\work\\jin-workflow": "/work/jin-workflow",
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-12-01": {
+            "\\work\\jin-workflow": "/work/jin-workflow",
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-12-01",
+        [
+          "/WORK/ORRERY",
+          "/work/jin-workflow"
+        ]
+      ],
+      "output": {
+        "changed": false,
+        "days": {
+          "2026-12-01": {
+            "\\work\\jin-workflow": "/work/jin-workflow",
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "changed",
+    "days.2026-12-01.\\work\\jin-workflow",
+    "days.2026-12-01.\\work\\orrery"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

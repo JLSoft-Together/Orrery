@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_strip",
+  "fn": "stripSlot",
+  "case": "picks-the-slot-by-tab-midpoints",
+  "source": "apps/web/src/features/workspace/lib/tabStrip.test.ts:17",
+  "sourceHash": "sha256:bad02cc38f49c98d8f0d1861a6a7d9c12695659ad49e418e22dd24ce8e480e76",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        -20
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        49
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        51
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        140
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        300
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [],
+        10
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

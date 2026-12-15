@@ -1,0 +1,170 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_context_menu",
+  "fn": "paneContextMenu",
+  "case": "a-lone-pane-offers-split-and-close-several-panes-add-zoom-between-them",
+  "source": "apps/web/src/features/workspace/lib/paneMenu.test.ts:44",
+  "sourceHash": "sha256:56f36b1bb31b1fe60ef3fc56a7ceb35c12cbf25e4382c17aa2cc283b1864f2c7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "multi": false,
+          "split": true,
+          "zoomKeys": "K",
+          "zoomed": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.close"
+              ],
+              "output": "workspace.close"
+            },
+            {
+              "input": [
+                "workspace.splitPane"
+              ],
+              "output": "workspace.splitPane"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "split",
+          "label": "workspace.splitPane"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.close"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "multi": true,
+          "split": true,
+          "zoomKeys": "K",
+          "zoomed": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.close"
+              ],
+              "output": "workspace.close"
+            },
+            {
+              "input": [
+                "workspace.splitPane"
+              ],
+              "output": "workspace.splitPane"
+            },
+            {
+              "input": [
+                "workspace.zoom.zoom"
+              ],
+              "output": "workspace.zoom.zoom"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "split",
+          "label": "workspace.splitPane"
+        },
+        {
+          "id": "zoom",
+          "label": "workspace.zoom.zoom",
+          "shortcut": "K"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.close"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "multi": true,
+          "split": true,
+          "zoomKeys": "K",
+          "zoomed": true
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "workspace.close"
+              ],
+              "output": "workspace.close"
+            },
+            {
+              "input": [
+                "workspace.splitPane"
+              ],
+              "output": "workspace.splitPane"
+            },
+            {
+              "input": [
+                "workspace.zoom.unzoom"
+              ],
+              "output": "workspace.zoom.unzoom"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "split",
+          "label": "workspace.splitPane"
+        },
+        {
+          "id": "unzoom",
+          "label": "workspace.zoom.unzoom",
+          "shortcut": "K"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.close"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[1].separator",
+    "[2].id",
+    "[2].separator",
+    "[3].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

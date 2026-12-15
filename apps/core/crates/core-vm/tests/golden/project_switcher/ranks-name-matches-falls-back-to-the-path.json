@@ -1,0 +1,180 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_switcher",
+  "fn": "filterProjects",
+  "case": "ranks-name-matches-falls-back-to-the-path",
+  "source": "apps/web/src/features/workspace/lib/projectSwitcher.test.ts:45",
+  "sourceHash": "sha256:9eb5cd14015a3240df97f398490abd086d5abdbf0178a3781015fe00cd9f8de1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\work\\orrery",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\work\\orrery",
+            "live": false,
+            "name": "orrery",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          },
+          {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\games\\cat-loop",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\games\\cat-loop",
+            "live": false,
+            "name": "cat-loop",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          }
+        ],
+        "cl"
+      ],
+      "output": [
+        {
+          "dir": [],
+          "entry": {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\games\\cat-loop",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\games\\cat-loop",
+            "live": false,
+            "name": "cat-loop",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          },
+          "name": [
+            0,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\work\\orrery",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\work\\orrery",
+            "live": false,
+            "name": "orrery",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          },
+          {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\games\\cat-loop",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\games\\cat-loop",
+            "live": false,
+            "name": "cat-loop",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          }
+        ],
+        "games"
+      ],
+      "output": [
+        {
+          "dir": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "entry": {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\games\\cat-loop",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\games\\cat-loop",
+            "live": false,
+            "name": "cat-loop",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          },
+          "name": []
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\work\\orrery",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\work\\orrery",
+            "live": false,
+            "name": "orrery",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          },
+          {
+            "active": false,
+            "branch": null,
+            "dir": "F:\\games\\cat-loop",
+            "failed": 0,
+            "favorite": false,
+            "key": "f:\\games\\cat-loop",
+            "live": false,
+            "name": "cat-loop",
+            "needs": 0,
+            "tabKeys": [],
+            "tabs": 0,
+            "usedAt": 0
+          }
+        ],
+        "zzz"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].dir",
+    "[0].entry.name",
+    "[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

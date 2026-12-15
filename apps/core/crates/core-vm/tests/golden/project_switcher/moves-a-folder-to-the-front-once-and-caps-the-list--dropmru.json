@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_switcher",
+  "fn": "dropMru",
+  "case": "moves-a-folder-to-the-front-once-and-caps-the-list--dropmru",
+  "source": "apps/web/src/features/workspace/lib/projectSwitcher.test.ts:57",
+  "sourceHash": "sha256:012999075fc441bfbe421068d01edbcb8aa0d3f05700db7f33fb6c0c4e769d70",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 3,
+        "dir": "f:\\a\\"
+      },
+      {
+        "at": 2,
+        "dir": "F:\\b"
+      }
+    ],
+    "F:\\B"
+  ],
+  "output": [
+    {
+      "at": 3,
+      "dir": "f:\\a\\"
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].dir"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

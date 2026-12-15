@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_strip",
+  "fn": "flashKind",
+  "case": "flashes-when-a-tab-starts-waiting-fails-or-finishes",
+  "source": "apps/web/src/features/workspace/lib/tabStrip.test.ts:80",
+  "sourceHash": "sha256:29128bde1314d009202e0ad72da200f2fb922b239ef93fc3bafd8918cad49eee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "status": "working"
+        },
+        {
+          "status": "waiting"
+        }
+      ],
+      "output": "waiting"
+    },
+    {
+      "input": [
+        {
+          "status": "working"
+        },
+        {
+          "status": "error"
+        }
+      ],
+      "output": "error"
+    },
+    {
+      "input": [
+        {
+          "status": "working"
+        },
+        {
+          "status": "idle"
+        }
+      ],
+      "output": "done"
+    },
+    {
+      "input": [
+        {
+          "status": "idle"
+        },
+        {
+          "status": "working"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "status": "waiting"
+        },
+        {
+          "status": "idle"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {},
+        {
+          "status": "idle"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

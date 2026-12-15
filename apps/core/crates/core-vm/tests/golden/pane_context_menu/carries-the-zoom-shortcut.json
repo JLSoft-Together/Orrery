@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_context_menu",
+  "fn": "paneContextMenu",
+  "case": "carries-the-zoom-shortcut",
+  "source": "apps/web/src/features/workspace/lib/paneMenu.test.ts:63",
+  "sourceHash": "sha256:090690d22d1112df4c79560cd81c2ba3527898c922e6df5de0089313fed7fdb9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "multi": true,
+      "split": false,
+      "zoomKeys": "Ctrl+Shift+Enter",
+      "zoomed": false
+    },
+    {
+      "$fn": "t",
+      "calls": [
+        {
+          "input": [
+            "workspace.close"
+          ],
+          "output": "workspace.close"
+        },
+        {
+          "input": [
+            "workspace.zoom.zoom"
+          ],
+          "output": "workspace.zoom.zoom"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "id": "zoom",
+      "label": "workspace.zoom.zoom",
+      "shortcut": "Ctrl+Shift+Enter"
+    },
+    {
+      "separator": true
+    },
+    {
+      "id": "close",
+      "label": "workspace.close"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[0].shortcut"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

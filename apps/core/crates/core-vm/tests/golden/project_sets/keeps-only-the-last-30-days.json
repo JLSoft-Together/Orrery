@@ -1,0 +1,3562 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "recordDay",
+  "case": "keeps-only-the-last-30-days",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:24",
+  "sourceHash": "sha256:cb4bef6aac0c02b2b52777288f7133b55a02f2f21ef9a5d81a69eb1d8b766a52",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        "2026-10-01",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-02",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-03",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-04",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-05",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-06",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-07",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-08",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-09",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-10",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-11",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-12",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-13",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-14",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-15",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-16",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-17",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-18",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-19",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-20",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-21",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-22",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-23",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-24",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-25",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-26",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-27",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-28",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-29",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-30",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-30": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-01": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-30": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-10-31",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-30": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-31": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "2026-10-02": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-30": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-31": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        },
+        "2026-11-01",
+        [
+          "/work/Orrery"
+        ]
+      ],
+      "output": {
+        "changed": true,
+        "days": {
+          "2026-10-03": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-04": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-05": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-06": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-07": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-08": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-09": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-10": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-11": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-12": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-13": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-14": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-15": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-16": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-17": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-18": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-19": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-20": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-21": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-22": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-23": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-24": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-25": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-26": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-27": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-28": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-29": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-30": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-10-31": {
+            "\\work\\orrery": "/work/Orrery"
+          },
+          "2026-11-01": {
+            "\\work\\orrery": "/work/Orrery"
+          }
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "days.2026-11-01"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

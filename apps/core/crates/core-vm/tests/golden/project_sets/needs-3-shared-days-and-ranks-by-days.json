@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "pairKey",
+  "case": "needs-3-shared-days-and-ranks-by-days",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:42",
+  "sourceHash": "sha256:6436e8580960a1441ddc051b843dc1e1a1e88693e31df4f6a1b8e52e45e56ab8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/work/Orrery",
+        "/work/jin-workflow"
+      ],
+      "output": "\\work\\jin-workflow|\\work\\orrery"
+    },
+    {
+      "input": [
+        "/work/Orrery",
+        "/work/jin-workflow"
+      ],
+      "output": "\\work\\jin-workflow|\\work\\orrery"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

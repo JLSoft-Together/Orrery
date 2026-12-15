@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "layout_pane_menu",
+  "fn": "paneLayoutKeys",
+  "case": "lists-the-existing-chords-for-both-platforms",
+  "source": "apps/web/src/features/workspace/lib/layoutPaneMenu.test.ts:15",
+  "sourceHash": "sha256:56aa24e5f1cb39f51ded53a929a2531f7c5a0606dc332e85e87b5fbff626040f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        false
+      ],
+      "output": {
+        "close": "Ctrl+Shift+W",
+        "detach": "Ctrl+Alt+T",
+        "focus": "Alt+←↑↓→",
+        "splitDown": "Alt+Shift+-",
+        "splitRight": "Alt+Shift++",
+        "swap": "Alt+Shift+←↑↓→",
+        "zoom": "Ctrl+Shift+Enter"
+      }
+    },
+    {
+      "input": [
+        true
+      ],
+      "output": {
+        "close": "⌘W",
+        "detach": "⌥⌘T",
+        "focus": "⌥⌘←↑↓→",
+        "splitDown": "⇧⌘D",
+        "splitRight": "⌘D",
+        "swap": "⌥⇧⌘←↑↓→",
+        "zoom": "⇧⌘↩"
+      }
+    },
+    {
+      "input": [
+        true
+      ],
+      "output": {
+        "close": "⌘W",
+        "detach": "⌥⌘T",
+        "focus": "⌥⌘←↑↓→",
+        "splitDown": "⇧⌘D",
+        "splitRight": "⌘D",
+        "swap": "⌥⇧⌘←↑↓→",
+        "zoom": "⇧⌘↩"
+      }
+    }
+  ],
+  "asserted": [
+    "close",
+    "detach",
+    "focus",
+    "splitDown",
+    "splitRight",
+    "swap",
+    "zoom"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "suggestedName",
+  "case": "names-from-folder-names",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:91",
+  "sourceHash": "sha256:4d7cc655b85672c9e59601920572c1da3eb3168484cee32de6f602c88cb676ba",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "C:\\x\\one",
+      "/y/two/"
+    ]
+  ],
+  "output": "one + two",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

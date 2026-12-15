@@ -1,0 +1,186 @@
+{
+  "format": "orrery-golden/1",
+  "module": "layout_pane_menu",
+  "fn": "paneLayoutEntries",
+  "case": "shows-focus-swap-zoom-detach-only-when-they-apply",
+  "source": "apps/web/src/features/workspace/lib/layoutPaneMenu.test.ts:29",
+  "sourceHash": "sha256:29585748dbf0a08711da968b956fc512089cd3eb446e8107fdcab42c483345ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "close": "C",
+          "detach": "T",
+          "focus": "F",
+          "splitDown": "D",
+          "splitRight": "R",
+          "swap": "S",
+          "unzoom": "U",
+          "zoom": "Z"
+        },
+        false,
+        {
+          "canDetach": false,
+          "multi": false,
+          "zoomed": false
+        }
+      ],
+      "output": [
+        {
+          "id": "layout:splitRight",
+          "label": "R",
+          "shortcut": "Alt+Shift++"
+        },
+        {
+          "id": "layout:splitDown",
+          "label": "D",
+          "shortcut": "Alt+Shift+-"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "layout:close",
+          "label": "C",
+          "shortcut": "Ctrl+Shift+W"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "close": "C",
+          "detach": "T",
+          "focus": "F",
+          "splitDown": "D",
+          "splitRight": "R",
+          "swap": "S",
+          "unzoom": "U",
+          "zoom": "Z"
+        },
+        false,
+        {
+          "canDetach": true,
+          "multi": true,
+          "zoomed": false
+        }
+      ],
+      "output": [
+        {
+          "id": "layout:splitRight",
+          "label": "R",
+          "shortcut": "Alt+Shift++"
+        },
+        {
+          "id": "layout:splitDown",
+          "label": "D",
+          "shortcut": "Alt+Shift+-"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "layout:focus",
+          "label": "F",
+          "shortcut": "Alt+←↑↓→"
+        },
+        {
+          "id": "layout:swap",
+          "label": "S",
+          "shortcut": "Alt+Shift+←↑↓→"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "layout:zoom",
+          "label": "Z",
+          "shortcut": "Ctrl+Shift+Enter"
+        },
+        {
+          "id": "layout:detach",
+          "label": "T",
+          "shortcut": "Ctrl+Alt+T"
+        },
+        {
+          "id": "layout:close",
+          "label": "C",
+          "shortcut": "Ctrl+Shift+W"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "close": "C",
+          "detach": "T",
+          "focus": "F",
+          "splitDown": "D",
+          "splitRight": "R",
+          "swap": "S",
+          "unzoom": "U",
+          "zoom": "Z"
+        },
+        false,
+        {
+          "canDetach": true,
+          "multi": false,
+          "zoomed": true
+        }
+      ],
+      "output": [
+        {
+          "id": "layout:splitRight",
+          "label": "R",
+          "shortcut": "Alt+Shift++"
+        },
+        {
+          "id": "layout:splitDown",
+          "label": "D",
+          "shortcut": "Alt+Shift+-"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "layout:zoom",
+          "label": "U",
+          "shortcut": "Ctrl+Shift+Enter"
+        },
+        {
+          "id": "layout:detach",
+          "label": "T",
+          "shortcut": "Ctrl+Alt+T"
+        },
+        {
+          "id": "layout:close",
+          "label": "C",
+          "shortcut": "Ctrl+Shift+W"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].separator",
+    "[3].id",
+    "[3].label",
+    "[4].id",
+    "[5].separator",
+    "[6].id",
+    "[7].id",
+    "[7].shortcut",
+    "[8].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

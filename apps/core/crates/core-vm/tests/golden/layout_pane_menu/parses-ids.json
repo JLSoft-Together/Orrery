@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "layout_pane_menu",
+  "fn": "paneLayoutId",
+  "case": "parses-ids",
+  "source": "apps/web/src/features/workspace/lib/layoutPaneMenu.test.ts:38",
+  "sourceHash": "sha256:57e4f1c6bb3f606e31f563ff682be9db27cb1041598b53c28771d35c3b0d64d3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "layout:swap"
+      ],
+      "output": "swap"
+    },
+    {
+      "input": [
+        "layout:nope"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "restart"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

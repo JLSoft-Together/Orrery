@@ -1,7 +1,7 @@
 # core-vm: Git view-models (WP-08.P7.1, WP-08.P7.2, WP-08.P7.3)
 
 View-model Git thuần, port từ web. Mọi hàm nhận dữ liệu đã đọc sẵn (porcelain, log, refs), không gọi `git`; host lo IO.
-Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`, `WP-08.P7.3-report.md`. WP-02.22 chưa làm.
+Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`, `WP-08.P7.3-report.md`. WP-02.22: đã có (P7.1 đến P7.3 phủ đủ danh sách module), xem `wp/WP-02.22-report.md`.
 
 ## Module
 - `apps/core/crates/core-vm/src/js_re.rs`: engine regex nhỏ theo luật JS (backtracking, cờ `i`). Dùng cho filter log khi `regex: true`. Vì sao tự viết: layer-rules chỉ cho core-vm phụ thuộc serde.

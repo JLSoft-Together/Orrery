@@ -1,0 +1,84 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "cleanSets",
+  "case": "cleans-bad-stored-data",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:84",
+  "sourceHash": "sha256:9249e36d32e78951e182c9934495841ed4ff5b2c86b3514e1bd0b7fbb2c6aeb3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "nope"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          {
+            "id": 1
+          },
+          {
+            "id": "a",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              }
+            ],
+            "name": "n"
+          },
+          {
+            "id": "b",
+            "items": [
+              {
+                "layoutId": "L",
+                "root": "/work/Orrery"
+              },
+              {
+                "root": 5
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "n"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "createdAt": "",
+          "id": "b",
+          "items": [
+            {
+              "layoutId": "L",
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "n"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].createdAt",
+    "[0].id",
+    "[0].items[0].layoutId",
+    "[0].items[0].root",
+    "[0].items[1].root",
+    "[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_strip",
+  "fn": "tabMoveIndex",
+  "case": "keeps-tabs-of-other-projects-in-place",
+  "source": "apps/web/src/features/workspace/lib/tabStrip.test.ts:55",
+  "sourceHash": "sha256:610b853b48c0a7a084aadd477471d6e5455587d47a9d0931cf5530d98a534be2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "x",
+          "b",
+          "y",
+          "c"
+        ],
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "c",
+        0
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          "a",
+          "x",
+          "b",
+          "y",
+          "c"
+        ],
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "a",
+        3
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          "a",
+          "x",
+          "b",
+          "y",
+          "c"
+        ],
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "a",
+        2
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          "a",
+          "x",
+          "b",
+          "y",
+          "c"
+        ],
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        "c",
+        1
+      ],
+      "output": 2
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

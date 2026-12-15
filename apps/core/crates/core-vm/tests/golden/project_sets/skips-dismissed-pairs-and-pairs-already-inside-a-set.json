@@ -1,0 +1,26 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "pairKey",
+  "case": "skips-dismissed-pairs-and-pairs-already-inside-a-set",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:49",
+  "sourceHash": "sha256:177d54ae7a45843e0fa8d9cc1746f2ee90731fd1f7f6d92338dac04764d3b848",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "/work/Orrery",
+    "/work/jin-workflow"
+  ],
+  "output": "\\work\\jin-workflow|\\work\\orrery",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

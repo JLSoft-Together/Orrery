@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_switcher",
+  "fn": "landingTab",
+  "case": "picks-the-tab-focused-last",
+  "source": "apps/web/src/features/workspace/lib/projectSwitcher.test.ts:78",
+  "sourceHash": "sha256:6d9273a894980326af56e8989ea2fc178a8811e14c2d078f239f1d9280597fa8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "a"
+              ],
+              "output": 5
+            },
+            {
+              "input": [
+                "b"
+              ],
+              "output": 9
+            },
+            {
+              "input": [
+                "c"
+              ],
+              "output": 0
+            }
+          ]
+        }
+      ],
+      "output": "b"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        {
+          "$fn": "",
+          "calls": [
+            {
+              "input": [
+                "x"
+              ],
+              "output": 0
+            }
+          ]
+        }
+      ],
+      "output": "x"
+    },
+    {
+      "input": [
+        [],
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

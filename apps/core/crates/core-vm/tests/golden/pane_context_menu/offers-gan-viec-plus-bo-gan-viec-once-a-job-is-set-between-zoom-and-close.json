@@ -1,0 +1,176 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pane_context_menu",
+  "fn": "paneContextMenu",
+  "case": "offers-gan-viec-plus-bo-gan-viec-once-a-job-is-set-between-zoom-and-close",
+  "source": "apps/web/src/features/workspace/lib/paneMenu.test.ts:49",
+  "sourceHash": "sha256:e9d38bb045dd6b3af87d6d6524023060aafa6442c9de944bccc023804e3e2437",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "job": {
+            "set": false
+          },
+          "multi": true,
+          "split": true,
+          "zoomKeys": "K",
+          "zoomed": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "jobF6.menu.set"
+              ],
+              "output": "jobF6.menu.set"
+            },
+            {
+              "input": [
+                "workspace.close"
+              ],
+              "output": "workspace.close"
+            },
+            {
+              "input": [
+                "workspace.splitPane"
+              ],
+              "output": "workspace.splitPane"
+            },
+            {
+              "input": [
+                "workspace.zoom.zoom"
+              ],
+              "output": "workspace.zoom.zoom"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "split",
+          "label": "workspace.splitPane"
+        },
+        {
+          "id": "zoom",
+          "label": "workspace.zoom.zoom",
+          "shortcut": "K"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "job",
+          "label": "jobF6.menu.set"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.close"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "job": {
+            "set": true
+          },
+          "multi": true,
+          "split": true,
+          "zoomKeys": "K",
+          "zoomed": false
+        },
+        {
+          "$fn": "t",
+          "calls": [
+            {
+              "input": [
+                "jobF6.menu.edit"
+              ],
+              "output": "jobF6.menu.edit"
+            },
+            {
+              "input": [
+                "jobF6.menu.clear"
+              ],
+              "output": "jobF6.menu.clear"
+            },
+            {
+              "input": [
+                "workspace.close"
+              ],
+              "output": "workspace.close"
+            },
+            {
+              "input": [
+                "workspace.splitPane"
+              ],
+              "output": "workspace.splitPane"
+            },
+            {
+              "input": [
+                "workspace.zoom.zoom"
+              ],
+              "output": "workspace.zoom.zoom"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "id": "split",
+          "label": "workspace.splitPane"
+        },
+        {
+          "id": "zoom",
+          "label": "workspace.zoom.zoom",
+          "shortcut": "K"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "job",
+          "label": "jobF6.menu.edit"
+        },
+        {
+          "id": "job-clear",
+          "label": "jobF6.menu.clear"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "close",
+          "label": "workspace.close"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].separator",
+    "[3].id",
+    "[3].label",
+    "[4].id",
+    "[4].separator",
+    "[5].id",
+    "[5].separator",
+    "[6].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

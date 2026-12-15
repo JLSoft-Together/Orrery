@@ -1,0 +1,1146 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "addSet",
+  "case": "caps-the-number-of-sets",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:70",
+  "sourceHash": "sha256:bc9180c98da52c56d2c08e76e0e1630663d1d512523d0d79a561bf8e4a94e9d2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id0"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id1"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id2"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id2",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id2",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s2"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s3"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id3"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id2",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id3",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s3"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id2",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s2"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id3",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s3"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s4"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id4"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id2",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id3",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s3"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id4",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s4"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id2",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s2"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id3",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s3"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id4",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s4"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s5"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id5"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id2",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id3",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s3"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id4",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s4"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id5",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s5"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id2",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s2"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id3",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s3"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id4",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s4"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id5",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s5"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s6"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id6"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id2",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id3",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s3"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id4",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s4"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id5",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s5"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id6",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s6"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id2",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s2"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id3",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s3"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id4",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s4"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id5",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s5"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id6",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s6"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s7"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "id7"
+      ],
+      "output": [
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id0",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s0"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id1",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s1"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id2",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s2"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id3",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s3"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id4",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s4"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id5",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s5"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id6",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s6"
+        },
+        {
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "id": "id7",
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "s7"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id0",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s0"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id1",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s1"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id2",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s2"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id3",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s3"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id4",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s4"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id5",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s5"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id6",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s6"
+          },
+          {
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "id": "id7",
+            "items": [
+              {
+                "root": "/work/Orrery"
+              },
+              {
+                "root": "/work/jin-workflow"
+              }
+            ],
+            "name": "s7"
+          }
+        ],
+        {
+          "items": [
+            {
+              "root": "/work/Orrery"
+            },
+            {
+              "root": "/work/jin-workflow"
+            }
+          ],
+          "name": "more"
+        },
+        "2026-12-15T00:00:00.000Z",
+        "idx"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

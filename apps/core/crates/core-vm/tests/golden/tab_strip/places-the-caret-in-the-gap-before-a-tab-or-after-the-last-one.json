@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_strip",
+  "fn": "caretAt",
+  "case": "places-the-caret-in-the-gap-before-a-tab-or-after-the-last-one",
+  "source": "apps/web/src/features/workspace/lib/tabStrip.test.ts:26",
+  "sourceHash": "sha256:90ee0fa232af4348ae0c56d2674e06bf3adff1a54b335fb91a60042b90bd8ac7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        0,
+        4
+      ],
+      "output": -2
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        1,
+        4
+      ],
+      "output": 102
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        3,
+        4
+      ],
+      "output": 250
+    },
+    {
+      "input": [
+        [],
+        0,
+        4
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "left": 0,
+            "width": 100
+          },
+          {
+            "left": 104,
+            "width": 60
+          },
+          {
+            "left": 168,
+            "width": 80
+          }
+        ],
+        4,
+        4
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -96,6 +96,11 @@ pub enum WsAction {
     HandBack { from: String, prompt: String },
     SendPrompt { target: SessionTarget, prompt: String },
     TypeKeys { target: SessionTarget, keys: String },
+    InsertInto { pane_key: String, text: String },
+    InsertImage(String),
+    RequestRestart(String),
+    DeliverDeferred(String),
+    LaunchShellWith { cwd: String, keys: String },
     OpenBrowser { url: String, cwd: Option<String>, split: Option<Placement> },
     AutoOpenDevPreview { from: String, url: String, cwd: Option<String> },
     OpenFile { path: String, line: Option<f64>, cwd: Option<String>, split: Option<Placement> },
@@ -181,6 +186,23 @@ impl WorkspaceModel {
             A::HandBack { from, prompt } => self.hand_back(&from, &prompt),
             A::SendPrompt { target, prompt } => self.send_prompt(&target, &prompt),
             A::TypeKeys { target, keys } => self.type_keys(&target, &keys),
+            A::InsertInto { pane_key, text } => {
+                self.insert_into(&pane_key, &text);
+                WsOut::None
+            }
+            A::InsertImage(k) => {
+                self.insert_image(&k);
+                WsOut::None
+            }
+            A::RequestRestart(k) => {
+                self.request_restart(&k);
+                WsOut::None
+            }
+            A::DeliverDeferred(k) => {
+                self.deliver_deferred(&k);
+                WsOut::None
+            }
+            A::LaunchShellWith { cwd, keys } => WsOut::key(self.launch_shell_with(&cwd, &keys)),
             A::OpenBrowser { url, cwd, split } => WsOut::Key(self.open_browser(&url, cwd.as_deref(), split.as_ref())),
             A::AutoOpenDevPreview { from, url, cwd } => WsOut::key(self.auto_open_dev_preview(&from, &url, cwd.as_deref())),
             A::OpenFile { path, line, cwd, split } => WsOut::Key(self.open_file(&path, line, cwd.as_deref(), split.as_ref())),

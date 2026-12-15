@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_sets",
+  "fn": "addSet",
+  "case": "removes-and-sets-a-layout-for-one-project--addset",
+  "source": "apps/web/src/features/workspace/lib/projectSets.test.ts:76",
+  "sourceHash": "sha256:00befea9a45be3cc51a160a82cfcbc5a50cb57ae0fc09691077048603e32065e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [],
+    {
+      "items": [
+        {
+          "root": "/work/Orrery"
+        },
+        {
+          "root": "/work/jin-workflow"
+        }
+      ],
+      "name": "x"
+    },
+    "2026-12-15T00:00:00.000Z",
+    "id1"
+  ],
+  "output": [
+    {
+      "createdAt": "2026-12-15T00:00:00.000Z",
+      "id": "id1",
+      "items": [
+        {
+          "root": "/work/Orrery"
+        },
+        {
+          "root": "/work/jin-workflow"
+        }
+      ],
+      "name": "x"
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

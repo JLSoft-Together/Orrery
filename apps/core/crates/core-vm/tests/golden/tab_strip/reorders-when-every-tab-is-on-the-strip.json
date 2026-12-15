@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "tab_strip",
+  "fn": "tabMoveIndex",
+  "case": "reorders-when-every-tab-is-on-the-strip",
+  "source": "apps/web/src/features/workspace/lib/tabStrip.test.ts:45",
+  "sourceHash": "sha256:d3ffdcf2957a8e9e9c13cf88df2cc1fd5357ce48b5fb2d0cdef4c3d630a0f7c9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "d",
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "a",
+        4
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "b",
+        2
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

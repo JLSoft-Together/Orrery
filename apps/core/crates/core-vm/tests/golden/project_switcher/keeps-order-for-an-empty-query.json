@@ -1,0 +1,93 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_switcher",
+  "fn": "filterProjects",
+  "case": "keeps-order-for-an-empty-query",
+  "source": "apps/web/src/features/workspace/lib/projectSwitcher.test.ts:41",
+  "sourceHash": "sha256:3276d81a4d799edf56b88d20b21a8a07e80047fcfc2df43bebe84da04bfcd11d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "active": false,
+        "branch": null,
+        "dir": "F:\\work\\orrery",
+        "failed": 0,
+        "favorite": false,
+        "key": "f:\\work\\orrery",
+        "live": false,
+        "name": "orrery",
+        "needs": 0,
+        "tabKeys": [],
+        "tabs": 0,
+        "usedAt": 0
+      },
+      {
+        "active": false,
+        "branch": null,
+        "dir": "F:\\games\\cat-loop",
+        "failed": 0,
+        "favorite": false,
+        "key": "f:\\games\\cat-loop",
+        "live": false,
+        "name": "cat-loop",
+        "needs": 0,
+        "tabKeys": [],
+        "tabs": 0,
+        "usedAt": 0
+      }
+    ],
+    " "
+  ],
+  "output": [
+    {
+      "dir": [],
+      "entry": {
+        "active": false,
+        "branch": null,
+        "dir": "F:\\work\\orrery",
+        "failed": 0,
+        "favorite": false,
+        "key": "f:\\work\\orrery",
+        "live": false,
+        "name": "orrery",
+        "needs": 0,
+        "tabKeys": [],
+        "tabs": 0,
+        "usedAt": 0
+      },
+      "name": []
+    },
+    {
+      "dir": [],
+      "entry": {
+        "active": false,
+        "branch": null,
+        "dir": "F:\\games\\cat-loop",
+        "failed": 0,
+        "favorite": false,
+        "key": "f:\\games\\cat-loop",
+        "live": false,
+        "name": "cat-loop",
+        "needs": 0,
+        "tabKeys": [],
+        "tabs": 0,
+        "usedAt": 0
+      },
+      "name": []
+    }
+  ],
+  "asserted": [
+    "[0].entry.name",
+    "[1].entry.name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

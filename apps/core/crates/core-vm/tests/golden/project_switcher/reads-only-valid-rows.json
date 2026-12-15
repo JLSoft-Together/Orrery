@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "project_switcher",
+  "fn": "readMru",
+  "case": "reads-only-valid-rows",
+  "source": "apps/web/src/features/workspace/lib/projectSwitcher.test.ts:70",
+  "sourceHash": "sha256:05bd8bd67b04c1c11e3539f34ca5ffcf75a535e835ecf88cfb4e433513f4f444",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "[{\"dir\":\"F:\\\\a\",\"at\":1},{\"dir\":2},null]"
+      ],
+      "output": [
+        {
+          "at": 1,
+          "dir": "F:\\a"
+        }
+      ]
+    },
+    {
+      "input": [
+        "nope"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].dir"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

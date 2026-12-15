@@ -8,6 +8,11 @@ class Navigator(private val backStack: NavBackStack<NavKey>) {
         backStack.add(key)
     }
 
+    fun replace(key: NavKey) {
+        backStack.add(key)
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex - 1)
+    }
+
     fun back() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }

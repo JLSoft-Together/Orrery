@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="migration_repair_title">Pair your computers again</string>
+    <string name="migration_repair_body">Orrery Remote was updated, but the pairing keys from the previous version could not be moved. Pair each computer again to keep using it from this phone.</string>
+    <string name="migration_repair_reason_key_missing">The previous version\'s key is no longer on this phone.</string>
+    <string name="migration_repair_reason_unsupported">The previous version saved its keys in a format this version cannot read.</string>
+    <string name="migration_repair_reason_missing">The previous version\'s pairing data was not found.</string>
+    <string name="migration_repair_reason_unreadable">Some pairing data could not be read after 3 tries.</string>
+    <string name="migration_repair_machines">Paired computers</string>
+    <string name="migration_repair_machine_detail">Needs pairing again</string>
+    <string name="migration_repair_no_machines">No paired computers</string>
+    <string name="migration_repair_action">Pair again</string>
+    <string name="migration_repair_later">Not now</string>
+</resources>

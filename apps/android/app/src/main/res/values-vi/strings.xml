@@ -6,14 +6,6 @@
     <string name="home_ffi_missing">Chưa nạp được ffi-remote</string>
     <string name="home_terminal_spike">Spike terminal</string>
     <string name="home_terminal_spike_detail">Phát lại fixture.ansi và đo thời gian khung hình</string>
-    <string name="home_migration_spike">Spike chuyển dữ liệu</string>
-    <string name="home_migration_spike_detail">Đọc máy đã ghép từ kho của app Flutter</string>
-    <string name="migration_loading">Đang đọc kho cũ</string>
-    <string name="migration_verdict">Kết quả</string>
-    <string name="migration_store">Kho bảo mật</string>
-    <string name="migration_identity">Danh tính điện thoại</string>
-    <string name="migration_machines">Máy đã ghép</string>
-    <string name="migration_keys">Khoá tìm thấy</string>
     <string name="terminal_replay_small">Phát lại 4 KB/khung</string>
     <string name="terminal_replay_large">Phát lại 64 KB/khung x5</string>
     <string name="terminal_clear_stats">Đặt lại số đo</string>

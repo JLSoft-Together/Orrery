@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import dev.ccm.orrery.remote.feature.migration.domain.CipherSupport
 import dev.ccm.orrery.remote.feature.migration.domain.FlutterSecureFormat
 import dev.ccm.orrery.remote.feature.migration.domain.LegacyRead
+import dev.ccm.orrery.remote.feature.migration.domain.LegacySource
 import java.security.Key
 import java.security.KeyStore
 import java.security.PrivateKey
@@ -14,9 +15,9 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.OAEPParameterSpec
 import javax.crypto.spec.PSource
 
-class FlutterSecureStoreReader(private val context: Context) {
+class FlutterSecureStoreReader(private val context: Context) : LegacySource {
 
-    fun read(): LegacyRead = runCatching { readUnsafe() }.getOrElse { LegacyRead.Failed(it.javaClass.simpleName) }
+    override fun read(): LegacyRead = runCatching { readUnsafe() }.getOrElse { LegacyRead.Failed(it.javaClass.simpleName) }
 
     private fun prefs(name: String): SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 

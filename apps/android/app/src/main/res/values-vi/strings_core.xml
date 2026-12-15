@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="migration_repair_title">Ghép lại máy tính</string>
+    <string name="migration_repair_body">Orrery Remote vừa cập nhật nhưng không chuyển được khoá ghép máy của bản trước. Hãy ghép lại từng máy tính để tiếp tục dùng trên điện thoại này.</string>
+    <string name="migration_repair_reason_key_missing">Khoá của bản trước không còn trên điện thoại này.</string>
+    <string name="migration_repair_reason_unsupported">Bản trước lưu khoá theo định dạng mà bản này không đọc được.</string>
+    <string name="migration_repair_reason_missing">Không tìm thấy dữ liệu ghép máy của bản trước.</string>
+    <string name="migration_repair_reason_unreadable">Một phần dữ liệu ghép máy không đọc được sau 3 lần thử.</string>
+    <string name="migration_repair_machines">Máy tính đã ghép</string>
+    <string name="migration_repair_machine_detail">Cần ghép lại</string>
+    <string name="migration_repair_no_machines">Chưa có máy tính nào</string>
+    <string name="migration_repair_action">Ghép lại</string>
+    <string name="migration_repair_later">Để sau</string>
+</resources>

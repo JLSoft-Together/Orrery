@@ -1,0 +1,49 @@
+package dev.ccm.orrery.remote.core.db
+
+import android.content.Context
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Upsert
+import androidx.room.migration.Migration
+
+@Entity(tableName = "machine_cache")
+data class MachineCacheEntity(
+    @PrimaryKey @ColumnInfo(name = "machine_id") val machineId: String,
+    @ColumnInfo(name = "json") val json: String,
+    @ColumnInfo(name = "saved_at") val savedAt: Long,
+)
+
+@Dao
+interface MachineCacheDao {
+    @Query("SELECT json FROM machine_cache WHERE machine_id = :machineId")
+    suspend fun json(machineId: String): String?
+
+    @Upsert
+    suspend fun upsert(entity: MachineCacheEntity)
+
+    @Query("DELETE FROM machine_cache WHERE machine_id = :machineId")
+    suspend fun delete(machineId: String)
+}
+
+@Database(entities = [MachineCacheEntity::class], version = OrreryDb.VERSION, exportSchema = true)
+abstract class OrreryDb : RoomDatabase() {
+    abstract fun machineCache(): MachineCacheDao
+
+    companion object {
+        const val VERSION = 1
+        const val FILE = "orrery.db"
+
+        val MIGRATIONS: Array<Migration> = emptyArray()
+
+        fun open(context: Context): OrreryDb =
+            Room.databaseBuilder(context.applicationContext, OrreryDb::class.java, FILE)
+                .addMigrations(*MIGRATIONS)
+                .build()
+    }
+}

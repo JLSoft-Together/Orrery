@@ -1,41 +1,52 @@
 # android: Orrery Remote Kotlin + Compose (`apps/android`)
 
-App điện thoại viết lại (plan `.planning/PLAN-mobile-compose.md`, P-0 xong 2026-12-15, report `.planning/mobile-compose/P0-report.md`). Flutter `apps/mobile` vẫn là bản ship tới cutover.
+App điện thoại viết lại (plan `.planning/PLAN-mobile-compose.md`; report `.planning/mobile-compose/{P0-report,WP-*-report}.md`). Flutter `apps/mobile` vẫn là bản ship tới cutover, chỉ hotfix.
 
 ## Đường vào
 
-- Build local (không CI): `node apps/android/tool/build.mjs [debug|test|device|rust|all] [--skip-rust] [--same-id] [--abis=arm64-v8a]`. Không có `--release` (release đi qua `scripts/dist-tauri.mjs` ở MC-H3).
-- Gradle trực tiếp: `cd apps/android && ./gradlew :app:assembleDebug` (task `buildRust` chạy trước `preBuild`; `-Porrery.skipRust=true` bỏ qua khi `.so` đã có).
-- Version: `apps/android/version.properties` sinh bởi `apps/android/tool/sync-version.mjs` từ `apps/shell/package.json`, dùng `phoneVersionCode` của `scripts/dist-tauri.mjs` (maj*10000+min*100+pat).
-- Test: `./gradlew :app:testDebugUnitTest` (JVM, gồm vector FFI chạy với `.dylib` host qua `jna.library.path`), `:app:connectedDebugAndroidTest` (emulator), `node --test apps/android/tool/tool.test.mjs`.
+- Build local: `node apps/android/tool/build.mjs [debug|test|device|rust|all] [--skip-rust] [--same-id] [--abis=arm64-v8a]`; Gradle: `cd apps/android && ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug :app:assembleDebug`. Không build release.
+- Robolectric `@Config(sdk = [35])` (Java 17); Roborazzi ảnh tham chiếu `app/src/test/screenshots`, ghi `:app:recordRoborazziDebug`.
+- l10n: `node apps/android/tool/arb2xml.mjs` sinh 1 lần `res/values{,-vi}/strings_arb.xml` (849 key, snake_case; `=0` -> thêm `<key>_zero`, dùng `core/i18n/Plurals.kt quantityResource`). Chuỗi mới: cặp `strings_<khu>.xml` (`core`, `kit`, `home`, `pairing`...). `StringsParityTest` soát key + placeholder en / vi.
+- Version: `version.properties` từ `tool/sync-version.mjs`.
 
-## File chính
+## Tầng
 
-| Path | Vai trò |
+| Path (`app/src/main/kotlin/dev/ccm/orrery/remote/`) | Vai trò |
 |---|---|
-| `apps/android/gradle/libs.versions.toml` | Version catalog (AGP 9.1 built-in Kotlin, Kotlin 2.4, Compose BOM, Navigation 3, JNA, Konsist) |
-| `apps/android/app/build.gradle.kts` | applicationId `dev.ccm.orrery.remote`, minSdk 26, compileSdk / targetSdk 37.0, debug suffix `.dev` (tắt bằng `-Porrery.sameId=true`), signing từ `key.properties`, `validateSigningRelease`, task `buildRust`, `copyFfiVectors` |
-| `apps/android/tool/build-rust.mjs` | cargo build `ffi-remote` cho `arm64-v8a` / `x86_64` bằng clang NDK (không cần cargo-ndk), host lib, sinh binding Kotlin UniFFI vào `app/build/generated/uniffi/kotlin` |
-| `apps/core/crates/ffi-remote/src/` | UniFFI façade: `keys.rs` (`decode_qr`, static key), `handshake.rs` (pair / session), `channel.rs::SecureChannel`, `push.rs::push_open` (seal v2), `testkit.rs` (feature `testkit`, chỉ debug) |
-| `app/src/main/kotlin/dev/ccm/orrery/remote/App.kt`, `MainActivity.kt` | `Application` giữ `AppGraph`, edge-to-edge, `OrreryTheme` |
-| `.../core/di/AppGraph.kt` | DI tay (D6): dispatcher, clock, `RemoteFfi`, module feature lazy |
-| `.../core/nav/{AppNav,Navigator}.kt` | Navigation 3 `NavDisplay` + back stack `rememberNavBackStack`; mỗi feature góp `EntryProviderScope.<f>Entries` từ `feature/<f>/di` |
-| `.../core/theme/{OrreryColors,OrreryTheme,OrreryTokens}.kt` | Token light / dark như `apps/mobile/lib/ui/theme/orrery_colors.dart`, shape + motion, map sang Material3 |
-| `.../core/kit/` | `OrreryPage`, `OrreryRow` |
-| `.../remote/ffi/RemoteFfi.kt` | Bọc binding sinh ra (`dev.ccm.orrery.ffi`) |
-| `.../feature/migration/` | D2: `domain/FlutterSecureFormat` (format flutter_secure_storage 11.2), `domain/LegacyMachines`, `domain/MigrationPlanner`, `data/FlutterSecureStoreReader` (RSA-OAEP Keystore unwrap + AES-GCM), `data/LegacyMachinesFile` (`files/machines.json`) |
-| `.../feature/terminal/` | D5 spike: `engine/` (port Termux, Kotlin thuần), `ui/` (Canvas Compose); chi tiết `.planning/mobile-compose/P0-terminal-spike.md` |
-| `app/src/sharedTest/.../FfiVectorSuite.kt` | Vector `core-remote-proto/tests/vectors.json` + `ffi-remote/tests/push_seal_v2.json`, dùng chung JVM test và device test |
-| `app/src/test/.../arch/LayerRulesTest.kt` | Konsist: `domain` / `engine` không import Android, feature chỉ chạm feature khác qua `api`, file ≤ 400 dòng |
+| `App.kt`, `MainActivity.kt` | `AppGraph` + `graph.start()` (crash guard, boot); theme theo `AppPrefs.theme` |
+| `core/di/AppGraph.kt` | DI tay: `secretStore` (thô, chỉ migrator), `secureKv` (chờ migration), `prefs`, `db`, `cacheBlobs`, `machines`, `keyStore`, `lastMachine`, `foreground`, `connections`, `machineCache`, `host`, `boot` (bước `migration` rồi `host`) |
+| `core/{log,crash,lifecycle,prefs,db,bootstrap,secret,time,i18n,nav}` | `AppLog`; `CrashGuard`; `AppForeground`; DataStore `AppPrefs`; Room `OrreryDb` v1 (`machine_cache`, schema `app/schemas`); `BootRunner` + màn boot lỗi / thử lại; `SecretStore` AES-GCM Keystore alias `dev.ccm.orrery.remote.secret.v1`, prefs `orrery_secret_v1`; Navigation 3 |
+| `core/theme`, `core/kit` | Design system (mục dưới) |
+| `remote/machines` | `Machine`, `RelayToken`, `MachineRepository` (`files/machines.json`, cùng format Flutter), `KeyStore` identity, `LastMachineStore`, `launchMachineId` |
+| `remote/wire`, `remote/session` | `WireSocket` OkHttp, `Inbox`, `RemoteSession` (request 10 s theo id, events / pty `SharedFlow`, keepalive), handshake, `HelloInfo` |
+| `remote/connection`, `remote/discovery` | `MachineConnection` (LAN rồi relay, backoff 1-2-4-8-16-30 s, keepalive 30 s chết 75 s, close 4401/4426/4429/4503, `retryNow` = held retry), `ConnectionModule`, `AndroidNetworkWatcher`, `NsdLanDiscovery` |
+| `remote/store`, `remote/cache`, `remote/caps`, `remote/role` | `MachineStore` (reducer thuần `MachineReducer`, `JsonPatch` RFC 6902, `ws.get` khi lệch rev), `MachineCache` qua `CacheBlobStore` (Room), caps, `DeviceRole` |
+| `remote/host/RemoteHost.kt` | Gom connection + store theo máy: `startAll`, `setLive`, `peek`, `forget`, `setForeground`, `setLocked` (pty ở MC-B2) |
+| `remote/pairing`, `feature/pairing` | Ghép QR / deep link `orrery-remote://pair`, route LAN / relay (MC-A6) |
+| `feature/home`, `feature/workspace/api` | Danh sách máy (MC-A7), `WorkspaceRoute` placeholder |
+| `feature/migration` | MC-A8: `SecretMigrator` chuyển secure storage Flutter sang `SecretStore`, verify rồi xoá store cũ, tombstone prefs `orrery_migration_v1`; `PairAgainRoute` khi thiếu identity |
+| `feature/terminal` | Spike Termux port (MC-B2 dùng tiếp) |
+
+## Design system (`core/theme` + `core/kit`)
+
+- Feature chỉ ghép component kit + token. Konsist `DesignSystemRulesTest` cấm `Color(0x`, `FontFamily(` trong `feature/**`; `LayerRulesTest` cấm android trong `domain` / `engine`, feature chỉ gọi nhau qua `api`, file <= 400 dòng.
+- Token: `Orrery.colors` (light / dark như `orrery_colors.dart`), `Orrery.type`, `Orrery.spacing` (xxs 2 .. xxl 32 dp), `Orrery.shape` (card 10, control 8, sheet 14, pill), `Orrery.motion` (`reduced` theo ANIMATOR_DURATION_SCALE). Chỉ theme sáng + tối.
+- Action: `OrreryButton` (Primary / Secondary / Ghost / Danger, loading), `OrreryIconButton`, `ViewModeButton`, `OrreryFilterChip`, `OrrerySegmented`.
+- Status (icon + chữ + màu): `OrreryChip` (10 tone), `StatusBadge`, `RailChip`, `AgentTile`, `PulseDot`, `LinkPill`, `LinkChip`.
+- Surface: `OrreryCard`, `SectionLabel`, `ListRow`, `OrreryTopBar`, `OrreryBanner`, `NoticeCard`, `ConnectionBanner` (lý do + countdown + "Thử lại ngay"; cha quyết deadline 3 s).
+- Input: `OrreryTextField`, `OrrerySearchField`, `NameDialog`, `ExpandableText`.
+- State: `UiState<T>` + `StateHost`, `EmptyState`, `ErrorState`, `ErrorRetry`, `LoadingState`, `ShimmerHost` + `SkeletonBlock/Lines/Rows` (1 infinite transition chung).
+- Overlay: `OrreryBottomSheet`, `OrreryDialog`, `ConfirmDialog`, `OrreryToastHost`. Helper: `Modifier.shake`, `pressScale`, `quietSize`, `rememberCountdown`.
 
 ## Bất biến
 
 - Không comment trong code (mọi loại). "Tại sao" ghi ở đây hoặc `.planning/mobile-compose/`.
-- Cùng applicationId + cert với Flutter (`apps/android/cert.sha256` = bản của `apps/mobile/android`). Debug mặc định `.dev` để cài song song; chỉ build `--same-id` khi thử migrator.
-- Migrator chỉ đọc store cũ; không tạo khoá Keystore mới khi thiếu (khác plugin), không ghi vào prefs `FlutterSecure*`. Report không bao giờ chứa giá trị secret (token che `remote.relay_token.*`).
-- `testkit` của `ffi-remote` chỉ bật trong build debug (`build-rust.mjs` mặc định bật, `--no-testkit` cho release).
-- `ffi-remote` là lá FFI trong `layer-rules` (`apps/core/crates/layer-rules/tests/support/rules.rs`, `FFI_LEAVES`), chỉ phụ thuộc `core-remote-proto`.
+- Cùng applicationId + cert Flutter; debug `.dev`, `-Porrery.sameId=true` chỉ khi thử migrator.
+- Migration là bước boot bắt buộc: lỗi tạm chặn vào app (không sinh identity mới), 3 lần lỗi thì tombstone `failed:<reason>`; xoá store Flutter ngay khi mọi key đọc lại khớp.
+- `seal` + `sendBinary` chạy dưới 1 lock (nonce Noise đúng thứ tự). Pty `SharedFlow` emit chờ, không rơi byte.
+- Không log secret / token / nội dung session / QR. `testkit` của `ffi-remote` chỉ bật ở debug.
+- Outbox (MC-G1) chỉ text; app không tự trả lời menu.
 
 ## Liên kết
 
-Plan `.planning/PLAN-mobile-compose.md`, report P-0 `.planning/mobile-compose/P0-report.md`, hợp đồng `docs/remote-integration.md`, app cũ `apps/mobile/.code_index/mobile.md`, giao thức `protocol.md`, `rust-core.md`.
+Hợp đồng `docs/remote-integration.md`, app cũ `apps/mobile/.code_index/mobile.md`, `protocol.md`, `rust-core.md`, desktop kit `.planning/native-ui/SPEC-04-design-system.md`.

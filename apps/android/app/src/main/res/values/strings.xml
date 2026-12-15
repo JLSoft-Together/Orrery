@@ -6,14 +6,6 @@
     <string name="home_ffi_missing">ffi-remote not loaded</string>
     <string name="home_terminal_spike">Terminal spike</string>
     <string name="home_terminal_spike_detail">Replay fixture.ansi and measure frame time</string>
-    <string name="home_migration_spike">Migration spike</string>
-    <string name="home_migration_spike_detail">Read paired machines from the Flutter app store</string>
-    <string name="migration_loading">Reading the old store</string>
-    <string name="migration_verdict">Result</string>
-    <string name="migration_store">Secure store</string>
-    <string name="migration_identity">Phone identity</string>
-    <string name="migration_machines">Paired machines</string>
-    <string name="migration_keys">Keys found</string>
     <string name="terminal_replay_small">Replay 4 KB/frame</string>
     <string name="terminal_replay_large">Replay 64 KB/frame x5</string>
     <string name="terminal_clear_stats">Reset stats</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kit_retry_now">Retry now</string>
+    <string name="kit_error_title">Something went wrong</string>
+    <string name="kit_loading">Loading</string>
+    <string name="kit_close">Close</string>
+    <string name="kit_dismiss">Dismiss</string>
+</resources>

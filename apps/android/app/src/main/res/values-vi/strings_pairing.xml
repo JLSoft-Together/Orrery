@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_camera_rationale">Orrery Remote cần camera để quét mã QR ghép nối. Hình ảnh chỉ ở trên điện thoại này.</string>
+    <string name="pair_camera_allow">Cho phép camera</string>
+    <string name="pair_camera_unavailable">Điện thoại này không có camera. Hãy nhập mã ghép nối.</string>
+</resources>

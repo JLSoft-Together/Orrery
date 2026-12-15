@@ -83,3 +83,8 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 15:05 P1 lượt 4 commit 3a4f22a5 (WP-01.7/01.8/01.9). Handoff mới: .planning/HANDOFF-2026-12-15-1505.md
 - [x] 15:13 Compose commit c0316a60 (A7 + B2..B9 + C1 + E2, unit test xanh). Tạm dừng Compose theo chủ nhân; 3 WP dở ở worktree mc-b8/mc-c2/mc-f1, đã ghi vào handoff mục 3b.
 - [x] 15:14 Mac lượt 5 commit 9a54310a (158 test; sửa dòng diff full width + nút 1 shape). Compose agent về: 1093 test xanh, B8/F1/C2 dở ở worktree (handoff 3b).
+- [~] 15:14 Giao P1 lượt 5: WP-01.11, 01.13, 01.14a rồi 02.0f ffi-swift (mở khoá lõi thật cho mac). Win lượt 5 đang chạy.
+- [x] 15:19 Win lượt 5 commit e00b939a (216 test). [~] Giao mac lượt 6 + win lượt 6 (board, banner, snooze, rail peek/multi, layouts, overview). P1 lượt 5 đang chạy.
+- [x] 19:06 P1 lượt 5 commit 3f3e524d (WP-01.11/01.13/01.14a done, 02.0f review; core 3243/0, shell 52/0). Tiếp: WP-06.0 OrreryFFI vào apps/mac sau khi mac lượt 6 xong.
+- [x] 19:10 Mac lượt 6 commit 3a4da298 (203 test), Win lượt 6 commit c9c7322d (234 test). [~] Giao WP-06.0: app mac chạy lõi thật qua FFI (bundle debug .dev, data dir riêng). Đang chạy: native P2, G8 QA.
+- [x] 19:17 Handoff mới: .planning/HANDOFF-2026-12-15-1917.md (đang chạy: WP-06.0, native P2, G8 QA).

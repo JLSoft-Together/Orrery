@@ -75,3 +75,4 @@
 - 2026-12-15 Chủ nhân: commit khi nghiệm thu xong, KHÔNG push (push chạy CI); push khi chủ nhân bảo.
 - 2026-12-15 Chủ nhân: không tự mở file vừa sửa / handoff khi agent xong lượt (làm vỡ layout). Hook jin open-diff tắt mặc định (bật lại bằng JIN_OPEN_DIFF=1). Xem thay đổi chỉ qua nút: toast xong lượt 'Xem thay đổi' / 'Review' (đã có, v104), native làm giống, không bao giờ tự mở pane.
 - 2026-12-15 Chủ nhân: tạm dừng Compose, dồn tài nguyên cho mac + Windows trước; Compose làm tiếp sau.
+- 2026-12-15 Chủ nhân cắm máy thật LG G8 (LMG820UM80eb23c5, Android 11/API 30, không mật khẩu, wake là dùng); tự quyết. Trên máy có app thật dev.ccm.orrery.remote (Flutter) - KHÔNG đụng; Compose debug là dev.ccm.orrery.remote.dev.

@@ -122,6 +122,14 @@ struct PaneHeader: View {
             }
             .layoutPriority(-1)
             Spacer(minLength: Space.md)
+            if !info.clash.isEmpty {
+                KitMenuButton(L.f("ws.clash", info.clash.count), icon: .clash, variant: .secondary, entries: hooks.clashMenu(tab, info.clash))
+                    .help(L.s("ws.clash.help"))
+            }
+            if tab.session != nil || tab.source == .shell {
+                let q = hooks.queueCount(tab)
+                IconButton(.queue, label: q > 0 ? L.f("ws.queue.count", q) : L.s("ws.queue")) { hooks.queue(tab) }
+            }
             if let n = info.changes, n > 0 {
                 FilterChip(L.f("ws.viewChanges", n), icon: .diff, selected: false) { hooks.openTool(.changes, tab) }
                     .help(L.s("ws.viewChanges.help"))

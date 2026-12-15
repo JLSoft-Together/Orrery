@@ -62,11 +62,17 @@ extension ChangesModel {
         }
     }
 
+    public func unstagePath(_ path: String) async {
+        await write { try await self.git.unstage(repo: self.repo, paths: [path]) }
+    }
+
     public func cancelPending() {
         confirm = nil
     }
 
     public func commit() async {
+        guard canCommit else { return }
+        if let precommit, !(await precommit(repo, files.filter(\.staged).map(\.path))) { return }
         guard canCommit else { return }
         let message = commitMessage
         if let summary = await write({ try await self.git.commit(repo: self.repo, message: message) }) {

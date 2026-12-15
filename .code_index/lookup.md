@@ -90,7 +90,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
-| App mac (kit, diff, files, core FFI) | `.code_index/mac.md`, `mac-kit.md`, `mac-core.md` |
+| App mac | `.code_index/mac.md`, `mac-kit.md`, `mac-core.md`, `mac-tools.md` |
 | Gate nhanh theo diff | `scripts/qa-fast.mjs` (`npm run qa`), map `E2E_MAP` trong file đó |
 | Thêm / chạy E2E | `apps/shell/e2e/cdp.cjs` (hạ tầng), `apps/shell/e2e/run.cjs` (chạy hết) |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |

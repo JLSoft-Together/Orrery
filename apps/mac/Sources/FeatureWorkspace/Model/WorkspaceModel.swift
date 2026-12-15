@@ -57,6 +57,7 @@ public struct PaneHeaderInfo: Equatable {
     public var branch: String?
     public var status: SessionStatus?
     public var changes: Int?
+    public var clash: [ClashFile] = []
 
     public init(machine: String, project: String?, branch: String?, status: SessionStatus?, changes: Int? = nil) {
         self.machine = machine
@@ -78,6 +79,9 @@ public struct WorkspaceHooks {
     public var reopenClosed: () -> Void
     public var showLayouts: () -> Void
     public var showOverview: () -> Void
+    public var clashMenu: (PaneTab, [ClashFile]) -> [MenuEntry] = { _, _ in [] }
+    public var queue: (PaneTab) -> Void = { _ in }
+    public var queueCount: (PaneTab) -> Int = { _ in 0 }
 
     public init(
         header: @escaping (PaneTab) -> PaneHeaderInfo, tabStatus: @escaping (PaneTab) -> SessionStatus?,

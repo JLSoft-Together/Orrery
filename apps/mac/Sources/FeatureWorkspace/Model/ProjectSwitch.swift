@@ -74,3 +74,45 @@ public final class ProjectMRU {
         defaults.set(keys, forKey: Self.key)
     }
 }
+
+@MainActor
+@Observable
+public final class ProjectForget {
+    public static let key = "ccm.mac.projectForget.v1"
+    public static let maxEntries = 200
+
+    public private(set) var stamps: [String: Double]
+    @ObservationIgnored private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        stamps = (defaults.dictionary(forKey: Self.key) as? [String: Double]) ?? [:]
+    }
+
+    public func forget(_ key: String, now: Date = Date()) {
+        guard !key.isEmpty else { return }
+        stamps[key] = now.timeIntervalSince1970
+        if stamps.count > Self.maxEntries {
+            for (k, _) in stamps.sorted(by: { $0.value < $1.value }).prefix(stamps.count - Self.maxEntries) { stamps[k] = nil }
+        }
+        defaults.set(stamps, forKey: Self.key)
+    }
+
+    public func isHidden(_ key: String, lastActivity: Date?) -> Bool {
+        guard let at = stamps[key] else { return false }
+        guard let lastActivity, lastActivity.timeIntervalSince1970 > at else { return true }
+        return false
+    }
+
+    public func heal(_ key: String, lastActivity: Date?) {
+        guard let at = stamps[key], let lastActivity, lastActivity.timeIntervalSince1970 > at else { return }
+        stamps[key] = nil
+        defaults.set(stamps, forKey: Self.key)
+    }
+
+    public func restore(_ key: String) {
+        guard stamps[key] != nil else { return }
+        stamps[key] = nil
+        defaults.set(stamps, forKey: Self.key)
+    }
+}

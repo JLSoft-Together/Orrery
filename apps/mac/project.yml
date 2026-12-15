@@ -4,7 +4,7 @@ options:
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
-  preGenCommand: node ../../scripts/mac-core.mjs
+  preGenCommand: sh -c '[ "$ORRERY_CORE_PREBUILT" = 1 ] || node ../../scripts/mac-core.mjs'
 packages:
   OrreryKit:
     path: .
@@ -29,13 +29,13 @@ targets:
         product: AppShell
     preBuildScripts:
       - name: Build Rust core
-        script: node "$SRCROOT/../../scripts/mac-core.mjs" --xcode
+        script: '[ "$ORRERY_CORE_PREBUILT" = 1 ] || node "$SRCROOT/../../scripts/mac-core.mjs" --xcode'
         basedOnDependencyAnalysis: false
         outputFiles:
           - $(SRCROOT)/Frameworks/.stamp
     postBuildScripts:
       - name: Copy orrery-core
-        script: node "$SRCROOT/../../scripts/mac-core.mjs" --copy-bins "$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH"
+        script: '[ "$ORRERY_CORE_PREBUILT" = 1 ] || node "$SRCROOT/../../scripts/mac-core.mjs" --copy-bins "$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH"'
         basedOnDependencyAnalysis: false
     settings:
       base:
@@ -65,7 +65,7 @@ schemes:
         Orrery: all
       preActions:
         - name: Build Rust core
-          script: node "$SRCROOT/../../scripts/mac-core.mjs" --xcode
+          script: '[ "$ORRERY_CORE_PREBUILT" = 1 ] || node "$SRCROOT/../../scripts/mac-core.mjs" --xcode'
           settingsTarget: Orrery
     run:
       config: Debug
@@ -85,4 +85,7 @@ schemes:
         - package: OrreryKit/OrreryUISnapshotTests
         - package: OrreryKit/FeatureOrbitTests
         - package: OrreryKit/FeatureUsageTests
+        - package: OrreryKit/FeatureRunTests
+        - package: OrreryKit/FeatureDiskTests
+        - package: OrreryKit/FeatureAgentToolsTests
         - package: OrreryKit/AppShellTests

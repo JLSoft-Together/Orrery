@@ -12,10 +12,12 @@ public struct OutgoingNotification: Sendable, Equatable {
     public var session: String
     public var urgent: Bool
     public var viewChanges: Bool = false
+    public var reply: Bool = false
 
     public static func make(_ e: NotifyEvent, coalesced: Int, now: Date = Date()) -> OutgoingNotification {
         var n = base(e, coalesced: coalesced, now: now)
         n.viewChanges = e.kind == .done && e.session.isLocal
+        n.reply = e.kind == .waiting && e.session.isLocal
         return n
     }
 
@@ -82,8 +84,13 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     public static let doneCategory = "orrery.done"
     public static let openAction = "orrery.open"
     public static let changesAction = "orrery.changes"
+    public static let waitingCategory = "orrery.waiting"
+    public static let replyAction = "orrery.reply"
+    public static let noticeCategory = "orrery.notice"
 
     private let onOpen: @MainActor @Sendable (SessionRef, Bool) -> Void
+    public var onReply: (@MainActor @Sendable (SessionRef, String) -> Void)?
+    public var onNoticeAction: (@MainActor @Sendable (String) -> Void)?
     private let lock = NSLock()
     private var asked = false
 
@@ -94,9 +101,14 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         center.delegate = self
         let open = UNNotificationAction(identifier: Self.openAction, title: L.s("notify.open"), options: [.foreground])
         let changes = UNNotificationAction(identifier: Self.changesAction, title: L.s("notify.viewChanges"), options: [.foreground])
+        let reply = UNTextInputNotificationAction(
+            identifier: Self.replyAction, title: L.s("notify.reply"), options: [], textInputButtonTitle: L.s("notify.reply.send"), textInputPlaceholder: L.s("notify.reply.placeholder")
+        )
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.category, actions: [open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.doneCategory, actions: [open, changes], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.waitingCategory, actions: [reply, open], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.noticeCategory, actions: [], intentIdentifiers: []),
         ])
     }
 
@@ -111,7 +123,7 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         content.title = n.title
         content.body = n.body
         content.threadIdentifier = n.thread
-        content.categoryIdentifier = n.viewChanges ? Self.doneCategory : Self.category
+        content.categoryIdentifier = n.reply ? Self.waitingCategory : n.viewChanges ? Self.doneCategory : Self.category
         if n.urgent {
             content.interruptionLevel = .timeSensitive
             content.sound = .default
@@ -131,6 +143,17 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let action = response.actionIdentifier
+        if let link = info["notice"] as? String {
+            await onNoticeAction?(action.hasPrefix("notice:") ? String(action.dropFirst(7)) : link)
+            return
+        }
+        if action == Self.replyAction, let text = (response as? UNTextInputNotificationResponse)?.userText,
+           let machine = info["machine"] as? String, let session = info["session"] as? String {
+            let ref = SessionRef(machine: machine, id: session)
+            let clean = NoticeReplyText.clean(text)
+            if !clean.isEmpty, ref.isLocal { await onReply?(ref, clean) }
+            return
+        }
         guard action == UNNotificationDefaultActionIdentifier || action == Self.openAction || action == Self.changesAction,
               let machine = info["machine"] as? String, let session = info["session"] as? String else { return }
         let ref = SessionRef(machine: machine, id: session)

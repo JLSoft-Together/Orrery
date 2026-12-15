@@ -4,9 +4,9 @@ import OrreryUI
 import FeatureWorkspace
 import FeatureLaunch
 
-struct MachineState {
-    var info: MachineInfo
-    var state: MonitorState
+public struct MachineState {
+    public var info: MachineInfo
+    public var state: MonitorState
 }
 
 extension AppModel {
@@ -14,7 +14,7 @@ extension AppModel {
         MachineInfo(id: MachineInfo.localId, name: machineName, link: .local, reach: monitor.isStale ? .stale : .online)
     }
 
-    var machineStates: [MachineState] {
+    public var machineStates: [MachineState] {
         [MachineState(info: localInfo, state: monitor.state)] + hub.peers.map { MachineState(info: $0.info, state: $0.state) }
     }
 
@@ -36,7 +36,9 @@ extension AppModel {
         }
         let name = machine(ref.machine)?.name ?? ref.machine
         let changes = ref.isLocal && t.status != .working ? t.diff?.files : nil
-        return PaneHeaderInfo(machine: name, project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, status: t.status, changes: changes)
+        var info = PaneHeaderInfo(machine: name, project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, status: t.status, changes: changes)
+        if ref.isLocal { info.clash = ClashFinder.find(session: ref.id, state: monitor.state, ignored: clashIgnoredPaths(ref.id)) }
+        return info
     }
 
     public func status(for tab: PaneTab) -> SessionStatus? {

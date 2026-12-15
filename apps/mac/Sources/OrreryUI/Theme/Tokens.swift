@@ -85,6 +85,17 @@ public enum Size {
     public static let noteField: CGFloat = 120
     public static let overview: CGFloat = 900
     public static let overviewCard: CGFloat = 260
+    public static let toast: CGFloat = 360
+    public static let pageNav: CGFloat = 200
+    public static let logRow: CGFloat = 18
+    public static let sizeBar: CGFloat = 120
+    public static let heatCell: CGFloat = 14
+    public static let treemap: CGFloat = 320
+    public static let queueList: CGFloat = 280
+    public static let planDialog = CGSize(width: 720, height: 560)
+    public static let pickerDialog = CGSize(width: 560, height: 440)
+    public static let settingsSearch: CGFloat = 200
+    public static let settingsLarge = CGSize(width: 1040, height: 760)
 }
 
 public enum IconSize: CGFloat, Sendable {

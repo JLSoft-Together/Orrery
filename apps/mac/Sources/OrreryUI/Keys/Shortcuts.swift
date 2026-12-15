@@ -40,6 +40,7 @@ public struct Shortcut: Sendable, Hashable {
 public enum CommandId: String, Sendable, CaseIterable {
     case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, settings, nextTheme
     case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts
+    case run, devices, disk, history, planBoard, prompts, queue
 
     public var titleKey: String { "cmd.\(rawValue)" }
 
@@ -66,6 +67,13 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .focusMode: Shortcut(".", .command)
         case .projects: Shortcut("p", [.control, .option])
         case .layouts: Shortcut("l", [.command, .option])
+        case .run: Shortcut("r", [.command, .shift])
+        case .devices: Shortcut("d", [.command, .shift])
+        case .disk: nil
+        case .history: Shortcut("y", [.command, .shift])
+        case .planBoard: Shortcut("b", [.command, .shift])
+        case .prompts: Shortcut(";", .command)
+        case .queue: Shortcut("q", [.command, .shift])
         }
     }
 
@@ -92,6 +100,13 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .focusMode: .focus
         case .projects: .project
         case .layouts: .layouts
+        case .run: .run
+        case .devices: .device
+        case .disk: .disk
+        case .history: .history
+        case .planBoard: .plan
+        case .prompts: .prompt
+        case .queue: .queue
         }
     }
 }

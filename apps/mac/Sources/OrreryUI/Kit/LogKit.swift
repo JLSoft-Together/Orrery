@@ -1,0 +1,60 @@
+import SwiftUI
+
+public struct LogLine: Identifiable, Equatable, Sendable {
+    public let id: Int
+    public let text: String
+    public let tone: Tone
+
+    public init(id: Int, text: String, tone: Tone = .secondary) {
+        self.id = id
+        self.text = text
+        self.tone = tone
+    }
+}
+
+public struct LogList: View {
+    let lines: [LogLine]
+    let follow: Bool
+
+    public init(_ lines: [LogLine], follow: Bool = true) {
+        self.lines = lines
+        self.follow = follow
+    }
+
+    public var body: some View {
+        ScrollView(.vertical) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(lines) { line in
+                    KitText(line.text, .monoSmall, tone: line.tone, lines: 1, truncation: .tail)
+                        .frame(maxWidth: .infinity, minHeight: Size.logRow, alignment: .leading)
+                        .padding(.horizontal, Space.md)
+                }
+            }
+        }
+        .defaultScrollAnchor(follow ? .bottom : .top)
+        .scrollIndicators(.automatic)
+    }
+}
+
+public struct ProgressBar: View {
+    @Environment(ThemeStore.self) private var theme
+    let fraction: Double
+    let tone: Tone
+
+    public init(fraction: Double, tone: Tone = .accent) {
+        self.fraction = min(max(fraction, 0), 1)
+        self.tone = tone
+    }
+
+    public var body: some View {
+        let p = theme.palette
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(p.line2.color)
+                Capsule().fill(tone.rgba(p).color).frame(width: geo.size.width * CGFloat(fraction))
+            }
+        }
+        .frame(height: Size.progressBar)
+        .accessibilityValue("\(Int((fraction * 100).rounded()))%")
+    }
+}

@@ -60,6 +60,6 @@ final class SecurityNotifyTests: XCTestCase {
         XCTAssertEqual(s.shortcuts.first { $0.command == .palette }?.display, "⌘K")
         XCTAssertNil(s.shortcuts.first { $0.command == .nextTheme }?.display)
         XCTAssertFalse(s.about.version.isEmpty)
-        XCTAssertEqual(SettingsPage.allCases.count, 4)
+        XCTAssertEqual(SettingsPage.allCases.count, 11)
     }
 }

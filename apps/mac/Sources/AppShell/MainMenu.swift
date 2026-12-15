@@ -87,6 +87,16 @@ enum MainMenu {
             .separator(),
             item(L.s("menu.fullScreen"), #selector(NSWindow.toggleFullScreen(_:)), Shortcut("f", [.command, .control])),
         ]))
+        main.addItem(submenu(L.s("menu.tools"), [
+            command(.run, target),
+            command(.devices, target),
+            command(.disk, target),
+            command(.history, target),
+            .separator(),
+            command(.planBoard, target),
+            command(.prompts, target),
+            command(.queue, target),
+        ]))
         let window = submenu(L.s("menu.window"), [
             item(L.s("menu.minimize"), #selector(NSWindow.performMiniaturize(_:)), Shortcut("m", .command)),
             item(L.s("menu.zoom"), #selector(NSWindow.performZoom(_:)), nil),

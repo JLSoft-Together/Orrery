@@ -39,19 +39,29 @@ public struct AwaySummary: Sendable, Equatable {
     public var waiting: [AwayEntry]
     public var done: [AwayEntry]
     public var failed: [AwayEntry]
+    public var repeated: [AwayRepeat] = []
     public var facts: AwayFacts
     public var limitDelta: Int?
 
     public var minutes: Int { max(1, Int(until.timeIntervalSince(since) / 60)) }
 }
 
+public struct AwayRepeat: Sendable, Equatable, Identifiable {
+    public var ref: SessionRef
+    public var title: String
+    public var count: Int
+    public var id: String { SessionPins.key(ref) }
+}
+
 public struct AwayTracker: Sendable, Equatable {
     public static let minAway: TimeInterval = 120
+    public static let repeatMin = 2
 
     public private(set) var awaySince: Date?
     private var limitAtLeave: Double?
     private var done: Set<SessionRef> = []
     private var failed: Set<SessionRef> = []
+    private var errors: [SessionRef: Int] = [:]
     private var previous: [SessionRef: SessionStatus] = [:]
 
     public init() {}
@@ -62,6 +72,7 @@ public struct AwayTracker: Sendable, Equatable {
         limitAtLeave = limit
         done = []
         failed = []
+        errors = [:]
     }
 
     public mutating func observe(_ inputs: [OrbitMachineInput]) {
@@ -74,6 +85,7 @@ public struct AwayTracker: Sendable, Equatable {
                     if t.status == .idle || t.status == .done { done.insert(ref) }
                     if t.status == .error { failed.insert(ref) }
                 }
+                if awaySince != nil, t.status == .error, let before, before != .error { errors[ref, default: 0] += 1 }
                 next[ref] = t.status
             }
         }
@@ -114,8 +126,12 @@ public struct AwayTracker: Sendable, Equatable {
             let d = Int((limit - before).rounded())
             return d > 0 ? d : nil
         }()
-        let summary = AwaySummary(since: since, until: now, waiting: waiting, done: entries(done), failed: entries(failed), facts: facts, limitDelta: delta)
-        let quiet = summary.waiting.isEmpty && summary.done.isEmpty && summary.failed.isEmpty && facts.isEmpty && delta == nil
+        let repeated = errors.filter { $0.value >= Self.repeatMin }.compactMap { ref, n in titles[ref].map { AwayRepeat(ref: ref, title: $0.0, count: n) } }
+            .sorted { ($1.count, $0.title) < ($0.count, $1.title) }
+        let repeatedRefs = Set(repeated.map(\.ref))
+        var summary = AwaySummary(since: since, until: now, waiting: waiting, done: entries(done), failed: entries(failed).filter { !repeatedRefs.contains($0.ref) }, facts: facts, limitDelta: delta)
+        summary.repeated = repeated
+        let quiet = summary.waiting.isEmpty && summary.done.isEmpty && summary.failed.isEmpty && repeated.isEmpty && facts.isEmpty && delta == nil
         return quiet ? nil : summary
     }
 }

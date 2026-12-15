@@ -229,3 +229,36 @@ Nguồn: `.planning/native-ui/wireframe-orca/index.html` (4 màn, đã duyệt),
 4. Tổng quan pane: `FieldKey` chưa có trái / phải nên chỉ lên / xuống / trang.
 5. Chế độ gọn là chế độ trong cửa sổ chính, chưa có cửa sổ phụ từ tray; bấm dòng mở pane trong app, không focus cửa sổ terminal ngoài.
 6. Banner vắng mặt chưa có nhóm "lỗi lặp" (chưa có dữ liệu loop ở mac); port conflict chỉ khi core gửi `resources` (sampler chạy ở shell, serve dev không gửi nên chưa thấy banner live).
+
+## Round 7 (2026-12-15)
+
+### Đã làm
+
+1. Gap round 6: toast trong app (`ToastView`, 6 s) + Hoàn tác khi đóng pane; Đi tới project ⌃⌥P xếp theo MRU (`ProjectMRU`), ↩ mở, ⌘↩ mở tab shell mới ở root project, ⇧⌫ quên project (tombstone theo giờ, tự hiện lại khi project có hoạt động mới, toast Hoàn tác), giữ ⌃⌥ bấm P để bước, thả ⌃⌥ là mở; Bố cục: nút "Mở khi khởi động" (sao, `ccm.mac.layouts.start.v1`, chờ dữ liệu max 5 s, chỉ khi workspace trống) + đổi tên ngay trong hộp (báo tên trùng); tổng quan pane ←/→ (khi ô lọc trống), Tab / ⇧Tab; banner vắng mặt có nhóm "Lỗi lặp" (session vào lỗi ≥ 2 lần trong lúc vắng).
+2. OS: thông báo core (`notify` / `withdraw`, category theo action); thông báo session chờ có ô Trả lời (`UNTextInputNotificationAction`, ngoại lệ 10: chỉ session local, 1 dòng max 2000, dán + Enter qua `HubPaneInput.reply`); menu bar `NSStatusItem` số session chờ + menu max 8 (bỏ snooze, bấm mở session); dock badge; nảy icon khi số chờ tăng lúc app không active; login item `SMAppService.mainApp` (bundle debug `dev.ccm.orrery.shell.dev` riêng), nối vào `MacUi.loginItem` + Settings; hỏi khi thoát mà còn pane đang chạy (`QuitGuard`). Clipboard ảnh đã có từ WP-06.0.
+3. SPEC-08b P8 đến P11 (4 subagent sonnet + ghép Router): kênh `ChannelHub` (`MissingChannels` ở app thật vì FFI chưa có ipc dispatch, `FakeChannels` + fixture ở `ORRERY_SOURCE=fixture`); target mới `FeatureRun` (Run: detect / cấu hình / thiết bị, Chạy / Dừng / Hot reload / restart chỉ khi bấm, log max 5000, crash nhóm + "Gửi cho agent" dán không Enter, lịch sử; Devices: gộp adb + AVD, AVD chạy / lạnh / xoá dữ liệu có xác nhận, Wi-Fi IP + mã 6 số), `FeatureDisk` (Disk: volume, breadcrumb, danh sách + thanh size, treemap squarify, tìm, quét, Thùng rác / xoá vĩnh viễn sau xác nhận; History: heatmap 7x24, thống kê tool, session gần đây từ monitor), `FeatureAgentTools` (plan board tick ghi file thật, prompt picker + biến `{branch}` `{project}` `{cwd}` + nhãn "Chỉ desktop", hàng đợi theo pane chỉ dán + tự điền khi working -> idle, secret guard trước commit); Settings 11 trang + tìm bỏ dấu + nháy hàng; palette 5 scope có đếm (`@` `>` `:` `;`, Tab đổi, khớp bỏ dấu); chip "Trùng file với session khác (N)" ở header pane (menu 3 file, Bỏ qua max 200, Worktree riêng, toast clash mới tắt được); nút hàng đợi ở header pane; chip quota "đầy ~HH:MM" (chỉ khi có `resetsAt` thật). Lệnh + menu Công cụ: Run ⇧⌘R, Devices ⇧⌘D, Disk, History ⇧⌘Y, Plan ⇧⌘B, Prompt ⌘;, Hàng đợi ⇧⌘Q.
+4. `project.yml`: `ORRERY_CORE_PREBUILT=1` bỏ bước build Rust (dùng khi agent khác đang sửa `apps/core`). Chuỗi: 337 khoá mới en + vi.
+
+### Test
+
+- `ORRERY_CORE_PREBUILT=1 xcodebuild … build test` (timeout 1500): TEST SUCCEEDED, 346 test pass, 0 fail (mới: `Round7Tests`, `Round7NotifyTests`, `Round7WorkspaceTests`, `Round7KitTests`, `Round7AwayTests`, `FeatureRunTests` 46, `FeatureDiskTests` 22, `FeatureAgentToolsTests` 31, `SettingsPagesTests` 11).
+- `node scripts/mac-arch-check.mjs`: 273 file, 0 vi phạm. `node scripts/index-check.mjs`: 0 lỗi.
+
+### Chạy thử
+
+- Fixture galaxy 13 cảnh mới (`run, devices, disk, history, plan, prompts, queue, toast, secret, settingsRemote, projectsR7, paletteScopes, layoutsR7`), kiểm bằng OCR. Giữ 3 ảnh: `/private/tmp/claude-501/s/735000351143/scratchpad/mac-r7/shots/mac-galaxy-paletteScopes.png`, `mac-galaxy-plan.png`, `mac-galaxy-run.png`; ảnh khác + data tạm đã xoá.
+- Lỗi tìm ra khi chụp: `ORRERY_SNAPSHOT_QUIT` treo vì hộp hỏi thoát; đã bỏ hỏi ở chế độ snapshot. Chưa QA live core round này (host-core đang bị agent khác sửa, build Rust lỗi).
+
+### Còn thiếu
+
+1. FFI mac chưa có ipc dispatch: mọi trang kênh (Run, Devices, Disk, Settings kênh, prompts core) ở app thật hiện "App native chưa có tính năng này"; prompt dùng bản local.
+2. Phản hồi notice của core (action URL, `NoticeReplyEvent`) chưa có đường về core; action http mở trình duyệt, còn lại chỉ đưa cửa sổ lên. Thông báo session chờ có thể trùng thông báo core nếu core cũng gửi.
+3. Clash mới chỉ toast trong app (chưa thông báo OS khi cửa sổ không focus). Palette chưa có scope file (`#`), chưa max 5 dòng / nhóm.
+4. P8 còn: turn review, overlap, limit resume, attachments, notes, context meter, perm advisor, handoff, compact, session tools, nhập / xuất prompt, sửa mục hàng đợi tại chỗ. P9: release APK / AAB, công cụ thiết bị, sửa cấu hình run. P10: wizard ghép QR, thêm tài khoản. P11: dọn dẹp, file trùng, ứng dụng, di chuyển, lịch quét. `capture` chưa cài.
+5. Chưa xem ảnh bằng mắt; menu bar, nảy icon, login item, ô trả lời thông báo cần chủ nhân thử tay.
+
+### Đề nghị API core
+
+1. `CoreHandle::ipc_dispatch(page, channel, args_json) async -> Result<String>` + observer sự kiện `run-event` / `dev-event` / `diskmap-*` (như win dùng `host_core::ipc::dispatch`).
+2. `CoreHandle::notice_reply(pane_key, item_id, stamp, text)` và `notice_action(id)` cho phản hồi thông báo.
+3. Kênh `files-search` (palette `#`), `prompts-import` / `prompts-export`.

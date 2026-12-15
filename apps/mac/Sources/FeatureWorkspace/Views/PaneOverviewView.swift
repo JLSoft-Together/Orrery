@@ -83,6 +83,15 @@ public struct PaneOverviewView: View {
             overview.next()
         case .pageUp:
             overview.previous()
+        case .left, .right:
+            guard overview.query.isEmpty else { return false }
+            overview.move(dx: key == .right ? 1 : -1, dy: 0, columns: columns)
+        case .tab:
+            overview.next()
+        case .backTab:
+            overview.previous()
+        case .altSubmit, .forget:
+            return false
         }
         return true
     }

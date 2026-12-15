@@ -17,6 +17,13 @@ public struct AwayBanner: View {
         Banner(.away, title: L.f("away.title", summary.minutes), close: dismiss) {
             FlowRow(spacing: Space.xs) {
                 group(summary.waiting, key: "away.waiting", status: .waiting)
+                if !summary.repeated.isEmpty {
+                    ToneChip(L.f("away.repeated", summary.repeated.count), icon: .alarm, tone: .status(.error))
+                    ForEach(summary.repeated.prefix(3)) { r in
+                        KitButton(L.f("away.repeated.item", r.title, r.count), variant: .ghost) { open(r.ref) }
+                    }
+                    if summary.repeated.count > 3 { KitText(L.f("away.more", summary.repeated.count - 3), .small, tone: .tertiary) }
+                }
                 group(summary.failed, key: "away.failed", status: .error)
                 group(summary.done, key: "away.done", status: .done)
                 ForEach(facts, id: \.self) { KitText($0, .small, tone: .secondary) }

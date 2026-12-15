@@ -1,0 +1,134 @@
+import XCTest
+import OrreryBridge
+@testable import FeatureDisk
+
+@MainActor
+final class DiskModelTests: XCTestCase {
+    private func make(_ fake: FakeChannels = FakeChannels(DiskFixtures.replies)) -> (DiskModel, FakeChannels) {
+        (DiskModel(hub: ChannelHub(channels: fake)), fake)
+    }
+
+    private func deleteArgs(_ fake: FakeChannels) -> [[JSONValue]] {
+        fake.calls.filter { $0.0 == "ccm:diskmap-delete" }.map(\.1)
+    }
+
+    func testReloadOpensFirstVolume() async {
+        let (m, fake) = make()
+        await m.reload()
+        XCTAssertEqual(m.path, "/")
+        XCTAssertEqual(m.children.value?.items.count, 9)
+        XCTAssertEqual(fake.called("ccm:diskmap-volumes"), 1)
+        XCTAssertTrue(m.available)
+    }
+
+    func testDeleteOnlyAfterConfirmWithExactSelection() async {
+        let fake = FakeChannels(DiskFixtures.replies)
+        fake.set("ccm:diskmap-delete", .object(["done": .array([.object(["path": .string("/Users/demo/backup.zip"), "size": .number(5)])]), "failed": .array([]), "freed": .number(5), "permanent": .bool(true)]))
+        let (m, _) = make(fake)
+        await m.reload()
+        m.toggle("/Users/demo/backup.zip")
+        m.toggle("/Users/demo/demo.mov")
+        m.toggle("/Users/demo/demo.mov")
+        m.requestDelete(permanent: true)
+        XCTAssertEqual(m.pending, PendingDelete(paths: ["/Users/demo/backup.zip"], permanent: true))
+        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
+        m.cancelDelete()
+        await m.confirmDelete()
+        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
+        m.requestDelete(permanent: true)
+        await m.confirmDelete()
+        XCTAssertEqual(deleteArgs(fake), [DiskDTO.deleteArgs(paths: ["/Users/demo/backup.zip"], permanent: true)])
+        XCTAssertNil(m.pending)
+        XCTAssertEqual(m.deleted?.done.count, 1)
+        XCTAssertTrue(m.selected.isEmpty)
+    }
+
+    func testRequestDeleteNeedsSelection() async {
+        let (m, fake) = make()
+        await m.reload()
+        m.requestDelete(permanent: false)
+        XCTAssertNil(m.pending)
+        XCTAssertFalse(m.canDelete)
+        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
+    }
+
+    func testNotPortedDisablesEverything() async {
+        let (m, fake) = make(FakeChannels())
+        await m.reload()
+        XCTAssertEqual(m.unavailable, .notPorted("ccm:diskmap-volumes"))
+        XCTAssertFalse(m.available)
+        XCTAssertFalse(m.canScan)
+        XCTAssertFalse(m.canDelete)
+        XCTAssertFalse(m.volumes.isLoading)
+        m.toggle("/x")
+        m.requestDelete(permanent: false)
+        XCTAssertNil(m.pending)
+        await m.reveal("/x")
+        XCTAssertEqual(fake.called("ccm:diskmap-reveal"), 0)
+        await m.scan()
+        XCTAssertEqual(fake.called("ccm:diskmap-scan"), 0)
+    }
+
+    func testOfflineIsUnavailable() async {
+        let m = DiskModel(hub: ChannelHub(channels: OfflineChannels()))
+        await m.reload()
+        XCTAssertEqual(m.unavailable, .offline)
+    }
+
+    func testSearchNeedsTwoCharsAndReturnsResults() async {
+        let (m, fake) = make()
+        await m.reload()
+        m.query = "b"
+        await m.search()
+        XCTAssertEqual(fake.called("ccm:diskmap-search"), 0)
+        XCTAssertFalse(m.searching)
+        m.query = "backup"
+        await m.search()
+        XCTAssertTrue(m.searching)
+        XCTAssertEqual(m.results.value?.items.count, 2)
+    }
+
+    func testScanProgressAndDoneEvents() async {
+        let (m, fake) = make()
+        await m.reload()
+        await m.scan()
+        XCTAssertTrue(m.scanning)
+        XCTAssertEqual(fake.called("ccm:diskmap-scan"), 1)
+        m.hub.emit(ChannelEvent(name: "ccm:diskmap-progress", payload: .object(["files": .number(10), "bytes": .number(2048)])))
+        XCTAssertEqual(m.progress?.files, 10)
+        m.hub.emit(ChannelEvent(name: "diskmap-done", payload: .object(["ok": .bool(true)])))
+        XCTAssertFalse(m.scanning)
+        let deadline = Date().addingTimeInterval(5)
+        while fake.called("ccm:diskmap-children") < 2 && Date() < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertGreaterThanOrEqual(fake.called("ccm:diskmap-children"), 2)
+    }
+
+    func testScanRefusedClearsProgress() async {
+        let fake = FakeChannels(DiskFixtures.replies)
+        fake.set("ccm:diskmap-scan", .object(["started": .bool(false), "error": .string("busy")]))
+        let (m, _) = make(fake)
+        await m.reload()
+        await m.scan()
+        XCTAssertFalse(m.scanning)
+        XCTAssertEqual(m.notice, "busy")
+    }
+
+    func testUpAndOpenClearSelection() async {
+        let (m, _) = make()
+        await m.reload()
+        await m.open("/Users/demo")
+        m.toggle("/Users/demo/Library")
+        await m.up()
+        XCTAssertEqual(m.path, "/Users")
+        XCTAssertTrue(m.selected.isEmpty)
+    }
+
+    func testTreemapCellsMatchItems() async {
+        let (m, _) = make()
+        await m.reload()
+        let items = m.children.value?.items ?? []
+        let cells = DiskPresentation.cells(items, selected: ["/Users/demo/work"], size: CGSize(width: 800, height: 400))
+        XCTAssertEqual(cells.count, items.count)
+        XCTAssertEqual(cells.filter(\.selected).map(\.id), ["/Users/demo/work"])
+    }
+}

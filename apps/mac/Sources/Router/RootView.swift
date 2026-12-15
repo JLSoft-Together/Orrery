@@ -32,6 +32,7 @@ public struct RootView: View {
         .id(app.languageRevision)
         .kitSurface(.canvas)
         .overlay { overlay }
+        .overlay(alignment: .bottomTrailing) { toastLayer }
         .ignoresSafeArea()
         .environment(app.theme)
         .environment(app.clock)
@@ -97,13 +98,15 @@ public struct RootView: View {
             OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty)
         case .usage:
             UsageView(model: app.usage)
+        case .run, .devices, .disk, .history:
+            ToolPages(app: app)
         }
     }
 
     @ViewBuilder private var overlay: some View {
         switch app.overlay {
         case .commands:
-            CommandPalette(items: app.commandItems()) { app.overlay = nil }
+            CommandPalette(items: app.paletteItems(), scopes: app.paletteScopes, hints: app.paletteHints) { app.overlay = nil }
         case .jump:
             CommandPalette(placeholder: L.s("jump.placeholder"), items: app.jumpItems()) { app.overlay = nil }
         case .confirm(let request):
@@ -119,7 +122,7 @@ public struct RootView: View {
                 save: { app.saveNote() }, delete: { app.deleteNote() }, cancel: { app.overlay = nil }
             )
         case .projects:
-            CommandPalette(placeholder: L.s("projects.placeholder"), items: app.projectItems()) { app.overlay = nil }
+            CommandPalette(placeholder: L.s("projects.placeholder"), items: app.projectItems(), step: app.paletteStep, commit: app.paletteCommit, hints: app.projectHints) { app.overlay = nil }
         case .layouts:
             LayoutsDialog(store: app.layouts, canSave: !app.workspace.layout.isEmpty, actions: app.layoutsActions)
         case .overview:
@@ -129,8 +132,19 @@ public struct RootView: View {
                     commit: { app.commitOverview($0) }, dismiss: { app.dismissOverview() }
                 )
             }
+        case .planBoard, .prompts, .queue, .secretGuard:
+            ToolOverlays(app: app)
         case nil:
             EmptyView()
+        }
+    }
+
+    @ViewBuilder private var toastLayer: some View {
+        if let t = app.toast {
+            ToastView(item: t) { app.dismissToast() }
+                .padding(.trailing, Space.x3)
+                .padding(.bottom, Size.statusBar + Space.lg)
+                .id(t.id)
         }
     }
 
@@ -146,7 +160,7 @@ public struct RootView: View {
             reopenClosed: { app.perform(.reopenClosed) },
             showLayouts: { app.perform(.layouts) },
             showOverview: { app.perform(.overview) }
-        )
+        ).with(clashMenu: { app.clashMenu($0, $1) }, queue: { app.overlay = .queue($0.id) }, queueCount: { app.queues.queue($0.id).items.count })
     }
 }
 

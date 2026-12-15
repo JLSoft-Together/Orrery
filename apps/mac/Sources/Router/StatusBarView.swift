@@ -62,6 +62,10 @@ struct StatusBarView: View {
                 KitText("\(Int(window.usedPct.rounded()))%", .small, tone: .secondary)
                 let reset = Format.until(window.resetsAt)
                 if !reset.isEmpty { KitText(reset, .small, tone: .tertiary) }
+                if let full = QuotaForecast.fullAt(window) {
+                    Chip(L.f("status.fullAt", full.formatted(date: .omitted, time: .shortened)), icon: .quota, tone: .status(.waiting))
+                        .help(L.s("status.fullAt.help"))
+                }
             } else {
                 KitText(L.s("status.noData"), .small, tone: .tertiary)
             }

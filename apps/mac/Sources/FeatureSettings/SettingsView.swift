@@ -12,16 +12,18 @@ public struct SettingsView: View {
     public var body: some View {
         HStack(spacing: 0) {
             nav
-                .frame(width: Size.settingsNav)
+                .frame(width: Size.settingsNavWide)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .kitSurface(.chrome)
                 .hairline(.trailing)
             VStack(spacing: 0) {
-                PageHeader(model.page.icon, title: L.s("settings.page.\(model.page.rawValue)")) { Spacer(minLength: 0) }
+                PageHeader(model.page.icon, title: L.s(model.page.titleKey)) { Spacer(minLength: 0) }
                 ScrollView(.vertical) {
-                    VStack(alignment: .leading, spacing: 0) { page }
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .frame(maxWidth: Size.settingsContentMax, alignment: .leading)
                         .padding(.horizontal, Space.x3)
                         .padding(.bottom, Space.x3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -30,12 +32,15 @@ public struct SettingsView: View {
         .environment(model.theme)
         .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
         .onAppear { model.reload() }
+        .task(id: model.page) { await model.refreshPage() }
     }
 
     private var nav: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
+            SettingsSearchField(L.s("set.search"), query: $model.query)
+                .padding(.bottom, Space.sm)
             ForEach(SettingsPage.allCases) { p in
-                ListRow(L.s("settings.page.\(p.rawValue)"), selected: model.page == p, onTap: { model.page = p }) {
+                ListRow(L.s(p.titleKey), selected: model.page == p && model.query.isEmpty, onTap: { model.select(p) }) {
                     KitIcon(p.icon, size: .md, tone: model.page == p ? .primary : .tertiary)
                 } trailing: {
                     EmptyView()
@@ -45,40 +50,39 @@ public struct SettingsView: View {
         .padding(Space.md)
     }
 
+    @ViewBuilder private var content: some View {
+        if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
+            page
+        } else {
+            results
+        }
+    }
+
+    @ViewBuilder private var results: some View {
+        let hits = model.hits
+        KitText(L.f("set.searchCount", hits.count), .small, tone: .tertiary).padding(.vertical, Space.md)
+        ForEach(hits) { e in
+            ListRow(L.s(e.labelKey), onTap: { model.jump(e) }) {
+                KitIcon(e.page.icon, size: .md, tone: .tertiary)
+            } trailing: {
+                KitText(L.s(e.page.titleKey), .small, tone: .tertiary)
+            }
+        }
+    }
+
     @ViewBuilder private var page: some View {
         switch model.page {
         case .general: GeneralPage(model: model)
-        case .shortcuts: ShortcutsPage(entries: model.shortcuts)
-        case .accounts: AccountsPage()
-        case .help: HelpPage(about: model.about) { model.page = .shortcuts }
-        }
-    }
-}
-
-struct GeneralPage: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        SectionLabel(L.s("settings.appearance"))
-        SettingsRow(L.s("settings.theme")) {
-            Segmented(ThemeId.allCases.map { ($0, L.s($0.labelKey)) }, selection: Bindable(model.theme).id)
-        }
-        SettingsRow(L.s("settings.language"), detail: L.s("settings.language.detail")) {
-            Segmented(AppLanguage.allCases.map { ($0, L.s($0.labelKey)) }, selection: $model.language)
-        }
-        SectionLabel(L.s("settings.terminal"))
-        SettingsRow(L.s("settings.fontSize"), detail: L.s("settings.fontSize.detail")) {
-            KitStepper(L.s("settings.fontSize"), value: model.terminalFontSize, range: SettingsModel.fontRange, format: { L.f("settings.fontSize.value", $0) }) {
-                model.terminalFontSize = $0
-            }
-        }
-        SectionLabel(L.s("settings.agents"))
-        SettingsRow(L.s("settings.agent"), detail: L.s("settings.agent.detail")) {
-            Segmented(LaunchAgent.allCases.map { ($0, L.s("launch.agent.\($0.rawValue)")) }, selection: $model.defaultAgent)
-        }
-        SectionLabel(L.s("settings.notifications"))
-        SettingsRow(L.s("settings.notify"), detail: L.s("settings.notify.detail")) {
-            KitToggle(L.s("settings.notify"), isOn: $model.notifications)
+        case .appearance: AppearancePage(model: model)
+        case .workspace: WorkspacePage(model: model)
+        case .notify: NotifyPage(model: model)
+        case .remote: RemotePage(model: model)
+        case .devices: DevicesPage(model: model)
+        case .accounts: AccountsPage(model: model)
+        case .integrations: IntegrationsPage(model: model)
+        case .data: DataPage(model: model)
+        case .about: AboutPage(about: model.about, flash: model.flash) { model.select(.shortcuts) }
+        case .shortcuts: ShortcutsPage(entries: model.shortcuts, flash: model.flash == "shortcuts")
         }
     }
 }

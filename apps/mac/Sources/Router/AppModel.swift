@@ -14,9 +14,12 @@ import FeatureSettings
 import FeatureNotify
 import FeatureOrbit
 import FeatureUsage
+import FeatureDisk
+import FeatureRun
+import FeatureAgentTools
 
 public enum AppPage: Sendable, Equatable {
-    case workspace, inbox, orbit, usage
+    case workspace, inbox, orbit, usage, run, devices, disk, history
 }
 
 public enum AppOverlay {
@@ -25,6 +28,8 @@ public enum AppOverlay {
     case confirm(ConfirmRequest)
     case note(SessionRef)
     case projects, layouts, overview
+    case planBoard, prompts, queue(String)
+    case secretGuard
 }
 
 public struct TitleChrome: Sendable, Equatable {
@@ -73,6 +78,31 @@ public final class AppModel {
     public var dismissedConflicts: Set<String> = []
     public var overview: PaneOverview?
     public let layouts: LayoutStore
+    public let channels: ChannelHub
+    public let disk: DiskModel
+    public let run: RunModel
+    public let devices: DevicesModel
+    public let history = HistoryModel()
+    public let prompts: PromptStore
+    public let queues: PromptQueueStore
+    public var planBoard: PlanBoardModel?
+    public var secretHits: [SecretHit] = []
+    public var clashRevision = 0
+    @ObservationIgnored var seenClashes: Set<String> = []
+    @ObservationIgnored var clashPrimed = false
+    @ObservationIgnored var secretProceed: (() -> Void)?
+    @ObservationIgnored var secretCancel: (() -> Void)?
+    @ObservationIgnored var secretRepo: String?
+    @ObservationIgnored var queueStatus: [String: SessionStatus] = [:]
+    public let projectMRU: ProjectMRU
+    public let projectForget: ProjectForget
+    public var toast: ToastItem?
+    public var paletteStep = 0
+    public var paletteCommit = 0
+    public var restoreOnStart = true
+    @ObservationIgnored var toastTask: Task<Void, Never>?
+    @ObservationIgnored var projectsByKey = false
+    @ObservationIgnored var started = false
     @ObservationIgnored var overviewByKey = false
     @ObservationIgnored var away = AwayTracker()
     @ObservationIgnored var lastSlowTick = Date.distantPast
@@ -97,9 +127,20 @@ public final class AppModel {
         self.usage = UsageModel(defaults: defaults)
         self.pins = SessionPins(defaults: defaults)
         self.layouts = LayoutStore(defaults: defaults)
+        self.projectMRU = ProjectMRU(defaults: defaults)
+        self.projectForget = ProjectForget(defaults: defaults)
+        let channels = ChannelHub()
+        self.channels = channels
+        self.disk = DiskModel(hub: channels)
+        self.run = RunModel(hub: channels)
+        self.devices = DevicesModel(hub: channels)
+        settings.hub = channels
+        self.prompts = PromptStore(defaults: defaults, hub: channels)
+        self.queues = PromptQueueStore(defaults: defaults)
         self.machineName = L.s("machine.local")
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
         settings.onLanguage = { [weak self] in self?.languageRevision += 1 }
+        history.open = { [weak self] id in self?.openSession(id) }
         let terms = terminals
         paneInput = WorkspacePaneInput(paste: { text, id in terms.paste(text, tabId: id) }, fallback: LoggingPaneInput())
     }
@@ -114,6 +155,7 @@ public final class AppModel {
         refresh()
         clock.onTick { [weak self] now in self?.clockTick(now) }
         clock.start()
+        scheduleStartLayout()
     }
 
     func clockTick(_ now: Date) {
@@ -136,6 +178,8 @@ public final class AppModel {
             pins: pins.keys, favorites: Set(monitor.state.favorites.map(\.dir)), pinOrder: pins.order
         )
         refreshMonitorPages(machines)
+        refreshTools(machines)
+        observeClashes()
         observeAway(machines)
         notifier?.observe(notifyInputs(machines))
         inbox.update(machines.map { InboxMachineInput(info: $0.info, state: $0.state, questions: hub.questions(machine: $0.info.id)) })
@@ -150,6 +194,7 @@ public final class AppModel {
         let t = session(ref)
         page = .workspace
         workspace.layout.openSession(ref, title: t?.displayName ?? ref.id, cwd: ref.isLocal ? t?.cwd : nil)
+        touchFocusedProject()
     }
 
     public func openSession(_ id: String) {
@@ -167,7 +212,9 @@ public final class AppModel {
     }
 
     public func closeTab(_ id: String) {
+        let title = workspace.layout.allTabs.first { $0.id == id }?.title
         workspace.layout.close(id)
+        if let title { toastClosed(title) }
         terminals.close(id)
         changesModels[id] = nil
         filesModels[id] = nil
@@ -208,16 +255,6 @@ public final class AppModel {
         return tab.cwd
     }
 
-    public var windowTitle: String {
-        if page == .inbox { return "Orrery: " + L.s("inbox.title") }
-        if page == .orbit { return "Orrery: " + L.s("orbit.title") }
-        if page == .usage { return "Orrery: " + L.s("usage.title") }
-        guard let tab = workspace.focusedTab else { return "Orrery" }
-        let h = header(for: tab)
-        let parts = [h.project, h.branch].compactMap { $0 }
-        return parts.isEmpty ? "Orrery" : "Orrery: " + parts.joined(separator: " / ")
-    }
-
     public func perform(_ command: CommandId) {
         switch command {
         case .palette: toggle(.commands)
@@ -239,14 +276,16 @@ public final class AppModel {
         case .reopenClosed: reopenClosed()
         case .overview: showOverview()
         case .focusMode: toggleFocusMode()
-        case .projects: toggle(.projects)
+        case .projects: openProjects()
         case .layouts: showLayouts()
+        case .run, .devices, .disk, .history, .planBoard, .prompts, .queue: performTool(command)
         }
     }
 
     private func toggle(_ kind: AppOverlay) {
         switch (overlay, kind) {
-        case (.commands, .commands), (.jump, .jump), (.projects, .projects): overlay = nil
+        case (.commands, .commands), (.jump, .jump): overlay = nil
+        case (.projects, .projects): stepProjects()
         default: overlay = kind
         }
     }

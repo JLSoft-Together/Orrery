@@ -1,0 +1,41 @@
+import SwiftUI
+import OrreryBridge
+import OrreryUI
+import FeatureDisk
+import FeatureRun
+import FeatureAgentTools
+
+struct ToolPages: View {
+    let app: AppModel
+
+    var body: some View {
+        switch app.page {
+        case .run: RunView(model: app.run, actions: RunActions(paste: { app.pasteFocused($0) }))
+        case .devices: DevicesView(model: app.devices)
+        case .disk: DiskView(model: app.disk)
+        case .history: HistoryView(model: app.history).onAppear { app.refreshHistory() }
+        default: EmptyView()
+        }
+    }
+}
+
+struct ToolOverlays: View {
+    let app: AppModel
+
+    var body: some View {
+        switch app.overlay {
+        case .planBoard:
+            if let m = app.planBoard {
+                PlanBoardDialog(model: m) { app.overlay = nil }
+            }
+        case .prompts:
+            PromptPickerDialog(store: app.prompts, vars: app.promptVars, insert: { app.pasteFocused($0) }, dismiss: { app.overlay = nil })
+        case .queue(let id):
+            QueueDialog(store: app.queues, paneKey: id, title: app.workspace.layout.allTabs.first { $0.id == id }?.title ?? "", fill: { app.pasteInto(tabId: id, $0) }, dismiss: { app.overlay = nil })
+        case .secretGuard:
+            SecretGuardDialog(hits: app.secretHits, unstage: { app.unstageSecret($0) }, cancel: { app.finishSecret(false) }, proceed: { app.finishSecret(true) })
+        default:
+            EmptyView()
+        }
+    }
+}

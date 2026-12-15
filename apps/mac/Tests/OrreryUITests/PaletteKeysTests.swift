@@ -10,7 +10,8 @@ final class PaletteKeysTests: XCTestCase {
         XCTAssertEqual(FieldKey.from(#selector(NSResponder.insertNewline(_:))), .submit)
         XCTAssertEqual(FieldKey.from(#selector(NSResponder.cancelOperation(_:))), .cancel)
         XCTAssertEqual(FieldKey.from(#selector(NSResponder.scrollPageDown(_:))), .pageDown)
-        XCTAssertNil(FieldKey.from(#selector(NSResponder.moveLeft(_:))))
+        XCTAssertEqual(FieldKey.from(#selector(NSResponder.moveLeft(_:))), .left)
+        XCTAssertNil(FieldKey.from(#selector(NSResponder.moveWordLeft(_:))))
     }
 
     func testCursorWrapsAndPages() {

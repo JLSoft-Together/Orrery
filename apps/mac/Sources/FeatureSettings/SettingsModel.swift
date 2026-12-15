@@ -3,19 +3,9 @@ import Observation
 import OrreryBridge
 import OrreryUI
 
-public enum SettingsPage: String, Sendable, CaseIterable, Identifiable {
-    case general, shortcuts, accounts, help
-
-    public var id: String { rawValue }
-
-    public var icon: Icon {
-        switch self {
-        case .general: .settings
-        case .shortcuts: .keyboard
-        case .accounts: .account
-        case .help: .help
-        }
-    }
+public enum SettingsPrefs {
+    public static let clashToast = "ccm.mac.clashToast.v1"
+    public static let queueAutoFill = "ccm.mac.queueAutoFill.v1"
 }
 
 public struct ShortcutEntry: Sendable, Equatable, Identifiable {
@@ -46,11 +36,16 @@ public struct AboutInfo: Sendable, Equatable {
 public final class SettingsModel {
     public static let fontRange = 10...22
     public static let defaultFontSize = 13
+    public static let flashSeconds = 1.2
 
     public let theme: ThemeStore
     public var page: SettingsPage = .general
+    public var query = ""
+    public private(set) var flash: String?
+    public let channels = SettingsChannelStore()
     public let shortcuts = ShortcutEntry.all()
     public let about = AboutInfo.current()
+    public private(set) var loginState: Bool?
     public var language: AppLanguage {
         didSet {
             guard language != oldValue else { return }
@@ -72,9 +67,20 @@ public final class SettingsModel {
     public var notifications: Bool {
         didSet { defaults.set(notifications, forKey: Prefs.notifications) }
     }
+    public var clashToast: Bool {
+        didSet { defaults.set(clashToast, forKey: SettingsPrefs.clashToast) }
+    }
+    public var queueAutoFill: Bool {
+        didSet { defaults.set(queueAutoFill, forKey: SettingsPrefs.queueAutoFill) }
+    }
+    @ObservationIgnored public var hub: ChannelHub? {
+        didSet { channels.hub = hub }
+    }
+    @ObservationIgnored public var loginItem: (get: () -> Bool?, set: (Bool) -> Bool?)?
     @ObservationIgnored public var onLanguage: (() -> Void)?
     @ObservationIgnored public var onFontSize: ((Int) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var flashTask: Task<Void, Never>?
 
     public init(theme: ThemeStore, defaults: UserDefaults = .standard) {
         self.theme = theme
@@ -83,9 +89,46 @@ public final class SettingsModel {
         terminalFontSize = Self.savedFontSize(defaults)
         defaultAgent = defaults.string(forKey: Prefs.launchAgent).flatMap(LaunchAgent.init(rawValue:)) ?? .claude
         notifications = defaults.object(forKey: Prefs.notifications) as? Bool ?? true
+        clashToast = defaults.object(forKey: SettingsPrefs.clashToast) as? Bool ?? true
+        queueAutoFill = defaults.object(forKey: SettingsPrefs.queueAutoFill) as? Bool ?? true
+    }
+
+    public var hits: [SettingsEntry] {
+        SettingsRegistry.search(query) { L.s($0) }
+    }
+
+    public func select(_ p: SettingsPage) {
+        page = p
+        query = ""
+    }
+
+    public func jump(_ e: SettingsEntry) {
+        query = ""
+        page = e.page
+        flash = e.id
+        flashTask?.cancel()
+        flashTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.flashSeconds))
+            guard !Task.isCancelled else { return }
+            self?.flash = nil
+        }
+    }
+
+    public func refreshPage() async {
+        loginState = loginItem?.get()
+        await channels.refresh(page)
+    }
+
+    public func setLogin(_ on: Bool) async {
+        if let loginItem {
+            loginState = loginItem.set(on)
+        } else {
+            await channels.act("ccm:login-item", [.bool(on)], then: .store("ccm:login-item"))
+        }
     }
 
     public func reload() {
+        loginState = loginItem?.get()
         let agent = defaults.string(forKey: Prefs.launchAgent).flatMap(LaunchAgent.init(rawValue:)) ?? .claude
         if agent != defaultAgent { defaultAgent = agent }
     }
@@ -97,5 +140,11 @@ public final class SettingsModel {
     public static func savedFontSize(_ defaults: UserDefaults) -> Int {
         let v = defaults.integer(forKey: Prefs.terminalFontSize)
         return fontRange.contains(v) ? v : defaultFontSize
+    }
+}
+
+public extension SettingsModel {
+    func startLogin(_ on: Bool) {
+        Task { await setLogin(on) }
     }
 }

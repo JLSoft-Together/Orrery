@@ -3,15 +3,27 @@ import AppKit
 
 public enum FieldKey: Sendable, Equatable {
     case up, down, pageUp, pageDown, submit, cancel
+    case left, right, altSubmit, forget, tab, backTab
 
     public static func from(_ selector: Selector) -> FieldKey? {
+        from(selector, flags: [])
+    }
+
+    public static func from(_ selector: Selector, flags: NSEvent.ModifierFlags) -> FieldKey? {
         switch selector {
         case #selector(NSResponder.moveUp(_:)): .up
         case #selector(NSResponder.moveDown(_:)): .down
+        case #selector(NSResponder.moveLeft(_:)): .left
+        case #selector(NSResponder.moveRight(_:)): .right
         case #selector(NSResponder.scrollPageUp(_:)), #selector(NSResponder.pageUp(_:)): .pageUp
         case #selector(NSResponder.scrollPageDown(_:)), #selector(NSResponder.pageDown(_:)): .pageDown
-        case #selector(NSResponder.insertNewline(_:)): .submit
+        case #selector(NSResponder.insertNewline(_:)), #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)):
+            flags.contains(.command) ? .altSubmit : .submit
+        case Selector(("noop:")): flags.contains(.command) ? .altSubmit : nil
         case #selector(NSResponder.cancelOperation(_:)): .cancel
+        case #selector(NSResponder.deleteBackward(_:)): flags.contains(.shift) ? .forget : nil
+        case #selector(NSResponder.insertTab(_:)): .tab
+        case #selector(NSResponder.insertBacktab(_:)): .backTab
         default: nil
         }
     }
@@ -72,7 +84,9 @@ final class KeyFieldCoordinator: NSObject, NSTextFieldDelegate {
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        guard let key = FieldKey.from(selector) else { return false }
+        let flags = NSApp.currentEvent?.modifierFlags.intersection(.deviceIndependentFlagsMask) ?? []
+        if selector == Selector(("noop:")), NSApp.currentEvent?.keyCode != 36 { return false }
+        guard let key = FieldKey.from(selector, flags: flags) else { return false }
         return onKey(key)
     }
 }

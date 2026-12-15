@@ -6,12 +6,15 @@ import Observation
 public final class LayoutStore {
     public static let key = "ccm.mac.layouts.v1"
     public static let maxEntries = 20
+    public static let startKey = "ccm.mac.layouts.start.v1"
 
     public private(set) var layouts: [SavedLayout] = []
+    public private(set) var startName: String?
     @ObservationIgnored private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        startName = defaults.string(forKey: Self.startKey)
         if let data = defaults.data(forKey: Self.key) {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
@@ -30,7 +33,19 @@ public final class LayoutStore {
 
     public func delete(_ name: String) {
         layouts.removeAll { $0.name == name }
+        if startName == name { setStart(nil) }
         commit()
+    }
+
+    public func setStart(_ name: String?) {
+        let valid = name.flatMap { n in layouts.contains { $0.name == n } ? n : nil }
+        startName = valid
+        if let valid { defaults.set(valid, forKey: Self.startKey) } else { defaults.removeObject(forKey: Self.startKey) }
+    }
+
+    public var startLayout: SavedLayout? {
+        guard let startName else { return nil }
+        return layouts.first { $0.name == startName }
     }
 
     @discardableResult
@@ -40,6 +55,7 @@ public final class LayoutStore {
         if name == old { return true }
         guard !layouts.contains(where: { $0.name == name }) else { return false }
         layouts[i].name = name
+        if startName == old { setStart(name) }
         commit()
         return true
     }

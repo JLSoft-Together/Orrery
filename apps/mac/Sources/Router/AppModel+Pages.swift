@@ -1,0 +1,31 @@
+import Foundation
+import OrreryBridge
+import OrreryUI
+import FeatureWorkspace
+import FeatureAgentTools
+
+extension AppModel {
+    func performTool(_ command: CommandId) {
+        switch command {
+        case .run: show(.run)
+        case .devices: show(.devices)
+        case .disk: show(.disk)
+        case .history: show(.history)
+        case .planBoard: openPlanBoard()
+        case .prompts: overlay = .prompts
+        case .queue: openQueue()
+        default: break
+        }
+    }
+
+    func openPlanBoard() {
+        guard let cwd = toolCwd else { return }
+        if planBoard?.root != cwd { planBoard = PlanBoardModel(root: cwd) }
+        overlay = .planBoard
+    }
+
+    func openQueue() {
+        guard let tab = workspace.focusedTab, tab.session != nil || tab.source == .shell else { return }
+        overlay = .queue(tab.id)
+    }
+}

@@ -4,6 +4,7 @@ import OrreryUI
 
 struct ShortcutsPage: View {
     let entries: [ShortcutEntry]
+    let flash: Bool
 
     var body: some View {
         InlineNote(L.s("settings.shortcuts.note"), tone: .tertiary)
@@ -16,6 +17,7 @@ struct ShortcutsPage: View {
                     KitText(L.s("settings.shortcuts.none"), .small, tone: .tertiary)
                 }
             }
+            .settingsFlash(flash)
         }
         SectionLabel(L.s("settings.shortcuts.local"))
         SettingsRow(L.s("settings.shortcuts.model")) { KeyHint(Shortcut("m", .option)) }
@@ -24,25 +26,9 @@ struct ShortcutsPage: View {
     }
 }
 
-struct AccountsPage: View {
-    var body: some View {
-        InlineNote(L.s("settings.accounts.note"), tone: .tertiary)
-            .padding(.vertical, Space.sm)
-        ForEach([Provider.claude, Provider.codex], id: \.self) { p in
-            SectionLabel(L.s("settings.accounts.\(p.rawValue)"))
-            SettingsRow(L.s("settings.accounts.thisMachine"), detail: L.s("settings.accounts.thisMachine.detail")) {
-                KitIcon(Icon.provider(p), size: .lg, tone: p.tone)
-            }
-            SettingsRow(L.s("settings.accounts.add")) {
-                KitButton(L.s("settings.accounts.add"), icon: .plus, disabled: true) {}
-                    .help(L.s("settings.accounts.later"))
-            }
-        }
-    }
-}
-
-struct HelpPage: View {
+struct AboutPage: View {
     let about: AboutInfo
+    let flash: String?
     let showShortcuts: () -> Void
 
     var body: some View {
@@ -50,6 +36,7 @@ struct HelpPage: View {
         SettingsRow("Orrery", detail: L.s("settings.about.detail")) {
             KitText(L.f("settings.about.version", about.version, about.build), .mono, tone: .secondary)
         }
+        .settingsFlash(flash == "version")
         SettingsRow(L.s("settings.about.system")) { KitText(about.system, .small, tone: .secondary) }
         SectionLabel(L.s("settings.help"))
         SettingsRow(L.s("settings.help.shortcuts"), detail: L.s("settings.help.shortcuts.detail")) {

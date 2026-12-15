@@ -2,11 +2,15 @@ import AppKit
 import Synchronization
 import UniformTypeIdentifiers
 @preconcurrency import OrreryFFI
+import FeatureNotify
 
 struct MacUiHooks: Sendable {
     let show: @MainActor @Sendable () -> Void
     let settings: @MainActor @Sendable () -> Void
     let quit: @MainActor @Sendable () -> Void
+    var notice: @MainActor @Sendable (CoreNotice) -> Void = { _ in }
+    var withdraw: @MainActor @Sendable (String) -> Void = { _ in }
+    var tray: @MainActor @Sendable () -> Void = {}
 }
 
 enum MainHop {
@@ -56,13 +60,24 @@ final class MacUi: HostUiCallback {
         MainHop.run { MacDialogs.saveAs(req) }
     }
 
-    func notify(notice: NoticeDto) {}
-    func withdraw(tag: String) {}
-    func trayRefresh() {}
+    func notify(notice: NoticeDto) {
+        let n = CoreNotice(tag: notice.tag, title: notice.title, body: notice.body, actions: notice.actions.map { (id: $0.id, label: $0.label) }, link: notice.link, silent: notice.silent)
+        MainHop.post { [hooks] in hooks.notice(n) }
+    }
+
+    func withdraw(tag: String) {
+        MainHop.post { [hooks] in hooks.withdraw(tag) }
+    }
+
+    func trayRefresh() {
+        MainHop.post(hooks.tray)
+    }
     func windowBackground(hex: String) {}
     func capture(what: CaptureDto) -> Data? { nil }
     func resource(rel: String) -> String? { nil }
-    func loginItem(set: Bool?) -> Bool? { nil }
+    func loginItem(set: Bool?) -> Bool? {
+        MainHop.run { set.map { LoginItem.set($0) } ?? LoginItem.get() }
+    }
     func readPageStorage(deadlineMs: UInt64) -> String? { nil }
 
     func badge(count: UInt32, attention: Bool) {

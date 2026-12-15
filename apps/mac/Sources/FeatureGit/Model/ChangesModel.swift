@@ -18,6 +18,7 @@ public enum GitConfirm: Sendable, Equatable {
 @Observable
 public final class ChangesModel {
     public let repo: String
+    @ObservationIgnored public var precommit: (@MainActor (String, [String]) async -> Bool)?
     public let comments: CommentsModel
     public internal(set) var phase: LoadPhase = .loading
     public internal(set) var files: [GitFileChange] = []

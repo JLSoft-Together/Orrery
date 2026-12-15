@@ -49,6 +49,9 @@ let package = Package(
         .target(name: "FeatureNotify", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureOrbit", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureUsage", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureAgentTools", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureDisk", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureRun", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(
             name: "FeatureTerminal",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SwiftTerm", package: "SwiftTerm")],
@@ -59,6 +62,7 @@ let package = Package(
             dependencies: [
                 "OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal", "FeatureInbox", "FeatureLaunch",
                 "FeatureGit", "FeatureFiles", "FeatureSettings", "FeatureNotify", "FeatureOrbit", "FeatureUsage",
+                "FeatureRun", "FeatureDisk", "FeatureAgentTools",
             ],
             swiftSettings: strict
         ),
@@ -81,6 +85,9 @@ let package = Package(
         .testTarget(name: "FeatureNotifyTests", dependencies: ["FeatureNotify", "FeatureSettings", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureOrbitTests", dependencies: ["FeatureOrbit", "FeatureRail", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureUsageTests", dependencies: ["FeatureUsage", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureAgentToolsTests", dependencies: ["FeatureAgentTools", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureDiskTests", dependencies: ["FeatureDisk", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureRunTests", dependencies: ["FeatureRun", "OrreryBridge"], swiftSettings: strict),
         .testTarget(
             name: "OrreryUISnapshotTests",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],

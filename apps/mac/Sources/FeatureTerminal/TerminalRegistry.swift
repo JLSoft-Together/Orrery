@@ -67,6 +67,15 @@ public final class TerminalRegistry {
         return v
     }
 
+    public var runningIds: [String] {
+        views.compactMap { id, v in
+            if let local = v as? LocalProcessTerminalView { return local.process.running ? id : nil }
+            if let linked = v as? HubTerminalView { return linked.isLive && linked.spawned ? id : nil }
+            return nil
+        }
+        .sorted()
+    }
+
     public func isLiveHub(_ tabId: String) -> Bool {
         (views[tabId] as? HubTerminalView)?.isLive ?? false
     }

@@ -44,3 +44,33 @@ extension AppModel {
         return sessions + worktrees + [needs]
     }
 }
+
+extension AppModel {
+    public var paletteScopes: [PaletteScope] {
+        [
+            PaletteScope(id: "all", title: L.s("palette.scope.all")),
+            PaletteScope(id: "sessions", title: L.s("palette.scope.sessions"), prefix: "@"),
+            PaletteScope(id: "commands", title: L.s("palette.scope.commands"), prefix: ">"),
+            PaletteScope(id: "projects", title: L.s("palette.scope.projects"), prefix: ":"),
+            PaletteScope(id: "prompts", title: L.s("palette.scope.prompts"), prefix: ";"),
+        ]
+    }
+
+    public var paletteHints: [(String, String)] {
+        [("⇥", L.s("palette.hint.scope")), ("@", L.s("palette.scope.sessions")), (">", L.s("palette.scope.commands")), (":", L.s("palette.scope.projects")), (";", L.s("palette.scope.prompts"))]
+    }
+
+    public func paletteItems() -> [PaletteItem] {
+        let commands = commandItems().map { item -> PaletteItem in
+            var i = item
+            i.scope = "commands"
+            return i
+        }
+        let sessions = jumpItems().filter { $0.id.hasPrefix("s.") }.map { item -> PaletteItem in
+            var i = item
+            i.scope = "sessions"
+            return i
+        }
+        return sessions + commands + projectItems() + promptItems()
+    }
+}

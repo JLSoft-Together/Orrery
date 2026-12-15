@@ -17,6 +17,8 @@ public final class AppController: NSObject, NSWindowDelegate {
     private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
     private var keyMonitor: Any?
+    private var statusMenu: StatusMenu?
+    private var replyInput: HubPaneInput?
 
     public override init() {
         super.init()
@@ -35,7 +37,13 @@ public final class AppController: NSObject, NSWindowDelegate {
             monitor: monitor, theme: theme, hub: MachineHub.make(environment: env, localSink: useCore ? HubAnswerSink(input: HubPaneInput(hub: FfiTerminalHub(slot: core.slot), pid: lookup.pid)) : nil),
             git: GitSourceFactory.make(environment: env), files: FileSourceFactory.make(environment: env)
         )
-        if source is FixtureSource { app.processes = RecordingProcessControl() }
+        if source is FixtureSource {
+            app.processes = RecordingProcessControl()
+            app.installFixtureChannels()
+        } else if useCore {
+            app.channels.channels = MissingChannels()
+        }
+        app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
         self.app = app
         lookup.bind(app)
         let settings = SettingsWindow(app: app)
@@ -46,8 +54,10 @@ public final class AppController: NSObject, NSWindowDelegate {
         let target = MenuTarget(app: app, window: window)
         menuTarget = target
         NSApp.mainMenu = MainMenu.build(target: target)
+        if useCore { replyInput = HubPaneInput(hub: FfiTerminalHub(slot: core.slot), pid: lookup.pid) }
         installNotifier(app: app, env: env)
         if useCore { startCore(app: app) }
+        if env["ORRERY_SNAPSHOT_DIR"] == nil { installStatusMenu(app: app) }
         trackTheme()
         trackLanguage()
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
@@ -82,6 +92,7 @@ public final class AppController: NSObject, NSWindowDelegate {
         guard let app else { return false }
         if flagsChanged {
             if !mods.contains(.control) { app.controlReleased() }
+            if !mods.contains(.control) || !mods.contains(.option) { app.projectModifiersReleased() }
             return false
         }
         guard keyCode == 48, mods.contains(.control), !mods.contains(.command), !mods.contains(.option) else { return false }
@@ -98,7 +109,26 @@ public final class AppController: NSObject, NSWindowDelegate {
     }
 
     public func shouldTerminate() -> NSApplication.TerminateReply {
-        core.requestQuit { [weak self] in self?.app?.stop() }
+        if let app, ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] == nil, !QuitGuard.confirm(running: app.runningPaneCount) { return .terminateCancel }
+        statusMenu?.remove()
+        return core.requestQuit { [weak self] in self?.app?.stop() }
+    }
+
+    private func installStatusMenu(app: AppModel) {
+        statusMenu = StatusMenu(app: app) { [weak self] in self?.reopen() }
+        trackWaiting()
+    }
+
+    private func trackWaiting() {
+        guard let app else { return }
+        withObservationTracking {
+            _ = app.rail.tree
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.statusMenu?.refresh()
+                self?.trackWaiting()
+            }
+        }
     }
 
     private func startCore(app: AppModel) {
@@ -109,7 +139,13 @@ public final class AppController: NSObject, NSWindowDelegate {
                 NSApp.activate()
             },
             settings: { [weak self] in self?.settingsWindow?.show() },
-            quit: { NSApp.terminate(nil) }
+            quit: { NSApp.terminate(nil) },
+            notice: { [weak self] n in
+                guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
+                Task { await poster.post(notice: n) }
+            },
+            withdraw: { [weak self] tag in self?.poster?.withdraw(tag: tag) },
+            tray: { [weak self] in self?.statusMenu?.refresh() }
         )
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
         core.start(hooks: hooks, version: version, args: Array(CommandLine.arguments.dropFirst())) { error in
@@ -199,6 +235,18 @@ public final class AppController: NSObject, NSWindowDelegate {
             self.window?.makeKeyAndOrderFront(nil)
             NSApp.activate()
             if changes { app.viewDiff(ref) } else { app.openSession(ref) }
+        }
+        poster.onReply = { [weak self] ref, text in
+            guard let input = self?.replyInput else { return }
+            Task { _ = await input.reply(text, session: ref) }
+        }
+        poster.onNoticeAction = { [weak self] link in
+            if let u = URL(string: link), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme) {
+                NSWorkspace.shared.open(u)
+            } else {
+                self?.reopen()
+                NSApp.activate()
+            }
         }
         self.poster = poster
         let settings = app.settings

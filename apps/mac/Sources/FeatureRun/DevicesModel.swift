@@ -1,0 +1,132 @@
+import Foundation
+import Observation
+import OrreryBridge
+import OrreryUI
+
+@MainActor
+@Observable
+public final class DevicesModel {
+    public private(set) var snap: Load<DevSnapshot> = .idle
+    public private(set) var avds: Load<[AvdInfo]> = .idle
+    public private(set) var rows: [DeviceRow] = []
+    public private(set) var selection = Selection()
+    public private(set) var note: String?
+    public private(set) var busy: String?
+    public var pendingWipe: String?
+    public var addOpen = false
+    public var address = ""
+    public var code = ""
+    @ObservationIgnored private let hub: ChannelHub
+    @ObservationIgnored private var listener: UUID?
+
+    public init(hub: ChannelHub) {
+        self.hub = hub
+    }
+
+    public func listen() {
+        guard listener == nil else { return }
+        listener = hub.listen { [weak self] ev in self?.handle(ev) }
+    }
+
+    public func unlisten() {
+        if let listener { hub.unlisten(listener) }
+        listener = nil
+    }
+
+    public var unavailable: ChannelError? {
+        switch snap.error {
+        case .offline?, .notPorted?: snap.error
+        default: nil
+        }
+    }
+
+    public var available: Bool { unavailable == nil }
+    public var adbVersion: String? { snap.value?.adb }
+    public var avdError: String? { avds.error.map { $0.detail.isEmpty ? $0.key : $0.detail } }
+    public var pairInput: WifiPairInput { WifiPairInput.validate(address: address, code: code) }
+    public var canPair: Bool { available && busy == nil && pairInput.isSubmittable }
+    public var allSelected: Bool { selection.allSelected(total: rows.count) }
+    public var selectedCount: Int { selection.keys.count }
+    public func isSelected(_ key: String) -> Bool { selection.contains(key) }
+
+    public func reload() async {
+        listen()
+        if snap.value == nil { snap = .loading }
+        async let s = hub.call("ccm:dev-snapshot", [])
+        async let a = hub.call("ccm:avd-list", [])
+        let (sr, ar) = await (s, a)
+        snap = Load.from(sr, DevicesDTO.snapshot)
+        switch ar {
+        case .success(let v):
+            switch DevicesDTO.avds(v) {
+            case .success(let list): avds = .ready(list)
+            case .failure(let e): avds = .failed(e)
+            }
+        case .failure(let e):
+            avds = .failed(e)
+        }
+        rebuild()
+    }
+
+    func rebuild() {
+        rows = DeviceMerge.merge(MergeInput(adb: snap.value?.devices ?? [], avds: avds.value ?? [])).rows
+        selection.retain(rows.map(\.key))
+    }
+
+    public func toggle(_ key: String) {
+        selection.toggle(key)
+    }
+
+    public func toggleAll() {
+        if allSelected { selection.clear() } else { selection.selectAll(rows.map(\.key)) }
+    }
+
+    public func startAvd(_ name: String, mode: AvdMode) async {
+        await perform("ccm:avd-start", DevicesDTO.avdStartArgs(name, mode), label: name)
+    }
+
+    public func stopAvd(_ name: String) async {
+        await perform("ccm:avd-stop", DevicesDTO.avdStopArgs(name), label: name)
+    }
+
+    public func requestWipe(_ name: String) { pendingWipe = name }
+    public func cancelWipe() { pendingWipe = nil }
+
+    public func confirmWipe() async {
+        guard let name = pendingWipe else { return }
+        pendingWipe = nil
+        await startAvd(name, mode: .wipe)
+    }
+
+    public func pair() async {
+        switch pairInput {
+        case .connect(let a): await perform("ccm:dev-connect", DevicesDTO.connectArgs(a), label: a)
+        case .pair(let a, let c): await perform("ccm:dev-pair", DevicesDTO.pairArgs(a, c), label: a)
+        case .invalidCode: note = L.s("devices.badCode")
+        case .invalidAddress: note = L.s("devices.badAddress")
+        case .empty: break
+        }
+    }
+
+    private func perform(_ channel: String, _ args: [JSONValue], label: String) async {
+        guard available, busy == nil else { return }
+        busy = label
+        note = nil
+        let r = await hub.call(channel, args)
+        busy = nil
+        switch r {
+        case .success(let v):
+            note = DevicesDTO.result(v).failureText ?? L.s("devices.ok")
+        case .failure(let e):
+            note = e.detail.isEmpty ? L.s(e.key) : e.detail
+        }
+        await reload()
+    }
+
+    func handle(_ ev: ChannelEvent) {
+        guard ev.name == "ccm:dev-event", let list = DevicesDTO.event(ev.payload), var s = snap.value else { return }
+        s.devices = list
+        snap = .ready(s)
+        rebuild()
+    }
+}

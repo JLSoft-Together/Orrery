@@ -38,7 +38,7 @@ final class SettingsWindow {
 
     private func make() -> NSWindow {
         let w = NSWindow(
-            contentRect: NSRect(origin: .zero, size: Size.settings),
+            contentRect: NSRect(origin: .zero, size: Size.settingsLarge),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false

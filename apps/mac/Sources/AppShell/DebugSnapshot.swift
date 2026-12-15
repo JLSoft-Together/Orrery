@@ -64,6 +64,9 @@ enum DebugSnapshot {
             files.query = env["ORRERY_DEMO_QUERY"] ?? "fold"
             try? await Task.sleep(for: .seconds(0.5))
             files.next()
+        case "run", "devices", "disk", "history", "plan", "prompts", "queue", "toast", "secret", "settingsRemote", "settingsSearch", "projectsR7", "paletteScopes", "layoutsR7":
+            await app.debugDemoRound7(scene, root: root)
+            if scene.hasPrefix("settings") { settings.show() }
         default: break
         }
     }

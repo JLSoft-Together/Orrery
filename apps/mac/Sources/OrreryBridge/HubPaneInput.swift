@@ -31,6 +31,21 @@ public struct HubPaneInput: PaneInput {
         return session.pane.input(Array(key.utf8)) ? .sent : .unavailable
     }
 
+    public func reply(_ text: String, session ref: SessionRef) async -> AnswerOutcome {
+        let clean = PasteText.clean(text)
+        guard ref.isLocal, !clean.isEmpty else { return .refused }
+        guard let pid = await pid(ref), let owner = await hub.owners([pid])[pid] else { return .unavailable }
+        guard let session = await hub.open(.attach(id: owner, view: true), cols: 0, rows: 0) else { return .unavailable }
+        let ready = await Self.firstReady(session.events, within: wait)
+        defer { session.pane.detach() }
+        guard ready else { return .unavailable }
+        return session.pane.input(Self.replyBytes(clean)) ? .sent : .unavailable
+    }
+
+    public static func replyBytes(_ text: String) -> [UInt8] {
+        PasteText.bracketed(text) + Array("\r".utf8)
+    }
+
     static func firstReady(_ events: AsyncStream<HubEvent>, within limit: Duration) async -> Bool {
         await withTaskGroup(of: Bool.self) { group in
             group.addTask {

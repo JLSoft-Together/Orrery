@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "elapsedParts",
+  "case": "splits-into-seconds-minutes-hours",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:33",
+  "sourceHash": "sha256:25818fc9ae080f38616db78d653ba7aed6e9c56edaf2a7f8ce15abca2d8e130c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        45000
+      ],
+      "output": {
+        "h": 0,
+        "key": "s",
+        "m": 0,
+        "n": 45,
+        "s": 45
+      }
+    },
+    {
+      "input": [
+        80000
+      ],
+      "output": {
+        "h": 0,
+        "key": "m",
+        "m": 1,
+        "n": 80,
+        "s": 20
+      }
+    },
+    {
+      "input": [
+        3900000
+      ],
+      "output": {
+        "h": 1,
+        "key": "h",
+        "m": 5,
+        "n": 3900,
+        "s": 0
+      }
+    }
+  ],
+  "asserted": [
+    "h",
+    "key",
+    "m",
+    "n",
+    "s"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "fileStepKey",
+  "case": "steps-files-with-bare-left-and-right-arrows-only",
+  "source": "apps/web/src/golden/git.test.ts:57",
+  "sourceHash": "sha256:83fb3166f1c4ee04a6b1aed0e7b40ababdc8d2da56413dce74be2ceeff510dab",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "ArrowRight",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "ArrowLeft",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": -1
+    },
+    {
+      "input": [
+        {
+          "altKey": true,
+          "ctrlKey": false,
+          "key": "ArrowLeft",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "ArrowRight",
+          "metaKey": false,
+          "shiftKey": true
+        }
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        {
+          "altKey": false,
+          "ctrlKey": false,
+          "key": "ArrowUp",
+          "metaKey": false,
+          "shiftKey": false
+        }
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

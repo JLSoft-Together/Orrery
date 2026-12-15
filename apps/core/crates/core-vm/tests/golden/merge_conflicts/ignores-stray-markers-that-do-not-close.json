@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "merge_conflicts",
+  "fn": "parseConflicts",
+  "case": "ignores-stray-markers-that-do-not-close",
+  "source": "apps/web/src/features/git/lib/mergeConflicts.test.ts:24",
+  "sourceHash": "sha256:827f3800d72df13e3ec3a3bede4ce47cc4005deb24fa254c7cb297192261e67d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\n<<<<<<< x\nb\n"
+      ],
+      "output": {
+        "count": 0,
+        "eol": "\n",
+        "segments": [
+          {
+            "kind": "text",
+            "lines": [
+              "a",
+              "<<<<<<< x",
+              "b",
+              ""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        "=======\n"
+      ],
+      "output": {
+        "count": 0,
+        "eol": "\n",
+        "segments": [
+          {
+            "kind": "text",
+            "lines": [
+              "=======",
+              ""
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "count"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

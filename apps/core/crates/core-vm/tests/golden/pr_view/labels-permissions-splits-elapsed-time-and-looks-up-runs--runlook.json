@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "runLook",
+  "case": "labels-permissions-splits-elapsed-time-and-looks-up-runs--runlook",
+  "source": "apps/web/src/golden/git.test.ts:233",
+  "sourceHash": "sha256:dc17acfce388f5e12e70df7076c5c9bd2d3e912c0f363fefbc6197f354d75728",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "neutral"
+      ],
+      "output": {
+        "cls": "text-ink-muted",
+        "icon": "minus",
+        "runText": "v111pr.runState.neutral",
+        "text": "v111pr.ciState.neutral",
+        "tone": "idle"
+      }
+    },
+    {
+      "input": [
+        "neutral"
+      ],
+      "output": {
+        "cls": "text-ink-muted",
+        "icon": "minus",
+        "runText": "v111pr.runState.neutral",
+        "text": "v111pr.ciState.neutral",
+        "tone": "idle"
+      }
+    }
+  ],
+  "asserted": [
+    "cls",
+    "icon",
+    "runText",
+    "text",
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

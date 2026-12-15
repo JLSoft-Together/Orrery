@@ -1,0 +1,183 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ref_prefs",
+  "fn": "readFavoritesFrom",
+  "case": "reads-favorites-per-repo-with-a-default-and-tolerates-junk",
+  "source": "apps/web/src/golden/git.test.ts:205",
+  "sourceHash": "sha256:4b8ffc4d33a49bf868cea05c27ff36ded01308e68879204c334b86e9d75cb929",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        "/r",
+        [
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "main",
+            "ref": "refs/heads/main",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "master",
+            "ref": "refs/heads/master",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "b",
+            "name": "dev",
+            "ref": "refs/heads/dev",
+            "upstream": null
+          }
+        ]
+      ],
+      "output": [
+        "refs/heads/main",
+        "refs/heads/master"
+      ]
+    },
+    {
+      "input": [
+        "{bad",
+        "/r",
+        [
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "main",
+            "ref": "refs/heads/main",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "master",
+            "ref": "refs/heads/master",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "b",
+            "name": "dev",
+            "ref": "refs/heads/dev",
+            "upstream": null
+          }
+        ]
+      ],
+      "output": [
+        "refs/heads/main",
+        "refs/heads/master"
+      ]
+    },
+    {
+      "input": [
+        "{\"/r\":[\"refs/heads/dev\",3]}",
+        "/r/",
+        [
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "main",
+            "ref": "refs/heads/main",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "master",
+            "ref": "refs/heads/master",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "b",
+            "name": "dev",
+            "ref": "refs/heads/dev",
+            "upstream": null
+          }
+        ]
+      ],
+      "output": [
+        "refs/heads/dev"
+      ]
+    },
+    {
+      "input": [
+        "{\"c:/w/r\":[]}",
+        "C:\\W\\R",
+        [
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "main",
+            "ref": "refs/heads/main",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "a",
+            "name": "master",
+            "ref": "refs/heads/master",
+            "upstream": null
+          },
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "b",
+            "name": "dev",
+            "ref": "refs/heads/dev",
+            "upstream": null
+          }
+        ]
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "[1]",
+        "/r",
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

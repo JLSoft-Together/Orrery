@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "chipState",
+  "case": "shows-success-for-10-minutes-then-hides",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:101",
+  "sourceHash": "sha256:a6f91d076ae45a8740c7e55b3b40770a8a960b1bb4e349ac92bf6faf30f4beaa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 400001,
+          "branch": "x",
+          "state": "success"
+        },
+        1000000
+      ],
+      "output": "success"
+    },
+    {
+      "input": [
+        {
+          "at": 400000,
+          "branch": "x",
+          "state": "success"
+        },
+        1000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_window",
+  "fn": "prefixOffsets",
+  "case": "maps-offsets-of-mixed-row-heights--prefixoffsets",
+  "source": "apps/web/src/features/workspace/lib/rowWindow.test.ts:17",
+  "sourceHash": "sha256:71156cd47ab052d7e6dde5aa630371841fe9e0ae03219c63693c5e8f7c70ca30",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    5,
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            0
+          ],
+          "output": 20
+        },
+        {
+          "input": [
+            1
+          ],
+          "output": 24
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": 20
+        },
+        {
+          "input": [
+            3
+          ],
+          "output": 30
+        },
+        {
+          "input": [
+            4
+          ],
+          "output": 20
+        }
+      ]
+    }
+  ],
+  "output": {
+    "0": 0,
+    "1": 20,
+    "2": 44,
+    "3": 64,
+    "4": 94,
+    "5": 114
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

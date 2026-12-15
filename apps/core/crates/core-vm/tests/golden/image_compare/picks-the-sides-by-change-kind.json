@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "image_compare",
+  "fn": "imageSides",
+  "case": "picks-the-sides-by-change-kind",
+  "source": "apps/web/src/features/git/lib/imageCompare.test.ts:10",
+  "sourceHash": "sha256:c74ecd027cfb39728a1e623f7191d1aa174b146dea72758158730457bdfade88",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "modified",
+          "path": "a.png"
+        }
+      ],
+      "output": {
+        "new": true,
+        "old": "a.png"
+      }
+    },
+    {
+      "input": [
+        {
+          "kind": "added",
+          "path": "a.png"
+        }
+      ],
+      "output": {
+        "new": true,
+        "old": null
+      }
+    },
+    {
+      "input": [
+        {
+          "kind": "untracked",
+          "path": "a.png"
+        }
+      ],
+      "output": {
+        "new": true,
+        "old": null
+      }
+    },
+    {
+      "input": [
+        {
+          "kind": "deleted",
+          "path": "a.png"
+        }
+      ],
+      "output": {
+        "new": false,
+        "old": "a.png"
+      }
+    },
+    {
+      "input": [
+        {
+          "kind": "renamed",
+          "origPath": "a.png",
+          "path": "b.png"
+        }
+      ],
+      "output": {
+        "new": true,
+        "old": "a.png"
+      }
+    }
+  ],
+  "asserted": [
+    "new",
+    "old"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

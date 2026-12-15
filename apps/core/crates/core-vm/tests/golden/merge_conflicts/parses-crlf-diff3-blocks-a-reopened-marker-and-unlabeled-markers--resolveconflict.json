@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "merge_conflicts",
+  "fn": "resolveConflict",
+  "case": "parses-crlf-diff3-blocks-a-reopened-marker-and-unlabeled-markers--resolveconflict",
+  "source": "apps/web/src/golden/git.test.ts:222",
+  "sourceHash": "sha256:7f57555d71031faadf3ed23e0cfce2ec3808ebcbd4caf49e1160d8cdfa9f7bda",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\r\n<<<<<<< ours\r\no1\r\n||||||| base\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz",
+        1,
+        "both"
+      ],
+      "output": "a\r\n<<<<<<< ours\r\no1\r\n|||||||\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\nx\r\ny\r\nz"
+    },
+    {
+      "input": [
+        "a\r\n<<<<<<< ours\r\no1\r\n||||||| base\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz",
+        1,
+        "both"
+      ],
+      "output": "a\r\n<<<<<<< ours\r\no1\r\n|||||||\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\nx\r\ny\r\nz"
+    },
+    {
+      "input": [
+        "a\r\n<<<<<<< ours\r\no1\r\n||||||| base\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz",
+        0,
+        "theirs"
+      ],
+      "output": "a\r\nt1\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz"
+    },
+    {
+      "input": [
+        "a\r\n<<<<<<< ours\r\no1\r\n||||||| base\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz",
+        0,
+        "theirs"
+      ],
+      "output": "a\r\nt1\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz"
+    },
+    {
+      "input": [
+        "x\n<<<<<<< a\n1\n=======\n2\n>>>>>>> b\n",
+        5,
+        "ours"
+      ],
+      "output": "x\n<<<<<<< a\n1\n=======\n2\n>>>>>>> b\n"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

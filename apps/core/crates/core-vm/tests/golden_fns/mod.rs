@@ -5,6 +5,9 @@ mod commit_graph;
 mod diff;
 mod diff_blocks;
 mod entities;
+mod git_more;
+mod git_refs;
+mod git_view;
 mod header_status;
 mod inbox;
 mod inbox_answer;
@@ -63,6 +66,9 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
         "ws_stage" => workspace::stage(f, args, env),
         "ws_model" => ws_model::scenario(f, args, env),
         "ws_store" => ws_store::call(f, args, env),
+        "git_changes" | "git_tree" | "diff_imports" | "blame" | "image_compare" | "stash" | "row_window" | "text_diff" => git_view::call(module, f, args, env),
+        "git_refs" | "log_query" | "ref_prefs" | "branch_name" | "log_state" => git_refs::call(module, f, args, env),
+        "merge_conflicts" | "pr_view" | "pr_prefs" => git_more::call(module, f, args, env),
         _ => None,
     }
 }

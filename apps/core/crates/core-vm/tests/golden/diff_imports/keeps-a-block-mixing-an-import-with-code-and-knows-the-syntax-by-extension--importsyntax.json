@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_imports",
+  "fn": "importSyntax",
+  "case": "keeps-a-block-mixing-an-import-with-code-and-knows-the-syntax-by-extension--importsyntax",
+  "source": "apps/web/src/golden/git.test.ts:100",
+  "sourceHash": "sha256:9f048385aca0ffdc1648ebfa5e4ba9b8d0be67b86789d9ed94aedeaa56a62004",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "x/Y.KT"
+      ],
+      "output": {
+        "line": {}
+      }
+    },
+    {
+      "input": [
+        "a.d/b"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "Makefile"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

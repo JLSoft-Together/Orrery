@@ -1,0 +1,1038 @@
+{
+  "format": "orrery-golden/1",
+  "module": "log_state",
+  "fn": "gitLogScenario",
+  "case": "loads-refs-and-three-pages-then-stops-at-the-end",
+  "source": "apps/web/src/golden/gitLog.test.ts:20",
+  "sourceHash": "sha256:1c13502fa96d5093c0db3f8db8bf3f5705f7b5098747657781c530ff21869ee8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cwd": "/r/sub",
+      "now": 1796810400000,
+      "refs": {
+        "head": {
+          "branch": "main",
+          "hash": "h0"
+        },
+        "local": [
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "h0",
+            "name": "main",
+            "ref": "refs/heads/main",
+            "upstream": "origin/main"
+          }
+        ],
+        "me": "Ann",
+        "ok": true,
+        "remotes": [],
+        "root": "/r",
+        "tags": []
+      },
+      "size": 5,
+      "steps": [
+        {
+          "op": "loadMore"
+        },
+        {
+          "op": "loadMore"
+        },
+        {
+          "op": "loadMore"
+        }
+      ],
+      "total": 12
+    }
+  ],
+  "output": [
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [
+        [
+          "refs",
+          "/r/sub"
+        ],
+        [
+          "watch",
+          "/r"
+        ],
+        [
+          "page",
+          "/r",
+          {
+            "author": null,
+            "branch": null,
+            "matchCase": false,
+            "notRef": null,
+            "paths": [],
+            "regex": false,
+            "since": null,
+            "skip": 0,
+            "text": null,
+            "until": null
+          }
+        ],
+        [
+          "commit",
+          "/r",
+          "h0"
+        ]
+      ],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": true,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [
+        [
+          "page",
+          "/r",
+          {
+            "author": null,
+            "branch": null,
+            "matchCase": false,
+            "notRef": null,
+            "paths": [],
+            "regex": false,
+            "since": null,
+            "skip": 5,
+            "text": null,
+            "until": null
+          }
+        ]
+      ],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "h7",
+        "h8",
+        "h9"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": true,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [
+        [
+          "page",
+          "/r",
+          {
+            "author": null,
+            "branch": null,
+            "matchCase": false,
+            "notRef": null,
+            "paths": [],
+            "regex": false,
+            "since": null,
+            "skip": 10,
+            "text": null,
+            "until": null
+          }
+        ]
+      ],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "h7",
+        "h8",
+        "h9",
+        "h10",
+        "h11"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": false,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "h7",
+        "h8",
+        "h9",
+        "h10",
+        "h11"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": false,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "calls": [
+        [
+          "unwatch",
+          "/r"
+        ]
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].commits",
+    "[2].commits",
+    "[2].more"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

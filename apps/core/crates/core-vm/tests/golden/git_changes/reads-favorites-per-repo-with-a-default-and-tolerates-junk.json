@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "pathKey",
+  "case": "reads-favorites-per-repo-with-a-default-and-tolerates-junk",
+  "source": "apps/web/src/golden/git.test.ts:205",
+  "sourceHash": "sha256:4b8ffc4d33a49bf868cea05c27ff36ded01308e68879204c334b86e9d75cb929",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/r/"
+      ],
+      "output": "/r"
+    },
+    {
+      "input": [
+        "C:\\W\\R"
+      ],
+      "output": "c:/w/r"
+    },
+    {
+      "input": [
+        "/r"
+      ],
+      "output": "/r"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

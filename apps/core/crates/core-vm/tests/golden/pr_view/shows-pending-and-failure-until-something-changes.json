@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "chipState",
+  "case": "shows-pending-and-failure-until-something-changes",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:97",
+  "sourceHash": "sha256:5bd2b03f86d62e7c46eeebfcfcbb333f9043ff0a3beb8e0e676ed698181cbae4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 0,
+          "branch": "x",
+          "state": "pending"
+        },
+        1000000
+      ],
+      "output": "pending"
+    },
+    {
+      "input": [
+        {
+          "at": 0,
+          "branch": "x",
+          "state": "failure"
+        },
+        1000000
+      ],
+      "output": "failure"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

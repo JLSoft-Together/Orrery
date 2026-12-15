@@ -1,0 +1,211 @@
+{
+  "format": "orrery-golden/1",
+  "module": "image_compare",
+  "fn": "isImagePath",
+  "case": "knows-image-paths",
+  "source": "apps/web/src/features/git/lib/imageCompare.test.ts:5",
+  "sourceHash": "sha256:ff60e400fc8af3a66edc5c4f8ddb7e0e0f8262a0894b221b515a74037c3dc686",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a.png",
+        0,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "b.JPG",
+        1,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "c.jpeg",
+        2,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "d.gif",
+        3,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "e.webp",
+        4,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "f.svg",
+        5,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "g.bmp",
+        6,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "h.ico",
+        7,
+        [
+          "a.png",
+          "b.JPG",
+          "c.jpeg",
+          "d.gif",
+          "e.webp",
+          "f.svg",
+          "g.bmp",
+          "h.ico"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a.ts",
+        0,
+        [
+          "a.ts",
+          "png",
+          "a.png.txt",
+          "a.tiff"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "png",
+        1,
+        [
+          "a.ts",
+          "png",
+          "a.png.txt",
+          "a.tiff"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "a.png.txt",
+        2,
+        [
+          "a.ts",
+          "png",
+          "a.png.txt",
+          "a.tiff"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "a.tiff",
+        3,
+        [
+          "a.ts",
+          "png",
+          "a.png.txt",
+          "a.tiff"
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

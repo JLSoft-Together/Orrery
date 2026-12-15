@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "branch_name",
+  "fn": "pushArgs",
+  "case": "builds-the-push-argv",
+  "source": "apps/web/src/golden/git.test.ts:257",
+  "sourceHash": "sha256:2876efe6065b35515ead153f6052097662bb92b2fae22935d2714b7e65a6d67d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "feat",
+        "origin",
+        "feat",
+        true
+      ],
+      "output": [
+        "push",
+        "--porcelain",
+        "--set-upstream",
+        "origin",
+        "refs/heads/feat:refs/heads/feat"
+      ]
+    },
+    {
+      "input": [
+        "a",
+        "up",
+        "b",
+        false
+      ],
+      "output": [
+        "push",
+        "--porcelain",
+        "up",
+        "refs/heads/a:refs/heads/b"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

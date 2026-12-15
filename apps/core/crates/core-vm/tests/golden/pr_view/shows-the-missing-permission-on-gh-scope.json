@@ -1,0 +1,40 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "panelState",
+  "case": "shows-the-missing-permission-on-gh-scope",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:45",
+  "sourceHash": "sha256:03f7c908b28b8f3ab2015b9e66fdf1162ff4f541a6053e5b1a6cc2af8ef5e7f0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "ahead": 0,
+      "base": "main",
+      "branch": "feat",
+      "fail": {
+        "error": "gh.scope",
+        "ok": false,
+        "permission": "pull_requests"
+      },
+      "pr": null,
+      "upstream": "origin/feat"
+    }
+  ],
+  "output": {
+    "kind": "scope",
+    "permission": "pull_requests"
+  },
+  "asserted": [
+    "kind",
+    "permission"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

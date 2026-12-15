@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "ciLook",
+  "case": "labels-permissions-splits-elapsed-time-and-looks-up-runs--cilook",
+  "source": "apps/web/src/golden/git.test.ts:233",
+  "sourceHash": "sha256:dc17acfce388f5e12e70df7076c5c9bd2d3e912c0f363fefbc6197f354d75728",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "weird"
+      ],
+      "output": {
+        "cls": "text-ink-faint",
+        "icon": "minus",
+        "text": "v111pr.ciState.none",
+        "tone": "idle"
+      }
+    },
+    {
+      "input": [
+        "none"
+      ],
+      "output": {
+        "cls": "text-ink-faint",
+        "icon": "minus",
+        "text": "v111pr.ciState.none",
+        "tone": "idle"
+      }
+    }
+  ],
+  "asserted": [
+    "cls",
+    "icon",
+    "text",
+    "tone"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

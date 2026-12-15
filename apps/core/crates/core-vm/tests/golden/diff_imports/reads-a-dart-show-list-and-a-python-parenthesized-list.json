@@ -1,0 +1,251 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_imports",
+  "fn": "hideImportChanges",
+  "case": "reads-a-dart-show-list-and-a-python-parenthesized-list",
+  "source": "apps/web/src/golden/git.test.ts:84",
+  "sourceHash": "sha256:2900ea4414d2c5cafd8e22bc8803b31cf8d4bb0975adfb66be3fda7d13b43984",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,4 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import 'package:x/x.dart'",
+                  "text": "import 'package:x/x.dart'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-    show A;",
+                  "text": "    show A;",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+    show A, B;",
+                  "text": "    show A, B;",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " void main() {}",
+                  "text": "void main() {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 4,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.dart",
+          "oldPath": "a.dart",
+          "path": "a.dart",
+          "removed": 1
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,1 +1,1 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import 'package:x/x.dart'",
+                  "text": "import 'package:x/x.dart'",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 1,
+              "oldStart": 1,
+              "section": ""
+            },
+            {
+              "header": "@@ -3,1 +3,1 @@",
+              "lines": [
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " void main() {}",
+                  "text": "void main() {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 3,
+              "oldCount": 1,
+              "oldStart": 3,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.dart",
+          "oldPath": "a.dart",
+          "path": "a.dart",
+          "removed": 0
+        },
+        "hidden": 1
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " from os import (",
+                  "text": "from os import (",
+                  "type": "ctx"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": "     path,",
+                  "text": "    path,",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "raw": "+    sep,",
+                  "text": "    sep,",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " )",
+                  "text": ")",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " x = 1",
+                  "text": "x = 1",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.py",
+          "oldPath": "a.py",
+          "path": "a.py",
+          "removed": 0
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,2 +1,2 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " from os import (",
+                  "text": "from os import (",
+                  "type": "ctx"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": "     path,",
+                  "text": "    path,",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "section": ""
+            },
+            {
+              "header": "@@ -3,2 +4,2 @@",
+              "lines": [
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " )",
+                  "text": ")",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " x = 1",
+                  "text": "x = 1",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 4,
+              "oldCount": 2,
+              "oldStart": 3,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.py",
+          "oldPath": "a.py",
+          "path": "a.py",
+          "removed": 0
+        },
+        "hidden": 1
+      }
+    }
+  ],
+  "asserted": [
+    "hidden"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

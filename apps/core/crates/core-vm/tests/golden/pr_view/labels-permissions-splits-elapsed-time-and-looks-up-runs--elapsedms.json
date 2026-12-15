@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "elapsedMs",
+  "case": "labels-permissions-splits-elapsed-time-and-looks-up-runs--elapsedms",
+  "source": "apps/web/src/golden/git.test.ts:233",
+  "sourceHash": "sha256:dc17acfce388f5e12e70df7076c5c9bd2d3e912c0f363fefbc6197f354d75728",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "completedAt": "2026-11-23T09:00:00Z",
+          "startedAt": "2026-11-23T10:00:00Z"
+        },
+        0
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        {
+          "completedAt": "bad",
+          "startedAt": "2026-11-23T10:00:00Z"
+        },
+        0
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

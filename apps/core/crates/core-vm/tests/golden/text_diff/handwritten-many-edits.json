@@ -1,0 +1,367 @@
+{
+  "format": "orrery-golden/1",
+  "module": "text_diff",
+  "fn": "textDiff",
+  "case": "handwritten-many-edits",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/components/TextCompare.vue:9",
+  "sourceHash": "sha256:aa8857d75d663cfafd53cfa38c7eeac9b1e5b92b2bb19867d946e95b102a4690",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en"
+  },
+  "input": [
+    "k0\nk1\nk2\nk3\nk4\nk5\nk6\nk0\nk1\nk2\nk3\nk4\nk5\nk6\nk0\nk1\nk2\nk3\nk4\nk5\nk6\nk0\nk1\nk2\nk3\nk4\nk5\nk6\nk0\nk1\nk2\nk3\nk4\nk5\nk6\nk0\nk1\nk2\nk3\nk4\n",
+    "n0\nk1\nk2\nk3\nk4\nn5\nk6\nk0\nk1\nk2\nn10\nk4\nk5\nk6\nk0\nn15\nk2\nk3\nk4\nk5\nn20\nk0\nk1\nk2\nk3\nn25\nk5\nk6\nk0\nk1\nn30\nk3\nk4\nk5\nk6\nn35\nk1\nk2\nk3\nk4\n",
+    "file",
+    3
+  ],
+  "output": {
+    "file": {
+      "oldPath": "file",
+      "newPath": "file",
+      "path": "file",
+      "binary": false,
+      "isNew": false,
+      "isDeleted": false,
+      "isRename": false,
+      "hunks": [
+        {
+          "header": "@@ -1,39 +1,39 @@",
+          "oldStart": 1,
+          "oldCount": 39,
+          "newStart": 1,
+          "newCount": 39,
+          "section": "",
+          "lines": [
+            {
+              "type": "del",
+              "text": "k0",
+              "raw": "-k0",
+              "old": 1
+            },
+            {
+              "type": "add",
+              "text": "n0",
+              "raw": "+n0",
+              "new": 1
+            },
+            {
+              "type": "ctx",
+              "text": "k1",
+              "raw": " k1",
+              "old": 2,
+              "new": 2
+            },
+            {
+              "type": "ctx",
+              "text": "k2",
+              "raw": " k2",
+              "old": 3,
+              "new": 3
+            },
+            {
+              "type": "ctx",
+              "text": "k3",
+              "raw": " k3",
+              "old": 4,
+              "new": 4
+            },
+            {
+              "type": "ctx",
+              "text": "k4",
+              "raw": " k4",
+              "old": 5,
+              "new": 5
+            },
+            {
+              "type": "del",
+              "text": "k5",
+              "raw": "-k5",
+              "old": 6
+            },
+            {
+              "type": "add",
+              "text": "n5",
+              "raw": "+n5",
+              "new": 6
+            },
+            {
+              "type": "ctx",
+              "text": "k6",
+              "raw": " k6",
+              "old": 7,
+              "new": 7
+            },
+            {
+              "type": "ctx",
+              "text": "k0",
+              "raw": " k0",
+              "old": 8,
+              "new": 8
+            },
+            {
+              "type": "ctx",
+              "text": "k1",
+              "raw": " k1",
+              "old": 9,
+              "new": 9
+            },
+            {
+              "type": "ctx",
+              "text": "k2",
+              "raw": " k2",
+              "old": 10,
+              "new": 10
+            },
+            {
+              "type": "del",
+              "text": "k3",
+              "raw": "-k3",
+              "old": 11
+            },
+            {
+              "type": "add",
+              "text": "n10",
+              "raw": "+n10",
+              "new": 11
+            },
+            {
+              "type": "ctx",
+              "text": "k4",
+              "raw": " k4",
+              "old": 12,
+              "new": 12
+            },
+            {
+              "type": "ctx",
+              "text": "k5",
+              "raw": " k5",
+              "old": 13,
+              "new": 13
+            },
+            {
+              "type": "ctx",
+              "text": "k6",
+              "raw": " k6",
+              "old": 14,
+              "new": 14
+            },
+            {
+              "type": "ctx",
+              "text": "k0",
+              "raw": " k0",
+              "old": 15,
+              "new": 15
+            },
+            {
+              "type": "del",
+              "text": "k1",
+              "raw": "-k1",
+              "old": 16
+            },
+            {
+              "type": "add",
+              "text": "n15",
+              "raw": "+n15",
+              "new": 16
+            },
+            {
+              "type": "ctx",
+              "text": "k2",
+              "raw": " k2",
+              "old": 17,
+              "new": 17
+            },
+            {
+              "type": "ctx",
+              "text": "k3",
+              "raw": " k3",
+              "old": 18,
+              "new": 18
+            },
+            {
+              "type": "ctx",
+              "text": "k4",
+              "raw": " k4",
+              "old": 19,
+              "new": 19
+            },
+            {
+              "type": "ctx",
+              "text": "k5",
+              "raw": " k5",
+              "old": 20,
+              "new": 20
+            },
+            {
+              "type": "del",
+              "text": "k6",
+              "raw": "-k6",
+              "old": 21
+            },
+            {
+              "type": "add",
+              "text": "n20",
+              "raw": "+n20",
+              "new": 21
+            },
+            {
+              "type": "ctx",
+              "text": "k0",
+              "raw": " k0",
+              "old": 22,
+              "new": 22
+            },
+            {
+              "type": "ctx",
+              "text": "k1",
+              "raw": " k1",
+              "old": 23,
+              "new": 23
+            },
+            {
+              "type": "ctx",
+              "text": "k2",
+              "raw": " k2",
+              "old": 24,
+              "new": 24
+            },
+            {
+              "type": "ctx",
+              "text": "k3",
+              "raw": " k3",
+              "old": 25,
+              "new": 25
+            },
+            {
+              "type": "del",
+              "text": "k4",
+              "raw": "-k4",
+              "old": 26
+            },
+            {
+              "type": "add",
+              "text": "n25",
+              "raw": "+n25",
+              "new": 26
+            },
+            {
+              "type": "ctx",
+              "text": "k5",
+              "raw": " k5",
+              "old": 27,
+              "new": 27
+            },
+            {
+              "type": "ctx",
+              "text": "k6",
+              "raw": " k6",
+              "old": 28,
+              "new": 28
+            },
+            {
+              "type": "ctx",
+              "text": "k0",
+              "raw": " k0",
+              "old": 29,
+              "new": 29
+            },
+            {
+              "type": "ctx",
+              "text": "k1",
+              "raw": " k1",
+              "old": 30,
+              "new": 30
+            },
+            {
+              "type": "del",
+              "text": "k2",
+              "raw": "-k2",
+              "old": 31
+            },
+            {
+              "type": "add",
+              "text": "n30",
+              "raw": "+n30",
+              "new": 31
+            },
+            {
+              "type": "ctx",
+              "text": "k3",
+              "raw": " k3",
+              "old": 32,
+              "new": 32
+            },
+            {
+              "type": "ctx",
+              "text": "k4",
+              "raw": " k4",
+              "old": 33,
+              "new": 33
+            },
+            {
+              "type": "ctx",
+              "text": "k5",
+              "raw": " k5",
+              "old": 34,
+              "new": 34
+            },
+            {
+              "type": "ctx",
+              "text": "k6",
+              "raw": " k6",
+              "old": 35,
+              "new": 35
+            },
+            {
+              "type": "del",
+              "text": "k0",
+              "raw": "-k0",
+              "old": 36
+            },
+            {
+              "type": "add",
+              "text": "n35",
+              "raw": "+n35",
+              "new": 36
+            },
+            {
+              "type": "ctx",
+              "text": "k1",
+              "raw": " k1",
+              "old": 37,
+              "new": 37
+            },
+            {
+              "type": "ctx",
+              "text": "k2",
+              "raw": " k2",
+              "old": 38,
+              "new": 38
+            },
+            {
+              "type": "ctx",
+              "text": "k3",
+              "raw": " k3",
+              "old": 39,
+              "new": 39
+            }
+          ]
+        }
+      ],
+      "added": 8,
+      "removed": 8
+    },
+    "identical": false
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

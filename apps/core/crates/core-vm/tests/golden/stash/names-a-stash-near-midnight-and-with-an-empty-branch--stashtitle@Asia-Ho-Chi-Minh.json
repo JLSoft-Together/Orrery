@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stash",
+  "fn": "stashTitle",
+  "case": "names-a-stash-near-midnight-and-with-an-empty-branch--stashtitle",
+  "source": "apps/web/src/golden/git.test.ts:120",
+  "sourceHash": "sha256:49a249c2f0bd112b15f69e6d5c6e07b6d6543234a92d9e891d8c00a0df040e93",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "branch": "b",
+      "hash": "h",
+      "index": 0,
+      "message": "  \n",
+      "time": 1,
+      "untracked": false
+    }
+  ],
+  "output": "stash@{0}",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

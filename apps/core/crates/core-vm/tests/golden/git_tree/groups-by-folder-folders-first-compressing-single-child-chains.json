@@ -1,0 +1,179 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_tree",
+  "fn": "changesTree",
+  "case": "groups-by-folder-folders-first-compressing-single-child-chains",
+  "source": "apps/web/src/features/git/lib/changesTree.test.ts:9",
+  "sourceHash": "sha256:766af201beac740d24d130b14fd7be4f5288343871e5e1080729c224017cdbee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "modified",
+        "path": "README.md",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "apps/web/src/a.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "apps/web/src/lib/b.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "apps/desktop/c.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "Z.md",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "count": 3,
+      "depth": 0,
+      "expanded": true,
+      "kind": "dir",
+      "name": "apps",
+      "path": "apps"
+    },
+    {
+      "count": 1,
+      "depth": 1,
+      "expanded": true,
+      "kind": "dir",
+      "name": "desktop",
+      "path": "apps/desktop"
+    },
+    {
+      "depth": 2,
+      "entry": {
+        "kind": "modified",
+        "path": "apps/desktop/c.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    },
+    {
+      "count": 2,
+      "depth": 1,
+      "expanded": true,
+      "kind": "dir",
+      "name": "web/src",
+      "path": "apps/web/src"
+    },
+    {
+      "count": 1,
+      "depth": 2,
+      "expanded": true,
+      "kind": "dir",
+      "name": "lib",
+      "path": "apps/web/src/lib"
+    },
+    {
+      "depth": 3,
+      "entry": {
+        "kind": "modified",
+        "path": "apps/web/src/lib/b.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    },
+    {
+      "depth": 2,
+      "entry": {
+        "kind": "modified",
+        "path": "apps/web/src/a.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    },
+    {
+      "depth": 0,
+      "entry": {
+        "kind": "modified",
+        "path": "README.md",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    },
+    {
+      "depth": 0,
+      "entry": {
+        "kind": "modified",
+        "path": "Z.md",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    }
+  ],
+  "asserted": [
+    "[0].count",
+    "[0].depth",
+    "[0].kind",
+    "[0].name",
+    "[1].count",
+    "[1].depth",
+    "[1].kind",
+    "[1].name",
+    "[2].depth",
+    "[2].entry.path",
+    "[2].kind",
+    "[3].count",
+    "[3].depth",
+    "[3].kind",
+    "[3].name",
+    "[4].count",
+    "[4].depth",
+    "[4].kind",
+    "[4].name",
+    "[5].depth",
+    "[5].entry.path",
+    "[5].kind",
+    "[6].depth",
+    "[6].entry.path",
+    "[6].kind",
+    "[7].depth",
+    "[7].entry.path",
+    "[7].kind",
+    "[8].depth",
+    "[8].entry.path",
+    "[8].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

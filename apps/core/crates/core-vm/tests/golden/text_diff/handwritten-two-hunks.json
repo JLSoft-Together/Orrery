@@ -1,0 +1,172 @@
+{
+  "format": "orrery-golden/1",
+  "module": "text_diff",
+  "fn": "textDiff",
+  "case": "handwritten-two-hunks",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/components/TextCompare.vue:9",
+  "sourceHash": "sha256:aa8857d75d663cfafd53cfa38c7eeac9b1e5b92b2bb19867d946e95b102a4690",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en"
+  },
+  "input": [
+    "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\n",
+    "line 0\nline 1\nline 2\nchanged 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nchanged 25\nline 26\nline 27\nline 28\nline 29\n",
+    "file",
+    3
+  ],
+  "output": {
+    "file": {
+      "oldPath": "file",
+      "newPath": "file",
+      "path": "file",
+      "binary": false,
+      "isNew": false,
+      "isDeleted": false,
+      "isRename": false,
+      "hunks": [
+        {
+          "header": "@@ -1,7 +1,7 @@",
+          "oldStart": 1,
+          "oldCount": 7,
+          "newStart": 1,
+          "newCount": 7,
+          "section": "",
+          "lines": [
+            {
+              "type": "ctx",
+              "text": "line 0",
+              "raw": " line 0",
+              "old": 1,
+              "new": 1
+            },
+            {
+              "type": "ctx",
+              "text": "line 1",
+              "raw": " line 1",
+              "old": 2,
+              "new": 2
+            },
+            {
+              "type": "ctx",
+              "text": "line 2",
+              "raw": " line 2",
+              "old": 3,
+              "new": 3
+            },
+            {
+              "type": "del",
+              "text": "line 3",
+              "raw": "-line 3",
+              "old": 4
+            },
+            {
+              "type": "add",
+              "text": "changed 3",
+              "raw": "+changed 3",
+              "new": 4
+            },
+            {
+              "type": "ctx",
+              "text": "line 4",
+              "raw": " line 4",
+              "old": 5,
+              "new": 5
+            },
+            {
+              "type": "ctx",
+              "text": "line 5",
+              "raw": " line 5",
+              "old": 6,
+              "new": 6
+            },
+            {
+              "type": "ctx",
+              "text": "line 6",
+              "raw": " line 6",
+              "old": 7,
+              "new": 7
+            }
+          ]
+        },
+        {
+          "header": "@@ -23,7 +23,7 @@ line 21",
+          "oldStart": 23,
+          "oldCount": 7,
+          "newStart": 23,
+          "newCount": 7,
+          "section": "line 21",
+          "lines": [
+            {
+              "type": "ctx",
+              "text": "line 22",
+              "raw": " line 22",
+              "old": 23,
+              "new": 23
+            },
+            {
+              "type": "ctx",
+              "text": "line 23",
+              "raw": " line 23",
+              "old": 24,
+              "new": 24
+            },
+            {
+              "type": "ctx",
+              "text": "line 24",
+              "raw": " line 24",
+              "old": 25,
+              "new": 25
+            },
+            {
+              "type": "del",
+              "text": "line 25",
+              "raw": "-line 25",
+              "old": 26
+            },
+            {
+              "type": "add",
+              "text": "changed 25",
+              "raw": "+changed 25",
+              "new": 26
+            },
+            {
+              "type": "ctx",
+              "text": "line 26",
+              "raw": " line 26",
+              "old": 27,
+              "new": 27
+            },
+            {
+              "type": "ctx",
+              "text": "line 27",
+              "raw": " line 27",
+              "old": 28,
+              "new": 28
+            },
+            {
+              "type": "ctx",
+              "text": "line 28",
+              "raw": " line 28",
+              "old": 29,
+              "new": 29
+            }
+          ]
+        }
+      ],
+      "added": 2,
+      "removed": 2
+    },
+    "identical": false
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

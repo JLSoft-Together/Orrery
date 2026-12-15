@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "absoluteIn",
+  "case": "joins-repo-paths-in-the-root-separator--absolutein",
+  "source": "apps/web/src/golden/git.test.ts:31",
+  "sourceHash": "sha256:e670fb1b7b2d0a058a883330fecaa1e686baeb32a78d97406997c2bbbfa1913a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\w\\repo\\",
+        "src/a/b.ts"
+      ],
+      "output": "C:\\w\\repo\\src\\a\\b.ts"
+    },
+    {
+      "input": [
+        "/home/me/repo",
+        "src/b.ts"
+      ],
+      "output": "/home/me/repo/src/b.ts"
+    },
+    {
+      "input": [
+        "/",
+        "x"
+      ],
+      "output": "/x"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

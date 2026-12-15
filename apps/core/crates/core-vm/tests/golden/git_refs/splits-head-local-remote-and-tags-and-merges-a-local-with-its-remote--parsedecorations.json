@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "parseDecorations",
+  "case": "splits-head-local-remote-and-tags-and-merges-a-local-with-its-remote--parsedecorations",
+  "source": "apps/web/src/features/git/lib/gitRefs.test.ts:5",
+  "sourceHash": "sha256:b64618b705b3c8ae483f89762808ae64306457fb270aa8c02febf8faa68d1144",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "HEAD -> main, origin/main, origin/HEAD, tag: v1.0, feature/x",
+    [
+      "origin"
+    ]
+  ],
+  "output": [
+    {
+      "current": true,
+      "kind": "local",
+      "name": "main",
+      "remote": "origin"
+    },
+    {
+      "kind": "tag",
+      "name": "v1.0"
+    },
+    {
+      "kind": "local",
+      "name": "feature/x"
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].kind",
+    "[0].name",
+    "[0].remote",
+    "[1].kind",
+    "[1].name",
+    "[2].kind",
+    "[2].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "refTree",
+  "case": "hides-the-tags-section-when-tags-are-off",
+  "source": "apps/web/src/features/git/lib/gitRefs.test.ts:101",
+  "sourceHash": "sha256:f7b2114a9196b9d1b1cff8ddd24b4d04695c057913e14f10591b7bc6677110c6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "head": {
+        "branch": "main",
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "local": [
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "a",
+          "name": "main",
+          "ref": "refs/heads/main",
+          "upstream": "origin/main"
+        },
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "b",
+          "name": "feature/x",
+          "ref": "refs/heads/feature/x",
+          "upstream": null
+        },
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "c",
+          "name": "zeta",
+          "ref": "refs/heads/zeta",
+          "upstream": null
+        }
+      ],
+      "me": null,
+      "ok": true,
+      "remotes": [
+        {
+          "name": "origin",
+          "refs": [
+            {
+              "hash": "a",
+              "name": "origin/main",
+              "ref": "refs/remotes/origin/main"
+            }
+          ]
+        }
+      ],
+      "root": "/r",
+      "tags": [
+        {
+          "hash": "a",
+          "name": "v1",
+          "ref": "refs/tags/v1"
+        }
+      ]
+    },
+    "",
+    [],
+    {
+      "favorites": [],
+      "group": true,
+      "tags": false
+    }
+  ],
+  "output": [
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "head",
+      "kind": "section",
+      "section": "head"
+    },
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "local",
+      "kind": "section",
+      "section": "local"
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": true,
+      "depth": 1,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/heads/main",
+      "kind": "ref",
+      "leaf": "main",
+      "name": "main",
+      "ref": "refs/heads/main",
+      "refKind": "local",
+      "tracked": true
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": false,
+      "depth": 1,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/heads/zeta",
+      "kind": "ref",
+      "leaf": "zeta",
+      "name": "zeta",
+      "ref": "refs/heads/zeta",
+      "refKind": "local",
+      "tracked": false
+    },
+    {
+      "depth": 1,
+      "expanded": true,
+      "id": "local/feature",
+      "kind": "folder",
+      "name": "feature"
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": false,
+      "depth": 2,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/heads/feature/x",
+      "kind": "ref",
+      "leaf": "x",
+      "name": "feature/x",
+      "ref": "refs/heads/feature/x",
+      "refKind": "local",
+      "tracked": false
+    },
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "remote",
+      "kind": "section",
+      "section": "remote"
+    },
+    {
+      "depth": 1,
+      "expanded": true,
+      "id": "remote/origin",
+      "kind": "folder",
+      "name": "origin"
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": false,
+      "depth": 2,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/remotes/origin/main",
+      "kind": "ref",
+      "leaf": "main",
+      "name": "origin/main",
+      "ref": "refs/remotes/origin/main",
+      "refKind": "remote",
+      "tracked": false
+    }
+  ],
+  "asserted": [
+    "[0].kind",
+    "[0].section",
+    "[1].kind",
+    "[1].section",
+    "[2].kind",
+    "[2].name",
+    "[3].kind",
+    "[3].name",
+    "[4].kind",
+    "[4].name",
+    "[5].kind",
+    "[5].name",
+    "[6].kind",
+    "[6].section",
+    "[7].kind",
+    "[7].name",
+    "[8].kind",
+    "[8].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

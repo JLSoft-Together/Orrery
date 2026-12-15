@@ -1,0 +1,235 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "expandableIds",
+  "case": "builds-trees-with-favorites-filters-collapsed-folders-and-no-grouping--expandableids",
+  "source": "apps/web/src/golden/git.test.ts:160",
+  "sourceHash": "sha256:9618dc0acac3b6ce59ca8f1718944591d4416b17b5f37206e7029f641e46475d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "head": {
+            "branch": "feat/a/one",
+            "hash": "x"
+          },
+          "local": [
+            {
+              "ahead": 0,
+              "behind": 2,
+              "gone": false,
+              "hash": "a",
+              "name": "main",
+              "ref": "refs/heads/main",
+              "upstream": "origin/main"
+            },
+            {
+              "ahead": 0,
+              "behind": 0,
+              "gone": true,
+              "hash": "b",
+              "name": "feat/a/one",
+              "ref": "refs/heads/feat/a/one",
+              "upstream": ""
+            },
+            {
+              "ahead": 0,
+              "behind": 0,
+              "gone": false,
+              "hash": "c",
+              "name": "feat/b",
+              "ref": "refs/heads/feat/b",
+              "upstream": null
+            },
+            {
+              "ahead": 3,
+              "behind": 0,
+              "gone": false,
+              "hash": "d",
+              "name": "Fix",
+              "ref": "refs/heads/Fix",
+              "upstream": null
+            }
+          ],
+          "me": null,
+          "ok": true,
+          "remotes": [
+            {
+              "name": "origin",
+              "refs": [
+                {
+                  "hash": "a",
+                  "name": "origin/main",
+                  "ref": "refs/remotes/origin/main"
+                },
+                {
+                  "hash": "c",
+                  "name": "origin/feat/b",
+                  "ref": "refs/remotes/origin/feat/b"
+                }
+              ]
+            },
+            {
+              "name": "up",
+              "refs": [
+                {
+                  "hash": "a",
+                  "name": "up/main",
+                  "ref": "refs/remotes/up/main"
+                }
+              ]
+            }
+          ],
+          "root": "/r",
+          "tags": [
+            {
+              "hash": "a",
+              "name": "rel/v1",
+              "ref": "refs/tags/rel/v1"
+            },
+            {
+              "hash": "b",
+              "name": "v2",
+              "ref": "refs/tags/v2"
+            }
+          ]
+        },
+        {
+          "favorites": [],
+          "group": true,
+          "tags": true
+        }
+      ],
+      "output": [
+        "local",
+        "local/feat",
+        "local/feat/a",
+        "remote",
+        "remote/origin",
+        "remote/origin/feat",
+        "remote/up",
+        "tags",
+        "tags/rel"
+      ]
+    },
+    {
+      "input": [
+        {
+          "head": {
+            "branch": "feat/a/one",
+            "hash": "x"
+          },
+          "local": [
+            {
+              "ahead": 0,
+              "behind": 2,
+              "gone": false,
+              "hash": "a",
+              "name": "main",
+              "ref": "refs/heads/main",
+              "upstream": "origin/main"
+            },
+            {
+              "ahead": 0,
+              "behind": 0,
+              "gone": true,
+              "hash": "b",
+              "name": "feat/a/one",
+              "ref": "refs/heads/feat/a/one",
+              "upstream": ""
+            },
+            {
+              "ahead": 0,
+              "behind": 0,
+              "gone": false,
+              "hash": "c",
+              "name": "feat/b",
+              "ref": "refs/heads/feat/b",
+              "upstream": null
+            },
+            {
+              "ahead": 3,
+              "behind": 0,
+              "gone": false,
+              "hash": "d",
+              "name": "Fix",
+              "ref": "refs/heads/Fix",
+              "upstream": null
+            }
+          ],
+          "me": null,
+          "ok": true,
+          "remotes": [
+            {
+              "name": "origin",
+              "refs": [
+                {
+                  "hash": "a",
+                  "name": "origin/main",
+                  "ref": "refs/remotes/origin/main"
+                },
+                {
+                  "hash": "c",
+                  "name": "origin/feat/b",
+                  "ref": "refs/remotes/origin/feat/b"
+                }
+              ]
+            },
+            {
+              "name": "up",
+              "refs": [
+                {
+                  "hash": "a",
+                  "name": "up/main",
+                  "ref": "refs/remotes/up/main"
+                }
+              ]
+            }
+          ],
+          "root": "/r",
+          "tags": [
+            {
+              "hash": "a",
+              "name": "rel/v1",
+              "ref": "refs/tags/rel/v1"
+            },
+            {
+              "hash": "b",
+              "name": "v2",
+              "ref": "refs/tags/v2"
+            }
+          ]
+        },
+        {
+          "favorites": [],
+          "group": true,
+          "tags": true
+        }
+      ],
+      "output": [
+        "local",
+        "local/feat",
+        "local/feat/a",
+        "remote",
+        "remote/origin",
+        "remote/origin/feat",
+        "remote/up",
+        "tags",
+        "tags/rel"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

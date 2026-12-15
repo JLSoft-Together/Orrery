@@ -1,0 +1,49 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stash",
+  "fn": "stashTitle",
+  "case": "falls-back-to-the-stash-ref-when-the-message-is-empty",
+  "source": "apps/web/src/features/git/lib/stash.test.ts:10",
+  "sourceHash": "sha256:0d6ca016b45c6b21b739a5b6645ba3674979ade2182b82a5db0f27754587026b",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "branch": "main",
+          "hash": "a",
+          "index": 2,
+          "message": " fix ",
+          "time": 1,
+          "untracked": false
+        }
+      ],
+      "output": "fix"
+    },
+    {
+      "input": [
+        {
+          "branch": "main",
+          "hash": "a",
+          "index": 2,
+          "message": "",
+          "time": 1,
+          "untracked": false
+        }
+      ],
+      "output": "stash@{2}"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

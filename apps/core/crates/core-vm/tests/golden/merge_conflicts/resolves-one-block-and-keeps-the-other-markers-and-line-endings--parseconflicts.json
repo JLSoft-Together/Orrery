@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "merge_conflicts",
+  "fn": "parseConflicts",
+  "case": "resolves-one-block-and-keeps-the-other-markers-and-line-endings--parseconflicts",
+  "source": "apps/web/src/features/git/lib/mergeConflicts.test.ts:16",
+  "sourceHash": "sha256:063ade5bfcfe20f92079f63c9238aedf750b7cf6bfcdda612fcf8c63205fd79d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "top\r\nyours\r\nmid\r\n<<<<<<< ours\r\na\r\n|||||||\r\no\r\n=======\r\nb\r\n>>>>>>> theirs\r\nend"
+  ],
+  "output": {
+    "count": 1,
+    "eol": "\r\n",
+    "segments": [
+      {
+        "kind": "text",
+        "lines": [
+          "top",
+          "yours",
+          "mid"
+        ]
+      },
+      {
+        "block": {
+          "base": [
+            "o"
+          ],
+          "line": 4,
+          "ours": [
+            "a"
+          ],
+          "oursLabel": "ours",
+          "theirs": [
+            "b"
+          ],
+          "theirsLabel": "theirs"
+        },
+        "kind": "conflict"
+      },
+      {
+        "kind": "text",
+        "lines": [
+          "end"
+        ]
+      }
+    ]
+  },
+  "asserted": [
+    "count"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

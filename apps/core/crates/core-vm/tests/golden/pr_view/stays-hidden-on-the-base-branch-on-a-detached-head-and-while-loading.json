@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "panelState",
+  "case": "stays-hidden-on-the-base-branch-on-a-detached-head-and-while-loading",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:53",
+  "sourceHash": "sha256:8bc9ae41d25ee34f33b6a5f1c1fe0d71cf524609a77fff3f140498ee0ec82e0f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "ahead": 0,
+          "base": "main",
+          "branch": "main",
+          "fail": null,
+          "pr": null,
+          "upstream": "origin/feat"
+        }
+      ],
+      "output": {
+        "kind": "hidden"
+      }
+    },
+    {
+      "input": [
+        {
+          "ahead": 0,
+          "base": "main",
+          "branch": null,
+          "fail": null,
+          "pr": null,
+          "upstream": "origin/feat"
+        }
+      ],
+      "output": {
+        "kind": "hidden"
+      }
+    },
+    {
+      "input": [
+        {
+          "ahead": 0,
+          "base": "main",
+          "branch": "feat",
+          "fail": null,
+          "upstream": "origin/feat"
+        }
+      ],
+      "output": {
+        "kind": "hidden"
+      }
+    }
+  ],
+  "asserted": [
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

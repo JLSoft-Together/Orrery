@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "merge_conflicts",
+  "fn": "parseConflicts",
+  "case": "parses-merge-and-diff3-blocks-with-labels",
+  "source": "apps/web/src/features/git/lib/mergeConflicts.test.ts:7",
+  "sourceHash": "sha256:40e8510d0a81d765d3e1d4e193cf6f685605917358ca5e13e4a4b0236b8941bc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "top\r\n<<<<<<< HEAD\r\nmine\r\n=======\r\nyours\r\n>>>>>>> feat\r\nmid\r\n<<<<<<< ours\r\na\r\n||||||| base\r\no\r\n=======\r\nb\r\n>>>>>>> theirs\r\nend"
+  ],
+  "output": {
+    "count": 2,
+    "eol": "\r\n",
+    "segments": [
+      {
+        "kind": "text",
+        "lines": [
+          "top"
+        ]
+      },
+      {
+        "block": {
+          "base": null,
+          "line": 2,
+          "ours": [
+            "mine"
+          ],
+          "oursLabel": "HEAD",
+          "theirs": [
+            "yours"
+          ],
+          "theirsLabel": "feat"
+        },
+        "kind": "conflict"
+      },
+      {
+        "kind": "text",
+        "lines": [
+          "mid"
+        ]
+      },
+      {
+        "block": {
+          "base": [
+            "o"
+          ],
+          "line": 8,
+          "ours": [
+            "a"
+          ],
+          "oursLabel": "ours",
+          "theirs": [
+            "b"
+          ],
+          "theirsLabel": "theirs"
+        },
+        "kind": "conflict"
+      },
+      {
+        "kind": "text",
+        "lines": [
+          "end"
+        ]
+      }
+    ]
+  },
+  "asserted": [
+    "count",
+    "eol",
+    "segments[0].kind",
+    "segments[1].block.base",
+    "segments[1].block.line",
+    "segments[1].block.ours",
+    "segments[1].block.oursLabel",
+    "segments[1].block.theirs",
+    "segments[1].block.theirsLabel",
+    "segments[1].kind",
+    "segments[2].kind",
+    "segments[3].block.base",
+    "segments[3].block.ours",
+    "segments[3].block.theirs",
+    "segments[3].kind",
+    "segments[4].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

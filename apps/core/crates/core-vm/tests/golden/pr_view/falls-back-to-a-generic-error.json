@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "errorKey",
+  "case": "falls-back-to-a-generic-error",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:120",
+  "sourceHash": "sha256:fbae78ae8c629643cfbac24084595371d0eef78714415f8307aa573627ee7e14",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "gh.logGone"
+      ],
+      "output": "v111pr.error.gh.logGone"
+    },
+    {
+      "input": [
+        "gh.forkHead"
+      ],
+      "output": "v111pr.error.gh.forkHead"
+    },
+    {
+      "input": [
+        "weird"
+      ],
+      "output": "v111pr.error.unknown"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "v111pr.error.unknown"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

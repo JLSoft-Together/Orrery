@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "stagedCount",
+  "case": "reads-porcelain-xy--stagedcount",
+  "source": "apps/web/src/features/git/lib/changesView.test.ts:8",
+  "sourceHash": "sha256:f5eeffd3ef7b5cc1edd215478fcbd7964287f079271d934fb357cbde5fce36b7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "added",
+        "path": "a",
+        "staged": true,
+        "x": "A",
+        "y": "."
+      },
+      {
+        "kind": "modified",
+        "path": "a",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "a",
+        "staged": true,
+        "x": "M",
+        "y": "M"
+      }
+    ]
+  ],
+  "output": 2,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

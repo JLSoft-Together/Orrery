@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "elapsedMs",
+  "case": "measures-a-finished-and-a-running-run",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:27",
+  "sourceHash": "sha256:94e0a7a03532207b053159e8a90a5e86a99241281f8a9bafe8a26d4a906ce2c2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "completedAt": "2026-11-23T10:01:20Z",
+          "startedAt": "2026-11-23T10:00:00Z"
+        },
+        0
+      ],
+      "output": 80000
+    },
+    {
+      "input": [
+        {
+          "completedAt": null,
+          "startedAt": "2026-11-23T10:00:00Z"
+        },
+        1795428030000
+      ],
+      "output": 30000
+    },
+    {
+      "input": [
+        {
+          "completedAt": null,
+          "startedAt": null
+        },
+        5
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "completedAt": null,
+          "startedAt": "nope"
+        },
+        5
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

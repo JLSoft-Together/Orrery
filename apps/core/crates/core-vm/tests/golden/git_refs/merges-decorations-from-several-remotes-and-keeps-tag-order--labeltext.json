@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "labelText",
+  "case": "merges-decorations-from-several-remotes-and-keeps-tag-order--labeltext",
+  "source": "apps/web/src/golden/git.test.ts:170",
+  "sourceHash": "sha256:abf2c5d0951f73e78e1b5042776616b8b69267465a0c536b091ac3a64107db60",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "kind": "local",
+      "name": "dev",
+      "remote": ""
+    }
+  ],
+  "output": "dev",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

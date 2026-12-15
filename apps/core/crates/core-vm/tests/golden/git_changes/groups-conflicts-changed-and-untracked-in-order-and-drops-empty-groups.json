@@ -1,0 +1,160 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "groupChanges",
+  "case": "groups-conflicts-changed-and-untracked-in-order-and-drops-empty-groups",
+  "source": "apps/web/src/golden/git.test.ts:20",
+  "sourceHash": "sha256:3329e25cab1ff8d37b1a888c7e3b7bcbae999c3f589d321c12b3f4df35647fe7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "kind": "modified",
+            "path": "a.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "untracked",
+            "path": "n.ts",
+            "staged": false,
+            "x": "?",
+            "y": "?"
+          },
+          {
+            "kind": "conflict",
+            "path": "c.ts",
+            "staged": true,
+            "x": "U",
+            "y": "U"
+          },
+          {
+            "kind": "deleted",
+            "path": "d.ts",
+            "staged": true,
+            "x": "D",
+            "y": "."
+          },
+          {
+            "kind": "renamed",
+            "path": "r.ts",
+            "staged": true,
+            "x": "R",
+            "y": "."
+          }
+        ]
+      ],
+      "output": [
+        {
+          "items": [
+            {
+              "kind": "conflict",
+              "path": "c.ts",
+              "staged": true,
+              "x": "U",
+              "y": "U"
+            }
+          ],
+          "key": "conflicts"
+        },
+        {
+          "items": [
+            {
+              "kind": "modified",
+              "path": "a.ts",
+              "staged": false,
+              "x": ".",
+              "y": "M"
+            },
+            {
+              "kind": "deleted",
+              "path": "d.ts",
+              "staged": true,
+              "x": "D",
+              "y": "."
+            },
+            {
+              "kind": "renamed",
+              "path": "r.ts",
+              "staged": true,
+              "x": "R",
+              "y": "."
+            }
+          ],
+          "key": "changed"
+        },
+        {
+          "items": [
+            {
+              "kind": "untracked",
+              "path": "n.ts",
+              "staged": false,
+              "x": "?",
+              "y": "?"
+            }
+          ],
+          "key": "untracked"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "modified",
+            "path": "a.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "items": [
+            {
+              "kind": "modified",
+              "path": "a.ts",
+              "staged": false,
+              "x": ".",
+              "y": "M"
+            }
+          ],
+          "key": "changed"
+        }
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].items[0].kind",
+    "[0].items[0].path",
+    "[0].items[0].staged",
+    "[0].items[0].x",
+    "[0].items[0].y",
+    "[0].key",
+    "[1].items[0].path",
+    "[1].items[1].path",
+    "[1].items[2].path",
+    "[1].key",
+    "[2].items[0].path",
+    "[2].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

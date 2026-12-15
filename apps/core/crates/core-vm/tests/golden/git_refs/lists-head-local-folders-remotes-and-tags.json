@@ -1,0 +1,210 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "refTree",
+  "case": "lists-head-local-folders-remotes-and-tags",
+  "source": "apps/web/src/features/git/lib/gitRefs.test.ts:38",
+  "sourceHash": "sha256:6f12f7b0d6bbf2a0a34782cb7830c79b235f65ba1c648c0d6b4fec4d430a02c1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "head": {
+        "branch": "main",
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "local": [
+        {
+          "ahead": 1,
+          "behind": 0,
+          "gone": false,
+          "hash": "a",
+          "name": "main",
+          "ref": "refs/heads/main",
+          "upstream": "origin/main"
+        },
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "b",
+          "name": "feature/x",
+          "ref": "refs/heads/feature/x",
+          "upstream": null
+        }
+      ],
+      "me": "Ann",
+      "ok": true,
+      "remotes": [
+        {
+          "name": "origin",
+          "refs": [
+            {
+              "hash": "a",
+              "name": "origin/main",
+              "ref": "refs/remotes/origin/main"
+            }
+          ]
+        }
+      ],
+      "root": "/r",
+      "tags": [
+        {
+          "hash": "a",
+          "name": "v1",
+          "ref": "refs/tags/v1"
+        }
+      ]
+    },
+    "",
+    []
+  ],
+  "output": [
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "head",
+      "kind": "section",
+      "section": "head"
+    },
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "local",
+      "kind": "section",
+      "section": "local"
+    },
+    {
+      "ahead": 1,
+      "behind": 0,
+      "current": true,
+      "depth": 1,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/heads/main",
+      "kind": "ref",
+      "leaf": "main",
+      "name": "main",
+      "ref": "refs/heads/main",
+      "refKind": "local",
+      "tracked": true
+    },
+    {
+      "depth": 1,
+      "expanded": true,
+      "id": "local/feature",
+      "kind": "folder",
+      "name": "feature"
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": false,
+      "depth": 2,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/heads/feature/x",
+      "kind": "ref",
+      "leaf": "x",
+      "name": "feature/x",
+      "ref": "refs/heads/feature/x",
+      "refKind": "local",
+      "tracked": false
+    },
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "remote",
+      "kind": "section",
+      "section": "remote"
+    },
+    {
+      "depth": 1,
+      "expanded": true,
+      "id": "remote/origin",
+      "kind": "folder",
+      "name": "origin"
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": false,
+      "depth": 2,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/remotes/origin/main",
+      "kind": "ref",
+      "leaf": "main",
+      "name": "origin/main",
+      "ref": "refs/remotes/origin/main",
+      "refKind": "remote",
+      "tracked": false
+    },
+    {
+      "depth": 0,
+      "expanded": true,
+      "id": "tags",
+      "kind": "section",
+      "section": "tags"
+    },
+    {
+      "ahead": 0,
+      "behind": 0,
+      "current": false,
+      "depth": 1,
+      "favorite": false,
+      "gone": false,
+      "id": "r:refs/tags/v1",
+      "kind": "ref",
+      "leaf": "v1",
+      "name": "v1",
+      "ref": "refs/tags/v1",
+      "refKind": "tag",
+      "tracked": false
+    }
+  ],
+  "asserted": [
+    "[0].depth",
+    "[0].kind",
+    "[0].section",
+    "[1].depth",
+    "[1].kind",
+    "[1].section",
+    "[2].ahead",
+    "[2].current",
+    "[2].depth",
+    "[2].kind",
+    "[2].leaf",
+    "[2].ref",
+    "[2].tracked",
+    "[3].depth",
+    "[3].kind",
+    "[3].name",
+    "[4].depth",
+    "[4].kind",
+    "[4].leaf",
+    "[5].depth",
+    "[5].kind",
+    "[5].section",
+    "[6].depth",
+    "[6].kind",
+    "[6].name",
+    "[7].depth",
+    "[7].kind",
+    "[7].leaf",
+    "[8].depth",
+    "[8].kind",
+    "[8].section",
+    "[9].depth",
+    "[9].kind",
+    "[9].leaf"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

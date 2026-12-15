@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "gitMarks",
+  "case": "marks-changed-files-and-every-folder-above-them",
+  "source": "apps/web/src/golden/git.test.ts:47",
+  "sourceHash": "sha256:0bf344bd8a0ed84976a3d8e717c5f407808deb7adab171778a178c2054addeee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\r",
+        [
+          {
+            "kind": "modified",
+            "path": "src/a/b.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "added",
+            "path": "src/a/c.ts",
+            "staged": true,
+            "x": "A",
+            "y": "."
+          },
+          {
+            "kind": "deleted",
+            "path": "README.md",
+            "staged": true,
+            "x": "D",
+            "y": "."
+          },
+          {
+            "kind": "untracked",
+            "path": "Docs/x.md",
+            "staged": false,
+            "x": "?",
+            "y": "?"
+          }
+        ]
+      ],
+      "output": {
+        "dirs": [
+          "c:/r/docs",
+          "c:/r/src",
+          "c:/r/src/a"
+        ],
+        "files": {
+          "c:/r/docs/x.md": "untracked",
+          "c:/r/readme.md": "deleted",
+          "c:/r/src/a/b.ts": "modified",
+          "c:/r/src/a/c.ts": "added"
+        }
+      }
+    },
+    {
+      "input": [
+        "/r",
+        [
+          {
+            "kind": "modified",
+            "path": "A/b.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "a/c.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          }
+        ]
+      ],
+      "output": {
+        "dirs": [
+          "/r/a",
+          "/r/A"
+        ],
+        "files": {
+          "/r/A/b.ts": "modified",
+          "/r/a/c.ts": "modified"
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "dirs",
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

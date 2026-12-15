@@ -1,0 +1,725 @@
+{
+  "format": "orrery-golden/1",
+  "module": "log_state",
+  "fn": "gitLogScenario",
+  "case": "resets-on-a-new-folder-and-reports-a-refs-failure",
+  "source": "apps/web/src/golden/gitLog.test.ts:79",
+  "sourceHash": "sha256:caf25fac1b193db7ad99a542e2cdb511811d376410e464d73ae6ff347c835c97",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cwd": "/r/sub",
+      "now": 1796810400000,
+      "refs": {
+        "head": {
+          "branch": "main",
+          "hash": "h0"
+        },
+        "local": [
+          {
+            "ahead": 0,
+            "behind": 0,
+            "gone": false,
+            "hash": "h0",
+            "name": "main",
+            "ref": "refs/heads/main",
+            "upstream": "origin/main"
+          }
+        ],
+        "me": "Ann",
+        "ok": true,
+        "remotes": [],
+        "root": "/r",
+        "tags": []
+      },
+      "size": 5,
+      "steps": [
+        {
+          "error": "not-repo",
+          "op": "refsFail"
+        },
+        {
+          "cwd": "/q",
+          "op": "cwd"
+        },
+        {
+          "error": null,
+          "op": "refsFail"
+        },
+        {
+          "op": "reload"
+        },
+        {
+          "op": "refresh"
+        }
+      ],
+      "total": 12
+    }
+  ],
+  "output": [
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [
+        [
+          "refs",
+          "/r/sub"
+        ],
+        [
+          "watch",
+          "/r"
+        ],
+        [
+          "page",
+          "/r",
+          {
+            "author": null,
+            "branch": null,
+            "matchCase": false,
+            "notRef": null,
+            "paths": [],
+            "regex": false,
+            "since": null,
+            "skip": 0,
+            "text": null,
+            "until": null
+          }
+        ],
+        [
+          "commit",
+          "/r",
+          "h0"
+        ]
+      ],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": true,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": true,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "authors": [],
+      "calls": [
+        [
+          "refs",
+          "/q"
+        ]
+      ],
+      "commits": [],
+      "detail": null,
+      "detailLoading": false,
+      "error": "not-repo",
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": false,
+      "pageError": null,
+      "refsHead": null,
+      "result": null,
+      "root": null,
+      "rows": [],
+      "selected": null
+    },
+    {
+      "authors": [],
+      "calls": [],
+      "commits": [],
+      "detail": null,
+      "detailLoading": false,
+      "error": "not-repo",
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": false,
+      "pageError": null,
+      "refsHead": null,
+      "result": null,
+      "root": null,
+      "rows": [],
+      "selected": null
+    },
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [
+        [
+          "refs",
+          "/q"
+        ],
+        [
+          "page",
+          "/r",
+          {
+            "author": null,
+            "branch": null,
+            "matchCase": false,
+            "notRef": null,
+            "paths": [],
+            "regex": false,
+            "since": null,
+            "skip": 0,
+            "text": null,
+            "until": null
+          }
+        ],
+        [
+          "commit",
+          "/r",
+          "h0"
+        ]
+      ],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": true,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "authors": [
+        "Ann",
+        "Bo",
+        "Émile"
+      ],
+      "calls": [
+        [
+          "refs",
+          "/r"
+        ]
+      ],
+      "commits": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "detail": "h0",
+      "detailLoading": false,
+      "error": null,
+      "filters": {
+        "author": null,
+        "branch": null,
+        "date": "any",
+        "from": "",
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "text": "",
+        "to": ""
+      },
+      "loading": false,
+      "loadingMore": false,
+      "mode": "graph",
+      "more": true,
+      "pageError": null,
+      "refsHead": "h0",
+      "result": null,
+      "root": "/r",
+      "rows": [
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        },
+        {
+          "color": 0,
+          "edges": [
+            {
+              "color": 0,
+              "from": 0,
+              "half": "top",
+              "to": 0
+            },
+            {
+              "color": 0,
+              "from": 0,
+              "half": "bottom",
+              "to": 0
+            }
+          ],
+          "lane": 0,
+          "width": 1
+        }
+      ],
+      "selected": "h0"
+    },
+    {
+      "calls": [
+        [
+          "unwatch",
+          "/r"
+        ]
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

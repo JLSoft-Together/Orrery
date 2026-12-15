@@ -1,0 +1,30 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "labelText",
+  "case": "splits-head-local-remote-and-tags-and-merges-a-local-with-its-remote--labeltext",
+  "source": "apps/web/src/features/git/lib/gitRefs.test.ts:5",
+  "sourceHash": "sha256:b64618b705b3c8ae483f89762808ae64306457fb270aa8c02febf8faa68d1144",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "current": true,
+      "kind": "local",
+      "name": "main",
+      "remote": "origin"
+    }
+  ],
+  "output": "origin & main",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

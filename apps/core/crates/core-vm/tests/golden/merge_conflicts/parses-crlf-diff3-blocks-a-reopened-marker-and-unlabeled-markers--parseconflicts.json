@@ -1,0 +1,185 @@
+{
+  "format": "orrery-golden/1",
+  "module": "merge_conflicts",
+  "fn": "parseConflicts",
+  "case": "parses-crlf-diff3-blocks-a-reopened-marker-and-unlabeled-markers--parseconflicts",
+  "source": "apps/web/src/golden/git.test.ts:222",
+  "sourceHash": "sha256:7f57555d71031faadf3ed23e0cfce2ec3808ebcbd4caf49e1160d8cdfa9f7bda",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\r\n<<<<<<< ours\r\no1\r\n||||||| base\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz"
+      ],
+      "output": {
+        "count": 2,
+        "eol": "\r\n",
+        "segments": [
+          {
+            "kind": "text",
+            "lines": [
+              "a"
+            ]
+          },
+          {
+            "block": {
+              "base": [
+                "b1"
+              ],
+              "line": 2,
+              "ours": [
+                "o1"
+              ],
+              "oursLabel": "ours",
+              "theirs": [
+                "t1"
+              ],
+              "theirsLabel": "theirs"
+            },
+            "kind": "conflict"
+          },
+          {
+            "kind": "text",
+            "lines": [
+              "<<<<<<<"
+            ]
+          },
+          {
+            "block": {
+              "base": null,
+              "line": 10,
+              "ours": [
+                "x"
+              ],
+              "oursLabel": "",
+              "theirs": [
+                "y"
+              ],
+              "theirsLabel": ""
+            },
+            "kind": "conflict"
+          },
+          {
+            "kind": "text",
+            "lines": [
+              "z"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        "a\r\n<<<<<<< ours\r\no1\r\n||||||| base\r\nb1\r\n=======\r\nt1\r\n>>>>>>> theirs\r\n<<<<<<<\r\n<<<<<<<\r\nx\r\n=======\r\ny\r\n>>>>>>>\r\nz"
+      ],
+      "output": {
+        "count": 2,
+        "eol": "\r\n",
+        "segments": [
+          {
+            "kind": "text",
+            "lines": [
+              "a"
+            ]
+          },
+          {
+            "block": {
+              "base": [
+                "b1"
+              ],
+              "line": 2,
+              "ours": [
+                "o1"
+              ],
+              "oursLabel": "ours",
+              "theirs": [
+                "t1"
+              ],
+              "theirsLabel": "theirs"
+            },
+            "kind": "conflict"
+          },
+          {
+            "kind": "text",
+            "lines": [
+              "<<<<<<<"
+            ]
+          },
+          {
+            "block": {
+              "base": null,
+              "line": 10,
+              "ours": [
+                "x"
+              ],
+              "oursLabel": "",
+              "theirs": [
+                "y"
+              ],
+              "theirsLabel": ""
+            },
+            "kind": "conflict"
+          },
+          {
+            "kind": "text",
+            "lines": [
+              "z"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        "<<<<<<< a\n=======\n"
+      ],
+      "output": {
+        "count": 0,
+        "eol": "\n",
+        "segments": [
+          {
+            "kind": "text",
+            "lines": [
+              "<<<<<<< a",
+              "=======",
+              ""
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "count",
+    "eol",
+    "segments[0].kind",
+    "segments[0].lines",
+    "segments[1].block.base",
+    "segments[1].block.line",
+    "segments[1].block.ours",
+    "segments[1].block.oursLabel",
+    "segments[1].block.theirs",
+    "segments[1].block.theirsLabel",
+    "segments[1].kind",
+    "segments[2].kind",
+    "segments[2].lines",
+    "segments[3].block.base",
+    "segments[3].block.line",
+    "segments[3].block.ours",
+    "segments[3].block.oursLabel",
+    "segments[3].block.theirs",
+    "segments[3].block.theirsLabel",
+    "segments[3].kind",
+    "segments[4].kind",
+    "segments[4].lines"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

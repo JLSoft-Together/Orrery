@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "parseDecorations",
+  "case": "merges-decorations-from-several-remotes-and-keeps-tag-order--parsedecorations",
+  "source": "apps/web/src/golden/git.test.ts:170",
+  "sourceHash": "sha256:abf2c5d0951f73e78e1b5042776616b8b69267465a0c536b091ac3a64107db60",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "HEAD -> dev, up/dev, origin/dev, origin/x, tag: a, tag: b, up/HEAD, origin/x",
+        [
+          "origin",
+          "up"
+        ]
+      ],
+      "output": [
+        {
+          "current": true,
+          "kind": "local",
+          "name": "dev",
+          "remote": "origin"
+        },
+        {
+          "kind": "remote",
+          "name": "up/dev"
+        },
+        {
+          "kind": "remote",
+          "name": "origin/x"
+        },
+        {
+          "kind": "tag",
+          "name": "a"
+        },
+        {
+          "kind": "tag",
+          "name": "b"
+        }
+      ]
+    },
+    {
+      "input": [
+        "HEAD -> dev, up/dev, origin/dev, origin/x, tag: a, tag: b, up/HEAD, origin/x",
+        [
+          "origin",
+          "up"
+        ]
+      ],
+      "output": [
+        {
+          "current": true,
+          "kind": "local",
+          "name": "dev",
+          "remote": "origin"
+        },
+        {
+          "kind": "remote",
+          "name": "up/dev"
+        },
+        {
+          "kind": "remote",
+          "name": "origin/x"
+        },
+        {
+          "kind": "tag",
+          "name": "a"
+        },
+        {
+          "kind": "tag",
+          "name": "b"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].kind",
+    "[0].name",
+    "[0].remote",
+    "[1].kind",
+    "[1].name",
+    "[2].kind",
+    "[2].name",
+    "[3].kind",
+    "[3].name",
+    "[4].kind",
+    "[4].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stash",
+  "fn": "defaultStashName",
+  "case": "names-a-stash-from-the-branch-and-the-local-time",
+  "source": "apps/web/src/features/git/lib/stash.test.ts:5",
+  "sourceHash": "sha256:1e677a48b81d93dd4518cd964f1fba83f44dc75bfcb7e3c0e16518088150b63c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "feat/x",
+        "2026-11-23T02:05:00.000Z"
+      ],
+      "output": "feat/x 2026-11-23 09:05"
+    },
+    {
+      "input": [
+        null,
+        "2026-01-02T06:40:00.000Z"
+      ],
+      "output": "HEAD 2026-01-02 13:40"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -30,3 +30,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-15 win round 10: sheet chung, thanh agent, release G14 / G16, device tools, disk tools, kill process; xem `win-agent.md`.
 - 2026-12-15 mac round 7 (`apps/mac`): gap round 6 (toast Hoàn tác, switcher MRU / ⌘↩ / quên / bước ⌃⌥P, layout mở khi khởi động + đổi tên, overview ←/→, lỗi lặp), OS (thông báo trả lời, tray, dock badge, login item, hỏi khi thoát), SPEC-08b P8-P11 qua `ChannelHub` (FFI chưa có ipc_dispatch -> notPorted); xem `mac-tools.md`.
 - 2026-12-15 WP-HC-WIRE: pump host-core gửi header / rail / inbox / usage (`VmHandle` qua `facade::vm`), usage + history vào `MonitorState`, TermHub giữ model + marks + bookmark + menu từng pane (`TermEvent::Marks`, `Ready` có cols / rows), `owner_of` / `send_keys` / `answer_menu`, `boot_with` headless, `config_from`, DTO FFI; xem `host-core-vm.md`.
+- 2026-12-16 core-vm-git.md new: WP-08.P7.1/P7.2 (git_view, git_refs, merge, pr, js_re, text_diff)

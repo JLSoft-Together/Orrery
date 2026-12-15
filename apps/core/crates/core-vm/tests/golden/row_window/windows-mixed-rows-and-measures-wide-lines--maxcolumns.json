@@ -1,0 +1,30 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_window",
+  "fn": "maxColumns",
+  "case": "windows-mixed-rows-and-measures-wide-lines--maxcolumns",
+  "source": "apps/web/src/golden/git.test.ts:129",
+  "sourceHash": "sha256:7dcf1c4c424fae925b7ab0df232baefde1abf553b6d793e08c3f8b3d70ac67be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "日本語",
+      "\t\tx",
+      "ab\tcd",
+      "😀😀"
+    ]
+  ],
+  "output": 9,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

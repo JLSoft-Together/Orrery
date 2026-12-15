@@ -1,0 +1,31 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "runLook",
+  "case": "gives-a-run-its-own-wording",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:21",
+  "sourceHash": "sha256:28525c5a846809fa17a1f056704f2103db272a571e29c8f95a8cf20296d0c0c9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "failure"
+  ],
+  "output": {
+    "cls": "text-st-error",
+    "icon": "x",
+    "runText": "v111pr.runState.failure",
+    "text": "v111pr.ciState.failure",
+    "tone": "bad"
+  },
+  "asserted": [
+    "runText"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

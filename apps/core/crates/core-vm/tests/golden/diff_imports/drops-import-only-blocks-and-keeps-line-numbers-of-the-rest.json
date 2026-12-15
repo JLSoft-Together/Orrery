@@ -1,0 +1,165 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_imports",
+  "fn": "hideImportChanges",
+  "case": "drops-import-only-blocks-and-keeps-line-numbers-of-the-rest",
+  "source": "apps/web/src/features/git/lib/diffImports.test.ts:10",
+  "sourceHash": "sha256:e55e2036242853b55df2c1b672d60e025fa4549c37c6eb0aaadaeefe886ec9fb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "added": 2,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,6 +1,6 @@",
+          "lines": [
+            {
+              "old": 1,
+              "raw": "-import a from 'a'",
+              "text": "import a from 'a'",
+              "type": "del"
+            },
+            {
+              "new": 1,
+              "raw": "+import b from 'b'",
+              "text": "import b from 'b'",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 3,
+              "old": 3,
+              "raw": " const x = 1",
+              "text": "const x = 1",
+              "type": "ctx"
+            },
+            {
+              "old": 4,
+              "raw": "-x()",
+              "text": "x()",
+              "type": "del"
+            },
+            {
+              "new": 4,
+              "raw": "+y()",
+              "text": "y()",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "old": 5,
+              "raw": " end",
+              "text": "end",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 6,
+          "newStart": 1,
+          "oldCount": 6,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "a.ts",
+      "oldPath": "a.ts",
+      "path": "a.ts",
+      "removed": 2
+    }
+  ],
+  "output": {
+    "file": {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -2,4 +2,4 @@",
+          "lines": [
+            {
+              "new": 2,
+              "old": 2,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 3,
+              "old": 3,
+              "raw": " const x = 1",
+              "text": "const x = 1",
+              "type": "ctx"
+            },
+            {
+              "old": 4,
+              "raw": "-x()",
+              "text": "x()",
+              "type": "del"
+            },
+            {
+              "new": 4,
+              "raw": "+y()",
+              "text": "y()",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "old": 5,
+              "raw": " end",
+              "text": "end",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 4,
+          "newStart": 2,
+          "oldCount": 4,
+          "oldStart": 2,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "a.ts",
+      "oldPath": "a.ts",
+      "path": "a.ts",
+      "removed": 1
+    },
+    "hidden": 1
+  },
+  "asserted": [
+    "file.hunks[0].header",
+    "file.hunks[0].lines[0].text",
+    "file.hunks[0].lines[0].type",
+    "file.hunks[0].lines[1].text",
+    "file.hunks[0].lines[1].type",
+    "file.hunks[0].lines[2].text",
+    "file.hunks[0].lines[2].type",
+    "file.hunks[0].lines[3].new",
+    "file.hunks[0].lines[3].text",
+    "file.hunks[0].lines[3].type",
+    "file.hunks[0].lines[4].type",
+    "file.hunks[0].newCount",
+    "file.hunks[0].newStart",
+    "file.hunks[0].oldCount",
+    "file.hunks[0].oldStart",
+    "hidden"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,630 @@
+{
+  "format": "orrery-golden/1",
+  "module": "log_query",
+  "fn": "toQuery",
+  "case": "maps-presets-custom-ranges-and-bad-dates",
+  "source": "apps/web/src/golden/git.test.ts:180",
+  "sourceHash": "sha256:efedcf8f7faa0ec7dfe2dff31538af276e40c509f38ceaf13e2cadb1434ac872",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "any",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": null,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "any",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": null,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "24h",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1793534400,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "24h",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1793534400,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "7d",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1793016000,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "7d",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1793016000,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "30d",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1791028800,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "30d",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000,
+        3
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1791028800,
+        "skip": 3,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-03-08",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-03-08"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1772902800,
+        "skip": 0,
+        "text": null,
+        "until": 1772989199
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-03-08",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-03-08"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1772902800,
+        "skip": 0,
+        "text": null,
+        "until": 1772989199
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-11-01",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-11-01"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1793466000,
+        "skip": 0,
+        "text": null,
+        "until": 1793552399
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-11-01",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-11-01"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1793466000,
+        "skip": 0,
+        "text": null,
+        "until": 1793552399
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-13-40",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-02-30"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1802106000,
+        "skip": 0,
+        "text": null,
+        "until": 1772470799
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-13-40",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-02-30"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": 1802106000,
+        "skip": 0,
+        "text": null,
+        "until": 1772470799
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-1-5",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": null,
+        "skip": 0,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "2026-1-5",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": null,
+        "skip": 0,
+        "text": null,
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-10-02"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": null,
+        "skip": 0,
+        "text": null,
+        "until": 1790960399
+      }
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": "2026-10-02"
+        },
+        1793620800000
+      ],
+      "output": {
+        "author": null,
+        "branch": null,
+        "matchCase": false,
+        "notRef": null,
+        "paths": [],
+        "regex": false,
+        "since": null,
+        "skip": 0,
+        "text": null,
+        "until": 1790960399
+      }
+    },
+    {
+      "input": [
+        {
+          "author": "A",
+          "branch": null,
+          "date": "any",
+          "from": "",
+          "matchCase": true,
+          "notRef": "HEAD",
+          "paths": [
+            "a/b"
+          ],
+          "regex": true,
+          "text": "  x  ",
+          "to": ""
+        },
+        1793620800000,
+        7
+      ],
+      "output": {
+        "author": "A",
+        "branch": null,
+        "matchCase": true,
+        "notRef": null,
+        "paths": [
+          "a/b"
+        ],
+        "regex": true,
+        "since": null,
+        "skip": 7,
+        "text": "x",
+        "until": null
+      }
+    },
+    {
+      "input": [
+        {
+          "author": "A",
+          "branch": null,
+          "date": "any",
+          "from": "",
+          "matchCase": true,
+          "notRef": "HEAD",
+          "paths": [
+            "a/b"
+          ],
+          "regex": true,
+          "text": "  x  ",
+          "to": ""
+        },
+        1793620800000,
+        7
+      ],
+      "output": {
+        "author": "A",
+        "branch": null,
+        "matchCase": true,
+        "notRef": null,
+        "paths": [
+          "a/b"
+        ],
+        "regex": true,
+        "since": null,
+        "skip": 7,
+        "text": "x",
+        "until": null
+      }
+    }
+  ],
+  "asserted": [
+    "author",
+    "branch",
+    "matchCase",
+    "notRef",
+    "paths",
+    "regex",
+    "since",
+    "skip",
+    "text",
+    "until"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ref_prefs",
+  "fn": "writeRefsViewTo",
+  "case": "writes-favorites-and-the-refs-view--writerefsviewto",
+  "source": "apps/web/src/golden/git.test.ts:212",
+  "sourceHash": "sha256:65f0b812987e46e494e2d85c80d7f1ec76e4622417a825b8fa9f9b60a34a0bd6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "group": false,
+      "tags": true
+    }
+  ],
+  "output": "{\"group\":false,\"tags\":true}",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

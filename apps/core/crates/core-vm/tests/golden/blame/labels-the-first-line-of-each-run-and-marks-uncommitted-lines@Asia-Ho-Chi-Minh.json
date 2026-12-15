@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "blame",
+  "fn": "blameRows",
+  "case": "labels-the-first-line-of-each-run-and-marks-uncommitted-lines",
+  "source": "apps/web/src/features/git/lib/blame.test.ts:5",
+  "sourceHash": "sha256:a12c8a4594d705e2a796714735dacfcab9209019d8cc5dcea73441fe903cc26d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "commits": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "author": "Ann",
+          "summary": "fix it",
+          "time": 1790812800000
+        }
+      },
+      "lines": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "ok": true,
+      "root": "/r"
+    },
+    "en-GB",
+    "Not committed"
+  ],
+  "output": [
+    {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "text": "Ann, 01/10/26",
+      "title": "aaaaaaaa fix it\nAnn, 01/10/2026, 07:00:00"
+    },
+    {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "text": "",
+      "title": "aaaaaaaa fix it\nAnn, 01/10/2026, 07:00:00"
+    },
+    {
+      "hash": "",
+      "text": "Not committed",
+      "title": "Not committed"
+    },
+    {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "text": "Ann, 01/10/26",
+      "title": "aaaaaaaa fix it\nAnn, 01/10/2026, 07:00:00"
+    }
+  ],
+  "asserted": [
+    "[0].text",
+    "[0].title",
+    "[1].text",
+    "[2].hash",
+    "[2].text",
+    "[3].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

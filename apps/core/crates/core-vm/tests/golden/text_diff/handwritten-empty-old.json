@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "text_diff",
+  "fn": "textDiff",
+  "case": "handwritten-empty-old",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/components/TextCompare.vue:9",
+  "sourceHash": "sha256:aa8857d75d663cfafd53cfa38c7eeac9b1e5b92b2bb19867d946e95b102a4690",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en"
+  },
+  "input": [
+    "",
+    "one\ntwo\n",
+    "file",
+    3
+  ],
+  "output": {
+    "file": {
+      "oldPath": "file",
+      "newPath": "file",
+      "path": "file",
+      "binary": false,
+      "isNew": false,
+      "isDeleted": false,
+      "isRename": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,2 @@",
+          "oldStart": 0,
+          "oldCount": 0,
+          "newStart": 1,
+          "newCount": 2,
+          "section": "",
+          "lines": [
+            {
+              "type": "add",
+              "text": "one",
+              "raw": "+one",
+              "new": 1
+            },
+            {
+              "type": "add",
+              "text": "two",
+              "raw": "+two",
+              "new": 2
+            }
+          ]
+        }
+      ],
+      "added": 2,
+      "removed": 0
+    },
+    "identical": false
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

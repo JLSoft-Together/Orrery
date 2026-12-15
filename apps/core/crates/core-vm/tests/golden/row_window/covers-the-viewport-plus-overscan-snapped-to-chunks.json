@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_window",
+  "fn": "uniformRange",
+  "case": "covers-the-viewport-plus-overscan-snapped-to-chunks",
+  "source": "apps/web/src/features/workspace/lib/rowWindow.test.ts:7",
+  "sourceHash": "sha256:7995b767a9e43e3e10d52a9a0998087546c0238285929f214fbe6321762b74e3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        10000,
+        20,
+        50000,
+        600
+      ],
+      "output": {
+        "end": 2624,
+        "start": 2432
+      }
+    },
+    {
+      "input": [
+        10000,
+        20,
+        50010,
+        600
+      ],
+      "output": {
+        "end": 2624,
+        "start": 2432
+      }
+    },
+    {
+      "input": [
+        100,
+        20,
+        0,
+        600
+      ],
+      "output": {
+        "end": 100,
+        "start": 0
+      }
+    },
+    {
+      "input": [
+        10000,
+        20,
+        1000000000,
+        600
+      ],
+      "output": {
+        "end": 10000,
+        "start": 10000
+      }
+    }
+  ],
+  "asserted": [
+    "end",
+    "start"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

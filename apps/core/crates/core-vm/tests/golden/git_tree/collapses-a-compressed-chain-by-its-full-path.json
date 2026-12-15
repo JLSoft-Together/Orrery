@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_tree",
+  "fn": "changesTree",
+  "case": "collapses-a-compressed-chain-by-its-full-path",
+  "source": "apps/web/src/golden/git.test.ts:74",
+  "sourceHash": "sha256:f0856406b3450424969c4b4f154dc7c2f52a31a3519d78f8157f0afc19914d36",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "modified",
+        "path": "x/y/z/a.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "x/y/z/b.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "q.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      }
+    ],
+    [
+      "x/y/z"
+    ]
+  ],
+  "output": [
+    {
+      "count": 2,
+      "depth": 0,
+      "expanded": false,
+      "kind": "dir",
+      "name": "x/y/z",
+      "path": "x/y/z"
+    },
+    {
+      "depth": 0,
+      "entry": {
+        "kind": "modified",
+        "path": "q.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    }
+  ],
+  "asserted": [
+    "[0].count",
+    "[0].depth",
+    "[0].expanded",
+    "[0].kind",
+    "[0].name",
+    "[0].path",
+    "[1].depth",
+    "[1].entry.kind",
+    "[1].entry.path",
+    "[1].entry.staged",
+    "[1].entry.x",
+    "[1].entry.y",
+    "[1].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

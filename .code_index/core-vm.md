@@ -29,11 +29,11 @@ lib.rs
 
 - `state.rs::MonitorState::apply(events, now_ms) -> Changes`: gom op theo loại, `flush_entities`, clear `focus.agent` khi agent bị xoá, `activity.push`.
 - `hydrate(snapshot, &mut Changes)`: snapshot thay toàn bộ store, bật SNAPSHOT + slice liên quan.
-- Chưa giữ trong state: usage buckets / roots, history, promptSearch, ui feed. snoozes / resources / sensitive lưu thô.
+- `usage: UsageStore` (buckets thứ tự chèn, roots, scan), `history: HistoryStore` (sessions, timeline, heatmap, toolStats); snapshot reset usage, invalidate history. Chưa giữ: promptSearch, ui feed. snoozes / resources / sensitive lưu thô.
 
 ## Derive (WP-02.8, 02.10)
 
-Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, usage, recap, timeline, inbox, inbox_answer, status). `HeaderSlice::derive` chưa được Pump host-core gọi (`header: None`).
+Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, usage, recap, timeline, inbox, inbox_answer, status). Pump host-core gọi `HeaderSlice::derive`, `build_rail`, `inbox_items`, `UsageView::compute` (`host-core-vm.md`).
 
 ## Client, seq, flush (WP-02.7)
 
@@ -85,4 +85,4 @@ Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, us
 
 ## Liên kết
 
-Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md`. Report `wp/WP-02.6-report.md`, `WP-02.7`, `WP-02.8`, `WP-02.10`, `WP-02.13`. Index kế: `host-core-native.md`, `term-core.md`. Index derive: `core-vm-derive.md`, rail + text: `core-vm-rail.md`, workspace: `core-vm-workspace.md`. Còn: Pump gọi `HeaderSlice::derive`, host gom `InboxInput` (workspace, checks, menu queue), usage / history vào state.
+Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md`. Report `wp/WP-02.6-report.md`, `WP-02.7`, `WP-02.8`, `WP-02.10`, `WP-02.13`. Index kế: `host-core-native.md`, `term-core.md`. Index derive: `core-vm-derive.md`, rail + text: `core-vm-rail.md`, workspace: `core-vm-workspace.md`. Pump dẫn xuất + TermHub marks / menu: `host-core-vm.md`.

@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "toastParts",
+  "case": "maps-ci-results-to-a-toast",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:113",
+  "sourceHash": "sha256:84274967287ec0784e559e4a1b153c11e2598d9676af2c758b5fa49345f64569",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "branch": "b",
+          "failed": [],
+          "state": "success"
+        }
+      ],
+      "output": {
+        "body": "v111pr.toast.body",
+        "kind": "ok",
+        "title": "v111pr.toast.successTitle"
+      }
+    },
+    {
+      "input": [
+        {
+          "branch": "b",
+          "failed": [
+            "lint"
+          ],
+          "state": "failure"
+        }
+      ],
+      "output": {
+        "body": "v111pr.toast.bodyFailed",
+        "kind": "bad",
+        "title": "v111pr.toast.failureTitle"
+      }
+    },
+    {
+      "input": [
+        {
+          "branch": "b",
+          "failed": [],
+          "state": "failure"
+        }
+      ],
+      "output": {
+        "body": "v111pr.toast.body",
+        "kind": "bad",
+        "title": "v111pr.toast.failureTitle"
+      }
+    },
+    {
+      "input": [
+        {
+          "branch": "b",
+          "failed": [],
+          "state": "pending",
+          "timedOut": true
+        }
+      ],
+      "output": {
+        "body": "v111pr.toast.body",
+        "kind": "idle",
+        "title": "v111pr.toast.timeoutTitle"
+      }
+    },
+    {
+      "input": [
+        {
+          "branch": "b",
+          "failed": [],
+          "state": "pending"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "body",
+    "kind",
+    "title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "text_diff",
+  "fn": "textDiff",
+  "case": "handwritten-new-no-newline",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/components/TextCompare.vue:9",
+  "sourceHash": "sha256:aa8857d75d663cfafd53cfa38c7eeac9b1e5b92b2bb19867d946e95b102a4690",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en"
+  },
+  "input": [
+    "a\nb\n",
+    "a\nB",
+    "file",
+    3
+  ],
+  "output": {
+    "file": {
+      "oldPath": "file",
+      "newPath": "file",
+      "path": "file",
+      "binary": false,
+      "isNew": false,
+      "isDeleted": false,
+      "isRename": false,
+      "hunks": [
+        {
+          "header": "@@ -1,2 +1,2 @@",
+          "oldStart": 1,
+          "oldCount": 2,
+          "newStart": 1,
+          "newCount": 2,
+          "section": "",
+          "lines": [
+            {
+              "type": "ctx",
+              "text": "a",
+              "raw": " a",
+              "old": 1,
+              "new": 1
+            },
+            {
+              "type": "del",
+              "text": "b",
+              "raw": "-b",
+              "old": 2
+            },
+            {
+              "type": "add",
+              "text": "B",
+              "raw": "+B",
+              "new": 2
+            },
+            {
+              "type": "note",
+              "text": "No newline at end of file",
+              "raw": "\\ No newline at end of file"
+            }
+          ]
+        }
+      ],
+      "added": 1,
+      "removed": 1
+    },
+    "identical": false
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

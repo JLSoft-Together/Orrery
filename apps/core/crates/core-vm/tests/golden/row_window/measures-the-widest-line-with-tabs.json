@@ -1,0 +1,29 @@
+{
+  "format": "orrery-golden/1",
+  "module": "row_window",
+  "fn": "maxColumns",
+  "case": "measures-the-widest-line-with-tabs",
+  "source": "apps/web/src/features/workspace/lib/rowWindow.test.ts:28",
+  "sourceHash": "sha256:d7c4b8c4db53eb48747e34d98e0badb28220883593f0f029473a366f7ea44e83",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "ab",
+      "\tx",
+      "a\tb"
+    ]
+  ],
+  "output": 5,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

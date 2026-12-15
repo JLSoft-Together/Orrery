@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stash",
+  "fn": "undoErrorKey",
+  "case": "maps-errors-to-a-known-key-and-unknown-ones-to-failed--undoerrorkey",
+  "source": "apps/web/src/features/git/lib/stash.test.ts:16",
+  "sourceHash": "sha256:af2d7bb365c2f0ebcae0fc281ef7018529aeccf439eab93ef1110417ead4733e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "pushed"
+      ],
+      "output": "v112stash.undoError.pushed"
+    },
+    {
+      "input": [
+        "missing"
+      ],
+      "output": "v112stash.undoError.failed"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

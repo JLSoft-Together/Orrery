@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "ciLook",
+  "case": "never-colours-a-state-without-an-icon-and-text",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:15",
+  "sourceHash": "sha256:716a2fd9a355744c5906bf76acb1011a03dbdaa98ffc08a95cf5f057295f0b4b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "pending"
+      ],
+      "output": {
+        "cls": "text-warning",
+        "icon": "spin",
+        "text": "v111pr.ciState.pending",
+        "tone": "wait"
+      }
+    },
+    {
+      "input": [
+        "success"
+      ],
+      "output": {
+        "cls": "text-success",
+        "icon": "check",
+        "text": "v111pr.ciState.success",
+        "tone": "ok"
+      }
+    },
+    {
+      "input": [
+        "failure"
+      ],
+      "output": {
+        "cls": "text-st-error",
+        "icon": "x",
+        "text": "v111pr.ciState.failure",
+        "tone": "bad"
+      }
+    },
+    {
+      "input": [
+        "neutral"
+      ],
+      "output": {
+        "cls": "text-ink-muted",
+        "icon": "minus",
+        "text": "v111pr.ciState.neutral",
+        "tone": "idle"
+      }
+    },
+    {
+      "input": [
+        "none"
+      ],
+      "output": {
+        "cls": "text-ink-faint",
+        "icon": "minus",
+        "text": "v111pr.ciState.none",
+        "tone": "idle"
+      }
+    }
+  ],
+  "asserted": [
+    "cls",
+    "icon",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

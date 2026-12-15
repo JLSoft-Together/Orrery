@@ -1,0 +1,404 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_imports",
+  "fn": "hideImportChanges",
+  "case": "knows-kotlin-java-dart-and-python-imports-other-files-and-new-files-stay-as-they--hideimportchanges",
+  "source": "apps/web/src/features/git/lib/diffImports.test.ts:31",
+  "sourceHash": "sha256:79ecdaab3f941b661a8c0e45a05897c13bc0137f067779b7478bca2a74442110",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,2 +1,2 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-import a.B",
+                  "text": "import a.B",
+                  "type": "del"
+                },
+                {
+                  "new": 1,
+                  "raw": "+import a.C",
+                  "text": "import a.C",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " fun x() {}",
+                  "text": "fun x() {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "A.kt",
+          "oldPath": "A.kt",
+          "path": "A.kt",
+          "removed": 1
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -2,1 +2,1 @@",
+              "lines": [
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " fun x() {}",
+                  "text": "fun x() {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 2,
+              "oldCount": 1,
+              "oldStart": 2,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "A.kt",
+          "oldPath": "A.kt",
+          "path": "A.kt",
+          "removed": 0
+        },
+        "hidden": 1
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,2 +1,2 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-import a.B;",
+                  "text": "import a.B;",
+                  "type": "del"
+                },
+                {
+                  "new": 1,
+                  "raw": "+import static a.C.d;",
+                  "text": "import static a.C.d;",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " class A {}",
+                  "text": "class A {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "A.java",
+          "oldPath": "A.java",
+          "path": "A.java",
+          "removed": 1
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -2,1 +2,1 @@",
+              "lines": [
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " class A {}",
+                  "text": "class A {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 2,
+              "oldCount": 1,
+              "oldStart": 2,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "A.java",
+          "oldPath": "A.java",
+          "path": "A.java",
+          "removed": 0
+        },
+        "hidden": 1
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,2 +1,2 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-import 'a.dart';",
+                  "text": "import 'a.dart';",
+                  "type": "del"
+                },
+                {
+                  "new": 1,
+                  "raw": "+import 'b.dart' show B;",
+                  "text": "import 'b.dart' show B;",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " void main() {}",
+                  "text": "void main() {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.dart",
+          "oldPath": "a.dart",
+          "path": "a.dart",
+          "removed": 1
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -2,1 +2,1 @@",
+              "lines": [
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " void main() {}",
+                  "text": "void main() {}",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 2,
+              "oldCount": 1,
+              "oldStart": 2,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.dart",
+          "oldPath": "a.dart",
+          "path": "a.dart",
+          "removed": 0
+        },
+        "hidden": 1
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,2 +1,2 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-import os",
+                  "text": "import os",
+                  "type": "del"
+                },
+                {
+                  "new": 1,
+                  "raw": "+from os import path",
+                  "text": "from os import path",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " x = 1",
+                  "text": "x = 1",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 2,
+              "newStart": 1,
+              "oldCount": 2,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.py",
+          "oldPath": "a.py",
+          "path": "a.py",
+          "removed": 1
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 0,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -2,1 +2,1 @@",
+              "lines": [
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " x = 1",
+                  "text": "x = 1",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 2,
+              "oldCount": 1,
+              "oldStart": 2,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "a.py",
+          "oldPath": "a.py",
+          "path": "a.py",
+          "removed": 0
+        },
+        "hidden": 1
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -0,0 +1 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "raw": "+import a from 'a'",
+                  "text": "import a from 'a'",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": true,
+          "isRename": false,
+          "newPath": "n.ts",
+          "oldPath": null,
+          "path": "n.ts",
+          "removed": 0
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -0,0 +1 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "raw": "+import a from 'a'",
+                  "text": "import a from 'a'",
+                  "type": "add"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 1,
+              "oldCount": 0,
+              "oldStart": 0,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": true,
+          "isRename": false,
+          "newPath": "n.ts",
+          "oldPath": null,
+          "path": "n.ts",
+          "removed": 0
+        },
+        "hidden": 0
+      }
+    }
+  ],
+  "asserted": [
+    "hidden"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

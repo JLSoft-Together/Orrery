@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "stash",
+  "fn": "canOfferUndo",
+  "case": "offers-undo-only-for-the-head-commit-that-is-single-parent-and-not-on-the-remote",
+  "source": "apps/web/src/features/git/lib/stash.test.ts:23",
+  "sourceHash": "sha256:cdc6c45c9ca57982ff37e61aa9ca07e6aa0618e72073faf15e9bd56b0c6e9910",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "hash": "h",
+          "parents": [
+            "p"
+          ]
+        },
+        "h",
+        0,
+        false
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "hash": "h",
+          "parents": [
+            "p"
+          ]
+        },
+        "h",
+        2,
+        true
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "hash": "h",
+          "parents": [
+            "p"
+          ]
+        },
+        "h",
+        0,
+        true
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "hash": "h",
+          "parents": [
+            "p"
+          ]
+        },
+        "x",
+        1,
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "hash": "h",
+          "parents": []
+        },
+        "h",
+        0,
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "hash": "h",
+          "parents": [
+            "a",
+            "b"
+          ]
+        },
+        "h",
+        0,
+        false
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        "h",
+        0,
+        false
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

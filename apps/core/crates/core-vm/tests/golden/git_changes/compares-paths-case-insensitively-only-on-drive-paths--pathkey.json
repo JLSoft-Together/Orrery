@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_changes",
+  "fn": "pathKey",
+  "case": "compares-paths-case-insensitively-only-on-drive-paths--pathkey",
+  "source": "apps/web/src/golden/git.test.ts:39",
+  "sourceHash": "sha256:1975015cdc1460c63e72c43afccbb1a6937579b41e0983355a8e81f31ca3f395",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "D:\\Work\\X\\"
+      ],
+      "output": "d:/work/x"
+    },
+    {
+      "input": [
+        "/Work/X//"
+      ],
+      "output": "/Work/X"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

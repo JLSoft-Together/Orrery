@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "chipState",
+  "case": "hides-neutral-none-and-unknown",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:105",
+  "sourceHash": "sha256:74fd43b3805d42de46fdd1d6ded507bde6ccd7e4b80278c9eb5d24cafd654ddf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 1000000,
+          "branch": "x",
+          "state": "neutral"
+        },
+        1000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "at": 1000000,
+          "branch": "x",
+          "state": "none"
+        },
+        1000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null,
+        1000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

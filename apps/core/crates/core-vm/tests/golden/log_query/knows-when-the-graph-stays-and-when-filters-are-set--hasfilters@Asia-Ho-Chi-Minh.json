@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "log_query",
+  "fn": "hasFilters",
+  "case": "knows-when-the-graph-stays-and-when-filters-are-set--hasfilters",
+  "source": "apps/web/src/golden/git.test.ts:189",
+  "sourceHash": "sha256:228651efcabc470108d659aec7f656b60dfc13ab5710ecb56697e758331d4a68",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": "refs/heads/x",
+          "date": "any",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "custom",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "author": null,
+          "branch": null,
+          "date": "any",
+          "from": "",
+          "matchCase": false,
+          "notRef": null,
+          "paths": [],
+          "regex": false,
+          "text": "",
+          "to": ""
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

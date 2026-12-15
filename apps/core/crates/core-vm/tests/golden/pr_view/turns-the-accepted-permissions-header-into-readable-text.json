@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "permissionLabel",
+  "case": "turns-the-accepted-permissions-header-into-readable-text",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:129",
+  "sourceHash": "sha256:0c202b7b8a34870e2835e8ea781fd71d52c8c78b6a7c2dbb3261a0123bc16569",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "pull_requests=read"
+      ],
+      "output": "pull_requests (read)"
+    },
+    {
+      "input": [
+        "pull_requests=write, contents=read"
+      ],
+      "output": "pull_requests (write), contents (read)"
+    },
+    {
+      "input": [
+        "Pull requests (write)"
+      ],
+      "output": "Pull requests (write)"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

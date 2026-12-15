@@ -1,0 +1,441 @@
+{
+  "format": "orrery-golden/1",
+  "module": "branch_name",
+  "fn": "checkBranchName",
+  "case": "checks-branch-names-like-git",
+  "source": "apps/web/src/golden/git.test.ts:252",
+  "sourceHash": "sha256:4906d6ce22d31dac2da502923f4c83b02c6eaf1a9d86ac2863e52ce37ff1a309",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        ""
+      ],
+      "output": {
+        "ok": false,
+        "reason": "empty"
+      }
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": {
+        "ok": false,
+        "reason": "empty"
+      }
+    },
+    {
+      "input": [
+        "a b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        "a b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        "-x"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dash"
+      }
+    },
+    {
+      "input": [
+        "-x"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dash"
+      }
+    },
+    {
+      "input": [
+        "a..b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dots"
+      }
+    },
+    {
+      "input": [
+        "a..b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dots"
+      }
+    },
+    {
+      "input": [
+        "a@{1}"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dots"
+      }
+    },
+    {
+      "input": [
+        "a@{1}"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dots"
+      }
+    },
+    {
+      "input": [
+        "@"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dots"
+      }
+    },
+    {
+      "input": [
+        "@"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dots"
+      }
+    },
+    {
+      "input": [
+        "a~1"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "char"
+      }
+    },
+    {
+      "input": [
+        "a~1"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "char"
+      }
+    },
+    {
+      "input": [
+        "a:b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "char"
+      }
+    },
+    {
+      "input": [
+        "a:b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "char"
+      }
+    },
+    {
+      "input": [
+        "a\\b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "char"
+      }
+    },
+    {
+      "input": [
+        "a\\b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "char"
+      }
+    },
+    {
+      "input": [
+        "/a"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "/a"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a/"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a/"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a//b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a//b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a."
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a."
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        ".a"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        ".a"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a/.b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "a/.b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "slash"
+      }
+    },
+    {
+      "input": [
+        "x.lock"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "lock"
+      }
+    },
+    {
+      "input": [
+        "x.lock"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "lock"
+      }
+    },
+    {
+      "input": [
+        "x.lock/y"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "lock"
+      }
+    },
+    {
+      "input": [
+        "x.lock/y"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "lock"
+      }
+    },
+    {
+      "input": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "long"
+      }
+    },
+    {
+      "input": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "long"
+      }
+    },
+    {
+      "input": [
+        "feat/ok-1"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        "feat/ok-1"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        "v1.0"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        "v1.0"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        "a@b"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        "a@b"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        "tab\tx"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        "tab\tx"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        "nbsp x"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        "nbsp x"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        42
+      ],
+      "output": {
+        "ok": false,
+        "reason": "empty"
+      }
+    }
+  ],
+  "asserted": [
+    "ok",
+    "reason"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

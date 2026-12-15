@@ -1,0 +1,406 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_imports",
+  "fn": "hideImportChanges",
+  "case": "cuts-two-import-blocks-out-of-one-hunk-and-keeps-the-code-block-between-them",
+  "source": "apps/web/src/golden/git.test.ts:91",
+  "sourceHash": "sha256:782da45c35fa0a34898c60086119e3e55b35e7007f67091d8d5c6a9ddaa06871",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 3,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,9 +1,9 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-import a from 'a'",
+                  "text": "import a from 'a'",
+                  "type": "del"
+                },
+                {
+                  "new": 1,
+                  "raw": "+import a2 from 'a'",
+                  "text": "import a2 from 'a'",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " x()",
+                  "text": "x()",
+                  "type": "ctx"
+                },
+                {
+                  "old": 4,
+                  "raw": "-y()",
+                  "text": "y()",
+                  "type": "del"
+                },
+                {
+                  "new": 4,
+                  "raw": "+z()",
+                  "text": "z()",
+                  "type": "add"
+                },
+                {
+                  "new": 5,
+                  "old": 5,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                },
+                {
+                  "old": 6,
+                  "raw": "-const r = require('r')",
+                  "text": "const r = require('r')",
+                  "type": "del"
+                },
+                {
+                  "new": 6,
+                  "raw": "+const { r } = require('r2')",
+                  "text": "const { r } = require('r2')",
+                  "type": "add"
+                },
+                {
+                  "new": 7,
+                  "old": 7,
+                  "raw": " end()",
+                  "text": "end()",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 9,
+              "newStart": 1,
+              "oldCount": 9,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "m.ts",
+          "oldPath": "m.ts",
+          "path": "m.ts",
+          "removed": 3
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -2,4 +2,4 @@",
+              "lines": [
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " x()",
+                  "text": "x()",
+                  "type": "ctx"
+                },
+                {
+                  "old": 4,
+                  "raw": "-y()",
+                  "text": "y()",
+                  "type": "del"
+                },
+                {
+                  "new": 4,
+                  "raw": "+z()",
+                  "text": "z()",
+                  "type": "add"
+                },
+                {
+                  "new": 5,
+                  "old": 5,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 4,
+              "newStart": 2,
+              "oldCount": 4,
+              "oldStart": 2,
+              "section": ""
+            },
+            {
+              "header": "@@ -7,1 +7,1 @@",
+              "lines": [
+                {
+                  "new": 7,
+                  "old": 7,
+                  "raw": " end()",
+                  "text": "end()",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 7,
+              "oldCount": 1,
+              "oldStart": 7,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "m.ts",
+          "oldPath": "m.ts",
+          "path": "m.ts",
+          "removed": 1
+        },
+        "hidden": 2
+      }
+    },
+    {
+      "input": [
+        {
+          "added": 3,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,9 +1,9 @@",
+              "lines": [
+                {
+                  "old": 1,
+                  "raw": "-import a from 'a'",
+                  "text": "import a from 'a'",
+                  "type": "del"
+                },
+                {
+                  "new": 1,
+                  "raw": "+import a2 from 'a'",
+                  "text": "import a2 from 'a'",
+                  "type": "add"
+                },
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " x()",
+                  "text": "x()",
+                  "type": "ctx"
+                },
+                {
+                  "old": 4,
+                  "raw": "-y()",
+                  "text": "y()",
+                  "type": "del"
+                },
+                {
+                  "new": 4,
+                  "raw": "+z()",
+                  "text": "z()",
+                  "type": "add"
+                },
+                {
+                  "new": 5,
+                  "old": 5,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                },
+                {
+                  "old": 6,
+                  "raw": "-const r = require('r')",
+                  "text": "const r = require('r')",
+                  "type": "del"
+                },
+                {
+                  "new": 6,
+                  "raw": "+const { r } = require('r2')",
+                  "text": "const { r } = require('r2')",
+                  "type": "add"
+                },
+                {
+                  "new": 7,
+                  "old": 7,
+                  "raw": " end()",
+                  "text": "end()",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 9,
+              "newStart": 1,
+              "oldCount": 9,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "m.ts",
+          "oldPath": "m.ts",
+          "path": "m.ts",
+          "removed": 3
+        }
+      ],
+      "output": {
+        "file": {
+          "added": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -2,4 +2,4 @@",
+              "lines": [
+                {
+                  "new": 2,
+                  "old": 2,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                },
+                {
+                  "new": 3,
+                  "old": 3,
+                  "raw": " x()",
+                  "text": "x()",
+                  "type": "ctx"
+                },
+                {
+                  "old": 4,
+                  "raw": "-y()",
+                  "text": "y()",
+                  "type": "del"
+                },
+                {
+                  "new": 4,
+                  "raw": "+z()",
+                  "text": "z()",
+                  "type": "add"
+                },
+                {
+                  "new": 5,
+                  "old": 5,
+                  "raw": " ",
+                  "text": "",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 4,
+              "newStart": 2,
+              "oldCount": 4,
+              "oldStart": 2,
+              "section": ""
+            },
+            {
+              "header": "@@ -7,1 +7,1 @@",
+              "lines": [
+                {
+                  "new": 7,
+                  "old": 7,
+                  "raw": " end()",
+                  "text": "end()",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 1,
+              "newStart": 7,
+              "oldCount": 1,
+              "oldStart": 7,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "m.ts",
+          "oldPath": "m.ts",
+          "path": "m.ts",
+          "removed": 1
+        },
+        "hidden": 2
+      }
+    }
+  ],
+  "asserted": [
+    "file.added",
+    "file.binary",
+    "file.hunks[0].header",
+    "file.hunks[0].lines[0].new",
+    "file.hunks[0].lines[0].old",
+    "file.hunks[0].lines[0].raw",
+    "file.hunks[0].lines[0].text",
+    "file.hunks[0].lines[0].type",
+    "file.hunks[0].lines[1].new",
+    "file.hunks[0].lines[1].old",
+    "file.hunks[0].lines[1].raw",
+    "file.hunks[0].lines[1].text",
+    "file.hunks[0].lines[1].type",
+    "file.hunks[0].lines[2].old",
+    "file.hunks[0].lines[2].raw",
+    "file.hunks[0].lines[2].text",
+    "file.hunks[0].lines[2].type",
+    "file.hunks[0].lines[3].new",
+    "file.hunks[0].lines[3].raw",
+    "file.hunks[0].lines[3].text",
+    "file.hunks[0].lines[3].type",
+    "file.hunks[0].lines[4].new",
+    "file.hunks[0].lines[4].old",
+    "file.hunks[0].lines[4].raw",
+    "file.hunks[0].lines[4].text",
+    "file.hunks[0].lines[4].type",
+    "file.hunks[0].newCount",
+    "file.hunks[0].newStart",
+    "file.hunks[0].oldCount",
+    "file.hunks[0].oldStart",
+    "file.hunks[0].section",
+    "file.hunks[1].header",
+    "file.hunks[1].lines[0].new",
+    "file.hunks[1].lines[0].old",
+    "file.hunks[1].lines[0].raw",
+    "file.hunks[1].lines[0].text",
+    "file.hunks[1].lines[0].type",
+    "file.hunks[1].newCount",
+    "file.hunks[1].newStart",
+    "file.hunks[1].oldCount",
+    "file.hunks[1].oldStart",
+    "file.hunks[1].section",
+    "file.isDeleted",
+    "file.isNew",
+    "file.isRename",
+    "file.newPath",
+    "file.oldPath",
+    "file.path",
+    "file.removed",
+    "hidden"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

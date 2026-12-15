@@ -1,0 +1,77 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_tree",
+  "fn": "changesTree",
+  "case": "hides-the-files-of-a-collapsed-folder",
+  "source": "apps/web/src/features/git/lib/changesTree.test.ts:24",
+  "sourceHash": "sha256:5e67cba7f2346341fbc1d8a77c7cbab00f90a4138c9bc0c0d8b90b3aaa12c996",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "kind": "modified",
+        "path": "a/x.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "a/y.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      {
+        "kind": "modified",
+        "path": "b.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      }
+    ],
+    [
+      "a"
+    ]
+  ],
+  "output": [
+    {
+      "count": 2,
+      "depth": 0,
+      "expanded": false,
+      "kind": "dir",
+      "name": "a",
+      "path": "a"
+    },
+    {
+      "depth": 0,
+      "entry": {
+        "kind": "modified",
+        "path": "b.ts",
+        "staged": false,
+        "x": ".",
+        "y": "M"
+      },
+      "kind": "file"
+    }
+  ],
+  "asserted": [
+    "[0].count",
+    "[0].depth",
+    "[0].expanded",
+    "[0].kind",
+    "[0].name",
+    "[1].depth",
+    "[1].entry.path",
+    "[1].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

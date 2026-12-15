@@ -1,0 +1,205 @@
+{
+  "format": "orrery-golden/1",
+  "module": "blame",
+  "fn": "blameRows",
+  "case": "formats-us-and-vietnamese-dates-and-handles-a-commit-with-no-time",
+  "source": "apps/web/src/golden/git.test.ts:110",
+  "sourceHash": "sha256:b2c586421e36b6334e65d73565fbc48b607bf5debb091765c3d1bcde3c586df7",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "commits": {
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+              "author": "An",
+              "summary": "one",
+              "time": 1767625445000
+            },
+            "cccccccccccccccccccccccccccccccccccccccc": {
+              "author": "Bo",
+              "summary": "two",
+              "time": 0
+            }
+          },
+          "lines": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccccccccccc",
+            "cccccccccccccccccccccccccccccccccccccccc",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "ok": true,
+          "root": "/r"
+        },
+        "en-US",
+        "Uncommitted"
+      ],
+      "output": [
+        {
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "An, 01/05/26",
+          "title": "bbbbbbbb one\nAn, 1/5/2026, 7:04:05 AM"
+        },
+        {
+          "hash": "cccccccccccccccccccccccccccccccccccccccc",
+          "text": "Bo, ",
+          "title": "cccccccc two\nBo"
+        },
+        {
+          "hash": "cccccccccccccccccccccccccccccccccccccccc",
+          "text": "",
+          "title": "cccccccc two\nBo"
+        },
+        {
+          "hash": "ffffffffffffffffffffffffffffffffffffffff",
+          "text": "Uncommitted",
+          "title": "Uncommitted"
+        },
+        {
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "An, 01/05/26",
+          "title": "bbbbbbbb one\nAn, 1/5/2026, 7:04:05 AM"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "commits": {
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+              "author": "An",
+              "summary": "one",
+              "time": 1767625445000
+            },
+            "cccccccccccccccccccccccccccccccccccccccc": {
+              "author": "Bo",
+              "summary": "two",
+              "time": 0
+            }
+          },
+          "lines": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccccccccccc",
+            "cccccccccccccccccccccccccccccccccccccccc",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "ok": true,
+          "root": "/r"
+        },
+        "en-US",
+        "Uncommitted"
+      ],
+      "output": [
+        {
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "An, 01/05/26",
+          "title": "bbbbbbbb one\nAn, 1/5/2026, 7:04:05 AM"
+        },
+        {
+          "hash": "cccccccccccccccccccccccccccccccccccccccc",
+          "text": "Bo, ",
+          "title": "cccccccc two\nBo"
+        },
+        {
+          "hash": "cccccccccccccccccccccccccccccccccccccccc",
+          "text": "",
+          "title": "cccccccc two\nBo"
+        },
+        {
+          "hash": "ffffffffffffffffffffffffffffffffffffffff",
+          "text": "Uncommitted",
+          "title": "Uncommitted"
+        },
+        {
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "An, 01/05/26",
+          "title": "bbbbbbbb one\nAn, 1/5/2026, 7:04:05 AM"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "commits": {
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+              "author": "An",
+              "summary": "one",
+              "time": 1767625445000
+            },
+            "cccccccccccccccccccccccccccccccccccccccc": {
+              "author": "Bo",
+              "summary": "two",
+              "time": 0
+            }
+          },
+          "lines": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccccccccccc",
+            "cccccccccccccccccccccccccccccccccccccccc",
+            "ffffffffffffffffffffffffffffffffffffffff",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "ok": true,
+          "root": "/r"
+        },
+        "vi",
+        "Chưa commit"
+      ],
+      "output": [
+        {
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "An, 05/01/26",
+          "title": "bbbbbbbb one\nAn, 07:04:05 5/1/2026"
+        },
+        {
+          "hash": "cccccccccccccccccccccccccccccccccccccccc",
+          "text": "Bo, ",
+          "title": "cccccccc two\nBo"
+        },
+        {
+          "hash": "cccccccccccccccccccccccccccccccccccccccc",
+          "text": "",
+          "title": "cccccccc two\nBo"
+        },
+        {
+          "hash": "ffffffffffffffffffffffffffffffffffffffff",
+          "text": "Chưa commit",
+          "title": "Chưa commit"
+        },
+        {
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "An, 05/01/26",
+          "title": "bbbbbbbb one\nAn, 07:04:05 5/1/2026"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].hash",
+    "[0].text",
+    "[0].title",
+    "[1].hash",
+    "[1].text",
+    "[1].title",
+    "[2].hash",
+    "[2].text",
+    "[2].title",
+    "[3].hash",
+    "[3].text",
+    "[3].title",
+    "[4].hash",
+    "[4].text",
+    "[4].title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

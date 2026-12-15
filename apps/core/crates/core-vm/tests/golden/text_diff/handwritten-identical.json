@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "text_diff",
+  "fn": "textDiff",
+  "case": "handwritten-identical",
+  "source": "handwritten",
+  "sourceRef": "apps/web/src/features/git/components/TextCompare.vue:9",
+  "sourceHash": "sha256:aa8857d75d663cfafd53cfa38c7eeac9b1e5b92b2bb19867d946e95b102a4690",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en"
+  },
+  "input": [
+    "same\ntext\n",
+    "same\ntext\n",
+    "file",
+    3
+  ],
+  "output": {
+    "file": {
+      "oldPath": "file",
+      "newPath": "file",
+      "path": "file",
+      "binary": false,
+      "isNew": false,
+      "isDeleted": false,
+      "isRename": false,
+      "hunks": [],
+      "added": 0,
+      "removed": 0
+    },
+    "identical": true
+  },
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

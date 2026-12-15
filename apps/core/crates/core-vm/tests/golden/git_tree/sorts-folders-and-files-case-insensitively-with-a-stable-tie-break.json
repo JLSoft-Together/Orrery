@@ -1,0 +1,470 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_tree",
+  "fn": "changesTree",
+  "case": "sorts-folders-and-files-case-insensitively-with-a-stable-tie-break",
+  "source": "apps/web/src/golden/git.test.ts:68",
+  "sourceHash": "sha256:695f5834796f980101fd228ac9bf4cc5827b4ac63f17ddf5066bbefe9e41e2c4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "kind": "modified",
+            "path": "b/Z.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "b/a.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "B/x.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "deep/one/two/f.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "deep/one/two/g.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "deep/one/h.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "É.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "e.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "count": 1,
+          "depth": 0,
+          "expanded": true,
+          "kind": "dir",
+          "name": "B",
+          "path": "B"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "B/x.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "count": 2,
+          "depth": 0,
+          "expanded": true,
+          "kind": "dir",
+          "name": "b",
+          "path": "b"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "b/a.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "b/Z.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "count": 3,
+          "depth": 0,
+          "expanded": true,
+          "kind": "dir",
+          "name": "deep/one",
+          "path": "deep/one"
+        },
+        {
+          "count": 2,
+          "depth": 1,
+          "expanded": true,
+          "kind": "dir",
+          "name": "two",
+          "path": "deep/one/two"
+        },
+        {
+          "depth": 2,
+          "entry": {
+            "kind": "modified",
+            "path": "deep/one/two/f.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 2,
+          "entry": {
+            "kind": "modified",
+            "path": "deep/one/two/g.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "deep/one/h.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 0,
+          "entry": {
+            "kind": "modified",
+            "path": "e.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 0,
+          "entry": {
+            "kind": "modified",
+            "path": "É.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "kind": "modified",
+            "path": "b/Z.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "b/a.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "B/x.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "deep/one/two/f.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "deep/one/two/g.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "deep/one/h.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "É.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          {
+            "kind": "modified",
+            "path": "e.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "count": 1,
+          "depth": 0,
+          "expanded": true,
+          "kind": "dir",
+          "name": "B",
+          "path": "B"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "B/x.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "count": 2,
+          "depth": 0,
+          "expanded": true,
+          "kind": "dir",
+          "name": "b",
+          "path": "b"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "b/a.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "b/Z.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "count": 3,
+          "depth": 0,
+          "expanded": true,
+          "kind": "dir",
+          "name": "deep/one",
+          "path": "deep/one"
+        },
+        {
+          "count": 2,
+          "depth": 1,
+          "expanded": true,
+          "kind": "dir",
+          "name": "two",
+          "path": "deep/one/two"
+        },
+        {
+          "depth": 2,
+          "entry": {
+            "kind": "modified",
+            "path": "deep/one/two/f.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 2,
+          "entry": {
+            "kind": "modified",
+            "path": "deep/one/two/g.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 1,
+          "entry": {
+            "kind": "modified",
+            "path": "deep/one/h.ts",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 0,
+          "entry": {
+            "kind": "modified",
+            "path": "e.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        },
+        {
+          "depth": 0,
+          "entry": {
+            "kind": "modified",
+            "path": "É.md",
+            "staged": false,
+            "x": ".",
+            "y": "M"
+          },
+          "kind": "file"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].count",
+    "[0].depth",
+    "[0].expanded",
+    "[0].kind",
+    "[0].name",
+    "[0].path",
+    "[10].depth",
+    "[10].entry.kind",
+    "[10].entry.path",
+    "[10].entry.staged",
+    "[10].entry.x",
+    "[10].entry.y",
+    "[10].kind",
+    "[11].depth",
+    "[11].entry.kind",
+    "[11].entry.path",
+    "[11].entry.staged",
+    "[11].entry.x",
+    "[11].entry.y",
+    "[11].kind",
+    "[1].depth",
+    "[1].entry.kind",
+    "[1].entry.path",
+    "[1].entry.staged",
+    "[1].entry.x",
+    "[1].entry.y",
+    "[1].kind",
+    "[2].count",
+    "[2].depth",
+    "[2].expanded",
+    "[2].kind",
+    "[2].name",
+    "[2].path",
+    "[3].depth",
+    "[3].entry.kind",
+    "[3].entry.path",
+    "[3].entry.staged",
+    "[3].entry.x",
+    "[3].entry.y",
+    "[3].kind",
+    "[4].depth",
+    "[4].entry.kind",
+    "[4].entry.path",
+    "[4].entry.staged",
+    "[4].entry.x",
+    "[4].entry.y",
+    "[4].kind",
+    "[5].count",
+    "[5].depth",
+    "[5].expanded",
+    "[5].kind",
+    "[5].name",
+    "[5].path",
+    "[6].count",
+    "[6].depth",
+    "[6].expanded",
+    "[6].kind",
+    "[6].name",
+    "[6].path",
+    "[7].depth",
+    "[7].entry.kind",
+    "[7].entry.path",
+    "[7].entry.staged",
+    "[7].entry.x",
+    "[7].entry.y",
+    "[7].kind",
+    "[8].depth",
+    "[8].entry.kind",
+    "[8].entry.path",
+    "[8].entry.staged",
+    "[8].entry.x",
+    "[8].entry.y",
+    "[8].kind",
+    "[9].depth",
+    "[9].entry.kind",
+    "[9].entry.path",
+    "[9].entry.staged",
+    "[9].entry.x",
+    "[9].entry.y",
+    "[9].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

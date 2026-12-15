@@ -10,7 +10,7 @@
 | `apps/core/crates/core-vm/src/js.rs` | `js_space`, `js_trim`, `collapse_space`, `cut_utf16`: khoảng trắng và cắt chuỗi theo JS (`\s`, `trim`, `slice` theo UTF-16) |
 | `apps/core/crates/core-vm/src/derive/local.rs` | trait `Zone` (closure hoặc `FixedZone`), `day_key`, `start_of_day`, `shift_day` |
 | `apps/core/crates/core-vm/src/derive/groups.rs` | `SessionSort`, `sort_sessions`, `group_sessions`, `monitor_groups`, `ended_today`, `frozen_sort`, `running_commands`, `longest_command`; trait `SessionLike` (impl `TerminalSession`, `Arc<T>`; có `status_since`, `waiting_for`, `cwd` cho inbox) |
-| `apps/core/crates/core-vm/src/derive/header.rs` | `worst_limit`, `limit_risk`, `limits_stale`, `HeaderSlice::derive(&MonitorState, now_ms, zone)` |
+| `apps/core/crates/core-vm/src/derive/header.rs` | `worst_limit`, `limit_risk`, `limits_stale`, `HeaderSlice::derive(&MonitorState, now_ms, zone)` (gọi ở `host-core/src/monitor/derived.rs`) |
 | `apps/core/crates/core-vm/src/derive/attention.rs` | `cache_state`, `format_usd`. `pricing.rs`: `price_of`, `estimate_cost`, `bucket_cost` |
 | `apps/core/crates/core-vm/src/derive/usage.rs`, `apps/core/crates/core-vm/src/derive/usage_view.rs` | `UsageQuery` -> `UsageView::compute(buckets, roots, q)` |
 | `apps/core/crates/core-vm/src/derive/recap.rs`, `apps/core/crates/core-vm/src/derive/timeline.rs` | `build_recap(&RecapInput)`, `recap_csv`; `lanes_for`, `tool_stats`, `ticks`, `format_ms` |

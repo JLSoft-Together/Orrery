@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_imports",
+  "fn": "importSyntax",
+  "case": "knows-kotlin-java-dart-and-python-imports-other-files-and-new-files-stay-as-they--importsyntax",
+  "source": "apps/web/src/features/git/lib/diffImports.test.ts:31",
+  "sourceHash": "sha256:79ecdaab3f941b661a8c0e45a05897c13bc0137f067779b7478bca2a74442110",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "a.rs"
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

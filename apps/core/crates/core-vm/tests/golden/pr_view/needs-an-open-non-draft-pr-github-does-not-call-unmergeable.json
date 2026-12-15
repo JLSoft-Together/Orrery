@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_view",
+  "fn": "canMerge",
+  "case": "needs-an-open-non-draft-pr-github-does-not-call-unmergeable",
+  "source": "apps/web/src/features/git/lib/prView.test.ts:64",
+  "sourceHash": "sha256:f38b7842ba42fbc91d23dd02092a62e462c3f11e4d3f632c870d7c01fc331467",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "base": "main",
+          "draft": false,
+          "head": "feat",
+          "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": true,
+          "mergeableState": "clean",
+          "number": 7,
+          "state": "open",
+          "title": "t",
+          "url": "u"
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "base": "main",
+          "draft": false,
+          "head": "feat",
+          "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": true,
+          "mergeableState": "clean",
+          "number": 7,
+          "state": "merged",
+          "title": "t",
+          "url": "u"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "base": "main",
+          "draft": true,
+          "head": "feat",
+          "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": true,
+          "mergeableState": "clean",
+          "number": 7,
+          "state": "open",
+          "title": "t",
+          "url": "u"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "base": "main",
+          "draft": false,
+          "head": "feat",
+          "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": false,
+          "mergeableState": "clean",
+          "number": 7,
+          "state": "open",
+          "title": "t",
+          "url": "u"
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "base": "main",
+          "draft": false,
+          "head": "feat",
+          "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": null,
+          "mergeableState": "clean",
+          "number": 7,
+          "state": "open",
+          "title": "t",
+          "url": "u"
+        }
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

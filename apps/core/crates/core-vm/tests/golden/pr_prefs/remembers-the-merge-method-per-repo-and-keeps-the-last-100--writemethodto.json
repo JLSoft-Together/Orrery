@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "pr_prefs",
+  "fn": "writeMethodTo",
+  "case": "remembers-the-merge-method-per-repo-and-keeps-the-last-100--writemethodto",
+  "source": "apps/web/src/golden/git.test.ts:242",
+  "sourceHash": "sha256:cde99e3fa6bf2dd93e06c14f6dbfced65ee945e7931474fea9e31ef82406c0e2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"/r0\":\"squash\",\"/r1\":\"squash\",\"/r2\":\"squash\",\"/r3\":\"squash\",\"/r4\":\"squash\",\"/r5\":\"squash\",\"/r6\":\"squash\",\"/r7\":\"squash\",\"/r8\":\"squash\",\"/r9\":\"squash\",\"/r10\":\"squash\",\"/r11\":\"squash\",\"/r12\":\"squash\",\"/r13\":\"squash\",\"/r14\":\"squash\",\"/r15\":\"squash\",\"/r16\":\"squash\",\"/r17\":\"squash\",\"/r18\":\"squash\",\"/r19\":\"squash\",\"/r20\":\"squash\",\"/r21\":\"squash\",\"/r22\":\"squash\",\"/r23\":\"squash\",\"/r24\":\"squash\",\"/r25\":\"squash\",\"/r26\":\"squash\",\"/r27\":\"squash\",\"/r28\":\"squash\",\"/r29\":\"squash\",\"/r30\":\"squash\",\"/r31\":\"squash\",\"/r32\":\"squash\",\"/r33\":\"squash\",\"/r34\":\"squash\",\"/r35\":\"squash\",\"/r36\":\"squash\",\"/r37\":\"squash\",\"/r38\":\"squash\",\"/r39\":\"squash\",\"/r40\":\"squash\",\"/r41\":\"squash\",\"/r42\":\"squash\",\"/r43\":\"squash\",\"/r44\":\"squash\",\"/r45\":\"squash\",\"/r46\":\"squash\",\"/r47\":\"squash\",\"/r48\":\"squash\",\"/r49\":\"squash\",\"/r50\":\"squash\",\"/r51\":\"squash\",\"/r52\":\"squash\",\"/r53\":\"squash\",\"/r54\":\"squash\",\"/r55\":\"squash\",\"/r56\":\"squash\",\"/r57\":\"squash\",\"/r58\":\"squash\",\"/r59\":\"squash\",\"/r60\":\"squash\",\"/r61\":\"squash\",\"/r62\":\"squash\",\"/r63\":\"squash\",\"/r64\":\"squash\",\"/r65\":\"squash\",\"/r66\":\"squash\",\"/r67\":\"squash\",\"/r68\":\"squash\",\"/r69\":\"squash\",\"/r70\":\"squash\",\"/r71\":\"squash\",\"/r72\":\"squash\",\"/r73\":\"squash\",\"/r74\":\"squash\",\"/r75\":\"squash\",\"/r76\":\"squash\",\"/r77\":\"squash\",\"/r78\":\"squash\",\"/r79\":\"squash\",\"/r80\":\"squash\",\"/r81\":\"squash\",\"/r82\":\"squash\",\"/r83\":\"squash\",\"/r84\":\"squash\",\"/r85\":\"squash\",\"/r86\":\"squash\",\"/r87\":\"squash\",\"/r88\":\"squash\",\"/r89\":\"squash\",\"/r90\":\"squash\",\"/r91\":\"squash\",\"/r92\":\"squash\",\"/r93\":\"squash\",\"/r94\":\"squash\",\"/r95\":\"squash\",\"/r96\":\"squash\",\"/r97\":\"squash\",\"/r98\":\"squash\",\"/r99\":\"squash\"}",
+        "/new",
+        "rebase"
+      ],
+      "output": "{\"/r1\":\"squash\",\"/r2\":\"squash\",\"/r3\":\"squash\",\"/r4\":\"squash\",\"/r5\":\"squash\",\"/r6\":\"squash\",\"/r7\":\"squash\",\"/r8\":\"squash\",\"/r9\":\"squash\",\"/r10\":\"squash\",\"/r11\":\"squash\",\"/r12\":\"squash\",\"/r13\":\"squash\",\"/r14\":\"squash\",\"/r15\":\"squash\",\"/r16\":\"squash\",\"/r17\":\"squash\",\"/r18\":\"squash\",\"/r19\":\"squash\",\"/r20\":\"squash\",\"/r21\":\"squash\",\"/r22\":\"squash\",\"/r23\":\"squash\",\"/r24\":\"squash\",\"/r25\":\"squash\",\"/r26\":\"squash\",\"/r27\":\"squash\",\"/r28\":\"squash\",\"/r29\":\"squash\",\"/r30\":\"squash\",\"/r31\":\"squash\",\"/r32\":\"squash\",\"/r33\":\"squash\",\"/r34\":\"squash\",\"/r35\":\"squash\",\"/r36\":\"squash\",\"/r37\":\"squash\",\"/r38\":\"squash\",\"/r39\":\"squash\",\"/r40\":\"squash\",\"/r41\":\"squash\",\"/r42\":\"squash\",\"/r43\":\"squash\",\"/r44\":\"squash\",\"/r45\":\"squash\",\"/r46\":\"squash\",\"/r47\":\"squash\",\"/r48\":\"squash\",\"/r49\":\"squash\",\"/r50\":\"squash\",\"/r51\":\"squash\",\"/r52\":\"squash\",\"/r53\":\"squash\",\"/r54\":\"squash\",\"/r55\":\"squash\",\"/r56\":\"squash\",\"/r57\":\"squash\",\"/r58\":\"squash\",\"/r59\":\"squash\",\"/r60\":\"squash\",\"/r61\":\"squash\",\"/r62\":\"squash\",\"/r63\":\"squash\",\"/r64\":\"squash\",\"/r65\":\"squash\",\"/r66\":\"squash\",\"/r67\":\"squash\",\"/r68\":\"squash\",\"/r69\":\"squash\",\"/r70\":\"squash\",\"/r71\":\"squash\",\"/r72\":\"squash\",\"/r73\":\"squash\",\"/r74\":\"squash\",\"/r75\":\"squash\",\"/r76\":\"squash\",\"/r77\":\"squash\",\"/r78\":\"squash\",\"/r79\":\"squash\",\"/r80\":\"squash\",\"/r81\":\"squash\",\"/r82\":\"squash\",\"/r83\":\"squash\",\"/r84\":\"squash\",\"/r85\":\"squash\",\"/r86\":\"squash\",\"/r87\":\"squash\",\"/r88\":\"squash\",\"/r89\":\"squash\",\"/r90\":\"squash\",\"/r91\":\"squash\",\"/r92\":\"squash\",\"/r93\":\"squash\",\"/r94\":\"squash\",\"/r95\":\"squash\",\"/r96\":\"squash\",\"/r97\":\"squash\",\"/r98\":\"squash\",\"/r99\":\"squash\",\"/new\":\"rebase\"}"
+    },
+    {
+      "input": [
+        "{\"/r0\":\"squash\",\"/r1\":\"squash\",\"/r2\":\"squash\",\"/r3\":\"squash\",\"/r4\":\"squash\",\"/r5\":\"squash\",\"/r6\":\"squash\",\"/r7\":\"squash\",\"/r8\":\"squash\",\"/r9\":\"squash\",\"/r10\":\"squash\",\"/r11\":\"squash\",\"/r12\":\"squash\",\"/r13\":\"squash\",\"/r14\":\"squash\",\"/r15\":\"squash\",\"/r16\":\"squash\",\"/r17\":\"squash\",\"/r18\":\"squash\",\"/r19\":\"squash\",\"/r20\":\"squash\",\"/r21\":\"squash\",\"/r22\":\"squash\",\"/r23\":\"squash\",\"/r24\":\"squash\",\"/r25\":\"squash\",\"/r26\":\"squash\",\"/r27\":\"squash\",\"/r28\":\"squash\",\"/r29\":\"squash\",\"/r30\":\"squash\",\"/r31\":\"squash\",\"/r32\":\"squash\",\"/r33\":\"squash\",\"/r34\":\"squash\",\"/r35\":\"squash\",\"/r36\":\"squash\",\"/r37\":\"squash\",\"/r38\":\"squash\",\"/r39\":\"squash\",\"/r40\":\"squash\",\"/r41\":\"squash\",\"/r42\":\"squash\",\"/r43\":\"squash\",\"/r44\":\"squash\",\"/r45\":\"squash\",\"/r46\":\"squash\",\"/r47\":\"squash\",\"/r48\":\"squash\",\"/r49\":\"squash\",\"/r50\":\"squash\",\"/r51\":\"squash\",\"/r52\":\"squash\",\"/r53\":\"squash\",\"/r54\":\"squash\",\"/r55\":\"squash\",\"/r56\":\"squash\",\"/r57\":\"squash\",\"/r58\":\"squash\",\"/r59\":\"squash\",\"/r60\":\"squash\",\"/r61\":\"squash\",\"/r62\":\"squash\",\"/r63\":\"squash\",\"/r64\":\"squash\",\"/r65\":\"squash\",\"/r66\":\"squash\",\"/r67\":\"squash\",\"/r68\":\"squash\",\"/r69\":\"squash\",\"/r70\":\"squash\",\"/r71\":\"squash\",\"/r72\":\"squash\",\"/r73\":\"squash\",\"/r74\":\"squash\",\"/r75\":\"squash\",\"/r76\":\"squash\",\"/r77\":\"squash\",\"/r78\":\"squash\",\"/r79\":\"squash\",\"/r80\":\"squash\",\"/r81\":\"squash\",\"/r82\":\"squash\",\"/r83\":\"squash\",\"/r84\":\"squash\",\"/r85\":\"squash\",\"/r86\":\"squash\",\"/r87\":\"squash\",\"/r88\":\"squash\",\"/r89\":\"squash\",\"/r90\":\"squash\",\"/r91\":\"squash\",\"/r92\":\"squash\",\"/r93\":\"squash\",\"/r94\":\"squash\",\"/r95\":\"squash\",\"/r96\":\"squash\",\"/r97\":\"squash\",\"/r98\":\"squash\",\"/r99\":\"squash\"}",
+        "/new",
+        "rebase"
+      ],
+      "output": "{\"/r1\":\"squash\",\"/r2\":\"squash\",\"/r3\":\"squash\",\"/r4\":\"squash\",\"/r5\":\"squash\",\"/r6\":\"squash\",\"/r7\":\"squash\",\"/r8\":\"squash\",\"/r9\":\"squash\",\"/r10\":\"squash\",\"/r11\":\"squash\",\"/r12\":\"squash\",\"/r13\":\"squash\",\"/r14\":\"squash\",\"/r15\":\"squash\",\"/r16\":\"squash\",\"/r17\":\"squash\",\"/r18\":\"squash\",\"/r19\":\"squash\",\"/r20\":\"squash\",\"/r21\":\"squash\",\"/r22\":\"squash\",\"/r23\":\"squash\",\"/r24\":\"squash\",\"/r25\":\"squash\",\"/r26\":\"squash\",\"/r27\":\"squash\",\"/r28\":\"squash\",\"/r29\":\"squash\",\"/r30\":\"squash\",\"/r31\":\"squash\",\"/r32\":\"squash\",\"/r33\":\"squash\",\"/r34\":\"squash\",\"/r35\":\"squash\",\"/r36\":\"squash\",\"/r37\":\"squash\",\"/r38\":\"squash\",\"/r39\":\"squash\",\"/r40\":\"squash\",\"/r41\":\"squash\",\"/r42\":\"squash\",\"/r43\":\"squash\",\"/r44\":\"squash\",\"/r45\":\"squash\",\"/r46\":\"squash\",\"/r47\":\"squash\",\"/r48\":\"squash\",\"/r49\":\"squash\",\"/r50\":\"squash\",\"/r51\":\"squash\",\"/r52\":\"squash\",\"/r53\":\"squash\",\"/r54\":\"squash\",\"/r55\":\"squash\",\"/r56\":\"squash\",\"/r57\":\"squash\",\"/r58\":\"squash\",\"/r59\":\"squash\",\"/r60\":\"squash\",\"/r61\":\"squash\",\"/r62\":\"squash\",\"/r63\":\"squash\",\"/r64\":\"squash\",\"/r65\":\"squash\",\"/r66\":\"squash\",\"/r67\":\"squash\",\"/r68\":\"squash\",\"/r69\":\"squash\",\"/r70\":\"squash\",\"/r71\":\"squash\",\"/r72\":\"squash\",\"/r73\":\"squash\",\"/r74\":\"squash\",\"/r75\":\"squash\",\"/r76\":\"squash\",\"/r77\":\"squash\",\"/r78\":\"squash\",\"/r79\":\"squash\",\"/r80\":\"squash\",\"/r81\":\"squash\",\"/r82\":\"squash\",\"/r83\":\"squash\",\"/r84\":\"squash\",\"/r85\":\"squash\",\"/r86\":\"squash\",\"/r87\":\"squash\",\"/r88\":\"squash\",\"/r89\":\"squash\",\"/r90\":\"squash\",\"/r91\":\"squash\",\"/r92\":\"squash\",\"/r93\":\"squash\",\"/r94\":\"squash\",\"/r95\":\"squash\",\"/r96\":\"squash\",\"/r97\":\"squash\",\"/r98\":\"squash\",\"/r99\":\"squash\",\"/new\":\"rebase\"}"
+    },
+    {
+      "input": [
+        null,
+        "/a",
+        "squash"
+      ],
+      "output": "{\"/a\":\"squash\"}"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

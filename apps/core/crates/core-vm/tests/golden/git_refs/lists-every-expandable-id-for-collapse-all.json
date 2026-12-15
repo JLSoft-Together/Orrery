@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "expandableIds",
+  "case": "lists-every-expandable-id-for-collapse-all",
+  "source": "apps/web/src/features/git/lib/gitRefs.test.ts:104",
+  "sourceHash": "sha256:b6550ce02ab65f1cdce50a22d63ebf889c7182d75f47d4f5623f96b91b492858",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "head": {
+        "branch": "main",
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "local": [
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "a",
+          "name": "main",
+          "ref": "refs/heads/main",
+          "upstream": "origin/main"
+        },
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "b",
+          "name": "feature/x",
+          "ref": "refs/heads/feature/x",
+          "upstream": null
+        },
+        {
+          "ahead": 0,
+          "behind": 0,
+          "gone": false,
+          "hash": "c",
+          "name": "zeta",
+          "ref": "refs/heads/zeta",
+          "upstream": null
+        }
+      ],
+      "me": null,
+      "ok": true,
+      "remotes": [
+        {
+          "name": "origin",
+          "refs": [
+            {
+              "hash": "a",
+              "name": "origin/main",
+              "ref": "refs/remotes/origin/main"
+            }
+          ]
+        }
+      ],
+      "root": "/r",
+      "tags": [
+        {
+          "hash": "a",
+          "name": "v1",
+          "ref": "refs/tags/v1"
+        }
+      ]
+    }
+  ],
+  "output": [
+    "local",
+    "local/feature",
+    "remote",
+    "remote/origin",
+    "tags"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

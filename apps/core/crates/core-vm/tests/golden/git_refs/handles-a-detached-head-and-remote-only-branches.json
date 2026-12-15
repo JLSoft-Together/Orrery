@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_refs",
+  "fn": "parseDecorations",
+  "case": "handles-a-detached-head-and-remote-only-branches",
+  "source": "apps/web/src/features/git/lib/gitRefs.test.ts:15",
+  "sourceHash": "sha256:7fbcd76ce12856ca48c8450ea01e1583f7561eb9f34ebb6e9cfa3e5affe59c74",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "HEAD, origin/dev",
+        [
+          "origin"
+        ]
+      ],
+      "output": [
+        {
+          "current": true,
+          "kind": "head",
+          "name": "HEAD"
+        },
+        {
+          "kind": "remote",
+          "name": "origin/dev"
+        }
+      ]
+    },
+    {
+      "input": [
+        "",
+        [
+          "origin"
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].current",
+    "[0].kind",
+    "[0].name",
+    "[1].kind",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

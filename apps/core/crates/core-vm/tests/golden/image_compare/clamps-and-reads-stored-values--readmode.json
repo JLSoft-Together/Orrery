@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "image_compare",
+  "fn": "readMode",
+  "case": "clamps-and-reads-stored-values--readmode",
+  "source": "apps/web/src/features/git/lib/imageCompare.test.ts:18",
+  "sourceHash": "sha256:c3e1ba6bbc7f364409d233cb63f447e9750e18967a5e6b4122845761a67b8d88",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "onion"
+      ],
+      "output": "onion"
+    },
+    {
+      "input": [
+        "x"
+      ],
+      "output": "side"
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": "side"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

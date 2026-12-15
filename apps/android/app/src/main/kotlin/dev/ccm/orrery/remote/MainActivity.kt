@@ -53,7 +53,9 @@ class MainActivity : FragmentActivity() {
                     ) {
                         graph.lock.Gate {
                             AppNav(graph)
-                            graph.push.PausePromptHost()
+                            val shut by graph.lock.shut.collectAsStateWithLifecycle()
+                            if (!shut) graph.push.PausePromptHost()
+                            graph.apkInstall.Host(shut)
                         }
                     }
                 }
@@ -87,6 +89,14 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun takePush(intent: Intent?) {
+        val extras = intent?.extras
+        if (extras != null && extras.containsKey("google.message_id")) {
+            val data = extras.keySet().filter { !it.startsWith("google.") && !it.startsWith("gcm.") && it != "from" && it != "collapse_key" }
+                .mapNotNull { k -> extras.getString(k)?.let { k to it } }.toMap()
+            extras.keySet().toList().forEach { intent.removeExtra(it) }
+            (application as App).graph.push.offerData(data)
+            return
+        }
         if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
             (application as App).graph.push.requestPause()
             intent.action = Intent.ACTION_MAIN

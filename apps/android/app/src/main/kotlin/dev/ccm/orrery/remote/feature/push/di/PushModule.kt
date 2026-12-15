@@ -21,6 +21,8 @@ import dev.ccm.orrery.remote.feature.push.domain.PushArrival
 import dev.ccm.orrery.remote.feature.push.domain.PushKeys
 import dev.ccm.orrery.remote.feature.push.domain.SealOpener
 import dev.ccm.orrery.remote.feature.push.domain.pushLink
+import dev.ccm.orrery.remote.feature.push.domain.pushNotice
+import dev.ccm.orrery.remote.feature.push.domain.INSTALL_ACTION_ID
 import dev.ccm.orrery.remote.feature.push.domain.pushTapData
 import dev.ccm.orrery.remote.feature.push.domain.tapDataFor
 import dev.ccm.orrery.remote.feature.push.engine.PushInbox
@@ -47,12 +49,13 @@ class PushModule(
     host: RemoteHost,
     machines: MachineRepository,
     keyStore: KeyStore,
-    opener: SealOpener,
     private val scope: CoroutineScope,
     now: () -> Long,
     private val ready: suspend () -> Unit,
     foreground: () -> Boolean,
     waiting: WaitingSink,
+    private val opener: SealOpener,
+    private val apkOffer: (String?, String?, Boolean) -> Boolean = { _, _, _ -> false },
 ) : PushEntry {
     private val texts = AndroidPushTexts(context)
     private val permission = NotificationPermission()
@@ -111,7 +114,23 @@ class PushModule(
     override val links: StateFlow<String?> = linkFlow.asStateFlow()
 
     override fun offerTap(payload: String?, action: String?) {
-        tapLink(payload, action)?.let { linkFlow.value = it }
+        pushTapData(payload)?.let { offerData(tapDataFor(it, action)) }
+    }
+
+    override fun offerData(data: Map<String, String>) {
+        if (data["k"] == "apk") {
+            val auto = data["a"] == INSTALL_ACTION_ID
+            if (apkOffer(data["apk"], data["m"], auto)) return
+            if (data["e"] != null) {
+                scope.launch {
+                    ready()
+                    val notice = pushNotice(data, keys, opener, texts)
+                    if (!apkOffer(notice.apk, notice.machine, auto)) pushLink(data)?.let { linkFlow.value = it }
+                }
+                return
+            }
+        }
+        pushLink(data)?.let { linkFlow.value = it }
     }
 
     override fun consumeLink(link: String) {

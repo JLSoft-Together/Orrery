@@ -47,6 +47,7 @@ import dev.ccm.orrery.remote.feature.push.di.PushModule
 import dev.ccm.orrery.remote.feature.push.domain.SealOpener
 import dev.ccm.orrery.remote.feature.push.engine.WaitingSink
 import dev.ccm.orrery.remote.feature.notify.di.NotifyModule
+import dev.ccm.orrery.remote.feature.apkinstall.di.ApkInstallModule
 import dev.ccm.orrery.remote.feature.actions.api.DangerAsk
 import dev.ccm.orrery.remote.feature.settings.api.SettingsExtras
 import dev.ccm.orrery.remote.remote.command.AuthOutcome
@@ -174,6 +175,7 @@ class AppGraph(context: Context) {
     }
     val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
     val drafts: DraftsModule by lazy { DraftsModule({ db.chatDrafts() }, appScope, clock) }
+    val apkInstall: ApkInstallModule by lazy { ApkInstallModule(appContext, host, appScope) }
     val notify: NotifyModule by lazy { NotifyModule(appContext) }
     private val waitingSink: WaitingSink = object : WaitingSink {
         override suspend fun apply(count: Int, labels: List<String>, at: Long) = notify.applyWaiting(count, labels, at)
@@ -183,8 +185,9 @@ class AppGraph(context: Context) {
     val push: PushModule by lazy {
         PushModule(
             appContext, secureKv, host, machines, keyStore,
-            SealOpener { p, d, m, k, s -> ffi.openPush(p, d, m, k, s) },
             appScope, clock::nowMillis, { ready.await() }, { foreground.value }, waitingSink,
+            opener = SealOpener { p, d, m, k, s -> ffi.openPush(p, d, m, k, s) },
+            apkOffer = { raw, machine, auto -> apkInstall.offer(raw, machine, auto) },
         )
     }
     val lock: LockModule by lazy { LockModule(secureKv, clock, context = appContext) }
@@ -197,6 +200,7 @@ class AppGraph(context: Context) {
     private suspend fun startHost() {
         outbox.start()
         push.start()
+        apkInstall.sweep()
         appScope.launch { lock.hostLocked.collect { host.setLocked(it) } }
         appScope.launch(Dispatchers.Main.immediate) { foreground.collect { lock.onForeground(it) } }
         val last = lastMachine.read()

@@ -324,6 +324,7 @@ Tiến độ P-D (2026-12-16): [x] MC-D1 (FirebaseApp từ `push.config` lúc ch
 Tiến độ P-E (2026-12-16): [x] MC-E1 (máy test: 5 action, ảnh chỉ RAM, `ActionAuth` chờ MC-F2; 31 test; vào từ menu Viewer khi có cap `qadev`).
 Tiến độ P-E (2026-12-15): [x] MC-E2 (board 4 cột, `ws.merge` / `ws.handoff` chỉ role full, vào từ thẻ trạng thái máy;
 `remote/command/RemoteFetch` gọi qua `host.peek`; gateway giả thiếu `machine.state` / `pipeline.get` nên chỉ thử được đường lỗi).
+Tiến độ P-E (2026-12-16): [x] MC-E3 (ApkOffer parse như Flutter, tải LAN qua OkHttp rồi relay `apk.chunk` 256 KiB, SHA-256 + size + expired / interrupted, PackageInstaller session + receiver xác nhận, sheet cài từ push `k=apk`, giữ khi app khoá; 1585 test xanh; chưa cài thật trên máy).
 
 ### P-F Cài đặt, khoá, update, l10n
 

@@ -16,6 +16,8 @@ interface PushEntry {
 
     fun offerTap(payload: String?, action: String?)
 
+    fun offerData(data: Map<String, String>)
+
     fun consumeLink(link: String)
 
     fun onResume()

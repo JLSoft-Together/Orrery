@@ -156,6 +156,7 @@ pub fn preset_command_with(preset: &str, windows: bool, env: &dyn Fn(&str) -> Op
         let script = match (preset, nonce) {
             ("shell", Some(_)) => format!("{shell_hook}\n{PS_SHELL_INTEGRATION}"),
             ("shell", None) => shell_hook,
+            _ if opts.shim => format!("{PS_CWD_HOOK}; {}\n{}", agent_command(preset, true, resume, session, opts), crate::agent_env::shim::PS_SHIM_FIRST),
             _ => format!("{PS_CWD_HOOK}; {}", agent_command(preset, true, resume, session, opts)),
         };
         let args = vec!["-NoLogo".into(), "-NoExit".into(), "-EncodedCommand".into(), encode_powershell(&script)];
@@ -185,8 +186,20 @@ pub fn preset_command_with(preset: &str, windows: bool, env: &dyn Fn(&str) -> Op
         }
         return LaunchSpec { file: shell, args: vec!["-l".into()], env: vars, integrated: false };
     }
-    let command = format!("{}; exec {shell} -l", agent_command(preset, false, resume, session, opts));
+    let command = format!("{}; {}exec {shell} -l", agent_command(preset, false, resume, session, opts), after_agent_env(opts, &shell));
     LaunchSpec { file: shell, args: vec!["-l".into(), "-i".into(), "-c".into(), command], env: hook, integrated: false }
+}
+
+fn after_agent_env(opts: &AgentOpts, shell: &str) -> String {
+    if !opts.shim {
+        return String::new();
+    }
+    let path = "PATH=\"$ORRERY_SHIM_DIR:$PATH\" ";
+    let zsh = Path::new(shell).file_name().is_some_and(|n| n == "zsh");
+    match opts.zsh_init.as_deref().filter(|i| zsh && Path::new(i).is_absolute() && !i.contains('\'')) {
+        Some(dir) => format!("{path}AGENT_MONITOR_ZDOTDIR=\"${{ZDOTDIR-}}\" ZDOTDIR='{dir}' "),
+        None => path.to_owned(),
+    }
 }
 
 pub fn child_env(vars: impl Iterator<Item = (String, String)>) -> Vec<(String, String)> {
@@ -341,6 +354,15 @@ mod tests {
         assert!(quoted.env.is_empty());
         let agent = preset_command_with("claude", false, &zsh, None, None, &on);
         assert!(agent.env.is_empty());
+        assert_eq!(agent.args[3], "claude; PATH=\"$ORRERY_SHIM_DIR:$PATH\" AGENT_MONITOR_ZDOTDIR=\"${ZDOTDIR-}\" ZDOTDIR='/data/shell-init-tauri' exec /bin/zsh -l");
+        let bash = |k: &str| (k == "SHELL").then(|| "/bin/bash".to_owned());
+        let agent_bash = preset_command_with("codex", false, &bash, None, None, &on);
+        assert_eq!(agent_bash.args[3], "codex; PATH=\"$ORRERY_SHIM_DIR:$PATH\" exec /bin/bash -l");
+        let mcp_on = AgentOpts { shim: true, mcp: true, ..Default::default() };
+        let win_agent = preset_command_with("claude", true, &|_| None, None, None, &mcp_on);
+        assert_eq!(win_agent.args[3], encode_powershell(&format!("{PS_CWD_HOOK}; claude --mcp-config $env:ORRERY_MCP_CONFIG\n{}", crate::agent_env::shim::PS_SHIM_FIRST)));
+        let plain = preset_command_with("claude", false, &zsh, None, None, &AgentOpts::default());
+        assert_eq!(plain.args[3], "claude; exec /bin/zsh -l");
         let win = preset_command_with("shell", true, &|_| None, None, None, &on);
         assert_eq!(win.args[3], encode_powershell(&format!("{PS_CWD_HOOK}\n{}", crate::agent_env::shim::PS_SHIM_FIRST)));
     }

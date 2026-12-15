@@ -36,6 +36,7 @@ export function entryState(entry: CatalogEntry, status: ExtStatus | null, mcp: M
   const row = (own && live.find((r) => lower(r.name) === lower(own.name))) ?? live.find((r) => !r.plugin) ?? live[0]
   const scopes = [...new Set(configured.flatMap((c) => c.scopes))]
   if (!own && !row) return { state: entry.install.type === 'guide' ? 'guide' : 'notInstalled', scopes }
+  if (entry.configOnly) return own ? { state: 'installed', scopes, server: own.name } : { state: 'notInstalled', scopes }
   return {
     state: row?.state ?? 'unknown',
     scopes,
@@ -59,6 +60,8 @@ export function others(status: ExtStatus | null, mcp: McpServerRow[] | null): { 
 
 /** Default scope for an install: global view → user; project view → local when a secret is involved, else shared. */
 export function defaultScope(entry: CatalogEntry, project: boolean): ExtScope {
+  const only = entry.scopes?.[0]
+  if (only) return only
   if (!project) return 'user'
   return entry.fields.some((f) => f.secret) ? 'local' : 'project'
 }

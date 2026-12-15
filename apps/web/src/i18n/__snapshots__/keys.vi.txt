@@ -2178,6 +2178,7 @@ ext.desc.godot
 ext.desc.godot-editor
 ext.desc.godot-funplay
 ext.desc.meshy
+ext.desc.orrery
 ext.desc.pm-skills
 ext.desc.ui-ux-pro-max
 ext.desc.unity
@@ -2202,6 +2203,9 @@ ext.guide.godot-editor.3
 ext.guide.godot-funplay.1
 ext.guide.godot-funplay.2
 ext.guide.godot-funplay.3
+ext.guide.orrery.1
+ext.guide.orrery.2
+ext.guide.orrery.3
 ext.guide.unity.1
 ext.guide.unity.2
 ext.guide.unity.3

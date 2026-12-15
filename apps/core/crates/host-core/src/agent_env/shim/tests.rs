@@ -25,6 +25,57 @@ fn path_gets_the_shim_dir_first_once_under_the_existing_key() {
 }
 
 #[test]
+fn agent_panes_name_the_shim_dir_but_keep_path_for_their_own_first_launch() {
+    let mut agent = Map::new();
+    agent.insert("Path".into(), json!("C:\\a"));
+    apply_pane_shim_env(&mut agent, "claude", true, "C:\\shim");
+    assert_eq!((agent["Path"].as_str(), agent["ORRERY_SHIM_DIR"].as_str()), (Some("C:\\a"), Some("C:\\shim")));
+    let mut shell = Map::new();
+    shell.insert("Path".into(), json!("C:\\a"));
+    apply_pane_shim_env(&mut shell, "shell", true, "C:\\shim");
+    assert_eq!(shell["Path"], "C:\\shim;C:\\a");
+}
+
+#[test]
+fn loopback_skips_the_proxy_only_when_a_proxy_is_set() {
+    let mut none = Map::new();
+    none.insert("Path".into(), json!("C:\\a"));
+    apply_loopback_no_proxy(&mut none, true);
+    assert!(!none.contains_key("NO_PROXY"));
+    let mut win = Map::new();
+    win.insert("https_proxy".into(), json!("http://10.0.0.1:7890"));
+    win.insert("No_Proxy".into(), json!("corp.local, LOCALHOST"));
+    apply_loopback_no_proxy(&mut win, true);
+    assert_eq!(win["No_Proxy"], "corp.local,LOCALHOST,127.0.0.1");
+    assert!(!win.contains_key("NO_PROXY"));
+    let mut fresh = Map::new();
+    fresh.insert("HTTP_PROXY".into(), json!("http://p:1"));
+    apply_loopback_no_proxy(&mut fresh, true);
+    assert_eq!(fresh["NO_PROXY"], "127.0.0.1,localhost");
+    let mut unix = Map::new();
+    unix.insert("ALL_PROXY".into(), json!("socks5://p:1"));
+    apply_loopback_no_proxy(&mut unix, false);
+    assert_eq!((unix["NO_PROXY"].as_str(), unix["no_proxy"].as_str()), (Some("127.0.0.1,localhost"), Some("127.0.0.1,localhost")));
+    let mut star = Map::new();
+    star.insert("HTTPS_PROXY".into(), json!("http://p:1"));
+    star.insert("no_proxy".into(), json!("*"));
+    apply_loopback_no_proxy(&mut star, false);
+    assert_eq!(star["no_proxy"], "*");
+    assert!(!star.contains_key("NO_PROXY"));
+    let mut empty = Map::new();
+    empty.insert("HTTPS_PROXY".into(), json!(" "));
+    apply_loopback_no_proxy(&mut empty, false);
+    assert!(empty.len() == 1);
+}
+
+#[test]
+fn powershell_shells_route_claude_and_codex_through_the_shim_ahead_of_ps1_files() {
+    assert!(PS_SHIM_FIRST.contains("function global:claude { & (Join-Path $env:ORRERY_SHIM_DIR 'claude.cmd') @args }"));
+    assert!(PS_SHIM_FIRST.contains("function global:codex { & (Join-Path $env:ORRERY_SHIM_DIR 'codex.cmd') @args }"));
+    assert!(PS_SHIM_FIRST.starts_with("if ($env:ORRERY_SHIM_DIR) {"));
+}
+
+#[test]
 fn the_files_are_named_per_platform_and_windows_ones_use_crlf() {
     let names: Vec<String> = shim_files(false).into_iter().map(|f| f.0).collect();
     assert_eq!(names, ["claude", "codex"]);

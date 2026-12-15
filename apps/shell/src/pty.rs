@@ -14,7 +14,7 @@ use crate::mcp::McpLink;
 use crate::pty_branch::Branches;
 use crate::presets::{child_env, is_session_id, preset_command_with, resolve_cwd, AgentOpts, PRESETS};
 use crate::shell_init::write_bash_init;
-use crate::shim::{apply_accounts_env, apply_shim_env, init_dir_for, shim_dir_for, write_shims, write_zsh_init};
+use crate::shim::{apply_accounts_env, apply_loopback_no_proxy, apply_pane_shim_env, init_dir_for, shim_dir_for, write_shims, write_zsh_init};
 use crate::worktree::{self, PaneDir};
 
 #[path = "account_env.rs"]
@@ -118,8 +118,8 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
     let ticket = open.and_then(|o| mcp.and_then(|m| m.reg.take_ticket(o, preset)));
     let (ticket_session, ticket_name) = ticket.clone().unwrap_or((None, None));
     let session = ticket_session.as_deref().or(minted);
-    let config = mcp.and_then(|m| m.config.as_deref());
-    let want_shim = preset == "shell" && msg.get("shim").and_then(Value::as_bool) == Some(true);
+    let config = mcp.and_then(|m| m.config.as_deref()).filter(|f| f.is_file() || crate::mcp::write_config(f));
+    let want_shim = msg.get("shim").and_then(Value::as_bool) == Some(true);
     let shim_dir = config.filter(|_| want_shim).and_then(shim_dir_for).filter(|d| write_shims(d, cfg!(windows)));
     let nonce = (preset == "shell" && msg.get("integrate").and_then(Value::as_bool) == Some(true)).then(|| random_hex(16));
     let zsh_init = config.filter(|_| (shim_dir.is_some() || nonce.is_some()) && !cfg!(windows)).and_then(init_dir_for).filter(|d| write_zsh_init(d) && (nonce.is_none() || write_bash_init(d)));
@@ -147,7 +147,7 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
         env.insert(k, Value::String(v));
     }
     if let Some(dir) = &shim_dir {
-        apply_shim_env(&mut env, cfg!(windows), &dir.to_string_lossy());
+        apply_pane_shim_env(&mut env, preset, cfg!(windows), &dir.to_string_lossy());
         apply_accounts_env(&mut env, &accounts.to_string_lossy());
     }
     let id = uuid();
@@ -157,9 +157,10 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
         let token = m.reg.add(&id, preset, &cwd_text, agent, open.filter(|_| ticket.is_some()));
         env.insert("ORRERY_API".into(), json!(format!("http://127.0.0.1:{}", m.port)));
         env.insert("ORRERY_TOKEN".into(), json!(token));
-        if let Some(file) = &m.config {
+        if let Some(file) = config {
             env.insert("ORRERY_MCP_CONFIG".into(), json!(file.to_string_lossy()));
         }
+        apply_loopback_no_proxy(&mut env, cfg!(windows));
     }
     let mut reply = json!({ "t": "resolved", "rid": rid, "ok": true, "id": id, "file": spec.file, "args": spec.args, "env": env, "cwd": cwd.to_string_lossy() });
     if let Some(agent) = agent {

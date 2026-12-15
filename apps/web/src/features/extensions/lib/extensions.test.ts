@@ -52,6 +52,15 @@ describe('others / scopes', () => {
     expect(o.plugins.map((p) => p.id)).toEqual(['superpowers@x'])
   })
 
+  it('orrery is user scope only and its state comes from the config, not the health check', () => {
+    const orrery = catalogEntry('orrery')!
+    expect(defaultScope(orrery, true)).toBe('user')
+    expect(orrery.install).toMatchObject({ url: '${ORRERY_API:-http://127.0.0.1:9}/mcp', header: { value: 'Bearer ${ORRERY_TOKEN:-none}' } })
+    const failed = [{ name: 'orrery', state: 'failed' as const, scopes: ['user' as const] }]
+    expect(entryState(orrery, null, failed).state).toBe('notInstalled')
+    expect(entryState(orrery, status({ configured: [{ name: 'orrery', scopes: ['user'] }] }), failed)).toMatchObject({ state: 'installed', scopes: ['user'], server: 'orrery' })
+  })
+
   it('defaults and remove scope follow the view', () => {
     expect(defaultScope(catalogEntry('github')!, false)).toBe('user')
     expect(defaultScope(catalogEntry('github')!, true)).toBe('local')

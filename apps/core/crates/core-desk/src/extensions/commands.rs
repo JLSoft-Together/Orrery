@@ -148,6 +148,9 @@ fn scope_args(scope: &str) -> [&str; 2] {
 pub fn build_install(req: &Value, win: bool, marketplaces: &[String]) -> Option<Vec<CliStep>> {
     let entry = catalog_entry(req.get("id").unwrap_or(&Value::Null))?;
     let scope = req.get("scope").filter(|s| is_scope(s))?.as_str()?;
+    if entry["scopes"].as_array().is_some_and(|a| !a.iter().any(|s| s == scope)) {
+        return None;
+    }
     let raw = req.get("values").filter(|v| v.is_object() || v.is_array())?;
     let mut values = Map::new();
     if let Value::Object(m) = raw {
@@ -301,4 +304,27 @@ fn quote(arg: &str) -> String {
 pub fn show_command(step: &CliStep) -> String {
     let masked = step.args.iter().map(|a| step.secrets.iter().fold(a.clone(), |s, secret| if secret.is_empty() { s } else { s.replace(secret.as_str(), "••••") }));
     std::iter::once("claude".to_string()).chain(masked.map(|a| quote(&a))).collect::<Vec<_>>().join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn orrery_installs_for_the_user_only_with_env_placeholders_and_no_token() {
+        let req = json!({"id": "orrery", "scope": "user", "values": {}});
+        let steps = build_install(&req, true, &[]).unwrap();
+        assert_eq!(steps.len(), 1);
+        let a = &steps[0].args;
+        assert_eq!(&a[..5], ["mcp", "add-json", "-s", "user", "orrery"]);
+        let cfg: Value = serde_json::from_str(&a[5]).unwrap();
+        assert_eq!(cfg, json!({"type": "http", "url": "${ORRERY_API:-http://127.0.0.1:9}/mcp", "headers": {"Authorization": "Bearer ${ORRERY_TOKEN:-none}"}}));
+        assert!(steps[0].secrets.is_empty());
+        for scope in ["project", "local"] {
+            assert!(build_install(&json!({"id": "orrery", "scope": scope, "values": {}}), false, &[]).is_none());
+        }
+        assert!(build_install(&json!({"id": "github", "scope": "local", "values": {"GITHUB_PAT": "abcdefgh1234"}}), false, &[]).is_some());
+        let rm = build_remove(&json!({"kind": "mcp", "name": "orrery", "scope": "user"})).unwrap();
+        assert_eq!(rm[0].args, ["mcp", "remove", "orrery", "-s", "user"]);
+    }
 }

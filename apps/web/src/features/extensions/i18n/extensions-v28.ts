@@ -55,6 +55,7 @@ const en = {
       timeout: 'The claude command took too long.',
     },
     desc: {
+      orrery: 'Orrery tools (Telegram, open sessions, notes) in every Claude session started in an Orrery pane, even one started by hand.',
       figma: 'Read Figma designs, variables and components; write to the canvas.',
       meshy: 'Generate 3D models, textures and rigs with Meshy AI.',
       unity: 'Drive the Unity Editor: scenes, GameObjects, scripts, play mode.',
@@ -111,6 +112,11 @@ const en = {
       guideOnly: 'This one is set up from inside the app. Once it is connected, its status shows here.',
     },
     guide: {
+      orrery: {
+        1: 'Runs claude mcp add-json -s user orrery once: adds the server orrery to your user Claude Code config (~/.claude.json), for every project.',
+        2: 'The address and key stay placeholders filled from the ORRERY_API and ORRERY_TOKEN variables of each Orrery pane; no key is written to disk.',
+        3: 'Claude sessions outside Orrery list orrery as failed (no connection) and work as before. Remove takes it out again.',
+      },
       unity: {
         1: 'In Unity: Window → Package Manager → + → Add package from git URL: https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main',
         2: 'Open Window → MCP for Unity and click Configure next to Claude Code (needs Python 3.10+ and uv).',
@@ -209,6 +215,7 @@ const vi: typeof en = {
       timeout: 'Lệnh claude chạy quá lâu.',
     },
     desc: {
+      orrery: 'Công cụ Orrery (Telegram, mở session, ghi chú) cho mọi session Claude chạy trong pane Orrery, kể cả session gõ tay.',
       figma: 'Đọc thiết kế, biến và component Figma; ghi lên canvas.',
       meshy: 'Tạo model 3D, texture và rig bằng Meshy AI.',
       unity: 'Điều khiển Unity Editor: scene, GameObject, script, play mode.',
@@ -265,6 +272,11 @@ const vi: typeof en = {
       guideOnly: 'Mục này được cài từ bên trong app. Khi đã kết nối, trạng thái sẽ hiện ở đây.',
     },
     guide: {
+      orrery: {
+        1: 'Chạy 1 lần claude mcp add-json -s user orrery: thêm server orrery vào cấu hình Claude Code của user (~/.claude.json), áp cho mọi project.',
+        2: 'Địa chỉ và khoá chỉ là chỗ giữ, lấy từ biến ORRERY_API và ORRERY_TOKEN của từng pane Orrery; không ghi khoá xuống đĩa.',
+        3: 'Session Claude ngoài Orrery thấy orrery ở trạng thái lỗi (không kết nối), vẫn chạy như cũ. Bấm Gỡ để bỏ ra.',
+      },
       unity: {
         1: 'Trong Unity: Window → Package Manager → + → Add package from git URL: https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main',
         2: 'Mở Window → MCP for Unity và bấm Configure cạnh Claude Code (cần Python 3.10+ và uv).',

@@ -12,7 +12,7 @@ const CLAUDE_SUBCOMMANDS: [&str; 23] = [
 const KEEP_ID: [&str; 6] = ["-r", "--resume", "-c", "--continue", "--session-id", "--from-pr"];
 const NO_INJECT: [&str; 4] = ["-v", "--version", "-h", "--help"];
 
-pub const PS_SHIM_FIRST: &str = "if ($env:ORRERY_SHIM_DIR) { $env:Path = (@($env:ORRERY_SHIM_DIR) + @($env:Path -split ';' | Where-Object { $_ -and $_ -ne $env:ORRERY_SHIM_DIR })) -join ';' }";
+pub const PS_SHIM_FIRST: &str = "if ($env:ORRERY_SHIM_DIR) { $env:Path = (@($env:ORRERY_SHIM_DIR) + @($env:Path -split ';' | Where-Object { $_ -and $_ -ne $env:ORRERY_SHIM_DIR })) -join ';'; function global:claude { & (Join-Path $env:ORRERY_SHIM_DIR 'claude.cmd') @args }; function global:codex { & (Join-Path $env:ORRERY_SHIM_DIR 'codex.cmd') @args } }";
 
 const ZSH_SHIM_FIRST: &str = r#"[[ -n "$ORRERY_SHIM_DIR" ]] && path=("$ORRERY_SHIM_DIR" "${(@)path:#$ORRERY_SHIM_DIR}")"#;
 
@@ -254,8 +254,45 @@ pub fn apply_shim_env(env: &mut Map<String, Value>, windows: bool, dir: &str) {
     env.insert("ORRERY_SHIM_DIR".into(), Value::String(dir.to_owned()));
 }
 
+pub fn apply_pane_shim_env(env: &mut Map<String, Value>, preset: &str, windows: bool, dir: &str) {
+    if preset == "shell" {
+        apply_shim_env(env, windows, dir);
+    } else {
+        env.insert("ORRERY_SHIM_DIR".into(), Value::String(dir.to_owned()));
+    }
+}
+
 pub fn apply_accounts_env(env: &mut Map<String, Value>, dir: &str) {
     env.insert("ORRERY_ACCOUNTS_DIR".into(), Value::String(dir.to_owned()));
+}
+
+const PROXY_VARS: [&str; 3] = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"];
+const LOOPBACK: [&str; 2] = ["127.0.0.1", "localhost"];
+
+fn with_loopback(current: &str) -> String {
+    let mut parts: Vec<String> = current.split(',').map(str::trim).filter(|p| !p.is_empty()).map(str::to_owned).collect();
+    if parts.iter().any(|p| p == "*") {
+        return parts.join(",");
+    }
+    for host in LOOPBACK {
+        if !parts.iter().any(|p| p.eq_ignore_ascii_case(host)) {
+            parts.push(host.to_owned());
+        }
+    }
+    parts.join(",")
+}
+
+pub fn apply_loopback_no_proxy(env: &mut Map<String, Value>, windows: bool) {
+    let proxied = env.iter().any(|(k, v)| PROXY_VARS.contains(&k.to_ascii_uppercase().as_str()) && v.as_str().is_some_and(|s| !s.trim().is_empty()));
+    if !proxied {
+        return;
+    }
+    let keys: Vec<String> = env.keys().filter(|k| if windows { k.eq_ignore_ascii_case("NO_PROXY") } else { *k == "NO_PROXY" || *k == "no_proxy" }).cloned().collect();
+    let targets = if keys.is_empty() { if windows { vec!["NO_PROXY".to_owned()] } else { vec!["NO_PROXY".to_owned(), "no_proxy".to_owned()] } } else { keys };
+    for k in targets {
+        let next = with_loopback(env.get(&k).and_then(Value::as_str).unwrap_or(""));
+        env.insert(k, Value::String(next));
+    }
 }
 
 #[cfg(test)]

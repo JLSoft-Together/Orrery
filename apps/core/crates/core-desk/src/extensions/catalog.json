@@ -1,5 +1,28 @@
 [
  {
+  "id": "orrery",
+  "kind": "mcp",
+  "name": "Orrery",
+  "vendor": "Orrery",
+  "docs": "https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json",
+  "server": "orrery",
+  "match": [],
+  "fields": [],
+  "prereqs": [],
+  "scopes": [
+   "user"
+  ],
+  "install": {
+   "type": "http",
+   "url": "${ORRERY_API:-http://127.0.0.1:9}/mcp",
+   "oauth": false,
+   "header": {
+    "name": "Authorization",
+    "value": "Bearer ${ORRERY_TOKEN:-none}"
+   }
+  }
+ },
+ {
   "id": "figma",
   "kind": "mcp",
   "name": "Figma",

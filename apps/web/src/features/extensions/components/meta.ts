@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Clock,
   KeyRound,
+  Orbit,
   Palette,
   Puzzle,
   Wrench,
@@ -16,6 +17,7 @@ import type { EntryState } from '../lib/extensions'
 import { BRAND_ICONS, type Brand } from './brandIcons'
 
 export const ENTRY_ICONS: Record<string, Component> = {
+  orrery: Orbit,
   figma: BRAND_ICONS.figma,
   meshy: Box,
   unity: BRAND_ICONS.unity,

@@ -224,7 +224,7 @@ const resultText = computed(() => {
                 </p>
               </div>
 
-              <ScopeRadio v-model="scope" :project-mode="projectMode" :secret="hasSecret" name="ext-scope" />
+              <ScopeRadio v-if="(entry.scopes?.length ?? 0) !== 1" v-model="scope" :project-mode="projectMode" :secret="hasSecret" name="ext-scope" />
 
               <fieldset v-if="multi" class="flex flex-col">
                 <div class="mb-1.5 flex items-center gap-2">

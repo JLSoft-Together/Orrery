@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
-use std::time::Duration;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use core_desk::mcp::registry::{Bridge, Registry};
 use core_desk::mcp::server::McpServer;
@@ -20,8 +20,20 @@ pub struct McpLink {
 }
 
 static LINK: OnceLock<McpLink> = OnceLock::new();
+static APP: OnceLock<AppHandle> = OnceLock::new();
+static LAST_TRY: Mutex<Option<Instant>> = Mutex::new(None);
+const RETRY_EVERY: Duration = Duration::from_secs(5);
+
+pub fn retry_due(last: Option<Instant>, now: Instant) -> bool {
+    last.is_none_or(|t| now.saturating_duration_since(t) >= RETRY_EVERY)
+}
 
 pub fn link() -> Option<&'static McpLink> {
+    if let Some(l) = LINK.get() {
+        return Some(l);
+    }
+    let app = APP.get()?;
+    try_start(app);
     LINK.get()
 }
 
@@ -70,8 +82,21 @@ fn home() -> String {
 }
 
 pub fn start(app: &AppHandle) {
+    let _ = APP.set(app.clone());
+    try_start(app);
+}
+
+fn try_start(app: &AppHandle) {
     if LINK.get().is_some() {
         return;
+    }
+    {
+        let mut last = LAST_TRY.lock().unwrap_or_else(|e| e.into_inner());
+        let now = Instant::now();
+        if !retry_due(*last, now) {
+            return;
+        }
+        *last = Some(now);
     }
     let shell = app.state::<Shell>();
     let file = shell.data_dir.join("orrery-mcp.json");
@@ -84,13 +109,33 @@ pub fn start(app: &AppHandle) {
             let port = server.port();
             let _ = LINK.set(McpLink { reg, port, config, _server: server });
         }
-        Err(e) => eprintln!("[shell] mcp server failed, orrery MCP off: {e}"),
+        Err(e) => eprintln!("[shell] mcp server failed, retry on the next pane: {e}"),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_start_is_retried_at_most_every_five_seconds() {
+        let now = Instant::now();
+        assert!(retry_due(None, now));
+        assert!(!retry_due(Some(now), now + Duration::from_secs(4)));
+        assert!(retry_due(Some(now), now + Duration::from_secs(5)));
+    }
+
+    #[test]
+    fn a_deleted_config_is_written_again() {
+        let dir = std::env::temp_dir().join(format!("orrery-mcp-cfg-{}", std::process::id()));
+        let file = dir.join("orrery-mcp.json");
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(write_config(&file));
+        std::fs::remove_file(&file).unwrap();
+        assert!(write_config(&file));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), MCP_CONFIG_JSON);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn the_config_names_the_env_not_the_token() {

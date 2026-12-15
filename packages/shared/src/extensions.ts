@@ -44,6 +44,10 @@ export interface CatalogEntry {
   install: ExtInstall
   /** Number of manual setup steps (i18n `ext.guide.<id>.<n>`), shown in the install sheet. */
   steps?: number
+  /** Only these scopes may be installed (desktop refuses others). */
+  scopes?: ExtScope[]
+  /** State comes from the config only: `claude mcp list` outside an Orrery pane cannot reach the server. */
+  configOnly?: boolean
 }
 
 const TOKEN = '^[A-Za-z0-9_.\\-]{8,512}$'
@@ -63,6 +67,21 @@ export const PM_SKILLS = [
 ]
 
 export const CATALOG: readonly CatalogEntry[] = [
+  {
+    id: 'orrery',
+    kind: 'mcp',
+    name: 'Orrery',
+    vendor: 'Orrery',
+    docs: 'https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json',
+    server: 'orrery',
+    match: [],
+    fields: [],
+    prereqs: [],
+    steps: 3,
+    scopes: ['user'],
+    configOnly: true,
+    install: { type: 'http', url: '${ORRERY_API:-http://127.0.0.1:9}/mcp', oauth: false, header: { name: 'Authorization', value: 'Bearer ${ORRERY_TOKEN:-none}' } },
+  },
   {
     id: 'figma',
     kind: 'mcp',

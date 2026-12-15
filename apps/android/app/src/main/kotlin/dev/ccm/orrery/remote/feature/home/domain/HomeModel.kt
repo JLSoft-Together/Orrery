@@ -71,7 +71,7 @@ fun buildHomeModel(
         view.deadlineMillis?.let { d -> deadline = deadline?.let { minOf(it, d) } ?: d }
         val shown = view.link
         val line = when {
-            f.stale && f.hasWorkspace && f.updatedAt != null -> CardLine.OldData(clockText(f.updatedAt, zone))
+            f.stale && f.hasWorkspace && f.updatedAt != null && shown?.isReady != true -> CardLine.OldData(clockText(f.updatedAt, zone))
             f.hasWorkspace -> CardLine.Panes(f.tally.panes)
             else -> CardLine.Hidden
         }

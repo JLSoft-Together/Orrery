@@ -243,4 +243,17 @@ class HomeDomainTest {
         assertEquals(4_000L, model.deadlineMillis)
         assertTrue(model.cards.all { it.link == null })
     }
+
+    @Test
+    fun oldDataLineWaitsForTheCalmGraceBeforeAppearing() {
+        val machines = listOf(mk("a", "A", 1))
+        val connecting = LinkState(LinkStatus.Reconnecting, attempt = 1)
+        fun facts(link: LinkState) = mapOf("a" to MachineFacts(link = link, stale = true, hasWorkspace = true, updatedAt = 1797249600_000L))
+        val calm = CalmTracker()
+        buildHomeModel(machines, mapOf("a" to MachineFacts(link = ready, hasWorkspace = true)), calm, 0, ZoneOffset.UTC)
+        val early = buildHomeModel(machines, facts(connecting), calm, 1_000, ZoneOffset.UTC)
+        assertTrue(early.cards.single().line !is CardLine.OldData)
+        val late = buildHomeModel(machines, facts(connecting), calm, 5_000, ZoneOffset.UTC)
+        assertEquals(CardLine.OldData("12:00"), late.cards.single().line)
+    }
 }

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.R
 import dev.ccm.orrery.remote.core.kit.ButtonKind
-import dev.ccm.orrery.remote.core.kit.ConnectionBanner
+import dev.ccm.orrery.remote.core.kit.CalmConnectionBanner
 import dev.ccm.orrery.remote.core.kit.EmptyState
 import dev.ccm.orrery.remote.core.kit.OrreryButton
 import dev.ccm.orrery.remote.core.kit.OrreryToastHost
@@ -66,7 +66,7 @@ fun QueueScreen(
                     }
                 },
             )
-            ConnectionBanner(ui.link, now, vm::retry, Modifier.padding(horizontal = 16.dp))
+            CalmConnectionBanner("queue", ui.link, nowClock, vm::retry, Modifier.padding(horizontal = 16.dp))
             AnimatedContent(
                 targetState = ui.current,
                 contentKey = { it?.id ?: DONE },

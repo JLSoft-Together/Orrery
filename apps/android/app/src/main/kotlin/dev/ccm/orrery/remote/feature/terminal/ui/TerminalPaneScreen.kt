@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.R
-import dev.ccm.orrery.remote.core.kit.ConnectionBanner
+import dev.ccm.orrery.remote.core.kit.CalmConnectionBanner
 import dev.ccm.orrery.remote.core.kit.FloatingNotice
 import dev.ccm.orrery.remote.core.kit.OrreryToastHost
 import dev.ccm.orrery.remote.core.kit.rememberNowMillis
@@ -146,8 +146,7 @@ private fun PaneColumn(
         val keysFit = TerminalZoom.keysFit(maxHeight.value + bars, state.typing, density.fontScale)
         Column(Modifier.fillMaxSize()) {
             PaneHeader(pane, ctx.facts, claimed = state.typing && online, compact = compactHeader, nowMillis = nowMillis, onActions = callbacks.onActions)
-            val now by rememberNowMillis(active = !online, clock = nowMillis)
-            ConnectionBanner(ctx.link, now, callbacks.onRetryNow, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+            CalmConnectionBanner("terminal-${pane.key}", ctx.link, nowMillis, callbacks.onRetryNow, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
             if (state.status.queued > 0) {
                 UnsentStrip(
                     queued = state.status.queued,

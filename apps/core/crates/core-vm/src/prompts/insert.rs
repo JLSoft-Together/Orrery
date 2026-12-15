@@ -44,18 +44,24 @@ fn truthy(v: &Value) -> bool {
     !matches!(v, Value::Null | Value::Bool(false)) && v.as_str().is_none_or(|s| !s.is_empty()) && v.as_f64().is_none_or(|n| n != 0.0)
 }
 
-pub fn plan_insert(target: Option<&InsertTarget>, body: &str, ctx: &VarContext) -> InsertPlan {
-    let Some(t) = target.filter(|t| t.live) else { return refuse(InsertRefusal::NoPane) };
+pub fn refusal_of(target: Option<&InsertTarget>) -> Option<InsertRefusal> {
+    let Some(t) = target.filter(|t| t.live) else { return Some(InsertRefusal::NoPane) };
     if !t.agent {
-        return refuse(InsertRefusal::NotAgent);
+        return Some(InsertRefusal::NotAgent);
     }
     if t.prefill.as_deref().is_some_and(|p| !p.is_empty()) || t.compact.as_ref().is_some_and(truthy) {
-        return refuse(InsertRefusal::Busy);
+        return Some(InsertRefusal::Busy);
     }
     match t.status.as_deref() {
-        Some("waiting") => return refuse(InsertRefusal::Waiting),
-        Some(s) if !s.is_empty() && s != "idle" && s != "working" => return refuse(InsertRefusal::Busy),
-        _ => {}
+        Some("waiting") => Some(InsertRefusal::Waiting),
+        Some(s) if !s.is_empty() && s != "idle" && s != "working" => Some(InsertRefusal::Busy),
+        _ => None,
+    }
+}
+
+pub fn plan_insert(target: Option<&InsertTarget>, body: &str, ctx: &VarContext) -> InsertPlan {
+    if let Some(reason) = refusal_of(target) {
+        return refuse(reason);
     }
     let e = expand_vars(body, ctx);
     InsertPlan::Ok { ok: true, patch: InsertPatch { prefill: e.text, prefill_now: true }, missing: e.missing }

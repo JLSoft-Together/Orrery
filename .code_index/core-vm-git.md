@@ -46,3 +46,11 @@ Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`, `
 - Golden 5 target mới: `worktree_flow` 4, `git_scenario` 22 (helper `apps/web/src/golden/gitScenario.ts`: cleanup / check / phone chạy TS thật với deps giả), `checklist` 9, `diff_comments` 24 (thêm `diffCommentsMore.test.ts`), `diff_real` 10 (10 diff thật `git show -p -M` của repo này trong `apps/web/src/golden/fixtures/real-diffs/`, chạy `parseUnifiedDiff`). Runner `tests/golden_fns/p73.rs`; unit `tests/p73_unit.rs`.
 - Fixture `apps/web/src/golden/fixtures/git-repo.mjs`: `makeGitRepo({ files: 30 })` dựng repo tạm (sửa / xoá / đổi tên / thêm), `bigDiffText({ lines: 20000 })` sinh diff giả. Bench parse 5 MB vẫn ở `tests/diff_unit.rs` (ignored, release 4,6 ms).
 
+
+## P7.17: ghi chú theo dòng thành prompt điền sẵn
+
+`apps/core/crates/core-vm/src/diff_comments/notes_prompt.rs` (model mới, không TS gốc, không golden; test `tests/p717_unit.rs` 7). Report `.planning/native-ui/wp/WP-08.P7.17-report.md`.
+
+- `DiffNote { id, path, side, line, hunk?, code, text, at }`; `NotesStore` theo checkpoint (`put` thay cùng id, max 100 mỗi checkpoint, `remove`, `clear`).
+- `notes_prompt(notes, &NotesLabels) -> NotesPrompt { text, omitted }`: sắp theo path, mới trước cũ, dòng, `at`; bỏ ghi chú rỗng; mỗi mục `n. path:dòng [hunk]` + trích code (max 4 dòng, 200 cột) + ghi chú; mọi đoạn qua `text::mask_secrets(home, platform)`; max 8000 UTF-16 kể cả dòng `more(n)`.
+- `prefill_plan(pane_key, target, &prompt) -> PrefillPlan { Fill { paneKey, text, submit: false } | Refused { reason } | Empty }`: dùng `prompts::insert::refusal_of` (noPane, notAgent, busy, waiting), không expand biến `{branch}`. `submit` luôn `false`, chủ nhân bấm gửi; không thêm ngoại lệ core principle.

@@ -26,6 +26,8 @@ pub struct TermInfo {
     pub git_branch: Option<String>,
     pub tool: Option<String>,
     pub limit: Option<(Option<String>, Option<String>)>,
+    pub compactions: u64,
+    pub cwd: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -58,6 +60,8 @@ impl TermInfo {
             git_branch: s("gitBranch"),
             tool: s("currentTool"),
             limit: hit,
+            compactions: v.get("compactions").and_then(Value::as_f64).filter(|n| *n > 0.0).map_or(0, |n| n as u64),
+            cwd: s("cwd"),
         }
     }
 
@@ -116,6 +120,9 @@ pub trait ServiceIo: Send + Sync + 'static {
         "en".into()
     }
     fn toast(&self, _text: &str, _detail: &str) {}
+    fn offset_min(&self, _utc_ms: u64) -> i32 {
+        0
+    }
     fn watch_status(&self, _pane_key: &str, _dir: Option<&str>) {}
 }
 
@@ -276,6 +283,10 @@ impl ServiceIo for HostIo {
         if let Some(core) = self.core.upgrade() {
             let _ = core.call_inside("ccm:agent-status-watch", serde_json::json!([pane_key, dir]));
         }
+    }
+
+    fn offset_min(&self, utc_ms: u64) -> i32 {
+        (core_transcript::time::local_offset_ms(utc_ms as i64) / 60_000) as i32
     }
 
     fn locale(&self) -> String {

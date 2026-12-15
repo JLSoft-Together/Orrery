@@ -166,7 +166,6 @@ fn telegram_close_focus_tail_compact_and_answer() {
     let focus = tg(&s, WorkspaceAction::SessionFocus, json!({ "project": "/w/app", "target": { "kind": "pane", "sessionId": "pty-b" } }));
     assert_eq!(focus["ok"], true, "{focus}");
     assert_eq!(*io.revealed.lock().unwrap(), vec!["b".to_owned()]);
-    assert_eq!(tg(&s, WorkspaceAction::SessionCompact, json!({ "project": "/w/app", "target": target }))["error"], "unavailable");
     let ans = tg(&s, WorkspaceAction::SessionAnswer, json!({ "project": "/w/app", "text": "yes", "from": "bot", "target": { "kind": "pane", "sessionId": "pty-a" } }));
     assert_eq!((ans["ok"].clone(), ans["submitted"].clone()), (json!(true), json!(true)), "{ans}");
     assert_eq!(io.typed_text(), vec![("a".to_owned(), "yes\r".to_owned())]);

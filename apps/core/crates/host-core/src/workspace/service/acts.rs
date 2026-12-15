@@ -204,6 +204,7 @@ impl<'a> Acts<'a> {
             p.prefill_submit = None;
             p.prefill_now = None;
             p.type_keys = None;
+            p.extra.remove("prefillAuto");
         }
         sent
     }

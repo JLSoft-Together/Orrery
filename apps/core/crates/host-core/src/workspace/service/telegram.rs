@@ -169,7 +169,14 @@ pub fn answer(a: &mut Acts, action: WorkspaceAction, req: &Value) -> Value {
         W::SessionCompact => match a.resolve(&target) {
             Err(f) => fail(a, f),
             Ok(k) if !since_ok(a, &k, since) => bad("state"),
-            Ok(_) => bad("unavailable"),
+            Ok(k) => match super::compact::start(a, &k) {
+                Ok(()) => {
+                    log(a, &k, "Telegram", "compact");
+                    json!({ "ok": true, "action": "compact", "name": a.pane(&k).map(|p| a.name_of(p, true)).unwrap_or_default() })
+                }
+                Err(f) if f.error == "busy" => fail(a, f),
+                Err(_) => bad("state"),
+            },
         },
         W::SessionCloseOwner => match a.resolve(&target) {
             Err(f) => fail(a, f),

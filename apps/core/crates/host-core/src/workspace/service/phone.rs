@@ -92,6 +92,7 @@ pub fn answer(a: &mut Acts, ex: &mut Extras, action: WorkspaceAction, args: &Val
         W::WsRename => rename(a, &device, &cmd),
         W::WsMove => move_pane(a, &device, &cmd),
         W::WsReopen => reopen(a, &device),
+        W::WsCompact => compact(a, &device, &cmd),
         W::WsSend => send(a, &device, &cmd),
         W::WsKeys => keys(a, &device, &cmd),
         W::WsMenu => menu(a, &device, &cmd),
@@ -124,6 +125,22 @@ fn open(a: &mut Acts, device: &str, cmd: &Value) -> Value {
         }
         WsOut::Open(OpenResult::Err { error, .. }) => fail(open_error(&error)),
         _ => fail("internal"),
+    }
+}
+
+fn compact(a: &mut Acts, device: &str, cmd: &Value) -> Value {
+    let key = s(cmd, "paneKey");
+    if agent_pane(a, key).is_none() {
+        return fail("notFound");
+    }
+    match super::compact::start(a, key) {
+        Ok(()) => {
+            let name = a.pane(key).map(|p| a.name_of(p, true)).unwrap_or_default();
+            let t = text(&a.io.locale());
+            log(a, device, &fill(t.compact, &[("name", &name)]), Some(key));
+            json!({ "ok": true })
+        }
+        Err(f) => fail(act_error(f.error)),
     }
 }
 

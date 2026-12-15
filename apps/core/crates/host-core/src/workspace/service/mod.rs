@@ -11,6 +11,8 @@ pub mod acts;
 pub mod agent_calls;
 pub mod agent_status;
 pub mod checklist;
+pub mod compact;
+pub mod compact_text;
 pub mod editors;
 pub mod extras;
 pub mod fake;
@@ -43,11 +45,12 @@ pub struct WorkspaceService {
     summary: Mutex<extras::SummaryState>,
     statuses: Mutex<agent_status::AgentStatuses>,
     checks: checklist::Live,
+    compact: Mutex<compact::Sweeper>,
 }
 
 impl WorkspaceService {
     pub fn new(io: Arc<dyn ServiceIo>) -> WorkspaceService {
-        WorkspaceService { io, model: Mutex::new(ModelMirror::default()), notes: Mutex::new(Notes::default()), run: Mutex::new(RunCache::default()), run_wait: run_calls::RUN_REPLY, extras: Mutex::default(), summary: Mutex::default(), statuses: Mutex::default(), checks: Default::default() }
+        WorkspaceService { io, model: Mutex::new(ModelMirror::default()), notes: Mutex::new(Notes::default()), run: Mutex::new(RunCache::default()), run_wait: run_calls::RUN_REPLY, extras: Mutex::default(), summary: Mutex::default(), statuses: Mutex::default(), checks: Default::default(), compact: Mutex::default() }
     }
 
     pub fn with_run_wait(mut self, wait: Duration) -> WorkspaceService {
@@ -162,6 +165,7 @@ impl WorkspaceService {
         }
         let mut a = acts::Acts::new(self.io.as_ref(), &mut m);
         a.flush_pending();
+        compact::tick(&mut a, &mut lock(&self.compact));
         summary::publish(&a, &mut lock(&self.summary));
     }
 
@@ -171,6 +175,16 @@ impl WorkspaceService {
 
     pub fn status_of(&self, pane_key: &str) -> Option<core_vm::derive::status::WorkflowStatus> {
         lock(&self.statuses).status_of(pane_key).cloned()
+    }
+
+    pub fn compact_cancel(&self, pane_key: &str) -> bool {
+        let mut m = lock(&self.model);
+        compact::cancel(&mut acts::Acts::new(self.io.as_ref(), &mut m), pane_key)
+    }
+
+    pub fn compact_stop_auto(&self, pane_key: &str) -> bool {
+        let mut m = lock(&self.model);
+        compact::stop_auto(&mut acts::Acts::new(self.io.as_ref(), &mut m), pane_key)
     }
 
     pub fn summary_json(&self) -> Value {
@@ -250,6 +264,8 @@ impl HostCore {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_compact;
 #[cfg(test)]
 mod tests_panes;
 #[cfg(test)]

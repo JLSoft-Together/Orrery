@@ -17,6 +17,7 @@ pub struct Text {
     pub close_ok: &'static str,
     pub cancel: &'static str,
     pub hand_back: &'static str,
+    pub compact: &'static str,
 }
 
 const EN: Text = Text {
@@ -38,6 +39,7 @@ const EN: Text = Text {
     close_ok: "Close",
     cancel: "Cancel",
     hand_back: "DeepSeek handed its work back to {name}",
+    compact: "started Compact on {name}",
 };
 
 const VI: Text = Text {
@@ -59,6 +61,7 @@ const VI: Text = Text {
     close_ok: "Đóng",
     cancel: "Huỷ",
     hand_back: "DeepSeek đã trả việc lại cho {name}",
+    compact: "chạy Compact cho {name}",
 };
 
 pub fn text(locale: &str) -> &'static Text {

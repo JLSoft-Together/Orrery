@@ -84,7 +84,7 @@ fn phone_send_types_a_submitted_prompt_and_refuses_busy_or_unknown_panes() {
     let out = phone_rid(&s, WorkspaceAction::WsSend, json!({ "t": "ws.send", "paneKey": "a", "text": "run tests" }), "r3");
     assert_eq!(out, json!({ "ok": true, "submitted": true }));
     assert_eq!(io.typed_text(), vec![("a".to_owned(), "run tests\r".to_owned())]);
-    for a in [WorkspaceAction::WsCompact, WorkspaceAction::WsHandoff, WorkspaceAction::WsMerge] {
+    for a in [WorkspaceAction::WsHandoff, WorkspaceAction::WsMerge] {
         assert_eq!(phone(&s, a, json!({ "paneKey": "a" }))["error"], "internal");
     }
 }

@@ -192,7 +192,8 @@ mod wired {
         assert_eq!(ui.shown.load(std::sync::atomic::Ordering::SeqCst), 1);
         let loc = call(&core, "telegram.locale", &json!({})).unwrap().unwrap();
         assert!(loc == "en" || loc == "vi");
-        assert_eq!(call(&core, "telegram.load", &json!({})).unwrap().unwrap(), serde_json::Value::Null);
+        let load = call(&core, "telegram.load", &json!({})).unwrap().unwrap();
+        assert!(load.is_null() || load.get("cpu").is_some(), "{load}");
         let _ = std::fs::remove_dir_all(dir);
     }
 }

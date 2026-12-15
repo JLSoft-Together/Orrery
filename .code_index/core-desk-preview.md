@@ -24,7 +24,7 @@
 | `apps/core/crates/core-desk/src/preview/memdoctor.rs`, `memlint.rs` | kiểm file memory / CLAUDE.md |
 | `apps/core/crates/core-desk/src/preview/exec.rs`, `spawn.rs` | chạy git / lệnh ngoài có timeout |
 
-Phía vỏ: `apps/shell/src/preview_host.rs` (callback `preview.*`), `preview_grants.rs` (`GrantStore`), `preview_serve.rs` (server file ảnh `http://127.0.0.1:<port>/<token>/<rel>`), `files_ipc.rs` (`ccm:preview-url`, `ccm:open-path`, `ccm:reveal`), `preview_watch.rs`.
+Phía vỏ: `apps/core/crates/host-core/src/preview/host.rs` (callback `preview.*`), `preview_grants.rs` (`GrantStore`), `preview_serve.rs` (server file ảnh `http://127.0.0.1:<port>/<token>/<rel>`), `files_ipc.rs` (`ccm:preview-url`, `ccm:open-path`, `ccm:reveal`), `preview_watch.rs`.
 
 ## Bất biến
 

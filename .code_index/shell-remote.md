@@ -1,28 +1,28 @@
 # shell-remote: gateway Orrery Remote (điện thoại / PWA)
 
-Đường vào: `apps/shell/src/remote/mod.rs`. Giao thức Noise: `apps/core/crates/core-remote-proto/src/lib.rs` (wasm cho PWA: `core-remote-wasm`).
+Đường vào: `apps/core/crates/host-core/src/remote/mod.rs` (WP-01.7: dời từ `apps/shell`, `CoreHost` thay `AppHost`, `HostCore::remote()`). Giao thức Noise: `apps/core/crates/core-remote-proto/src/lib.rs` (wasm cho PWA: `core-remote-wasm`).
 
 ## File chính
 
 | File | Vai trò |
 |---|---|
-| `apps/shell/src/remote/host.rs` | cầu nối tới desktop (confirm trên điện thoại `ask_device`) |
-| `apps/shell/src/remote/session.rs` | phiên Noise, request / event / keepalive |
-| `apps/shell/src/remote/viewer.rs`, `viewer_map.rs`, `viewer_events.rs` | điện thoại làm viewer của pane (`Own` / `View`) |
-| `apps/shell/src/remote/lan.rs`, `mdns.rs` | LAN cổng 4320 + mDNS |
-| `apps/shell/src/remote/relay.rs`, `relay_setup.rs`, `cf_api.rs` | relay Cloudflare tự dựng (`apps/relay`) |
-| `apps/shell/src/remote/pair.rs`, `keys.rs`, `link.rs` | pair QR, khoá, link mở pane |
-| `apps/shell/src/remote/guard.rs`, `guard_ip.rs`, `alerts.rs` | chặn IP (`block` / `block_now` bỏ kiểm `live`), cảnh báo bảo mật; `Guard.access` giữ nhật ký |
-| `apps/shell/src/remote/access_log.rs` | F16 nhật ký truy cập: vòng 500 dòng lưu `access.json`, gộp trùng 600 s, dòng không `dev` max 300, `mask_ip`, lệnh phone `access.mine`; test `access_log_tests.rs` |
-| `apps/shell/src/remote/guard_hooks.rs`, `guard_ops.rs` | ghi dòng (`record`, `log_row`, `session_opened` trả `Seen` cho `session_closed` ghi `closed`); IPC `ccm:remote-guard` op `not-me` = `Ctx::revoke` + `block_now` |
-| `apps/shell/src/remote/push.rs`, `push_content.rs`, `push_seal.rs`, `push_setup.rs` | push FCM (nội dung niêm phong cho từng máy) |
-| `apps/shell/src/remote/webpush.rs`, `push_web.rs` | Web Push RFC 8291 + VAPID |
-| `apps/shell/src/remote/chat.rs`, `chat_src.rs` | chat điện thoại: đọc transcript Claude / Codex |
-| `apps/shell/src/remote/pty_bridge.rs`, `phone_pty.rs`, `fit.rs` | terminal bytes + resize claim |
-| `apps/shell/src/remote/workspace.rs`, `patch.rs`, `dashboard.rs` | state workspace / dashboard gửi điện thoại |
-| `apps/shell/src/remote/install.rs`, `install_ops.rs` | cài app điện thoại (APK); `pick_with`: Custom > Bundled > Release > Dev |
-| `apps/shell/src/remote/install_release.rs` | APK ký sẵn từ GitHub Release `remote-apk-v<ver>`, cache `<remote dir>/apk/`, tải nền (`ensure`, `busy`), fallback tag mới nhất (`latest_tag`) |
-| `apps/shell/src/remote/scope.rs`, `limits.rs`, `confirm.rs` | quyền theo nguồn, giới hạn, xác nhận |
+| `remote/host.rs` | cầu nối tới desktop (confirm trên điện thoại `ask_device`) |
+| `remote/session.rs` | phiên Noise, request / event / keepalive |
+| `remote/viewer.rs`, `viewer_map.rs`, `viewer_events.rs` | điện thoại làm viewer của pane (`Own` / `View`) |
+| `remote/lan.rs`, `mdns.rs` | LAN cổng 4320 + mDNS |
+| `remote/relay.rs`, `relay_setup.rs`, `cf_api.rs` | relay Cloudflare tự dựng (`apps/relay`) |
+| `remote/pair.rs`, `keys.rs`, `link.rs` | pair QR, khoá, link mở pane |
+| `remote/guard.rs`, `guard_ip.rs`, `alerts.rs` | chặn IP (`block` / `block_now` bỏ kiểm `live`), cảnh báo bảo mật; `Guard.access` giữ nhật ký |
+| `remote/access_log.rs` | F16 nhật ký truy cập: vòng 500 dòng lưu `access.json`, gộp trùng 600 s, dòng không `dev` max 300, `mask_ip`, lệnh phone `access.mine`; test `access_log_tests.rs` |
+| `remote/guard_hooks.rs`, `guard_ops.rs` | ghi dòng (`record`, `log_row`, `session_opened` trả `Seen` cho `session_closed` ghi `closed`); IPC `ccm:remote-guard` op `not-me` = `Ctx::revoke` + `block_now` |
+| `remote/push.rs`, `push_content.rs`, `push_seal.rs`, `push_setup.rs` | push FCM (nội dung niêm phong cho từng máy) |
+| `remote/webpush.rs`, `push_web.rs` | Web Push RFC 8291 + VAPID |
+| `remote/chat.rs`, `chat_src.rs` | chat điện thoại: đọc transcript Claude / Codex |
+| `remote/pty_bridge.rs`, `phone_pty.rs`, `fit.rs` | terminal bytes + resize claim |
+| `remote/workspace.rs`, `patch.rs`, `dashboard.rs` | state workspace / dashboard gửi điện thoại |
+| `remote/install.rs`, `install_ops.rs` | cài app điện thoại (APK); `pick_with`: Custom > Bundled > Release > Dev |
+| `remote/install_release.rs` | APK ký sẵn từ GitHub Release `remote-apk-v<ver>`, cache `<remote dir>/apk/`, tải nền (`ensure`, `busy`), fallback tag mới nhất (`latest_tag`) |
+| `remote/scope.rs`, `limits.rs`, `confirm.rs` | quyền theo nguồn, giới hạn, xác nhận |
 
 ## Bất biến
 

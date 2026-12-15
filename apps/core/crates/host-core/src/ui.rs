@@ -99,6 +99,11 @@ pub enum UserDir {
     Document,
     Picture,
     Video,
+    Desktop,
+    Audio,
+    AppData,
+    AppLocalData,
+    Config,
 }
 
 #[derive(Clone, Debug)]

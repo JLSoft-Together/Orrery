@@ -51,5 +51,8 @@
 "WP-01.6": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"hc::hosts + update/notice/collector, HostCore::confirm, HostBridge/Keychain, vỏ giữ remote/preview/disk; core 2535 pass, host-core lib 223, shell 707; clippy sạch; chưa commit; Windows chờ chủ nhân"},
 "WP-03.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-15","why":"term-core client/flow/reattach, client_hub 5 test Hub thật (3 case spec); clippy sạch; chưa commit; nhánh cfg(windows) test chờ máy Windows"},
 "WP-03.8": {"s":"review","m":"mac","model":"sonnet","at":"2026-12-15","why":"term-record bin + record.rs, readback 30 case (fixture dựng tay từ 03.3), record_hub 3 test; term-core 75 pass, clippy sạch; chờ chủ nhân: hoàn cargo fmt lan 24 file term-core cũ (xem report)"},
-"WP-01.10": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G1"}
+"WP-01.10": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G1"},
+"WP-01.7": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"remote vào host-core (CoreHost, HostCore::remote), vault/secret_store/legacy, relay bundle; remote:: 460, host-core lib 900, shell 54, clippy sạch; qa-remote -p host-core, 0 test = FAIL; E2E như mốc; chưa commit; Windows chờ chủ nhân"},
+"WP-01.8": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"preview, ipc files/chat, bug_report vào host-core (Target::Owner); 7 E2E preview/chat/bug report đạt; test watch qua FakeUi để WP-01.13; chưa commit; Windows chờ chủ nhân"},
+"WP-01.9": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","why":"disk vào host-core (DiskSlots, 1 dispatch), UserDir +5; v101-* như mốc khi CCM_CORE_BIN debug (release orrery-core cũ không có disk); chưa commit; Windows chờ chủ nhân"}
 }

@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
@@ -49,20 +49,11 @@ impl Keychain for FakeVault {
 #[derive(Default)]
 struct FakeBridge {
     vault: Option<FakeVault>,
-    scope: Mutex<Option<bool>>,
-    devices: Mutex<Vec<(String, Value)>>,
     started: AtomicUsize,
     stopped: AtomicUsize,
 }
 
 impl HostBridge for FakeBridge {
-    fn scope_confirm(&self, _req: &Confirm) -> Option<bool> {
-        *lock(&self.scope)
-    }
-    fn ask_device(&self, owner: &str, needs: &Value) -> bool {
-        lock(&self.devices).push((owner.to_owned(), needs.clone()));
-        true
-    }
     fn keychain(&self) -> Option<&dyn Keychain> {
         self.vault.as_ref().map(|v| v as &dyn Keychain)
     }
@@ -175,16 +166,17 @@ fn the_e2e_answer_wins_over_the_ui_and_is_logged() {
 #[test]
 fn the_phone_scope_answers_two_button_asks_only() {
     let (core, ui, dir) = wired("scope");
-    let bridge = Arc::new(FakeBridge::default());
-    *lock(&bridge.scope) = Some(false);
-    core.set_bridge(bridge.clone());
     ui.answer_confirm(Some(0));
+    let guard = crate::remote::scope::enter("remote:p1", &[]);
     assert_eq!(core.confirm_with(&confirm_req(&["Go", "Cancel"]), Some("ok".into())), 1);
-    *lock(&bridge.scope) = Some(true);
+    assert!(guard.finish().is_some());
+    let key = crate::remote::scope::key_of("Title", "Line 1\nLine 2");
+    let guard = crate::remote::scope::enter("remote:p1", &[key]);
     assert_eq!(core.confirm_with(&confirm_req(&["Go", "Cancel"]), None), 0);
     assert!(lock(&ui.confirms).is_empty());
     assert_eq!(core.confirm_with(&confirm_req(&["A", "B", "C"]), None), 0);
     assert_eq!(lock(&ui.confirms).len(), 1);
+    assert!(guard.finish().is_none());
     done(dir);
 }
 
@@ -281,13 +273,8 @@ fn a_relogin_notice_goes_through_the_ui() {
 #[test]
 fn run_confirm_from_a_device_asks_the_phone_not_the_ui() {
     let (core, ui, dir) = wired("rundevice");
-    let bridge = Arc::new(FakeBridge::default());
-    core.set_bridge(bridge.clone());
     let p = json!({ "code": "reinstall", "detail": "com.app", "origin": "phone-1" });
-    assert_eq!(ok(&core, "run.confirm", p), json!(true));
-    let asked = lock(&bridge.devices).clone();
-    assert_eq!(asked.len(), 1);
-    assert_eq!(asked[0].0, "phone-1");
+    assert_eq!(ok(&core, "run.confirm", p), json!(false));
     assert!(lock(&ui.confirms).is_empty());
     ui.answer_confirm(Some(0));
     assert_eq!(ok(&core, "run.confirm", json!({ "code": "reinstall" })), json!(true));
@@ -311,7 +298,7 @@ fn owners_follow_the_calling_window_and_layout_needs_a_window() {
 #[test]
 fn methods_the_core_does_not_own_are_left_to_the_shell() {
     let (core, _ui, dir) = wired("unknown");
-    for m in ["preview.allowed", "remote.link", "backup.restoreLocal", "buildClean.trash", "mcpDesk.disk", "run.origin", "layout.urlFor", "gate.dir", "gate.file", "x.y"] {
+    for m in ["backup.restoreLocal", "x.y"] {
         assert!(call(&core, None, m, &json!({})).is_none(), "{m}");
     }
     done(dir);

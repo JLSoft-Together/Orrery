@@ -153,8 +153,8 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             })
             .await?;
             let folder = picked.and_then(|p| p.into_path().ok()).map(|p| p.to_string_lossy().into_owned());
-            if let (Some(f), Some(gate)) = (folder.as_deref(), app.try_state::<crate::preview_host::Gate>()) {
-                gate.grants.add(f);
+            if let (Some(f), Some(p)) = (folder.as_deref(), shell.core.preview()) {
+                p.gate.grants.add(f);
             }
             Ok(folder.map_or(Value::Null, |f| json!(f)))
         }
@@ -283,54 +283,29 @@ pub async fn dispatch(app: AppHandle, webview: Webview, channel: &str, args: Vec
             let (handle, label, channel) = (app.clone(), webview.label().to_owned(), c.to_owned());
             blocking(move || crate::prefs::dispatch(&handle, &label, &channel, &args)).await?
         }
-        c if crate::files_ipc::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::files_ipc::dispatch(&handle, &channel, &args)).await?
+        c if host_core::ipc::files::handles(c) => {
+            let (core, channel) = (shell.core.clone(), c.to_owned());
+            blocking(move || host_core::ipc::files::dispatch(&core, &channel, &args)).await?
         }
-        c if crate::remote::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
+        c if host_core::remote::handles(c) => {
+            let (core, channel) = (shell.core.clone(), c.to_owned());
             blocking(move || {
-                let sink = handle.clone();
-                let progress = move |step: &str| desk::emit_app(&sink, crate::remote::RELAY_PROGRESS, json!({ "step": step }));
-                crate::remote::dispatch_with(&handle, &channel, &args, &progress)
+                let progress = |step: &str| core.emit(host_core::remote::RELAY_PROGRESS, json!({ "step": step }));
+                host_core::remote::dispatch_with(&core, &channel, &args, &progress)
             })
             .await?
         }
-        c if crate::disk_map::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::disk_map::dispatch(&handle, &channel, &args)).await?
+        c if host_core::disk::handles(c) => {
+            let (core, channel) = (shell.core.clone(), c.to_owned());
+            blocking(move || host_core::disk::dispatch(&core, &channel, &args)).await?
         }
-        c if crate::disk_move::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::disk_move::dispatch(&handle, &channel, &args)).await?
+        c if host_core::ipc::chat::handles(c) => {
+            let core = shell.core.clone();
+            blocking(move || host_core::ipc::chat::dispatch(&core, &args)).await?
         }
-        c if crate::disk_organize::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::disk_organize::dispatch(&handle, &channel, &args)).await?
-        }
-        c if crate::disk_apps::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::disk_apps::dispatch(&handle, &channel, &args)).await?
-        }
-        c if crate::disk_clean::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::disk_clean::dispatch(&handle, &channel, &args)).await?
-        }
-        c if crate::disk_ram::handles(c) => {
-            let (handle, channel) = (app.clone(), c.to_owned());
-            blocking(move || crate::disk_ram::dispatch(&handle, &channel, &args)).await?
-        }
-        c if crate::chat_ipc::handles(c) => {
-            let handle = app.clone();
-            blocking(move || crate::chat_ipc::dispatch(&handle, &args)).await?
-        }
-        c if crate::sys_sample::handles(c) => {
-            let channel = c.to_owned();
-            blocking(move || crate::sys_sample::dispatch(&channel)).await?
-        }
-        c if crate::preview_ipc::handles(c) => {
-            let (handle, owner, channel) = (app.clone(), webview.label().to_owned(), c.to_owned());
-            blocking(move || crate::preview_ipc::dispatch(&handle, &owner, &channel, &args)).await?
+        c if host_core::preview::ipc::handles(c) => {
+            let (core, owner, channel) = (shell.core.clone(), webview.label().to_owned(), c.to_owned());
+            blocking(move || host_core::preview::ipc::dispatch(&core, &owner, &channel, &args)).await?
         }
         _ => desk::dispatch(app, webview, channel.to_owned(), args).await,
     }
@@ -369,6 +344,22 @@ mod tests {
         assert_eq!(start_dir(&json!("relative")), None);
         assert_eq!(start_dir(&json!(5)), None);
         assert_eq!(start_dir(&Value::Null), None);
+    }
+
+    #[test]
+    fn the_host_core_channels_exist_in_the_generated_shim() {
+        let shim = include_str!("shim.js");
+        for channel in host_core::preview::ipc::CHANNELS.iter().chain(host_core::ipc::files::CHANNELS.iter()) {
+            assert!(shim.contains(&format!("\"{channel}\"")), "{channel}");
+        }
+    }
+
+    #[test]
+    fn the_disk_channels_and_events_exist_in_the_generated_shim() {
+        let shim = include_str!("shim.js");
+        for channel in host_core::disk::channels().chain(host_core::disk::EVENTS) {
+            assert!(shim.contains(&format!("\"{channel}\"")), "{channel}");
+        }
     }
 
     #[test]

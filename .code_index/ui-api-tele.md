@@ -12,7 +12,7 @@ Khung chung, bất biến: `ui-api.md`. Cách bọc giống `ui-api-run.md`: `bi
 
 ## Bất biến
 
-- 30 kênh desk typed (telegram 15, accounts 6, update 9). 28 kênh `ccm:remote-*` nằm ở `apps/shell/src/remote/mod.rs` chưa typed, chờ host-core.
+- 30 kênh desk typed (telegram 15, accounts 6, update 9). 28 kênh `ccm:remote-*` nằm ở `apps/core/crates/host-core/src/remote/mod.rs` chưa typed, chờ host-core.
 - Bảo mật: `TelegramState` không có field token / apiHash (chỉ `configured`, `hasHash`); `TelegramPatch` (token, apiHash) và `TelegramUserInput` (phone, code, password) có Debug tự viết, không in nội dung; `Lenient` Debug cũng ẩn. Mask, confirm, sanitize vẫn là của handler cũ (không đụng `core-desk`).
 - Test không đụng mạng / keychain thật: host giả (`HostLink` set bằng `Desk::set_host`) cho `keychain.available / seal / unseal` (bảng trong bộ nhớ, trả `sealed:<n>`), `telegram.locale`, `telegram.confirmCommand`, `update.env`; `CCM_TELEGRAM_URL_OVERRIDE=http://127.0.0.1:1` (cổng đóng); token hợp lệ không bao giờ được set trong kịch bản so (sẽ spawn `getMe`), chỉ có ca `invalid-token`, apiHash giả; `apiId` để `null` trước khi gọi `telegram-user` để chặn ở `keys` (không chạm MTProto); `CCM_UPDATE_FEED` trỏ server HTTP cục bộ phát release giả + asset 17 byte có digest; accounts chạy với `PATH` rỗng nên không có `claude` / `codex`, `accounts-add` trả `null`.
 - `rd` (tests) bỏ thêm `CLAUDE_CONFIG_DIR`, `CODEX_HOME`; `env_for` đọc `RD_APP_VERSION` cho `current` của update; `mask` che `checkedAt`.

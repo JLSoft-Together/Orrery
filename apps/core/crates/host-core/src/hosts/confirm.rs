@@ -40,8 +40,8 @@ impl HostCore {
     }
 
     pub(crate) fn confirm_with(&self, req: &Confirm, e2e: Option<String>) -> usize {
-        if req.buttons.len() == 2 {
-            if let Some(ok) = self.bridge().scope_confirm(req) {
+        if let [ok, cancel] = req.buttons.as_slice() {
+            if let Some(ok) = crate::remote::scope::confirm(&req.title, &req.detail, ok, cancel) {
                 return pick_index(ok, req);
             }
         }

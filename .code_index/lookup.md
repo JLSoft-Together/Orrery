@@ -11,14 +11,14 @@
 | Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), `apps/core/crates/host-core/src/mcp.rs::WorkspaceBridge` |
 | Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
 | Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
-| Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/shell/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
+| Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/core/crates/host-core/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
 | Cập nhật app, đóng gói | `apps/core/crates/host-core/src/update.rs`, `scripts/dist-tauri.mjs`, `apps/shell/tauri.conf.json` |
 
 ## Terminal, quan sát, toast, tray
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Spawn pane terminal | `apps/core/crates/host-core/src/pty/host.rs`, `apps/core/crates/host-core/src/agent_env/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
+| Spawn pane terminal | `apps/core/crates/host-core/src/pty/host.rs`, `agent_env/presets.rs`, `apps/core/crates/core-pty/src/hub/spawn.rs` |
 | Viewer / owner input, claim | `apps/core/crates/core-pty/src/hub/viewers.rs` |
 | Lệnh shell xong, lỗi (OSC 633) | `apps/core/crates/core-pty/src/marks.rs::OscScanner`, `features/shellDone/useShellDone.ts` |
 | Tổng quan pane Ctrl+Tab | `features/workspace/composables/usePaneOverview.ts`, `lib/paneOverview.ts`, `components/PaneOverview.vue` |
@@ -76,13 +76,13 @@
 | XML Layout preview | `core-desk/src/layout/daemon.rs`, `apps/layout-daemon/README.md` |
 | adb / thiết bị | `core-desk/src/devices/manager.rs::DeviceManager` |
 | Telegram nhận lệnh | `core-desk/src/telegram/inbound.rs` |
-| Quét ổ, index, xoá an toàn (Disk) | `core-disk/src/walk/mod.rs`, `apps/shell/src/disk_guard.rs` |
+| Quét ổ, index, xoá an toàn (Disk) | `core-disk/src/walk/mod.rs`, `host-core/src/disk/guard.rs` |
 
 ## Remote điện thoại
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Gateway desktop, push | `apps/shell/src/remote/mod.rs`, `remote/push.rs`, `remote/webpush.rs` |
+| Gateway desktop, push | `apps/core/crates/host-core/src/remote/mod.rs`, `remote/push.rs`, `remote/webpush.rs` |
 | Giao thức Noise | `apps/core/crates/core-remote-proto/src/lib.rs` |
 | PWA, relay, app Flutter | `apps/pwa/src/remote/session.ts`, `apps/relay/src/room.ts`, `apps/mobile/.code_index/mobile.md` |
 
@@ -90,6 +90,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
+| App mac (kit, diff, files) | `.code_index/mac.md`, `mac-kit.md` |
 | Gate nhanh theo diff | `scripts/qa-fast.mjs` (`npm run qa`), map `E2E_MAP` trong file đó |
 | Thêm / chạy E2E | `apps/shell/e2e/cdp.cjs` (hạ tầng), `apps/shell/e2e/run.cjs` (chạy hết) |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |

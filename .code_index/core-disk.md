@@ -1,6 +1,6 @@
 # core-disk: quét ổ, index RAM, tìm kiếm, dupes, MFT
 
-Đường vào: `apps/core/crates/core-disk/src/lib.rs`; chạy bằng `orrery-core disk` (NDJSON, `cli.rs`) hoặc nhúng qua `apps/shell/src/disk_host.rs`.
+Đường vào: `apps/core/crates/core-disk/src/lib.rs`; chạy bằng `orrery-core disk` (NDJSON, `cli.rs`) hoặc nhúng qua `apps/core/crates/host-core/src/disk/host.rs`.
 
 ## File chính
 
@@ -20,7 +20,7 @@
 
 ## Phía vỏ (`shell-disk.md`)
 
-`apps/shell/src/disk_map.rs` (scan / index / search / treemap), `disk_clean*.rs` (dọn dev / system / Docker), `disk_organize*.rs` (Downloads + Undo), `disk_move*.rs` (dời thư mục, junction), `disk_apps*.rs` (gỡ app), `disk_ram.rs`, `disk_snap*.rs`, `disk_guard.rs` (kiểm đường dẫn trước khi xoá).
+`apps/core/crates/host-core/src/disk/map.rs` (scan / index / search / treemap), `disk_clean*.rs` (dọn dev / system / Docker), `disk_organize*.rs` (Downloads + Undo), `disk_move*.rs` (dời thư mục, junction), `disk_apps*.rs` (gỡ app), `disk_ram.rs`, `disk_snap*.rs`, `disk_guard.rs` (kiểm đường dẫn trước khi xoá).
 
 ## Bất biến
 

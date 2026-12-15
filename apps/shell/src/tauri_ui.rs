@@ -269,6 +269,11 @@ impl HostUi for TauriUi {
             UserDir::Document => path.document_dir(),
             UserDir::Picture => path.picture_dir(),
             UserDir::Video => path.video_dir(),
+            UserDir::Desktop => path.desktop_dir(),
+            UserDir::Audio => path.audio_dir(),
+            UserDir::AppData => path.app_data_dir(),
+            UserDir::AppLocalData => path.app_local_data_dir(),
+            UserDir::Config => path.config_dir(),
         }
         .ok()
     }

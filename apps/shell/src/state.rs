@@ -3,7 +3,6 @@ use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
 pub use host_core::sync::lock;
-pub use host_core::take_slot;
 
 use host_core::workspace::PageWorkspace;
 use host_core::HostCore;

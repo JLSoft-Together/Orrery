@@ -5,7 +5,7 @@ use serde_json::Value;
 pub use host_core::webstorage::*;
 
 pub fn with_import(data_dir: &Path, origin: &str, script: String) -> String {
-    match find(data_dir, crate::legacy::electron_user_data().as_deref(), origin) {
+    match find(data_dir, host_core::legacy::electron_user_data().as_deref(), origin) {
         Some(entries) => format!("{}{script}", prelude(origin, &entries)),
         None => script,
     }

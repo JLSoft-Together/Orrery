@@ -108,7 +108,7 @@ fn run_confirm(core: &HostCore, p: &Value) -> bool {
     let Some(code) = field(p, "code").as_str() else { return false };
     let Some(d) = run_confirm_spec(is_vi(core), code, field(p, "detail").as_str()) else { return false };
     match field(p, "origin").as_str().filter(|o| !o.is_empty()) {
-        Some(owner) => core.bridge().ask_device(owner, &json!({ "title": d.message, "detail": d.detail, "ok": d.ok, "cancel": d.cancel })),
+        Some(owner) => crate::remote::host::ask_device(core, owner, &json!({ "title": d.message, "detail": d.detail, "ok": d.ok, "cancel": d.cancel })),
         None => ask(core, &d),
     }
 }

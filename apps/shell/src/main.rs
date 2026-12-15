@@ -1,73 +1,36 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod badge;
-mod bug_report;
 mod capture;
 mod ccm;
-mod chat_ipc;
 mod config;
 mod desk;
-mod disk_guard;
-mod disk_host;
-mod disk_map;
-mod disk_move;
-mod disk_move_tree;
-mod disk_apps;
-mod disk_apps_left;
-mod disk_apps_reg;
-mod disk_agent;
-mod disk_clean;
-mod disk_clean_dev;
-mod disk_clean_sys;
-mod disk_clean_text;
-mod disk_ram;
-mod sys_sample;
-mod disk_organize;
-mod disk_organize_fs;
-mod disk_organize_junk;
-mod disk_organize_log;
-mod disk_organize_rules;
-mod disk_pick;
-mod disk_snap;
 mod drop_paths;
 mod e2e_cdp;
 mod folder_pick;
-mod files_ipc;
 mod guest;
 mod guest_ipc;
 mod hosts;
-mod legacy;
 mod mac_menu;
 mod mac_move;
 #[cfg(not(windows))]
 mod mac_note;
 mod native;
 mod page_workspace;
-mod preview_access;
-mod preview_files;
-mod preview_grants;
-mod preview_host;
-mod preview_ipc;
-mod preview_serve;
-mod preview_watch;
 mod prefs;
-mod remote;
 mod shot;
-mod secret_store;
 mod state;
 mod tauri_ui;
 #[cfg(windows)]
 mod toast;
 mod tray;
 mod tray_icons;
-mod vault;
 mod wake;
 mod webstorage;
 mod window;
 
-use host_core::text::{disk as disk_text, disk_move as disk_move_text, preview as preview_text};
 use host_core::tray_state::theme as tray_theme;
-use host_core::{appearance, log, mac_env, mem_log, pty, serve, strings, tray_state};
+use host_core::{appearance, mac_env, mem_log, pty, remote, serve, strings, tray_state};
 
 use std::sync::Arc;
 
@@ -141,7 +104,7 @@ fn main() {
     })
     .unwrap_or_else(|e| fail(e.to_string()));
     let t = core.t();
-    mem_log::spawn(disk_ram::memory);
+    mem_log::spawn(host_core::disk::ram::memory);
     let desk = desk::boot(&desk::env_for(&cfg.data_dir, config::APP_VERSION));
     match core.start_serve(Some(folder_pick::picker())) {
         Ok(_) => {}
@@ -159,7 +122,6 @@ fn main() {
         prefs,
     );
     let hidden = cfg.hidden;
-    let core_bin = cfg.core_bin.clone();
     let first_link = host_core::links::link_in(&args);
     let mut builder = tauri::Builder::default();
     if !config::e2e_isolated() {
@@ -187,17 +149,14 @@ fn main() {
             capability(&handle, &origin)?;
             folder_pick::install(&handle);
             desk::wire(&handle, desk);
-            remote::host::install(&handle);
-            disk_map::manage(&handle, core_bin.clone());
-            disk_organize::start(&handle);
+            remote::host::install(&core);
+            host_core::disk::start(&core);
             let stopping = handle.clone();
             core.before_stop(move || {
-                remote::host::shutdown(&stopping);
                 let shell = stopping.state::<Shell>();
+                remote::host::shutdown(&shell.core);
                 host_core::power::dispose(&shell.core);
-                disk_map::stop(&stopping);
-                disk_organize::stop(&stopping);
-                disk_clean::stop(&stopping);
+                host_core::disk::stop(&shell.core);
                 shell.clean_desk();
             });
             window::create_main(&handle, hidden).map_err(std::io::Error::other)?;

@@ -319,7 +319,7 @@ pub fn call(core: &HostCore, method: &str, p: &Value) -> Option<Result<Value, St
         "telegram.terminals" => terminals(core, p),
         "telegram.type" => type_into(core, p),
         "telegram.ptys" => pty_rows(core.pty.census(PTYS_WAIT)),
-        "telegram.load" => core.bridge().load_sample(),
+        "telegram.load" => crate::disk::sys_sample::sample(),
         "telegram.focus" => {
             core.ui().show_main();
             json!(true)

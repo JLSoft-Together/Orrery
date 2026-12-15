@@ -11,13 +11,13 @@
 | `apps/core/crates/host-core/src/hosts/devices.rs`, `apps/core/crates/host-core/src/text/devices.rs` | `devices.confirm`, `devices.owner`, `devices.use`, `devfs.*`, `capture.*` |
 | `apps/core/crates/host-core/src/hosts/run.rs` | `run.owner`, `run.confirm`, `run.adbUse`, `layout.confirm` |
 | `apps/core/crates/host-core/src/hosts/extra.rs`, `hosts/telegram.rs`, `update.rs`, `collector.rs`, `notice.rs`, `apps/core/crates/host-core/src/text/host_extra.rs` | confirm lẻ (extensions, hooks, github, resources, deepseek), Telegram, restore, phone idle |
-| `apps/shell/src/preview_host.rs` | callback `preview.*` (gate đường dẫn) |
-| `apps/shell/src/preview_ipc.rs`, `preview_access.rs`, `preview_grants.rs` | grant thư mục, full access, hộp thoại xin quyền |
-| `apps/shell/src/preview_files.rs`, `preview_watch.rs`, `preview_serve.rs`, `files_ipc.rs` | list file, watcher, server ảnh, mở / reveal file |
+| `apps/core/crates/host-core/src/preview/host.rs` | callback `preview.*` (gate đường dẫn) |
+| `apps/core/crates/host-core/src/preview/ipc.rs`, `preview_access.rs`, `preview_grants.rs` | grant thư mục, full access, hộp thoại xin quyền |
+| `apps/core/crates/host-core/src/preview/files.rs`, `preview_watch.rs`, `preview_serve.rs`, `files_ipc.rs` | list file, watcher, server ảnh, mở / reveal file |
 | `apps/core/crates/host-core/src/episodes.rs` | episode Telegram / phone từ sink của core-serve |
 | `apps/core/crates/host-core/src/lifecycle.rs` (WP-01.10) | `HostCore::{boot_run, clean_desk, migrate_bridges, editor_dirty, confirm_quit, previous_unclean}`; vỏ `main.rs` before_stop dừng disk rồi `clean_desk` |
 | `apps/core/crates/host-core/src/power.rs`, `attention.rs`; `apps/shell/src/badge.rs` | keep awake (`watch` đọc pin mỗi 30 s, giữ `Weak`), Dock bounce, badge |
-| `apps/shell/src/bug_report.rs`, `capture.rs`, `shot.rs` | bug report, chụp màn |
+| `apps/core/crates/host-core/src/bug_report.rs`, `capture.rs`, `shot.rs` | bug report, chụp màn |
 | `apps/core/crates/host-core/src/worktree.rs`, `apps/core/crates/host-core/src/wtcopy.rs` | worktree + sao chép |
 | `apps/shell/src/folder_pick.rs`, `drop_paths.rs` | chọn thư mục, kéo thả |
 

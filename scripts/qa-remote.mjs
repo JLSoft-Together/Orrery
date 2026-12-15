@@ -9,9 +9,9 @@ const flag = (name) => argv.includes(`--${name}`)
 const opt = (name) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 
 if (flag('help') || flag('h')) {
-  console.log(`node scripts/qa-remote.mjs [--only=pwa,rust,e2e,mobile] [--no-mobile] [--browsers=chromium,webkit] [--no-build]
+  console.log(`node scripts/qa-remote.mjs [--only=pwa,rust,e2e,mobile] [--no-mobile] [--browsers=chromium,webkit] [--no-build] [--rust-filter=remote::]
   pwa     vitest @ccm/pwa + vue-tsc
-  rust    cargo test -j 6 remote:: (apps/shell)
+  rust    cargo test --locked -j 4 -p host-core remote:: (apps/core); 0 test matched = FAIL
   e2e     PWA E2E scenario=remote (pair, layout 375/390/430, chat default, Fit screen, chat steps)
   mobile  node apps/mobile/scripts/check.mjs
 Log: .jin/logs/qa-remote-<time>.log, failure shots: .jin/logs/qa-remote-<time>-shots/`)
@@ -70,11 +70,13 @@ if (parts.includes('pwa')) {
 
 if (parts.includes('rust')) {
   await part('rust remote', async () => {
-    const r = await run('cargo', 'cargo', ['test', '-j', '6', 'remote::'], { cwd: path.join(REPO, 'apps/shell') })
+    const filter = opt('rust-filter') ?? 'remote::'
+    const r = await run('cargo', 'cargo', ['test', '--locked', '-j', '4', '-p', 'host-core', filter], { cwd: path.join(REPO, 'apps/core') })
     const sums = [...r.tail.matchAll(/test result: (\w+)\. (\d+) passed; (\d+) failed/g)]
     const pass = sums.reduce((n, m) => n + Number(m[2]), 0)
     const fail = sums.reduce((n, m) => n + Number(m[3]), 0)
-    return { ok: r.code === 0, note: sums.length ? `${pass} pass, ${fail} fail` : `exit ${r.code}` }
+    const note = sums.length ? `${pass} pass, ${fail} fail (${filter})` : `exit ${r.code}`
+    return { ok: r.code === 0 && pass > 0, note: pass > 0 ? note : `${note}, 0 test matched = FAIL` }
   })
 }
 

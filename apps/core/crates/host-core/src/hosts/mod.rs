@@ -1,6 +1,7 @@
 pub mod confirm;
 pub mod devices;
 pub mod extra;
+pub mod gate;
 pub mod run;
 pub mod telegram;
 
@@ -35,22 +36,16 @@ pub trait Keychain: Send + Sync {
 }
 
 pub trait HostBridge: Send + Sync + 'static {
-    fn scope_confirm(&self, _req: &Confirm) -> Option<bool> {
-        None
-    }
-    fn ask_device(&self, _owner: &str, _needs: &Value) -> bool {
-        false
-    }
     fn keychain(&self) -> Option<&dyn Keychain> {
         None
     }
     fn picker(&self) -> Option<Picker> {
         None
     }
-    fn load_sample(&self) -> Value {
-        Value::Null
-    }
     fn refresh_toast_health(&self) {}
+    fn runtime(&self) -> String {
+        "native".into()
+    }
 }
 
 pub struct NullBridge;
@@ -275,7 +270,7 @@ pub fn call(core: &HostCore, caller: Option<&str>, method: &str, p: &Value) -> O
     if let Some(v) = crate::update::call(core, method, p) {
         return Some(Ok(v));
     }
-    for module in [run::call, devices::call, extra::call] {
+    for module in [run::call, devices::call, extra::call, gate::call] {
         if let Some(r) = module(core, caller, method, p) {
             return Some(r);
         }
@@ -293,6 +288,7 @@ pub fn call(core: &HostCore, caller: Option<&str>, method: &str, p: &Value) -> O
         "buildClean.confirm" => json!(build_confirm(core, p)),
         "mcpDesk.confirmKill" => json!(mcp_confirm_kill(core, p)),
         "mcpDesk.confirm" => json!(mcp_confirm(core, p)),
+        "mcpDesk.disk" => crate::disk::agent::call(core, p),
         "agentData.confirm" => json!(agent_confirm(core, p)),
         "agentData.pickFolder" => agent_pick(core, p),
         "agentData.stopCollector" => crate::collector::stop(core),

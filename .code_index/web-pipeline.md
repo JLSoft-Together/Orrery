@@ -16,7 +16,7 @@
 - Chỉ đọc. "Merge gói n" gọi `workspace.runScript(root, cmd, { typeOnly: true })`: shell mới, lệnh điền sẵn, chủ nhân tự Enter. `mergeCommand` từ chối `"`, `` ` ``, `$`, `!`.
 - Cột: pha `done` -> done; `failed` -> waiting; pha hiện tại khi pipeline `waiting` / `stopped` -> waiting; `running` -> running. WP: report `DONE` hoặc nhánh đã merge -> done; `PARTIAL` / `BLOCKED` hoặc agent chờ -> waiting; có pane -> running; chỉ có spec -> todo.
 - Chỉ liệt kê `.planning/wp/` phẳng (`WP-n.md`, `WP-n-report.md`); thư mục con theo đợt không đọc.
-- Điện thoại chưa có (cần lệnh đọc trong `apps/shell/src/remote/role.rs` NEEDS quyền view); không polling, không event giao thức mới.
+- Điện thoại chưa có (cần lệnh đọc trong `apps/core/crates/host-core/src/remote/role.rs` NEEDS quyền view); không polling, không event giao thức mới.
 
 ## Liên kết
 

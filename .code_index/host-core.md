@@ -33,8 +33,8 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 
 - Vỏ giữ tên cũ bằng `use host_core::...` ở gốc `apps/shell/src/main.rs` (alias `tray_theme`...); WP-01.11 xoá.
 - Ở lại vỏ: `config.rs`, `capture.rs` (`arboard`), `webstorage.rs` (`legacy`, WebviewWindow), `folder_pick.rs`.
-- Chưa dời: `vault.rs`, `secret_store.rs`, `legacy.rs` (cần `remote::keys`, dời cùng / sau WP-01.7). `Vault` cài `host_core::Keychain` ở `apps/shell/src/hosts.rs`.
-- `mem_log::spawn(memory)` nhận hàm đọc RAM (vỏ đưa `disk_ram::memory`, dời ở WP-01.9).
+- `vault.rs`, `secret_store.rs`, `legacy.rs`, remote, preview, disk: dời ở WP-01.7 đến 01.9, xem `host-core-io.md`.
+- `mem_log::spawn(memory)` nhận hàm đọc RAM (vỏ đưa `host_core::disk::ram::memory`).
 - `config::repo_root()` = `CARGO_MANIFEST_DIR/../../../..`; `config::test_temp_dir()` (test) ở macOS là thư mục `test-tmp` trong target của workspace `apps/core`.
 - `resources::PINNED_KIT` đọc `apps/layout-daemon/kit.json` qua `include_str!("../../../../layout-daemon/kit.json")`.
 - `pty::branch`: gắn watcher xong đọc lại `HEAD` 1 lần; test chờ `watcher` trong map (deadline 30 s) rồi mới checkout.
@@ -53,7 +53,7 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 
 ## Hosts (WP-01.6)
 
-- `hosts/mod.rs`: `call(core, caller_label, method, p)`; `None` = vỏ xử lý (`backup.restoreLocal`, `buildClean.trash`, `mcpDesk.disk`, `remote.*`, `run.origin`, `layout.urlFor`, `gate.*`, `preview.*` ở `apps/shell/src/hosts.rs`). `HostBridge` (vỏ cài `ShellBridge`: scope phone, `ask_device`, `Keychain`, picker, `load_sample`, `refresh_toast_health` Windows). `HostsState` field core thay static.
+- `hosts/mod.rs`: `call(core, caller_label, method, p)`; `None` = vỏ xử lý (`backup.restoreLocal` ở `apps/shell/src/hosts.rs`). `HostBridge` (vỏ cài `ShellBridge`: `Keychain`, picker, `runtime`, `refresh_toast_health` Windows). `HostsState` field core thay static.
 - `hosts/confirm.rs`: `HostCore::confirm` = scope (chỉ 2 nút) -> `CCM_E2E_CONFIRM` -> `show_main` khi ẩn -> `ui.confirm`; `ask_ok`, `relaunch`.
 - `hosts/{run,devices,extra,telegram}.rs`, `update.rs`, `notice.rs`, `collector.rs`, `text/devices.rs`. Telegram: có `use_page` thì ask park qua `PageWorkspace`, không thì `WorkspaceHost::ask(Caller::Telegram)`; run log nghe ở `HostCore::emit(RUN_EVENT)` sau lần gọi host đầu.
 

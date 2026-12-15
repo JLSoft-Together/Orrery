@@ -22,19 +22,20 @@ pub fn boot(env: &DeskEnv) -> Desk {
 
 pub fn wire(app: &AppHandle, desk: Desk) {
     app.state::<Shell>().core.set_bridge(Arc::new(hosts::ShellBridge::new(app)));
-    crate::preview_ipc::manage(app);
+    host_core::preview::ipc::install(&app.state::<Shell>().core);
     let host_app = app.clone();
     let host: HostCall = Arc::new(move |caller, method, params| {
         let page = caller.and_then(|label| host_app.get_webview(label));
         hosts::call(&host_app, page.as_ref(), method, params)
     });
-    let remote_app = app.clone();
+    let remote_core = Arc::downgrade(&app.state::<Shell>().core);
     let on_emit: EmitHook = Arc::new(move |event, payload| {
+        let Some(core) = remote_core.upgrade() else { return };
         if event == core_desk::prompts::CHANGED {
-            crate::remote::host::prompts_changed(&remote_app, payload);
+            host_core::remote::host::prompts_changed(&core, payload);
         }
         if event == RUN_EVENT {
-            crate::remote::host::run_event(&remote_app, payload);
+            host_core::remote::host::run_event(&core, payload);
         }
     });
     host_core::desk_wire::wire(&app.state::<Shell>().core, desk, host, on_emit);
@@ -59,7 +60,8 @@ pub fn wire(app: &AppHandle, desk: Desk) {
 }
 
 fn start_episodes(app: &AppHandle) {
-    let (weak, tg_app, disk_app) = (Arc::downgrade(&app.state::<Shell>().core), app.clone(), app.clone());
+    let weak = Arc::downgrade(&app.state::<Shell>().core);
+    let (tg_core, disk_core) = (weak.clone(), weak.clone());
     let hooks = EpisodeHooks {
         host_message: Box::new(move |msg| {
             let Some(core) = weak.upgrade() else { return };
@@ -70,24 +72,20 @@ fn start_episodes(app: &AppHandle) {
             }
         }),
         telegram: Box::new(move |msg| {
-            if let Some(r) = tg_app.try_state::<crate::remote::Remote>() {
-                r.note_episode(msg);
+            if let Some(core) = tg_core.upgrade() {
+                host_core::remote::host::note_episode(&core, msg);
             }
         }),
         disk_alert: Box::new(move || {
-            let Some(m) = disk_app.try_state::<crate::disk_map::DiskState>().map(|s| s.0.clone()) else { return };
-            let app = disk_app.clone();
-            let spawned = std::thread::Builder::new().name("disk-alert-report".into()).spawn(move || m.snap.on_alert(&app, &m));
+            let Some(core) = disk_core.upgrade() else { return };
+            let Some(m) = core.disk_map() else { return };
+            let spawned = std::thread::Builder::new().name("disk-alert-report".into()).spawn(move || m.snap.on_alert(&core, &m));
             if let Err(e) = spawned {
                 eprintln!("[shell] disk-alert-report: {e}");
             }
         }),
     };
     host_core::episodes::start(&app.state::<Shell>().core, hooks);
-}
-
-pub fn emit_app(app: &AppHandle, event: &str, payload: Value) {
-    app.state::<Shell>().emit(event, payload);
 }
 
 pub fn call_inside(app: &AppHandle, channel: &str, args: Value) -> Result<Value, String> {

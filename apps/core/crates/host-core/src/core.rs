@@ -92,6 +92,9 @@ pub struct HostCore {
     pub(crate) menu_toasts: OnceLock<crate::menu_toast::MenuToasts>,
     pub(crate) links: crate::links::LinkGate,
     pub tray_waiting: crate::tray_waiting::TrayWaiting,
+    pub(crate) remote: OnceLock<crate::remote::Remote>,
+    pub(crate) preview: OnceLock<crate::preview::Preview>,
+    pub(crate) disk: crate::disk::DiskSlots,
     before_stop: Mutex<Vec<Hook>>,
     at_stop: Mutex<Vec<Hook>>,
 }
@@ -116,6 +119,9 @@ impl HostCore {
             menu_toasts: OnceLock::new(),
             links: Default::default(),
             tray_waiting: Default::default(),
+            remote: OnceLock::new(),
+            preview: OnceLock::new(),
+            disk: Default::default(),
             origin,
             version: cfg.version,
             serve_cfg: cfg.serve,
@@ -188,6 +194,22 @@ impl HostCore {
 
     pub(crate) fn arc(&self) -> Option<Arc<HostCore>> {
         self.me.upgrade()
+    }
+
+    pub(crate) fn weak(&self) -> Weak<HostCore> {
+        self.me.clone()
+    }
+
+    pub fn disk_map(&self) -> Option<Arc<crate::disk::map::DiskMap>> {
+        self.disk.map.get().cloned()
+    }
+
+    pub fn remote(&self) -> Option<&crate::remote::Remote> {
+        self.remote.get()
+    }
+
+    pub fn preview(&self) -> Option<&crate::preview::Preview> {
+        self.preview.get()
     }
 
     pub fn locale(&self) -> String {

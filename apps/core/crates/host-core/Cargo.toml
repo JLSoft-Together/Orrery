@@ -11,16 +11,44 @@ core-desk = { path = "../core-desk" }
 core-procs = { path = "../core-procs" }
 core-serve = { path = "../core-serve" }
 core-transcript = { path = "../core-transcript" }
+core-remote-proto = { path = "../core-remote-proto" }
 base64 = "0.22"
 getrandom = "0.3"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 notify = { version = "8.2", default-features = false, features = ["macos_fsevent"] }
 rusty-leveldb = "3"
 sha1 = "0.11"
+sha1_v10 = { package = "sha1", version = "0.10" }
 url = "2"
+trash = "5"
+keyring = { version = "3", features = ["apple-native", "windows-native"] }
+aes-gcm = "0.10"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+pbkdf2 = "0.12"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+zip = { version = "=7.2.0", default-features = false, features = ["deflate"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros", "io-util", "fs"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake", "connect", "rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+ring = "0.17"
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+mdns-sd = "0.21"
+if-addrs = "0.15"
+socket2 = { version = "0.6", features = ["all"] }
+zeroize = "1"
+regex = "1"
+vt100 = "0.16"
+
+[dev-dependencies]
+core-http = { path = "../core-http" }
+core-store = { path = "../core-store" }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_Pipes", "Win32_System_Registry"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_Pipes", "Win32_Security_Cryptography", "Win32_Networking_WinSock", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Registry"] }
+windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_UI_Shell"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = "0.2"

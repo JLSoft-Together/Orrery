@@ -35,7 +35,7 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 | `CCM_UPDATE_FEED` | feed cập nhật (bản debug) |
 | `CCM_REMOTE_PORT` | cổng LAN của Remote (4320) |
 | `CCM_LAYOUT_JAR`, `CCM_LAYOUT_KIT`, `CCM_LAYOUT_LOOSEKIT`, `CCM_LAYOUT_OVERRIDE`, `CCM_LAYOUT_LOG`, `CCM_LAYOUT_INIT` | kit XML Layout Preview (`apps/layout-daemon/kit.json`) |
-| `CCM_ELECTRON_USER_DATA`, `CCM_ELECTRON_KEYCHAIN_SERVICE` | chỉ để nhập dữ liệu từ bản Electron cũ (`apps/shell/src/legacy.rs`) |
+| `CCM_ELECTRON_USER_DATA`, `CCM_ELECTRON_KEYCHAIN_SERVICE` | chỉ để nhập dữ liệu từ bản Electron cũ (`apps/core/crates/host-core/src/legacy.rs`) |
 | `ORRERY_SHIM_DIR` | thư mục shim `window.ccmDesktop` (test) |
 
 ## Trong pane terminal

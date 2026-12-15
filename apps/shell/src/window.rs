@@ -103,7 +103,7 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
             }
             if payload.event() == PageLoadEvent::Started {
                 guest::close_owned(webview.app_handle(), webview.label());
-                crate::preview_ipc::release(webview.app_handle(), webview.label());
+                host_core::preview::ipc::release(&webview.app_handle().state::<crate::state::Shell>().core, webview.label());
                 release_owners(webview.app_handle(), webview.label());
             }
             if payload.event() == PageLoadEvent::Finished {
@@ -122,7 +122,7 @@ fn builder<'a>(app: &'a AppHandle, label: &str, url: &str, shell: &Shell) -> Res
     {
         b = b.decorations(false).shadow(true);
     }
-    b = b.additional_browser_args(crate::remote::awake::browser_args());
+    b = b.additional_browser_args(host_core::remote::awake::browser_args());
     #[cfg(target_os = "macos")]
     if let Some(id) = crate::config::webview_store_id() {
         b = b.data_store_identifier(id);
@@ -278,7 +278,7 @@ pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
         keep_size_when_minimized(window, *size);
     }
     if matches!(event, WindowEvent::Destroyed) {
-        crate::preview_ipc::release(window.app_handle(), window.label());
+        host_core::preview::ipc::release(&window.app_handle().state::<crate::state::Shell>().core, window.label());
         release_owners(window.app_handle(), window.label());
     }
     if window.label() != MAIN {

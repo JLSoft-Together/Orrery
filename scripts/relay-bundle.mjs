@@ -13,7 +13,7 @@ const GENERATED = path.join(RELAY, "src", "web-assets.generated.ts")
 const DIST = path.resolve(process.env.CCM_PWA_DIST ?? path.join(ROOT, "apps", "pwa", "dist"))
 const LIMIT = 64 * 1024 * 1024
 const SAFE = Math.floor(LIMIT * 0.8)
-const OUT = path.join(ROOT, 'apps', 'shell', 'resources', 'relay')
+const OUT = path.join(ROOT, 'apps', 'core', 'crates', 'host-core', 'resources', 'relay')
 const stripJsonc = (text) => {
   let out = ''
   for (let i = 0; i < text.length; i++) {

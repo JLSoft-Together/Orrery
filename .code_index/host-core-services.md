@@ -38,19 +38,19 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 
 ## Chỉ native
 
-`Services::start` chỉ chạy D8, D9, D11 đến D15 khi `core.is_native()` (bản Tauri vẫn do page / shell làm, tránh trùng toast / checkpoint). D25: `links::handle` không xếp hàng `Focus` khi native; `focus_native` tìm pane qua `TermBoard` + `terminal_of_pid` rồi `UiEffects::{focus_window, reveal_pane}`, không thấy pane thì rơi về HTTP `/focus` + `ccm:select`. `Open` vẫn chờ workspace (WP-01.14 / 01.18).
+`Services::start` chỉ chạy D8, D9, D11 đến D15 khi `core.is_native()`. D25: `links::handle` không xếp hàng `Focus` khi native; `focus_native` tìm pane qua `TermBoard` + `terminal_of_pid` rồi `UiEffects::{focus_window, reveal_pane}`, không thấy pane thì rơi về HTTP `/focus` + `ccm:select`. `Open` vẫn chờ workspace (WP-01.14 / 01.18).
 
 ## Bất biến
 
-- Tray, badge, notification chỉ có 1 nguồn: `Services::apply` / `notify::deliver` (không có đường song song).
+- Tray, badge, notification chỉ có 1 nguồn: `Services::apply` / `notify::deliver`.
 - Share mode bật: notification không còn title / body / action / ô trả lời; push và Telegram không đổi.
 - Menu toast: 0 byte tới OS khi chưa có `sig` khớp (`menu_toast::activate` kiểm key + sig; `answer_keys_for` kiểm lại sig trên board).
-- Notification chỉ trả lời khi chủ nhân bấm (ngoại lệ 6, 10); `Notice.reply` chỉ là ô, việc gõ vào pane vẫn qua `facade::notice_reply` (WP-01.19).
+- Notification chỉ trả lời khi chủ nhân bấm (ngoại lệ 6, 10); việc gõ vào pane qua `facade::notice_reply`.
 - Mặc định native: `ccm.notify`, `ccm.taskbarBadge`, `ccm.breakReminder`, `ccm.menuToast`, `ccm.clickMenu` bật trừ khi pref = `"0"` (web cần quyền Notification nên mặc định tắt).
 
 ## Chưa có (xem report)
 
-- `limit` (ngân sách ngày) và `clash` của D1: có `notify::raise` nhưng chưa có nguồn native (cần chi phí ngày từ `UsageView` + clash từ agentTouches).
-- `busy` chưa thấy được `prefill` / `compact` của pane (chỉ có gửi đang bay): cần WorkspaceService (WP-01.14 / 01.18). FFI `inbox_send_text` chưa có (UI Inbox native gọi `facade::inbox_send_text`).
+- `limit` (ngân sách ngày) và `clash` của D1: có `notify::raise` nhưng chưa có nguồn native.
+- `busy` chưa thấy được `prefill` / `compact` của pane (chỉ có gửi đang bay): cần WorkspaceService (WP-01.14 / 01.18).
 - D25 phím từ guest (`onForwardKey`, BRW-015) thuộc SPEC-08a; `Open` link native chờ workspace thật.
 - D14: chưa có gate theo `visibilityState` thật (dùng `HostUi::main_visible`); chưa có consumer UI cho `ccm:away` / report resources.

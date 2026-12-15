@@ -22,6 +22,10 @@ pub struct ToastHub {
 }
 
 impl ToastHub {
+    pub fn dismiss_close(&self, core: &Arc<HostCore>, id: &str) {
+        self.dismiss(core, id, DismissReason::Close);
+    }
+
     pub fn on_action(&self, sink: Option<ActionSink>) {
         *lock(&self.sink) = sink;
     }
@@ -119,6 +123,22 @@ impl ToastHub {
         if let Err(e) = spawned {
             eprintln!("[host] toast timer: {e}");
         }
+    }
+}
+
+pub fn bug_report_input(core: &HostCore) -> ToastInput {
+    use core_vm::toasts::{ToastAction, ToastKind};
+    let t = super::text::text(&core.locale());
+    ToastInput {
+        id: Some(crate::bug_report::nudge::TOAST_ID.to_owned()),
+        kind: ToastKind::Warning,
+        text: t.bug_crash.to_owned(),
+        title: Some(t.bug_title.to_owned()),
+        detail: None,
+        meta: None,
+        art: None,
+        timeout_ms: Some(12_000),
+        actions: vec![ToastAction { id: crate::bug_report::nudge::ACTION_OPEN.to_owned(), label: t.bug_open.to_owned(), primary: true }],
     }
 }
 

@@ -1,3 +1,4 @@
+pub mod actions;
 pub mod answer;
 pub mod auto;
 pub mod away;
@@ -165,6 +166,7 @@ impl Services {
             auto::start_update(core);
             crate::bug_report::nudge::start(core);
         }
+        svc.toasts.on_action(Some(actions::sink()));
         let vm = core.vm();
         *lock(&svc.guard) = Some(vm.observe(VmView::Inbox));
         let weak = Arc::downgrade(core);

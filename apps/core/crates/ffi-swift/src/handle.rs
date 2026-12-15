@@ -97,15 +97,19 @@ impl CoreHandle {
     }
 
     pub fn toast_dismiss(&self, id: String) {
-        self.core.services().toasts.dismiss(&self.core, &id, core_vm::toasts::DismissReason::Close);
+        host_core::facade::toast_dismiss(&self.core, &id);
     }
 
     pub fn toast_hold(&self, id: String, on: bool) {
-        self.core.services().toasts.hold(&self.core, &id, on);
+        host_core::facade::toast_hold(&self.core, &id, on);
     }
 
     pub fn toast_act(&self, id: String, action: String) {
-        self.core.services().toasts.act(&self.core, &id, &action);
+        host_core::facade::toast_act(&self.core, &id, &action);
+    }
+
+    pub fn notice_action(&self, action_id: String) -> bool {
+        host_core::facade::notice_action(&self.core, &action_id)
     }
 
     pub fn data_dir(&self) -> String {

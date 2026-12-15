@@ -141,6 +141,7 @@ pub struct Notification {
     pub session: SessionRef,
     pub security: bool,
     pub open_label: String,
+    pub actions: Vec<(String, String)>,
 }
 
 impl Notification {

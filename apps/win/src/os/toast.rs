@@ -31,12 +31,19 @@ pub fn toast_group(n: &Notification) -> String {
     tag_of(&n.thread)
 }
 
+pub const ACTIONS_MAX: usize = 5;
+
 pub fn toast_xml(n: &Notification) -> String {
     let launch = escape(&session_url(&n.session.machine, &n.session.id));
     let open = escape(if n.open_label.trim().is_empty() { "Open" } else { n.open_label.as_str() });
     let scenario = if n.security { " scenario=\"reminder\"" } else { "" };
+    let actions = if n.actions.is_empty() {
+        format!("<action content=\"{open}\" arguments=\"{launch}\" activationType=\"protocol\"/>")
+    } else {
+        n.actions.iter().take(ACTIONS_MAX).map(|(label, url)| format!("<action content=\"{}\" arguments=\"{}\" activationType=\"protocol\"/>", escape(label), escape(url))).collect()
+    };
     format!(
-        "<toast launch=\"{launch}\" activationType=\"protocol\"{scenario}><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual><actions><action content=\"{open}\" arguments=\"{launch}\" activationType=\"protocol\"/></actions></toast>",
+        "<toast launch=\"{launch}\" activationType=\"protocol\"{scenario}><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual><actions>{actions}</actions></toast>",
         escape(&n.title),
         escape(&n.body)
     )
@@ -56,6 +63,7 @@ mod tests {
             session: SessionRef::new(machine, id),
             security: false,
             open_label: String::new(),
+            actions: Vec::new(),
         }
     }
 
@@ -67,6 +75,19 @@ mod tests {
         assert_eq!(xml.matches("<action ").count(), 1);
         assert!(xml.contains("<action content=\"Open\" arguments=\"orrery://session/local/abc\" activationType=\"protocol\"/>"));
         assert!(!xml.contains("<input"));
+    }
+
+    #[test]
+    fn host_actions_replace_the_default_open_button_and_are_escaped() {
+        let mut n = note("Waiting", "Run it?", "local", "abc");
+        n.actions = vec![("Yes".into(), "agent-monitor://menu?k=a&p=p&s=s".into()), ("<No>".into(), "agent-monitor://menu?k=a&p=p&s=t".into())];
+        let xml = toast_xml(&n);
+        assert_eq!(xml.matches("<action ").count(), 2);
+        assert!(xml.contains("<action content=\"Yes\" arguments=\"agent-monitor://menu?k=a&amp;p=p&amp;s=s\" activationType=\"protocol\"/>"));
+        assert!(xml.contains("content=\"&lt;No&gt;\""));
+        assert!(!xml.contains("content=\"Open\""));
+        n.actions = (0..9).map(|i| (format!("a{i}"), format!("agent-monitor://menu?k={i}&p=p&s=s"))).collect();
+        assert_eq!(toast_xml(&n).matches("<action ").count(), ACTIONS_MAX);
     }
 
     #[test]

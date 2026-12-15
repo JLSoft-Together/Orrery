@@ -26,3 +26,6 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 NATIVE-TOASTS: win `app/toasts*.rs` + mac `CoreToasts` / `CoreToastCard` / FFI `toast_dismiss|hold|act` nhận `ccm:toasts` của lõi; xem `native-toasts.md`
 - 2026-12-16 WP-08.P4.2: core-vm `derive::rail_ui/*` (collapse, tools, text, select, drag, view, reorder, project, snooze), `rail_menu`, `pane_menu::canonical_menu`; golden 9 target 87 case; xem `core-vm-p4.md`
 - 2026-12-16 WP-01.15b: host-core `services/{ci,checkpoints,away,resources,auto}`, `crash`, `bug_report/nudge`, `links` native focus; `core-serve` `Sampling::set_hidden`; xem `host-core-services.md`
+- 2026-12-16 WP-01.19: `services/answer.rs` `send_text` chung Inbox + notification, `facade::{notice_reply, inbox_send_text}`; bỏ `VmHandle::reply_bytes`
+- 2026-12-16 WP-08.P11.1: core-vm `disk/*`, `history/*`, `resources/{dev_tools,dev_url,dev_server}`; golden 12 target; xem `core-vm-p11.md`
+- 2026-12-16 TOAST-WIRE: `facade::{toast_*, notice_action}`, `services/actions.rs` (sink mặc định), win `Notification.actions`; layer-rules FACADE thêm 5 hàm

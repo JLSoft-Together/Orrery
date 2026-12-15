@@ -119,6 +119,26 @@ pub fn notice_reply(core: &Arc<HostCore>, ev: &NoticeReplyEvent) -> Result<(), S
     crate::services::answer::notice_reply(core, ev)
 }
 
+pub fn toast_dismiss(core: &Arc<HostCore>, id: &str) {
+    core.services().toasts.dismiss_close(core, id);
+}
+
+pub fn toast_hold(core: &Arc<HostCore>, id: &str, on: bool) {
+    core.services().toasts.hold(core, id, on);
+}
+
+pub fn toast_act(core: &Arc<HostCore>, id: &str, action: &str) {
+    core.services().toasts.act(core, id, action);
+}
+
+pub fn notice_action(core: &Arc<HostCore>, action_id: &str) -> bool {
+    if crate::links::parse(action_id, cfg!(windows)).is_none() {
+        return false;
+    }
+    crate::links::handle(core, action_id);
+    true
+}
+
 pub fn inbox_send_text(core: &Arc<HostCore>, item_id: &str, stamp: &str, text: &str) -> TextResult {
     crate::services::inbox::send_text(core, item_id, stamp, text)
 }
@@ -166,6 +186,12 @@ mod tests {
         assert_eq!(notice_reply(&core, &ev), Err("changed".into()));
         assert_eq!(inbox_send_text(&core, "i", "s", "yes"), TextResult::Changed);
         assert!(web_boot(&core, "app").is_some());
+        assert!(!notice_action(&core, "break-done"));
+        assert!(!notice_action(&core, "https://example.com"));
+        assert!(notice_action(&core, "agent-monitor://menu?k=a&p=p&s=s"));
+        toast_hold(&core, "nope", true);
+        toast_dismiss(&core, "nope");
+        toast_act(&core, "nope", "x");
         shutdown(&core);
         assert!(core.stopped.load(std::sync::atomic::Ordering::SeqCst));
         let _ = std::fs::remove_dir_all(dir);

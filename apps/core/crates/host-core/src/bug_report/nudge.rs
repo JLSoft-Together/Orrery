@@ -3,13 +3,11 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use core_vm::toasts::{ToastAction, ToastInput, ToastKind};
 use serde_json::{json, Value};
 
 use super::{crash_candidates, dump_candidates, events_text, roots, Body, Candidate};
 use crate::core::HostCore;
 use crate::services::facts::flag;
-use crate::services::text::text;
 
 pub const EVENTS_NAME: &str = "crashes/events.txt";
 pub const SEEN_FILE: &str = "bug-report-seen.json";
@@ -18,7 +16,6 @@ pub const TOAST_ID: &str = "bug-report";
 pub const ACTION_OPEN: &str = "bug-report-open";
 pub const DELAY: Duration = Duration::from_secs(5);
 const SEEN_KEEP: usize = 200;
-const TOAST_MS: u64 = 12_000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Item {
@@ -78,21 +75,6 @@ pub fn items_of(candidates: &[Candidate]) -> Vec<Item> {
     candidates.iter().filter(|c| c.kind == "crash" || c.kind == "dump").map(|c| Item { name: c.name.clone(), bytes: body_bytes(c) }).collect()
 }
 
-pub fn toast_input(core: &HostCore) -> ToastInput {
-    let t = text(&core.locale());
-    ToastInput {
-        id: Some(TOAST_ID.to_owned()),
-        kind: ToastKind::Warning,
-        text: t.bug_crash.to_owned(),
-        title: Some(t.bug_title.to_owned()),
-        detail: None,
-        meta: None,
-        art: None,
-        timeout_ms: Some(TOAST_MS),
-        actions: vec![ToastAction { id: ACTION_OPEN.to_owned(), label: t.bug_open.to_owned(), primary: true }],
-    }
-}
-
 pub fn check_with(core: &Arc<HostCore>, candidates: &[Candidate]) -> bool {
     let items = items_of(candidates);
     let diff = diff_crashes(&items, read_seen(&core.data_dir).as_ref());
@@ -102,7 +84,7 @@ pub fn check_with(core: &Arc<HostCore>, candidates: &[Candidate]) -> bool {
     if diff.fresh.is_empty() || !flag(core, KEY_NUDGE, true) {
         return false;
     }
-    core.services().toasts.push(core, toast_input(core));
+    core.services().toasts.push(core, crate::services::toast::bug_report_input(core));
     true
 }
 

@@ -92,6 +92,7 @@ pub fn notification(n: &Notice, seq: u64, open_label: &str) -> Notification {
         session: SessionRef::new(LOCAL_ID, &session_of(n.link.as_deref())),
         security: false,
         open_label: open_label.to_owned(),
+        actions: n.actions.iter().filter(|a| host_core::links::parse(&a.id, true).is_some()).take(crate::os::ACTIONS_MAX).map(|a| (clip(&a.label, 40), a.id.clone())).collect(),
     }
 }
 

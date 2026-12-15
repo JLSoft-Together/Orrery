@@ -16,7 +16,7 @@ pub use instance::class_name;
 pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
 pub use login::{RUN_KEY, is_enabled, run_command, run_value_name};
 pub use theme::colorref;
-pub use toast::{tag_of, toast_group, toast_tag, toast_xml};
+pub use toast::{ACTIONS_MAX, tag_of, toast_group, toast_tag, toast_xml};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OsEvent {

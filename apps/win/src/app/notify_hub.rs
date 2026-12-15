@@ -57,6 +57,7 @@ pub fn render(e: &NotifyEvent, coalesced: usize, seq: u64, cx: &App) -> Notifica
         session: e.session.clone(),
         security: e.kind == NotifyKind::Security,
         open_label: t(cx, "notify.open").to_string(),
+        actions: Vec::new(),
     }
 }
 

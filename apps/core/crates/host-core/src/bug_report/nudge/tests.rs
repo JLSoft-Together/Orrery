@@ -92,7 +92,7 @@ fn tapping_the_toast_opens_the_about_settings_page() {
     let (core, _ui, fx, dir) = rig("nudge-act");
     assert!(!on_act(&core, TOAST_ID, "other"));
     assert!(!on_act(&core, "x", ACTION_OPEN));
-    core.services().toasts.push(&core, toast_input(&core));
+    core.services().toasts.push(&core, crate::services::toast::bug_report_input(&core));
     core.services().toasts.act(&core, TOAST_ID, ACTION_OPEN);
     let dialogs = crate::sync::lock(&fx.dialogs).clone();
     assert!(matches!(dialogs.as_slice(), [crate::effects::NativeDialog::Settings { page: Some(p) }] if p == "about"));

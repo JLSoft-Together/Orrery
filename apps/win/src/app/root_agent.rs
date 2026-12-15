@@ -124,6 +124,7 @@ impl Root {
                 session: SessionRef { machine: LOCAL_ID.to_owned(), id },
                 security: false,
                 open_label: t(cx, "notify.open").to_string(),
+                actions: Vec::new(),
             };
             self.services.notifier.post(&n);
             self.posted.push(n);

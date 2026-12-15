@@ -208,5 +208,6 @@ fn clash_notice(keys: &[String], cx: &gpui::App) -> crate::vm::notify::Notificat
         session: crate::vm::machines::SessionRef { machine: crate::vm::machines::LOCAL_ID.to_owned(), id: session.to_owned() },
         security: false,
         open_label: crate::ui::i18n::t(cx, "notify.open").to_string(),
+        actions: Vec::new(),
     }
 }

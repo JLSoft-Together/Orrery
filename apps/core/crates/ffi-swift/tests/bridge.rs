@@ -145,6 +145,8 @@ fn prepare_attach_boot_and_shutdown_through_the_ffi() {
     core.toast_hold("none".into(), true);
     core.toast_act("none".into(), "x".into());
     core.toast_dismiss("none".into());
+    assert!(!core.notice_action("break-done".into()));
+    assert!(core.notice_action("agent-monitor://menu?k=a&p=p&s=s".into()));
     let toast_emits = ui.emits.lock().unwrap().iter().filter(|e| e.1 == "ccm:toasts").count();
     assert_eq!(toast_emits, before + 2);
     core.shutdown();

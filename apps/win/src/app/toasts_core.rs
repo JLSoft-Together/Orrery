@@ -1,6 +1,5 @@
 use super::toasts::ToastPort;
 use crate::vm::core_source::CoreSlot;
-use core_vm::toasts::DismissReason;
 use std::sync::Arc;
 
 pub struct CoreToasts {
@@ -20,19 +19,19 @@ impl CoreToasts {
 impl ToastPort for CoreToasts {
     fn dismiss(&self, id: &str) {
         if let Some(core) = self.live() {
-            core.services().toasts.dismiss(core, id, DismissReason::Close);
+            host_core::facade::toast_dismiss(core, id);
         }
     }
 
     fn hold(&self, id: &str, on: bool) {
         if let Some(core) = self.live() {
-            core.services().toasts.hold(core, id, on);
+            host_core::facade::toast_hold(core, id, on);
         }
     }
 
     fn act(&self, id: &str, action: &str) {
         if let Some(core) = self.live() {
-            core.services().toasts.act(core, id, action);
+            host_core::facade::toast_act(core, id, action);
         }
     }
 }

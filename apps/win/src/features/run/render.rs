@@ -1,4 +1,4 @@
-use super::view::{RunTab, RunView};
+use super::view::{RunTab, RunUiEvent, RunView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
@@ -51,6 +51,10 @@ impl RunView {
             .child(
                 kit::button("run-redetect", Some(Icon::Refresh), t(cx, "run.redetect"), ButtonKind::Ghost, self.root.is_some(), cx)
                     .on_click(cx.listener(|this, _, _, cx| this.redetect(cx))),
+            )
+            .child(
+                kit::button("run-release", Some(Icon::Download), t(cx, "release.open"), ButtonKind::Secondary, self.root.is_some(), cx)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RunUiEvent::Release))),
             )
     }
 

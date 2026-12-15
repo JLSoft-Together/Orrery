@@ -109,6 +109,6 @@
   "disk.deletedTrash": "Đã bỏ {count} vào Thùng rác, giải phóng {size}, lỗi {failed}",
   "disk.deletedPerm": "Đã xoá {count}, giải phóng {size}, lỗi {failed}",
   "disk.notIndexed": "Chỉ mục ổ đĩa đang trống. Quét 1 thư mục để xem dung lượng; tìm kiếm chỉ đọc chỉ mục.",
-  "disk.safety": "Mọi lệnh xoá đều hỏi xác nhận trước và vào Thùng rác trừ khi chọn Xoá vĩnh viễn. Dọn dẹp, file trùng, ứng dụng và di chuyển chưa có ở bản native.",
+  "disk.safety": "Mọi lệnh xoá đều hỏi xác nhận trước và vào Thùng rác trừ khi chọn Xoá vĩnh viễn.",
   "quota.fullAt": "đầy ~{time}"
 }

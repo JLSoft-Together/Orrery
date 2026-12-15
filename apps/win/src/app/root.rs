@@ -70,6 +70,7 @@ pub struct Root {
     pub(super) away: crate::vm::away::AwayTracker,
     pub(super) away_summary: Option<crate::vm::away::AwaySummary>,
     pub(super) dismissed_conflicts: std::collections::HashSet<String>,
+    pub(super) agent: super::root_agent::AgentState,
     title: String,
     _subs: Vec<Subscription>,
 }
@@ -117,6 +118,7 @@ impl Root {
                 }
                 WorkspaceEvent::FocusMode(_) => cx.notify(),
                 WorkspaceEvent::NewInRepo(cwd) => this.open_launcher_in(Some(cwd.clone()), window, cx),
+                WorkspaceEvent::Agent(tool, sid) => this.agent_tool(*tool, sid.clone(), window, cx),
                 WorkspaceEvent::Weights(w) => {
                     let w = w.clone();
                     prefs_store::update(cx, |p| p.group_weights = w);
@@ -131,6 +133,7 @@ impl Root {
                 this.posted.extend(out);
                 this.check_clashes(active, cx);
                 this.auto_fill_queues(cx);
+                this.check_context(active, cx);
                 this.sample_quota(cx);
                 cx.notify();
             }),
@@ -169,6 +172,7 @@ impl Root {
             away: Default::default(),
             away_summary: None,
             dismissed_conflicts: Default::default(),
+            agent: Default::default(),
             title: String::new(),
             _subs: subs,
         }

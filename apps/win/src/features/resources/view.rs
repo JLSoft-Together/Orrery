@@ -41,6 +41,13 @@ pub struct ResourcesView {
 
 impl EventEmitter<Dismiss> for ResourcesView {}
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResourcesEvent {
+    Processes,
+}
+
+impl EventEmitter<ResourcesEvent> for ResourcesView {}
+
 impl Focusable for ResourcesView {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()
@@ -133,6 +140,10 @@ impl ResourcesView {
 impl Render for ResourcesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let foot = kit::modal_foot(cx)
+            .child(
+                kit::button("res-procs", Some(Icon::List), t(cx, "res.procs.open"), ButtonKind::Ghost, true, cx)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(ResourcesEvent::Processes))),
+            )
             .child(
                 kit::button("res-refresh", Some(Icon::Refresh), t(cx, "res.refresh"), ButtonKind::Secondary, !self.sample.is_loading(), cx)
                     .on_click(cx.listener(|this, _, _, cx| this.refresh(cx))),

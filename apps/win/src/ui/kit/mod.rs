@@ -7,6 +7,9 @@ mod drag;
 mod form;
 mod input;
 mod list_row;
+mod qr;
+mod sheet;
+mod sheet_render;
 mod split;
 mod status;
 mod surface;
@@ -24,6 +27,9 @@ pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, drop_edge, 
 pub use form::{Dismiss, bar, cell, checkbox, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, table_head, table_row, tile};
 pub use input::{InputEvent, TextInput};
 pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, status_row};
+pub use qr::qr;
+pub use sheet::{SheetAct, SheetEvent, SheetModel, SheetRow, SheetState, SheetView, Step, confirm, note_of};
+pub use sheet_render::SHEET_MAX_ROWS;
 pub use split::{SideDrag, SplitSpec, clamp_side, middle_ellipsis, path_chars, path_label, resizable_split, side_width, split_path};
 pub use status::{attention_badge, count, dot, meter, status_badge, status_icon, status_label, tag};
 pub use surface::{

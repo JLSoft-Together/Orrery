@@ -109,6 +109,6 @@
   "disk.deletedTrash": "{count} moved to Trash, {size} freed, {failed} failed",
   "disk.deletedPerm": "{count} deleted, {size} freed, {failed} failed",
   "disk.notIndexed": "The disk index is empty. Scan a folder to see sizes; search reads the index only.",
-  "disk.safety": "Every delete asks for confirmation first and goes to the Trash unless you pick Delete permanently. Clean, duplicates, apps and move tools are not in the native app yet.",
+  "disk.safety": "Every delete asks for confirmation first and goes to the Trash unless you pick Delete permanently.",
   "quota.fullAt": "full ~{time}"
 }

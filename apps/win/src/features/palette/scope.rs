@@ -11,7 +11,7 @@ pub enum Scope {
 }
 
 impl Scope {
-    pub const TABS: [Scope; 4] = [Scope::All, Scope::Sessions, Scope::Commands, Scope::Projects];
+    pub const TABS: [Scope; 5] = [Scope::All, Scope::Sessions, Scope::Files, Scope::Commands, Scope::Projects];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -79,8 +79,9 @@ mod tests {
     }
 
     #[test]
-    fn cycle_wraps_over_the_four_tabs() {
+    fn cycle_wraps_over_the_five_tabs() {
         assert_eq!(Scope::All.cycle(-1), Scope::Projects);
+        assert_eq!(Scope::Sessions.cycle(1), Scope::Files);
         assert_eq!(Scope::Projects.cycle(1), Scope::All);
         assert!(Scope::Sessions.admits(Section::Sessions) && !Scope::Sessions.admits(Section::Commands));
     }

@@ -131,6 +131,14 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
             }
             _ => {}
         }
+        if opts.disk_map
+            && let Some(d) = r.tool_page(Page::Disk).cloned().and_then(|v| v.downcast::<crate::features::disk::DiskView>().ok())
+        {
+            d.update(cx, |d, cx| d.set_mode(crate::features::disk::DiskMode::Map, cx));
+        }
+        if let Some((tool, sid)) = opts.agent.as_deref().and_then(|a| a.split_once(':')).and_then(|(t, s)| Some((crate::features::workspace::AgentTool::parse(t)?, s.to_owned()))) {
+            r.agent_tool(tool, sid, window, cx);
+        }
         if let Some(id) = &opts.select {
             r.show_in_orbit(id, window, cx);
         }

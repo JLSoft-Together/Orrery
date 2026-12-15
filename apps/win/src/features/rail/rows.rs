@@ -116,6 +116,36 @@ pub fn flatten_mode(tree: &RailTree, folded: &HashSet<String>, mode: RailMode) -
     }
 }
 
+pub fn filter_status(rows: Vec<RailRow>, f: crate::vm::orbit::StatusFilter) -> Vec<RailRow> {
+    if f == crate::vm::orbit::StatusFilter::All {
+        return rows;
+    }
+    let mut out = Vec::new();
+    let mut pending: Vec<RailRow> = Vec::new();
+    let mut keep_agents = false;
+    for r in rows {
+        match &r.kind {
+            RowKind::Session { status, .. } => {
+                keep_agents = f.accepts(*status);
+                if keep_agents {
+                    out.append(&mut pending);
+                    out.push(r);
+                }
+            }
+            RowKind::Agent { .. } => {
+                if keep_agents {
+                    out.push(r);
+                }
+            }
+            _ => {
+                pending.retain(|h| h.depth < r.depth);
+                pending.push(r);
+            }
+        }
+    }
+    out
+}
+
 pub fn session_ids(rows: &[RailRow]) -> Vec<&str> {
     rows.iter()
         .filter_map(|r| match &r.kind {

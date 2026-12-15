@@ -31,7 +31,7 @@ pub fn view_sink(ready: std::sync::mpsc::Sender<bool>) -> TermSink {
         let first = match ev {
             TermEvent::Ready { .. } => Some(true),
             TermEvent::Exit { .. } | TermEvent::Gone | TermEvent::Closed | TermEvent::Error(_) => Some(false),
-            TermEvent::Data(_) => None,
+            TermEvent::Data(_) | TermEvent::Resized { .. } | TermEvent::Marks(_) => None,
         };
         if let Some(ok) = first
             && let Some(tx) = ready.lock().take()
@@ -46,7 +46,7 @@ pub fn sink(feed: TermFeed) -> TermSink {
         TermEvent::Data(bytes) => feed.data(&bytes),
         TermEvent::Exit { .. } | TermEvent::Gone | TermEvent::Closed => feed.end(),
         TermEvent::Error(e) => eprintln!("orrery-win: term hub: {e}"),
-        TermEvent::Ready { .. } => {}
+        TermEvent::Ready { .. } | TermEvent::Resized { .. } | TermEvent::Marks(_) => {}
     })
 }
 
@@ -111,7 +111,7 @@ mod tests {
         let v = view_sink(tx);
         v(TermEvent::Data(b"x".to_vec()));
         assert!(rx.try_recv().is_err());
-        v(TermEvent::Ready { id: "p".into(), pid: 1, cwd: "/".into(), replay: false });
+        v(TermEvent::Ready { id: "p".into(), pid: 1, cwd: "/".into(), replay: false, cols: 80, rows: 24 });
         v(TermEvent::Gone);
         assert_eq!(rx.try_recv().ok(), Some(true));
         assert!(rx.try_recv().is_err());

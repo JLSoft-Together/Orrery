@@ -38,6 +38,10 @@ pub struct Prefs {
     pub clash_toast: bool,
     pub clash_ignored: Vec<String>,
     pub queues: BTreeMap<String, super::prompt_queue::PaneQueue>,
+    pub resume: Vec<super::resume::ResumeEntry>,
+    pub resume_text: Option<String>,
+    pub context_warn: u64,
+    pub context_warned: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -108,6 +112,10 @@ impl Default for Prefs {
             clash_toast: true,
             clash_ignored: Vec::new(),
             queues: BTreeMap::new(),
+            resume: Vec::new(),
+            resume_text: None,
+            context_warn: super::ctx_meter::CONTEXT_WARN_DEFAULT,
+            context_warned: Vec::new(),
         }
     }
 }
@@ -132,6 +140,10 @@ impl Prefs {
             self.notes.remove(&k);
         }
         sanitize_all(&mut self.layouts);
+        self.resume = super::resume::sanitize(&self.resume, jiff::Timestamp::now().as_millisecond());
+        self.resume_text = self.resume_text.map(|t| super::resume::clean_text(&t)).filter(|t| !t.is_empty());
+        self.context_warn = super::ctx_meter::clamp_warn(self.context_warn);
+        self.context_warned = super::ctx_meter::keep_warned(std::mem::take(&mut self.context_warned).into_iter().collect());
         self.project_order.retain(|k| !k.is_empty() && k.len() <= 512);
         self.project_order.truncate(super::project_order::ORDER_MAX);
         if self.start_layout.as_ref().is_some_and(|n| !self.layouts.iter().any(|l| &l.name == n)) {

@@ -51,11 +51,36 @@ pub enum ToolCmd {
     PlanBoard,
     Prompts,
     Queue,
+    Release,
+    PairPhone,
+    DiskClean,
+    DiskDupes,
+    DiskApps,
+    DiskMove,
+    DiskSnap,
+    Processes,
 }
 
 impl ToolCmd {
-    pub const ALL: [ToolCmd; 9] =
-        [ToolCmd::Run, ToolCmd::Devices, ToolCmd::Disk, ToolCmd::History, ToolCmd::DevTools, ToolCmd::Resources, ToolCmd::PlanBoard, ToolCmd::Prompts, ToolCmd::Queue];
+    pub const ALL: [ToolCmd; 17] = [
+        ToolCmd::Run,
+        ToolCmd::Devices,
+        ToolCmd::Disk,
+        ToolCmd::History,
+        ToolCmd::DevTools,
+        ToolCmd::Resources,
+        ToolCmd::PlanBoard,
+        ToolCmd::Prompts,
+        ToolCmd::Queue,
+        ToolCmd::Release,
+        ToolCmd::PairPhone,
+        ToolCmd::DiskClean,
+        ToolCmd::DiskDupes,
+        ToolCmd::DiskApps,
+        ToolCmd::DiskMove,
+        ToolCmd::DiskSnap,
+        ToolCmd::Processes,
+    ];
 
     pub fn parse(s: &str) -> Option<ToolCmd> {
         ToolCmd::ALL.into_iter().find(|t| t.id() == s)
@@ -72,6 +97,14 @@ impl ToolCmd {
             ToolCmd::PlanBoard => "plan",
             ToolCmd::Prompts => "prompts",
             ToolCmd::Queue => "queue",
+            ToolCmd::Release => "release",
+            ToolCmd::PairPhone => "pair-phone",
+            ToolCmd::DiskClean => "disk-clean",
+            ToolCmd::DiskDupes => "disk-dupes",
+            ToolCmd::DiskApps => "disk-apps",
+            ToolCmd::DiskMove => "disk-move",
+            ToolCmd::DiskSnap => "disk-snap",
+            ToolCmd::Processes => "processes",
         }
     }
 
@@ -86,6 +119,14 @@ impl ToolCmd {
             ToolCmd::PlanBoard => "cmd.tool.plan",
             ToolCmd::Prompts => "cmd.tool.prompts",
             ToolCmd::Queue => "cmd.tool.queue",
+            ToolCmd::Release => "cmd.tool.release",
+            ToolCmd::PairPhone => "cmd.tool.pairPhone",
+            ToolCmd::DiskClean => "cmd.tool.diskClean",
+            ToolCmd::DiskDupes => "cmd.tool.diskDupes",
+            ToolCmd::DiskApps => "cmd.tool.diskApps",
+            ToolCmd::DiskMove => "cmd.tool.diskMove",
+            ToolCmd::DiskSnap => "cmd.tool.diskSnap",
+            ToolCmd::Processes => "cmd.tool.processes",
         }
     }
 
@@ -100,6 +141,14 @@ impl ToolCmd {
             ToolCmd::PlanBoard => Icon::Checklist,
             ToolCmd::Prompts => Icon::Prompt,
             ToolCmd::Queue => Icon::Queue,
+            ToolCmd::Release => Icon::Download,
+            ToolCmd::PairPhone => Icon::Phone,
+            ToolCmd::DiskClean => Icon::Trash,
+            ToolCmd::DiskDupes => Icon::Copy,
+            ToolCmd::DiskApps => Icon::Grid,
+            ToolCmd::DiskMove => Icon::Disk,
+            ToolCmd::DiskSnap => Icon::History,
+            ToolCmd::Processes => Icon::Mem,
         }
     }
 }
@@ -116,7 +165,7 @@ fn machine_label(m: &MachineNode, cx: &App) -> String {
 }
 
 fn item(label: SharedString, icon: Icon, hint: Option<&str>, section: Section) -> PaletteItem {
-    PaletteItem { label, icon, hint: hint.map(SharedString::new), section }
+    PaletteItem { label, icon, hint: hint.map(SharedString::new), section, rank: 0 }
 }
 
 pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
@@ -169,7 +218,16 @@ pub fn sessions(tree: &RailTree, cx: &App) -> Vec<(Command, PaletteItem)> {
     tree.sessions()
         .map(|(m, p, _, s)| {
             let label = SharedString::from(format!("{} / {} / {}", machine_label(m, cx), p.name, s.title));
-            (Command::OpenSession(s.id.clone()), PaletteItem { label, icon: s.status.icon(), hint: s.age.clone().map(SharedString::from), section: Section::Sessions })
+            (
+                Command::OpenSession(s.id.clone()),
+                PaletteItem {
+                    label,
+                    icon: s.status.icon(),
+                    hint: s.age.clone().map(SharedString::from),
+                    section: Section::Sessions,
+                    rank: crate::vm::palette_rank::session_bucket(s.status),
+                },
+            )
         })
         .collect()
 }
@@ -207,7 +265,7 @@ pub fn projects(tree: &RailTree, cx: &App) -> Vec<(Command, PaletteItem)> {
             };
             let icon = if needs > 0 { Icon::Waiting } else { Icon::Folder };
             let cmd = Command::OpenProject { machine: m.info.id.clone(), path: p.path.clone() };
-            v.push((cmd, PaletteItem { label: SharedString::from(label), icon, hint: Some(hint), section: Section::Projects }));
+            v.push((cmd, PaletteItem { label: SharedString::from(label), icon, hint: Some(hint), section: Section::Projects, rank: 0 }));
         }
     }
     v

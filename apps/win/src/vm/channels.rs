@@ -154,8 +154,13 @@ pub struct Bus(pub Entity<EventBus>);
 
 impl Global for Bus {}
 
-pub const FORWARDED: [&str; 12] = [
+pub const FORWARDED: [&str; 17] = [
     "ccm:run-event",
+    "ccm:diskclean-progress",
+    "ccm:diskmap-dupes-done",
+    "ccm:diskmove-progress",
+    "ccm:diskmap-snap-new",
+    "ccm:diskmap-schedule",
     "ccm:dev-event",
     "ccm:diskmap-progress",
     "ccm:diskmap-done",

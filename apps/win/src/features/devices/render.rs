@@ -1,4 +1,4 @@
-use super::view::DevicesView;
+use super::view::{DeviceTool, DevicesEvent, DevicesView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
@@ -44,6 +44,16 @@ impl DevicesView {
                     .child(kit::caption(SharedString::from(format!("{} {sub}", r.model)), cx)),
             )
             .child(kit::status_label(st, t(cx, if online { "devices.online" } else { "devices.offline" }), cx));
+        if let (true, Some(a)) = (online, &r.adb) {
+            for (j, tool) in DeviceTool::ROW.into_iter().enumerate() {
+                let (serial, name) = (a.id.clone(), r.name.clone());
+                row = row.child(
+                    kit::icon_button(("dev-tool", i * 8 + j), tool.icon(), cx)
+                        .tooltip(kit::tip(t(cx, tool.key())))
+                        .on_click(cx.listener(move |_, _, _, cx| cx.emit(DevicesEvent::Open(tool, serial.clone(), name.clone())))),
+                );
+            }
+        }
         if let Some(avd) = &r.avd {
             let busy = self.busy.is_some();
             let (n1, n2, n3, n4) = (avd.name.clone(), avd.name.clone(), avd.name.clone(), avd.name.clone());
@@ -80,6 +90,10 @@ impl DevicesView {
             .child(
                 kit::button("dev-pair", Some(Icon::Link), t(cx, "devices.connect"), ButtonKind::Primary, self.busy.is_none(), cx)
                     .on_click(cx.listener(|this, _, _, cx| this.pair(cx))),
+            )
+            .child(
+                kit::button("dev-qr", None, t(cx, "devices.qr.button"), ButtonKind::Secondary, true, cx)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(DevicesEvent::Open(DeviceTool::Qr, String::new(), String::new())))),
             )
     }
 

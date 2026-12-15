@@ -1,0 +1,72 @@
+use super::commands::ToolCmd;
+use super::root::Root;
+use crate::features::devices::{CaptureSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
+use crate::features::disk::{AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, SnapSheet};
+use crate::features::resources::ProcSheet;
+use crate::features::run::ReleaseSheet;
+use crate::features::settings::PhonePairSheet;
+use gpui::{Context, Window};
+
+impl Root {
+    pub fn run_sheet_tool(&mut self, tool: ToolCmd, window: &mut Window, cx: &mut Context<Self>) {
+        let sid = self.workspace.read(cx).active_session().unwrap_or_default();
+        match tool {
+            ToolCmd::Release => {
+                let root = self.workspace.read(cx).active_cwd(cx).unwrap_or_default();
+                self.open_sheet("release", ReleaseSheet::new(root), sid, window, cx);
+            }
+            ToolCmd::PairPhone => {
+                self.open_sheet("pairqr", PhonePairSheet::default(), sid, window, cx);
+            }
+            ToolCmd::DiskClean => self.open_disk_tool(DiskTool::Clean, window, cx),
+            ToolCmd::DiskDupes => self.open_disk_tool(DiskTool::Dupes, window, cx),
+            ToolCmd::DiskApps => self.open_disk_tool(DiskTool::Apps, window, cx),
+            ToolCmd::DiskMove => self.open_disk_tool(DiskTool::Move, window, cx),
+            ToolCmd::DiskSnap => self.open_disk_tool(DiskTool::Snapshots, window, cx),
+            ToolCmd::Processes => {
+                self.open_sheet("procs", ProcSheet::default(), sid, window, cx);
+            }
+            _ => {}
+        }
+    }
+
+    pub fn open_disk_tool(&mut self, tool: DiskTool, window: &mut Window, cx: &mut Context<Self>) {
+        let sid = String::new();
+        match tool {
+            DiskTool::Clean => {
+                self.open_sheet("clean", CleanSheet::new(), sid, window, cx);
+            }
+            DiskTool::Dupes => {
+                self.open_sheet("dupes", DupesSheet::default(), sid, window, cx);
+            }
+            DiskTool::Apps => {
+                self.open_sheet("apps", AppsSheet::new(), sid, window, cx);
+            }
+            DiskTool::Move => {
+                self.open_sheet("move", MoveSheet::new(), sid, window, cx);
+            }
+            DiskTool::Snapshots => {
+                self.open_sheet("snap", SnapSheet::new(), sid, window, cx);
+            }
+        }
+    }
+
+    pub fn open_device_tool(&mut self, tool: DeviceTool, serial: String, name: String, window: &mut Window, cx: &mut Context<Self>) {
+        let sid = self.workspace.read(cx).active_session().unwrap_or_default();
+        match tool {
+            DeviceTool::Capture => {
+                let dir = std::env::temp_dir().join("orrery-win-captures");
+                self.open_sheet("capture", CaptureSheet::new(serial, name, dir), sid, window, cx);
+            }
+            DeviceTool::UiTest => {
+                self.open_sheet("uitest", UiTestSheet::new(serial, name, String::new()), sid, window, cx);
+            }
+            DeviceTool::Perf => {
+                self.open_sheet("perf", PerfSheet { serial, name, samples: Vec::new() }, sid, window, cx);
+            }
+            DeviceTool::Qr => {
+                self.open_sheet("devqr", DevQrSheet::default(), sid, window, cx);
+            }
+        }
+    }
+}

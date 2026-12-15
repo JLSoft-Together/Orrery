@@ -420,3 +420,43 @@ Tốt nhất: `disk.png` (2 volume, 9 thư mục + thanh size, ghi chú an toàn
 - `diskmap-delete` xác nhận native + Thùng rác (Recycle Bin), `diskmap-reveal` mở Explorer.
 - Run: detect Flutter / Gradle với đường dẫn `C:\`, adb / emulator trong PATH, AVD wipe.
 - Settings: login item HKCU, awake mode, Telegram gửi thử; Tab trong palette không bị ô nhập nuốt.
+
+## Round 10 (2026-12-15): P8 agent, P9 release / device tools, P11 disk tools, kill process
+
+### Đã làm (theo id spec)
+
+- **Nền**: `ui/kit/sheet.rs` + `sheet_render.rs` (sheet dùng chung: tải chuỗi kênh, chọn nhiều, tab, ô nhập, QR, ảnh, tiến độ, xác nhận `window.prompt`, preselect), `ui/kit/qr.rs` + `vm/qr.rs` (crate `qrcode` 0.15). Chi tiết: `.code_index/win-agent.md`.
+- **P8**: thanh agent trên pane (meter context CTX, chip limit LIM, chip quyền bị từ chối, chip queue, 7 nút). AGT turn review (`cp-state` / `cp-diff`, Diff, Hoàn tác qua `cp-restore`, Commit / Commit + push chỉ khi bấm, `scan: true`). CTX / CSD nguồn context + doctor, perm advisor (`perm-read`, rule tự nhập, `perm-allow` max 20). PAD notes (`notes-read` / `-write`, chỉ link workspace / http(s)). STAT session tools (`ext-project`, nháp, `ext-project-toggle`). OVL overlap (`overlap-files`, thử merge `overlap-dryrun`, nhắn session kia chỉ điền). ATCH (chọn file, dán ảnh, chèn path). CMP (prompt handoff / `/compact` / dòng resume, chỉ điền). LIM (điền ngay / hẹn giờ reset + 15s, dán không Enter). NOT CTX-003 (báo 1 lần khi vượt ngưỡng, cửa sổ không focus). FLT lọc rail theo status. QUE-003 sửa tại chỗ + nút queue trên pane. PQ-003/004 nhập (trùng: Giữ cả hai / Ghi đè / Bỏ qua) / xuất. PAL-010..016 (max 5 dòng / nhóm + "Hiện thêm", tab Files tìm file project, session xếp theo status).
+- **P9**: G14 Build release (nút ở header Run + lệnh palette): preflight `release-build-plan`, APK / AAB chỉ bật khi green, hộp xác nhận rồi `release-build-start`; G16 "Gửi sang điện thoại" xác nhận rồi `release-send`. Capture (`dev-screencap`, copy, gửi path cho agent, cây UI, quay), UI test (`dev-ui-*`), Perf (`perf-*`), ghép adb Wi-Fi bằng QR (`dev-qr-start`), ghép điện thoại Orrery Remote bằng QR (`remote-pair-start`).
+- **P11**: Dọn dẹp (`diskclean-*`, nhóm gợi ý tick sẵn), File trùng (`diskmap-dupes`), Ứng dụng (`diskapps-*`), Chuyển ổ (`diskmove-*`), Snapshot + lịch quét. Nút ở hàng công cụ trang Disk.
+- **Resources**: Tiến trình theo RAM, kết thúc qua `diskram-kill` (core hỏi xác nhận native, dòng `lock` không chọn được).
+- Cờ QA mới: `--disk-map` (Disk mở chế độ Map), `--agent=<tool>:<sid>`. Sửa theo host-core mới: `TermEvent::Resized` / `Marks` (không đổi `apps/core`).
+
+### Test
+
+- `cargo test -j 2`: **430 pass, 1 ignore** (lib 372; `tests/ui_round10.rs` 7: turn review + commit chỉ khi bấm + undo đúng path, resume dán không Enter, release không build khi preflight đỏ, clean quét nhóm tick + xoá đúng chọn, kill đúng target, queue sửa tại chỗ, palette max 5 + tìm file). Arch test: thêm `release.`, `agent.*` prefix, thư mục `i18n/r10`.
+- `cargo clippy --all-targets` host, `--features qa-shot`, `--target x86_64-pc-windows-msvc --no-default-features`: 0 cảnh báo ở `orrery-win`. `cargo fmt --check` sạch. `npm run qa -- --no-e2e`: chỉ lỗi `lint-ui-strings` ở `apps/mac` (phiên khác).
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r10/`)
+
+Tốt nhất: `release.png` (preflight 4 dòng OK / Warning, bản build gần nhất, Gửi sang điện thoại, Build APK / AAB), `turn.png` (3 file +133 -8, Diff / Undo, Commit message, Commit / Commit and push), `procs.png` (4 tiến trình, Orrery "Protected: self"). Thêm: `palette-scope.png` (tab All 50 / Sessions 8 / Files ...), `disk-map.png` (treemap + hàng công cụ), `clean.png` (2/4 nhóm tick sẵn), `pair.png` (QR, 10 phút), `agent-bar.png`. Kiểm bằng OCR (Vision). Chip quota không chụp được: fixture không có `resetsAt` nên chip không hiện (đúng luật không bịa số).
+
+### Còn thiếu
+
+- HND handoff sang trình duyệt (cần Browser pane); AGT chưa gợi ý message từ câu trả lời cuối; STAT-006 khởi động lại session `--resume`; ATCH chưa có thumbnail; PAL-015 đóng khi mất focus; LIM "tiếp tục ngay" chỉ dán.
+- Ghép adb bằng QR: nhận biết "đã ghép" theo heuristic từ `dev-event`.
+- P9 app data, file trên máy, logcat riêng, APK size; P10 thêm tài khoản, nhắc nhở.
+
+### Đề nghị API cho host-core (không tự sửa)
+
+1. Schema có kiểu cho `run-event`, `dev-event`, `diskclean-progress`, `diskmove-progress`, `diskmap-dupes-done`.
+2. `dev-event` khi ghép QR xong: payload `{type: "qr-paired", id}` cố định.
+3. `remote-changed` thêm trường `paired: {name}` để wizard đóng đúng lúc.
+4. Tài liệu args tối thiểu của `git-push` (root, remote, branch).
+5. Event tiến độ riêng cho release build (`release-event` với phase / percent) thay vì đọc log `run-event`.
+
+### Kiểm trên Windows (thêm cho Round 10)
+
+- `release-build-start` với Gradle wrapper `gradlew.bat`, đường dẫn có dấu cách; `release-send` qua LAN.
+- `pick-files` hộp file native, dán ảnh clipboard (CF_DIB) ra PNG tạm.
+- `diskclean-*` / `diskapps-*` (uninstaller MSI), `diskmove-*` (junction), `diskram-kill` xác nhận native.

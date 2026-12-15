@@ -1,3 +1,4 @@
+mod agent_bar;
 pub mod chat;
 mod clash;
 pub mod layout;
@@ -9,5 +10,6 @@ mod render;
 pub mod tools;
 mod view;
 
+pub use agent_bar::{AgentTool, reset_text};
 pub use tools::ToolPanes;
 pub use view::{DraggedTab, WorkspaceEvent, WorkspaceView, hub_agent};

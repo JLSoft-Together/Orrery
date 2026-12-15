@@ -1,4 +1,4 @@
-use super::view::{DiskMode, DiskView};
+use super::view::{DiskEvent, DiskMode, DiskTool, DiskView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
@@ -53,6 +53,14 @@ impl DiskView {
             row = row.child(
                 kit::button(("disk-crumb", i), None, SharedString::from(c.label), ButtonKind::Ghost, true, cx).on_click(cx.listener(move |this, _, _, cx| this.open(&p, cx))),
             );
+        }
+        row
+    }
+
+    fn tools_row(&self, cx: &mut Context<Self>) -> Div {
+        let mut row = div().flex().flex_wrap().items_center().gap(Space::SM);
+        for tool in DiskTool::ALL {
+            row = row.child(kit::button(tool.id(), None, t(cx, tool.key()), ButtonKind::Ghost, true, cx).on_click(cx.listener(move |_, _, _, cx| cx.emit(DiskEvent::Open(tool)))));
         }
         row
     }
@@ -191,6 +199,7 @@ impl Render for DiskView {
                 .flex_col()
                 .gap(Space::XL)
                 .child(self.volumes_row(cx))
+                .child(self.tools_row(cx))
                 .children(note)
                 .child(self.toolbar(cx))
                 .children(banners)

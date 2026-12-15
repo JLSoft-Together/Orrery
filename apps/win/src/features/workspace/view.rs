@@ -15,6 +15,7 @@ pub enum WorkspaceEvent {
     Weights(Vec<f32>),
     ViewDiff(String),
     NewInRepo(String),
+    Agent(super::agent_bar::AgentTool, String),
 }
 
 pub fn hub_agent(l: &LocalLaunch) -> Option<PaneOpen> {

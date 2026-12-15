@@ -9,6 +9,46 @@ use std::collections::BTreeSet;
 pub const CHILD_LIMIT: u32 = 500;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiskTool {
+    Clean,
+    Dupes,
+    Apps,
+    Move,
+    Snapshots,
+}
+
+impl DiskTool {
+    pub const ALL: [DiskTool; 5] = [DiskTool::Clean, DiskTool::Dupes, DiskTool::Apps, DiskTool::Move, DiskTool::Snapshots];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            DiskTool::Clean => "disk.clean.title",
+            DiskTool::Dupes => "disk.dupes.title",
+            DiskTool::Apps => "disk.apps.title",
+            DiskTool::Move => "disk.move.title",
+            DiskTool::Snapshots => "disk.snap.title",
+        }
+    }
+
+    pub fn id(self) -> &'static str {
+        match self {
+            DiskTool::Clean => "disk-tool-clean",
+            DiskTool::Dupes => "disk-tool-dupes",
+            DiskTool::Apps => "disk-tool-apps",
+            DiskTool::Move => "disk-tool-move",
+            DiskTool::Snapshots => "disk-tool-snap",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiskEvent {
+    Open(DiskTool),
+}
+
+impl gpui::EventEmitter<DiskEvent> for DiskView {}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiskMode {
     List,
     Map,

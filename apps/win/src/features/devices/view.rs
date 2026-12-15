@@ -6,6 +6,43 @@ use crate::vm::devices_merge::{DeviceRow, MergeInput, merge_devices};
 use gpui::{AppContext, Context, Entity, Subscription};
 use serde_json::Value;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeviceTool {
+    Capture,
+    UiTest,
+    Perf,
+    Qr,
+}
+
+impl DeviceTool {
+    pub const ROW: [DeviceTool; 3] = [DeviceTool::Capture, DeviceTool::UiTest, DeviceTool::Perf];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            DeviceTool::Capture => "devices.capture.button",
+            DeviceTool::UiTest => "devices.uitest.button",
+            DeviceTool::Perf => "devices.perf.button",
+            DeviceTool::Qr => "devices.qr.button",
+        }
+    }
+
+    pub fn icon(self) -> crate::ui::icons::Icon {
+        match self {
+            DeviceTool::Capture => crate::ui::icons::Icon::Device,
+            DeviceTool::UiTest => crate::ui::icons::Icon::Theme,
+            DeviceTool::Perf => crate::ui::icons::Icon::Chart,
+            DeviceTool::Qr => crate::ui::icons::Icon::Link,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum DevicesEvent {
+    Open(DeviceTool, String, String),
+}
+
+impl gpui::EventEmitter<DevicesEvent> for DevicesView {}
+
 pub struct DevicesView {
     pub(super) snap: Load<DevSnapshot>,
     pub(super) avds: Load<Result<Vec<AvdInfo>, String>>,

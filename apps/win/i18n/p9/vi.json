@@ -55,5 +55,5 @@
   "devices.reload": "Tải lại",
   "devices.busy": "Đang xử lý {what}",
   "devices.avdError": "Emulator: {error}",
-  "devices.gaps": "Chụp màn hình, UI test, app data, file, perf, ghép QR và APK size chưa có ở bản native."
+  "devices.gaps": "App data, file trên máy, logcat và APK size chưa có ở bản native."
 }

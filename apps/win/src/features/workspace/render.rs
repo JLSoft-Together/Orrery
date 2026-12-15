@@ -113,6 +113,10 @@ impl WorkspaceView {
                     .on_click(cx.listener(|this, _, window, cx| this.toggle_focus_mode(window, cx))),
             );
         }
+        let bar = match group.active_tab().map(|t| (t.id, t.kind.clone())) {
+            Some((id, TabKind::Session(sid))) => self.agent_bar(id, &sid, cx),
+            _ => None,
+        };
         let body = self.pane_body(g, window, cx);
         kit::panel(Elevation::Hairline, cx)
             .rounded_none()
@@ -125,6 +129,7 @@ impl WorkspaceView {
             .flex_col()
             .child(strip)
             .child(header)
+            .children(bar)
             .child(
                 div().id(("pane-drop", g)).flex_1().min_h_0().on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx))).child(body),
             )

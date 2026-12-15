@@ -69,6 +69,7 @@ pub struct RailView {
     pub(super) scroll: gpui::UniformListScrollHandle,
     pub(super) hover_task: Option<Task<()>>,
     pub(super) focus: FocusHandle,
+    pub(super) status_filter: crate::vm::orbit::StatusFilter,
     _obs: Subscription,
 }
 
@@ -102,6 +103,7 @@ impl RailView {
             scroll: gpui::UniformListScrollHandle::new(),
             hover_task: None,
             focus: cx.focus_handle(),
+            status_filter: Default::default(),
             _obs: obs,
         };
         v.refresh(cx);
@@ -109,7 +111,7 @@ impl RailView {
     }
 
     fn rebuild_rows(&mut self) {
-        self.rows = Rc::new(flatten_mode(&self.tree, &self.folded, self.mode));
+        self.rows = Rc::new(super::rows::filter_status(flatten_mode(&self.tree, &self.folded, self.mode), self.status_filter));
         self.prune_multi();
         if let Some(p) = &self.peek
             && !self.rows.iter().any(|r| matches!(&r.kind, RowKind::Session { id, .. } if *id == p.id))
@@ -125,6 +127,16 @@ impl RailView {
         }
         self.tree = tree;
         self.rebuild_rows();
+    }
+
+    pub fn set_status_filter(&mut self, f: crate::vm::orbit::StatusFilter, cx: &mut Context<Self>) {
+        self.status_filter = f;
+        self.rebuild_rows();
+        cx.notify();
+    }
+
+    pub fn status_filter(&self) -> crate::vm::orbit::StatusFilter {
+        self.status_filter
     }
 
     pub fn rows(&self) -> &[RailRow] {

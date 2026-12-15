@@ -1,15 +1,18 @@
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
+use crate::ui::kit::ButtonKind;
 use crate::ui::kit::{self, Dismiss, InputEvent, TextInput, Tone};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::channels::{self, Load};
 use crate::vm::fold::{fold, matches};
-use crate::vm::prompts::{Prompt, VarContext, expand_vars, looks_secret, parse_list, scope_matches};
+use crate::vm::prompt_io::{DupMode, ImportPlan, ops, plan};
+use crate::vm::prompts::{Prompt, VarContext, expand_vars, export_text, looks_secret, parse_import, parse_list, scope_matches};
 use gpui::{App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PickerEvent {
     Insert(String),
+    New,
 }
 
 pub struct PromptPickerView {
@@ -19,6 +22,8 @@ pub struct PromptPickerView {
     vars: VarContext,
     selected: usize,
     missing: Vec<String>,
+    pending: Option<ImportPlan>,
+    note: Option<SharedString>,
     _sub: Subscription,
 }
 
@@ -46,13 +51,86 @@ impl PromptPickerView {
                 cx.notify();
             }
         });
-        let mut v = PromptPickerView { input, query: String::new(), prompts: Load::Loading, vars, selected: 0, missing: Vec::new(), _sub: sub };
+        let mut v = PromptPickerView { input, query: String::new(), prompts: Load::Loading, vars, selected: 0, missing: Vec::new(), pending: None, note: None, _sub: sub };
+        v.reload(cx);
+        v
+    }
+
+    pub fn reload(&mut self, cx: &mut Context<Self>) {
         channels::request(cx, "ccm:prompts-get", Vec::new(), |this, r, cx| {
             this.prompts = Load::from_reply(r, parse_list);
             cx.notify();
         });
-        v.selected = 0;
-        v
+    }
+
+    pub fn pending(&self) -> Option<&ImportPlan> {
+        self.pending.as_ref()
+    }
+
+    pub fn note(&self) -> Option<&SharedString> {
+        self.note.as_ref()
+    }
+
+    pub fn import(&mut self, cx: &mut Context<Self>) {
+        self.note = None;
+        channels::request(cx, "ccm:prompts-import", Vec::new(), |this, r, cx| {
+            let have = this.prompts.ready().cloned().unwrap_or_default();
+            match r {
+                Ok(v) if v.get("ok") == Some(&serde_json::Value::Bool(true)) => match parse_import(v.get("data").unwrap_or(&serde_json::Value::Null)) {
+                    Some((drafts, skipped)) => {
+                        let p = plan(&have, drafts, skipped);
+                        if p.dups > 0 {
+                            this.pending = Some(p);
+                        } else {
+                            this.apply(p, DupMode::Both, cx);
+                        }
+                    }
+                    None => this.note = Some(t(cx, "prompts.importInvalid")),
+                },
+                Ok(v) => this.note = Some(t_args(cx, "prompts.ioFailed", &[("error", v.get("error").and_then(|e| e.as_str()).unwrap_or("failed").to_owned())])),
+                Err(e) => this.note = Some(t_args(cx, e.key(), &[("detail", e.detail())])),
+            }
+            cx.notify();
+        });
+    }
+
+    pub fn apply(&mut self, p: ImportPlan, mode: DupMode, cx: &mut Context<Self>) {
+        let have = self.prompts.ready().cloned().unwrap_or_default();
+        let list = ops(&have, &p, mode);
+        self.pending = None;
+        let hub = channels::hub(cx);
+        let n = p.drafts.len();
+        let task = cx.background_spawn(async move { list.iter().filter(|op| hub.call("ccm:prompts-set", &[(*op).clone()]).is_ok()).count() });
+        cx.spawn(async move |this, cx| {
+            let _ = task.await;
+            let _ = this.update(cx, |v, cx| {
+                v.note = Some(t_args(cx, "prompts.imported", &[("count", n.to_string())]));
+                v.reload(cx);
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    pub fn resolve(&mut self, mode: DupMode, cx: &mut Context<Self>) {
+        if let Some(p) = self.pending.take() {
+            self.apply(p, mode, cx);
+        }
+    }
+
+    pub fn export(&mut self, cx: &mut Context<Self>) {
+        let Some(items) = self.prompts.ready().cloned() else { return };
+        let text = export_text(&items, &jiff::Timestamp::now().to_string());
+        channels::request(cx, "ccm:prompts-export", vec![serde_json::Value::String(text)], |this, r, cx| {
+            this.note = Some(match r {
+                Ok(v) if v.get("ok") == Some(&serde_json::Value::Bool(true)) => {
+                    t_args(cx, "prompts.exported", &[("count", v.get("count").and_then(|c| c.as_u64()).unwrap_or(0).to_string())])
+                }
+                Ok(v) => t_args(cx, "prompts.ioFailed", &[("error", v.get("error").and_then(|e| e.as_str()).unwrap_or("failed").to_owned())]),
+                Err(e) => t_args(cx, e.key(), &[("detail", e.detail())]),
+            });
+            cx.notify();
+        });
     }
 
     pub fn rows(&self) -> Vec<usize> {
@@ -127,7 +205,55 @@ impl Render for PromptPickerView {
             .child(div().px(Space::MD).child(self.input.clone()))
             .child(kit::rule(cx).my(Space::XS))
             .child(list)
+            .children(self.io_bar(cx))
             .child(kit::caption(t(cx, "prompts.hint"), cx).p(Space::MD))
+    }
+}
+
+impl PromptPickerView {
+    fn io_bar(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        let mut out = Vec::new();
+        if let Some(p) = &self.pending {
+            let row = div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap(Space::SM)
+                .px(Space::MD)
+                .child(kit::caption(t_args(cx, "prompts.dups", &[("count", p.dups.to_string())]), cx))
+                .child(
+                    kit::button("prompt-dup-both", None, t(cx, "prompts.dupBoth"), ButtonKind::Secondary, true, cx)
+                        .on_click(cx.listener(|this, _, _, cx| this.resolve(DupMode::Both, cx))),
+                )
+                .child(
+                    kit::button("prompt-dup-over", None, t(cx, "prompts.dupOverwrite"), ButtonKind::Secondary, true, cx)
+                        .on_click(cx.listener(|this, _, _, cx| this.resolve(DupMode::Overwrite, cx))),
+                )
+                .child(
+                    kit::button("prompt-dup-skip", None, t(cx, "prompts.dupSkip"), ButtonKind::Primary, true, cx)
+                        .on_click(cx.listener(|this, _, _, cx| this.resolve(DupMode::Skip, cx))),
+                );
+            out.push(row.into_any_element());
+        }
+        if let Some(n) = &self.note {
+            out.push(kit::notice(n.clone(), cx).mx(Space::MD).into_any_element());
+        }
+        let ready = self.prompts.ready().is_some();
+        let bar = div()
+            .flex()
+            .items_center()
+            .gap(Space::SM)
+            .px(Space::MD)
+            .pt(Space::SM)
+            .child(kit::button("prompt-import", Some(Icon::Download), t(cx, "prompts.import"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.import(cx))))
+            .child(kit::button("prompt-export", Some(Icon::Upload), t(cx, "prompts.export"), ButtonKind::Ghost, ready, cx).on_click(cx.listener(|this, _, _, cx| this.export(cx))))
+            .child(div().flex_1())
+            .child(kit::button("prompt-new", Some(Icon::Plus), t(cx, "prompts.new"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|_, _, _, cx| {
+                cx.emit(PickerEvent::New);
+                cx.emit(Dismiss);
+            })));
+        out.push(bar.into_any_element());
+        out
     }
 }
 

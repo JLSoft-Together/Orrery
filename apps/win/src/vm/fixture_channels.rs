@@ -9,7 +9,7 @@ pub fn sample() -> FakeChannels {
         .with("ccm:login-item", json!(false))
         .with("ccm:awake-state", json!({ "mode": "plugged", "active": true }))
         .with("ccm:awake-mode", json!({ "mode": "running", "active": true }));
-    for (k, v) in settings().into_iter().chain(tools()) {
+    for (k, v) in settings().into_iter().chain(tools()).chain(super::fixture_r10::round10()) {
         f = f.with(k, v);
     }
     f

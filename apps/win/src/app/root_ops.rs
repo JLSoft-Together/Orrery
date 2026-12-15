@@ -109,13 +109,18 @@ impl Root {
                 PaletteKind::Commands => "palette.placeholder",
             },
         );
-        let view = cx.new(|cx| PaletteView::new(items, placeholder, cx));
+        let root = self.workspace.read(cx).active_cwd(cx);
+        let view = cx.new(|cx| PaletteView::new(items, placeholder, cx).with_root(root));
         let sub = cx.subscribe_in(&view, window, |this, _, ev: &PaletteEvent, window, cx| {
             let cmd = match (ev, &this.overlay) {
                 (PaletteEvent::Pick(ix), Some(Overlay::Palette(_, _, c, _))) => c.get(*ix).cloned(),
                 _ => None,
             };
             this.close_overlay(window, cx);
+            if let PaletteEvent::OpenFile(path) = ev {
+                let path = path.clone();
+                this.workspace.update(cx, |w, cx| w.open_file_link(&path, None, None, window, cx));
+            }
             if *ev == PaletteEvent::Prompts {
                 this.run_tool(super::commands::ToolCmd::Prompts, window, cx);
             }

@@ -39,3 +39,14 @@ pub struct SnoozeEntry {
 pub struct SnoozesData {
     pub snoozes: BTreeMap<String, SnoozeEntry>,
 }
+
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct LimitHit {
+    pub at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resets_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<String>,
+    pub auto_resume: bool,
+}

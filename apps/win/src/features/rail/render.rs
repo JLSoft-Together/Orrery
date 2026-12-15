@@ -6,6 +6,7 @@ use crate::ui::kit::{self, DraggedSession, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::machines::MachineReach;
+use crate::vm::orbit::StatusFilter;
 use crate::vm::prefs::RailMode;
 use crate::vm::source::Conn;
 use crate::vm::status::Status;
@@ -156,7 +157,17 @@ impl RailView {
         if icons {
             col = col.child(kit::list_row("rail-mode-row", false, cx).justify_center().px(Space::XXS).child(self.mode_button(cx)));
         }
+        let mut seg = kit::segmented(cx);
+        for f in [StatusFilter::All, StatusFilter::Needs, StatusFilter::Running, StatusFilter::Done] {
+            seg = seg.child(kit::segment(SharedString::from(format!("rail-filter-{}", f.key())), t(cx, f.key()), self.status_filter == f, cx).on_click(cx.listener(
+                move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.set_status_filter(f, cx);
+                },
+            )));
+        }
         col.child(search)
+            .when(!icons, |c| c.child(div().flex().child(seg)))
             .child(
                 self.nav_row("rail-inbox", Icon::Inbox, "rail.inbox", RailNav::Inbox, cx)
                     .when(waiting > 0 && !icons, |r| r.child(kit::attention_badge(waiting, cx)))

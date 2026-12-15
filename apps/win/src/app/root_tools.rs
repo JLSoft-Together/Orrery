@@ -25,14 +25,29 @@ impl Root {
             Page::Run => {
                 let cwd = self.workspace.read(cx).active_cwd(cx);
                 let v = cx.new(|cx| crate::features::run::RunView::new(cwd, cx));
-                let sub = cx.subscribe(&v, |this, _, ev: &crate::features::run::RunUiEvent, cx| match ev {
+                let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::run::RunUiEvent, window, cx| match ev {
                     crate::features::run::RunUiEvent::FillAgent(text) => this.fill_active_agent(text.clone(), cx),
+                    crate::features::run::RunUiEvent::Release => this.run_tool(ToolCmd::Release, window, cx),
                 });
                 self.keep(sub);
                 Some(v.into())
             }
-            Page::Devices => Some(cx.new(crate::features::devices::DevicesView::new).into()),
-            Page::Disk => Some(cx.new(crate::features::disk::DiskView::new).into()),
+            Page::Devices => {
+                let v = cx.new(crate::features::devices::DevicesView::new);
+                let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::devices::DevicesEvent, window, cx| match ev {
+                    crate::features::devices::DevicesEvent::Open(tool, serial, name) => this.open_device_tool(*tool, serial.clone(), name.clone(), window, cx),
+                });
+                self.keep(sub);
+                Some(v.into())
+            }
+            Page::Disk => {
+                let v = cx.new(crate::features::disk::DiskView::new);
+                let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::disk::DiskEvent, window, cx| match ev {
+                    crate::features::disk::DiskEvent::Open(tool) => this.open_disk_tool(*tool, window, cx),
+                });
+                self.keep(sub);
+                Some(v.into())
+            }
             _ => None,
         };
         if let Some(v) = view {
@@ -106,6 +121,8 @@ impl Root {
             ToolCmd::Resources => {
                 let vm = self.vm.clone();
                 let view = cx.new(|cx| ResourcesView::new(vm, cx));
+                let sub = cx.subscribe_in(&view, window, |this, _, _: &crate::features::resources::ResourcesEvent, window, cx| this.run_tool(ToolCmd::Processes, window, cx));
+                self.keep(sub);
                 self.open_dialog("resources", view, window, cx);
             }
             ToolCmd::DevTools => {
@@ -122,19 +139,23 @@ impl Root {
                 let view = cx.new(|cx| crate::features::agent::PromptPickerView::new(vars, cx));
                 let sub = cx.subscribe(&view, |this, _, ev: &crate::features::agent::PickerEvent, cx| match ev {
                     crate::features::agent::PickerEvent::Insert(text) => this.fill_active_agent(text.clone(), cx),
+                    crate::features::agent::PickerEvent::New => super::settings_win::open_settings(cx, crate::features::settings::SettingsPage::Workspace, |_, _| {}),
                 });
                 self.keep(sub);
                 self.open_dialog("prompts", view, window, cx);
             }
+            other @ (ToolCmd::Release
+            | ToolCmd::PairPhone
+            | ToolCmd::DiskClean
+            | ToolCmd::DiskDupes
+            | ToolCmd::DiskApps
+            | ToolCmd::DiskMove
+            | ToolCmd::DiskSnap
+            | ToolCmd::Processes) => self.run_sheet_tool(other, window, cx),
             ToolCmd::Queue => {
-                let Some(id) = self.workspace.read(cx).active_session() else { return };
-                let title = self.vm.read(cx).state.terminal(&id).map(crate::vm::tree::session_title).unwrap_or_default();
-                let view = cx.new(|cx| crate::features::agent::QueueView::new(id, title, cx));
-                let sub = cx.subscribe(&view, |this, _, ev: &crate::features::agent::QueueEvent, cx| match ev {
-                    crate::features::agent::QueueEvent::Fill(text) => this.fill_active_agent(text.clone(), cx),
-                });
-                self.keep(sub);
-                self.open_dialog("queue", view, window, cx);
+                if let Some(id) = self.workspace.read(cx).active_session() {
+                    self.open_queue(id, window, cx);
+                }
             }
         }
     }

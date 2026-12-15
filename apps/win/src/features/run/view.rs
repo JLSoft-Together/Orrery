@@ -10,6 +10,7 @@ pub const LOG_CAP: usize = 5000;
 #[derive(Clone, Debug, PartialEq)]
 pub enum RunUiEvent {
     FillAgent(String),
+    Release,
 }
 
 pub struct RunView {

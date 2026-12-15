@@ -16,6 +16,7 @@ pub struct QueueView {
     title: String,
     input: Entity<TextInput>,
     seq: u64,
+    editing: Option<String>,
     _sub: Subscription,
 }
 
@@ -32,7 +33,7 @@ impl QueueView {
     pub fn new(session: String, title: String, cx: &mut Context<Self>) -> QueueView {
         let input = cx.new(|cx| TextInput::new(t(cx, "queue.add"), Some(Icon::Plus), cx));
         let sub = cx.subscribe(&input, |_, _, _: &InputEvent, cx| cx.notify());
-        QueueView { session, title, input, seq: jiff::Timestamp::now().as_millisecond().unsigned_abs(), _sub: sub }
+        QueueView { session, title, input, seq: jiff::Timestamp::now().as_millisecond().unsigned_abs(), editing: None, _sub: sub }
     }
 
     pub fn queue(&self, cx: &App) -> PaneQueue {
@@ -51,8 +52,43 @@ impl QueueView {
         cx.notify();
     }
 
+    pub fn set_input(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.input.update(cx, |i, cx| i.set_text(text, cx));
+    }
+
+    pub fn editing(&self) -> Option<&str> {
+        self.editing.as_deref()
+    }
+
+    pub fn start_edit(&mut self, id: &str, cx: &mut Context<Self>) {
+        let Some(text) = self.queue(cx).items.iter().find(|it| it.id == id).map(|it| it.text.clone()) else { return };
+        self.editing = Some(id.to_owned());
+        self.input.update(cx, |i, cx| {
+            i.set_placeholder(t(cx, "queue.editing"));
+            i.set_text(&text, cx);
+        });
+        cx.notify();
+    }
+
+    pub fn cancel_edit(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.editing.take().is_none() {
+            return false;
+        }
+        self.input.update(cx, |i, cx| {
+            i.set_placeholder(t(cx, "queue.add"));
+            i.set_text("", cx);
+        });
+        cx.notify();
+        true
+    }
+
     pub fn add(&mut self, cx: &mut Context<Self>) {
         let text = self.input.read(cx).text().to_owned();
+        if let Some(id) = self.editing.clone() {
+            self.edit(cx, |q| q.edit_item(&id, &text));
+            self.cancel_edit(cx);
+            return;
+        }
         if text.trim().is_empty() {
             return;
         }
@@ -81,11 +117,12 @@ impl Render for QueueView {
             list = list.child(kit::caption(t(cx, "queue.empty"), cx).p(Space::MD));
         }
         for (i, it) in q.items.iter().enumerate() {
-            let (a, b, c) = (it.id.clone(), it.id.clone(), it.id.clone());
+            let (a, b, c, e) = (it.id.clone(), it.id.clone(), it.id.clone(), it.id.clone());
             list = list.child(
-                kit::list_row(("queue-row", i), false, cx)
+                kit::list_row(("queue-row", i), self.editing.as_deref() == Some(it.id.as_str()), cx)
                     .child(kit::caption(SharedString::from(format!("{}.", i + 1)), cx))
                     .child(kit::truncate(SharedString::from(it.text.clone())).flex_1())
+                    .child(kit::icon_button(("queue-edit", i), Icon::Edit, cx).on_click(cx.listener(move |this, _, _, cx| this.start_edit(&e, cx))))
                     .child(kit::icon_button(("queue-up", i), Icon::ChevronUp, cx).on_click(cx.listener(move |this, _, _, cx| this.edit(cx, |q| q.move_item(&a, -1)))))
                     .child(kit::icon_button(("queue-down", i), Icon::ChevronDown, cx).on_click(cx.listener(move |this, _, _, cx| this.edit(cx, |q| q.move_item(&b, 1)))))
                     .child(kit::icon_button(("queue-del", i), Icon::Trash, cx).on_click(cx.listener(move |this, _, _, cx| this.edit(cx, |q| q.remove(&c))))),
@@ -109,7 +146,11 @@ impl Render for QueueView {
         kit::modal(cx)
             .id("queue")
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| match ev.keystroke.key.as_str() {
-                "escape" => cx.emit(Dismiss),
+                "escape" => {
+                    if !this.cancel_edit(cx) {
+                        cx.emit(Dismiss);
+                    }
+                }
                 "enter" => this.add(cx),
                 _ => {}
             }))

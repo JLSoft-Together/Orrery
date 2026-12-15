@@ -48,6 +48,8 @@ pub struct StartOpts {
     pub focus: bool,
     pub peek: Option<String>,
     pub clash: Option<String>,
+    pub disk_map: bool,
+    pub agent: Option<String>,
     pub multi: Vec<String>,
 }
 
@@ -78,6 +80,8 @@ impl Default for StartOpts {
             focus: false,
             peek: None,
             clash: None,
+            disk_map: false,
+            agent: None,
             multi: Vec::new(),
         }
     }
@@ -124,6 +128,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
             "--focus" => o.focus = true,
             "--peek" => o.peek = Some(v.to_owned()),
             "--clash" => o.clash = Some(v.to_owned()),
+            "--disk-map" => o.disk_map = true,
+            "--agent" => o.agent = Some(v.to_owned()),
             "--multi" => o.multi = v.split(',').filter(|s| !s.is_empty()).map(str::to_owned).collect(),
             "--size" => o.size = parse_size(v).unwrap_or(o.size),
             _ => {}

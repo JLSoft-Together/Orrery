@@ -41,6 +41,12 @@ pub struct Terminal {
     pub process_id: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_process_id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit_hit: Option<super::dto_marks::LimitHit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub denied_count: Option<u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub denied_tools: Vec<String>,
 }
 
 impl Terminal {
@@ -86,6 +92,12 @@ pub struct Agent {
     pub started_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context_tokens: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context_window: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context_pct: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

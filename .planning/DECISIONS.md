@@ -72,3 +72,4 @@
 - 2026-12-15 · Chủ nhân chốt sau Compose P-0: xoá kho flutter_secure_storage cũ ngay sau khi chuyển xong (MC-A8); bỏ dự phòng alacritty, sửa nạp lần đầu chậm bằng parse theo khúc ngoài main thread + baseline profile (MC-B2); giữ compileSdk/targetSdk 37 (suppressUnsupportedCompileSdk); app điện thoại chỉ theme sáng + tối.
 - 2026-12-15 Chủ nhân: báo cáo theo phase qua Telegram (mcp telegram_send) mỗi khi 1 phase/lượt agent nghiệm thu xong.
 - 2026-12-15 Chủ nhân: code clean, chia feature + module, có bộ component base làm design system (token + kit), feature chỉ ghép từ kit, pattern dùng chung viết 1 lần rồi reuse; áp cho mac, Windows, Compose.
+- 2026-12-15 Chủ nhân: commit khi nghiệm thu xong, KHÔNG push (push chạy CI); push khi chủ nhân bảo.

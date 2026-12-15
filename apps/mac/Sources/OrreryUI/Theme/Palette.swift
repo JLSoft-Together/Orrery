@@ -1,0 +1,81 @@
+import SwiftUI
+import AppKit
+
+public struct RGBA: Sendable, Equatable {
+    public var r: Double, g: Double, b: Double, a: Double
+
+    public init(_ hex: UInt32, alpha: Double = 1) {
+        r = Double((hex >> 16) & 0xff) / 255
+        g = Double((hex >> 8) & 0xff) / 255
+        b = Double(hex & 0xff) / 255
+        a = alpha
+    }
+
+    public func with(alpha: Double) -> RGBA {
+        var c = self
+        c.a = alpha
+        return c
+    }
+
+    public var color: Color { Color(.sRGB, red: r, green: g, blue: b, opacity: a) }
+    public var red16: UInt16 { UInt16((r * 65535).rounded()) }
+    public var green16: UInt16 { UInt16((g * 65535).rounded()) }
+    public var blue16: UInt16 { UInt16((b * 65535).rounded()) }
+    public var nsColor: NSColor { NSColor(srgbRed: r, green: g, blue: b, alpha: a) }
+
+    public func over(_ base: RGBA) -> RGBA {
+        let out = a + base.a * (1 - a)
+        guard out > 0 else { return RGBA(0, alpha: 0) }
+        func mix(_ x: Double, _ y: Double) -> Double { (x * a + y * base.a * (1 - a)) / out }
+        var c = RGBA(0)
+        c.r = mix(r, base.r)
+        c.g = mix(g, base.g)
+        c.b = mix(b, base.b)
+        c.a = out
+        return c
+    }
+
+    public var luminance: Double {
+        func lin(_ v: Double) -> Double { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    }
+
+    public static func contrast(_ x: RGBA, _ y: RGBA) -> Double {
+        let (l1, l2) = (max(x.luminance, y.luminance), min(x.luminance, y.luminance))
+        return (l1 + 0.05) / (l2 + 0.05)
+    }
+}
+
+public struct Palette: Sendable, Equatable {
+    public var isDark: Bool
+    public var canvas: RGBA
+    public var chrome: RGBA
+    public var surface: RGBA
+    public var raised: RGBA
+    public var sunken: RGBA
+    public var ink: RGBA
+    public var ink2: RGBA
+    public var ink3: RGBA
+    public var line: RGBA
+    public var line2: RGBA
+    public var accent: RGBA
+    public var onAccent: RGBA
+    public var working: RGBA
+    public var waiting: RGBA
+    public var idle: RGBA
+    public var done: RGBA
+    public var error: RGBA
+    public var stale: RGBA
+    public var well: RGBA
+    public var wellInk: RGBA
+    public var wellSelection: RGBA
+    public var agentClaude: RGBA
+    public var agentCodex: RGBA
+    public var ansi: [RGBA]
+
+    public var hover: RGBA { ink.with(alpha: 0.06) }
+    public var selected: RGBA { ink.with(alpha: 0.11) }
+    public var shadowSmall: Color { Color.black.opacity(isDark ? 0.35 : 0.12) }
+    public var shadowFloating: Color { Color.black.opacity(isDark ? 0.55 : 0.22) }
+    public var scrim: Color { Color.black.opacity(isDark ? 0.6 : 0.35) }
+}

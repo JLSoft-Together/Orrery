@@ -1,0 +1,143 @@
+import SwiftUI
+import OrreryBridge
+import OrreryUI
+
+public struct WorkspaceView<Pane: View>: View {
+    @Bindable var model: WorkspaceModel
+    let hooks: WorkspaceHooks
+    let pane: (PaneTab, Bool) -> Pane
+
+    public init(model: WorkspaceModel, hooks: WorkspaceHooks, @ViewBuilder pane: @escaping (PaneTab, Bool) -> Pane) {
+        self.model = model
+        self.hooks = hooks
+        self.pane = pane
+    }
+
+    public var body: some View {
+        Group {
+            if model.layout.isEmpty {
+                EmptyState(.split, title: L.s("ws.empty.title"), message: L.s("ws.empty.message")) {
+                    KitButton(L.s("ws.newShell"), icon: .terminal, variant: .primary, shortcut: CommandId.newShell.shortcut, action: hooks.newShell)
+                }
+                .kitSurface(.surface)
+            } else {
+                GeometryReader { geo in groups(width: geo.size.width) }
+            }
+        }
+        .kitSurface(.seam)
+        .elevation(.raised, surface: .seam)
+    }
+
+    private func groups(width: CGFloat) -> some View {
+        let groups = model.layout.groups
+        let total = groups.reduce(0) { $0 + $1.weight }
+        let usable = max(width - CGFloat(max(groups.count - 1, 0)) * Size.seam, 1)
+        return HStack(spacing: Size.seam) {
+            ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+                GroupView(
+                    group: group,
+                    focused: group.id == (model.layout.focusedGroupId ?? groups.first?.id),
+                    model: model,
+                    hooks: hooks,
+                    pane: pane
+                )
+                .frame(width: usable * CGFloat(group.weight / max(total, 0.0001)))
+                .overlay(alignment: .trailing) {
+                    if index < groups.count - 1 {
+                        SplitDivider { dx in
+                            model.layout.resize(seam: index, delta: Double(dx / usable) * total)
+                        } onReset: {
+                            model.layout.equalize()
+                        }
+                        .offset(x: Size.seamHit / 2 + Size.seam / 2)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct GroupView<Pane: View>: View {
+    let group: PaneGroup
+    let focused: Bool
+    @Bindable var model: WorkspaceModel
+    let hooks: WorkspaceHooks
+    let pane: (PaneTab, Bool) -> Pane
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TabStrip {
+                ForEach(group.tabs) { tab in
+                    Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused) {
+                        model.layout.activate(tab.id)
+                    } onClose: {
+                        hooks.closeTab(tab.id)
+                    } leading: {
+                        if let status = hooks.tabStatus(tab) {
+                            StatusIcon(status, size: .sm)
+                        } else {
+                            KitIcon(.terminal, size: .sm, tone: .tertiary)
+                        }
+                    }
+                }
+            } trailing: {
+                IconButton(.plus, label: L.s("ws.newShell")) {
+                    model.layout.focus(group: group.id)
+                    hooks.newShell()
+                }
+            }
+            if let active = group.active {
+                PaneHeader(tab: active, info: hooks.header(active), model: model, hooks: hooks)
+                pane(active, focused)
+                    .id(active.id)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                EmptyState(.terminal, title: L.s("ws.group.empty.title"), message: L.s("ws.group.empty.message"))
+            }
+        }
+        .kitSurface(.surface)
+        .simultaneousGesture(TapGesture().onEnded { model.layout.focus(group: group.id) })
+    }
+}
+
+struct PaneHeader: View {
+    let tab: PaneTab
+    let info: PaneHeaderInfo
+    @Bindable var model: WorkspaceModel
+    let hooks: WorkspaceHooks
+
+    var body: some View {
+        HStack(spacing: Space.md) {
+            HStack(spacing: Space.xs) {
+                KitText(info.machine, .small, tone: .secondary)
+                if let project = info.project {
+                    KitText("/", .small, tone: .tertiary)
+                    KitText(project, .smallStrong)
+                }
+                if let branch = info.branch {
+                    KitText("/", .small, tone: .tertiary)
+                    KitIcon(.branch, size: .xs, tone: .tertiary)
+                    KitText(branch, .small, tone: .secondary, truncation: .middle)
+                }
+            }
+            .layoutPriority(-1)
+            Spacer(minLength: Space.md)
+            if let status = info.status { StatusBadge(status) }
+            if tab.sessionId != nil {
+                Segmented(
+                    [(PaneMode.terminal, L.s("ws.mode.terminal")), (PaneMode.chat, L.s("ws.mode.chat"))],
+                    selection: Binding(get: { tab.mode }, set: { model.layout.setMode(tab.id, $0) })
+                )
+                KeyHint(CommandId.toggleChat.shortcut!)
+            }
+            MenuButton(.more, label: L.s("ws.paneMenu"), entries: [
+                MenuEntry(id: "split", title: L.s(CommandId.splitRight.titleKey), icon: .split) { hooks.splitRight() },
+                MenuEntry(id: "close", title: L.s(CommandId.closeTab.titleKey), icon: .close) { hooks.closeTab(tab.id) },
+            ])
+        }
+        .padding(.horizontal, Space.lg)
+        .frame(height: Size.paneHead)
+        .kitSurface(.surface)
+        .hairline(.bottom)
+    }
+}

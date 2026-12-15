@@ -1,0 +1,68 @@
+import AppKit
+
+public struct Mods: OptionSet, Sendable, Hashable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let command = Mods(rawValue: 1)
+    public static let control = Mods(rawValue: 2)
+    public static let option = Mods(rawValue: 4)
+    public static let shift = Mods(rawValue: 8)
+
+    public var appKit: NSEvent.ModifierFlags {
+        var f: NSEvent.ModifierFlags = []
+        if contains(.command) { f.insert(.command) }
+        if contains(.control) { f.insert(.control) }
+        if contains(.option) { f.insert(.option) }
+        if contains(.shift) { f.insert(.shift) }
+        return f
+    }
+}
+
+public struct Shortcut: Sendable, Hashable {
+    public var key: String
+    public var mods: Mods
+
+    public init(_ key: String, _ mods: Mods) {
+        self.key = key
+        self.mods = mods
+    }
+
+    public var display: String {
+        var s = ""
+        if mods.contains(.control) { s += "⌃" }
+        if mods.contains(.option) { s += "⌥" }
+        if mods.contains(.shift) { s += "⇧" }
+        if mods.contains(.command) { s += "⌘" }
+        return s + key.uppercased()
+    }
+}
+
+public enum CommandId: String, Sendable, CaseIterable {
+    case palette, newShell, splitRight, closeTab, toggleChat, needsYou, nextTheme
+
+    public var titleKey: String { "cmd.\(rawValue)" }
+
+    public var shortcut: Shortcut? {
+        switch self {
+        case .palette: Shortcut("k", .command)
+        case .newShell: Shortcut("t", .command)
+        case .splitRight: Shortcut("d", .command)
+        case .closeTab: Shortcut("w", .command)
+        case .toggleChat: Shortcut(".", .control)
+        case .needsYou: Shortcut("i", .command)
+        case .nextTheme: Shortcut(",", .command)
+        }
+    }
+
+    public var icon: Icon {
+        switch self {
+        case .palette: .search
+        case .newShell: .terminal
+        case .splitRight: .split
+        case .closeTab: .close
+        case .toggleChat: .chat
+        case .needsYou: .inbox
+        case .nextTheme: .theme
+        }
+    }
+}

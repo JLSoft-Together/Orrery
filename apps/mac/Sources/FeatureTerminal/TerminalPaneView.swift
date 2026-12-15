@@ -1,0 +1,66 @@
+import SwiftUI
+import AppKit
+import SwiftTerm
+import OrreryUI
+
+public struct TerminalPaneView: NSViewRepresentable {
+    let registry: TerminalRegistry
+    let tabId: String
+    let cwd: String?
+    let palette: Palette
+    let focused: Bool
+
+    public init(registry: TerminalRegistry, tabId: String, cwd: String?, palette: Palette, focused: Bool) {
+        self.registry = registry
+        self.tabId = tabId
+        self.cwd = cwd
+        self.palette = palette
+        self.focused = focused
+    }
+
+    public func makeNSView(context: Context) -> TerminalHostView {
+        let host = TerminalHostView()
+        host.wantsLayer = true
+        return host
+    }
+
+    public func updateNSView(_ host: TerminalHostView, context: Context) {
+        host.layer?.backgroundColor = palette.well.nsColor.cgColor
+        let term = registry.view(for: tabId, cwd: cwd, palette: palette)
+        let fresh = host.attach(term)
+        let gained = focused && (fresh || !host.wasFocused)
+        host.wasFocused = focused
+        if gained {
+            DispatchQueue.main.async { [weak host] in
+                guard let host, host.window != nil else { return }
+                host.window?.makeFirstResponder(term)
+            }
+        }
+    }
+}
+
+public final class TerminalHostView: NSView {
+    private weak var term: NSView?
+    private let inset: CGFloat = 8
+    var wasFocused = false
+
+    @discardableResult
+    func attach(_ view: NSView) -> Bool {
+        guard term !== view else { return false }
+        term?.removeFromSuperview()
+        view.removeFromSuperview()
+        view.translatesAutoresizingMaskIntoConstraints = true
+        view.autoresizingMask = [.width, .height]
+        view.frame = bounds.insetBy(dx: inset, dy: inset / 2)
+        addSubview(view)
+        term = view
+        return true
+    }
+
+    public override func layout() {
+        super.layout()
+        term?.frame = bounds.insetBy(dx: inset, dy: inset / 2)
+    }
+
+    public override var isFlipped: Bool { true }
+}

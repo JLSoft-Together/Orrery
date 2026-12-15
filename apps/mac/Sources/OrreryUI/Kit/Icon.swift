@@ -1,0 +1,121 @@
+import SwiftUI
+import OrreryBridge
+
+public enum Icon: String, Sendable, CaseIterable {
+    case search = "magnifyingglass"
+    case inbox = "tray"
+    case tasks = "checklist"
+    case settings = "gearshape"
+    case help = "questionmark.circle"
+    case folder = "folder"
+    case branch = "arrow.triangle.branch"
+    case chevronDown = "chevron.down"
+    case close = "xmark"
+    case plus = "plus"
+    case more = "ellipsis"
+    case terminal = "terminal"
+    case chat = "text.bubble"
+    case person = "person"
+    case tool = "wrench.and.screwdriver"
+    case toolFailed = "xmark.octagon"
+    case split = "rectangle.split.2x1"
+    case theme = "paintpalette"
+    case jump = "arrow.right.circle"
+    case ram = "memorychip"
+    case sessions = "rectangle.stack"
+    case hosts = "desktopcomputer"
+    case live = "dot.radiowaves.left.and.right"
+    case offline = "wifi.slash"
+    case fixture = "shippingbox"
+    case connecting = "arrow.circlepath"
+    case claude = "asterisk"
+    case codex = "hexagon"
+    case deepseek = "water.waves"
+    case at = "at"
+    case slash = "slash.circle"
+    case send = "paperplane"
+    case working = "arrow.trianglehead.2.clockwise"
+    case waiting = "clock"
+    case idle = "moon"
+    case done = "checkmark.circle"
+    case error = "xmark.circle"
+    case unknown = "questionmark.circle.dashed"
+
+    public static func status(_ s: SessionStatus) -> Icon {
+        switch s {
+        case .working: .working
+        case .waiting: .waiting
+        case .idle: .idle
+        case .done: .done
+        case .error: .error
+        case .stale: .offline
+        case .unknown: .unknown
+        }
+    }
+
+    public static func provider(_ p: Provider) -> Icon {
+        switch p {
+        case .claude: .claude
+        case .codex: .codex
+        case .deepseek: .deepseek
+        case .shell: .terminal
+        }
+    }
+}
+
+extension Provider {
+    public var tone: Tone {
+        switch self {
+        case .codex: .agentCodex
+        case .claude, .deepseek: .agentClaude
+        case .shell: .tertiary
+        }
+    }
+}
+
+public struct KitIcon: View {
+    @Environment(ThemeStore.self) private var theme
+    let icon: Icon
+    let size: IconSize
+    let tone: Tone
+    let weight: Font.Weight
+
+    public init(_ icon: Icon, size: IconSize = .md, tone: Tone = .secondary, weight: Font.Weight = .regular) {
+        self.icon = icon
+        self.size = size
+        self.tone = tone
+        self.weight = weight
+    }
+
+    public var body: some View {
+        Image(systemName: icon.rawValue)
+            .font(.system(size: size.rawValue, weight: weight))
+            .foregroundStyle(tone.rgba(theme.palette).color)
+            .frame(width: size.rawValue + 4, height: size.rawValue + 4)
+    }
+}
+
+public struct KitText: View {
+    @Environment(ThemeStore.self) private var theme
+    let text: String
+    let style: TypeStyle
+    let tone: Tone
+    let lines: Int?
+    let truncation: Text.TruncationMode
+
+    public init(_ text: String, _ style: TypeStyle = .body, tone: Tone = .primary, lines: Int? = 1, truncation: Text.TruncationMode = .tail) {
+        self.text = text
+        self.style = style
+        self.tone = tone
+        self.lines = lines
+        self.truncation = truncation
+    }
+
+    public var body: some View {
+        Text(text)
+            .font(style.font)
+            .foregroundStyle(tone.rgba(theme.palette).color)
+            .lineLimit(lines)
+            .truncationMode(truncation)
+    }
+}

@@ -1,0 +1,73 @@
+import SwiftUI
+import OrreryBridge
+
+extension SessionStatus {
+    public var symbol: String { Icon.status(self).rawValue }
+    public var labelKey: String { "status.\(rawValue)" }
+
+    public func tint(_ p: Palette) -> RGBA {
+        switch self {
+        case .working: p.working
+        case .waiting: p.waiting
+        case .idle: p.idle
+        case .done: p.done
+        case .error: p.error
+        case .stale, .unknown: p.stale
+        }
+    }
+}
+
+public struct StatusIcon: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let status: SessionStatus
+    let size: IconSize
+
+    public init(_ status: SessionStatus, size: IconSize = .md) {
+        self.status = status
+        self.size = size
+    }
+
+    public var body: some View {
+        KitIcon(Icon.status(status), size: size, tone: .status(status), weight: .semibold)
+            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: status == .working && !reduceMotion)
+            .accessibilityLabel(L.s(status.labelKey))
+    }
+}
+
+public struct StatusBadge: View {
+    let status: SessionStatus
+    let showsText: Bool
+
+    public init(_ status: SessionStatus, showsText: Bool = true) {
+        self.status = status
+        self.showsText = showsText
+    }
+
+    public var body: some View {
+        HStack(spacing: Space.xs) {
+            StatusIcon(status)
+            if showsText {
+                KitText(L.s(status.labelKey), .small, tone: .status(status)).fixedSize()
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+public struct StatusDot: View {
+    @Environment(ThemeStore.self) private var theme
+    let on: Bool
+    let label: String
+
+    public init(on: Bool, label: String) {
+        self.on = on
+        self.label = label
+    }
+
+    public var body: some View {
+        Circle()
+            .fill((on ? theme.palette.done : theme.palette.ink3).color)
+            .frame(width: Size.dot, height: Size.dot)
+            .accessibilityLabel(label)
+    }
+}

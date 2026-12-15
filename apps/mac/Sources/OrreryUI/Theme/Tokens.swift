@@ -1,0 +1,131 @@
+import SwiftUI
+import OrreryBridge
+
+public enum Space {
+    public static let xxs: CGFloat = 2
+    public static let xs: CGFloat = 4
+    public static let sm: CGFloat = 6
+    public static let md: CGFloat = 8
+    public static let lg: CGFloat = 10
+    public static let xl: CGFloat = 12
+    public static let xxl: CGFloat = 14
+    public static let x3: CGFloat = 18
+    public static let x4: CGFloat = 24
+    public static let x5: CGFloat = 32
+}
+
+public enum Radius {
+    public static let tag: CGFloat = 6
+    public static let control: CGFloat = 8
+    public static let card: CGFloat = 12
+    public static let dialog: CGFloat = 18
+}
+
+public enum Size {
+    public static let rail: CGFloat = 264
+    public static let row: CGFloat = 32
+    public static let tab: CGFloat = 28
+    public static let tabStrip: CGFloat = 36
+    public static let paneHead: CGFloat = 34
+    public static let statusBar: CGFloat = 28
+    public static let titleBar: CGFloat = 36
+    public static let button: CGFloat = 28
+    public static let control: CGFloat = 22
+    public static let chip: CGFloat = 24
+    public static let tag: CGFloat = 16
+    public static let kbd: CGFloat = 18
+    public static let field: CGFloat = 44
+    public static let seam: CGFloat = 1
+    public static let seamHit: CGFloat = 8
+    public static let indent: CGFloat = 14
+    public static let dot: CGFloat = 8
+    public static let avatar: CGFloat = 22
+    public static let tabMax: CGFloat = 210
+    public static let meter: CGFloat = 48
+    public static let meterHeight: CGFloat = 6
+    public static let palette: CGFloat = 560
+    public static let paletteList: CGFloat = 360
+    public static let readable: CGFloat = 560
+    public static let promptMin: CGFloat = 36
+}
+
+public enum IconSize: CGFloat, Sendable {
+    case xs = 9
+    case sm = 11
+    case md = 12
+    case lg = 14
+    case xl = 22
+}
+
+public enum Elevation: Sendable {
+    case flat, hairline, raised, floating
+}
+
+public enum Surface: Sendable {
+    case canvas, chrome, surface, raised, sunken, well, seam, selected, hover, clear
+
+    public func rgba(_ p: Palette) -> RGBA {
+        switch self {
+        case .canvas: p.canvas
+        case .chrome: p.chrome
+        case .surface: p.surface
+        case .raised: p.raised
+        case .sunken: p.sunken
+        case .well: p.well
+        case .seam: p.line
+        case .selected: p.selected
+        case .hover: p.hover
+        case .clear: RGBA(0, alpha: 0)
+        }
+    }
+}
+
+public enum TypeStyle: Sendable {
+    case body, bodyStrong, small, smallStrong, caption, title, label, mono, monoSmall
+
+    public var font: Font {
+        switch self {
+        case .body: .system(size: 13)
+        case .bodyStrong: .system(size: 13, weight: .medium)
+        case .small: .system(size: 12)
+        case .smallStrong: .system(size: 12, weight: .medium)
+        case .caption: .system(size: 11)
+        case .title: .system(size: 15, weight: .semibold)
+        case .label: .system(size: 12)
+        case .mono: Font(FontRegistry.codeFont(size: 12))
+        case .monoSmall: Font(FontRegistry.codeFont(size: 11))
+        }
+    }
+}
+
+public enum Tone: Sendable, Equatable {
+    case primary, secondary, tertiary, accent, inverse, status(SessionStatus), agentClaude, agentCodex
+
+    public func rgba(_ p: Palette) -> RGBA {
+        switch self {
+        case .primary: p.ink
+        case .secondary: p.ink2
+        case .tertiary: p.ink3
+        case .accent: p.accent
+        case .inverse: p.canvas
+        case .status(let s): s.tint(p)
+        case .agentClaude: p.agentClaude
+        case .agentCodex: p.agentCodex
+        }
+    }
+}
+
+extension View {
+    public func kitSurface(_ surface: Surface) -> some View {
+        modifier(SurfaceModifier(surface: surface))
+    }
+}
+
+struct SurfaceModifier: ViewModifier {
+    @Environment(ThemeStore.self) private var theme
+    let surface: Surface
+
+    func body(content: Content) -> some View {
+        content.background(surface.rgba(theme.palette).color)
+    }
+}

@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+use crate::vm_tree_dto::{RailTreeDto, StatusCellDto};
+
 use host_core::facade::{
     inbox_group_of, Aggregate, DayRow, EntityParts, Frame, GroupRow, HeaderSlice, InboxAnswerPlan, InboxItem, LimitRisk, PreviousWindow, ProjectRow, RailCheckoutHead, RailDelta,
     RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, SeriesValues, UsageView, WorstLimit,
@@ -35,6 +37,8 @@ pub struct FrameDto {
     pub activity_appended: u32,
     pub header: Option<HeaderDto>,
     pub rail: Option<RailFrameDto>,
+    pub tree: Option<RailTreeDto>,
+    pub status_bar: Option<Vec<StatusCellDto>>,
     pub inbox: Option<Vec<InboxItemDto>>,
     pub usage: Option<UsageViewDto>,
     pub entities: Option<EntitiesDto>,
@@ -96,6 +100,8 @@ impl From<Frame> for FrameDto {
             activity_appended: c.activity_appended,
             header: f.frame.header.as_ref().map(HeaderDto::from),
             rail: f.rail.as_ref().map(RailFrameDto::from),
+            tree: f.tree.as_deref().map(RailTreeDto::from),
+            status_bar: f.status_bar.as_deref().map(|l| l.iter().map(StatusCellDto::from).collect()),
             inbox: f.inbox.as_deref().map(|l| l.iter().map(InboxItemDto::from).collect()),
             usage: f.usage.as_deref().map(UsageViewDto::from),
             entities,

@@ -5,12 +5,12 @@ import XCTest
 final class CoreDerivedTests: XCTestCase {
     static func frame(
         rev: UInt64 = 1, full: Bool = false, stale: Bool = false, terminals: [String] = [], removed: [String] = [], order: [String]? = nil,
-        header: HeaderDto? = nil, rail: RailFrameDto? = nil, inbox: [InboxItemDto]? = nil, entities: EntitiesDto? = nil
+        header: HeaderDto? = nil, rail: RailFrameDto? = nil, tree: RailTreeDto? = nil, statusBar: [StatusCellDto]? = nil, inbox: [InboxItemDto]? = nil, entities: EntitiesDto? = nil
     ) -> FrameDto {
         FrameDto(
             rev: rev, baseRev: rev - 1, full: full, stale: stale, urgent: false, slices: 0, terminals: terminals, terminalsRemoved: removed,
             terminalOrder: order, agents: [], agentsRemoved: [], links: [], linksRemoved: [], activityAppended: 0, header: header,
-            rail: rail, inbox: inbox, usage: nil, entities: entities
+            rail: rail, tree: tree, statusBar: statusBar, inbox: inbox, usage: nil, entities: entities
         )
     }
 
@@ -28,6 +28,33 @@ final class CoreDerivedTests: XCTestCase {
 
     static func inboxItem(_ id: String, terminal: String?, question: String? = nil) -> InboxItemDto {
         InboxItemDto(id: id, reason: "ask", group: "g", terminalId: terminal, paneKey: "pane-1", since: nil, stamp: "s1", note: nil, question: question, file: nil, peer: nil)
+    }
+
+    static func treeNode(_ id: String, kind: String = "session", depth: UInt32 = 2) -> TreeNodeDto {
+        TreeNodeDto(
+            id: id, kind: kind, depth: depth, label: id, expandable: false, folded: false, live: true, active: false, sessions: 0, needs: 1, failed: 0,
+            state: "asked", dot: nil, tone: nil, agent: "claude", model: nil, age: "2m", branch: nil, path: nil, paneKey: "p-\(id)", tabKey: nil, focused: true
+        )
+    }
+
+    func testTreeAndStatusBarReplaceWhenPresentAndSurviveOtherFrames() {
+        var d = CoreDerived()
+        XCTAssertNil(d.tree)
+        XCTAssertTrue(d.statusBar.isEmpty)
+        let tree = RailTreeDto(pages: [AppPageDto(id: "usage", badge: 2)], nodes: [Self.treeNode("m:local", kind: "machine", depth: 0), Self.treeNode("s:1")], sessions: 1, needs: 1)
+        let cell = StatusCellDto(id: "claude", stale: false, tone: "warn", text: "72%", count: nil, name: "claude", windows: [QuotaWindowDto(key: "5h", used: 72, tone: "warn", resetsAt: 10, fullAt: nil)], ready: nil)
+        d.apply(Self.frame(rev: 1, tree: tree, statusBar: [cell]))
+        XCTAssertEqual(d.tree?.nodes.map(\.id), ["m:local", "s:1"])
+        XCTAssertEqual(d.tree?.nodes[1].paneKey, "p-s:1")
+        XCTAssertEqual(d.tree?.pages.first?.badge, 2)
+        XCTAssertEqual(d.statusBar.first?.windows.first?.used, 72)
+        XCTAssertEqual(d.statusBar.first?.tone, "warn")
+        d.apply(Self.frame(rev: 2))
+        XCTAssertEqual(d.tree?.sessions, 1)
+        XCTAssertEqual(d.statusBar.count, 1)
+        d.apply(Self.frame(rev: 3, tree: RailTreeDto(pages: [], nodes: [], sessions: 0, needs: 0), statusBar: []))
+        XCTAssertTrue(d.tree?.nodes.isEmpty == true)
+        XCTAssertTrue(d.statusBar.isEmpty)
     }
 
     func testHeaderAndStaleReplaceOnEachFrame() {

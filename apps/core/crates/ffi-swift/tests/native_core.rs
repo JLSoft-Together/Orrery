@@ -99,7 +99,11 @@ fn boot_serves_the_monitor_and_the_pty_hub_through_the_ffi() {
     let guard = vm.observe(VmViewDto::Usage);
     assert!(frames.wait(|f| f.iter().any(|x| x.usage.is_some())));
     drop(guard);
+    assert!(frames.wait(|f| f.iter().any(|x| x.status_bar.as_ref().is_some_and(|b| b.iter().any(|c| c.id == "terminals")))));
+    let rail = vm.observe(VmViewDto::Rail);
     vm.set_rail_context(Some("{\"tabs\":[],\"panes\":[]}".into())).unwrap();
+    assert!(frames.wait(|f| f.iter().any(|x| x.tree.as_ref().is_some_and(|t| t.nodes.iter().any(|n| n.id == "m:local" && n.kind == "machine")))));
+    drop(rail);
     assert!(vm.set_usage_query("{".into()).is_err());
     assert!(vm.inbox().is_empty());
     let found = core.ipc_dispatch("main".into(), "ccm:files-search".into(), format!("[{:?}, \"nothing-matches-this\"]", dir.to_string_lossy())).unwrap();

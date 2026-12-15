@@ -210,6 +210,8 @@ public struct CoreDerived: Sendable, Equatable {
     public private(set) var railItems: [String: CoreRailItem] = [:]
     public private(set) var inbox: [CoreInboxItem] = []
     public private(set) var usage: CoreUsage?
+    public private(set) var tree: CoreRailTree?
+    public private(set) var statusBar: [CoreStatusCell] = []
     public private(set) var terminalOrder: [String] = []
     public private(set) var terminals: [String: TerminalSession] = [:]
 
@@ -254,6 +256,8 @@ public struct CoreDerived: Sendable, Equatable {
         }
         if let i = f.inbox { inbox = i.map(CoreInboxItem.init) }
         if let u = f.usage { usage = CoreUsage(u) }
+        if let t = f.tree { tree = CoreRailTree(t) }
+        if let b = f.statusBar { statusBar = b.map(CoreStatusCell.init) }
         let gone = Set(f.terminalsRemoved)
         if !gone.isEmpty { terminalOrder.removeAll { gone.contains($0) } }
         for id in f.terminals where !terminalOrder.contains(id) { terminalOrder.append(id) }

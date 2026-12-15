@@ -8,7 +8,9 @@ mod monitor;
 mod term;
 mod ui;
 mod vm;
+#[macro_use]
 mod vm_dto;
+mod vm_tree_dto;
 
 pub use dto::*;
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
@@ -21,6 +23,7 @@ pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, 
 pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
 pub use vm_dto::*;
+pub use vm_tree_dto::*;
 
 uniffi::setup_scaffolding!("orrery_core");
 

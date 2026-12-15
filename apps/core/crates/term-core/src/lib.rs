@@ -1,9 +1,12 @@
+pub mod bookmarks;
 pub mod copy;
 pub mod dump;
 pub mod handler;
+pub mod history;
 pub mod line_counted;
 pub mod links;
 pub mod listener;
+pub mod marks;
 pub mod menu;
 pub mod model;
 pub mod prescan;

@@ -1,6 +1,6 @@
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::index::Line;
-use alacritty_terminal::term::Term;
+use alacritty_terminal::term::{Term, TermMode};
 use alacritty_terminal::vte::ansi::Processor;
 use term_proto::osc::Mark;
 
@@ -32,6 +32,7 @@ pub struct MarkAt {
     pub mark: Mark,
     pub line: i64,
     pub col: u16,
+    pub alt: bool,
 }
 
 pub struct TermModel {
@@ -94,7 +95,7 @@ impl TermModel {
 
     fn mark_at(&self, mark: Mark) -> MarkAt {
         let cursor = self.counted.term().grid().cursor.point;
-        MarkAt { mark, line: self.counted.abs_of(cursor.line), col: cursor.column.0 as u16 }
+        MarkAt { mark, line: self.counted.abs_of(cursor.line), col: cursor.column.0 as u16, alt: self.is_alt_screen() }
     }
 
     pub fn resize(&mut self, cols: u16, rows: u16) {
@@ -131,6 +132,10 @@ impl TermModel {
 
     pub fn oldest_abs(&self) -> i64 {
         self.counted.oldest_abs()
+    }
+
+    pub fn is_alt_screen(&self) -> bool {
+        self.counted.term().mode().contains(TermMode::ALT_SCREEN)
     }
 
     pub fn is_lost(&self, abs: i64) -> bool {

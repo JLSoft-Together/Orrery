@@ -12,7 +12,7 @@ pub struct RawRow {
     pub abs: i64,
 }
 
-fn wraps(grid: &Grid<Cell>, line: Line) -> bool {
+pub(crate) fn wraps(grid: &Grid<Cell>, line: Line) -> bool {
     let last = grid.columns().saturating_sub(1);
     grid[line][Column(last)].flags.contains(Flags::WRAPLINE)
 }

@@ -1,12 +1,12 @@
 # term-core: model terminal headless (WP-03.3)
 
-Đường vào: `apps/core/crates/term-core/src/lib.rs`. Hiện có model headless + client PTY WS (WP-03.2); `PaneHandle`, analysis worker (marks / links / search) là WP 03.5 đến 03.7. Deps: `alacritty_terminal` 0.26 (không serde), `memchr`, `serde_json` (dump), `term-proto`, `tokio`, `tokio-tungstenite`, `futures-util`; dev: `core-pty` (Hub thật).
+Đường vào: `apps/core/crates/term-core/src/lib.rs`. Có model headless, client PTY WS, bộ phân tích; worker ghép ở host-core. Deps: `alacritty_terminal` 0.26 (không serde), `memchr`, `serde_json` (dump), `term-proto`, `tokio`, `tokio-tungstenite`, `futures-util`; dev: `core-pty` (Hub thật).
 
 ## File chính
 
 | File | Vai trò |
 |---|---|
-| `apps/core/crates/term-core/src/model.rs::TermModel` | `feed(bytes) -> Vec<MarkAt>` (utf8 hold-back, prescan, advance, đọc con trỏ), `resize`, `take_events`, `snapshot_text`, `screen_text`, `grid_json`, `line_text(abs)` |
+| `apps/core/crates/term-core/src/model.rs::TermModel` | `feed(bytes) -> Vec<MarkAt>` (`line`, `col`, `alt`; utf8 hold-back, prescan, advance, đọc con trỏ), `resize`, `take_events`, `snapshot_text`, `screen_text`, `grid_json`, `line_text(abs)` |
 | `apps/core/crates/term-core/src/line_counted.rs::LineCounted` | bọc `Term`, đếm `total_scrolled`; `abs_of(Line)`, `line_of(abs)`, `oldest_abs`, `is_lost` |
 | `apps/core/crates/term-core/src/handler.rs` | `impl vte::ansi::Handler for LineCounted` bằng 3 macro: `forward!` (chuyển thẳng), `settled!` (gọi `settle` sau), `resynced!` (gọi `resync` sau) |
 | `apps/core/crates/term-core/src/prescan.rs::PreScan` | cắt khối byte ở cuối mỗi OSC (BEL hoặc `ESC \`) dùng `term_proto::osc::OscScanner`, trả `(offset, Mark)` |
@@ -22,7 +22,7 @@
 - Bug `vte` 0.15.0 `advance_partial_utf8`: mã UTF-8 cắt giữa 2 khối làm mất byte sau mã đó. `TermModel::feed` giữ lại phần đuôi chưa đủ (max 3 byte) sang lần feed kế, `vte` không bao giờ thấy mã dở. Mọi đường feed vào `Term` phải qua `TermModel::feed`.
 - Mark `Clipboard` không trả trong `MarkAt` (nguồn duy nhất là `ModelEvent::Clipboard` từ `Term`). Mark nằm đúng dòng: `advance` tới hết OSC rồi mới đọc con trỏ.
 - `Processor` DEC 2026 (synchronized update) giữ byte tới 150 ms; chưa có `flush_sync` (việc của 03.2 nếu cần).
-- `CursorIcon` của `vte` không public: `set_mouse_cursor_icon` không được chuyển (mặc định no-op).
+- `CursorIcon` của `vte` không public: `set_mouse_cursor_icon` là no-op.
 
 ## Test và đo
 
@@ -36,7 +36,7 @@
 - `expect/<case>/`: `screen.txt`, `grid.json`, `snapshot.txt`, `anchors.json` sinh từ `TermModel` (`UPDATE_EXPECT=1`).
 - `apps/core/crates/term-core/src/record.rs`: `Recording` (`push_data`, `push_resize`, `write`, `meta`), `capture(rx, rec, Stop)` (`Exit` / `Idle(d)` / `Total(d)`), `validate(meta, bin_len)`.
 - `apps/core/crates/term-core/src/bin/term-record.rs`: `cargo run -p term-core --bin term-record -- --url ws://127.0.0.1:PORT/pty --token T --case NAME (--attach ID [--own] | --spawn PRESET) [--send 'ls\r']... [--until exit|idle:MS|secs:N] [--cols --rows --out DIR]` nối vào hub đang chạy (PTY WS, mặc định `View`), ghi `<out>/<case>.bin` + `.json`. Ghi xong chạy `UPDATE_EXPECT=1 cargo test -p term-core --test fixtures` nếu thêm vào `support/cases_*.rs`, hoặc tự thêm tên vào `REQUIRED` khi là case mới.
-- 30 case hiện có đều TỔNG HỢP (`support/cases_*.rs`, byte dựng tay theo mẫu); `fixtures.rs` so bin với generator nên bản ghi thật đặt TÊN MỚI (`rec-<app>-<ý>`): `fixture_readback` tự nhận, `UPDATE_EXPECT=1 cargo test -p term-core --test fixture_readback` ghi `expect/<case>/screen.txt`.
+- 30 case hiện có đều TỔNG HỢP (`support/cases_*.rs`); `fixtures.rs` so bin với generator nên bản ghi thật đặt TÊN MỚI (`rec-<app>-<ý>`): `fixture_readback` tự nhận, `UPDATE_EXPECT=1 cargo test -p term-core --test fixture_readback` ghi `expect/<case>/screen.txt`.
 
 - Bench: `cargo test --release -p term-core --test bench -- --ignored --nocapture`.
 
@@ -53,15 +53,15 @@
 - Close 4000 / khác / mất mạng: `Disconnected{code}` rồi stream kết thúc, không tự gắn lại. `gone`: phát `Gone` rồi kết thúc.
 - Backpressure: `Own` ngừng đọc socket khi consumer giữ > 4 MiB `Chunk` chưa drop (TCP đầy làm `Meter` server giữ `Gate`). `View` không gate (đọc liên tục; server đóng 4001 sau 8 MiB nếu không đọc): consumer phải drain, bỏ khung vẽ chứ không bỏ byte. Consumer phải drop `Chunk` sau khi feed vào model.
 - `resized` từ client khác đặt `resized_by_other`; `input` kế tiếp (chỉ `Own`) gửi `claim` trước; `ready` đặt lại cờ.
-- Chưa có: `TermHub` / `PaneId` / `TermSink` gộp model + client, `flush_sync` DEC 2026.
+- Chưa có `flush_sync` DEC 2026; `TermHub` gộp model + client ở host-core.
 
 ## Click menu (WP-03.4)
 
 `menu/`: `screen` (`read_screen`), `parse` (`parse_term_menu`, chỉ `confident`), `question`, `keys` (`plan_menu_keys`, `plan_confirm_keys`), `click` (`plan_click`), `hit` (`row_at`, `is_plain_click`, `MouseGate`), `state` (`MenuState`, `parse_screen`; throttle 100 ms, ẩn 1000 ms). Test: `tests/golden_menu.rs`, `menu_state.rs`.
 
-## links, copy, problems, search
+## Bộ phân tích khác
 
-Xem `term-core-features.md`.
+links, copy, problems, search: `term-core-features.md`; marks, bookmarks, lịch sử lệnh: `term-core-marks.md`.
 
 ## Liên kết
 

@@ -2,4 +2,10 @@
 <resources>
     <string name="v_err_detail">%1$s\n%2$s</string>
     <string name="review_sent_left">%1$s %2$s</string>
+    <string name="v_discard_file_title">Discard changes to %1$s?</string>
+    <string name="v_discard_file_body">The file goes back to the last commit. This cannot be undone.</string>
+    <string name="v_delete_branch_title">Delete branch %1$s?</string>
+    <string name="v_delete_branch_body">The local branch is removed on the computer. Only merged branches can be deleted.</string>
+    <string name="v_branch_deleted">Deleted</string>
+    <string name="v_push_confirm_note">Pushing changes the remote. You can confirm once more on this phone.</string>
 </resources>

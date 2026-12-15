@@ -14,6 +14,7 @@ import dev.ccm.orrery.remote.feature.chat.api.ChatRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ChangesRoute
 import dev.ccm.orrery.remote.feature.viewers.api.DiffPagerRoute
 import dev.ccm.orrery.remote.feature.viewers.api.DiffRoute
+import dev.ccm.orrery.remote.feature.viewers.api.LogRoute
 import dev.ccm.orrery.remote.feature.viewers.ui.changes.ChangesScreen
 import dev.ccm.orrery.remote.feature.viewers.ui.changes.ChangesViewModel
 import dev.ccm.orrery.remote.feature.viewers.ui.diff.DiffPagerScreen
@@ -55,6 +56,7 @@ fun EntryProviderScope<NavKey>.diffEntries(graph: AppGraph, navigator: Navigator
             review = reviewViewModel(graph, route.machineId, route.root),
             onBack = navigator::back,
             onOpenDiff = { paths, index -> navigator.go(DiffPagerRoute(route.machineId, route.root, paths, index)) },
+            onOpenLog = { navigator.go(LogRoute(route.machineId, route.root)) },
             onOpenChat = { paneKey -> navigator.go(ChatRoute(route.machineId, paneKey)) },
         )
     }

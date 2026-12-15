@@ -36,3 +36,12 @@ data class RunRoute(val machineId: String, val root: String) : NavKey
 
 @Serializable
 data class RunLogRoute(val machineId: String, val sessionId: String, val title: String, val cwd: String) : NavKey
+
+@Serializable
+data class LogRoute(val machineId: String, val root: String) : NavKey
+
+@Serializable
+data class BranchesRoute(val machineId: String, val root: String) : NavKey
+
+@Serializable
+data class CommitRoute(val machineId: String, val root: String, val hash: String) : NavKey

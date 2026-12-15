@@ -2,4 +2,10 @@
 <resources>
     <string name="v_err_detail">%1$s\n%2$s</string>
     <string name="review_sent_left">%1$s %2$s</string>
+    <string name="v_discard_file_title">Bỏ thay đổi của %1$s?</string>
+    <string name="v_discard_file_body">File quay về commit gần nhất. Không hoàn tác được.</string>
+    <string name="v_delete_branch_title">Xoá branch %1$s?</string>
+    <string name="v_delete_branch_body">Branch local bị xoá trên máy tính. Chỉ xoá được branch đã merge.</string>
+    <string name="v_branch_deleted">Đã xoá</string>
+    <string name="v_push_confirm_note">Push làm đổi remote. Có thể còn một bước xác nhận nữa trên điện thoại này.</string>
 </resources>

@@ -35,6 +35,7 @@ fun SettingsScreen(
     extras: SettingsExtras,
     versionName: String,
     modifier: Modifier = Modifier,
+    machineId: String = "",
 ) {
     Column(modifier.fillMaxSize()) {
         OrreryTopBar(title = stringResource(R.string.settings_title))
@@ -50,7 +51,7 @@ fun SettingsScreen(
                 SectionLabel(stringResource(R.string.settings_security))
                 it()
             }
-            PushSection()
+            extras.push?.invoke(machineId) ?: PushSection()
             AppearanceSection(state.look, actions)
             val current = state.machines.firstOrNull { it.current }
             if (current != null) ConnectionSection(current)

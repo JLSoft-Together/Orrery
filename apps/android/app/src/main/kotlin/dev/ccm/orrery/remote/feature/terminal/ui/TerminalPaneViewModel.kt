@@ -79,12 +79,12 @@ class TerminalPaneViewModel(
     private val closeScope: CoroutineScope,
     private val typingHoldMillis: Long = TYPING_HOLD_MILLIS,
     private val keyStore: ExtraKeysStore = NoExtraKeysStore,
+    val danger: DangerController = DangerController(),
 ) : ViewModel() {
     private val mutable = MutableStateFlow(TerminalUiState(PaneContext(TerminalPaneInfo(key = paneKey, sessionId = initialSessionId))))
     val state: StateFlow<TerminalUiState> = mutable.asStateFlow()
     val view = TerminalViewState(TerminalModel(DEFAULT_SIZE.first, DEFAULT_SIZE.second, 1).frame()) { _, _ -> emptyList() }
 
-    val danger = DangerController()
     private val guarding = MutableStateFlow(false)
 
     private var session: TerminalSession? = null

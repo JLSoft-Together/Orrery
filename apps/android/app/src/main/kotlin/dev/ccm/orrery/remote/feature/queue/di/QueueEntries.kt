@@ -1,5 +1,6 @@
 package dev.ccm.orrery.remote.feature.queue.di
 
+import dev.ccm.orrery.remote.feature.actions.api.DangerController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -17,7 +18,7 @@ fun EntryProviderScope<NavKey>.queueEntries(graph: AppGraph, navigator: Navigato
     entry<QueueRoute> { route ->
         val vm: QueueViewModel = viewModel(
             key = "queue-${route.machineId}",
-            factory = viewModelFactory { initializer { QueueViewModel(route.machineId, graph.queue.source, graph.clock) } },
+            factory = viewModelFactory { initializer { QueueViewModel(route.machineId, graph.queue.source, graph.clock, danger = DangerController(graph.dangerAuth)) } },
         )
         QueueScreen(
             vm = vm,

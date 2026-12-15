@@ -2,7 +2,7 @@ package dev.ccm.orrery.remote
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -24,14 +24,20 @@ import dev.ccm.orrery.remote.core.theme.ProvideTextScale
 import dev.ccm.orrery.remote.feature.settings.api.Appearance
 import dev.ccm.orrery.remote.feature.pairing.api.PairIntents
 import dev.ccm.orrery.remote.feature.share.data.ShareIntentReader
+import dev.ccm.orrery.remote.feature.push.data.EXTRA_PUSH_ACTION
+import dev.ccm.orrery.remote.feature.push.data.EXTRA_PUSH_PAYLOAD
+import dev.ccm.orrery.remote.feature.push.data.PUSH_TAP_ACTION
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val graph = (application as App).graph
+        graph.lock.attach(this)
+        graph.push.attach(this)
         if (savedInstanceState == null) {
             takePair(intent)
+            takePush(intent)
             takeShare(intent)
         }
         setContent {
@@ -45,7 +51,10 @@ class MainActivity : ComponentActivity() {
                             .background(Orrery.colors.canvas)
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                     ) {
-                        AppNav(graph)
+                        graph.lock.Gate {
+                            AppNav(graph)
+                            graph.push.PausePromptHost()
+                        }
                     }
                 }
             }
@@ -56,11 +65,13 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         takePair(intent)
+        takePush(intent)
         takeShare(intent)
     }
 
     private fun takeShare(intent: Intent?) {
         if (intent == null || !ShareIntentReader.isShare(intent)) return
+        (application as App).graph.lock.lockIfExpired()
         val shared = Intent(intent)
         intent.action = Intent.ACTION_MAIN
         intent.removeExtra(Intent.EXTRA_STREAM)
@@ -68,6 +79,22 @@ class MainActivity : ComponentActivity() {
         val inbox = (application as App).graph.share.inbox
         val resolver = contentResolver
         Thread { inbox.offer(ShareIntentReader.read(resolver, shared)) }.start()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (application as App).graph.push.onResume()
+    }
+
+    private fun takePush(intent: Intent?) {
+        if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
+            (application as App).graph.push.requestPause()
+            intent.action = Intent.ACTION_MAIN
+            return
+        }
+        if (intent?.action != PUSH_TAP_ACTION) return
+        (application as App).graph.push.offerTap(intent.getStringExtra(EXTRA_PUSH_PAYLOAD), intent.getStringExtra(EXTRA_PUSH_ACTION))
+        intent.action = Intent.ACTION_MAIN
     }
 
     private fun takePair(intent: Intent?) {

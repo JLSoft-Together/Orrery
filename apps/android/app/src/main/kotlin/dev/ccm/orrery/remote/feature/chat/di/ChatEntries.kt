@@ -1,5 +1,6 @@
 package dev.ccm.orrery.remote.feature.chat.di
 
+import dev.ccm.orrery.remote.feature.actions.api.DangerController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -39,7 +40,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
             key = "chat-${route.machineId}-${route.paneKey}",
             factory = viewModelFactory {
                 initializer {
-                    ChatViewModel(route.machineId, route.paneKey, graph.chat.source, graph.chat.cache, graph.chat.detached, { it.resolve(resources) }, drafts = graph.drafts, queue = graph.outbox)
+                    ChatViewModel(route.machineId, route.paneKey, graph.chat.source, graph.chat.cache, graph.chat.detached, { it.resolve(resources) }, danger = DangerController(graph.dangerAuth), drafts = graph.drafts, queue = graph.outbox)
                 }
             },
         )

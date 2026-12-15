@@ -1,5 +1,6 @@
 package dev.ccm.orrery.remote.feature.terminal.di
 
+import dev.ccm.orrery.remote.feature.actions.api.DangerController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -69,6 +70,7 @@ fun EntryProviderScope<NavKey>.terminalEntries(graph: AppGraph, navigator: Navig
                         cachedTail = { module.panes.cachedTail(route.machineId, route.paneKey) },
                         closeScope = module.scope,
                         keyStore = AppPrefsExtraKeys(graph.prefs, module.scope),
+                        danger = DangerController(graph.dangerAuth),
                     )
                 }
             },

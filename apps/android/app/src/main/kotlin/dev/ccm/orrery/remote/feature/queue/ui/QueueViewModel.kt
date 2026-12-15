@@ -32,6 +32,7 @@ class QueueViewModel(
     clock: AppClock,
     timings: QueueTimings = QueueTimings(),
     undoMillis: Long = MENU_UNDO_MILLIS,
+    val danger: DangerController = DangerController(),
 ) : ViewModel() {
     private val flow = QueueFlow(clock::nowMillis)
     private val uiFlow = MutableStateFlow(QueueUi())
@@ -43,7 +44,6 @@ class QueueViewModel(
 
     val runner = CommandRunner(viewModelScope, commands, name) { feed.view.role }
     val answerer = MenuAnswerer(commands, name, runner::toast, undoMillis)
-    val danger = DangerController()
 
     private val driver = QueueDriver(
         scope = viewModelScope,

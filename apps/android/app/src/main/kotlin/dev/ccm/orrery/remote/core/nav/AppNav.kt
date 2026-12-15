@@ -59,8 +59,10 @@ private fun ReadyNav(graph: AppGraph) {
         navigator.go(route)
     }
     val pendingShare by graph.share.inbox.pending.collectAsStateWithLifecycle()
-    LaunchedEffect(pendingShare) {
+    val lockShut by graph.lock.shut.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingShare, lockShut) {
         val route = pendingShare ?: return@LaunchedEffect
+        if (lockShut) return@LaunchedEffect
         graph.share.inbox.consume(route)
         navigator.go(route)
     }

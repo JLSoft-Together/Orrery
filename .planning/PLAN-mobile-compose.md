@@ -311,6 +311,7 @@ Tiến độ P-G (2026-12-16): [x] MC-G1 (Room outbox v3 + Migration 2->3 + sche
 | MC-D5 | `feature/share`: SEND text / ảnh, chọn máy + pane, insert, role | sonnet | MC-B4b |
 
 Tiến độ P-D (2026-12-16): [x] MC-D5 (SEND text / url / ảnh / file, che secret, upload ảnh qua `MediaUpload`; 31 test; chưa giữ share khi app khoá, chờ MC-F2).
+Tiến độ P-D (2026-12-16): [x] MC-D1 (FirebaseApp từ `push.config` lúc chạy + khôi phục khi app bị kill, register / unregister + hàng chờ máy offline, `sealOk`, `FirebaseMessagingService` giải mã qua Rust `push_open`, nhiều máy + tiêu đề có tên máy, Settings push; chưa thử Firebase thật), [x] MC-D2 (4 kênh, tag + gom nhóm theo máy, nút menu / stop / install / open, tạm dừng 1 giờ + prompt từ QS tile, WaitingStore + widget Glance + QS tile; tap -> link chờ MC-D3; 1573 test xanh).
 
 ### P-E Run, máy test, pipeline
 
@@ -332,6 +333,8 @@ Tiến độ P-E (2026-12-15): [x] MC-E2 (board 4 cột, `ws.merge` / `ws.handof
 | MC-F2 | `feature/lock`: BiometricPrompt + DEVICE_CREDENTIAL, timeout everyOpen / 15 phút / 1 giờ / 4 giờ, mốc RAM, lock gate, FLAG_SECURE, recents che | opus | MC-A2 |
 | MC-F3 | `feature/update`: feed GitHub releases, rules, banner / panel / tile, tải + cài qua `apkinstall` | sonnet | MC-E3 |
 | MC-F4 | l10n chốt: soát 849 key x 2, test parity key + placeholder + plural, glossary check | haiku | MC-00.5, mọi WP UI |
+
+Tiến độ P-F (2026-12-16): [x] MC-F2 (AppLock + BiometricPrompt WEAK|DEVICE_CREDENTIAL, timeout theo max(tường, elapsedRealtime), LockGate + cover, FLAG_SECURE + recents che; đã cắm ActionAuth (E1), giữ share khi khoá (D5), danger qua `lock.confirm()` (B5); 1541 test xanh; chưa thử máy thật).
 
 ### P-G Ý O12 (Orca, MIT, giữ notice khi chép logic)
 

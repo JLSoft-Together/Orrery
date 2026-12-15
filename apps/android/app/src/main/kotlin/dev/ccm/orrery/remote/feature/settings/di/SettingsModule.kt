@@ -69,6 +69,6 @@ class SettingsModule(
                 onConfirmForget = { vm.confirmForget { back?.onBackPressed() } },
             )
         }
-        SettingsScreen(state, actions, extras, BuildConfig.VERSION_NAME, modifier)
+        SettingsScreen(state, actions, extras, BuildConfig.VERSION_NAME, modifier, machineId)
     }
 }

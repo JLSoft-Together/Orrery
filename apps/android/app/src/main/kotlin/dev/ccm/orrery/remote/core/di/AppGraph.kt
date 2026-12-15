@@ -41,6 +41,15 @@ import dev.ccm.orrery.remote.feature.quickcmd.di.QuickCmdModule
 import dev.ccm.orrery.remote.feature.drafts.di.DraftsModule
 import dev.ccm.orrery.remote.feature.share.di.ShareModule
 import dev.ccm.orrery.remote.feature.testdev.di.TestDevModule
+import dev.ccm.orrery.remote.feature.testdev.api.ActionAuth
+import dev.ccm.orrery.remote.feature.lock.di.LockModule
+import dev.ccm.orrery.remote.feature.push.di.PushModule
+import dev.ccm.orrery.remote.feature.push.domain.SealOpener
+import dev.ccm.orrery.remote.feature.push.engine.WaitingSink
+import dev.ccm.orrery.remote.feature.notify.di.NotifyModule
+import dev.ccm.orrery.remote.feature.actions.api.DangerAsk
+import dev.ccm.orrery.remote.feature.settings.api.SettingsExtras
+import dev.ccm.orrery.remote.remote.command.AuthOutcome
 import dev.ccm.orrery.remote.feature.machinestate.di.MachineStateModule
 import dev.ccm.orrery.remote.feature.pipeline.di.PipelineModule
 import dev.ccm.orrery.remote.feature.queue.di.QueueModule
@@ -124,6 +133,8 @@ class AppGraph(context: Context) {
             },
             BootStep("host", BootCaps.host) {
                 host.init()
+                lock.load()
+                host.setLocked(lock.hostLocked.value)
                 appScope.launch { startHost() }
             },
         )
@@ -158,16 +169,36 @@ class AppGraph(context: Context) {
     val prompts: PromptsModule by lazy { PromptsModule(host, machines) }
     val outbox: OutboxModule by lazy { OutboxModule(RoomOutboxStore { db.outbox() }, RemoteOutboxSource(host), appScope, clock::nowMillis) }
     val quickcmd: QuickCmdModule by lazy { QuickCmdModule(prompts.source, AppPrefsQuickPins(prefs, appScope)) }
-    val settings: SettingsModule by lazy { SettingsModule(host, machines, viewPrefs, prefs, appContext) }
+    val settings: SettingsModule by lazy {
+        SettingsModule(host, machines, viewPrefs, prefs, appContext, SettingsExtras(security = { lock.SettingsSection() }, push = { push.SettingsSection(it) }))
+    }
     val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
     val drafts: DraftsModule by lazy { DraftsModule({ db.chatDrafts() }, appScope, clock) }
-    val testDev: TestDevModule by lazy { TestDevModule(host) }
+    val notify: NotifyModule by lazy { NotifyModule(appContext) }
+    private val waitingSink: WaitingSink = object : WaitingSink {
+        override suspend fun apply(count: Int, labels: List<String>, at: Long) = notify.applyWaiting(count, labels, at)
+
+        override suspend fun setPausedUntil(until: Long?) = notify.setPausedUntil(until)
+    }
+    val push: PushModule by lazy {
+        PushModule(
+            appContext, secureKv, host, machines, keyStore,
+            SealOpener { p, d, m, k, s -> ffi.openPush(p, d, m, k, s) },
+            appScope, clock::nowMillis, { ready.await() }, { foreground.value }, waitingSink,
+        )
+    }
+    val lock: LockModule by lazy { LockModule(secureKv, clock, context = appContext) }
+    val testDev: TestDevModule by lazy { TestDevModule(host, ActionAuth { lock.authorizeNow() }) }
+    val dangerAuth: suspend (DangerAsk) -> AuthOutcome = { lock.confirm() }
     val share: ShareModule by lazy { ShareModule(host, machines, appScope, media, chatDrafts) }
     val clip: ClipModule by lazy { ClipModule(host, appContext) }
     val checklist: ChecklistModule by lazy { ChecklistModule(host, machines) }
 
     private suspend fun startHost() {
         outbox.start()
+        push.start()
+        appScope.launch { lock.hostLocked.collect { host.setLocked(it) } }
+        appScope.launch(Dispatchers.Main.immediate) { foreground.collect { lock.onForeground(it) } }
         val last = lastMachine.read()
         host.startAll(setOfNotNull(launchMachineId(machines.all, last) ?: machines.all.firstOrNull { !it.revoked }?.id))
         foreground.collect { host.setForeground(it) }

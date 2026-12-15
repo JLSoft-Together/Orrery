@@ -16,7 +16,7 @@ pub use crate::ui::{
 pub use crate::term_hub::{
     BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
 };
-pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart};
+pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart, QuitAsk};
 pub use crate::web::WebBoot;
 pub use core_instance::HelloReply;
 pub use core_serve::TapGuard as MonitorGuard;

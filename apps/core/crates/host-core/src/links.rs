@@ -124,6 +124,37 @@ pub fn parse(raw: &str, windows: bool) -> Option<Link> {
     }
 }
 
+const SESSION_PREFIX: &str = "orrery://session/";
+const SESSION_URL_MAX: usize = 512;
+
+fn decodes_clean(segment: &str) -> bool {
+    let bytes = segment.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            let Some(hex) = segment.get(i + 1..i + 3) else { return false };
+            let Ok(b) = u8::from_str_radix(hex, 16) else { return false };
+            out.push(b);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).is_ok_and(|s| !s.is_empty() && !s.chars().any(char::is_control))
+}
+
+pub fn is_session_url(raw: &str) -> bool {
+    if raw.len() > SESSION_URL_MAX || raw.chars().any(char::is_control) {
+        return false;
+    }
+    let Some(rest) = raw.strip_prefix(SESSION_PREFIX) else { return false };
+    let rest = rest.strip_suffix('/').unwrap_or(rest);
+    let Some((machine, id)) = rest.split_once('/') else { return false };
+    !id.contains('/') && !id.contains(['?', '#']) && !machine.contains(['?', '#']) && decodes_clean(machine) && decodes_clean(id)
+}
+
 pub fn link_in(args: &[String]) -> Option<String> {
     let prefix = format!("{LINK_SCHEME}://");
     args.iter().find(|a| a.starts_with(&prefix)).cloned()

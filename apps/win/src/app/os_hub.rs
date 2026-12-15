@@ -122,6 +122,7 @@ impl Root {
                         window.activate_window();
                         root.open_session(&id, window, cx);
                     }
+                    OsEvent::QuitRequest => crate::boot::single::request_quit(),
                     OsEvent::Quit => cx.quit(),
                 });
                 if alive.is_err() {

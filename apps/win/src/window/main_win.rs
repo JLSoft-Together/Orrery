@@ -47,9 +47,12 @@ fn pick_source(kind: &SourceKind, _notifier: Arc<dyn crate::vm::notify::Notifier
 
 fn attach_wiring(_root: &Entity<Root>, _wiring: Wiring, _window: &mut Window, _cx: &mut App) {
     #[cfg(feature = "host")]
-    if let Some(w) = _wiring {
-        crate::boot::single::publish(&w.slot);
-        _root.update(_cx, |r, cx| r.attach_host(w.rx, w.flags, _window, cx));
+    match _wiring {
+        Some(w) => {
+            crate::boot::single::publish(&w.slot);
+            _root.update(_cx, |r, cx| r.attach_host(w.rx, w.flags, _window, cx));
+        }
+        None => crate::boot::single::publish_headless(),
     }
 }
 

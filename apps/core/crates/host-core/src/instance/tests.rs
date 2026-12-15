@@ -133,12 +133,12 @@ fn quitting_core_answers_quitting_without_asking() {
     core.attach(ui.clone(), ShellKind::Page(Arc::new(FakeWorkspace::new())));
     core.quitting.store(true, Ordering::SeqCst);
     let (sink, rx) = events();
-    let ctl = Ctl { core: Arc::downgrade(&core), sink };
+    let ctl = Ctl::with_core(&core, sink);
     assert!(ctl.quit("channel-switch", Duration::from_secs(1)));
     assert!(rx.try_recv().is_err());
     assert!(crate::testing::lock(&ui.confirms).is_empty());
     let (sink, rx) = events();
-    let gone = Ctl { core: Weak::new(), sink };
+    let gone = Ctl { core: Weak::new(), sink, headless: false, quit_ask: None };
     assert!(!gone.quit("channel-switch", Duration::from_secs(1)));
     gone.show();
     gone.link(LINK);
@@ -179,6 +179,82 @@ fn gates_and_link_filter() {
     assert!(is_link(LINK));
     assert!(!is_link("agent-monitor://nope"));
     assert!(!is_link("--hidden"));
+    assert!(is_link("orrery://session/m/1"));
+    assert!(!is_link("orrery://other/m/1"));
+    assert!(!is_link("http://x"));
+}
+
+#[test]
+fn second_instance_forwards_session_links() {
+    let dir = instance_dir("session-link");
+    let first = owner(acquire(&opts(&dir, "stable", &[]), &never).unwrap());
+    let (sink, rx) = events();
+    first.publish_headless(sink, None).unwrap();
+    let url = "orrery://session/m/1";
+    assert_eq!(acquire(&opts(&dir, "stable", &["--hidden", url, "http://evil"]), &never).unwrap().kind(), "done");
+    assert_eq!(next(&rx), CtlEvent::Link(url.into()));
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+    drop(first);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn headless_publish_forwards_show_and_link_without_a_core() {
+    let dir = instance_dir("headless");
+    let first = owner(acquire(&opts(&dir, "stable", &[]), &never).unwrap());
+    let (sink, rx) = events();
+    first.publish_headless(sink.clone(), None).unwrap();
+    first.publish_headless(sink, None).unwrap();
+    assert!(first.is_published());
+    assert_eq!(acquire(&opts(&dir, "stable", &[]), &never).unwrap().kind(), "done");
+    assert_eq!(next(&rx), CtlEvent::Show);
+    assert_eq!(acquire(&opts(&dir, "preview", &[LINK]), &never).unwrap().kind(), "done");
+    assert_eq!(next(&rx), CtlEvent::Link(LINK.into()));
+    drop(first);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn headless_quit_answers_without_confirm_quit_or_through_the_callback() {
+    let (sink, rx) = events();
+    let plain = Ctl::headless(sink, None);
+    assert!(plain.quit("channel-switch", Duration::from_secs(1)));
+    assert_eq!(next(&rx), CtlEvent::Quit);
+    let (sink, rx) = events();
+    let refuse = Ctl::headless(sink, Some(Arc::new(|_| false)));
+    assert!(!refuse.quit("channel-switch", Duration::from_secs(1)));
+    assert!(rx.try_recv().is_err());
+    let (sink, rx) = events();
+    let asked = Arc::new(Mutex::new(None));
+    let seen = asked.clone();
+    let accept = Ctl::headless(sink, Some(Arc::new(move |t| {
+        *lock(&seen) = Some(t);
+        true
+    })));
+    assert!(accept.quit("channel-switch", Duration::from_secs(5)));
+    assert_eq!(next(&rx), CtlEvent::Quit);
+    assert_eq!(*lock(&asked), Some(Duration::from_secs(5)));
+}
+
+#[test]
+fn headless_quit_from_another_channel_reaches_the_sink() {
+    let dir = instance_dir("headless-quit");
+    let first = Arc::new(owner(acquire(&opts(&dir, "stable", &[]), &never).unwrap()));
+    let (sink, rx) = events();
+    first.publish_headless(sink, None).unwrap();
+    let releaser = std::thread::spawn({
+        let first = first.clone();
+        move || {
+            let ev = next(&rx);
+            first.release();
+            ev
+        }
+    });
+    let second = owner(acquire(&opts(&dir, "preview", &[]), &yes).unwrap());
+    assert_eq!(releaser.join().unwrap(), CtlEvent::Quit);
+    assert!(second.is_held());
+    drop(second);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 #[cfg(unix)]

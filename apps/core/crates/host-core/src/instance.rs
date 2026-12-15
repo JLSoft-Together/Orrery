@@ -120,16 +120,37 @@ pub fn acquire(opts: &InstanceOptions, ask_quit: &dyn Fn(&HelloReply) -> bool) -
 }
 
 pub fn is_link(arg: &str) -> bool {
-    crate::links::parse(arg, cfg!(windows)).is_some()
+    crate::links::parse(arg, cfg!(windows)).is_some() || crate::links::is_session_url(arg)
 }
+
+pub type QuitAsk = Arc<dyn Fn(Duration) -> bool + Send + Sync>;
 
 struct Ctl {
     core: Weak<HostCore>,
     sink: CtlSink,
+    headless: bool,
+    quit_ask: Option<QuitAsk>,
+}
+
+impl Ctl {
+    fn with_core(core: &Arc<HostCore>, sink: CtlSink) -> Ctl {
+        Ctl { core: Arc::downgrade(core), sink, headless: false, quit_ask: None }
+    }
+
+    fn headless(sink: CtlSink, quit_ask: Option<QuitAsk>) -> Ctl {
+        Ctl { core: Weak::new(), sink, headless: true, quit_ask }
+    }
 }
 
 impl Handler for Ctl {
     fn quit(&self, _reason: &str, timeout: Duration) -> bool {
+        if self.headless {
+            let agreed = self.quit_ask.as_ref().is_none_or(|ask| ask(timeout.min(QUIT_ANSWER_MAX)));
+            if agreed {
+                (self.sink)(CtlEvent::Quit);
+            }
+            return agreed;
+        }
         let Some(core) = self.core.upgrade() else { return false };
         if core.quitting.load(Ordering::SeqCst) {
             return true;
@@ -146,12 +167,20 @@ impl Handler for Ctl {
     }
 
     fn link(&self, url: &str) {
+        if self.headless {
+            (self.sink)(CtlEvent::Link(url.to_owned()));
+            return;
+        }
         let Some(core) = self.core.upgrade() else { return };
         crate::links::handle(&core, url);
         (self.sink)(CtlEvent::Link(url.to_owned()));
     }
 
     fn show(&self) {
+        if self.headless {
+            (self.sink)(CtlEvent::Show);
+            return;
+        }
         let Some(core) = self.core.upgrade() else { return };
         core.ui().show_main();
         (self.sink)(CtlEvent::Show);
@@ -217,7 +246,19 @@ impl Instance {
         if guard.is_published() {
             return Ok(());
         }
-        let ctl = Arc::new(Ctl { core: Arc::downgrade(core), sink });
+        self.publish_ctl(guard, Arc::new(Ctl::with_core(core, sink)))
+    }
+
+    pub fn publish_headless(&self, sink: CtlSink, quit_ask: Option<QuitAsk>) -> io::Result<()> {
+        let mut slot = lock(&self.guard);
+        let Some(guard) = slot.as_mut() else { return Err(io::Error::other("instance released")) };
+        if guard.is_published() {
+            return Ok(());
+        }
+        self.publish_ctl(guard, Arc::new(Ctl::headless(sink, quit_ask)))
+    }
+
+    fn publish_ctl(&self, guard: &mut Guard, ctl: Arc<Ctl>) -> io::Result<()> {
         guard.publish(self.app.clone(), ctl.clone())?;
         if let Some(path) = &self.compat_socket {
             *lock(&self.compat) = hold_compat(path, ctl);

@@ -102,7 +102,7 @@ fn menu(hwnd: HWND) {
     };
     match cmd {
         CMD_OPEN => send(OsEvent::ShowMain),
-        CMD_QUIT => send(OsEvent::Quit),
+        CMD_QUIT => send(OsEvent::QuitRequest),
         c if c >= CMD_SESSION => {
             if let Some(item) = items.get(c - CMD_SESSION) {
                 send(OsEvent::OpenSession { machine: item.machine.clone(), id: item.id.clone() });

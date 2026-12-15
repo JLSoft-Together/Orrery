@@ -151,3 +151,28 @@ fn an_open_link_asks_the_workspace_and_warns_on_failure() {
     assert_eq!(lock(&ui.confirms)[0].title, core.t().link_live);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn session_urls_follow_the_win_handler_rules() {
+    for ok in ["orrery://session/local/abc-1", "orrery://session/local/abc/", "orrery://session/my%20box/a%2Fb%3Fc"] {
+        assert!(is_session_url(ok), "{ok}");
+    }
+    let long = format!("orrery://session/m/{}", "x".repeat(600));
+    for bad in [
+        "orrery://session/",
+        "orrery://session/local",
+        "orrery://session/local/",
+        "orrery://session//id",
+        "orrery://session/a/b/c",
+        "orrery://session/a/b?x=1",
+        "orrery://other/a/b",
+        "agent-monitor://session/a/b",
+        "orrery://session/a/b\n",
+        "orrery://session/a/%0A",
+        "orrery://session/a/%zz",
+        "orrery://session/a/%4",
+        long.as_str(),
+    ] {
+        assert!(!is_session_url(bad), "{bad}");
+    }
+}

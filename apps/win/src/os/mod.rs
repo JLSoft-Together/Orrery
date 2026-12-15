@@ -23,6 +23,7 @@ pub enum OsEvent {
     ShowMain,
     OpenSession { machine: String, id: String },
     Quit,
+    QuitRequest,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

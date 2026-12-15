@@ -25,9 +25,14 @@ Future<void> loadFonts() async {
     ..addFont(bytes('$dir/MaterialIcons-Regular.otf'));
   await icons.load();
   for (final family in ['monospace', 'Consolas']) {
-    final mono = FontLoader(family)
-      ..addFont(bytes('C:/Windows/Fonts/consola.ttf'))
-      ..addFont(bytes('C:/Windows/Fonts/consolab.ttf'));
+    final mono = FontLoader(family);
+    if (File('C:/Windows/Fonts/consola.ttf').existsSync()) {
+      mono
+        ..addFont(bytes('C:/Windows/Fonts/consola.ttf'))
+        ..addFont(bytes('C:/Windows/Fonts/consolab.ttf'));
+    } else {
+      mono.addFont(bytes('assets/fonts/CascadiaMono-Terminal.ttf'));
+    }
     await mono.load();
   }
 }

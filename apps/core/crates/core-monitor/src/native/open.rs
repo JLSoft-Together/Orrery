@@ -8,12 +8,13 @@ pub fn vscode_candidates(path: Option<&str>, local_app_data: Option<&str>, progr
     let mut out = Vec::new();
     for dir in path.unwrap_or("").split(';').filter(|d| !d.is_empty()) {
         let trimmed = dir.trim_end_matches(['\\', '/']);
-        let leaf = Path::new(trimmed).file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if leaf.eq_ignore_ascii_case("bin") {
-            if let Some(parent) = Path::new(trimmed).parent() {
-                out.push(parent.join("Code.exe"));
-            }
+        let Some(cut) = trimmed.rfind(['\\', '/']) else { continue };
+        if !trimmed[cut + 1..].eq_ignore_ascii_case("bin") {
+            continue;
         }
+        let parent = trimmed[..cut].trim_end_matches(['\\', '/']);
+        let parent = if parent.is_empty() || parent.ends_with(':') { &trimmed[..=cut] } else { parent };
+        out.push(Path::new(parent).join("Code.exe"));
     }
     if let Some(l) = local_app_data.filter(|s| !s.is_empty()) {
         out.push(Path::new(l).join("Programs").join("Microsoft VS Code").join("Code.exe"));

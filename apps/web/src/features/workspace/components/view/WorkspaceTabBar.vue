@@ -95,7 +95,7 @@ const { presetDisabled, currentPreset } = nextLayout
 </script>
 
 <template>
-<div v-if="workspace.tabs.length" class="group/tabs flex min-w-0 items-center gap-2" class="ccm-next-tabs glass" data-next-tabs>
+<div v-if="workspace.tabs.length" class="group/tabs ccm-next-tabs glass flex min-w-0 items-center gap-2" data-next-tabs>
   <div
     ref="tabRow"
     class="ccm-tab-rail flex min-w-0 flex-1 items-center gap-1 rounded-inner outline-2 -outline-offset-2 transition-[background-color,outline-color] duration-(--ccm-dur-fast)"

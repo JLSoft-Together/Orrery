@@ -114,9 +114,12 @@ impl Branches {
             if watcher.watch(&git_dir, RecursiveMode::NonRecursive).is_err() {
                 return;
             }
-            if let Some(t) = lock(&map).get_mut(&id).filter(|t| t.gen == gen) {
+            {
+                let mut m = lock(&map);
+                let Some(t) = m.get_mut(&id).filter(|t| t.gen == gen) else { return };
                 t.watcher = Some(watcher);
             }
+            update(&map, &emit, &id, gen);
         });
     }
 
@@ -164,10 +167,15 @@ mod tests {
         let b = Branches::new(Arc::new(move |id: &str, br: Option<&str>| {
             let _ = lock(&tx).send((id.to_owned(), br.map(str::to_owned)));
         }));
-        let wait = || rx.recv_timeout(Duration::from_secs(10)).unwrap();
+        let wait = || rx.recv_timeout(Duration::from_secs(30)).unwrap();
         b.track("p1", &repo.to_string_lossy());
         assert_eq!(wait(), ("p1".into(), Some("trunk".into())));
-        std::thread::sleep(Duration::from_millis(300));
+        let deadline = std::time::Instant::now() + Duration::from_secs(30);
+        while !lock(&b.map).get("p1").is_some_and(|t| t.watcher.is_some()) {
+            assert!(std::time::Instant::now() < deadline, "watcher not installed");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(200));
         git(&repo, &["checkout", "-q", "-b", "side"]);
         assert_eq!(wait(), ("p1".into(), Some("side".into())));
         b.track("p1", &plain.to_string_lossy());

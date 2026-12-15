@@ -4,7 +4,7 @@ const path = require('node:path')
 const { launch, OUT } = require('./cdp.cjs')
 const S = `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s`
 const W = `${S}.get('workspace')`
-const NAV = `document.querySelector('nav[aria-label=Projects]')`
+const NAV = `document.querySelector('[data-live-rail]')`
 const results = []
 const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); console.log(results.at(-1)) }
 const CTRL = 2, SHIFT = 8
@@ -47,40 +47,13 @@ async function run(app) {
   await evaluate(`${W}.activate('${first}')`)
   await sleep(1200)
   const groupTab = await evaluate(`${W}.tabOf('${first}').key`)
-  const G = `${NAV}.querySelector('[data-rail-group]')`
+  const tabRows = (tab) => `[...${NAV}.querySelectorAll('section[data-group] [data-side-row][data-tab-key="${tab}"]')]`
 
-  check('split tab shows as one group in the rail', (await evaluate(`${NAV}.querySelectorAll('[data-rail-group]').length`)) === 1)
-  check('group lists its two panes as members', (await evaluate(`${NAV}.querySelectorAll('[data-rail-member="${groupTab}"]').length`)) === 2)
-  check('group icon draws the split layout (one divider)', (await evaluate(`${G}.querySelectorAll('[data-rail-group-glyph] line').length`)) === 1)
-  check('group head sits at row indent, not at the project header', await evaluate(`${G}.querySelector('[data-rail-group-glyph]').getBoundingClientRect().left - ${NAV}.querySelector('[data-rail-name]').closest('button').getBoundingClientRect().left >= 12`))
-  check('project shows its monogram', await evaluate(`!!${NAV}.querySelector('[data-rail-folder]')?.textContent.trim()`))
-  check('group disclosure button shows the pane count', (await evaluate(`${G}.querySelector('[data-rail-group-chevron] [data-rail-group-count]')?.textContent.trim()`)) === '2')
+  check('split tab lists both panes in the rail', (await evaluate(`${tabRows(groupTab)}.length`)) === 2)
+  check('split panes are pane rows that share the tab', await evaluate(`${tabRows(groupTab)}.every((r) => r.dataset.dragKind === 'pane') && new Set(${tabRows(groupTab)}.map((r) => r.dataset.dragPane)).size === 2`))
+  check('split panes sit next to each other in the rail', await evaluate(`(() => { const rows = [...${NAV}.querySelectorAll('section[data-group] [data-side-row]')]; const at = rows.findIndex((r) => r.dataset.tabKey === '${groupTab}'); return at >= 0 && rows[at + 1]?.dataset.tabKey === '${groupTab}' })()`))
+  check('project shows its monogram', await evaluate(`!!${NAV}.querySelector('section[data-group] [data-side-head] .ccm-next-rail-mono')?.textContent.trim()`))
   await shot('v50-01-rail-group')
-
-  const heights = await evaluate(`new Promise((done) => {
-    const li = ${NAV}.querySelector('[data-rail-member="${groupTab}"]').closest('li')
-    const out = []
-    const t0 = performance.now()
-    ${G}.querySelector('[data-rail-group-chevron]').click()
-    const tick = () => { out.push(Math.round(li.getBoundingClientRect().height)); performance.now() - t0 < 450 ? requestAnimationFrame(tick) : done(out) }
-    requestAnimationFrame(tick)
-  })`)
-  const full = Math.max(...heights)
-  check('collapse animates the member height', heights.some((h) => h > 1 && h < full) && heights.at(-1) <= 1, JSON.stringify(heights))
-  check('collapsed: group folded, members inert', await evaluate(`${G}.hasAttribute('data-folded') && !!${NAV}.querySelector('[data-rail-member="${groupTab}"]').closest('li[inert]')`))
-  check('disclosure reports collapsed', (await evaluate(`${G}.querySelector('[data-rail-group-chevron]').getAttribute('aria-expanded')`)) === 'false')
-  check('collapsed group shows its state line', await evaluate(`!!${G}.querySelector('[data-rail-group-state]')`))
-  await shot('v50-02-rail-group-folded')
-  const opening = await evaluate(`new Promise((done) => {
-    const li = ${NAV}.querySelector('[data-rail-member="${groupTab}"]').closest('li')
-    const out = []
-    const t0 = performance.now()
-    ${G}.querySelector('[data-rail-group-chevron]').click()
-    const tick = () => { out.push(Math.round(li.getBoundingClientRect().height)); performance.now() - t0 < 500 ? requestAnimationFrame(tick) : done(out) }
-    requestAnimationFrame(tick)
-  })`)
-  check('expand animates back to full height', opening.some((h) => h > 1 && h < full) && opening.at(-1) >= full - 1, JSON.stringify(opening))
-  check('store keeps the fold state', (await evaluate(`!!${W}.tabs.find((t) => t.key === '${groupTab}').folded`)) === false)
 
   await evaluate(`document.querySelector('[data-tab="${groupTab}"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`)
   await waitFor(`!!document.querySelector('[data-tab-renaming] input[data-tab-rename]')`, 3000, 'strip rename input')
@@ -94,7 +67,6 @@ async function run(app) {
   await sleep(400)
   check('rename from the strip stores the tab name', (await evaluate(`${W}.tabs.find((t) => t.key === '${groupTab}').name`)) === 'Build box')
   check('strip label shows the name', (await evaluate(`document.querySelector('[data-tab-item="${groupTab}"] [data-tab-label]').textContent.trim()`)) === 'Build box')
-  check('rail group title follows', (await evaluate(`${G}.querySelector('[data-rail-group-title]').textContent.trim()`)) === 'Build box')
   await shot('v50-03-renamed')
 
   await evaluate(`document.querySelector('[data-tab-item="${groupTab}"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 80 }))`)
@@ -104,15 +76,15 @@ async function run(app) {
   await shot('v50-04-tab-menu')
   await evaluate(`document.querySelector('[data-context-menu] [data-menu-id="ungroup"]').click()`)
   await sleep(700)
-  check('ungroup splits the tab into one tab per pane', (await evaluate(`${W}.tabs.length`)) === 3 && (await evaluate(`${NAV}.querySelectorAll('[data-rail-group]').length`)) === 0)
+  check('ungroup splits the tab into one tab per pane', (await evaluate(`${W}.tabs.length`)) === 3 && (await evaluate(`new Set([...${NAV}.querySelectorAll('section[data-group] [data-side-row]')].map((r) => r.dataset.tabKey)).size`)) === 3)
 
   const target = await evaluate(`${W}.tabOf(${W}.panes[0].key).key`)
   const moving = await evaluate(`${W}.panes[1].key`)
-  const from = await center(`[data-rail-drag][data-drag-pane="${moving}"]`)
-  const to = await center(`[data-rail-drop][data-drop-tab="${target}"]`)
+  const from = await center(`[data-live-rail] [data-rail-drag][data-drag-pane="${moving}"]`)
+  const to = await center(`[data-live-rail] [data-rail-drop][data-drop-tab="${target}"]`)
   await drag(from, to)
   check('rail drag merges a session into another tab of the project', (await evaluate(`${W}.tabOf('${moving}')?.key`)) === target, JSON.stringify({ from, to }))
-  check('merged tab is a rail group again', (await evaluate(`${NAV}.querySelectorAll('[data-rail-group]').length`)) === 1)
+  check('merged tab lists both panes in the rail again', (await evaluate(`${tabRows(target)}.length`)) === 2)
   await shot('v50-05-rail-merged')
 
   const T = `${S}.get('terminals')`
@@ -126,13 +98,13 @@ async function run(app) {
     ${W}.update('${main}', { preset: 'claude', terminalId: 'e2e-v50' })
   })()`)
   await sleep(600)
-  check('idle main + running subagent = "subagents" in the rail', (await evaluate(`${NAV}.querySelector('[data-rail-row] [data-side-pane="${main}"]')?.closest('[data-rail-row]')?.dataset.state`)) === 'subagents')
+  check('idle main + running subagent = "subagents" in the rail', (await evaluate(`${NAV}.querySelector('[data-side-row][data-drag-pane="${main}"]')?.dataset.state`)) === 'subagents')
   check('pane header chip counts the subagent', (await evaluate(`document.querySelector('[data-pane="${main}"] [data-subagents]')?.dataset.subagents`)) === '1')
   check('strip tab status is working, not idle', (await evaluate(`document.querySelector('[data-tab-item="${target}"] [data-tab-status]')?.dataset.tabStatus`)) === 'working')
   await shot('v50-06-subagents')
   await evaluate(`${AG}.patch({ id: 'e2e-v50-sub', status: 'completed' })`)
   await sleep(500)
-  check('subagent done: rail no longer waits on it', (await evaluate(`${NAV}.querySelector('[data-side-pane="${main}"]')?.closest('[data-rail-row]')?.dataset.state`)) !== 'subagents')
+  check('subagent done: rail no longer waits on it', (await evaluate(`${NAV}.querySelector('[data-side-row][data-drag-pane="${main}"]')?.dataset.state`)) !== 'subagents')
 
   await evaluate(`${S}.get('settings').dustEffect = true`)
   const bytes = await evaluate(`window.ccmDesktop.captureRect({ x: 0, y: 0, width: 40, height: 20 }).then((b) => b?.byteLength ?? b?.length ?? 0)`)
@@ -187,7 +159,7 @@ async function run(app) {
 }
 
 ;(async () => {
-  const app = await launch(process.argv[2] ? { exe: process.argv[2] } : {})
+  const app = await launch({ ...(process.argv[2] ? { exe: process.argv[2] } : {}), env: { CLAUDE_CONFIG_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-e2e-v50-claude-')), CCM_CODEX: '0', CCM_DEEPSEEK: '0' } })
   try {
     await run(app)
   } catch (e) {

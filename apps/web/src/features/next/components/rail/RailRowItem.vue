@@ -107,7 +107,7 @@ onBeforeUnmount(() => clearTimeout(signalTimer))
     <span class="@container min-w-0">
       <span class="flex min-w-0 items-baseline gap-2">
         <TabRenameInput v-if="renaming" :tab-key="row.tabKey" :initial="row.title" @done="(saved) => emit('renamed', row.tabKey, saved)" />
-        <span v-else class="min-w-0 flex-1 truncate text-xs" :class="row.focused ? 'font-semibold text-ink' : 'font-medium text-ink'" :title="row.title">{{ row.title }}</span>
+        <span v-else class="min-w-0 flex-1 truncate text-xs" :class="row.focused ? 'font-semibold text-ink' : 'font-medium text-ink'" :title="row.title" data-rail-title>{{ row.title }}</span>
       </span>
       <span v-if="tool" class="flex min-w-0 items-center text-2xs" :class="toolText ? 'text-ink-muted' : 'hidden'" data-rail-tool-detail>
         <span class="min-w-0 truncate" :class="row.src.pane.dirty ? 'font-medium text-warning' : ''">{{ toolText }}</span>

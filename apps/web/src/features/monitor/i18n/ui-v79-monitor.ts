@@ -7,7 +7,6 @@ const en = {
       more: 'Actions for {title}',
       status: 'Status: {status}',
     },
-    favHint: { dismiss: 'Hide this tip' },
     zoomGroup: 'Map zoom',
   },
 }
@@ -20,7 +19,6 @@ const vi = {
       more: 'Thao tác cho {title}',
       status: 'Trạng thái: {status}',
     },
-    favHint: { dismiss: 'Ẩn gợi ý này' },
     zoomGroup: 'Thu phóng sơ đồ',
   },
 }

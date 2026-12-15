@@ -17,8 +17,8 @@ fn namespaces(locale: Locale) -> BTreeSet<String> {
 }
 
 #[test]
-fn i18n_namespace_count_198() {
-    assert_eq!(namespaces(Locale::En).len(), 198);
+fn i18n_namespace_count_224() {
+    assert_eq!(namespaces(Locale::En).len(), 224);
 }
 
 #[test]

@@ -10,7 +10,7 @@ const MOD = process.platform === 'darwin' ? META : CTRL | SHIFT
 const NEXT = CTRL | ALT
 
 ;(async () => {
-  const app = await launch()
+  const app = await launch({ env: { CLAUDE_CONFIG_DIR: require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'ccm-e2e-p6-claude-')), CCM_CODEX: '0', CCM_DEEPSEEK: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const chord = async (key, code, vk, mods) => {
     await cmd('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers: mods })
@@ -31,11 +31,11 @@ const NEXT = CTRL | ALT
     await evaluate(`${W}.open('shell', ${JSON.stringify(REPO)}, undefined, { tab: true })`)
     await waitFor(`${W}.panes.length === 3 && ${W}.panes.every(p => p.state === 'running')`, 25000, 'three shells')
     await sleep(800)
-    const groups = await evaluate(`[...document.querySelectorAll('nav[aria-label=Projects] section h3 [data-rail-name]')].map(h => h.textContent.trim())`)
+    const groups = await evaluate(`[...document.querySelectorAll('[data-live-rail] section[data-group] [data-rail-name]')].map(h => h.textContent.trim())`)
     check('sidebar groups by project', JSON.stringify(groups) === JSON.stringify([require('node:path').basename(require('node:path').dirname(require('node:child_process').execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: REPO, encoding: 'utf8' }).trim())),require('node:path').basename(require('node:os').homedir())]), JSON.stringify(groups))
-    const rows = await evaluate(`document.querySelectorAll('nav[aria-label=Projects] [data-side-row]').length`)
+    const rows = await evaluate(`document.querySelectorAll('[data-live-rail] section[data-group] [data-side-row]').length`)
     check('sidebar lists every pane', rows === 3, String(rows))
-    await evaluate(`[...document.querySelectorAll('nav[aria-label=Projects] [data-side-row]')][1].click()`)
+    await evaluate(`[...document.querySelectorAll('[data-live-rail] section[data-group] [data-side-row] [data-rail-open]')][1].click()`)
     check('sidebar row focuses its pane', await evaluate(`${W}.activeKey === ${W}.panes[2].key`))
 
     // Fake a linked agent on pane 0 and drive its status while pane 2 is active.
@@ -78,7 +78,7 @@ const NEXT = CTRL | ALT
     await chord('W', 'KeyW', 87, MOD)
     await sleep(300)
     await evaluate(`document.querySelector('[role=alertdialog] .ccm-btn-danger').click()`)
-    await sleep(800)
+    await waitFor(`${W}.panes.length === 1`, 8000, 'busy pane closed').catch(() => {})
     check('confirm closes busy pane', await evaluate(`${W}.panes.length === 1`))
   } catch (e) {
     check('run', false, e.message)

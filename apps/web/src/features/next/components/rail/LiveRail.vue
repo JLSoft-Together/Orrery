@@ -888,7 +888,7 @@ const clusterKeyOf = (id: string): string => id.slice(2)
                   monogram(clusterName(clusterKeyOf(s.id)))
                 }}</span>
               </button>
-              <span class="min-w-0 truncate text-xs font-semibold text-ink">{{ clusterName(clusterKeyOf(s.id)) }}</span>
+              <span class="min-w-0 truncate text-xs font-semibold text-ink" data-rail-name>{{ clusterName(clusterKeyOf(s.id)) }}</span>
               <span
                 v-if="branchOf(clusterKeyOf(s.id))"
                 class="min-w-0 shrink truncate text-2xs text-ink-faint opacity-0 transition-opacity group-focus-within/head:opacity-100 group-hover/head:opacity-100 [@media(hover:none)]:opacity-100"
@@ -900,6 +900,7 @@ const clusterKeyOf = (id: string): string => id.slice(2)
                 class="ml-auto inline-grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-ink-muted opacity-0 outline-none group-hover/head:opacity-100 hover:bg-fill focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
                 :aria-label="t('mist.rail.projectMenu')"
                 data-no-drag
+                data-side-menu
                 @click="onHeadButton(clusterKeyOf(s.id), $event)"
               >
                 <Ellipsis :size="14" aria-hidden="true" />

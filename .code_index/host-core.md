@@ -37,7 +37,8 @@ Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: t
 - `mem_log::spawn(memory)` nhận hàm đọc RAM (vỏ đưa `disk_ram::memory`, dời ở WP-01.9).
 - `config::repo_root()` = `CARGO_MANIFEST_DIR/../../../..`; `config::test_temp_dir()` (test) ở macOS là thư mục `test-tmp` trong target của workspace `apps/core`.
 - `resources::PINNED_KIT` đọc `apps/layout-daemon/kit.json` qua `include_str!("../../../../layout-daemon/kit.json")`.
-- `pty::branch` test dựa fsevent, timeout 10 s: máy quá tải có thể `Timeout`, chạy lại riêng thì xanh.
+- `pty::branch`: sau khi gắn watcher thì đọc lại `HEAD` một lần (checkout xảy ra giữa lần đọc đầu và lúc watcher chạy không bị mất). Test chờ `watcher` có trong map (deadline 30 s) rồi mới checkout, `recv_timeout` 30 s.
+- `agent_env/shim/tests.rs` `run_auth`: script giả in `AUTH=` phải có dấu cách giữa format `printf` và đối số đầu, thiếu thì `ANTHROPIC_API_KEY` dính vào format và cột lệch.
 
 ## Bất biến
 

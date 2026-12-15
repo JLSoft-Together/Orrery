@@ -11,6 +11,10 @@
   "wp": "WP-08.P10.11",
   "parity": "SPEC-08b P10.1"
  },
+ "actFeed": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
  "activity": {
   "wp": "WP-08.P4.5",
   "parity": "SPEC-08a P4.1"
@@ -75,7 +79,15 @@
   "wp": "WP-08.P10.6",
   "parity": "SPEC-08b P10.1"
  },
+ "buildCheck": {
+  "wp": "WP-08.P9.6",
+  "parity": "SPEC-08b P9.1"
+ },
  "buildClean": {
+  "wp": "WP-08.P9.6",
+  "parity": "SPEC-08b P9.1"
+ },
+ "buildCompare": {
   "wp": "WP-08.P9.6",
   "parity": "SPEC-08b P9.1"
  },
@@ -111,6 +123,10 @@
   "wp": "WP-08.P4.6",
   "parity": "SPEC-08a P4.1"
  },
+ "compareF7": {
+  "wp": "WP-08.P7.8",
+  "parity": "SPEC-08a P7.1"
+ },
  "connection": {
   "wp": "WP-08.P4.8",
   "parity": "SPEC-08a P4.1"
@@ -125,6 +141,10 @@
  },
  "dashboard": {
   "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
+ "dayCostV121": {
+  "wp": "WP-08.P11.8",
   "parity": "SPEC-08b P11.1"
  },
  "deepseekSetup": {
@@ -215,6 +235,10 @@
   "wp": "WP-08.P9.8",
   "parity": "SPEC-08b P9.1"
  },
+ "errorSeen": {
+  "wp": "WP-08.P9.3",
+  "parity": "SPEC-08b P9.1"
+ },
  "explorerV93": {
   "wp": "WP-08.P6.6",
   "parity": "SPEC-08a P6.1"
@@ -222,10 +246,6 @@
  "ext": {
   "wp": "WP-08.P10.12",
   "parity": "SPEC-08b P10.1"
- },
- "favorites": {
-  "wp": "WP-08.P4.5",
-  "parity": "SPEC-08a P4.1"
  },
  "fileHover": {
   "wp": "WP-08.P6.5",
@@ -259,9 +279,17 @@
   "wp": "WP-08.P5.2",
   "parity": "SPEC-08a P5.1"
  },
+ "handoffMoveV122": {
+  "wp": "WP-08.P8.9",
+  "parity": "SPEC-08b P8.1"
+ },
  "headerV79": {
   "wp": "WP-08.P4.8",
   "parity": "SPEC-08a P4.1"
+ },
+ "heavy": {
+  "wp": "WP-08.P5.9",
+  "parity": "SPEC-08a P5.1"
  },
  "history": {
   "wp": "WP-08.P11.9",
@@ -277,6 +305,18 @@
  },
  "inbox": {
   "wp": "WP-08.P4.9",
+  "parity": "SPEC-08a P4.1"
+ },
+ "interruptedF5": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
+ },
+ "jinKit": {
+  "wp": "WP-08.P8.4",
+  "parity": "SPEC-08b P8.1"
+ },
+ "jobF6": {
+  "wp": "WP-08.P4.7",
   "parity": "SPEC-08a P4.1"
  },
  "jobs": {
@@ -391,11 +431,19 @@
   "wp": "WP-08.P4.5",
   "parity": "SPEC-08a P4.1"
  },
+ "originV121": {
+  "wp": "WP-08.P11.9",
+  "parity": "SPEC-08b P11.1"
+ },
  "pagesV79": {
   "wp": "WP-08.P11.8",
   "parity": "SPEC-08b P11.1"
  },
  "palette": {
+  "wp": "WP-08.P8.4",
+  "parity": "SPEC-08b P8.1"
+ },
+ "paletteF3": {
   "wp": "WP-08.P8.4",
   "parity": "SPEC-08b P8.1"
  },
@@ -439,9 +487,17 @@
   "wp": "WP-08.P10.10",
   "parity": "SPEC-08b P10.1"
  },
+ "pipelineG8": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
  "projectNotify": {
   "wp": "WP-08.P4.7",
   "parity": "SPEC-08a P4.1"
+ },
+ "projectSets": {
+  "wp": "WP-08.P5.2",
+  "parity": "SPEC-08a P5.1"
  },
  "projectSwitcher": {
   "wp": "WP-08.P5.10",
@@ -462,6 +518,10 @@
  "provider": {
   "wp": "WP-08.P4.5",
   "parity": "SPEC-08a P4.1"
+ },
+ "qaLab": {
+  "wp": "WP-08.P9.9",
+  "parity": "SPEC-08b P9.1"
  },
  "railCollapse": {
   "wp": "WP-08.P4.7",
@@ -487,8 +547,16 @@
   "wp": "WP-08.P9.5",
   "parity": "SPEC-08b P9.1"
  },
+ "releaseTools": {
+  "wp": "WP-08.P9.5",
+  "parity": "SPEC-08b P9.1"
+ },
  "remoteClip": {
   "wp": "WP-08.P10.10",
+  "parity": "SPEC-08b P10.1"
+ },
+ "remoteShare": {
+  "wp": "WP-08.P10.9",
   "parity": "SPEC-08b P10.1"
  },
  "remoteV97": {
@@ -501,6 +569,10 @@
  },
  "resources": {
   "wp": "WP-08.P11.10",
+  "parity": "SPEC-08b P11.1"
+ },
+ "rhythmV121": {
+  "wp": "WP-08.P11.8",
   "parity": "SPEC-08b P11.1"
  },
  "run": {
@@ -534,6 +606,10 @@
  "sensitive": {
   "wp": "WP-08.P10.6",
   "parity": "SPEC-08b P10.1"
+ },
+ "sessionChipV121": {
+  "wp": "WP-08.P5.10",
+  "parity": "SPEC-08a P5.1"
  },
  "sessionTools": {
   "wp": "WP-08.P8.9",
@@ -583,6 +659,14 @@
   "wp": "WP-08.P5.9",
   "parity": "SPEC-08a P5.1"
  },
+ "stHint": {
+  "wp": "WP-08.P10.3",
+  "parity": "SPEC-08b P10.1"
+ },
+ "stSet": {
+  "wp": "WP-08.P10.3",
+  "parity": "SPEC-08b P10.1"
+ },
  "stageV118": {
   "wp": "WP-08.P5.7",
   "parity": "SPEC-08a P5.1"
@@ -627,6 +711,18 @@
   "wp": "WP-08.P5.11",
   "parity": "SPEC-08a P5.1"
  },
+ "tgBrief": {
+  "wp": "WP-08.P10.8",
+  "parity": "SPEC-08b P10.1"
+ },
+ "tgSetup": {
+  "wp": "WP-08.P10.8",
+  "parity": "SPEC-08b P10.1"
+ },
+ "tgTemplates": {
+  "wp": "WP-08.P10.8",
+  "parity": "SPEC-08b P10.1"
+ },
  "themeV95": {
   "wp": "WP-08.P10.5",
   "parity": "SPEC-08b P10.1"
@@ -636,6 +732,10 @@
   "parity": "SPEC-08b P10.1"
  },
  "time": {
+  "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "timelineG9": {
   "wp": "WP-08.P4.5",
   "parity": "SPEC-08a P4.1"
  },
@@ -751,8 +851,16 @@
   "wp": "WP-08.P10.4",
   "parity": "SPEC-08b P10.1"
  },
+ "v122": {
+  "wp": "WP-08.P8.9",
+  "parity": "SPEC-08b P8.1"
+ },
  "wait": {
   "wp": "WP-08.P4.5",
+  "parity": "SPEC-08a P4.1"
+ },
+ "waitQueue": {
+  "wp": "WP-08.P4.9",
   "parity": "SPEC-08a P4.1"
  },
  "waiting": {
@@ -765,10 +873,6 @@
  },
  "workspace": {
   "wp": "WP-08.P5.2",
-  "parity": "SPEC-08a P5.1"
- },
- "wsFooter": {
-  "wp": "WP-08.P5.7",
   "parity": "SPEC-08a P5.1"
  },
  "wsHelp": {

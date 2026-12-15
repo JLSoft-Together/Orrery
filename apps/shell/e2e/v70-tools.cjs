@@ -303,7 +303,8 @@ async function main() {
     })
 
     await step('explorer', async () => {
-      if (!(await evaluate(`!!document.querySelector('[data-explorer]')`))) await evaluate(`document.querySelector('[data-explorer-toggle]')?.click()`)
+      if ((await evaluate(`document.querySelector('[data-explorer-drawer]')?.dataset.state`)) === 'closed') await evaluate(`document.querySelector('[data-explorer-toggle]')?.click()`)
+      await waitFor(`document.querySelector('[data-explorer-drawer]')?.dataset.state !== 'closed'`, 5000, 'explorer drawer')
       await waitFor(`!!document.querySelector('[data-explorer] [data-view=todo]')`, 8000, 'explorer views')
       await evaluate(`document.querySelector('[data-explorer] [data-view=todo]').click()`)
       await waitFor(`document.querySelectorAll('[data-explorer-todo] [data-todo-row]').length >= 2`, 15000, 'todo rows').catch(() => {})

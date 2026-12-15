@@ -23,8 +23,9 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      expect(find.textContaining('nạp 256KiB'), findsOneWidget);
+      expect(find.textContaining('KiB: write='), findsOneWidget);
 
+      terminal.write('\r\n');
       await tester.enterText(find.byKey(const ValueKey('input')), 'Xin chào ⬛');
       await tester.tap(find.byKey(const ValueKey('send')));
       await tester.pump();

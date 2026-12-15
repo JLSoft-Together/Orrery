@@ -50,6 +50,8 @@ async function run(app) {
   await sleep(800)
 
   // Explorer → Changes: ↑2 next to the branch.
+  if ((await evaluate(`document.querySelector('[data-explorer-drawer]')?.dataset.state`)) === 'closed') await evaluate(`document.querySelector('[data-explorer-toggle]')?.click()`)
+  await waitFor(`document.querySelector('[data-explorer-drawer]')?.dataset.state !== 'closed'`, 5000, 'explorer drawer')
   await waitFor(`!!document.querySelector('[data-explorer] [data-view=changes]:not([disabled])')`, 10000, 'changes tab').catch(() => {})
   await evaluate(`document.querySelector('[data-explorer] [data-view=changes]').click()`)
   await waitFor(`document.querySelector('[data-explorer-push]')?.textContent.trim() === '2'`, 10000, 'push chip').catch(() => {})

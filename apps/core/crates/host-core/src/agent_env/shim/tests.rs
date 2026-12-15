@@ -275,7 +275,7 @@ mod run_auth {
         std::fs::create_dir_all(&real).unwrap();
         for agent in ["claude", "codex"] {
             let f = real.join(agent);
-            std::fs::write(&f, "#!/bin/sh\nprintf 'AUTH=[%s][%s][%s][%s]\\n'\"${ANTHROPIC_API_KEY-}\" \"${CLAUDE_CODE_OAUTH_REFRESH_TOKEN-}\" \"${ANTHROPIC_CUSTOM_HEADERS-}\" \"${OPENAI_API_KEY-}\"\n").unwrap();
+            std::fs::write(&f, "#!/bin/sh\nprintf 'AUTH=[%s][%s][%s][%s]\\n' \"${ANTHROPIC_API_KEY-}\" \"${CLAUDE_CODE_OAUTH_REFRESH_TOKEN-}\" \"${ANTHROPIC_CUSTOM_HEADERS-}\" \"${OPENAI_API_KEY-}\"\n").unwrap();
             use std::os::unix::fs::PermissionsExt;
             std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o755)).unwrap();
         }

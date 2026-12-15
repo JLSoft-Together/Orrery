@@ -12,6 +12,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
 const CTRL = 2
 const IMAGE = path.join(REPO, 'scripts', 'assets', 'ccm-256.png')
 const PKG = path.join(REPO, 'package.json')
+const gone = (sel) => `![...document.querySelectorAll('${sel}')].some((n) => ![...n.classList].some((c) => c.endsWith('-leave-active')))`
 
 async function main() {
   const app = await launch({ exe: process.argv[2] })
@@ -32,12 +33,13 @@ async function main() {
     await evaluate(`${W}.open('shell', ${JSON.stringify(REPO)})`)
     await waitFor(`${W}.panes[0]?.state === 'running'`, 20000, 'shell running')
     await evaluate(`${S}.get('ui').view = 'workspace'`)
-    const tour = await waitFor(`${S}.get('ui').tourOpen === 'workspace' && document.querySelector('#tour-title')?.textContent`, 5000, 'workspace tour').catch(() => null)
-    check('workspace guide auto-opens once', !!tour, tour)
+    const tour = await waitFor(`document.querySelector('[data-mist-tips] #mist-tips-title')?.textContent`, 5000, 'workspace tips').catch(() => null)
+    check('workspace guide auto-opens once', !!tour && (await evaluate(`document.querySelectorAll('[data-mist-tips] li').length`)) >= 2, tour)
     await sleep(400); await shot('v25-01-tour')
-    await key('ArrowRight', 'ArrowRight', 39); await sleep(500); await shot('v25-02-tour-new')
+    await evaluate(`document.querySelector('[data-mist-tips] .ccm-btn-primary').focus()`)
     await key('Escape', 'Escape', 27)
-    check('guide marked done', await evaluate(`localStorage.getItem('ccm.tourWorkspaceDone') === '1' && !${S}.get('ui').tourOpen`))
+    await sleep(300)
+    check('guide marked done', await evaluate(`localStorage.getItem('ccm.tourWorkspaceDone') === '1' && ${gone('[data-mist-tips]')} && !${S}.get('ui').tourOpen`))
     await sleep(1200)
 
     // Browser-style "+": right after the last tab.
@@ -57,13 +59,13 @@ async function main() {
     await shot('v25-03-tip')
     await evaluate(`[...document.querySelectorAll('[data-shortcut-tip] button')].find(b => /show tips|hiện mẹo/i.test(b.textContent)).click()`)
     await sleep(400)
-    check('"Don\'t show tips" persists', await evaluate(`JSON.parse(localStorage.getItem('ccm.tips')).off === true && !document.querySelector('[data-shortcut-tip]')`))
+    check('"Don\'t show tips" persists', await evaluate(`JSON.parse(localStorage.getItem('ccm.tips')).off === true && ${gone('[data-shortcut-tip]')}`))
 
     // Help menu → shortcuts list.
     await click('[data-more-views]')
-    await waitFor(`!!document.querySelector('[data-context-menu] [data-menu-id=shortcuts]')`, 3000, 'help menu')
-    check('help menu: shortcuts + guide', await evaluate(`!!document.querySelector('[data-context-menu] [data-menu-id=tour]')`))
-    await evaluate(`document.querySelector('[data-context-menu] [data-menu-id=shortcuts]').click()`)
+    await waitFor(`!!document.querySelector('[data-glass-menu] [data-menu-id=shortcuts]')`, 3000, 'help menu')
+    check('help menu: shortcuts + guide', await evaluate(`!!document.querySelector('[data-glass-menu] [data-menu-id=tour]')`))
+    await evaluate(`document.querySelector('[data-glass-menu] [data-menu-id=shortcuts]').click()`)
     check('shortcuts dialog opens from the workspace', !!(await waitFor(`${S}.get('ui').shortcutsOpen`, 3000, 'shortcuts').catch(() => false)))
     await sleep(300); await shot('v25-04-shortcuts')
     await evaluate(`${S}.get('ui').shortcutsOpen = false`)
@@ -72,15 +74,15 @@ async function main() {
     for (const [id, mode] of [['orrery-light', 'light'], ['galaxy', 'dark'], ['orrery-dark', 'dark']]) {
       await evaluate(`${S}.get('settings').setTheme('${id}')`)
       await sleep(350)
-      const st = await evaluate(`(() => { const r = document.documentElement; return { theme: r.dataset.theme, dark: r.classList.contains('dark'), surface: getComputedStyle(r).getPropertyValue('--ccm-surface').trim(), soft: getComputedStyle(r).getPropertyValue('--ccm-accent-soft').trim() } })()`)
-      check(`theme ${id}`, st.theme === id && st.dark === (mode === 'dark') && /^#/.test(st.surface) && st.soft.startsWith('color-mix'), JSON.stringify(st))
+      const st = await evaluate(`(() => { const r = document.documentElement; return { theme: ${S}.get('settings').theme, ui: r.dataset.ui, palette: r.dataset.nextTheme, dark: r.classList.contains('dark'), surface: getComputedStyle(r).getPropertyValue('--ccm-surface').trim(), soft: getComputedStyle(r).getPropertyValue('--ccm-accent-soft').trim() } })()`)
+      check(`theme ${id}`, st.theme === id && st.ui === 'next' && !!st.palette && st.dark === (mode === 'dark') && /^#/.test(st.surface) && st.soft.startsWith('color-mix'), JSON.stringify(st))
       await shot(`v25-05-theme-${id}`)
     }
     await evaluate(`${S}.get('ui').settingsPage = 'appearance'; ${S}.get('ui').settingsOpen = true`)
     await sleep(500); await shot('v25-06-settings-themes')
     await evaluate(`${S}.get('ui').settingsOpen = false`)
     await evaluate(`${S}.get('settings').setTheme('galaxy')`)
-    check('galaxy sets data-theme and dark', await evaluate(`document.documentElement.dataset.theme === 'galaxy' && document.documentElement.classList.contains('dark')`))
+    check('galaxy is stored and dark', await evaluate(`${S}.get('settings').theme === 'galaxy' && document.documentElement.classList.contains('dark')`))
 
     // Claude pane: linked session for the map menu, then the attachments tray.
     await evaluate(`${W}.open('claude', ${JSON.stringify(REPO)}, undefined, { tab: true })`)
@@ -138,8 +140,9 @@ async function main() {
     await shot('v25-08-attach-drop')
 
     // A row dragged out of the Explorer carries its path under the app type, no OS file.
+    const offCompass = await evaluate(`(() => { const r = document.querySelector('${pane} .xterm')?.getBoundingClientRect(); return r && [Math.round(r.left + r.width * 0.2), Math.round(r.top + r.height * 0.25)] })()`)
     for (const type of ['dragEnter', 'dragOver', 'drop']) {
-      await cmd('Input.dispatchDragEvent', { type, x: center[0], y: center[1], data: { items: [{ mimeType: 'application/x-ccm-path', data: path.join(REPO, 'CLAUDE.md') }], dragOperationsMask: 1 } })
+      await cmd('Input.dispatchDragEvent', { type, x: offCompass[0], y: offCompass[1], data: { items: [{ mimeType: 'application/x-ccm-path', data: path.join(REPO, 'CLAUDE.md') }], dragOperationsMask: 1 } })
       await sleep(120)
     }
     const fromTree = await waitFor(`${A}.list(${JSON.stringify(claudeKey)}).find(a => a.token === '@CLAUDE.md' && a.state === 'inserted' && a.seen)?.token`, 15000, 'explorer drop').catch(() => null)

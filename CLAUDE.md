@@ -43,16 +43,17 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 3. v82 `/bot-tele-receive`: a paired Telegram message mentioning the bot is submitted into that project's pane (§11an).
 4. Tap on a `telegram_send` button an agent attached types its value into that pane (§11an).
 5. MCP `open_session` with `submit: true` submits its prompt in the new pane; links never submit (§11w).
-6. v100 click menu: an owner click (button bar, queue chip, toast, push button, Inbox row) on a Claude / Codex choice menu types the chosen key; the app never answers a menu by itself (§11as).
-7. v97 Orrery Remote: paired, end-to-end encrypted phone may open / close panes, type, edit files, run git / commands; prompts submit immediately; off by default; QR pairs with no dialog; v120 role per phone (view / chat / full), only full writes or sends `!`; secrets never leave the machine (§11au).
-8. v98 push: notifications carry agent, session, project and the pending question, masked, max 120 characters; per-phone "Include content"; v113 adds masked choice labels, waiting count, pane labels (`remote-integration.md` §7.6).
+6. v100 click menu: an owner click (button bar, chip, toast, push, Inbox row) on a Claude / Codex choice menu types the chosen key; never answered by itself (§11as).
+7. v97 Orrery Remote: paired, end-to-end encrypted phone may open / close panes, type, edit files, run git / commands; prompts submit immediately; off by default; v120 role per phone (view / chat / full); secrets never leave the machine (§11au).
+8. v98 push: notifications carry agent, session, project, pending question, masked, max 120 characters; per-phone "Include content" (`remote-integration.md` §7.6).
 9. v117 Review with Codex: ChangesPane button opens a Codex pane running `codex review` on uncommitted changes, only on the owner's click.
 10. Native UI toast reply (2026-12-09): text the owner types in a waiting pane's OS notification and sends is written into that pane plus Enter.
-11. v120 F18 read-only share link `/app/g#<code>` for chosen panes (30 min to 24 h, one-time ticket, key only in the fragment); guest sees only pane list, status, masked chat; expiry / Revoke closes it.
+11. v120 F18 read-only share link `/app/g#<code>` for chosen panes (30 min to 24 h, one-time ticket); guest sees only pane list, status, masked chat.
 12. v120 G14: Run pane builds a release APK / AAB only on the owner's click, after a green preflight.
 13. v120 G16: an owner-picked APK / AAB goes to a paired phone over LAN or relay with a one-time, expiring token.
 14. v120 G21: a paired `full` phone controls desktop adb test devices (5 actions, snapshot); wipe / reinstall confirm.
 15. v120 G25: tapping an owner-written Telegram reply template types it into the pane only while that turn waits, never on a permission prompt.
+16. Native O11 (2026-12-15): desktop pairs another desktop over the phone protocol (Noise, LAN / relay), role view / chat / full per machine; secrets never leave the machine (SPEC-11).
 
 ## Hard rules
 

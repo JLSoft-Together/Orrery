@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { describeNative, hostPlatform, planNative, touchesNative } from './qa-native-map.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -17,6 +18,8 @@ const HELP = `node scripts/qa-fast.mjs [options]
   --shots           chụp scene UI liên quan file đổi (scripts/ui-shots.mjs --changed --tag qa)
   --all-e2e-map     in bảng map file → E2E rồi thoát
   --jobs=<n>        số E2E chạy song song (mặc định 3)
+  --no-native       bỏ check native (win / mac / android / golden / arch)
+  --platform=<p>    win | mac | any: check native cần OS khác thì treo (mặc định: máy này)
   --dry             chỉ in kế hoạch`
 if (flag('help') || flag('h')) {
   console.log(HELP)
@@ -130,6 +133,8 @@ const needShellBuild = e2e.size > 0 && (shell || crates.size > 0 || changed.incl
 const threads = Number(process.env.JIN_MAX_THREADS) || Math.max(2, Math.floor(os.cpus().length * 0.6))
 const jobs = Math.max(1, Number(opt('jobs')) || 3)
 
+const platform = opt('platform') ?? hostPlatform()
+const nativeSteps = flag('no-native') || !touchesNative(changed) ? [] : planNative(changed, { platform, threads, exists: (p) => existsSync(path.join(REPO, p)) })
 const plan = [
   `file đổi: ${changed.length}`,
   `typecheck: ${typecheckWs.map((w) => WS[w]).join(', ') || '-'}`,
@@ -137,6 +142,7 @@ const plan = [
   `cargo test: ${flag('no-cargo') ? 'bỏ' : [...[...crates].map((c) => `-p ${c}`), shell ? 'apps/shell' : ''].filter(Boolean).join(', ') || '-'}`,
   `ts-gen parity: ${tsGen && !flag('no-cargo') ? 'ui-api -> packages/shared/src/gen' : '-'}`,
   `native checks: ${[i18nExport && 'i18n-export', lintUi && 'lint-ui-strings', e2eNative && 'e2e-native lib'].filter(Boolean).join(', ') || '-'}`,
+  `native (${platform}): ${describeNative(nativeSteps)}`,
   `E2E (tauri, ${jobs} song song): ${[...e2e].join(', ') || '-'}${e2e.size && webChanged ? ' · vite build' : ''}${needShellBuild ? ' · cargo build shell' : ''}`,
 ]
 console.log(plan.join('\n'))
@@ -177,6 +183,7 @@ if (!flag('no-cargo')) {
   if (crates.size) checks.push(() => run(`cargo test ${[...crates].join(' ')}`, 'cargo', ['test', '--no-fail-fast', '-j', String(threads), ...[...crates].flatMap((c) => ['-p', c])], { cwd: path.join(REPO, 'apps/core') }))
   if (shell) checks.push(() => run('cargo test shell', 'cargo', ['test', '--no-fail-fast', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))
 }
+for (const st of nativeSteps) if (!st.skip && !(st.id === 'golden' && flag('no-cargo'))) checks.push(() => run(st.name, st.cmd === 'node' ? process.execPath : st.cmd, st.args, { cwd: path.join(REPO, st.cwd) }))
 if (e2e.size && webChanged) checks.push(() => run('vite build web', npx, ['vite', 'build'], { cwd: path.join(REPO, 'apps/web') }))
 if (needShellBuild) checks.push(() => run('cargo build shell', 'cargo', ['build', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))
 await pool(checks, Math.max(2, Math.min(4, Math.floor(threads / 2))))

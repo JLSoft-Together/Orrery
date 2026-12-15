@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "goldenPaths": [
+    "^apps/core/crates/core-vm/(src|tests)/",
+    "^apps/core/crates/ui-api/src/",
+    "^apps/web/src/golden/",
+    "^scripts/(golden-export|lib/golden-lock)\\.m?js$",
+    "^apps/core/crates/core-vm/tests/golden\\.lock"
+  ],
+  "swiftBridgeCrates": ["ffi-swift"],
+  "swiftSourceTests": {
+    "AppShell": ["AppShellTests"],
+    "Router": ["AppShellTests"],
+    "OrreryBridge": ["OrreryBridgeTests"],
+    "OrreryFFI": ["OrreryBridgeTests"],
+    "OrreryUI": ["OrreryUITests", "OrreryUISnapshotTests"],
+    "FeatureAgentTools": ["FeatureAgentToolsTests"],
+    "FeatureDisk": ["FeatureDiskTests"],
+    "FeatureFiles": ["FeatureFilesTests"],
+    "FeatureGit": ["FeatureGitTests"],
+    "FeatureInbox": ["FeatureInboxTests"],
+    "FeatureLaunch": ["FeatureLaunchTests"],
+    "FeatureNotify": ["FeatureNotifyTests"],
+    "FeatureOrbit": ["FeatureOrbitTests"],
+    "FeatureRail": ["FeatureRailTests"],
+    "FeatureRun": ["FeatureRunTests"],
+    "FeatureSettings": ["FeatureNotifyTests"],
+    "FeatureTerminal": ["FeatureTerminalTests"],
+    "FeatureUsage": ["FeatureUsageTests"],
+    "FeatureWorkspace": ["FeatureWorkspaceTests"]
+  },
+  "swiftAllTests": ["^apps/mac/Package\\.(swift|resolved)$"],
+  "win": {
+    "match": "^apps/win/(src|tests)/.*\\.rs$|^apps/win/(Cargo\\.(toml|lock)|build\\.rs|rust-toolchain\\.toml)$",
+    "cwd": "apps/win"
+  },
+  "android": {
+    "match": "^apps/android/(app/(src|build\\.gradle\\.kts|proguard-rules\\.pro)|build\\.gradle\\.kts|settings\\.gradle\\.kts|gradle\\.properties|gradle/)",
+    "cwd": "apps/android",
+    "gradle": ["-Porrery.skipRust=true", ":app:testDebugUnitTest"],
+    "toolMatch": "^apps/android/tool/",
+    "toolTest": "apps/android/tool/tool.test.mjs"
+  },
+  "archCheck": "^apps/(win/src|mac/Sources|mac/Tests)/|^apps/core/crates/(core-vm|host-core|ui-api|ui-base|term-core|term-proto|ffi-swift|core-prefs|core-instance|layer-rules)/(src|tests)/|^scripts/native-arch-check\\.m?js$",
+  "scriptTests": {
+    "^scripts/qa-native-map\\.(m?js|json)$": "scripts/qa-native-map.test.mjs",
+    "^scripts/gate\\.m?js$|^docs/qa/native/gates\\.json$": "scripts/gate.test.mjs",
+    "^scripts/instance-matrix\\.m?js$": "scripts/instance-matrix.test.mjs",
+    "^scripts/native-arch-check\\.m?js$": "scripts/native-arch-check.test.mjs",
+    "^scripts/golden-export\\.m?js$|^scripts/lib/golden-lock\\.m?js$": "scripts/golden-lock.test.mjs"
+  }
+}

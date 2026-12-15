@@ -69,6 +69,7 @@ pub struct Root {
     pub(super) dismissed_conflicts: std::collections::HashSet<String>,
     pub(super) agent: super::root_agent::AgentState,
     pub(super) host_sent: super::root_host::HostSent,
+    pub(super) toasts: Vec<super::toasts::ToastRow>,
     title: String,
     _subs: Vec<Subscription>,
 }
@@ -174,6 +175,7 @@ impl Root {
             dismissed_conflicts: Default::default(),
             agent: Default::default(),
             host_sent: Default::default(),
+            toasts: Vec::new(),
             title: String::new(),
             _subs: subs,
         }
@@ -303,6 +305,7 @@ impl Render for Root {
         let banners = self.banners(cx);
         let main = div().flex_1().min_w_0().flex().flex_col().children(banners).child(main);
         let overlay = self.overlay_layer(cx);
+        let toasts = self.toast_layer(cx);
         let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());
         let compact = self.compact;
         let frame = kit::canvas_fill(cx)
@@ -329,6 +332,7 @@ impl Render for Root {
         super::keymap_cmd::attach(frame, cx)
             .child(div().flex_1().min_h_0().flex().when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))
+            .when_some(toasts, |d, o| d.child(o))
             .when_some(overlay, |d, o| d.child(o))
     }
 }

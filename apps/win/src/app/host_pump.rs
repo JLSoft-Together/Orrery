@@ -87,6 +87,7 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
         UiCall::ClipboardImage(reply) => {
             let _ = reply.send(cx.read_from_clipboard().and_then(png_of));
         }
+        UiCall::Toasts(payload) => root.set_toasts(super::toasts::parse(&payload), cx),
         UiCall::Event(name, payload) => crate::vm::channels::publish(&name, payload, cx),
         UiCall::SetClipboardImage(bytes) => cx.write_to_clipboard(ClipboardItem::new_image(&Image::from_bytes(ImageFormat::Png, bytes))),
     }

@@ -21,4 +21,7 @@ mod root_ops;
 mod root_sheets;
 mod root_tools;
 pub mod settings_win;
+pub mod toasts;
+#[cfg(feature = "host")]
+pub mod toasts_core;
 pub mod tools;

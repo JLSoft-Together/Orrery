@@ -157,6 +157,7 @@ public final class AppController: NSObject, NSWindowDelegate {
 
     private func startCore(app: AppModel) {
         app.useHub(FfiTerminalHub(slot: core.slot))
+        app.toasts.port = FfiToastPort(slot: core.slot)
         let hooks = MacUiHooks(
             show: { [weak self] in
                 self?.window?.makeKeyAndOrderFront(nil)
@@ -169,7 +170,8 @@ public final class AppController: NSObject, NSWindowDelegate {
                 Task { await poster.post(notice: n) }
             },
             withdraw: { [weak self] tag in self?.poster?.withdraw(tag: tag) },
-            tray: { [weak self] in self?.statusMenu?.refresh() }
+            tray: { [weak self] in self?.statusMenu?.refresh() },
+            toasts: { [weak self] rows in self?.app?.setCoreToasts(rows) }
         )
         let events = InstanceEvents { [weak self] action in
             Task { @MainActor in self?.handlePeer(action) }

@@ -96,6 +96,18 @@ impl CoreHandle {
         host_core::facade::notice_reply(&self.core, &ev).map_err(|reason| OrreryError::Unavailable { reason })
     }
 
+    pub fn toast_dismiss(&self, id: String) {
+        self.core.services().toasts.dismiss(&self.core, &id, core_vm::toasts::DismissReason::Close);
+    }
+
+    pub fn toast_hold(&self, id: String, on: bool) {
+        self.core.services().toasts.hold(&self.core, &id, on);
+    }
+
+    pub fn toast_act(&self, id: String, action: String) {
+        self.core.services().toasts.act(&self.core, &id, &action);
+    }
+
     pub fn data_dir(&self) -> String {
         self.core.data_dir.to_string_lossy().into_owned()
     }

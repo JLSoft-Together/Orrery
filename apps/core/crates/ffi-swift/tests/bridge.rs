@@ -141,6 +141,12 @@ fn prepare_attach_boot_and_shutdown_through_the_ffi() {
     let got = frames.0.lock().unwrap().clone();
     assert_eq!(got.len(), 1);
     assert_eq!((got[0].rev, got[0].full, got[0].terminals.clone(), got[0].header.clone()), (0, true, vec![], None));
+    let before = ui.emits.lock().unwrap().iter().filter(|e| e.1 == "ccm:toasts").count();
+    core.toast_hold("none".into(), true);
+    core.toast_act("none".into(), "x".into());
+    core.toast_dismiss("none".into());
+    let toast_emits = ui.emits.lock().unwrap().iter().filter(|e| e.1 == "ccm:toasts").count();
+    assert_eq!(toast_emits, before + 2);
     core.shutdown();
     core.shutdown();
     let _ = std::fs::remove_dir_all(dir);

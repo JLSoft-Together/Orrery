@@ -404,6 +404,7 @@
   "palette.projectCount": "Sessions: {count}",
   "palette.projectNeeds": "{count} need you, {total} total",
   "away.dismiss": "Dismiss",
+  "toast.close": "Dismiss notification",
   "away.done": "{count} finished",
   "away.facts": "{started} started, {ended} ended, {agents} agents done, {failed} failed",
   "away.title": "While you were away ({minutes} min)",

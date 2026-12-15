@@ -33,6 +33,7 @@ pub enum UiCall {
     ClipboardImage(mpsc::Sender<Option<Vec<u8>>>),
     SetClipboardImage(Vec<u8>),
     Event(String, Value),
+    Toasts(Value),
 }
 
 pub fn flash_of(kind: Attention) -> crate::os::Flash {
@@ -71,6 +72,7 @@ pub fn bridge(notifier: Arc<dyn Notifier>, open_label: String) -> (Arc<WinUi>, A
 pub fn route_emit(event: &str, payload: &Value) -> Option<UiCall> {
     match (event, payload) {
         ("ccm:select", Value::String(id)) if !id.is_empty() => Some(UiCall::Select(id.clone())),
+        (super::toasts::EVENT, _) => Some(UiCall::Toasts(payload.clone())),
         (name, _) if crate::vm::channels::forwarded(name) => Some(UiCall::Event(name.to_owned(), payload.clone())),
         _ => None,
     }
@@ -246,6 +248,12 @@ mod tests {
         assert!(route_emit("ccm:select", &Value::from("")).is_none());
         assert!(route_emit("ccm:select", &serde_json::json!({"id": 1})).is_none());
         assert!(route_emit("ccm:preview-changed", &Value::Null).is_none());
+    }
+
+    #[test]
+    fn toasts_event_routes_with_its_payload() {
+        let payload = serde_json::json!({ "toasts": [] });
+        assert!(matches!(route_emit("ccm:toasts", &payload), Some(UiCall::Toasts(p)) if p == payload));
     }
 
     #[test]

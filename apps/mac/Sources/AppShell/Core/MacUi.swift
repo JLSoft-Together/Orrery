@@ -3,6 +3,7 @@ import Synchronization
 import UniformTypeIdentifiers
 @preconcurrency import OrreryFFI
 import FeatureNotify
+import OrreryBridge
 
 struct MacUiHooks: Sendable {
     let show: @MainActor @Sendable () -> Void
@@ -11,6 +12,7 @@ struct MacUiHooks: Sendable {
     var notice: @MainActor @Sendable (CoreNotice) -> Void = { _ in }
     var withdraw: @MainActor @Sendable (String) -> Void = { _ in }
     var tray: @MainActor @Sendable () -> Void = {}
+    var toasts: @MainActor @Sendable ([CoreToast]) -> Void = { _ in }
 }
 
 enum MainHop {
@@ -41,7 +43,11 @@ final class MacUi: HostUiCallback {
         flags.withLock { $0 = Flags(visible: visible, focused: focused) }
     }
 
-    func emit(target: TargetDto, event: String, payloadJson: String) {}
+    func emit(target: TargetDto, event: String, payloadJson: String) {
+        guard event == CoreToasts.event else { return }
+        let rows = CoreToasts.parse(payloadJson)
+        MainHop.post { [hooks] in hooks.toasts(rows) }
+    }
     func isUiThread() -> Bool { Thread.isMainThread }
     func hasMain() -> Bool { true }
     func mainVisible() -> Bool { flags.withLock { $0.visible } }

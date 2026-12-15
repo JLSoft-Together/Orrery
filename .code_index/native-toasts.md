@@ -1,0 +1,22 @@
+# native-toasts: toast từ lõi (`ccm:toasts`) trên app win và mac
+
+Nguồn: `host-core/src/services/toast.rs` (`ToastHub`, max 3 hiện, timer, emit `ccm:toasts` = `{ toasts: [{ id, input: { kind, text, title?, detail?, actions[{ id, label, primary }] } }] }`). Shell chỉ vẽ và gọi lại `dismiss` / `hold` / `act`; façade chưa có hàm riêng nên cả hai đi qua `HostCore::services().toasts`. `kind`: `info`, `warning`, `undo`, `break`, `phoneFail` (phần tử kind lạ bị bỏ). Icon + status: info / undo / break = Idle, warning = Waiting, phoneFail = Error.
+
+## Win (`apps/win`)
+
+- `app/host_bridge.rs::route_emit("ccm:toasts")` -> `UiCall::Toasts` -> `app/host_pump.rs` -> `Root::set_toasts(toasts::parse(..))`.
+- `app/toasts.rs`: `ToastRow`, `parse`, `look`, `toast_layer` (góc dưới phải trên status bar, `kit::panel(Floating)`, `Size::TOAST_W`, nút hành động, nút đóng, hover = `hold`), `close_toast`, `act_toast` (act rồi dismiss), trait `ToastPort` + global `ToastPorts`. `app/toasts_core.rs::CoreToasts` (cfg `host`, gắn ở `window/core_boot.rs`). i18n `toast.close`.
+- Không có toast in-app riêng khác; `os/toast.rs` là thông báo OS.
+- Test: `app/toasts.rs` (3), `host_bridge` (1), `tests/ui_toasts.rs` (2).
+
+## Mac (`apps/mac`)
+
+- `AppShell/Core/MacUi.swift::emit` lọc `CoreToasts.event` -> `MacUiHooks.toasts` -> `AppModel.setCoreToasts`.
+- `OrreryBridge/CoreToasts.swift`: `CoreToast`, `CoreToasts.parse`, `ToastPort`, `FfiToastPort` (một `AsyncStream` tuần tự: `act` luôn tới lõi trước `dismiss`). FFI mới: `CoreHandle.toast_dismiss / toast_hold / toast_act` (`ffi-swift/src/handle.rs`).
+- `OrreryUI/Kit/CoreToastCard.swift` (`CoreToastLook`), `Router/RootView.swift::toastLayer` xếp thẻ lõi trên `ToastView` cục bộ (undo đóng pane / quên project, không qua lõi), `Router/AppModel+CoreToasts.swift`. Nút đóng dùng key `banner.close`.
+- Test: `CoreToastsTests` (6), `CoreToastLookTests` (2), `ffi-swift/tests/bridge.rs`.
+
+## Chưa có
+
+- Bấm hành động chỉ có tác dụng khi chủ toast đăng ký sink bằng `ToastHub::on_action`; hiện chưa có sink nào trong host-core (xem report).
+- Menu toast (`ccm:menu-toast`) ở native là thông báo OS có nút (`HostUi::notify`), không đi qua `ccm:toasts`.

@@ -404,6 +404,7 @@
   "palette.projectCount": "{count} session",
   "palette.projectNeeds": "{count} cần bạn, {total} session",
   "away.dismiss": "Đóng",
+  "toast.close": "Đóng thông báo",
   "away.done": "{count} đã xong",
   "away.facts": "{started} bắt đầu, {ended} kết thúc, {agents} agent xong, {failed} lỗi",
   "away.title": "Khi bạn vắng mặt ({minutes} phút)",

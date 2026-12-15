@@ -1,0 +1,33 @@
+import Observation
+import OrreryBridge
+
+@Observable
+@MainActor
+public final class ToastCenter {
+    public var rows: [CoreToast] = []
+    @ObservationIgnored public var port: (any ToastPort)?
+    @ObservationIgnored var task: Task<Void, Never>?
+
+    public init() {}
+}
+
+extension AppModel {
+    public func setCoreToasts(_ rows: [CoreToast]) {
+        guard toasts.rows != rows else { return }
+        toasts.rows = rows
+    }
+
+    public func closeCoreToast(_ id: String) {
+        toasts.port?.dismiss(id)
+        toasts.rows.removeAll { $0.id == id }
+    }
+
+    public func actCoreToast(_ id: String, _ action: String) {
+        toasts.port?.act(id, action)
+        closeCoreToast(id)
+    }
+
+    public func holdCoreToast(_ id: String, _ on: Bool) {
+        toasts.port?.hold(id, on)
+    }
+}

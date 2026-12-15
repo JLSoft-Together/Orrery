@@ -30,11 +30,11 @@ extension AppModel {
     public static let startDeadline: TimeInterval = 5
 
     public func showToast(_ item: ToastItem) {
-        toastTask?.cancel()
+        toasts.task?.cancel()
         toast = item
         let id = item.id
         let seconds = item.seconds
-        toastTask = Task { [weak self] in
+        toasts.task = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled, let self, self.toast?.id == id else { return }
             self.toast = nil
@@ -42,7 +42,7 @@ extension AppModel {
     }
 
     public func dismissToast() {
-        toastTask?.cancel()
+        toasts.task?.cancel()
         toast = nil
     }
 

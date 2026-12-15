@@ -143,12 +143,22 @@ public struct RootView: View {
     }
 
     @ViewBuilder private var toastLayer: some View {
-        if let t = app.toast {
-            ToastView(item: t) { app.dismissToast() }
-                .padding(.trailing, Space.x3)
-                .padding(.bottom, Size.statusBar + Space.lg)
-                .id(t.id)
+        VStack(alignment: .trailing, spacing: Space.md) {
+            ForEach(app.toasts.rows) { t in
+                CoreToastCard(
+                    toast: t,
+                    hold: { app.holdCoreToast(t.id, $0) },
+                    act: { app.actCoreToast(t.id, $0) },
+                    close: { app.closeCoreToast(t.id) }
+                )
+            }
+            if let t = app.toast {
+                ToastView(item: t) { app.dismissToast() }
+                    .id(t.id)
+            }
         }
+        .padding(.trailing, Space.x3)
+        .padding(.bottom, Size.statusBar + Space.lg)
     }
 
     private var hooks: WorkspaceHooks {

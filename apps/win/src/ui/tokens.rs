@@ -54,6 +54,7 @@ impl Size {
     pub const CMD_TIME_W: Pixels = px(56.0);
     pub const CMD_LIST_MAX: Pixels = px(180.0);
     pub const BANNER: Pixels = px(40.0);
+    pub const TOAST_W: Pixels = px(360.0);
     pub const AGE: Pixels = px(26.0);
     pub const METER_W: Pixels = px(48.0);
     pub const METER_H: Pixels = px(6.0);

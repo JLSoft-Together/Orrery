@@ -101,10 +101,10 @@ public final class AppModel {
     public let projectMRU: ProjectMRU
     public let projectForget: ProjectForget
     public var toast: ToastItem?
+    public let toasts = ToastCenter()
     public var paletteStep = 0
     public var paletteCommit = 0
     public var restoreOnStart = true
-    @ObservationIgnored var toastTask: Task<Void, Never>?
     @ObservationIgnored var projectsByKey = false
     @ObservationIgnored var started = false
     @ObservationIgnored var overviewByKey = false

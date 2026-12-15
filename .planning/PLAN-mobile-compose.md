@@ -313,6 +313,8 @@ Tiến độ P-G (2026-12-16): [x] MC-G1 (Room outbox v3 + Migration 2->3 + sche
 Tiến độ P-D (2026-12-16): [x] MC-D5 (SEND text / url / ảnh / file, che secret, upload ảnh qua `MediaUpload`; 31 test; chưa giữ share khi app khoá, chờ MC-F2).
 Tiến độ P-D (2026-12-16): [x] MC-D1 (FirebaseApp từ `push.config` lúc chạy + khôi phục khi app bị kill, register / unregister + hàng chờ máy offline, `sealOk`, `FirebaseMessagingService` giải mã qua Rust `push_open`, nhiều máy + tiêu đề có tên máy, Settings push; chưa thử Firebase thật), [x] MC-D2 (4 kênh, tag + gom nhóm theo máy, nút menu / stop / install / open, tạm dừng 1 giờ + prompt từ QS tile, WaitingStore + widget Glance + QS tile; tap -> link chờ MC-D3; 1573 test xanh).
 
+Tiến độ P-D (2026-12-16): [x] MC-D3 (parse `orrery-remote://m/...`, `sleep`, App Link `/o/`; `DeepLinkInbox` dedupe 2 s + giữ tới khi mở khoá, pair cũng giữ; menu / stop link qua RoleGate + undo / xác nhận, không bao giờ gửi prompt; tap push -> `push.links`; 1611 test xanh; chưa thử emulator, `assetlinks.json` chưa kiểm).
+
 ### P-E Run, máy test, pipeline
 
 | WP | Phạm vi | Model | Phụ thuộc |

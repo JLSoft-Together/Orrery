@@ -53,13 +53,14 @@ private fun ReadyNav(graph: AppGraph) {
     val backStack = rememberNavBackStack(start)
     val navigator = remember(backStack) { Navigator(backStack) }
     val pendingPair by graph.pairing.links.pending.collectAsStateWithLifecycle()
-    LaunchedEffect(pendingPair) {
+    val lockShut by graph.lock.shut.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingPair, lockShut) {
         val route = pendingPair ?: return@LaunchedEffect
+        if (lockShut) return@LaunchedEffect
         graph.pairing.links.consume(route)
         navigator.go(route)
     }
     val pendingShare by graph.share.inbox.pending.collectAsStateWithLifecycle()
-    val lockShut by graph.lock.shut.collectAsStateWithLifecycle()
     LaunchedEffect(pendingShare, lockShut) {
         val route = pendingShare ?: return@LaunchedEffect
         if (lockShut) return@LaunchedEffect
@@ -94,6 +95,7 @@ private fun ReadyNav(graph: AppGraph) {
             terminalEntries(graph, navigator)
         },
     )
+    graph.deepLink.Host(lockShut, navigator)
 }
 
 private fun workspaceSlots(graph: AppGraph, navigator: Navigator) = WorkspaceSlots(

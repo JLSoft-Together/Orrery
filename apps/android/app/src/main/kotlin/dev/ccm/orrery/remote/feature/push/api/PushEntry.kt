@@ -22,6 +22,8 @@ interface PushEntry {
 
     fun onResume()
 
+    fun showStopped(machine: String, pane: String)
+
     fun requestPause()
 
     @Composable

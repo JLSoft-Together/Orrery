@@ -38,6 +38,8 @@ import dev.ccm.orrery.remote.feature.outbox.data.RoomOutboxStore
 import dev.ccm.orrery.remote.feature.outbox.di.OutboxModule
 import dev.ccm.orrery.remote.feature.quickcmd.data.AppPrefsQuickPins
 import dev.ccm.orrery.remote.feature.quickcmd.di.QuickCmdModule
+import dev.ccm.orrery.remote.feature.deeplink.di.DeepLinkModule
+import dev.ccm.orrery.remote.feature.deeplink.di.GraphLinkPort
 import dev.ccm.orrery.remote.feature.drafts.di.DraftsModule
 import dev.ccm.orrery.remote.feature.share.di.ShareModule
 import dev.ccm.orrery.remote.feature.testdev.di.TestDevModule
@@ -194,6 +196,9 @@ class AppGraph(context: Context) {
     val testDev: TestDevModule by lazy { TestDevModule(host, ActionAuth { lock.authorizeNow() }) }
     val dangerAuth: suspend (DangerAsk) -> AuthOutcome = { lock.confirm() }
     val share: ShareModule by lazy { ShareModule(host, machines, appScope, media, chatDrafts) }
+    val deepLink: DeepLinkModule by lazy {
+        DeepLinkModule(GraphLinkPort(host, machines, home.switcher) { push }, clock::nowMillis, lock::lockIfExpired)
+    }
     val clip: ClipModule by lazy { ClipModule(host, appContext) }
     val checklist: ChecklistModule by lazy { ChecklistModule(host, machines) }
 
@@ -201,6 +206,13 @@ class AppGraph(context: Context) {
         outbox.start()
         push.start()
         apkInstall.sweep()
+        appScope.launch {
+            push.links.collect { link ->
+                if (link == null) return@collect
+                deepLink.inbox.offerRaw(link)
+                push.consumeLink(link)
+            }
+        }
         appScope.launch { lock.hostLocked.collect { host.setLocked(it) } }
         appScope.launch(Dispatchers.Main.immediate) { foreground.collect { lock.onForeground(it) } }
         val last = lastMachine.read()

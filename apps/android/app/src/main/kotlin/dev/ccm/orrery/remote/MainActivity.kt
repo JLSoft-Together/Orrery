@@ -37,6 +37,7 @@ class MainActivity : FragmentActivity() {
         graph.push.attach(this)
         if (savedInstanceState == null) {
             takePair(intent)
+            takeLink(intent)
             takePush(intent)
             takeShare(intent)
         }
@@ -67,6 +68,7 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         takePair(intent)
+        takeLink(intent)
         takePush(intent)
         takeShare(intent)
     }
@@ -108,6 +110,17 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun takePair(intent: Intent?) {
-        PairIntents.take(this, intent)?.let { (application as App).graph.pairing.links.offer(it) }
+        val graph = (application as App).graph
+        PairIntents.take(this, intent)?.let {
+            graph.lock.lockIfExpired()
+            graph.pairing.links.offer(it)
+        }
+    }
+
+    private fun takeLink(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return
+        val raw = intent.data?.toString() ?: return
+        intent.data = null
+        (application as App).graph.deepLink.inbox.offerRaw(raw)
     }
 }

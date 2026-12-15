@@ -19,6 +19,8 @@ import dev.ccm.orrery.remote.feature.push.data.NotificationPermission
 import dev.ccm.orrery.remote.feature.push.data.RemoteHostPush
 import dev.ccm.orrery.remote.feature.push.domain.PushArrival
 import dev.ccm.orrery.remote.feature.push.domain.PushKeys
+import dev.ccm.orrery.remote.feature.push.domain.PushNotice
+import dev.ccm.orrery.remote.feature.push.domain.STOPPED_KIND
 import dev.ccm.orrery.remote.feature.push.domain.SealOpener
 import dev.ccm.orrery.remote.feature.push.domain.pushLink
 import dev.ccm.orrery.remote.feature.push.domain.pushNotice
@@ -135,6 +137,14 @@ class PushModule(
 
     override fun consumeLink(link: String) {
         linkFlow.compareAndSet(link, null)
+    }
+
+    override fun showStopped(machine: String, pane: String) {
+        scope.launch {
+            runCatching {
+                notifier.show(PushNotice(machine, STOPPED_KIND, texts.stoppedTitle, texts.stoppedBody, sealed = false, pane = pane))
+            }
+        }
     }
 
     override fun onResume() {

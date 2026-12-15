@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../remote/machines.dart';
+import '../remote/device_role.dart';
 import '../remote/protocol.dart';
 import '../remote/providers.dart';
 import '../remote/link_state.dart';
@@ -11,6 +12,9 @@ import 'ui_providers.dart';
 import 'widgets/common.dart';
 
 String errorText(AppLocalizations l, Object error) {
+  if (error is RemoteCommandException && isRoleDenied(error.detail)) {
+    return l.errRoleDenied;
+  }
   final code = error is RemoteCommandException ? error.code : 'internal';
   return switch (code) {
     'denied' => l.errDenied,

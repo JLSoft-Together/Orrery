@@ -5185,6 +5185,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sub-agents over time'**
   String get stlTitle;
+
+  /// No description provided for @errRoleDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s role does not allow this action'**
+  String get errRoleDenied;
 }
 
 class _AppLocalizationsDelegate

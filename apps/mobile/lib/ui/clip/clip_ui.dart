@@ -10,6 +10,7 @@ import '../../remote/providers.dart';
 import '../commands.dart';
 import '../kit/kit.dart';
 import '../theme/orrery_shape.dart';
+import '../role_gate.dart';
 import '../ui_providers.dart';
 import '../widgets/common.dart';
 
@@ -29,6 +30,7 @@ String clipResultText(AppLocalizations l, ClipPushResult result) =>
       ClipPushResult.tooLarge => l.clipTooLarge,
       ClipPushResult.secret => l.clipSecret,
       ClipPushResult.denied => l.clipDenied,
+      ClipPushResult.role => l.errRoleDenied,
       ClipPushResult.offline => l.errOffline,
       ClipPushResult.failed => l.clipFailed,
     };
@@ -62,7 +64,11 @@ class ClipTile extends ConsumerWidget {
     final c = context.orrery;
     return OrreryCard(
       key: const ValueKey('clip-send'),
-      onTap: () => unawaited(_send(context, ref)),
+      onTap: () {
+        if (requireFull(context, ref, machineId)) {
+          unawaited(_send(context, ref));
+        }
+      },
       child: Row(
         children: [
           Icon(Icons.content_paste_go_rounded, size: 20, color: c.accentInk),

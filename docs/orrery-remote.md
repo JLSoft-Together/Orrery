@@ -13,6 +13,9 @@ Hợp đồng kỹ thuật: `docs/remote-integration.md`. Ngoại lệ rule bả
 | App Android | Có, build APK được; chạy được trên 1 máy thật (Galaxy A21s) |
 | iPhone / iPad | Web app (PWA) tải từ relay, đang làm ở v98. Không có app iOS native, không cần tài khoản Apple Developer |
 | Push thông báo native (APNs / FCM) | Phía điện thoại có (switch trong danh sách máy, Firebase do người dùng tự thiết lập trên máy tính, options gửi qua `push.config`); chạm thông báo mở thẳng pane. iPhone dùng Web Push riêng của web app (v98, §13, mã hoá đầu cuối, có nội dung). Chưa kiểm trên iPhone thật. Dùng thêm Telegram / ntfy |
+| Role từng điện thoại (view / chat / full, v120, §15) | Có: desktop chặn thật; app Android khoá nút theo role (chat, terminal, pane, git, file, clip, checklist) và hiện toast khi desktop từ chối vì role |
+| Push cảnh báo `clash` / `crash`, màn Pipeline, dải subagent, "Trạng thái các máy", Máy test, nhận APK (v120, §16 đến §19) | Có trong code và test tự động; chưa kiểm trên máy thật |
+| Link xem chỉ-đọc cho người khác (F18, v120, §20) | Có ở desktop + relay + web app `/app/g`; chưa kiểm trên máy thật |
 | Quét QR bằng camera thật, mDNS thật, hiệu năng terminal trên máy thật | Chưa kiểm xong |
 
 ## 2. Bật và ghép điện thoại
@@ -209,3 +212,57 @@ Khi khoá app đóng mọi kết nối tới máy tính (LAN và relay), không 
 ### Web app (iPhone / iPad) (WP-65)
 
 Sau khi ghép xong máy đầu tiên, nếu thiết bị có WebAuthn platform authenticator và khoá chưa bật, web app hỏi một lần "Bật khoá Face ID?" (Face ID / Touch ID / khoá màn hình theo nền tảng): Bật tạo passkey, Để sau bỏ qua. Huỷ hoặc lỗi chỉ báo nhẹ, không chặn dùng app; đã hỏi một lần là không hỏi lại (Cài đặt vẫn bật được). Trong editor, file đang sửa mà đổi trên máy tính (`fs.changed`, đã `fs.watch` root) thì hiện banner "File đã đổi trên máy": Tải lại bỏ bản đang sửa, Giữ bản của tôi lấy mốc mới rồi cho Lưu đè.
+
+## 15. Quyền từng điện thoại (role, v120)
+
+Mỗi điện thoại đã ghép có 1 role, đặt ở Orrery → Settings → Điều khiển từ xa → danh sách điện thoại (Chỉ xem / Chat / Toàn quyền mỗi dòng). Điện thoại mới ghép là `full`; thiết bị cũ không có role cũng là `full`. Đổi role khi phiên đang mở có hiệu lực ngay, không phải ghép lại.
+
+| Role | Được | Không được |
+|---|---|---|
+| `view` | Xem: danh sách session, chat, terminal, file, Changes, Git Log, Run log, Pipeline, "Trạng thái các máy"; tải APK được gửi tới | Gõ, gửi tin, trả lời menu |
+| `chat` | Như `view` + gửi tin vào agent (kể cả slash command như `/model`, `/clear`), trả lời menu quyền (approve / deny / stop / esc / 1-9), snooze, dismiss | Gõ terminal tuỳ ý, gửi tin bắt đầu bằng `!`, mở / đóng / đổi tên pane, ghi file, git ghi, Run start / stop, Máy test |
+| `full` | Toàn quyền như trước | |
+
+- Chỉ `full` mới ghi hoặc gửi được text bắt đầu bằng `!` (shell mode của Claude Code / Codex, chạy lệnh thẳng không qua agent).
+- Desktop là nơi chặn thật: lệnh bị từ chối trả lỗi `denied` / `role` và ghi vào nhật ký truy cập. App Android đọc role từ `hello` (và event `device.role` khi đổi giữa phiên) rồi khoá nút tương ứng: composer, terminal input, phím menu quyền, Run start / stop / reload, Máy test, mở / đóng / đổi tên / chuyển / mở lại / compact pane, sửa và lưu file, gửi ảnh, stage / commit / discard, fetch / push / tạo / xoá branch, checklist, gửi clipboard. Gõ `!` khi không đủ quyền thì app hiện toast báo cần quyền Toàn quyền. Lệnh nào bị desktop từ chối với lý do `role` (vd lưu prompt) thì app hiện toast "điện thoại này không đủ quyền".
+- Desktop cũ không gửi `role` thì app coi là `full`.
+
+## 16. Cảnh báo đẩy mới (v120): đụng file và crash
+
+Hai loại push thêm vào cùng kênh thông báo `alerts` (Android, importance cao, hiện cả khi app đang mở). Theo công tắc "Kèm nội dung" của từng điện thoại (mục 13); tắt thì chỉ có chữ cố định, không tên file / app / máy.
+
+- **Đụng file xuyên project (clash)**: 2 project khác nhau cùng sửa 1 file trong 10 phút. Có nội dung: "Đụng file xuyên project", `<file>: <a> và <b> cùng sửa trong 10 phút`. Chạm thông báo mở pane vừa sửa (không có pane thì mở máy).
+- **Crash trên máy test (crash)**: QA lab trên máy tính theo dõi crash nền của thiết bị adb; khi có crash, điện thoại nhận `<app> bị crash` kèm số lần, tên máy và 2 dòng exception. Tên máy giống serial (`emulator-*`, có `:`, hoặc từ 8 ký tự chữ số liền) bị bỏ. Chạm thông báo mở màn Máy test (máy có cap `qadev`), không thì mở máy.
+- Giới hạn: mỗi loại max 1 push / 60 giây, các cảnh báo trong 60 giây đó gộp thành "+N file khác" / "+N lỗi khác" ở push kế tiếp; cùng file + cặp project chỉ 1 lần / 10 phút; vẫn qua quota 20 / giờ / thiết bị và công tắc push của điện thoại. Nội dung max 120 ký tự, secret bị che.
+- Chi tiết: `docs/remote-integration.md` §7.8.
+
+## 17. Pipeline, gói việc, dải subagent, trạng thái các máy (v120)
+
+- **Pipeline và gói việc**: màn "Pipeline và gói việc" liệt kê, theo từng project của các pane đang mở (max 6), pipeline (phase, trạng thái, gate đang chờ) và gói việc `WP-<n>` (spec, report `DONE` / `PARTIAL` / `BLOCKED`, thay đổi so với nhánh gốc). Mọi role xem được. Nút **Merge** của gói việc (cần `full`) chỉ **điền sẵn** lệnh `node ~/.claude/jin/scripts/wp-pane.mjs merge <n> --repo <root>` vào shell pane mới, không bao giờ nhấn Enter: bạn phải tự chạy, giống nút Merge trên desktop. Không gửi đường dẫn; ghi chú và gate đã che secret, cắt 200 ký tự.
+- **Dải subagent trong chat**: chat của 1 session có dải thời gian các subagent (tên hoặc loại, trạng thái, thụt lề theo parent). App tự dựng từ snapshot của agent, không gọi thêm lệnh, không hiện mô tả, tool args hay đường dẫn file.
+- **"Trạng thái các máy"**: tile ở Home và trang riêng, mỗi project trên mỗi máy một dòng: branch, ahead / behind, handoff mới nhất (tên + giờ), số phase pipeline chưa xong, các agent đang chạy. Lấy từ lệnh `machine.state` (mọi role). Nút handoff (cần `full`) cũng chỉ điền sẵn câu `Read .planning/<tên> and continue the work from where it stops.`, không nhấn Enter.
+
+## 18. Gửi APK / AAB tới điện thoại (v120)
+
+Từ Bảng Release trên máy tính: chọn file APK (phải nằm trong project đã cấp quyền, qua kiểm build) → Gửi → Điện thoại. Điện thoại nhận push "APK sẵn sàng để cài" (chi tiết chỉ khi có "Kèm nội dung").
+
+- Cùng Wi-Fi: tải thẳng qua LAN. Khác mạng: tải qua relay bằng **vé dùng 1 lần**, hết hạn sau **600 giây**, gắn với đúng 1 điện thoại (điện thoại khác dùng vé đó nhận `used`), tải theo khúc 256 KiB qua phiên mã hoá, vé đóng khi xong khúc cuối. Tối đa 4 vé cùng lúc.
+- Điện thoại kiểm kích thước + SHA-256 trước khi cài. File đổi hoặc mất giữa chừng thì báo lỗi.
+- Không có đường dẫn nào ra điện thoại. Chậm hơn LAN vì mỗi khúc là 1 vòng hỏi đáp qua relay.
+
+## 19. Điều khiển máy test adb từ điện thoại (v120, role `full`)
+
+Màn **Máy test** (chỉ hiện khi máy tính báo cap `qadev`): thiết bị adb online của máy tính (max 16) và app build gần nhất (max 8). Cần role `full`.
+
+- 5 hành động: ảnh chụp màn hình (JPEG tĩnh, không stream video, không logcat mới; log xem ở Run log), cài, mở, xoá dữ liệu, cài lại.
+- **Xoá dữ liệu** (wipe) và **cài lại** (reinstall) hỏi xác nhận trên điện thoại trước khi chạy.
+- Lỗi trả mã ngắn (`not-connected`, `no-apk`, `signature`, `storage`...), không kèm serial.
+
+## 20. Link xem chỉ-đọc cho người khác (v120, F18)
+
+Orrery → Settings → Điều khiển từ xa → **Chia sẻ xem**: chọn 1 đến 16 pane terminal (Claude / Codex / shell) và hạn từ **30 phút đến 24 giờ**. Cần relay đã dựng. Link dạng `<relay>/app/g#<code>`; mã nằm sau dấu `#` nên không bao giờ tới relay.
+
+- Vé dùng **1 lần**; max 5 link sống, max 10 lần tạo / giờ. Người nhận không cần ghép đôi.
+- Khách chỉ thấy danh sách pane được chọn, trạng thái, và chat đã che secret (đường dẫn file chỉ còn tên). Không gõ, không mở pane khác.
+- Hết hạn hoặc bấm **Thu hồi** thì phiên khách đóng ngay. Link chỉ nằm trong RAM của Orrery: tắt app là mọi link chết.
+- Mỗi lần khách mở / đóng / bị từ chối ghi vào nhật ký truy cập (thiết bị `guest`).

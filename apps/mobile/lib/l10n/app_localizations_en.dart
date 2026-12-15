@@ -2998,4 +2998,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stlTitle => 'Sub-agents over time';
+
+  @override
+  String get errRoleDenied => 'This phone\'s role does not allow this action';
 }

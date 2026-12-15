@@ -22,6 +22,7 @@ String mediaErrorText(AppLocalizations l, MediaError error) => switch (error) {
   MediaError.busy => l.mediaErrBusy,
   MediaError.offline => l.mediaErrOffline,
   MediaError.denied => l.mediaErrDenied,
+  MediaError.role => l.errRoleDenied,
   MediaError.interrupted => l.mediaErrInterrupted,
   MediaError.failed => l.mediaErrFailed,
 };

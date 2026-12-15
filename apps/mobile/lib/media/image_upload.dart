@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../remote/device_role.dart';
 import '../remote/protocol.dart';
 import '../ui/viewers/viewer_api.dart';
 import 'image_prep.dart';
@@ -8,15 +9,15 @@ import 'image_prep.dart';
 const int chunkBytes = 384 * 1024;
 const Duration putTimeout = Duration(seconds: 20);
 
-typedef PutCall =
-    Future<ViewerReply> Function(
-      String type, [
-      JsonMap? fields,
-      Duration? timeout,
-    ]);
+typedef PutCall = Future<ViewerReply> Function(
+  String type, [
+  JsonMap? fields,
+  Duration? timeout,
+]);
 
 enum PutError {
   denied,
+  role,
   offline,
   expired,
   order,
@@ -73,6 +74,9 @@ PutError _fromCode(String code) => switch (code) {
   _ => PutError.failed,
 };
 
+PutError _fromFailure(String code, String? detail) =>
+    isRoleDenied(detail) ? PutError.role : _fromCode(code);
+
 Future<PutResult> putImage(
   PutCall call,
   String root,
@@ -111,9 +115,9 @@ Future<PutResult> putImage(
       return PutResult(path, name);
     }
   } on ViewerFailure catch (error) {
-    throw PutFailure(_fromCode(error.code));
+    throw PutFailure(_fromFailure(error.code, error.detail));
   } on RemoteCommandException catch (error) {
-    throw PutFailure(_fromCode(error.code));
+    throw PutFailure(_fromFailure(error.code, error.detail));
   }
   throw const PutFailure(PutError.failed);
 }

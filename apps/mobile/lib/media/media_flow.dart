@@ -15,6 +15,7 @@ enum MediaError {
   busy,
   offline,
   denied,
+  role,
   interrupted,
   failed,
 }
@@ -87,6 +88,7 @@ class MediaFlow {
     } on PutFailure catch (error) {
       throw MediaFailure(switch (error.error) {
         PutError.denied => MediaError.denied,
+        PutError.role => MediaError.role,
         PutError.offline => MediaError.offline,
         PutError.expired || PutError.order => MediaError.interrupted,
         PutError.busy => MediaError.busy,

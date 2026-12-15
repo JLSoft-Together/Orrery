@@ -2865,4 +2865,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stlTitle => 'Subagent theo thời gian';
+
+  @override
+  String get errRoleDenied =>
+      'Quyền của điện thoại này không cho phép thao tác này';
 }

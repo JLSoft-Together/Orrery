@@ -892,5 +892,6 @@
   "pipOpenPane": "Mở pane",
   "pipPaneGone": "Pane này không còn mở.",
   "pipNeedFull": "Merge cần quyền Toàn quyền.",
-  "stlTitle": "Subagent theo thời gian"
+  "stlTitle": "Subagent theo thời gian",
+  "errRoleDenied": "Quyền của điện thoại này không cho phép thao tác này"
 }

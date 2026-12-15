@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/link_state.dart';
 import '../../remote/providers.dart';
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../model/workspace_model.dart';
 import '../ui_providers.dart';
@@ -105,6 +106,7 @@ class _OpenPanePageState extends ConsumerState<OpenPanePage> {
     final online = ref.watch(
       linkProvider(id).select((s) => s.status == LinkStatus.ready),
     );
+    final full = ref.watch(machineRoleProvider(id)).canFull;
     final choices = projectChoices(snapshot, model);
     final agentic = _preset != 'shell';
     return Scaffold(
@@ -205,7 +207,7 @@ class _OpenPanePageState extends ConsumerState<OpenPanePage> {
           const SizedBox(height: 20),
           FilledButton.icon(
             key: const ValueKey('open'),
-            onPressed: _dir != null && online && !_busy ? _open : null,
+            onPressed: _dir != null && online && full && !_busy ? _open : null,
             icon: _busy
                 ? const SizedBox(
                     width: 18,
@@ -213,7 +215,13 @@ class _OpenPanePageState extends ConsumerState<OpenPanePage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.play_arrow_rounded),
-            label: Text(online ? l.openPaneAction : l.errOffline),
+            label: Text(
+              !full
+                  ? l.roleNeedFull
+                  : online
+                  ? l.openPaneAction
+                  : l.errOffline,
+            ),
           ),
         ],
       ),

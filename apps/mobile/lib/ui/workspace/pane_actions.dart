@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../model/workspace_model.dart';
 import '../ui_providers.dart';
@@ -17,6 +18,7 @@ Future<void> showTabActions(
   PaneInfo pane,
 ) async {
   final l = context.l10n;
+  final full = ref.read(machineRoleProvider(machineId)).canFull;
   final choice = await showModalBottomSheet<String>(
     context: context,
     builder: (sheet) => SafeArea(
@@ -29,13 +31,14 @@ Future<void> showTabActions(
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            subtitle: Text(tab.displayName),
+            subtitle: Text(full ? tab.displayName : l.roleNeedFull),
           ),
           const Divider(),
           ListTile(
             key: const ValueKey('action-rename'),
             leading: const Icon(Icons.edit_outlined),
             title: Text(l.renameTab),
+            enabled: full,
             onTap: () => Navigator.pop(sheet, 'rename'),
           ),
           if (pane.isTerm && pane.terminalId != null)
@@ -43,20 +46,21 @@ Future<void> showTabActions(
               key: const ValueKey('action-rename-session'),
               leading: const Icon(Icons.drive_file_rename_outline_rounded),
               title: Text(l.renameSession),
+              enabled: full,
               onTap: () => Navigator.pop(sheet, 'rename-session'),
             ),
           ListTile(
             key: const ValueKey('action-move'),
             leading: const Icon(Icons.drive_file_move_outline),
             title: Text(l.movePane),
-            enabled: model.tabs.length > 1,
+            enabled: full && model.tabs.length > 1,
             onTap: () => Navigator.pop(sheet, 'move'),
           ),
           ListTile(
             key: const ValueKey('action-reopen'),
             leading: const Icon(Icons.undo_rounded),
             title: Text(l.reopenPane(model.closedCount)),
-            enabled: model.closedCount > 0,
+            enabled: full && model.closedCount > 0,
             onTap: () => Navigator.pop(sheet, 'reopen'),
           ),
           if (pane.isTerm && pane.agent != null)
@@ -64,10 +68,12 @@ Future<void> showTabActions(
               key: const ValueKey('action-compact'),
               leading: const Icon(Icons.compress_rounded),
               title: Text(l.compact),
+              enabled: full,
               onTap: () => Navigator.pop(sheet, 'compact'),
             ),
           ListTile(
             key: const ValueKey('action-close'),
+            enabled: full,
             leading: Icon(
               Icons.close_rounded,
               color: Theme.of(sheet).colorScheme.error,

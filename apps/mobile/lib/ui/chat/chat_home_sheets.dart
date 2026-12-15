@@ -14,6 +14,7 @@ import '../workspace/open_pane_page.dart';
 import '../workspace/settings_body.dart';
 import '../workspace/workspace_page.dart';
 import 'chat_glyph.dart';
+import '../role_gate.dart';
 import 'chat_nav.dart';
 import 'chat_rows.dart';
 import 'chat_sheets.dart';
@@ -140,6 +141,7 @@ Future<void> showNewSessionSheet(
   WidgetRef ref,
   String machineId,
 ) async {
+  if (!requireFull(context, ref, machineId)) return;
   final model = ref.read(workspaceModelProvider(machineId));
   final snapshot = ref.read(machineViewProvider(machineId)).snapshot;
   final choices = projectChoices(snapshot, model);

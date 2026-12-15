@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../widgets/common.dart';
 import 'async_panel.dart';
@@ -195,6 +196,7 @@ class _BranchesPageState extends ConsumerState<BranchesPage> {
   Widget _list(BuildContext context, RefsInfo info, Reload reload) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
+    final full = ref.watch(machineRoleProvider(widget.machineId)).canFull;
     Widget header(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Text(
@@ -217,7 +219,7 @@ class _BranchesPageState extends ConsumerState<BranchesPage> {
               children: [
                 OutlinedButton.icon(
                   key: const ValueKey('branch-fetch'),
-                  onPressed: _fetching ? null : () => _fetch(reload),
+                  onPressed: _fetching || !full ? null : () => _fetch(reload),
                   icon: _fetching
                       ? const SizedBox(
                           width: 16,
@@ -230,7 +232,7 @@ class _BranchesPageState extends ConsumerState<BranchesPage> {
                 const SizedBox(width: 8),
                 FilledButton.tonalIcon(
                   key: const ValueKey('branch-create'),
-                  onPressed: () => _create(info.head, reload),
+                  onPressed: full ? () => _create(info.head, reload) : null,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(l.vNewBranch),
                 ),
@@ -254,7 +256,8 @@ class _BranchesPageState extends ConsumerState<BranchesPage> {
                       '${b.upstream}${b.ahead > 0 || b.behind > 0 ? '  ↑${b.ahead} ↓${b.behind}' : ''}${b.gone ? '  ${l.vUpstreamGone}' : ''}',
                     ),
               trailing: PopupMenuButton<String>(
-                tooltip: l.more,
+                enabled: full,
+                tooltip: full ? l.more : l.roleNeedFull,
                 onSelected: (value) => switch (value) {
                   'push' => _push(b, reload),
                   'update' => _update(b, reload),

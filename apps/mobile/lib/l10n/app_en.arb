@@ -1802,5 +1802,6 @@
   "pipOpenPane": "Open pane",
   "pipPaneGone": "That pane is no longer open.",
   "pipNeedFull": "Merge needs Full access.",
-  "stlTitle": "Sub-agents over time"
+  "stlTitle": "Sub-agents over time",
+  "errRoleDenied": "This phone's role does not allow this action"
 }

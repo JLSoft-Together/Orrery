@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/protocol.dart';
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../kit/skeleton.dart';
 import '../model/workspace_model.dart' show baseName;
@@ -204,6 +205,7 @@ class _FilePageState extends ConsumerState<FilePage> {
     final l = context.l10n;
     final file = _file;
     final name = baseName(widget.path);
+    final full = ref.watch(machineRoleProvider(widget.machineId)).canFull;
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) {
@@ -217,7 +219,7 @@ class _FilePageState extends ConsumerState<FilePage> {
             if (_editing)
               TextButton.icon(
                 key: const ValueKey('file-save'),
-                onPressed: _saving || !_dirty ? null : _save,
+                onPressed: _saving || !_dirty || !full ? null : _save,
                 icon: _saving
                     ? const SizedBox(
                         width: 16,
@@ -230,9 +232,9 @@ class _FilePageState extends ConsumerState<FilePage> {
             else if (file != null && file.editable)
               IconButton(
                 key: const ValueKey('file-edit'),
-                tooltip: l.vEdit,
+                tooltip: full ? l.vEdit : l.roleNeedFull,
                 icon: const Icon(Icons.edit_outlined),
-                onPressed: _startEdit,
+                onPressed: full ? _startEdit : null,
               ),
           ],
         ),

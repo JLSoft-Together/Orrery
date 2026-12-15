@@ -52,7 +52,7 @@ Chi tiết: `archive/mobile-update-v4.md` (manifest, intent-filter, icon; `lib/u
 ## Role máy (F14) + push clash / crash
 
 - `remote/device_role.dart` (thuần: `DeviceRole` view / chat / full, `parseDeviceRole` thiếu = full, lạ = view, `isShellText`, `canSendText`, `isRoleDenied`), `remote/role_provider.dart::machineRoleProvider(machineId)` đọc `hello.role`; `MachineStore` nhận event `device.role` ghi đè `hello.role`.
-- Đã khoá: handoff G12 (full), máy test G21 (full), composer chat (chat; bắt đầu `!` cần full, qua `ChatComposer.canShell`), terminal gõ + ExtraKeys + InputBar (full), PermissionBar `ws.keys` (chat), Run start / stop / reload (full). Chưa khoá: mở / đóng / đổi tên pane, git ghi, file ghi, checklist, prompts. Chuỗi `role*` ở `tool/arb_role.mjs`. Test `device_role_test`.
+- Full-only thêm (ngoài composer / terminal / Run / handoff / máy test): pane open/close/rename/move/reopen/compact, file save, git stage/commit/discard, branch.*, checklist, clip, ảnh upload (`ui/role_gate.dart::requireFull`). Lỗi `detail:'role'` toast chung `errRoleDenied` qua `errorText` / `viewerErrorText`. Chưa khoá: prompts.save/delete (toast lỗi chung). Test `device_role_test`, `role_gate_test`.
 - Push `clash` / `crash` (`alertKinds`, `isForcedKind`: hiện cả khi app mở và khi pause): kênh `alerts` (`local_notifier.dart`), tag `<machine>:<kind>`, payload thêm `k`. Chạm: clash có `p` mở pane, không thì mở máy; crash -> `orrery-remote://m/<id>/testdev` (`PaneLink.testDev`, `opensTestDev` cần cap `qadev`, thiếu thì chỉ mở máy). Test `push_alert_test`.
 
 ## Pipeline (G8) + subagent theo thời gian (G9) + lối vào Home (G12)

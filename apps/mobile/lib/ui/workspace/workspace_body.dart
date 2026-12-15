@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/link_state.dart';
 import '../../remote/providers.dart';
+import '../../remote/role_provider.dart';
 import '../commands.dart';
 import '../kit/kit.dart';
 import '../model/workspace_model.dart';
@@ -145,9 +146,13 @@ class _WorkspaceBodyState extends ConsumerState<WorkspaceBody> {
                     ),
                     IconButton(
                       key: const ValueKey('workspace-add'),
-                      tooltip: l.openPane,
+                      tooltip: ref.watch(machineRoleProvider(id)).canFull
+                          ? l.openPane
+                          : l.roleNeedFull,
                       icon: Icon(Icons.add_rounded, color: c.ink),
-                      onPressed: _openPanePage,
+                      onPressed: ref.watch(machineRoleProvider(id)).canFull
+                          ? _openPanePage
+                          : null,
                     ),
                     PopupMenuButton<String>(
                       tooltip: l.more,
@@ -160,6 +165,7 @@ class _WorkspaceBodyState extends ConsumerState<WorkspaceBody> {
                         PopupMenuItem(
                           value: 'reopen',
                           enabled:
+                              ref.watch(machineRoleProvider(id)).canFull &&
                               model.closedCount > 0 &&
                               link.status == LinkStatus.ready,
                           child: Text(l.reopenPane(model.closedCount)),

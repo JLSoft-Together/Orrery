@@ -76,7 +76,7 @@ class ChangesSection extends StatelessWidget {
 
   final String title;
   final String actionLabel;
-  final VoidCallback onAction;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +116,7 @@ class ChangesFileRow extends StatelessWidget {
   final ChangeEntry entry;
   final bool staged;
   final VoidCallback onTap;
-  final VoidCallback onToggle;
+  final VoidCallback? onToggle;
   final VoidCallback? onDiscard;
   final bool reviewed;
 

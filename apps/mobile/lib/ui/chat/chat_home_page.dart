@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/link_state.dart';
 import '../../remote/providers.dart';
+import '../../remote/role_provider.dart';
 import '../away/away_controller.dart';
 import '../away/away_slot.dart';
 import '../theme/orrery_shape.dart';
@@ -157,8 +158,11 @@ class _ChatHomePageState extends ConsumerState<ChatHomePage> {
                   ),
                   IconButton(
                     key: const ValueKey('home-new'),
-                    tooltip: l.chatNewSession,
-                    onPressed: online
+                    tooltip: ref.watch(machineRoleProvider(id)).canFull
+                        ? l.chatNewSession
+                        : l.roleNeedFull,
+                    onPressed:
+                        online && ref.watch(machineRoleProvider(id)).canFull
                         ? () => showNewSessionSheet(context, ref, id)
                         : null,
                     icon: const Icon(Icons.add_rounded),

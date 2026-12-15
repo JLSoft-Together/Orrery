@@ -24,8 +24,12 @@ class PreparedImage {
   final ImageKind kind;
 }
 
-typedef Shrink =
-    Future<Uint8List> Function(Uint8List bytes, int w, int h, [int side]);
+typedef Shrink = Future<Uint8List> Function(
+  Uint8List bytes,
+  int w,
+  int h, [
+  int side,
+]);
 
 const List<int> shrinkSides = [maxImageSide, 1536, 1024];
 
@@ -83,7 +87,9 @@ int _u32(Uint8List b, int i) =>
       final w = _u16(b, i + 7);
       return w > 0 && h > 0 ? (w: w, h: h) : null;
     }
-    if (marker == 0xD8 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+    if (marker == 0xD8 ||
+        marker == 0x01 ||
+        (marker >= 0xD0 && marker <= 0xD7)) {
       i += 2;
       continue;
     }

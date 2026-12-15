@@ -43,15 +43,16 @@ class ChannelWaitingSink implements WaitingSink {
 
   final MethodChannel _channel;
   bool _held = false;
-  late final StreamController<void> _requests = StreamController<void>.broadcast(
-    onListen: () {
-      if (!_held) return;
-      _held = false;
-      scheduleMicrotask(() {
-        if (_requests.hasListener) _requests.add(null);
-      });
-    },
-  );
+  late final StreamController<void> _requests =
+      StreamController<void>.broadcast(
+        onListen: () {
+          if (!_held) return;
+          _held = false;
+          scheduleMicrotask(() {
+            if (_requests.hasListener) _requests.add(null);
+          });
+        },
+      );
 
   void _emit() {
     if (_requests.hasListener) {

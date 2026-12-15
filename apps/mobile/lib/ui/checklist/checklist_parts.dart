@@ -57,7 +57,7 @@ class ChecklistRow extends StatelessWidget {
   const ChecklistRow({super.key, required this.item, required this.onChanged});
 
   final ChecklistItem item;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +66,7 @@ class ChecklistRow extends StatelessWidget {
     return CheckboxListTile(
       key: ValueKey('cl-item-${item.id}'),
       value: item.done,
-      onChanged: (v) => onChanged(v ?? !item.done),
+      onChanged: onChanged == null ? null : (v) => onChanged!(v ?? !item.done),
       controlAffinity: ListTileControlAffinity.leading,
       contentPadding: EdgeInsets.zero,
       title: Text(

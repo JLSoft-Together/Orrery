@@ -10,14 +10,11 @@ DateTime? _time(Object? value) {
   return null;
 }
 
-String? _str(Object? value) => value is String && value.isNotEmpty ? value : null;
+String? _str(Object? value) =>
+    value is String && value.isNotEmpty ? value : null;
 
 class AwayMark {
-  const AwayMark({
-    required this.leftAt,
-    this.ref,
-    this.statuses = const {},
-  });
+  const AwayMark({required this.leftAt, this.ref, this.statuses = const {}});
 
   final DateTime leftAt;
   final DateTime? ref;

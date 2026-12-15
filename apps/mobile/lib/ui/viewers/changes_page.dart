@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../remote/role_provider.dart';
 import '../widgets/common.dart';
 import '../workspace/machine_scope.dart';
 import 'async_panel.dart';
@@ -115,6 +116,7 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
     final scheme = Theme.of(context).colorScheme;
     final staged = status.staged;
     final unstaged = status.unstaged;
+    final full = ref.watch(machineRoleProvider(widget.machineId)).canFull;
     final reviewed = ref.watch(
       reviewProvider((widget.machineId, widget.root)).select((d) => d.reviewed),
     );
@@ -147,9 +149,11 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                         ChangesSection(
                           title: l.vStaged(staged.length),
                           actionLabel: l.vUnstageAll,
-                          onAction: () => _stage('git.unstage', [
-                            for (final e in staged) e.path,
-                          ], reload),
+                          onAction: !full
+                              ? null
+                              : () => _stage('git.unstage', [
+                                  for (final e in staged) e.path,
+                                ], reload),
                         ),
                       for (final e in staged)
                         ChangesFileRow(
@@ -157,16 +161,19 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                           staged: true,
                           reviewed: reviewed.contains(e.path),
                           onTap: () => _openDiff(e, status),
-                          onToggle: () =>
-                              _stage('git.unstage', [e.path], reload),
+                          onToggle: !full
+                              ? null
+                              : () => _stage('git.unstage', [e.path], reload),
                         ),
                       if (unstaged.isNotEmpty)
                         ChangesSection(
                           title: l.vUnstaged(unstaged.length),
                           actionLabel: l.vStageAll,
-                          onAction: () => _stage('git.stage', [
-                            for (final e in unstaged) e.path,
-                          ], reload),
+                          onAction: !full
+                              ? null
+                              : () => _stage('git.stage', [
+                                  for (final e in unstaged) e.path,
+                                ], reload),
                         ),
                       for (final e in unstaged)
                         ChangesFileRow(
@@ -174,8 +181,10 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                           staged: false,
                           reviewed: reviewed.contains(e.path),
                           onTap: () => _openDiff(e, status),
-                          onToggle: () => _stage('git.stage', [e.path], reload),
-                          onDiscard: () => _discard(e, reload),
+                          onToggle: !full
+                              ? null
+                              : () => _stage('git.stage', [e.path], reload),
+                          onDiscard: !full ? null : () => _discard(e, reload),
                         ),
                       if (status.truncated)
                         Padding(
@@ -219,7 +228,7 @@ class _ChangesPageState extends ConsumerState<ChangesPage> {
                   const SizedBox(width: 8),
                   FilledButton(
                     key: const ValueKey('commit-button'),
-                    onPressed: canCommit && !_committing
+                    onPressed: full && canCommit && !_committing
                         ? () => _commit(reload)
                         : null,
                     child: Text(l.vCommit),

@@ -8,6 +8,7 @@ import '../../remote/providers.dart';
 import '../commands.dart';
 import '../model/workspace_model.dart';
 import '../ui_providers.dart';
+import '../role_gate.dart';
 import '../widgets/common.dart';
 import '../workspace/machine_scope.dart';
 import '../workspace/workspace_page.dart' show openPane;
@@ -43,6 +44,7 @@ Future<bool> openNewSession(
   required String cwd,
   Duration wait = const Duration(seconds: 8),
 }) async {
+  if (!requireFull(context, ref, machineId)) return false;
   final reply = await runCommand(context, ref, machineId, 'ws.open', {
     'cwd': cwd,
     'preset': preset,

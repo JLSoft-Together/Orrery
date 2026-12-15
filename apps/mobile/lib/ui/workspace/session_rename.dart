@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../commands.dart';
+import '../role_gate.dart';
 import '../widgets/common.dart';
 import '../widgets/name_dialog.dart';
 
@@ -14,6 +15,7 @@ Future<void> renameSession(
   String terminalId,
   String? alias,
 ) async {
+  if (!requireFull(context, ref, machineId)) return;
   final l = context.l10n;
   final name = await showNameDialog(
     context,

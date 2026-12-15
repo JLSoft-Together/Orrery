@@ -20,15 +20,14 @@ PaneInfo pane(RailState rail) => PaneInfo(
   busy: false,
 );
 
-PushNotice running({String? pane = 'p1', String? machine = 'M1'}) =>
-    PushNotice(
-      machine: machine,
-      kind: 'running',
-      title: 'Agent is working',
-      body: 'Working',
-      sealed: false,
-      pane: pane,
-    );
+PushNotice running({String? pane = 'p1', String? machine = 'M1'}) => PushNotice(
+  machine: machine,
+  kind: 'running',
+  title: 'Agent is working',
+  body: 'Working',
+  sealed: false,
+  pane: pane,
+);
 
 void main() {
   group('notification action', () {
@@ -139,7 +138,8 @@ void main() {
         log?.add('confirm');
         return confirmed;
       },
-      send: send ??
+      send:
+          send ??
           () async {
             log?.add('send');
           },

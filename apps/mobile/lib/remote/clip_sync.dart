@@ -1,11 +1,21 @@
 import 'dart:convert';
 
+import 'device_role.dart';
 import 'protocol.dart';
 
 const int maxClipBytes = 64 * 1024;
 const String clipCap = 'clip';
 
-enum ClipPushResult { sent, empty, tooLarge, secret, denied, offline, failed }
+enum ClipPushResult {
+  sent,
+  empty,
+  tooLarge,
+  secret,
+  denied,
+  role,
+  offline,
+  failed,
+}
 
 typedef ClipCommander = Future<JsonMap> Function(
   String type, [
@@ -27,6 +37,7 @@ Future<ClipPushResult> pushClip(ClipCommander command, String? text) async {
     await command('clip.push', {'text': text});
     return ClipPushResult.sent;
   } on RemoteCommandException catch (error) {
+    if (isRoleDenied(error.detail)) return ClipPushResult.role;
     return switch (error.code) {
       'secret' => ClipPushResult.secret,
       'limit' => ClipPushResult.tooLarge,

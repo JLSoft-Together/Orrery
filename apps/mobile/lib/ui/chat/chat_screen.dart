@@ -64,7 +64,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           .select((v) => hasDesktopCap(v.hello, putCap)),
     );
     final dictation = ref.watch(dictationProvider);
-    if (!hasPut || root == null || root.isEmpty) {
+    final full = ref.watch(machineRoleProvider(widget.machineId)).canFull;
+    if (!hasPut || !full || root == null || root.isEmpty) {
       return ComposerMedia(dictation: dictation);
     }
     final flow = _flow ??= MediaFlow(

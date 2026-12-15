@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../remote/device_role.dart';
 import '../../remote/protocol.dart';
 import '../commands.dart';
 import '../kit/kit.dart' show ButtonKind, NoticeCard, NoticeTone, OrreryButton;
@@ -12,6 +13,7 @@ import 'viewer_api.dart';
 
 String viewerErrorText(AppLocalizations l, Object error) {
   if (error is ViewerFailure) {
+    if (isRoleDenied(error.detail)) return l.errRoleDenied;
     final base = switch (error.code) {
       'denied' => l.errDenied,
       'no-git' || 'not-repo' => l.vErrNotRepo,

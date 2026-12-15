@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../remote/role_provider.dart';
 import '../kit/kit.dart' show ButtonKind, OrreryButton;
 import '../model/workspace_model.dart' show baseName;
 import '../theme/orrery_shape.dart';
@@ -106,6 +107,7 @@ class _ChecklistPageState extends ConsumerState<ChecklistPage> {
   Widget _content(BuildContext context, ChecklistData data, Reload reload) {
     final l = context.l10n;
     final c = context.orrery;
+    final full = ref.watch(machineRoleProvider(widget.machineId)).canFull;
     return RefreshIndicator(
       onRefresh: reload,
       child: ListView(
@@ -120,7 +122,7 @@ class _ChecklistPageState extends ConsumerState<ChecklistPage> {
             for (final item in data.items)
               ChecklistRow(
                 item: item,
-                onChanged: (v) => _toggle(item, v, reload),
+                onChanged: full ? (v) => _toggle(item, v, reload) : null,
               ),
           const Divider(height: 32),
           Text(
@@ -144,7 +146,7 @@ class _ChecklistPageState extends ConsumerState<ChecklistPage> {
             icon: Icons.play_arrow_rounded,
             kind: ButtonKind.secondary,
             busy: _starting,
-            onPressed: data.canRun ? () => _run(reload) : null,
+            onPressed: full && data.canRun ? () => _run(reload) : null,
           ),
         ],
       ),

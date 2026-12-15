@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_commit",
+  "fn": "suggestCommitMessage",
+  "case": "takes-the-first-line-of-the-summary",
+  "source": "apps/web/src/features/agent-tools/lib/commitSuggest.test.ts:5",
+  "sourceHash": "sha256:5ecda5e4938a926214f6abe8fe34aad52ce3d2d078ceb139e49c77cd7e180d70",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Fixed the quota bar render loop.\n\nChanged 3 files."
+  ],
+  "output": "Fixed the quota bar render loop",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "a-read-by-one-agent-plus-an-edit-by-another-is-a-plain-edit",
+  "source": "apps/web/src/features/agent-tools/lib/agentTouches.test.ts:42",
+  "sourceHash": "sha256:8d68ea5cc589019e88774667ef7e3a8589b9f8bf6067ea31c638fd6a312eaca0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "read",
+        "agentId": "t1:main",
+        "id": "1",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t1",
+        "tool": "Read"
+      },
+      {
+        "access": "edit",
+        "agentId": "t2:main",
+        "id": "2",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t2",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "t1": {
+        "name": "a",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      },
+      "t2": {
+        "name": "b",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      }
+    },
+    1794391800000
+  ],
+  "output": {
+    "dirs": {
+      "/p": {
+        "state": "edit"
+      }
+    },
+    "files": {
+      "/p/a.ts": {
+        "editors": 1,
+        "path": "/p/a.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1794391799000,
+            "kind": "edit",
+            "name": "b",
+            "provider": "claude",
+            "terminalId": "t2"
+          },
+          {
+            "at": 1794391799000,
+            "kind": "read",
+            "name": "a",
+            "provider": "claude",
+            "terminalId": "t1"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

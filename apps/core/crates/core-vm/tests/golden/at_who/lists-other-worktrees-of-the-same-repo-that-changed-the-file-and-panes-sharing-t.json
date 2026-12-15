@@ -1,0 +1,117 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_who",
+  "fn": "whoIsEditing",
+  "case": "lists-other-worktrees-of-the-same-repo-that-changed-the-file-and-panes-sharing-t",
+  "source": "apps/web/src/features/agent-tools/lib/whoIsEditing.test.ts:19",
+  "sourceHash": "sha256:881df7e51c9974c74cadf1eff9b873cd0ff4917d464a8ec8e851051e336e66b7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "D:\\repo\\src\\a.ts",
+    "D:\\repo",
+    [
+      {
+        "agent": "claude",
+        "dir": "D:\\repo\\.worktrees\\feature",
+        "lastActivityAt": "2026-11-03T10:00:00.000Z",
+        "name": "feature",
+        "status": "working"
+      },
+      {
+        "agent": "claude",
+        "dir": "D:\\repo\\src",
+        "lastActivityAt": "2026-11-03T10:00:00.000Z",
+        "name": "twin",
+        "status": "working"
+      },
+      {
+        "agent": "claude",
+        "dir": "D:\\elsewhere",
+        "lastActivityAt": "2026-11-03T10:00:00.000Z",
+        "name": "stranger",
+        "status": "working"
+      }
+    ],
+    [
+      {
+        "branch": "main",
+        "common": "D:\\repo\\.git",
+        "files": [
+          "src/a.ts",
+          "README.md"
+        ],
+        "root": "D:\\repo"
+      },
+      {
+        "branch": "feature",
+        "common": "D:\\repo\\.git",
+        "files": [
+          "src/A.ts",
+          "src/b.ts"
+        ],
+        "root": "D:\\repo\\.worktrees\\feature"
+      },
+      {
+        "branch": "main",
+        "common": "D:\\elsewhere\\.git",
+        "files": [
+          "src/a.ts"
+        ],
+        "root": "D:\\elsewhere"
+      }
+    ]
+  ],
+  "output": {
+    "editors": [
+      {
+        "agent": "claude",
+        "branch": "feature",
+        "file": "D:\\repo\\.worktrees\\feature\\src\\a.ts",
+        "lastActivityAt": "2026-11-03T10:00:00.000Z",
+        "name": "feature",
+        "root": "D:\\repo\\.worktrees\\feature",
+        "sameCheckout": false,
+        "status": "working"
+      },
+      {
+        "agent": "claude",
+        "branch": "main",
+        "file": "D:\\repo\\src\\a.ts",
+        "lastActivityAt": "2026-11-03T10:00:00.000Z",
+        "name": "twin",
+        "root": "D:\\repo",
+        "sameCheckout": true,
+        "status": "working"
+      }
+    ],
+    "repo": true
+  },
+  "asserted": [
+    "editors[0].agent",
+    "editors[0].branch",
+    "editors[0].file",
+    "editors[0].lastActivityAt",
+    "editors[0].name",
+    "editors[0].root",
+    "editors[0].sameCheckout",
+    "editors[0].status",
+    "editors[1].agent",
+    "editors[1].branch",
+    "editors[1].file",
+    "editors[1].lastActivityAt",
+    "editors[1].name",
+    "editors[1].root",
+    "editors[1].sameCheckout",
+    "editors[1].status",
+    "repo"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

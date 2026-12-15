@@ -1,0 +1,175 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn_review",
+  "fn": "turnPair",
+  "case": "pairs-an-after-with-the-nearest-older-before-and-back",
+  "source": "apps/web/src/features/agent-tools/lib/turnReview.test.ts:9",
+  "sourceHash": "sha256:f7faf1706dcb7a1bbe9c0728db7525ba6b6ed2a897adf15bc507a25bb2408cfd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 0,
+            "id": "a2",
+            "label": "after:fix"
+          },
+          {
+            "at": 0,
+            "id": "b2",
+            "label": "before:fix"
+          },
+          {
+            "at": 0,
+            "id": "a1",
+            "label": "after:x"
+          },
+          {
+            "at": 0,
+            "id": "m",
+            "label": "manual"
+          },
+          {
+            "at": 0,
+            "id": "b1",
+            "label": "before:x"
+          },
+          {
+            "at": 0,
+            "id": "b0",
+            "label": "before:y"
+          }
+        ],
+        "a2"
+      ],
+      "output": {
+        "after": {
+          "at": 0,
+          "id": "a2",
+          "label": "after:fix"
+        },
+        "before": {
+          "at": 0,
+          "id": "b2",
+          "label": "before:fix"
+        },
+        "title": "fix"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 0,
+            "id": "a2",
+            "label": "after:fix"
+          },
+          {
+            "at": 0,
+            "id": "b2",
+            "label": "before:fix"
+          },
+          {
+            "at": 0,
+            "id": "a1",
+            "label": "after:x"
+          },
+          {
+            "at": 0,
+            "id": "m",
+            "label": "manual"
+          },
+          {
+            "at": 0,
+            "id": "b1",
+            "label": "before:x"
+          },
+          {
+            "at": 0,
+            "id": "b0",
+            "label": "before:y"
+          }
+        ],
+        "b2"
+      ],
+      "output": {
+        "after": {
+          "at": 0,
+          "id": "a2",
+          "label": "after:fix"
+        },
+        "before": {
+          "at": 0,
+          "id": "b2",
+          "label": "before:fix"
+        },
+        "title": "fix"
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 0,
+            "id": "a2",
+            "label": "after:fix"
+          },
+          {
+            "at": 0,
+            "id": "b2",
+            "label": "before:fix"
+          },
+          {
+            "at": 0,
+            "id": "a1",
+            "label": "after:x"
+          },
+          {
+            "at": 0,
+            "id": "m",
+            "label": "manual"
+          },
+          {
+            "at": 0,
+            "id": "b1",
+            "label": "before:x"
+          },
+          {
+            "at": 0,
+            "id": "b0",
+            "label": "before:y"
+          }
+        ],
+        "a1"
+      ],
+      "output": {
+        "after": {
+          "at": 0,
+          "id": "a1",
+          "label": "after:x"
+        },
+        "before": {
+          "at": 0,
+          "id": "b1",
+          "label": "before:x"
+        },
+        "title": "x"
+      }
+    }
+  ],
+  "asserted": [
+    "after.id",
+    "before.id",
+    "title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

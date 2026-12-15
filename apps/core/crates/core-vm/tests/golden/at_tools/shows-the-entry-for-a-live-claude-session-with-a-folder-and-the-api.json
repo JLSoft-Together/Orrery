@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "toolsEntryVisible",
+  "case": "shows-the-entry-for-a-live-claude-session-with-a-folder-and-the-api",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:49",
+  "sourceHash": "sha256:0f4b57282b5900effb21ad6c64cf9b12e315a0b082adc63a05631bb086912c54",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "claude": true,
+          "ended": false,
+          "hasApi": true,
+          "hasCwd": true
+        }
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "claude": true,
+          "ended": false,
+          "hasApi": false,
+          "hasCwd": true
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "claude": true,
+          "ended": false,
+          "hasApi": true,
+          "hasCwd": false
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "claude": false,
+          "ended": false,
+          "hasApi": true,
+          "hasCwd": true
+        }
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "claude": true,
+          "ended": true,
+          "hasApi": true,
+          "hasCwd": true
+        }
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

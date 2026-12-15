@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_perm",
+  "fn": "deniedTools",
+  "case": "sums-auto-mode-denials-of-sessions-in-the-project",
+  "source": "apps/web/src/features/agent-tools/lib/permAdvisor.test.ts:53",
+  "sourceHash": "sha256:9a86e6b2261a5016856623a52b1361eebeeb55212c64fe54bc33ab021cb3ec6d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "C:\\p\\app",
+        "deniedCount": 3,
+        "deniedTools": [
+          "Bash",
+          "WebFetch"
+        ]
+      },
+      {
+        "cwd": "C:\\p",
+        "deniedCount": 1,
+        "deniedTools": [
+          "Bash"
+        ]
+      },
+      {
+        "cwd": "C:\\other",
+        "deniedCount": 5,
+        "deniedTools": [
+          "Edit"
+        ]
+      },
+      {
+        "cwd": "C:\\p"
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "C:\\p\\app"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:\\p"
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "C:\\other"
+          ],
+          "output": false
+        }
+      ]
+    }
+  ],
+  "output": {
+    "tools": [
+      {
+        "sessions": 2,
+        "tool": "Bash"
+      },
+      {
+        "sessions": 1,
+        "tool": "WebFetch"
+      }
+    ],
+    "total": 4
+  },
+  "asserted": [
+    "tools[0].sessions",
+    "tools[0].tool",
+    "tools[1].sessions",
+    "tools[1].tool",
+    "total"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

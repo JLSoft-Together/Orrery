@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_perm",
+  "fn": "editedRule",
+  "case": "validates-an-edited-rule",
+  "source": "apps/web/src/features/agent-tools/lib/permAdvisor.test.ts:47",
+  "sourceHash": "sha256:d2b40ca43f4e997c8240e7cf31102f5d910934a6409364f4ff32934e48b73330",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        " Bash(npm run lint:*) "
+      ],
+      "output": {
+        "rule": "Bash(npm run lint:*)"
+      }
+    },
+    {
+      "input": [
+        "Bash(*)"
+      ],
+      "output": {
+        "error": "risky"
+      }
+    },
+    {
+      "input": [
+        "Bash(npm"
+      ],
+      "output": {
+        "error": "invalid"
+      }
+    }
+  ],
+  "asserted": [
+    "error",
+    "rule"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

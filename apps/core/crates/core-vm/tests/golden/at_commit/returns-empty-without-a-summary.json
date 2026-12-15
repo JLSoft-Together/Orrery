@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_commit",
+  "fn": "suggestCommitMessage",
+  "case": "returns-empty-without-a-summary",
+  "source": "apps/web/src/features/agent-tools/lib/commitSuggest.test.ts:26",
+  "sourceHash": "sha256:437079a5456d9b4d23d059e28fcc60f40d672f38b74fb0e51ec687a260afb9b5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "   \n\n"
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        "```\nonly code\n```"
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

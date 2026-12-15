@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_plan",
+  "fn": "parsePlanItems",
+  "case": "keeps-exact-lines-states-and-nesting",
+  "source": "apps/web/src/features/agent-tools/lib/planBoard.test.ts:7",
+  "sourceHash": "sha256:fdf61a1bf1feeab34c13ee4eff62f45b0db988c5b9d99b850485eaed9513abb3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space"
+  ],
+  "output": [
+    {
+      "depth": 0,
+      "line": 3,
+      "state": "todo",
+      "text": "First"
+    },
+    {
+      "depth": 1,
+      "line": 4,
+      "state": "done",
+      "text": "Child done"
+    },
+    {
+      "depth": 2,
+      "line": 5,
+      "state": "partial",
+      "text": "Grandchild partial"
+    },
+    {
+      "depth": 0,
+      "line": 6,
+      "state": "done",
+      "text": "Second"
+    },
+    {
+      "depth": 0,
+      "line": 7,
+      "state": "todo",
+      "text": "Numbered"
+    }
+  ],
+  "asserted": [
+    "[0].depth",
+    "[0].line",
+    "[0].state",
+    "[0].text",
+    "[1].depth",
+    "[1].line",
+    "[1].state",
+    "[1].text",
+    "[2].depth",
+    "[2].line",
+    "[2].state",
+    "[2].text",
+    "[3].depth",
+    "[3].line",
+    "[3].state",
+    "[3].text",
+    "[4].depth",
+    "[4].line",
+    "[4].state",
+    "[4].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

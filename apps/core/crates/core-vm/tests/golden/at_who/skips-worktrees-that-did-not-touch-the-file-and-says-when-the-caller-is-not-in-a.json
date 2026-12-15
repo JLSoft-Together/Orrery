@@ -1,0 +1,102 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_who",
+  "fn": "whoIsEditing",
+  "case": "skips-worktrees-that-did-not-touch-the-file-and-says-when-the-caller-is-not-in-a",
+  "source": "apps/web/src/features/agent-tools/lib/whoIsEditing.test.ts:28",
+  "sourceHash": "sha256:f479fde669067bda9fdefd1a6f95def4c40f808716094aa5a8dfee46982ad867",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "D:\\repo\\README.md",
+        "D:\\repo",
+        [
+          {
+            "agent": "claude",
+            "dir": "D:\\repo\\.worktrees\\feature",
+            "lastActivityAt": "2026-11-03T10:00:00.000Z",
+            "name": "feature",
+            "status": "working"
+          }
+        ],
+        [
+          {
+            "branch": "main",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/a.ts",
+              "README.md"
+            ],
+            "root": "D:\\repo"
+          },
+          {
+            "branch": "feature",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/A.ts",
+              "src/b.ts"
+            ],
+            "root": "D:\\repo\\.worktrees\\feature"
+          }
+        ]
+      ],
+      "output": {
+        "editors": [],
+        "repo": true
+      }
+    },
+    {
+      "input": [
+        "E:\\plain\\x.ts",
+        "E:\\plain",
+        [
+          {
+            "agent": "claude",
+            "dir": "D:\\repo\\.worktrees\\feature",
+            "lastActivityAt": "2026-11-03T10:00:00.000Z",
+            "name": "feature",
+            "status": "working"
+          }
+        ],
+        [
+          {
+            "branch": "main",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/a.ts",
+              "README.md"
+            ],
+            "root": "D:\\repo"
+          },
+          {
+            "branch": "feature",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/A.ts",
+              "src/b.ts"
+            ],
+            "root": "D:\\repo\\.worktrees\\feature"
+          }
+        ]
+      ],
+      "output": {
+        "editors": [],
+        "repo": false
+      }
+    }
+  ],
+  "asserted": [
+    "editors",
+    "repo"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "withChanges",
+  "case": "applies-saved-changes-to-rows-and-rebuilds-a-draft-from-them--withchanges",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:94",
+  "sourceHash": "sha256:9307c3ce4074dfe498068be5e4a5e47295113f8998e9517c80450a4840d11bcb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "enabled": true,
+            "locked": true,
+            "name": "orrery",
+            "scope": "user"
+          },
+          {
+            "enabled": true,
+            "name": "a",
+            "scope": "user"
+          },
+          {
+            "enabled": false,
+            "name": "b",
+            "scope": "local"
+          }
+        ],
+        "mcp",
+        [
+          {
+            "enabled": false,
+            "kind": "mcp",
+            "name": "a"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "enabled": true,
+          "locked": true,
+          "name": "orrery",
+          "scope": "user"
+        },
+        {
+          "enabled": false,
+          "name": "a",
+          "scope": "user"
+        },
+        {
+          "enabled": false,
+          "name": "b",
+          "scope": "local"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "enabled": true,
+            "name": "p@m",
+            "scope": "user"
+          }
+        ],
+        "plugin",
+        [
+          {
+            "enabled": false,
+            "kind": "mcp",
+            "name": "a"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "enabled": true,
+          "name": "p@m",
+          "scope": "user"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].enabled",
+    "[0].name",
+    "[0].scope",
+    "[1].enabled",
+    "[2].enabled"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

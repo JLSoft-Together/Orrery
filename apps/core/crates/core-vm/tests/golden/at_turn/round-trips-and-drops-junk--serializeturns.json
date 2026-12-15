@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn",
+  "fn": "serializeTurns",
+  "case": "round-trips-and-drops-junk--serializeturns",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:68",
+  "sourceHash": "sha256:4fcc307fd688cecb9b46879e856cacd7273fc9767c5eb6939dd678a708c6d2d4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "name": "A",
+        "paths": [
+          "x"
+        ],
+        "terminalId": "a",
+        "turnStart": 1795168800000
+      }
+    ],
+    [
+      {
+        "name": "B",
+        "paths": [
+          "y"
+        ],
+        "terminalId": "b",
+        "turnEnd": 1795168800005,
+        "turnStart": 1795168800000
+      }
+    ]
+  ],
+  "output": "{\"v\":1,\"current\":[{\"terminalId\":\"a\",\"name\":\"A\",\"turnStart\":1795168800000,\"paths\":[\"x\"]}],\"last\":[{\"terminalId\":\"b\",\"name\":\"B\",\"turnStart\":1795168800000,\"turnEnd\":1795168800005,\"paths\":[\"y\"]}]}",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

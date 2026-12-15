@@ -1,0 +1,153 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_perm",
+  "fn": "adviseRules",
+  "case": "groups-repeats-marks-covered-denied-risky-rows-and-sorts-by-count--adviserules",
+  "source": "apps/web/src/features/agent-tools/lib/permAdvisor.test.ts:20",
+  "sourceHash": "sha256:3369dbda838d0f129140c4c86a9d703d6fdf0edd45d3d4e57d9c04476e4b4abe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": "2026-10-29T08:00:00.000Z",
+        "prefix": "npm run",
+        "rules": [
+          "Bash(npm run test:*)"
+        ],
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-10-29T09:30:00.000Z",
+        "prefix": "npm run",
+        "rules": [
+          "Bash(npm run test:*)"
+        ],
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-10-29T09:00:00.000Z",
+        "prefix": "rm -rf",
+        "rules": [],
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-10-29T09:00:00.000Z",
+        "prefix": "git status",
+        "rules": [],
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-10-29T09:00:00.000Z",
+        "rules": [],
+        "tool": "Edit"
+      },
+      {
+        "at": "2026-10-29T09:00:00.000Z",
+        "rules": [
+          "WebFetch(domain:pub.dev)"
+        ],
+        "tool": "WebFetch"
+      },
+      {
+        "at": "2026-10-29T09:00:00.000Z",
+        "rules": [],
+        "tool": "Bash"
+      }
+    ],
+    {
+      "allow": [
+        "Bash(git:*)"
+      ],
+      "deny": []
+    },
+    {
+      "allow": [],
+      "deny": [
+        "WebFetch(domain:pub.dev)"
+      ]
+    }
+  ],
+  "output": [
+    {
+      "count": 2,
+      "covered": null,
+      "key": "Bash(npm run test:*)",
+      "lastAt": "2026-10-29T09:30:00.000Z",
+      "risky": false,
+      "rule": "Bash(npm run test:*)",
+      "tool": "Bash"
+    },
+    {
+      "count": 1,
+      "covered": null,
+      "key": "Bash(rm -rf:*)",
+      "lastAt": "2026-10-29T09:00:00.000Z",
+      "risky": true,
+      "rule": "Bash(rm -rf:*)",
+      "tool": "Bash"
+    },
+    {
+      "count": 1,
+      "covered": "shared",
+      "key": "Bash(git status:*)",
+      "lastAt": "2026-10-29T09:00:00.000Z",
+      "risky": false,
+      "rule": "Bash(git status:*)",
+      "tool": "Bash"
+    },
+    {
+      "count": 1,
+      "covered": null,
+      "key": "Edit",
+      "lastAt": "2026-10-29T09:00:00.000Z",
+      "risky": false,
+      "rule": "Edit",
+      "tool": "Edit"
+    },
+    {
+      "count": 1,
+      "covered": "denied",
+      "key": "WebFetch(domain:pub.dev)",
+      "lastAt": "2026-10-29T09:00:00.000Z",
+      "risky": false,
+      "rule": "WebFetch(domain:pub.dev)",
+      "tool": "WebFetch"
+    },
+    {
+      "count": 1,
+      "covered": null,
+      "key": "tool:Bash",
+      "lastAt": "2026-10-29T09:00:00.000Z",
+      "risky": false,
+      "rule": null,
+      "tool": "Bash"
+    }
+  ],
+  "asserted": [
+    "[0].count",
+    "[0].covered",
+    "[0].key",
+    "[0].lastAt",
+    "[0].risky",
+    "[0].rule",
+    "[1].key",
+    "[1].risky",
+    "[2].covered",
+    "[2].key",
+    "[3].key",
+    "[3].rule",
+    "[4].covered",
+    "[4].key",
+    "[5].key",
+    "[5].rule"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

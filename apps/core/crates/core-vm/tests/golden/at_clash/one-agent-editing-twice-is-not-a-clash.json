@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "clashList",
+  "case": "one-agent-editing-twice-is-not-a-clash",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:47",
+  "sourceHash": "sha256:dcbef8d7da300da0b81135fa9193264be45eb31195ca0d555db55f53d743e158",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dirs": {
+        "/p": {
+          "state": "edit"
+        }
+      },
+      "files": {
+        "/p/a.ts": {
+          "editors": 1,
+          "path": "/p/a.ts",
+          "state": "edit",
+          "touches": [
+            {
+              "at": 1795168799500,
+              "kind": "edit",
+              "name": "A",
+              "provider": "claude",
+              "terminalId": "a"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

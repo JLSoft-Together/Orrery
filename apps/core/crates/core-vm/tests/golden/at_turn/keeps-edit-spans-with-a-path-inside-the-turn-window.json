@@ -1,0 +1,131 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn",
+  "fn": "editPaths",
+  "case": "keeps-edit-spans-with-a-path-inside-the-turn-window",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:15",
+  "sourceHash": "sha256:4b98a02e651dd93f43d75d10d41ffcb6a9bea07fd1e5e844a456e6352d7fae3a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s1",
+            "path": "/r/one.ts",
+            "start": "2026-11-20T10:00:01.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          },
+          {
+            "access": "read",
+            "agentId": "a:main",
+            "id": "s2",
+            "path": "/r/read.ts",
+            "start": "2026-11-20T10:00:01.000Z",
+            "terminalId": "a",
+            "tool": "Read"
+          },
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s3",
+            "start": "2026-11-20T10:00:01.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          },
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s4",
+            "path": "/r/old.ts",
+            "start": "2026-11-20T09:59:00.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          },
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s5",
+            "path": "/r/late.ts",
+            "start": "2026-11-20T10:02:00.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          }
+        ],
+        1795168800000,
+        1795168860000
+      ],
+      "output": [
+        "/r/one.ts"
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s1",
+            "path": "/r/one.ts",
+            "start": "2026-11-20T10:00:01.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          },
+          {
+            "access": "read",
+            "agentId": "a:main",
+            "id": "s2",
+            "path": "/r/read.ts",
+            "start": "2026-11-20T10:00:01.000Z",
+            "terminalId": "a",
+            "tool": "Read"
+          },
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s3",
+            "start": "2026-11-20T10:00:01.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          },
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s4",
+            "path": "/r/old.ts",
+            "start": "2026-11-20T09:59:00.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          },
+          {
+            "access": "edit",
+            "agentId": "a:main",
+            "id": "s5",
+            "path": "/r/late.ts",
+            "start": "2026-11-20T10:02:00.000Z",
+            "terminalId": "a",
+            "tool": "Edit"
+          }
+        ],
+        1795168800000
+      ],
+      "output": [
+        "/r/late.ts",
+        "/r/one.ts"
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

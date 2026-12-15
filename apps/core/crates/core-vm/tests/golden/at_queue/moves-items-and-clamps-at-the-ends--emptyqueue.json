@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "emptyQueue",
+  "case": "moves-items-and-clamps-at-the-ends--emptyqueue",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:21",
+  "sourceHash": "sha256:19d69adae4cc3206ec31312ec8cc84c8e094d9a4bd2ce3ec0f94adcf11942eb0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

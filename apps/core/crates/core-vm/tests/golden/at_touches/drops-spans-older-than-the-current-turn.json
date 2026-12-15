@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "drops-spans-older-than-the-current-turn",
+  "source": "apps/web/src/features/agent-tools/lib/agentTouches.test.ts:47",
+  "sourceHash": "sha256:2dd96f145ce6f1ff6bf49f5a77a1d57d391b8632e52d7ddd4edb8f71edd549bd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "t1:main",
+        "id": "1",
+        "path": "/p/old.ts",
+        "start": "2026-11-11T10:08:00.000Z",
+        "terminalId": "t1",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "t1:main",
+        "id": "2",
+        "path": "/p/new.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t1",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "t1": {
+        "name": "a",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      }
+    },
+    1794391800000
+  ],
+  "output": {
+    "dirs": {
+      "/p": {
+        "state": "edit"
+      }
+    },
+    "files": {
+      "/p/new.ts": {
+        "editors": 1,
+        "path": "/p/new.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1794391799000,
+            "kind": "edit",
+            "name": "a",
+            "provider": "claude",
+            "terminalId": "t1"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

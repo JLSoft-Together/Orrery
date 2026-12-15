@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_perm",
+  "fn": "suggestFor",
+  "case": "prefers-claude-code-suggestions-then-a-shell-prefix-then-a-narrow-bare-tool",
+  "source": "apps/web/src/features/agent-tools/lib/permAdvisor.test.ts:9",
+  "sourceHash": "sha256:e9f4ded895ad540beb24556fd274be2971c48c093f7f5401a935b45da4cc8177",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "prefix": "npm run",
+          "rules": [
+            "Bash(npm run test:*)"
+          ],
+          "tool": "Bash"
+        }
+      ],
+      "output": "Bash(npm run test:*)"
+    },
+    {
+      "input": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "prefix": "flutter analyze",
+          "rules": [],
+          "tool": "Bash"
+        }
+      ],
+      "output": "Bash(flutter analyze:*)"
+    },
+    {
+      "input": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "rules": [],
+          "tool": "Bash"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "rules": [],
+          "tool": "WebFetch"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "rules": [],
+          "tool": "Edit"
+        }
+      ],
+      "output": "Edit"
+    },
+    {
+      "input": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "rules": [],
+          "tool": "mcp__github__get_me"
+        }
+      ],
+      "output": "mcp__github__get_me"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "groups-clashes-per-terminal",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:55",
+  "sourceHash": "sha256:b10a861e34fa3b9fd7c0be02d5a8b6957f204d0359f8176db6cfe7ec78cefcee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "1",
+        "path": "/p/a.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "b:main",
+        "id": "2",
+        "path": "/p/a.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "b",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "b:main",
+        "id": "3",
+        "path": "/p/b.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "b",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "c:main",
+        "id": "4",
+        "path": "/p/b.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "c",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "a": {
+        "name": "A",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      },
+      "b": {
+        "name": "B",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      },
+      "c": {
+        "name": "C",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      }
+    },
+    1795168800000
+  ],
+  "output": {
+    "dirs": {
+      "/p": {
+        "state": "conflict"
+      }
+    },
+    "files": {
+      "/p/a.ts": {
+        "editors": 2,
+        "path": "/p/a.ts",
+        "state": "conflict",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "A",
+            "provider": "claude",
+            "terminalId": "a"
+          },
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "B",
+            "provider": "claude",
+            "terminalId": "b"
+          }
+        ]
+      },
+      "/p/b.ts": {
+        "editors": 2,
+        "path": "/p/b.ts",
+        "state": "conflict",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "B",
+            "provider": "claude",
+            "terminalId": "b"
+          },
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "C",
+            "provider": "claude",
+            "terminalId": "c"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

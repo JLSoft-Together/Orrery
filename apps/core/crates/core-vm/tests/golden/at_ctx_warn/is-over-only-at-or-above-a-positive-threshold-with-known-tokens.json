@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_ctx_warn",
+  "fn": "contextOverWarn",
+  "case": "is-over-only-at-or-above-a-positive-threshold-with-known-tokens",
+  "source": "apps/web/src/features/agent-tools/lib/contextWarn.test.ts:12",
+  "sourceHash": "sha256:738e3f5f260c9f1c574e9e28c225eef1ebdc6ce695be9475c36d1afba1412834",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        500000,
+        500000
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        499999,
+        500000
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        900000,
+        0
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        500000
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

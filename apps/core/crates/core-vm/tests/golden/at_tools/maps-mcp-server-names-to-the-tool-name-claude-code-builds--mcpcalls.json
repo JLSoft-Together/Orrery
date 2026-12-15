@@ -1,0 +1,103 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "mcpCalls",
+  "case": "maps-mcp-server-names-to-the-tool-name-claude-code-builds--mcpcalls",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:105",
+  "sourceHash": "sha256:fb6df39c4bd6e686d55cb85672594dcf6a90f0cb4454e8077d7080022147fbef",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "claude.ai Gmail"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "plugin:github:github"
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "claude-in-chrome"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "meshy"
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "groupTarget",
+  "case": "bulk-switch-skips-the-locked-row-and-turns-all-on-when-one-is-off--grouptarget",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:85",
+  "sourceHash": "sha256:d24fcaf95a4f9b58e31996636a02aa6b930679801ed8bf0f3e32df28f45495a1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        "mcp",
+        [
+          {
+            "enabled": true,
+            "locked": true,
+            "name": "orrery",
+            "scope": "user"
+          },
+          {
+            "enabled": true,
+            "name": "a",
+            "scope": "user"
+          },
+          {
+            "enabled": false,
+            "name": "b",
+            "scope": "local"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "mcp:b": true
+        },
+        "mcp",
+        [
+          {
+            "enabled": true,
+            "locked": true,
+            "name": "orrery",
+            "scope": "user"
+          },
+          {
+            "enabled": true,
+            "name": "a",
+            "scope": "user"
+          },
+          {
+            "enabled": false,
+            "name": "b",
+            "scope": "local"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {},
+        "mcp",
+        [
+          {
+            "enabled": true,
+            "locked": true,
+            "name": "orrery",
+            "scope": "user"
+          }
+        ]
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

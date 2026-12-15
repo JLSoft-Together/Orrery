@@ -63,3 +63,6 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - 2026-12-16 · Chủ nhân chốt: KHÔNG release 4.2.0 / Preview trung gian; làm xong toàn bộ native (bỏ webview, mọi WP P0 đến P12) rồi mới release một lần, vì là bản mới hoàn toàn · thay lộ trình kênh trong SPEC-10 mục 1 · .planning/PLAN-native-continue-1216.md
 - 2026-12-16 · Chủ nhân (trước khi ngủ): được release 5.0.0 khi và chỉ khi xong hết (mọi WP P0 đến P12 native mac + win, Compose apps/android theo handoff 2230, release-check xanh, CI xanh). Chưa xong hết thì không release, không tag. G8 cắm lại nhưng chưa chốt mở lại Compose: giữ tạm dừng tới khi chủ nhân trả lời.
 - 2026-12-16 · Chủ nhân: G8 sẵn sàng, agent tự test trên G8 (chủ nhân ngủ). Mở lại Compose: làm nốt worktree mc-b8 / mc-c2 / mc-f1 rồi WP còn lại, QA trên G8 bản .dev; không đụng dev.ccm.orrery.remote.
+
+## 16/12 sáng: release sớm
+Chủ nhân: xong hết WP P0 đến P12 sớm thì cứ release (5.0.0), không chờ hỏi. Báo dần từng việc qua Telegram.

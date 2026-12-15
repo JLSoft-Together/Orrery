@@ -1,0 +1,184 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "newClashes",
+  "case": "reports-a-pair-once-per-turn-and-again-when-one-side-starts-a-new-turn--newclashes",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:74",
+  "sourceHash": "sha256:8dc2c581792da8cbe1e29f761f0b35a9e6d7160fe2d972601af7f940b899c90a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        [
+          {
+            "fileKey": "/f",
+            "path": "/f",
+            "peers": [
+              {
+                "at": 1795168800000,
+                "name": "a",
+                "terminalId": "a"
+              },
+              {
+                "at": 1795168800000,
+                "name": "b",
+                "terminalId": "b"
+              }
+            ]
+          }
+        ],
+        {
+          "$fn": "turnKey",
+          "calls": [
+            {
+              "input": [
+                "a"
+              ],
+              "output": "1"
+            },
+            {
+              "input": [
+                "b"
+              ],
+              "output": "1"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "fileKey": "/f",
+          "path": "/f",
+          "peers": [
+            {
+              "at": 1795168800000,
+              "name": "a",
+              "terminalId": "a"
+            },
+            {
+              "at": 1795168800000,
+              "name": "b",
+              "terminalId": "b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          "/f|a|b|1|1"
+        ],
+        [
+          {
+            "fileKey": "/f",
+            "path": "/f",
+            "peers": [
+              {
+                "at": 1795168800000,
+                "name": "a",
+                "terminalId": "a"
+              },
+              {
+                "at": 1795168800000,
+                "name": "b",
+                "terminalId": "b"
+              }
+            ]
+          }
+        ],
+        {
+          "$fn": "turnKey",
+          "calls": [
+            {
+              "input": [
+                "a"
+              ],
+              "output": "1"
+            },
+            {
+              "input": [
+                "b"
+              ],
+              "output": "1"
+            }
+          ]
+        }
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          "/f|a|b|1|1"
+        ],
+        [
+          {
+            "fileKey": "/f",
+            "path": "/f",
+            "peers": [
+              {
+                "at": 1795168800000,
+                "name": "a",
+                "terminalId": "a"
+              },
+              {
+                "at": 1795168800000,
+                "name": "b",
+                "terminalId": "b"
+              }
+            ]
+          }
+        ],
+        {
+          "$fn": "turnKey",
+          "calls": [
+            {
+              "input": [
+                "a"
+              ],
+              "output": "2"
+            },
+            {
+              "input": [
+                "b"
+              ],
+              "output": "1"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "fileKey": "/f",
+          "path": "/f",
+          "peers": [
+            {
+              "at": 1795168800000,
+              "name": "a",
+              "terminalId": "a"
+            },
+            {
+              "at": 1795168800000,
+              "name": "b",
+              "terminalId": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

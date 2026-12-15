@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "relPath",
+  "case": "shows-the-path-relative-to-the-session-folder-else-the-file-name",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:123",
+  "sourceHash": "sha256:b529d1a4eb650c08488612e8932eedf71649d9be2fd005231b8c7187889b5c18",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "F:\\Work\\Repo\\src\\a.ts",
+        "f:/work/repo"
+      ],
+      "output": "src/a.ts"
+    },
+    {
+      "input": [
+        "/other/place/b.ts",
+        "/p"
+      ],
+      "output": "b.ts"
+    },
+    {
+      "input": [
+        "/p/c.ts"
+      ],
+      "output": "c.ts"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

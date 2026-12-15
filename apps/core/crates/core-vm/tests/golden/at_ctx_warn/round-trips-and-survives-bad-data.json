@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_ctx_warn",
+  "fn": "parseWarned",
+  "case": "round-trips-and-survives-bad-data",
+  "source": "apps/web/src/features/agent-tools/lib/contextWarn.test.ts:41",
+  "sourceHash": "sha256:5916b33f5dc621ff8e86d817a734cd9c035cca278efa0b000692d3440bf2248d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "[\"a\",\"b\"]"
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{bad"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "[\"a\",1,null,\"b\"]"
+      ],
+      "output": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

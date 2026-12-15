@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "withEnabled",
+  "case": "flips-one-row-without-touching-the-input",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:31",
+  "sourceHash": "sha256:717a8a16e2c8a932295ae45937bca46700eb7ba2264f0ca222dba26b5977954f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "enabled": true,
+        "name": "a"
+      },
+      {
+        "enabled": true,
+        "name": "b"
+      }
+    ],
+    "b",
+    false
+  ],
+  "output": [
+    {
+      "enabled": true,
+      "name": "a"
+    },
+    {
+      "enabled": false,
+      "name": "b"
+    }
+  ],
+  "asserted": [
+    "[0].enabled",
+    "[0].name",
+    "[1].enabled",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

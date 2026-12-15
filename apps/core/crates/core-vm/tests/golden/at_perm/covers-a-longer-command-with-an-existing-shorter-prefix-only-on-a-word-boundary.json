@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_perm",
+  "fn": "adviseRules",
+  "case": "covers-a-longer-command-with-an-existing-shorter-prefix-only-on-a-word-boundary",
+  "source": "apps/web/src/features/agent-tools/lib/permAdvisor.test.ts:40",
+  "sourceHash": "sha256:b75804c06c2b1115d27856305678c724fa4417c9c2270305c068db7df55c76e1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": "2026-10-29T09:00:00.000Z",
+            "prefix": "npm test",
+            "rules": [],
+            "tool": "Bash"
+          }
+        ],
+        {
+          "allow": [
+            "Bash(npm:*)"
+          ],
+          "deny": []
+        },
+        {
+          "allow": [],
+          "deny": []
+        }
+      ],
+      "output": [
+        {
+          "count": 1,
+          "covered": "shared",
+          "key": "Bash(npm test:*)",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": false,
+          "rule": "Bash(npm test:*)",
+          "tool": "Bash"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": "2026-10-29T09:00:00.000Z",
+            "prefix": "npmx test",
+            "rules": [],
+            "tool": "Bash"
+          }
+        ],
+        {
+          "allow": [
+            "Bash(npm:*)"
+          ],
+          "deny": []
+        },
+        {
+          "allow": [],
+          "deny": []
+        }
+      ],
+      "output": [
+        {
+          "count": 1,
+          "covered": null,
+          "key": "Bash(npmx test:*)",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": false,
+          "rule": "Bash(npmx test:*)",
+          "tool": "Bash"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].covered"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

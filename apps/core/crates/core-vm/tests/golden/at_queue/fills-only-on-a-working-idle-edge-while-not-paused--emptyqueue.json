@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "emptyQueue",
+  "case": "fills-only-on-a-working-idle-edge-while-not-paused--emptyqueue",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:35",
+  "sourceHash": "sha256:ba222ab08befcc5a77f7658a316953bdc81dc0a411041b6e8878ae1ea41b9ae5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

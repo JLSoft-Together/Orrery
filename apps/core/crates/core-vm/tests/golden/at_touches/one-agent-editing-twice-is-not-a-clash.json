@@ -1,0 +1,73 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "one-agent-editing-twice-is-not-a-clash",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:47",
+  "sourceHash": "sha256:dcbef8d7da300da0b81135fa9193264be45eb31195ca0d555db55f53d743e158",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "1",
+        "path": "/p/a.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "2",
+        "path": "/p/a.ts",
+        "start": "2026-11-20T09:59:59.500Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "a": {
+        "name": "A",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      }
+    },
+    1795168800000
+  ],
+  "output": {
+    "dirs": {
+      "/p": {
+        "state": "edit"
+      }
+    },
+    "files": {
+      "/p/a.ts": {
+        "editors": 1,
+        "path": "/p/a.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1795168799500,
+            "kind": "edit",
+            "name": "A",
+            "provider": "claude",
+            "terminalId": "a"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

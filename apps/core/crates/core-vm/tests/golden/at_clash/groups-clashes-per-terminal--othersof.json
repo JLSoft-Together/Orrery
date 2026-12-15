@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "othersOf",
+  "case": "groups-clashes-per-terminal--othersof",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:55",
+  "sourceHash": "sha256:b10a861e34fa3b9fd7c0be02d5a8b6957f204d0359f8176db6cfe7ec78cefcee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "fileKey": "/p/a.ts",
+      "path": "/p/a.ts",
+      "peers": [
+        {
+          "at": 1795168799000,
+          "name": "A",
+          "terminalId": "a"
+        },
+        {
+          "at": 1795168799000,
+          "name": "B",
+          "terminalId": "b"
+        }
+      ]
+    },
+    "a"
+  ],
+  "output": [
+    {
+      "at": 1795168799000,
+      "name": "B",
+      "terminalId": "b"
+    }
+  ],
+  "asserted": [
+    "[0].terminalId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

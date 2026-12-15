@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "clashList",
+  "case": "groups-clashes-per-terminal--clashlist",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:55",
+  "sourceHash": "sha256:b10a861e34fa3b9fd7c0be02d5a8b6957f204d0359f8176db6cfe7ec78cefcee",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dirs": {
+        "/p": {
+          "state": "conflict"
+        }
+      },
+      "files": {
+        "/p/a.ts": {
+          "editors": 2,
+          "path": "/p/a.ts",
+          "state": "conflict",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "A",
+              "provider": "claude",
+              "terminalId": "a"
+            },
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "B",
+              "provider": "claude",
+              "terminalId": "b"
+            }
+          ]
+        },
+        "/p/b.ts": {
+          "editors": 2,
+          "path": "/p/b.ts",
+          "state": "conflict",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "B",
+              "provider": "claude",
+              "terminalId": "b"
+            },
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "C",
+              "provider": "claude",
+              "terminalId": "c"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "output": [
+    {
+      "fileKey": "/p/a.ts",
+      "path": "/p/a.ts",
+      "peers": [
+        {
+          "at": 1795168799000,
+          "name": "A",
+          "terminalId": "a"
+        },
+        {
+          "at": 1795168799000,
+          "name": "B",
+          "terminalId": "b"
+        }
+      ]
+    },
+    {
+      "fileKey": "/p/b.ts",
+      "path": "/p/b.ts",
+      "peers": [
+        {
+          "at": 1795168799000,
+          "name": "B",
+          "terminalId": "b"
+        },
+        {
+          "at": 1795168799000,
+          "name": "C",
+          "terminalId": "c"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_perm",
+  "fn": "tickable",
+  "case": "groups-repeats-marks-covered-denied-risky-rows-and-sorts-by-count--tickable",
+  "source": "apps/web/src/features/agent-tools/lib/permAdvisor.test.ts:20",
+  "sourceHash": "sha256:3369dbda838d0f129140c4c86a9d703d6fdf0edd45d3d4e57d9c04476e4b4abe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "count": 2,
+          "covered": null,
+          "key": "Bash(npm run test:*)",
+          "lastAt": "2026-10-29T09:30:00.000Z",
+          "risky": false,
+          "rule": "Bash(npm run test:*)",
+          "tool": "Bash"
+        },
+        0,
+        [
+          {
+            "count": 2,
+            "covered": null,
+            "key": "Bash(npm run test:*)",
+            "lastAt": "2026-10-29T09:30:00.000Z",
+            "risky": false,
+            "rule": "Bash(npm run test:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Bash(rm -rf:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": true,
+            "rule": "Bash(rm -rf:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": "shared",
+            "key": "Bash(git status:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Bash(git status:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Edit",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Edit",
+            "tool": "Edit"
+          },
+          {
+            "count": 1,
+            "covered": "denied",
+            "key": "WebFetch(domain:pub.dev)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "WebFetch(domain:pub.dev)",
+            "tool": "WebFetch"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "tool:Bash",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": null,
+            "tool": "Bash"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "count": 1,
+          "covered": null,
+          "key": "Bash(rm -rf:*)",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": true,
+          "rule": "Bash(rm -rf:*)",
+          "tool": "Bash"
+        },
+        1,
+        [
+          {
+            "count": 2,
+            "covered": null,
+            "key": "Bash(npm run test:*)",
+            "lastAt": "2026-10-29T09:30:00.000Z",
+            "risky": false,
+            "rule": "Bash(npm run test:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Bash(rm -rf:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": true,
+            "rule": "Bash(rm -rf:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": "shared",
+            "key": "Bash(git status:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Bash(git status:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Edit",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Edit",
+            "tool": "Edit"
+          },
+          {
+            "count": 1,
+            "covered": "denied",
+            "key": "WebFetch(domain:pub.dev)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "WebFetch(domain:pub.dev)",
+            "tool": "WebFetch"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "tool:Bash",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": null,
+            "tool": "Bash"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "count": 1,
+          "covered": "shared",
+          "key": "Bash(git status:*)",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": false,
+          "rule": "Bash(git status:*)",
+          "tool": "Bash"
+        },
+        2,
+        [
+          {
+            "count": 2,
+            "covered": null,
+            "key": "Bash(npm run test:*)",
+            "lastAt": "2026-10-29T09:30:00.000Z",
+            "risky": false,
+            "rule": "Bash(npm run test:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Bash(rm -rf:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": true,
+            "rule": "Bash(rm -rf:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": "shared",
+            "key": "Bash(git status:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Bash(git status:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Edit",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Edit",
+            "tool": "Edit"
+          },
+          {
+            "count": 1,
+            "covered": "denied",
+            "key": "WebFetch(domain:pub.dev)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "WebFetch(domain:pub.dev)",
+            "tool": "WebFetch"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "tool:Bash",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": null,
+            "tool": "Bash"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "count": 1,
+          "covered": null,
+          "key": "Edit",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": false,
+          "rule": "Edit",
+          "tool": "Edit"
+        },
+        3,
+        [
+          {
+            "count": 2,
+            "covered": null,
+            "key": "Bash(npm run test:*)",
+            "lastAt": "2026-10-29T09:30:00.000Z",
+            "risky": false,
+            "rule": "Bash(npm run test:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Bash(rm -rf:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": true,
+            "rule": "Bash(rm -rf:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": "shared",
+            "key": "Bash(git status:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Bash(git status:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Edit",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Edit",
+            "tool": "Edit"
+          },
+          {
+            "count": 1,
+            "covered": "denied",
+            "key": "WebFetch(domain:pub.dev)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "WebFetch(domain:pub.dev)",
+            "tool": "WebFetch"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "tool:Bash",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": null,
+            "tool": "Bash"
+          }
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "count": 1,
+          "covered": "denied",
+          "key": "WebFetch(domain:pub.dev)",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": false,
+          "rule": "WebFetch(domain:pub.dev)",
+          "tool": "WebFetch"
+        },
+        4,
+        [
+          {
+            "count": 2,
+            "covered": null,
+            "key": "Bash(npm run test:*)",
+            "lastAt": "2026-10-29T09:30:00.000Z",
+            "risky": false,
+            "rule": "Bash(npm run test:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Bash(rm -rf:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": true,
+            "rule": "Bash(rm -rf:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": "shared",
+            "key": "Bash(git status:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Bash(git status:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Edit",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Edit",
+            "tool": "Edit"
+          },
+          {
+            "count": 1,
+            "covered": "denied",
+            "key": "WebFetch(domain:pub.dev)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "WebFetch(domain:pub.dev)",
+            "tool": "WebFetch"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "tool:Bash",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": null,
+            "tool": "Bash"
+          }
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "count": 1,
+          "covered": null,
+          "key": "tool:Bash",
+          "lastAt": "2026-10-29T09:00:00.000Z",
+          "risky": false,
+          "rule": null,
+          "tool": "Bash"
+        },
+        5,
+        [
+          {
+            "count": 2,
+            "covered": null,
+            "key": "Bash(npm run test:*)",
+            "lastAt": "2026-10-29T09:30:00.000Z",
+            "risky": false,
+            "rule": "Bash(npm run test:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Bash(rm -rf:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": true,
+            "rule": "Bash(rm -rf:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": "shared",
+            "key": "Bash(git status:*)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Bash(git status:*)",
+            "tool": "Bash"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "Edit",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "Edit",
+            "tool": "Edit"
+          },
+          {
+            "count": 1,
+            "covered": "denied",
+            "key": "WebFetch(domain:pub.dev)",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": "WebFetch(domain:pub.dev)",
+            "tool": "WebFetch"
+          },
+          {
+            "count": 1,
+            "covered": null,
+            "key": "tool:Bash",
+            "lastAt": "2026-10-29T09:00:00.000Z",
+            "risky": false,
+            "rule": null,
+            "tool": "Bash"
+          }
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn",
+  "fn": "mergeTurn",
+  "case": "unions-paths-and-keeps-the-earliest-start-of-an-unseen-turn",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:29",
+  "sourceHash": "sha256:0dcaf6d4a29a59b2b71642a25572b8622250db867cf498fe1e18b15c31bd3409",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "name": "A",
+      "paths": [
+        "x"
+      ],
+      "terminalId": "a",
+      "turnEnd": 1795168800010,
+      "turnStart": 1795168800000
+    },
+    {
+      "name": "A",
+      "paths": [
+        "y"
+      ],
+      "terminalId": "a",
+      "turnEnd": 1795168800200,
+      "turnStart": 1795168800100
+    }
+  ],
+  "output": {
+    "name": "A",
+    "paths": [
+      "x",
+      "y"
+    ],
+    "terminalId": "a",
+    "turnEnd": 1795168800200,
+    "turnStart": 1795168800000
+  },
+  "asserted": [
+    "paths",
+    "turnEnd",
+    "turnStart"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

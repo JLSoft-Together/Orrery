@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "toolKey",
+  "case": "maps-mcp-server-names-to-the-tool-name-claude-code-builds--toolkey",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:105",
+  "sourceHash": "sha256:fb6df39c4bd6e686d55cb85672594dcf6a90f0cb4454e8077d7080022147fbef",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "claude.ai Gmail"
+      ],
+      "output": "claude_ai_Gmail"
+    },
+    {
+      "input": [
+        "plugin:github:github"
+      ],
+      "output": "plugin_github_github"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

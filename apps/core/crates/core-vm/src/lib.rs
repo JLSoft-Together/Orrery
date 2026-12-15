@@ -1,4 +1,5 @@
 pub mod accounts;
+pub mod agent_tools;
 pub mod client;
 pub mod collate;
 pub mod derive;

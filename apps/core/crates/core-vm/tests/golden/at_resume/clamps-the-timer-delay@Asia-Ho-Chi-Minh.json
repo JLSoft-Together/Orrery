@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_resume",
+  "fn": "delayTo",
+  "case": "clamps-the-timer-delay",
+  "source": "apps/web/src/features/agent-tools/lib/resumeSchedule.test.ts:33",
+  "sourceHash": "sha256:8aedd8069d7ea213df3f36780c9dbc83e8e101567e77e65278c6ef0a91271888",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1793267999995,
+        1793268000000
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        1801821600000,
+        1793268000000
+      ],
+      "output": 2147000000
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

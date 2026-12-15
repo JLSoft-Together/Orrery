@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "pluginCalls",
+  "case": "adds-plugin-skills-agents-and-its-own-mcp-servers",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:114",
+  "sourceHash": "sha256:2080dcfeb28b1b009f227e133a4a08c30a4c16d448a37348a731f6b38d1b6121",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "github@claude-plugins-official"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "caveman@x"
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        {
+          "namespaces": {
+            "caveman": 4,
+            "github": 1
+          },
+          "ok": true,
+          "servers": {
+            "claude-in-chrome": 1,
+            "claude_ai_Gmail": 1,
+            "figma": 3,
+            "plugin_github_github": 2
+          },
+          "total": 9
+        },
+        "figma@x"
+      ],
+      "output": 0
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

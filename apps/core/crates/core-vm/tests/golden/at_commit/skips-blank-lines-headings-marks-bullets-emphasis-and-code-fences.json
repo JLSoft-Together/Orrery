@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_commit",
+  "fn": "suggestCommitMessage",
+  "case": "skips-blank-lines-headings-marks-bullets-emphasis-and-code-fences",
+  "source": "apps/web/src/features/agent-tools/lib/commitSuggest.test.ts:9",
+  "sourceHash": "sha256:7bbb9bf8f1d93df2b9d9c3a6467e4be27120aacfa1adff28428f13d2f6c38128",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "\n\n## **Fix** `quota` bar\nmore"
+      ],
+      "output": "Fix quota bar"
+    },
+    {
+      "input": [
+        "```\ncode\n```\n- Updated [docs](http://x.y) now"
+      ],
+      "output": "Updated docs now"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

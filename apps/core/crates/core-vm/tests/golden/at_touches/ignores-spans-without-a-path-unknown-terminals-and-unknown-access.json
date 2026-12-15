@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "ignores-spans-without-a-path-unknown-terminals-and-unknown-access",
+  "source": "apps/web/src/features/agent-tools/lib/agentTouches.test.ts:60",
+  "sourceHash": "sha256:27e40d83691bf9a3dbb7e8eba15a82a9a4e3ddca95fa866220040616ba942c3d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agentId": "a",
+        "id": "x",
+        "start": "2026-11-11T10:09:59.900Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "access": "delete",
+        "agentId": "t1:main",
+        "id": "y",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t1",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "gone:main",
+        "id": "z",
+        "path": "/p/b.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "gone",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "t1": {
+        "name": "a",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      }
+    },
+    1794391800000
+  ],
+  "output": {
+    "dirs": {},
+    "files": {}
+  },
+  "asserted": [
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

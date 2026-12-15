@@ -1,0 +1,86 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "setDraft",
+  "case": "keeps-only-real-differences-from-the-saved-state--setdraft",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:67",
+  "sourceHash": "sha256:d8b9afb6f136a1f1e0dc6902995ad78c554a907c742f1886857c929b9a430faa",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        "mcp",
+        {
+          "enabled": true,
+          "name": "a",
+          "scope": "user"
+        },
+        false
+      ],
+      "output": {
+        "mcp:a": false
+      }
+    },
+    {
+      "input": [
+        {
+          "mcp:a": false
+        },
+        "mcp",
+        {
+          "enabled": true,
+          "name": "a",
+          "scope": "user"
+        },
+        true
+      ],
+      "output": {}
+    },
+    {
+      "input": [
+        {},
+        "plugin",
+        {
+          "enabled": true,
+          "name": "p@m",
+          "scope": "user"
+        },
+        false
+      ],
+      "output": {
+        "plugin:p@m": false
+      }
+    },
+    {
+      "input": [
+        {
+          "plugin:p@m": false
+        },
+        "mcp",
+        {
+          "enabled": false,
+          "name": "b",
+          "scope": "local"
+        },
+        true
+      ],
+      "output": {
+        "mcp:b": true,
+        "plugin:p@m": false
+      }
+    }
+  ],
+  "asserted": [
+    "mcp:a"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

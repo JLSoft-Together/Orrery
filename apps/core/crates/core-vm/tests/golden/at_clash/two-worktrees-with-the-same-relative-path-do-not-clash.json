@@ -1,0 +1,64 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "clashList",
+  "case": "two-worktrees-with-the-same-relative-path-do-not-clash",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:51",
+  "sourceHash": "sha256:3dbcc930233d499745988df4ab59d30cd10ef7f44bf208867852a9900a13a02f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dirs": {
+        "/wt1": {
+          "state": "edit"
+        },
+        "/wt2": {
+          "state": "edit"
+        }
+      },
+      "files": {
+        "/wt1/a.ts": {
+          "editors": 1,
+          "path": "/wt1/a.ts",
+          "state": "edit",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "A",
+              "provider": "claude",
+              "terminalId": "a"
+            }
+          ]
+        },
+        "/wt2/a.ts": {
+          "editors": 1,
+          "path": "/wt2/a.ts",
+          "state": "edit",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "B",
+              "provider": "claude",
+              "terminalId": "b"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

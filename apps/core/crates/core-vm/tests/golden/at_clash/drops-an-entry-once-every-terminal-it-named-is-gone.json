@@ -1,0 +1,84 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "pruneIgnored",
+  "case": "drops-an-entry-once-every-terminal-it-named-is-gone",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:106",
+  "sourceHash": "sha256:9e4352879eec9cce72c56c0a55a08408911e5798f55978fc9b5438579e15a71d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "ids": [
+          "a",
+          "b"
+        ],
+        "key": "x"
+      },
+      {
+        "ids": [
+          "c"
+        ],
+        "key": "y"
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "a",
+            0,
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "output": false
+        },
+        {
+          "input": [
+            "b",
+            1,
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "output": true
+        },
+        {
+          "input": [
+            "c",
+            0,
+            [
+              "c"
+            ]
+          ],
+          "output": false
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "ids": [
+        "a",
+        "b"
+      ],
+      "key": "x"
+    }
+  ],
+  "asserted": [
+    "[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

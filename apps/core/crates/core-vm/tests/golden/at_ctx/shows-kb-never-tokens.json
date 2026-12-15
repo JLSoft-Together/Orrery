@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_ctx",
+  "fn": "kb",
+  "case": "shows-kb-never-tokens",
+  "source": "apps/web/src/features/agent-tools/lib/ctxSources.test.ts:19",
+  "sourceHash": "sha256:4c814d61392d937603ee47dc4b2b4edf30ee417febe15890c952f722c11a2075",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0
+      ],
+      "output": "0.0"
+    },
+    {
+      "input": [
+        1536
+      ],
+      "output": "1.5"
+    },
+    {
+      "input": [
+        21180
+      ],
+      "output": "21"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

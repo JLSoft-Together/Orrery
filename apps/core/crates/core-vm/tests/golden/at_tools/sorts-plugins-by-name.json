@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "sortPlugins",
+  "case": "sorts-plugins-by-name",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:16",
+  "sourceHash": "sha256:c84242e4a10a912b139f9abbde316d612995b0021d41d4486e272d8a7f3caeeb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "enabled": true,
+        "name": "z",
+        "scope": "user"
+      },
+      {
+        "enabled": true,
+        "name": "a",
+        "scope": "project"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "enabled": true,
+      "name": "a",
+      "scope": "project"
+    },
+    {
+      "enabled": true,
+      "name": "z",
+      "scope": "user"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

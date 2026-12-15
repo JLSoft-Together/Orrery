@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_plan",
+  "fn": "parsePlanItems",
+  "case": "treats-a-tab-as-indentation",
+  "source": "apps/web/src/features/agent-tools/lib/planBoard.test.ts:17",
+  "sourceHash": "sha256:a4ab34d97b8bcdc7ab2e4d86efc9b8ea8599a168561af5da1052293ab638873b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "- [ ] a\n\t- [ ] b"
+  ],
+  "output": [
+    {
+      "depth": 0,
+      "line": 1,
+      "state": "todo",
+      "text": "a"
+    },
+    {
+      "depth": 1,
+      "line": 2,
+      "state": "todo",
+      "text": "b"
+    }
+  ],
+  "asserted": [
+    "[0].depth",
+    "[1].depth"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

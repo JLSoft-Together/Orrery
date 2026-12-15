@@ -1,0 +1,106 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_ctx_warn",
+  "fn": "contextCrossings",
+  "case": "fires-once-per-crossing-and-re-arms-after-dropping-below",
+  "source": "apps/web/src/features/agent-tools/lib/contextWarn.test.ts:19",
+  "sourceHash": "sha256:c4591377a94845ddd54fd080f5c2cfb1a78e68b4deba28fac1131056cabac0ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        [
+          {
+            "id": "a",
+            "tokens": 600000
+          },
+          {
+            "id": "b",
+            "tokens": 10
+          }
+        ],
+        500000
+      ],
+      "output": {
+        "armed": [
+          "a"
+        ],
+        "fire": [
+          "a"
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          {
+            "id": "a",
+            "tokens": 650000
+          }
+        ],
+        500000
+      ],
+      "output": {
+        "armed": [
+          "a"
+        ],
+        "fire": []
+      }
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          {
+            "id": "a",
+            "tokens": 40000
+          }
+        ],
+        500000
+      ],
+      "output": {
+        "armed": [],
+        "fire": []
+      }
+    },
+    {
+      "input": [
+        [],
+        [
+          {
+            "id": "a",
+            "tokens": 520000
+          }
+        ],
+        500000
+      ],
+      "output": {
+        "armed": [
+          "a"
+        ],
+        "fire": [
+          "a"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "armed",
+    "fire"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

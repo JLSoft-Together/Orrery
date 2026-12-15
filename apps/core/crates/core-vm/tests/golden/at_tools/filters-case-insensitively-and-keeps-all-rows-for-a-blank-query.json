@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "filterRows",
+  "case": "filters-case-insensitively-and-keeps-all-rows-for-a-blank-query",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:20",
+  "sourceHash": "sha256:423e5b39e2085ef187cb2e0dbbe492bb2ca0400dbc0b04e6271a0cca7d130b15",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "name": "Figma"
+          },
+          {
+            "name": "github"
+          }
+        ],
+        " FIG "
+      ],
+      "output": [
+        {
+          "name": "Figma"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Figma"
+          },
+          {
+            "name": "github"
+          }
+        ],
+        ""
+      ],
+      "output": [
+        {
+          "name": "Figma"
+        },
+        {
+          "name": "github"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

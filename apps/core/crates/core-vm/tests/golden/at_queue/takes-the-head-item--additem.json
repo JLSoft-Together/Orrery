@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "addItem",
+  "case": "takes-the-head-item--additem",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:28",
+  "sourceHash": "sha256:89a045b864dabc42c77ab7769e0ea54d880c8c3e444d480bf7793e636fe130b2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "items": [],
+          "paused": false
+        },
+        "a",
+        "1"
+      ],
+      "output": {
+        "items": [
+          {
+            "id": "1",
+            "text": "a"
+          }
+        ],
+        "paused": false
+      }
+    },
+    {
+      "input": [
+        {
+          "items": [
+            {
+              "id": "1",
+              "text": "a"
+            }
+          ],
+          "paused": false
+        },
+        "b",
+        "2"
+      ],
+      "output": {
+        "items": [
+          {
+            "id": "1",
+            "text": "a"
+          },
+          {
+            "id": "2",
+            "text": "b"
+          }
+        ],
+        "paused": false
+      }
+    },
+    {
+      "input": [
+        {
+          "items": [
+            {
+              "id": "1",
+              "text": "a"
+            },
+            {
+              "id": "2",
+              "text": "b"
+            }
+          ],
+          "paused": false
+        },
+        "c",
+        "3"
+      ],
+      "output": {
+        "items": [
+          {
+            "id": "1",
+            "text": "a"
+          },
+          {
+            "id": "2",
+            "text": "b"
+          },
+          {
+            "id": "3",
+            "text": "c"
+          }
+        ],
+        "paused": false
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

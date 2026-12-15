@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "pendingChanges",
+  "case": "drops-draft-entries-that-the-reloaded-list-already-matches-or-no-longer-has",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:80",
+  "sourceHash": "sha256:62d4b299381dbae45570a78c144698309bd7c7eb6649e12de9696e074572948f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "mcp:a": false,
+      "mcp:gone": true,
+      "mcp:orrery": false
+    },
+    [
+      {
+        "enabled": false,
+        "name": "a",
+        "scope": "user"
+      },
+      {
+        "enabled": true,
+        "locked": true,
+        "name": "orrery",
+        "scope": "user"
+      }
+    ],
+    []
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

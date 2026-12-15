@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "serializeQueue",
+  "case": "round-trips-storage-and-rejects-junk--serializequeue",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:45",
+  "sourceHash": "sha256:c98f67c9655177ebb3d6afb50d652758d099bd7ab6b91978076023df9668f53a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "items": [
+            {
+              "id": "1",
+              "text": "a"
+            },
+            {
+              "id": "2",
+              "text": "b"
+            },
+            {
+              "id": "3",
+              "text": "c"
+            }
+          ],
+          "paused": true
+        }
+      ],
+      "output": "{\"items\":[{\"id\":\"1\",\"text\":\"a\"},{\"id\":\"2\",\"text\":\"b\"},{\"id\":\"3\",\"text\":\"c\"}],\"paused\":true}"
+    },
+    {
+      "input": [
+        {
+          "items": [],
+          "paused": false
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

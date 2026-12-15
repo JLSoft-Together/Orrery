@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_overlap",
+  "fn": "overlapHits",
+  "case": "pairs-worktrees-of-one-repo-that-changed-the-same-files",
+  "source": "apps/web/src/features/agent-tools/lib/overlap.test.ts:9",
+  "sourceHash": "sha256:cafe7c30c07bf9f4a3d5c75cb033672bf79c9830abb5c4905d380e5e4bf4daf2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "branch": "main",
+        "common": "F:/r/.git",
+        "files": [
+          "x.ts"
+        ],
+        "root": "F:/r"
+      },
+      {
+        "branch": "a",
+        "common": "F:/r/.git",
+        "files": [
+          "x.ts",
+          "y.ts",
+          "z.ts"
+        ],
+        "root": "F:\\r-wt\\a"
+      },
+      {
+        "branch": "b",
+        "common": "F:/r/.git",
+        "files": [
+          "y.ts",
+          "z.ts"
+        ],
+        "root": "F:/r-wt/b"
+      },
+      {
+        "branch": "main",
+        "common": "F:/other/.git",
+        "files": [
+          "x.ts"
+        ],
+        "root": "F:/other"
+      },
+      {
+        "branch": "b",
+        "common": "F:/r/.git",
+        "files": [
+          "y.ts"
+        ],
+        "root": "F:/r-wt/b/"
+      }
+    ]
+  ],
+  "output": {
+    "f:\\r": [
+      {
+        "branch": "a",
+        "files": [
+          "x.ts"
+        ],
+        "root": "F:\\r-wt\\a"
+      }
+    ],
+    "f:\\r-wt\\a": [
+      {
+        "branch": "b",
+        "files": [
+          "y.ts",
+          "z.ts"
+        ],
+        "root": "F:/r-wt/b"
+      },
+      {
+        "branch": "main",
+        "files": [
+          "x.ts"
+        ],
+        "root": "F:/r"
+      }
+    ],
+    "f:\\r-wt\\b": [
+      {
+        "branch": "a",
+        "files": [
+          "y.ts",
+          "z.ts"
+        ],
+        "root": "F:\\r-wt\\a"
+      }
+    ]
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

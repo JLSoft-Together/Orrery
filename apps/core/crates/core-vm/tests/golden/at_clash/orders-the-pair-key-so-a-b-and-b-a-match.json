@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "clashKey",
+  "case": "orders-the-pair-key-so-a-b-and-b-a-match",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:70",
+  "sourceHash": "sha256:ca8b8967b7bde6e5d0bd9c26ae06f41c698e0bc23b0e73ff1176d0a080ac021e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/f",
+        "b",
+        "a"
+      ],
+      "output": "/f|a|b"
+    },
+    {
+      "input": [
+        "/f",
+        "a",
+        "b"
+      ],
+      "output": "/f|a|b"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

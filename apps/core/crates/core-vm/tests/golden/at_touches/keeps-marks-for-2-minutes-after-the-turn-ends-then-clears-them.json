@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "keeps-marks-for-2-minutes-after-the-turn-ends-then-clears-them",
+  "source": "apps/web/src/features/agent-tools/lib/agentTouches.test.ts:52",
+  "sourceHash": "sha256:b49615d3344bc303f513113655d5fe4ac2a53526350c86f2b9341d01647049c4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "t1:main",
+            "id": "1",
+            "path": "/p/a.ts",
+            "start": "2026-11-11T10:09:30.000Z",
+            "terminalId": "t1",
+            "tool": "Edit"
+          }
+        ],
+        {
+          "t1": {
+            "idleSince": 1794391681000,
+            "name": "a",
+            "provider": "claude",
+            "turnStart": 1794391710000,
+            "working": false
+          }
+        },
+        1794391800000
+      ],
+      "output": {
+        "dirs": {
+          "/p": {
+            "state": "edit"
+          }
+        },
+        "files": {
+          "/p/a.ts": {
+            "editors": 1,
+            "path": "/p/a.ts",
+            "state": "edit",
+            "touches": [
+              {
+                "at": 1794391770000,
+                "kind": "edit",
+                "name": "a",
+                "provider": "claude",
+                "terminalId": "t1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "t1:main",
+            "id": "1",
+            "path": "/p/a.ts",
+            "start": "2026-11-11T10:09:30.000Z",
+            "terminalId": "t1",
+            "tool": "Edit"
+          }
+        ],
+        {
+          "t1": {
+            "idleSince": 1794391679000,
+            "name": "a",
+            "provider": "claude",
+            "turnStart": 1794391710000,
+            "working": false
+          }
+        },
+        1794391800000
+      ],
+      "output": {
+        "dirs": {},
+        "files": {}
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "access": "edit",
+            "agentId": "t1:main",
+            "id": "1",
+            "path": "/p/a.ts",
+            "start": "2026-11-11T10:09:30.000Z",
+            "terminalId": "t1",
+            "tool": "Edit"
+          }
+        ],
+        {
+          "t1": {
+            "name": "a",
+            "working": false
+          }
+        },
+        1794391800000
+      ],
+      "output": {
+        "dirs": {},
+        "files": {}
+      }
+    }
+  ],
+  "asserted": [
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

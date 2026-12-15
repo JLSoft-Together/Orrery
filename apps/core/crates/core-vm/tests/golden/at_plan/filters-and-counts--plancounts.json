@@ -1,0 +1,60 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_plan",
+  "fn": "planCounts",
+  "case": "filters-and-counts--plancounts",
+  "source": "apps/web/src/features/agent-tools/lib/planBoard.test.ts:21",
+  "sourceHash": "sha256:ccfa82b71d9a7d22935a4124c7a08d88f12527c3ea9d0b6718482ff8be3f0993",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "depth": 0,
+        "line": 3,
+        "state": "todo",
+        "text": "First"
+      },
+      {
+        "depth": 1,
+        "line": 4,
+        "state": "done",
+        "text": "Child done"
+      },
+      {
+        "depth": 2,
+        "line": 5,
+        "state": "partial",
+        "text": "Grandchild partial"
+      },
+      {
+        "depth": 0,
+        "line": 6,
+        "state": "done",
+        "text": "Second"
+      },
+      {
+        "depth": 0,
+        "line": 7,
+        "state": "todo",
+        "text": "Numbered"
+      }
+    ]
+  ],
+  "output": {
+    "done": 2,
+    "total": 5
+  },
+  "asserted": [
+    "done",
+    "total"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

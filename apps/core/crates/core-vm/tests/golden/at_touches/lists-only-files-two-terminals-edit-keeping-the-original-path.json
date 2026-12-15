@@ -1,0 +1,154 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "lists-only-files-two-terminals-edit-keeping-the-original-path",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:36",
+  "sourceHash": "sha256:f09a17b081d2f969d67671c04f4048e1b305cffc021b2275d4cd4872273ea7e6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "1",
+        "path": "F:/Repo/src/A.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "b:main",
+        "id": "2",
+        "path": "F:/repo/src/a.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "b",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "3",
+        "path": "F:/Repo/src/solo.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      },
+      {
+        "access": "read",
+        "agentId": "b:main",
+        "id": "4",
+        "path": "F:/Repo/src/read.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "b",
+        "tool": "Read"
+      },
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "5",
+        "path": "F:/Repo/src/read.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "a": {
+        "name": "Alpha",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      },
+      "b": {
+        "name": "Beta",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      }
+    },
+    1795168800000
+  ],
+  "output": {
+    "dirs": {
+      "f:": {
+        "state": "conflict"
+      },
+      "f:/repo": {
+        "state": "conflict"
+      },
+      "f:/repo/src": {
+        "state": "conflict"
+      }
+    },
+    "files": {
+      "f:/repo/src/a.ts": {
+        "editors": 2,
+        "path": "F:/Repo/src/A.ts",
+        "state": "conflict",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "Alpha",
+            "provider": "claude",
+            "terminalId": "a"
+          },
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "Beta",
+            "provider": "claude",
+            "terminalId": "b"
+          }
+        ]
+      },
+      "f:/repo/src/read.ts": {
+        "editors": 1,
+        "path": "F:/Repo/src/read.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "Alpha",
+            "provider": "claude",
+            "terminalId": "a"
+          },
+          {
+            "at": 1795168799000,
+            "kind": "read",
+            "name": "Beta",
+            "provider": "claude",
+            "terminalId": "b"
+          }
+        ]
+      },
+      "f:/repo/src/solo.ts": {
+        "editors": 1,
+        "path": "F:/Repo/src/solo.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "Alpha",
+            "provider": "claude",
+            "terminalId": "a"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

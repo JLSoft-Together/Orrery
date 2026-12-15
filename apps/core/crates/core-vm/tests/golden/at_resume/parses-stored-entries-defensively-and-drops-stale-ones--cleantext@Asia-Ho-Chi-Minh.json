@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_resume",
+  "fn": "cleanText",
+  "case": "parses-stored-entries-defensively-and-drops-stale-ones--cleantext",
+  "source": "apps/web/src/features/agent-tools/lib/resumeSchedule.test.ts:38",
+  "sourceHash": "sha256:8e0ed0c3164057ec08a3570603479878d8d585dc7b63ba0417876ef113c63cc4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "  x\r\ny "
+  ],
+  "output": "x y",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

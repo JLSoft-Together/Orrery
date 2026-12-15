@@ -1,0 +1,120 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "two-agents-editing-one-file-is-a-conflict-an-edit-beats-a-read-of-the-same-agent",
+  "source": "apps/web/src/features/agent-tools/lib/agentTouches.test.ts:29",
+  "sourceHash": "sha256:da865b87821c9b4909799d91c7777359c86d08e0bee60bce3ec247b94b0085cb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "t1:main",
+        "id": "1",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t1",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "t2:main",
+        "id": "2",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t2",
+        "tool": "Edit"
+      },
+      {
+        "access": "read",
+        "agentId": "t1:main",
+        "id": "3",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.500Z",
+        "terminalId": "t1",
+        "tool": "Read"
+      },
+      {
+        "access": "read",
+        "agentId": "t3:main",
+        "id": "4",
+        "path": "/p/a.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t3",
+        "tool": "Read"
+      }
+    ],
+    {
+      "t1": {
+        "name": "one",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      },
+      "t2": {
+        "name": "two",
+        "provider": "codex",
+        "turnStart": 1794391740000,
+        "working": true
+      },
+      "t3": {
+        "name": "three",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      }
+    },
+    1794391800000
+  ],
+  "output": {
+    "dirs": {
+      "/p": {
+        "state": "conflict"
+      }
+    },
+    "files": {
+      "/p/a.ts": {
+        "editors": 2,
+        "path": "/p/a.ts",
+        "state": "conflict",
+        "touches": [
+          {
+            "at": 1794391799500,
+            "kind": "edit",
+            "name": "one",
+            "provider": "claude",
+            "terminalId": "t1"
+          },
+          {
+            "at": 1794391799000,
+            "kind": "edit",
+            "name": "two",
+            "provider": "codex",
+            "terminalId": "t2"
+          },
+          {
+            "at": 1794391799000,
+            "kind": "read",
+            "name": "three",
+            "provider": "claude",
+            "terminalId": "t3"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [
+    "dirs",
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "two-worktrees-with-the-same-relative-path-do-not-clash",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:51",
+  "sourceHash": "sha256:3dbcc930233d499745988df4ab59d30cd10ef7f44bf208867852a9900a13a02f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "a:main",
+        "id": "1",
+        "path": "/wt1/a.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "a",
+        "tool": "Edit"
+      },
+      {
+        "access": "edit",
+        "agentId": "b:main",
+        "id": "2",
+        "path": "/wt2/a.ts",
+        "start": "2026-11-20T09:59:59.000Z",
+        "terminalId": "b",
+        "tool": "Edit"
+      }
+    ],
+    {
+      "a": {
+        "name": "A",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      },
+      "b": {
+        "name": "B",
+        "provider": "claude",
+        "turnStart": 1795168740000,
+        "working": true
+      }
+    },
+    1795168800000
+  ],
+  "output": {
+    "dirs": {
+      "/wt1": {
+        "state": "edit"
+      },
+      "/wt2": {
+        "state": "edit"
+      }
+    },
+    "files": {
+      "/wt1/a.ts": {
+        "editors": 1,
+        "path": "/wt1/a.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "A",
+            "provider": "claude",
+            "terminalId": "a"
+          }
+        ]
+      },
+      "/wt2/a.ts": {
+        "editors": 1,
+        "path": "/wt2/a.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1795168799000,
+            "kind": "edit",
+            "name": "B",
+            "provider": "claude",
+            "terminalId": "b"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

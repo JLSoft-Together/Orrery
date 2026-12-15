@@ -1,0 +1,95 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "newClashes",
+  "case": "a-third-agent-joining-adds-new-pairs--newclashes",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:86",
+  "sourceHash": "sha256:05586aaea8460fc4e73974763165971673d8bfbc3746735834ddda77d9f4b19d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "/f|a|b|1|1"
+    ],
+    [
+      {
+        "fileKey": "/f",
+        "path": "/f",
+        "peers": [
+          {
+            "at": 1795168800000,
+            "name": "a",
+            "terminalId": "a"
+          },
+          {
+            "at": 1795168800000,
+            "name": "b",
+            "terminalId": "b"
+          },
+          {
+            "at": 1795168800000,
+            "name": "c",
+            "terminalId": "c"
+          }
+        ]
+      }
+    ],
+    {
+      "$fn": "turnKey",
+      "calls": [
+        {
+          "input": [
+            "a"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "b"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "c"
+          ],
+          "output": "1"
+        }
+      ]
+    }
+  ],
+  "output": [
+    {
+      "fileKey": "/f",
+      "path": "/f",
+      "peers": [
+        {
+          "at": 1795168800000,
+          "name": "a",
+          "terminalId": "a"
+        },
+        {
+          "at": 1795168800000,
+          "name": "b",
+          "terminalId": "b"
+        },
+        {
+          "at": 1795168800000,
+          "name": "c",
+          "terminalId": "c"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_plan",
+  "fn": "toggleItem",
+  "case": "flips-only-that-line-and-keeps-crlf",
+  "source": "apps/web/src/features/agent-tools/lib/planBoard.test.ts:31",
+  "sourceHash": "sha256:5fb9794c2ecf55f360eef1becb260b9f842a646035ac9aaaf8c200dd68347bf6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 0,
+          "line": 3,
+          "state": "todo",
+          "text": "First"
+        }
+      ],
+      "output": "# Plan\r\n\r\n- [x] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space"
+    },
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 1,
+          "line": 4,
+          "state": "done",
+          "text": "Child done"
+        }
+      ],
+      "output": "# Plan\r\n\r\n- [ ] First\r\n  - [ ] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space"
+    },
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 2,
+          "line": 5,
+          "state": "partial",
+          "text": "Grandchild partial"
+        }
+      ],
+      "output": "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [x] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space"
+    },
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 0,
+          "line": 6,
+          "state": "done",
+          "text": "Second"
+        }
+      ],
+      "output": "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [ ] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

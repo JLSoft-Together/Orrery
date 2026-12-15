@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "emptyQueue",
+  "case": "round-trips-storage-and-rejects-junk--emptyqueue",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:45",
+  "sourceHash": "sha256:c98f67c9655177ebb3d6afb50d652758d099bd7ab6b91978076023df9668f53a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    }
+  ],
+  "asserted": [
+    "items",
+    "paused"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

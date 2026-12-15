@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn",
+  "fn": "addPaths",
+  "case": "returns-the-same-object-when-nothing-is-new-and-caps-the-set",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:23",
+  "sourceHash": "sha256:4f0e08cf045fb729853998e1c293ab5982dfa701b6679e57d1f7f913556eb30f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "name": "A",
+          "paths": [
+            "x"
+          ],
+          "terminalId": "a",
+          "turnStart": 1795168800000
+        },
+        [
+          "x"
+        ]
+      ],
+      "output": {
+        "name": "A",
+        "paths": [
+          "x"
+        ],
+        "terminalId": "a",
+        "turnStart": 1795168800000
+      }
+    },
+    {
+      "input": [
+        {
+          "name": "A",
+          "paths": [
+            "x"
+          ],
+          "terminalId": "a",
+          "turnStart": 1795168800000
+        },
+        [
+          "y",
+          "z"
+        ],
+        2
+      ],
+      "output": {
+        "name": "A",
+        "paths": [
+          "x",
+          "y"
+        ],
+        "terminalId": "a",
+        "turnStart": 1795168800000
+      }
+    }
+  ],
+  "asserted": [
+    "paths"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

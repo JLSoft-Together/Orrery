@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_resume",
+  "fn": "without",
+  "case": "upserts-per-pane-finds-the-next-fire-and-splits-due-entries--without",
+  "source": "apps/web/src/features/agent-tools/lib/resumeSchedule.test.ts:16",
+  "sourceHash": "sha256:14bbb41ae217b1f56cdb8706630323c43a30e771c75d38a61b0956f0f512ce6e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1793268000005,
+        "createdAt": 2,
+        "paneKey": "b",
+        "text": "tiếp tục"
+      },
+      {
+        "at": 1793268000020,
+        "createdAt": 3,
+        "paneKey": "a",
+        "text": "tiếp tục"
+      }
+    ],
+    "a"
+  ],
+  "output": [
+    {
+      "at": 1793268000005,
+      "createdAt": 2,
+      "paneKey": "b",
+      "text": "tiếp tục"
+    }
+  ],
+  "asserted": [
+    "[0].paneKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

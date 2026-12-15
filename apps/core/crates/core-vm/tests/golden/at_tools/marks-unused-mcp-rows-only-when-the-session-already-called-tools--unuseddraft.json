@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "unusedDraft",
+  "case": "marks-unused-mcp-rows-only-when-the-session-already-called-tools--unuseddraft",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:120",
+  "sourceHash": "sha256:253c5decc3514ea00f0567704fbd89edab2465ae335a941e327794c978765fa3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "mcp:figma": false
+    },
+    {
+      "namespaces": {
+        "caveman": 4,
+        "github": 1
+      },
+      "ok": true,
+      "servers": {
+        "claude-in-chrome": 1,
+        "claude_ai_Gmail": 1,
+        "figma": 3,
+        "plugin_github_github": 2
+      },
+      "total": 9
+    },
+    [
+      {
+        "enabled": true,
+        "locked": true,
+        "name": "orrery",
+        "scope": "user"
+      },
+      {
+        "enabled": true,
+        "name": "figma",
+        "scope": "user"
+      },
+      {
+        "enabled": true,
+        "name": "meshy",
+        "scope": "user"
+      },
+      {
+        "enabled": false,
+        "name": "off",
+        "scope": "user"
+      }
+    ]
+  ],
+  "output": {
+    "mcp:figma": false,
+    "mcp:meshy": false
+  },
+  "asserted": [
+    "mcp:figma",
+    "mcp:meshy"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

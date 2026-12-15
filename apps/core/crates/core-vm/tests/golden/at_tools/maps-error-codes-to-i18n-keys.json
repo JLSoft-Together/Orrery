@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "errorKey",
+  "case": "maps-error-codes-to-i18n-keys",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:37",
+  "sourceHash": "sha256:54b2ebb9a3bb89edbc41ab6b5e222d61141fd6aae7b928cfe2d55d5ce5b250f7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "conflict"
+  ],
+  "output": "sessionTools.error.conflict",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

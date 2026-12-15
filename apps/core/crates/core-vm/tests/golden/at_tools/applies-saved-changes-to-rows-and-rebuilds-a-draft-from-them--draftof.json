@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "draftOf",
+  "case": "applies-saved-changes-to-rows-and-rebuilds-a-draft-from-them--draftof",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:94",
+  "sourceHash": "sha256:9307c3ce4074dfe498068be5e4a5e47295113f8998e9517c80450a4840d11bcb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "enabled": false,
+        "kind": "mcp",
+        "name": "a"
+      }
+    ]
+  ],
+  "output": {
+    "mcp:a": false
+  },
+  "asserted": [
+    "mcp:a"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

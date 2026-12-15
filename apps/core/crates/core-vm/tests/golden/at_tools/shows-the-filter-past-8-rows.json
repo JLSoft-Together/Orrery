@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "showFilter",
+  "case": "shows-the-filter-past-8-rows",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:26",
+  "sourceHash": "sha256:83070377b2737cdb0dfabc76e62b6c360d2522a2c16f38a014d2118ce21b5ad3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        4,
+        4
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        5,
+        4
+      ],
+      "output": true
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "parseIgnored",
+  "case": "parses-stored-data-defensively",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:114",
+  "sourceHash": "sha256:0ef3ec1106580319c7be7142a060423979a809362ab1a1033970af69be5c0964",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "nope"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{\"key\":1}"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "[{\"key\":\"a\",\"ids\":[\"t\",3]},{\"key\":2}]"
+      ],
+      "output": [
+        {
+          "ids": [
+            "t"
+          ],
+          "key": "a"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].ids",
+    "[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

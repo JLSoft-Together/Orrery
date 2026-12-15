@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_plan",
+  "fn": "sortPlanFiles",
+  "case": "sorts-newest-first",
+  "source": "apps/web/src/features/agent-tools/lib/planBoard.test.ts:57",
+  "sourceHash": "sha256:5c053d56b53a34342ab2ebeaab3da7ae5abd9f9dfcb5cef05019fdaf4683cf73",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "items": [],
+        "mtimeMs": 1,
+        "name": "a",
+        "path": "a"
+      },
+      {
+        "items": [],
+        "mtimeMs": 3,
+        "name": "b",
+        "path": "b"
+      },
+      {
+        "items": [],
+        "mtimeMs": 2,
+        "name": "c",
+        "path": "c"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "items": [],
+      "mtimeMs": 3,
+      "name": "b",
+      "path": "b"
+    },
+    {
+      "items": [],
+      "mtimeMs": 2,
+      "name": "c",
+      "path": "c"
+    },
+    {
+      "items": [],
+      "mtimeMs": 1,
+      "name": "a",
+      "path": "a"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

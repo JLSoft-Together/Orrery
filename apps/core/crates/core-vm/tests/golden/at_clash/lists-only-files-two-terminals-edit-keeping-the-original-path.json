@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "clashList",
+  "case": "lists-only-files-two-terminals-edit-keeping-the-original-path",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:36",
+  "sourceHash": "sha256:f09a17b081d2f969d67671c04f4048e1b305cffc021b2275d4cd4872273ea7e6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dirs": {
+        "f:": {
+          "state": "conflict"
+        },
+        "f:/repo": {
+          "state": "conflict"
+        },
+        "f:/repo/src": {
+          "state": "conflict"
+        }
+      },
+      "files": {
+        "f:/repo/src/a.ts": {
+          "editors": 2,
+          "path": "F:/Repo/src/A.ts",
+          "state": "conflict",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "Alpha",
+              "provider": "claude",
+              "terminalId": "a"
+            },
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "Beta",
+              "provider": "claude",
+              "terminalId": "b"
+            }
+          ]
+        },
+        "f:/repo/src/read.ts": {
+          "editors": 1,
+          "path": "F:/Repo/src/read.ts",
+          "state": "edit",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "Alpha",
+              "provider": "claude",
+              "terminalId": "a"
+            },
+            {
+              "at": 1795168799000,
+              "kind": "read",
+              "name": "Beta",
+              "provider": "claude",
+              "terminalId": "b"
+            }
+          ]
+        },
+        "f:/repo/src/solo.ts": {
+          "editors": 1,
+          "path": "F:/Repo/src/solo.ts",
+          "state": "edit",
+          "touches": [
+            {
+              "at": 1795168799000,
+              "kind": "edit",
+              "name": "Alpha",
+              "provider": "claude",
+              "terminalId": "a"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "output": [
+    {
+      "fileKey": "f:/repo/src/a.ts",
+      "path": "F:/Repo/src/A.ts",
+      "peers": [
+        {
+          "at": 1795168799000,
+          "name": "Alpha",
+          "terminalId": "a"
+        },
+        {
+          "at": 1795168799000,
+          "name": "Beta",
+          "terminalId": "b"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].fileKey",
+    "[0].path",
+    "[0].peers[0].name",
+    "[0].peers[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

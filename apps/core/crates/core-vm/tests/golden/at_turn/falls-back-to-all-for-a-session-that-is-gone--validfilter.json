@@ -1,0 +1,380 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn",
+  "fn": "validFilter",
+  "case": "falls-back-to-all-for-a-session-that-is-gone--validfilter",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:58",
+  "sourceHash": "sha256:1c43651ea2a5ccf1a11a53360b139560fbff6908bce02350a2226168d87b1dc4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "owners": {
+            "a.ts": [
+              "a"
+            ],
+            "b.ts": [
+              "b"
+            ],
+            "both.ts": [
+              "a",
+              "b"
+            ],
+            "new.ts": [
+              "b"
+            ]
+          },
+          "sessions": [
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "a.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "A",
+              "terminalId": "a"
+            },
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "b.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "renamed",
+                  "origPath": "old.ts",
+                  "path": "new.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "B",
+              "terminalId": "b"
+            }
+          ],
+          "unknown": [
+            {
+              "kind": "modified",
+              "path": "bash.txt",
+              "staged": false,
+              "x": " ",
+              "y": "M"
+            }
+          ]
+        },
+        "gone"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "owners": {
+            "a.ts": [
+              "a"
+            ],
+            "b.ts": [
+              "b"
+            ],
+            "both.ts": [
+              "a",
+              "b"
+            ],
+            "new.ts": [
+              "b"
+            ]
+          },
+          "sessions": [
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "a.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "A",
+              "terminalId": "a"
+            },
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "b.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "renamed",
+                  "origPath": "old.ts",
+                  "path": "new.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "B",
+              "terminalId": "b"
+            }
+          ],
+          "unknown": [
+            {
+              "kind": "modified",
+              "path": "bash.txt",
+              "staged": false,
+              "x": " ",
+              "y": "M"
+            }
+          ]
+        },
+        "c"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "owners": {
+            "a.ts": [
+              "a"
+            ],
+            "b.ts": [
+              "b"
+            ],
+            "both.ts": [
+              "a",
+              "b"
+            ],
+            "new.ts": [
+              "b"
+            ]
+          },
+          "sessions": [
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "a.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "A",
+              "terminalId": "a"
+            },
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "b.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "renamed",
+                  "origPath": "old.ts",
+                  "path": "new.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "B",
+              "terminalId": "b"
+            }
+          ],
+          "unknown": [
+            {
+              "kind": "modified",
+              "path": "bash.txt",
+              "staged": false,
+              "x": " ",
+              "y": "M"
+            }
+          ]
+        },
+        "a"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        {
+          "owners": {
+            "a.ts": [
+              "a"
+            ],
+            "b.ts": [
+              "b"
+            ],
+            "both.ts": [
+              "a",
+              "b"
+            ],
+            "new.ts": [
+              "b"
+            ]
+          },
+          "sessions": [
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "a.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "A",
+              "terminalId": "a"
+            },
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "b.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "modified",
+                  "path": "both.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                },
+                {
+                  "kind": "renamed",
+                  "origPath": "old.ts",
+                  "path": "new.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "B",
+              "terminalId": "b"
+            }
+          ],
+          "unknown": [
+            {
+              "kind": "modified",
+              "path": "bash.txt",
+              "staged": false,
+              "x": " ",
+              "y": "M"
+            }
+          ]
+        },
+        "~unknown"
+      ],
+      "output": "~unknown"
+    },
+    {
+      "input": [
+        {
+          "owners": {
+            "a.ts": [
+              "a"
+            ]
+          },
+          "sessions": [
+            {
+              "entries": [
+                {
+                  "kind": "modified",
+                  "path": "a.ts",
+                  "staged": false,
+                  "x": " ",
+                  "y": "M"
+                }
+              ],
+              "name": "A",
+              "terminalId": "a"
+            }
+          ],
+          "unknown": []
+        },
+        "~unknown"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

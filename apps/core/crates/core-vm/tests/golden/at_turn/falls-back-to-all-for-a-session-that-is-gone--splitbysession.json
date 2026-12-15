@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn",
+  "fn": "splitBySession",
+  "case": "falls-back-to-all-for-a-session-that-is-gone--splitbysession",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:58",
+  "sourceHash": "sha256:1c43651ea2a5ccf1a11a53360b139560fbff6908bce02350a2226168d87b1dc4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "/r",
+    [
+      {
+        "kind": "modified",
+        "path": "a.ts",
+        "staged": false,
+        "x": " ",
+        "y": "M"
+      }
+    ],
+    [
+      {
+        "name": "A",
+        "paths": [
+          "/r/a.ts",
+          "/r/both.ts"
+        ],
+        "terminalId": "a",
+        "turnStart": 1795168800000
+      },
+      {
+        "name": "B",
+        "paths": [
+          "/r/b.ts",
+          "/r/both.ts",
+          "/r/old.ts"
+        ],
+        "terminalId": "b",
+        "turnStart": 1795168800000
+      },
+      {
+        "name": "C",
+        "paths": [
+          "/elsewhere/x.ts"
+        ],
+        "terminalId": "c",
+        "turnStart": 1795168800000
+      }
+    ],
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "/r/a.ts"
+          ],
+          "output": "/r/a.ts"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "owners": {
+      "a.ts": [
+        "a"
+      ]
+    },
+    "sessions": [
+      {
+        "entries": [
+          {
+            "kind": "modified",
+            "path": "a.ts",
+            "staged": false,
+            "x": " ",
+            "y": "M"
+          }
+        ],
+        "name": "A",
+        "terminalId": "a"
+      }
+    ],
+    "unknown": []
+  },
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

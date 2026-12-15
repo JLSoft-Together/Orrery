@@ -1,0 +1,98 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn_edges",
+  "fn": "stepEdges",
+  "case": "opens-a-turn-on-working-and-closes-it-on-idle",
+  "source": "apps/web/src/features/agent-tools/lib/turnEdits.test.ts:80",
+  "sourceHash": "sha256:9313701bad3c02c42bb5c99cdc7dff114739a985357a728e68a85fe4ca43cfde",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {},
+        [
+          {
+            "id": "a",
+            "status": "idle"
+          }
+        ],
+        1795168800000
+      ],
+      "output": {
+        "a": {
+          "working": false
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "working": false
+          }
+        },
+        [
+          {
+            "id": "a",
+            "status": "working"
+          }
+        ],
+        1795168800010
+      ],
+      "output": {
+        "a": {
+          "turnStart": 1795168800010,
+          "working": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "turnStart": 1795168800010,
+            "working": true
+          }
+        },
+        [
+          {
+            "id": "a",
+            "status": "idle"
+          }
+        ],
+        1795168800020
+      ],
+      "output": {
+        "a": {
+          "idleSince": 1795168800020,
+          "turnStart": 1795168800010,
+          "working": false
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "idleSince": 1795168800020,
+            "turnStart": 1795168800010,
+            "working": false
+          }
+        },
+        [],
+        1795168800030
+      ],
+      "output": {}
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

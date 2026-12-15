@@ -1,0 +1,108 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_who",
+  "fn": "checkoutOf",
+  "case": "finds-the-deepest-checkout-of-a-folder",
+  "source": "apps/web/src/features/agent-tools/lib/whoIsEditing.test.ts:13",
+  "sourceHash": "sha256:8d6b1771172d161af4c1734f2b82d9c93ae307ec2691c1107f0c76c804c2576d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "D:\\repo\\.worktrees\\feature\\src",
+        [
+          {
+            "branch": "main",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/a.ts",
+              "README.md"
+            ],
+            "root": "D:\\repo"
+          },
+          {
+            "branch": "feature",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/A.ts",
+              "src/b.ts"
+            ],
+            "root": "D:\\repo\\.worktrees\\feature"
+          }
+        ]
+      ],
+      "output": {
+        "branch": "feature",
+        "common": "D:\\repo\\.git",
+        "files": [
+          "src/A.ts",
+          "src/b.ts"
+        ],
+        "root": "D:\\repo\\.worktrees\\feature"
+      }
+    },
+    {
+      "input": [
+        "D:\\repo\\src",
+        [
+          {
+            "branch": "main",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/a.ts",
+              "README.md"
+            ],
+            "root": "D:\\repo"
+          },
+          {
+            "branch": "feature",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/A.ts",
+              "src/b.ts"
+            ],
+            "root": "D:\\repo\\.worktrees\\feature"
+          }
+        ]
+      ],
+      "output": {
+        "branch": "main",
+        "common": "D:\\repo\\.git",
+        "files": [
+          "src/a.ts",
+          "README.md"
+        ],
+        "root": "D:\\repo"
+      }
+    },
+    {
+      "input": [
+        "E:\\x",
+        [
+          {
+            "branch": "main",
+            "common": "D:\\repo\\.git",
+            "files": [
+              "src/a.ts",
+              "README.md"
+            ],
+            "root": "D:\\repo"
+          }
+        ]
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "branch"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

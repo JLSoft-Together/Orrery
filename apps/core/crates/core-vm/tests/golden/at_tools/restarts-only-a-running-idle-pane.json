@@ -1,0 +1,66 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "canRestartWithResume",
+  "case": "restarts-only-a-running-idle-pane",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:41",
+  "sourceHash": "sha256:01ce3d6a47babdfe1aa7d301925b78e064225ced669812ee5d66d9c861b05bf9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "state": "running"
+        },
+        "idle"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        {
+          "state": "running"
+        },
+        "working"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "state": "running"
+        },
+        "waiting"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "state": "exited"
+        },
+        "idle"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        null,
+        "idle"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

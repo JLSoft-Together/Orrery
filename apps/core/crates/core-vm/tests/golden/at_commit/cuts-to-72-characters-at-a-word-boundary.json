@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_commit",
+  "fn": "suggestCommitMessage",
+  "case": "cuts-to-72-characters-at-a-word-boundary",
+  "source": "apps/web/src/features/agent-tools/lib/commitSuggest.test.ts:14",
+  "sourceHash": "sha256:54acd927e656fb5b46347be572eb19be48f77a5777aea33c60c14ec87ebbdd86",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "Rewrite the quota bar so it only renders when the version counter changes and never on deep watch"
+  ],
+  "output": "Rewrite the quota bar so it only renders when the version counter",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

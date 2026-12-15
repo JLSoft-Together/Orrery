@@ -1,0 +1,36 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_overlap",
+  "fn": "intersect",
+  "case": "intersects-in-the-first-list-order",
+  "source": "apps/web/src/features/agent-tools/lib/overlap.test.ts:5",
+  "sourceHash": "sha256:9ca408d9d96b5349699f940ac7c81e0d4e1949b5c46ed844a89d2012be109d0c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "b",
+      "a",
+      "c"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "output": [
+    "b",
+    "a"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn_review",
+  "fn": "latestTurnPair",
+  "case": "is-null-for-a-terminal-without-a-finished-turn",
+  "source": "apps/web/src/features/agent-tools/lib/turnReview.test.ts:29",
+  "sourceHash": "sha256:6b95b906c7905eb0224b10cc5b06c345e6f59d3f7789fc9cecf1574f00b7e5d1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 0,
+        "id": "a3",
+        "label": "after@t2:other"
+      },
+      {
+        "at": 0,
+        "id": "a2",
+        "label": "after@t1:fix"
+      },
+      {
+        "at": 0,
+        "id": "b2",
+        "label": "before@t1:fix"
+      },
+      {
+        "at": 0,
+        "id": "b1",
+        "label": "before@t2:other"
+      }
+    ],
+    "t9"
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

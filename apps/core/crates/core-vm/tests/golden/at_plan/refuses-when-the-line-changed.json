@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_plan",
+  "fn": "toggleItem",
+  "case": "refuses-when-the-line-changed",
+  "source": "apps/web/src/features/agent-tools/lib/planBoard.test.ts:40",
+  "sourceHash": "sha256:621e69c68075cfa93d627a2d897757a9b8ff7eaac54b6772bc84a73d13e86a5a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 0,
+          "line": 4,
+          "state": "todo",
+          "text": "First"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 0,
+          "line": 3,
+          "state": "done",
+          "text": "First"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "# Plan\r\n\r\n- [ ] First\r\n  - [x] Child done\r\n    * [~] Grandchild partial\r\n- [X] Second\r\n1. [ ] Numbered\r\n```\r\n- [ ] in code\r\n```\r\n- [] not a box\r\n-[ ] no space",
+        {
+          "depth": 0,
+          "line": 99,
+          "state": "todo",
+          "text": "First"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

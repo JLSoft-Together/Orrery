@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_ctx",
+  "fn": "startBytes",
+  "case": "groups-files-and-sums-only-what-every-session-reads--startbytes",
+  "source": "apps/web/src/features/agent-tools/lib/ctxSources.test.ts:9",
+  "sourceHash": "sha256:2ca96d2f7d35ef0f9557b6d0933aeb7fedaa51102fe3e3718bbe3b3087f62697",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "bytes": 1000,
+        "kind": "user",
+        "load": "start",
+        "path": "/p/user.md"
+      },
+      {
+        "bytes": 500,
+        "kind": "import",
+        "load": "start",
+        "path": "/p/import.md"
+      },
+      {
+        "bytes": 200,
+        "kind": "memory-index",
+        "load": "start",
+        "path": "/p/memory-index.md"
+      },
+      {
+        "bytes": 9000,
+        "kind": "memory",
+        "load": "on-demand",
+        "path": "/p/memory.md"
+      },
+      {
+        "bytes": 4000,
+        "kind": "skill",
+        "load": "listed",
+        "path": "/p/skill.md"
+      }
+    ]
+  ],
+  "output": 1700,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

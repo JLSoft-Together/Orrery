@@ -1,0 +1,59 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_resume",
+  "fn": "resetAtOf",
+  "case": "only-keeps-a-reset-still-ahead-with-grace",
+  "source": "apps/web/src/features/agent-tools/lib/resumeSchedule.test.ts:8",
+  "sourceHash": "sha256:42fd75fc44087984f93890f5c3e3a0ed84b6ee3d864ac45b0e46c1ed277cb65b",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": "x",
+          "resetsAt": "2026-10-29T11:00:00.000Z"
+        },
+        1793268000000
+      ],
+      "output": 1793271600000
+    },
+    {
+      "input": [
+        {
+          "at": "x",
+          "resetsAt": "2026-10-29T09:59:44.999Z"
+        },
+        1793268000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "at": "x"
+        },
+        1793268000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null,
+        1793268000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

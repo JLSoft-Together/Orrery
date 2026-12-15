@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_clash",
+  "fn": "summarize",
+  "case": "summarizes-max-3-items-and-counts-the-rest",
+  "source": "apps/web/src/features/agent-tools/lib/clash.test.ts:129",
+  "sourceHash": "sha256:574b67dcc23ee946f35afe60eb52197b709c2bd138e61065fc55bc26dab06aae",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "output": {
+        "more": 2,
+        "shown": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "output": {
+        "more": 0,
+        "shown": [
+          1
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "more",
+    "shown"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_resume",
+  "fn": "fillOrder",
+  "case": "fills-the-first-scheduled-pane-last-so-it-keeps-focus",
+  "source": "apps/web/src/features/agent-tools/lib/resumeSchedule.test.ts:29",
+  "sourceHash": "sha256:ccdf9875978b45cf9b327be1692c83674a3602db595c60f0a166ee927e3d92cc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 0,
+        "createdAt": 1,
+        "paneKey": "first",
+        "text": "tiếp tục"
+      },
+      {
+        "at": 0,
+        "createdAt": 3,
+        "paneKey": "third",
+        "text": "tiếp tục"
+      },
+      {
+        "at": 0,
+        "createdAt": 2,
+        "paneKey": "second",
+        "text": "tiếp tục"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 0,
+      "createdAt": 3,
+      "paneKey": "third",
+      "text": "tiếp tục"
+    },
+    {
+      "at": 0,
+      "createdAt": 2,
+      "paneKey": "second",
+      "text": "tiếp tục"
+    },
+    {
+      "at": 0,
+      "createdAt": 1,
+      "paneKey": "first",
+      "text": "tiếp tục"
+    }
+  ],
+  "asserted": [
+    "[0].paneKey",
+    "[1].paneKey",
+    "[2].paneKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

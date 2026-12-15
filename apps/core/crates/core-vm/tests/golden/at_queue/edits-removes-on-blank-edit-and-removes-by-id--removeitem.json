@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "removeItem",
+  "case": "edits-removes-on-blank-edit-and-removes-by-id--removeitem",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:15",
+  "sourceHash": "sha256:64b0e40e715a4475b0fe7050c9021e1372fabd182b94efc865952ab22fd0e791",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "items": [
+        {
+          "id": "1",
+          "text": "a"
+        },
+        {
+          "id": "2",
+          "text": "b"
+        },
+        {
+          "id": "3",
+          "text": "c"
+        }
+      ],
+      "paused": false
+    },
+    "1"
+  ],
+  "output": {
+    "items": [
+      {
+        "id": "2",
+        "text": "b"
+      },
+      {
+        "id": "3",
+        "text": "c"
+      }
+    ],
+    "paused": false
+  },
+  "asserted": [
+    "items[0].id",
+    "items[1].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

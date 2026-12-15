@@ -1,6 +1,8 @@
 pub mod support;
 
 mod accounts;
+mod agent_tools;
+mod agent_tools_more;
 mod attention;
 mod commit_graph;
 mod diff;
@@ -78,6 +80,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| shortcuts::call(module, f, args, env))
             .or_else(|| remote::call(module, f, args, env))
             .or_else(|| accounts::call(module, f, args, env))
+            .or_else(|| agent_tools::call(module, f, args, env))
             .or_else(|| p10_misc::call(module, f, args, env)),
     }
 }

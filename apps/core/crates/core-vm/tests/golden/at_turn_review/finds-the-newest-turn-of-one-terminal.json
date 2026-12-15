@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_turn_review",
+  "fn": "latestTurnPair",
+  "case": "finds-the-newest-turn-of-one-terminal",
+  "source": "apps/web/src/features/agent-tools/lib/turnReview.test.ts:25",
+  "sourceHash": "sha256:bffcfd59fd2735ba9cf1b9d05fe7e65a6deacc0d69d8c4a25f234c51e76d3d63",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 0,
+        "id": "a3",
+        "label": "after@t2:other"
+      },
+      {
+        "at": 0,
+        "id": "a2",
+        "label": "after@t1:fix"
+      },
+      {
+        "at": 0,
+        "id": "b2",
+        "label": "before@t1:fix"
+      },
+      {
+        "at": 0,
+        "id": "b1",
+        "label": "before@t2:other"
+      }
+    ],
+    "t1"
+  ],
+  "output": {
+    "after": {
+      "at": 0,
+      "id": "a2",
+      "label": "after@t1:fix"
+    },
+    "before": {
+      "at": 0,
+      "id": "b2",
+      "label": "before@t1:fix"
+    },
+    "title": "fix"
+  },
+  "asserted": [
+    "after.id",
+    "before.id",
+    "title"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

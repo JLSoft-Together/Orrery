@@ -1,0 +1,99 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_touches",
+  "fn": "buildTouchIndex",
+  "case": "marks-edit-and-read-per-file-case-insensitive-on-windows-drives-and-aggregates-f",
+  "source": "apps/web/src/features/agent-tools/lib/agentTouches.test.ts:20",
+  "sourceHash": "sha256:6aacc999d23bf4f9678f2eb57bd6ae3a4d726c56b2b41843ab0b2846470e05c3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "access": "edit",
+        "agentId": "t1:main",
+        "id": "1",
+        "path": "F:/Work/App/src/A.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t1",
+        "tool": "Edit"
+      },
+      {
+        "access": "read",
+        "agentId": "t1:main",
+        "id": "2",
+        "path": "F:/work/app/src/b.ts",
+        "start": "2026-11-11T10:09:59.000Z",
+        "terminalId": "t1",
+        "tool": "Read"
+      }
+    ],
+    {
+      "t1": {
+        "name": "main",
+        "provider": "claude",
+        "turnStart": 1794391740000,
+        "working": true
+      }
+    },
+    1794391800000
+  ],
+  "output": {
+    "dirs": {
+      "f:": {
+        "state": "edit"
+      },
+      "f:/work": {
+        "state": "edit"
+      },
+      "f:/work/app": {
+        "state": "edit"
+      },
+      "f:/work/app/src": {
+        "state": "edit"
+      }
+    },
+    "files": {
+      "f:/work/app/src/a.ts": {
+        "editors": 1,
+        "path": "F:/Work/App/src/A.ts",
+        "state": "edit",
+        "touches": [
+          {
+            "at": 1794391799000,
+            "kind": "edit",
+            "name": "main",
+            "provider": "claude",
+            "terminalId": "t1"
+          }
+        ]
+      },
+      "f:/work/app/src/b.ts": {
+        "editors": 0,
+        "path": "F:/work/app/src/b.ts",
+        "state": "read",
+        "touches": [
+          {
+            "at": 1794391799000,
+            "kind": "read",
+            "name": "main",
+            "provider": "claude",
+            "terminalId": "t1"
+          }
+        ]
+      }
+    }
+  },
+  "asserted": [
+    "dirs",
+    "files"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

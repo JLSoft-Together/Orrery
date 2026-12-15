@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "emptyQueue",
+  "case": "adds-trimmed-items-and-skips-blanks-and-overflow--emptyqueue",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:7",
+  "sourceHash": "sha256:230d15268e4f29fe0928f57a3413a81bcc540b7fad7f167f5836d4c70fea7b9b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    }
+  ],
+  "asserted": [
+    "items"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

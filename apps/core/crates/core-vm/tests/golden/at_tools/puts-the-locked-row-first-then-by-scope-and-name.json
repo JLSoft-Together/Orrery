@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_tools",
+  "fn": "sortMcp",
+  "case": "puts-the-locked-row-first-then-by-scope-and-name",
+  "source": "apps/web/src/features/agent-tools/lib/sessionTools.test.ts:5",
+  "sourceHash": "sha256:76cbc6d5a259b5fdf208331da137bab8a4d365788636ce64c94e9990571dd896",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "enabled": true,
+        "name": "claude.ai Drive",
+        "scope": "connector"
+      },
+      {
+        "enabled": true,
+        "name": "b",
+        "scope": "user"
+      },
+      {
+        "enabled": false,
+        "name": "a",
+        "scope": "user"
+      },
+      {
+        "enabled": true,
+        "locked": true,
+        "name": "orrery",
+        "scope": "user"
+      },
+      {
+        "enabled": true,
+        "name": "p",
+        "scope": "project"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "enabled": true,
+      "locked": true,
+      "name": "orrery",
+      "scope": "user"
+    },
+    {
+      "enabled": true,
+      "name": "p",
+      "scope": "project"
+    },
+    {
+      "enabled": false,
+      "name": "a",
+      "scope": "user"
+    },
+    {
+      "enabled": true,
+      "name": "b",
+      "scope": "user"
+    },
+    {
+      "enabled": true,
+      "name": "claude.ai Drive",
+      "scope": "connector"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name",
+    "[3].name",
+    "[4].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

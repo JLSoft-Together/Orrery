@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_queue",
+  "fn": "emptyQueue",
+  "case": "edits-removes-on-blank-edit-and-removes-by-id--emptyqueue",
+  "source": "apps/web/src/features/agent-tools/lib/promptQueue.test.ts:15",
+  "sourceHash": "sha256:64b0e40e715a4475b0fe7050c9021e1372fabd182b94efc865952ab22fd0e791",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    },
+    {
+      "input": [],
+      "output": {
+        "items": [],
+        "paused": false
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

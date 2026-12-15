@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "at_ctx_warn",
+  "fn": "contextCrossings",
+  "case": "stays-silent-when-off-or-tokens-are-missing",
+  "source": "apps/web/src/features/agent-tools/lib/contextWarn.test.ts:34",
+  "sourceHash": "sha256:5d0f595b893d087a36100905362c293b93d889754eb65f156d287679e6a56126",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [],
+        [
+          {
+            "id": "a",
+            "tokens": 1000000
+          }
+        ],
+        0
+      ],
+      "output": {
+        "armed": [],
+        "fire": []
+      }
+    },
+    {
+      "input": [
+        [],
+        [
+          {
+            "id": "a"
+          }
+        ],
+        500000
+      ],
+      "output": {
+        "armed": [],
+        "fire": []
+      }
+    }
+  ],
+  "asserted": [
+    "fire"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

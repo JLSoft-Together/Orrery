@@ -106,3 +106,6 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 21:31 Giao: host-core nối VM (header/usage/rail/inbox/marks + API win + FFI DTO) và Mac lượt 7 (gap lượt 6, MacUi thông báo/tray/badge, SPEC-08b P8-P11). Đang chạy thêm: Win lượt 10, WP-02.11 phần còn lại.
 - [x] 21:45 WP-02.11 xong commit 10e61d0c (golden 267). _meta.md dòng mới để commit sau (đang có agent khác sửa).
 - [x] 21:51 Handoff mới: .planning/HANDOFF-2026-12-15-2151.md (4 agent đang chạy: nối lõi, mac lượt 7, win lượt 10, core-vm git).
+- [x] 21:57 Win lượt 10 commit 25f13c0a (430 test). Lưu ý: win build cần host-core TermEvent::Resized/Marks chưa commit (agent nối lõi).
+- [x] 21:57 Mac lượt 7 commit 185c7f0d (346 test xcode, build với ORRERY_CORE_PREBUILT=1 vì host-core đang sửa dở). Kênh ở app thật còn tắt tới khi FFI có ipc_dispatch.
+- [x] 22:00 PUSH theo lệnh chủ nhân: dfccfc6e..185c7f0d (42 commit). Còn chạy, chưa commit: agent nối lõi (host-core/ffi-swift, mac+win đã commit phụ thuộc phần này) + agent core-vm Git. Xem HANDOFF-2026-12-15-2151 mục 1/3.

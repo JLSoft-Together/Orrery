@@ -40,6 +40,9 @@ public struct RootView: View {
         .onChange(of: app.monitor.state, initial: true) { app.refresh() }
         .onChange(of: app.monitor.isStale) { app.refresh() }
         .onChange(of: app.worktrees.table) { app.refresh() }
+        .onChange(of: app.workspace.layout) { app.pushCoreContexts() }
+        .onChange(of: app.usage.period) { app.pushCoreContexts() }
+        .onChange(of: app.core.inbox) { app.refreshInbox() }
         .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
         .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.palette) }
         .task { app.start() }

@@ -52,6 +52,19 @@ final class InboxTests: XCTestCase {
         XCTAssertEqual(card?.choices, [])
     }
 
+    func testCoreQuestionFillsAWaitingCardOnlyWhenTheSessionHasNoText() {
+        var input = inputs()[0]
+        input.questions = [:]
+        let id = input.state.orderedTerminals.first { $0.status == .waiting }!.id
+        let hint = CoreInboxItem(id: "i", reason: "ask", group: "g", terminalId: id, paneKey: "p", since: nil, stamp: "s", question: "Overwrite file?", file: nil, peer: nil, note: nil)
+        input.core = [id: hint]
+        XCTAssertEqual(InboxBuilder.build([input]).first?.cards.first?.message, "permission prompt")
+        XCTAssertEqual(InboxBuilder.waitingMessage(nil, core: hint), "Overwrite file?")
+        XCTAssertEqual(InboxBuilder.waitingMessage("", core: hint), "Overwrite file?")
+        XCTAssertEqual(InboxBuilder.waitingMessage("busy", core: hint), "busy")
+        XCTAssertNil(InboxBuilder.waitingMessage(nil, core: nil))
+    }
+
     func testRoleGatesAnswering() {
         let view = InboxBuilder.build(inputs(role: .view)).flatMap(\.cards).first { $0.session.machine == "mac-mini" && $0.kind == .question }
         XCTAssertEqual(view?.canAnswer, false)

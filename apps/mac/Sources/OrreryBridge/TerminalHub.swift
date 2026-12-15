@@ -23,11 +23,12 @@ public enum HubOpen: Sendable, Equatable {
 public enum HubEvent: Sendable, Equatable {
     case ready(id: String, pid: Int, cwd: String, replay: Bool)
     case data([UInt8])
+    case resized(cols: Int, rows: Int)
+    case marks(HubMarks)
     case exit(Int)
     case gone
     case error(String)
     case closed
-    case noop
 
     public var ends: Bool {
         switch self {
@@ -40,7 +41,8 @@ public enum HubEvent: Sendable, Equatable {
         switch dto {
         case .ready(let id, let pid, let cwd, let replay, _, _): self = .ready(id: id, pid: Int(pid), cwd: cwd, replay: replay)
         case .data(let bytes): self = .data([UInt8](bytes))
-        case .resized, .marks: self = .noop
+        case .resized(let cols, let rows): self = .resized(cols: Int(cols), rows: Int(rows))
+        case .marks(let marks): self = .marks(HubMarks(marks))
         case .exit(let code): self = .exit(Int(code))
         case .gone: self = .gone
         case .error(let message): self = .error(message)
@@ -54,6 +56,8 @@ public protocol HubPane: Sendable {
     func resize(cols: Int, rows: Int)
     func detach()
     func kill()
+    func bookmarks() -> [HubBookmark]
+    func toggleBookmark(line: Int) -> HubBookmarkToggle?
 }
 
 public struct HubSession: Sendable {
@@ -68,7 +72,10 @@ public struct HubSession: Sendable {
 
 public protocol TerminalHub: Sendable {
     func open(_ what: HubOpen, cols: Int, rows: Int) async -> HubSession?
-    func owners(_ pids: [Int]) async -> [Int: String]
+    func ownerOf(_ pid: Int) async -> String?
+    func sendKeys(owner: String, bytes: [UInt8]) async -> Bool
+    func menuChoices(owner: String) async -> HubMenu?
+    func answerMenu(owner: String, item: Int) async -> Bool
 }
 
 public enum HubPlan {
@@ -108,6 +115,15 @@ final class FfiHubPane: HubPane {
     func resize(cols: Int, rows: Int) { pane.resize(cols: UInt16(clamping: cols), rows: UInt16(clamping: rows)) }
     func detach() { pane.detach() }
     func kill() { pane.kill() }
+
+    func bookmarks() -> [HubBookmark] {
+        pane.bookmarks().map { HubBookmark(id: $0.id, kind: $0.kind, line: Int($0.line), detail: $0.detail) }
+    }
+
+    func toggleBookmark(line: Int) -> HubBookmarkToggle? {
+        let r = pane.toggleBookmark(line: Int64(line))
+        return HubBookmarkToggle(added: r.added, removed: r.removed)
+    }
 }
 
 final class HubSink: TermSinkCallback {
@@ -146,11 +162,30 @@ public final class FfiTerminalHub: TerminalHub {
         return HubSession(pane: FfiHubPane(pane: opened), events: events)
     }
 
-    public func owners(_ pids: [Int]) async -> [Int: String] {
-        guard let host = await slot.current() else { return [:] }
-        let asked = pids.compactMap { UInt32(exactly: $0) }
-        guard !asked.isEmpty else { return [:] }
-        let found = await Task.detached(priority: .userInitiated) { host.handle.termHub().owners(pids: asked) }.value
-        return Dictionary(uniqueKeysWithValues: found.map { (Int($0.key), $0.value) })
+    public func ownerOf(_ pid: Int) async -> String? {
+        guard let host = await slot.current(), let pid = UInt32(exactly: pid) else { return nil }
+        return await Task.detached(priority: .userInitiated) { host.handle.termHub().ownerOf(pid: pid) }.value
+    }
+
+    public func sendKeys(owner: String, bytes: [UInt8]) async -> Bool {
+        guard let host = await slot.current(), !bytes.isEmpty else { return false }
+        let data = Data(bytes)
+        return await Task.detached(priority: .userInitiated) {
+            (try? host.handle.termHub().sendKeys(owner: owner, bytes: data)) != nil
+        }.value
+    }
+
+    public func menuChoices(owner: String) async -> HubMenu? {
+        guard let host = await slot.current() else { return nil }
+        return await Task.detached(priority: .userInitiated) {
+            host.handle.termHub().menuChoices(owner: owner).map(HubMenu.init)
+        }.value
+    }
+
+    public func answerMenu(owner: String, item: Int) async -> Bool {
+        guard let host = await slot.current(), let item = UInt32(exactly: item) else { return false }
+        return await Task.detached(priority: .userInitiated) {
+            (try? host.handle.termHub().answerMenu(owner: owner, item: item)) != nil
+        }.value
     }
 }

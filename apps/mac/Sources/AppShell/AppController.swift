@@ -237,8 +237,13 @@ public final class AppController: NSObject, NSWindowDelegate {
             if changes { app.viewDiff(ref) } else { app.openSession(ref) }
         }
         poster.onReply = { [weak self] ref, text in
-            guard let input = self?.replyInput else { return }
-            Task { _ = await input.reply(text, session: ref) }
+            guard let self, let input = self.replyInput else { return }
+            let target = self.app?.noticeTarget(for: ref)
+            let notice = FfiNoticeReply(slot: self.core.slot)
+            Task {
+                if let target, let paneKey = target.paneKey, await notice.send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text) { return }
+                _ = await input.reply(text, session: ref)
+            }
         }
         poster.onNoticeAction = { [weak self] link in
             if let u = URL(string: link), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme) {

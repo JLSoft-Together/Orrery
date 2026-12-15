@@ -11,6 +11,9 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
 
     public private(set) var phase: Phase = .starting
     private(set) var spawned = false
+    private(set) var paneId: String?
+    private(set) var marks = ShellMarks()
+    private(set) var grid: (cols: Int, rows: Int)?
     private var pane: (any HubPane)?
     private var pump: Task<Void, Never>?
     private var pending: [UInt8] = []
@@ -52,7 +55,8 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
 
     func handle(_ ev: HubEvent) {
         switch ev {
-        case .ready:
+        case .ready(let id, _, _, _):
+            paneId = id
             phase = .live
             let t = terminalDimensions
             pane?.resize(cols: t.cols, rows: t.rows)
@@ -68,9 +72,20 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate {
             end(nil)
         case .error(let message):
             feed(text: "\r\n[\(message)]\r\n")
-        case .noop:
-            break
+        case .resized(let cols, let rows):
+            adopt(cols: cols, rows: rows)
+        case .marks(let delta):
+            marks.apply(delta)
         }
+    }
+
+    func adopt(cols: Int, rows: Int) {
+        guard cols > 0, rows > 0 else { return }
+        grid = (cols, rows)
+    }
+
+    func toggleBookmark(line: Int) -> HubBookmarkToggle? {
+        pane?.toggleBookmark(line: line)
     }
 
     private func end(_ note: String?) {

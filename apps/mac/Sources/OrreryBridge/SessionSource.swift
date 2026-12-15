@@ -16,6 +16,11 @@ public protocol SessionSource: Sendable {
     var label: String { get }
     func updates() -> AsyncStream<SourceUpdate>
     func send(_ text: String) async
+    var derived: (any DerivedFeed)? { get }
+}
+
+extension SessionSource {
+    public var derived: (any DerivedFeed)? { nil }
 }
 
 public struct FixtureSource: SessionSource {

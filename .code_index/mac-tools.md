@@ -30,5 +30,5 @@ App: `mac.md`, kit: `mac-kit.md`, core: `mac-core.md`. Report: `.planning/native
 
 - `Core/StatusMenu.swift`: `NSStatusItem` số session chờ + menu (max 8, bỏ snooze, bấm mở), dock badge, `requestUserAttention` khi số chờ tăng lúc app không active (`AttentionGate`), `LoginItem` (`SMAppService.mainApp`, bundle debug riêng), `QuitGuard` (hỏi khi còn pane đang chạy).
 - `MacUi`: `notify` -> `UserNotificationPoster.post(notice:)` (category theo action), `withdraw`, `trayRefresh`, `loginItem`.
-- Thông báo chờ có ô Trả lời (`UNTextInputNotificationAction`): ngoại lệ 10, chỉ session local, `NoticeReplyText.clean` 1 dòng max 2000, `HubPaneInput.reply` = bracketed paste + Enter.
+- Thông báo chờ có ô Trả lời (`UNTextInputNotificationAction`): ngoại lệ 10, chỉ session local, `NoticeReplyText.clean` 1 dòng max 2000, `HubPaneInput.reply` = bracketed paste + Enter qua `sendKeys`; có inbox item core thì đi `FfiNoticeReply`.
 - `project.yml`: `ORRERY_CORE_PREBUILT=1` bỏ bước build Rust (khi agent khác đang sửa `apps/core`).

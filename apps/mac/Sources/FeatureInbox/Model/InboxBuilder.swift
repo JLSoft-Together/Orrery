@@ -51,11 +51,13 @@ public struct InboxMachineInput: Sendable {
     public var info: MachineInfo
     public var state: MonitorState
     public var questions: [String: PendingQuestion]
+    public var core: [String: CoreInboxItem]
 
-    public init(info: MachineInfo, state: MonitorState, questions: [String: PendingQuestion] = [:]) {
+    public init(info: MachineInfo, state: MonitorState, questions: [String: PendingQuestion] = [:], core: [String: CoreInboxItem] = [:]) {
         self.info = info
         self.state = state
         self.questions = questions
+        self.core = core
     }
 }
 
@@ -75,6 +77,12 @@ public enum InboxBuilder {
         return groups.sorted { a, b in
             a.sortKey.0 != b.sortKey.0 ? a.sortKey.0 < b.sortKey.0 : (a.sortKey.1, a.id) > (b.sortKey.1, b.id)
         }
+    }
+
+    static func waitingMessage(_ waitingFor: String?, core: CoreInboxItem?) -> String? {
+        if let w = waitingFor, !w.isEmpty { return w }
+        guard let q = core?.question, !q.isEmpty else { return waitingFor }
+        return q
     }
 
     static func card(_ t: TerminalSession, input: InboxMachineInput, now: Date) -> InboxCard? {
@@ -98,7 +106,7 @@ public enum InboxBuilder {
                 c.id = "\(input.info.id)/\(t.id)/q/\(q.id)"
             } else {
                 c.kind = .waiting
-                c.message = t.waitingFor
+                c.message = Self.waitingMessage(t.waitingFor, core: input.core[t.id])
                 c.id = "\(input.info.id)/\(t.id)/w/\(stamp)"
             }
         case .error:

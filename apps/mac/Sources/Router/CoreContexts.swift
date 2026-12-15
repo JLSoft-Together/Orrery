@@ -1,0 +1,120 @@
+import Foundation
+import OrreryBridge
+import FeatureWorkspace
+import FeatureUsage
+
+indirect enum CoreLayoutNode: Encodable, Equatable {
+    case pane(String)
+    case split(CoreLayoutNode, CoreLayoutNode)
+
+    enum Keys: String, CodingKey { case pane, dir, ratio, a, b }
+
+    func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        switch self {
+        case .pane(let key):
+            try c.encode(key, forKey: .pane)
+        case .split(let a, let b):
+            try c.encode("row", forKey: .dir)
+            try c.encode(0.5, forKey: .ratio)
+            try c.encode(a, forKey: .a)
+            try c.encode(b, forKey: .b)
+        }
+    }
+
+    static func chain(_ keys: [String]) -> CoreLayoutNode? {
+        guard let first = keys.first else { return nil }
+        guard keys.count > 1, let rest = chain(Array(keys.dropFirst())) else { return .pane(first) }
+        return .split(.pane(first), rest)
+    }
+}
+
+struct CoreRailTab: Encodable, Equatable {
+    var key: String
+    var root: CoreLayoutNode
+    var focus: String
+}
+
+struct CoreRailPane: Encodable, Equatable {
+    var key: String
+    var kind: String
+    var preset: String
+    var title: String
+    var cwd: String?
+    var terminalId: String?
+    var state = "running"
+}
+
+struct CoreRailContext: Encodable, Equatable {
+    var tabs: [CoreRailTab] = []
+    var panes: [CoreRailPane] = []
+    var activeKey: String?
+    var labels: [String: String] = [:]
+    var tabTitles: [String: String] = [:]
+}
+
+struct CoreInboxContext: Encodable, Equatable {
+    var snoozed: [String] = []
+}
+
+struct CoreUsageQuery: Encodable, Equatable {
+    var range: String
+    var today: String
+}
+
+struct CorePaneFacts: @unchecked Sendable {
+    var paneKey: @MainActor (PaneTab) -> String
+    var preset: @MainActor (PaneTab) -> String
+}
+
+enum CoreContexts {
+    @MainActor static func rail(_ layout: WorkspaceLayout, facts: CorePaneFacts) -> CoreRailContext {
+        var ctx = CoreRailContext()
+        for g in layout.groups {
+            let keys = g.tabs.map { facts.paneKey($0) }
+            guard let root = CoreLayoutNode.chain(keys) else { continue }
+            let active = g.active.map { facts.paneKey($0) } ?? keys[0]
+            ctx.tabs.append(CoreRailTab(key: g.id, root: root, focus: active))
+            ctx.tabTitles[g.id] = g.active?.title ?? g.id
+            for t in g.tabs {
+                let key = facts.paneKey(t)
+                ctx.panes.append(CoreRailPane(
+                    key: key, kind: kind(t.source), preset: facts.preset(t), title: t.title, cwd: t.cwd,
+                    terminalId: t.session.flatMap { $0.isLocal ? $0.id : nil }
+                ))
+                ctx.labels[key] = t.title
+            }
+        }
+        if let focused = layout.focusedTab { ctx.activeKey = facts.paneKey(focused) }
+        return ctx
+    }
+
+    static func kind(_ source: PaneSource) -> String {
+        switch source {
+        case .session, .shell: "term"
+        case .changes: "changes"
+        case .files: "file"
+        }
+    }
+
+    static func inbox(snoozed: [String]) -> CoreInboxContext {
+        CoreInboxContext(snoozed: snoozed.sorted())
+    }
+
+    static func usage(_ period: UsagePeriod, now: Date = Date(), calendar: Calendar = .current) -> CoreUsageQuery {
+        let range: String = switch period {
+        case .today: "today"
+        case .week: "7d"
+        case .all: "all"
+        }
+        let c = calendar.dateComponents([.year, .month, .day], from: now)
+        let day = String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)
+        return CoreUsageQuery(range: range, today: day)
+    }
+
+    static func json<T: Encodable>(_ value: T) -> String {
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.sortedKeys]
+        return (try? enc.encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+    }
+}

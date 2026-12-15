@@ -41,9 +41,13 @@ public enum CoreEnv {
     }
 
     public static func applyDefaults() {
+        apply(processDefaults())
+    }
+
+    public static func processDefaults() -> [String: String] {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        apply(defaults(ProcessInfo.processInfo.environment, appSupport: base))
+        return defaults(ProcessInfo.processInfo.environment, appSupport: base)
     }
 }
 
@@ -54,9 +58,9 @@ public final class CoreHost: Sendable {
         self.handle = handle
     }
 
-    public static func prepare(version: String, args: [String]) async throws(CoreBootError) -> CoreHost {
+    public static func prepare(version: String, args: [String], env: [String: String] = [:]) async throws(CoreBootError) -> CoreHost {
         do {
-            return CoreHost(handle: try await corePrepare(cfg: HostConfigDto(version: version, args: args)))
+            return CoreHost(handle: try await corePrepareEnv(cfg: HostConfigDto(version: version, args: args), env: env, inherit: true))
         } catch {
             throw CoreBootError(error)
         }

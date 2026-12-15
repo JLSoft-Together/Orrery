@@ -88,6 +88,11 @@ public final class AppModel {
     public var planBoard: PlanBoardModel?
     public var secretHits: [SecretHit] = []
     public var clashRevision = 0
+    public internal(set) var core = CoreDerived()
+    @ObservationIgnored var coreTask: Task<Void, Never>?
+    @ObservationIgnored var lastRailContext = ""
+    @ObservationIgnored var lastInboxContext = ""
+    @ObservationIgnored var lastUsageQuery = ""
     @ObservationIgnored var seenClashes: Set<String> = []
     @ObservationIgnored var clashPrimed = false
     @ObservationIgnored var secretProceed: (() -> Void)?
@@ -152,6 +157,7 @@ public final class AppModel {
 
     public func start() {
         monitor.start()
+        startCore()
         refresh()
         clock.onTick { [weak self] now in self?.clockTick(now) }
         clock.start()
@@ -166,6 +172,7 @@ public final class AppModel {
 
     public func stop() {
         clock.stop()
+        stopCore()
         monitor.stop()
         terminals.closeAll()
     }
@@ -182,7 +189,8 @@ public final class AppModel {
         observeClashes()
         observeAway(machines)
         notifier?.observe(notifyInputs(machines))
-        inbox.update(machines.map { InboxMachineInput(info: $0.info, state: $0.state, questions: hub.questions(machine: $0.info.id)) })
+        refreshInbox()
+        pushCoreContexts()
         for m in machines {
             for t in m.state.orderedTerminals {
                 workspace.layout.retitle(session: SessionRef(machine: m.info.id, id: t.id), title: t.displayName)

@@ -53,10 +53,13 @@ public final class FfiCoreSource: SessionSource {
     private let slot: CoreSlot
     private let relay = MonitorRelay()
     private let tap = Mutex<MonitorTapFfi?>(nil)
+    private let feed = FfiVmFeed()
 
     public init(slot: CoreSlot) {
         self.slot = slot
     }
+
+    public var derived: (any DerivedFeed)? { feed }
 
     public func updates() -> AsyncStream<SourceUpdate> {
         AsyncStream(bufferingPolicy: .unbounded) { cont in
@@ -85,7 +88,9 @@ public final class FfiCoreSource: SessionSource {
                 tap.withLock { $0 = opened }
                 cont.yield(.state(.live))
                 relay.open(cont, snapshot: opened.snapshot())
+                feed.attach(host.handle.vm())
                 await Self.park()
+                feed.detach()
                 relay.close()
                 opened.close()
                 tap.withLock { $0 = nil }

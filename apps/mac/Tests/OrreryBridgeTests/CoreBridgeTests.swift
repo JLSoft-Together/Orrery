@@ -14,30 +14,42 @@ final class FakePane: HubPane {
     func resize(cols: Int, rows: Int) {}
     func detach() { detached.withLock { $0 += 1 } }
     func kill() {}
+    func bookmarks() -> [HubBookmark] { [] }
+    func toggleBookmark(line: Int) -> HubBookmarkToggle? { nil }
 }
 
 final class FakeHub: TerminalHub {
     let pane = FakePane()
     let owned: [Int: String]
-    let ready: Bool
+    let menu: HubMenu?
+    let accept: Bool
     let opened = Mutex<[HubOpen]>([])
+    let keys = Mutex<[(String, [UInt8])]>([])
+    let answers = Mutex<[(String, Int)]>([])
 
-    init(owned: [Int: String], ready: Bool = true) {
+    init(owned: [Int: String], menu: HubMenu? = nil, accept: Bool = true) {
         self.owned = owned
-        self.ready = ready
+        self.menu = menu
+        self.accept = accept
     }
 
     func open(_ what: HubOpen, cols: Int, rows: Int) async -> HubSession? {
         opened.withLock { $0.append(what) }
-        let ready = ready
-        let events = AsyncStream<HubEvent> { cont in
-            if ready { cont.yield(.ready(id: "p1", pid: 7, cwd: "/w", replay: false)) }
-        }
-        return HubSession(pane: pane, events: events)
+        return HubSession(pane: pane, events: AsyncStream<HubEvent> { cont in cont.finish() })
     }
 
-    func owners(_ pids: [Int]) async -> [Int: String] {
-        owned.filter { pids.contains($0.key) }
+    func ownerOf(_ pid: Int) async -> String? { owned[pid] }
+
+    func sendKeys(owner: String, bytes: [UInt8]) async -> Bool {
+        keys.withLock { $0.append((owner, bytes)) }
+        return accept
+    }
+
+    func menuChoices(owner: String) async -> HubMenu? { menu }
+
+    func answerMenu(owner: String, item: Int) async -> Bool {
+        answers.withLock { $0.append((owner, item)) }
+        return accept
     }
 }
 
@@ -85,30 +97,57 @@ final class CoreBridgeTests: XCTestCase {
         XCTAssertFalse(text.contains("\n"))
     }
 
-    func testHubPaneInputPastesIntoTheOwnedPaneAndDetaches() async {
+    func testHubPaneInputSendsKeysToTheOwnerWithoutOpeningAPane() async {
         let hub = FakeHub(owned: [42: "pane-1"])
         let input = HubPaneInput(hub: hub) { _ in 42 }
         let result = await input.insert("hello\n", into: .session(SessionRef(id: "s1")))
         XCTAssertEqual(result, .pasted)
-        XCTAssertEqual(hub.opened.withLock { $0 }, [.attach(id: "pane-1", view: true)])
-        XCTAssertEqual(hub.pane.sent.withLock { $0 }, [PasteText.bracketed("hello")])
-        XCTAssertEqual(hub.pane.detached.withLock { $0 }, 1)
+        XCTAssertTrue(hub.opened.withLock { $0 }.isEmpty)
+        let sent = hub.keys.withLock { $0 }
+        XCTAssertEqual(sent.map(\.0), ["pane-1"])
+        XCTAssertEqual(sent.map(\.1), [PasteText.bracketed("hello")])
     }
 
-    func testHubPaneInputRefusesWithoutAnOwnerOrReady() async {
+    func testHubPaneInputRefusesWithoutAnOwnerOrWhenKeysAreRefused() async {
         let none = FakeHub(owned: [:])
         let r1 = await HubPaneInput(hub: none) { _ in 42 }.insert("x", into: .session(SessionRef(id: "s1")))
         XCTAssertEqual(r1, .unavailable)
-        XCTAssertTrue(none.opened.withLock { $0 }.isEmpty)
+        XCTAssertTrue(none.keys.withLock { $0 }.isEmpty)
         let r2 = await HubPaneInput(hub: none) { _ in 42 }.insert("x", into: .tab("t1"))
         XCTAssertEqual(r2, .unavailable)
-        let silent = FakeHub(owned: [42: "p"], ready: false)
-        let r3 = await HubPaneInput(hub: silent, wait: .milliseconds(50)) { _ in 42 }.insert("x", into: .session(SessionRef(id: "s1")))
+        let refused = FakeHub(owned: [42: "p"], accept: false)
+        let r3 = await HubPaneInput(hub: refused) { _ in 42 }.insert("x", into: .session(SessionRef(id: "s1")))
         XCTAssertEqual(r3, .unavailable)
-        XCTAssertTrue(silent.pane.sent.withLock { $0 }.isEmpty)
-        XCTAssertEqual(silent.pane.detached.withLock { $0 }, 1)
         let r4 = await HubPaneInput(hub: FakeHub(owned: [42: "p"])) { _ in 42 }.insert("  \n", into: .session(SessionRef(id: "s1")))
         XCTAssertEqual(r4, .unavailable)
+        let remote = await HubPaneInput(hub: FakeHub(owned: [42: "p"])) { _ in 42 }.reply("x", session: SessionRef(machine: "m2", id: "s1"))
+        XCTAssertEqual(remote, .refused)
+    }
+
+    func testTypeKeyAnswersThroughTheMenuWhenItMatchesAndTypesOtherwise() async {
+        let menu = HubMenu(owner: "p", kind: "permission", agent: "claude", question: "Run?", numbered: true, items: [
+            HubMenuItem(index: 1, label: "Yes"), HubMenuItem(index: 2, label: "No"), HubMenuItem(index: 3, label: "Other", isOther: true),
+        ])
+        let hub = FakeHub(owned: [42: "p"], menu: menu)
+        let input = HubPaneInput(hub: hub) { _ in 42 }
+        let ref = SessionRef(id: "s1")
+        let a = await input.type(key: "2", session: ref)
+        XCTAssertEqual(a, .sent)
+        XCTAssertEqual(hub.answers.withLock { $0 }.map(\.1), [2])
+        XCTAssertTrue(hub.keys.withLock { $0 }.isEmpty)
+        let b = await input.type(key: "3", session: ref)
+        XCTAssertEqual(b, .sent)
+        XCTAssertEqual(hub.answers.withLock { $0 }.count, 1)
+        XCTAssertEqual(hub.keys.withLock { $0 }.map(\.1), [Array("3".utf8)])
+        let c = await input.type(key: "ab", session: ref)
+        XCTAssertEqual(c, .refused)
+    }
+
+    func testReplySendsTheTextWithEnterToTheOwner() async {
+        let hub = FakeHub(owned: [42: "p"])
+        let r = await HubPaneInput(hub: hub) { _ in 42 }.reply("ok go\r\n", session: SessionRef(id: "s1"))
+        XCTAssertEqual(r, .sent)
+        XCTAssertEqual(hub.keys.withLock { $0 }.map(\.1), [HubPaneInput.replyBytes("ok go")])
     }
 
     func testRelayHoldsLiveMessagesUntilTheSnapshotIsOut() async {

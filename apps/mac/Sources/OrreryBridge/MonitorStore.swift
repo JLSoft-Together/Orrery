@@ -27,6 +27,8 @@ public final class MonitorStore {
         }
     }
 
+    public var derived: (any DerivedFeed)? { source.derived }
+
     public var isStale: Bool {
         switch connection {
         case .live, .fixture: false

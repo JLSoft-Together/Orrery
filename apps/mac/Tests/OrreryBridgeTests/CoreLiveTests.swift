@@ -50,8 +50,8 @@ final class CoreLiveTests: XCTestCase {
         XCTAssertEqual(seen, true)
         await source.send(MonitorWire.resyncMessage())
         let hub = FfiTerminalHub(slot: slot)
-        let owners = await hub.owners([Int(ProcessInfo.processInfo.processIdentifier)])
-        XCTAssertTrue(owners.isEmpty)
+        let owner = await hub.ownerOf(Int(ProcessInfo.processInfo.processIdentifier))
+        XCTAssertNil(owner)
         guard let session = await Self.within(.seconds(15), { await hub.open(.shell(cwd: dir.path), cols: 80, rows: 24) }) ?? nil else { return }
         let pane = session.pane
         let echoed = await Self.within(.seconds(20)) { () -> Bool in

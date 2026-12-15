@@ -60,7 +60,7 @@ public final class TerminalRegistry {
             hub: hub,
             owner: {
                 guard let pid = processId else { return nil }
-                return await hub.owners([pid])[pid]
+                return await hub.ownerOf(pid)
             },
             plan: { owner in HubPlan.open(owner: owner, hasSession: session, cwd: dir, command: command) }
         )
@@ -78,6 +78,23 @@ public final class TerminalRegistry {
 
     public func isLiveHub(_ tabId: String) -> Bool {
         (views[tabId] as? HubTerminalView)?.isLive ?? false
+    }
+
+    public func paneId(_ tabId: String) -> String? {
+        (views[tabId] as? HubTerminalView)?.paneId
+    }
+
+    public func marks(_ tabId: String) -> ShellMarks? {
+        (views[tabId] as? HubTerminalView)?.marks
+    }
+
+    public func gridSize(_ tabId: String) -> (cols: Int, rows: Int)? {
+        (views[tabId] as? HubTerminalView)?.grid
+    }
+
+    @discardableResult
+    public func toggleBookmark(_ tabId: String, line: Int) -> HubBookmarkToggle? {
+        (views[tabId] as? HubTerminalView)?.toggleBookmark(line: line)
     }
 
     @discardableResult

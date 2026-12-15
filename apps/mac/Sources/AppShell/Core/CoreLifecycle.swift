@@ -26,11 +26,11 @@ public final class CoreLifecycle {
         self.ui = ui
         booting = Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) { () -> Result<CoreHost, CoreBootError> in
-                CoreEnv.applyDefaults()
+                let env = CoreEnv.processDefaults()
                 CoreLog.adoptLoginShellPath()
                 let host: CoreHost
                 do throws(CoreBootError) {
-                    host = try await CoreHost.prepare(version: version, args: args)
+                    host = try await CoreHost.prepare(version: version, args: args, env: env)
                 } catch {
                     return .failure(error)
                 }

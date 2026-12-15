@@ -82,3 +82,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 14:52 Win lượt 4 commit 68190373 (183 test, clippy target windows sạch). [~] Giao win lượt 5 (đuổi kịp mac r4 + Quỹ đạo/Usage/chi tiết/rail).
 - [x] 15:05 P1 lượt 4 commit 3a4f22a5 (WP-01.7/01.8/01.9). Handoff mới: .planning/HANDOFF-2026-12-15-1505.md
 - [x] 15:13 Compose commit c0316a60 (A7 + B2..B9 + C1 + E2, unit test xanh). Tạm dừng Compose theo chủ nhân; 3 WP dở ở worktree mc-b8/mc-c2/mc-f1, đã ghi vào handoff mục 3b.
+- [x] 15:14 Mac lượt 5 commit 9a54310a (158 test; sửa dòng diff full width + nút 1 shape). Compose agent về: 1093 test xanh, B8/F1/C2 dở ở worktree (handoff 3b).

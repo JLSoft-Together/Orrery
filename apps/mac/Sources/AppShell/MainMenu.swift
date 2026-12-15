@@ -21,6 +21,10 @@ final class MenuTarget: NSObject {
         app.perform(cmd)
     }
 
+    @objc func showHelp(_ sender: NSMenuItem) {
+        app.showHelp()
+    }
+
     @objc func pickTheme(_ sender: NSMenuItem) {
         if let raw = sender.representedObject as? String, let id = ThemeId(rawValue: raw) { app.theme.id = id }
     }
@@ -78,6 +82,9 @@ enum MainMenu {
         ])
         main.addItem(window)
         NSApp.windowsMenu = window.submenu
+        let help = submenu(L.s("menu.help"), [item(L.s("menu.help.orrery"), #selector(MenuTarget.showHelp(_:)), nil, target)])
+        main.addItem(help)
+        NSApp.helpMenu = help.submenu
         return main
     }
 

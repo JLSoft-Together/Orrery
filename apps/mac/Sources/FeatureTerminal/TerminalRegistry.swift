@@ -44,6 +44,19 @@ public final class TerminalRegistry {
         return v
     }
 
+    @discardableResult
+    public func paste(_ text: String, tabId: String) -> Bool {
+        guard let v = views[tabId] else { return false }
+        v.pasteText(Self.pasteClean(text))
+        return true
+    }
+
+    nonisolated static func pasteClean(_ text: String) -> String {
+        var clean = text.replacingOccurrences(of: "\u{1b}", with: "").replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        while clean.last == "\n" || clean.last == " " { clean.removeLast() }
+        return clean
+    }
+
     public func close(_ tabId: String) {
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil

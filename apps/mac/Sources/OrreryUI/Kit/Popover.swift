@@ -32,6 +32,42 @@ public struct MenuEntry: Identifiable {
     }
 }
 
+public struct KitMenuButton: View {
+    let title: String
+    let icon: Icon?
+    let variant: ButtonVariant
+    let disabled: Bool
+    let entries: [MenuEntry]
+
+    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, disabled: Bool = false, entries: [MenuEntry]) {
+        self.title = title
+        self.icon = icon
+        self.variant = variant
+        self.disabled = disabled
+        self.entries = entries
+    }
+
+    public var body: some View {
+        Menu {
+            ForEach(entries) { e in
+                Button(action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
+            }
+        } label: {
+            HStack(spacing: Space.sm) {
+                if let icon { KitIcon(icon, size: .sm, tone: variant == .primary ? .inverse : .primary) }
+                KitText(title, .smallStrong, tone: variant == .primary ? .inverse : .primary)
+                KitIcon(.chevronDown, size: .xs, tone: variant == .primary ? .inverse : .tertiary)
+            }
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .buttonStyle(KitButtonStyle(variant: variant))
+        .fixedSize()
+        .disabled(disabled || entries.isEmpty)
+        .accessibilityLabel(title)
+    }
+}
+
 public struct MenuButton: View {
     let icon: Icon
     let label: String

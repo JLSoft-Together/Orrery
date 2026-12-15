@@ -27,6 +27,11 @@ public struct ProcessGitSource: GitSource {
         }
     }
 
+    public func diff(repo: String, change: GitFileChange, side: GitDiffSide) async throws -> String {
+        let top = try await topLevel(repo)
+        return try await run(Self.diffArgs(change, side: side), repo: top, ok: change.kind == .untracked ? [0, 1] : [0], cap: Self.maxDiffBytes)
+    }
+
     func topLevel(_ repo: String) async throws -> String {
         let out = try await run(Self.topLevelArgs, repo: repo, cap: 1 << 12).trimmingCharacters(in: .whitespacesAndNewlines)
         return out.isEmpty ? repo : out
@@ -36,9 +41,15 @@ public struct ProcessGitSource: GitSource {
         GitParse.worktrees(porcelain: try await run(Self.worktreeArgs, repo: repo, cap: 1 << 18))
     }
 
+    public func branches(repo: String) async throws -> [GitBranch] {
+        GitParse.branches(try await run(Self.branchArgs, repo: repo, cap: 1 << 18))
+    }
+
     static let statusArgs = ["status", "--porcelain=v1", "-z", "--untracked-files=all"]
     static let worktreeArgs = ["worktree", "list", "--porcelain"]
     static let topLevelArgs = ["rev-parse", "--show-toplevel"]
+    static let branchArgs = ["branch", "--list", "--no-color", "--format=%(if)%(HEAD)%(then)*%(else) %(end)%(refname:short)"]
+    static let readCommands: Set<String> = ["status", "diff", "worktree", "rev-parse", "branch"]
 
     static func diffArgs(_ change: GitFileChange) -> [String] {
         let base = ["diff", "--no-color", "--no-ext-diff", "--no-textconv"]
@@ -46,43 +57,74 @@ public struct ProcessGitSource: GitSource {
         return base + ["HEAD", "--", change.path] + (change.oldPath.map { [$0] } ?? [])
     }
 
+    static func diffArgs(_ change: GitFileChange, side: GitDiffSide) -> [String] {
+        let base = ["diff", "--no-color", "--no-ext-diff", "--no-textconv"]
+        if change.kind == .untracked { return side == .unstaged ? base + ["--no-index", "--", "/dev/null", change.path] : base + ["--cached", "--", change.path] }
+        let paths = ["--", change.path] + (change.oldPath.map { [$0] } ?? [])
+        return side == .staged ? base + ["--cached"] + paths : base + paths
+    }
+
     static let environment: [String: String] = {
         var env = ProcessInfo.processInfo.environment
         env["GIT_OPTIONAL_LOCKS"] = "0"
         env["GIT_TERMINAL_PROMPT"] = "0"
         env["GIT_PAGER"] = "cat"
+        env["GIT_EDITOR"] = "true"
         env["LC_ALL"] = "C"
         return env
     }()
 
     func run(_ args: [String], repo: String, ok: Set<Int32> = [0], cap: Int) async throws -> String {
+        let r = try await exec(args, repo: repo, cap: cap, input: nil, limit: timeout)
+        if r.code == 128 { throw GitError.notRepository }
+        guard ok.contains(r.code) else { throw GitError.failed(r.code) }
+        return String(decoding: r.out, as: UTF8.self)
+    }
+
+    func exec(_ args: [String], repo: String, cap: Int, input: Data?, limit: TimeInterval) async throws -> GitRun {
         let exe = executable
-        let limit = timeout
         guard FileManager.default.isExecutableFile(atPath: exe) else { throw GitError.unavailable }
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: repo, isDirectory: &isDir), isDir.boolValue else { throw GitError.notRepository }
-        let (code, data) = try await withCheckedThrowingContinuation { (cont: CheckedContinuation<(Int32, Data), any Error>) in
+        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<GitRun, any Error>) in
             DispatchQueue.global(qos: .utility).async {
-                cont.resume(with: Result { try Self.execute(exe, ["-C", repo] + args, timeout: limit, cap: cap) })
+                cont.resume(with: Result { try Self.executeFull(exe, ["-C", repo] + args, timeout: limit, cap: cap, input: input) })
             }
         }
-        if code == 128 { throw GitError.notRepository }
-        guard ok.contains(code) else { throw GitError.failed(code) }
-        return String(decoding: data, as: UTF8.self)
     }
 
     static func execute(_ exe: String, _ args: [String], timeout: TimeInterval, cap: Int) throws -> (Int32, Data) {
+        let r = try executeFull(exe, args, timeout: timeout, cap: cap, input: nil)
+        return (r.code, r.out)
+    }
+
+    static func executeFull(_ exe: String, _ args: [String], timeout: TimeInterval, cap: Int, input: Data?) throws -> GitRun {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: exe)
         p.arguments = args
         p.environment = environment
         let out = Pipe()
+        let err = Pipe()
+        let inPipe = input == nil ? nil : Pipe()
         p.standardOutput = out
-        p.standardError = FileHandle.nullDevice
-        p.standardInput = FileHandle.nullDevice
+        p.standardError = err
+        p.standardInput = inPipe ?? FileHandle.nullDevice
         try p.run()
         let expired = DispatchWorkItem { if p.isRunning { p.terminate() } }
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + timeout, execute: expired)
+        let errBox = ErrBox()
+        let group = DispatchGroup()
+        group.enter()
+        DispatchQueue.global(qos: .utility).async {
+            errBox.data = err.fileHandleForReading.readDataToEndOfFile().prefix(1 << 12)
+            group.leave()
+        }
+        if let inPipe, let input {
+            DispatchQueue.global(qos: .utility).async {
+                try? inPipe.fileHandleForWriting.write(contentsOf: input)
+                try? inPipe.fileHandleForWriting.close()
+            }
+        }
         var data = Data()
         let handle = out.fileHandleForReading
         while true {
@@ -91,8 +133,19 @@ public struct ProcessGitSource: GitSource {
             if data.count < cap { data.append(chunk.prefix(cap - data.count)) }
         }
         p.waitUntilExit()
+        group.wait()
         expired.cancel()
         if p.terminationReason == .uncaughtSignal { throw GitError.timedOut }
-        return (p.terminationStatus, data)
+        return GitRun(code: p.terminationStatus, out: data, err: String(decoding: errBox.data, as: UTF8.self))
     }
+}
+
+struct GitRun: Sendable {
+    var code: Int32
+    var out: Data
+    var err: String
+}
+
+final class ErrBox: @unchecked Sendable {
+    var data = Data()
 }

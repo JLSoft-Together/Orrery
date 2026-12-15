@@ -10,15 +10,26 @@ public struct OutgoingNotification: Sendable, Equatable {
     public var body: String
     public var machine: String
     public var session: String
+    public var urgent: Bool
+    public var viewChanges: Bool = false
 
-    public static func make(_ e: NotifyEvent, coalesced: Int) -> OutgoingNotification {
+    public static func make(_ e: NotifyEvent, coalesced: Int, now: Date = Date()) -> OutgoingNotification {
+        var n = base(e, coalesced: coalesced, now: now)
+        n.viewChanges = e.kind == .done && e.session.isLocal
+        return n
+    }
+
+    static func base(_ e: NotifyEvent, coalesced: Int, now: Date) -> OutgoingNotification {
         let head = L.s("notify.kind.\(e.kind.rawValue)")
         var body = [head, e.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
         if coalesced > 0 { body += "\n" + L.f("notify.more", coalesced) }
+        let urgent = e.kind.bypassesLimit
+        let ref = "\(e.session.machine)/\(e.session.id)"
         return OutgoingNotification(
-            id: "session:\(e.session.machine)/\(e.session.id)", thread: "project:\(e.project)",
+            id: urgent ? "security:\(ref):\(Int(now.timeIntervalSince1970 * 1000))" : "session:\(ref)",
+            thread: urgent ? "security" : "project:\(e.project)",
             title: "\(Format.lastPathComponent(e.project) ?? e.project): \(e.title)", body: String(body.prefix(240)),
-            machine: e.session.machine, session: e.session.id
+            machine: e.session.machine, session: e.session.id, urgent: urgent
         )
     }
 }
@@ -58,7 +69,7 @@ public final class Notifier {
         guard enabled(), !appActive() else { return [] }
         var out: [OutgoingNotification] = []
         for e in events {
-            if case .deliver(let ev, let n) = policy.decide(e, now: now) { out.append(.make(ev, coalesced: n)) }
+            if case .deliver(let ev, let n) = policy.decide(e, now: now) { out.append(.make(ev, coalesced: n, now: now)) }
         }
         let poster = self.poster
         for n in out { Task { await poster.post(n) } }
@@ -68,19 +79,25 @@ public final class Notifier {
 
 public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserNotificationCenterDelegate, @unchecked Sendable {
     public static let category = "orrery.session"
+    public static let doneCategory = "orrery.done"
     public static let openAction = "orrery.open"
+    public static let changesAction = "orrery.changes"
 
-    private let onOpen: @MainActor @Sendable (SessionRef) -> Void
+    private let onOpen: @MainActor @Sendable (SessionRef, Bool) -> Void
     private let lock = NSLock()
     private var asked = false
 
-    public init(onOpen: @escaping @MainActor @Sendable (SessionRef) -> Void) {
+    public init(onOpen: @escaping @MainActor @Sendable (SessionRef, Bool) -> Void) {
         self.onOpen = onOpen
         super.init()
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         let open = UNNotificationAction(identifier: Self.openAction, title: L.s("notify.open"), options: [.foreground])
-        center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [open], intentIdentifiers: [])])
+        let changes = UNNotificationAction(identifier: Self.changesAction, title: L.s("notify.viewChanges"), options: [.foreground])
+        center.setNotificationCategories([
+            UNNotificationCategory(identifier: Self.category, actions: [open], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.doneCategory, actions: [open, changes], intentIdentifiers: []),
+        ])
     }
 
     public func post(_ n: OutgoingNotification) async {
@@ -94,7 +111,11 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         content.title = n.title
         content.body = n.body
         content.threadIdentifier = n.thread
-        content.categoryIdentifier = Self.category
+        content.categoryIdentifier = n.viewChanges ? Self.doneCategory : Self.category
+        if n.urgent {
+            content.interruptionLevel = .timeSensitive
+            content.sound = .default
+        }
         content.userInfo = ["machine": n.machine, "session": n.session]
         try? await center.add(UNNotificationRequest(identifier: n.id, content: content, trigger: nil))
     }
@@ -110,9 +131,9 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let action = response.actionIdentifier
-        guard action == UNNotificationDefaultActionIdentifier || action == Self.openAction,
+        guard action == UNNotificationDefaultActionIdentifier || action == Self.openAction || action == Self.changesAction,
               let machine = info["machine"] as? String, let session = info["session"] as? String else { return }
         let ref = SessionRef(machine: machine, id: session)
-        await onOpen(ref)
+        await onOpen(ref, action == Self.changesAction)
     }
 }

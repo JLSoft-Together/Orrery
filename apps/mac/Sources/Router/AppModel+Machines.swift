@@ -35,7 +35,8 @@ extension AppModel {
             return PaneHeaderInfo(machine: machineName, project: Format.lastPathComponent(tab.cwd), branch: nil, status: nil)
         }
         let name = machine(ref.machine)?.name ?? ref.machine
-        return PaneHeaderInfo(machine: name, project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, status: t.status)
+        let changes = ref.isLocal && t.status != .working ? t.diff?.files : nil
+        return PaneHeaderInfo(machine: name, project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, status: t.status, changes: changes)
     }
 
     public func status(for tab: PaneTab) -> SessionStatus? {

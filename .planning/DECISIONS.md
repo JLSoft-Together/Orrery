@@ -73,3 +73,4 @@
 - 2026-12-15 Chủ nhân: báo cáo theo phase qua Telegram (mcp telegram_send) mỗi khi 1 phase/lượt agent nghiệm thu xong.
 - 2026-12-15 Chủ nhân: code clean, chia feature + module, có bộ component base làm design system (token + kit), feature chỉ ghép từ kit, pattern dùng chung viết 1 lần rồi reuse; áp cho mac, Windows, Compose.
 - 2026-12-15 Chủ nhân: commit khi nghiệm thu xong, KHÔNG push (push chạy CI); push khi chủ nhân bảo.
+- 2026-12-15 Chủ nhân: không tự mở file vừa sửa / handoff khi agent xong lượt (làm vỡ layout). Hook jin open-diff tắt mặc định (bật lại bằng JIN_OPEN_DIFF=1). Xem thay đổi chỉ qua nút: toast xong lượt 'Xem thay đổi' / 'Review' (đã có, v104), native làm giống, không bao giờ tự mở pane.

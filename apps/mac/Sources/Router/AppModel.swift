@@ -49,6 +49,7 @@ public final class AppModel {
     @ObservationIgnored public let files: any FileSource
     @ObservationIgnored public var notifier: Notifier?
     @ObservationIgnored public var openSettingsWindow: (() -> Void)?
+    @ObservationIgnored public private(set) var paneInput: any PaneInput = LoggingPaneInput()
     @ObservationIgnored var changesModels: [String: ChangesModel] = [:]
     @ObservationIgnored var filesModels: [String: FilesModel] = [:]
     @ObservationIgnored let defaults: UserDefaults
@@ -77,6 +78,8 @@ public final class AppModel {
         self.machineName = L.s("machine.local")
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
         settings.onLanguage = { [weak self] in self?.languageRevision += 1 }
+        let terms = terminals
+        paneInput = WorkspacePaneInput(paste: { text, id in terms.paste(text, tabId: id) }, fallback: LoggingPaneInput())
     }
 
     public var paletteOpen: Bool {
@@ -154,7 +157,7 @@ public final class AppModel {
     }
 
     public func showNewSession() {
-        overlay = .newSession(NewSessionModel(machines: launchMachines(), preferredProject: focusedLocalCwd, defaults: defaults))
+        overlay = .newSession(NewSessionModel(machines: launchMachines(), preferredProject: focusedLocalCwd, defaults: defaults, git: git))
     }
 
     public func launch(_ request: LaunchRequest) {
@@ -162,6 +165,7 @@ public final class AppModel {
         guard request.machine == MachineInfo.localId else { return }
         page = .workspace
         workspace.layout.openShell(title: L.s("launch.agent.\(request.agent.rawValue)"), cwd: request.cwd, command: request.command)
+        worktrees.refreshAll()
     }
 
     public func answer(cardId: String, choice: AnswerChoice) {

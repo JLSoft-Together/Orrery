@@ -5,6 +5,11 @@ public enum Prefs {
     public static let terminalFontSize = "ccm.mac.term.fontSize.v1"
     public static let language = "ccm.mac.lang.v1"
     public static let notifications = "ccm.mac.notify.enabled.v1"
+    public static let codeWrap = "ccm.mac.code.wrap.v1"
+
+    public static func diffComments(_ repo: String) -> String {
+        "ccm.mac.diffComments.v1.\(repo)"
+    }
 
     public static func launchModel(_ agent: LaunchAgent) -> String {
         "ccm.mac.launch.model.v1.\(agent.rawValue)"
@@ -64,6 +69,11 @@ public struct LaunchModel: Sendable, Hashable, Identifiable {
 
 public enum AgentCommand {
     public static let codexReview = "codex review --uncommitted"
+
+    public static func isAgent(_ command: String) -> Bool {
+        let head = command.split(separator: " ").first.map(String.init) ?? ""
+        return (head == "claude" || head == "codex") && command != codexReview
+    }
 
     public static func isSafe(_ command: String) -> Bool {
         let tokens = command.split(separator: " ", omittingEmptySubsequences: false)

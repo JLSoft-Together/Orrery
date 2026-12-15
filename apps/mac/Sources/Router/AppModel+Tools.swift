@@ -5,6 +5,7 @@ import FeatureWorkspace
 import FeatureGit
 import FeatureFiles
 import FeatureNotify
+import FeatureSettings
 
 extension AppModel {
     var toolCwd: String? {
@@ -42,7 +43,7 @@ extension AppModel {
 
     func changesModel(for tab: PaneTab) -> ChangesModel {
         if let m = changesModels[tab.id] { return m }
-        let m = ChangesModel(repo: tab.cwd ?? "", git: git)
+        let m = ChangesModel(repo: tab.cwd ?? "", git: git, defaults: defaults)
         changesModels[tab.id] = m
         return m
     }
@@ -55,6 +56,7 @@ extension AppModel {
     }
 
     public func filesModel(tabId: String) -> FilesModel? { filesModels[tabId] }
+    public func changesModel(tabId: String) -> ChangesModel? { changesModels[tabId] }
 
     public func appBecameActive() {
         worktrees.refreshAll()
@@ -62,12 +64,30 @@ extension AppModel {
 
     func notifyInputs(_ machines: [MachineState]) -> [NotifyInput] {
         machines.flatMap { m in
-            m.state.orderedTerminals.map { t in
+            let questions = hub.questions(machine: m.info.id)
+            return m.state.orderedTerminals.map { t in
                 let cwd = t.cwd ?? ""
                 let root = m.info.isLocal ? (worktrees.table.lookup(cwd)?.main ?? cwd) : cwd
                 let project = m.info.isLocal ? root : "\(m.info.id)|\(root)"
-                return NotifyInput(session: SessionRef(machine: m.info.id, id: t.id), project: project, terminal: t)
+                return NotifyInput(
+                    session: SessionRef(machine: m.info.id, id: t.id), project: project, terminal: t,
+                    permission: questions[t.id]?.kind == .permission
+                )
             }
         }
+    }
+
+    public func showHelp() {
+        settings.page = .help
+        openSettingsWindow?()
+    }
+
+    func changesContext(for tab: PaneTab) -> ChangesContext {
+        let repo = tab.cwd ?? ""
+        return ChangesContext(
+            review: { [weak self] in self?.reviewWithCodex(cwd: tab.cwd) },
+            targets: { [weak self] in self?.commentTargets(repo: repo) ?? [] },
+            input: paneInput
+        )
     }
 }

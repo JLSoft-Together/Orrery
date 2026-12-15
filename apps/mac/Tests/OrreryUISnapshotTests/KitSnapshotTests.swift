@@ -86,6 +86,26 @@ final class KitSnapshotTests: XCTestCase {
         }
     }
 
+    func syntaxAndNotes() -> some View {
+        let src = ["struct Fold {", "    let id: String = \"rail\" // key", "    func toggle() -> Bool { true }", "}"]
+        let states = SyntaxTokenizer.states(src, .swift)
+        let lines = src.enumerated().map { CodeLine(id: $0.offset, gutter: String($0.offset + 1), text: $0.element, state: states[$0.offset]) }
+        return VStack(alignment: .leading, spacing: Space.md) {
+            CodeLines(lines, style: CodeLineStyle(language: .swift), selection: 1...2, onSelect: { _, _ in }) { _ in EmptyView() }
+                .frame(height: 100)
+                .kitSurface(.sunken)
+            InlineNote("Pasted 2 notes into Claude, press Enter there to send", icon: .done) {}
+            ConfirmCard(.discard, title: "Discard this hunk?", message: "This cannot be undone.", preview: ["-old", "+new"], confirmTitle: "Discard", confirm: {}, cancel: {})
+                .frame(height: 260)
+        }
+    }
+
+    func testSyntaxNotesAndConfirm() {
+        for theme in ThemeId.allCases {
+            assertSnapshot(of: host(theme, size: CGSize(width: 680, height: 440)) { syntaxAndNotes() }, as: .image(precision: 0.99, perceptualPrecision: 0.98), named: theme.rawValue)
+        }
+    }
+
     func testGalaxyStaysPureBlack() {
         let view = host(.galaxy, size: CGSize(width: 40, height: 40)) { Color.clear }
         let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!

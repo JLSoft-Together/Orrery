@@ -68,7 +68,8 @@ public enum Themes {
         terminal: TerminalPalette(
             background: RGBA(0xfbfbfc), foreground: RGBA(0x1c1e22), cursor: RGBA(0x55555f),
             selection: RGBA(0xcdd9f0), ansi: ansiLight
-        )
+        ),
+        syntax: .light
     )
 
     public static let galaxy = Palette(

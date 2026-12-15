@@ -62,6 +62,27 @@ public struct TerminalPalette: Sendable, Equatable {
     }
 }
 
+public struct SyntaxPalette: Sendable, Equatable {
+    public var keyword: RGBA
+    public var string: RGBA
+    public var comment: RGBA
+    public var number: RGBA
+    public var type: RGBA
+    public var function: RGBA
+
+    public static let light = SyntaxPalette(
+        keyword: RGBA(0x9b2393), string: RGBA(0xc41a16), comment: RGBA(0x55606b),
+        number: RGBA(0x1c00cf), type: RGBA(0x0b4f79), function: RGBA(0x2d6168)
+    )
+
+    public static let dark = SyntaxPalette(
+        keyword: RGBA(0xff7ab2), string: RGBA(0xff8170), comment: RGBA(0x7f8c98),
+        number: RGBA(0xd9c97c), type: RGBA(0x6bdfff), function: RGBA(0x67b7a4)
+    )
+
+    public var all: [RGBA] { [keyword, string, comment, number, type, function] }
+}
+
 public struct Palette: Sendable, Equatable {
     public var isDark: Bool
     public var canvas: RGBA
@@ -85,6 +106,7 @@ public struct Palette: Sendable, Equatable {
     public var agentClaude: RGBA
     public var agentCodex: RGBA
     public var terminal: TerminalPalette
+    public var syntax: SyntaxPalette = .dark
 
     public var well: RGBA { terminal.background }
 

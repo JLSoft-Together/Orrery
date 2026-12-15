@@ -2,7 +2,9 @@ import Foundation
 import OrreryBridge
 
 public enum NotifyKind: String, Sendable, Equatable {
-    case waiting, error, done
+    case waiting, error, done, security
+
+    public var bypassesLimit: Bool { self == .security }
 }
 
 public struct NotifyEvent: Sendable, Equatable {
@@ -25,11 +27,17 @@ public struct NotifyInput: Sendable {
     public var session: SessionRef
     public var project: String
     public var terminal: TerminalSession
+    public var permission: Bool
 
-    public init(session: SessionRef, project: String, terminal: TerminalSession) {
+    public init(session: SessionRef, project: String, terminal: TerminalSession, permission: Bool = false) {
         self.session = session
         self.project = project
         self.terminal = terminal
+        self.permission = permission
+    }
+
+    public var isPermissionPrompt: Bool {
+        permission || (terminal.waitingFor?.range(of: "permission", options: .caseInsensitive) != nil)
     }
 }
 
@@ -46,8 +54,10 @@ public struct NotifyTracker: Sendable {
             let now = i.terminal.status
             next[i.session] = now
             let before = last[i.session]
-            guard primed, before != now, let kind = Self.kind(before, now, i.terminal) else { continue }
-            out.append(NotifyEvent(session: i.session, project: i.project, title: i.terminal.displayName, kind: kind, detail: kind == .waiting ? i.terminal.waitingFor : nil))
+            guard primed, before != now, var kind = Self.kind(before, now, i.terminal) else { continue }
+            if kind == .waiting && i.isPermissionPrompt { kind = .security }
+            let detail = kind == .waiting || kind == .security ? i.terminal.waitingFor : nil
+            out.append(NotifyEvent(session: i.session, project: i.project, title: i.terminal.displayName, kind: kind, detail: detail))
         }
         last = next
         primed = true
@@ -81,6 +91,7 @@ public struct NotifyPolicy: Sendable {
     }
 
     public mutating func decide(_ e: NotifyEvent, now: Date = Date()) -> NotifyDecision {
+        if e.kind.bypassesLimit { return .deliver(e, coalesced: 0) }
         let recent = (sent[e.project] ?? []).filter { now.timeIntervalSince($0) < window }
         guard recent.count < perProject else {
             sent[e.project] = recent

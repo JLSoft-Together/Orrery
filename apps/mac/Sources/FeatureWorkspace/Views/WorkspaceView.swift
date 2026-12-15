@@ -122,6 +122,10 @@ struct PaneHeader: View {
             }
             .layoutPriority(-1)
             Spacer(minLength: Space.md)
+            if let n = info.changes, n > 0 {
+                FilterChip(L.f("ws.viewChanges", n), icon: .diff, selected: false) { hooks.openTool(.changes, tab) }
+                    .help(L.s("ws.viewChanges.help"))
+            }
             if let status = info.status { StatusBadge(status) }
             if tab.sessionId != nil {
                 Segmented(

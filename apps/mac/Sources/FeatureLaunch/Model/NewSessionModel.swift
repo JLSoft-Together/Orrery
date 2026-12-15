@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OrreryBridge
+import OrreryUI
 
 public struct LaunchProject: Sendable, Hashable, Identifiable {
     public var path: String
@@ -67,11 +68,21 @@ public final class NewSessionModel {
             if let model { defaults.set(model.id, forKey: Prefs.launchModel(agent)) }
         }
     }
+    public var worktree = false {
+        didSet { if worktree != oldValue { error = nil } }
+    }
+    public var worktreeName = "" {
+        didSet { if worktreeName != oldValue { error = nil } }
+    }
+    public private(set) var creating = false
+    public private(set) var error: String?
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let git: any GitSource
 
-    public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard) {
+    public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard, git: any GitSource = UnavailableGitSource()) {
         self.machines = machines
         self.defaults = defaults
+        self.git = git
         let first = machines.first { $0.info.isLocal } ?? machines.first { $0.selectable } ?? machines.first
         machineId = first?.id ?? MachineInfo.localId
         let projects = first?.projects ?? []
@@ -116,10 +127,46 @@ public final class NewSessionModel {
 
     public var block: LaunchBlock? { machine.flatMap { block(for: $0) } }
 
-    public var canCreate: Bool { machine != nil && block == nil }
+    public var canCreate: Bool {
+        guard machine != nil, block == nil, !creating else { return false }
+        return !worktree || worktreePath != nil
+    }
+
+    public var branchName: String { worktreeName.trimmingCharacters(in: .whitespaces) }
+
+    public var worktreeProblem: String? {
+        guard worktree else { return nil }
+        if projectPath == nil { return "launch.worktree.noProject" }
+        if branchName.isEmpty { return nil }
+        return GitRefName.isValid(branchName) ? nil : "launch.worktree.invalid"
+    }
+
+    public var worktreePath: String? {
+        guard worktree, machine?.info.isLocal ?? false, let repo = projectPath, GitRefName.isValid(branchName) else { return nil }
+        return GitRefName.worktreePath(repo: repo, branch: branchName)
+    }
 
     public func request() -> LaunchRequest? {
-        guard canCreate else { return nil }
+        guard canCreate, !worktree else { return nil }
         return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model)
+    }
+
+    public func prepare() async -> LaunchRequest? {
+        guard canCreate else { return nil }
+        guard worktree else { return request() }
+        guard let repo = projectPath, let path = worktreePath else { return nil }
+        creating = true
+        error = nil
+        defer { creating = false }
+        do {
+            try await git.addWorktree(repo: repo, path: path, branch: branchName)
+        } catch GitError.rejected(let s) {
+            error = s
+            return nil
+        } catch {
+            self.error = L.s(error as? GitError == .invalidName ? "launch.worktree.invalid" : "launch.worktree.failed")
+            return nil
+        }
+        return LaunchRequest(machine: machineId, cwd: path, agent: agent, model: model)
     }
 }

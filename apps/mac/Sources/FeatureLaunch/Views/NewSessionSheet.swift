@@ -28,6 +28,7 @@ public struct NewSessionSheet: View {
                     }
                 )
             }
+            worktreeGroup
             HStack(alignment: .top, spacing: Space.xl) {
                 FieldGroup(L.s("launch.agent")) {
                     HStack(spacing: Space.sm) {
@@ -54,11 +55,41 @@ public struct NewSessionSheet: View {
             }
             KeyAction(Self.cycleKey) { model.cycleModel() }
         } footer: {
-            KitText(blockText ?? L.s("launch.hint"), .small, tone: blockText == nil ? .tertiary : .status(.error), lines: 2)
+            KitText(footerText, .small, tone: footerError ? .status(.error) : .tertiary, lines: 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             KitButton(L.s("launch.cancel"), key: .cancel, action: dismiss)
-            KitButton(L.s("launch.create"), variant: .primary, shortcut: Shortcut("↩", []), disabled: !model.canCreate, key: .confirm) {
-                if let r = model.request() { create(r) }
+            KitButton(L.s(model.creating ? "launch.creating" : "launch.create"), variant: .primary, shortcut: Shortcut("↩", []), disabled: !model.canCreate, key: .confirm) {
+                submit()
+            }
+        }
+    }
+
+    private func submit() {
+        Task {
+            if let r = await model.prepare() { create(r) }
+        }
+    }
+
+    private var footerError: Bool { blockText != nil || model.error != nil || model.worktreeProblem != nil }
+
+    private var footerText: String {
+        blockText ?? model.error ?? model.worktreeProblem.map { L.s($0) } ?? L.s("launch.hint")
+    }
+
+    private var worktreeGroup: some View {
+        FieldGroup(L.s("launch.worktree")) {
+            HStack(spacing: Space.md) {
+                KitToggle(L.s("launch.worktree.new"), isOn: $model.worktree)
+                KitText(L.s("launch.worktree.new"), .body)
+                if model.worktree {
+                    KitTextField(L.s("launch.worktree.placeholder"), text: $model.worktreeName, icon: .branch, autoFocus: true) { submit() }
+                        .padding(.horizontal, Space.md)
+                        .frame(height: Size.optionCompact)
+                        .elevation(.hairline, surface: .surface, radius: Radius.control)
+                }
+            }
+            if let path = model.worktreePath {
+                KitText(L.f("launch.worktree.path", path), .monoSmall, tone: .tertiary, truncation: .middle)
             }
         }
     }

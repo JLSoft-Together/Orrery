@@ -138,11 +138,11 @@ public final class AppController: NSObject, NSWindowDelegate {
 
     private func installNotifier(app: AppModel, env: [String: String]) {
         guard env["ORRERY_SOURCE"] != "fixture", env["ORRERY_SNAPSHOT_DIR"] == nil, Bundle.main.bundleIdentifier != nil else { return }
-        let poster = UserNotificationPoster { [weak self] ref in
+        let poster = UserNotificationPoster { [weak self] ref, changes in
             guard let self, let app = self.app else { return }
             self.window?.makeKeyAndOrderFront(nil)
             NSApp.activate()
-            app.openSession(ref)
+            if changes { app.viewDiff(ref) } else { app.openSession(ref) }
         }
         self.poster = poster
         let settings = app.settings

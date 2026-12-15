@@ -21,7 +21,7 @@ enum DebugSnapshot {
                     await show(scene, app: app, settings: settings, env: env)
                     try? await Task.sleep(for: .seconds(1.2))
                     let name = scenes.count == 1 && scene == "workspace" ? "mac-\(theme.rawValue).png" : "mac-\(theme.rawValue)-\(scene).png"
-                    let target = scene == "settings" ? (settings.nsWindow ?? window) : window
+                    let target = scene.hasPrefix("settings") ? (settings.nsWindow ?? window) : window
                     write(target, to: URL(fileURLWithPath: dir).appendingPathComponent(name))
                     settings.nsWindow?.orderOut(nil)
                 }
@@ -40,8 +40,12 @@ enum DebugSnapshot {
         case "jump": app.perform(.jump)
         case "palette": app.perform(.palette)
         case "newSession": app.perform(.newSession)
-        case "settings": settings.show()
+        case "settings", "settingsShortcuts", "settingsHelp":
+            app.settings.page = scene == "settingsShortcuts" ? .shortcuts : scene == "settingsHelp" ? .help : .general
+            settings.show()
+        case "worktree": app.debugDemoWorktree()
         case "changes": app.openTool(.changes, cwd: root)
+        case "comments", "confirm": await app.debugDemoComments(confirm: scene == "confirm", root: root)
         case "files":
             app.openTool(.files, cwd: root)
             guard let id = app.workspace.focusedTab?.id else { return }

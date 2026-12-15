@@ -52,6 +52,19 @@ public enum Icon: String, Sendable, CaseIterable {
     case review = "text.magnifyingglass"
     case minus = "minus"
     case binary = "doc.zipper"
+    case info = "info.circle"
+    case stage = "plus.circle"
+    case unstage = "minus.circle"
+    case discard = "arrow.uturn.backward"
+    case commit = "checkmark.seal"
+    case comment = "bubble.left"
+    case wrap = "text.alignleft"
+    case keyboard = "keyboard"
+    case account = "person.crop.circle"
+    case shield = "exclamationmark.shield"
+    case worktree = "square.stack.3d.up"
+    case sidebarHide = "sidebar.left"
+    case sidebarShow = "sidebar.squares.left"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

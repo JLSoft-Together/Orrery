@@ -29,12 +29,14 @@ public struct PaneHeaderInfo: Equatable {
     public var project: String?
     public var branch: String?
     public var status: SessionStatus?
+    public var changes: Int?
 
-    public init(machine: String, project: String?, branch: String?, status: SessionStatus?) {
+    public init(machine: String, project: String?, branch: String?, status: SessionStatus?, changes: Int? = nil) {
         self.machine = machine
         self.project = project
         self.branch = branch
         self.status = status
+        self.changes = changes
     }
 }
 

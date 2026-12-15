@@ -32,7 +32,7 @@ public struct RootView: View {
                         search: { app.perform(.jump) },
                         inbox: { app.perform(.needsYou) },
                         settings: { app.perform(.settings) },
-                        help: {}
+                        help: { app.showHelp() }
                     )
                 )
                 .hairline(.trailing)
@@ -105,7 +105,7 @@ struct PaneContent: View {
     var body: some View {
         switch tab.source {
         case .changes:
-            ChangesView(model: app.changesModel(for: tab)) { app.reviewWithCodex(cwd: tab.cwd) }
+            ChangesView(model: app.changesModel(for: tab), context: app.changesContext(for: tab))
         case .files:
             FilesView(model: app.filesModel(for: tab))
         case .session, .shell:

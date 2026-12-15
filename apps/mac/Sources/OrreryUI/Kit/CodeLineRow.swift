@@ -1,0 +1,88 @@
+import SwiftUI
+import AppKit
+
+struct CodeLineRow: View {
+    @Environment(ThemeStore.self) private var theme
+    let line: CodeLine
+    let style: CodeLineStyle
+    let current: Range<Int>?
+    let selected: Bool
+    let onSelect: ((Int, Bool) -> Void)?
+
+    var body: some View {
+        let p = theme.palette
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            gutters(p)
+            text(p)
+        }
+        .padding(.horizontal, Space.md)
+        .frame(minHeight: Size.codeRow)
+        .background(background(p).color)
+        .overlay(alignment: .leading) {
+            if selected { Rectangle().fill(p.accent.color).frame(width: Space.xxs) }
+        }
+        .id(line.id)
+    }
+
+    @ViewBuilder private func gutters(_ p: Palette) -> some View {
+        let label = HStack(spacing: Space.md) {
+            gutter(line.gutter, p)
+            if style.twoGutters { gutter(line.gutter2 ?? "", p) }
+        }
+        if let onSelect, line.tone != .meta, line.tone != .hunk {
+            Button { onSelect(line.id, NSEvent.modifierFlags.contains(.shift)) } label: { label.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .help(L.s("code.select.help"))
+                .accessibilityLabel(L.f("code.select.line", line.gutter2 ?? line.gutter))
+        } else {
+            label.accessibilityHidden(true)
+        }
+    }
+
+    private func gutter(_ s: String, _ p: Palette) -> some View {
+        Text(s)
+            .font(TypeStyle.monoSmall.font)
+            .foregroundStyle((selected ? p.accent : p.ink3).color)
+            .frame(width: Size.gutter, alignment: .trailing)
+    }
+
+    @ViewBuilder private func text(_ p: Palette) -> some View {
+        let t = Text(attributed(p)).font(TypeStyle.mono.font).foregroundStyle(ink(p).color)
+        if style.wrap {
+            t.frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+        } else {
+            t.lineLimit(1).fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    private func ink(_ p: Palette) -> RGBA {
+        switch line.tone {
+        case .hunk: p.accent
+        case .meta: p.ink3
+        default: p.ink
+        }
+    }
+
+    private func background(_ p: Palette) -> RGBA {
+        if selected { return p.accent.with(alpha: 0.16) }
+        switch line.tone {
+        case .added: return p.done.with(alpha: 0.14)
+        case .removed: return p.error.with(alpha: 0.14)
+        case .hunk: return p.accent.with(alpha: 0.08)
+        case .plain, .meta: return current != nil ? p.waiting.with(alpha: 0.08) : RGBA(0, alpha: 0)
+        }
+    }
+
+    private func attributed(_ p: Palette) -> AttributedString {
+        let highlight = line.tone == .hunk || line.tone == .meta ? nil : style.language
+        var s = line.text.isEmpty ? AttributedString(" ") : SyntaxHighlight.attributed(line.text, language: highlight, state: line.state, palette: p.syntax)
+        guard !line.marks.isEmpty, !line.text.isEmpty else { return s }
+        let count = s.characters.count
+        for m in line.marks where m.lowerBound < count {
+            let lo = s.index(s.startIndex, offsetByCharacters: m.lowerBound)
+            let hi = s.index(s.startIndex, offsetByCharacters: min(m.upperBound, count))
+            s[lo..<hi].backgroundColor = (m == current ? p.waiting.with(alpha: 0.75) : p.waiting.with(alpha: 0.3)).color
+        }
+        return s
+    }
+}

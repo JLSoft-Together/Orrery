@@ -3,24 +3,54 @@ import Observation
 import OrreryBridge
 import OrreryUI
 
+public struct GitNote: Sendable, Equatable {
+    public var text: String
+    public var error: Bool
+}
+
+public enum GitConfirm: Sendable, Equatable {
+    case discardFile(GitFileChange)
+    case discardHunk(path: String, hunk: Int, preview: [String])
+    case switchBranch(String)
+}
+
 @MainActor
 @Observable
 public final class ChangesModel {
     public let repo: String
-    public private(set) var phase: LoadPhase = .loading
-    public private(set) var files: [GitFileChange] = []
-    public private(set) var selected: String?
-    public private(set) var rows: [CodeLine] = []
-    public private(set) var added = 0
-    public private(set) var removed = 0
-    public private(set) var diffLoading = false
-    @ObservationIgnored private let git: any GitSource
-    @ObservationIgnored private var token = 0
+    public let comments: CommentsModel
+    public internal(set) var phase: LoadPhase = .loading
+    public internal(set) var files: [GitFileChange] = []
+    public internal(set) var selected: String?
+    public internal(set) var side: GitDiffSide = .unstaged
+    public internal(set) var rows: [CodeLine] = []
+    public internal(set) var added = 0
+    public internal(set) var removed = 0
+    public internal(set) var diffLoading = false
+    public internal(set) var language: SyntaxLanguage?
+    public internal(set) var busy = false
+    public internal(set) var branches: [GitBranch] = []
+    public var note: GitNote?
+    public var confirm: GitConfirm?
+    public var commitMessage = ""
+    @ObservationIgnored let git: any GitSource
+    @ObservationIgnored var token = 0
+    @ObservationIgnored var patch = DiffPatch(header: [], hunks: [])
+    @ObservationIgnored var hunkOfRow: [Int: Int] = [:]
 
-    public init(repo: String, git: any GitSource) {
+    public init(repo: String, git: any GitSource, defaults: UserDefaults = .standard) {
         self.repo = repo
         self.git = git
+        self.comments = CommentsModel(repo: repo, defaults: defaults)
     }
+
+    public var selectedChange: GitFileChange? { files.first { $0.path == selected } }
+    public var stagedCount: Int { files.filter(\.staged).count }
+    public var canCommit: Bool { !busy && stagedCount > 0 && !commitMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    public var currentBranch: String? { branches.first { $0.current }?.name }
+
+    public func hunk(forRow id: Int) -> Int? { hunkOfRow[id] }
+    public var canApplyHunks: Bool { patch.canApply && selectedChange.map { $0.kind != .untracked && $0.kind != .conflicted } ?? false }
 
     public func load() async {
         if files.isEmpty { phase = .loading }
@@ -29,39 +59,88 @@ public final class ChangesModel {
             files = next
             phase = next.isEmpty ? .empty : .ready
             let keep = next.first { $0.path == selected } ?? next.first
-            if let keep { await select(keep.path, force: true) } else { clearDiff() }
+            if let keep {
+                await select(keep.path, force: true)
+            } else {
+                clearDiff()
+            }
         } catch {
             files = []
             clearDiff()
             phase = .failed(LoadFailure(error))
         }
+        branches = (try? await git.branches(repo: repo)) ?? branches
     }
 
     public func select(_ path: String, force: Bool = false) async {
         guard force || path != selected, let change = files.first(where: { $0.path == path }) else { return }
+        if path != selected { comments.clearSelection() }
         selected = path
+        if !force || (side == .unstaged && !change.unstaged) || (side == .staged && !change.staged) {
+            side = change.unstaged ? .unstaged : .staged
+        }
+        await loadDiff(change)
+    }
+
+    public func show(_ next: GitDiffSide) async {
+        guard next != side, let change = selectedChange else { return }
+        side = next
+        comments.clearSelection()
+        await loadDiff(change)
+    }
+
+    public func pick(_ next: GitDiffSide) {
+        Task { await show(next) }
+    }
+
+    func loadDiff(_ change: GitFileChange) async {
         token += 1
         let mine = token
         diffLoading = true
-        let text = (try? await git.diff(repo: repo, change: change)) ?? ""
-        let parsed = await Task.detached(priority: .userInitiated) { () -> ([CodeLine], Int, Int) in
-            let rows = DiffParse.rows(text)
-            let c = DiffParse.counts(rows)
-            return (Self.lines(rows), c.added, c.removed)
-        }.value
+        let text = (try? await git.diff(repo: repo, change: change, side: side)) ?? ""
+        let lang = SyntaxLanguage.detect(path: change.path)
+        let parsed = await Task.detached(priority: .userInitiated) { Self.parse(text, language: lang) }.value
         guard mine == token else { return }
-        rows = parsed.0
-        added = parsed.1
-        removed = parsed.2
+        rows = parsed.lines
+        patch = parsed.patch
+        hunkOfRow = parsed.hunks
+        added = parsed.added
+        removed = parsed.removed
+        language = lang
         diffLoading = false
+        comments.reconcile(path: change.path, rows: rows)
     }
 
-    private func clearDiff() {
+    func clearDiff() {
         selected = nil
         rows = []
         added = 0
         removed = 0
+        hunkOfRow = [:]
+        patch = DiffPatch(header: [], hunks: [])
         diffLoading = false
+    }
+
+    struct Parsed: Sendable {
+        var lines: [CodeLine]
+        var patch: DiffPatch
+        var hunks: [Int: Int]
+        var added: Int
+        var removed: Int
+    }
+
+    nonisolated static func parse(_ text: String, language: SyntaxLanguage?) -> Parsed {
+        let rows = DiffParse.rows(text)
+        let c = DiffParse.counts(rows)
+        var lines = Self.lines(rows)
+        if let language {
+            let code = rows.indices.filter { [.context, .added, .removed].contains(rows[$0].kind) }
+            let states = SyntaxTokenizer.states(code.map { rows[$0].text }, language)
+            for (k, i) in code.enumerated() { lines[i].state = states[k] }
+        }
+        var hunks: [Int: Int] = [:]
+        for r in rows where r.kind == .hunk { hunks[r.id] = r.hunk }
+        return Parsed(lines: lines, patch: DiffPatch.parse(text), hunks: hunks, added: c.added, removed: c.removed)
     }
 
     nonisolated static func lines(_ rows: [DiffRow]) -> [CodeLine] {

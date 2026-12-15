@@ -60,8 +60,11 @@ public enum Size {
     public static let gutter: CGFloat = 44
     public static let codeRow: CGFloat = 18
     public static let findField: CGFloat = 220
-    public static let settings = CGSize(width: 560, height: 460)
+    public static let settings = CGSize(width: 720, height: 500)
+    public static let settingsNav: CGFloat = 168
     public static let settingsLabel: CGFloat = 200
+    public static let textArea: CGFloat = 44
+    public static let commentField: CGFloat = 320
     public static let toolbarHint: CGFloat = 26
 }
 

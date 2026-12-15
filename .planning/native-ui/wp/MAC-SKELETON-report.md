@@ -120,3 +120,42 @@ Nguồn: `.planning/native-ui/wireframe-orca/index.html` (4 màn, đã duyệt),
 4. Thông báo: chưa có loại cảnh báo security (không gom); chưa kiểm hộp xin quyền thật trên máy (chế độ chụp tắt notifier). App ký ad-hoc, có thể cần bật tay trong System Settings.
 5. Danh sách model là tĩnh theo alias CLI; chưa đọc `modelNames` từ core.
 6. Settings chưa có Help, phím tắt tuỳ chỉnh, tài khoản (FTR-007).
+
+## Round 4 (2026-12-15)
+
+### Đã làm
+
+1. Git ghi (SPEC-08a P7 phần nhỏ): `GitSource` thêm method ghi (stage / unstage file, apply hunk stage / unstage / discard, discard file, commit, switch branch, worktree add) và đọc (diff theo side Unstaged / Staged, branches). `ProcessGitWrite.swift` chạy git từ top-level repo ở luồng nền, không qua shell, path luôn sau `--`, stderr thành `GitError.rejected` hiện ở banner; commit timeout 60s, worktree 130s. Tab Changes: nút stage / unstage từng file (tag `partial` khi stage một phần), Stage hết / Bỏ stage hết, nút theo hunk (Stage hunk, Bỏ hunk khi xem Unstaged; Bỏ stage hunk khi xem Staged), chọn Unstaged / Staged khi file stage một phần, ô commit (⌘↩, placeholder "Commit vào <branch>"), menu branch ở toolbar. Mọi lệnh ghi chỉ chạy từ nút chủ nhân bấm. Bỏ thay đổi file / hunk và đổi branch khi còn thay đổi phải qua `ConfirmCard` (hunk có preview max 12 dòng).
+2. Ghi chú theo dòng gửi agent (O10): bấm số dòng để chọn, Shift-bấm mở rộng, ô ghi chú ngay dưới dòng (Enter lưu, Esc huỷ), card ghi chú gắn dưới dòng cuối (xoá được, tag `cũ` khi snippet không còn trong diff). Thanh ghi chú: đếm, Xoá hết, Send to agent (1 đích thì nút, nhiều đích thì menu; đích = tab claude / codex của mình cùng project + session cùng project). Prompt: snippet max 4 dòng x 200 cột, tổng max 6000 ký tự, phần dư ghi "(N more notes not included)". Lưu theo repo `ccm.mac.diffComments.v1.<repo>`, max 100. Gửi qua `PaneInput` (OrreryBridge): tab của mình dán thật bằng `pasteText` của SwiftTerm (bracketed khi app bật, bỏ ESC và newline cuối, không bao giờ Enter); session của core dùng `LoggingPaneInput` (chỉ ghi log, thanh báo "chưa nối pane input"). Chỉ chạy khi bấm.
+3. Syntax highlight nhẹ (không tree-sitter): `OrreryUI/Syntax/` cho swift, kotlin, rust, ts, js, json, markdown, yaml (keyword, string, comment, number, type, function, key; block comment / chuỗi `"""` / template ` nhiều dòng / fence markdown). State đầu mỗi dòng tính nền 1 lần lúc mở file / parse diff (2 MB < 3s trong test, thực tế nhanh hơn nhiều), tô màu từng dòng khi dòng hiện ra (LazyVStack), dòng > 4000 byte không tô. Màu `Palette.syntax` theo bộ xcode của web (light / dark), comment light chỉnh tối hơn để đạt ≥ 4.5:1 trên sunken và surface cả 3 theme (có test).
+4. Worktree mới trong Session mới: toggle "Worktree mới" + ô tên branch (kiểm `GitRefName`: không `-` đầu, `..`, khoảng trắng, `.lock`, `HEAD`...), hiện path `<repo>-wt/<branch>` (`/` thành `-`, cách core tạo). Bấm Tạo mới chạy `git worktree add` (branch có sẵn thì checkout, chưa có thì `-b`), lỗi git hiện ở chân dialog, xong mở terminal agent ở worktree mới và làm mới bảng worktree.
+5. Settings: nav trái 4 trang. General (như cũ), Phím tắt (chỉ xem, lấy từ `CommandId` + phím trong hộp thoại / pane; ghi rõ đổi phím làm sau), Account (placeholder Claude / Codex: "Máy này", nút Thêm khoá), Trợ giúp và giới thiệu (version, build, macOS, phím chính, license JetBrains Mono / SwiftTerm / snapshot-testing / Orca). Nút Help ở rail và menu Help mở thẳng trang này. Cửa sổ Settings 720 x 500.
+6. Thông báo security: session chuyển sang waiting mà `waitingFor` có "permission" (hoặc câu hỏi kind permission) thành kind `security`: bỏ qua giới hạn 3 / phút / project, không gộp (id riêng mỗi lần, thread `security`), mức time-sensitive + âm thanh; vẫn chỉ nút Mở pane, vẫn tôn trọng bật / tắt trong Settings và chỉ khi app chạy nền.
+7. Wrap / cuộn ngang: chip "Xuống dòng" ở toolbar Files và Changes, tắt thì dòng không xuống, cuộn ngang (nền tint vẫn phủ hết bề rộng), lưu `ccm.mac.code.wrap.v1` dùng chung.
+8. Theo phản hồi chủ nhân giữa round: kit `ResizableSplit` + `SidebarToggle` (tên để Windows dùng lại): panel trái mặc định 220, min 160, max 45 % bề rộng, seam 1 px + `SplitDivider` (vùng kéo 8, double-click về mặc định), width và trạng thái ẩn lưu `ccm.mac.split.v1.<id>.*`, nút ẩn / hiện + `⌥⌘B`. Áp cho Changes (`changes`) và Files (`files`). Path dài: tên file + thư mục mờ cắt giữa, tooltip path đầy đủ (list file, header diff, header viewer).
+9. Theo rule chủ nhân giữa round: không có chỗ nào tự mở Changes / file khi session xong lượt. Thêm chip "Xem thay đổi (N)" ở header pane của session local khi không còn working và có diff, chỉ mở khi bấm; thông báo xong có diff (máy local) thêm nút "Xem thay đổi" cạnh Mở pane; card Inbox giữ nút cũ.
+10. Kit thêm: `ConfirmCard`, `InlineNote`, `KitTextArea`, `KitMenuButton`, `ResizableSplit`, `SidebarToggle`, `SplitMetrics`, `CodeLineStyle`, `CodeLines` có selection / `below`, `Shortcut.keyEquivalent`, icon mới, token `Size.settingsNav` / `textArea` / `commentField`. Feature chỉ ghép kit + token.
+11. Chuỗi: 101 khoá mới en + vi (318 khoá). Không sửa `Package.swift`, `apps/core`, `apps/shell`, `apps/win`, `apps/android`.
+
+### Test
+
+- `xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`: BUILD + TEST SUCCEEDED, 124 test, 0 fail (OrreryBridge 29, OrreryUI 26, Rail 14, Notify 11, Git 9, Inbox 8, Launch 7, Workspace 7, Files 5, Terminal 5, Snapshot 3).
+- Test mới: git ghi trên repo tạm thật (stage 1 hunk -> partial, bỏ stage hunk, stage file, commit, discard untracked, worktree add, switch, tên `--orphan` bị chặn, branch thiếu báo lỗi git), tách hunk + patch, kiểm tên branch, parse branch / commit, lệnh ghi tách khỏi lệnh đọc; model Changes: đọc không bao giờ ghi, stage toggle + commit, discard file / hunk và switch cần xác nhận (huỷ thì không ghi), ghi chú chọn / mở rộng / lưu / persist / prompt / gửi 1 lần khi gọi send / không gửi khi rỗng, cap 6000 + stale; worktree trong dialog (tên sai, path, chỉ gọi git khi bật, lỗi git); security bypass + id riêng + vẫn theo Settings, nút Xem thay đổi chỉ cho local; trang Settings + list phím từ `CommandId`; paste không có newline cuối; syntax 8 test; `SplitMetrics`; snapshot mới `testSyntaxNotesAndConfirm` 3 theme.
+- `node scripts/mac-arch-check.mjs`: 121 file, 0 vi phạm. `node scripts/index-check.mjs`: không lỗi ở file mac (2 lỗi còn lại ở `shell-disk.md` của agent khác).
+
+### Chạy thử
+
+- Fixture (`ORRERY_SOURCE=fixture`, cảnh mới `comments`, `confirm`, `worktree`, `settingsShortcuts`, `settingsHelp`; Files mở `SyntaxTokenizer.swift` tìm "spans"), galaxy + orrery-light. Ảnh ở `/private/tmp/claude-501/s/735000351143/scratchpad/mac-r4/`: 4 ảnh chính `mac-galaxy-comments.png`, `mac-orrery-light-confirm.png`, `mac-galaxy-files.png`, `mac-orrery-light-worktree.png` (thêm `mac-orrery-light-settingsShortcuts.png`).
+- Đo pixel (hook chặn mở ảnh trong phiên): galaxy nền đen thuần chiếm phần lớn ảnh; màu keyword syntax có trong diff và file viewer cả 2 theme; ảnh confirm có scrim + nút danger; ảnh comments có nền tint diff + màu accent của dòng chọn / card ghi chú. Lần chạy đầu ảnh light-comments bị dính hộp xác nhận còn lại từ cảnh trước, đã sửa helper debug (huỷ xác nhận trước khi dựng cảnh) và chụp lại.
+- Đã thoát app, không mở cổng nào; xoá pref theme và ghi chú fixture trong domain `dev.ccm.orrery.shell`.
+
+### Còn thiếu
+
+1. Gửi ghi chú vào session của core: cần pane input native (FFI / `TermHubFfi`); hiện chỉ tab agent do app mở là dán thật, session khác chỉ ghi log.
+2. Hunk cho file untracked / conflict chưa có (chỉ stage cả file); chưa có split diff, word diff, sửa ghi chú, amend, huỷ commit đang chạy, secret guard trước commit, push / fetch / tạo branch rời.
+3. Syntax: chưa có raw string Swift `#"..."#`, interpolation, block comment lồng nhau; state trong diff tính nối tiếp cả dòng cũ và mới (gần đúng).
+4. Cuộn ngang: gutter cuộn theo code (chưa ghim).
+5. Thông báo time-sensitive cần entitlement; app ký ad-hoc sẽ rơi về mức thường. Chưa kiểm hộp xin quyền thật.
+6. Phím tắt chưa đổi được; Account chỉ là placeholder.
+7. `⌥⌘B` dùng chung cho Files và Changes: nếu cả 2 đang hiện ở 2 nhóm thì chưa xác định panel nào nhận phím. Width lưu theo panel (app có 1 cửa sổ chính).
+8. Kiểm bằng mắt: cần chủ nhân xem ảnh ở scratchpad.

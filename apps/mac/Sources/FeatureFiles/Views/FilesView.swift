@@ -4,18 +4,20 @@ import OrreryUI
 
 public struct FilesView: View {
     @Bindable var model: FilesModel
+    @AppStorage(Prefs.codeWrap) private var wrap = true
+
+    public static let splitId = "files"
+    public static let splitKey = Shortcut("b", [.command, .option])
 
     public init(model: FilesModel) {
         self.model = model
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        ResizableSplit(id: Self.splitId, defaultWidth: Size.filesTree) {
             tree
-                .frame(width: Size.filesTree)
-                .frame(maxHeight: .infinity)
-                .hairline(.trailing)
-            viewer.frame(maxWidth: .infinity, maxHeight: .infinity)
+        } detail: {
+            viewer
         }
         .kitSurface(.surface)
         .task { await model.start() }
@@ -49,10 +51,14 @@ public struct FilesView: View {
     private var viewer: some View {
         VStack(spacing: 0) {
             HStack(spacing: Space.md) {
+                SidebarToggle(id: Self.splitId, label: L.s("split.toggle.tree"), shortcut: Self.splitKey)
                 KitIcon(.file, size: .md, tone: .secondary)
-                KitText(model.openPath.map { model.tree.relative($0) } ?? L.s("files.noneOpen"), .smallStrong, truncation: .head)
+                KitText(model.openPath.map { model.tree.relative($0) } ?? L.s("files.noneOpen"), .smallStrong, truncation: .middle)
+                    .help(model.openPath ?? "")
                 Spacer(minLength: Space.md)
                 if model.viewer == .text {
+                    FilterChip(L.s("code.wrap"), icon: .wrap, selected: wrap) { wrap.toggle() }
+                        .help(L.s("code.wrap.help"))
                     FindBar(
                         L.s("find.placeholder"), query: $model.query, status: model.status,
                         onKey: { model.handle($0) }, previous: { model.previous() }, next: { model.next() }
@@ -73,7 +79,8 @@ public struct FilesView: View {
         case .loading:
             ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
         case .text:
-            CodeLines(model.lines, current: model.current?.line, currentMark: model.current?.range).kitSurface(.sunken)
+            CodeLines(model.lines, style: CodeLineStyle(language: model.language, wrap: wrap), current: model.current?.line, currentMark: model.current?.range)
+                .kitSurface(.sunken)
         case .binary(let size):
             EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
         case .tooLarge(let size):

@@ -20,3 +20,10 @@ final class TerminalArgsTests: XCTestCase {
         XCTAssertEqual(TerminalRegistry.args(command: "claude; rm -rf ~", shell: "/bin/zsh"), [])
     }
 }
+
+final class TerminalPasteTests: XCTestCase {
+    func testPasteTextNeverEndsWithEnter() {
+        XCTAssertEqual(TerminalRegistry.pasteClean("a\r\nb\n\n"), "a\nb")
+        XCTAssertEqual(TerminalRegistry.pasteClean("x\u{1b}[201~y\r"), "x[201~y")
+    }
+}

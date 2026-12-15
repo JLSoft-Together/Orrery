@@ -2,36 +2,66 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 
-public struct ChangesView: View {
-    let model: ChangesModel
-    let review: (() -> Void)?
+public struct ChangesContext {
+    public var review: (() -> Void)?
+    public var targets: () -> [CommentTarget]
+    public var input: any PaneInput
 
-    public init(model: ChangesModel, review: (() -> Void)?) {
-        self.model = model
+    public init(review: (() -> Void)?, targets: @escaping () -> [CommentTarget] = { [] }, input: any PaneInput = LoggingPaneInput()) {
         self.review = review
+        self.targets = targets
+        self.input = input
+    }
+}
+
+public struct ChangesView: View {
+    @Bindable var model: ChangesModel
+    let context: ChangesContext
+    @AppStorage(Prefs.codeWrap) private var wrap = true
+
+    public static let splitId = "changes"
+    public static let splitKey = Shortcut("b", [.command, .option])
+
+    public init(model: ChangesModel, context: ChangesContext) {
+        self.model = model
+        self.context = context
     }
 
     public var body: some View {
         VStack(spacing: 0) {
             toolbar
+            if let note = model.note {
+                InlineNote(note.text, tone: note.error ? .status(.error) : .secondary, icon: note.error ? .error : .done) { model.note = nil }
+                    .hairline(.bottom)
+            }
             content.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .kitSurface(.surface)
+        .overlay { confirm }
         .task { await model.load() }
     }
 
     private var toolbar: some View {
         HStack(spacing: Space.md) {
+            SidebarToggle(id: Self.splitId, label: L.s("split.toggle.files"), shortcut: Self.splitKey)
             KitIcon(.diff, size: .md, tone: .secondary)
             KitText(L.f("changes.count", model.files.count), .smallStrong)
             if model.added + model.removed > 0 {
                 KitText("+\(model.added)", .monoSmall, tone: .status(.done))
                 KitText("-\(model.removed)", .monoSmall, tone: .status(.error))
             }
+            if let branch = model.currentBranch {
+                KitMenuButton(branch, icon: .branch, variant: .ghost, disabled: model.busy, entries: model.branches.filter { !$0.current }.map { b in
+                    MenuEntry(id: b.name, title: b.name, icon: .branch) { Task { await model.requestSwitch(b.name) } }
+                })
+                .help(L.s("git.branch.switch"))
+            }
             KitText(model.repo, .small, tone: .tertiary, truncation: .middle)
             Spacer(minLength: Space.md)
+            FilterChip(L.s("code.wrap"), icon: .wrap, selected: wrap) { wrap.toggle() }
+                .help(L.s("code.wrap.help"))
             IconButton(.refresh, label: L.s("changes.refresh")) { Task { await model.load() } }
-            if let review {
+            if let review = context.review {
                 KitButton(L.s("changes.review"), icon: .codex, disabled: model.files.isEmpty, action: review)
                     .help(L.s("changes.review.help"))
             }
@@ -52,37 +82,36 @@ public struct ChangesView: View {
                 KitButton(L.s("action.retry"), icon: .refresh) { Task { await model.load() } }
             }
         case .ready:
-            HStack(spacing: 0) {
-                KitList(model.files) { f in fileRow(f) }
-                    .padding(Space.sm)
-                    .frame(width: Size.changesList)
-                    .hairline(.trailing)
-                diff.frame(maxWidth: .infinity, maxHeight: .infinity)
+            ResizableSplit(id: Self.splitId) {
+                ChangesFileList(model: model)
+            } detail: {
+                ChangesDiffPane(model: model, context: context, wrap: wrap)
             }
         }
     }
 
-    private func fileRow(_ f: GitFileChange) -> some View {
-        let name = (f.path as NSString).lastPathComponent
-        let dir = (f.path as NSString).deletingLastPathComponent
-        return ListRow(name, selected: model.selected == f.path, onTap: { Task { await model.select(f.path) } }) {
-            Tag(f.kind.letter, tone: ChangesModel.tone(f.kind), mono: true)
-                .accessibilityLabel(L.s("git.kind.\(f.kind.rawValue)"))
-        } trailing: {
-            if !dir.isEmpty { KitText(dir, .caption, tone: .tertiary, truncation: .head) }
-        }
-        .help(f.oldPath.map { "\($0) -> \(f.path)" } ?? f.path)
-    }
-
-    @ViewBuilder private var diff: some View {
-        if model.rows.isEmpty {
-            if model.diffLoading {
-                ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
-            } else {
-                EmptyState(.file, title: L.s("changes.noDiff.title"), message: L.s("changes.noDiff.message"))
-            }
-        } else {
-            CodeLines(model.rows, twoGutters: true).kitSurface(.sunken)
+    @ViewBuilder private var confirm: some View {
+        switch model.confirm {
+        case .discardFile(let f):
+            ConfirmCard(
+                .discard, title: L.s("git.discard.file.title"), message: L.f("git.discard.file.message", f.path),
+                confirmTitle: L.s("git.discard.confirm"),
+                confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
+            )
+        case .discardHunk(let path, _, let preview):
+            ConfirmCard(
+                .discard, title: L.s("git.discard.hunk.title"), message: L.f("git.discard.hunk.message", path), preview: preview,
+                confirmTitle: L.s("git.discard.confirm"),
+                confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
+            )
+        case .switchBranch(let name):
+            ConfirmCard(
+                .branch, title: L.s("git.switch.title"), message: L.f("git.switch.message", name, model.files.count),
+                confirmTitle: L.s("git.switch.confirm"), destructive: false,
+                confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
+            )
+        case nil:
+            EmptyView()
         }
     }
 }

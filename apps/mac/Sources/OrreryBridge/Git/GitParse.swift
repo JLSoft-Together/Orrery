@@ -12,7 +12,7 @@ public enum GitParse {
             let kind = kind(x, y)
             var oldPath: String?
             if x == "R" || x == "C" || y == "R" || y == "C" { oldPath = fields.popFirst() }
-            out.append(GitFileChange(path: path, oldPath: oldPath, kind: kind, staged: x != " " && x != "?"))
+            out.append(GitFileChange(path: path, oldPath: oldPath, kind: kind, staged: x != " " && x != "?", unstaged: y != " "))
         }
         return out
     }
@@ -49,6 +49,24 @@ public enum GitParse {
         if let c = current { out.append(c) }
         return out
     }
+
+    public static func branches(_ raw: String) -> [GitBranch] {
+        raw.split(separator: "\n").compactMap { line in
+            guard line.count > 1 else { return nil }
+            let current = line.first == "*"
+            let name = String(line.dropFirst()).trimmingCharacters(in: .whitespaces)
+            return name.isEmpty ? nil : GitBranch(name: name, current: current)
+        }
+    }
+
+    public static func commitSummary(_ raw: String) -> String {
+        let first = raw.split(separator: "\n").first.map(String.init) ?? ""
+        guard first.hasPrefix("["), let close = first.firstIndex(of: "]") else { return first }
+        let inside = first[first.index(after: first.startIndex)..<close].split(separator: " ")
+        let hash = inside.last.map(String.init) ?? ""
+        let subject = first[first.index(after: close)...].trimmingCharacters(in: .whitespaces)
+        return [hash, subject].filter { !$0.isEmpty }.joined(separator: " ")
+    }
 }
 
 public enum DiffRowKind: String, Sendable, Equatable {
@@ -61,6 +79,7 @@ public struct DiffRow: Sendable, Equatable, Identifiable {
     public var oldLine: Int?
     public var newLine: Int?
     public var text: String
+    public var hunk: Int? = nil
 }
 
 public enum DiffParse {
@@ -68,31 +87,35 @@ public enum DiffParse {
         var rows: [DiffRow] = []
         var old = 0, new = 0
         var inHunk = false
+        var hunk = -1
+        func add(_ kind: DiffRowKind, old o: Int? = nil, new n: Int? = nil, _ text: String) {
+            rows.append(DiffRow(id: rows.count, kind: kind, oldLine: o, newLine: n, text: text, hunk: kind == .meta ? nil : hunk))
+        }
         for raw in unified.split(separator: "\n", omittingEmptySubsequences: false) {
             if rows.count >= limit { break }
             let line = String(raw)
-            let id = rows.count
             if line.hasPrefix("@@") {
                 inHunk = true
+                hunk += 1
                 (old, new) = hunkStart(line)
-                rows.append(DiffRow(id: id, kind: .hunk, text: line))
+                add(.hunk, line)
             } else if !inHunk || line.hasPrefix("diff --git") {
                 inHunk = false
-                if !line.isEmpty { rows.append(DiffRow(id: id, kind: .meta, text: line)) }
+                if !line.isEmpty { add(.meta, line) }
             } else if line.hasPrefix("+") {
-                rows.append(DiffRow(id: id, kind: .added, newLine: new, text: String(line.dropFirst())))
+                add(.added, new: new, String(line.dropFirst()))
                 new += 1
             } else if line.hasPrefix("-") {
-                rows.append(DiffRow(id: id, kind: .removed, oldLine: old, text: String(line.dropFirst())))
+                add(.removed, old: old, String(line.dropFirst()))
                 old += 1
             } else if line.hasPrefix("\\") {
-                rows.append(DiffRow(id: id, kind: .note, text: line))
+                add(.note, line)
             } else if line.hasPrefix(" ") {
-                rows.append(DiffRow(id: id, kind: .context, oldLine: old, newLine: new, text: String(line.dropFirst())))
+                add(.context, old: old, new: new, String(line.dropFirst()))
                 old += 1
                 new += 1
             } else if !line.isEmpty {
-                rows.append(DiffRow(id: id, kind: .meta, text: line))
+                add(.meta, line)
             }
         }
         return rows

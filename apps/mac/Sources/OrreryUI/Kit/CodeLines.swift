@@ -11,106 +11,87 @@ public struct CodeLine: Sendable, Equatable, Identifiable {
     public var text: String
     public var tone: CodeLineTone
     public var marks: [Range<Int>]
+    public var state: UInt8
 
-    public init(id: Int, gutter: String, gutter2: String? = nil, text: String, tone: CodeLineTone = .plain, marks: [Range<Int>] = []) {
+    public init(id: Int, gutter: String, gutter2: String? = nil, text: String, tone: CodeLineTone = .plain, marks: [Range<Int>] = [], state: UInt8 = 0) {
         self.id = id
         self.gutter = gutter
         self.gutter2 = gutter2
         self.text = text
         self.tone = tone
         self.marks = marks
+        self.state = state
     }
 }
 
-public struct CodeLines: View {
+public struct CodeLineStyle: Sendable, Equatable {
+    public var language: SyntaxLanguage?
+    public var wrap: Bool
+    public var twoGutters: Bool
+
+    public init(language: SyntaxLanguage? = nil, wrap: Bool = true, twoGutters: Bool = false) {
+        self.language = language
+        self.wrap = wrap
+        self.twoGutters = twoGutters
+    }
+}
+
+public struct CodeLines<Below: View>: View {
     let lines: [CodeLine]
-    let twoGutters: Bool
+    let style: CodeLineStyle
     let current: Int?
     let currentMark: Range<Int>?
+    let selection: ClosedRange<Int>?
+    let onSelect: ((Int, Bool) -> Void)?
+    let below: (CodeLine) -> Below
 
-    public init(_ lines: [CodeLine], twoGutters: Bool = false, current: Int? = nil, currentMark: Range<Int>? = nil) {
+    public init(
+        _ lines: [CodeLine], style: CodeLineStyle = CodeLineStyle(), current: Int? = nil, currentMark: Range<Int>? = nil,
+        selection: ClosedRange<Int>? = nil, onSelect: ((Int, Bool) -> Void)? = nil, @ViewBuilder below: @escaping (CodeLine) -> Below
+    ) {
         self.lines = lines
-        self.twoGutters = twoGutters
+        self.style = style
         self.current = current
         self.currentMark = currentMark
+        self.selection = selection
+        self.onSelect = onSelect
+        self.below = below
     }
 
     public var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(lines) { line in
-                        CodeLineRow(line: line, twoGutters: twoGutters, current: line.id == current ? currentMark : nil)
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
+                ScrollView(style.wrap ? .vertical : [.vertical, .horizontal]) {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(lines) { line in
+                            VStack(alignment: .leading, spacing: 0) {
+                                CodeLineRow(
+                                    line: line, style: style, current: line.id == current ? currentMark : nil,
+                                    selected: selection?.contains(line.id) ?? false, onSelect: onSelect
+                                )
+                                below(line)
+                            }
+                            .frame(minWidth: style.wrap ? nil : geo.size.width, alignment: .leading)
+                        }
                     }
+                    .padding(.vertical, Space.sm)
+                    .frame(width: style.wrap ? geo.size.width : nil, alignment: .leading)
                 }
-                .padding(.vertical, Space.sm)
-            }
-            .onChange(of: current) { _, id in
-                if let id { proxy.scrollTo(id, anchor: .center) }
+                .onChange(of: current) { _, id in
+                    if let id { proxy.scrollTo(id, anchor: .center) }
+                }
             }
         }
         .textSelection(.enabled)
     }
 }
 
-struct CodeLineRow: View {
-    @Environment(ThemeStore.self) private var theme
-    let line: CodeLine
-    let twoGutters: Bool
-    let current: Range<Int>?
-
-    var body: some View {
-        let p = theme.palette
-        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-            gutter(line.gutter)
-            if twoGutters { gutter(line.gutter2 ?? "") }
-            Text(attributed(p))
-                .font(TypeStyle.mono.font)
-                .foregroundStyle(ink(p).color)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, Space.md)
-        .frame(minHeight: Size.codeRow)
-        .background(background(p).color)
+extension CodeLines where Below == EmptyView {
+    public init(_ lines: [CodeLine], style: CodeLineStyle = CodeLineStyle(), current: Int? = nil, currentMark: Range<Int>? = nil) {
+        self.init(lines, style: style, current: current, currentMark: currentMark) { _ in EmptyView() }
     }
 
-    private func gutter(_ s: String) -> some View {
-        Text(s)
-            .font(TypeStyle.monoSmall.font)
-            .foregroundStyle(p3.color)
-            .frame(width: Size.gutter, alignment: .trailing)
-            .accessibilityHidden(true)
-    }
-
-    private var p3: RGBA { theme.palette.ink3 }
-
-    private func ink(_ p: Palette) -> RGBA {
-        switch line.tone {
-        case .hunk: p.accent
-        case .meta: p.ink3
-        default: p.ink
-        }
-    }
-
-    private func background(_ p: Palette) -> RGBA {
-        switch line.tone {
-        case .added: p.done.with(alpha: 0.14)
-        case .removed: p.error.with(alpha: 0.14)
-        case .hunk: p.accent.with(alpha: 0.08)
-        case .plain, .meta: current != nil ? p.waiting.with(alpha: 0.08) : RGBA(0, alpha: 0)
-        }
-    }
-
-    private func attributed(_ p: Palette) -> AttributedString {
-        var s = AttributedString(line.text.isEmpty ? " " : line.text)
-        guard !line.marks.isEmpty, !line.text.isEmpty else { return s }
-        let count = line.text.count
-        for m in line.marks where m.lowerBound < count {
-            let lo = s.index(s.startIndex, offsetByCharacters: m.lowerBound)
-            let hi = s.index(s.startIndex, offsetByCharacters: min(m.upperBound, count))
-            s[lo..<hi].backgroundColor = (m == current ? p.waiting.with(alpha: 0.75) : p.waiting.with(alpha: 0.3)).color
-        }
-        return s
+    public init(_ lines: [CodeLine], twoGutters: Bool, current: Int? = nil, currentMark: Range<Int>? = nil) {
+        self.init(lines, style: CodeLineStyle(twoGutters: twoGutters), current: current, currentMark: currentMark) { _ in EmptyView() }
     }
 }

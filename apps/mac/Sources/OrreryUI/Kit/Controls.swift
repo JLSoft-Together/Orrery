@@ -12,10 +12,20 @@ public struct KeyAction: View {
     public var body: some View {
         Button(action: action) { EmptyView() }
             .buttonStyle(.plain)
-            .keyboardShortcut(KeyEquivalent(Character(shortcut.key)), modifiers: shortcut.mods.swiftUI)
+            .keyboardShortcut(shortcut.keyEquivalent, modifiers: shortcut.mods.swiftUI)
             .frame(width: 0, height: 0)
             .opacity(0)
             .accessibilityHidden(true)
+    }
+}
+
+extension Shortcut {
+    public var keyEquivalent: KeyEquivalent {
+        switch key {
+        case "↩": .return
+        case "esc": .escape
+        default: KeyEquivalent(Character(key))
+        }
     }
 }
 

@@ -37,8 +37,7 @@ fn serve(times: usize) -> u16 {
             let Ok((mut s, _)) = listener.accept() else { return };
             let mut got: Vec<u8> = Vec::new();
             let mut buf = [0u8; 2048];
-            loop {
-                let Ok(n) = s.read(&mut buf) else { break };
+            while let Ok(n) = s.read(&mut buf) {
                 if n == 0 {
                     break;
                 }

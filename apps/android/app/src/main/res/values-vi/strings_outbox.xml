@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outbox_waiting">Đang chờ gửi</string>
+    <string name="outbox_held">Agent đã sang lượt khác. Tin được giữ lại, chưa gửi.</string>
+    <string name="outbox_failed">Gửi không được.</string>
+    <string name="outbox_expired">Quá 30 phút, chưa gửi.</string>
+    <string name="outbox_needs_role">Cần thêm quyền trên máy tính.</string>
+    <string name="outbox_edit">Sửa</string>
+    <string name="outbox_cancel">Huỷ</string>
+    <string name="outbox_send_anyway">Vẫn gửi</string>
+    <string name="outbox_retry">Gửi lại</string>
+    <string name="outbox_queued">Đã xếp hàng. Tin tự gửi khi có kết nối lại.</string>
+    <string name="outbox_full">Pane này đang chờ gửi quá nhiều tin.</string>
+    <string name="outbox_list">Tin đang chờ gửi</string>
+</resources>

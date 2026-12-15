@@ -298,6 +298,7 @@ Tiến độ P-C (2026-12-15): [x] MC-C1 (tokenizer tự viết ~25 ngôn ngữ,
 Tiến độ P-C (2026-12-16): [x] MC-C4 (run page + run log + gửi crash vào ô soạn chat; 37 test; chưa thử với desktop thật `run.*`).
 Tiến độ P-C (2026-12-16): [x] MC-C3 (stage / unstage / discard / commit trong Changes, Git Log + Commit + Branches, push có preview; dialog xác nhận discard / xoá branch / push + confirm §4.6; 1452 test xanh; chưa thử emulator với desktop thật `log.*` / `branch.*`).
 Tiến độ P-G (2026-12-16): [x] MC-G4 (QuickBar + sheet trong terminal, `{branch}` từ pane, biến khác hỏi trước khi gửi, ghim local; 1479 test xanh; ghim chưa sync desktop, chưa thử emulator).
+Tiến độ P-G (2026-12-16): [x] MC-G1 (Room outbox v3 + Migration 2->3 + schema 3.json; flush khi link Ready theo turn marker, hết hạn 30 phút, kiểm role, danger không vào hàng; thẻ Đang chờ gửi sửa / huỷ / vẫn gửi; 1516 test xanh; chưa thử máy bay thật, chỉ máy đang kết nối được flush).
 
 ### P-D Push, thông báo, inbox
 

@@ -2,6 +2,7 @@ package dev.ccm.orrery.remote.feature.chat.di
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,7 +39,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
             key = "chat-${route.machineId}-${route.paneKey}",
             factory = viewModelFactory {
                 initializer {
-                    ChatViewModel(route.machineId, route.paneKey, graph.chat.source, graph.chat.cache, graph.chat.detached, { it.resolve(resources) }, drafts = graph.drafts)
+                    ChatViewModel(route.machineId, route.paneKey, graph.chat.source, graph.chat.cache, graph.chat.detached, { it.resolve(resources) }, drafts = graph.drafts, queue = graph.outbox)
                 }
             },
         )
@@ -67,6 +68,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
             prompts = { a -> graph.prompts.Strip(route.machineId, route.paneKey, a.root, a.enabled, a.onInsert, a.onToast) },
             photo = { a -> graph.media.PhotoButton(route.machineId, a.root, a.enabled, a.onPath, a.onToast) },
             mic = { a -> graph.media.MicButton(a.enabled, a.draft.get, a.draft.set, a.onToast) },
+            pending = { a -> graph.outbox.Pending(route.machineId, route.paneKey, { text -> a.draft.set(joinDraft(a.draft.get(), text)) }, Modifier) },
         )
     }
     entry<ChatHomeRoute> { route ->
@@ -99,3 +101,5 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
         ChatHomeFull(vm, rows, nav, graph.clock::nowMillis)
     }
 }
+
+internal fun joinDraft(current: String, restored: String): String = if (current.isBlank()) restored else current.trimEnd() + "\n" + restored

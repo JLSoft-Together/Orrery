@@ -62,10 +62,8 @@ class RoomDraftStoreTest {
     }
 
     @Test
-    fun versionIsTwoAndTheMigrationCreatesTheTable() {
-        assertEquals(2, OrreryDb.VERSION)
-        assertEquals(1, OrreryDb.MIGRATIONS.size)
-        assertEquals(1, OrreryDb.MIGRATIONS[0].startVersion)
-        assertEquals(2, OrreryDb.MIGRATIONS[0].endVersion)
+    fun versionIsThreeAndTheMigrationsChainFromOne() {
+        assertEquals(3, OrreryDb.VERSION)
+        assertEquals(listOf(1 to 2, 2 to 3), OrreryDb.MIGRATIONS.map { it.startVersion to it.endVersion })
     }
 }

@@ -33,6 +33,9 @@ import dev.ccm.orrery.remote.feature.clip.di.ClipModule
 import dev.ccm.orrery.remote.feature.media.di.MediaModule
 import dev.ccm.orrery.remote.feature.media.domain.MediaPrefs
 import dev.ccm.orrery.remote.feature.prompts.di.PromptsModule
+import dev.ccm.orrery.remote.feature.outbox.data.RemoteOutboxSource
+import dev.ccm.orrery.remote.feature.outbox.data.RoomOutboxStore
+import dev.ccm.orrery.remote.feature.outbox.di.OutboxModule
 import dev.ccm.orrery.remote.feature.quickcmd.data.AppPrefsQuickPins
 import dev.ccm.orrery.remote.feature.quickcmd.di.QuickCmdModule
 import dev.ccm.orrery.remote.feature.drafts.di.DraftsModule
@@ -153,6 +156,7 @@ class AppGraph(context: Context) {
     val chatDrafts: ChatDrafts by lazy { ChatDrafts() }
     val viewers: ViewersModule by lazy { ViewersModule(host, appScope, secureKv, chatDrafts) }
     val prompts: PromptsModule by lazy { PromptsModule(host, machines) }
+    val outbox: OutboxModule by lazy { OutboxModule(RoomOutboxStore { db.outbox() }, RemoteOutboxSource(host), appScope, clock::nowMillis) }
     val quickcmd: QuickCmdModule by lazy { QuickCmdModule(prompts.source, AppPrefsQuickPins(prefs, appScope)) }
     val settings: SettingsModule by lazy { SettingsModule(host, machines, viewPrefs, prefs, appContext) }
     val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
@@ -163,6 +167,7 @@ class AppGraph(context: Context) {
     val checklist: ChecklistModule by lazy { ChecklistModule(host, machines) }
 
     private suspend fun startHost() {
+        outbox.start()
         val last = lastMachine.read()
         host.startAll(setOfNotNull(launchMachineId(machines.all, last) ?: machines.all.firstOrNull { !it.revoked }?.id))
         foreground.collect { host.setForeground(it) }

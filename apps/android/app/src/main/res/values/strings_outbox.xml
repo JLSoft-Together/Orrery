@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outbox_waiting">Waiting to send</string>
+    <string name="outbox_held">The agent moved to another turn. Kept, not sent.</string>
+    <string name="outbox_failed">Could not send.</string>
+    <string name="outbox_expired">Over 30 minutes, not sent.</string>
+    <string name="outbox_needs_role">Needs more access on the computer.</string>
+    <string name="outbox_edit">Edit</string>
+    <string name="outbox_cancel">Cancel</string>
+    <string name="outbox_send_anyway">Send anyway</string>
+    <string name="outbox_retry">Retry</string>
+    <string name="outbox_queued">Queued. It sends when the link is back.</string>
+    <string name="outbox_full">Too many messages are waiting for this pane.</string>
+    <string name="outbox_list">Messages waiting to send</string>
+</resources>

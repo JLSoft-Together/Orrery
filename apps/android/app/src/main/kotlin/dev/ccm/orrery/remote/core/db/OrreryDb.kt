@@ -31,17 +31,19 @@ interface MachineCacheDao {
     suspend fun delete(machineId: String)
 }
 
-@Database(entities = [MachineCacheEntity::class, ChatDraftEntity::class], version = OrreryDb.VERSION, exportSchema = true)
+@Database(entities = [MachineCacheEntity::class, ChatDraftEntity::class, OutboxEntity::class], version = OrreryDb.VERSION, exportSchema = true)
 abstract class OrreryDb : RoomDatabase() {
     abstract fun machineCache(): MachineCacheDao
 
     abstract fun chatDrafts(): ChatDraftDao
 
+    abstract fun outbox(): OutboxDao
+
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val FILE = "orrery.db"
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
         fun open(context: Context): OrreryDb =
             Room.databaseBuilder(context.applicationContext, OrreryDb::class.java, FILE)

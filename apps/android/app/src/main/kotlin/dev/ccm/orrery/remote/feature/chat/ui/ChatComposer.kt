@@ -44,6 +44,7 @@ class ComposerSlots(
     val leading: (@Composable () -> Unit)? = null,
     val trailing: (@Composable () -> Unit)? = null,
     val strip: (@Composable () -> Unit)? = null,
+    val pending: (@Composable (draft: ComposerDraft) -> Unit)? = null,
     val prompts: (@Composable (onInsert: (String) -> Boolean) -> Unit)? = null,
     val photo: (@Composable (onPath: (String) -> Unit) -> Unit)? = null,
     val mic: (@Composable (draft: ComposerDraft) -> Unit)? = null,
@@ -91,6 +92,7 @@ fun ChatComposer(
             .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
     ) {
         slots.strip?.invoke()
+        slots.pending?.invoke(ComposerDraft({ field.text }, { value -> field = TextFieldValue(value, TextRange(value.length)) }))
         slots.prompts?.invoke { insert ->
             val next = insertPromptText(field.text, field.selection.min, field.selection.max, insert)
             if (next != null) field = TextFieldValue(next.text, TextRange(next.cursor))

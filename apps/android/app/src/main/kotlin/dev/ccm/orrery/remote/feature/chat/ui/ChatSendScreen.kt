@@ -48,6 +48,10 @@ class MicSlotArgs(
     val onToast: (UiText) -> Unit,
 )
 
+class PendingSlotArgs(
+    val draft: ComposerDraft,
+)
+
 class ChatFullNav(
     val nav: ChatNav,
     val onOpenTarget: (OpenTarget) -> Unit,
@@ -70,6 +74,7 @@ fun ChatFullScreen(
     prompts: (@Composable (PromptSlotArgs) -> Unit)? = null,
     photo: (@Composable (PhotoSlotArgs) -> Unit)? = null,
     mic: (@Composable (MicSlotArgs) -> Unit)? = null,
+    pending: (@Composable (PendingSlotArgs) -> Unit)? = null,
     initialDraft: String = "",
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -136,6 +141,7 @@ fun ChatFullScreen(
                 },
                 slots = ComposerSlots(
                     leading = composerSlots.leading,
+                    pending = composerSlots.pending ?: pending?.let { slot -> { draft -> slot(PendingSlotArgs(draft)) } },
                     trailing = composerSlots.trailing,
                     strip = {
                         MenuUndoHost(vm.answerer, Modifier.padding(bottom = 8.dp))

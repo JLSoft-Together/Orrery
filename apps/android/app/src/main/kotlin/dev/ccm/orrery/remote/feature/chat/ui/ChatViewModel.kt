@@ -13,6 +13,8 @@ import dev.ccm.orrery.remote.feature.actions.api.MenuOutcome
 import dev.ccm.orrery.remote.feature.actions.api.StopController
 import dev.ccm.orrery.remote.feature.actions.api.StopTarget
 import dev.ccm.orrery.remote.feature.drafts.api.DraftsEntry
+import dev.ccm.orrery.remote.feature.outbox.api.Enqueued
+import dev.ccm.orrery.remote.feature.outbox.api.OutboxEntryPoint
 import dev.ccm.orrery.remote.feature.chat.data.ChatFeed
 import dev.ccm.orrery.remote.feature.chat.data.ChatLogCache
 import dev.ccm.orrery.remote.feature.chat.data.ChatSender
@@ -23,6 +25,7 @@ import dev.ccm.orrery.remote.feature.chat.domain.ChatWorkspace
 import dev.ccm.orrery.remote.feature.chat.domain.NEEDS_AUTH
 import dev.ccm.orrery.remote.feature.chat.domain.OpenTarget
 import dev.ccm.orrery.remote.feature.chat.domain.OutboxItem
+import dev.ccm.orrery.remote.feature.chat.domain.OutboxState
 import dev.ccm.orrery.remote.feature.chat.domain.openTarget
 import dev.ccm.orrery.remote.feature.chat.domain.sendable
 import dev.ccm.orrery.remote.feature.chat.domain.sessionAliases
@@ -64,6 +67,7 @@ class ChatViewModel(
     undoMillis: Long = MENU_UNDO_MILLIS,
     val danger: DangerController = DangerController(),
     private val drafts: DraftsEntry? = null,
+    private val queue: OutboxEntryPoint? = null,
 ) : ViewModel() {
     val watcher = ChatWatcher(
         paneKey = paneKey,
@@ -148,12 +152,45 @@ class ChatViewModel(
                 if (verdict == DangerVerdict.Cancelled) return@launch
                 drafts?.hold(machineId, paneKey)
                 accepted()
+                val safe = verdict == DangerVerdict.Safe
+                if (safe && !latest.online && queueOffline(value)) {
+                    drafts?.delivered(machineId, paneKey)
+                    return@launch
+                }
                 val delivered = sender.send(value, authed = verdict == DangerVerdict.Authed)
-                if (delivered) drafts?.delivered(machineId, paneKey) else drafts?.failed(machineId, paneKey)
+                if (!delivered && safe && movedToOutbox()) {
+                    drafts?.delivered(machineId, paneKey)
+                } else if (delivered) {
+                    drafts?.delivered(machineId, paneKey)
+                } else {
+                    drafts?.failed(machineId, paneKey)
+                }
             } finally {
                 submitting.value = false
             }
         }
+    }
+
+    private suspend fun queueOffline(text: String): Boolean {
+        val box = queue ?: return false
+        return when (box.enqueue(machineId, paneKey, text)) {
+            Enqueued.Queued -> {
+                runner.toast(UiText.Res(R.string.outbox_queued))
+                true
+            }
+            Enqueued.Full -> {
+                runner.toast(UiText.Res(R.string.outbox_full))
+                false
+            }
+            Enqueued.Rejected -> false
+        }
+    }
+
+    private suspend fun movedToOutbox(): Boolean {
+        val failed = sender.outbox.value.lastOrNull { it.state == OutboxState.Unsent && it.error == OFFLINE_CODE } ?: return false
+        if (!queueOffline(failed.text)) return false
+        sender.discard(failed.id)
+        return true
     }
 
     suspend fun restoredDraft(): String? = drafts?.restore(machineId, paneKey)
@@ -230,6 +267,7 @@ class ChatViewModel(
 
     private companion object {
         const val OPEN_WAIT_MILLIS = 8_000L
+        const val OFFLINE_CODE = "offline"
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

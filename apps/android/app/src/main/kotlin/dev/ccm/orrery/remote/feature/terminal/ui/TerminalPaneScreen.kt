@@ -26,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -50,6 +53,8 @@ import kotlinx.coroutines.launch
 class TerminalPaneCallbacks(
     val onText: (String) -> Unit = {},
     val onExtraKey: (ExtraKey) -> Unit = {},
+    val onSaveKeys: (List<ExtraKey>) -> Unit = {},
+    val onResetKeys: () -> Unit = {},
     val onHardKey: (TermKey, Boolean, Boolean, Boolean) -> Unit = { _, _, _, _ -> },
     val onSubmit: (String) -> Boolean = { false },
     val onToggleDirect: () -> Unit = {},
@@ -132,6 +137,7 @@ private fun PaneColumn(
 ) {
     val ctx = state.context
     val pane = ctx.pane
+    var editKeys by rememberSaveable { mutableStateOf(false) }
     val online = ctx.online
     val role = ctx.role
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -175,7 +181,10 @@ private fun PaneColumn(
                 )
             }
             if (showInput && keysFit) {
-                ExtraKeysRow(state.mods, enabled = state.canType, onKey = callbacks.onExtraKey)
+                ExtraKeysRow(state.keys, state.mods, enabled = state.canType, onKey = callbacks.onExtraKey, onEdit = { editKeys = true })
+            }
+            if (editKeys) {
+                ExtraKeysSheet(state.keyKind, state.keys, onChange = callbacks.onSaveKeys, onReset = callbacks.onResetKeys, onDismiss = { editKeys = false })
             }
             if (showInput) {
                 InputBar(

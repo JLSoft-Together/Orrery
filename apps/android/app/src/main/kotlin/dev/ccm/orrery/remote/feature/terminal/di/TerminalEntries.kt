@@ -13,6 +13,7 @@ import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.core.nav.Navigator
 import dev.ccm.orrery.remote.feature.terminal.api.TerminalRoute
 import dev.ccm.orrery.remote.feature.terminal.api.TerminalSpikeRoute
+import dev.ccm.orrery.remote.feature.terminal.data.AppPrefsExtraKeys
 import dev.ccm.orrery.remote.feature.terminal.data.FixtureSource
 import dev.ccm.orrery.remote.feature.terminal.data.ViewPrefsFontPrefs
 import dev.ccm.orrery.remote.feature.terminal.domain.TerminalPaneInfo
@@ -66,6 +67,7 @@ fun EntryProviderScope<NavKey>.terminalEntries(graph: AppGraph, navigator: Navig
                         fonts = ViewPrefsFontPrefs(graph.viewPrefs),
                         cachedTail = { module.panes.cachedTail(route.machineId, route.paneKey) },
                         closeScope = module.scope,
+                        keyStore = AppPrefsExtraKeys(graph.prefs, module.scope),
                     )
                 }
             },
@@ -74,6 +76,8 @@ fun EntryProviderScope<NavKey>.terminalEntries(graph: AppGraph, navigator: Navig
             TerminalPaneCallbacks(
                 onText = vm::sendText,
                 onExtraKey = vm::pressKey,
+                onSaveKeys = vm::saveKeys,
+                onResetKeys = vm::resetKeys,
                 onHardKey = vm::hardKey,
                 onSubmit = vm::submitLine,
                 onToggleDirect = vm::toggleDirect,

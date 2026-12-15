@@ -340,7 +340,7 @@ Tiến độ P-E (2026-12-15): [x] MC-E2 (board 4 cột, `ws.merge` / `ws.handof
 | MC-G5 | `feature/needsyou`: 1 màn gom mọi máy (máy đang nối từ store, máy chưa nối từ `WaitingStore` + cache), sắp theo `since`, mở / snooze tại chỗ, badge launcher | sonnet | MC-D4 |
 | MC-G6 | Kết nối êm: giữ state cũ đánh dấu stale, banner chỉ sau deadline chờ 3 s, countdown lần thử tới, nút held retry (thử ngay, reset backoff), không nháy khi rớt < 3 s | sonnet | MC-A4 |
 
-Tiến độ P-G (2026-12-16): [x] MC-G2 (draft Room v2 theo máy + pane, debounce 300 ms, giữ tới khi `ws.send` ack; 19 test; migration 1 -> 2 chưa test trên máy).
+Tiến độ P-G (2026-12-16): [x] MC-G2 (draft Room v2 theo máy + pane, debounce 300 ms, giữ tới khi `ws.send` ack; 19 test; migration 1 -> 2 chưa test trên máy), [x] MC-G3 (phím phụ v2: chọn / sắp / reset theo loại pane, auto-repeat; 30 test; nút chỉnh phím cuối danh sách cuộn).
 
 ### P-H Parity QA, hiệu năng, cutover
 

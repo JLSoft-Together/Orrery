@@ -14,12 +14,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 
-class TerminalHarness(context: PaneContext = ctx(), sessionError: String? = null, cached: ByteArray? = null) {
+class TerminalHarness(context: PaneContext = ctx(), sessionError: String? = null, cached: ByteArray? = null, val keyStore: dev.ccm.orrery.remote.feature.terminal.domain.ExtraKeysStore = dev.ccm.orrery.remote.feature.terminal.domain.NoExtraKeysStore) {
     val contexts = MutableStateFlow(context)
     val sessions = FakeSessions(sessionError)
     val actions = FakeActions()
     val fonts = FakeFonts()
-    val vm = TerminalPaneViewModel("m1", context.pane.key, context.pane.sessionId, contexts, sessions, actions, fonts, { cached }, CoroutineScope(Dispatchers.Unconfined))
+    val vm = TerminalPaneViewModel("m1", context.pane.key, context.pane.sessionId, contexts, sessions, actions, fonts, { cached }, CoroutineScope(Dispatchers.Unconfined), keyStore = keyStore)
 
     val session: FakeSession
         get() = sessions.opened.last()
@@ -37,6 +37,8 @@ class TerminalHarness(context: PaneContext = ctx(), sessionError: String? = null
         onOpenRead = vm::openRead,
         onCloseRead = vm::closeRead,
         onSaveFont = vm::saveFont,
+        onSaveKeys = vm::saveKeys,
+        onResetKeys = vm::resetKeys,
         onClearError = vm::clearActionError,
     )
 

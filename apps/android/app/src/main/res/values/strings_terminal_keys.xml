@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys_customize">Customize keys</string>
+    <string name="keys_title">Extra keys</string>
+    <string name="keys_for_agent">For agent sessions</string>
+    <string name="keys_for_shell">For shell sessions</string>
+    <string name="keys_in_use">In use</string>
+    <string name="keys_available">Available</string>
+    <string name="keys_move_up">Move left</string>
+    <string name="keys_move_down">Move right</string>
+    <string name="keys_remove">Remove</string>
+    <string name="keys_add">Add</string>
+    <string name="keys_reset">Reset to default</string>
+</resources>

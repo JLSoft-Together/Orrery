@@ -7,7 +7,11 @@ import dev.ccm.orrery.remote.feature.terminal.api.TerminalActions
 import dev.ccm.orrery.remote.feature.terminal.api.TerminalSession
 import dev.ccm.orrery.remote.feature.terminal.api.TerminalSessions
 import dev.ccm.orrery.remote.feature.terminal.domain.ExtraKey
+import dev.ccm.orrery.remote.feature.terminal.domain.ExtraKeysConfig
+import dev.ccm.orrery.remote.feature.terminal.domain.ExtraKeysStore
+import dev.ccm.orrery.remote.feature.terminal.domain.NoExtraKeysStore
 import dev.ccm.orrery.remote.feature.terminal.domain.PaneContext
+import dev.ccm.orrery.remote.feature.terminal.domain.PaneKeyKind
 import dev.ccm.orrery.remote.feature.terminal.domain.ReadDoc
 import dev.ccm.orrery.remote.feature.terminal.domain.StickyMods
 import dev.ccm.orrery.remote.feature.terminal.domain.TerminalFontPrefs
@@ -25,6 +29,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -40,7 +47,11 @@ data class TerminalUiState(
     val read: ReadDoc? = null,
     val actionError: String? = null,
     val clearTick: Int = 0,
+    val keys: List<ExtraKey> = ExtraKey.SCROLLING,
 ) {
+    val keyKind: PaneKeyKind
+        get() = PaneKeyKind.of(context.pane.agent)
+
     val error: String?
         get() = attachError ?: status.error
 
@@ -67,6 +78,7 @@ class TerminalPaneViewModel(
     private val cachedTail: () -> ByteArray?,
     private val closeScope: CoroutineScope,
     private val typingHoldMillis: Long = TYPING_HOLD_MILLIS,
+    private val keyStore: ExtraKeysStore = NoExtraKeysStore,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(TerminalUiState(PaneContext(TerminalPaneInfo(key = paneKey, sessionId = initialSessionId))))
     val state: StateFlow<TerminalUiState> = mutable.asStateFlow()
@@ -90,7 +102,16 @@ class TerminalPaneViewModel(
             }
         }
         viewModelScope.launch { fonts.observe(paneKey).collect { f -> mutable.update { it.copy(savedFont = f) } } }
+        viewModelScope.launch {
+            mutable.map { it.keyKind }.distinctUntilChanged().flatMapLatest { kind -> keyStore.observe(kind).map { kind to it } }.collect { (kind, saved) ->
+                mutable.update { it.copy(keys = ExtraKeysConfig.resolve(kind, saved)) }
+            }
+        }
     }
+
+    fun saveKeys(keys: List<ExtraKey>) = keyStore.write(mutable.value.keyKind, keys)
+
+    fun resetKeys() = keyStore.write(mutable.value.keyKind, null)
 
     private fun attach(sessionId: String) {
         val previous = session
@@ -141,6 +162,12 @@ class TerminalPaneViewModel(
             ExtraKey.Ctrl -> mutable.update { it.copy(mods = it.mods.toggleCtrl()) }
             ExtraKey.Alt -> mutable.update { it.copy(mods = it.mods.toggleAlt()) }
             else -> {
+                val literal = key.text
+                if (literal != null) {
+                    sendText(literal)
+                    touchTyping()
+                    return
+                }
                 val code = key.key ?: return
                 val taken = mutable.value.mods.take()
                 mutable.update { it.copy(mods = taken.mods) }

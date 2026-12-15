@@ -20,6 +20,12 @@ class AppPrefs(private val store: DataStore<Preferences>) {
 
     val textScale: Flow<Float> = data.map { clampTextScale(it[TEXT_SCALE] ?: DEFAULT_TEXT_SCALE) }.distinctUntilChanged()
 
+    fun extraKeys(kind: String): Flow<String?> = data.map { it[stringPreferencesKey("term.keys.$kind")] }.distinctUntilChanged()
+
+    suspend fun setExtraKeys(kind: String, csv: String?) {
+        store.edit { if (csv == null) it.remove(stringPreferencesKey("term.keys.$kind")) else it[stringPreferencesKey("term.keys.$kind")] = csv }
+    }
+
     suspend fun setTheme(choice: ThemeChoice) {
         store.edit { it[THEME] = choice.name.lowercase() }
     }

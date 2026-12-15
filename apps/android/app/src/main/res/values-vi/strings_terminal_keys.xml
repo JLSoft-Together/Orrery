@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys_customize">Tuỳ chỉnh phím</string>
+    <string name="keys_title">Phím phụ</string>
+    <string name="keys_for_agent">Cho session agent</string>
+    <string name="keys_for_shell">Cho session shell</string>
+    <string name="keys_in_use">Đang dùng</string>
+    <string name="keys_available">Có thể thêm</string>
+    <string name="keys_move_up">Dời sang trái</string>
+    <string name="keys_move_down">Dời sang phải</string>
+    <string name="keys_remove">Bỏ</string>
+    <string name="keys_add">Thêm</string>
+    <string name="keys_reset">Về mặc định</string>
+</resources>

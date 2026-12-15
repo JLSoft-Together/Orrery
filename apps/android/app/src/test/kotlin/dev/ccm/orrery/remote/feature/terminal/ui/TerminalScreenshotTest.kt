@@ -61,8 +61,8 @@ abstract class TerminalShots(private val suffix: String) {
         rule.setContent {
             OrreryTheme(darkTheme = dark) {
                 Column(Modifier.width(360.dp).background(Orrery.colors.canvas)) {
-                    ExtraKeysRow(StickyMods().toggleCtrl().toggleAlt().toggleAlt(), enabled = true, onKey = { _: ExtraKey -> })
-                    ExtraKeysRow(StickyMods(), enabled = false, onKey = {})
+                    ExtraKeysRow(ExtraKey.SCROLLING, StickyMods().toggleCtrl().toggleAlt().toggleAlt(), enabled = true, onKey = { _: ExtraKey -> }, onEdit = {})
+                    ExtraKeysRow(ExtraKey.SCROLLING, StickyMods(), enabled = false, onKey = {}, onEdit = {})
                     KeyCap("esc", onClick = {}, label = "Esc", state = KeyCapState.Plain)
                 }
             }

@@ -45,6 +45,7 @@ fn inbox_answers_only_on_click(cx: &mut TestAppContext) {
     assert!(input.sent().is_empty());
     inbox.update(cx, |i, cx| i.answer(&card.id, "1", cx));
     inbox.update(cx, |i, cx| i.answer(&card.id, "1", cx));
+    cx.run_until_parked();
     assert_eq!(input.sent(), ["local/t-review=1"]);
 }
 

@@ -1,6 +1,7 @@
 pub mod away;
 pub mod board;
 pub mod cache;
+pub mod clash;
 pub mod commands;
 pub mod comments;
 pub mod core_env;

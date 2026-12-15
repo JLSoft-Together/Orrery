@@ -116,6 +116,9 @@ fn comments_send_to_agent_only_on_click(cx: &mut TestAppContext) {
     assert!(matches!(menu, Some(Menu::Targets(ref t)) if t.len() == 2));
     assert!(rig.input.sent().is_empty());
     view.update(cx, |v, cx| v.send_to(&target("t2"), cx));
+    view.read_with(cx, |v, _| assert_eq!(v.state().note, Some(Note::Sending)));
+    view.update(cx, |v, cx| v.send_to(&target("t2"), cx));
+    cx.run_until_parked();
     let sent = rig.input.sent();
     assert_eq!(sent.len(), 1);
     assert!(sent[0].starts_with("local/t2+Review notes") && sent[0].contains("rows.rs:40-42") && sent[0].contains("rename this loop"));

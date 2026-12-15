@@ -331,3 +331,49 @@ Tốt nhất: `live-core-shell-galaxy-vi.png` (core thật in-process port 4437,
 - Build `orrery-win` có feature `host` (aws-lc-sys, keyring windows-native, `windows =0.62.2` dùng chung), `cargo deny check licenses` với lock mới (thêm cả cây host-core).
 - PTY host Windows (ConPTY qua `orrery-core.exe` cạnh exe hoặc `CCM_CORE_BIN`), shell hub mở + kill khi đóng tab, `owners` với pid Windows.
 - `%APPDATA%\ccm-native-win-dev`, port 4437 không trùng app thật; thoát app trả port; toast từ `notify` của core.
+
+## Round 8 (15/12/2026)
+
+Mục tiêu: PaneInput + agent qua hub, HostUi còn trống, IME ô lọc overview + vị trí peek, bắt đầu SPEC-08b P8. Chỉ sửa `apps/win` (không đụng `apps/core`, agent khác đang sửa host-core / ffi-swift / core-vm / term-core).
+
+### Đã làm
+
+- **PaneInput qua hub** (`term/pane_input.rs::HubPaneInput`, gắn khi có `PaneHosts`): session -> pid (`PidBook`, đồng bộ từ VmModel) -> `owners` -> attach `view: true`, chờ `Ready` max 3s -> gõ -> detach. Trả lời "Cần bạn" chỉ khi chủ nhân bấm, chỉ 1 ký tự ASCII chữ / số, chỉ session local; ghi chú diff = bracketed paste (bỏ ký tự điều khiển, bỏ khoảng trắng cuối), không Enter. Inbox / Changes chạy ở nền, hiện "Đang gửi…" / "Đang dán…", bấm lại khi đang gửi bị bỏ qua.
+- **Agent mới qua hub**: launch có `program` (Claude / Codex, model nếu khác default) mở `TermOpen::Agent` của PTY host core, đóng tab = kill; hub lỗi thì chạy `portable-pty` local như cũ. Review with Codex vẫn chạy local.
+- **PTY host bản dev**: debug build đặt `CCM_CORE_BIN` = `orrery-core` mới nhất trong `apps/core/target/{debug,release}` khi chưa đặt. Lý do: bản release 11/11 chưa có multi-viewer, attach view không nhận phím (đã đo bằng test core thật).
+- **HostUi**: `withdraw` (Windows: xoá toast theo tag + group), `badge` (overlay taskbar `ITaskbarList3`), `attention` (`FlashWindowEx`: Informational 1 lần, Critical tới khi focus, Stop tắt), `tray_refresh` + menu tray liệt kê session đang chờ (max 8, bấm mở session, bỏ session snooze), clipboard ảnh PNG (clipboard GPUI, chạy cả mac), `login_item` (HKCU `Run`, tên riêng bản debug; mac / dev trả `None`), `read_page_storage` (prefs win thành 1 khoá), `resource` (file cạnh exe, chặn `..`). Logic thuần ở `os/attention.rs`, `os/login.rs`, `app/host_extras.rs`; phần Windows sau `cfg(windows)` ở `os/win/{taskbar,login,tray,toast}.rs`.
+- **Overview**: ô lọc là `TextInput` (IME, dán, caret); ← → chỉ chuyển thẻ khi ô trống. **Peek `i`**: đặt theo vị trí hàng thật (bounds list + offset cuộn + cao hàng đo được), ↑ ↓ cuộn hàng chọn vào tầm nhìn.
+- **P8 (SPEC-08b) CLSH-001/002**: chip "Trùng file với session khác (N)" ở header pane khi file session này `edit` cũng bị session khác còn chạy `edit` (từ `tool.span`); bấm mở popover 3 file + "và N file khác", tên session kia. Fixture thêm span `s14`. Cờ QA `--clash=<sid>`.
+- i18n en + vi: 6 khoá mới (`inbox.sending`, `changes.comment.sending`, `pane.clash*`).
+
+### Test
+
+- `cargo test -j 2`: **271 pass, 1 ignore** (lib 226; `core_host` thêm dán + phím qua hub vào shell thật của PTY host: đúng 1 lần, không chạy lệnh, phím `7` vào sau; `ui_round8` 4: agent qua PaneHost giả, map agent / review / shell, chip clash + popover chỉ khi bấm, ô lọc overview nhận IME + Esc; `ui_flows` / `ui_round4` chờ gửi nền).
+- `cargo clippy --all-targets` host + `--features qa-shot`: 0 cảnh báo ở `orrery-win` (host-core vẫn 1 cảnh báo deprecated của nó). `--target x86_64-pc-windows-msvc --no-default-features` (llvm-rc giả): 0 cảnh báo. `cargo fmt --check` sạch. Chỉ build debug.
+
+### QA (ảnh ngoài repo, `/private/tmp/claude-501/s/735000351143/scratchpad/win-r8/`)
+
+Tốt nhất: `clash-galaxy-vi.png` (popover "File session khác đang chạy cũng sửa", "Cũng do Review SPEC-04 sửa"), `overview-ime-light-en.png` (ô lọc "lốg" có caret, còn 1 thẻ Update changelog), `live-core-shell-dark-vi.png` (core thật in-process port 4437, "Trực tiếp", tab zsh qua PTY host). Kiểm bằng OCR Vision (phiên đã hết lượt xem ảnh). `CCM_DATA_DIR` tạm trong scratchpad đã xoá; port 4437 trống sau khi thoát, không còn process của phiên.
+
+### Còn thiếu
+
+- Agent qua hub mở trong tab Local; chưa tự đổi tab sang session khi core thấy session mới (cần `paneId` / pid của Ready để nối, xem đề nghị 2).
+- HostUi: `capture`, `font_installed`, `window_background` vẫn trả rỗng; `emit` chỉ `ccm:select`. Badge / tray chưa chạy thử trên Windows thật (chỉ cross-check clippy).
+- Phím trả lời dùng key của câu hỏi (questions DTO); menu click của term-core chưa có qua façade.
+- Overview chưa che nội dung khi share mode; layout khôi phục shell trống.
+- P8 còn lại: clash bỏ qua file / toast / worktree (CLSH-003..005), overlap, limit resume, palette P8, prompts, turn review... P9-P11 chưa bắt đầu.
+
+### Đề nghị API cho host-core (không tự sửa)
+
+1. Giữ 1-5 của Round 7.
+2. `TermEvent::Ready` của `TermOpen::Agent` / `Shell` trả thêm `pid` đã có, nhưng cần map ngược pid -> `terminal.id` của monitor (hoặc `paneId` trong `TerminalSession`) để tab Local chuyển thành tab session.
+3. `facade::term_hub` + `TermPane::claim()` (PtyClient có `claim`) để attach view gõ được cả khi PTY host cũ chưa nhận input từ viewer; hoặc `TermHub::send_keys(owner, bytes)` 1 lần không cần attach.
+4. Lối vào click menu của term-core qua façade (`menu_choices(owner)`) để "Cần bạn" lấy đúng phím từ màn hình thay vì DTO.
+5. `pick_core_bin` ưu tiên bản `orrery-core` mới nhất của repo ở bản debug (win đang tự đặt `CCM_CORE_BIN`).
+
+### Kiểm trên Windows (thêm cho Round 8)
+
+- Overlay taskbar (`SetOverlayIcon`, cần COM đã init trên thread UI của GPUI), `FlashWindowEx`, menu tray có session chờ + bấm mở đúng session, xoá toast theo tag.
+- HKCU `Run` bật / tắt từ Settings của core, không đụng tên `Orrery` của app thật ở bản debug.
+- Clipboard ảnh PNG Windows (GPUI), IME tiếng Việt / Nhật trong ô lọc overview, peek `i` khi rail đã cuộn ở DPI 125 / 150 %.
+- Agent mở qua ConPTY của PTY host (`claude.cmd` / `codex.cmd` qua shim).

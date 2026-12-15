@@ -1,7 +1,8 @@
+use super::host_extras::{is_png, page_storage, resource_path};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::notify::{Notification, Notifier, clip};
 use async_channel::{Receiver, Sender};
-use host_core::facade::{Capture, Confirm, HostUi, NativeDialog, Notice, Pick, SaveAs, Target, UiEffects, UserDir};
+use host_core::facade::{Attention, Capture, Confirm, HostUi, NativeDialog, Notice, Pick, SaveAs, Target, UiEffects, UserDir};
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -26,6 +27,19 @@ pub enum UiCall {
     SaveAs(SaveAs, mpsc::Sender<Option<PathBuf>>),
     Settings(Option<String>),
     Quit,
+    Badge(u32, bool),
+    Flash(crate::os::Flash),
+    TrayRefresh,
+    ClipboardImage(mpsc::Sender<Option<Vec<u8>>>),
+    SetClipboardImage(Vec<u8>),
+}
+
+pub fn flash_of(kind: Attention) -> crate::os::Flash {
+    match kind {
+        Attention::Informational => crate::os::Flash::Once,
+        Attention::Critical => crate::os::Flash::UntilFocus,
+        Attention::Stop => crate::os::Flash::Stop,
+    }
 }
 
 pub struct UiFlags {
@@ -140,10 +154,18 @@ impl HostUi for WinUi {
         let seq = self.seq.fetch_add(1, Ordering::SeqCst);
         self.notifier.post(&notification(notice, seq, &self.open_label));
     }
-    fn withdraw(&self, _tag: &str) {}
-    fn badge(&self, _count: u32, _attention: bool) {}
-    fn attention(&self, _kind: host_core::facade::Attention) {}
-    fn tray_refresh(&self) {}
+    fn withdraw(&self, tag: &str) {
+        self.notifier.withdraw(tag, "core");
+    }
+    fn badge(&self, count: u32, attention: bool) {
+        self.post(UiCall::Badge(count, attention));
+    }
+    fn attention(&self, kind: Attention) {
+        self.post(UiCall::Flash(flash_of(kind)));
+    }
+    fn tray_refresh(&self) {
+        self.post(UiCall::TrayRefresh);
+    }
     fn clipboard_text(&self) -> Option<String> {
         self.ask(CLIPBOARD_WAIT, UiCall::Clipboard).flatten()
     }
@@ -151,10 +173,10 @@ impl HostUi for WinUi {
         self.post(UiCall::SetClipboard(text.to_owned()))
     }
     fn clipboard_image_png(&self) -> Option<Vec<u8>> {
-        None
+        self.ask(CLIPBOARD_WAIT, UiCall::ClipboardImage).flatten()
     }
-    fn set_clipboard_image(&self, _bytes: &[u8]) -> bool {
-        false
+    fn set_clipboard_image(&self, bytes: &[u8]) -> bool {
+        is_png(bytes) && self.post(UiCall::SetClipboardImage(bytes.to_vec()))
     }
     fn window_background(&self, _hex: &str) {}
     fn open_url(&self, url: &str) -> bool {
@@ -172,14 +194,15 @@ impl HostUi for WinUi {
     fn user_dir(&self, dir: UserDir) -> Option<PathBuf> {
         user_dir(dir)
     }
-    fn resource(&self, _rel: &str) -> Option<PathBuf> {
-        None
+    fn resource(&self, rel: &str) -> Option<PathBuf> {
+        let exe = std::env::current_exe().ok()?;
+        resource_path(exe.parent()?, rel)
     }
-    fn login_item(&self, _set: Option<bool>) -> Option<bool> {
-        None
+    fn login_item(&self, set: Option<bool>) -> Option<bool> {
+        crate::os::login_item(set)
     }
     fn read_page_storage(&self, _deadline: Duration) -> Option<Map<String, Value>> {
-        None
+        page_storage(crate::vm::prefs::dir().as_deref())
     }
     fn quit(&self, _restart: bool) {
         self.post(UiCall::Quit);
@@ -248,6 +271,30 @@ mod tests {
         assert_eq!(calls.len(), 4);
         assert!(matches!(&calls[1], UiCall::Select(id) if id == "t2"));
         assert!(matches!(&calls[3], UiCall::Settings(Some(p)) if p == "about"));
+    }
+
+    #[test]
+    fn badge_attention_tray_and_image_calls_reach_the_ui() {
+        let rec = Arc::new(RecordingNotifier::default());
+        let (ui, _fx, rx, _) = bridge(rec.clone(), "Open".into());
+        ui.badge(3, true);
+        ui.attention(Attention::Critical);
+        ui.attention(Attention::Stop);
+        ui.tray_refresh();
+        assert!(!ui.set_clipboard_image(b"not a png"));
+        assert!(ui.set_clipboard_image(b"\x89PNG\r\n\x1a\n\0"));
+        assert!(ui.clipboard_image_png().is_none());
+        ui.withdraw("tag-1");
+        assert_eq!(rec.withdrawn(), [("tag-1".to_owned(), "core".to_owned())]);
+        let calls: Vec<UiCall> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+        assert!(matches!(calls[0], UiCall::Badge(3, true)));
+        assert!(matches!(calls[1], UiCall::Flash(crate::os::Flash::UntilFocus)));
+        assert!(matches!(calls[2], UiCall::Flash(crate::os::Flash::Stop)));
+        assert!(matches!(calls[3], UiCall::TrayRefresh));
+        assert!(matches!(&calls[4], UiCall::SetClipboardImage(b) if b.len() == 9));
+        assert_eq!(calls.len(), 5);
+        assert_eq!(flash_of(Attention::Informational), crate::os::Flash::Once);
+        assert!(ui.resource("../etc").is_none());
     }
 
     #[test]

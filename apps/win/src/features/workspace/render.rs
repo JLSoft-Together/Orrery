@@ -95,6 +95,7 @@ impl WorkspaceView {
                             .on_click(cx.listener(move |_, _, _, cx| cx.emit(WorkspaceEvent::ViewDiff(sid.clone())))),
                     );
                 }
+                header = header.children(self.clash_chip(id, sid, cx));
                 header = header
                     .child(kit::status_badge(status, cx))
                     .child(
@@ -189,6 +190,7 @@ impl Render for WorkspaceView {
             shell = shell.child(self.edge(false, cx)).child(self.edge(true, cx));
         }
         let overlay = self.overview_layer(cx);
-        root.relative().child(shell).children(overlay)
+        let clash = self.clash_layer(cx);
+        root.relative().child(shell).children(clash).children(overlay)
     }
 }

@@ -30,6 +30,12 @@ Phần Monitor + Workspace thêm ở round 6. Khung app: `win.md`, kit: `win-kit
 | `features/workspace/ops.rs` | MRU, `close_tab` + stack 10, `reopen_closed`, focus mode theo tab (`focus_tab`), `save_layout` / `restore_layout`, `focus_project`, `new_shell_in` |
 | `features/workspace/overview.rs` | lưới MRU, `step`, thả Ctrl (ModifiersChanged) thì chuyển; round 7: gõ để lọc (`set_overview_query`, bỏ dấu, Backspace, Esc xoá lọc rồi mới đóng), thẻ có tail 3 dòng terminal (`tail_lines`, cắt 48) |
 
+## Round 8
+
+- Overview lọc bằng `TextInput` (IME, dán, caret): `Overview.input` + subscribe `InputEvent::Changed`; panel dùng `capture_key_down` cho `nav_key` (Tab / ↑ ↓ / Enter / Esc; ← → chỉ chuyển thẻ khi ô lọc trống, có chữ thì đi caret).
+- Peek mở bằng `i`: `rail/keys.rs::list_geom` đọc `UniformListScrollHandle` (top, cao viewport, cao hàng = contents / số hàng, offset cuộn), `row_mid_y` kẹp trong list; ↑ ↓ / Shift gọi `scroll_to_item(Nearest)`.
+- P8 CLSH-001/002: `vm/clash.rs::clashes_for` (file `edit` của session này mà session khác còn chạy cũng `edit`, từ `tool.span`), `summarize` 3 file + "và N khác"; chip ở header pane (`features/workspace/clash.rs`, tone waiting + icon Shield), bấm mở popover (`kit::floating`), bấm ngoài đóng. QA `--clash=<sid>`. Chưa có bỏ qua file, toast clash mới, tạo worktree.
+
 ## App
 
 `app/banners.rs` (banner vắng mặt + port 15 phút, hộp lưu / xoá layout), `app/root_modes.rs` (`run_r6`: mở lại, overview, focus, compact, rail mode, layout, project), `app/confirm.rs` (`ConfirmClose.more` cho đóng nhiều). `Overlay::SaveLayout`, `Overlay::DeleteLayout`, `PaletteKind::Projects`.

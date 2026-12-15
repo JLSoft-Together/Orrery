@@ -74,9 +74,13 @@ impl LaunchRequest {
         LaunchRequest { machine: crate::vm::machines::LOCAL_ID.into(), cwd, agent, model: None, worktree: WorktreeChoice::Root }
     }
 
+    pub fn model_arg(&self) -> Option<String> {
+        self.model.clone().filter(|m| m != DEFAULT_MODEL && self.agent.models().contains(&m.as_str()))
+    }
+
     pub fn command(&self) -> Option<String> {
         let mut cmd = self.agent.program()?.to_owned();
-        if let Some(m) = self.model.as_deref().filter(|m| *m != DEFAULT_MODEL && self.agent.models().contains(m)) {
+        if let Some(m) = self.model_arg() {
             cmd.push_str(&format!(" {} {m}", self.agent.model_flag()));
         }
         is_safe(&cmd).then_some(cmd)
@@ -130,6 +134,7 @@ mod tests {
         assert_eq!(r.command().as_deref(), Some("codex -m gpt-5"));
         r.model = Some("opus".into());
         assert_eq!(r.command().as_deref(), Some("codex"));
+        assert_eq!(r.model_arg(), None);
         r.worktree = WorktreeChoice::Existing("/r-wt/a".into());
         assert_eq!(r.cwd().as_deref(), Some("/r-wt/a"));
         r.agent = LaunchAgent::Shell;

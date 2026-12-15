@@ -15,12 +15,13 @@ use windows::core::{HSTRING, PCWSTR, w};
 use super::icon::{OwnedIcon, app_icon, badge_icon};
 use crate::os::instance::{COPYDATA_ID, class_name, decode_copydata, filter_args};
 use crate::os::links::event_for_args;
-use crate::os::{OsEvent, TrayLabels};
+use crate::os::{OsEvent, TRAY_MAX, TrayItem, TrayLabels};
 
 const WM_TRAY: u32 = WM_APP + 0x51;
 const TRAY_ID: u32 = 1;
 const CMD_OPEN: usize = 1;
 const CMD_QUIT: usize = 2;
+const CMD_SESSION: usize = 100;
 const COPYDATA_MAX: u32 = 8 * 1024;
 
 struct State {
@@ -32,6 +33,7 @@ struct State {
     tip: String,
     open: HSTRING,
     quit: HSTRING,
+    items: Vec<TrayItem>,
 }
 
 thread_local! {
@@ -80,10 +82,16 @@ fn readd() {
 }
 
 fn menu(hwnd: HWND) {
-    let Some((owner, open, quit)) = STATE.with(|s| s.borrow().as_ref().map(|s| (s.main, s.open.clone(), s.quit.clone()))) else { return };
+    let Some((owner, open, quit, items)) = STATE.with(|s| s.borrow().as_ref().map(|s| (s.main, s.open.clone(), s.quit.clone(), s.items.clone()))) else { return };
     let owner = if owner.is_invalid() { hwnd } else { owner };
     let Ok(popup) = (unsafe { CreatePopupMenu() }) else { return };
     let cmd = unsafe {
+        for (i, item) in items.iter().take(TRAY_MAX).enumerate() {
+            let _ = AppendMenuW(popup, MF_STRING, CMD_SESSION + i, &HSTRING::from(item.label.as_str()));
+        }
+        if !items.is_empty() {
+            let _ = AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null());
+        }
         let _ = AppendMenuW(popup, MF_STRING, CMD_OPEN, &open);
         let _ = AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null());
         let _ = AppendMenuW(popup, MF_STRING, CMD_QUIT, &quit);
@@ -98,6 +106,11 @@ fn menu(hwnd: HWND) {
     match cmd {
         CMD_OPEN => send(OsEvent::ShowMain),
         CMD_QUIT => send(OsEvent::Quit),
+        c if c >= CMD_SESSION => {
+            if let Some(item) = items.get(c - CMD_SESSION) {
+                send(OsEvent::OpenSession { machine: item.machine.clone(), id: item.id.clone() });
+            }
+        }
         _ => {}
     }
 }
@@ -161,7 +174,17 @@ impl MsgWindow {
         };
         taskbar_created();
         let labels = TrayLabels::default();
-        let state = State { hwnd, main, tx, app_icon: app_icon(), badge: None, tip: "Orrery".into(), open: HSTRING::from(labels.open), quit: HSTRING::from(labels.quit) };
+        let state = State {
+            hwnd,
+            main,
+            tx,
+            app_icon: app_icon(),
+            badge: None,
+            tip: "Orrery".into(),
+            open: HSTRING::from(labels.open),
+            quit: HSTRING::from(labels.quit),
+            items: Vec::new(),
+        };
         if !notify(NIM_ADD, hwnd, state.app_icon, &state.tip) {
             eprintln!("orrery-win: tray icon add failed");
         }
@@ -174,6 +197,14 @@ impl MsgWindow {
             if let Some(state) = s.borrow_mut().as_mut() {
                 state.open = HSTRING::from(labels.open.as_str());
                 state.quit = HSTRING::from(labels.quit.as_str());
+            }
+        });
+    }
+
+    pub fn set_sessions(&self, items: &[TrayItem]) {
+        STATE.with(|s| {
+            if let Some(state) = s.borrow_mut().as_mut() {
+                state.items = items.iter().take(TRAY_MAX).cloned().collect();
             }
         });
     }

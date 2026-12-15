@@ -12,11 +12,21 @@ pub const ROWS: u16 = 24;
 pub enum PaneOpen {
     Attach(String),
     Shell(Option<String>),
+    Agent { preset: String, cwd: Option<String>, model: Option<String> },
+}
+
+impl PaneOpen {
+    pub fn kills_on_close(&self) -> bool {
+        !matches!(self, PaneOpen::Attach(_))
+    }
 }
 
 pub trait PaneHost: Send + Sync {
     fn owner(&self, pids: &[u32]) -> Option<String>;
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String>;
+    fn view(&self, _owner: &str, _wait: std::time::Duration) -> Option<Box<dyn RemotePty>> {
+        None
+    }
 }
 
 #[derive(Clone)]
@@ -48,33 +58,44 @@ enum Opened {
     Failed(String),
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LocalFallback {
+    pub cwd: Option<String>,
+    pub command: Option<String>,
+}
+
 impl TerminalView {
     pub fn attach(pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
-        TerminalView::remote(None, pids, host, cx)
+        TerminalView::remote(None, None, pids, host, cx)
     }
 
     pub fn hub_shell(cwd: Option<String>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
-        TerminalView::remote(Some(cwd), Vec::new(), host, cx)
+        let fallback = LocalFallback { cwd: cwd.clone(), command: None };
+        TerminalView::remote(Some(PaneOpen::Shell(cwd)), Some(fallback), Vec::new(), host, cx)
     }
 
-    fn remote(shell: Option<Option<String>>, pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
+    pub fn hub_agent(open: PaneOpen, fallback: LocalFallback, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
+        TerminalView::remote(Some(open), Some(fallback), Vec::new(), host, cx)
+    }
+
+    fn remote(open: Option<PaneOpen>, fallback: Option<LocalFallback>, pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
         let (tx, rx) = async_channel::bounded::<()>(1);
         let mut view = TerminalView::blank(cx);
         view.pending = true;
         let feed = TermFeed::new(COLS, ROWS, tx.clone());
         let task = cx.spawn(async move |this, cx| {
-            let (bg, what) = (feed.clone(), shell.clone());
+            let bg = feed.clone();
             let opened = cx
                 .background_executor()
                 .spawn(async move {
-                    let open = match what {
-                        Some(cwd) => PaneOpen::Shell(cwd),
+                    let what = match open {
+                        Some(what) => what,
                         None => match host.owner(&pids) {
                             Some(owner) => PaneOpen::Attach(owner),
                             None => return Opened::Unowned,
                         },
                     };
-                    match host.open(&open, COLS, ROWS, bg) {
+                    match host.open(&what, COLS, ROWS, bg) {
                         Ok(r) => Opened::Remote(r),
                         Err(e) => Opened::Failed(e),
                     }
@@ -85,8 +106,8 @@ impl TerminalView {
                 match opened {
                     Opened::Remote(r) => v.session = Some(Rc::new(TermSession::remote(&feed, r))),
                     Opened::Unowned => v.unowned = true,
-                    Opened::Failed(e) => match shell {
-                        Some(cwd) => match TermSession::spawn(COLS, ROWS, cwd.map(PathBuf::from), None, tx) {
+                    Opened::Failed(e) => match fallback {
+                        Some(f) => match TermSession::spawn(COLS, ROWS, f.cwd.map(PathBuf::from), f.command.as_deref(), tx) {
                             Ok(s) => v.session = Some(Rc::new(s)),
                             Err(local) => v.failed = Some(format!("{e}; {local}")),
                         },

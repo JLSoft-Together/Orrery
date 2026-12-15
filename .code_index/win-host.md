@@ -1,4 +1,4 @@
-# win-host: app Windows GPUI chạy trên core thật (`apps/win`, round 7)
+# win-host: app Windows GPUI chạy trên core thật (`apps/win`, round 7-8)
 
 `apps/win` dùng `apps/core/crates/host-core` in-process (path dep, feature `host` bật mặc định). Chỉ gọi `host_core::facade`; không sửa host-core / ffi-swift / core-vm / core-http / term-core. Khung app: `win.md`, kit: `win-kit.md`, monitor + workspace: `win-monitor.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 7).
 
@@ -23,8 +23,17 @@
 - `term/hub.rs` (cfg `host`): `HubHost` dùng `CoreSlot::wait_hub(8s)`; session gắn `Attach { view: false }`, đóng tab = `detach`; shell `TermOpen::Shell`, đóng tab = `kill`.
 - `features/workspace/view.rs::term_for`: tab session không có screen mẫu + có `processId` / `parentProcessId` (`Terminal::pids`) + có `PaneHosts` -> attach; tab shell local không có command + có `PaneHosts` -> hub shell; còn lại như cũ.
 
+## Round 8
+
+- **PaneInput qua hub**: `term/pane_input.rs::HubPaneInput` (gắn trong `main_win::run` khi có `PaneHosts`) tra pid qua `vm/pane_input.rs::PidBook` (đồng bộ từ `cx.observe(vm)`), `PaneHost::owner` -> `PaneHost::view(owner, 3s)` (`TermOpen::Attach { view: true }`, chờ `TermEvent::Ready` qua `hub::view_sink`) -> gõ -> `detach`. Trả lời "Cần bạn": 1 ký tự ASCII chữ / số (`answer_key_allowed`), chỉ máy local. Ghi chú diff: `paste_bytes` = bracketed paste (`ESC[200~` ... `ESC[201~`), bỏ ký tự điều khiển + khoảng trắng cuối, không Enter. Inbox / Changes gọi ở `background_spawn` (trạng thái `Sending`, bấm lại bị chặn).
+- **Agent qua hub**: `features/workspace/view.rs::hub_agent(LocalLaunch)` -> `PaneOpen::Agent { preset, cwd, model }` -> `TermOpen::Agent` (shim, model chỉ khi khác default); đóng tab = kill; hub lỗi thì `LocalFallback` chạy `portable-pty` như cũ. Review with Codex vẫn local. `LocalLaunch.model`, `LaunchRequest::model_arg`.
+- **PTY host dev**: `vm/core_env.rs::dev_core_bin` đặt `CCM_CORE_BIN` = bản mới nhất trong `apps/core/target/{debug,release}` (chỉ debug, khi chưa đặt và không có `orrery-core` cạnh exe). Bản release 11/11 chưa có multi-viewer nên attach view không nhận input.
+- **HostUi**: `withdraw` -> `Notifier::withdraw(tag, "core")` (Windows: `ToastNotificationHistory::RemoveGroupedTagWithId`); `badge` / `attention` / `tray_refresh` -> `UiCall::{Badge, Flash, TrayRefresh}` -> `OsHub::{badge, flash, refresh}`; clipboard ảnh PNG qua clipboard GPUI (`UiCall::ClipboardImage`, `SetClipboardImage`, kiểm magic PNG); `login_item` -> `os::login_item` (Windows HKCU `Run`, tên `Orrery` / `Orrery Win Dev`; mac / dev trả `None`); `read_page_storage` -> `app/host_extras.rs::page_storage` (prefs win thành 1 khoá `ccm.native.win.prefs`); `resource` -> file cạnh exe (chặn `..`, đường tuyệt đối). Chưa có: `capture`, `font_installed`, `window_background`.
+- **OS (`os/`)**: thuần `attention.rs` (`Flash` -> cờ `FlashWindowEx`, `TrayItem`, `tray_label` 1 dòng, `&&`, max 60, `overlay_count`), `login.rs` (`run_command` có ngoặc kép, `is_enabled`); Windows `os/win/taskbar.rs` (`ITaskbarList3::SetOverlayIcon` + `FlashWindowEx`), `os/win/login.rs`, tray menu có session đang chờ (max 8, lệnh 100+i -> `OsEvent::OpenSession`). `OsShell` thêm `set_badge`, `flash`, `set_sessions` (mặc định no-op). `OsHub::sync_waiting` cập nhật tray + overlay theo số chờ (bỏ session local đang snooze trong menu).
+
 ## Bất biến
 
+- Trả lời / dán vào pane chỉ khi chủ nhân bấm, chỉ session local có pid và owner trong PTY host của core này; không Enter sau khi dán.
 - Không bao giờ dùng port 4317 / 4419 / 4427 hay data dir của app thật; tắt app = `CoreSlot::shutdown` (serve + PTY host dừng, port trả lại, test `tests/core_host.rs`).
 - Cross-check Windows trên mac: `--no-default-features` (aws-lc-sys của host-core cần `windows.h`, chỉ build được trên Windows thật).
 - Không comment trong code.

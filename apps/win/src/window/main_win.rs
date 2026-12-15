@@ -182,6 +182,11 @@ fn apply_round6(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut Co
     if opts.compact {
         r.set_compact(true, window, cx);
     }
+    if let Some(sid) = &opts.clash {
+        let ws = r.workspace().clone();
+        let at = gpui::point(px(opts.size.0 * 0.55), px(64.0));
+        ws.update(cx, |w, cx| w.open_clash(sid, at, cx));
+    }
     if opts.focus {
         let ws = r.workspace().clone();
         ws.update(cx, |w, cx| w.toggle_focus_mode(window, cx));
@@ -225,6 +230,11 @@ pub fn run(opts: StartOpts) {
             vm.update(cx, |m, cx| m.set_machines(fixture_peers::peers(now), if fixture { fixture_peers::local_questions() } else { Default::default() }, cx));
         }
         let mut services = Services::dev(fixture, opts.peers);
+        if let Some(host) = crate::term::pane_host(cx) {
+            let book = crate::vm::pane_input::PidBook::default();
+            services.input = Arc::new(crate::term::pane_input::HubPaneInput::new(host, book.clone()));
+            cx.observe(&vm, move |vm, cx| book.sync(&vm.read(cx).state)).detach();
+        }
         if !fixture {
             services.notifier = notifier;
             if let Some(dir) = crate::vm::prefs::dir().filter(|_| opts.prefs) {

@@ -150,6 +150,7 @@ pub fn hide_snoozed(groups: &mut Vec<InboxGroup>, snoozed: impl Fn(&SessionRef) 
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AnswerState {
+    Sending(String),
     Sent(String),
     Unavailable,
     Refused,
@@ -169,21 +170,33 @@ impl InboxState {
     }
 
     pub fn can_send(&self, card: &InboxCard) -> bool {
-        card.can_answer && card.question_id.as_ref().is_some_and(|q| !matches!(self.answers.get(q), Some(AnswerState::Sent(_))))
+        card.can_answer && card.question_id.as_ref().is_some_and(|q| !matches!(self.answers.get(q), Some(AnswerState::Sent(_) | AnswerState::Sending(_))))
     }
 
-    pub fn answer(&mut self, card: &InboxCard, choice: &AnswerChoice, input: &dyn PaneInput) -> Option<AnswerState> {
+    pub fn begin(&mut self, card: &InboxCard, choice: &AnswerChoice) -> Option<String> {
         if !self.can_send(card) || !card.choices.contains(choice) {
             return None;
         }
         let qid = card.question_id.clone()?;
-        let state = match input.answer(&card.session, &choice.key) {
-            AnswerOutcome::Sent => AnswerState::Sent(choice.label.clone()),
+        self.answers.insert(qid.clone(), AnswerState::Sending(choice.label.clone()));
+        Some(qid)
+    }
+
+    pub fn finish(&mut self, qid: &str, label: &str, out: AnswerOutcome) -> AnswerState {
+        let state = match out {
+            AnswerOutcome::Sent => AnswerState::Sent(label.to_owned()),
             AnswerOutcome::Unavailable => AnswerState::Unavailable,
             AnswerOutcome::Refused => AnswerState::Refused,
         };
-        self.answers.insert(qid, state.clone());
-        Some(state)
+        if matches!(self.answers.get(qid), Some(AnswerState::Sending(_))) {
+            self.answers.insert(qid.to_owned(), state.clone());
+        }
+        state
+    }
+
+    pub fn answer(&mut self, card: &InboxCard, choice: &AnswerChoice, input: &dyn PaneInput) -> Option<AnswerState> {
+        let qid = self.begin(card, choice)?;
+        Some(self.finish(&qid, &choice.label, input.answer(&card.session, &choice.key)))
     }
 
     pub fn prune(&mut self, groups: &[InboxGroup]) {

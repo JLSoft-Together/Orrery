@@ -21,7 +21,24 @@ pub fn term_open(what: &PaneOpen) -> TermOpen {
     match what {
         PaneOpen::Attach(id) => TermOpen::Attach { id: id.clone(), view: false },
         PaneOpen::Shell(cwd) => TermOpen::Shell { cwd: cwd.clone() },
+        PaneOpen::Agent { preset, cwd, model } => TermOpen::Agent { preset: preset.clone(), cwd: cwd.clone(), model: model.clone() },
     }
+}
+
+pub fn view_sink(ready: std::sync::mpsc::Sender<bool>) -> TermSink {
+    let ready = parking_lot::Mutex::new(Some(ready));
+    Arc::new(move |ev| {
+        let first = match ev {
+            TermEvent::Ready { .. } => Some(true),
+            TermEvent::Exit { .. } | TermEvent::Gone | TermEvent::Closed | TermEvent::Error(_) => Some(false),
+            TermEvent::Data(_) => None,
+        };
+        if let Some(ok) = first
+            && let Some(tx) = ready.lock().take()
+        {
+            let _ = tx.send(ok);
+        }
+    })
 }
 
 pub fn sink(feed: TermFeed) -> TermSink {
@@ -62,7 +79,20 @@ impl PaneHost for HubHost {
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
         let hub = self.slot.wait_hub(READY_WAIT).ok_or_else(|| "core not ready".to_owned())?;
         let pane = hub.open(&term_open(what), cols, rows, sink(feed))?;
-        Ok(Box::new(HubPane { pane, kill: matches!(what, PaneOpen::Shell(_)) }))
+        Ok(Box::new(HubPane { pane, kill: what.kills_on_close() }))
+    }
+
+    fn view(&self, owner: &str, wait: Duration) -> Option<Box<dyn RemotePty>> {
+        let hub = self.slot.wait_hub(READY_WAIT)?;
+        let (tx, rx) = std::sync::mpsc::channel();
+        let pane = hub.open(&TermOpen::Attach { id: owner.to_owned(), view: true }, 0, 0, view_sink(tx)).ok()?;
+        match rx.recv_timeout(wait) {
+            Ok(true) => Some(Box::new(HubPane { pane, kill: false })),
+            _ => {
+                pane.detach();
+                None
+            }
+        }
     }
 }
 
@@ -74,6 +104,17 @@ mod tests {
     fn shells_spawn_and_sessions_attach_as_owner() {
         assert_eq!(term_open(&PaneOpen::Attach("p1".into())), TermOpen::Attach { id: "p1".into(), view: false });
         assert_eq!(term_open(&PaneOpen::Shell(Some("/tmp".into()))), TermOpen::Shell { cwd: Some("/tmp".into()) });
+        let agent = PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()) };
+        assert_eq!(term_open(&agent), TermOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()) });
+        assert!(agent.kills_on_close() && PaneOpen::Shell(None).kills_on_close() && !PaneOpen::Attach("p".into()).kills_on_close());
+        let (tx, rx) = std::sync::mpsc::channel();
+        let v = view_sink(tx);
+        v(TermEvent::Data(b"x".to_vec()));
+        assert!(rx.try_recv().is_err());
+        v(TermEvent::Ready { id: "p".into(), pid: 1, cwd: "/".into(), replay: false });
+        v(TermEvent::Gone);
+        assert_eq!(rx.try_recv().ok(), Some(true));
+        assert!(rx.try_recv().is_err());
         let (tx, rx) = async_channel::bounded(4);
         let feed = TermFeed::new(20, 4, tx);
         let s = sink(feed);
@@ -90,6 +131,7 @@ mod tests {
         let t = std::time::Instant::now();
         assert!(host.owner(&[1]).is_none());
         assert!(host.open(&PaneOpen::Shell(None), 80, 24, TermFeed::new(80, 24, async_channel::bounded(1).0)).is_err());
+        assert!(host.view("p1", Duration::from_millis(50)).is_none());
         assert!(t.elapsed() < Duration::from_secs(1));
     }
 }

@@ -1,5 +1,5 @@
 use super::root::Root;
-use crate::os::{OsEvent, OsShell, TrayLabels};
+use crate::os::{Flash, OsEvent, OsShell, TRAY_MAX, TrayItem, TrayLabels, overlay_count, tray_label};
 use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::theme::{Theme, theme};
 use crate::vm::model::VmModel;
@@ -18,9 +18,24 @@ pub fn waiting_count(vm: &VmModel) -> usize {
     std::iter::once(&vm.state).chain(vm.peers.iter().map(|p| &p.state)).flat_map(|s| s.terminals.iter()).filter(|t| session_status(t) == Status::Waiting).count()
 }
 
+pub fn tray_items(vm: &VmModel) -> Vec<TrayItem> {
+    let local = std::iter::once((&vm.local.id, &vm.state, true));
+    let all = local.chain(vm.peers.iter().map(|p| (&p.info.id, &p.state, false)));
+    all.flat_map(|(machine, state, local)| {
+        state.terminals.iter().filter(move |t| session_status(t) == Status::Waiting && !(local && vm.is_snoozed(&t.id))).map(move |t| TrayItem {
+            machine: machine.clone(),
+            id: t.id.clone(),
+            label: tray_label(t.alias.as_deref().filter(|a| !a.is_empty()).unwrap_or(&t.title), t.waiting_for.as_deref()),
+        })
+    })
+    .take(TRAY_MAX)
+    .collect()
+}
+
 pub struct OsHub {
     shell: Box<dyn OsShell>,
     waiting: Option<usize>,
+    items: Option<Vec<TrayItem>>,
 }
 
 pub fn tray_labels(cx: &App) -> TrayLabels {
@@ -29,7 +44,7 @@ pub fn tray_labels(cx: &App) -> TrayLabels {
 
 impl OsHub {
     pub fn new(shell: Box<dyn OsShell>) -> OsHub {
-        OsHub { shell, waiting: None }
+        OsHub { shell, waiting: None, items: None }
     }
 
     pub fn sync_theme(&self, cx: &App) {
@@ -44,6 +59,11 @@ impl OsHub {
     }
 
     pub fn sync_waiting(&mut self, vm: &VmModel, cx: &App) {
+        let items = tray_items(vm);
+        if self.items.as_ref() != Some(&items) {
+            self.shell.set_sessions(&items);
+            self.items = Some(items);
+        }
         let n = waiting_count(vm);
         if self.waiting == Some(n) {
             return;
@@ -51,6 +71,21 @@ impl OsHub {
         self.waiting = Some(n);
         let tip = if n == 0 { "Orrery".to_owned() } else { t_args(cx, "os.trayWaiting", &[("count", n.to_string())]).to_string() };
         self.shell.set_waiting(n, &tip);
+        self.shell.set_badge(n);
+    }
+
+    pub fn refresh(&mut self, vm: &VmModel, cx: &App) {
+        self.waiting = None;
+        self.items = None;
+        self.sync_waiting(vm, cx);
+    }
+
+    pub fn badge(&self, count: usize, attention: bool) {
+        self.shell.set_badge(overlay_count(count, attention));
+    }
+
+    pub fn flash(&self, kind: Flash) {
+        self.shell.flash(kind);
     }
 }
 
@@ -96,6 +131,63 @@ impl Root {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(Default)]
+    struct Rec {
+        badges: Vec<usize>,
+        items: Vec<Vec<TrayItem>>,
+        flashes: Vec<Flash>,
+    }
+
+    struct RecShell(std::rc::Rc<std::cell::RefCell<Rec>>, async_channel::Receiver<OsEvent>);
+
+    impl OsShell for RecShell {
+        fn set_theme(&self, _: bool, _: gpui::Hsla, _: gpui::Hsla) {}
+        fn set_waiting(&self, _: usize, _: &str) {}
+        fn set_badge(&self, count: usize) {
+            self.0.borrow_mut().badges.push(count);
+        }
+        fn flash(&self, kind: Flash) {
+            self.0.borrow_mut().flashes.push(kind);
+        }
+        fn set_sessions(&self, items: &[TrayItem]) {
+            self.0.borrow_mut().items.push(items.to_vec());
+        }
+        fn events(&self) -> async_channel::Receiver<OsEvent> {
+            self.1.clone()
+        }
+    }
+
+    #[gpui::test]
+    fn tray_lists_waiting_sessions_and_badges_follow_the_count(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(I18n::new(ui_base::i18n::Locale::En));
+            let rec = std::rc::Rc::new(std::cell::RefCell::new(Rec::default()));
+            let mut hub = OsHub::new(Box::new(RecShell(rec.clone(), async_channel::unbounded().1)));
+            let mut vm = VmModel::empty();
+            let now = jiff::Timestamp::now();
+            vm.state = crate::vm::state::MonitorState::from_snapshot(crate::vm::fixture::snapshot(now));
+            let waiting = waiting_count(&vm);
+            assert!(waiting > 0);
+            hub.sync_waiting(&vm, cx);
+            hub.sync_waiting(&vm, cx);
+            let items = tray_items(&vm);
+            assert_eq!(items.len(), waiting.min(crate::os::TRAY_MAX));
+            assert!(items.iter().all(|i| i.machine == vm.local.id && !i.label.is_empty()));
+            {
+                let r = rec.borrow();
+                assert_eq!(r.items.len(), 1);
+                assert_eq!(r.badges, [waiting]);
+            }
+            hub.refresh(&vm, cx);
+            hub.badge(0, true);
+            hub.flash(Flash::UntilFocus);
+            let r = rec.borrow();
+            assert_eq!(r.items.len(), 2);
+            assert_eq!(r.badges, [waiting, waiting, 1]);
+            assert_eq!(r.flashes, [Flash::UntilFocus]);
+        });
+    }
 
     #[gpui::test]
     fn tray_labels_follow_locale(cx: &mut gpui::TestAppContext) {

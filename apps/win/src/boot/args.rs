@@ -47,6 +47,7 @@ pub struct StartOpts {
     pub away: bool,
     pub focus: bool,
     pub peek: Option<String>,
+    pub clash: Option<String>,
     pub multi: Vec<String>,
 }
 
@@ -76,6 +77,7 @@ impl Default for StartOpts {
             away: false,
             focus: false,
             peek: None,
+            clash: None,
             multi: Vec::new(),
         }
     }
@@ -121,6 +123,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
             "--away" => o.away = true,
             "--focus" => o.focus = true,
             "--peek" => o.peek = Some(v.to_owned()),
+            "--clash" => o.clash = Some(v.to_owned()),
             "--multi" => o.multi = v.split(',').filter(|s| !s.is_empty()).map(str::to_owned).collect(),
             "--size" => o.size = parse_size(v).unwrap_or(o.size),
             _ => {}

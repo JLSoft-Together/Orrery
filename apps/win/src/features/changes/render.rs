@@ -54,6 +54,7 @@ impl ChangesView {
             Note::Key(k) => (t(cx, k), Tone::Status(Status::Error)),
             Note::Failed(m) => (SharedString::from(m.clone()), Tone::Status(Status::Error)),
             Note::Committed(s) => (t_args(cx, "changes.commit.done", &[("summary", s.clone())]), Tone::Status(Status::Done)),
+            Note::Sending => (t(cx, "changes.comment.sending"), Tone::Status(Status::Working)),
             Note::Sent(n) => (t_args(cx, "changes.comment.sent", &[("count", n.to_string())]), Tone::Status(Status::Done)),
         };
         Some(

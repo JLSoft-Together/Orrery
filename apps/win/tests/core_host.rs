@@ -2,10 +2,14 @@
 
 use orrery_win::app::host_bridge::bridge;
 use orrery_win::term::hub::HubHost;
+use orrery_win::term::pane_input::HubPaneInput;
 use orrery_win::term::{PaneHost, PaneOpen, TermFeed, TermSession};
 use orrery_win::vm::commands::{ChannelCommands, CoreCommand, SessionCommands};
 use orrery_win::vm::core_source::{CoreSlot, CoreSource};
+use orrery_win::vm::dto::Terminal;
+use orrery_win::vm::machines::{LOCAL_ID, SessionRef};
 use orrery_win::vm::notify::RecordingNotifier;
+use orrery_win::vm::pane_input::{AnswerOutcome, PaneInput, PidBook};
 use orrery_win::vm::source::{Conn, SessionSource, SourceMsg};
 use orrery_win::vm::state::MonitorState;
 use std::path::PathBuf;
@@ -14,6 +18,12 @@ use std::time::{Duration, Instant};
 
 fn free_port() -> u16 {
     std::net::TcpListener::bind(("127.0.0.1", 0)).and_then(|l| l.local_addr()).map(|a| a.port()).unwrap_or(4499)
+}
+
+fn core_bin() -> PathBuf {
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../core/target");
+    let debug = base.join("debug/orrery-core");
+    if debug.is_file() { debug } else { base.join("release/orrery-core") }
 }
 
 fn isolate(dir: &PathBuf, port: u16) {
@@ -28,6 +38,7 @@ fn isolate(dir: &PathBuf, port: u16) {
         ("CCM_CODEX", "0".to_owned()),
         ("CCM_DEEPSEEK", "0".to_owned()),
         ("CCM_VERIFY_PROCESSES", "0".to_owned()),
+        ("CCM_CORE_BIN", core_bin().to_string_lossy().into_owned()),
     ];
     for (k, v) in vars {
         unsafe { std::env::set_var(k, v) };
@@ -52,6 +63,41 @@ fn wait(rx: &async_channel::Receiver<SourceMsg>, state: &mut MonitorState, mut d
     false
 }
 
+fn screen_until(session: &TermSession, secs: u64, mut ok: impl FnMut(&str) -> bool) -> String {
+    let deadline = Instant::now() + Duration::from_secs(secs);
+    loop {
+        let text = session.model().screen_text();
+        if ok(&text) || Instant::now() > deadline {
+            return text;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+fn paste_reaches_the_shell_without_enter(slot: &Arc<CoreSlot>, session: &TermSession) {
+    session.write(b"echo pid-$$-end\r");
+    let text = screen_until(session, 10, |t| t.contains("-end\n") || t.lines().any(|l| l.starts_with("pid-")));
+    let pid: u32 =
+        text.lines().find_map(|l| l.trim().strip_prefix("pid-").and_then(|r| r.strip_suffix("-end"))).and_then(|p| p.parse().ok()).unwrap_or_else(|| panic!("no pid: {text}"));
+    let book = PidBook::default();
+    let mut state = MonitorState::default();
+    state.terminals.push(Terminal { id: "t-hub".into(), process_id: Some(pid), ..Default::default() });
+    book.sync(&state);
+    let host: Arc<dyn PaneHost> = Arc::new(HubHost::new(slot.clone()));
+    let input = HubPaneInput::new(host, book);
+    let target = SessionRef::new(LOCAL_ID, "t-hub");
+    assert_eq!(input.insert(&target, "echo orrery-r8-paste\n"), AnswerOutcome::Sent);
+    let text = screen_until(session, 5, |t| t.contains("orrery-r8-paste"));
+    std::thread::sleep(Duration::from_millis(600));
+    let text = if text.contains("orrery-r8-paste") { session.model().screen_text() } else { text };
+    assert_eq!(text.matches("orrery-r8-paste").count(), 1, "paste ran or missing: {text}");
+    assert_eq!(input.answer(&target, "7"), AnswerOutcome::Sent);
+    let text = screen_until(session, 5, |t| t.contains("orrery-r8-paste7"));
+    assert!(text.contains("orrery-r8-paste7"), "key not typed: {text}");
+    assert_eq!(input.answer(&target, "7\r"), AnswerOutcome::Refused);
+    session.write(b"\x03");
+}
+
 #[test]
 fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("core-host-{}", std::process::id()));
@@ -67,8 +113,7 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     assert!(slot.core().is_some_and(|c| c.data_dir == dir));
     assert!(commands.send(CoreCommand::ToolSpans { since: "2026-01-01T00:00:00Z".into() }));
     let hub = HubHost::new(slot.clone());
-    let core_bin = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../core/target/release/orrery-core");
-    if core_bin.is_file() {
+    if core_bin().is_file() {
         let (wake, woke) = async_channel::bounded(64);
         let feed = TermFeed::new(80, 24, wake);
         let pane = hub.open(&PaneOpen::Shell(Some(dir.to_string_lossy().into_owned())), 80, 24, feed.clone());
@@ -85,6 +130,7 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
             seen = session.model().screen_text().contains("orrery-42");
         }
         assert!(seen, "hub shell never echoed: {}", session.model().screen_text());
+        paste_reaches_the_shell_without_enter(&slot, &session);
         drop(session);
     }
     slot.shutdown();

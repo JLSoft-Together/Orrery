@@ -19,12 +19,16 @@ fn escape(s: &str) -> String {
     out
 }
 
+pub fn tag_of(id: &str) -> String {
+    format!("{:016x}", fnv64(id.as_bytes()))
+}
+
 pub fn toast_tag(n: &Notification) -> String {
-    format!("{:016x}", fnv64(n.id.as_bytes()))
+    tag_of(&n.id)
 }
 
 pub fn toast_group(n: &Notification) -> String {
-    format!("{:016x}", fnv64(n.thread.as_bytes()))
+    tag_of(&n.thread)
 }
 
 pub fn toast_xml(n: &Notification) -> String {

@@ -163,22 +163,32 @@ pub fn clip(s: &str, max: usize) -> String {
 
 pub trait Notifier: Send + Sync {
     fn post(&self, n: &Notification);
+    fn withdraw(&self, _id: &str, _thread: &str) {}
 }
 
 #[derive(Default)]
 pub struct RecordingNotifier {
     posted: Mutex<Vec<Notification>>,
+    withdrawn: Mutex<Vec<(String, String)>>,
 }
 
 impl RecordingNotifier {
     pub fn posted(&self) -> Vec<Notification> {
         self.posted.lock().clone()
     }
+
+    pub fn withdrawn(&self) -> Vec<(String, String)> {
+        self.withdrawn.lock().clone()
+    }
 }
 
 impl Notifier for RecordingNotifier {
     fn post(&self, n: &Notification) {
         self.posted.lock().push(n.clone());
+    }
+
+    fn withdraw(&self, id: &str, thread: &str) {
+        self.withdrawn.lock().push((id.to_owned(), thread.to_owned()));
     }
 }
 

@@ -1,6 +1,8 @@
+mod attention;
 mod badge;
 mod instance;
 mod links;
+mod login;
 mod theme;
 mod toast;
 #[cfg(windows)]
@@ -8,11 +10,13 @@ mod win;
 
 use std::sync::Arc;
 
+pub use attention::{Flash, TRAY_MAX, TrayItem, flash_flags, overlay_count, tray_label};
 pub use badge::badge_rgba;
 pub use instance::{COPYDATA_ID, Instance, InstanceGuard, acquire_instance, class_name, decode_copydata, encode_copydata, filter_args, hash8, mutex_name};
 pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
+pub use login::{RUN_KEY, is_enabled, run_command, run_value_name};
 pub use theme::colorref;
-pub use toast::{toast_group, toast_tag, toast_xml};
+pub use toast::{tag_of, toast_group, toast_tag, toast_xml};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OsEvent {
@@ -37,6 +41,9 @@ pub trait OsShell {
     fn set_theme(&self, dark: bool, caption: gpui::Hsla, text: gpui::Hsla);
     fn set_waiting(&self, count: usize, tooltip: &str);
     fn set_menu(&self, _labels: &TrayLabels) {}
+    fn set_badge(&self, _count: usize) {}
+    fn flash(&self, _kind: Flash) {}
+    fn set_sessions(&self, _items: &[TrayItem]) {}
     fn events(&self) -> async_channel::Receiver<OsEvent>;
 }
 
@@ -99,6 +106,16 @@ pub fn notifier(aumid: &str) -> Arc<dyn crate::vm::notify::Notifier> {
 #[cfg(not(windows))]
 pub fn notifier(_aumid: &str) -> Arc<dyn crate::vm::notify::Notifier> {
     Arc::new(crate::vm::notify::LogNotifier)
+}
+
+#[cfg(windows)]
+pub fn login_item(set: Option<bool>) -> Option<bool> {
+    win::login::apply(set, run_value_name(!cfg!(debug_assertions)))
+}
+
+#[cfg(not(windows))]
+pub fn login_item(_set: Option<bool>) -> Option<bool> {
+    None
 }
 
 #[cfg(test)]

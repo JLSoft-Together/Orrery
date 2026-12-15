@@ -1,7 +1,7 @@
 use super::host_bridge::{UiCall, UiFlags};
 use super::root::Root;
 use crate::features::settings::SettingsPage;
-use gpui::{App, AsyncWindowContext, ClipboardItem, Context, PathPromptOptions, PromptLevel, WeakEntity, Window};
+use gpui::{App, AsyncWindowContext, ClipboardEntry, ClipboardItem, Context, Image, ImageFormat, PathPromptOptions, PromptLevel, WeakEntity, Window};
 use host_core::facade::{DialogKind, Pick, SaveAs};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -68,7 +68,34 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             super::settings_win::open_settings(cx, page, |_, _: &mut App| {});
         }
         UiCall::Quit => cx.quit(),
+        UiCall::Badge(count, attention) => {
+            if let Some(o) = &root.os {
+                o.badge(count as usize, attention);
+            }
+        }
+        UiCall::Flash(kind) => {
+            if let Some(o) = &root.os {
+                o.flash(kind);
+            }
+        }
+        UiCall::TrayRefresh => {
+            let vm = root.vm.clone();
+            if let Some(o) = root.os.as_mut() {
+                o.refresh(vm.read(cx), cx);
+            }
+        }
+        UiCall::ClipboardImage(reply) => {
+            let _ = reply.send(cx.read_from_clipboard().and_then(png_of));
+        }
+        UiCall::SetClipboardImage(bytes) => cx.write_to_clipboard(ClipboardItem::new_image(&Image::from_bytes(ImageFormat::Png, bytes))),
     }
+}
+
+fn png_of(item: ClipboardItem) -> Option<Vec<u8>> {
+    item.into_entries().find_map(|e| match e {
+        ClipboardEntry::Image(img) if img.format == ImageFormat::Png => Some(img.bytes),
+        _ => None,
+    })
 }
 
 async fn pump(rx: async_channel::Receiver<UiCall>, this: WeakEntity<Root>, cx: &mut AsyncWindowContext) {

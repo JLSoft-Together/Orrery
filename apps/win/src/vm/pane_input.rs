@@ -8,6 +8,47 @@ pub enum AnswerOutcome {
     Refused,
 }
 
+pub const PASTE_START: &[u8] = b"\x1b[200~";
+pub const PASTE_END: &[u8] = b"\x1b[201~";
+
+pub fn answer_key_allowed(key: &str) -> bool {
+    let mut chars = key.chars();
+    matches!((chars.next(), chars.next()), (Some(c), None) if c.is_ascii_alphanumeric())
+}
+
+pub fn clean_paste(text: &str) -> String {
+    let clean: String = text.replace("\r\n", "\n").chars().filter(|c| *c == '\n' || *c == '\t' || !c.is_control()).collect();
+    clean.trim_end().to_owned()
+}
+
+pub fn paste_bytes(text: &str) -> Option<Vec<u8>> {
+    let clean = clean_paste(text);
+    if clean.trim().is_empty() {
+        return None;
+    }
+    let mut out = PASTE_START.to_vec();
+    out.extend_from_slice(clean.as_bytes());
+    out.extend_from_slice(PASTE_END);
+    Some(out)
+}
+
+#[derive(Clone, Default)]
+pub struct PidBook(std::sync::Arc<parking_lot::RwLock<std::collections::HashMap<String, Vec<u32>>>>);
+
+impl PidBook {
+    pub fn sync(&self, state: &super::state::MonitorState) {
+        let next: std::collections::HashMap<String, Vec<u32>> = state.terminals.iter().map(|t| (t.id.clone(), t.pids())).filter(|(_, p)| !p.is_empty()).collect();
+        let mut book = self.0.write();
+        if *book != next {
+            *book = next;
+        }
+    }
+
+    pub fn pids(&self, id: &str) -> Vec<u32> {
+        self.0.read().get(id).cloned().unwrap_or_default()
+    }
+}
+
 pub trait PaneInput: Send + Sync {
     fn answer(&self, target: &SessionRef, key: &str) -> AnswerOutcome;
 
@@ -63,5 +104,32 @@ mod tests {
         assert_eq!(dev.sent()[1], "local/t1+note");
         assert_eq!(UnavailablePaneInput.insert(&SessionRef::new("local", "t1"), "x"), AnswerOutcome::Unavailable);
         assert_eq!(UnavailablePaneInput.answer(&SessionRef::new("local", "t1"), "1"), AnswerOutcome::Unavailable);
+    }
+
+    #[test]
+    fn keys_and_paste_are_safe() {
+        assert!(answer_key_allowed("1") && answer_key_allowed("y") && answer_key_allowed("Z"));
+        assert!(!answer_key_allowed("") && !answer_key_allowed("12") && !answer_key_allowed("\r") && !answer_key_allowed("é") && !answer_key_allowed("\x1b"));
+        assert_eq!(clean_paste("a\r\nb\x1b[31m\x07c\td"), "a\nb[31mc\td");
+        let bytes = paste_bytes("fix this\n").unwrap_or_default();
+        assert!(bytes.starts_with(PASTE_START) && bytes.ends_with(PASTE_END));
+        assert!(bytes.ends_with(b"fix this\x1b[201~"));
+        assert!(!bytes.ends_with(b"\r") && !bytes.contains(&b'\r'));
+        assert!(paste_bytes("  \n").is_none());
+    }
+
+    #[test]
+    fn pid_book_follows_state() {
+        use crate::vm::dto::Terminal;
+        let book = PidBook::default();
+        let mut state = crate::vm::state::MonitorState::default();
+        state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), parent_process_id: Some(7), ..Default::default() });
+        state.terminals.push(Terminal { id: "t2".into(), ..Default::default() });
+        book.sync(&state);
+        assert_eq!(book.pids("t1"), [42, 7]);
+        assert!(book.pids("t2").is_empty());
+        state.terminals.clear();
+        book.sync(&state);
+        assert!(book.pids("t1").is_empty());
     }
 }

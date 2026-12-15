@@ -1,4 +1,5 @@
 pub mod chat;
+mod clash;
 pub mod layout;
 pub mod layout_ops;
 mod ops;
@@ -9,4 +10,4 @@ pub mod tools;
 mod view;
 
 pub use tools::ToolPanes;
-pub use view::{DraggedTab, WorkspaceEvent, WorkspaceView};
+pub use view::{DraggedTab, WorkspaceEvent, WorkspaceView, hub_agent};

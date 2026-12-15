@@ -196,6 +196,7 @@ impl RailView {
             return kit::empty_state(Icon::Terminal, t(cx, "rail.empty.title"), t(cx, "rail.empty.body"), cx).into_any_element();
         }
         uniform_list("rail-list", self.rows.len(), cx.processor(|this, range: Range<usize>, window, cx| range.map(|ix| this.render_row(ix, window, cx)).collect::<Vec<_>>()))
+            .track_scroll(&self.scroll)
             .flex_1()
             .into_any_element()
     }

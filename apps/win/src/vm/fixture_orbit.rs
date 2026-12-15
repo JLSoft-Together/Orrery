@@ -48,6 +48,7 @@ pub fn spans(now: Timestamp) -> Vec<ToolSpan> {
         ("s11", "t-review", "t-review-main", "Read", 800, Some(10), None),
         ("s12", "t-review", "t-review-main", "Bash", 560, Some(20), None),
         ("s13", "t-log", "t-log-main", "Edit", 3700, Some(5), None),
+        ("s14", "t-review", "t-review-main", "Edit", 400, Some(2), Some((prefs.as_str(), "edit"))),
     ];
     raw.into_iter().map(|(id, terminal, agent, tool, ago, secs, path)| span(now, SpanSpec { id, terminal, agent, tool, ago, secs, path })).collect()
 }

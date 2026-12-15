@@ -5,6 +5,7 @@ mod ime;
 mod input;
 mod keys;
 mod paint;
+pub mod pane_input;
 pub mod remote;
 mod rows;
 mod select;
@@ -12,6 +13,6 @@ pub mod session;
 mod view;
 
 pub use find::{FindHit, FindState};
-pub use remote::{PaneHost, PaneHosts, PaneOpen, pane_host};
+pub use remote::{LocalFallback, PaneHost, PaneHosts, PaneOpen, pane_host};
 pub use session::{RemotePty, TermError, TermFeed, TermSession};
 pub use view::{Copy, Find, LinkKind, Paste, TermEvent, TerminalView};

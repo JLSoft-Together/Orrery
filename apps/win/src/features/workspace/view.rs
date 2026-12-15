@@ -1,6 +1,6 @@
 use super::layout::{Layout, LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
 use super::tools::{NoToolPanes, ToolPanes, resolve_link};
-use crate::term::{TermEvent, TerminalView, pane_host};
+use crate::term::{LocalFallback, PaneOpen, TermEvent, TerminalView, pane_host};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::model::VmModel;
 use gpui::{AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, Window};
@@ -14,6 +14,13 @@ pub enum WorkspaceEvent {
     FocusMode(bool),
     Weights(Vec<f32>),
     ViewDiff(String),
+}
+
+pub fn hub_agent(l: &LocalLaunch) -> Option<PaneOpen> {
+    if l.review || l.command.is_none() {
+        return None;
+    }
+    l.agent.program().map(|preset| PaneOpen::Agent { preset: preset.to_owned(), cwd: l.cwd.clone(), model: l.model.clone() })
 }
 
 #[derive(Clone, Debug)]
@@ -35,6 +42,7 @@ pub struct WorkspaceView {
     pub(super) closed: Vec<super::layout_ops::ClosedTab>,
     pub(super) mru: Vec<TabId>,
     pub(super) overview: Option<super::overview::Overview>,
+    pub(super) clash_pop: Option<(String, gpui::Point<gpui::Pixels>)>,
     pub(super) focus_tab: Option<TabId>,
     pub(super) was_focus_mode: bool,
     _obs: Subscription,
@@ -62,6 +70,7 @@ impl WorkspaceView {
             closed: Vec::new(),
             mru: Vec::new(),
             overview: None,
+            clash_pop: None,
             focus_tab: None,
             was_focus_mode: false,
             _obs: obs,
@@ -186,12 +195,16 @@ impl WorkspaceView {
         let view = match kind {
             TabKind::Local(l) => {
                 let command = l.command.clone();
-                match pane_host(cx).filter(|_| command.is_none()) {
-                    Some(host) => {
+                match (pane_host(cx), hub_agent(l)) {
+                    (Some(host), Some(open)) => {
+                        let fallback = LocalFallback { cwd: l.cwd.clone(), command };
+                        cx.new(|cx| TerminalView::hub_agent(open, fallback, host, cx))
+                    }
+                    (Some(host), None) if command.is_none() => {
                         let cwd = l.cwd.clone();
                         cx.new(|cx| TerminalView::hub_shell(cwd, host, cx))
                     }
-                    None => {
+                    _ => {
                         let cwd = l.cwd.as_ref().map(PathBuf::from);
                         cx.new(|cx| TerminalView::spawn(cwd, command.as_deref(), cx))
                     }

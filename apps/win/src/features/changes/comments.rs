@@ -107,15 +107,27 @@ impl ChangesView {
     pub fn send_to(&mut self, target: &CommentTarget, cx: &mut Context<Self>) {
         self.menu = None;
         let (prompt, included) = build_prompt(&self.state.comments, &project_name(&self.repo));
-        self.state.note = Some(match self.deps.input.insert(&target.session, &prompt) {
-            AnswerOutcome::Sent => {
-                self.state.comments.drain(..included);
-                self.persist_notes(cx);
-                Note::Sent(included)
-            }
-            AnswerOutcome::Unavailable => Note::Key("changes.comment.unavailable"),
-            AnswerOutcome::Refused => Note::Key("changes.comment.refused"),
-        });
+        if self.state.note == Some(Note::Sending) {
+            return;
+        }
+        self.state.note = Some(Note::Sending);
+        let (input, session, sent_ids) = (self.deps.input.clone(), target.session.clone(), self.state.comments.iter().take(included).map(|c| c.id).collect::<Vec<_>>());
+        cx.spawn(async move |this, cx| {
+            let out = cx.background_spawn(async move { input.insert(&session, &prompt) }).await;
+            let _ = this.update(cx, |v, cx| {
+                v.state.note = Some(match out {
+                    AnswerOutcome::Sent => {
+                        v.state.comments.retain(|c| !sent_ids.contains(&c.id));
+                        v.persist_notes(cx);
+                        Note::Sent(sent_ids.len())
+                    }
+                    AnswerOutcome::Unavailable => Note::Key("changes.comment.unavailable"),
+                    AnswerOutcome::Refused => Note::Key("changes.comment.refused"),
+                });
+                cx.notify();
+            });
+        })
+        .detach();
         cx.notify();
     }
 }

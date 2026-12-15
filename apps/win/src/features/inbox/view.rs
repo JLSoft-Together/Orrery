@@ -57,9 +57,18 @@ impl InboxView {
     pub fn answer(&mut self, card_id: &str, choice_key: &str, cx: &mut Context<Self>) -> Option<AnswerState> {
         let card = self.groups.iter().flat_map(|g| &g.cards).find(|c| c.id == card_id)?.clone();
         let choice = card.choices.iter().find(|c| c.key == choice_key)?.clone();
-        let out = self.state.answer(&card, &choice, self.input.as_ref());
+        let qid = self.state.begin(&card, &choice)?;
+        let (input, target, key, label) = (self.input.clone(), card.session.clone(), choice.key.clone(), choice.label.clone());
+        cx.spawn(async move |this, cx| {
+            let out = cx.background_spawn(async move { input.answer(&target, &key) }).await;
+            let _ = this.update(cx, |v, cx| {
+                v.state.finish(&qid, &label, out);
+                cx.notify();
+            });
+        })
+        .detach();
         cx.notify();
-        out
+        Some(AnswerState::Sending(choice.label))
     }
 
     fn dismiss(&mut self, card_id: String, cx: &mut Context<Self>) {
@@ -109,6 +118,7 @@ impl InboxView {
     fn answer_note(&self, card: &InboxCard, cx: &App) -> Option<AnyElement> {
         let state = card.question_id.as_ref().and_then(|q| self.state.answers.get(q));
         let el = match state {
+            Some(AnswerState::Sending(label)) => kit::status_label(Status::Working, t_args(cx, "inbox.sending", &[("choice", label.clone())]), cx),
             Some(AnswerState::Sent(label)) => kit::status_label(Status::Done, t_args(cx, "inbox.sent", &[("choice", label.clone())]), cx),
             Some(AnswerState::Unavailable) => kit::status_label(Status::Stale, t(cx, "inbox.unavailable"), cx),
             Some(AnswerState::Refused) => kit::status_label(Status::Error, t(cx, "inbox.refused"), cx),

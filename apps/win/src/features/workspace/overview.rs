@@ -3,11 +3,13 @@ use super::pane::{tab_info, tab_lead};
 use super::view::WorkspaceView;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Tone};
+use crate::ui::kit::{self, InputEvent, TextInput, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Radius, Size, Space, Type};
 use crate::vm::fold::{fold, matches};
-use gpui::{AnyElement, App, Context, FocusHandle, FontWeight, IntoElement, KeyDownEvent, ModifiersChangedEvent, MouseButton, SharedString, Window, div, prelude::*};
+use gpui::{
+    AnyElement, App, Context, Entity, Focusable, FontWeight, IntoElement, KeyDownEvent, ModifiersChangedEvent, MouseButton, SharedString, Subscription, Window, div, prelude::*,
+};
 
 pub const OVERVIEW_COLS: usize = 3;
 pub const TAIL_LINES: usize = 3;
@@ -20,7 +22,8 @@ pub struct Overview {
     pub sel: usize,
     pub hold: bool,
     pub query: String,
-    focus: FocusHandle,
+    input: Entity<TextInput>,
+    _sub: Subscription,
 }
 
 pub fn step(sel: usize, len: usize, delta: isize) -> usize {
@@ -35,12 +38,30 @@ pub fn tail_lines(screen: &str, n: usize, max_chars: usize) -> Vec<String> {
     lines[lines.len().saturating_sub(n)..].iter().map(|l| l.chars().take(max_chars).collect()).collect()
 }
 
-pub fn typed(ev: &KeyDownEvent) -> Option<String> {
-    let m = &ev.keystroke.modifiers;
-    if m.control || m.platform || m.alt {
-        return None;
-    }
-    ev.keystroke.key_char.clone().filter(|c| !c.chars().any(char::is_control))
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NavKey {
+    Next,
+    Prev,
+    Down,
+    Up,
+    Commit,
+    Clear,
+    Close,
+}
+
+pub fn nav_key(key: &str, shift: bool, query_empty: bool) -> Option<NavKey> {
+    Some(match key {
+        "tab" if shift => NavKey::Prev,
+        "tab" => NavKey::Next,
+        "right" if query_empty => NavKey::Next,
+        "left" if query_empty => NavKey::Prev,
+        "down" => NavKey::Down,
+        "up" => NavKey::Up,
+        "enter" => NavKey::Commit,
+        "escape" if !query_empty => NavKey::Clear,
+        "escape" => NavKey::Close,
+        _ => return None,
+    })
 }
 
 impl WorkspaceView {
@@ -63,9 +84,13 @@ impl WorkspaceView {
             return;
         }
         let sel = usize::from(order.len() > 1);
-        let focus = cx.focus_handle();
+        let input = cx.new(|cx| TextInput::new(t(cx, "ws.overview.filter"), Some(Icon::Search), cx));
+        let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
+            InputEvent::Changed(q) => this.set_overview_query(q, cx),
+        });
+        let focus = input.focus_handle(cx);
         window.focus(&focus, cx);
-        self.overview = Some(Overview { shown: order.clone(), order, sel, hold, query: String::new(), focus });
+        self.overview = Some(Overview { shown: order.clone(), order, sel, hold, query: String::new(), input, _sub: sub });
         cx.notify();
     }
 
@@ -76,8 +101,14 @@ impl WorkspaceView {
     }
 
     pub fn set_overview_query(&mut self, query: &str, cx: &mut Context<Self>) {
-        let Some(order) = self.overview.as_ref().map(|o| o.order.clone()) else { return };
+        let Some((order, input)) = self.overview.as_ref().map(|o| (o.order.clone(), o.input.clone())) else { return };
         let q: String = query.chars().take(QUERY_MAX).collect();
+        if self.overview.as_ref().is_some_and(|o| o.query == q) {
+            return;
+        }
+        if input.read(cx).text() != q {
+            input.update(cx, |i, cx| i.set_text(&q, cx));
+        }
         let folded = fold(&q);
         let shown: Vec<TabId> = order.into_iter().filter(|id| matches(&folded, &self.haystack(*id, cx))).collect();
         if let Some(o) = self.overview.as_mut() {
@@ -120,25 +151,20 @@ impl WorkspaceView {
 
     fn overview_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let cols = OVERVIEW_COLS as isize;
-        let query = self.overview_query().unwrap_or_default().to_owned();
-        match ev.keystroke.key.as_str() {
-            "tab" if ev.keystroke.modifiers.shift => self.overview_step(-1, cx),
-            "tab" | "right" => self.overview_step(1, cx),
-            "left" => self.overview_step(-1, cx),
-            "down" => self.overview_step(cols, cx),
-            "up" => self.overview_step(-cols, cx),
-            "enter" => self.overview_commit(window, cx),
-            "escape" if !query.is_empty() => self.set_overview_query("", cx),
-            "escape" => self.overview_close(window, cx),
-            "backspace" if !query.is_empty() => {
-                let mut q = query;
-                q.pop();
-                self.set_overview_query(&q, cx);
-            }
-            _ => match typed(ev) {
-                Some(s) => self.set_overview_query(&format!("{query}{s}"), cx),
-                None => return,
-            },
+        let empty = self.overview_query().is_none_or(str::is_empty);
+        let m = &ev.keystroke.modifiers;
+        if m.control || m.platform || m.alt {
+            return;
+        }
+        let Some(nav) = nav_key(ev.keystroke.key.as_str(), m.shift, empty) else { return };
+        match nav {
+            NavKey::Next => self.overview_step(1, cx),
+            NavKey::Prev => self.overview_step(-1, cx),
+            NavKey::Down => self.overview_step(cols, cx),
+            NavKey::Up => self.overview_step(-cols, cx),
+            NavKey::Commit => self.overview_commit(window, cx),
+            NavKey::Clear => self.set_overview_query("", cx),
+            NavKey::Close => self.overview_close(window, cx),
         }
         cx.stop_propagation();
     }
@@ -196,9 +222,9 @@ impl WorkspaceView {
     }
 
     pub(super) fn overview_layer(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (shown, sel, hold, focus, query) = {
+        let (shown, sel, hold, input) = {
             let o = self.overview.as_ref()?;
-            (o.shown.clone(), o.sel, o.hold, o.focus.clone(), o.query.clone())
+            (o.shown.clone(), o.sel, o.hold, o.input.clone())
         };
         let mut grid = div().flex().flex_wrap().gap(Space::MD).max_w(Size::OVERVIEW_W * OVERVIEW_COLS as f32 + Space::MD * (OVERVIEW_COLS as f32 - 1.0));
         for (ix, id) in shown.iter().enumerate() {
@@ -216,13 +242,12 @@ impl WorkspaceView {
             .child(div().flex_1())
             .child(kit::kbd("Ctrl+Tab", cx))
             .child(kit::caption(t(cx, "ws.overview.hint"), cx));
-        let filter = kit::text_field(&query, t(cx, "ws.overview.filter"), true, cx);
+        let filter = input;
         let panel = kit::popover(cx)
             .p(Space::XL)
             .gap(Space::LG)
-            .track_focus(&focus)
             .key_context("Overview")
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.overview_key(ev, window, cx)))
+            .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.overview_key(ev, window, cx)))
             .on_modifiers_changed(cx.listener(move |this, ev: &ModifiersChangedEvent, window, cx| {
                 if hold && !ev.modifiers.control && !ev.modifiers.platform {
                     this.overview_commit(window, cx);
@@ -256,5 +281,17 @@ mod tests {
         assert_eq!(tail_lines(screen, 3, 8), ["  two", "three", "four is "]);
         assert!(tail_lines("", 3, 8).is_empty());
         assert_eq!(tail_lines("a", 3, 8), ["a"]);
+    }
+
+    #[test]
+    fn arrows_move_the_caret_once_a_filter_is_typed() {
+        assert_eq!(nav_key("left", false, true), Some(NavKey::Prev));
+        assert_eq!(nav_key("left", false, false), None);
+        assert_eq!(nav_key("right", false, false), None);
+        assert_eq!(nav_key("tab", true, false), Some(NavKey::Prev));
+        assert_eq!(nav_key("escape", false, false), Some(NavKey::Clear));
+        assert_eq!(nav_key("escape", false, true), Some(NavKey::Close));
+        assert_eq!(nav_key("backspace", false, false), None);
+        assert_eq!(nav_key("a", false, true), None);
     }
 }

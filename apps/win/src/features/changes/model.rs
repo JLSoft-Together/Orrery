@@ -28,6 +28,7 @@ pub enum Note {
     Committed(String),
     Failed(String),
     Sent(usize),
+    Sending,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]

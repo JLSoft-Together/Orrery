@@ -92,7 +92,8 @@ pub fn host_feed(vf: &Frame, snap: &VmSnapshot) -> HostFeed {
 }
 
 impl Feeder {
-    pub fn convert(&mut self, vf: &Frame, snap: &VmSnapshot) -> Converted {
+    pub fn convert(&mut self, vf: &Frame) -> Converted {
+        let snap: &VmSnapshot = &vf.snapshot;
         Converted { events: events(parts(vf, snap), &mut self.memo), host: host_feed(vf, snap) }
     }
 }

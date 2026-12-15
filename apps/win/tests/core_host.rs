@@ -5,13 +5,14 @@ use orrery_win::term::hub::HubHost;
 use orrery_win::term::pane_input::HubPaneInput;
 use orrery_win::term::{PaneHost, PaneOpen, TermFeed, TermSession};
 use orrery_win::vm::commands::{ChannelCommands, CoreCommand, SessionCommands};
-use orrery_win::vm::core_source::{CoreSlot, CoreSource};
+use orrery_win::vm::core_source::{CoreSlot, CoreSource, Lookup};
 use orrery_win::vm::dto::Terminal;
 use orrery_win::vm::machines::{LOCAL_ID, SessionRef};
 use orrery_win::vm::notify::RecordingNotifier;
 use orrery_win::vm::pane_input::{AnswerOutcome, PaneInput, PidBook};
 use orrery_win::vm::source::{Conn, SessionSource, SourceMsg};
 use orrery_win::vm::state::MonitorState;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -26,23 +27,23 @@ fn core_bin() -> PathBuf {
     if debug.is_file() { debug } else { base.join("release/orrery-core") }
 }
 
-fn isolate(dir: &PathBuf, port: u16) {
+fn isolate(dir: &PathBuf, port: u16) -> Lookup {
     let _ = std::fs::remove_dir_all(dir);
     std::fs::create_dir_all(dir.join("claude").join("projects")).unwrap_or_default();
-    let vars = [
-        ("CCM_DATA_DIR", dir.to_string_lossy().into_owned()),
+    let home = dir.to_string_lossy().into_owned();
+    let vars: HashMap<&'static str, String> = HashMap::from([
+        ("CCM_DATA_DIR", home.clone()),
         ("CCM_PORT", port.to_string()),
-        ("HOME", dir.to_string_lossy().into_owned()),
+        ("HOME", home.clone()),
+        ("USERPROFILE", home),
         ("CLAUDE_CONFIG_DIR", dir.join("claude").to_string_lossy().into_owned()),
         ("CCM_KEYRING_SERVICE", "Orrery Win Test".to_owned()),
         ("CCM_CODEX", "0".to_owned()),
         ("CCM_DEEPSEEK", "0".to_owned()),
         ("CCM_VERIFY_PROCESSES", "0".to_owned()),
         ("CCM_CORE_BIN", core_bin().to_string_lossy().into_owned()),
-    ];
-    for (k, v) in vars {
-        unsafe { std::env::set_var(k, v) };
-    }
+    ]);
+    Arc::new(move |k| vars.get(k).cloned())
 }
 
 fn wait(rx: &async_channel::Receiver<SourceMsg>, state: &mut MonitorState, mut done: impl FnMut(&Conn, &MonitorState) -> bool, conn: &mut Conn) -> bool {
@@ -102,12 +103,12 @@ fn paste_reaches_the_shell_without_enter(slot: &Arc<CoreSlot>, session: &TermSes
 fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("core-host-{}", std::process::id()));
     let port = free_port();
-    isolate(&dir, port);
+    let lookup = isolate(&dir, port);
     let slot = CoreSlot::new();
     let (ui, fx, _calls, _flags) = bridge(Arc::new(RecordingNotifier::default()), "Open".into());
     let (commands, cmd_rx) = ChannelCommands::pair();
     let (tx, rx) = async_channel::unbounded();
-    Box::new(CoreSource::new(slot.clone(), ui, fx).headless().with_commands(cmd_rx)).start(tx);
+    Box::new(CoreSource::new(slot.clone(), ui, fx).with_lookup(lookup).headless().with_commands(cmd_rx)).start(tx);
     let (mut state, mut conn) = (MonitorState::default(), Conn::Connecting);
     assert!(wait(&rx, &mut state, |c, _| *c == Conn::Live, &mut conn), "never live: {conn:?}");
     assert!(wait(&rx, &mut state, |_, s| s.rev > 0, &mut conn), "no vm frame reached the monitor state");

@@ -286,6 +286,28 @@ mod tests {
     }
 
     #[test]
+    fn the_monitor_sources_come_from_the_lookup_not_the_process_env() {
+        let get = |k: &str| match k {
+            "CCM_PORT" => Some("4556".to_owned()),
+            "CCM_DATA_DIR" => Some("/lk/data".to_owned()),
+            "HOME" | "USERPROFILE" => Some("/lk/home".to_owned()),
+            "CLAUDE_CONFIG_DIR" => Some("/lk/claude".to_owned()),
+            "CCM_CODEX" | "CCM_DEEPSEEK" | "CCM_VERIFY_PROCESSES" => Some("0".to_owned()),
+            _ => None,
+        };
+        let cfg = ShellConfig::from_lookup(&[], &get).unwrap();
+        assert_eq!(cfg.serve.monitor.claude_root, PathBuf::from("/lk/claude"));
+        assert_eq!(cfg.serve.monitor.codex_home, None);
+        assert_eq!(cfg.serve.monitor.codewhale_home, None);
+        assert!(!cfg.serve.monitor.verify_processes);
+        let home_only = |k: &str| if k == "HOME" || k == "USERPROFILE" { Some("/lk/home".to_owned()) } else { get(k) };
+        let on = |k: &str| if matches!(k, "CCM_CODEX" | "CLAUDE_CONFIG_DIR") { None } else { home_only(k) };
+        let cfg = ShellConfig::from_lookup(&[], &on).unwrap();
+        assert_eq!(cfg.serve.monitor.claude_root, PathBuf::from("/lk/home").join(".claude"));
+        assert_eq!(cfg.serve.monitor.codex_home, Some(PathBuf::from("/lk/home").join(".codex")));
+    }
+
+    #[test]
     fn release_devtools_need_the_whole_e2e_environment() {
         let full = |k: &str| match k {
             "CCM_E2E_DEVTOOLS" => Some("1".to_owned()),

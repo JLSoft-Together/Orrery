@@ -2,9 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-15 MCP orrery thiếu (Windows): shim PowerShell, shim sau pane agent, NO_PROXY, mcp retry; `host-core.md`.
-- 2026-12-15 Compose P-0: `apps/android` (Gradle KTS, Nav3, AppGraph, theme), crate `ffi-remote` (UniFFI, rule `layer-rules`), spike migrator D2 đạt, spike terminal D5 B GO; xem `android.md`, `.planning/mobile-compose/P0-report.md`.
-- 2026-12-15 native P1 WP-01.4/01.5/01.12/01.17: `host_core::{mcp, serve, episodes, monitor}`, `pty/host.rs`, `workspace/{page,gate}.rs`, `core_http::TrustedTap`, test `core-bin/tests/pty_exit.rs`; xem `host-core.md`, `shell.md`.
 - 2026-12-15 WP-01.7 / 01.8 / 01.9 (mac): remote, preview, ipc files / chat, bug report, vault, disk dời vào host-core; xem `host-core-io.md`, `shell-disk.md`, `shell-remote.md`.
 - 2026-12-15 Compose P-A xong (A7 Home) + P-B: workspace shell + `remote/command` (B1), terminal engine / UI (B2, B3), chat đọc (B4a), hành động nhạy `feature/actions` (B5), queue (B6), Quỹ đạo (B7); xem `android.md`, `.planning/mobile-compose/WP-*-report.md`.
 - 2026-12-15 mac round 4: git ghi (stage / unstage hunk + file, commit, switch branch, discard có xác nhận), ghi chú diff gửi agent (O10, `PaneInput`), syntax highlight nhẹ, worktree mới trong Session mới, Settings Shortcuts / Accounts / Help, thông báo security, wrap / cuộn ngang, `ResizableSplit`, chip Xem thay đổi; xem `mac.md`, `mac-kit.md`.
@@ -30,3 +27,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 win-hc-wire lượt 3: rail (`vm/host_tree.rs`), inbox (`features/inbox/host.rs`), usage (`vm/host_usage.rs`), statusbar chip và `PaneMarks` strip (`term/marks_strip.rs`) đọc từ `VmModel.host`; DevCore WS vẫn dùng `MonitorState`; xem `win-tools.md` (Host -> view)
 - 2026-12-16 vm-entities: `FrameDto.entities` (`EntitiesDto`, JSON theo loại, lấy từ `VmFrame.snapshot` cùng lúc frame) + `Changes.tool_spans`; mac `FfiCoreSource` bỏ `monitorAttach`, `MonitorState` dựng từ frame VM (`CoreEntities`, `SourceUpdate.entities`); xem `host-core-vm.md`, `mac-core.md`
 - 2026-12-16 WP-10.1 core-instance: crate mới `apps/core/crates/core-instance` (khoá data dir flock / mutex, ctl socket / pipe + token, `instance.json`, `second_instance`, compat Tauri 4.0 / 4.1); `apps/win` dùng qua `boot/single.rs` + `boot/tauri_compat.rs`, bỏ khoá FNV + WM_COPYDATA riêng; xem `core-instance.md`
+- 2026-12-16 core-lookup: `apps/win` `core_feed::Feeder::convert` đọc `VmFrame.snapshot`, `CoreSource::with_lookup` + `host_config_with`; `tests/core_host.rs::isolate` hết `set_var`; xem `win-host.md`, `host-core-native.md`

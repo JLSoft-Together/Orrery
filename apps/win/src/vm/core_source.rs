@@ -96,18 +96,23 @@ pub struct CoreSource {
     fx: Arc<dyn UiEffects>,
     commands: Option<Receiver<CoreCommand>>,
     options: BootOptions,
+    lookup: Option<Lookup>,
 }
+
+pub type Lookup = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 
 pub fn host_config() -> Result<HostConfig, String> {
-    facade::config_from(env!("CARGO_PKG_VERSION"), &[], &super::core_env::lookup)
+    host_config_with(&super::core_env::lookup)
 }
 
-pub fn sink(vm: &Arc<VmHandle>, tx: Sender<SourceMsg>) -> Box<dyn Fn(Frame) + Send + Sync> {
-    let weak = Arc::downgrade(vm);
+pub fn host_config_with(get: &dyn Fn(&str) -> Option<String>) -> Result<HostConfig, String> {
+    facade::config_from(env!("CARGO_PKG_VERSION"), &[], get)
+}
+
+pub fn sink(tx: Sender<SourceMsg>) -> Box<dyn Fn(Frame) + Send + Sync> {
     let feeder = Mutex::new(Feeder::default());
     Box::new(move |frame| {
-        let Some(vm) = weak.upgrade() else { return };
-        let out = feeder.lock().convert(&frame, &vm.snapshot());
+        let out = feeder.lock().convert(&frame);
         if !out.events.is_empty() {
             let _ = tx.try_send(SourceMsg::Events(out.events));
         }
@@ -125,11 +130,16 @@ fn send(vm: &VmHandle, cmd: &CoreCommand) {
 
 impl CoreSource {
     pub fn new(slot: Arc<CoreSlot>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>) -> CoreSource {
-        CoreSource { slot, ui, fx, commands: None, options: BootOptions::default() }
+        CoreSource { slot, ui, fx, commands: None, options: BootOptions::default(), lookup: None }
     }
 
     pub fn with_commands(mut self, rx: Receiver<CoreCommand>) -> CoreSource {
         self.commands = Some(rx);
+        self
+    }
+
+    pub fn with_lookup(mut self, lookup: Lookup) -> CoreSource {
+        self.lookup = Some(lookup);
         self
     }
 
@@ -139,7 +149,11 @@ impl CoreSource {
     }
 
     fn boot(&self, tx: &Sender<SourceMsg>) -> Option<Arc<HostCore>> {
-        let core = match host_config().and_then(|cfg| facade::prepare(cfg).map_err(|e| e.to_string())) {
+        let cfg = match &self.lookup {
+            Some(get) => host_config_with(&**get),
+            None => host_config(),
+        };
+        let core = match cfg.and_then(|cfg| facade::prepare(cfg).map_err(|e| e.to_string())) {
             Ok(core) => core,
             Err(e) => {
                 eprintln!("orrery-win: core prepare: {e}");
@@ -180,7 +194,7 @@ impl CoreSource {
         if tx.send_blocking(SourceMsg::Conn(Conn::Live)).is_err() {
             return;
         }
-        vm.start(sink(&vm, tx.clone()));
+        vm.start(sink(tx.clone()));
         *self.slot.guards.lock() = [VmView::Header, VmView::Rail, VmView::Inbox].into_iter().map(|v| vm.observe(v)).collect();
         send(&vm, &CoreCommand::ToolSpans { since: spans_since() });
         let Some(rx) = &self.commands else { return };

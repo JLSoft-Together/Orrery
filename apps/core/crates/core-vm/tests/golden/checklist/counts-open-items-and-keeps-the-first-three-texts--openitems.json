@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "openItems",
+  "case": "counts-open-items-and-keeps-the-first-three-texts--openitems",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:32",
+  "sourceHash": "sha256:502ffdcf7bdf4f7402764a459710f753f329e1c3332a02b93f71852f6f4ba9f1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1,
+        "by": "owner",
+        "done": false,
+        "id": "t1",
+        "text": "text t1"
+      },
+      {
+        "at": 1,
+        "by": "owner",
+        "done": true,
+        "id": "t2",
+        "text": "text t2"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "at": 1,
+      "by": "owner",
+      "done": false,
+      "id": "t1",
+      "text": "text t1"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

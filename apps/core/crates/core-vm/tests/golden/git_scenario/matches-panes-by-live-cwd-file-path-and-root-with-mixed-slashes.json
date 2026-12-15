@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "matches-panes-by-live-cwd-file-path-and-root-with-mixed-slashes",
+  "source": "apps/web/src/golden/gitScenario.test.ts:373",
+  "sourceHash": "sha256:8f6cbb5ee068eebdd06bfde048dabab216b544148c0728cf099cfce151e43d06",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "check": {
+        "cleanup": [],
+        "ok": true,
+        "path": "C:\\w\\wt"
+      },
+      "panes": [
+        {
+          "cwd": "C:\\w\\wt\\",
+          "key": "a"
+        },
+        {
+          "key": "b",
+          "liveCwd": "c:/w/wt/sub"
+        },
+        {
+          "key": "c",
+          "path": "C:\\w\\wt\\x.ts"
+        },
+        {
+          "key": "d",
+          "root": "C:/w/wt"
+        },
+        {
+          "cwd": "C:\\w\\wt2",
+          "key": "e"
+        },
+        {
+          "key": "f"
+        }
+      ],
+      "removes": [
+        {
+          "t": "wt.removed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "log": [
+      [
+        "check",
+        "root",
+        "feat"
+      ],
+      [
+        "close",
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ]
+    ],
+    "outcome": {
+      "branch": "none",
+      "ok": true,
+      "path": "C:\\w\\wt"
+    }
+  },
+  "asserted": [
+    "log",
+    "outcome.branch",
+    "outcome.detail",
+    "outcome.ok",
+    "outcome.path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

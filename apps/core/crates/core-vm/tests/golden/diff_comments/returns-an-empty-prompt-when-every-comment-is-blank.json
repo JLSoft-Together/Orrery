@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "buildPrompt",
+  "case": "returns-an-empty-prompt-when-every-comment-is-blank",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:182",
+  "sourceHash": "sha256:fcea9707c828a18799f224b656e562388f0c53d55ab5e46140661be1aa0aba46",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "new two",
+            "from": 2,
+            "id": "a",
+            "path": "src/a.ts",
+            "side": "new",
+            "stale": false,
+            "text": " ",
+            "to": 2
+          },
+          {
+            "at": 1,
+            "code": "new two",
+            "from": 2,
+            "id": "a",
+            "path": "src/a.ts",
+            "side": "new",
+            "stale": false,
+            "text": "",
+            "to": 2
+          }
+        ],
+        {
+          "head": "Review:",
+          "more": {
+            "$fn": "more",
+            "calls": []
+          },
+          "removed": "(removed)"
+        }
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        [],
+        {
+          "head": "Review:",
+          "more": {
+            "$fn": "more",
+            "calls": []
+          },
+          "removed": "(removed)"
+        }
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

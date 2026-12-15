@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "worktree_flow",
+  "fn": "panesInside",
+  "case": "matches-whole-path-components-in-cwd-livecwd-file-path-and-root",
+  "source": "apps/web/src/features/git/lib/worktreeFlow.test.ts:25",
+  "sourceHash": "sha256:e99c60e91a5199a44c25c56a32c114cda78a8add905a7812dcc80672fa8173e1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "C:\\w\\proj-wt\\feat",
+        "key": "a"
+      },
+      {
+        "cwd": "C:\\w\\proj",
+        "key": "b",
+        "liveCwd": "c:/w/proj-wt/feat/sub"
+      },
+      {
+        "key": "c",
+        "path": "C:\\w\\proj-wt\\feat\\x.ts"
+      },
+      {
+        "cwd": "C:\\w\\proj-wt\\feat2",
+        "key": "d"
+      },
+      {
+        "key": "e",
+        "root": "C:/w/proj-wt/feat/"
+      },
+      {
+        "key": "f"
+      }
+    ],
+    "C:\\w\\proj-wt\\feat"
+  ],
+  "output": [
+    "a",
+    "b",
+    "c",
+    "e"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

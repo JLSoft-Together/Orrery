@@ -1,0 +1,616 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "reconcile",
+  "case": "reconcile-unchanged-lines-stay-fresh-a-moved-snippet-follows-a-changed-line-turn",
+  "source": "apps/web/src/features/diffComments/diffComments.test.ts:89",
+  "sourceHash": "sha256:34decd845d9b1d26a0cd9444455049ff4da08223c88a913cd9d9098092823b4b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 2
+          }
+        ],
+        "src/api.ts",
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 2
+          }
+        ],
+        "src/api.ts",
+        {
+          "added": 3,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,6 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "new": 2,
+                  "raw": "+// added on top",
+                  "text": "// added on top",
+                  "type": "add"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 3,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 5,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 6,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 6,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 3,
+          "id": "a",
+          "path": "src/api.ts",
+          "side": "new",
+          "stale": false,
+          "text": "Read from config",
+          "to": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 2
+          },
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "other",
+            "path": "b.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 2
+          }
+        ],
+        "src/api.ts",
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 900",
+                  "text": "const t = 900",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 2,
+          "id": "a",
+          "path": "src/api.ts",
+          "side": "new",
+          "stale": true,
+          "text": "Read from config",
+          "to": 2
+        },
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 2,
+          "id": "other",
+          "path": "b.ts",
+          "side": "new",
+          "stale": false,
+          "text": "Read from config",
+          "to": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": true,
+            "text": "Read from config",
+            "to": 2
+          },
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "other",
+            "path": "b.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 2
+          }
+        ],
+        "src/api.ts",
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 2,
+          "id": "a",
+          "path": "src/api.ts",
+          "side": "new",
+          "stale": false,
+          "text": "Read from config",
+          "to": 2
+        },
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 2,
+          "id": "other",
+          "path": "b.ts",
+          "side": "new",
+          "stale": false,
+          "text": "Read from config",
+          "to": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "not in this diff",
+            "from": 40,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 40
+          }
+        ],
+        "src/api.ts",
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 40,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config",
+            "to": 40
+          }
+        ],
+        "src/api.ts",
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        }
+      ],
+      "output": [
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 2,
+          "id": "a",
+          "path": "src/api.ts",
+          "side": "new",
+          "stale": false,
+          "text": "Read from config",
+          "to": 2
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].code",
+    "[0].from",
+    "[0].id",
+    "[0].path",
+    "[0].side",
+    "[0].stale",
+    "[0].text",
+    "[0].to",
+    "[1].stale"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

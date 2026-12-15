@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "phoneScenario",
+  "case": "refuses-when-shell-integration-is-off",
+  "source": "apps/web/src/golden/gitScenario.test.ts:585",
+  "sourceHash": "sha256:8b2433c3c34f217de4f3954c1e0349438c5114682d74710c4fd21c15bec34073",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/q2",
+      "integration": false,
+      "script": "npm run qa"
+    }
+  ],
+  "output": {
+    "launched": [],
+    "result": {
+      "error": "integration",
+      "ok": false
+    }
+  },
+  "asserted": [
+    "launched",
+    "result.error",
+    "result.ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

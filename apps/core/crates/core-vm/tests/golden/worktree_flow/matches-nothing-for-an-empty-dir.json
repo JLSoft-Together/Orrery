@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "worktree_flow",
+  "fn": "panesInside",
+  "case": "matches-nothing-for-an-empty-dir",
+  "source": "apps/web/src/features/git/lib/worktreeFlow.test.ts:28",
+  "sourceHash": "sha256:71b0d27ce6e2a990766781f759b29a9027013c9f3b9ac3d5a3dffa1d1d1691ca",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "C:\\w\\proj-wt\\feat",
+        "key": "a"
+      },
+      {
+        "cwd": "C:\\w\\proj",
+        "key": "b",
+        "liveCwd": "c:/w/proj-wt/feat/sub"
+      },
+      {
+        "key": "c",
+        "path": "C:\\w\\proj-wt\\feat\\x.ts"
+      },
+      {
+        "cwd": "C:\\w\\proj-wt\\feat2",
+        "key": "d"
+      },
+      {
+        "key": "e",
+        "root": "C:/w/proj-wt/feat/"
+      },
+      {
+        "key": "f"
+      }
+    ],
+    ""
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "retries-a-busy-remove-twice-then-succeeds",
+  "source": "apps/web/src/golden/gitScenario.test.ts:119",
+  "sourceHash": "sha256:d063bc66417b0606a8c0e2984c1b2071e1aa567a812ffe8c5a5dbd21480e1c01",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "check": {
+        "cleanup": [],
+        "ok": true,
+        "path": "C:\\w\\wt"
+      },
+      "panes": [
+        {
+          "cwd": "C:\\w\\wt",
+          "key": "p1"
+        },
+        {
+          "cwd": "C:\\w\\other",
+          "key": "p2"
+        }
+      ],
+      "removes": [
+        {
+          "code": "busy",
+          "t": "wt.error"
+        },
+        {
+          "code": "busy",
+          "t": "wt.error"
+        },
+        {
+          "t": "wt.removed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "log": [
+      [
+        "check",
+        "root",
+        "feat"
+      ],
+      [
+        "close",
+        [
+          "p1"
+        ]
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ]
+    ],
+    "outcome": {
+      "branch": "none",
+      "ok": true,
+      "path": "C:\\w\\wt"
+    }
+  },
+  "asserted": [
+    "log",
+    "outcome.branch",
+    "outcome.detail",
+    "outcome.ok",
+    "outcome.path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

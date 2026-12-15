@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "rangeLabel",
+  "case": "normalises-a-range-and-labels-it--rangelabel",
+  "source": "apps/web/src/features/diffComments/diffComments.test.ts:25",
+  "sourceHash": "sha256:26283f321f68f4ddea1306078de64932298e14a0a60f6f4724d0319e93395af7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "from": 3,
+          "path": "a.ts",
+          "to": 3
+        }
+      ],
+      "output": "a.ts:3"
+    },
+    {
+      "input": [
+        {
+          "from": 3,
+          "path": "a.ts",
+          "to": 6
+        }
+      ],
+      "output": "a.ts:3-6"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

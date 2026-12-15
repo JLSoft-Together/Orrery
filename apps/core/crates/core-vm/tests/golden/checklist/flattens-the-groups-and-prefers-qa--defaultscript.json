@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "defaultScript",
+  "case": "flattens-the-groups-and-prefers-qa--defaultscript",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:47",
+  "sourceHash": "sha256:7a529a700837738652b8719678640c5edc4b31698020bd9c017537919fa5e72a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "name": "build",
+            "run": "npm run build"
+          },
+          {
+            "name": "qa",
+            "run": "npm run qa"
+          },
+          {
+            "name": "qa",
+            "run": "make qa"
+          }
+        ]
+      ],
+      "output": "npm run qa"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "build",
+            "run": "npm run build"
+          }
+        ]
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,1759 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_real",
+  "fn": "parseUnifiedDiff",
+  "case": "parses-a-commit-that-deletes-files",
+  "source": "apps/web/src/golden/diffReal.test.ts:57",
+  "sourceHash": "sha256:64dfadb19458b7afed84070142b656c50ff4184f26c04b5b728b28413c48587a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "diff --git a/.planning/RELEASE-4.0.10.md b/.planning/RELEASE-4.0.10.md\nnew file mode 100644\nindex 00000000..dc17e1b1\n--- /dev/null\n+++ b/.planning/RELEASE-4.0.10.md\n@@ -0,0 +1,55 @@\n+# RELEASE 4.0.10\n+\n+Release 2026-11-25 (tag v4.0.10): sửa lỗi cửa sổ bị phủ sau khi thu nhỏ, gói v111 / v112 (PR GitHub + CI, xuất chat Markdown, worktree tự setup, stash, lịch sử lệnh, lịch sử Run, launcher mẫu, header / footer gọn).\n+\n+## Tiếng Việt\n+\n+### Sửa lỗi\n+- Cửa sổ không còn bị phủ, không click được sau khi thu nhỏ rồi mở lại.\n+\n+### Mới\n+- Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong.\n+- Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram.\n+- Worktree tự setup và tự dọn theo `.orrery/worktree.json`.\n+- Checklist trước merge theo worktree, agent thêm được việc.\n+- Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó.\n+- Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push.\n+- Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header.\n+- Lịch sử lệnh shell (Ctrl+R) và mốc terminal.\n+- Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy.\n+- Launcher có mẫu khởi chạy và agent mặc định theo project.\n+- Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent.\n+- Gửi đoạn code đang chọn trong editor cho agent (Ctrl+Shift+L).\n+- Tray hiện session đang chờ; mức thông báo theo project.\n+- Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings.\n+- Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên.\n+- Inbox, Board, Changes trống có nút việc tiếp theo.\n+- Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng.\n+\n+## English\n+\n+### Fixes\n+- The window no longer stays covered or unclickable after minimize and restore.\n+\n+### New\n+- Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends.\n+- Export a chat session as Markdown: copy, save a .md file or send it to Telegram.\n+- Worktrees set up and clean up by themselves via `.orrery/worktree.json`.\n+- Pre-merge checklist per worktree; agents can add todos.\n+- Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn.\n+- Git Stash from Changes, stash list in Git Log, undo the last unpushed commit.\n+- Dev server URLs in a terminal open a preview and show a header chip.\n+- Shell command history (Ctrl+R) and terminal bookmarks.\n+- Run history: reopen old logs, pin a baseline, compare two runs.\n+- Launcher templates and a per-project default agent.\n+- Pick element sends the source file, styles and a cropped image to the agent.\n+- Send selected code from the editor to an agent (Ctrl+Shift+L).\n+- Tray lists sessions waiting for you; notification level per project.\n+- Footer shows only what needs attention; first-run setup moved to Settings.\n+- Pane header slimmed to four buttons; tabs show one signal.\n+- Empty Inbox, Board and Changes now offer a next step.\n+- Rail filters sessions as you type, with a compact Group menu.\n+\n+## Chưa có trong bản này\n+- macOS v110 P0.5 (PATH login shell, menu app, Move to Applications, Dock bounce, toast có nút) chưa thử trên Mac.\n+- E2E `v25.cjs` còn 2 FAIL ở tour (tour chờ tab đầu từ 112b), chưa sửa.\ndiff --git a/.planning/RELEASE-next.md b/.planning/RELEASE-next.md\ndeleted file mode 100644\nindex 8bf2f7c8..00000000\n--- a/.planning/RELEASE-next.md\n+++ /dev/null\n@@ -1,51 +0,0 @@\n-# RELEASE next (số version chủ nhân đặt)\n-\n-Dòng changelog chờ (đưa vào `apps/web/src/features/update/lib/changelog.ts` cùng lúc bump `apps/shell/package.json` + `package-lock.json`, test `changelog.test.ts` đòi version đầu = version shell; mỗi dòng ≤ 100 ký tự). Nguồn: `.planning/wp/WP-111*-report.md`, `WP-112*-report.md`, `WP-bug-hide-restore-report.md`.\n-\n-Mới:\n-- en: Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends\n-- vi: Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong\n-- en: Export a chat session as Markdown: copy, save a .md file or send it to Telegram\n-- vi: Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram\n-- en: Worktrees set up and clean up by themselves via .orrery/worktree.json\n-- vi: Worktree tự setup và tự dọn theo .orrery/worktree.json\n-- en: Pre-merge checklist per worktree, agents can add todos\n-- vi: Checklist trước merge theo worktree, agent thêm được việc\n-- en: Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn\n-- vi: Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó\n-- en: Git Stash from Changes, stash list in Git Log, undo the last unpushed commit\n-- vi: Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push\n-- en: Dev server URLs in a terminal open a preview and show a header chip\n-- vi: Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header\n-- en: Shell command history (Ctrl+R) and terminal bookmarks\n-- vi: Lịch sử lệnh shell (Ctrl+R) và mốc terminal\n-- en: Run history: reopen old logs, pin a baseline, compare two runs\n-- vi: Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy\n-- en: Launcher templates and per-project default agent\n-- vi: Launcher có mẫu khởi chạy và agent mặc định theo project\n-- en: Pick element sends source file, styles and a cropped image to the agent\n-- vi: Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent\n-- en: Send selected code from the editor to an agent\n-- vi: Gửi đoạn code đang chọn trong editor cho agent\n-- en: Tray lists sessions waiting for you; notification level per project\n-- vi: Tray hiện session chờ chủ nhân; mức thông báo theo project\n-- en: Footer shows only what needs attention; first-run setup moved to Settings\n-- vi: Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings\n-- en: Pane header slimmed to four buttons, tabs show one signal\n-- vi: Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên\n-- en: Empty Inbox, Board and Changes now offer a next step\n-- vi: Inbox, Board, Changes trống có nút việc tiếp theo\n-- en: Rail filters sessions as you type, with a compact Group menu\n-- vi: Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng\n-\n-Sửa lỗi:\n-- en: Window no longer stays covered or unclickable after minimize and restore\n-- vi: Cửa sổ không còn bị phủ tối, không click được sau khi thu nhỏ rồi mở lại\n-- en: Terminal no longer refits while the window is minimized\n-- vi: Terminal không đo lại kích thước khi cửa sổ đang thu nhỏ\n-- en: Mist theme drops blur, so the window no longer freezes while resizing\n-- vi: Theme Sương kính bỏ blur, cửa sổ không còn treo khi kéo đổi kích thước\n-- en: Safer GitHub PR merge and fuller CI status\n-- vi: Merge PR an toàn hơn, trạng thái CI đầy đủ hơn\n-\n-- Chờ thử trên Mac rồi mới ghi dòng: v110 P0.5 (PATH login shell, menu app, Move to Applications, Dock bounce, toast có nút).\ndiff --git a/apps/shell/package.json b/apps/shell/package.json\nindex 332211b1..640d9245 100644\n--- a/apps/shell/package.json\n+++ b/apps/shell/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"@ccm/shell\",\n-  \"version\": \"4.0.9\",\n+  \"version\": \"4.0.10\",\n   \"private\": true,\n   \"description\": \"Orrery desktop app (Tauri shell, Windows, macOS)\",\n   \"scripts\": {\ndiff --git a/apps/web/src/features/update/lib/changelog.ts b/apps/web/src/features/update/lib/changelog.ts\nindex dfe52f59..695b1a27 100644\n--- a/apps/web/src/features/update/lib/changelog.ts\n+++ b/apps/web/src/features/update/lib/changelog.ts\n@@ -17,6 +17,30 @@ export const SEEN_KEY = 'ccm.whatsNew.seen'\n \n // Summaries of `git log <prev tag>..<tag>` and the matching .planning plans; newest first.\n export const CHANGELOG: Release[] = [\n+  {\n+    version: '4.0.10',\n+    date: '2026-11-25',\n+    items: [\n+      { en: 'Window no longer stays covered or unclickable after minimize and restore', vi: 'Cửa sổ không còn bị phủ, không click được sau khi thu nhỏ rồi mở lại' },\n+      { en: 'Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends', vi: 'Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong' },\n+      { en: 'Export a chat session as Markdown: copy, save a .md file or send it to Telegram', vi: 'Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram' },\n+      { en: 'Worktrees set up and clean up by themselves via .orrery/worktree.json', vi: 'Worktree tự setup và tự dọn theo .orrery/worktree.json' },\n+      { en: 'Pre-merge checklist per worktree, agents can add todos', vi: 'Checklist trước merge theo worktree, agent thêm được việc' },\n+      { en: 'Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn', vi: 'Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó' },\n+      { en: 'Git Stash from Changes, stash list in Git Log, undo the last unpushed commit', vi: 'Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push' },\n+      { en: 'Dev server URLs in a terminal open a preview and show a header chip', vi: 'Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header' },\n+      { en: 'Shell command history (Ctrl+R) and terminal bookmarks', vi: 'Lịch sử lệnh shell (Ctrl+R) và mốc terminal' },\n+      { en: 'Run history: reopen old logs, pin a baseline, compare two runs', vi: 'Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy' },\n+      { en: 'Launcher templates and per-project default agent', vi: 'Launcher có mẫu khởi chạy và agent mặc định theo project' },\n+      { en: 'Pick element sends source file, styles and a cropped image to the agent', vi: 'Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent' },\n+      { en: 'Send selected code from the editor to an agent', vi: 'Gửi đoạn code đang chọn trong editor cho agent' },\n+      { en: 'Tray lists sessions waiting for you; notification level per project', vi: 'Tray hiện session đang chờ; mức thông báo theo project' },\n+      { en: 'Footer shows only what needs attention; first-run setup moved to Settings', vi: 'Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings' },\n+      { en: 'Pane header slimmed to four buttons, tabs show one signal', vi: 'Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên' },\n+      { en: 'Empty Inbox, Board and Changes now offer a next step', vi: 'Inbox, Board, Changes trống có nút việc tiếp theo' },\n+      { en: 'Rail filters sessions as you type, with a compact Group menu', vi: 'Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng' },\n+    ],\n+  },\n   {\n     version: '4.0.9',\n     date: '2026-11-23',\ndiff --git a/package-lock.json b/package-lock.json\nindex f6d9c82a..3781411d 100644\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -46,7 +46,7 @@\n     },\n     \"apps/shell\": {\n       \"name\": \"@ccm/shell\",\n-      \"version\": \"4.0.9\"\n+      \"version\": \"4.0.10\"\n     },\n     \"apps/web\": {\n       \"name\": \"@ccm/web\",\n"
+  ],
+  "output": [
+    {
+      "added": 55,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,55 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+# RELEASE 4.0.10",
+              "text": "# RELEASE 4.0.10",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 3,
+              "raw": "+Release 2026-11-25 (tag v4.0.10): sửa lỗi cửa sổ bị phủ sau khi thu nhỏ, gói v111 / v112 (PR GitHub + CI, xuất chat Markdown, worktree tự setup, stash, lịch sử lệnh, lịch sử Run, launcher mẫu, header / footer gọn).",
+              "text": "Release 2026-11-25 (tag v4.0.10): sửa lỗi cửa sổ bị phủ sau khi thu nhỏ, gói v111 / v112 (PR GitHub + CI, xuất chat Markdown, worktree tự setup, stash, lịch sử lệnh, lịch sử Run, launcher mẫu, header / footer gọn).",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "raw": "+## Tiếng Việt",
+              "text": "## Tiếng Việt",
+              "type": "add"
+            },
+            {
+              "new": 6,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 7,
+              "raw": "+### Sửa lỗi",
+              "text": "### Sửa lỗi",
+              "type": "add"
+            },
+            {
+              "new": 8,
+              "raw": "+- Cửa sổ không còn bị phủ, không click được sau khi thu nhỏ rồi mở lại.",
+              "text": "- Cửa sổ không còn bị phủ, không click được sau khi thu nhỏ rồi mở lại.",
+              "type": "add"
+            },
+            {
+              "new": 9,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+### Mới",
+              "text": "### Mới",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "raw": "+- Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong.",
+              "text": "- Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong.",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "raw": "+- Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram.",
+              "text": "- Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram.",
+              "type": "add"
+            },
+            {
+              "new": 13,
+              "raw": "+- Worktree tự setup và tự dọn theo `.orrery/worktree.json`.",
+              "text": "- Worktree tự setup và tự dọn theo `.orrery/worktree.json`.",
+              "type": "add"
+            },
+            {
+              "new": 14,
+              "raw": "+- Checklist trước merge theo worktree, agent thêm được việc.",
+              "text": "- Checklist trước merge theo worktree, agent thêm được việc.",
+              "type": "add"
+            },
+            {
+              "new": 15,
+              "raw": "+- Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó.",
+              "text": "- Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó.",
+              "type": "add"
+            },
+            {
+              "new": 16,
+              "raw": "+- Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push.",
+              "text": "- Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push.",
+              "type": "add"
+            },
+            {
+              "new": 17,
+              "raw": "+- Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header.",
+              "text": "- Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header.",
+              "type": "add"
+            },
+            {
+              "new": 18,
+              "raw": "+- Lịch sử lệnh shell (Ctrl+R) và mốc terminal.",
+              "text": "- Lịch sử lệnh shell (Ctrl+R) và mốc terminal.",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "raw": "+- Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy.",
+              "text": "- Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy.",
+              "type": "add"
+            },
+            {
+              "new": 20,
+              "raw": "+- Launcher có mẫu khởi chạy và agent mặc định theo project.",
+              "text": "- Launcher có mẫu khởi chạy và agent mặc định theo project.",
+              "type": "add"
+            },
+            {
+              "new": 21,
+              "raw": "+- Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent.",
+              "text": "- Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent.",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+- Gửi đoạn code đang chọn trong editor cho agent (Ctrl+Shift+L).",
+              "text": "- Gửi đoạn code đang chọn trong editor cho agent (Ctrl+Shift+L).",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "raw": "+- Tray hiện session đang chờ; mức thông báo theo project.",
+              "text": "- Tray hiện session đang chờ; mức thông báo theo project.",
+              "type": "add"
+            },
+            {
+              "new": 24,
+              "raw": "+- Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings.",
+              "text": "- Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings.",
+              "type": "add"
+            },
+            {
+              "new": 25,
+              "raw": "+- Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên.",
+              "text": "- Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên.",
+              "type": "add"
+            },
+            {
+              "new": 26,
+              "raw": "+- Inbox, Board, Changes trống có nút việc tiếp theo.",
+              "text": "- Inbox, Board, Changes trống có nút việc tiếp theo.",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+- Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng.",
+              "text": "- Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng.",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 29,
+              "raw": "+## English",
+              "text": "## English",
+              "type": "add"
+            },
+            {
+              "new": 30,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 31,
+              "raw": "+### Fixes",
+              "text": "### Fixes",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+- The window no longer stays covered or unclickable after minimize and restore.",
+              "text": "- The window no longer stays covered or unclickable after minimize and restore.",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 34,
+              "raw": "+### New",
+              "text": "### New",
+              "type": "add"
+            },
+            {
+              "new": 35,
+              "raw": "+- Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends.",
+              "text": "- Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends.",
+              "type": "add"
+            },
+            {
+              "new": 36,
+              "raw": "+- Export a chat session as Markdown: copy, save a .md file or send it to Telegram.",
+              "text": "- Export a chat session as Markdown: copy, save a .md file or send it to Telegram.",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+- Worktrees set up and clean up by themselves via `.orrery/worktree.json`.",
+              "text": "- Worktrees set up and clean up by themselves via `.orrery/worktree.json`.",
+              "type": "add"
+            },
+            {
+              "new": 38,
+              "raw": "+- Pre-merge checklist per worktree; agents can add todos.",
+              "text": "- Pre-merge checklist per worktree; agents can add todos.",
+              "type": "add"
+            },
+            {
+              "new": 39,
+              "raw": "+- Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn.",
+              "text": "- Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn.",
+              "type": "add"
+            },
+            {
+              "new": 40,
+              "raw": "+- Git Stash from Changes, stash list in Git Log, undo the last unpushed commit.",
+              "text": "- Git Stash from Changes, stash list in Git Log, undo the last unpushed commit.",
+              "type": "add"
+            },
+            {
+              "new": 41,
+              "raw": "+- Dev server URLs in a terminal open a preview and show a header chip.",
+              "text": "- Dev server URLs in a terminal open a preview and show a header chip.",
+              "type": "add"
+            },
+            {
+              "new": 42,
+              "raw": "+- Shell command history (Ctrl+R) and terminal bookmarks.",
+              "text": "- Shell command history (Ctrl+R) and terminal bookmarks.",
+              "type": "add"
+            },
+            {
+              "new": 43,
+              "raw": "+- Run history: reopen old logs, pin a baseline, compare two runs.",
+              "text": "- Run history: reopen old logs, pin a baseline, compare two runs.",
+              "type": "add"
+            },
+            {
+              "new": 44,
+              "raw": "+- Launcher templates and a per-project default agent.",
+              "text": "- Launcher templates and a per-project default agent.",
+              "type": "add"
+            },
+            {
+              "new": 45,
+              "raw": "+- Pick element sends the source file, styles and a cropped image to the agent.",
+              "text": "- Pick element sends the source file, styles and a cropped image to the agent.",
+              "type": "add"
+            },
+            {
+              "new": 46,
+              "raw": "+- Send selected code from the editor to an agent (Ctrl+Shift+L).",
+              "text": "- Send selected code from the editor to an agent (Ctrl+Shift+L).",
+              "type": "add"
+            },
+            {
+              "new": 47,
+              "raw": "+- Tray lists sessions waiting for you; notification level per project.",
+              "text": "- Tray lists sessions waiting for you; notification level per project.",
+              "type": "add"
+            },
+            {
+              "new": 48,
+              "raw": "+- Footer shows only what needs attention; first-run setup moved to Settings.",
+              "text": "- Footer shows only what needs attention; first-run setup moved to Settings.",
+              "type": "add"
+            },
+            {
+              "new": 49,
+              "raw": "+- Pane header slimmed to four buttons; tabs show one signal.",
+              "text": "- Pane header slimmed to four buttons; tabs show one signal.",
+              "type": "add"
+            },
+            {
+              "new": 50,
+              "raw": "+- Empty Inbox, Board and Changes now offer a next step.",
+              "text": "- Empty Inbox, Board and Changes now offer a next step.",
+              "type": "add"
+            },
+            {
+              "new": 51,
+              "raw": "+- Rail filters sessions as you type, with a compact Group menu.",
+              "text": "- Rail filters sessions as you type, with a compact Group menu.",
+              "type": "add"
+            },
+            {
+              "new": 52,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 53,
+              "raw": "+## Chưa có trong bản này",
+              "text": "## Chưa có trong bản này",
+              "type": "add"
+            },
+            {
+              "new": 54,
+              "raw": "+- macOS v110 P0.5 (PATH login shell, menu app, Move to Applications, Dock bounce, toast có nút) chưa thử trên Mac.",
+              "text": "- macOS v110 P0.5 (PATH login shell, menu app, Move to Applications, Dock bounce, toast có nút) chưa thử trên Mac.",
+              "type": "add"
+            },
+            {
+              "new": 55,
+              "raw": "+- E2E `v25.cjs` còn 2 FAIL ở tour (tour chờ tab đầu từ 112b), chưa sửa.",
+              "text": "- E2E `v25.cjs` còn 2 FAIL ở tour (tour chờ tab đầu từ 112b), chưa sửa.",
+              "type": "add"
+            }
+          ],
+          "newCount": 55,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": ".planning/RELEASE-4.0.10.md",
+      "oldPath": null,
+      "path": ".planning/RELEASE-4.0.10.md",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,51 +0,0 @@",
+          "lines": [
+            {
+              "old": 1,
+              "raw": "-# RELEASE next (số version chủ nhân đặt)",
+              "text": "# RELEASE next (số version chủ nhân đặt)",
+              "type": "del"
+            },
+            {
+              "old": 2,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 3,
+              "raw": "-Dòng changelog chờ (đưa vào `apps/web/src/features/update/lib/changelog.ts` cùng lúc bump `apps/shell/package.json` + `package-lock.json`, test `changelog.test.ts` đòi version đầu = version shell; mỗi dòng ≤ 100 ký tự). Nguồn: `.planning/wp/WP-111*-report.md`, `WP-112*-report.md`, `WP-bug-hide-restore-report.md`.",
+              "text": "Dòng changelog chờ (đưa vào `apps/web/src/features/update/lib/changelog.ts` cùng lúc bump `apps/shell/package.json` + `package-lock.json`, test `changelog.test.ts` đòi version đầu = version shell; mỗi dòng ≤ 100 ký tự). Nguồn: `.planning/wp/WP-111*-report.md`, `WP-112*-report.md`, `WP-bug-hide-restore-report.md`.",
+              "type": "del"
+            },
+            {
+              "old": 4,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 5,
+              "raw": "-Mới:",
+              "text": "Mới:",
+              "type": "del"
+            },
+            {
+              "old": 6,
+              "raw": "-- en: Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends",
+              "text": "- en: Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends",
+              "type": "del"
+            },
+            {
+              "old": 7,
+              "raw": "-- vi: Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong",
+              "text": "- vi: Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong",
+              "type": "del"
+            },
+            {
+              "old": 8,
+              "raw": "-- en: Export a chat session as Markdown: copy, save a .md file or send it to Telegram",
+              "text": "- en: Export a chat session as Markdown: copy, save a .md file or send it to Telegram",
+              "type": "del"
+            },
+            {
+              "old": 9,
+              "raw": "-- vi: Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram",
+              "text": "- vi: Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram",
+              "type": "del"
+            },
+            {
+              "old": 10,
+              "raw": "-- en: Worktrees set up and clean up by themselves via .orrery/worktree.json",
+              "text": "- en: Worktrees set up and clean up by themselves via .orrery/worktree.json",
+              "type": "del"
+            },
+            {
+              "old": 11,
+              "raw": "-- vi: Worktree tự setup và tự dọn theo .orrery/worktree.json",
+              "text": "- vi: Worktree tự setup và tự dọn theo .orrery/worktree.json",
+              "type": "del"
+            },
+            {
+              "old": 12,
+              "raw": "-- en: Pre-merge checklist per worktree, agents can add todos",
+              "text": "- en: Pre-merge checklist per worktree, agents can add todos",
+              "type": "del"
+            },
+            {
+              "old": 13,
+              "raw": "-- vi: Checklist trước merge theo worktree, agent thêm được việc",
+              "text": "- vi: Checklist trước merge theo worktree, agent thêm được việc",
+              "type": "del"
+            },
+            {
+              "old": 14,
+              "raw": "-- en: Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn",
+              "text": "- en: Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn",
+              "type": "del"
+            },
+            {
+              "old": 15,
+              "raw": "-- vi: Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó",
+              "text": "- vi: Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó",
+              "type": "del"
+            },
+            {
+              "old": 16,
+              "raw": "-- en: Git Stash from Changes, stash list in Git Log, undo the last unpushed commit",
+              "text": "- en: Git Stash from Changes, stash list in Git Log, undo the last unpushed commit",
+              "type": "del"
+            },
+            {
+              "old": 17,
+              "raw": "-- vi: Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push",
+              "text": "- vi: Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push",
+              "type": "del"
+            },
+            {
+              "old": 18,
+              "raw": "-- en: Dev server URLs in a terminal open a preview and show a header chip",
+              "text": "- en: Dev server URLs in a terminal open a preview and show a header chip",
+              "type": "del"
+            },
+            {
+              "old": 19,
+              "raw": "-- vi: Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header",
+              "text": "- vi: Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header",
+              "type": "del"
+            },
+            {
+              "old": 20,
+              "raw": "-- en: Shell command history (Ctrl+R) and terminal bookmarks",
+              "text": "- en: Shell command history (Ctrl+R) and terminal bookmarks",
+              "type": "del"
+            },
+            {
+              "old": 21,
+              "raw": "-- vi: Lịch sử lệnh shell (Ctrl+R) và mốc terminal",
+              "text": "- vi: Lịch sử lệnh shell (Ctrl+R) và mốc terminal",
+              "type": "del"
+            },
+            {
+              "old": 22,
+              "raw": "-- en: Run history: reopen old logs, pin a baseline, compare two runs",
+              "text": "- en: Run history: reopen old logs, pin a baseline, compare two runs",
+              "type": "del"
+            },
+            {
+              "old": 23,
+              "raw": "-- vi: Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy",
+              "text": "- vi: Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy",
+              "type": "del"
+            },
+            {
+              "old": 24,
+              "raw": "-- en: Launcher templates and per-project default agent",
+              "text": "- en: Launcher templates and per-project default agent",
+              "type": "del"
+            },
+            {
+              "old": 25,
+              "raw": "-- vi: Launcher có mẫu khởi chạy và agent mặc định theo project",
+              "text": "- vi: Launcher có mẫu khởi chạy và agent mặc định theo project",
+              "type": "del"
+            },
+            {
+              "old": 26,
+              "raw": "-- en: Pick element sends source file, styles and a cropped image to the agent",
+              "text": "- en: Pick element sends source file, styles and a cropped image to the agent",
+              "type": "del"
+            },
+            {
+              "old": 27,
+              "raw": "-- vi: Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent",
+              "text": "- vi: Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent",
+              "type": "del"
+            },
+            {
+              "old": 28,
+              "raw": "-- en: Send selected code from the editor to an agent",
+              "text": "- en: Send selected code from the editor to an agent",
+              "type": "del"
+            },
+            {
+              "old": 29,
+              "raw": "-- vi: Gửi đoạn code đang chọn trong editor cho agent",
+              "text": "- vi: Gửi đoạn code đang chọn trong editor cho agent",
+              "type": "del"
+            },
+            {
+              "old": 30,
+              "raw": "-- en: Tray lists sessions waiting for you; notification level per project",
+              "text": "- en: Tray lists sessions waiting for you; notification level per project",
+              "type": "del"
+            },
+            {
+              "old": 31,
+              "raw": "-- vi: Tray hiện session chờ chủ nhân; mức thông báo theo project",
+              "text": "- vi: Tray hiện session chờ chủ nhân; mức thông báo theo project",
+              "type": "del"
+            },
+            {
+              "old": 32,
+              "raw": "-- en: Footer shows only what needs attention; first-run setup moved to Settings",
+              "text": "- en: Footer shows only what needs attention; first-run setup moved to Settings",
+              "type": "del"
+            },
+            {
+              "old": 33,
+              "raw": "-- vi: Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings",
+              "text": "- vi: Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings",
+              "type": "del"
+            },
+            {
+              "old": 34,
+              "raw": "-- en: Pane header slimmed to four buttons, tabs show one signal",
+              "text": "- en: Pane header slimmed to four buttons, tabs show one signal",
+              "type": "del"
+            },
+            {
+              "old": 35,
+              "raw": "-- vi: Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên",
+              "text": "- vi: Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên",
+              "type": "del"
+            },
+            {
+              "old": 36,
+              "raw": "-- en: Empty Inbox, Board and Changes now offer a next step",
+              "text": "- en: Empty Inbox, Board and Changes now offer a next step",
+              "type": "del"
+            },
+            {
+              "old": 37,
+              "raw": "-- vi: Inbox, Board, Changes trống có nút việc tiếp theo",
+              "text": "- vi: Inbox, Board, Changes trống có nút việc tiếp theo",
+              "type": "del"
+            },
+            {
+              "old": 38,
+              "raw": "-- en: Rail filters sessions as you type, with a compact Group menu",
+              "text": "- en: Rail filters sessions as you type, with a compact Group menu",
+              "type": "del"
+            },
+            {
+              "old": 39,
+              "raw": "-- vi: Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng",
+              "text": "- vi: Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng",
+              "type": "del"
+            },
+            {
+              "old": 40,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 41,
+              "raw": "-Sửa lỗi:",
+              "text": "Sửa lỗi:",
+              "type": "del"
+            },
+            {
+              "old": 42,
+              "raw": "-- en: Window no longer stays covered or unclickable after minimize and restore",
+              "text": "- en: Window no longer stays covered or unclickable after minimize and restore",
+              "type": "del"
+            },
+            {
+              "old": 43,
+              "raw": "-- vi: Cửa sổ không còn bị phủ tối, không click được sau khi thu nhỏ rồi mở lại",
+              "text": "- vi: Cửa sổ không còn bị phủ tối, không click được sau khi thu nhỏ rồi mở lại",
+              "type": "del"
+            },
+            {
+              "old": 44,
+              "raw": "-- en: Terminal no longer refits while the window is minimized",
+              "text": "- en: Terminal no longer refits while the window is minimized",
+              "type": "del"
+            },
+            {
+              "old": 45,
+              "raw": "-- vi: Terminal không đo lại kích thước khi cửa sổ đang thu nhỏ",
+              "text": "- vi: Terminal không đo lại kích thước khi cửa sổ đang thu nhỏ",
+              "type": "del"
+            },
+            {
+              "old": 46,
+              "raw": "-- en: Mist theme drops blur, so the window no longer freezes while resizing",
+              "text": "- en: Mist theme drops blur, so the window no longer freezes while resizing",
+              "type": "del"
+            },
+            {
+              "old": 47,
+              "raw": "-- vi: Theme Sương kính bỏ blur, cửa sổ không còn treo khi kéo đổi kích thước",
+              "text": "- vi: Theme Sương kính bỏ blur, cửa sổ không còn treo khi kéo đổi kích thước",
+              "type": "del"
+            },
+            {
+              "old": 48,
+              "raw": "-- en: Safer GitHub PR merge and fuller CI status",
+              "text": "- en: Safer GitHub PR merge and fuller CI status",
+              "type": "del"
+            },
+            {
+              "old": 49,
+              "raw": "-- vi: Merge PR an toàn hơn, trạng thái CI đầy đủ hơn",
+              "text": "- vi: Merge PR an toàn hơn, trạng thái CI đầy đủ hơn",
+              "type": "del"
+            },
+            {
+              "old": 50,
+              "raw": "-",
+              "text": "",
+              "type": "del"
+            },
+            {
+              "old": 51,
+              "raw": "-- Chờ thử trên Mac rồi mới ghi dòng: v110 P0.5 (PATH login shell, menu app, Move to Applications, Dock bounce, toast có nút).",
+              "text": "- Chờ thử trên Mac rồi mới ghi dòng: v110 P0.5 (PATH login shell, menu app, Move to Applications, Dock bounce, toast có nút).",
+              "type": "del"
+            }
+          ],
+          "newCount": 0,
+          "newStart": 0,
+          "oldCount": 51,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": true,
+      "isNew": false,
+      "isRename": false,
+      "newPath": null,
+      "oldPath": ".planning/RELEASE-next.md",
+      "path": ".planning/RELEASE-next.md",
+      "removed": 51
+    },
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,6 +1,6 @@",
+          "lines": [
+            {
+              "new": 1,
+              "old": 1,
+              "raw": " {",
+              "text": "{",
+              "type": "ctx"
+            },
+            {
+              "new": 2,
+              "old": 2,
+              "raw": "   \"name\": \"@ccm/shell\",",
+              "text": "  \"name\": \"@ccm/shell\",",
+              "type": "ctx"
+            },
+            {
+              "old": 3,
+              "raw": "-  \"version\": \"4.0.9\",",
+              "text": "  \"version\": \"4.0.9\",",
+              "type": "del"
+            },
+            {
+              "new": 3,
+              "raw": "+  \"version\": \"4.0.10\",",
+              "text": "  \"version\": \"4.0.10\",",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "old": 4,
+              "raw": "   \"private\": true,",
+              "text": "  \"private\": true,",
+              "type": "ctx"
+            },
+            {
+              "new": 5,
+              "old": 5,
+              "raw": "   \"description\": \"Orrery desktop app (Tauri shell, Windows, macOS)\",",
+              "text": "  \"description\": \"Orrery desktop app (Tauri shell, Windows, macOS)\",",
+              "type": "ctx"
+            },
+            {
+              "new": 6,
+              "old": 6,
+              "raw": "   \"scripts\": {",
+              "text": "  \"scripts\": {",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 6,
+          "newStart": 1,
+          "oldCount": 6,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "apps/shell/package.json",
+      "oldPath": "apps/shell/package.json",
+      "path": "apps/shell/package.json",
+      "removed": 1
+    },
+    {
+      "added": 24,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -17,6 +17,30 @@ export const SEEN_KEY = 'ccm.whatsNew.seen'",
+          "lines": [
+            {
+              "new": 17,
+              "old": 17,
+              "raw": " ",
+              "text": "",
+              "type": "ctx"
+            },
+            {
+              "new": 18,
+              "old": 18,
+              "raw": " // Summaries of `git log <prev tag>..<tag>` and the matching .planning plans; newest first.",
+              "text": "// Summaries of `git log <prev tag>..<tag>` and the matching .planning plans; newest first.",
+              "type": "ctx"
+            },
+            {
+              "new": 19,
+              "old": 19,
+              "raw": " export const CHANGELOG: Release[] = [",
+              "text": "export const CHANGELOG: Release[] = [",
+              "type": "ctx"
+            },
+            {
+              "new": 20,
+              "raw": "+  {",
+              "text": "  {",
+              "type": "add"
+            },
+            {
+              "new": 21,
+              "raw": "+    version: '4.0.10',",
+              "text": "    version: '4.0.10',",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+    date: '2026-11-25',",
+              "text": "    date: '2026-11-25',",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "raw": "+    items: [",
+              "text": "    items: [",
+              "type": "add"
+            },
+            {
+              "new": 24,
+              "raw": "+      { en: 'Window no longer stays covered or unclickable after minimize and restore', vi: 'Cửa sổ không còn bị phủ, không click được sau khi thu nhỏ rồi mở lại' },",
+              "text": "      { en: 'Window no longer stays covered or unclickable after minimize and restore', vi: 'Cửa sổ không còn bị phủ, không click được sau khi thu nhỏ rồi mở lại' },",
+              "type": "add"
+            },
+            {
+              "new": 25,
+              "raw": "+      { en: 'Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends', vi: 'Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong' },",
+              "text": "      { en: 'Create, watch and merge GitHub PRs from Git Log, with CI status and a toast when CI ends', vi: 'Tạo, theo dõi và merge PR GitHub trong Git Log, có trạng thái CI và toast khi CI xong' },",
+              "type": "add"
+            },
+            {
+              "new": 26,
+              "raw": "+      { en: 'Export a chat session as Markdown: copy, save a .md file or send it to Telegram', vi: 'Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram' },",
+              "text": "      { en: 'Export a chat session as Markdown: copy, save a .md file or send it to Telegram', vi: 'Xuất session chat thành Markdown: chép, lưu file .md hoặc gửi Telegram' },",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+      { en: 'Worktrees set up and clean up by themselves via .orrery/worktree.json', vi: 'Worktree tự setup và tự dọn theo .orrery/worktree.json' },",
+              "text": "      { en: 'Worktrees set up and clean up by themselves via .orrery/worktree.json', vi: 'Worktree tự setup và tự dọn theo .orrery/worktree.json' },",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "raw": "+      { en: 'Pre-merge checklist per worktree, agents can add todos', vi: 'Checklist trước merge theo worktree, agent thêm được việc' },",
+              "text": "      { en: 'Pre-merge checklist per worktree, agents can add todos', vi: 'Checklist trước merge theo worktree, agent thêm được việc' },",
+              "type": "add"
+            },
+            {
+              "new": 29,
+              "raw": "+      { en: 'Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn', vi: 'Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó' },",
+              "text": "      { en: 'Git Log shows which Claude / Codex session made a commit; click opens the chat at that turn', vi: 'Git Log hiện session Claude / Codex đã làm commit; bấm mở chat đúng lượt đó' },",
+              "type": "add"
+            },
+            {
+              "new": 30,
+              "raw": "+      { en: 'Git Stash from Changes, stash list in Git Log, undo the last unpushed commit', vi: 'Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push' },",
+              "text": "      { en: 'Git Stash from Changes, stash list in Git Log, undo the last unpushed commit', vi: 'Stash từ Changes, danh sách stash trong Git Log, hoàn tác commit cuối chưa push' },",
+              "type": "add"
+            },
+            {
+              "new": 31,
+              "raw": "+      { en: 'Dev server URLs in a terminal open a preview and show a header chip', vi: 'Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header' },",
+              "text": "      { en: 'Dev server URLs in a terminal open a preview and show a header chip', vi: 'Terminal in địa chỉ dev server thì tự mở preview và hiện chip trên header' },",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+      { en: 'Shell command history (Ctrl+R) and terminal bookmarks', vi: 'Lịch sử lệnh shell (Ctrl+R) và mốc terminal' },",
+              "text": "      { en: 'Shell command history (Ctrl+R) and terminal bookmarks', vi: 'Lịch sử lệnh shell (Ctrl+R) và mốc terminal' },",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "raw": "+      { en: 'Run history: reopen old logs, pin a baseline, compare two runs', vi: 'Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy' },",
+              "text": "      { en: 'Run history: reopen old logs, pin a baseline, compare two runs', vi: 'Lịch sử Run: mở lại log cũ, ghim mốc, so sánh 2 lần chạy' },",
+              "type": "add"
+            },
+            {
+              "new": 34,
+              "raw": "+      { en: 'Launcher templates and per-project default agent', vi: 'Launcher có mẫu khởi chạy và agent mặc định theo project' },",
+              "text": "      { en: 'Launcher templates and per-project default agent', vi: 'Launcher có mẫu khởi chạy và agent mặc định theo project' },",
+              "type": "add"
+            },
+            {
+              "new": 35,
+              "raw": "+      { en: 'Pick element sends source file, styles and a cropped image to the agent', vi: 'Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent' },",
+              "text": "      { en: 'Pick element sends source file, styles and a cropped image to the agent', vi: 'Chọn phần tử gửi kèm file nguồn, style và ảnh cắt cho agent' },",
+              "type": "add"
+            },
+            {
+              "new": 36,
+              "raw": "+      { en: 'Send selected code from the editor to an agent', vi: 'Gửi đoạn code đang chọn trong editor cho agent' },",
+              "text": "      { en: 'Send selected code from the editor to an agent', vi: 'Gửi đoạn code đang chọn trong editor cho agent' },",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+      { en: 'Tray lists sessions waiting for you; notification level per project', vi: 'Tray hiện session đang chờ; mức thông báo theo project' },",
+              "text": "      { en: 'Tray lists sessions waiting for you; notification level per project', vi: 'Tray hiện session đang chờ; mức thông báo theo project' },",
+              "type": "add"
+            },
+            {
+              "new": 38,
+              "raw": "+      { en: 'Footer shows only what needs attention; first-run setup moved to Settings', vi: 'Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings' },",
+              "text": "      { en: 'Footer shows only what needs attention; first-run setup moved to Settings', vi: 'Footer chỉ hiện chip cần chú ý; cài đặt lần đầu nằm trong Settings' },",
+              "type": "add"
+            },
+            {
+              "new": 39,
+              "raw": "+      { en: 'Pane header slimmed to four buttons, tabs show one signal', vi: 'Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên' },",
+              "text": "      { en: 'Pane header slimmed to four buttons, tabs show one signal', vi: 'Header pane gọn còn 4 nút, tab chỉ 1 tín hiệu ưu tiên' },",
+              "type": "add"
+            },
+            {
+              "new": 40,
+              "raw": "+      { en: 'Empty Inbox, Board and Changes now offer a next step', vi: 'Inbox, Board, Changes trống có nút việc tiếp theo' },",
+              "text": "      { en: 'Empty Inbox, Board and Changes now offer a next step', vi: 'Inbox, Board, Changes trống có nút việc tiếp theo' },",
+              "type": "add"
+            },
+            {
+              "new": 41,
+              "raw": "+      { en: 'Rail filters sessions as you type, with a compact Group menu', vi: 'Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng' },",
+              "text": "      { en: 'Rail filters sessions as you type, with a compact Group menu', vi: 'Rail lọc session ngay khi gõ, nút Nhóm gọn một hàng' },",
+              "type": "add"
+            },
+            {
+              "new": 42,
+              "raw": "+    ],",
+              "text": "    ],",
+              "type": "add"
+            },
+            {
+              "new": 43,
+              "raw": "+  },",
+              "text": "  },",
+              "type": "add"
+            },
+            {
+              "new": 44,
+              "old": 20,
+              "raw": "   {",
+              "text": "  {",
+              "type": "ctx"
+            },
+            {
+              "new": 45,
+              "old": 21,
+              "raw": "     version: '4.0.9',",
+              "text": "    version: '4.0.9',",
+              "type": "ctx"
+            },
+            {
+              "new": 46,
+              "old": 22,
+              "raw": "     date: '2026-11-23',",
+              "text": "    date: '2026-11-23',",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 30,
+          "newStart": 17,
+          "oldCount": 6,
+          "oldStart": 17,
+          "section": "export const SEEN_KEY = 'ccm.whatsNew.seen'"
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "apps/web/src/features/update/lib/changelog.ts",
+      "oldPath": "apps/web/src/features/update/lib/changelog.ts",
+      "path": "apps/web/src/features/update/lib/changelog.ts",
+      "removed": 0
+    },
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -46,7 +46,7 @@",
+          "lines": [
+            {
+              "new": 46,
+              "old": 46,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 47,
+              "old": 47,
+              "raw": "     \"apps/shell\": {",
+              "text": "    \"apps/shell\": {",
+              "type": "ctx"
+            },
+            {
+              "new": 48,
+              "old": 48,
+              "raw": "       \"name\": \"@ccm/shell\",",
+              "text": "      \"name\": \"@ccm/shell\",",
+              "type": "ctx"
+            },
+            {
+              "old": 49,
+              "raw": "-      \"version\": \"4.0.9\"",
+              "text": "      \"version\": \"4.0.9\"",
+              "type": "del"
+            },
+            {
+              "new": 49,
+              "raw": "+      \"version\": \"4.0.10\"",
+              "text": "      \"version\": \"4.0.10\"",
+              "type": "add"
+            },
+            {
+              "new": 50,
+              "old": 50,
+              "raw": "     },",
+              "text": "    },",
+              "type": "ctx"
+            },
+            {
+              "new": 51,
+              "old": 51,
+              "raw": "     \"apps/web\": {",
+              "text": "    \"apps/web\": {",
+              "type": "ctx"
+            },
+            {
+              "new": 52,
+              "old": 52,
+              "raw": "       \"name\": \"@ccm/web\",",
+              "text": "      \"name\": \"@ccm/web\",",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 7,
+          "newStart": 46,
+          "oldCount": 7,
+          "oldStart": 46,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "package-lock.json",
+      "oldPath": "package-lock.json",
+      "path": "package-lock.json",
+      "removed": 1
+    }
+  ],
+  "asserted": [
+    "[0].added",
+    "[0].binary",
+    "[0].hunks[0].header",
+    "[0].hunks[0].lines[0].new",
+    "[0].hunks[0].lines[0].raw",
+    "[0].hunks[0].lines[0].text",
+    "[0].hunks[0].lines[0].type",
+    "[0].hunks[0].lines[10].new",
+    "[0].hunks[0].lines[10].raw",
+    "[0].hunks[0].lines[10].text",
+    "[0].hunks[0].lines[10].type",
+    "[0].hunks[0].lines[11].new",
+    "[0].hunks[0].lines[11].raw",
+    "[0].hunks[0].lines[11].text",
+    "[0].hunks[0].lines[11].type",
+    "[0].hunks[0].lines[12].new",
+    "[0].hunks[0].lines[12].raw",
+    "[0].hunks[0].lines[12].text",
+    "[0].hunks[0].lines[12].type",
+    "[0].hunks[0].lines[13].new",
+    "[0].hunks[0].lines[13].raw",
+    "[0].hunks[0].lines[13].text",
+    "[0].hunks[0].lines[13].type",
+    "[0].hunks[0].lines[14].new",
+    "[0].hunks[0].lines[14].raw",
+    "[0].hunks[0].lines[14].text",
+    "[0].hunks[0].lines[14].type",
+    "[0].hunks[0].lines[15].new",
+    "[0].hunks[0].lines[15].raw",
+    "[0].hunks[0].lines[15].text",
+    "[0].hunks[0].lines[15].type",
+    "[0].hunks[0].lines[16].new",
+    "[0].hunks[0].lines[16].raw",
+    "[0].hunks[0].lines[16].text",
+    "[0].hunks[0].lines[16].type",
+    "[0].hunks[0].lines[17].new",
+    "[0].hunks[0].lines[17].raw",
+    "[0].hunks[0].lines[17].text",
+    "[0].hunks[0].lines[17].type",
+    "[0].hunks[0].lines[18].new",
+    "[0].hunks[0].lines[18].raw",
+    "[0].hunks[0].lines[18].text",
+    "[0].hunks[0].lines[18].type",
+    "[0].hunks[0].lines[19].new",
+    "[0].hunks[0].lines[19].raw",
+    "[0].hunks[0].lines[19].text",
+    "[0].hunks[0].lines[19].type",
+    "[0].hunks[0].lines[1].new",
+    "[0].hunks[0].lines[1].raw",
+    "[0].hunks[0].lines[1].text",
+    "[0].hunks[0].lines[1].type",
+    "[0].hunks[0].lines[20].new",
+    "[0].hunks[0].lines[20].raw",
+    "[0].hunks[0].lines[20].text",
+    "[0].hunks[0].lines[20].type",
+    "[0].hunks[0].lines[21].new",
+    "[0].hunks[0].lines[21].raw",
+    "[0].hunks[0].lines[21].text",
+    "[0].hunks[0].lines[21].type",
+    "[0].hunks[0].lines[22].new",
+    "[0].hunks[0].lines[22].raw",
+    "[0].hunks[0].lines[22].text",
+    "[0].hunks[0].lines[22].type",
+    "[0].hunks[0].lines[23].new",
+    "[0].hunks[0].lines[23].raw",
+    "[0].hunks[0].lines[23].text",
+    "[0].hunks[0].lines[23].type",
+    "[0].hunks[0].lines[24].new",
+    "[0].hunks[0].lines[24].raw",
+    "[0].hunks[0].lines[24].text",
+    "[0].hunks[0].lines[24].type",
+    "[0].hunks[0].lines[25].new",
+    "[0].hunks[0].lines[25].raw",
+    "[0].hunks[0].lines[25].text",
+    "[0].hunks[0].lines[25].type",
+    "[0].hunks[0].lines[26].new",
+    "[0].hunks[0].lines[26].raw",
+    "[0].hunks[0].lines[26].text",
+    "[0].hunks[0].lines[26].type",
+    "[0].hunks[0].lines[27].new",
+    "[0].hunks[0].lines[27].raw",
+    "[0].hunks[0].lines[27].text",
+    "[0].hunks[0].lines[27].type",
+    "[0].hunks[0].lines[28].new",
+    "[0].hunks[0].lines[28].raw",
+    "[0].hunks[0].lines[28].text",
+    "[0].hunks[0].lines[28].type",
+    "[0].hunks[0].lines[29].new",
+    "[0].hunks[0].lines[29].raw",
+    "[0].hunks[0].lines[29].text",
+    "[0].hunks[0].lines[29].type",
+    "[0].hunks[0].lines[2].new",
+    "[0].hunks[0].lines[2].raw",
+    "[0].hunks[0].lines[2].text",
+    "[0].hunks[0].lines[2].type",
+    "[0].hunks[0].lines[30].new",
+    "[0].hunks[0].lines[30].raw",
+    "[0].hunks[0].lines[30].text",
+    "[0].hunks[0].lines[30].type",
+    "[0].hunks[0].lines[31].new",
+    "[0].hunks[0].lines[31].raw",
+    "[0].hunks[0].lines[31].text",
+    "[0].hunks[0].lines[31].type",
+    "[0].hunks[0].lines[32].new",
+    "[0].hunks[0].lines[32].raw",
+    "[0].hunks[0].lines[32].text",
+    "[0].hunks[0].lines[32].type",
+    "[0].hunks[0].lines[33].new",
+    "[0].hunks[0].lines[33].raw",
+    "[0].hunks[0].lines[33].text",
+    "[0].hunks[0].lines[33].type",
+    "[0].hunks[0].lines[34].new",
+    "[0].hunks[0].lines[34].raw",
+    "[0].hunks[0].lines[34].text",
+    "[0].hunks[0].lines[34].type",
+    "[0].hunks[0].lines[35].new",
+    "[0].hunks[0].lines[35].raw",
+    "[0].hunks[0].lines[35].text",
+    "[0].hunks[0].lines[35].type",
+    "[0].hunks[0].lines[36].new",
+    "[0].hunks[0].lines[36].raw",
+    "[0].hunks[0].lines[36].text",
+    "[0].hunks[0].lines[36].type",
+    "[0].hunks[0].lines[37].new",
+    "[0].hunks[0].lines[37].raw",
+    "[0].hunks[0].lines[37].text",
+    "[0].hunks[0].lines[37].type",
+    "[0].hunks[0].lines[38].new",
+    "[0].hunks[0].lines[38].raw",
+    "[0].hunks[0].lines[38].text",
+    "[0].hunks[0].lines[38].type",
+    "[0].hunks[0].lines[39].new",
+    "[0].hunks[0].lines[39].raw",
+    "[0].hunks[0].lines[39].text",
+    "[0].hunks[0].lines[39].type",
+    "[0].hunks[0].lines[3].new",
+    "[0].hunks[0].lines[3].raw",
+    "[0].hunks[0].lines[3].text",
+    "[0].hunks[0].lines[3].type",
+    "[0].hunks[0].lines[40].new",
+    "[0].hunks[0].lines[40].raw",
+    "[0].hunks[0].lines[40].text",
+    "[0].hunks[0].lines[40].type",
+    "[0].hunks[0].lines[41].new",
+    "[0].hunks[0].lines[41].raw",
+    "[0].hunks[0].lines[41].text",
+    "[0].hunks[0].lines[41].type",
+    "[0].hunks[0].lines[42].new",
+    "[0].hunks[0].lines[42].raw",
+    "[0].hunks[0].lines[42].text",
+    "[0].hunks[0].lines[42].type",
+    "[0].hunks[0].lines[43].new",
+    "[0].hunks[0].lines[43].raw",
+    "[0].hunks[0].lines[43].text",
+    "[0].hunks[0].lines[43].type",
+    "[0].hunks[0].lines[44].new",
+    "[0].hunks[0].lines[44].raw",
+    "[0].hunks[0].lines[44].text",
+    "[0].hunks[0].lines[44].type",
+    "[0].hunks[0].lines[45].new",
+    "[0].hunks[0].lines[45].raw",
+    "[0].hunks[0].lines[45].text",
+    "[0].hunks[0].lines[45].type",
+    "[0].hunks[0].lines[46].new",
+    "[0].hunks[0].lines[46].raw",
+    "[0].hunks[0].lines[46].text",
+    "[0].hunks[0].lines[46].type",
+    "[0].hunks[0].lines[47].new",
+    "[0].hunks[0].lines[47].raw",
+    "[0].hunks[0].lines[47].text",
+    "[0].hunks[0].lines[47].type",
+    "[0].hunks[0].lines[48].new",
+    "[0].hunks[0].lines[48].raw",
+    "[0].hunks[0].lines[48].text",
+    "[0].hunks[0].lines[48].type",
+    "[0].hunks[0].lines[49].new",
+    "[0].hunks[0].lines[49].raw",
+    "[0].hunks[0].lines[49].text",
+    "[0].hunks[0].lines[49].type",
+    "[0].hunks[0].lines[4].new",
+    "[0].hunks[0].lines[4].raw",
+    "[0].hunks[0].lines[4].text",
+    "[0].hunks[0].lines[4].type",
+    "[0].hunks[0].lines[50].new",
+    "[0].hunks[0].lines[50].raw",
+    "[0].hunks[0].lines[50].text",
+    "[0].hunks[0].lines[50].type",
+    "[0].hunks[0].lines[51].new",
+    "[0].hunks[0].lines[51].raw",
+    "[0].hunks[0].lines[51].text",
+    "[0].hunks[0].lines[51].type",
+    "[0].hunks[0].lines[52].new",
+    "[0].hunks[0].lines[52].raw",
+    "[0].hunks[0].lines[52].text",
+    "[0].hunks[0].lines[52].type",
+    "[0].hunks[0].lines[53].new",
+    "[0].hunks[0].lines[53].raw",
+    "[0].hunks[0].lines[53].text",
+    "[0].hunks[0].lines[53].type",
+    "[0].hunks[0].lines[54].new",
+    "[0].hunks[0].lines[54].raw",
+    "[0].hunks[0].lines[54].text",
+    "[0].hunks[0].lines[54].type",
+    "[0].hunks[0].lines[5].new",
+    "[0].hunks[0].lines[5].raw",
+    "[0].hunks[0].lines[5].text",
+    "[0].hunks[0].lines[5].type",
+    "[0].hunks[0].lines[6].new",
+    "[0].hunks[0].lines[6].raw",
+    "[0].hunks[0].lines[6].text",
+    "[0].hunks[0].lines[6].type",
+    "[0].hunks[0].lines[7].new",
+    "[0].hunks[0].lines[7].raw",
+    "[0].hunks[0].lines[7].text",
+    "[0].hunks[0].lines[7].type",
+    "[0].hunks[0].lines[8].new",
+    "[0].hunks[0].lines[8].raw",
+    "[0].hunks[0].lines[8].text",
+    "[0].hunks[0].lines[8].type",
+    "[0].hunks[0].lines[9].new",
+    "[0].hunks[0].lines[9].raw",
+    "[0].hunks[0].lines[9].text",
+    "[0].hunks[0].lines[9].type",
+    "[0].hunks[0].newCount",
+    "[0].hunks[0].newStart",
+    "[0].hunks[0].oldCount",
+    "[0].hunks[0].oldStart",
+    "[0].hunks[0].section",
+    "[0].isDeleted",
+    "[0].isNew",
+    "[0].isRename",
+    "[0].newPath",
+    "[0].oldPath",
+    "[0].path",
+    "[0].removed",
+    "[1].added",
+    "[1].binary",
+    "[1].hunks[0].header",
+    "[1].hunks[0].lines[0].old",
+    "[1].hunks[0].lines[0].raw",
+    "[1].hunks[0].lines[0].text",
+    "[1].hunks[0].lines[0].type",
+    "[1].hunks[0].lines[10].old",
+    "[1].hunks[0].lines[10].raw",
+    "[1].hunks[0].lines[10].text",
+    "[1].hunks[0].lines[10].type",
+    "[1].hunks[0].lines[11].old",
+    "[1].hunks[0].lines[11].raw",
+    "[1].hunks[0].lines[11].text",
+    "[1].hunks[0].lines[11].type",
+    "[1].hunks[0].lines[12].old",
+    "[1].hunks[0].lines[12].raw",
+    "[1].hunks[0].lines[12].text",
+    "[1].hunks[0].lines[12].type",
+    "[1].hunks[0].lines[13].old",
+    "[1].hunks[0].lines[13].raw",
+    "[1].hunks[0].lines[13].text",
+    "[1].hunks[0].lines[13].type",
+    "[1].hunks[0].lines[14].old",
+    "[1].hunks[0].lines[14].raw",
+    "[1].hunks[0].lines[14].text",
+    "[1].hunks[0].lines[14].type",
+    "[1].hunks[0].lines[15].old",
+    "[1].hunks[0].lines[15].raw",
+    "[1].hunks[0].lines[15].text",
+    "[1].hunks[0].lines[15].type",
+    "[1].hunks[0].lines[16].old",
+    "[1].hunks[0].lines[16].raw",
+    "[1].hunks[0].lines[16].text",
+    "[1].hunks[0].lines[16].type",
+    "[1].hunks[0].lines[17].old",
+    "[1].hunks[0].lines[17].raw",
+    "[1].hunks[0].lines[17].text",
+    "[1].hunks[0].lines[17].type",
+    "[1].hunks[0].lines[18].old",
+    "[1].hunks[0].lines[18].raw",
+    "[1].hunks[0].lines[18].text",
+    "[1].hunks[0].lines[18].type",
+    "[1].hunks[0].lines[19].old",
+    "[1].hunks[0].lines[19].raw",
+    "[1].hunks[0].lines[19].text",
+    "[1].hunks[0].lines[19].type",
+    "[1].hunks[0].lines[1].old",
+    "[1].hunks[0].lines[1].raw",
+    "[1].hunks[0].lines[1].text",
+    "[1].hunks[0].lines[1].type",
+    "[1].hunks[0].lines[20].old",
+    "[1].hunks[0].lines[20].raw",
+    "[1].hunks[0].lines[20].text",
+    "[1].hunks[0].lines[20].type",
+    "[1].hunks[0].lines[21].old",
+    "[1].hunks[0].lines[21].raw",
+    "[1].hunks[0].lines[21].text",
+    "[1].hunks[0].lines[21].type",
+    "[1].hunks[0].lines[22].old",
+    "[1].hunks[0].lines[22].raw",
+    "[1].hunks[0].lines[22].text",
+    "[1].hunks[0].lines[22].type",
+    "[1].hunks[0].lines[23].old",
+    "[1].hunks[0].lines[23].raw",
+    "[1].hunks[0].lines[23].text",
+    "[1].hunks[0].lines[23].type",
+    "[1].hunks[0].lines[24].old",
+    "[1].hunks[0].lines[24].raw",
+    "[1].hunks[0].lines[24].text",
+    "[1].hunks[0].lines[24].type",
+    "[1].hunks[0].lines[25].old",
+    "[1].hunks[0].lines[25].raw",
+    "[1].hunks[0].lines[25].text",
+    "[1].hunks[0].lines[25].type",
+    "[1].hunks[0].lines[26].old",
+    "[1].hunks[0].lines[26].raw",
+    "[1].hunks[0].lines[26].text",
+    "[1].hunks[0].lines[26].type",
+    "[1].hunks[0].lines[27].old",
+    "[1].hunks[0].lines[27].raw",
+    "[1].hunks[0].lines[27].text",
+    "[1].hunks[0].lines[27].type",
+    "[1].hunks[0].lines[28].old",
+    "[1].hunks[0].lines[28].raw",
+    "[1].hunks[0].lines[28].text",
+    "[1].hunks[0].lines[28].type",
+    "[1].hunks[0].lines[29].old",
+    "[1].hunks[0].lines[29].raw",
+    "[1].hunks[0].lines[29].text",
+    "[1].hunks[0].lines[29].type",
+    "[1].hunks[0].lines[2].old",
+    "[1].hunks[0].lines[2].raw",
+    "[1].hunks[0].lines[2].text",
+    "[1].hunks[0].lines[2].type",
+    "[1].hunks[0].lines[30].old",
+    "[1].hunks[0].lines[30].raw",
+    "[1].hunks[0].lines[30].text",
+    "[1].hunks[0].lines[30].type",
+    "[1].hunks[0].lines[31].old",
+    "[1].hunks[0].lines[31].raw",
+    "[1].hunks[0].lines[31].text",
+    "[1].hunks[0].lines[31].type",
+    "[1].hunks[0].lines[32].old",
+    "[1].hunks[0].lines[32].raw",
+    "[1].hunks[0].lines[32].text",
+    "[1].hunks[0].lines[32].type",
+    "[1].hunks[0].lines[33].old",
+    "[1].hunks[0].lines[33].raw",
+    "[1].hunks[0].lines[33].text",
+    "[1].hunks[0].lines[33].type",
+    "[1].hunks[0].lines[34].old",
+    "[1].hunks[0].lines[34].raw",
+    "[1].hunks[0].lines[34].text",
+    "[1].hunks[0].lines[34].type",
+    "[1].hunks[0].lines[35].old",
+    "[1].hunks[0].lines[35].raw",
+    "[1].hunks[0].lines[35].text",
+    "[1].hunks[0].lines[35].type",
+    "[1].hunks[0].lines[36].old",
+    "[1].hunks[0].lines[36].raw",
+    "[1].hunks[0].lines[36].text",
+    "[1].hunks[0].lines[36].type",
+    "[1].hunks[0].lines[37].old",
+    "[1].hunks[0].lines[37].raw",
+    "[1].hunks[0].lines[37].text",
+    "[1].hunks[0].lines[37].type",
+    "[1].hunks[0].lines[38].old",
+    "[1].hunks[0].lines[38].raw",
+    "[1].hunks[0].lines[38].text",
+    "[1].hunks[0].lines[38].type",
+    "[1].hunks[0].lines[39].old",
+    "[1].hunks[0].lines[39].raw",
+    "[1].hunks[0].lines[39].text",
+    "[1].hunks[0].lines[39].type",
+    "[1].hunks[0].lines[3].old",
+    "[1].hunks[0].lines[3].raw",
+    "[1].hunks[0].lines[3].text",
+    "[1].hunks[0].lines[3].type",
+    "[1].hunks[0].lines[40].old",
+    "[1].hunks[0].lines[40].raw",
+    "[1].hunks[0].lines[40].text",
+    "[1].hunks[0].lines[40].type",
+    "[1].hunks[0].lines[41].old",
+    "[1].hunks[0].lines[41].raw",
+    "[1].hunks[0].lines[41].text",
+    "[1].hunks[0].lines[41].type",
+    "[1].hunks[0].lines[42].old",
+    "[1].hunks[0].lines[42].raw",
+    "[1].hunks[0].lines[42].text",
+    "[1].hunks[0].lines[42].type",
+    "[1].hunks[0].lines[43].old",
+    "[1].hunks[0].lines[43].raw",
+    "[1].hunks[0].lines[43].text",
+    "[1].hunks[0].lines[43].type",
+    "[1].hunks[0].lines[44].old",
+    "[1].hunks[0].lines[44].raw",
+    "[1].hunks[0].lines[44].text",
+    "[1].hunks[0].lines[44].type",
+    "[1].hunks[0].lines[45].old",
+    "[1].hunks[0].lines[45].raw",
+    "[1].hunks[0].lines[45].text",
+    "[1].hunks[0].lines[45].type",
+    "[1].hunks[0].lines[46].old",
+    "[1].hunks[0].lines[46].raw",
+    "[1].hunks[0].lines[46].text",
+    "[1].hunks[0].lines[46].type",
+    "[1].hunks[0].lines[47].old",
+    "[1].hunks[0].lines[47].raw",
+    "[1].hunks[0].lines[47].text",
+    "[1].hunks[0].lines[47].type",
+    "[1].hunks[0].lines[48].old",
+    "[1].hunks[0].lines[48].raw",
+    "[1].hunks[0].lines[48].text",
+    "[1].hunks[0].lines[48].type",
+    "[1].hunks[0].lines[49].old",
+    "[1].hunks[0].lines[49].raw",
+    "[1].hunks[0].lines[49].text",
+    "[1].hunks[0].lines[49].type",
+    "[1].hunks[0].lines[4].old",
+    "[1].hunks[0].lines[4].raw",
+    "[1].hunks[0].lines[4].text",
+    "[1].hunks[0].lines[4].type",
+    "[1].hunks[0].lines[50].old",
+    "[1].hunks[0].lines[50].raw",
+    "[1].hunks[0].lines[50].text",
+    "[1].hunks[0].lines[50].type",
+    "[1].hunks[0].lines[5].old",
+    "[1].hunks[0].lines[5].raw",
+    "[1].hunks[0].lines[5].text",
+    "[1].hunks[0].lines[5].type",
+    "[1].hunks[0].lines[6].old",
+    "[1].hunks[0].lines[6].raw",
+    "[1].hunks[0].lines[6].text",
+    "[1].hunks[0].lines[6].type",
+    "[1].hunks[0].lines[7].old",
+    "[1].hunks[0].lines[7].raw",
+    "[1].hunks[0].lines[7].text",
+    "[1].hunks[0].lines[7].type",
+    "[1].hunks[0].lines[8].old",
+    "[1].hunks[0].lines[8].raw",
+    "[1].hunks[0].lines[8].text",
+    "[1].hunks[0].lines[8].type",
+    "[1].hunks[0].lines[9].old",
+    "[1].hunks[0].lines[9].raw",
+    "[1].hunks[0].lines[9].text",
+    "[1].hunks[0].lines[9].type",
+    "[1].hunks[0].newCount",
+    "[1].hunks[0].newStart",
+    "[1].hunks[0].oldCount",
+    "[1].hunks[0].oldStart",
+    "[1].hunks[0].section",
+    "[1].isDeleted",
+    "[1].isNew",
+    "[1].isRename",
+    "[1].newPath",
+    "[1].oldPath",
+    "[1].path",
+    "[1].removed",
+    "[2].added",
+    "[2].binary",
+    "[2].hunks[0].header",
+    "[2].hunks[0].lines[0].new",
+    "[2].hunks[0].lines[0].old",
+    "[2].hunks[0].lines[0].raw",
+    "[2].hunks[0].lines[0].text",
+    "[2].hunks[0].lines[0].type",
+    "[2].hunks[0].lines[1].new",
+    "[2].hunks[0].lines[1].old",
+    "[2].hunks[0].lines[1].raw",
+    "[2].hunks[0].lines[1].text",
+    "[2].hunks[0].lines[1].type",
+    "[2].hunks[0].lines[2].old",
+    "[2].hunks[0].lines[2].raw",
+    "[2].hunks[0].lines[2].text",
+    "[2].hunks[0].lines[2].type",
+    "[2].hunks[0].lines[3].new",
+    "[2].hunks[0].lines[3].raw",
+    "[2].hunks[0].lines[3].text",
+    "[2].hunks[0].lines[3].type",
+    "[2].hunks[0].lines[4].new",
+    "[2].hunks[0].lines[4].old",
+    "[2].hunks[0].lines[4].raw",
+    "[2].hunks[0].lines[4].text",
+    "[2].hunks[0].lines[4].type",
+    "[2].hunks[0].lines[5].new",
+    "[2].hunks[0].lines[5].old",
+    "[2].hunks[0].lines[5].raw",
+    "[2].hunks[0].lines[5].text",
+    "[2].hunks[0].lines[5].type",
+    "[2].hunks[0].lines[6].new",
+    "[2].hunks[0].lines[6].old",
+    "[2].hunks[0].lines[6].raw",
+    "[2].hunks[0].lines[6].text",
+    "[2].hunks[0].lines[6].type",
+    "[2].hunks[0].newCount",
+    "[2].hunks[0].newStart",
+    "[2].hunks[0].oldCount",
+    "[2].hunks[0].oldStart",
+    "[2].hunks[0].section",
+    "[2].isDeleted",
+    "[2].isNew",
+    "[2].isRename",
+    "[2].newPath",
+    "[2].oldPath",
+    "[2].path",
+    "[2].removed",
+    "[3].added",
+    "[3].binary",
+    "[3].hunks[0].header",
+    "[3].hunks[0].lines[0].new",
+    "[3].hunks[0].lines[0].old",
+    "[3].hunks[0].lines[0].raw",
+    "[3].hunks[0].lines[0].text",
+    "[3].hunks[0].lines[0].type",
+    "[3].hunks[0].lines[10].new",
+    "[3].hunks[0].lines[10].raw",
+    "[3].hunks[0].lines[10].text",
+    "[3].hunks[0].lines[10].type",
+    "[3].hunks[0].lines[11].new",
+    "[3].hunks[0].lines[11].raw",
+    "[3].hunks[0].lines[11].text",
+    "[3].hunks[0].lines[11].type",
+    "[3].hunks[0].lines[12].new",
+    "[3].hunks[0].lines[12].raw",
+    "[3].hunks[0].lines[12].text",
+    "[3].hunks[0].lines[12].type",
+    "[3].hunks[0].lines[13].new",
+    "[3].hunks[0].lines[13].raw",
+    "[3].hunks[0].lines[13].text",
+    "[3].hunks[0].lines[13].type",
+    "[3].hunks[0].lines[14].new",
+    "[3].hunks[0].lines[14].raw",
+    "[3].hunks[0].lines[14].text",
+    "[3].hunks[0].lines[14].type",
+    "[3].hunks[0].lines[15].new",
+    "[3].hunks[0].lines[15].raw",
+    "[3].hunks[0].lines[15].text",
+    "[3].hunks[0].lines[15].type",
+    "[3].hunks[0].lines[16].new",
+    "[3].hunks[0].lines[16].raw",
+    "[3].hunks[0].lines[16].text",
+    "[3].hunks[0].lines[16].type",
+    "[3].hunks[0].lines[17].new",
+    "[3].hunks[0].lines[17].raw",
+    "[3].hunks[0].lines[17].text",
+    "[3].hunks[0].lines[17].type",
+    "[3].hunks[0].lines[18].new",
+    "[3].hunks[0].lines[18].raw",
+    "[3].hunks[0].lines[18].text",
+    "[3].hunks[0].lines[18].type",
+    "[3].hunks[0].lines[19].new",
+    "[3].hunks[0].lines[19].raw",
+    "[3].hunks[0].lines[19].text",
+    "[3].hunks[0].lines[19].type",
+    "[3].hunks[0].lines[1].new",
+    "[3].hunks[0].lines[1].old",
+    "[3].hunks[0].lines[1].raw",
+    "[3].hunks[0].lines[1].text",
+    "[3].hunks[0].lines[1].type",
+    "[3].hunks[0].lines[20].new",
+    "[3].hunks[0].lines[20].raw",
+    "[3].hunks[0].lines[20].text",
+    "[3].hunks[0].lines[20].type",
+    "[3].hunks[0].lines[21].new",
+    "[3].hunks[0].lines[21].raw",
+    "[3].hunks[0].lines[21].text",
+    "[3].hunks[0].lines[21].type",
+    "[3].hunks[0].lines[22].new",
+    "[3].hunks[0].lines[22].raw",
+    "[3].hunks[0].lines[22].text",
+    "[3].hunks[0].lines[22].type",
+    "[3].hunks[0].lines[23].new",
+    "[3].hunks[0].lines[23].raw",
+    "[3].hunks[0].lines[23].text",
+    "[3].hunks[0].lines[23].type",
+    "[3].hunks[0].lines[24].new",
+    "[3].hunks[0].lines[24].raw",
+    "[3].hunks[0].lines[24].text",
+    "[3].hunks[0].lines[24].type",
+    "[3].hunks[0].lines[25].new",
+    "[3].hunks[0].lines[25].raw",
+    "[3].hunks[0].lines[25].text",
+    "[3].hunks[0].lines[25].type",
+    "[3].hunks[0].lines[26].new",
+    "[3].hunks[0].lines[26].raw",
+    "[3].hunks[0].lines[26].text",
+    "[3].hunks[0].lines[26].type",
+    "[3].hunks[0].lines[27].new",
+    "[3].hunks[0].lines[27].old",
+    "[3].hunks[0].lines[27].raw",
+    "[3].hunks[0].lines[27].text",
+    "[3].hunks[0].lines[27].type",
+    "[3].hunks[0].lines[28].new",
+    "[3].hunks[0].lines[28].old",
+    "[3].hunks[0].lines[28].raw",
+    "[3].hunks[0].lines[28].text",
+    "[3].hunks[0].lines[28].type",
+    "[3].hunks[0].lines[29].new",
+    "[3].hunks[0].lines[29].old",
+    "[3].hunks[0].lines[29].raw",
+    "[3].hunks[0].lines[29].text",
+    "[3].hunks[0].lines[29].type",
+    "[3].hunks[0].lines[2].new",
+    "[3].hunks[0].lines[2].old",
+    "[3].hunks[0].lines[2].raw",
+    "[3].hunks[0].lines[2].text",
+    "[3].hunks[0].lines[2].type",
+    "[3].hunks[0].lines[3].new",
+    "[3].hunks[0].lines[3].raw",
+    "[3].hunks[0].lines[3].text",
+    "[3].hunks[0].lines[3].type",
+    "[3].hunks[0].lines[4].new",
+    "[3].hunks[0].lines[4].raw",
+    "[3].hunks[0].lines[4].text",
+    "[3].hunks[0].lines[4].type",
+    "[3].hunks[0].lines[5].new",
+    "[3].hunks[0].lines[5].raw",
+    "[3].hunks[0].lines[5].text",
+    "[3].hunks[0].lines[5].type",
+    "[3].hunks[0].lines[6].new",
+    "[3].hunks[0].lines[6].raw",
+    "[3].hunks[0].lines[6].text",
+    "[3].hunks[0].lines[6].type",
+    "[3].hunks[0].lines[7].new",
+    "[3].hunks[0].lines[7].raw",
+    "[3].hunks[0].lines[7].text",
+    "[3].hunks[0].lines[7].type",
+    "[3].hunks[0].lines[8].new",
+    "[3].hunks[0].lines[8].raw",
+    "[3].hunks[0].lines[8].text",
+    "[3].hunks[0].lines[8].type",
+    "[3].hunks[0].lines[9].new",
+    "[3].hunks[0].lines[9].raw",
+    "[3].hunks[0].lines[9].text",
+    "[3].hunks[0].lines[9].type",
+    "[3].hunks[0].newCount",
+    "[3].hunks[0].newStart",
+    "[3].hunks[0].oldCount",
+    "[3].hunks[0].oldStart",
+    "[3].hunks[0].section",
+    "[3].isDeleted",
+    "[3].isNew",
+    "[3].isRename",
+    "[3].newPath",
+    "[3].oldPath",
+    "[3].path",
+    "[3].removed",
+    "[4].added",
+    "[4].binary",
+    "[4].hunks[0].header",
+    "[4].hunks[0].lines[0].new",
+    "[4].hunks[0].lines[0].old",
+    "[4].hunks[0].lines[0].raw",
+    "[4].hunks[0].lines[0].text",
+    "[4].hunks[0].lines[0].type",
+    "[4].hunks[0].lines[1].new",
+    "[4].hunks[0].lines[1].old",
+    "[4].hunks[0].lines[1].raw",
+    "[4].hunks[0].lines[1].text",
+    "[4].hunks[0].lines[1].type",
+    "[4].hunks[0].lines[2].new",
+    "[4].hunks[0].lines[2].old",
+    "[4].hunks[0].lines[2].raw",
+    "[4].hunks[0].lines[2].text",
+    "[4].hunks[0].lines[2].type",
+    "[4].hunks[0].lines[3].old",
+    "[4].hunks[0].lines[3].raw",
+    "[4].hunks[0].lines[3].text",
+    "[4].hunks[0].lines[3].type",
+    "[4].hunks[0].lines[4].new",
+    "[4].hunks[0].lines[4].raw",
+    "[4].hunks[0].lines[4].text",
+    "[4].hunks[0].lines[4].type",
+    "[4].hunks[0].lines[5].new",
+    "[4].hunks[0].lines[5].old",
+    "[4].hunks[0].lines[5].raw",
+    "[4].hunks[0].lines[5].text",
+    "[4].hunks[0].lines[5].type",
+    "[4].hunks[0].lines[6].new",
+    "[4].hunks[0].lines[6].old",
+    "[4].hunks[0].lines[6].raw",
+    "[4].hunks[0].lines[6].text",
+    "[4].hunks[0].lines[6].type",
+    "[4].hunks[0].lines[7].new",
+    "[4].hunks[0].lines[7].old",
+    "[4].hunks[0].lines[7].raw",
+    "[4].hunks[0].lines[7].text",
+    "[4].hunks[0].lines[7].type",
+    "[4].hunks[0].newCount",
+    "[4].hunks[0].newStart",
+    "[4].hunks[0].oldCount",
+    "[4].hunks[0].oldStart",
+    "[4].hunks[0].section",
+    "[4].isDeleted",
+    "[4].isNew",
+    "[4].isRename",
+    "[4].newPath",
+    "[4].oldPath",
+    "[4].path",
+    "[4].removed"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

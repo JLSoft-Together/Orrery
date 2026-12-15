@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "goes-idle-when-launching-throws",
+  "source": "apps/web/src/golden/gitScenario.test.ts:483",
+  "sourceHash": "sha256:2ed393516b4abde4a7ac37613bf1c0c70078f79ff2c5b25e50c84b09e19c4034",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s4",
+      "head": "abc1234",
+      "launchThrows": true,
+      "result": {
+        "code": 0
+      },
+      "script": "x"
+    }
+  ],
+  "output": {
+    "launched": [],
+    "live": false,
+    "notified": 0,
+    "reports": [
+      [
+        "running",
+        "abc1234"
+      ],
+      [
+        "idle",
+        "abc1234"
+      ]
+    ],
+    "state": "idle"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

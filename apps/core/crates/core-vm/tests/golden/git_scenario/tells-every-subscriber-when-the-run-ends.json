@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "tells-every-subscriber-when-the-run-ends",
+  "source": "apps/web/src/golden/gitScenario.test.ts:525",
+  "sourceHash": "sha256:3e12f65a8d8c2f2e7ca6839e0b4135da4ae779a1de1efe806cd344c517c7f795",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s7",
+      "head": "abc1234",
+      "result": {
+        "code": 0
+      },
+      "script": "x",
+      "subscribers": 3
+    }
+  ],
+  "output": {
+    "launched": [
+      "x"
+    ],
+    "live": false,
+    "notified": 3,
+    "reports": [
+      [
+        "running",
+        "abc1234"
+      ],
+      [
+        "pass",
+        "abc1234"
+      ]
+    ],
+    "state": "pass"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

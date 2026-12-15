@@ -18,6 +18,7 @@ mod monitor_rows;
 mod p10_misc;
 mod p11_lib;
 mod p_search;
+mod p73;
 mod p40;
 mod p4_monitor;
 mod p4_rail_ui;
@@ -51,7 +52,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
     match module {
         "attention" => attention::call(f, args, env),
         "commit_graph" => commit_graph::call(f, args, env),
-        "diff" => diff::call(f, args, env),
+        "diff" | "diff_real" => diff::call(f, args, env),
         "diff_blocks" => diff_blocks::call(f, args, env),
         "entities" => entities::call(f, args, env),
         "header_status" => header_status::call(f, args, env),
@@ -99,6 +100,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| p4_monitor::call(module, f, args, env))
             .or_else(|| p4_rail_ui::call(module, f, args))
             .or_else(|| p11_lib::call(module, f, args, env))
-            .or_else(|| p_search::call(module, f, args)),
+            .or_else(|| p_search::call(module, f, args))
+            .or_else(|| p73::call(module, f, args)),
     }
 }

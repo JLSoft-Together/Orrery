@@ -1,0 +1,458 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "maps-every-remove-error-code",
+  "source": "apps/web/src/golden/gitScenario.test.ts:285",
+  "sourceHash": "sha256:28f873c744359e1d200b7a2ee058d705446fc4473382726e067f5c464b067928",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "dirty",
+              "detail": "d-dirty",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-dirty",
+          "error": "dirty",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "main",
+              "detail": "d-main",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-main",
+          "error": "main",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "busy2",
+              "detail": "d-busy2",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-busy2",
+          "error": "failed",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "unknown",
+              "detail": "d-unknown",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-unknown",
+          "error": "unknown",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "notRepo",
+              "detail": "d-notRepo",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-notRepo",
+          "error": "not-repo",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "noGit",
+              "detail": "d-noGit",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-noGit",
+          "error": "git",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "git",
+              "detail": "d-git",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-git",
+          "error": "git",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "check": {
+            "cleanup": [],
+            "ok": true,
+            "path": "C:\\w\\wt"
+          },
+          "panes": [
+            {
+              "cwd": "C:\\w\\wt",
+              "key": "p1"
+            },
+            {
+              "cwd": "C:\\w\\other",
+              "key": "p2"
+            }
+          ],
+          "removes": [
+            {
+              "code": "zzz",
+              "detail": "d-zzz",
+              "t": "wt.error"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "log": [
+          [
+            "check",
+            "root",
+            "feat"
+          ],
+          [
+            "close",
+            [
+              "p1"
+            ]
+          ],
+          [
+            "remove",
+            "root",
+            "C:\\w\\wt"
+          ]
+        ],
+        "outcome": {
+          "detail": "d-zzz",
+          "error": "failed",
+          "ok": false,
+          "step": "remove"
+        }
+      }
+    }
+  ],
+  "asserted": [
+    "outcome.detail",
+    "outcome.error",
+    "outcome.ok",
+    "outcome.step"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

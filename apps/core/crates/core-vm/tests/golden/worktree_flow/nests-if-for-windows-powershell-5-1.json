@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "worktree_flow",
+  "fn": "joinSetup",
+  "case": "nests-if-for-windows-powershell-5-1",
+  "source": "apps/web/src/features/git/lib/worktreeFlow.test.ts:10",
+  "sourceHash": "sha256:3b83f15d816d8dccc9225f3395e8bf424e8d63744dbe1bcabb1551120990d473",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a"
+        ],
+        true
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        true
+      ],
+      "output": "a; if ($?) { b; if ($?) { c } }"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

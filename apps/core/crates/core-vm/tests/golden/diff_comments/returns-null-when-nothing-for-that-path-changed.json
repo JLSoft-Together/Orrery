@@ -1,0 +1,293 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "reconcile",
+  "case": "returns-null-when-nothing-for-that-path-changed",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:34",
+  "sourceHash": "sha256:43e32b3df1eabf243ea33d7d19097a92b0f42e39ae92bcbd929f64407833df5a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "new two",
+            "from": 2,
+            "id": "a",
+            "path": "src/a.ts",
+            "side": "new",
+            "stale": false,
+            "text": "note",
+            "to": 2
+          }
+        ],
+        "other.ts",
+        {
+          "added": 3,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,6 +1,7 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " line one",
+                  "text": "line one",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-old two",
+                  "text": "old two",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+new two",
+                  "text": "new two",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+new three",
+                  "text": "new three",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " line four",
+                  "text": "line four",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " line five",
+                  "text": "line five",
+                  "type": "ctx"
+                },
+                {
+                  "new": 6,
+                  "raw": "+line six",
+                  "text": "line six",
+                  "type": "add"
+                },
+                {
+                  "new": 7,
+                  "old": 5,
+                  "raw": " line seven",
+                  "text": "line seven",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 7,
+              "newStart": 1,
+              "oldCount": 6,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/a.ts",
+          "oldPath": "src/a.ts",
+          "path": "src/a.ts",
+          "removed": 1
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "new two",
+            "from": 2,
+            "id": "a",
+            "path": "src/a.ts",
+            "side": "new",
+            "stale": false,
+            "text": "note",
+            "to": 2
+          }
+        ],
+        "src/a.ts",
+        {
+          "added": 3,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,6 +1,7 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " line one",
+                  "text": "line one",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-old two",
+                  "text": "old two",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+new two",
+                  "text": "new two",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+new three",
+                  "text": "new three",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " line four",
+                  "text": "line four",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " line five",
+                  "text": "line five",
+                  "type": "ctx"
+                },
+                {
+                  "new": 6,
+                  "raw": "+line six",
+                  "text": "line six",
+                  "type": "add"
+                },
+                {
+                  "new": 7,
+                  "old": 5,
+                  "raw": " line seven",
+                  "text": "line seven",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 7,
+              "newStart": 1,
+              "oldCount": 6,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/a.ts",
+          "oldPath": "src/a.ts",
+          "path": "src/a.ts",
+          "removed": 1
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [],
+        "src/a.ts",
+        {
+          "added": 3,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,6 +1,7 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " line one",
+                  "text": "line one",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-old two",
+                  "text": "old two",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+new two",
+                  "text": "new two",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+new three",
+                  "text": "new three",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " line four",
+                  "text": "line four",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " line five",
+                  "text": "line five",
+                  "type": "ctx"
+                },
+                {
+                  "new": 6,
+                  "raw": "+line six",
+                  "text": "line six",
+                  "type": "add"
+                },
+                {
+                  "new": 7,
+                  "old": 5,
+                  "raw": " line seven",
+                  "text": "line seven",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 7,
+              "newStart": 1,
+              "oldCount": 6,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/a.ts",
+          "oldPath": "src/a.ts",
+          "path": "src/a.ts",
+          "removed": 1
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

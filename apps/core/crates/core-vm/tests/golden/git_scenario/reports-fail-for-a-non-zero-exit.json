@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "reports-fail-for-a-non-zero-exit",
+  "source": "apps/web/src/golden/gitScenario.test.ts:439",
+  "sourceHash": "sha256:b67b50a7735dcf2bda64d7bc47342b7286fe350a59239bcb7a64a5e1b0b98b59",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s2",
+      "head": "abc1234",
+      "result": {
+        "code": 2
+      },
+      "script": "npm run qa"
+    }
+  ],
+  "output": {
+    "launched": [
+      "npm run qa"
+    ],
+    "live": false,
+    "notified": 0,
+    "reports": [
+      [
+        "running",
+        "abc1234"
+      ],
+      [
+        "fail",
+        "abc1234"
+      ]
+    ],
+    "state": "fail"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

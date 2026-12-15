@@ -29,3 +29,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-01.19: `services/answer.rs` `send_text` chung Inbox + notification, `facade::{notice_reply, inbox_send_text}`; bỏ `VmHandle::reply_bytes`
 - 2026-12-16 WP-08.P11.1: core-vm `disk/*`, `history/*`, `resources/{dev_tools,dev_url,dev_server}`; golden 12 target; xem `core-vm-p11.md`
 - 2026-12-16 TOAST-WIRE: `facade::{toast_*, notice_action}`, `services/actions.rs` (sink mặc định), win `Notification.actions`; layer-rules FACADE thêm 5 hàm
+- 2026-12-16 WP-02.12: core-vm `search/{fuzzy,palette,next}.rs`; golden 3 target 81 case (21 tiếng Việt); xem `core-vm-search.md`
+- 2026-12-16 WP-08.P7.3: core-vm `worktree/{flow,checklist,checkpoints}.rs`, `diff_comments/{model,prompt}.rs`; golden 5 target 69 case + 10 diff thật; xem `core-vm-git.md`

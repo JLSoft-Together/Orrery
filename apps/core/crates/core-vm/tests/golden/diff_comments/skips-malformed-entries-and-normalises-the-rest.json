@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "parseComments",
+  "case": "skips-malformed-entries-and-normalises-the-rest",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:195",
+  "sourceHash": "sha256:787f90e488f85c8cd65b627f1d45baff3c6e086b5099f596153a911da11a8bdc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "[null,1,{\"id\":\"a\",\"path\":\"p\",\"text\":\"t\",\"from\":3,\"to\":1},{\"id\":\"b\",\"path\":\"p\",\"text\":\"t\",\"from\":0,\"to\":4},{\"id\":\"c\",\"path\":\"p\",\"text\":\"t\",\"from\":1.5,\"to\":2},{\"id\":\"d\",\"path\":\"p\",\"text\":\"t\",\"from\":2,\"to\":2,\"side\":\"old\",\"code\":5,\"stale\":\"yes\",\"at\":\"x\"},{\"id\":\"e\",\"path\":\"p\",\"text\":\"t\",\"from\":2,\"to\":2,\"side\":\"old\",\"code\":\"c\",\"stale\":true,\"at\":7},{\"path\":\"p\",\"text\":\"t\",\"from\":2,\"to\":2},{\"id\":\"f\",\"path\":\"p\",\"text\":9,\"from\":2,\"to\":2},{\"id\":\"g\",\"path\":\"p\",\"text\":\"t\",\"from\":4,\"to\":0}]"
+  ],
+  "output": [
+    {
+      "at": 0,
+      "code": "",
+      "from": 1,
+      "id": "a",
+      "path": "p",
+      "side": "new",
+      "stale": false,
+      "text": "t",
+      "to": 3
+    },
+    {
+      "at": 0,
+      "code": "",
+      "from": 2,
+      "id": "d",
+      "path": "p",
+      "side": "old",
+      "stale": false,
+      "text": "t",
+      "to": 2
+    },
+    {
+      "at": 7,
+      "code": "c",
+      "from": 2,
+      "id": "e",
+      "path": "p",
+      "side": "old",
+      "stale": true,
+      "text": "t",
+      "to": 2
+    },
+    {
+      "at": 0,
+      "code": "",
+      "from": 0,
+      "id": "g",
+      "path": "p",
+      "side": "new",
+      "stale": false,
+      "text": "t",
+      "to": 4
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].code",
+    "[0].from",
+    "[0].id",
+    "[0].path",
+    "[0].side",
+    "[0].stale",
+    "[0].text",
+    "[0].to",
+    "[1].at",
+    "[1].code",
+    "[1].from",
+    "[1].id",
+    "[1].path",
+    "[1].side",
+    "[1].stale",
+    "[1].text",
+    "[1].to",
+    "[2].at",
+    "[2].code",
+    "[2].from",
+    "[2].id",
+    "[2].path",
+    "[2].side",
+    "[2].stale",
+    "[2].text",
+    "[2].to",
+    "[3].at",
+    "[3].code",
+    "[3].from",
+    "[3].id",
+    "[3].path",
+    "[3].side",
+    "[3].stale",
+    "[3].text",
+    "[3].to"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "skips-subscribers-that-unsubscribed",
+  "source": "apps/web/src/golden/gitScenario.test.ts:547",
+  "sourceHash": "sha256:d6c36e2482e9579970a29494202ff1c59ddd8c56f3ea660caa6f0bc1f4d0e430",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s8",
+      "head": "abc1234",
+      "result": {
+        "code": 0
+      },
+      "script": "x",
+      "subscribers": 2,
+      "unsubscribe": true
+    }
+  ],
+  "output": {
+    "launched": [
+      "x"
+    ],
+    "live": false,
+    "notified": 0,
+    "reports": [
+      [
+        "running",
+        "abc1234"
+      ],
+      [
+        "pass",
+        "abc1234"
+      ]
+    ],
+    "state": "pass"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

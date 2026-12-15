@@ -1,0 +1,75 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "checkView",
+  "case": "keeps-a-result-only-for-the-commit-it-ran-on-otherwise-it-is-out-of-date",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:14",
+  "sourceHash": "sha256:ad05a093136c237c5df25a66778e172cef1278a224297d51a432093492418f06",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "aaa1111",
+          "script": "npm run qa",
+          "state": "pass"
+        },
+        "aaa1111",
+        false
+      ],
+      "output": "pass"
+    },
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "aaa1111",
+          "script": "npm run qa",
+          "state": "fail"
+        },
+        "aaa1111",
+        false
+      ],
+      "output": "fail"
+    },
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "aaa1111",
+          "script": "npm run qa",
+          "state": "pass"
+        },
+        "bbb2222",
+        false
+      ],
+      "output": "stale"
+    },
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "aaa1111",
+          "script": "npm run qa",
+          "state": "fail"
+        },
+        "bbb2222",
+        false
+      ],
+      "output": "stale"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

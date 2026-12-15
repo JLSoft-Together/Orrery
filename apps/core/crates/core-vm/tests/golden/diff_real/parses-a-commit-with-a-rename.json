@@ -1,0 +1,1169 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_real",
+  "fn": "parseUnifiedDiff",
+  "case": "parses-a-commit-with-a-rename",
+  "source": "apps/web/src/golden/diffReal.test.ts:15",
+  "sourceHash": "sha256:5e076b58120a840aef5e249cae42fbd12647a3db759a9badd3ef47593d442b33",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "diff --git a/.planning/HANDOFF-2026-12-15-2230.md b/.planning/HANDOFF-2026-12-15-2230.md\nnew file mode 100644\nindex 00000000..865e80f3\n--- /dev/null\n+++ b/.planning/HANDOFF-2026-12-15-2230.md\n@@ -0,0 +1,100 @@\n+# HANDOFF: Orrery (2026-12-15 22:30)\n+\n+Đọc file này là làm tiếp được. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn. File này thay `.planning/archive/HANDOFF-2026-12-15-2151.md`.\n+Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất), `.planning/native-ui/PROGRESS.md`, trạng thái WP: `.planning/native-ui/wp-status.json`.\n+\n+## 1. Đang ở đâu\n+- `/Users/jin/work/web/Orrery`, `master`, đã push tới commit handoff này theo lệnh chủ nhân 2026-12-15 22:30. Lần sau vẫn chỉ commit, KHÔNG push nếu chủ nhân chưa bảo (push chạy CI).\n+- Mục tiêu: hoãn release 4.1.2 tới khi xong 2 việc:\n+  - native UI: mac SwiftUI `apps/mac` + Windows GPUI `apps/win`, không webview, hướng Orca;\n+  - app Compose `apps/android`.\n+- Thứ tự theo chủ nhân: dồn sức cho mac + Windows; Compose tạm dừng.\n+- Không còn agent nào chạy.\n+- **App mac và app Windows hiện KHÔNG build được.** Lõi vừa đổi API ở `9b6f5f1f` (WP-HC-WIRE), 2 app chưa sửa theo. CI chỉ test `apps/core`, nên không đỏ vì chuyện này.\n+- **Còn file dở chưa commit, cố ý để lại:** core-vm Git (WP-08.P7.1 + P7.2), dừng giữa chừng vì hết token.\n+  - Code: `apps/core/crates/core-vm/src/{js_re.rs,git_view/,git_refs/,merge.rs,pr.rs,diff/text_diff.rs}` + sửa `lib.rs`, `diff/mod.rs`.\n+  - Test Rust: `tests/golden_fns/{git_view,git_refs,git_more}.rs` + `mod.rs`, các thư mục golden mới.\n+  - Golden web: `apps/web/src/golden/{targets.ts,git.ts,git.test.ts,gitLog.ts,gitLogServer.ts,gitLog.test.ts}`.\n+  - Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`.\n+  - Trạng thái: golden từng module pass. Chưa chạy full test / clippy / `golden-export --check` / vue-tsc. Đang có typecheck đỏ ở `git*.ts` và 2 cảnh báo clippy ở `js_re.rs`.\n+\n+## 2. Phiên này đã làm (đều đã commit)\n+- **Mac:**\n+  - lượt 6: `3a4da298`;\n+  - WP-06.0, chạy lõi thật qua FFI: `ecfcbba6`;\n+  - lượt 7, thông báo hệ thống, menu bar, SPEC-08b P8-P11: `185c7f0d`, 346 test.\n+  - Cờ `ORRERY_CORE_PREBUILT=1` bỏ qua bước build Rust.\n+- **Windows:**\n+  - lượt 6-10: `c9c7322d`, `badcce28`, `e7f9e6ab`, `434ded2d`, `25f13c0a`;\n+  - đã có: lõi in-process, PaneInput/agent qua hub, SPEC-08b P8-P11, G14/G16 có preflight + xác nhận;\n+  - 430 test.\n+- **Lõi native:**\n+  - core-vm:\n+    - WP-02.6/02.7/02.13: `e174896a`;\n+    - WP-02.8/02.10: `d6d26ce9`, `c897eddd`;\n+    - WP-02.15/02.9/02.11: `b150209c`, `10e61d0c`;\n+  - term-core: WP-03.4 `3a51c91c`, WP-03.5 `98fde8fd`;\n+  - term-proto khớp TS: `519b1812`;\n+  - WP-HC-WIRE, nối header/usage/rail/inbox/marks vào host-core + FFI DTO: `9b6f5f1f`. Test: core 1203, shell 52, Swift smoke 2/2.\n+- **Compose (G8):** `cedaca8a`, `89ba7d1a` (offline 76s xuống 9-16s, gia cố IME).\n+- **Web:** golden usage, `60eb5675`.\n+\n+## 3. Việc tiếp (theo thứ tự)\n+1. **Sửa mac + win theo API mới** (danh sách đủ ở `.planning/native-ui/wp/WP-HC-WIRE-report.md`, mục \"API changes\"). Các điểm chính:\n+   - `facade::Frame` đổi thành `VmFrame { frame, rail, inbox, usage }`, `FrameSink = Box<dyn Fn(VmFrame)>`;\n+   - `VmHandle::new(Arc<TermBoard>)`, dùng qua `facade::vm`;\n+   - `TermEvent::Ready` thêm `cols` / `rows`; có thêm `Resized` và `Marks(MarksDelta)`;\n+   - FFI Swift: `FrameDto` thêm trường; `VmHandleFfi.observe` trả guard, phải giữ sống; `corePrepareEnv`, `bootWith`, `ipcDispatch`, `noticeReply`.\n+\n+   Mỗi app:\n+   - **Windows:** `cd apps/win && cargo update -p ureq --precise 3.5.1`, bỏ `dev_core_bin`, sửa `src/term/hub.rs` và source, rồi `cargo test -j 2`.\n+   - **Mac:** `node scripts/mac-core.mjs`, sửa `FfiCoreSource` / TerminalHub, bật các trang kênh bằng `ipcDispatch` (đang dùng `MissingChannels`), rồi `cd apps/mac && xcodegen generate && timeout 1500 xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`.\n+2. **Làm nốt core-vm Git dở:**\n+   - Chạy:\n+     - `cd apps/core && timeout 1800 cargo test --locked -j 2 -p core-vm -p layer-rules`;\n+     - clippy `-p core-vm --all-targets --no-deps -D warnings`;\n+     - `node scripts/golden-export.mjs --check`;\n+     - trong `apps/web`: `npx vitest run src/golden` + `npx vue-tsc --noEmit`.\n+   - Sửa đỏ, tạo `.code_index/core-vm-git.md`, rồi commit.\n+   - Sau đó làm WP-08.P7.3 và WP-02.22.\n+3. **WP còn lại:** xem `node scripts/wp-next.mjs --machine mac`. Gồm WP-08.P10.1, P8.1, P9.1, P4.16, WP-04.11, WP-10.1, WP-02.16 (đo perf S6, Groups view), `notice_action` (cần `handle_link`).\n+4. Dời `core-vm::text` sang `ui-base` (spec D8).\n+5. **Compose:** chỉ làm khi chủ nhân bảo. Worktree dở `.claude/worktrees/{mc-b8,mc-c2,mc-f1}`, chi tiết ở `archive/HANDOFF-2026-12-15-1505.md` mục 3b.\n+\n+Còn chờ chủ nhân (đang giữ mặc định):\n+- (a) Máy xa role `chat` được trả lời menu. Mặc định: theo SPEC-11.\n+- (b) Đề xuất đưa vào jin-library (chưa làm): `rust/pty-hub-input`, `gpui/resizable-split`, `ios/swiftui-shape-chrome`, `android/arb2xml`, `rust/git-readonly`.\n+- (c) Chủ nhân tự thử tay:\n+  - G8 `.dev`: chạm ô nhập có bật bàn phím không;\n+  - mac: menu bar, Dock badge, ô trả lời trên thông báo.\n+\n+## 4. Quyết định và ràng buộc\n+- Chi tiết ở `.planning/DECISIONS.md` + `.planning/native-ui/DECISIONS.md`:\n+  - design system: kit + token;\n+  - Galaxy đen thuần;\n+  - treeIndent 10;\n+  - panel diff kéo được;\n+  - dòng diff tô kín, không bo;\n+  - không tự mở file;\n+  - báo phase qua Telegram.\n+- **Git:** commit được, push chỉ khi chủ nhân bảo. Không tag / release. Không trailer. Không comment trong code.\n+- **App thật của chủ nhân:** bundle `dev.ccm.orrery.shell`, port 4317, không kill, không `defaults delete`.\n+  - Bản debug native:\n+    - mac: `dev.ccm.orrery.shell.dev`, port 4427;\n+    - win: port 4437, AUMID `.dev`.\n+  - Chỉ dừng PID của mình, không `pkill -f`.\n+- **G8** `LMG820UM80eb23c5`: KHÔNG đụng `dev.ccm.orrery.remote` (Flutter thật).\n+- **Quirk:**\n+  - Hook giới hạn 30 ảnh/phiên: QA bằng OCR/pixel.\n+  - Lệnh nền luôn có `timeout`; test async luôn có deadline.\n+  - zsh không tách biến chứa nhiều path: dùng `eval` hoặc ghi thẳng.\n+  - wp-status: dòng cuối không có dấu phẩy.\n+  - `.code_index/_meta.md` sát 8 KB: chuyển dòng cũ sang `archive/_meta-2026-12.md`.\n+  - Flaky: `perf-probe`, `disk::organize`.\n+  - SourceKit \"No such module\" là báo giả.\n+\n+## 5. File cần đọc lại\n+1. `.planning/native-ui/wp/WP-HC-WIRE-report.md` (API changes)\n+2. `.planning/native-ui/wp-status.json`, `EXECUTION.md`, `DECISIONS.md` (cuối)\n+3. `.planning/native-ui/wp/{MAC,WIN}-SKELETON-report.md` (Round 7 / Round 10)\n+4. `.code_index/{host-core-vm,host-core-native,mac,mac-core,mac-tools,win,win-host,win-tools,win-agent,core-vm}.md`\ndiff --git a/.planning/PROGRESS.md b/.planning/PROGRESS.md\nindex 04a6bb04..988d09a8 100644\n--- a/.planning/PROGRESS.md\n+++ b/.planning/PROGRESS.md\n@@ -111,3 +111,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.\n - [x] 22:00 PUSH theo lệnh chủ nhân: dfccfc6e..185c7f0d (42 commit). Còn chạy, chưa commit: agent nối lõi (host-core/ffi-swift, mac+win đã commit phụ thuộc phần này) + agent core-vm Git. Xem HANDOFF-2026-12-15-2151 mục 1/3.\n - [x] 22:06 WP-HC-WIRE commit 9b6f5f1f (1203 test, shell 52). VIỆC ĐẦU PHIÊN SAU: mac + win đổi theo API mới (VmFrame/FrameSink, VmHandle::new(TermBoard), TermEvent Ready cols/rows, Resized, Marks; mac chạy lại scripts/mac-core.mjs) theo WP-HC-WIRE-report.md mục API; win: cargo update -p ureq --precise 3.5.1. Agent core-vm Git đã được bảo dừng: file dở ở core-vm + apps/web/src/golden (git*.ts typecheck đỏ, js_re.rs 2 clippy).\n - [ ] 22:06 core-vm Git (WP-08.P7.1 + P7.2) DỪNG theo chủ nhân, CHƯA commit: file ở core-vm/src/{js_re.rs,git_view/,git_refs/,merge.rs,pr.rs,diff/text_diff.rs}, tests/golden_fns/{git_view,git_refs,git_more}.rs, apps/web/src/golden/{targets,git,gitLog,gitLogServer}*.ts. Chưa chạy full test/clippy/golden --check/vue-tsc (typecheck đỏ ở git*.ts, js_re.rs 2 clippy). Report WP-08.P7.1/P7.2-report.md. P7.3 + 02.22 chưa làm. Thiếu .code_index/core-vm-git.md.\n+- [x] 22:30 Handoff mới: .planning/HANDOFF-2026-12-15-2230.md. Push theo lệnh chủ nhân. Còn dở chưa commit: core-vm Git (WP-08.P7.1/P7.2).\ndiff --git a/.planning/HANDOFF-2026-12-15-2151.md b/.planning/archive/HANDOFF-2026-12-15-2151.md\nsimilarity index 100%\nrename from .planning/HANDOFF-2026-12-15-2151.md\nrename to .planning/archive/HANDOFF-2026-12-15-2151.md\n"
+  ],
+  "output": [
+    {
+      "added": 100,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,100 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+# HANDOFF: Orrery (2026-12-15 22:30)",
+              "text": "# HANDOFF: Orrery (2026-12-15 22:30)",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 3,
+              "raw": "+Đọc file này là làm tiếp được. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn. File này thay `.planning/archive/HANDOFF-2026-12-15-2151.md`.",
+              "text": "Đọc file này là làm tiếp được. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn. File này thay `.planning/archive/HANDOFF-2026-12-15-2151.md`.",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "raw": "+Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất), `.planning/native-ui/PROGRESS.md`, trạng thái WP: `.planning/native-ui/wp-status.json`.",
+              "text": "Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất), `.planning/native-ui/PROGRESS.md`, trạng thái WP: `.planning/native-ui/wp-status.json`.",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 6,
+              "raw": "+## 1. Đang ở đâu",
+              "text": "## 1. Đang ở đâu",
+              "type": "add"
+            },
+            {
+              "new": 7,
+              "raw": "+- `/Users/jin/work/web/Orrery`, `master`, đã push tới commit handoff này theo lệnh chủ nhân 2026-12-15 22:30. Lần sau vẫn chỉ commit, KHÔNG push nếu chủ nhân chưa bảo (push chạy CI).",
+              "text": "- `/Users/jin/work/web/Orrery`, `master`, đã push tới commit handoff này theo lệnh chủ nhân 2026-12-15 22:30. Lần sau vẫn chỉ commit, KHÔNG push nếu chủ nhân chưa bảo (push chạy CI).",
+              "type": "add"
+            },
+            {
+              "new": 8,
+              "raw": "+- Mục tiêu: hoãn release 4.1.2 tới khi xong 2 việc:",
+              "text": "- Mục tiêu: hoãn release 4.1.2 tới khi xong 2 việc:",
+              "type": "add"
+            },
+            {
+              "new": 9,
+              "raw": "+  - native UI: mac SwiftUI `apps/mac` + Windows GPUI `apps/win`, không webview, hướng Orca;",
+              "text": "  - native UI: mac SwiftUI `apps/mac` + Windows GPUI `apps/win`, không webview, hướng Orca;",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+  - app Compose `apps/android`.",
+              "text": "  - app Compose `apps/android`.",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "raw": "+- Thứ tự theo chủ nhân: dồn sức cho mac + Windows; Compose tạm dừng.",
+              "text": "- Thứ tự theo chủ nhân: dồn sức cho mac + Windows; Compose tạm dừng.",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "raw": "+- Không còn agent nào chạy.",
+              "text": "- Không còn agent nào chạy.",
+              "type": "add"
+            },
+            {
+              "new": 13,
+              "raw": "+- **App mac và app Windows hiện KHÔNG build được.** Lõi vừa đổi API ở `9b6f5f1f` (WP-HC-WIRE), 2 app chưa sửa theo. CI chỉ test `apps/core`, nên không đỏ vì chuyện này.",
+              "text": "- **App mac và app Windows hiện KHÔNG build được.** Lõi vừa đổi API ở `9b6f5f1f` (WP-HC-WIRE), 2 app chưa sửa theo. CI chỉ test `apps/core`, nên không đỏ vì chuyện này.",
+              "type": "add"
+            },
+            {
+              "new": 14,
+              "raw": "+- **Còn file dở chưa commit, cố ý để lại:** core-vm Git (WP-08.P7.1 + P7.2), dừng giữa chừng vì hết token.",
+              "text": "- **Còn file dở chưa commit, cố ý để lại:** core-vm Git (WP-08.P7.1 + P7.2), dừng giữa chừng vì hết token.",
+              "type": "add"
+            },
+            {
+              "new": 15,
+              "raw": "+  - Code: `apps/core/crates/core-vm/src/{js_re.rs,git_view/,git_refs/,merge.rs,pr.rs,diff/text_diff.rs}` + sửa `lib.rs`, `diff/mod.rs`.",
+              "text": "  - Code: `apps/core/crates/core-vm/src/{js_re.rs,git_view/,git_refs/,merge.rs,pr.rs,diff/text_diff.rs}` + sửa `lib.rs`, `diff/mod.rs`.",
+              "type": "add"
+            },
+            {
+              "new": 16,
+              "raw": "+  - Test Rust: `tests/golden_fns/{git_view,git_refs,git_more}.rs` + `mod.rs`, các thư mục golden mới.",
+              "text": "  - Test Rust: `tests/golden_fns/{git_view,git_refs,git_more}.rs` + `mod.rs`, các thư mục golden mới.",
+              "type": "add"
+            },
+            {
+              "new": 17,
+              "raw": "+  - Golden web: `apps/web/src/golden/{targets.ts,git.ts,git.test.ts,gitLog.ts,gitLogServer.ts,gitLog.test.ts}`.",
+              "text": "  - Golden web: `apps/web/src/golden/{targets.ts,git.ts,git.test.ts,gitLog.ts,gitLogServer.ts,gitLog.test.ts}`.",
+              "type": "add"
+            },
+            {
+              "new": 18,
+              "raw": "+  - Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`.",
+              "text": "  - Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`.",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "raw": "+  - Trạng thái: golden từng module pass. Chưa chạy full test / clippy / `golden-export --check` / vue-tsc. Đang có typecheck đỏ ở `git*.ts` và 2 cảnh báo clippy ở `js_re.rs`.",
+              "text": "  - Trạng thái: golden từng module pass. Chưa chạy full test / clippy / `golden-export --check` / vue-tsc. Đang có typecheck đỏ ở `git*.ts` và 2 cảnh báo clippy ở `js_re.rs`.",
+              "type": "add"
+            },
+            {
+              "new": 20,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 21,
+              "raw": "+## 2. Phiên này đã làm (đều đã commit)",
+              "text": "## 2. Phiên này đã làm (đều đã commit)",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+- **Mac:**",
+              "text": "- **Mac:**",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "raw": "+  - lượt 6: `3a4da298`;",
+              "text": "  - lượt 6: `3a4da298`;",
+              "type": "add"
+            },
+            {
+              "new": 24,
+              "raw": "+  - WP-06.0, chạy lõi thật qua FFI: `ecfcbba6`;",
+              "text": "  - WP-06.0, chạy lõi thật qua FFI: `ecfcbba6`;",
+              "type": "add"
+            },
+            {
+              "new": 25,
+              "raw": "+  - lượt 7, thông báo hệ thống, menu bar, SPEC-08b P8-P11: `185c7f0d`, 346 test.",
+              "text": "  - lượt 7, thông báo hệ thống, menu bar, SPEC-08b P8-P11: `185c7f0d`, 346 test.",
+              "type": "add"
+            },
+            {
+              "new": 26,
+              "raw": "+  - Cờ `ORRERY_CORE_PREBUILT=1` bỏ qua bước build Rust.",
+              "text": "  - Cờ `ORRERY_CORE_PREBUILT=1` bỏ qua bước build Rust.",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+- **Windows:**",
+              "text": "- **Windows:**",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "raw": "+  - lượt 6-10: `c9c7322d`, `badcce28`, `e7f9e6ab`, `434ded2d`, `25f13c0a`;",
+              "text": "  - lượt 6-10: `c9c7322d`, `badcce28`, `e7f9e6ab`, `434ded2d`, `25f13c0a`;",
+              "type": "add"
+            },
+            {
+              "new": 29,
+              "raw": "+  - đã có: lõi in-process, PaneInput/agent qua hub, SPEC-08b P8-P11, G14/G16 có preflight + xác nhận;",
+              "text": "  - đã có: lõi in-process, PaneInput/agent qua hub, SPEC-08b P8-P11, G14/G16 có preflight + xác nhận;",
+              "type": "add"
+            },
+            {
+              "new": 30,
+              "raw": "+  - 430 test.",
+              "text": "  - 430 test.",
+              "type": "add"
+            },
+            {
+              "new": 31,
+              "raw": "+- **Lõi native:**",
+              "text": "- **Lõi native:**",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+  - core-vm:",
+              "text": "  - core-vm:",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "raw": "+    - WP-02.6/02.7/02.13: `e174896a`;",
+              "text": "    - WP-02.6/02.7/02.13: `e174896a`;",
+              "type": "add"
+            },
+            {
+              "new": 34,
+              "raw": "+    - WP-02.8/02.10: `d6d26ce9`, `c897eddd`;",
+              "text": "    - WP-02.8/02.10: `d6d26ce9`, `c897eddd`;",
+              "type": "add"
+            },
+            {
+              "new": 35,
+              "raw": "+    - WP-02.15/02.9/02.11: `b150209c`, `10e61d0c`;",
+              "text": "    - WP-02.15/02.9/02.11: `b150209c`, `10e61d0c`;",
+              "type": "add"
+            },
+            {
+              "new": 36,
+              "raw": "+  - term-core: WP-03.4 `3a51c91c`, WP-03.5 `98fde8fd`;",
+              "text": "  - term-core: WP-03.4 `3a51c91c`, WP-03.5 `98fde8fd`;",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+  - term-proto khớp TS: `519b1812`;",
+              "text": "  - term-proto khớp TS: `519b1812`;",
+              "type": "add"
+            },
+            {
+              "new": 38,
+              "raw": "+  - WP-HC-WIRE, nối header/usage/rail/inbox/marks vào host-core + FFI DTO: `9b6f5f1f`. Test: core 1203, shell 52, Swift smoke 2/2.",
+              "text": "  - WP-HC-WIRE, nối header/usage/rail/inbox/marks vào host-core + FFI DTO: `9b6f5f1f`. Test: core 1203, shell 52, Swift smoke 2/2.",
+              "type": "add"
+            },
+            {
+              "new": 39,
+              "raw": "+- **Compose (G8):** `cedaca8a`, `89ba7d1a` (offline 76s xuống 9-16s, gia cố IME).",
+              "text": "- **Compose (G8):** `cedaca8a`, `89ba7d1a` (offline 76s xuống 9-16s, gia cố IME).",
+              "type": "add"
+            },
+            {
+              "new": 40,
+              "raw": "+- **Web:** golden usage, `60eb5675`.",
+              "text": "- **Web:** golden usage, `60eb5675`.",
+              "type": "add"
+            },
+            {
+              "new": 41,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 42,
+              "raw": "+## 3. Việc tiếp (theo thứ tự)",
+              "text": "## 3. Việc tiếp (theo thứ tự)",
+              "type": "add"
+            },
+            {
+              "new": 43,
+              "raw": "+1. **Sửa mac + win theo API mới** (danh sách đủ ở `.planning/native-ui/wp/WP-HC-WIRE-report.md`, mục \"API changes\"). Các điểm chính:",
+              "text": "1. **Sửa mac + win theo API mới** (danh sách đủ ở `.planning/native-ui/wp/WP-HC-WIRE-report.md`, mục \"API changes\"). Các điểm chính:",
+              "type": "add"
+            },
+            {
+              "new": 44,
+              "raw": "+   - `facade::Frame` đổi thành `VmFrame { frame, rail, inbox, usage }`, `FrameSink = Box<dyn Fn(VmFrame)>`;",
+              "text": "   - `facade::Frame` đổi thành `VmFrame { frame, rail, inbox, usage }`, `FrameSink = Box<dyn Fn(VmFrame)>`;",
+              "type": "add"
+            },
+            {
+              "new": 45,
+              "raw": "+   - `VmHandle::new(Arc<TermBoard>)`, dùng qua `facade::vm`;",
+              "text": "   - `VmHandle::new(Arc<TermBoard>)`, dùng qua `facade::vm`;",
+              "type": "add"
+            },
+            {
+              "new": 46,
+              "raw": "+   - `TermEvent::Ready` thêm `cols` / `rows`; có thêm `Resized` và `Marks(MarksDelta)`;",
+              "text": "   - `TermEvent::Ready` thêm `cols` / `rows`; có thêm `Resized` và `Marks(MarksDelta)`;",
+              "type": "add"
+            },
+            {
+              "new": 47,
+              "raw": "+   - FFI Swift: `FrameDto` thêm trường; `VmHandleFfi.observe` trả guard, phải giữ sống; `corePrepareEnv`, `bootWith`, `ipcDispatch`, `noticeReply`.",
+              "text": "   - FFI Swift: `FrameDto` thêm trường; `VmHandleFfi.observe` trả guard, phải giữ sống; `corePrepareEnv`, `bootWith`, `ipcDispatch`, `noticeReply`.",
+              "type": "add"
+            },
+            {
+              "new": 48,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 49,
+              "raw": "+   Mỗi app:",
+              "text": "   Mỗi app:",
+              "type": "add"
+            },
+            {
+              "new": 50,
+              "raw": "+   - **Windows:** `cd apps/win && cargo update -p ureq --precise 3.5.1`, bỏ `dev_core_bin`, sửa `src/term/hub.rs` và source, rồi `cargo test -j 2`.",
+              "text": "   - **Windows:** `cd apps/win && cargo update -p ureq --precise 3.5.1`, bỏ `dev_core_bin`, sửa `src/term/hub.rs` và source, rồi `cargo test -j 2`.",
+              "type": "add"
+            },
+            {
+              "new": 51,
+              "raw": "+   - **Mac:** `node scripts/mac-core.mjs`, sửa `FfiCoreSource` / TerminalHub, bật các trang kênh bằng `ipcDispatch` (đang dùng `MissingChannels`), rồi `cd apps/mac && xcodegen generate && timeout 1500 xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`.",
+              "text": "   - **Mac:** `node scripts/mac-core.mjs`, sửa `FfiCoreSource` / TerminalHub, bật các trang kênh bằng `ipcDispatch` (đang dùng `MissingChannels`), rồi `cd apps/mac && xcodegen generate && timeout 1500 xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`.",
+              "type": "add"
+            },
+            {
+              "new": 52,
+              "raw": "+2. **Làm nốt core-vm Git dở:**",
+              "text": "2. **Làm nốt core-vm Git dở:**",
+              "type": "add"
+            },
+            {
+              "new": 53,
+              "raw": "+   - Chạy:",
+              "text": "   - Chạy:",
+              "type": "add"
+            },
+            {
+              "new": 54,
+              "raw": "+     - `cd apps/core && timeout 1800 cargo test --locked -j 2 -p core-vm -p layer-rules`;",
+              "text": "     - `cd apps/core && timeout 1800 cargo test --locked -j 2 -p core-vm -p layer-rules`;",
+              "type": "add"
+            },
+            {
+              "new": 55,
+              "raw": "+     - clippy `-p core-vm --all-targets --no-deps -D warnings`;",
+              "text": "     - clippy `-p core-vm --all-targets --no-deps -D warnings`;",
+              "type": "add"
+            },
+            {
+              "new": 56,
+              "raw": "+     - `node scripts/golden-export.mjs --check`;",
+              "text": "     - `node scripts/golden-export.mjs --check`;",
+              "type": "add"
+            },
+            {
+              "new": 57,
+              "raw": "+     - trong `apps/web`: `npx vitest run src/golden` + `npx vue-tsc --noEmit`.",
+              "text": "     - trong `apps/web`: `npx vitest run src/golden` + `npx vue-tsc --noEmit`.",
+              "type": "add"
+            },
+            {
+              "new": 58,
+              "raw": "+   - Sửa đỏ, tạo `.code_index/core-vm-git.md`, rồi commit.",
+              "text": "   - Sửa đỏ, tạo `.code_index/core-vm-git.md`, rồi commit.",
+              "type": "add"
+            },
+            {
+              "new": 59,
+              "raw": "+   - Sau đó làm WP-08.P7.3 và WP-02.22.",
+              "text": "   - Sau đó làm WP-08.P7.3 và WP-02.22.",
+              "type": "add"
+            },
+            {
+              "new": 60,
+              "raw": "+3. **WP còn lại:** xem `node scripts/wp-next.mjs --machine mac`. Gồm WP-08.P10.1, P8.1, P9.1, P4.16, WP-04.11, WP-10.1, WP-02.16 (đo perf S6, Groups view), `notice_action` (cần `handle_link`).",
+              "text": "3. **WP còn lại:** xem `node scripts/wp-next.mjs --machine mac`. Gồm WP-08.P10.1, P8.1, P9.1, P4.16, WP-04.11, WP-10.1, WP-02.16 (đo perf S6, Groups view), `notice_action` (cần `handle_link`).",
+              "type": "add"
+            },
+            {
+              "new": 61,
+              "raw": "+4. Dời `core-vm::text` sang `ui-base` (spec D8).",
+              "text": "4. Dời `core-vm::text` sang `ui-base` (spec D8).",
+              "type": "add"
+            },
+            {
+              "new": 62,
+              "raw": "+5. **Compose:** chỉ làm khi chủ nhân bảo. Worktree dở `.claude/worktrees/{mc-b8,mc-c2,mc-f1}`, chi tiết ở `archive/HANDOFF-2026-12-15-1505.md` mục 3b.",
+              "text": "5. **Compose:** chỉ làm khi chủ nhân bảo. Worktree dở `.claude/worktrees/{mc-b8,mc-c2,mc-f1}`, chi tiết ở `archive/HANDOFF-2026-12-15-1505.md` mục 3b.",
+              "type": "add"
+            },
+            {
+              "new": 63,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 64,
+              "raw": "+Còn chờ chủ nhân (đang giữ mặc định):",
+              "text": "Còn chờ chủ nhân (đang giữ mặc định):",
+              "type": "add"
+            },
+            {
+              "new": 65,
+              "raw": "+- (a) Máy xa role `chat` được trả lời menu. Mặc định: theo SPEC-11.",
+              "text": "- (a) Máy xa role `chat` được trả lời menu. Mặc định: theo SPEC-11.",
+              "type": "add"
+            },
+            {
+              "new": 66,
+              "raw": "+- (b) Đề xuất đưa vào jin-library (chưa làm): `rust/pty-hub-input`, `gpui/resizable-split`, `ios/swiftui-shape-chrome`, `android/arb2xml`, `rust/git-readonly`.",
+              "text": "- (b) Đề xuất đưa vào jin-library (chưa làm): `rust/pty-hub-input`, `gpui/resizable-split`, `ios/swiftui-shape-chrome`, `android/arb2xml`, `rust/git-readonly`.",
+              "type": "add"
+            },
+            {
+              "new": 67,
+              "raw": "+- (c) Chủ nhân tự thử tay:",
+              "text": "- (c) Chủ nhân tự thử tay:",
+              "type": "add"
+            },
+            {
+              "new": 68,
+              "raw": "+  - G8 `.dev`: chạm ô nhập có bật bàn phím không;",
+              "text": "  - G8 `.dev`: chạm ô nhập có bật bàn phím không;",
+              "type": "add"
+            },
+            {
+              "new": 69,
+              "raw": "+  - mac: menu bar, Dock badge, ô trả lời trên thông báo.",
+              "text": "  - mac: menu bar, Dock badge, ô trả lời trên thông báo.",
+              "type": "add"
+            },
+            {
+              "new": 70,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 71,
+              "raw": "+## 4. Quyết định và ràng buộc",
+              "text": "## 4. Quyết định và ràng buộc",
+              "type": "add"
+            },
+            {
+              "new": 72,
+              "raw": "+- Chi tiết ở `.planning/DECISIONS.md` + `.planning/native-ui/DECISIONS.md`:",
+              "text": "- Chi tiết ở `.planning/DECISIONS.md` + `.planning/native-ui/DECISIONS.md`:",
+              "type": "add"
+            },
+            {
+              "new": 73,
+              "raw": "+  - design system: kit + token;",
+              "text": "  - design system: kit + token;",
+              "type": "add"
+            },
+            {
+              "new": 74,
+              "raw": "+  - Galaxy đen thuần;",
+              "text": "  - Galaxy đen thuần;",
+              "type": "add"
+            },
+            {
+              "new": 75,
+              "raw": "+  - treeIndent 10;",
+              "text": "  - treeIndent 10;",
+              "type": "add"
+            },
+            {
+              "new": 76,
+              "raw": "+  - panel diff kéo được;",
+              "text": "  - panel diff kéo được;",
+              "type": "add"
+            },
+            {
+              "new": 77,
+              "raw": "+  - dòng diff tô kín, không bo;",
+              "text": "  - dòng diff tô kín, không bo;",
+              "type": "add"
+            },
+            {
+              "new": 78,
+              "raw": "+  - không tự mở file;",
+              "text": "  - không tự mở file;",
+              "type": "add"
+            },
+            {
+              "new": 79,
+              "raw": "+  - báo phase qua Telegram.",
+              "text": "  - báo phase qua Telegram.",
+              "type": "add"
+            },
+            {
+              "new": 80,
+              "raw": "+- **Git:** commit được, push chỉ khi chủ nhân bảo. Không tag / release. Không trailer. Không comment trong code.",
+              "text": "- **Git:** commit được, push chỉ khi chủ nhân bảo. Không tag / release. Không trailer. Không comment trong code.",
+              "type": "add"
+            },
+            {
+              "new": 81,
+              "raw": "+- **App thật của chủ nhân:** bundle `dev.ccm.orrery.shell`, port 4317, không kill, không `defaults delete`.",
+              "text": "- **App thật của chủ nhân:** bundle `dev.ccm.orrery.shell`, port 4317, không kill, không `defaults delete`.",
+              "type": "add"
+            },
+            {
+              "new": 82,
+              "raw": "+  - Bản debug native:",
+              "text": "  - Bản debug native:",
+              "type": "add"
+            },
+            {
+              "new": 83,
+              "raw": "+    - mac: `dev.ccm.orrery.shell.dev`, port 4427;",
+              "text": "    - mac: `dev.ccm.orrery.shell.dev`, port 4427;",
+              "type": "add"
+            },
+            {
+              "new": 84,
+              "raw": "+    - win: port 4437, AUMID `.dev`.",
+              "text": "    - win: port 4437, AUMID `.dev`.",
+              "type": "add"
+            },
+            {
+              "new": 85,
+              "raw": "+  - Chỉ dừng PID của mình, không `pkill -f`.",
+              "text": "  - Chỉ dừng PID của mình, không `pkill -f`.",
+              "type": "add"
+            },
+            {
+              "new": 86,
+              "raw": "+- **G8** `LMG820UM80eb23c5`: KHÔNG đụng `dev.ccm.orrery.remote` (Flutter thật).",
+              "text": "- **G8** `LMG820UM80eb23c5`: KHÔNG đụng `dev.ccm.orrery.remote` (Flutter thật).",
+              "type": "add"
+            },
+            {
+              "new": 87,
+              "raw": "+- **Quirk:**",
+              "text": "- **Quirk:**",
+              "type": "add"
+            },
+            {
+              "new": 88,
+              "raw": "+  - Hook giới hạn 30 ảnh/phiên: QA bằng OCR/pixel.",
+              "text": "  - Hook giới hạn 30 ảnh/phiên: QA bằng OCR/pixel.",
+              "type": "add"
+            },
+            {
+              "new": 89,
+              "raw": "+  - Lệnh nền luôn có `timeout`; test async luôn có deadline.",
+              "text": "  - Lệnh nền luôn có `timeout`; test async luôn có deadline.",
+              "type": "add"
+            },
+            {
+              "new": 90,
+              "raw": "+  - zsh không tách biến chứa nhiều path: dùng `eval` hoặc ghi thẳng.",
+              "text": "  - zsh không tách biến chứa nhiều path: dùng `eval` hoặc ghi thẳng.",
+              "type": "add"
+            },
+            {
+              "new": 91,
+              "raw": "+  - wp-status: dòng cuối không có dấu phẩy.",
+              "text": "  - wp-status: dòng cuối không có dấu phẩy.",
+              "type": "add"
+            },
+            {
+              "new": 92,
+              "raw": "+  - `.code_index/_meta.md` sát 8 KB: chuyển dòng cũ sang `archive/_meta-2026-12.md`.",
+              "text": "  - `.code_index/_meta.md` sát 8 KB: chuyển dòng cũ sang `archive/_meta-2026-12.md`.",
+              "type": "add"
+            },
+            {
+              "new": 93,
+              "raw": "+  - Flaky: `perf-probe`, `disk::organize`.",
+              "text": "  - Flaky: `perf-probe`, `disk::organize`.",
+              "type": "add"
+            },
+            {
+              "new": 94,
+              "raw": "+  - SourceKit \"No such module\" là báo giả.",
+              "text": "  - SourceKit \"No such module\" là báo giả.",
+              "type": "add"
+            },
+            {
+              "new": 95,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 96,
+              "raw": "+## 5. File cần đọc lại",
+              "text": "## 5. File cần đọc lại",
+              "type": "add"
+            },
+            {
+              "new": 97,
+              "raw": "+1. `.planning/native-ui/wp/WP-HC-WIRE-report.md` (API changes)",
+              "text": "1. `.planning/native-ui/wp/WP-HC-WIRE-report.md` (API changes)",
+              "type": "add"
+            },
+            {
+              "new": 98,
+              "raw": "+2. `.planning/native-ui/wp-status.json`, `EXECUTION.md`, `DECISIONS.md` (cuối)",
+              "text": "2. `.planning/native-ui/wp-status.json`, `EXECUTION.md`, `DECISIONS.md` (cuối)",
+              "type": "add"
+            },
+            {
+              "new": 99,
+              "raw": "+3. `.planning/native-ui/wp/{MAC,WIN}-SKELETON-report.md` (Round 7 / Round 10)",
+              "text": "3. `.planning/native-ui/wp/{MAC,WIN}-SKELETON-report.md` (Round 7 / Round 10)",
+              "type": "add"
+            },
+            {
+              "new": 100,
+              "raw": "+4. `.code_index/{host-core-vm,host-core-native,mac,mac-core,mac-tools,win,win-host,win-tools,win-agent,core-vm}.md`",
+              "text": "4. `.code_index/{host-core-vm,host-core-native,mac,mac-core,mac-tools,win,win-host,win-tools,win-agent,core-vm}.md`",
+              "type": "add"
+            }
+          ],
+          "newCount": 100,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": ".planning/HANDOFF-2026-12-15-2230.md",
+      "oldPath": null,
+      "path": ".planning/HANDOFF-2026-12-15-2230.md",
+      "removed": 0
+    },
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -111,3 +111,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.",
+          "lines": [
+            {
+              "new": 111,
+              "old": 111,
+              "raw": " - [x] 22:00 PUSH theo lệnh chủ nhân: dfccfc6e..185c7f0d (42 commit). Còn chạy, chưa commit: agent nối lõi (host-core/ffi-swift, mac+win đã commit phụ thuộc phần này) + agent core-vm Git. Xem HANDOFF-2026-12-15-2151 mục 1/3.",
+              "text": "- [x] 22:00 PUSH theo lệnh chủ nhân: dfccfc6e..185c7f0d (42 commit). Còn chạy, chưa commit: agent nối lõi (host-core/ffi-swift, mac+win đã commit phụ thuộc phần này) + agent core-vm Git. Xem HANDOFF-2026-12-15-2151 mục 1/3.",
+              "type": "ctx"
+            },
+            {
+              "new": 112,
+              "old": 112,
+              "raw": " - [x] 22:06 WP-HC-WIRE commit 9b6f5f1f (1203 test, shell 52). VIỆC ĐẦU PHIÊN SAU: mac + win đổi theo API mới (VmFrame/FrameSink, VmHandle::new(TermBoard), TermEvent Ready cols/rows, Resized, Marks; mac chạy lại scripts/mac-core.mjs) theo WP-HC-WIRE-report.md mục API; win: cargo update -p ureq --precise 3.5.1. Agent core-vm Git đã được bảo dừng: file dở ở core-vm + apps/web/src/golden (git*.ts typecheck đỏ, js_re.rs 2 clippy).",
+              "text": "- [x] 22:06 WP-HC-WIRE commit 9b6f5f1f (1203 test, shell 52). VIỆC ĐẦU PHIÊN SAU: mac + win đổi theo API mới (VmFrame/FrameSink, VmHandle::new(TermBoard), TermEvent Ready cols/rows, Resized, Marks; mac chạy lại scripts/mac-core.mjs) theo WP-HC-WIRE-report.md mục API; win: cargo update -p ureq --precise 3.5.1. Agent core-vm Git đã được bảo dừng: file dở ở core-vm + apps/web/src/golden (git*.ts typecheck đỏ, js_re.rs 2 clippy).",
+              "type": "ctx"
+            },
+            {
+              "new": 113,
+              "old": 113,
+              "raw": " - [ ] 22:06 core-vm Git (WP-08.P7.1 + P7.2) DỪNG theo chủ nhân, CHƯA commit: file ở core-vm/src/{js_re.rs,git_view/,git_refs/,merge.rs,pr.rs,diff/text_diff.rs}, tests/golden_fns/{git_view,git_refs,git_more}.rs, apps/web/src/golden/{targets,git,gitLog,gitLogServer}*.ts. Chưa chạy full test/clippy/golden --check/vue-tsc (typecheck đỏ ở git*.ts, js_re.rs 2 clippy). Report WP-08.P7.1/P7.2-report.md. P7.3 + 02.22 chưa làm. Thiếu .code_index/core-vm-git.md.",
+              "text": "- [ ] 22:06 core-vm Git (WP-08.P7.1 + P7.2) DỪNG theo chủ nhân, CHƯA commit: file ở core-vm/src/{js_re.rs,git_view/,git_refs/,merge.rs,pr.rs,diff/text_diff.rs}, tests/golden_fns/{git_view,git_refs,git_more}.rs, apps/web/src/golden/{targets,git,gitLog,gitLogServer}*.ts. Chưa chạy full test/clippy/golden --check/vue-tsc (typecheck đỏ ở git*.ts, js_re.rs 2 clippy). Report WP-08.P7.1/P7.2-report.md. P7.3 + 02.22 chưa làm. Thiếu .code_index/core-vm-git.md.",
+              "type": "ctx"
+            },
+            {
+              "new": 114,
+              "raw": "+- [x] 22:30 Handoff mới: .planning/HANDOFF-2026-12-15-2230.md. Push theo lệnh chủ nhân. Còn dở chưa commit: core-vm Git (WP-08.P7.1/P7.2).",
+              "text": "- [x] 22:30 Handoff mới: .planning/HANDOFF-2026-12-15-2230.md. Push theo lệnh chủ nhân. Còn dở chưa commit: core-vm Git (WP-08.P7.1/P7.2).",
+              "type": "add"
+            }
+          ],
+          "newCount": 4,
+          "newStart": 111,
+          "oldCount": 3,
+          "oldStart": 111,
+          "section": "Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`."
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/PROGRESS.md",
+      "oldPath": ".planning/PROGRESS.md",
+      "path": ".planning/PROGRESS.md",
+      "removed": 0
+    },
+    {
+      "added": 0,
+      "binary": false,
+      "hunks": [],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": true,
+      "newPath": ".planning/archive/HANDOFF-2026-12-15-2151.md",
+      "oldPath": ".planning/HANDOFF-2026-12-15-2151.md",
+      "path": ".planning/archive/HANDOFF-2026-12-15-2151.md",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "[0].added",
+    "[0].binary",
+    "[0].hunks[0].header",
+    "[0].hunks[0].lines[0].new",
+    "[0].hunks[0].lines[0].raw",
+    "[0].hunks[0].lines[0].text",
+    "[0].hunks[0].lines[0].type",
+    "[0].hunks[0].lines[10].new",
+    "[0].hunks[0].lines[10].raw",
+    "[0].hunks[0].lines[10].text",
+    "[0].hunks[0].lines[10].type",
+    "[0].hunks[0].lines[11].new",
+    "[0].hunks[0].lines[11].raw",
+    "[0].hunks[0].lines[11].text",
+    "[0].hunks[0].lines[11].type",
+    "[0].hunks[0].lines[12].new",
+    "[0].hunks[0].lines[12].raw",
+    "[0].hunks[0].lines[12].text",
+    "[0].hunks[0].lines[12].type",
+    "[0].hunks[0].lines[13].new",
+    "[0].hunks[0].lines[13].raw",
+    "[0].hunks[0].lines[13].text",
+    "[0].hunks[0].lines[13].type",
+    "[0].hunks[0].lines[14].new",
+    "[0].hunks[0].lines[14].raw",
+    "[0].hunks[0].lines[14].text",
+    "[0].hunks[0].lines[14].type",
+    "[0].hunks[0].lines[15].new",
+    "[0].hunks[0].lines[15].raw",
+    "[0].hunks[0].lines[15].text",
+    "[0].hunks[0].lines[15].type",
+    "[0].hunks[0].lines[16].new",
+    "[0].hunks[0].lines[16].raw",
+    "[0].hunks[0].lines[16].text",
+    "[0].hunks[0].lines[16].type",
+    "[0].hunks[0].lines[17].new",
+    "[0].hunks[0].lines[17].raw",
+    "[0].hunks[0].lines[17].text",
+    "[0].hunks[0].lines[17].type",
+    "[0].hunks[0].lines[18].new",
+    "[0].hunks[0].lines[18].raw",
+    "[0].hunks[0].lines[18].text",
+    "[0].hunks[0].lines[18].type",
+    "[0].hunks[0].lines[19].new",
+    "[0].hunks[0].lines[19].raw",
+    "[0].hunks[0].lines[19].text",
+    "[0].hunks[0].lines[19].type",
+    "[0].hunks[0].lines[1].new",
+    "[0].hunks[0].lines[1].raw",
+    "[0].hunks[0].lines[1].text",
+    "[0].hunks[0].lines[1].type",
+    "[0].hunks[0].lines[20].new",
+    "[0].hunks[0].lines[20].raw",
+    "[0].hunks[0].lines[20].text",
+    "[0].hunks[0].lines[20].type",
+    "[0].hunks[0].lines[21].new",
+    "[0].hunks[0].lines[21].raw",
+    "[0].hunks[0].lines[21].text",
+    "[0].hunks[0].lines[21].type",
+    "[0].hunks[0].lines[22].new",
+    "[0].hunks[0].lines[22].raw",
+    "[0].hunks[0].lines[22].text",
+    "[0].hunks[0].lines[22].type",
+    "[0].hunks[0].lines[23].new",
+    "[0].hunks[0].lines[23].raw",
+    "[0].hunks[0].lines[23].text",
+    "[0].hunks[0].lines[23].type",
+    "[0].hunks[0].lines[24].new",
+    "[0].hunks[0].lines[24].raw",
+    "[0].hunks[0].lines[24].text",
+    "[0].hunks[0].lines[24].type",
+    "[0].hunks[0].lines[25].new",
+    "[0].hunks[0].lines[25].raw",
+    "[0].hunks[0].lines[25].text",
+    "[0].hunks[0].lines[25].type",
+    "[0].hunks[0].lines[26].new",
+    "[0].hunks[0].lines[26].raw",
+    "[0].hunks[0].lines[26].text",
+    "[0].hunks[0].lines[26].type",
+    "[0].hunks[0].lines[27].new",
+    "[0].hunks[0].lines[27].raw",
+    "[0].hunks[0].lines[27].text",
+    "[0].hunks[0].lines[27].type",
+    "[0].hunks[0].lines[28].new",
+    "[0].hunks[0].lines[28].raw",
+    "[0].hunks[0].lines[28].text",
+    "[0].hunks[0].lines[28].type",
+    "[0].hunks[0].lines[29].new",
+    "[0].hunks[0].lines[29].raw",
+    "[0].hunks[0].lines[29].text",
+    "[0].hunks[0].lines[29].type",
+    "[0].hunks[0].lines[2].new",
+    "[0].hunks[0].lines[2].raw",
+    "[0].hunks[0].lines[2].text",
+    "[0].hunks[0].lines[2].type",
+    "[0].hunks[0].lines[30].new",
+    "[0].hunks[0].lines[30].raw",
+    "[0].hunks[0].lines[30].text",
+    "[0].hunks[0].lines[30].type",
+    "[0].hunks[0].lines[31].new",
+    "[0].hunks[0].lines[31].raw",
+    "[0].hunks[0].lines[31].text",
+    "[0].hunks[0].lines[31].type",
+    "[0].hunks[0].lines[32].new",
+    "[0].hunks[0].lines[32].raw",
+    "[0].hunks[0].lines[32].text",
+    "[0].hunks[0].lines[32].type",
+    "[0].hunks[0].lines[33].new",
+    "[0].hunks[0].lines[33].raw",
+    "[0].hunks[0].lines[33].text",
+    "[0].hunks[0].lines[33].type",
+    "[0].hunks[0].lines[34].new",
+    "[0].hunks[0].lines[34].raw",
+    "[0].hunks[0].lines[34].text",
+    "[0].hunks[0].lines[34].type",
+    "[0].hunks[0].lines[35].new",
+    "[0].hunks[0].lines[35].raw",
+    "[0].hunks[0].lines[35].text",
+    "[0].hunks[0].lines[35].type",
+    "[0].hunks[0].lines[36].new",
+    "[0].hunks[0].lines[36].raw",
+    "[0].hunks[0].lines[36].text",
+    "[0].hunks[0].lines[36].type",
+    "[0].hunks[0].lines[37].new",
+    "[0].hunks[0].lines[37].raw",
+    "[0].hunks[0].lines[37].text",
+    "[0].hunks[0].lines[37].type",
+    "[0].hunks[0].lines[38].new",
+    "[0].hunks[0].lines[38].raw",
+    "[0].hunks[0].lines[38].text",
+    "[0].hunks[0].lines[38].type",
+    "[0].hunks[0].lines[39].new",
+    "[0].hunks[0].lines[39].raw",
+    "[0].hunks[0].lines[39].text",
+    "[0].hunks[0].lines[39].type",
+    "[0].hunks[0].lines[3].new",
+    "[0].hunks[0].lines[3].raw",
+    "[0].hunks[0].lines[3].text",
+    "[0].hunks[0].lines[3].type",
+    "[0].hunks[0].lines[40].new",
+    "[0].hunks[0].lines[40].raw",
+    "[0].hunks[0].lines[40].text",
+    "[0].hunks[0].lines[40].type",
+    "[0].hunks[0].lines[41].new",
+    "[0].hunks[0].lines[41].raw",
+    "[0].hunks[0].lines[41].text",
+    "[0].hunks[0].lines[41].type",
+    "[0].hunks[0].lines[42].new",
+    "[0].hunks[0].lines[42].raw",
+    "[0].hunks[0].lines[42].text",
+    "[0].hunks[0].lines[42].type",
+    "[0].hunks[0].lines[43].new",
+    "[0].hunks[0].lines[43].raw",
+    "[0].hunks[0].lines[43].text",
+    "[0].hunks[0].lines[43].type",
+    "[0].hunks[0].lines[44].new",
+    "[0].hunks[0].lines[44].raw",
+    "[0].hunks[0].lines[44].text",
+    "[0].hunks[0].lines[44].type",
+    "[0].hunks[0].lines[45].new",
+    "[0].hunks[0].lines[45].raw",
+    "[0].hunks[0].lines[45].text",
+    "[0].hunks[0].lines[45].type",
+    "[0].hunks[0].lines[46].new",
+    "[0].hunks[0].lines[46].raw",
+    "[0].hunks[0].lines[46].text",
+    "[0].hunks[0].lines[46].type",
+    "[0].hunks[0].lines[47].new",
+    "[0].hunks[0].lines[47].raw",
+    "[0].hunks[0].lines[47].text",
+    "[0].hunks[0].lines[47].type",
+    "[0].hunks[0].lines[48].new",
+    "[0].hunks[0].lines[48].raw",
+    "[0].hunks[0].lines[48].text",
+    "[0].hunks[0].lines[48].type",
+    "[0].hunks[0].lines[49].new",
+    "[0].hunks[0].lines[49].raw",
+    "[0].hunks[0].lines[49].text",
+    "[0].hunks[0].lines[49].type",
+    "[0].hunks[0].lines[4].new",
+    "[0].hunks[0].lines[4].raw",
+    "[0].hunks[0].lines[4].text",
+    "[0].hunks[0].lines[4].type",
+    "[0].hunks[0].lines[50].new",
+    "[0].hunks[0].lines[50].raw",
+    "[0].hunks[0].lines[50].text",
+    "[0].hunks[0].lines[50].type",
+    "[0].hunks[0].lines[51].new",
+    "[0].hunks[0].lines[51].raw",
+    "[0].hunks[0].lines[51].text",
+    "[0].hunks[0].lines[51].type",
+    "[0].hunks[0].lines[52].new",
+    "[0].hunks[0].lines[52].raw",
+    "[0].hunks[0].lines[52].text",
+    "[0].hunks[0].lines[52].type",
+    "[0].hunks[0].lines[53].new",
+    "[0].hunks[0].lines[53].raw",
+    "[0].hunks[0].lines[53].text",
+    "[0].hunks[0].lines[53].type",
+    "[0].hunks[0].lines[54].new",
+    "[0].hunks[0].lines[54].raw",
+    "[0].hunks[0].lines[54].text",
+    "[0].hunks[0].lines[54].type",
+    "[0].hunks[0].lines[55].new",
+    "[0].hunks[0].lines[55].raw",
+    "[0].hunks[0].lines[55].text",
+    "[0].hunks[0].lines[55].type",
+    "[0].hunks[0].lines[56].new",
+    "[0].hunks[0].lines[56].raw",
+    "[0].hunks[0].lines[56].text",
+    "[0].hunks[0].lines[56].type",
+    "[0].hunks[0].lines[57].new",
+    "[0].hunks[0].lines[57].raw",
+    "[0].hunks[0].lines[57].text",
+    "[0].hunks[0].lines[57].type",
+    "[0].hunks[0].lines[58].new",
+    "[0].hunks[0].lines[58].raw",
+    "[0].hunks[0].lines[58].text",
+    "[0].hunks[0].lines[58].type",
+    "[0].hunks[0].lines[59].new",
+    "[0].hunks[0].lines[59].raw",
+    "[0].hunks[0].lines[59].text",
+    "[0].hunks[0].lines[59].type",
+    "[0].hunks[0].lines[5].new",
+    "[0].hunks[0].lines[5].raw",
+    "[0].hunks[0].lines[5].text",
+    "[0].hunks[0].lines[5].type",
+    "[0].hunks[0].lines[60].new",
+    "[0].hunks[0].lines[60].raw",
+    "[0].hunks[0].lines[60].text",
+    "[0].hunks[0].lines[60].type",
+    "[0].hunks[0].lines[61].new",
+    "[0].hunks[0].lines[61].raw",
+    "[0].hunks[0].lines[61].text",
+    "[0].hunks[0].lines[61].type",
+    "[0].hunks[0].lines[62].new",
+    "[0].hunks[0].lines[62].raw",
+    "[0].hunks[0].lines[62].text",
+    "[0].hunks[0].lines[62].type",
+    "[0].hunks[0].lines[63].new",
+    "[0].hunks[0].lines[63].raw",
+    "[0].hunks[0].lines[63].text",
+    "[0].hunks[0].lines[63].type",
+    "[0].hunks[0].lines[64].new",
+    "[0].hunks[0].lines[64].raw",
+    "[0].hunks[0].lines[64].text",
+    "[0].hunks[0].lines[64].type",
+    "[0].hunks[0].lines[65].new",
+    "[0].hunks[0].lines[65].raw",
+    "[0].hunks[0].lines[65].text",
+    "[0].hunks[0].lines[65].type",
+    "[0].hunks[0].lines[66].new",
+    "[0].hunks[0].lines[66].raw",
+    "[0].hunks[0].lines[66].text",
+    "[0].hunks[0].lines[66].type",
+    "[0].hunks[0].lines[67].new",
+    "[0].hunks[0].lines[67].raw",
+    "[0].hunks[0].lines[67].text",
+    "[0].hunks[0].lines[67].type",
+    "[0].hunks[0].lines[68].new",
+    "[0].hunks[0].lines[68].raw",
+    "[0].hunks[0].lines[68].text",
+    "[0].hunks[0].lines[68].type",
+    "[0].hunks[0].lines[69].new",
+    "[0].hunks[0].lines[69].raw",
+    "[0].hunks[0].lines[69].text",
+    "[0].hunks[0].lines[69].type",
+    "[0].hunks[0].lines[6].new",
+    "[0].hunks[0].lines[6].raw",
+    "[0].hunks[0].lines[6].text",
+    "[0].hunks[0].lines[6].type",
+    "[0].hunks[0].lines[70].new",
+    "[0].hunks[0].lines[70].raw",
+    "[0].hunks[0].lines[70].text",
+    "[0].hunks[0].lines[70].type",
+    "[0].hunks[0].lines[71].new",
+    "[0].hunks[0].lines[71].raw",
+    "[0].hunks[0].lines[71].text",
+    "[0].hunks[0].lines[71].type",
+    "[0].hunks[0].lines[72].new",
+    "[0].hunks[0].lines[72].raw",
+    "[0].hunks[0].lines[72].text",
+    "[0].hunks[0].lines[72].type",
+    "[0].hunks[0].lines[73].new",
+    "[0].hunks[0].lines[73].raw",
+    "[0].hunks[0].lines[73].text",
+    "[0].hunks[0].lines[73].type",
+    "[0].hunks[0].lines[74].new",
+    "[0].hunks[0].lines[74].raw",
+    "[0].hunks[0].lines[74].text",
+    "[0].hunks[0].lines[74].type",
+    "[0].hunks[0].lines[75].new",
+    "[0].hunks[0].lines[75].raw",
+    "[0].hunks[0].lines[75].text",
+    "[0].hunks[0].lines[75].type",
+    "[0].hunks[0].lines[76].new",
+    "[0].hunks[0].lines[76].raw",
+    "[0].hunks[0].lines[76].text",
+    "[0].hunks[0].lines[76].type",
+    "[0].hunks[0].lines[77].new",
+    "[0].hunks[0].lines[77].raw",
+    "[0].hunks[0].lines[77].text",
+    "[0].hunks[0].lines[77].type",
+    "[0].hunks[0].lines[78].new",
+    "[0].hunks[0].lines[78].raw",
+    "[0].hunks[0].lines[78].text",
+    "[0].hunks[0].lines[78].type",
+    "[0].hunks[0].lines[79].new",
+    "[0].hunks[0].lines[79].raw",
+    "[0].hunks[0].lines[79].text",
+    "[0].hunks[0].lines[79].type",
+    "[0].hunks[0].lines[7].new",
+    "[0].hunks[0].lines[7].raw",
+    "[0].hunks[0].lines[7].text",
+    "[0].hunks[0].lines[7].type",
+    "[0].hunks[0].lines[80].new",
+    "[0].hunks[0].lines[80].raw",
+    "[0].hunks[0].lines[80].text",
+    "[0].hunks[0].lines[80].type",
+    "[0].hunks[0].lines[81].new",
+    "[0].hunks[0].lines[81].raw",
+    "[0].hunks[0].lines[81].text",
+    "[0].hunks[0].lines[81].type",
+    "[0].hunks[0].lines[82].new",
+    "[0].hunks[0].lines[82].raw",
+    "[0].hunks[0].lines[82].text",
+    "[0].hunks[0].lines[82].type",
+    "[0].hunks[0].lines[83].new",
+    "[0].hunks[0].lines[83].raw",
+    "[0].hunks[0].lines[83].text",
+    "[0].hunks[0].lines[83].type",
+    "[0].hunks[0].lines[84].new",
+    "[0].hunks[0].lines[84].raw",
+    "[0].hunks[0].lines[84].text",
+    "[0].hunks[0].lines[84].type",
+    "[0].hunks[0].lines[85].new",
+    "[0].hunks[0].lines[85].raw",
+    "[0].hunks[0].lines[85].text",
+    "[0].hunks[0].lines[85].type",
+    "[0].hunks[0].lines[86].new",
+    "[0].hunks[0].lines[86].raw",
+    "[0].hunks[0].lines[86].text",
+    "[0].hunks[0].lines[86].type",
+    "[0].hunks[0].lines[87].new",
+    "[0].hunks[0].lines[87].raw",
+    "[0].hunks[0].lines[87].text",
+    "[0].hunks[0].lines[87].type",
+    "[0].hunks[0].lines[88].new",
+    "[0].hunks[0].lines[88].raw",
+    "[0].hunks[0].lines[88].text",
+    "[0].hunks[0].lines[88].type",
+    "[0].hunks[0].lines[89].new",
+    "[0].hunks[0].lines[89].raw",
+    "[0].hunks[0].lines[89].text",
+    "[0].hunks[0].lines[89].type",
+    "[0].hunks[0].lines[8].new",
+    "[0].hunks[0].lines[8].raw",
+    "[0].hunks[0].lines[8].text",
+    "[0].hunks[0].lines[8].type",
+    "[0].hunks[0].lines[90].new",
+    "[0].hunks[0].lines[90].raw",
+    "[0].hunks[0].lines[90].text",
+    "[0].hunks[0].lines[90].type",
+    "[0].hunks[0].lines[91].new",
+    "[0].hunks[0].lines[91].raw",
+    "[0].hunks[0].lines[91].text",
+    "[0].hunks[0].lines[91].type",
+    "[0].hunks[0].lines[92].new",
+    "[0].hunks[0].lines[92].raw",
+    "[0].hunks[0].lines[92].text",
+    "[0].hunks[0].lines[92].type",
+    "[0].hunks[0].lines[93].new",
+    "[0].hunks[0].lines[93].raw",
+    "[0].hunks[0].lines[93].text",
+    "[0].hunks[0].lines[93].type",
+    "[0].hunks[0].lines[94].new",
+    "[0].hunks[0].lines[94].raw",
+    "[0].hunks[0].lines[94].text",
+    "[0].hunks[0].lines[94].type",
+    "[0].hunks[0].lines[95].new",
+    "[0].hunks[0].lines[95].raw",
+    "[0].hunks[0].lines[95].text",
+    "[0].hunks[0].lines[95].type",
+    "[0].hunks[0].lines[96].new",
+    "[0].hunks[0].lines[96].raw",
+    "[0].hunks[0].lines[96].text",
+    "[0].hunks[0].lines[96].type",
+    "[0].hunks[0].lines[97].new",
+    "[0].hunks[0].lines[97].raw",
+    "[0].hunks[0].lines[97].text",
+    "[0].hunks[0].lines[97].type",
+    "[0].hunks[0].lines[98].new",
+    "[0].hunks[0].lines[98].raw",
+    "[0].hunks[0].lines[98].text",
+    "[0].hunks[0].lines[98].type",
+    "[0].hunks[0].lines[99].new",
+    "[0].hunks[0].lines[99].raw",
+    "[0].hunks[0].lines[99].text",
+    "[0].hunks[0].lines[99].type",
+    "[0].hunks[0].lines[9].new",
+    "[0].hunks[0].lines[9].raw",
+    "[0].hunks[0].lines[9].text",
+    "[0].hunks[0].lines[9].type",
+    "[0].hunks[0].newCount",
+    "[0].hunks[0].newStart",
+    "[0].hunks[0].oldCount",
+    "[0].hunks[0].oldStart",
+    "[0].hunks[0].section",
+    "[0].isDeleted",
+    "[0].isNew",
+    "[0].isRename",
+    "[0].newPath",
+    "[0].oldPath",
+    "[0].path",
+    "[0].removed",
+    "[1].added",
+    "[1].binary",
+    "[1].hunks[0].header",
+    "[1].hunks[0].lines[0].new",
+    "[1].hunks[0].lines[0].old",
+    "[1].hunks[0].lines[0].raw",
+    "[1].hunks[0].lines[0].text",
+    "[1].hunks[0].lines[0].type",
+    "[1].hunks[0].lines[1].new",
+    "[1].hunks[0].lines[1].old",
+    "[1].hunks[0].lines[1].raw",
+    "[1].hunks[0].lines[1].text",
+    "[1].hunks[0].lines[1].type",
+    "[1].hunks[0].lines[2].new",
+    "[1].hunks[0].lines[2].old",
+    "[1].hunks[0].lines[2].raw",
+    "[1].hunks[0].lines[2].text",
+    "[1].hunks[0].lines[2].type",
+    "[1].hunks[0].lines[3].new",
+    "[1].hunks[0].lines[3].raw",
+    "[1].hunks[0].lines[3].text",
+    "[1].hunks[0].lines[3].type",
+    "[1].hunks[0].newCount",
+    "[1].hunks[0].newStart",
+    "[1].hunks[0].oldCount",
+    "[1].hunks[0].oldStart",
+    "[1].hunks[0].section",
+    "[1].isDeleted",
+    "[1].isNew",
+    "[1].isRename",
+    "[1].newPath",
+    "[1].oldPath",
+    "[1].path",
+    "[1].removed",
+    "[2].added",
+    "[2].binary",
+    "[2].hunks",
+    "[2].isDeleted",
+    "[2].isNew",
+    "[2].isRename",
+    "[2].newPath",
+    "[2].oldPath",
+    "[2].path",
+    "[2].removed"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

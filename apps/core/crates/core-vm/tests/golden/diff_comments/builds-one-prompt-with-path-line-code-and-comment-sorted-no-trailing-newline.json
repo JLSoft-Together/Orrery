@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "buildPrompt",
+  "case": "builds-one-prompt-with-path-line-code-and-comment-sorted-no-trailing-newline",
+  "source": "apps/web/src/features/diffComments/diffComments.test.ts:37",
+  "sourceHash": "sha256:bc49815271704a1bafcb00569191fd01ba8fe0afccc28cfe55f7bd43777eb8e6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "code": "retry(t)",
+            "from": 3,
+            "id": "b",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Wrap in try",
+            "to": 3
+          },
+          {
+            "at": 1,
+            "code": "const t = 500\nretry(t)",
+            "from": 2,
+            "id": "a",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "Read from config\nnot a literal",
+            "to": 3
+          },
+          {
+            "at": 1,
+            "code": "retry()",
+            "from": 2,
+            "id": "c",
+            "path": "src/api.ts",
+            "side": "old",
+            "stale": false,
+            "text": "Keep the default",
+            "to": 2
+          },
+          {
+            "at": 1,
+            "code": "const t = 500",
+            "from": 2,
+            "id": "d",
+            "path": "src/api.ts",
+            "side": "new",
+            "stale": false,
+            "text": "   ",
+            "to": 2
+          }
+        ],
+        {
+          "head": "Review:",
+          "more": {
+            "$fn": "more",
+            "calls": []
+          },
+          "removed": "(removed line)"
+        }
+      ],
+      "output": "Review:\n\n1. src/api.ts:2-3\n   ```\n   const t = 500\n   retry(t)\n   ```\n   Read from config\n   not a literal\n\n2. src/api.ts:3\n   ```\n   retry(t)\n   ```\n   Wrap in try\n\n3. src/api.ts:2 (removed line)\n   ```\n   retry()\n   ```\n   Keep the default"
+    },
+    {
+      "input": [
+        [],
+        {
+          "head": "Review:",
+          "more": {
+            "$fn": "more",
+            "calls": []
+          },
+          "removed": "(removed line)"
+        }
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,189 @@
+diff --git a/.code_index/_meta.md b/.code_index/_meta.md
+index 23afdab0..00a0c409 100644
+--- a/.code_index/_meta.md
++++ b/.code_index/_meta.md
+@@ -2,6 +2,7 @@
+ 
+ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
+ 
++- 2026-12-15 core-vm WP-02.8 + 02.10: `collate.rs` (thay localeCompare), `derive/{local,groups,header,attention,pricing,usage,usage_view,recap,timeline}`, `HeaderSlice::derive`, golden +7 module (helper `apps/web/src/golden/usageView.ts`); xem `core-vm.md`.
+ - 2026-12-15 core-vm.md new: WP-02.6/02.7/02.13: crate `apps/core/crates/core-vm` (monitor state, client, frame, diff, commit graph, golden harness), host-core `monitor/pump.rs::Pump`; xem `core-vm.md`.
+ - 2026-12-15 G8 bảng Pipeline (`features/pipeline/`, Ctrl+K, đọc `.planning/pipeline.json` + WP + `wtCompare`, Merge chỉ điền lệnh) và G9 subagent theo thời gian (`map/components/AgentTimeline.vue`, `chat/turnAt.ts`); xem `web-pipeline.md`, `web-monitor.md`. Phone chưa có.
+ - 2026-12-15 G7 slot agent + màu 70/90% (`web-small.md`), G29 top 8 + Shift chạy (`web-workspace.md`).
+@@ -16,8 +17,6 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
+ - 2026-12-15 MCP orrery thiếu (Windows): shim PowerShell, shim sau pane agent, NO_PROXY, mcp retry; `host-core.md`.
+ - 2026-12-15 Compose P-0: `apps/android` (Gradle KTS, Nav3, AppGraph, theme), crate `ffi-remote` (UniFFI, rule `layer-rules`), spike migrator D2 đạt, spike terminal D5 B GO; xem `android.md`, `.planning/mobile-compose/P0-report.md`.
+ - 2026-12-15 native P1 WP-01.4/01.5/01.12/01.17: `host_core::{mcp, serve, episodes, monitor}`, `pty/host.rs`, `workspace/{page,gate}.rs`, `core_http::TrustedTap`, test `core-bin/tests/pty_exit.rs`; xem `host-core.md`, `shell.md`.
+-- 2026-12-15 Khung app mac SwiftUI (`apps/mac`): package OrreryKit, kit OrreryUI (token, 20+ widget), rail cây, workspace split, terminal SwiftTerm, chat view, nguồn WS dev / fixture; xem `mac.md`, `scripts/mac-arch-check.mjs`.
+-- 2026-12-15 Khung app Windows GPUI (`apps/win`): kit + token, rail cây, workspace split + tab pill, terminal PTY (renderer spike s1), chat view, palette, statusbar, nguồn WS dev / fixture, galaxy đen thuần; xem `win.md`.
+ - 2026-12-15 WP-01.7 / 01.8 / 01.9 (mac): remote, preview, ipc files / chat, bug report, vault, disk dời vào host-core; xem `host-core-io.md`, `shell-disk.md`, `shell-remote.md`.
+ - 2026-12-15 Compose P-A xong (A7 Home) + P-B: workspace shell + `remote/command` (B1), terminal engine / UI (B2, B3), chat đọc (B4a), hành động nhạy `feature/actions` (B5), queue (B6), Quỹ đạo (B7); xem `android.md`, `.planning/mobile-compose/WP-*-report.md`.
+ - 2026-12-15 mac round 4: git ghi (stage / unstage hunk + file, commit, switch branch, discard có xác nhận), ghi chú diff gửi agent (O10, `PaneInput`), syntax highlight nhẹ, worktree mới trong Session mới, Settings Shortcuts / Accounts / Help, thông báo security, wrap / cuộn ngang, `ResizableSplit`, chip Xem thay đổi; xem `mac.md`, `mac-kit.md`.
+@@ -30,3 +29,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
+ - 2026-12-15 win round 6 (`apps/win`): board 4 cột + strip + thẻ gọn, compact view, command panel, banner vắng mặt / xung đột port, snooze + ghi chú (`terminal.snooze` / `terminal.note`, máy ghép lưu local), rail peek / chọn nhiều + thao tác nhóm / kéo đổi thứ tự ghim / 3 bề rộng, workspace mở lại pane `Ctrl+Shift+T`, tổng quan `Ctrl+Tab`, focus mode, layout có tên, đi tới project; xem `win-monitor.md`.
+ - 2026-12-15 win round 7 (`apps/win`): chạy trên core thật in-process (host-core path dep, feature `host`, `CoreSource` + `CoreSlot`, `WinUi` / `WinEffects`, terminal session / shell qua `TermHub`, env riêng port 4437 + `ccm-native-win-dev`), Inbox + thông báo bỏ snooze, phím rail (focus, ↑ ↓, Shift, `i`, Alt đổi project), kéo hàng rail vào workspace, overview lọc + tail, layout mở khi khởi động; xem `win-host.md`, `win-monitor.md`.
+ - 2026-12-15 WP-03.5 term-core marks / bookmarks / lịch sử lệnh (golden TS); xem `term-core-marks.md`.
++- 2026-12-15 term-proto osc_parse khớp TS shellMarks (D;0;x null, E nonce, 133;E, unescape U+00NN); test term-core đổi thành osc_parse_matches_ts; xem `term-proto.md`.
+diff --git a/.code_index/term-proto.md b/.code_index/term-proto.md
+index 3fd3e417..b00c74da 100644
+--- a/.code_index/term-proto.md
++++ b/.code_index/term-proto.md
+@@ -7,7 +7,7 @@
+ | File | Vai trò |
+ |---|---|
+ | `apps/core/crates/term-proto/src/osc.rs::OscScanner` | scanner OSC theo chunk, `Mark`; prefix nhận: 633, 133, 7, 9;9, 8, 52 |
+-| `apps/core/crates/term-proto/src/osc_parse.rs::parse_osc` | parse body OSC; `parse_osc7`, `parse_osc9_cwd` khớp `shellCwd.ts` |
++| `apps/core/crates/term-proto/src/osc_parse.rs::parse_osc` | parse body OSC; `parse_osc7`, `parse_osc9_cwd` khớp `shellCwd.ts`; 633 và 133 khớp `shellMarks.ts` (D chỉ số thuần, E nonce = field 2, `\xNN` thành U+00NN) |
+ | `apps/core/crates/term-proto/src/control.rs::MainToCore` | hợp đồng NDJSON main <-> core (dời từ core-pty, khớp `ptyControl.ts`) |
+ | `apps/core/crates/term-proto/src/message.rs::ServerMsg` | text frame host -> client (`gone`, `exit`, `error`, `cwd`, `branch`, `owners`, `cmd`) |
+ 
+diff --git a/.planning/native-ui/wp/WP-03.5-report.md b/.planning/native-ui/wp/WP-03.5-report.md
+index d71f4ddf..0f1c6b2b 100644
+--- a/.planning/native-ui/wp/WP-03.5-report.md
++++ b/.planning/native-ui/wp/WP-03.5-report.md
+@@ -21,3 +21,8 @@
+   7. Không port: decoration / menu UI, i18n label (có `label_key`, `label_param`), phím tắt (`workspaceKeys.ts`, việc của `keys`), bridge `cmdHist*` (host).
+ - Cần host-core (WP sau, TermHub): mỗi pane giữ `ShellMarks` + `TermBookmarks`; sau `TermModel::feed` gọi `ShellMarks::feed(model, &marks, now_ms)` rồi `prune(model)` + `TermBookmarks::prune(model.oldest_abs())`; `ready{si, replay}` gọi `attach`; `ESC c` / reattach gọi `reset`; `FinishedCommand` qua `finish_plan` thành bookmark lỗi + `cmdHistAdd`; phát `TermEvent::Marks` từ `take_dropped()` + lệnh mới.
+ - Ghi chú bàn giao: `MarkAt` có thêm field `alt` (chỉ term-core tạo `MarkAt`).
++
++## Sửa sau: term-proto khớp TS
++
++- `term-proto/src/osc_parse.rs` khớp `shellMarks.ts` cả 4 chỗ: `D;0;x` exit null; `E;a;b;c` nonce `b`; `133;E` đọc như 633; `unescape` `\xNN` thành U+00NN. Test mới trong term-proto; `golden_marks.rs` đổi thành `osc_parse_matches_ts` (633 và 133, không còn danh sách lệch).
++- Hệ quả: `133;D;1;aid=9` giờ exit null (giống TS).
+diff --git a/apps/core/crates/term-core/tests/golden_marks.rs b/apps/core/crates/term-core/tests/golden_marks.rs
+index bc85d8fc..cc02360b 100644
+--- a/apps/core/crates/term-core/tests/golden_marks.rs
++++ b/apps/core/crates/term-core/tests/golden_marks.rs
+@@ -25,20 +25,16 @@ fn mark_json(m: Option<Mark>) -> Value {
+     }
+ }
+ 
+-const PROTO_DIFFS: &[&str] = &["D;0;x", "E;a;b;c"];
+-
+ #[test]
+-fn osc633_parse_matches_ts_except_known_term_proto_diffs() {
++fn osc_parse_matches_ts() {
+     let g = load("marks.json");
+-    let mut diffs = Vec::new();
+     for c in g["parses"].as_array().unwrap() {
+         let data = s(&c["data"]);
+-        let got = mark_json(parse_osc(&format!("633;{data}")));
+-        if got != c["expect"] {
+-            diffs.push(data.to_owned());
++        for prefix in ["633", "133"] {
++            let got = mark_json(parse_osc(&format!("{prefix};{data}")));
++            assert_eq!(got, c["expect"], "{prefix};{data}");
+         }
+     }
+-    assert_eq!(diffs, PROTO_DIFFS);
+ }
+ 
+ #[test]
+diff --git a/apps/core/crates/term-proto/src/osc_parse.rs b/apps/core/crates/term-proto/src/osc_parse.rs
+index 2ebcb014..c53f0453 100644
+--- a/apps/core/crates/term-proto/src/osc_parse.rs
++++ b/apps/core/crates/term-proto/src/osc_parse.rs
+@@ -32,12 +32,11 @@ fn parse_shell_integration(rest: &str, vscode: bool) -> Option<Mark> {
+         "B" => Some(Mark::CommandStart),
+         "C" => Some(Mark::Executed),
+         "D" => Some(Mark::Finished(arg.and_then(exit_code))),
+-        "E" if vscode => {
++        "E" => {
+             let raw = arg.unwrap_or("");
+-            let (cmd, nonce) = match raw.split_once(';') {
+-                Some((c, n)) => (c, Some(n.to_owned())),
+-                None => (raw, None),
+-            };
++            let mut parts = raw.split(';');
++            let cmd = parts.next().unwrap_or("");
++            let nonce = parts.next().map(str::to_owned);
+             Some(Mark::CommandLine { command: unescape(cmd).chars().take(COMMAND_MAX).collect(), nonce })
+         }
+         "P" if vscode => arg?.strip_prefix("Cwd=").map(|v| Mark::Cwd(unescape(v))),
+@@ -107,7 +106,7 @@ fn percent_decode(text: &str) -> String {
+ }
+ 
+ fn exit_code(arg: &str) -> Option<i64> {
+-    let first = arg.split(';').next()?;
++    let first = arg;
+     let digits = first.strip_prefix('-').unwrap_or(first);
+     if digits.is_empty() || digits.len() > 10 || !digits.bytes().all(|b| b.is_ascii_digit()) {
+         return None;
+@@ -117,27 +116,28 @@ fn exit_code(arg: &str) -> Option<i64> {
+ 
+ pub fn unescape(text: &str) -> String {
+     let b = text.as_bytes();
+-    let mut out: Vec<u8> = Vec::with_capacity(b.len());
++    let mut out = String::with_capacity(text.len());
+     let mut i = 0;
+     while i < b.len() {
+         if b[i] == b'\\' {
+             if b.get(i + 1) == Some(&b'\\') {
+-                out.push(b'\\');
++                out.push('\\');
+                 i += 2;
+                 continue;
+             }
+             if b.get(i + 1) == Some(&b'x') {
+                 if let Some(v) = b.get(i + 2..i + 4).and_then(|h| std::str::from_utf8(h).ok()).and_then(|h| u8::from_str_radix(h, 16).ok()) {
+-                    out.push(v);
++                    out.push(char::from(v));
+                     i += 4;
+                     continue;
+                 }
+             }
+         }
+-        out.push(b[i]);
+-        i += 1;
++        let ch = text[i..].chars().next().unwrap();
++        out.push(ch);
++        i += ch.len_utf8();
+     }
+-    String::from_utf8_lossy(&out).into_owned()
++    out
+ }
+ 
+ #[cfg(test)]
+@@ -148,13 +148,40 @@ mod tests {
+     fn exit_codes_are_numbers_or_none() {
+         assert_eq!(parse_osc("633;D"), Some(Mark::Finished(None)));
+         assert_eq!(parse_osc("633;D;-1"), Some(Mark::Finished(Some(-1))));
+-        assert_eq!(parse_osc("133;D;1;aid=9"), Some(Mark::Finished(Some(1))));
++        assert_eq!(parse_osc("133;D;1"), Some(Mark::Finished(Some(1))));
++        assert_eq!(parse_osc("133;D;1;aid=9"), Some(Mark::Finished(None)));
+         assert_eq!(parse_osc("633;D;x"), Some(Mark::Finished(None)));
+         assert_eq!(parse_osc("633;D;99999999999"), Some(Mark::Finished(None)));
+-        assert_eq!(parse_osc("133;E;ls"), None);
++        assert_eq!(parse_osc("633;D;0;x"), Some(Mark::Finished(None)));
+         assert_eq!(parse_osc("633;Q"), None);
+     }
+ 
++    #[test]
++    fn command_line_nonce_is_second_field_only() {
++        assert_eq!(
++            parse_osc("633;E;a;b;c"),
++            Some(Mark::CommandLine { command: "a".into(), nonce: Some("b".into()) })
++        );
++        assert_eq!(parse_osc("633;E;ls"), Some(Mark::CommandLine { command: "ls".into(), nonce: None }));
++        assert_eq!(parse_osc("633;E"), Some(Mark::CommandLine { command: String::new(), nonce: None }));
++    }
++
++    #[test]
++    fn osc133_command_line_is_read_like_633() {
++        assert_eq!(parse_osc("133;E;ls"), Some(Mark::CommandLine { command: "ls".into(), nonce: None }));
++        assert_eq!(
++            parse_osc("133;E;a;b;c"),
++            Some(Mark::CommandLine { command: "a".into(), nonce: Some("b".into()) })
++        );
++    }
++
++    #[test]
++    fn unescape_high_bytes_become_code_points() {
++        assert_eq!(unescape("\\xe9"), "\u{e9}");
++        assert_eq!(unescape("a\\x80b\\xff"), "a\u{80}b\u{ff}");
++        assert_eq!(unescape("h\u{e9}\\x41"), "h\u{e9}A");
++    }
++
+     #[test]
+     fn values_are_unescaped_like_vscode() {
+         assert_eq!(unescape("a\\x3bb\\x0ac\\\\d\\xZZ"), "a;b\nc\\d\\xZZ");

@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "checkView",
+  "case": "has-no-view-without-a-script",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:11",
+  "sourceHash": "sha256:6ab863724460fc52341083b55dd8820ad95b504da498bf95d7548dce4f0bc99d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "at": 5,
+      "head": "a",
+      "script": "",
+      "state": "pass"
+    },
+    "a",
+    false
+  ],
+  "output": "none",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

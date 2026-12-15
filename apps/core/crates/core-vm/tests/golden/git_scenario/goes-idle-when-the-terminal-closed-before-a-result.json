@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "goes-idle-when-the-terminal-closed-before-a-result",
+  "source": "apps/web/src/golden/gitScenario.test.ts:461",
+  "sourceHash": "sha256:5d40e5fcaba0f0e2d4db34dc889c1474694cf56575710d58f2cd65ef9bb83f89",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s3",
+      "head": "abc1234",
+      "result": null,
+      "script": "npm run qa"
+    }
+  ],
+  "output": {
+    "launched": [
+      "npm run qa"
+    ],
+    "live": false,
+    "notified": 0,
+    "reports": [
+      [
+        "running",
+        "abc1234"
+      ],
+      [
+        "idle",
+        "abc1234"
+      ]
+    ],
+    "state": "idle"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

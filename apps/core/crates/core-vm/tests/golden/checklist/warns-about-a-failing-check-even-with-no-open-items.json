@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "mergeWarning",
+  "case": "warns-about-a-failing-check-even-with-no-open-items",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:37",
+  "sourceHash": "sha256:14149b6df9abbf4b39a5196bf2702504a76e975ba00a41e55cc0995fc4b21099",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [],
+    "fail"
+  ],
+  "output": {
+    "failed": true,
+    "open": 0,
+    "texts": []
+  },
+  "asserted": [
+    "failed",
+    "open",
+    "texts"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

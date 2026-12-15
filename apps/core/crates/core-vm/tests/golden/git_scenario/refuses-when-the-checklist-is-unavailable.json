@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "phoneScenario",
+  "case": "refuses-when-the-checklist-is-unavailable",
+  "source": "apps/web/src/golden/gitScenario.test.ts:596",
+  "sourceHash": "sha256:0ff94a99a3243109030d0645fcead9cd322b114e160c64602d2f86b7654d9133",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/q3",
+      "integration": true,
+      "script": null
+    }
+  ],
+  "output": {
+    "launched": [],
+    "result": {
+      "error": "unavailable",
+      "ok": false
+    }
+  },
+  "asserted": [
+    "launched",
+    "result.error",
+    "result.ok"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

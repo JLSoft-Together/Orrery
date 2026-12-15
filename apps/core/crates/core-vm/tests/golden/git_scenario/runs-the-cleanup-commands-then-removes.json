@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "runs-the-cleanup-commands-then-removes",
+  "source": "apps/web/src/golden/gitScenario.test.ts:84",
+  "sourceHash": "sha256:19d32862ef7e510877ff35bcb1cb669ce874476218794e3a37220b76da812e6c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "check": {
+        "cleanup": [
+          "a",
+          "b"
+        ],
+        "ok": true,
+        "path": "C:\\w\\wt"
+      },
+      "panes": [
+        {
+          "cwd": "C:\\w\\wt",
+          "key": "p1"
+        },
+        {
+          "cwd": "C:\\w\\other",
+          "key": "p2"
+        }
+      ],
+      "removes": [
+        {
+          "t": "wt.removed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "log": [
+      [
+        "check",
+        "root",
+        "feat"
+      ],
+      [
+        "run",
+        "root",
+        "feat"
+      ],
+      [
+        "close",
+        [
+          "p1"
+        ]
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ]
+    ],
+    "outcome": {
+      "branch": "none",
+      "ok": true,
+      "path": "C:\\w\\wt"
+    }
+  },
+  "asserted": [
+    "log",
+    "outcome.branch",
+    "outcome.detail",
+    "outcome.ok",
+    "outcome.path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

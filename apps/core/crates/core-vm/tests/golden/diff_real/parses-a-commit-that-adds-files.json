@@ -1,0 +1,517 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_real",
+  "fn": "parseUnifiedDiff",
+  "case": "parses-a-commit-that-adds-files",
+  "source": "apps/web/src/golden/diffReal.test.ts:121",
+  "sourceHash": "sha256:c82cda4a4366b4cf45f65b41b76cb2ecd8c53e80cfa20339c035ac3b8b7db70b",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "diff --git a/.planning/HANDOFF-2026-12-16-0700.md b/.planning/HANDOFF-2026-12-16-0700.md\nnew file mode 100644\nindex 00000000..6539e8fa\n--- /dev/null\n+++ b/.planning/HANDOFF-2026-12-16-0700.md\n@@ -0,0 +1,37 @@\n+# HANDOFF: Orrery (2026-12-16 07:00)\n+\n+Thay `.planning/HANDOFF-2026-12-16-0330.md`. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn.\n+Plan: `.planning/PLAN-native-continue-1216.md`. Trạng thái WP: `.planning/native-ui/wp-status.json`. Compose: `.planning/PLAN-mobile-compose.md` mục 7.\n+\n+## 1. Quyết định chủ nhân (16/12)\n+- Chạy liên tục, manager, max 4 agent, không 2 agent cùng crate / app. Prompt agent ghi \"KHÔNG spawn subagent\" (P9.1 từng tự mở 4 con).\n+- Tiết kiệm token: mặc định sonnet, haiku cho việc cơ học, opus chỉ khi bảo mật / kiến trúc khó (memory `subagent-model-cost`).\n+- Tự review (comment, phạm vi file) rồi commit từng WP khi test xanh. Chưa push.\n+- Báo Telegram dần (`mcp__orrery__telegram_send`).\n+- Xong hết WP P0 đến P12 + Compose sớm thì release 5.0.0 luôn (DECISIONS.md). Chưa xong thì không tag.\n+- Bỏ webview: không làm cờ `__ccmShell.native.<id>` / strangler. WP-10.2 (4.2.0) đã skip.\n+\n+## 2. Commit phiên này (chưa push)\n+c1e24528 test telegram, d63c9bda WP-10.1 follow-up, 80e51523 P8.1+P4.16, 01c24725 + 7eabd1d6 WP-04.11 (+ win nối registry), 57c8891c WP-01.14, 6582de67 P9.1, 31bed0a7 02.18, bc67e5b1 02.19, ad19d70e 01.15a; Android: 8e07935a B8/F1/C2, 05431de7 C4, 6f1f3be7 D5, aaa60ae6 G2, 2813e607 G3, 3efecc65 G6, effa160b E1, a5de9036 C3, 22f112c2 G4, c60c1a3d G1 (1516 test).\n+\n+## 3. Đang chạy\n+- core-vm: WP-08.P4.2 (rail) (sonnet).\n+- host-core: WP-01.15b rồi WP-01.19 (sonnet).\n+- Compose: F2 -> D1 -> D2 -> E3 (opus).\n+Mỗi WP xanh agent SendMessage, main kiểm comment rồi commit đúng file. Commit file dùng chung (`_meta.md`, `wp-status.json`, `targets.ts`) cẩn thận khi agent khác đang sửa.\n+\n+## 4. Việc tiếp\n+- Compose còn: D3, D4, F3, G5 (sonnet), F4 (haiku), H1-H5 (cần máy thật / cutover).\n+- Desktop: `node scripts/wp-next.mjs --machine mac` (WP-08.P11.1 core-vm disk/history/quota, WP-01.16, 02.20, 02.12, 08.P7.3, 02.3, 09.2, 09.16...). Alias \"= WP-xx\" thì đánh dấu done.\n+- Win/mac chưa có consumer `ccm:toasts` (01.15a treo 4).\n+\n+## 5. Chờ chủ nhân chốt (đã gửi Telegram)\n+1. Tên command mac (palette/jump/newSession) đổi theo registry `ws*`?\n+2. Ctrl+Alt+chữ (wsAsked, wsTermSearch) trong menu mac thì terminal không nhận: ok?\n+3. Telegram pane shell: code đã đúng; cần chủ nhân thử, xem `panes` (terminalId / agent / agentSessionId) trong devtools. Chưa ghi bug_pool.\n+4. Phím win đổi: Reopen ctrl-shift-z, ctrl-shift-t = shell mới, ToggleView ctrl-alt-v.\n+\n+## 6. Quirk\n+- Không `until ! pgrep -f`. auto mode chặn kill PID agent. `_meta.md` sát 8 KB. Build mac: `ORRERY_CORE_PREBUILT=1` sau `scripts/mac-core.mjs`; `xcodebuild test` kẹt plugin validation, dùng `swift test`.\n+- Gradle Android: `--max-workers=2` (4 bị OOM).\n+- App thật: bundle `dev.ccm.orrery.shell`, port 4317: không đụng.\ndiff --git a/.planning/PROGRESS.md b/.planning/PROGRESS.md\nindex d0fa1f4e..d98159f8 100644\n--- a/.planning/PROGRESS.md\n+++ b/.planning/PROGRESS.md\n@@ -118,3 +118,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.\n - [~] 02:07 2026-12-16 Đợt A xong (71d2904c, 28c6c06c, 82c77755). Đợt B chạy: MAC-VIEWS, CORE-LOOKUP (+win snapshot), WP-08.P10.1. B2: WP-10.1 mac. Plan .planning/PLAN-native-continue-1216.md\n - [x] 02:26 2026-12-16 Đợt B: CORE-LOOKUP 100d21a5, MAC-VIEWS 40904940, WIN-LINT 4ddbfa25, WP-10.1 mac Rust 937c588a. Đang chạy: WP-08.P10.1, WP-10.1 mac Swift, WP-10.1 win bước 2. Handoff .planning/HANDOFF-2026-12-16-0330.md\n - [x] 02:32 2026-12-16 Đợt B xong: + b93069df WP-08.P10.1, 0bb0a07e WP-10.1 mac Swift, win bước 2. Push theo lệnh chủ nhân. Treo: host-core is_link chỉ nhận agent-monitor:// (orrery:// từ bản 2 bị lọc), publish cần HostCore (Fixture/DevCore win NotResponding), tray Quit win chưa qua confirm_quit. Đợt C đang chạy: WP-08.P8.1 + P4.16.\n+- [x] 07:00 2026-12-16 Đợt C: commit 01.14, 01.15a, 02.18, 02.19, P8.1, P9.1, 04.11 + win, Compose B8..G1 (1516 test). Handoff .planning/HANDOFF-2026-12-16-0700.md\n"
+  ],
+  "output": [
+    {
+      "added": 37,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -0,0 +1,37 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+# HANDOFF: Orrery (2026-12-16 07:00)",
+              "text": "# HANDOFF: Orrery (2026-12-16 07:00)",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 3,
+              "raw": "+Thay `.planning/HANDOFF-2026-12-16-0330.md`. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn.",
+              "text": "Thay `.planning/HANDOFF-2026-12-16-0330.md`. Trả lời tiếng Việt, gọi \"chủ nhân\", xưng \"con\", viết ngắn.",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "raw": "+Plan: `.planning/PLAN-native-continue-1216.md`. Trạng thái WP: `.planning/native-ui/wp-status.json`. Compose: `.planning/PLAN-mobile-compose.md` mục 7.",
+              "text": "Plan: `.planning/PLAN-native-continue-1216.md`. Trạng thái WP: `.planning/native-ui/wp-status.json`. Compose: `.planning/PLAN-mobile-compose.md` mục 7.",
+              "type": "add"
+            },
+            {
+              "new": 5,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 6,
+              "raw": "+## 1. Quyết định chủ nhân (16/12)",
+              "text": "## 1. Quyết định chủ nhân (16/12)",
+              "type": "add"
+            },
+            {
+              "new": 7,
+              "raw": "+- Chạy liên tục, manager, max 4 agent, không 2 agent cùng crate / app. Prompt agent ghi \"KHÔNG spawn subagent\" (P9.1 từng tự mở 4 con).",
+              "text": "- Chạy liên tục, manager, max 4 agent, không 2 agent cùng crate / app. Prompt agent ghi \"KHÔNG spawn subagent\" (P9.1 từng tự mở 4 con).",
+              "type": "add"
+            },
+            {
+              "new": 8,
+              "raw": "+- Tiết kiệm token: mặc định sonnet, haiku cho việc cơ học, opus chỉ khi bảo mật / kiến trúc khó (memory `subagent-model-cost`).",
+              "text": "- Tiết kiệm token: mặc định sonnet, haiku cho việc cơ học, opus chỉ khi bảo mật / kiến trúc khó (memory `subagent-model-cost`).",
+              "type": "add"
+            },
+            {
+              "new": 9,
+              "raw": "+- Tự review (comment, phạm vi file) rồi commit từng WP khi test xanh. Chưa push.",
+              "text": "- Tự review (comment, phạm vi file) rồi commit từng WP khi test xanh. Chưa push.",
+              "type": "add"
+            },
+            {
+              "new": 10,
+              "raw": "+- Báo Telegram dần (`mcp__orrery__telegram_send`).",
+              "text": "- Báo Telegram dần (`mcp__orrery__telegram_send`).",
+              "type": "add"
+            },
+            {
+              "new": 11,
+              "raw": "+- Xong hết WP P0 đến P12 + Compose sớm thì release 5.0.0 luôn (DECISIONS.md). Chưa xong thì không tag.",
+              "text": "- Xong hết WP P0 đến P12 + Compose sớm thì release 5.0.0 luôn (DECISIONS.md). Chưa xong thì không tag.",
+              "type": "add"
+            },
+            {
+              "new": 12,
+              "raw": "+- Bỏ webview: không làm cờ `__ccmShell.native.<id>` / strangler. WP-10.2 (4.2.0) đã skip.",
+              "text": "- Bỏ webview: không làm cờ `__ccmShell.native.<id>` / strangler. WP-10.2 (4.2.0) đã skip.",
+              "type": "add"
+            },
+            {
+              "new": 13,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 14,
+              "raw": "+## 2. Commit phiên này (chưa push)",
+              "text": "## 2. Commit phiên này (chưa push)",
+              "type": "add"
+            },
+            {
+              "new": 15,
+              "raw": "+c1e24528 test telegram, d63c9bda WP-10.1 follow-up, 80e51523 P8.1+P4.16, 01c24725 + 7eabd1d6 WP-04.11 (+ win nối registry), 57c8891c WP-01.14, 6582de67 P9.1, 31bed0a7 02.18, bc67e5b1 02.19, ad19d70e 01.15a; Android: 8e07935a B8/F1/C2, 05431de7 C4, 6f1f3be7 D5, aaa60ae6 G2, 2813e607 G3, 3efecc65 G6, effa160b E1, a5de9036 C3, 22f112c2 G4, c60c1a3d G1 (1516 test).",
+              "text": "c1e24528 test telegram, d63c9bda WP-10.1 follow-up, 80e51523 P8.1+P4.16, 01c24725 + 7eabd1d6 WP-04.11 (+ win nối registry), 57c8891c WP-01.14, 6582de67 P9.1, 31bed0a7 02.18, bc67e5b1 02.19, ad19d70e 01.15a; Android: 8e07935a B8/F1/C2, 05431de7 C4, 6f1f3be7 D5, aaa60ae6 G2, 2813e607 G3, 3efecc65 G6, effa160b E1, a5de9036 C3, 22f112c2 G4, c60c1a3d G1 (1516 test).",
+              "type": "add"
+            },
+            {
+              "new": 16,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 17,
+              "raw": "+## 3. Đang chạy",
+              "text": "## 3. Đang chạy",
+              "type": "add"
+            },
+            {
+              "new": 18,
+              "raw": "+- core-vm: WP-08.P4.2 (rail) (sonnet).",
+              "text": "- core-vm: WP-08.P4.2 (rail) (sonnet).",
+              "type": "add"
+            },
+            {
+              "new": 19,
+              "raw": "+- host-core: WP-01.15b rồi WP-01.19 (sonnet).",
+              "text": "- host-core: WP-01.15b rồi WP-01.19 (sonnet).",
+              "type": "add"
+            },
+            {
+              "new": 20,
+              "raw": "+- Compose: F2 -> D1 -> D2 -> E3 (opus).",
+              "text": "- Compose: F2 -> D1 -> D2 -> E3 (opus).",
+              "type": "add"
+            },
+            {
+              "new": 21,
+              "raw": "+Mỗi WP xanh agent SendMessage, main kiểm comment rồi commit đúng file. Commit file dùng chung (`_meta.md`, `wp-status.json`, `targets.ts`) cẩn thận khi agent khác đang sửa.",
+              "text": "Mỗi WP xanh agent SendMessage, main kiểm comment rồi commit đúng file. Commit file dùng chung (`_meta.md`, `wp-status.json`, `targets.ts`) cẩn thận khi agent khác đang sửa.",
+              "type": "add"
+            },
+            {
+              "new": 22,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 23,
+              "raw": "+## 4. Việc tiếp",
+              "text": "## 4. Việc tiếp",
+              "type": "add"
+            },
+            {
+              "new": 24,
+              "raw": "+- Compose còn: D3, D4, F3, G5 (sonnet), F4 (haiku), H1-H5 (cần máy thật / cutover).",
+              "text": "- Compose còn: D3, D4, F3, G5 (sonnet), F4 (haiku), H1-H5 (cần máy thật / cutover).",
+              "type": "add"
+            },
+            {
+              "new": 25,
+              "raw": "+- Desktop: `node scripts/wp-next.mjs --machine mac` (WP-08.P11.1 core-vm disk/history/quota, WP-01.16, 02.20, 02.12, 08.P7.3, 02.3, 09.2, 09.16...). Alias \"= WP-xx\" thì đánh dấu done.",
+              "text": "- Desktop: `node scripts/wp-next.mjs --machine mac` (WP-08.P11.1 core-vm disk/history/quota, WP-01.16, 02.20, 02.12, 08.P7.3, 02.3, 09.2, 09.16...). Alias \"= WP-xx\" thì đánh dấu done.",
+              "type": "add"
+            },
+            {
+              "new": 26,
+              "raw": "+- Win/mac chưa có consumer `ccm:toasts` (01.15a treo 4).",
+              "text": "- Win/mac chưa có consumer `ccm:toasts` (01.15a treo 4).",
+              "type": "add"
+            },
+            {
+              "new": 27,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 28,
+              "raw": "+## 5. Chờ chủ nhân chốt (đã gửi Telegram)",
+              "text": "## 5. Chờ chủ nhân chốt (đã gửi Telegram)",
+              "type": "add"
+            },
+            {
+              "new": 29,
+              "raw": "+1. Tên command mac (palette/jump/newSession) đổi theo registry `ws*`?",
+              "text": "1. Tên command mac (palette/jump/newSession) đổi theo registry `ws*`?",
+              "type": "add"
+            },
+            {
+              "new": 30,
+              "raw": "+2. Ctrl+Alt+chữ (wsAsked, wsTermSearch) trong menu mac thì terminal không nhận: ok?",
+              "text": "2. Ctrl+Alt+chữ (wsAsked, wsTermSearch) trong menu mac thì terminal không nhận: ok?",
+              "type": "add"
+            },
+            {
+              "new": 31,
+              "raw": "+3. Telegram pane shell: code đã đúng; cần chủ nhân thử, xem `panes` (terminalId / agent / agentSessionId) trong devtools. Chưa ghi bug_pool.",
+              "text": "3. Telegram pane shell: code đã đúng; cần chủ nhân thử, xem `panes` (terminalId / agent / agentSessionId) trong devtools. Chưa ghi bug_pool.",
+              "type": "add"
+            },
+            {
+              "new": 32,
+              "raw": "+4. Phím win đổi: Reopen ctrl-shift-z, ctrl-shift-t = shell mới, ToggleView ctrl-alt-v.",
+              "text": "4. Phím win đổi: Reopen ctrl-shift-z, ctrl-shift-t = shell mới, ToggleView ctrl-alt-v.",
+              "type": "add"
+            },
+            {
+              "new": 33,
+              "raw": "+",
+              "text": "",
+              "type": "add"
+            },
+            {
+              "new": 34,
+              "raw": "+## 6. Quirk",
+              "text": "## 6. Quirk",
+              "type": "add"
+            },
+            {
+              "new": 35,
+              "raw": "+- Không `until ! pgrep -f`. auto mode chặn kill PID agent. `_meta.md` sát 8 KB. Build mac: `ORRERY_CORE_PREBUILT=1` sau `scripts/mac-core.mjs`; `xcodebuild test` kẹt plugin validation, dùng `swift test`.",
+              "text": "- Không `until ! pgrep -f`. auto mode chặn kill PID agent. `_meta.md` sát 8 KB. Build mac: `ORRERY_CORE_PREBUILT=1` sau `scripts/mac-core.mjs`; `xcodebuild test` kẹt plugin validation, dùng `swift test`.",
+              "type": "add"
+            },
+            {
+              "new": 36,
+              "raw": "+- Gradle Android: `--max-workers=2` (4 bị OOM).",
+              "text": "- Gradle Android: `--max-workers=2` (4 bị OOM).",
+              "type": "add"
+            },
+            {
+              "new": 37,
+              "raw": "+- App thật: bundle `dev.ccm.orrery.shell`, port 4317: không đụng.",
+              "text": "- App thật: bundle `dev.ccm.orrery.shell`, port 4317: không đụng.",
+              "type": "add"
+            }
+          ],
+          "newCount": 37,
+          "newStart": 1,
+          "oldCount": 0,
+          "oldStart": 0,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": true,
+      "isRename": false,
+      "newPath": ".planning/HANDOFF-2026-12-16-0700.md",
+      "oldPath": null,
+      "path": ".planning/HANDOFF-2026-12-16-0700.md",
+      "removed": 0
+    },
+    {
+      "added": 1,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -118,3 +118,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.",
+          "lines": [
+            {
+              "new": 118,
+              "old": 118,
+              "raw": " - [~] 02:07 2026-12-16 Đợt A xong (71d2904c, 28c6c06c, 82c77755). Đợt B chạy: MAC-VIEWS, CORE-LOOKUP (+win snapshot), WP-08.P10.1. B2: WP-10.1 mac. Plan .planning/PLAN-native-continue-1216.md",
+              "text": "- [~] 02:07 2026-12-16 Đợt A xong (71d2904c, 28c6c06c, 82c77755). Đợt B chạy: MAC-VIEWS, CORE-LOOKUP (+win snapshot), WP-08.P10.1. B2: WP-10.1 mac. Plan .planning/PLAN-native-continue-1216.md",
+              "type": "ctx"
+            },
+            {
+              "new": 119,
+              "old": 119,
+              "raw": " - [x] 02:26 2026-12-16 Đợt B: CORE-LOOKUP 100d21a5, MAC-VIEWS 40904940, WIN-LINT 4ddbfa25, WP-10.1 mac Rust 937c588a. Đang chạy: WP-08.P10.1, WP-10.1 mac Swift, WP-10.1 win bước 2. Handoff .planning/HANDOFF-2026-12-16-0330.md",
+              "text": "- [x] 02:26 2026-12-16 Đợt B: CORE-LOOKUP 100d21a5, MAC-VIEWS 40904940, WIN-LINT 4ddbfa25, WP-10.1 mac Rust 937c588a. Đang chạy: WP-08.P10.1, WP-10.1 mac Swift, WP-10.1 win bước 2. Handoff .planning/HANDOFF-2026-12-16-0330.md",
+              "type": "ctx"
+            },
+            {
+              "new": 120,
+              "old": 120,
+              "raw": " - [x] 02:32 2026-12-16 Đợt B xong: + b93069df WP-08.P10.1, 0bb0a07e WP-10.1 mac Swift, win bước 2. Push theo lệnh chủ nhân. Treo: host-core is_link chỉ nhận agent-monitor:// (orrery:// từ bản 2 bị lọc), publish cần HostCore (Fixture/DevCore win NotResponding), tray Quit win chưa qua confirm_quit. Đợt C đang chạy: WP-08.P8.1 + P4.16.",
+              "text": "- [x] 02:32 2026-12-16 Đợt B xong: + b93069df WP-08.P10.1, 0bb0a07e WP-10.1 mac Swift, win bước 2. Push theo lệnh chủ nhân. Treo: host-core is_link chỉ nhận agent-monitor:// (orrery:// từ bản 2 bị lọc), publish cần HostCore (Fixture/DevCore win NotResponding), tray Quit win chưa qua confirm_quit. Đợt C đang chạy: WP-08.P8.1 + P4.16.",
+              "type": "ctx"
+            },
+            {
+              "new": 121,
+              "raw": "+- [x] 07:00 2026-12-16 Đợt C: commit 01.14, 01.15a, 02.18, 02.19, P8.1, P9.1, 04.11 + win, Compose B8..G1 (1516 test). Handoff .planning/HANDOFF-2026-12-16-0700.md",
+              "text": "- [x] 07:00 2026-12-16 Đợt C: commit 01.14, 01.15a, 02.18, 02.19, P8.1, P9.1, 04.11 + win, Compose B8..G1 (1516 test). Handoff .planning/HANDOFF-2026-12-16-0700.md",
+              "type": "add"
+            }
+          ],
+          "newCount": 4,
+          "newStart": 118,
+          "oldCount": 3,
+          "oldStart": 118,
+          "section": "Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`."
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": ".planning/PROGRESS.md",
+      "oldPath": ".planning/PROGRESS.md",
+      "path": ".planning/PROGRESS.md",
+      "removed": 0
+    }
+  ],
+  "asserted": [
+    "[0].added",
+    "[0].binary",
+    "[0].hunks[0].header",
+    "[0].hunks[0].lines[0].new",
+    "[0].hunks[0].lines[0].raw",
+    "[0].hunks[0].lines[0].text",
+    "[0].hunks[0].lines[0].type",
+    "[0].hunks[0].lines[10].new",
+    "[0].hunks[0].lines[10].raw",
+    "[0].hunks[0].lines[10].text",
+    "[0].hunks[0].lines[10].type",
+    "[0].hunks[0].lines[11].new",
+    "[0].hunks[0].lines[11].raw",
+    "[0].hunks[0].lines[11].text",
+    "[0].hunks[0].lines[11].type",
+    "[0].hunks[0].lines[12].new",
+    "[0].hunks[0].lines[12].raw",
+    "[0].hunks[0].lines[12].text",
+    "[0].hunks[0].lines[12].type",
+    "[0].hunks[0].lines[13].new",
+    "[0].hunks[0].lines[13].raw",
+    "[0].hunks[0].lines[13].text",
+    "[0].hunks[0].lines[13].type",
+    "[0].hunks[0].lines[14].new",
+    "[0].hunks[0].lines[14].raw",
+    "[0].hunks[0].lines[14].text",
+    "[0].hunks[0].lines[14].type",
+    "[0].hunks[0].lines[15].new",
+    "[0].hunks[0].lines[15].raw",
+    "[0].hunks[0].lines[15].text",
+    "[0].hunks[0].lines[15].type",
+    "[0].hunks[0].lines[16].new",
+    "[0].hunks[0].lines[16].raw",
+    "[0].hunks[0].lines[16].text",
+    "[0].hunks[0].lines[16].type",
+    "[0].hunks[0].lines[17].new",
+    "[0].hunks[0].lines[17].raw",
+    "[0].hunks[0].lines[17].text",
+    "[0].hunks[0].lines[17].type",
+    "[0].hunks[0].lines[18].new",
+    "[0].hunks[0].lines[18].raw",
+    "[0].hunks[0].lines[18].text",
+    "[0].hunks[0].lines[18].type",
+    "[0].hunks[0].lines[19].new",
+    "[0].hunks[0].lines[19].raw",
+    "[0].hunks[0].lines[19].text",
+    "[0].hunks[0].lines[19].type",
+    "[0].hunks[0].lines[1].new",
+    "[0].hunks[0].lines[1].raw",
+    "[0].hunks[0].lines[1].text",
+    "[0].hunks[0].lines[1].type",
+    "[0].hunks[0].lines[20].new",
+    "[0].hunks[0].lines[20].raw",
+    "[0].hunks[0].lines[20].text",
+    "[0].hunks[0].lines[20].type",
+    "[0].hunks[0].lines[21].new",
+    "[0].hunks[0].lines[21].raw",
+    "[0].hunks[0].lines[21].text",
+    "[0].hunks[0].lines[21].type",
+    "[0].hunks[0].lines[22].new",
+    "[0].hunks[0].lines[22].raw",
+    "[0].hunks[0].lines[22].text",
+    "[0].hunks[0].lines[22].type",
+    "[0].hunks[0].lines[23].new",
+    "[0].hunks[0].lines[23].raw",
+    "[0].hunks[0].lines[23].text",
+    "[0].hunks[0].lines[23].type",
+    "[0].hunks[0].lines[24].new",
+    "[0].hunks[0].lines[24].raw",
+    "[0].hunks[0].lines[24].text",
+    "[0].hunks[0].lines[24].type",
+    "[0].hunks[0].lines[25].new",
+    "[0].hunks[0].lines[25].raw",
+    "[0].hunks[0].lines[25].text",
+    "[0].hunks[0].lines[25].type",
+    "[0].hunks[0].lines[26].new",
+    "[0].hunks[0].lines[26].raw",
+    "[0].hunks[0].lines[26].text",
+    "[0].hunks[0].lines[26].type",
+    "[0].hunks[0].lines[27].new",
+    "[0].hunks[0].lines[27].raw",
+    "[0].hunks[0].lines[27].text",
+    "[0].hunks[0].lines[27].type",
+    "[0].hunks[0].lines[28].new",
+    "[0].hunks[0].lines[28].raw",
+    "[0].hunks[0].lines[28].text",
+    "[0].hunks[0].lines[28].type",
+    "[0].hunks[0].lines[29].new",
+    "[0].hunks[0].lines[29].raw",
+    "[0].hunks[0].lines[29].text",
+    "[0].hunks[0].lines[29].type",
+    "[0].hunks[0].lines[2].new",
+    "[0].hunks[0].lines[2].raw",
+    "[0].hunks[0].lines[2].text",
+    "[0].hunks[0].lines[2].type",
+    "[0].hunks[0].lines[30].new",
+    "[0].hunks[0].lines[30].raw",
+    "[0].hunks[0].lines[30].text",
+    "[0].hunks[0].lines[30].type",
+    "[0].hunks[0].lines[31].new",
+    "[0].hunks[0].lines[31].raw",
+    "[0].hunks[0].lines[31].text",
+    "[0].hunks[0].lines[31].type",
+    "[0].hunks[0].lines[32].new",
+    "[0].hunks[0].lines[32].raw",
+    "[0].hunks[0].lines[32].text",
+    "[0].hunks[0].lines[32].type",
+    "[0].hunks[0].lines[33].new",
+    "[0].hunks[0].lines[33].raw",
+    "[0].hunks[0].lines[33].text",
+    "[0].hunks[0].lines[33].type",
+    "[0].hunks[0].lines[34].new",
+    "[0].hunks[0].lines[34].raw",
+    "[0].hunks[0].lines[34].text",
+    "[0].hunks[0].lines[34].type",
+    "[0].hunks[0].lines[35].new",
+    "[0].hunks[0].lines[35].raw",
+    "[0].hunks[0].lines[35].text",
+    "[0].hunks[0].lines[35].type",
+    "[0].hunks[0].lines[36].new",
+    "[0].hunks[0].lines[36].raw",
+    "[0].hunks[0].lines[36].text",
+    "[0].hunks[0].lines[36].type",
+    "[0].hunks[0].lines[3].new",
+    "[0].hunks[0].lines[3].raw",
+    "[0].hunks[0].lines[3].text",
+    "[0].hunks[0].lines[3].type",
+    "[0].hunks[0].lines[4].new",
+    "[0].hunks[0].lines[4].raw",
+    "[0].hunks[0].lines[4].text",
+    "[0].hunks[0].lines[4].type",
+    "[0].hunks[0].lines[5].new",
+    "[0].hunks[0].lines[5].raw",
+    "[0].hunks[0].lines[5].text",
+    "[0].hunks[0].lines[5].type",
+    "[0].hunks[0].lines[6].new",
+    "[0].hunks[0].lines[6].raw",
+    "[0].hunks[0].lines[6].text",
+    "[0].hunks[0].lines[6].type",
+    "[0].hunks[0].lines[7].new",
+    "[0].hunks[0].lines[7].raw",
+    "[0].hunks[0].lines[7].text",
+    "[0].hunks[0].lines[7].type",
+    "[0].hunks[0].lines[8].new",
+    "[0].hunks[0].lines[8].raw",
+    "[0].hunks[0].lines[8].text",
+    "[0].hunks[0].lines[8].type",
+    "[0].hunks[0].lines[9].new",
+    "[0].hunks[0].lines[9].raw",
+    "[0].hunks[0].lines[9].text",
+    "[0].hunks[0].lines[9].type",
+    "[0].hunks[0].newCount",
+    "[0].hunks[0].newStart",
+    "[0].hunks[0].oldCount",
+    "[0].hunks[0].oldStart",
+    "[0].hunks[0].section",
+    "[0].isDeleted",
+    "[0].isNew",
+    "[0].isRename",
+    "[0].newPath",
+    "[0].oldPath",
+    "[0].path",
+    "[0].removed",
+    "[1].added",
+    "[1].binary",
+    "[1].hunks[0].header",
+    "[1].hunks[0].lines[0].new",
+    "[1].hunks[0].lines[0].old",
+    "[1].hunks[0].lines[0].raw",
+    "[1].hunks[0].lines[0].text",
+    "[1].hunks[0].lines[0].type",
+    "[1].hunks[0].lines[1].new",
+    "[1].hunks[0].lines[1].old",
+    "[1].hunks[0].lines[1].raw",
+    "[1].hunks[0].lines[1].text",
+    "[1].hunks[0].lines[1].type",
+    "[1].hunks[0].lines[2].new",
+    "[1].hunks[0].lines[2].old",
+    "[1].hunks[0].lines[2].raw",
+    "[1].hunks[0].lines[2].text",
+    "[1].hunks[0].lines[2].type",
+    "[1].hunks[0].lines[3].new",
+    "[1].hunks[0].lines[3].raw",
+    "[1].hunks[0].lines[3].text",
+    "[1].hunks[0].lines[3].type",
+    "[1].hunks[0].newCount",
+    "[1].hunks[0].newStart",
+    "[1].hunks[0].oldCount",
+    "[1].hunks[0].oldStart",
+    "[1].hunks[0].section",
+    "[1].isDeleted",
+    "[1].isNew",
+    "[1].isRename",
+    "[1].newPath",
+    "[1].oldPath",
+    "[1].path",
+    "[1].removed"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

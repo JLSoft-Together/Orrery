@@ -1,0 +1,77 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "reports-a-kept-branch-with-the-git-detail",
+  "source": "apps/web/src/golden/gitScenario.test.ts:255",
+  "sourceHash": "sha256:359c42d20c0def508d3a66102e91fc82af2f1416583bd90b323fd67c18687572",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "check": {
+        "cleanup": [],
+        "ok": true,
+        "path": "C:\\w\\wt"
+      },
+      "panes": [
+        {
+          "cwd": "C:\\w\\wt",
+          "key": "p1"
+        },
+        {
+          "cwd": "C:\\w\\other",
+          "key": "p2"
+        }
+      ],
+      "removes": [
+        {
+          "branch": "kept",
+          "branchDetail": "not fully merged",
+          "t": "wt.removed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "log": [
+      [
+        "check",
+        "root",
+        "feat"
+      ],
+      [
+        "close",
+        [
+          "p1"
+        ]
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ]
+    ],
+    "outcome": {
+      "branch": "kept",
+      "detail": "not fully merged",
+      "ok": true,
+      "path": "C:\\w\\wt"
+    }
+  },
+  "asserted": [
+    "log",
+    "outcome.branch",
+    "outcome.detail",
+    "outcome.ok",
+    "outcome.path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

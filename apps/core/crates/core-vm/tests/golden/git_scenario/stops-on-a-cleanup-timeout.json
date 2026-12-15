@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "stops-on-a-cleanup-timeout",
+  "source": "apps/web/src/golden/gitScenario.test.ts:60",
+  "sourceHash": "sha256:df7b07e1faa3e77b94d67f9ea5d94f6703eab5199ac4c4cf270871c480ddbbec",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "check": {
+        "cleanup": [
+          "docker compose down"
+        ],
+        "ok": true,
+        "path": "C:\\w\\wt"
+      },
+      "panes": [
+        {
+          "cwd": "C:\\w\\wt",
+          "key": "p1"
+        },
+        {
+          "cwd": "C:\\w\\other",
+          "key": "p2"
+        }
+      ],
+      "removes": [
+        null
+      ],
+      "run": {
+        "detail": "docker compose down",
+        "error": "timeout",
+        "ok": false
+      }
+    }
+  ],
+  "output": {
+    "log": [
+      [
+        "check",
+        "root",
+        "feat"
+      ],
+      [
+        "run",
+        "root",
+        "feat"
+      ]
+    ],
+    "outcome": {
+      "detail": "docker compose down",
+      "error": "timeout",
+      "ok": false,
+      "step": "cleanup"
+    }
+  },
+  "asserted": [
+    "log",
+    "outcome.detail",
+    "outcome.error",
+    "outcome.ok",
+    "outcome.step"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

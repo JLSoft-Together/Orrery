@@ -1,0 +1,921 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "buildPrompt",
+  "case": "stops-at-the-prompt-limit-with-a-count-of-the-rest",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:127",
+  "sourceHash": "sha256:f101aeff93740f55295700f7018469a48513f70ed7dd976b9b26c1ee99ffe27e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 1,
+        "id": "c0",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 1
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 2,
+        "id": "c1",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 2
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 3,
+        "id": "c2",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 3
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 4,
+        "id": "c3",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 4
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 5,
+        "id": "c4",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 5
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 6,
+        "id": "c5",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 6
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 7,
+        "id": "c6",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 7
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 8,
+        "id": "c7",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 8
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 9,
+        "id": "c8",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 9
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 10,
+        "id": "c9",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 10
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 11,
+        "id": "c10",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 11
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 12,
+        "id": "c11",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 12
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 13,
+        "id": "c12",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 13
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 14,
+        "id": "c13",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 14
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 15,
+        "id": "c14",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 15
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 16,
+        "id": "c15",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 16
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 17,
+        "id": "c16",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 17
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 18,
+        "id": "c17",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 18
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 19,
+        "id": "c18",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 19
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 20,
+        "id": "c19",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 20
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 21,
+        "id": "c20",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 21
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 22,
+        "id": "c21",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 22
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 23,
+        "id": "c22",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 23
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 24,
+        "id": "c23",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 24
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 25,
+        "id": "c24",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 25
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 26,
+        "id": "c25",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 26
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 27,
+        "id": "c26",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 27
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 28,
+        "id": "c27",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 28
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 29,
+        "id": "c28",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 29
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 30,
+        "id": "c29",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 30
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 31,
+        "id": "c30",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 31
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 32,
+        "id": "c31",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 32
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 33,
+        "id": "c32",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 33
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 34,
+        "id": "c33",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 34
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 35,
+        "id": "c34",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 35
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 36,
+        "id": "c35",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 36
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 37,
+        "id": "c36",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 37
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 38,
+        "id": "c37",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 38
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 39,
+        "id": "c38",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 39
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 40,
+        "id": "c39",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 40
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 41,
+        "id": "c40",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 41
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 42,
+        "id": "c41",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 42
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 43,
+        "id": "c42",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 43
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 44,
+        "id": "c43",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 44
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 45,
+        "id": "c44",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 45
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 46,
+        "id": "c45",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 46
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 47,
+        "id": "c46",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 47
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 48,
+        "id": "c47",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 48
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 49,
+        "id": "c48",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 49
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 50,
+        "id": "c49",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 50
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 51,
+        "id": "c50",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 51
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 52,
+        "id": "c51",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 52
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 53,
+        "id": "c52",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 53
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 54,
+        "id": "c53",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 54
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 55,
+        "id": "c54",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 55
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 56,
+        "id": "c55",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 56
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 57,
+        "id": "c56",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 57
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 58,
+        "id": "c57",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 58
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 59,
+        "id": "c58",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 59
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 60,
+        "id": "c59",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 60
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 61,
+        "id": "c60",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 61
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 62,
+        "id": "c61",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 62
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 63,
+        "id": "c62",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 63
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 64,
+        "id": "c63",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 64
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 65,
+        "id": "c64",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 65
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 66,
+        "id": "c65",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 66
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 67,
+        "id": "c66",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 67
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 68,
+        "id": "c67",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 68
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 69,
+        "id": "c68",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 69
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 70,
+        "id": "c69",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 70
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 71,
+        "id": "c70",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 71
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 72,
+        "id": "c71",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 72
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 73,
+        "id": "c72",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 73
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 74,
+        "id": "c73",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 74
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 75,
+        "id": "c74",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 75
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 76,
+        "id": "c75",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 76
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 77,
+        "id": "c76",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 77
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 78,
+        "id": "c77",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 78
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 79,
+        "id": "c78",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 79
+      },
+      {
+        "at": 1,
+        "code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": 80,
+        "id": "c79",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "to": 80
+      }
+    ],
+    {
+      "head": "Review:",
+      "more": {
+        "$fn": "more",
+        "calls": [
+          {
+            "input": [
+              37
+            ],
+            "output": "37 more"
+          }
+        ]
+      },
+      "removed": "(removed)"
+    }
+  ],
+  "output": "Review:\n\n1. src/a.ts:1\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n2. src/a.ts:2\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n3. src/a.ts:3\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n4. src/a.ts:4\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n5. src/a.ts:5\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n6. src/a.ts:6\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n7. src/a.ts:7\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n8. src/a.ts:8\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n9. src/a.ts:9\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n10. src/a.ts:10\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n11. src/a.ts:11\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n12. src/a.ts:12\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n13. src/a.ts:13\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n14. src/a.ts:14\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n15. src/a.ts:15\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n16. src/a.ts:16\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n17. src/a.ts:17\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n18. src/a.ts:18\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n19. src/a.ts:19\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n20. src/a.ts:20\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n21. src/a.ts:21\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n22. src/a.ts:22\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n23. src/a.ts:23\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n24. src/a.ts:24\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n25. src/a.ts:25\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n26. src/a.ts:26\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n27. src/a.ts:27\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n28. src/a.ts:28\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n29. src/a.ts:29\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n30. src/a.ts:30\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n31. src/a.ts:31\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n32. src/a.ts:32\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n33. src/a.ts:33\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n34. src/a.ts:34\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n35. src/a.ts:35\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n36. src/a.ts:36\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n37. src/a.ts:37\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n38. src/a.ts:38\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n39. src/a.ts:39\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n40. src/a.ts:40\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n41. src/a.ts:41\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n42. src/a.ts:42\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n43. src/a.ts:43\n   ```\n   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n   ```\n   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n37 more",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

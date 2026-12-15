@@ -1,0 +1,133 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "cleanupScenario",
+  "case": "gives-up-with-busy-after-the-retries",
+  "source": "apps/web/src/golden/gitScenario.test.ts:167",
+  "sourceHash": "sha256:c21ceaf3af93dd480bba2aae453bcffc95f0fd9e1536facb31310e48016eb0af",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "check": {
+        "cleanup": [],
+        "ok": true,
+        "path": "C:\\w\\wt"
+      },
+      "panes": [
+        {
+          "cwd": "C:\\w\\wt",
+          "key": "p1"
+        },
+        {
+          "cwd": "C:\\w\\other",
+          "key": "p2"
+        }
+      ],
+      "removes": [
+        {
+          "code": "busy",
+          "t": "wt.error"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "log": [
+      [
+        "check",
+        "root",
+        "feat"
+      ],
+      [
+        "close",
+        [
+          "p1"
+        ]
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ],
+      [
+        "remove",
+        "root",
+        "C:\\w\\wt"
+      ],
+      [
+        "wait",
+        400
+      ]
+    ],
+    "outcome": {
+      "error": "busy",
+      "ok": false,
+      "step": "remove"
+    }
+  },
+  "asserted": [
+    "log",
+    "outcome.detail",
+    "outcome.error",
+    "outcome.ok",
+    "outcome.step"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

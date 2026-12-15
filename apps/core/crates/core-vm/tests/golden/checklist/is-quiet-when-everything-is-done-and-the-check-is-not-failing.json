@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "mergeWarning",
+  "case": "is-quiet-when-everything-is-done-and-the-check-is-not-failing",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:28",
+  "sourceHash": "sha256:400ecf876c44451eb67261cffa83aac06840da14c19442103f95ae57ca6da8b5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 1,
+            "by": "owner",
+            "done": true,
+            "id": "t1",
+            "text": "text t1"
+          }
+        ],
+        "pass"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [],
+        "stale"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

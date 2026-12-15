@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "parseComments",
+  "case": "parses-stored-comments-defensively",
+  "source": "apps/web/src/features/diffComments/diffComments.test.ts:121",
+  "sourceHash": "sha256:e113891658fff4699279d984ce5462f2532806e5c345de6500353132ed061b5e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{bad"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "[{\"id\":\"a\",\"path\":\"src/api.ts\",\"side\":\"new\",\"from\":4,\"to\":2,\"code\":\"const t = 500\",\"text\":\"Read from config\",\"stale\":false,\"at\":1},{\"id\":1},{\"id\":\"a\",\"path\":\"src/api.ts\",\"side\":\"new\",\"from\":0,\"to\":2,\"code\":\"const t = 500\",\"text\":\"Read from config\",\"stale\":false,\"at\":1}]"
+      ],
+      "output": [
+        {
+          "at": 1,
+          "code": "const t = 500",
+          "from": 2,
+          "id": "a",
+          "path": "src/api.ts",
+          "side": "new",
+          "stale": false,
+          "text": "Read from config",
+          "to": 4
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].at",
+    "[0].code",
+    "[0].from",
+    "[0].id",
+    "[0].path",
+    "[0].side",
+    "[0].stale",
+    "[0].text",
+    "[0].to"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

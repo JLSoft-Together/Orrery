@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "buildPrompt",
+  "case": "indents-crlf-text-and-keeps-blank-lines-empty",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:167",
+  "sourceHash": "sha256:36f88564aa61b162d65dbc185fb5d6e0f233414187b6131dcbd0971344e393ac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1,
+        "code": "a\r\n\r\nb",
+        "from": 2,
+        "id": "a",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": " one\r\n\r\ntwo ",
+        "to": 2
+      }
+    ],
+    {
+      "head": "Review:",
+      "more": {
+        "$fn": "more",
+        "calls": []
+      },
+      "removed": "(removed)"
+    }
+  ],
+  "output": "Review:\n\n1. src/a.ts:2\n   ```\n   a\n\n   b\n   ```\n   one\n\n   two",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

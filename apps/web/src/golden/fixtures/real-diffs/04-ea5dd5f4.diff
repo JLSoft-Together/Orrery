@@ -1,0 +1,34 @@
+diff --git a/spikes/native/.gitattributes b/spikes/native/.gitattributes
+new file mode 100644
+index 00000000..291377b6
+--- /dev/null
++++ b/spikes/native/.gitattributes
+@@ -0,0 +1 @@
++*.bin binary
+diff --git a/spikes/native/s2-term-mac/fixtures/01-plain.bin b/spikes/native/s2-term-mac/fixtures/01-plain.bin
+index d9f27ebd..b1ac4a96 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/01-plain.bin and b/spikes/native/s2-term-mac/fixtures/01-plain.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/02-sgr.bin b/spikes/native/s2-term-mac/fixtures/02-sgr.bin
+index 3f7eddd8..59a7d2ac 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/02-sgr.bin and b/spikes/native/s2-term-mac/fixtures/02-sgr.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/04-wrap.bin b/spikes/native/s2-term-mac/fixtures/04-wrap.bin
+index 9331d050..7d48b5f9 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/04-wrap.bin and b/spikes/native/s2-term-mac/fixtures/04-wrap.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/05-scroll.bin b/spikes/native/s2-term-mac/fixtures/05-scroll.bin
+index 77a54a74..1883f927 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/05-scroll.bin and b/spikes/native/s2-term-mac/fixtures/05-scroll.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/06-erase.bin b/spikes/native/s2-term-mac/fixtures/06-erase.bin
+index 343e581d..a645b8d4 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/06-erase.bin and b/spikes/native/s2-term-mac/fixtures/06-erase.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/07-region.bin b/spikes/native/s2-term-mac/fixtures/07-region.bin
+index 743bfe88..f0a52c65 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/07-region.bin and b/spikes/native/s2-term-mac/fixtures/07-region.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/08-altscreen.bin b/spikes/native/s2-term-mac/fixtures/08-altscreen.bin
+index 7947dbe9..ac574c49 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/08-altscreen.bin and b/spikes/native/s2-term-mac/fixtures/08-altscreen.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/09-wide.bin b/spikes/native/s2-term-mac/fixtures/09-wide.bin
+index bb42eb6f..47d3bc23 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/09-wide.bin and b/spikes/native/s2-term-mac/fixtures/09-wide.bin differ
+diff --git a/spikes/native/s2-term-mac/fixtures/10-insdel.bin b/spikes/native/s2-term-mac/fixtures/10-insdel.bin
+index 35b42cd6..69034293 100644
+Binary files a/spikes/native/s2-term-mac/fixtures/10-insdel.bin and b/spikes/native/s2-term-mac/fixtures/10-insdel.bin differ

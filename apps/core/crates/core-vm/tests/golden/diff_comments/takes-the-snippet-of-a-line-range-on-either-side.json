@@ -1,0 +1,233 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "snippetOf",
+  "case": "takes-the-snippet-of-a-line-range-on-either-side",
+  "source": "apps/web/src/features/diffComments/diffComments.test.ts:31",
+  "sourceHash": "sha256:bde4e30ab9ff51a8269ba9a94414af3f2acb796652327bc3fbb634270738b98e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        },
+        "new",
+        2,
+        3
+      ],
+      "output": "const t = 500\nretry(t)"
+    },
+    {
+      "input": [
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        },
+        "old",
+        2,
+        2
+      ],
+      "output": "retry()"
+    },
+    {
+      "input": [
+        {
+          "added": 2,
+          "binary": false,
+          "hunks": [
+            {
+              "header": "@@ -1,4 +1,5 @@",
+              "lines": [
+                {
+                  "new": 1,
+                  "old": 1,
+                  "raw": " import { retry } from './retry'",
+                  "text": "import { retry } from './retry'",
+                  "type": "ctx"
+                },
+                {
+                  "old": 2,
+                  "raw": "-retry()",
+                  "text": "retry()",
+                  "type": "del"
+                },
+                {
+                  "new": 2,
+                  "raw": "+const t = 500",
+                  "text": "const t = 500",
+                  "type": "add"
+                },
+                {
+                  "new": 3,
+                  "raw": "+retry(t)",
+                  "text": "retry(t)",
+                  "type": "add"
+                },
+                {
+                  "new": 4,
+                  "old": 3,
+                  "raw": " export {}",
+                  "text": "export {}",
+                  "type": "ctx"
+                },
+                {
+                  "new": 5,
+                  "old": 4,
+                  "raw": " // end",
+                  "text": "// end",
+                  "type": "ctx"
+                }
+              ],
+              "newCount": 5,
+              "newStart": 1,
+              "oldCount": 4,
+              "oldStart": 1,
+              "section": ""
+            }
+          ],
+          "isDeleted": false,
+          "isNew": false,
+          "isRename": false,
+          "newPath": "src/api.ts",
+          "oldPath": "src/api.ts",
+          "path": "src/api.ts",
+          "removed": 1
+        },
+        "new",
+        40,
+        41
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

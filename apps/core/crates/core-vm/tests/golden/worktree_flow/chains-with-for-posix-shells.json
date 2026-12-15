@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "worktree_flow",
+  "fn": "joinSetup",
+  "case": "chains-with-for-posix-shells",
+  "source": "apps/web/src/features/git/lib/worktreeFlow.test.ts:5",
+  "sourceHash": "sha256:b26c793df06ed4f2d55df49af459142dacd6d58deba0d5355e6c986ed8d0cb37",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "npm ci",
+          "npm run gen"
+        ],
+        false
+      ],
+      "output": "npm ci && npm run gen"
+    },
+    {
+      "input": [
+        [
+          "  a  ",
+          "",
+          "b"
+        ],
+        false
+      ],
+      "output": "a && b"
+    },
+    {
+      "input": [
+        [],
+        false
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,264 @@
+diff --git a/.planning/PLAN-mobile-compose.md b/.planning/PLAN-mobile-compose.md
+index d3b38cd6..411d5a64 100644
+--- a/.planning/PLAN-mobile-compose.md
++++ b/.planning/PLAN-mobile-compose.md
+@@ -340,7 +340,7 @@ Tiến độ P-E (2026-12-15): [x] MC-E2 (board 4 cột, `ws.merge` / `ws.handof
+ | MC-G5 | `feature/needsyou`: 1 màn gom mọi máy (máy đang nối từ store, máy chưa nối từ `WaitingStore` + cache), sắp theo `since`, mở / snooze tại chỗ, badge launcher | sonnet | MC-D4 |
+ | MC-G6 | Kết nối êm: giữ state cũ đánh dấu stale, banner chỉ sau deadline chờ 3 s, countdown lần thử tới, nút held retry (thử ngay, reset backoff), không nháy khi rớt < 3 s | sonnet | MC-A4 |
+ 
+-Tiến độ P-G (2026-12-16): [x] MC-G2 (draft Room v2 theo máy + pane, debounce 300 ms, giữ tới khi `ws.send` ack; 19 test; migration 1 -> 2 chưa test trên máy), [x] MC-G3 (phím phụ v2: chọn / sắp / reset theo loại pane, auto-repeat; 30 test; nút chỉnh phím cuối danh sách cuộn).
++Tiến độ P-G (2026-12-16): [x] MC-G2 (draft Room v2 theo máy + pane, debounce 300 ms, giữ tới khi `ws.send` ack; 19 test; migration 1 -> 2 chưa test trên máy), [x] MC-G3 (phím phụ v2: chọn / sắp / reset theo loại pane, auto-repeat; 30 test; nút chỉnh phím cuối danh sách cuộn), [x] MC-G6 (calm 3 s nay phủ cả Terminal / Queue / dòng dữ liệu cũ ở Home; phần còn lại đã có từ A4 / A7; 5 test).
+ 
+ ### P-H Parity QA, hiệu năng, cutover
+ 
+diff --git a/.planning/mobile-compose/WP-G6-report.md b/.planning/mobile-compose/WP-G6-report.md
+new file mode 100644
+index 00000000..ac1e5cd1
+--- /dev/null
++++ b/.planning/mobile-compose/WP-G6-report.md
+@@ -0,0 +1,22 @@
++# WP MC-G6 report (xong 2026-12-16)
++
++Làm thẳng trong main tree (chưa commit). Đường dẫn dưới `apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/`.
++
++Trạng thái: `:app:testDebugUnitTest :app:verifyRoborazziDebug` xanh, 1373 test, 0 fail (WP này thêm 5). Không có màn mới nên không có ảnh Roborazzi mới.
++
++## Đã có từ trước (A4 / A7 / B1 / B4b), giữ nguyên
++
++`CalmTracker` (deadline chờ 3 s, `remote/link/CalmLink.kt`) đã dùng cho Home, Workspace, Chat; banner có countdown "thử lại sau Ns, lần k" và nút "Thử ngay" gọi `MachineConnection.retryNow()` (reset `failures`, đánh thức backoff); store giữ state cũ và đánh dấu `stale` khi link rớt.
++
++## Khoảng trống đã vá
++
++- `core/kit/CalmBanner.kt` (mới): `rememberCalmLink` + `CalmConnectionBanner` (banner chỉ hiện sau deadline chờ 3 s, rớt < 3 s không nháy; Offline / Revoked / ProtoTooOld hiện ngay).
++- `feature/terminal/ui/TerminalPaneScreen.kt` và `feature/queue/ui/QueueScreen.kt`: đổi `ConnectionBanner` trần sang `CalmConnectionBanner` (trước đó nháy ngay khi rớt).
++- `feature/home/domain/HomeModel.kt`: dòng "Dữ liệu cũ HH:mm" của thẻ máy chỉ hiện khi link đã thật sự hiện lỗi (trước đó hiện ngay khi `stale`, nháy lúc rớt ngắn).
++- Test: `core/kit/CalmBannerTest` (4), `HomeDomainTest.oldDataLineWaitsForTheCalmGraceBeforeAppearing` (1).
++
++## Còn treo
++
++- Máy mở màn lúc đã offline từ trước vẫn đợi 3 s mới thấy banner (tracker mới theo màn).
++- `ChatReconnect` giữ logic calm riêng (kèm dòng "đã nối lại"), chưa gộp vào `CalmConnectionBanner`.
++- Chưa thử kịch bản tắt / bật Wi-Fi trên máy thật.
+diff --git a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/core/kit/CalmBanner.kt b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/core/kit/CalmBanner.kt
+new file mode 100644
+index 00000000..60f9e7c6
+--- /dev/null
++++ b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/core/kit/CalmBanner.kt
+@@ -0,0 +1,29 @@
++package dev.ccm.orrery.remote.core.kit
++
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.State
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.remember
++import androidx.compose.ui.Modifier
++import dev.ccm.orrery.remote.remote.link.CalmTracker
++import dev.ccm.orrery.remote.remote.link.LinkState
++
++@Composable
++fun rememberCalmLink(key: String, link: LinkState, nowMillis: () -> Long): LinkState? {
++    val tracker = remember { CalmTracker() }
++    val now: State<Long> = rememberNowMillis(!link.isReady, nowMillis)
++    return tracker.view(key, link, if (link.isReady) nowMillis() else now.value).link
++}
++
++@Composable
++fun CalmConnectionBanner(
++    key: String,
++    link: LinkState,
++    nowMillis: () -> Long,
++    onRetryNow: () -> Unit,
++    modifier: Modifier = Modifier,
++) {
++    val shown = rememberCalmLink(key, link, nowMillis)
++    val now by rememberNowMillis(!link.isReady, nowMillis)
++    if (shown != null) ConnectionBanner(shown, now, onRetryNow, modifier)
++}
+diff --git a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeModel.kt b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeModel.kt
+index 75c2c944..7ba5d449 100644
+--- a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeModel.kt
++++ b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeModel.kt
+@@ -71,7 +71,7 @@ fun buildHomeModel(
+         view.deadlineMillis?.let { d -> deadline = deadline?.let { minOf(it, d) } ?: d }
+         val shown = view.link
+         val line = when {
+-            f.stale && f.hasWorkspace && f.updatedAt != null -> CardLine.OldData(clockText(f.updatedAt, zone))
++            f.stale && f.hasWorkspace && f.updatedAt != null && shown?.isReady != true -> CardLine.OldData(clockText(f.updatedAt, zone))
+             f.hasWorkspace -> CardLine.Panes(f.tally.panes)
+             else -> CardLine.Hidden
+         }
+diff --git a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/queue/ui/QueueScreen.kt b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/queue/ui/QueueScreen.kt
+index a1ee0c3c..ff097458 100644
+--- a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/queue/ui/QueueScreen.kt
++++ b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/queue/ui/QueueScreen.kt
+@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
+ import dev.ccm.orrery.remote.R
+ import dev.ccm.orrery.remote.core.kit.ButtonKind
+-import dev.ccm.orrery.remote.core.kit.ConnectionBanner
++import dev.ccm.orrery.remote.core.kit.CalmConnectionBanner
+ import dev.ccm.orrery.remote.core.kit.EmptyState
+ import dev.ccm.orrery.remote.core.kit.OrreryButton
+ import dev.ccm.orrery.remote.core.kit.OrreryToastHost
+@@ -66,7 +66,7 @@ fun QueueScreen(
+                     }
+                 },
+             )
+-            ConnectionBanner(ui.link, now, vm::retry, Modifier.padding(horizontal = 16.dp))
++            CalmConnectionBanner("queue", ui.link, nowClock, vm::retry, Modifier.padding(horizontal = 16.dp))
+             AnimatedContent(
+                 targetState = ui.current,
+                 contentKey = { it?.id ?: DONE },
+diff --git a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/terminal/ui/TerminalPaneScreen.kt b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/terminal/ui/TerminalPaneScreen.kt
+index d09880b8..deef0af9 100644
+--- a/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/terminal/ui/TerminalPaneScreen.kt
++++ b/apps/android/app/src/main/kotlin/dev/ccm/orrery/remote/feature/terminal/ui/TerminalPaneScreen.kt
+@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
+ import dev.ccm.orrery.remote.R
+-import dev.ccm.orrery.remote.core.kit.ConnectionBanner
++import dev.ccm.orrery.remote.core.kit.CalmConnectionBanner
+ import dev.ccm.orrery.remote.core.kit.FloatingNotice
+ import dev.ccm.orrery.remote.core.kit.OrreryToastHost
+ import dev.ccm.orrery.remote.core.kit.rememberNowMillis
+@@ -146,8 +146,7 @@ private fun PaneColumn(
+         val keysFit = TerminalZoom.keysFit(maxHeight.value + bars, state.typing, density.fontScale)
+         Column(Modifier.fillMaxSize()) {
+             PaneHeader(pane, ctx.facts, claimed = state.typing && online, compact = compactHeader, nowMillis = nowMillis, onActions = callbacks.onActions)
+-            val now by rememberNowMillis(active = !online, clock = nowMillis)
+-            ConnectionBanner(ctx.link, now, callbacks.onRetryNow, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
++            CalmConnectionBanner("terminal-${pane.key}", ctx.link, nowMillis, callbacks.onRetryNow, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+             if (state.status.queued > 0) {
+                 UnsentStrip(
+                     queued = state.status.queued,
+diff --git a/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/core/kit/CalmBannerTest.kt b/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/core/kit/CalmBannerTest.kt
+new file mode 100644
+index 00000000..9f2a55c9
+--- /dev/null
++++ b/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/core/kit/CalmBannerTest.kt
+@@ -0,0 +1,102 @@
++package dev.ccm.orrery.remote.core.kit
++
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.onNodeWithText
++import androidx.compose.ui.test.performClick
++import dev.ccm.orrery.remote.core.theme.OrreryTheme
++import dev.ccm.orrery.remote.remote.link.LinkReason
++import dev.ccm.orrery.remote.remote.link.LinkState
++import dev.ccm.orrery.remote.remote.link.LinkStatus
++import org.junit.Assert.assertEquals
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++@RunWith(RobolectricTestRunner::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++@Config(sdk = [35], qualifiers = "w360dp-h640dp-xxhdpi")
++class CalmBannerTest {
++    @get:Rule
++    val rule = createComposeRule()
++
++    private var link by mutableStateOf(ReadyLink)
++    private var retries = 0
++
++    private fun show() {
++        rule.mainClock.autoAdvance = false
++        rule.setContent {
++            OrreryTheme(darkTheme = false) {
++                CalmConnectionBanner("m", link, { rule.mainClock.currentTime }, { retries++ })
++            }
++        }
++        rule.mainClock.advanceTimeBy(50)
++    }
++
++    private fun advance(ms: Long) {
++        var left = ms
++        while (left > 0) {
++            val step = minOf(left, 250L)
++            rule.mainClock.advanceTimeBy(step)
++            left -= step
++        }
++    }
++
++    private fun change(next: LinkState) {
++        link = next
++        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
++        rule.mainClock.advanceTimeByFrame()
++        rule.mainClock.advanceTimeByFrame()
++    }
++
++    private val dropped = LinkState(status = LinkStatus.Reconnecting, reason = LinkReason.NetworkLost, attempt = 1, retryInMillis = 8_000, retrySetAtMillis = 0)
++
++    @Test
++    fun aDropShorterThanThreeSecondsNeverFlashesTheBanner() {
++        show()
++        change(dropped)
++        advance(1_000)
++        rule.onNodeWithText("Retry now").assertDoesNotExist()
++        advance(1_500)
++        rule.onNodeWithText("Retry now").assertDoesNotExist()
++        change(ReadyLink)
++        advance(5_000)
++        rule.onNodeWithText("Retry now").assertDoesNotExist()
++    }
++
++    @Test
++    fun aLongerDropShowsTheBannerOnlyAfterTheGraceAndRetryResets() {
++        show()
++        change(dropped)
++        advance(2_000)
++        rule.onNodeWithText("Retry now").assertDoesNotExist()
++        advance(2_500)
++        rule.onNodeWithText("Retry now").assertExists()
++        rule.onNodeWithText("Retry now").performClick()
++        assertEquals(1, retries)
++    }
++
++    @Test
++    fun offlineAtOnceStillShowsWithoutWaiting() {
++        show()
++        change(LinkState(status = LinkStatus.Offline, reason = LinkReason.NetworkLost))
++        advance(100)
++        rule.onNodeWithText("Retry now").assertExists()
++    }
++
++    @Test
++    fun theBannerGoesAwayWhenTheLinkIsBack() {
++        show()
++        change(dropped)
++        advance(4_500)
++        rule.onNodeWithText("Retry now").assertExists()
++        change(ReadyLink)
++        advance(1_500)
++        rule.onNodeWithText("Retry now").assertDoesNotExist()
++    }
++}
+diff --git a/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeDomainTest.kt b/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeDomainTest.kt
+index 3d6996c8..5e09767c 100644
+--- a/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeDomainTest.kt
++++ b/apps/android/app/src/test/kotlin/dev/ccm/orrery/remote/feature/home/domain/HomeDomainTest.kt
+@@ -243,4 +243,17 @@ class HomeDomainTest {
+         assertEquals(4_000L, model.deadlineMillis)
+         assertTrue(model.cards.all { it.link == null })
+     }
++
++    @Test
++    fun oldDataLineWaitsForTheCalmGraceBeforeAppearing() {
++        val machines = listOf(mk("a", "A", 1))
++        val connecting = LinkState(LinkStatus.Reconnecting, attempt = 1)
++        fun facts(link: LinkState) = mapOf("a" to MachineFacts(link = link, stale = true, hasWorkspace = true, updatedAt = 1797249600_000L))
++        val calm = CalmTracker()
++        buildHomeModel(machines, mapOf("a" to MachineFacts(link = ready, hasWorkspace = true)), calm, 0, ZoneOffset.UTC)
++        val early = buildHomeModel(machines, facts(connecting), calm, 1_000, ZoneOffset.UTC)
++        assertTrue(early.cards.single().line !is CardLine.OldData)
++        val late = buildHomeModel(machines, facts(connecting), calm, 5_000, ZoneOffset.UTC)
++        assertEquals(CardLine.OldData("12:00"), late.cards.single().line)
++    }
+ }

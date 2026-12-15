@@ -1,0 +1,42 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "does-nothing-without-head",
+  "source": "apps/web/src/golden/gitScenario.test.ts:503",
+  "sourceHash": "sha256:03bb354d89d2d34af9484f0ce039aaa688e97302932a99713de2beee90aa1063",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s5",
+      "head": "",
+      "result": {
+        "code": 0
+      },
+      "script": "x"
+    }
+  ],
+  "output": {
+    "launched": [],
+    "live": false,
+    "notified": 0,
+    "reports": [],
+    "state": "idle"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

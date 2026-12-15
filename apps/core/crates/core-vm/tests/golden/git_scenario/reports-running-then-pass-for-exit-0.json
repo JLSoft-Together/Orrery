@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "checkScenario",
+  "case": "reports-running-then-pass-for-exit-0",
+  "source": "apps/web/src/golden/gitScenario.test.ts:417",
+  "sourceHash": "sha256:918892dea0ad529182c1671f993e763adc4ce5707d78fbfed5a7f27ca07dc645",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/s1",
+      "head": "abc1234",
+      "result": {
+        "code": 0
+      },
+      "script": "npm run qa"
+    }
+  ],
+  "output": {
+    "launched": [
+      "npm run qa"
+    ],
+    "live": false,
+    "notified": 0,
+    "reports": [
+      [
+        "running",
+        "abc1234"
+      ],
+      [
+        "pass",
+        "abc1234"
+      ]
+    ],
+    "state": "pass"
+  },
+  "asserted": [
+    "launched",
+    "live",
+    "notified",
+    "reports",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

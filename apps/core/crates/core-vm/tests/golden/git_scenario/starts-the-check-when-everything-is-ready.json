@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "git_scenario",
+  "fn": "phoneScenario",
+  "case": "starts-the-check-when-everything-is-ready",
+  "source": "apps/web/src/golden/gitScenario.test.ts:572",
+  "sourceHash": "sha256:00313a706a4e959777efd6b077cbe51fb1ecf7b379be06424c5dc97a6b49c014",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "dir": "/wt/q1",
+      "integration": true,
+      "script": "npm run qa"
+    }
+  ],
+  "output": {
+    "launched": [
+      "npm run qa"
+    ],
+    "result": {
+      "ok": true,
+      "started": true
+    }
+  },
+  "asserted": [
+    "launched",
+    "result.ok",
+    "result.started"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

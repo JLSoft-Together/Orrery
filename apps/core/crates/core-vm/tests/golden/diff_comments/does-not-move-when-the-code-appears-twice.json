@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "reconcile",
+  "case": "does-not-move-when-the-code-appears-twice",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:109",
+  "sourceHash": "sha256:bc1f1c029698b99a0d9e2f75742d1fdfdd55a81d3454cf5359a36e8c68fdac2c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1,
+        "code": "dup",
+        "from": 9,
+        "id": "a",
+        "path": "src/a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "note",
+        "to": 9
+      }
+    ],
+    "src/a.ts",
+    {
+      "added": 2,
+      "binary": false,
+      "hunks": [
+        {
+          "header": "@@ -1,4 +1,5 @@",
+          "lines": [
+            {
+              "new": 1,
+              "raw": "+dup",
+              "text": "dup",
+              "type": "add"
+            },
+            {
+              "new": 2,
+              "old": 1,
+              "raw": " line one",
+              "text": "line one",
+              "type": "ctx"
+            },
+            {
+              "new": 3,
+              "raw": "+dup",
+              "text": "dup",
+              "type": "add"
+            },
+            {
+              "new": 4,
+              "old": 2,
+              "raw": " line two",
+              "text": "line two",
+              "type": "ctx"
+            },
+            {
+              "new": 5,
+              "old": 3,
+              "raw": " line three",
+              "text": "line three",
+              "type": "ctx"
+            }
+          ],
+          "newCount": 5,
+          "newStart": 1,
+          "oldCount": 4,
+          "oldStart": 1,
+          "section": ""
+        }
+      ],
+      "isDeleted": false,
+      "isNew": false,
+      "isRename": false,
+      "newPath": "src/a.ts",
+      "oldPath": "src/a.ts",
+      "path": "src/a.ts",
+      "removed": 0
+    }
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

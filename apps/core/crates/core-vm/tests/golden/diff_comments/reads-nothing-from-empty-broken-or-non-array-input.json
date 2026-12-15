@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "parseComments",
+  "case": "reads-nothing-from-empty-broken-or-non-array-input",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:189",
+  "sourceHash": "sha256:6ea558f87a1aa48298e5321a8235e9079fbea63ce4efd8461943c4360419004a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "{\"a\":1}"
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

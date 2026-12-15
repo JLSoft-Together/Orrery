@@ -1,0 +1,62 @@
+{
+  "format": "orrery-golden/1",
+  "module": "checklist",
+  "fn": "checkView",
+  "case": "shows-running-only-while-a-run-is-alive-in-this-app",
+  "source": "apps/web/src/features/git/lib/checklist.test.ts:20",
+  "sourceHash": "sha256:a134387503db1c70466b6330a10279fe89eb990a52b939cd396eec9f4b1bacaf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "aaa1111",
+          "script": "npm run qa",
+          "state": "running"
+        },
+        "aaa1111",
+        true
+      ],
+      "output": "running"
+    },
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "aaa1111",
+          "script": "npm run qa",
+          "state": "running"
+        },
+        "aaa1111",
+        false
+      ],
+      "output": "idle"
+    },
+    {
+      "input": [
+        {
+          "at": 5,
+          "head": "",
+          "script": "npm run qa",
+          "state": "idle"
+        },
+        "aaa1111",
+        false
+      ],
+      "output": "idle"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

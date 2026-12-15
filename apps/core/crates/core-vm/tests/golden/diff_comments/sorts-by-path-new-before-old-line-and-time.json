@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "diff_comments",
+  "fn": "buildPrompt",
+  "case": "sorts-by-path-new-before-old-line-and-time",
+  "source": "apps/web/src/features/diffComments/diffCommentsMore.test.ts:140",
+  "sourceHash": "sha256:80ce639701c1313ed7bcd40ab66e5ce7bea2dc557f50fddf659d66ad95b5f466",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "at": 1,
+        "code": "new two",
+        "from": 2,
+        "id": "1",
+        "path": "b.ts",
+        "side": "new",
+        "stale": false,
+        "text": "note",
+        "to": 2
+      },
+      {
+        "at": 1,
+        "code": "",
+        "from": 2,
+        "id": "2",
+        "path": "a.ts",
+        "side": "old",
+        "stale": false,
+        "text": "note",
+        "to": 2
+      },
+      {
+        "at": 1,
+        "code": "",
+        "from": 5,
+        "id": "3",
+        "path": "a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "note",
+        "to": 5
+      },
+      {
+        "at": 0,
+        "code": "",
+        "from": 5,
+        "id": "4",
+        "path": "a.ts",
+        "side": "new",
+        "stale": false,
+        "text": "earlier",
+        "to": 5
+      },
+      {
+        "at": 1,
+        "code": "",
+        "from": 2,
+        "id": "5",
+        "path": "Ä.ts",
+        "side": "new",
+        "stale": false,
+        "text": "note",
+        "to": 2
+      }
+    ],
+    {
+      "head": "Review:",
+      "more": {
+        "$fn": "more",
+        "calls": []
+      },
+      "removed": "(removed)"
+    }
+  ],
+  "output": "Review:\n\n1. a.ts:5\n   earlier\n\n2. a.ts:5\n   note\n\n3. a.ts:2 (removed)\n   note\n\n4. Ä.ts:2\n   note\n\n5. b.ts:2\n   ```\n   new two\n   ```\n   note",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

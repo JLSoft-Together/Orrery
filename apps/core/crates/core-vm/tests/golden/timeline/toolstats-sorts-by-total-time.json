@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "toolStats",
+  "case": "toolstats-sorts-by-total-time",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:49",
+  "sourceHash": "sha256:283d5a0a8ae82a4631954dec9e07dc1b8e7e6690d341421725d5d6d8605ccac5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:50:00.100Z",
+        "id": "s22",
+        "outcome": "ok",
+        "start": "2026-10-09T11:50:00.000Z",
+        "terminalId": "t1",
+        "tool": "Read"
+      },
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:50:05.000Z",
+        "id": "s23",
+        "outcome": "ok",
+        "start": "2026-10-09T11:50:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:50:00.100Z",
+        "id": "s24",
+        "outcome": "ok",
+        "start": "2026-10-09T11:50:00.000Z",
+        "terminalId": "t1",
+        "tool": "Edit"
+      }
+    ],
+    1791547200000
+  ],
+  "output": [
+    {
+      "calls": 1,
+      "errorRate": 0,
+      "errors": 0,
+      "interrupted": 0,
+      "p50": 5000,
+      "p95": 5000,
+      "running": 0,
+      "tool": "Bash",
+      "totalMs": 5000,
+      "warn": false
+    },
+    {
+      "calls": 1,
+      "errorRate": 0,
+      "errors": 0,
+      "interrupted": 0,
+      "p50": 100,
+      "p95": 100,
+      "running": 0,
+      "tool": "Edit",
+      "totalMs": 100,
+      "warn": false
+    },
+    {
+      "calls": 1,
+      "errorRate": 0,
+      "errors": 0,
+      "interrupted": 0,
+      "p50": 100,
+      "p95": 100,
+      "running": 0,
+      "tool": "Read",
+      "totalMs": 100,
+      "warn": false
+    }
+  ],
+  "asserted": [
+    "[0].tool",
+    "[0].totalMs",
+    "[1].tool",
+    "[2].tool"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

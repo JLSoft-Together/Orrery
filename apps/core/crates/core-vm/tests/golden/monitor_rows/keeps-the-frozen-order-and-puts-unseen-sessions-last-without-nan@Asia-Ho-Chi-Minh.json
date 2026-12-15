@@ -1,0 +1,58 @@
+{
+  "format": "orrery-golden/1",
+  "module": "monitor_rows",
+  "fn": "frozenSort",
+  "case": "keeps-the-frozen-order-and-puts-unseen-sessions-last-without-nan",
+  "source": "apps/web/src/features/monitor/lib/monitorRows.test.ts:65",
+  "sourceHash": "sha256:6e47ae0c916cf0750d41eb7a2a4c4376ba239fab06842de72bd8aff7360f036d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "n2"
+      },
+      {
+        "id": "b"
+      },
+      {
+        "id": "n1"
+      },
+      {
+        "id": "a"
+      }
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "output": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    },
+    {
+      "id": "n1"
+    },
+    {
+      "id": "n2"
+    }
+  ],
+  "asserted": [
+    "[0].id",
+    "[1].id",
+    "[2].id",
+    "[3].id"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

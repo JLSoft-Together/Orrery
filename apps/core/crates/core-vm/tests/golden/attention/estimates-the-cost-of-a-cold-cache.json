@@ -1,0 +1,97 @@
+{
+  "format": "orrery-golden/1",
+  "module": "attention",
+  "fn": "cacheState",
+  "case": "estimates-the-cost-of-a-cold-cache",
+  "source": "apps/web/src/features/monitor/lib/lib.test.ts:33",
+  "sourceHash": "sha256:c80f4962e70c3afa4547c0851474875be12331b9ddc70d7aa1315441bddda8e9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cacheAt": "2026-10-08T10:00:00.000Z",
+          "cacheTtl": "5m",
+          "contextTokens": 100000,
+          "id": "m",
+          "model": "claude-opus-5-5",
+          "role": "main",
+          "status": "waiting",
+          "terminalId": "a"
+        },
+        {
+          "id": "a",
+          "status": "waiting",
+          "title": "a"
+        },
+        1791453660000
+      ],
+      "output": {
+        "expired": false,
+        "expiresAt": 1791453900000,
+        "extraCost": 0.48,
+        "tokens": 100000
+      }
+    },
+    {
+      "input": [
+        {
+          "cacheAt": "2026-10-08T10:00:00.000Z",
+          "cacheTtl": "5m",
+          "contextTokens": 100000,
+          "id": "m",
+          "model": "claude-opus-5-5",
+          "role": "main",
+          "status": "waiting",
+          "terminalId": "a"
+        },
+        {
+          "id": "a",
+          "status": "waiting",
+          "title": "a"
+        },
+        1791453960000
+      ],
+      "output": {
+        "expired": true,
+        "expiresAt": 1791453900000,
+        "extraCost": 0.48,
+        "tokens": 100000
+      }
+    },
+    {
+      "input": [
+        {
+          "cacheAt": "2026-10-08T10:00:00.000Z",
+          "cacheTtl": "5m",
+          "contextTokens": 100000,
+          "id": "m",
+          "model": "claude-opus-5-5",
+          "role": "main",
+          "status": "waiting",
+          "terminalId": "a"
+        },
+        {
+          "id": "a",
+          "status": "working",
+          "title": "a"
+        },
+        1791453960000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "expired",
+    "extraCost"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

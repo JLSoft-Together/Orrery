@@ -94,3 +94,14 @@ pub fn tz_offset_min(tz: &str, utc_ms: i64) -> i32 {
         _ => 0,
     }
 }
+
+pub fn val<T: Serialize>(t: T) -> Result<Value, String> {
+    serde_json::to_value(t).map_err(|e| e.to_string())
+}
+
+pub fn opt_arg<T: DeserializeOwned>(args: &[Value], i: usize) -> Result<Option<T>, String> {
+    match args.get(i) {
+        None | Some(Value::Null) => Ok(None),
+        Some(_) => arg(args, i).map(Some),
+    }
+}

@@ -1,0 +1,111 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "worstLimit",
+  "case": "works-with-claude-only-critical-at-10-left-warn-at-20",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:20",
+  "sourceHash": "sha256:823123cd3c3539536f5b8b917d16a0e09834e62c8f0d55ce9460dcbbd4cb47c2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 89.6
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null
+      ],
+      "output": {
+        "key": "fiveHour",
+        "left": 10,
+        "level": "critical",
+        "provider": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 89.4
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null
+      ],
+      "output": {
+        "key": "fiveHour",
+        "left": 11,
+        "level": "warn",
+        "provider": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 80
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null
+      ],
+      "output": {
+        "key": "fiveHour",
+        "left": 20,
+        "level": "warn",
+        "provider": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 79
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null
+      ],
+      "output": {
+        "key": "fiveHour",
+        "left": 21,
+        "level": "ok",
+        "provider": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 77
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null
+      ],
+      "output": {
+        "key": "fiveHour",
+        "left": 23,
+        "level": "ok",
+        "provider": "claude"
+      }
+    }
+  ],
+  "asserted": [
+    "key",
+    "left",
+    "level",
+    "provider"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

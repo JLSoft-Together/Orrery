@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "monitor_rows",
+  "fn": "monitorGroups",
+  "case": "drops-sessions-that-ended-before-today--monitorgroups",
+  "source": "apps/web/src/features/monitor/lib/monitorRows.test.ts:50",
+  "sourceHash": "sha256:289809326d13f3de437df67dd9f3f90aa21910b9d3958d7a9001815ca448c204",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "a",
+        "status": "waiting"
+      },
+      {
+        "endedAt": "2026-11-11T17:00:00.000Z",
+        "id": "b",
+        "status": "stale"
+      },
+      {
+        "endedAt": "2026-11-09T17:00:00.000Z",
+        "id": "c",
+        "status": "stale"
+      }
+    ],
+    1794427200000
+  ],
+  "output": [
+    {
+      "ids": [
+        "a"
+      ],
+      "key": "needs"
+    },
+    {
+      "ids": [
+        "b"
+      ],
+      "key": "ended"
+    }
+  ],
+  "asserted": [
+    "[0].ids",
+    "[0].key",
+    "[1].ids",
+    "[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

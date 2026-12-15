@@ -1,0 +1,151 @@
+{
+  "format": "orrery-golden/1",
+  "module": "recap",
+  "fn": "buildRecap",
+  "case": "weekly-sums-7-days-and-lists-each-day",
+  "source": "apps/web/src/features/history/lib/recap.test.ts:36",
+  "sourceHash": "sha256:e8e52f8b1a1988375dff401c12d2cf51563d1bc4cb0eb194831ddfecac009e0a",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "buckets": [
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-10-20",
+          "input": 0,
+          "key": "2026-10-20|m",
+          "messages": 1,
+          "model": "claude-sonnet-4-5",
+          "output": 100,
+          "project": "/r"
+        },
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-10-22",
+          "input": 0,
+          "key": "2026-10-22|m",
+          "messages": 1,
+          "model": "claude-sonnet-4-5",
+          "output": 50,
+          "project": "/r"
+        },
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-10-28",
+          "input": 0,
+          "key": "2026-10-28|m",
+          "messages": 1,
+          "model": "claude-sonnet-4-5",
+          "output": 10,
+          "project": "/r"
+        }
+      ],
+      "day": "2026-10-28",
+      "history": [],
+      "nowMs": 0,
+      "projectOf": {
+        "$fn": "projectOf"
+      },
+      "response": null,
+      "span": 7,
+      "timeline": null
+    }
+  ],
+  "output": {
+    "cost": 0.0009,
+    "day": "2026-10-28",
+    "days": [
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-24",
+      "2026-10-25",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28"
+    ],
+    "ended": [],
+    "models": [
+      {
+        "cost": 0.0009,
+        "id": "claude-sonnet-4-5",
+        "tokens": 60
+      }
+    ],
+    "perDay": [
+      {
+        "cost": 0.00075,
+        "day": "2026-10-22",
+        "tokens": 50
+      },
+      {
+        "cost": 0,
+        "day": "2026-10-23",
+        "tokens": 0
+      },
+      {
+        "cost": 0,
+        "day": "2026-10-24",
+        "tokens": 0
+      },
+      {
+        "cost": 0,
+        "day": "2026-10-25",
+        "tokens": 0
+      },
+      {
+        "cost": 0,
+        "day": "2026-10-26",
+        "tokens": 0
+      },
+      {
+        "cost": 0,
+        "day": "2026-10-27",
+        "tokens": 0
+      },
+      {
+        "cost": 0.00015,
+        "day": "2026-10-28",
+        "tokens": 10
+      }
+    ],
+    "projects": [
+      {
+        "cost": 0.0009,
+        "id": "/r",
+        "tokens": 60
+      }
+    ],
+    "response": null,
+    "sessionsSeen": null,
+    "time": null,
+    "tokens": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 0,
+      "messages": 2,
+      "output": 60
+    }
+  },
+  "asserted": [
+    "perDay[0].day",
+    "perDay[0].tokens",
+    "response",
+    "time",
+    "tokens.output"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

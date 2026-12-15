@@ -1,0 +1,101 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "laneLayout",
+  "case": "lanelayout-clamps-spans-that-start-before-the-window-or-end-in-the-future",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:62",
+  "sourceHash": "sha256:1fbe27e2be42d85cf428e5b53d2eefdb2cc3919b485e108c1f108e4f361d8542",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:47:00.000Z",
+        "id": "s25",
+        "outcome": "ok",
+        "start": "2026-10-09T11:40:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "end": "2026-10-09T12:09:00.000Z",
+        "id": "s26",
+        "outcome": "ok",
+        "start": "2026-10-09T11:59:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "id": "s27",
+        "start": "2026-10-09T11:57:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      }
+    ],
+    1791546300000,
+    1791547200000
+  ],
+  "output": [
+    {
+      "left": 0,
+      "running": false,
+      "span": {
+        "agentId": "main",
+        "end": "2026-10-09T11:47:00.000Z",
+        "id": "s25",
+        "outcome": "ok",
+        "start": "2026-10-09T11:40:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      "width": 13.333333333333334
+    },
+    {
+      "left": 93.33333333333333,
+      "running": false,
+      "span": {
+        "agentId": "main",
+        "end": "2026-10-09T12:09:00.000Z",
+        "id": "s26",
+        "outcome": "ok",
+        "start": "2026-10-09T11:59:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      "width": 6.666666666666667
+    },
+    {
+      "left": 80,
+      "running": true,
+      "span": {
+        "agentId": "main",
+        "id": "s27",
+        "start": "2026-10-09T11:57:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      "width": 20
+    }
+  ],
+  "asserted": [
+    "[0].left",
+    "[0].running",
+    "[0].width",
+    "[1].left",
+    "[1].width",
+    "[2].left",
+    "[2].running",
+    "[2].width"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

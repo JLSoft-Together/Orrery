@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "worstLimit",
+  "case": "prefers-claude-on-a-tie",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:27",
+  "sourceHash": "sha256:b9c54716e77686cb95c6546921d0e40d9832ab666bd6aa09d6924c0ae8c79b5a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "fiveHour": {
+        "usedPct": 50
+      },
+      "updatedAt": "2026-11-03T10:00:00Z"
+    },
+    {
+      "fiveHour": {
+        "usedPct": 50
+      },
+      "updatedAt": "2026-11-03T10:00:00Z"
+    }
+  ],
+  "output": {
+    "key": "fiveHour",
+    "left": 50,
+    "level": "ok",
+    "provider": "claude"
+  },
+  "asserted": [
+    "provider"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

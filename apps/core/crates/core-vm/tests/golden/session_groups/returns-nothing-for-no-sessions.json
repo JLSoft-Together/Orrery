@@ -1,0 +1,25 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_groups",
+  "fn": "groupSessions",
+  "case": "returns-nothing-for-no-sessions",
+  "source": "apps/web/src/features/monitor/lib/sessionGroups.test.ts:10",
+  "sourceHash": "sha256:a6dc1ec4cacb47f5755b19fbf210fd77bf93a950db7652c8db4e26b4dd4ac2d6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    []
+  ],
+  "output": [],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

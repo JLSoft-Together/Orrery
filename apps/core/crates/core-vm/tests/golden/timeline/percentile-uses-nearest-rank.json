@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "percentile",
+  "case": "percentile-uses-nearest-rank",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:27",
+  "sourceHash": "sha256:b935f1ff6a3c0cdc2069c24a3b5bb2403bff19b652516acddbd14e499e781d5f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          100,
+          200,
+          300,
+          400
+        ],
+        50
+      ],
+      "output": 200
+    },
+    {
+      "input": [
+        [
+          100,
+          200,
+          300,
+          400
+        ],
+        95
+      ],
+      "output": 400
+    },
+    {
+      "input": [
+        [],
+        50
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

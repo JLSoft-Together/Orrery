@@ -217,7 +217,7 @@ fn run_case(case: &Value) -> Verdict {
             if known.iter().any(|k| under(&p, k)) {
                 continue;
             }
-            let gate = asserted.iter().any(|a| match a {
+            let gate = asserted.is_empty() || asserted.iter().any(|a| match a {
                 None => true,
                 Some(a) => overlaps(&p, a),
             });

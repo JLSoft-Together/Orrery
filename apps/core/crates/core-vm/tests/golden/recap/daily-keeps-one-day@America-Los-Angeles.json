@@ -1,0 +1,111 @@
+{
+  "format": "orrery-golden/1",
+  "module": "recap",
+  "fn": "buildRecap",
+  "case": "daily-keeps-one-day",
+  "source": "apps/web/src/features/history/lib/recap.test.ts:30",
+  "sourceHash": "sha256:e331d178f461538d4ac01f0f24a4e73e74846d07d4f48a3633b7dd95e283ee0a",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "buckets": [
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-10-20",
+          "input": 0,
+          "key": "2026-10-20|m",
+          "messages": 1,
+          "model": "claude-sonnet-4-5",
+          "output": 100,
+          "project": "/r"
+        },
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-10-22",
+          "input": 0,
+          "key": "2026-10-22|m",
+          "messages": 1,
+          "model": "claude-sonnet-4-5",
+          "output": 50,
+          "project": "/r"
+        },
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-10-28",
+          "input": 0,
+          "key": "2026-10-28|m",
+          "messages": 1,
+          "model": "claude-sonnet-4-5",
+          "output": 10,
+          "project": "/r"
+        }
+      ],
+      "day": "2026-10-28",
+      "history": [],
+      "nowMs": 0,
+      "projectOf": {
+        "$fn": "projectOf"
+      },
+      "response": null,
+      "timeline": null
+    }
+  ],
+  "output": {
+    "cost": 0.00015,
+    "day": "2026-10-28",
+    "days": [
+      "2026-10-28"
+    ],
+    "ended": [],
+    "models": [
+      {
+        "cost": 0.00015,
+        "id": "claude-sonnet-4-5",
+        "tokens": 10
+      }
+    ],
+    "perDay": [
+      {
+        "cost": 0.00015,
+        "day": "2026-10-28",
+        "tokens": 10
+      }
+    ],
+    "projects": [
+      {
+        "cost": 0.00015,
+        "id": "/r",
+        "tokens": 10
+      }
+    ],
+    "response": null,
+    "sessionsSeen": null,
+    "time": null,
+    "tokens": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 0,
+      "messages": 1,
+      "output": 10
+    }
+  },
+  "asserted": [
+    "days",
+    "tokens.output"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_groups",
+  "fn": "groupSessions",
+  "case": "compares-groups-for-the-stable-reference-check--groupsessions",
+  "source": "apps/web/src/features/monitor/lib/sessionGroups.test.ts:36",
+  "sourceHash": "sha256:a686535fa2ac3701ae6cc21929799d4664fc5dc53546a0b7f93739f3d170aa1f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-11-03T10:00:00Z",
+            "startedAt": "2026-11-03T10:00:00Z",
+            "status": "idle",
+            "title": "a"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "ids": [
+            "a"
+          ],
+          "key": "idle"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-11-03T10:00:00Z",
+            "startedAt": "2026-11-03T10:00:00Z",
+            "status": "idle",
+            "title": "a"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "ids": [
+            "a"
+          ],
+          "key": "idle"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "id": "a",
+            "lastActivityAt": "2026-11-03T10:00:00Z",
+            "startedAt": "2026-11-03T10:00:00Z",
+            "status": "working",
+            "title": "a"
+          }
+        ]
+      ],
+      "output": [
+        {
+          "ids": [
+            "a"
+          ],
+          "key": "running"
+        }
+      ]
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

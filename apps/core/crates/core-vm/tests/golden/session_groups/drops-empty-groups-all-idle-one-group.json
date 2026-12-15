@@ -1,0 +1,57 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_groups",
+  "fn": "groupSessions",
+  "case": "drops-empty-groups-all-idle-one-group",
+  "source": "apps/web/src/features/monitor/lib/sessionGroups.test.ts:24",
+  "sourceHash": "sha256:9bab12fd0f60954ec076a835b3eb5c5f3fda8c433c5810ce770f65e62ef6bc77",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "a",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "idle",
+        "title": "a"
+      },
+      {
+        "id": "b",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "unknown",
+        "title": "b"
+      },
+      {
+        "id": "c",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "error",
+        "title": "c"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "key": "idle"
+    }
+  ],
+  "asserted": [
+    "[0].ids",
+    "[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

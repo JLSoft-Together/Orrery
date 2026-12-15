@@ -1,0 +1,105 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "spansInWindow",
+  "case": "spansinwindow-keeps-open-and-recently-ended-spans",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:76",
+  "sourceHash": "sha256:329e9237beb1a507a824934bcf4f581fc0460ff9e44d9eccb78a3bd80f3aea05",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:36:00.000Z",
+        "id": "s28",
+        "outcome": "ok",
+        "start": "2026-10-09T11:35:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:46:00.000Z",
+        "id": "s29",
+        "outcome": "ok",
+        "start": "2026-10-09T11:44:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "end": "2026-10-09T11:59:01.000Z",
+        "id": "s31",
+        "outcome": "ok",
+        "start": "2026-10-09T11:59:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "id": "s30",
+        "start": "2026-10-09T11:25:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      }
+    ],
+    1791546300000
+  ],
+  "output": [
+    {
+      "agentId": "main",
+      "id": "s30",
+      "start": "2026-10-09T11:25:00.000Z",
+      "terminalId": "t1",
+      "tool": "Bash"
+    },
+    {
+      "agentId": "main",
+      "end": "2026-10-09T11:46:00.000Z",
+      "id": "s29",
+      "outcome": "ok",
+      "start": "2026-10-09T11:44:00.000Z",
+      "terminalId": "t1",
+      "tool": "Bash"
+    },
+    {
+      "agentId": "main",
+      "end": "2026-10-09T11:59:01.000Z",
+      "id": "s31",
+      "outcome": "ok",
+      "start": "2026-10-09T11:59:00.000Z",
+      "terminalId": "t1",
+      "tool": "Bash"
+    }
+  ],
+  "asserted": [
+    "[0].agentId",
+    "[0].id",
+    "[0].start",
+    "[0].terminalId",
+    "[0].tool",
+    "[1].agentId",
+    "[1].end",
+    "[1].id",
+    "[1].outcome",
+    "[1].start",
+    "[1].terminalId",
+    "[1].tool",
+    "[2].agentId",
+    "[2].end",
+    "[2].id",
+    "[2].outcome",
+    "[2].start",
+    "[2].terminalId",
+    "[2].tool"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "recap",
+  "fn": "periodDays",
+  "case": "periodtotals-covers-only-the-given-days--perioddays",
+  "source": "apps/web/src/features/history/lib/recap.test.ts:45",
+  "sourceHash": "sha256:ea1bf5fb025124ed24c93cb4c0ff33b354e7a759cb7e7f4bb98d0cc2e65d40ff",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "2026-10-21",
+    7
+  ],
+  "output": [
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-17",
+    "2026-10-18",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21"
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

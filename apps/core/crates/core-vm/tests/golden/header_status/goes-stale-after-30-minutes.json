@@ -1,0 +1,54 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "limitsStale",
+  "case": "goes-stale-after-30-minutes",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:33",
+  "sourceHash": "sha256:9801935dfb104cbd74299a6f78d6eb0f0facdd9b6c4ad448d1797360ec8bb2fb",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 1
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        1793701740000
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 1
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        1793701860000
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        null,
+        1793700000000
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

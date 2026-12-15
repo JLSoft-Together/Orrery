@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "limitRisk",
+  "case": "is-null-without-a-forecast-never-invented",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:46",
+  "sourceHash": "sha256:88d77834c07e5b979a956e4cf4b6690b482cdde4baaeb348f3269bb88cb756be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "usedPct": 50
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        null,
+        null,
+        1793700000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "lanesFor",
+  "case": "lanesfor-follows-treeorder-and-appends-orphan-agents",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:86",
+  "sourceHash": "sha256:bef6496fcf3bc2d12eef99659311c3bb22b8d53e92109febe03ba15529ebcd78",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "agentId": "old",
+        "id": "s32",
+        "start": "2026-10-09T12:00:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "a1",
+        "id": "s33",
+        "start": "2026-10-09T12:00:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      },
+      {
+        "agentId": "main",
+        "id": "s34",
+        "start": "2026-10-09T12:00:00.000Z",
+        "terminalId": "t1",
+        "tool": "Bash"
+      }
+    ],
+    [
+      {
+        "id": "a1",
+        "parentId": "main",
+        "role": "subagent",
+        "status": "running",
+        "terminalId": "t1"
+      },
+      {
+        "id": "main",
+        "role": "main",
+        "status": "running",
+        "terminalId": "t1"
+      },
+      {
+        "id": "idle",
+        "parentId": "main",
+        "role": "subagent",
+        "status": "running",
+        "terminalId": "t1"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "agent": {
+        "id": "main",
+        "role": "main",
+        "status": "running",
+        "terminalId": "t1"
+      },
+      "agentId": "main",
+      "depth": 0,
+      "spans": [
+        {
+          "agentId": "main",
+          "id": "s34",
+          "start": "2026-10-09T12:00:00.000Z",
+          "terminalId": "t1",
+          "tool": "Bash"
+        }
+      ]
+    },
+    {
+      "agent": {
+        "id": "a1",
+        "parentId": "main",
+        "role": "subagent",
+        "status": "running",
+        "terminalId": "t1"
+      },
+      "agentId": "a1",
+      "depth": 1,
+      "spans": [
+        {
+          "agentId": "a1",
+          "id": "s33",
+          "start": "2026-10-09T12:00:00.000Z",
+          "terminalId": "t1",
+          "tool": "Bash"
+        }
+      ]
+    },
+    {
+      "agentId": "old",
+      "depth": 1,
+      "spans": [
+        {
+          "agentId": "old",
+          "id": "s32",
+          "start": "2026-10-09T12:00:00.000Z",
+          "terminalId": "t1",
+          "tool": "Bash"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].agentId",
+    "[0].spans",
+    "[1].agentId",
+    "[1].depth",
+    "[2].agentId",
+    "[2].depth"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "worstLimit",
+  "case": "is-null-without-data",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:13",
+  "sourceHash": "sha256:cfddcba133ff9f69b90333c0b47d97023b6ecfa227849888a5a5ec33f9fbb5f2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        null,
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        {
+          "updatedAt": "2026-11-03T10:00:00Z"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "ticks",
+  "case": "ticks-steps-5-min-up-to-30-and-10-min-for-60",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:101",
+  "sourceHash": "sha256:bdeca38f6aee01c0f6ee10dfb58d4eb29d43152630102e72374a847e0021dd95",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        1791546720000,
+        1791547620000,
+        15
+      ],
+      "output": [
+        1791546900000,
+        1791547200000,
+        1791547500000
+      ]
+    },
+    {
+      "input": [
+        1791544020000,
+        1791547620000,
+        60
+      ],
+      "output": [
+        1791544200000,
+        1791544800000,
+        1791545400000,
+        1791546000000,
+        1791546600000,
+        1791547200000
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "session_groups",
+  "fn": "groupSessions",
+  "case": "splits-by-what-the-session-needs-in-a-fixed-group-order",
+  "source": "apps/web/src/features/monitor/lib/sessionGroups.test.ts:14",
+  "sourceHash": "sha256:e1ea1247f3194a8febfa24955c834932c9b0a97625541e149edc8f02ac3a62bf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "id": "a",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "idle",
+        "title": "a"
+      },
+      {
+        "id": "b",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "working",
+        "title": "b"
+      },
+      {
+        "id": "c",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "waiting",
+        "title": "c"
+      },
+      {
+        "id": "d",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "stale",
+        "title": "d"
+      },
+      {
+        "id": "e",
+        "lastActivityAt": "2026-11-03T10:00:00Z",
+        "startedAt": "2026-11-03T10:00:00Z",
+        "status": "waiting",
+        "title": "e"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "ids": [
+        "c",
+        "e"
+      ],
+      "key": "needs"
+    },
+    {
+      "ids": [
+        "b"
+      ],
+      "key": "running"
+    },
+    {
+      "ids": [
+        "a"
+      ],
+      "key": "idle"
+    },
+    {
+      "ids": [
+        "d"
+      ],
+      "key": "ended"
+    }
+  ],
+  "asserted": [
+    "[0].ids",
+    "[0].key",
+    "[1].ids",
+    "[1].key",
+    "[2].ids",
+    "[2].key",
+    "[3].ids",
+    "[3].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

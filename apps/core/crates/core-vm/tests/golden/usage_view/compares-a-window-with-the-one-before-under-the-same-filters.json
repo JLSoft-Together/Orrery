@@ -1,0 +1,550 @@
+{
+  "format": "orrery-golden/1",
+  "module": "usage_view",
+  "fn": "usageView",
+  "case": "compares-a-window-with-the-one-before-under-the-same-filters",
+  "source": "apps/web/src/golden/usageView.test.ts:34",
+  "sourceHash": "sha256:04dc78106c42b1d6e35c9118c3b54201a3d32361ed92b0bde64094c7795ddd72",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "buckets": [
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|m1|p|s",
+              "messages": 1,
+              "model": "m1",
+              "output": 100,
+              "project": "p"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-08",
+              "input": 30,
+              "key": "y1",
+              "messages": 1,
+              "model": "m1",
+              "output": 100,
+              "project": "p"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-08",
+              "input": 10,
+              "key": "y2",
+              "messages": 1,
+              "model": "m2",
+              "output": 100,
+              "project": "p"
+            }
+          ],
+          "range": "today",
+          "today": "2026-12-09"
+        }
+      ],
+      "output": {
+        "byModel": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "m1",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "byProject": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "p",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "daily": [
+          {
+            "day": "2026-12-09",
+            "total": 1110,
+            "values": {
+              "cacheRead": 10000,
+              "cacheWrite": 1000,
+              "input": 10,
+              "output": 100
+            }
+          }
+        ],
+        "dailyAverage": null,
+        "filtered": [
+          "2026-12-09|m1|p|s"
+        ],
+        "heroTotal": 1110,
+        "modelSlot": {
+          "m1": 1,
+          "m2": 2
+        },
+        "models": [
+          "m1",
+          "m2"
+        ],
+        "previous": {
+          "from": "2026-12-08",
+          "to": "2026-12-08",
+          "totals": {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0,
+            "input": 40,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 2
+          },
+          "value": 2240
+        },
+        "projectRows": [
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "drive": "/",
+            "folders": 1,
+            "id": "p",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "projects": [
+          "p"
+        ],
+        "selectedDay": null,
+        "seriesTotals": {
+          "cacheRead": 10000,
+          "cacheWrite": 1000,
+          "input": 10,
+          "output": 100
+        },
+        "startDay": "2026-12-09",
+        "todayCost": 0,
+        "todayTokens": 1110,
+        "topProjects": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "p",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "totals": {
+          "cacheRead": 10000,
+          "cacheWrite": 1000,
+          "cost": 0,
+          "input": 10,
+          "messages": 1,
+          "output": 100,
+          "unpriced": 1
+        },
+        "visibleSeries": [
+          "input",
+          "output",
+          "cacheWrite"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "buckets": [
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|m1|p|s",
+              "messages": 1,
+              "model": "m1",
+              "output": 100,
+              "project": "p"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-08",
+              "input": 30,
+              "key": "y1",
+              "messages": 1,
+              "model": "m1",
+              "output": 100,
+              "project": "p"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-08",
+              "input": 10,
+              "key": "y2",
+              "messages": 1,
+              "model": "m2",
+              "output": 100,
+              "project": "p"
+            }
+          ],
+          "model": "m1",
+          "range": "today",
+          "today": "2026-12-09"
+        }
+      ],
+      "output": {
+        "byModel": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "m1",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "byProject": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "p",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "daily": [
+          {
+            "day": "2026-12-09",
+            "total": 1110,
+            "values": {
+              "cacheRead": 10000,
+              "cacheWrite": 1000,
+              "input": 10,
+              "output": 100
+            }
+          }
+        ],
+        "dailyAverage": null,
+        "filtered": [
+          "2026-12-09|m1|p|s"
+        ],
+        "heroTotal": 1110,
+        "modelSlot": {
+          "m1": 1,
+          "m2": 2
+        },
+        "models": [
+          "m1",
+          "m2"
+        ],
+        "previous": {
+          "from": "2026-12-08",
+          "to": "2026-12-08",
+          "totals": {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "input": 30,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1
+          },
+          "value": 1130
+        },
+        "projectRows": [
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "drive": "/",
+            "folders": 1,
+            "id": "p",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "projects": [
+          "p"
+        ],
+        "selectedDay": null,
+        "seriesTotals": {
+          "cacheRead": 10000,
+          "cacheWrite": 1000,
+          "input": 10,
+          "output": 100
+        },
+        "startDay": "2026-12-09",
+        "todayCost": 0,
+        "todayTokens": 1110,
+        "topProjects": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "p",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "totals": {
+          "cacheRead": 10000,
+          "cacheWrite": 1000,
+          "cost": 0,
+          "input": 10,
+          "messages": 1,
+          "output": 100,
+          "unpriced": 1
+        },
+        "visibleSeries": [
+          "input",
+          "output",
+          "cacheWrite"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "buckets": [
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|m1|p|s",
+              "messages": 1,
+              "model": "m1",
+              "output": 100,
+              "project": "p"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-08",
+              "input": 30,
+              "key": "y1",
+              "messages": 1,
+              "model": "m1",
+              "output": 100,
+              "project": "p"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-08",
+              "input": 10,
+              "key": "y2",
+              "messages": 1,
+              "model": "m2",
+              "output": 100,
+              "project": "p"
+            }
+          ],
+          "range": "all",
+          "today": "2026-12-09"
+        }
+      ],
+      "output": {
+        "byModel": [
+          {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0,
+            "id": "m1",
+            "input": 40,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 2,
+            "value": 2240
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0,
+            "id": "m2",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 1,
+            "value": 1110
+          }
+        ],
+        "byProject": [
+          {
+            "cacheRead": 30000,
+            "cacheWrite": 3000,
+            "cost": 0,
+            "id": "p",
+            "input": 50,
+            "messages": 3,
+            "output": 300,
+            "unpriced": 3,
+            "value": 3350
+          }
+        ],
+        "daily": [
+          {
+            "day": "2026-12-08",
+            "total": 2240,
+            "values": {
+              "cacheRead": 20000,
+              "cacheWrite": 2000,
+              "input": 40,
+              "output": 200
+            }
+          },
+          {
+            "day": "2026-12-09",
+            "total": 1110,
+            "values": {
+              "cacheRead": 10000,
+              "cacheWrite": 1000,
+              "input": 10,
+              "output": 100
+            }
+          }
+        ],
+        "dailyAverage": 1675,
+        "filtered": [
+          "2026-12-09|m1|p|s",
+          "y1",
+          "y2"
+        ],
+        "heroTotal": 3350,
+        "modelSlot": {
+          "m1": 1,
+          "m2": 2
+        },
+        "models": [
+          "m1",
+          "m2"
+        ],
+        "previous": null,
+        "projectRows": [
+          {
+            "activeDays": 2,
+            "cacheRead": 30000,
+            "cacheWrite": 3000,
+            "cost": 0,
+            "drive": "/",
+            "folders": 1,
+            "id": "p",
+            "input": 50,
+            "lastDay": "2026-12-09",
+            "messages": 3,
+            "models": 2,
+            "output": 300,
+            "tokens": 33350,
+            "unpriced": 3,
+            "value": 3350
+          }
+        ],
+        "projects": [
+          "p"
+        ],
+        "selectedDay": null,
+        "seriesTotals": {
+          "cacheRead": 30000,
+          "cacheWrite": 3000,
+          "input": 50,
+          "output": 300
+        },
+        "startDay": "2026-12-08",
+        "todayCost": 0,
+        "todayTokens": 1110,
+        "topProjects": [
+          {
+            "cacheRead": 30000,
+            "cacheWrite": 3000,
+            "cost": 0,
+            "id": "p",
+            "input": 50,
+            "messages": 3,
+            "output": 300,
+            "unpriced": 3,
+            "value": 3350
+          }
+        ],
+        "totals": {
+          "cacheRead": 30000,
+          "cacheWrite": 3000,
+          "cost": 0,
+          "input": 50,
+          "messages": 3,
+          "output": 300,
+          "unpriced": 3
+        },
+        "visibleSeries": [
+          "input",
+          "output",
+          "cacheWrite"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "previous.totals.input"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

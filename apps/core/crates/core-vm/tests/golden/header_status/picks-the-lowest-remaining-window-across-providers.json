@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "worstLimit",
+  "case": "picks-the-lowest-remaining-window-across-providers",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:17",
+  "sourceHash": "sha256:0198b063b3f82603a6a418689272220fe95bded9ba3c85385364e986cc86872c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "fiveHour": {
+        "usedPct": 23
+      },
+      "sevenDay": {
+        "usedPct": 40
+      },
+      "updatedAt": "2026-11-03T10:00:00Z"
+    },
+    {
+      "fiveHour": {
+        "usedPct": 10
+      },
+      "sevenDay": {
+        "usedPct": 97
+      },
+      "updatedAt": "2026-11-03T10:00:00Z"
+    }
+  ],
+  "output": {
+    "key": "sevenDay",
+    "left": 3,
+    "level": "critical",
+    "provider": "codex"
+  },
+  "asserted": [
+    "key",
+    "left",
+    "level",
+    "provider"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

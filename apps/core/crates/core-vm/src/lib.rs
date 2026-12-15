@@ -1,4 +1,5 @@
 pub mod client;
+pub mod collate;
 pub mod derive;
 pub mod diff;
 pub mod entities;

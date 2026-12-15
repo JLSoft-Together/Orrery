@@ -1,0 +1,99 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "limitRisk",
+  "case": "flags-only-a-fill-before-the-reset-in-the-future-below-100",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:50",
+  "sourceHash": "sha256:c72bdce2009a5fdce2785491d9f9df3c9cbe3f6d2829d2c1c08d964f85b4a0b4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T10:40:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000
+      ],
+      "output": {
+        "fullAtMs": 1793702400000,
+        "key": "fiveHour",
+        "provider": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": false,
+              "fullAt": "2026-11-03T10:40:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T09:55:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T10:40:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 100
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,834 @@
+{
+  "format": "orrery-golden/1",
+  "module": "usage_view",
+  "fn": "usageView",
+  "case": "groups-sub-folders-under-their-repo-root",
+  "source": "apps/web/src/golden/usageView.test.ts:118",
+  "sourceHash": "sha256:e354dc5939078845536d8ca39e7195e560de15c58b72b5ba3710df3eabfc150d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "buckets": [
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|F:/work/app|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "F:/work/app"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|F:/work/app/src/main|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "F:/work/app/src/main"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|C:/other|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "C:/other"
+            }
+          ],
+          "roots": {
+            "F:/work/app": "F:/work/app",
+            "F:/work/app/src/main": "F:/work/app"
+          },
+          "today": "2026-12-09"
+        }
+      ],
+      "output": {
+        "byModel": [
+          {
+            "cacheRead": 30000,
+            "cacheWrite": 3000,
+            "cost": 0.02712,
+            "id": "claude-opus-5-5",
+            "input": 30,
+            "messages": 3,
+            "output": 300,
+            "unpriced": 0,
+            "value": 3330
+          }
+        ],
+        "byProject": [
+          {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "id": "F:/work/app",
+            "input": 20,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 0,
+            "value": 2220
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "C:/other",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "daily": [
+          {
+            "day": "2026-12-03",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-04",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-05",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-06",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-07",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-08",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-09",
+            "total": 3330,
+            "values": {
+              "cacheRead": 30000,
+              "cacheWrite": 3000,
+              "input": 30,
+              "output": 300
+            }
+          }
+        ],
+        "dailyAverage": 475.7142857142857,
+        "filtered": [
+          "2026-12-09|claude-opus-5-5|F:/work/app|s",
+          "2026-12-09|claude-opus-5-5|F:/work/app/src/main|s",
+          "2026-12-09|claude-opus-5-5|C:/other|s"
+        ],
+        "heroTotal": 3330,
+        "modelSlot": {
+          "claude-opus-5-5": 1
+        },
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "previous": null,
+        "projectRows": [
+          {
+            "activeDays": 1,
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "drive": "F:",
+            "folders": 2,
+            "id": "F:/work/app",
+            "input": 20,
+            "lastDay": "2026-12-09",
+            "messages": 2,
+            "models": 1,
+            "output": 200,
+            "tokens": 22220,
+            "unpriced": 0,
+            "value": 2220
+          },
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "drive": "C:",
+            "folders": 1,
+            "id": "C:/other",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "projects": [
+          "C:/other",
+          "F:/work/app"
+        ],
+        "selectedDay": null,
+        "seriesTotals": {
+          "cacheRead": 30000,
+          "cacheWrite": 3000,
+          "input": 30,
+          "output": 300
+        },
+        "startDay": "2026-12-03",
+        "todayCost": 0.02712,
+        "todayTokens": 3330,
+        "topProjects": [
+          {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "id": "F:/work/app",
+            "input": 20,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 0,
+            "value": 2220
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "C:/other",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "totals": {
+          "cacheRead": 30000,
+          "cacheWrite": 3000,
+          "cost": 0.02712,
+          "input": 30,
+          "messages": 3,
+          "output": 300,
+          "unpriced": 0
+        },
+        "visibleSeries": [
+          "input",
+          "output",
+          "cacheWrite"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "buckets": [
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|F:/work/app|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "F:/work/app"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|F:/work/app/src/main|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "F:/work/app/src/main"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|C:/other|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "C:/other"
+            }
+          ],
+          "project": "F:/work/app",
+          "roots": {
+            "F:/work/app": "F:/work/app",
+            "F:/work/app/src/main": "F:/work/app"
+          },
+          "today": "2026-12-09"
+        }
+      ],
+      "output": {
+        "byModel": [
+          {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "id": "claude-opus-5-5",
+            "input": 20,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 0,
+            "value": 2220
+          }
+        ],
+        "byProject": [
+          {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "id": "F:/work/app",
+            "input": 20,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 0,
+            "value": 2220
+          }
+        ],
+        "daily": [
+          {
+            "day": "2026-12-03",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-04",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-05",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-06",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-07",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-08",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-09",
+            "total": 2220,
+            "values": {
+              "cacheRead": 20000,
+              "cacheWrite": 2000,
+              "input": 20,
+              "output": 200
+            }
+          }
+        ],
+        "dailyAverage": 317.14285714285717,
+        "filtered": [
+          "2026-12-09|claude-opus-5-5|F:/work/app|s",
+          "2026-12-09|claude-opus-5-5|F:/work/app/src/main|s"
+        ],
+        "heroTotal": 2220,
+        "modelSlot": {
+          "claude-opus-5-5": 1
+        },
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "previous": null,
+        "projectRows": [
+          {
+            "activeDays": 1,
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "drive": "F:",
+            "folders": 2,
+            "id": "F:/work/app",
+            "input": 20,
+            "lastDay": "2026-12-09",
+            "messages": 2,
+            "models": 1,
+            "output": 200,
+            "tokens": 22220,
+            "unpriced": 0,
+            "value": 2220
+          },
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "drive": "C:",
+            "folders": 1,
+            "id": "C:/other",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "projects": [
+          "C:/other",
+          "F:/work/app"
+        ],
+        "selectedDay": null,
+        "seriesTotals": {
+          "cacheRead": 20000,
+          "cacheWrite": 2000,
+          "input": 20,
+          "output": 200
+        },
+        "startDay": "2026-12-03",
+        "todayCost": 0.02712,
+        "todayTokens": 3330,
+        "topProjects": [
+          {
+            "cacheRead": 20000,
+            "cacheWrite": 2000,
+            "cost": 0.01808,
+            "id": "F:/work/app",
+            "input": 20,
+            "messages": 2,
+            "output": 200,
+            "unpriced": 0,
+            "value": 2220
+          }
+        ],
+        "totals": {
+          "cacheRead": 20000,
+          "cacheWrite": 2000,
+          "cost": 0.01808,
+          "input": 20,
+          "messages": 2,
+          "output": 200,
+          "unpriced": 0
+        },
+        "visibleSeries": [
+          "input",
+          "output",
+          "cacheWrite"
+        ]
+      }
+    },
+    {
+      "input": [
+        {
+          "buckets": [
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|F:/work/app|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "F:/work/app"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|F:/work/app/src/main|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "F:/work/app/src/main"
+            },
+            {
+              "cacheRead": 10000,
+              "cacheWrite1h": 0,
+              "cacheWrite5m": 1000,
+              "day": "2026-12-09",
+              "input": 10,
+              "key": "2026-12-09|claude-opus-5-5|C:/other|s",
+              "messages": 1,
+              "model": "claude-opus-5-5",
+              "output": 100,
+              "project": "C:/other"
+            }
+          ],
+          "groupRepos": false,
+          "roots": {
+            "F:/work/app": "F:/work/app",
+            "F:/work/app/src/main": "F:/work/app"
+          },
+          "today": "2026-12-09"
+        }
+      ],
+      "output": {
+        "byModel": [
+          {
+            "cacheRead": 30000,
+            "cacheWrite": 3000,
+            "cost": 0.02712,
+            "id": "claude-opus-5-5",
+            "input": 30,
+            "messages": 3,
+            "output": 300,
+            "unpriced": 0,
+            "value": 3330
+          }
+        ],
+        "byProject": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "C:/other",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "F:/work/app",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "F:/work/app/src/main",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "daily": [
+          {
+            "day": "2026-12-03",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-04",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-05",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-06",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-07",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-08",
+            "total": 0,
+            "values": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            }
+          },
+          {
+            "day": "2026-12-09",
+            "total": 3330,
+            "values": {
+              "cacheRead": 30000,
+              "cacheWrite": 3000,
+              "input": 30,
+              "output": 300
+            }
+          }
+        ],
+        "dailyAverage": 475.7142857142857,
+        "filtered": [
+          "2026-12-09|claude-opus-5-5|F:/work/app|s",
+          "2026-12-09|claude-opus-5-5|F:/work/app/src/main|s",
+          "2026-12-09|claude-opus-5-5|C:/other|s"
+        ],
+        "heroTotal": 3330,
+        "modelSlot": {
+          "claude-opus-5-5": 1
+        },
+        "models": [
+          "claude-opus-5-5"
+        ],
+        "previous": null,
+        "projectRows": [
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "drive": "F:",
+            "folders": 1,
+            "id": "F:/work/app",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 0,
+            "value": 1110
+          },
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "drive": "F:",
+            "folders": 1,
+            "id": "F:/work/app/src/main",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 0,
+            "value": 1110
+          },
+          {
+            "activeDays": 1,
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "drive": "C:",
+            "folders": 1,
+            "id": "C:/other",
+            "input": 10,
+            "lastDay": "2026-12-09",
+            "messages": 1,
+            "models": 1,
+            "output": 100,
+            "tokens": 11110,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "projects": [
+          "C:/other",
+          "F:/work/app",
+          "F:/work/app/src/main"
+        ],
+        "selectedDay": null,
+        "seriesTotals": {
+          "cacheRead": 30000,
+          "cacheWrite": 3000,
+          "input": 30,
+          "output": 300
+        },
+        "startDay": "2026-12-03",
+        "todayCost": 0.02712,
+        "todayTokens": 3330,
+        "topProjects": [
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "C:/other",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "F:/work/app",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          },
+          {
+            "cacheRead": 10000,
+            "cacheWrite": 1000,
+            "cost": 0.00904,
+            "id": "F:/work/app/src/main",
+            "input": 10,
+            "messages": 1,
+            "output": 100,
+            "unpriced": 0,
+            "value": 1110
+          }
+        ],
+        "totals": {
+          "cacheRead": 30000,
+          "cacheWrite": 3000,
+          "cost": 0.02712,
+          "input": 30,
+          "messages": 3,
+          "output": 300,
+          "unpriced": 0
+        },
+        "visibleSeries": [
+          "input",
+          "output",
+          "cacheWrite"
+        ]
+      }
+    }
+  ],
+  "asserted": [
+    "filtered",
+    "projectRows[0].folders",
+    "projectRows[0].id",
+    "projectRows[0].messages",
+    "projectRows[1].folders",
+    "projectRows[1].id",
+    "projectRows[1].messages"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

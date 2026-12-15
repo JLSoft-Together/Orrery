@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "formatMs",
+  "case": "formatms",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:113",
+  "sourceHash": "sha256:3c1150116cb19696302eb012555573dbabd1c795e7919ba3ec193f7bce008eb4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        850
+      ],
+      "output": "850 ms"
+    },
+    {
+      "input": [
+        1234
+      ],
+      "output": "1.2 s"
+    },
+    {
+      "input": [
+        190000
+      ],
+      "output": "3m 10s"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

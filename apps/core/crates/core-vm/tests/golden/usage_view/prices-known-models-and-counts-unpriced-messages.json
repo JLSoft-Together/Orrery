@@ -1,0 +1,239 @@
+{
+  "format": "orrery-golden/1",
+  "module": "usage_view",
+  "fn": "usageView",
+  "case": "prices-known-models-and-counts-unpriced-messages",
+  "source": "apps/web/src/golden/usageView.test.ts:63",
+  "sourceHash": "sha256:5cd19d246c2ce5556b700d7f68d5e186f24ab130d3b18feb9a3f78a09024a79e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "buckets": [
+        {
+          "cacheRead": 0,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 0,
+          "day": "2026-12-09",
+          "input": 1000000,
+          "key": "2026-12-09|claude-opus-5-5|p|s",
+          "messages": 1,
+          "model": "claude-opus-5-5",
+          "output": 0,
+          "project": "p"
+        },
+        {
+          "cacheRead": 10000,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 1000,
+          "day": "2026-12-09",
+          "input": 10,
+          "key": "2026-12-09|mystery|p|s",
+          "messages": 1,
+          "model": "mystery",
+          "output": 100,
+          "project": "p"
+        }
+      ],
+      "today": "2026-12-09"
+    }
+  ],
+  "output": {
+    "byModel": [
+      {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": 4,
+        "id": "claude-opus-5-5",
+        "input": 1000000,
+        "messages": 1,
+        "output": 0,
+        "unpriced": 0,
+        "value": 1000000
+      },
+      {
+        "cacheRead": 10000,
+        "cacheWrite": 1000,
+        "cost": 0,
+        "id": "mystery",
+        "input": 10,
+        "messages": 1,
+        "output": 100,
+        "unpriced": 1,
+        "value": 1110
+      }
+    ],
+    "byProject": [
+      {
+        "cacheRead": 10000,
+        "cacheWrite": 1000,
+        "cost": 4,
+        "id": "p",
+        "input": 1000010,
+        "messages": 2,
+        "output": 100,
+        "unpriced": 1,
+        "value": 1001110
+      }
+    ],
+    "daily": [
+      {
+        "day": "2026-12-03",
+        "total": 0,
+        "values": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      {
+        "day": "2026-12-04",
+        "total": 0,
+        "values": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      {
+        "day": "2026-12-05",
+        "total": 0,
+        "values": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      {
+        "day": "2026-12-06",
+        "total": 0,
+        "values": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      {
+        "day": "2026-12-07",
+        "total": 0,
+        "values": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      {
+        "day": "2026-12-08",
+        "total": 0,
+        "values": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "total": 1001110,
+        "values": {
+          "cacheRead": 10000,
+          "cacheWrite": 1000,
+          "input": 1000010,
+          "output": 100
+        }
+      }
+    ],
+    "dailyAverage": 143015.7142857143,
+    "filtered": [
+      "2026-12-09|claude-opus-5-5|p|s",
+      "2026-12-09|mystery|p|s"
+    ],
+    "heroTotal": 1001110,
+    "modelSlot": {
+      "claude-opus-5-5": 1,
+      "mystery": 2
+    },
+    "models": [
+      "claude-opus-5-5",
+      "mystery"
+    ],
+    "previous": null,
+    "projectRows": [
+      {
+        "activeDays": 1,
+        "cacheRead": 10000,
+        "cacheWrite": 1000,
+        "cost": 4,
+        "drive": "/",
+        "folders": 1,
+        "id": "p",
+        "input": 1000010,
+        "lastDay": "2026-12-09",
+        "messages": 2,
+        "models": 2,
+        "output": 100,
+        "tokens": 1011110,
+        "unpriced": 1,
+        "value": 1001110
+      }
+    ],
+    "projects": [
+      "p"
+    ],
+    "selectedDay": null,
+    "seriesTotals": {
+      "cacheRead": 10000,
+      "cacheWrite": 1000,
+      "input": 1000010,
+      "output": 100
+    },
+    "startDay": "2026-12-03",
+    "todayCost": 4,
+    "todayTokens": 1001110,
+    "topProjects": [
+      {
+        "cacheRead": 10000,
+        "cacheWrite": 1000,
+        "cost": 4,
+        "id": "p",
+        "input": 1000010,
+        "messages": 2,
+        "output": 100,
+        "unpriced": 1,
+        "value": 1001110
+      }
+    ],
+    "totals": {
+      "cacheRead": 10000,
+      "cacheWrite": 1000,
+      "cost": 4,
+      "input": 1000010,
+      "messages": 2,
+      "output": 100,
+      "unpriced": 1
+    },
+    "visibleSeries": [
+      "input",
+      "output",
+      "cacheWrite"
+    ]
+  },
+  "asserted": [
+    "todayCost",
+    "totals.cost",
+    "totals.unpriced"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

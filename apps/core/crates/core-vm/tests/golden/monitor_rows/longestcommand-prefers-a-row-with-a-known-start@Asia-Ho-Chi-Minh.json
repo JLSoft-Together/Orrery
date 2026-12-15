@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "monitor_rows",
+  "fn": "longestCommand",
+  "case": "longestcommand-prefers-a-row-with-a-known-start",
+  "source": "apps/web/src/features/monitor/lib/monitorRows.test.ts:41",
+  "sourceHash": "sha256:bee94d75e0636dd26ad26f2acf0232b75ef511817970ed61877e5119f1db14b4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "agentId": "a",
+            "command": "Bash",
+            "provider": "claude",
+            "role": "main",
+            "startedAt": "2026-11-11T10:00:00.000Z",
+            "startedMs": 1794391200000,
+            "terminalId": "t1",
+            "tool": "Bash",
+            "waiting": false
+          },
+          {
+            "agentId": "b",
+            "command": "Read",
+            "provider": "claude",
+            "role": "main",
+            "startedAt": null,
+            "startedMs": null,
+            "terminalId": "t1",
+            "tool": "Read",
+            "waiting": false
+          }
+        ]
+      ],
+      "output": {
+        "agentId": "a",
+        "command": "Bash",
+        "provider": "claude",
+        "role": "main",
+        "startedAt": "2026-11-11T10:00:00.000Z",
+        "startedMs": 1794391200000,
+        "terminalId": "t1",
+        "tool": "Bash",
+        "waiting": false
+      }
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "agentId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "format": "orrery-golden/1",
+  "module": "timeline",
+  "fn": "toolStats",
+  "case": "toolstats-counts-excludes-running-and-interrupted-from-percentiles-warns-at-3-er",
+  "source": "apps/web/src/features/history/lib/toolTimeline.test.ts:33",
+  "sourceHash": "sha256:0f3451ccb0872a88c9d07720e4736d8e5630eb97886cd642321ef202537f19ad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:40:01.000Z",
+            "id": "s0",
+            "outcome": "error",
+            "start": "2026-10-09T11:40:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:40:01.001Z",
+            "id": "s1",
+            "outcome": "error",
+            "start": "2026-10-09T11:40:00.001Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:40:01.002Z",
+            "id": "s2",
+            "outcome": "error",
+            "start": "2026-10-09T11:40:00.002Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.100Z",
+            "id": "s3",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.201Z",
+            "id": "s4",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.001Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.302Z",
+            "id": "s5",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.002Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.403Z",
+            "id": "s6",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.003Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.504Z",
+            "id": "s7",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.004Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.605Z",
+            "id": "s8",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.005Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:55:50.000Z",
+            "id": "s9",
+            "outcome": "interrupted",
+            "start": "2026-10-09T11:55:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "id": "s10",
+            "start": "2026-10-09T11:58:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          }
+        ],
+        1791547200000
+      ],
+      "output": [
+        {
+          "calls": 11,
+          "errorRate": 0.3333333333333333,
+          "errors": 3,
+          "interrupted": 1,
+          "p50": 500,
+          "p95": 1000,
+          "running": 1,
+          "tool": "Bash",
+          "totalMs": 175100,
+          "warn": true
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:40:01.000Z",
+            "id": "s11",
+            "outcome": "error",
+            "start": "2026-10-09T11:40:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:40:01.001Z",
+            "id": "s12",
+            "outcome": "error",
+            "start": "2026-10-09T11:40:00.001Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.100Z",
+            "id": "s13",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.201Z",
+            "id": "s14",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.001Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.302Z",
+            "id": "s15",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.002Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.403Z",
+            "id": "s16",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.003Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.504Z",
+            "id": "s17",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.004Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.605Z",
+            "id": "s18",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.005Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:50:00.706Z",
+            "id": "s19",
+            "outcome": "ok",
+            "start": "2026-10-09T11:50:00.006Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "end": "2026-10-09T11:55:50.000Z",
+            "id": "s20",
+            "outcome": "interrupted",
+            "start": "2026-10-09T11:55:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          },
+          {
+            "agentId": "main",
+            "id": "s21",
+            "start": "2026-10-09T11:58:00.000Z",
+            "terminalId": "t1",
+            "tool": "Bash"
+          }
+        ],
+        1791547200000
+      ],
+      "output": [
+        {
+          "calls": 11,
+          "errorRate": 0.2222222222222222,
+          "errors": 2,
+          "interrupted": 1,
+          "p50": 500,
+          "p95": 1000,
+          "running": 1,
+          "tool": "Bash",
+          "totalMs": 174800,
+          "warn": false
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].calls",
+    "[0].errorRate",
+    "[0].errors",
+    "[0].interrupted",
+    "[0].p95",
+    "[0].running",
+    "[0].tool",
+    "[0].warn"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

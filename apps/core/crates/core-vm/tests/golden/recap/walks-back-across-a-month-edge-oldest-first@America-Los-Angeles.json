@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "recap",
+  "fn": "periodDays",
+  "case": "walks-back-across-a-month-edge-oldest-first",
+  "source": "apps/web/src/features/history/lib/recap.test.ts:21",
+  "sourceHash": "sha256:4cc624228678b2b25fc8875070642d336357b000cd75067a1ef3148f6275ffeb",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "2026-11-02",
+        4
+      ],
+      "output": [
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02"
+      ]
+    },
+    {
+      "input": [
+        "2026-10-28",
+        1
+      ],
+      "output": [
+        "2026-10-28"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

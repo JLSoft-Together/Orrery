@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "recap",
+  "fn": "periodTotals",
+  "case": "periodtotals-covers-only-the-given-days--periodtotals",
+  "source": "apps/web/src/features/history/lib/recap.test.ts:45",
+  "sourceHash": "sha256:ea1bf5fb025124ed24c93cb4c0ff33b354e7a759cb7e7f4bb98d0cc2e65d40ff",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cacheRead": 0,
+        "cacheWrite1h": 0,
+        "cacheWrite5m": 0,
+        "day": "2026-10-20",
+        "input": 0,
+        "key": "2026-10-20|m",
+        "messages": 1,
+        "model": "claude-sonnet-4-5",
+        "output": 100,
+        "project": "/r"
+      },
+      {
+        "cacheRead": 0,
+        "cacheWrite1h": 0,
+        "cacheWrite5m": 0,
+        "day": "2026-10-22",
+        "input": 0,
+        "key": "2026-10-22|m",
+        "messages": 1,
+        "model": "claude-sonnet-4-5",
+        "output": 50,
+        "project": "/r"
+      },
+      {
+        "cacheRead": 0,
+        "cacheWrite1h": 0,
+        "cacheWrite5m": 0,
+        "day": "2026-10-28",
+        "input": 0,
+        "key": "2026-10-28|m",
+        "messages": 1,
+        "model": "claude-sonnet-4-5",
+        "output": 10,
+        "project": "/r"
+      }
+    ],
+    [
+      "2026-10-15",
+      "2026-10-16",
+      "2026-10-17",
+      "2026-10-18",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21"
+    ]
+  ],
+  "output": {
+    "cost": 0.0015,
+    "tokens": 100
+  },
+  "asserted": [
+    "tokens"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

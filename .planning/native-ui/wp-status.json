@@ -60,6 +60,8 @@
 "WP-01.14a": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G3","why":"RoutedWorkspace (P3 mọi action Page), NullEffects; host-core 926 pass; chưa commit"},
 "WP-02.0f": {"s":"review","m":"mac","model":"opus","at":"2026-12-15","why":"façade + ffi-swift + mac-core.mjs + smoke Swift 2/2; còn xcodebuild test trong app (WP-06.0 thêm target OrreryFFI); chưa commit"},
 "WP-02.7": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G2","why":"core-vm client/entities/state/frame, host-core monitor Pump (stale + resync), core-http attach_typed; commit e174896a; apps/shell + apps/win Cargo.lock cần cập nhật"},
+"WP-02.8": {"s":"partial","m":"mac","model":"opus","at":"2026-12-15","wait":"G2","why":"core-vm collate (khớp ICU 2850 cặp), derive groups/header/attention + HeaderSlice::derive, golden 29 case 0 skip; còn inbox / inbox_answer / status; Pump chưa gọi HeaderSlice::derive"},
+"WP-02.10": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G2","why":"core-vm derive pricing/usage(UsageView::compute)/recap/timeline, golden 35 case 0 skip; usage/history chưa vào MonitorState"},
 "WP-02.13": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-15","why":"diff parse/blocks/word/fold/split/opts, golden 33 sinh + 24 tay (10 diff thật); parse 5 MB 33,8 ms debug; commit e174896a"},
 "WP-03.4": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-15","wait":"G2","why":"term-core menu, golden 23 fixture + 14 tay + 10 .bin khớp TS; commit 3a51c91c"},
 "WP-03.5": {"s":"done","m":"mac","model":"opus","at":"2026-12-15","wait":"G2","why":"term-core marks/bookmarks/history, golden 8 test khớp TS + 10 test model thật; output_prompt theo redactLine của TS; term-proto parse 633 lệch TS 4 chỗ (report); chờ nối TermHub"}

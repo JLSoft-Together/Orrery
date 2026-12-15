@@ -1,0 +1,117 @@
+{
+  "format": "orrery-golden/1",
+  "module": "header_status",
+  "fn": "limitRisk",
+  "case": "narrows-to-a-window-and-to-one-provider",
+  "source": "apps/web/src/features/settings/lib/headerStatus.test.ts:56",
+  "sourceHash": "sha256:3fe468f7f706fa6fa59d3f470cd02ddaeee61b5a1605681b251e121d0dbb2351",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T10:45:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000,
+        1800000
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T10:20:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000,
+        1800000
+      ],
+      "output": {
+        "fullAtMs": 1793701200000,
+        "key": "fiveHour",
+        "provider": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T10:20:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        null,
+        1793700000000,
+        1800000,
+        "codex"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T11:30:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        {
+          "fiveHour": {
+            "forecast": {
+              "beforeReset": true,
+              "fullAt": "2026-11-03T10:20:00.000Z",
+              "pctPerHour": 40
+            },
+            "usedPct": 60
+          },
+          "updatedAt": "2026-11-03T10:00:00Z"
+        },
+        1793700000000
+      ],
+      "output": {
+        "fullAtMs": 1793701200000,
+        "key": "fiveHour",
+        "provider": "codex"
+      }
+    }
+  ],
+  "asserted": [
+    "provider"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

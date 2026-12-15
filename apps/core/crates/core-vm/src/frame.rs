@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use serde::Serialize;
 
+pub use crate::derive::header::HeaderSlice;
 pub use crate::entities::KeyDelta;
 use crate::state::MonitorState;
 
@@ -64,9 +65,6 @@ impl Changes {
         self.slices.insert(other.slices);
     }
 }
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub struct HeaderSlice {}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Frame {

@@ -1,0 +1,28 @@
+{
+  "format": "orrery-golden/1",
+  "module": "monitor_rows",
+  "fn": "endedToday",
+  "case": "drops-sessions-that-ended-before-today--endedtoday",
+  "source": "apps/web/src/features/monitor/lib/monitorRows.test.ts:50",
+  "sourceHash": "sha256:289809326d13f3de437df67dd9f3f90aa21910b9d3958d7a9001815ca448c204",
+  "env": {
+    "tz": "America/Los_Angeles",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "status": "stale"
+    },
+    1794427200000
+  ],
+  "output": true,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

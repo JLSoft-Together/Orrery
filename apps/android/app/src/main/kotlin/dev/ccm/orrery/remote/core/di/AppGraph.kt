@@ -18,6 +18,7 @@ import dev.ccm.orrery.remote.core.db.RoomCacheBlobStore
 import dev.ccm.orrery.remote.core.lifecycle.AppForeground
 import dev.ccm.orrery.remote.core.prefs.AppPrefs
 import dev.ccm.orrery.remote.core.secret.AesGcmSecretCipher
+import dev.ccm.orrery.remote.core.draft.ChatDrafts
 import dev.ccm.orrery.remote.core.secret.GatedSecureKv
 import dev.ccm.orrery.remote.core.secret.KeystoreSecretKey
 import dev.ccm.orrery.remote.core.secret.PrefsSecretBlobs
@@ -27,6 +28,10 @@ import dev.ccm.orrery.remote.core.secret.SecureKv
 import dev.ccm.orrery.remote.core.time.AppClock
 import dev.ccm.orrery.remote.core.time.SystemClock
 import dev.ccm.orrery.remote.feature.chat.di.ChatModule
+import dev.ccm.orrery.remote.feature.checklist.di.ChecklistModule
+import dev.ccm.orrery.remote.feature.clip.di.ClipModule
+import dev.ccm.orrery.remote.feature.media.di.MediaModule
+import dev.ccm.orrery.remote.feature.media.domain.MediaPrefs
 import dev.ccm.orrery.remote.feature.prompts.di.PromptsModule
 import dev.ccm.orrery.remote.feature.machinestate.di.MachineStateModule
 import dev.ccm.orrery.remote.feature.pipeline.di.PipelineModule
@@ -40,6 +45,7 @@ import dev.ccm.orrery.remote.core.prefs.FileViewPrefsStore
 import dev.ccm.orrery.remote.core.prefs.ViewPrefsRepository
 import dev.ccm.orrery.remote.feature.pairing.di.PairingModule
 import dev.ccm.orrery.remote.feature.terminal.di.TerminalModule
+import dev.ccm.orrery.remote.feature.settings.di.SettingsModule
 import dev.ccm.orrery.remote.feature.workspace.di.WorkspaceModule
 import dev.ccm.orrery.remote.remote.cache.CacheBlobStore
 import dev.ccm.orrery.remote.remote.command.HostCommands
@@ -139,8 +145,13 @@ class AppGraph(context: Context) {
     private val jsonFetch: JsonFetch by lazy { RemoteFetch(host) }
     val machineState: MachineStateModule by lazy { MachineStateModule(host, machines, jsonFetch) }
     val pipeline: PipelineModule by lazy { PipelineModule(host, machines, jsonFetch) }
-    val viewers: ViewersModule by lazy { ViewersModule(host, appScope) }
+    val chatDrafts: ChatDrafts by lazy { ChatDrafts() }
+    val viewers: ViewersModule by lazy { ViewersModule(host, appScope, secureKv, chatDrafts) }
     val prompts: PromptsModule by lazy { PromptsModule(host, machines) }
+    val settings: SettingsModule by lazy { SettingsModule(host, machines, viewPrefs, prefs, appContext) }
+    val media: MediaModule by lazy { MediaModule(host, machines, appContext, io, MediaPrefs(secureKv)) }
+    val clip: ClipModule by lazy { ClipModule(host, appContext) }
+    val checklist: ChecklistModule by lazy { ChecklistModule(host, machines) }
 
     private suspend fun startHost() {
         val last = lastMachine.read()

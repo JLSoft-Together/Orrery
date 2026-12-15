@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_text_size">Cỡ chữ</string>
+    <string name="settings_connection">Kết nối</string>
+    <string name="settings_connection_status">Trạng thái</string>
+    <string name="settings_role">Quyền trên máy tính</string>
+    <string name="settings_role_full">Đầy đủ</string>
+    <string name="settings_role_chat">Chat</string>
+    <string name="settings_role_view">Chỉ xem</string>
+    <string name="settings_role_unknown">Chưa biết</string>
+    <string name="settings_machines">Máy đã ghép</string>
+    <string name="settings_push_later">Có ở bản cập nhật sau</string>
+    <string name="settings_version">Phiên bản</string>
+</resources>

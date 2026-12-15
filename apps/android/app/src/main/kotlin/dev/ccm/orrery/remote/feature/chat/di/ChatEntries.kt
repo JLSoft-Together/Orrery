@@ -26,7 +26,7 @@ import dev.ccm.orrery.remote.feature.chat.ui.MoreActions
 import dev.ccm.orrery.remote.feature.terminal.api.TerminalRoute
 import dev.ccm.orrery.remote.feature.workspace.api.OpenPaneRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ViewerMenuRoute
-import dev.ccm.orrery.remote.feature.viewers.api.relativeFileRoute
+import dev.ccm.orrery.remote.feature.viewers.api.DiffRoute
 import dev.ccm.orrery.remote.feature.workspace.api.PaneActionsRoute
 import dev.ccm.orrery.remote.feature.workspace.api.WorkspaceRoute
 import kotlinx.coroutines.launch
@@ -47,7 +47,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
                 nav = ChatNav(
                     onBack = navigator::back,
                     onTerminal = { pane -> navigator.replace(TerminalRoute(route.machineId, pane.key, pane.sessionId)) },
-                    onOpenFile = { card, file -> navigator.go(relativeFileRoute(route.machineId, card.root, file.path)) },
+                    onOpenFile = { card, file -> navigator.go(DiffRoute(route.machineId, card.root, file.path)) },
                 ),
                 onOpenTarget = { target ->
                     navigator.go(
@@ -58,11 +58,15 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
                 onPaneActions = { paneKey -> navigator.go(PaneActionsRoute(route.machineId, paneKey)) },
             )
         }
+        val initialDraft = remember(route) { graph.chatDrafts.take(route.machineId, route.paneKey).orEmpty() }
         ChatFullScreen(
             vm,
             nav,
             graph.clock::nowMillis,
+            initialDraft = initialDraft,
             prompts = { a -> graph.prompts.Strip(route.machineId, route.paneKey, a.root, a.enabled, a.onInsert, a.onToast) },
+            photo = { a -> graph.media.PhotoButton(route.machineId, a.root, a.enabled, a.onPath, a.onToast) },
+            mic = { a -> graph.media.MicButton(a.enabled, a.draft.get, a.draft.set, a.onToast) },
         )
     }
     entry<ChatHomeRoute> { route ->

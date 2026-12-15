@@ -33,6 +33,19 @@ class PromptSlotArgs(
     val onToast: (UiText) -> Unit,
 )
 
+class PhotoSlotArgs(
+    val root: String?,
+    val enabled: Boolean,
+    val onPath: (String) -> Unit,
+    val onToast: (UiText) -> Unit,
+)
+
+class MicSlotArgs(
+    val enabled: Boolean,
+    val draft: ComposerDraft,
+    val onToast: (UiText) -> Unit,
+)
+
 class ChatFullNav(
     val nav: ChatNav,
     val onOpenTarget: (OpenTarget) -> Unit,
@@ -53,6 +66,9 @@ fun ChatFullScreen(
     modifier: Modifier = Modifier,
     composerSlots: ComposerSlots = ComposerSlots(),
     prompts: (@Composable (PromptSlotArgs) -> Unit)? = null,
+    photo: (@Composable (PhotoSlotArgs) -> Unit)? = null,
+    mic: (@Composable (MicSlotArgs) -> Unit)? = null,
+    initialDraft: String = "",
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val outbox by vm.outbox.collectAsStateWithLifecycle()
@@ -86,6 +102,7 @@ fun ChatFullScreen(
                 },
                 enabled = role.canChat,
                 working = c.pane.isRunning,
+                initial = initialDraft,
                 actions = ComposerActions(
                     onSubmit = { text, accepted ->
                         vm.submit(text) {
@@ -115,6 +132,12 @@ fun ChatFullScreen(
                     },
                     prompts = composerSlots.prompts ?: prompts?.let { slot ->
                         { insert -> slot(PromptSlotArgs(c.root, role.canChat, insert, vm.runner::toast)) }
+                    },
+                    photo = composerSlots.photo ?: photo?.let { slot ->
+                        { onPath -> slot(PhotoSlotArgs(c.root, role.canChat, onPath, vm.runner::toast)) }
+                    },
+                    mic = composerSlots.mic ?: mic?.let { slot ->
+                        { draft -> slot(MicSlotArgs(role.canChat, draft, vm.runner::toast)) }
                     },
                 ),
             )

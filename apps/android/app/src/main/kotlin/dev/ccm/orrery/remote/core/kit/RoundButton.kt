@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ fun OrreryRoundButton(
     modifier: Modifier = Modifier,
     tone: RoundTone = RoundTone.Quiet,
     size: Dp = 44.dp,
+    busy: Boolean = false,
 ) {
     val colors = Orrery.colors
     val enabled = onClick != null
@@ -56,6 +58,10 @@ fun OrreryRoundButton(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(21.dp), tint = fg)
+        if (busy) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = fg, strokeWidth = 2.dp)
+        } else {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(21.dp), tint = fg)
+        }
     }
 }

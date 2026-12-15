@@ -15,3 +15,18 @@ data class ViewerMenuRoute(val machineId: String, val root: String) : NavKey
 
 fun relativeFileRoute(machineId: String, root: String, relativePath: String): FileRoute =
     FileRoute(machineId, root, joinPath(root, relativePath))
+
+@Serializable
+data class ChangesRoute(val machineId: String, val root: String) : NavKey
+
+@Serializable
+data class DiffRoute(
+    val machineId: String,
+    val root: String,
+    val path: String,
+    val type: String = "git.diff",
+    val extra: Map<String, String> = emptyMap(),
+) : NavKey
+
+@Serializable
+data class DiffPagerRoute(val machineId: String, val root: String, val paths: List<String>, val initial: Int) : NavKey

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_mic_rationale_title">Cho phép dùng micro?</string>
+    <string name="media_mic_rationale_body">Orrery chỉ dùng micro khi bạn giữ nút mic, để chuyển giọng nói thành chữ trong ô nhập tin nhắn.</string>
+    <string name="cl_refresh">Làm mới</string>
+    <string name="media_err_detail" translatable="false">%1$s\n%2$s</string>
+</resources>

@@ -72,6 +72,7 @@ fun EntryProviderScope<NavKey>.workspaceEntries(
                 onMission = { navigator.go(MissionRoute(route.machineId)) },
             )
         }
+        graph.clip.Listener(route.machineId, vm.runner::toast)
         WorkspaceScreen(vm, rows, slots, nav, graph.clock::nowMillis)
     }
     entry<MissionRoute> { route ->

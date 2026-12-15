@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_connection">Connection</string>
+    <string name="settings_connection_status">Status</string>
+    <string name="settings_role">Access on the computer</string>
+    <string name="settings_role_full">Full</string>
+    <string name="settings_role_chat">Chat</string>
+    <string name="settings_role_view">View only</string>
+    <string name="settings_role_unknown">Not known yet</string>
+    <string name="settings_machines">Paired computers</string>
+    <string name="settings_push_later">Arrives in a later update</string>
+    <string name="settings_version">Version</string>
+</resources>

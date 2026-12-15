@@ -277,6 +277,9 @@ mở chat home khi máy `chatEnabled`, `PaneActionsRoute`; composer không khoá
 fake gateway không có chat nên chưa thử emulator phần chat).
 [x] MC-B9 (strip + sheet trong composer chat, giữ `kind` + field lạ cho G4; thêm / sửa / xoá chặn trước nếu role chưa full;
 gateway giả không có cap `prompts` nên chưa thử emulator).
+[x] MC-C2 (2026-12-16: Changes read-only + diff + pager + review gửi agent qua ô soạn chat; stage / commit để MC-C3; chưa thử emulator, chưa có test perf diff 5000 dòng).
+[x] MC-F1 (2026-12-16: settings appearance / cỡ chữ / ngôn ngữ / máy đã ghép; `ClipTile` chưa gắn; push chờ MC-D1; chưa thử emulator).
+[x] MC-B8 (2026-12-16: photo / mic, clip sync, checklist; `ClipTile` chưa đặt, chờ MC-F1; `ChecklistRoute` chờ viewer menu; chưa thử emulator, gateway giả không có cap `fsput` / `clip` / `checklist`).
 Nợ đã trả (WP-debt-1): `NameDialog` test được (nguyên nhân `usePlatformDefaultWidth` trong `OrreryDialog`, nay full width + lề 24 dp,
 chạm lề vẫn đóng), Quỹ đạo timeout 10 s, Mission Control dùng lại `MissionGrid` (mục More của workspace).
 [x] MC-B6 (lối vào tạm: nút + badge ở header workspace tới khi có Inbox D4; `Nudge` chưa gắn vào màn terminal; snooze lưu ở desktop).

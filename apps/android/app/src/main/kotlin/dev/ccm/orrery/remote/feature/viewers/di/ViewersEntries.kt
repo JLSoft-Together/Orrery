@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.core.nav.Navigator
+import dev.ccm.orrery.remote.feature.viewers.api.ChangesRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ExplorerRoute
 import dev.ccm.orrery.remote.feature.viewers.api.FileRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ViewerMenuRoute
@@ -24,9 +25,13 @@ import dev.ccm.orrery.remote.remote.store.MachineView
 
 typealias ToolRoutes = Map<ViewerTool, (machineId: String, root: String) -> NavKey>
 
-val DefaultToolRoutes: ToolRoutes = mapOf(ViewerTool.Explorer to { machineId, root -> ExplorerRoute(machineId, root) })
+val DefaultToolRoutes: ToolRoutes = mapOf(
+    ViewerTool.Explorer to { machineId, root -> ExplorerRoute(machineId, root) },
+    ViewerTool.Changes to { machineId, root -> ChangesRoute(machineId, root) },
+)
 
 fun EntryProviderScope<NavKey>.viewersEntries(graph: AppGraph, navigator: Navigator, tools: ToolRoutes = DefaultToolRoutes) {
+    diffEntries(graph, navigator)
     entry<ViewerMenuRoute> { route ->
         val view by remember(route.machineId) { graph.viewers.source.view(route.machineId) }.collectAsStateWithLifecycle(MachineView())
         ViewerMenuScreen(

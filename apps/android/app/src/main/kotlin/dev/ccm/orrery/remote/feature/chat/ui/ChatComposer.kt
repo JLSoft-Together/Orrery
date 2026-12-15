@@ -33,6 +33,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryRoundButton
 import dev.ccm.orrery.remote.core.kit.OrreryTextField
 import dev.ccm.orrery.remote.core.kit.RoundTone
 import dev.ccm.orrery.remote.core.theme.Orrery
+import dev.ccm.orrery.remote.feature.media.api.insertMediaPath
 import dev.ccm.orrery.remote.feature.prompts.api.insertPromptText
 
 const val COMPOSER_MAX = 2000
@@ -43,7 +44,11 @@ class ComposerSlots(
     val trailing: (@Composable () -> Unit)? = null,
     val strip: (@Composable () -> Unit)? = null,
     val prompts: (@Composable (onInsert: (String) -> Boolean) -> Unit)? = null,
+    val photo: (@Composable (onPath: (String) -> Unit) -> Unit)? = null,
+    val mic: (@Composable (draft: ComposerDraft) -> Unit)? = null,
 )
+
+class ComposerDraft(val get: () -> String, val set: (String) -> Unit)
 
 class ComposerActions(
     val onSubmit: (text: String, accepted: () -> Unit) -> Unit,
@@ -108,6 +113,10 @@ fun ChatComposer(
                 )
             }
             slots.leading?.invoke()
+            slots.photo?.invoke { path ->
+                val next = insertMediaPath(field.text, path)
+                field = TextFieldValue(next, TextRange(next.length))
+            }
             OrreryTextField(
                 value = field,
                 onValueChange = { field = if (it.text.length > COMPOSER_MAX) it.copy(text = it.text.take(COMPOSER_MAX), selection = TextRange(COMPOSER_MAX)) else it },
@@ -118,6 +127,7 @@ fun ChatComposer(
                 enabled = enabled,
                 imeAction = ImeAction.Default,
             )
+            slots.mic?.invoke(ComposerDraft({ field.text }, { value -> field = TextFieldValue(value, TextRange(value.length)) }))
             slots.trailing?.invoke()
             if (stop) {
                 OrreryRoundButton(

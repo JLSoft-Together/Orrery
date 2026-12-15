@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_mic_rationale_title">Allow the microphone?</string>
+    <string name="media_mic_rationale_body">Orrery uses the microphone only while you hold the mic button, to turn your voice into text for the message box.</string>
+    <string name="cl_refresh">Refresh</string>
+    <string name="media_err_detail" translatable="false">%1$s\n%2$s</string>
+</resources>

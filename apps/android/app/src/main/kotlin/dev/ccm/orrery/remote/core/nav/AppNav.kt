@@ -24,6 +24,7 @@ import dev.ccm.orrery.remote.feature.terminal.di.terminalEntries
 import dev.ccm.orrery.remote.feature.workspace.api.WorkspaceSlots
 import dev.ccm.orrery.remote.feature.workspace.di.ComingSoon
 import dev.ccm.orrery.remote.feature.chat.di.chatEntries
+import dev.ccm.orrery.remote.feature.checklist.di.checklistEntries
 import dev.ccm.orrery.remote.feature.machinestate.api.MachineStateRoute
 import dev.ccm.orrery.remote.feature.machinestate.di.machineStateEntries
 import dev.ccm.orrery.remote.feature.pipeline.di.pipelineEntries
@@ -71,6 +72,7 @@ private fun ReadyNav(graph: AppGraph) {
             machineStateEntries(graph, navigator)
             pipelineEntries(graph, navigator)
             viewersEntries(graph, navigator)
+            checklistEntries(graph, navigator)
             migrationEntries(
                 graph,
                 onPairAgain = { navigator.replace(PairingRoute()) },
@@ -86,5 +88,5 @@ private fun workspaceSlots(graph: AppGraph, navigator: Navigator) = WorkspaceSlo
     headerAction = { machineId -> graph.queue.OpenButton(machineId, onOpen = { navigator.go(QueueRoute(machineId)) }) },
     monitor = { machineId, onOpen -> graph.monitor.Tab(machineId, onOpen, topBar = true) },
     inbox = { ComingSoon(stringResource(R.string.inbox), onBack = null) },
-    settings = { ComingSoon(stringResource(R.string.settings_title), onBack = null) },
+    settings = { machineId -> graph.settings.Body(machineId) },
 )

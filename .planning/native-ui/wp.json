@@ -211,7 +211,8 @@
     },
     "refs_from": [
       "WP-09.8b",
-      "WP-09.9"
+      "WP-09.9",
+      "WP-09.19"
     ]
   },
   {
@@ -440,7 +441,8 @@
     },
     "refs_from": [
       "WP-01.11",
-      "WP-09.11"
+      "WP-09.11",
+      "WP-11.1"
     ]
   },
   {
@@ -1440,6 +1442,7 @@
       "WP-04.2",
       "WP-04.3",
       "WP-04.14",
+      "WP-04.15",
       "WP-08.P4.16",
       "WP-08.P10.1",
       "WP-09.7"
@@ -1465,7 +1468,9 @@
     },
     "refs_from": [
       "WP-03.11",
-      "WP-04.3"
+      "WP-04.3",
+      "WP-04.15",
+      "WP-04.16"
     ]
   },
   {
@@ -1612,6 +1617,7 @@
       "WP-04.8",
       "WP-04.10",
       "WP-04.14",
+      "WP-04.15",
       "WP-06.11"
     ]
   },
@@ -1708,6 +1714,7 @@
       "WP-04.12",
       "WP-04.13",
       "WP-04.14",
+      "WP-04.16",
       "WP-05.11",
       "WP-08.P4.5",
       "WP-08.P4.6",
@@ -1783,6 +1790,7 @@
       "WP-04.12",
       "WP-04.13",
       "WP-04.14",
+      "WP-04.16",
       "WP-06.12",
       "WP-08.P4.10",
       "WP-08.P4.11",
@@ -1832,7 +1840,9 @@
       "WP-05.11",
       "WP-06.7",
       "WP-06.13",
-      "WP-08.P8.4"
+      "WP-08.P8.4",
+      "WP-08.P8.14",
+      "WP-08.P8.15"
     ]
   },
   {
@@ -1879,7 +1889,9 @@
       "tests": true,
       "done": true
     },
-    "refs_from": []
+    "refs_from": [
+      "WP-04.15"
+    ]
   },
   {
     "id": "WP-05.3",
@@ -2860,7 +2872,9 @@
       "tests": true,
       "done": true
     },
-    "refs_from": []
+    "refs_from": [
+      "WP-09.18"
+    ]
   },
   {
     "id": "WP-09.14",
@@ -3224,7 +3238,62 @@
     "refs_from": [
       "WP-08.P4.1",
       "WP-08.P4.3",
-      "WP-08.P4.4"
+      "WP-08.P4.4",
+      "WP-08.P4.17"
+    ]
+  },
+  {
+    "id": "WP-04.15",
+    "spec": "SPEC-04",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Elevation 3 mức + tint từ token + token pane card / pill tab / seam (O4, O5; ý tưởng từ Orca, MIT)",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-04.1",
+      "WP-04.2",
+      "WP-04.3",
+      "WP-04.14"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P4.18",
+      "WP-08.P4.19",
+      "WP-08.P4.21",
+      "WP-08.P4.22",
+      "WP-08.P4.24",
+      "WP-08.P4.25"
+    ]
+  },
+  {
+    "id": "WP-04.16",
+    "spec": "SPEC-04",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Quy tắc phản hồi theo thời gian (O6) thành helper Kit + lint",
+    "size": "S",
+    "platform": null,
+    "deps": [
+      "WP-04.2",
+      "WP-04.8",
+      "WP-04.10"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-09.18"
     ]
   },
   {
@@ -3300,7 +3369,8 @@
       "WP-08.P4.8",
       "WP-08.P4.12",
       "WP-08.P4.13",
-      "WP-08.P4.15"
+      "WP-08.P4.15",
+      "WP-08.P4.17"
     ]
   },
   {
@@ -3328,7 +3398,8 @@
       "WP-08.P4.9",
       "WP-08.P4.13",
       "WP-08.P4.14",
-      "WP-08.P4.15"
+      "WP-08.P4.15",
+      "WP-08.P4.23"
     ]
   },
   {
@@ -3357,6 +3428,7 @@
       "WP-08.P4.11",
       "WP-08.P4.13",
       "WP-08.P4.15",
+      "WP-08.P4.20",
       "WP-08.P11.1"
     ]
   },
@@ -3431,6 +3503,7 @@
     },
     "refs_from": [
       "WP-08.P4.15",
+      "WP-08.P4.18",
       "WP-08.P7.14"
     ]
   },
@@ -3458,6 +3531,7 @@
     },
     "refs_from": [
       "WP-08.P4.15",
+      "WP-08.P4.21",
       "WP-08.P10.11",
       "WP-08.P11.11"
     ]
@@ -3483,7 +3557,9 @@
       "done": true
     },
     "refs_from": [
-      "WP-08.P4.15"
+      "WP-08.P4.15",
+      "WP-08.P4.23",
+      "WP-08.P4.24"
     ]
   },
   {
@@ -3555,6 +3631,7 @@
     },
     "refs_from": [
       "WP-08.P4.15",
+      "WP-08.P4.19",
       "WP-08.P7.14"
     ]
   },
@@ -3583,6 +3660,7 @@
     },
     "refs_from": [
       "WP-08.P4.15",
+      "WP-08.P4.22",
       "WP-08.P10.11",
       "WP-08.P11.11"
     ]
@@ -3609,7 +3687,8 @@
       "done": true
     },
     "refs_from": [
-      "WP-08.P4.15"
+      "WP-08.P4.15",
+      "WP-08.P4.25"
     ]
   },
   {
@@ -3679,6 +3758,215 @@
     ]
   },
   {
+    "id": "WP-08.P4.17",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Rust chung: cây sidebar machine > project > worktree > session thay rail 3 mode + 3 cách gom (O1, O3)",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-08.P4.2",
+      "WP-02.19"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P4.18",
+      "WP-08.P4.19",
+      "WP-11.3"
+    ]
+  },
+  {
+    "id": "WP-08.P4.18",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "win",
+    "title": "Win: sidebar cây (O1) + chrome tối giản (O3)",
+    "size": "L",
+    "platform": "win",
+    "deps": [
+      "WP-08.P4.17",
+      "WP-08.P4.7",
+      "WP-04.15"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.5"
+    ]
+  },
+  {
+    "id": "WP-08.P4.19",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "mac",
+    "title": "mac: sidebar cây (O1) + chrome tối giản (O3)",
+    "size": "L",
+    "platform": "mac",
+    "deps": [
+      "WP-08.P4.17",
+      "WP-08.P4.12",
+      "WP-04.15"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.6"
+    ]
+  },
+  {
+    "id": "WP-08.P4.20",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Rust chung: model status bar dưới cùng (O2)",
+    "size": "S",
+    "platform": null,
+    "deps": [
+      "WP-08.P4.4"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P4.21",
+      "WP-08.P4.22"
+    ]
+  },
+  {
+    "id": "WP-08.P4.21",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "win",
+    "title": "Win: status bar dưới cùng, bỏ NextQuotaBar / HeaderStatusPopover / Resources tách rời (O2)",
+    "size": "M",
+    "platform": "win",
+    "deps": [
+      "WP-08.P4.20",
+      "WP-08.P4.8",
+      "WP-04.15"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
+    "id": "WP-08.P4.22",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "mac",
+    "title": "mac: status bar dưới cùng (O2)",
+    "size": "M",
+    "platform": "mac",
+    "deps": [
+      "WP-08.P4.20",
+      "WP-08.P4.13",
+      "WP-04.15"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
+    "id": "WP-08.P4.23",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Rust chung: Inbox \"Cần bạn\" gom theo máy + thông báo gom nhóm có giới hạn tần suất (O8, O13)",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-08.P4.3",
+      "WP-08.P4.9"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P4.24",
+      "WP-08.P4.25",
+      "WP-11.3"
+    ]
+  },
+  {
+    "id": "WP-08.P4.24",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "win",
+    "title": "Win: Inbox \"Cần bạn\" dạng card + toast gom nhóm (O8, O13)",
+    "size": "M",
+    "platform": "win",
+    "deps": [
+      "WP-08.P4.23",
+      "WP-08.P4.9",
+      "WP-04.15"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
+    "id": "WP-08.P4.25",
+    "spec": "SPEC-08a",
+    "phase": "P4",
+    "machine": "mac",
+    "title": "mac: Inbox \"Cần bạn\" dạng card + thông báo gom nhóm (O8, O13)",
+    "size": "M",
+    "platform": "mac",
+    "deps": [
+      "WP-08.P4.23",
+      "WP-08.P4.14",
+      "WP-04.15"
+    ],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
     "id": "WP-09.12",
     "spec": "SPEC-09",
     "phase": "P4",
@@ -3687,6 +3975,30 @@
     "size": "S",
     "platform": "tool",
     "deps": [],
+    "gate": "G4",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-09.18"
+    ]
+  },
+  {
+    "id": "WP-09.18",
+    "spec": "SPEC-09",
+    "phase": "P4",
+    "machine": "any",
+    "title": "Checklist QA phản hồi theo thời gian (O6) + lint",
+    "size": "S",
+    "platform": "tool",
+    "deps": [
+      "WP-04.16",
+      "WP-09.12",
+      "WP-09.13"
+    ],
     "gate": "G4",
     "has": {
       "files": true,
@@ -4473,6 +4785,29 @@
       "tests": true,
       "done": true
     },
+    "refs_from": [
+      "WP-09.19"
+    ]
+  },
+  {
+    "id": "WP-09.19",
+    "spec": "SPEC-09",
+    "phase": "P5",
+    "machine": "any",
+    "title": "Bench hiệu năng kiểu Orca: idle CPU, main-thread jank, cold park terminal ẩn (O14; ý tưởng từ Orca, MIT)",
+    "size": "M",
+    "platform": "tool",
+    "deps": [
+      "WP-09.8a",
+      "WP-09.10"
+    ],
+    "gate": "G5",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
     "refs_from": []
   },
   {
@@ -5029,7 +5364,8 @@
       "done": true
     },
     "refs_from": [
-      "WP-08.P7.15"
+      "WP-08.P7.15",
+      "WP-08.P7.17"
     ]
   },
   {
@@ -5058,6 +5394,7 @@
       "WP-08.P7.11",
       "WP-08.P7.15",
       "WP-08.P7.16",
+      "WP-08.P7.18",
       "WP-08.P8.6"
     ]
   },
@@ -5086,6 +5423,7 @@
       "WP-08.P7.10",
       "WP-08.P7.12",
       "WP-08.P7.16",
+      "WP-08.P7.19",
       "WP-08.P8.6"
     ]
   },
@@ -5109,7 +5447,8 @@
     },
     "refs_from": [
       "WP-08.P7.8",
-      "WP-08.P7.16"
+      "WP-08.P7.16",
+      "WP-08.P7.18"
     ]
   },
   {
@@ -5132,7 +5471,8 @@
     },
     "refs_from": [
       "WP-08.P7.9",
-      "WP-08.P7.16"
+      "WP-08.P7.16",
+      "WP-08.P7.19"
     ]
   },
   {
@@ -5371,6 +5711,73 @@
     "refs_from": []
   },
   {
+    "id": "WP-08.P7.17",
+    "spec": "SPEC-08a",
+    "phase": "P7",
+    "machine": "any",
+    "title": "Rust chung: ghi chú theo dòng trên diff gom thành prompt điền sẵn vào composer (O10)",
+    "size": "S",
+    "platform": null,
+    "deps": [
+      "WP-08.P7.3"
+    ],
+    "gate": "G7",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P7.18",
+      "WP-08.P7.19"
+    ]
+  },
+  {
+    "id": "WP-08.P7.18",
+    "spec": "SPEC-08a",
+    "phase": "P7",
+    "machine": "win",
+    "title": "Win: gutter thêm ghi chú trên DiffView + nút \"Gửi cho agent\" điền composer (O10)",
+    "size": "M",
+    "platform": "win",
+    "deps": [
+      "WP-08.P7.17",
+      "WP-08.P7.4",
+      "WP-08.P7.6"
+    ],
+    "gate": "G7",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
+    "id": "WP-08.P7.19",
+    "spec": "SPEC-08a",
+    "phase": "P7",
+    "machine": "mac",
+    "title": "mac: gutter thêm ghi chú trên DiffView + nút \"Gửi cho agent\" điền composer (O10)",
+    "size": "M",
+    "platform": "mac",
+    "deps": [
+      "WP-08.P7.17",
+      "WP-08.P7.5",
+      "WP-08.P7.7"
+    ],
+    "gate": "G7",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
     "id": "WP-08.P8.1",
     "spec": "SPEC-08b",
     "phase": "P8",
@@ -5421,7 +5828,9 @@
       "WP-08.P8.5",
       "WP-08.P8.10",
       "WP-08.P8.11",
-      "WP-08.P8.12"
+      "WP-08.P8.12",
+      "WP-08.P8.13",
+      "WP-08.P8.15"
     ]
   },
   {
@@ -5447,7 +5856,8 @@
       "WP-08.P8.8",
       "WP-08.P8.10",
       "WP-08.P8.11",
-      "WP-08.P8.12"
+      "WP-08.P8.12",
+      "WP-08.P8.13"
     ]
   },
   {
@@ -5473,7 +5883,8 @@
     },
     "refs_from": [
       "WP-08.P8.5",
-      "WP-08.P8.12"
+      "WP-08.P8.12",
+      "WP-08.P8.15"
     ]
   },
   {
@@ -5619,7 +6030,8 @@
       "done": true
     },
     "refs_from": [
-      "WP-08.P8.12"
+      "WP-08.P8.12",
+      "WP-08.P8.14"
     ]
   },
   {
@@ -5678,6 +6090,73 @@
     "refs_from": [
       "WP-08.P10.7"
     ]
+  },
+  {
+    "id": "WP-08.P8.13",
+    "spec": "SPEC-08b",
+    "phase": "P8",
+    "machine": "any",
+    "title": "Rust chung: chế độ chat view của cùng session + composer model (O7)",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-08.P8.2",
+      "WP-08.P8.3"
+    ],
+    "gate": "G8",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-08.P8.14"
+    ]
+  },
+  {
+    "id": "WP-08.P8.14",
+    "spec": "SPEC-08b",
+    "phase": "P8",
+    "machine": "any",
+    "title": "Chat view + composer dưới + phím chuyển terminal / chat (O7)",
+    "size": "L",
+    "platform": null,
+    "deps": [
+      "WP-08.P8.13",
+      "WP-08.P8.10",
+      "WP-04.11"
+    ],
+    "gate": "G8",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
+  },
+  {
+    "id": "WP-08.P8.15",
+    "spec": "SPEC-08b",
+    "phase": "P8",
+    "machine": "any",
+    "title": "Jump palette Ctrl+J nhảy session / worktree, tách khỏi Ctrl+K (O9)",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-08.P8.2",
+      "WP-08.P8.4",
+      "WP-04.11"
+    ],
+    "gate": "G8",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": []
   },
   {
     "id": "WP-02.17c",
@@ -5974,7 +6453,8 @@
       "done": true
     },
     "refs_from": [
-      "WP-08.P10.2"
+      "WP-08.P10.2",
+      "WP-11.1"
     ]
   },
   {
@@ -6224,7 +6704,8 @@
     },
     "refs_from": [
       "WP-08.P10.10",
-      "WP-08.P10.14"
+      "WP-08.P10.14",
+      "WP-11.2"
     ]
   },
   {
@@ -6246,7 +6727,10 @@
       "done": true
     },
     "refs_from": [
-      "WP-08.P10.14"
+      "WP-08.P10.14",
+      "WP-11.2",
+      "WP-11.5",
+      "WP-11.6"
     ]
   },
   {
@@ -6346,6 +6830,180 @@
       "WP-08.P10.11",
       "WP-08.P10.12",
       "WP-08.P10.13"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.7"
+    ]
+  },
+  {
+    "id": "WP-11.1",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "any",
+    "title": "Client desktop của giao thức remote + kho máy ghép",
+    "size": "L",
+    "platform": null,
+    "deps": [
+      "WP-01.7",
+      "WP-02.17d"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.2",
+      "WP-11.3",
+      "WP-11.4"
+    ]
+  },
+  {
+    "id": "WP-11.2",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "any",
+    "title": "Ghép: mã / QR phía máy được điều khiển, role theo máy ghép, thu hồi",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-11.1",
+      "WP-08.P10.9",
+      "WP-08.P10.10"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.4"
+    ]
+  },
+  {
+    "id": "WP-11.3",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "any",
+    "title": "Model machines trong core-vm: nút máy trong cây, snapshot đồng bộ, stale",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-11.1",
+      "WP-08.P4.17",
+      "WP-08.P4.23"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.4",
+      "WP-11.5",
+      "WP-11.6"
+    ]
+  },
+  {
+    "id": "WP-11.4",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "any",
+    "title": "Hành động chéo máy theo role: mở / đóng pane, gõ, git, file",
+    "size": "L",
+    "platform": null,
+    "deps": [
+      "WP-11.1",
+      "WP-11.2",
+      "WP-11.3"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.5",
+      "WP-11.6"
+    ]
+  },
+  {
+    "id": "WP-11.5",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "win",
+    "title": "Win: dialog ghép, hàng máy trong cây, role chip, xem pane máy ghép",
+    "size": "L",
+    "platform": "win",
+    "deps": [
+      "WP-11.3",
+      "WP-11.4",
+      "WP-08.P4.18",
+      "WP-08.P10.10"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.7"
+    ]
+  },
+  {
+    "id": "WP-11.6",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "mac",
+    "title": "mac: dialog ghép, hàng máy trong cây, role chip, xem pane máy ghép",
+    "size": "L",
+    "platform": "mac",
+    "deps": [
+      "WP-11.3",
+      "WP-11.4",
+      "WP-08.P4.19",
+      "WP-08.P10.10"
+    ],
+    "gate": "G10",
+    "has": {
+      "files": true,
+      "steps": true,
+      "tests": true,
+      "done": true
+    },
+    "refs_from": [
+      "WP-11.7"
+    ]
+  },
+  {
+    "id": "WP-11.7",
+    "spec": "SPEC-11",
+    "phase": "P10",
+    "machine": "any",
+    "title": "Nghiệm thu ghép desktop: 2 instance, role, bảo mật, mất mạng",
+    "size": "M",
+    "platform": null,
+    "deps": [
+      "WP-11.5",
+      "WP-11.6",
+      "WP-08.P10.14"
     ],
     "gate": "G10",
     "has": {

@@ -4,7 +4,7 @@ Sinh tự động bởi `scripts/wp-index.mjs`, không sửa tay. Nguồn: `SPEC
 
 Phase của WP thuộc SPEC-08a / 08b lấy từ id (`WP-08.P<n>.<m>`); phase của các SPEC khác lấy từ cột `phase` của bảng WP, thiếu cột thì suy từ bảng `PHASE_OVERRIDES` trong script. Máy chạy lấy từ cột `máy` (`win`, `mac`, `any`). Nền tảng lấy từ cột "Nửa" hoặc cột `máy`, còn lại theo bảng `PLATFORM_OVERRIDES`.
 
-Tổng: **270** WP, **0** lỗi.
+Tổng: **296** WP, **0** lỗi.
 
 ## P0 (12 WP, cổng G0)
 
@@ -161,11 +161,13 @@ Tổng: **270** WP, **0** lỗi.
 | WP-01.19 | SPEC-01 | Ô trả lời trên notification (ngoại lệ #10, R3 C6) | M | any | rust | 01.15a, 01.14 | G4 | - |
 | WP-02.18 | SPEC-02 | Model P4.0 | M | any | rust | 02.6, 02.8, 02.11 | G4 | - |
 
-## P4 (19 WP, cổng G4)
+## P4 (31 WP, cổng G4)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
 | WP-02.19 | SPEC-02 | Model P4 Monitor còn lại | M | any | rust | 02.8, 02.9 | G4 | - |
+| WP-04.15 | SPEC-04 | Elevation 3 mức + tint từ token + token pane card / pill tab / seam (O4, O5; ý tưởng từ Orca, MIT) | M | any | ? | 04.1, 04.2, 04.3, 04.14 | G4 | - |
+| WP-04.16 | SPEC-04 | Quy tắc phản hồi theo thời gian (O6) thành helper Kit + lint | S | any | ? | 04.2, 04.8, 04.10 | G4 | - |
 | WP-07.13 | SPEC-07 | Gỡ route theo phase (lặp mỗi cổng G4 đến G11) | S | any | ? | 08.P4.15 | G4 | - |
 | WP-08.P4.1 | SPEC-08a | = WP-02.19 (SPEC-02): board, compact, command panel, sort. Chủ của model là SPEC-02 (Y11, R2A-11); ở đây chỉ c | ? | any | ? | 02.19 | G4 | - |
 | WP-08.P4.2 | SPEC-08a | Rust chung: rail live, chọn, kéo, peek, snooze, mode | M | any | ? | 02.8, 02.9, 02.11 | G4 | - |
@@ -183,9 +185,19 @@ Tổng: **270** WP, **0** lỗi.
 | WP-08.P4.14 | SPEC-08a | mac: Inbox + toast + notification host | M | mac | mac | 08.P4.3, 06.8, 06.9, 04.10 | G4 | - |
 | WP-08.P4.15 | SPEC-08a | E2E + snapshot baseline + QA + RAM + tắt route (cổng G4) | M | any | ? | 08.P4.1, 08.P4.2, 08.P4.3, 08.P4.4, 08.P4.5, 08.P4.6, 08.P4.7, 08.P4.8, 08.P4.9, 08.P4.10, 08.P4.11, 08.P4.12, 08.P4.13, 08.P4.14, 08.P4.16, 01.14, 01.15a, 01.15b, 01.16 | G4 | - |
 | WP-08.P4.16 | SPEC-08a | Rust nhỏ cho chip tài khoản: accounts::{view, pick} + ui-api::accounts list / pick (C26) | S | any | ? | 02.5, 02.6, 04.1 | G4 | - |
+| WP-08.P4.17 | SPEC-08a | Rust chung: cây sidebar machine > project > worktree > session thay rail 3 mode + 3 cách gom (O1, O3) | M | any | ? | 08.P4.2, 02.19 | G4 | - |
+| WP-08.P4.18 | SPEC-08a | Win: sidebar cây (O1) + chrome tối giản (O3) | L | win | win | 08.P4.17, 08.P4.7, 04.15 | G4 | - |
+| WP-08.P4.19 | SPEC-08a | mac: sidebar cây (O1) + chrome tối giản (O3) | L | mac | mac | 08.P4.17, 08.P4.12, 04.15 | G4 | - |
+| WP-08.P4.20 | SPEC-08a | Rust chung: model status bar dưới cùng (O2) | S | any | ? | 08.P4.4 | G4 | - |
+| WP-08.P4.21 | SPEC-08a | Win: status bar dưới cùng, bỏ NextQuotaBar / HeaderStatusPopover / Resources tách rời (O2) | M | win | win | 08.P4.20, 08.P4.8, 04.15 | G4 | - |
+| WP-08.P4.22 | SPEC-08a | mac: status bar dưới cùng (O2) | M | mac | mac | 08.P4.20, 08.P4.13, 04.15 | G4 | - |
+| WP-08.P4.23 | SPEC-08a | Rust chung: Inbox "Cần bạn" gom theo máy + thông báo gom nhóm có giới hạn tần suất (O8, O13) | M | any | ? | 08.P4.3, 08.P4.9 | G4 | - |
+| WP-08.P4.24 | SPEC-08a | Win: Inbox "Cần bạn" dạng card + toast gom nhóm (O8, O13) | M | win | win | 08.P4.23, 08.P4.9, 04.15 | G4 | - |
+| WP-08.P4.25 | SPEC-08a | mac: Inbox "Cần bạn" dạng card + thông báo gom nhóm (O8, O13) | M | mac | mac | 08.P4.23, 08.P4.14, 04.15 | G4 | - |
 | WP-09.12 | SPEC-09 | Checklist QA + quy trình dogfood | S | any | tool | - | G4 | - |
+| WP-09.18 | SPEC-09 | Checklist QA phản hồi theo thời gian (O6) + lint | S | any | tool | 04.16, 09.12, 09.13 | G4 | - |
 
-## P5 (32 WP, cổng G5)
+## P5 (33 WP, cổng G5)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -219,6 +231,7 @@ Tổng: **270** WP, **0** lỗi.
 | WP-09.6 | SPEC-09 | Terminal: terminal.* + parity | M | any | both | 09.4, 09.5, 03.3, 03.8, 03.12 | G5 | - |
 | WP-09.8b | SPEC-09 | Perf: soak 8 giờ 2 lượt Q / R + soak-print + 6 điều kiện pass (chủ soak đầy đủ; SPEC-03 03.13 và WP-08.P5.18 c | L | any | tool | 09.8a, 09.3, 09.4, 09.5 | G5 | - |
 | WP-09.10 | SPEC-09 | Latency + throughput + startup | M | any | both | 09.4, 09.5, 03.10W-a, 03.10M-a | G5 | - |
+| WP-09.19 | SPEC-09 | Bench hiệu năng kiểu Orca: idle CPU, main-thread jank, cold park terminal ẩn (O14; ý tưởng từ Orca, MIT) | M | any | tool | 09.8a, 09.10 | G5 | - |
 | WP-10.11 | SPEC-10 | G5 handoff | M | both | both | 10.5, 10.8 | G5 | - |
 | WP-10.14 | SPEC-10 | Công cụ rollback | M | any | tool | 10.10, 07.7 | G5 | - |
 
@@ -243,7 +256,7 @@ Tổng: **270** WP, **0** lỗi.
 | WP-08.P6.12 | SPEC-08a | mac: editor engine, CÓ ĐIỀU KIỆN theo S7 (C8) | L | mac | mac | 08.P6.4, 08.P6.11, 06.S7 | G6 | - |
 | WP-08.P6.13 | SPEC-08a | Nghiệm thu G6 | M | any | ? | 08.P6.6, 08.P6.7, 08.P6.8, 08.P6.9, 08.P6.10, 08.P6.11, 08.P6.12 | G6 | - |
 
-## P7 (18 WP, cổng G7)
+## P7 (21 WP, cổng G7)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -265,8 +278,11 @@ Tổng: **270** WP, **0** lỗi.
 | WP-08.P7.14 | SPEC-08a | PR panel + Create + Merge + CI chip + toast CI + Issue open | M | any | ? | 08.P7.2, 08.P7.13, 08.P4.7, 08.P4.12 | G7 | - |
 | WP-08.P7.15 | SPEC-08a | Worktree: menu, tạo / xoá, merge, cleanup, compare, config, checklist, sweep | L | any | ? | 08.P7.3, 08.P7.4, 03.2, 08.P5.6 | G7 | - |
 | WP-08.P7.16 | SPEC-08a | Checkpoints + Turn changes + Diff comments + đóng G7 | M | any | ? | 08.P7.4, 08.P7.5, 08.P7.6, 08.P7.7, 08.P7.8, 08.P7.9, 08.P7.10, 08.P7.11, 08.P7.12, 08.P7.13, 08.P7.14, 08.P7.15 | G7 | - |
+| WP-08.P7.17 | SPEC-08a | Rust chung: ghi chú theo dòng trên diff gom thành prompt điền sẵn vào composer (O10) | S | any | ? | 08.P7.3 | G7 | - |
+| WP-08.P7.18 | SPEC-08a | Win: gutter thêm ghi chú trên DiffView + nút "Gửi cho agent" điền composer (O10) | M | win | win | 08.P7.17, 08.P7.4, 08.P7.6 | G7 | - |
+| WP-08.P7.19 | SPEC-08a | mac: gutter thêm ghi chú trên DiffView + nút "Gửi cho agent" điền composer (O10) | M | mac | mac | 08.P7.17, 08.P7.5, 08.P7.7 | G7 | - |
 
-## P8 (12 WP, cổng G8)
+## P8 (15 WP, cổng G8)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -282,6 +298,9 @@ Tổng: **270** WP, **0** lỗi.
 | WP-08.P8.10 | SPEC-08b | Chat view, dialog, markdown, export | L | any | ? | 08.P8.2, 08.P8.3, 04.9, 04.10 | G8 | - |
 | WP-08.P8.11 | SPEC-08b | SecretGuard, DeepSeek page (AgentChoice đã chuyển P5, WP-08.P5.10 / P5.13 của SPEC-08a) | M | any | ? | 08.P8.2, 08.P8.3, 08.P7.8, 08.P7.9 | G8 | - |
 | WP-08.P8.12 | SPEC-08b | Nghiệm thu G8 | M | any | ? | 08.P8.1, 08.P8.2, 08.P8.3, 08.P8.4, 08.P8.5, 08.P8.6, 08.P8.7, 08.P8.8, 08.P8.9, 08.P8.10, 08.P8.11 | G8 | - |
+| WP-08.P8.13 | SPEC-08b | Rust chung: chế độ chat view của cùng session + composer model (O7) | M | any | ? | 08.P8.2, 08.P8.3 | G8 | - |
+| WP-08.P8.14 | SPEC-08b | Chat view + composer dưới + phím chuyển terminal / chat (O7) | L | any | ? | 08.P8.13, 08.P8.10, 04.11 | G8 | - |
+| WP-08.P8.15 | SPEC-08b | Jump palette Ctrl+J nhảy session / worktree, tách khỏi Ctrl+K (O9) | M | any | ? | 08.P8.2, 08.P8.4, 04.11 | G8 | - |
 
 ## P9 (11 WP, cổng G9)
 
@@ -299,7 +318,7 @@ Tổng: **270** WP, **0** lỗi.
 | WP-08.P9.9 | SPEC-08b | Devices dialogs: files, app data, perf, UI test, capture, APK size | L | any | ? | 08.P9.8, 04.9, 04.10 | G9 | - |
 | WP-08.P9.10 | SPEC-08b | Nghiệm thu G9 | M | any | ? | 08.P9.1, 08.P9.2, 08.P9.3, 08.P9.4, 08.P9.5, 08.P9.6, 08.P9.7b, 08.P9.8, 08.P9.9 | G9 | - |
 
-## P10 (16 WP, cổng G10)
+## P10 (23 WP, cổng G10)
 
 | id | spec | tên | cỡ | máy | nền tảng | phụ thuộc | cổng | thiếu |
 |---|---|---|---|---|---|---|---|---|
@@ -319,6 +338,13 @@ Tổng: **270** WP, **0** lỗi.
 | WP-08.P10.12 | SPEC-08b | Extensions + hooks | L | any | ? | 08.P10.1, 08.P10.2, 04.8, 04.10 | G10 | - |
 | WP-08.P10.13 | SPEC-08b | Update, What's new, Tips, Shortcuts dialog + rebind, menu bar mac | M | any | ? | 08.P10.1, 10.6, 10.8, 06.7 | G10 | - |
 | WP-08.P10.14 | SPEC-08b | Nghiệm thu G10 | M | any | ? | 08.P10.1, 08.P10.2, 08.P10.3, 08.P10.4, 08.P10.5, 08.P10.6, 08.P10.7, 08.P10.8, 08.P10.9, 08.P10.10, 08.P10.11, 08.P10.12, 08.P10.13 | G10 | - |
+| WP-11.1 | SPEC-11 | Client desktop của giao thức remote + kho máy ghép | L | any | ? | 01.7, 02.17d | G10 | - |
+| WP-11.2 | SPEC-11 | Ghép: mã / QR phía máy được điều khiển, role theo máy ghép, thu hồi | M | any | ? | 11.1, 08.P10.9, 08.P10.10 | G10 | - |
+| WP-11.3 | SPEC-11 | Model machines trong core-vm: nút máy trong cây, snapshot đồng bộ, stale | M | any | ? | 11.1, 08.P4.17, 08.P4.23 | G10 | - |
+| WP-11.4 | SPEC-11 | Hành động chéo máy theo role: mở / đóng pane, gõ, git, file | L | any | ? | 11.1, 11.2, 11.3 | G10 | - |
+| WP-11.5 | SPEC-11 | Win: dialog ghép, hàng máy trong cây, role chip, xem pane máy ghép | L | win | win | 11.3, 11.4, 08.P4.18, 08.P10.10 | G10 | - |
+| WP-11.6 | SPEC-11 | mac: dialog ghép, hàng máy trong cây, role chip, xem pane máy ghép | L | mac | mac | 11.3, 11.4, 08.P4.19, 08.P10.10 | G10 | - |
+| WP-11.7 | SPEC-11 | Nghiệm thu ghép desktop: 2 instance, role, bảo mật, mất mạng | M | any | ? | 11.5, 11.6, 08.P10.14 | G10 | - |
 
 ## P11 (13 WP, cổng G11)
 
@@ -348,11 +374,11 @@ Tổng: **270** WP, **0** lỗi.
 
 ## Thống kê
 
-- Mỗi phase: P0: 12; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 19; P5: 32; P6: 16; P7: 18; P8: 12; P9: 11; P10: 16; P11: 13; P12: 3
-- Mỗi spec: SPEC-01: 23; SPEC-02: 28; SPEC-03: 19; SPEC-04: 14; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 63; SPEC-08b: 48; SPEC-09: 19; SPEC-10: 14
-- Mỗi cỡ: M: 153; S: 28; L: 85; (trống): 4
-- Mỗi nền tảng: win: 38; mac: 43; both: 20; tool: 16; rust: 60; (trống): 93
-- Mỗi máy: win: 38; mac: 43; any: 176; both: 13
+- Mỗi phase: P0: 12; P1: 28; P2: 25; P3: 59; P4.0: 6; P4: 31; P5: 33; P6: 16; P7: 21; P8: 15; P9: 11; P10: 23; P11: 13; P12: 3
+- Mỗi spec: SPEC-01: 23; SPEC-02: 28; SPEC-03: 19; SPEC-04: 16; SPEC-05: 11; SPEC-06: 17; SPEC-07: 14; SPEC-08a: 75; SPEC-08b: 51; SPEC-09: 21; SPEC-10: 14; SPEC-11: 7
+- Mỗi cỡ: M: 168; S: 32; L: 92; (trống): 4
+- Mỗi nền tảng: win: 43; mac: 48; both: 20; tool: 18; rust: 60; (trống): 107
+- Mỗi máy: win: 43; mac: 48; any: 192; both: 13
 
 ## Đường găng
 

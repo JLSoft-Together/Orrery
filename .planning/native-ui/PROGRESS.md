@@ -147,3 +147,5 @@
 - WP-02.5 ĐẠT opus + sonnet (E2E), test prefs.cjs 19/19 x3 win, review main, commit 08a8d6dd
 - [x] 2026-12-11 00:30 Tạm dừng theo lệnh chủ nhân. Handoff mới: .planning/HANDOFF-2026-12-11-0030-win.md (WP-01.2 dở, chưa commit).
 - [x] 2026-12-14 16:10 Handoff mới: .planning/HANDOFF-2026-12-14-1610-win.md (đợt bug fix Telegram / Remote / APK / terminal, chưa commit; WP-01.2 vẫn dở).
+- 2026-12-15: feat/new_engine_ui đã merge hết vào master (7fbf2066), làm tiếp trên master. Trạng thái: P0 + G0 done, P1 đang (WP-01.2 doing), 28/270 WP done, 9 review, 3 partial. Chủ nhân chốt bỏ hẳn webview (DECISIONS 2026-12-15). Làm sau release 4.1.2.
+- 2026-12-15: spec theo hướng Orca: ngoại lệ core principle 16 (O11) + SPEC-11 (WP-11.1 đến 11.7); WP mới WP-04.15, 04.16, 08.P4.17 đến P4.25, 08.P7.17 đến P7.19, 08.P8.13 đến P8.15, 09.18, 09.19; wp-index 296 WP, không lỗi.

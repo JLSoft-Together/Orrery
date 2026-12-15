@@ -65,3 +65,7 @@
 - Test lỗi: release được nếu chỉ còn test flaky (chạy riêng từng file pass); lỗi thật thì dừng, ghi handoff, báo Telegram.
 - P13 (webview tray): vào 4.1.0 chỉ khi đạt (số đo tốt, test pass, review sạch); không đạt thì để bản sau.
 - Workspace: giao diện mới (stage, danh sách agent bên trái) là mặc định cho mọi người, lưới cũ là chế độ phụ.
+- 2026-12-15 · Chủ nhân cho phép đổi app điện thoại Android (apps/mobile, Flutter) sang Kotlin + Jetpack Compose nếu cần, để mượt hơn và gọi API Android dễ hơn. Chưa chốt cách đổi (viết lại toàn bộ hay từng phần); lập plan riêng sau release 4.1.2, gộp O12 (hướng Orca) vào.
+  Lý do (chủ nhân): app điện thoại chỉ làm Android (iPhone / iPad dùng PWA), nên Flutter không còn lợi thế đa nền tảng.
+- 2026-12-15 · Chủ nhân hoãn release 4.1.2: chỉ release khi xong hết native UI (GPUI Windows, SwiftUI mac, không webview, hướng Orca) và app Android viết lại bằng Kotlin Compose. Commit + push master vẫn làm. Changelog nháp ở .planning/RELEASE-next-draft.md.
+- 2026-12-15 · Chủ nhân chốt plan Compose (PLAN-mobile-compose.md): D2 chuyển máy đã ghép tự động (spike trước); D3 minSdk 26; D5 port Termux sang Compose (spike, không đạt thì alacritty_terminal UniFFI); D13 outbox chỉ text, hết hạn 30 phút, lượt đổi thì hỏi lại, không xếp hàng menu/quyền/git/file; D1/D15 module mới apps/android, Flutter chỉ hotfix tới cutover, cùng applicationId + cert.

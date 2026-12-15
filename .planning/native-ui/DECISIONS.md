@@ -38,3 +38,15 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - Áp trả lời R3, 09/12/2026: thêm cột "Chốt R3" (C1 đến C34 của `reviews/ANSWERS-R3.md`), đoạn câu ngoài bảng, dòng còn chờ C10 / C22; bỏ nhãn chờ của các câu đã trả lời.
 - Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): đoạn "Còn chờ" thành "Chốt C10 / C22".
 - Ưu tiên hiệu năng, 09/12/2026: chủ nhân chốt ưu tiên số 1 là hiệu năng nhanh, mượt, ổn định; thêm đoạn ưu tiên + mục review "Hiệu năng / ổn định".
+
+## 2026-12-15 (chủ nhân)
+- Hoàn tất bỏ webview: app không còn webview. Layout / Flutter preview và Disk treemap port native. Browser pane bỏ, link mở bằng trình duyệt hệ thống. Thay quyết định cũ "giữ webview lâu dài cho Browser pane, Layout / Flutter preview, Disk treemap".
+- Giữ nền tảng: Windows GPUI, macOS SwiftUI (không đổi mac sang GPUI).
+- Tham khảo Orca (`.planning/research/orca/`, plan `.planning/PLAN-orca-ui.md`): chỉ áp vào bản native (GPUI / SwiftUI), không sửa UI Vue nữa.
+- Desktop ghép desktop (nhiều máy trong 1 cây máy > project > worktree > session), ghép như điện thoại (QR / mã, LAN hoặc relay E2E). Cần ghi ngoại lệ core principle mới trước khi code.
+- Giữ các theme hiện có (chủ nhân trả lời "giữ"). Phong cách đơn sắc kiểu Orca chỉ áp cho chrome / mật độ / elevation, không xoá theme.
+- Session: mặc định terminal, 1 phím chuyển sang chat view của cùng session (composer dưới).
+- 2026-12-15 (O11): chủ nhân duyệt ngoại lệ core principle số 16, desktop ghép desktop (`docs/core-principle.md`, `SPEC-11-desktop-pairing.md`). Spec sửa theo `.planning/PLAN-orca-ui.md`: SPEC-04 (O4 O5 O6), SPEC-08a (O1 O2 O3 O8 O10 O13), SPEC-08b (O7 O9), SPEC-09 (O6 O14). Ý tưởng từ Orca (MIT), không lấy code. Giữ: theme, terminal mặc định, role view / chat / full, relay tự dựng không tài khoản.
+- SPEC-11 chốt 3 câu (2026-12-15): máy desktop mới ghép mặc định role `full`; bản đầu cho mở session agent mới trên máy kia (host picker, chỉ role full); dùng chung relay của điện thoại.
+- Chủ nhân 2026-12-15: cần thiết cứ fork cách làm của Orca (MIT, giữ notice, ghi nguồn), port sang Rust / GPUI / SwiftUI / Flutter.
+- Chủ nhân duyệt wireframe Orca bản đầu (2026-12-15): làm theo đúng 4 màn wireframe-orca.

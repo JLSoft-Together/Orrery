@@ -3,7 +3,7 @@ const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { launch, OUT, UI } = require('./cdp.cjs')
+const { launch, OUT } = require('./cdp.cjs')
 const S = `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s`
 const W = `${S}.get('workspace')`
 const NAV = `document.querySelector('nav[aria-label=Projects]')`
@@ -117,16 +117,6 @@ async function run(app) {
   })()`)
   await sleep(300)
 
-  // --- Alt+↓ reorders projects from the header ---
-  if (UI === 'next') console.log('SKIP Alt+↓ / Shift+F10 on the classic sidebar header: hidden in next, the live rail is covered by v102-next.cjs')
-  else {
-    await evaluate(`${NAV}.querySelector('[data-side-head]').focus()`)
-    await chord('ArrowDown', 'ArrowDown', 40, ALT)
-    const reordered = await evaluate(`[...${NAV}.querySelectorAll('[data-rail-name]')].map((n) => n.textContent.trim())`)
-    check('Alt+↓ on a header moves the project down', JSON.stringify(reordered) === JSON.stringify(['beta', 'alpha']), JSON.stringify(reordered))
-    check('order is remembered', (await evaluate(`localStorage.getItem('ccm.workspace.railOrder')`))?.includes('beta'))
-  }
-
   // --- v43 context menus: project header, keyboard, Copy path, row Split right, Close project, empty space ---
   const MENU = `document.querySelector('[data-context-menu]')`
   const headOf = (name) => `[...${NAV}.querySelectorAll('[data-side-head]')].find((h) => h.querySelector('[data-rail-name]')?.textContent.trim() === ${JSON.stringify(name)})`
@@ -142,16 +132,6 @@ async function run(app) {
   const copied = await evaluate(`navigator.clipboard.readText().catch((e) => 'ERR ' + e.message)`)
   const status = await evaluate(`${NAV}.querySelector('p[data-rail-status]')?.textContent.trim() ?? ''`)
   check('Copy path copies the project folder and says so', status === 'Path copied' && (copied === A || String(copied).startsWith('ERR')), `${status} / ${copied}`)
-
-  if (UI !== 'next') {
-    await evaluate(`${headOf('alpha')}.focus()`)
-    await chord('F10', 'F10', 121, SHIFT)
-    await waitFor(`!!${MENU}`, 5000, 'menu from keyboard')
-    check('Shift+F10 on a header opens the menu with focus on its first item', await evaluate(`document.activeElement?.getAttribute('role') === 'menuitem' && !!document.activeElement.closest('[data-context-menu]')`))
-    await key('Escape', 'Escape', 27)
-    await waitFor(`!${MENU}`, 3000, 'menu closed by Esc')
-    check('Esc closes the menu and returns focus to the header', await evaluate(`document.activeElement === ${headOf('alpha')}`))
-  }
 
   const firstRow = `${NAV}.querySelector('[data-group] [data-side-row]')`
   const rowTab = await evaluate(`(() => { const k = ${firstRow}.dataset.sidePane; return ${W}.tabs.findIndex((t) => JSON.stringify(t.root).includes(k)) })()`)
@@ -186,100 +166,6 @@ async function run(app) {
   await key('Escape', 'Escape', 27)
   await waitFor(`!${MENU}`, 3000, 'empty menu closed')
 
-  // --- v98 multi-select: Ctrl+click rows of two projects, Esc clears, right-click → Group ---
-  if (UI === 'next') {
-    console.log('SKIP v98 multi-select, v99 project drag, avatar column: classic sidebar only, hidden in next')
-    return
-  }
-  const tabOfPane = (k) => `${W}.tabs.findIndex((t) => JSON.stringify(t.root).includes(${k}))`
-  const rowIn = (name) => `${headOf(name)}.closest('[data-group]').querySelector('[data-side-row]')`
-  const modClick = (sel) => evaluate(`(() => { const el = ${sel}; el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })); return true })()`)
-  await evaluate(`${W}.activate(${rowIn('alpha')}.dataset.sidePane)`)
-  await sleep(300)
-  await modClick(rowIn('alpha'))
-  await modClick(rowIn('beta'))
-  await sleep(200)
-  check('Ctrl+click selects rows of two projects', (await evaluate(`${NAV}.querySelectorAll('[data-rail-selected]').length`)) === 2 && (await evaluate(`!!${NAV}.querySelector('[data-rail-selection]')`)))
-  await shot('rail-07-multiselect')
-  await key('Escape', 'Escape', 27)
-  check('Esc clears the selection', (await evaluate(`${NAV}.querySelectorAll('[data-rail-selected]').length`)) === 0)
-  const betaPane = JSON.stringify(await evaluate(`${rowIn('beta')}.dataset.sidePane`))
-  const alphaPane = JSON.stringify(await evaluate(`${rowIn('alpha')}.dataset.sidePane`))
-  await modClick(rowIn('alpha'))
-  await modClick(rowIn('beta'))
-  await rightClick(`${rowIn('beta')}.closest('[data-rail-row]')`)
-  await waitFor(`!!${MENU}`, 5000, 'selection menu')
-  check('right-click on a selected row opens the selection menu', await evaluate(`['sel-group', 'sel-ungroup', 'sel-close', 'sel-clear'].every((id) => !!document.querySelector('[data-context-menu] [data-menu-id="' + id + '"]'))`))
-  await evaluate(`${item('sel-group')}.click()`)
-  await waitFor(`${tabOfPane(betaPane)} === ${tabOfPane(alphaPane)}`, 5000, 'grouped')
-  check('Group puts both projects into one tab, beta pane keeps its project', await evaluate(`(${W}.panes.find((p) => p.key === ${betaPane})?.project ?? '').endsWith('beta')`))
-  await evaluate(`${W}.ungroupPanes([${betaPane}])`)
-  await sleep(300)
-
-  // --- v98 drag a project header onto a pane edge ---
-  const D = path.join(BASE, 'delta')
-  fs.mkdirSync(D)
-  const deltaPane = JSON.stringify(await evaluate(`${W}.open('shell', ${JSON.stringify(D)}, undefined, { tab: true }).key`))
-  await waitFor(`!!${headOf('delta')}`, 10000, 'delta cluster')
-  await evaluate(`${W}.activate(${alphaPane})`)
-  await sleep(500)
-  const from = await evaluate(`(() => { const r = ${headOf('delta')}.getBoundingClientRect(); return { x: r.left + 40, y: r.top + r.height / 2 } })()`)
-  const to = await evaluate(`(() => { const r = document.querySelector('[data-pane=' + JSON.stringify(${alphaPane}) + ']').getBoundingClientRect(); return { x: r.right - 12, y: r.top + r.height / 2 } })()`)
-  const mouse = (type, p, buttons = 1) => cmd('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 })
-  await mouse('mousePressed', from)
-  for (let i = 1; i <= 12; i++) {
-    await mouse('mouseMoved', { x: from.x + ((to.x - from.x) * i) / 12, y: from.y + ((to.y - from.y) * i) / 12 })
-    await sleep(30)
-  }
-  await sleep(200)
-  check('dragging a project over a pane shows the drop preview', await evaluate(`document.querySelector('[data-drop-preview]')?.dataset.edge === 'right'`))
-  await shot('rail-08-project-drag')
-  await mouse('mouseReleased', to, 0)
-  await waitFor(`${tabOfPane(deltaPane)} === ${tabOfPane(alphaPane)}`, 5000, 'project dropped')
-  check('dropping the project brings its tab beside the pane with its own project', await evaluate(`(${W}.panes.find((p) => p.key === ${deltaPane})?.project ?? '').endsWith('delta')`))
-  await sleep(500)
-  const frames = JSON.parse(await evaluate(`JSON.stringify([...document.querySelectorAll('[data-group-frame]')].map((el) => el.querySelector('[data-group-name]')?.textContent.trim()))`))
-  check('v99: the dropped project shows as its own group frame right of alpha', JSON.stringify(frames) === JSON.stringify(['alpha', 'delta']), JSON.stringify(frames))
-  check('v99: the rail lists the delta pane under alpha with its project label', await evaluate(`/delta/.test(${rowIn('alpha')}.closest('[data-group]').textContent)`))
-  const sub = JSON.parse(await evaluate(`JSON.stringify([...${NAV}.querySelectorAll('[data-rail-subgroup]')].map((el) => el.textContent.replace(/\\s+/g, ' ').trim()))`))
-  check('v99: the mixed tab is one rail entry with one subgroup per project', sub.length === 2 && /alpha/.test(sub[0]) && /delta/.test(sub[1]), JSON.stringify(sub))
-  check('v99: the rail entry names both projects with colour dots', await evaluate(`[...${NAV}.querySelectorAll('[data-rail-group-title]')].some((el) => el.textContent.trim() === 'alpha + delta') && ${NAV}.querySelectorAll('[data-rail-group-dots] > span').length >= 2`))
-  await shot('rail-09-project-groups')
-  await evaluate(`${W}.remove(${deltaPane}); ${W}.forget(${JSON.stringify(D)})`)
-  await sleep(300)
-
-  // --- Open Project (native folder picker, not driven here): pinned above the scrolling project list ---
-  check('Open Project is pinned at the top of the rail', await evaluate(`(() => { const b = ${NAV}.querySelector('[data-rail-open-project]'); return !!b && /Open Project/.test(b.getAttribute('aria-label') ?? '') && ${NAV}.firstElementChild.contains(b) && !b.closest('.overflow-y-auto') })()`))
-
-  // --- Mouse wheel scrolls the tab strip sideways ---
-  const wheel = await evaluate(`(() => {
-    const strip = document.querySelector('[role=tablist][aria-label="Tabs"]') ?? document.querySelector('[data-tab-row] [role=tablist]')
-    strip.style.maxWidth = '90px'
-    strip.scrollLeft = 0
-    strip.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }))
-    const moved = strip.scrollLeft
-    strip.style.maxWidth = ''
-    strip.scrollLeft = 0
-    return moved
-  })()`)
-  check('vertical wheel scrolls the tab strip', wheel > 0, String(wheel))
-
-  // --- Collapsed rail column ---
-  await evaluate(`document.querySelector('button[aria-label="Show or hide projects"]').click()`)
-  await sleep(600)
-  check('closed sidebar leaves a 52px avatar column', await evaluate(`Math.round(document.querySelector('[data-tour="ws-sidebar"]').getBoundingClientRect().width) === 52 && document.querySelectorAll('[data-rail-avatar]').length === 2`))
-  await evaluate(`document.querySelector('[data-rail-avatar]').click()`)
-  await waitFor(`!!document.querySelector('[data-rail-flyout] [data-side-row]')`, 5000, 'flyout')
-  check('avatar opens that project in a flyout', true)
-  await rightClick(`document.querySelector('[data-rail-flyout] [data-rail-row]')`)
-  await waitFor(`!!${MENU}`, 5000, 'flyout row menu')
-  check('row menu opens inside the flyout and keeps it open', await evaluate(`!!document.querySelector('[data-rail-flyout]') && !!${item('split-right')}`))
-  await key('Escape', 'Escape', 27)
-  await waitFor(`!${MENU}`, 3000, 'flyout menu closed')
-  check('column has the Open project icon, the flyout does not', await evaluate(`!!document.querySelector('[data-rail-column] > [data-rail-open-project][aria-label]') && !document.querySelector('[data-rail-flyout] [data-rail-open-project]')`))
-  await shot('rail-04-column')
-  await evaluate(`document.querySelector('button[aria-label="Show or hide projects"]').click()`)
-  await sleep(400)
   if (!hasGit) check('git available for the repo fixture', false, 'git not found')
 }
 

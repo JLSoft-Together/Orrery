@@ -19,7 +19,7 @@ function cssVar(name: string): string {
 export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTMLElement | null>) {
   const settings = useSettingsStore()
   const uiGen = useUiGenStore()
-  const codeFontId = (): string => (uiGen.isNext && settings.codeFont === 'system' ? NEXT_CODE_FONT : settings.codeFont)
+  const codeFontId = (): string => (settings.codeFont === 'system' ? NEXT_CODE_FONT : settings.codeFont)
   let fit: FitAddon | null = null
   let webgl: WebglAddon | null = null
   let resizeObserver: ResizeObserver | null = null
@@ -41,7 +41,7 @@ export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTML
 
   function skyWell(): boolean {
     const sky = cssVar('--ccm-sky-pane')
-    if (uiGen.isNext && uiGen.clearTerm) return true
+    if (uiGen.clearTerm) return true
     return sky !== '' && sky !== 'none'
   }
 
@@ -174,7 +174,7 @@ export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTML
   }
 
   watch(
-    () => [settings.theme, settings.stars, settings.starsPanels, uiGen.isNext, uiGen.clearTerm, uiGen.nextTheme, uiGen.dark, uiGen.customScheme, uiGen.inlineVars] as const,
+    () => [settings.theme, settings.stars, settings.starsPanels, uiGen.clearTerm, uiGen.nextTheme, uiGen.dark, uiGen.customScheme, uiGen.inlineVars] as const,
     async () => {
       await nextTick()
       if (!h.term) return
@@ -183,7 +183,7 @@ export function useTermView(props: TermPaneProps, h: TermHandles, host: Ref<HTML
     },
   )
 
-  watch(() => [settings.codeFont, settings.codeFontSize, uiGen.isNext] as const, () => void applyCodeFont())
+  watch(() => [settings.codeFont, settings.codeFontSize] as const, () => void applyCodeFont())
 
   return { output, showBacklog, skyWell, theme, setRenderer, dropRenderer, applyCodeFont, refit, repaint, loadFit, observe, stopObserving, releaseOutput }
 }

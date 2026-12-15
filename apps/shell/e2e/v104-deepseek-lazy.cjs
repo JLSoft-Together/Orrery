@@ -11,7 +11,7 @@ const CHUNKS = `performance.getEntriesByType('resource').map((r) => r.name).filt
 const PREP = `localStorage.setItem('ccm.tourDone','1'); localStorage.setItem('ccm.locale','en'); localStorage.setItem('ccm.setupDone','1'); localStorage.setItem('ccm.tourWorkspaceDone','1'); localStorage.setItem('ccm.tips', JSON.stringify({ off: true, learned: [], shown: {} }))`
 
 async function run(flag) {
-  const app = await launch({ ui: 'next', env: flag ? { CCM_DEEPSEEK_FEATURE: '1' } : { CCM_DEEPSEEK_FEATURE: '' } })
+  const app = await launch({ env: flag ? { CCM_DEEPSEEK_FEATURE: '1' } : { CCM_DEEPSEEK_FEATURE: '' } })
   const { evaluate, waitFor, sleep, cmd } = app
   try {
     await waitFor(`!!window.ccmDesktop && !!${S}.get('ui')`, 30000, 'app ready')

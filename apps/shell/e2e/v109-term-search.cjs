@@ -14,7 +14,7 @@ const PREP = `localStorage.setItem('ccm.tourDone','1'); localStorage.setItem('cc
 const echo = (a, b) => (WIN ? `echo ("${a}" + "${b}")` : `echo ${a}""${b}`)
 
 async function run(ui) {
-  const app = await launch({ ui, env: { CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const name = (s) => `${ui}: ${s}`
   let failed = false
@@ -85,7 +85,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

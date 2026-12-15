@@ -20,7 +20,6 @@ import v50Rail from '../features/rail/i18n/workspace-v50-rail'
 import v50Tabs from '../features/workspace/i18n/workspace-v50-tabs'
 import v51 from '../features/workspace/i18n/workspace-v51'
 import v52 from '../features/workspace/i18n/workspace-v52'
-import footerV92 from '../features/workspace/i18n/footer-v92'
 import themeV95 from '../features/settings/i18n/theme-v95'
 import themeV96 from '../features/settings/i18n/theme-v96'
 import mistV102 from '../features/next/i18n/mist-v102'
@@ -197,7 +196,6 @@ export default {
   ...themeV95.en,
   ...themeV96.en,
   ...mistV102.en,
-  ...footerV92.en,
   ...tabsV93.en,
   ...launcherV93.en,
   ...v27.en,
@@ -318,7 +316,6 @@ export default {
     devices: 'Devices',
     extensions: 'Extensions',
     history: 'History',
-    label: 'Views',
     more: 'More views',
     monitor: 'Monitor',
     usage: 'Usage',
@@ -374,7 +371,6 @@ export default {
     },
     empty: {
       title: 'No terminals yet',
-      body: 'Pick what to run and where. Terminals run inside Orrery, so keystrokes never leave this machine.',
     },
     wt: {
       compare: {
@@ -556,7 +552,6 @@ export default {
     },
     side: {
       title: 'Projects',
-      toggle: 'Show or hide projects',
       home: 'Home folder',
       panel: 'sidebar',
       waiting: '{n} waiting for you | {n} waiting for you',
@@ -600,7 +595,6 @@ export default {
     disconnected: 'Disconnected',
     lastUpdate: 'Last update {ago}',
     never: 'No data yet',
-    stale: 'Showing last known state - collector offline',
     versionMismatch: 'Verified for Claude Code {supported}; this session runs {actual}',
   },
   dashboard: {
@@ -1294,14 +1288,12 @@ export default {
     title: 'Command palette',
     placeholder: 'Session, folder, branch or command…',
     empty: 'Nothing matches.',
-    hints: { move: 'select', open: 'open', alt: 'secondary action', scope: 'switch filter', close: 'close' },
     jump: 'terminal',
     continue: 'continue',
     goMonitor: 'Go to Monitor',
     goUsage: 'Go to Usage',
     recap: 'Daily recap and export',
     group: { sessions: 'Sessions', favorites: 'Favorites', nav: 'Go to', actions: 'Actions', prefs: 'Preferences', help: 'Help', prompts: 'Saved prompts' },
-    scopeLabel: 'Show',
     scope: { all: 'All', sessions: 'Sessions', favorites: 'Favorites', commands: 'Commands' },
     goHistory: 'Go to History',
     goDevices: 'Go to Devices',

@@ -4,8 +4,8 @@ import { defineScene } from './types'
 
 export default defineScene({
   id: 'ws-stage-12',
-  title: 'WorkspaceView (classic UI) stage mode with the same 12 parked panes as workspace-12-classic',
+  title: 'WorkspaceView stage mode with the same 12 parked panes as workspace-12',
   covers: STAGE_COVERS,
-  setup: ({ pinia }) => mountWorkspace12(pinia, 'classic', 'stage'),
+  setup: ({ pinia }) => mountWorkspace12(pinia, 'stage'),
   play: settle,
 })

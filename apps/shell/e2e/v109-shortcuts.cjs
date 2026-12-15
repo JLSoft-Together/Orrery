@@ -13,7 +13,7 @@ const CTRL = 2, ALT = 1, SHIFT = 8
 const PREP = `localStorage.setItem('ccm.tourDone','1'); localStorage.setItem('ccm.locale','en'); localStorage.setItem('ccm.setupDone','1'); localStorage.setItem('ccm.tourWorkspaceDone','1'); localStorage.setItem('ccm.workspace.preset','shell'); localStorage.setItem('ccm.tips', JSON.stringify({ off: true, learned: [], shown: {} })); localStorage.removeItem('ccm.shortcuts')`
 
 async function run(ui) {
-  const app = await launch({ ui, env: { CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const name = (s) => `${ui}: ${s}`
   let failed = false
@@ -141,7 +141,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

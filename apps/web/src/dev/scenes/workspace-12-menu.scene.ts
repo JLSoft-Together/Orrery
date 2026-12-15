@@ -4,9 +4,9 @@ import { defineScene } from './types'
 
 export default defineScene({
   id: 'workspace-12-menu',
-  title: 'WorkspaceView (classic UI) with 12 panes, the new-tab launch menu open from the tab strip',
+  title: 'WorkspaceView with 12 panes, the new-tab launch menu open from the tab strip',
   covers: WORKSPACE_COVERS,
-  setup: ({ pinia }) => mountWorkspace12(pinia, 'classic'),
+  setup: ({ pinia }) => mountWorkspace12(pinia),
   play: async (root) => {
     await settle()
     await clickSel(root, '[data-next-tabs] [data-tour="ws-new"], [data-tab-row] [data-tour="ws-new"]')

@@ -78,8 +78,8 @@ import { useAccountCommands } from '@features/accounts'
 import { useTipsStore } from '@features/update'
 import { now, relativeTime, shortPath } from '../../../core/lib/format'
 import { highlightRuns } from '../../../core/lib/fuzzy'
-import { entries as settingsEntries, nextEntries as settingsNextEntries, searchSettings, type SettingsPage } from '@features/settings'
-import { cap, fold, joinPath, listSettings, matchFiles, matchText, parsePrefix, prefixOf, searchable, type PaletteMode, type Searchable } from '../lib/paletteSearch'
+import { nextEntries as settingsNextEntries, searchSettings, type SettingsPage } from '@features/settings'
+import { cap, fold, joinPath, listSettings, matchFiles, matchText, searchable, type Searchable } from '../lib/paletteSearch'
 import { listFiles, changesStatus, type FileList } from '../../../core/lib/preview'
 import { filterProjects, landingTab, projectEntries, type ProjectEntry } from '../../workspace/lib/projectSwitcher'
 import { flashSettingRow } from '@features/settings'
@@ -107,15 +107,12 @@ import {
   groupOfSession,
   inNextScope,
   NEXT_GROUP_ORDER,
-  NEXT_MODES,
   NEXT_SCOPES,
-  nextPrefixOf,
   parseNextPrefix,
   repoName,
   scopeOfMode,
   sessionTerms,
   type NextGroup,
-  type NextPrefixMode,
   type SessionBucket,
 } from '../../next/lib/palette'
 import { canUndoLayout, undoLayout } from '../../next/lib/paletteHooks'
@@ -130,7 +127,6 @@ import { useTurnEditsStore } from '@features/agent-tools'
 import { useTurnChanges } from '@features/git'
 import { useClipToPhone, useRemoteStore } from '@features/remote'
 import { useSettingsStore } from '../../../core/stores/settings'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { useTerminalsStore } from '../../../core/stores/terminals'
 import { useUiStore } from '../../../core/stores/ui'
 import { presetOf, useWorkspaceStore, workCwd } from '../../workspace/stores/workspace'
@@ -142,7 +138,6 @@ import TranscriptResults from './TranscriptResults.vue'
 import TranscriptChatDialog from './TranscriptChatDialog.vue'
 import { useTranscriptSearch } from '../composables/useTranscriptSearch'
 import { parseTranscriptQuery, resumeCommand, type TranscriptChatRequest, type TranscriptRow } from '../lib/transcriptSearch'
-import { TRANSCRIPT_SEARCH_PREFIX } from '@ccm/shared'
 import StatusIcon from '../../../core/components/StatusIcon.vue'
 
 type Group = NextGroup
@@ -199,7 +194,6 @@ const toasts = useToastsStore()
 const clipToPhone = useClipToPhone()
 const favorites = useFavoritesStore()
 const settings = useSettingsStore()
-const uiGen = useUiGenStore()
 const agents = useAgentsStore()
 const paneInfo = usePaneInfo()
 const minute = computed(() => Math.floor(now.value / 60_000))
@@ -222,32 +216,21 @@ const input = ref<HTMLInputElement | null>(null)
 const list = ref<HTMLElement | null>(null)
 let restoreFocus: HTMLElement | null = null
 
-const STATUS_RANK: Record<string, number> = { waiting: 0, working: 1, error: 2, idle: 3, unknown: 4, stale: 5 }
-const CLASSIC_GROUP_ORDER: Group[] = ['sessions', 'projects', 'favorites', 'files', 'nav', 'actions', 'prefs', 'help', 'settings']
-const CLASSIC_SCOPES: Scope[] = ['all', 'sessions', 'projects', 'commands', 'files', 'settings']
-const MODE_SCOPE: Record<PaletteMode, Scope> = { actions: 'commands', sessions: 'sessions', files: 'files', settings: 'settings' }
-const CLASSIC_MODES: PaletteMode[] = ['actions', 'sessions', 'files', 'settings']
-const classicInScope = (g: Group, s: Scope) =>
-  s === 'all' || s === g || (s === 'projects' && g === 'favorites') || (s === 'commands' && g !== 'sessions' && g !== 'projects' && g !== 'favorites' && g !== 'files' && g !== 'settings')
-
-const isNext = computed(() => uiGen.isNext)
-const GROUP_ORDER = computed<Group[]>(() => (isNext.value ? [...NEXT_GROUP_ORDER] : CLASSIC_GROUP_ORDER))
-const SCOPES = computed<Scope[]>(() => (isNext.value ? [...NEXT_SCOPES] : CLASSIC_SCOPES))
-const MODES = computed<(PaletteMode | NextPrefixMode)[]>(() => (isNext.value ? [...NEXT_MODES] : CLASSIC_MODES))
-const inScope = (g: Group, s: Scope) => (isNext.value ? inNextScope(g, s as (typeof NEXT_SCOPES)[number]) : classicInScope(g, s))
-const prefixFor = (m: PaletteMode | NextPrefixMode): string => (isNext.value ? nextPrefixOf(m as NextPrefixMode) : prefixOf(m as PaletteMode))
+const GROUP_ORDER = computed<Group[]>(() => [...NEXT_GROUP_ORDER])
+const SCOPES = computed<Scope[]>(() => [...NEXT_SCOPES])
+const inScope = (g: Group, s: Scope) => inNextScope(g, s as (typeof NEXT_SCOPES)[number])
 
 const transcriptQuery = computed(() => (ui.paletteOpen ? parseTranscriptQuery(query.value) : null))
 const inTranscript = computed(() => transcriptQuery.value !== null)
 const transcript = useTranscriptSearch(transcriptQuery)
 const transcriptChat = ref<TranscriptChatRequest | null>(null)
 
-const parsed = computed<{ mode: PaletteMode | NextPrefixMode | null; text: string }>(() => (isNext.value ? parseNextPrefix(query.value) : parsePrefix(query.value)))
+const parsed = computed(() => parseNextPrefix(query.value))
 const text = computed(() => parsed.value.text)
 const promptItems = usePalettePrompts(() => (parsed.value.mode === 'prompts' ? text.value : null), (q) => (query.value = q))
 const libItems = usePaletteJinLib(() => query.value)
 const scopeNow = computed<Scope>(() =>
-  parsed.value.mode ? (isNext.value ? scopeOfMode(parsed.value.mode as NextPrefixMode) : MODE_SCOPE[parsed.value.mode as PaletteMode]) : scope.value,
+  parsed.value.mode ? scopeOfMode(parsed.value.mode) : scope.value,
 )
 
 const tabFocusedAt = (tabKey: string): number => {
@@ -309,12 +292,9 @@ async function loadFiles(): Promise<void> {
 const inboxNeeds = computed(() => new Map(inbox.items.filter((i) => i.terminalId && i.reason !== 'note' && i.reason !== 'done').map((i) => [i.terminalId!, i.since] as const)))
 
 const items = computed<Item[]>(() => {
-  const next = isNext.value
-  const ranked = next
-    ? terminals.list
+  const ranked = terminals.list
         .map((x) => ({ x, bucket: bucketOf({ status: x.status, attention: workspace.paneByTerminal.get(x.id)?.attention, needs: inboxNeeds.value.has(x.id) }), since: inboxNeeds.value.get(x.id) ?? x.statusSince }))
         .sort(compareSessions)
-    : [...terminals.list].sort((a, b) => (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9)).map((x) => ({ x, bucket: undefined, since: undefined }))
   const sessions: Item[] = ranked
     .map(({ x, bucket }) => {
       const title = displayTitle(x)
@@ -322,27 +302,20 @@ const items = computed<Item[]>(() => {
       const badge = badgeOf(x)
       const provider = badge ? t(`provider.${badge}`) : null
       const reopen = !live && reveal.canReopen(x)
-      const model = next ? paneInfo.modelOf(x.id) : null
-      const pane = next ? workspace.paneByTerminal.get(x.id) : undefined
-      const tool = next && x.status === 'working' ? (agents.mainOf(x.id)?.currentTool ?? null) : null
-      const state = next ? paneInfo.stateText(pane) : null
+      const model = paneInfo.modelOf(x.id)
+      const pane = workspace.paneByTerminal.get(x.id)
+      const tool = x.status === 'working' ? (agents.mainOf(x.id)?.currentTool ?? null) : null
+      const state = paneInfo.stateText(pane)
       const reason = [state ?? t(statusMeta(x.status).labelKey), tool].filter(Boolean).join(': ')
       return {
         id: `s:${x.id}`,
         group: 'sessions' as const,
         bucket,
-        ...searchable(title, x.title, x.cwd, x.gitBranch, x.status, provider, ...(next ? sessionTerms({ model, branch: x.gitBranch, cwd: x.cwd }) : [])),
+        ...searchable(title, x.title, x.cwd, x.gitBranch, x.status, provider, ...sessionTerms({ model, branch: x.gitBranch, cwd: x.cwd })),
         sub: [provider, t(statusMeta(x.status).labelKey), x.gitBranch, shortPath(x.cwd)].filter(Boolean).join(', '),
-        meta: next ? { reason, project: repoName(x.cwd), branch: x.gitBranch, model, ago: relativeTime(x.statusSince, locale.value, (minute.value + 1) * 60_000) } : undefined,
+        meta: { reason, project: repoName(x.cwd), branch: x.gitBranch, model, ago: relativeTime(x.statusSince, locale.value, (minute.value + 1) * 60_000) },
         status: x.status,
-        run: () => {
-          if (next) {
-            paneInfo.goToPeer(x.id)
-            return
-          }
-          ui.setView('monitor')
-          ui.focusTerminal(x.id)
-        },
+        run: () => paneInfo.goToPeer(x.id),
         alt: reopen ? () => void reveal.reopen(x) : live && x.processId ? () => connection.focusWindow(x.id) : undefined,
         altHint: reopen ? t('paletteV80.resume') : t('palette.jump'),
       }
@@ -627,14 +600,7 @@ const items = computed<Item[]>(() => {
       run: () => (ui.devTools = id),
     })),
     ...(ended ? [{ id: 'c:clear', group: 'actions' as const, label: t('sessions.clearEnded', { n: ended }), icon: Trash2, run: () => void connection.dismissEnded() }] : []),
-    {
-      id: 'c:ui-generation',
-      group: 'prefs',
-      label: uiGen.isNext ? t('mist.switch.backClassic') : t('mist.switch.tryNext'),
-      icon: Palette,
-      run: () => withViewTransition(() => uiGen.toggleGeneration()),
-    },
-    ...(uiGen.isNext && canUndoLayout() ? [{ id: 'c:undo-layout', group: 'actions' as const, label: t('mist.cmdk.undoLayout'), icon: Undo2, run: () => void undoLayout() }] : []),
+    ...(canUndoLayout() ? [{ id: 'c:undo-layout', group: 'actions' as const, label: t('mist.cmdk.undoLayout'), icon: Undo2, run: () => void undoLayout() }] : []),
     { id: 'c:notify', group: 'prefs', label: t('settings.notifyEnable'), icon: Bell, on: settings.notifyEnabled, run: () => void settings.toggleNotifications() },
     { id: 'c:sound', group: 'prefs', label: t('settings.sound'), icon: Volume2, on: settings.sound, run: () => (settings.sound = !settings.sound) },
     { id: 'c:theme', group: 'prefs', label: t('palette.darkTheme'), icon: Moon, on: modeOf(settings.theme) === 'dark', run: () => settings.toggleTheme() },
@@ -658,16 +624,14 @@ const items = computed<Item[]>(() => {
     ),
     { id: 'c:codeLarger', group: 'prefs', label: t('fonts.paletteLarger'), sub: t('fonts.px', { n: settings.codeFontSize }), icon: AArrowUp, run: () => stepCodeSize(settings, 1) },
     { id: 'c:codeSmaller', group: 'prefs', label: t('fonts.paletteSmaller'), sub: t('fonts.px', { n: settings.codeFontSize }), icon: AArrowDown, run: () => stepCodeSize(settings, -1) },
-    ...(uiGen.isNext
-      ? DENSITIES.map((d) => ({
-          id: `c:density:${d}`,
-          group: 'prefs' as const,
-          label: t('themeV96.density.cmd', { name: t(`themeV96.density.${d}`) }),
-          icon: Rows3,
-          on: settings.density === d,
-          run: () => (settings.density = d),
-        }))
-      : []),
+    ...DENSITIES.map((d) => ({
+      id: `c:density:${d}`,
+      group: 'prefs' as const,
+      label: t('themeV96.density.cmd', { name: t(`themeV96.density.${d}`) }),
+      icon: Rows3,
+      on: settings.density === d,
+      run: () => (settings.density = d),
+    })),
     { id: 'c:keyHints', group: 'prefs', label: t('keys.hints'), icon: Keyboard, on: settings.keyHints, run: () => (settings.keyHints = !settings.keyHints) },
     { id: 'c:tools', group: 'prefs', label: t('palette.toolsPref'), icon: ListFilter, on: !settings.hideTools, run: () => (settings.hideTools = !settings.hideTools) },
     { id: 'c:lang', group: 'prefs', label: t('palette.language'), sub: settings.locale === 'vi' ? 'Tiếng Việt → English' : 'English → Tiếng Việt', icon: Languages, run: () => settings.toggleLocale() },
@@ -715,7 +679,7 @@ function openSetting(page: SettingsPage, id: string): void {
 
 const settingItems = computed<Item[]>(() => {
   if (!wantSettings.value) return []
-  const all = uiGen.isNext ? settingsNextEntries(isMac) : settingsEntries(isMac)
+  const all = settingsNextEntries(isMac)
   const tr = (k: string): string => t(k)
   const hits = text.value ? searchSettings(text.value, all, settingsEnv.value, tr) : listSettings(all, settingsEnv.value, tr)
   return hits.map((h) => ({
@@ -757,7 +721,6 @@ const fileItems = computed<Item[]>(() => {
 
 const matched = computed<Item[]>(() => {
   const all = [...localMatches.value, ...fileItems.value, ...settingItems.value, ...promptItems.value, ...libItems.value]
-  if (!isNext.value) return all
   const hasText = !!text.value
   return all.map((x) => (x.bucket ? { ...x, group: groupOfSession(x.bucket, hasText) } : x))
 })
@@ -894,7 +857,6 @@ function cycleScope(delta: number): void {
 }
 
 function onScopeKey(e: KeyboardEvent): void {
-  if (!isNext.value) return
   const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
   if (!step) return
   e.preventDefault()
@@ -904,16 +866,6 @@ function onScopeKey(e: KeyboardEvent): void {
 
 function clearQuery(): void {
   query.value = ''
-  input.value?.focus()
-}
-
-function startTranscript(): void {
-  query.value = TRANSCRIPT_SEARCH_PREFIX
-  input.value?.focus()
-}
-
-function startMode(mode: PaletteMode | NextPrefixMode): void {
-  query.value = prefixFor(mode)
   input.value?.focus()
 }
 
@@ -932,9 +884,6 @@ function onKey(e: KeyboardEvent): void {
     e.preventDefault()
     if (query.value) query.value = ''
     else close()
-  } else if (e.key === 'Tab' && !isNext.value) {
-    e.preventDefault()
-    cycleScope(e.shiftKey ? -1 : 1)
   }
 }
 
@@ -984,12 +933,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKey))
 
 const activeId = computed(() => (active.value < navCount.value ? `palette-opt-${active.value}` : undefined))
 const emptyText = computed(() => fileNote.value ?? (query.value ? t('palette.emptyFor', { q: query.value }) : t('palette.empty')))
-const HINTS = [
-  { key: 'move', keys: '↑ ↓' },
-  { key: 'open', keys: 'Enter' },
-  { key: 'scope', keys: 'Tab' },
-  { key: 'close', keys: 'Esc' },
-] as const
 </script>
 
 <template>
@@ -1001,7 +944,7 @@ const HINTS = [
           aria-modal="true"
           :aria-label="t('palette.title')"
           class="flex max-h-[min(78vh,620px)] w-full max-w-[640px] flex-col overflow-hidden ccm-sheet"
-          :data-palette-ui="isNext ? 'next' : undefined"
+          data-palette-ui="next"
         >
           <div class="flex items-center gap-3 px-5 pt-2">
             <Search :size="19" class="shrink-0 text-ink-muted" aria-hidden="true" />
@@ -1015,7 +958,7 @@ const HINTS = [
               aria-autocomplete="list"
               :aria-activedescendant="activeId"
               :aria-label="t('palette.title')"
-              :placeholder="isNext ? t('mist.cmdk.placeholder') : t('paletteV80.placeholder')"
+              :placeholder="t('mist.cmdk.placeholder')"
               class="ccm-bare-input h-14 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-faint"
               autocomplete="off"
               spellcheck="false"
@@ -1032,25 +975,24 @@ const HINTS = [
             >
               <X :size="16" aria-hidden="true" />
             </button>
-            <kbd v-else-if="!isNext" class="hidden shrink-0 rounded-inner bg-fill px-1.5 py-0.5 font-sans text-2xs text-ink-faint sm:inline">Esc</kbd>
           </div>
 
           <div v-if="inTranscript" class="flex h-9 items-center border-b border-line px-5 text-xs font-medium text-ink" data-palette-transcript-mode>{{ t('paletteF3.mode') }}</div>
-          <div v-else class="flex gap-4 border-b border-line px-5" role="radiogroup" :aria-label="isNext ? t('mist.cmdk.scopeLabel') : t('palette.scopeLabel')" @keydown="onScopeKey">
+          <div v-else class="flex gap-4 border-b border-line px-5" role="radiogroup" :aria-label="t('mist.cmdk.scopeLabel')" @keydown="onScopeKey">
             <button
               v-for="s in SCOPES"
               :key="s"
               type="button"
               role="radio"
               :aria-checked="scopeNow === s"
-              :tabindex="isNext && scopeNow === s ? 0 : -1"
+              :tabindex="scopeNow === s ? 0 : -1"
               class="-mb-px inline-flex h-9 cursor-pointer items-center gap-1.5 border-b-2 text-xs font-medium transition-colors"
               :class="scopeNow === s ? 'border-accent text-ink' : 'border-transparent text-ink-faint hover:text-ink-muted'"
               :data-palette-scope="s"
               @mousedown.prevent
               @click="setScope(s)"
             >
-              {{ isNext ? t(`mist.cmdk.scope.${s}`) : t(`paletteV80.scope.${s}`) }}
+              {{ t(`mist.cmdk.scope.${s}`) }}
               <span class="tabular text-2xs" :class="scopeNow === s ? 'text-accent-ink' : 'text-ink-faint'">{{ scopeCounts[s] }}</span>
             </button>
           </div>
@@ -1111,7 +1053,7 @@ const HINTS = [
                   :aria-selected="item.index === active"
                   class="relative flex cursor-pointer items-center gap-3 rounded-inner px-3 py-1.5 text-sm"
                   :data-palette-row="item.meta ? 'session' : undefined"
-                  :class="[item.index === active ? 'bg-accent text-on-accent' : 'text-ink', isNext ? 'min-h-(--ccm-density-pal-h)' : 'min-h-11']"
+                  :class="[item.index === active ? 'bg-accent text-on-accent' : 'text-ink', 'min-h-(--ccm-density-pal-h)']"
                   @mousemove="active = item.index"
                   @click="choose(item, $event.shiftKey)"
                 >
@@ -1135,7 +1077,7 @@ const HINTS = [
                       <span v-if="item.meta.project" class="shrink-0 font-medium">{{ item.meta.project }}</span>
                       <span v-if="item.meta.branch" class="max-w-[14ch] shrink truncate">{{ item.meta.branch }}</span>
                       <span v-if="item.meta.model" class="shrink-0">{{ item.meta.model }}</span>
-                      <span v-if="isNext && item.meta.ago" class="shrink-0 tabular" data-palette-ago>{{ item.meta.ago }}</span>
+                      <span v-if="item.meta.ago" class="shrink-0 tabular" data-palette-ago>{{ item.meta.ago }}</span>
                     </span>
                     <span v-else-if="item.sub" class="mt-0.5 block truncate text-2xs" :class="item.index === active ? 'text-on-accent' : 'text-ink-faint'">{{ item.sub }}</span>
                   </span>
@@ -1147,7 +1089,6 @@ const HINTS = [
                     <span class="size-1.5 rounded-full" :class="item.on ? (item.index === active ? 'bg-on-accent' : 'bg-success') : 'border border-current'" aria-hidden="true" />
                     {{ item.on ? t('palette.on') : t('palette.off') }}
                   </span>
-                  <span v-if="!isNext && item.meta?.ago && item.index !== active" class="shrink-0 text-2xs text-ink-faint tabular" data-palette-ago>{{ item.meta.ago }}</span>
                   <span v-if="item.index === active" class="hidden shrink-0 items-center gap-2 text-2xs text-on-accent sm:inline-flex">
                     <span v-if="item.alt" class="inline-flex items-center gap-1"
                       ><AppWindow v-if="item.group === 'sessions'" :size="12" aria-hidden="true" />{{ item.altHint }}
@@ -1161,28 +1102,6 @@ const HINTS = [
             </div>
             <p v-if="scopeNow === 'files' && files?.truncated && flat.length" class="px-3 pt-3 text-2xs text-ink-faint">{{ t('paletteV80.files.truncated', { n: files.files.length }) }}</p>
             </template>
-          </div>
-
-          <div v-if="!isNext" class="hidden flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-5 py-3 text-2xs text-ink-faint sm:flex">
-              <span v-for="h in HINTS" :key="h.key" class="inline-flex items-center gap-1.5">
-                <kbd class="rounded-inner bg-fill px-1.5 py-px font-sans text-ink-muted">{{ h.keys }}</kbd>{{ t(`palette.hints.${h.key}`) }}
-              </span>
-            <span class="ml-auto inline-flex items-center gap-3">
-              <button
-                v-for="m in MODES"
-                :key="m"
-                type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 hover:text-ink-muted"
-                :data-palette-mode="m"
-                @mousedown.prevent
-                @click="startMode(m)"
-              >
-                <kbd class="rounded-inner bg-fill px-1.5 py-px font-sans text-ink-muted">{{ prefixFor(m) }}</kbd>{{ isNext ? t(`mist.cmdk.prefix.${m}`) : t(`paletteV80.prefix.${m}`) }}
-              </button>
-              <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 hover:text-ink-muted" data-palette-mode="transcript" @mousedown.prevent @click="startTranscript">
-                <kbd class="rounded-inner bg-fill px-1.5 py-px font-sans text-ink-muted">{{ TRANSCRIPT_SEARCH_PREFIX.trim() }}</kbd>{{ t('paletteF3.mode') }}
-              </button>
-            </span>
           </div>
         </div>
       </div>

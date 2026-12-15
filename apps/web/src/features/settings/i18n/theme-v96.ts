@@ -1,11 +1,8 @@
 const en = {
   themeV96: {
-    mode: 'Appearance',
     system: 'Follow system',
-    agents: 'Agent colours',
     viewAll: 'View all',
     viewLess: 'Show fewer',
-    legacyThemes: 'Older themes',
     legacyPalettes: 'Older palettes',
     moreCount: '{n} more',
     density: {
@@ -28,12 +25,9 @@ const en = {
 
 const vi: typeof en = {
   themeV96: {
-    mode: 'Giao diện',
     system: 'Theo hệ thống',
-    agents: 'Màu agent',
     viewAll: 'Xem tất cả',
     viewLess: 'Thu gọn',
-    legacyThemes: 'Theme cũ',
     legacyPalettes: 'Palette cũ',
     moreCount: 'thêm {n}',
     density: {

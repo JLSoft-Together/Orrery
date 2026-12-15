@@ -8,7 +8,7 @@ import v79 from '../i18n/ui-v79-settings'
 import remoteV97 from '../../remote/i18n/remote-v97'
 import devicesV113 from '../../devices/i18n/devices-v113'
 import { useSettingsStore } from '../../../core/stores/settings'
-import { NEXT_ONLY_PAGES, NOTIFY_ROWS, SETTINGS_PAGES, entries, nextEntries, pageAvailable, isSettingsPage, resolvePage, loadPage, pageVisible, savePage, searchSettings, type SettingsEnv } from './index'
+import { NOTIFY_ROWS, SETTINGS_PAGES, entries, nextEntries, pageAvailable, isSettingsPage, resolvePage, loadPage, pageVisible, savePage, searchSettings, type SettingsEnv } from './index'
 
 const all: SettingsEnv = {
   terminals: true,
@@ -152,13 +152,6 @@ describe('remembered page', () => {
     expect(isSettingsPage('nope')).toBe(false)
   })
 
-  it('next only pages hide in classic and show in next', () => {
-    for (const p of NEXT_ONLY_PAGES) {
-      expect(pageAvailable(p, all, false)).toBe(false)
-      expect(pageAvailable(p, all, true)).toBe(true)
-    }
-    expect(pageAvailable('general', all, false)).toBe(true)
-  })
 
   it('has 11 pages with Telegram, Remote and Devices on their own and old page ids resolve to the merged page', () => {
     expect([...SETTINGS_PAGES]).toEqual(['general', 'appearance', 'workspace', 'notify', 'telegram', 'remote', 'devices', 'accounts', 'integrations', 'data', 'about'])
@@ -175,7 +168,7 @@ describe('remembered page', () => {
     expect(pageVisible('devices', { ...none, devices: true })).toBe(true)
     expect(pageVisible('devices', { ...none, remote: true })).toBe(true)
     expect(pageVisible('remote', { ...none, devices: true })).toBe(false)
-    expect(pageAvailable('devices', { ...none, remote: true }, false)).toBe(true)
+    expect(pageAvailable('devices', { ...none, remote: true })).toBe(true)
   })
 
   it('the adb row needs the devices flag while the list row follows the page', () => {

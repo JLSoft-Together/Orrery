@@ -14,7 +14,7 @@ Rà trước khi đề xuất ý tưởng mới; cập nhật khi thêm / bỏ t
 
 ## Workspace
 - Terminal / Browser pane, tab, split, layout, undo đóng pane, zoom pane, dust (v50, v52) -> `web-workspace.md`, `core-pty.md`
-- Rail classic + UI next "Sương kính", palette, glass, drop compass (v92, v102, v108) -> `web-rail.md`, `web-next.md`
+- Rail (v92, sidebar ẩn dưới next) + UI next "Sương kính" (UI duy nhất từ 2026-12-15), palette, glass, drop compass (v92, v102, v108) -> `web-rail.md`, `web-next.md`
 - Ctrl+K palette (v80), phím tắt tuỳ biến, MRU, tìm trong terminal (v109) -> `web-small.md`
 - Trả lời menu Claude / Codex bằng chuột, Inbox "Chờ trả lời" (v100) -> `web-small.md`
 - Chat view session, shell done toast (OSC 633), share mode (v109), xuất session ra Markdown (v111 S1) -> `web-small.md`

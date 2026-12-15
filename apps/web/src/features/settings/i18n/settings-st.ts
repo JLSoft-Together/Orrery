@@ -46,7 +46,6 @@ const en = {
     breakEvery: 'Every {n} minutes: drink water, stand up.',
     breakEveryAt: 'Every {n} minutes from {since}. Next: {next}.',
     customTheme: 'Pick each colour once. Light and dark are generated.',
-    starsPanels: 'Stars also show inside panels and terminals.',
   },
 }
 
@@ -98,7 +97,6 @@ const vi = {
     breakEvery: 'Mỗi {n} phút: uống nước, đứng dậy đi lại.',
     breakEveryAt: 'Mỗi {n} phút từ {since}. Lần tới: {next}.',
     customTheme: 'Mỗi màu chọn 1 lần. Bản sáng và tối tự sinh.',
-    starsPanels: 'Sao hiện cả trong panel và terminal.',
   },
 }
 

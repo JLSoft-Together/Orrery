@@ -30,7 +30,7 @@ function freshCore() {
 }
 
 async function main() {
-  const app = await launch({ ui: 'next', env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...freshCore() } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...freshCore() } })
   const { evaluate, waitFor, sleep, cmd, key, type } = app
   const ok = (s, v, extra) => check(s, !!v, extra)
   const wait = (expr, ms, label) => waitFor(expr, ms, label).then(() => true, () => false)

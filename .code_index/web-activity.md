@@ -4,7 +4,7 @@ Panel "Hoạt động": timeline gộp sự kiện của mọi session (xong lư
 
 ## Đường vào
 
-- Mở: `useActivityFeedStore().show(chip)`; Ctrl+K lệnh `c:activity` (`features/palette/components/CommandPalette.vue`); nút `ActivityButton` ở `features/workspace/components/WorkspaceFooter.vue`.
+- Mở: `useActivityFeedStore().show(chip)`; Ctrl+K lệnh `c:activity` (`features/palette/components/CommandPalette.vue`).
 - Nạp dữ liệu: `app/stores/connection.ts::applyEvents` gom id terminal đổi + `activity` + `tool.span` của batch, cuối batch gọi `feed.observe` / `ingestActivity` / `ingestSpans`; `hydrate` gọi `feed.seed` (snapshot không sinh dòng).
 
 ## File chính
@@ -23,7 +23,7 @@ Panel "Hoạt động": timeline gộp sự kiện của mọi session (xong lư
 - Sửa file: span `access: 'edit'` đã đóng, không lỗi; gộp cùng terminal trong 60 giây thành 1 dòng (đếm path khác nhau).
 - Lỗi: status `error` hoặc activity `*.failed`; cùng terminal trong 5 giây gộp 1 dòng.
 - Bấm dòng: focus pane; nếu pane đang ở chat view thì cuộn xuống lượt mới nhất qua `core/lib/chatLive.ts` (`requestChatLive(paneKey)`, `ChatView` nghe). Giới hạn: không cuộn tới đúng lượt của dòng (protocol không mang số lượt), chỉ tới lượt mới nhất; pane ẩn thì cuộn khi hiện lại.
-- Nút: footer `ActivityButton` (UI cũ) và `NextShell.vue` rail footer (UI next, badge `unseen` = "Chờ bạn" + lỗi chưa xem, reset khi mở panel).
+- Nút: `NextShell.vue` rail footer (UI next, badge `unseen` = "Chờ bạn" + lỗi chưa xem, reset khi mở panel).
 - i18n namespace là `actFeed` (không dùng `activity`, trùng nhóm cũ trong en.ts).
 
 ## Liên kết

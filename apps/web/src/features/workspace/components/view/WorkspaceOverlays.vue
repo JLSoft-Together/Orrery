@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isMac } from '../../../../core/lib/platform'
 import ContextMenu from '../../../../core/components/ui/ContextMenu.vue'
 import DragGhost from '../../../next/components/canvas/DragGhost.vue'
 import QuickOpen from '../../../files/components/QuickOpen.vue'
@@ -9,7 +8,6 @@ import ScriptsDialog from '../../../run/components/ScriptsDialog.vue'
 import TermSearchPanel from '../../../termSearch/TermSearchPanel.vue'
 import { WS_VIEW } from '../../composables/view/useWorkspaceView'
 import LayoutsDialog from '../LayoutsDialog.vue'
-import PaneIcon from '../PaneIcon.vue'
 import PaneOverview from '../PaneOverview.vue'
 import ProjectSwitcher from '../ProjectSwitcher.vue'
 import ShortcutTip from '../ShortcutTip.vue'
@@ -33,19 +31,12 @@ const LibUpdatesDialog = defineAsyncComponent(() => import('../../../run/compone
 const ContextSourcesDialog = defineAsyncComponent(() => import('../../../agent-tools/components/ContextSourcesDialog.vue'))
 const TelegramLinkDialog = defineAsyncComponent(() => import('../../../telegram/components/TelegramLinkDialog.vue'))
 
-const swapKeyName = isMac ? '⌘' : 'Ctrl'
 
 const { t } = useI18n()
 const handoffMove = useHandoffMoveStore()
 const ctx = inject(WS_VIEW)!
 const {
   workspace,
-  isNext,
-  dragSource,
-  ghostStyle,
-  dragPane,
-  dragLabel,
-  dropWord,
   nextGhost,
   dragPointer,
   dragAnnounce,
@@ -97,22 +88,8 @@ const visible = computed(() => ctx.props.visible)
 </script>
 
 <template>
-<Teleport to="body">
-  <div
-    v-if="dragSource && !isNext"
-    class="pointer-events-none fixed z-50 inline-flex h-7 max-w-[40ch] items-center gap-1.5 rounded-inner bg-control px-2 text-xs text-ink shadow-control"
-    :style="ghostStyle"
-    aria-hidden="true"
-    data-drag-ghost
-  >
-    <PaneIcon v-if="dragPane" :pane="dragPane" :size="13" class="shrink-0" />
-    <span class="min-w-0 truncate font-medium">{{ dragLabel }}</span>
-    <span v-if="dropWord" class="shrink-0 text-accent-ink">- {{ dropWord }}</span>
-    <span v-else-if="dragSource.kind === 'pane'" class="shrink-0 text-ink-faint">- {{ swapKeyName }} = {{ t('workspace.drag.swap') }}</span>
-  </div>
-</Teleport>
 <DragGhost
-  v-if="isNext && nextGhost"
+  v-if="nextGhost"
   :x="dragPointer.x"
   :y="dragPointer.y"
   :agent="nextGhost.agent"

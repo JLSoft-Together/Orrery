@@ -9,9 +9,9 @@ test('list excludes helpers', () => {
   assert.ok(l.includes('v103-polish'))
 })
 
-test('classify marks Tauri-only and classic-only as no', () => {
-  for (const n of ['desktop-only', 'csp', 'window-restore', 'v111q-launch-argv', 'v25', 'tier2', 'extensions', 'push', 'split-diff', 'v70-tools']) assert.equal(classify(n).applies, 'no', n)
-  assert.equal(classify('split').applies, 'yes')
+test('classify marks Tauri-only as no', () => {
+  for (const n of ['desktop-only', 'csp', 'window-restore', 'v111q-launch-argv']) assert.equal(classify(n).applies, 'no', n)
+  for (const n of ['split', 'v25', 'tier2', 'extensions', 'push', 'split-diff', 'v70-tools']) assert.equal(classify(n).applies, 'yes', n)
 })
 
 test('v103-polish is its own group, not disk', () => {

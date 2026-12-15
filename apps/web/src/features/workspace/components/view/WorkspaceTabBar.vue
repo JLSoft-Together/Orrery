@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { inject } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BellRing, Ellipsis, FolderTree, LayoutTemplate, PanelLeft, PanelRight, Play, Plus, X } from 'lucide-vue-next'
+import { BellRing, Ellipsis, FolderTree, LayoutTemplate, Play, Plus, X } from 'lucide-vue-next'
 import { pinLeaving, retireOverlay } from '../../../../core/lib/motion'
 import { isMac } from '../../../../core/lib/platform'
 import { statusMeta } from '../../../../core/lib/status'
-import StatusIcon from '../../../../core/components/StatusIcon.vue'
 import { shortcutText } from '../../../shortcuts/lib/shortcuts'
 import { folderName } from '../../../rail/lib/sidebarRows'
 import InboxChip from '../../../click-menu/components/InboxChip.vue'
@@ -13,7 +12,6 @@ import LayoutMenu from '../../../next/components/canvas/LayoutMenu.vue'
 import { hasLayouts, hasScripts } from '../../lib/projects'
 import { WS_VIEW } from '../../composables/view/useWorkspaceView'
 import LaunchPicker from '../LaunchPicker.vue'
-import PaneIcon from '../PaneIcon.vue'
 import StageSeg from '../stage/StageSeg.vue'
 import TabRenameInput from '../TabRenameInput.vue'
 import { tabSignalWordKey } from '../../lib/tabSignals'
@@ -25,10 +23,7 @@ const MENU_ROW =
 const { t } = useI18n()
 const {
   workspace,
-  isNext,
   focusOn,
-  sidebarOpen,
-  toggleSidebar,
   tabRow,
   tabStrip,
   plusWrap,
@@ -66,7 +61,6 @@ const {
   onTabKey,
   tabMono,
   tabSig,
-  tabPrimary,
   closeTab,
   openOverflow,
   onStripDblClick,
@@ -101,18 +95,7 @@ const { presetDisabled, currentPreset } = nextLayout
 </script>
 
 <template>
-<div v-if="workspace.tabs.length" class="group/tabs flex min-w-0 items-center gap-2" :class="isNext ? 'ccm-next-tabs glass' : ''" :data-next-tabs="isNext || undefined">
-  <button
-    v-if="!focusOn && !isNext"
-    type="button"
-    class="ccm-btn-plain hidden shrink-0 md:inline-flex"
-    :aria-pressed="sidebarOpen"
-    :title="t('workspace.side.toggle')"
-    :aria-label="t('workspace.side.toggle')"
-    @click="toggleSidebar"
-  >
-    <PanelLeft :size="15" aria-hidden="true" />
-  </button>
+<div v-if="workspace.tabs.length" class="group/tabs flex min-w-0 items-center gap-2" class="ccm-next-tabs glass" data-next-tabs>
   <div
     ref="tabRow"
     class="ccm-tab-rail flex min-w-0 flex-1 items-center gap-1 rounded-inner outline-2 -outline-offset-2 transition-[background-color,outline-color] duration-(--ccm-dur-fast)"
@@ -172,7 +155,7 @@ const { presetDisabled, currentPreset } = nextLayout
         :data-tab-flash="tabFlash[tab.key]!.kind"
       />
       <span
-        v-if="isNext && dragSpring?.key === tab.key"
+        v-if="dragSpring?.key === tab.key"
         :key="dragSpring.n"
         class="mist-spring"
         :style="{ '--mist-spring-ms': `${dragSpring.ms}ms` }"
@@ -202,17 +185,9 @@ const { presetDisabled, currentPreset } = nextLayout
         @dblclick.stop="startRename(tab)"
         @keydown="onTabKey($event, tab, i)"
       >
-        <span v-if="isNext" class="ccm-next-mono relative" :data-tone="tabTone(tab)" aria-hidden="true" data-tab-mono>
+        <span class="ccm-next-mono relative" :data-tone="tabTone(tab)" aria-hidden="true" data-tab-mono>
           {{ tabMono(tab) }}
           <span v-if="tabSig(tab).signal" class="ccm-next-mono-dot" :class="statusMeta(tabSig(tab).signal!).text" :data-tab-signal="tabSig(tab).signal" :data-tab-status="tabSig(tab).signal" />
-        </span>
-        <span v-else class="grid size-[13px] shrink-0 place-items-center *:[grid-area:1/1]">
-          <Transition name="ccm-fade">
-            <span :key="tabSig(tab).signal ?? 'pane'" class="inline-flex" :data-tab-signal="tabSig(tab).signal ?? undefined" :data-tab-status="tabSig(tab).signal ?? undefined" aria-hidden="true">
-              <StatusIcon v-if="tabSig(tab).signal" :status="tabSig(tab).signal!" :size="13" :animate="false" />
-              <PaneIcon v-else-if="tabPrimary(tab)" :pane="tabPrimary(tab)!" :size="13" class="shrink-0" />
-            </span>
-          </Transition>
         </span>
         <span
           :key="labelFlash[tab.key] ?? 0"
@@ -308,7 +283,7 @@ const { presetDisabled, currentPreset } = nextLayout
     </Transition>
   </div>
   </div>
-  <div v-if="isNext && workspace.activeTab && !stageOn" class="shrink-0 opacity-0 transition-opacity duration-(--ccm-dur-fast) group-focus-within/tabs:opacity-100 group-hover/tabs:opacity-100 has-[[aria-expanded=true]]:opacity-100" data-layout-wrap>
+  <div v-if="workspace.activeTab && !stageOn" class="shrink-0 opacity-0 transition-opacity duration-(--ccm-dur-fast) group-focus-within/tabs:opacity-100 group-hover/tabs:opacity-100 has-[[aria-expanded=true]]:opacity-100" data-layout-wrap>
     <LayoutMenu :disabled="presetDisabled" :current="currentPreset" @preset="nextLayout.applyPreset" @even="nextLayout.evenOut" />
   </div>
   <div ref="paneBar" class="flex min-w-0 shrink-0 items-center empty:hidden" data-pane-bar />
@@ -318,17 +293,16 @@ const { presetDisabled, currentPreset } = nextLayout
   <button
     v-if="!focusOn"
     type="button"
-    :class="isNext ? 'ccm-btn hidden shrink-0 md:inline-flex' : 'ccm-btn-plain hidden shrink-0 md:inline-flex'"
+    class="ccm-btn hidden shrink-0 md:inline-flex"
     :aria-pressed="explorerOn"
-    :title="isNext ? t('mist.shell.explorerTip', { keys: shortcutText('wsExplorer', isMac) }) : t('workspace.explorer.toggle', { keys: shortcutText('wsExplorer', isMac) })"
-    :aria-label="isNext ? t('mist.shell.explorerTip', { keys: shortcutText('wsExplorer', isMac) }) : t('workspace.explorer.toggle', { keys: shortcutText('wsExplorer', isMac) })"
-    :data-active="isNext && explorerOn ? '' : undefined"
+    :title="t('mist.shell.explorerTip', { keys: shortcutText('wsExplorer', isMac) })"
+    :aria-label="t('mist.shell.explorerTip', { keys: shortcutText('wsExplorer', isMac) })"
+    :data-active="explorerOn ? '' : undefined"
     data-explorer-toggle
     @click="onExplorerToggle"
   >
-    <FolderTree v-if="isNext" :size="14" aria-hidden="true" />
-    <span v-if="isNext" class="text-xs font-medium">{{ t('mist.shell.explorer') }}</span>
-    <PanelRight v-else :size="15" aria-hidden="true" />
+    <FolderTree :size="14" aria-hidden="true" />
+    <span class="text-xs font-medium">{{ t('mist.shell.explorer') }}</span>
   </button>
 </div>
 </template>

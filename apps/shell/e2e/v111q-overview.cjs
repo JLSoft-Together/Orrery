@@ -54,7 +54,7 @@ function makeRepo(name) {
     await evaluate(`${W}.update('${p1}', { preset: 'claude', terminalId: 'ov-1', focusedAt: 1 }); ${W}.update('${p2}', { preset: 'codex', terminalId: 'ov-2', focusedAt: 2 })`)
     await sleep(2000)
     check('rail shows both projects', await evaluate(`document.body.textContent.includes('alpha') && document.body.textContent.includes('beta')`))
-    check('footer (rail foot or workspace footer) present', await evaluate(`!!document.querySelector('[data-ws-footer], [data-next-rail-foot]')`))
+    check('footer (rail foot or workspace footer) present', await evaluate(`!!document.querySelector('[data-next-rail-foot]')`))
     check('agent pane header has a more menu', await evaluate(`!!document.querySelector('[data-pane-more]')`))
     await snap('01-workspace-rail-header-footer')
     await evaluate(`${W}.openLog(${JSON.stringify(a)})`)

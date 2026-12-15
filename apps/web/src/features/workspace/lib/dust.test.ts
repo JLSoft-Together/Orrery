@@ -166,8 +166,7 @@ describe('dust setting', () => {
 })
 
 describe('dust timing', () => {
-  it('next scatter ends within 700ms for up to 16 layers, classic keeps its length', () => {
-    expect(scatterTotal(16, true)).toBeLessThanOrEqual(700)
-    expect(scatterTotal(16, false)).toBe(1000 + 15 * 24)
+  it('scatter ends within 700ms for up to 16 layers', () => {
+    expect(scatterTotal(16)).toBeLessThanOrEqual(700)
   })
 })

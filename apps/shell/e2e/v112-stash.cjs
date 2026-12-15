@@ -47,7 +47,7 @@ function copyShot(name) {
 async function run(ui) {
   const { base, work, git } = fixture()
   const answerFile = path.join(process.env.CCM_E2E_OUT, 'run', 'data', 'e2e-confirm-answer')
-  const app = await launch({ ui, env: { CCM_E2E_CONFIRM: 'ok', CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...ENV, ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
+  const app = await launch({ env: { CCM_E2E_CONFIRM: 'ok', CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...ENV, ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const name = (s) => `${ui}: ${s}`
   let failed = false
@@ -184,7 +184,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

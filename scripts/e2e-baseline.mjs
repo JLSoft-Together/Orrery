@@ -9,7 +9,6 @@ import { inDirWin, isOrreryWin, listWinProcs, sweepWin, winExeVersion } from './
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const E2E_DIR = path.join(REPO, 'apps/shell/e2e')
 export const HELPERS = new Set(['cdp', 'run', 'ui-gen'])
-export const CLASSIC_ONLY = new Set(['v25', 'tier2', 'extensions', 'push', 'split-diff', 'v70-tools'])
 export const TAURI_ONLY = {
   'desktop-only': 'desktop-only: checks the Tauri shim, not applicable to the embedded UI',
   csp: 'csp: Tauri webview CSP',
@@ -28,7 +27,6 @@ export function listScripts(dir = E2E_DIR) {
 
 export function classify(name) {
   if (TAURI_ONLY[name]) return { applies: 'no', reason: TAURI_ONLY[name] }
-  if (CLASSIC_ONLY.has(name)) return { applies: 'no', reason: 'CLASSIC_ONLY: runs only on the classic UI, not on the embedded UI' }
   return { applies: 'yes', reason: '' }
 }
 
@@ -210,7 +208,7 @@ function runOnce(name, slot, n, opts, env) {
       cwd: REPO,
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, ...env, CCM_E2E_PORT: String(BASE_PORT + slot * 10), CCM_E2E_DBG: String(BASE_DBG + slot * 10), CCM_E2E_OUT: out, CCM_E2E_SHELL_EXE: opts.exe, ...(CLASSIC_ONLY.has(name) ? { CCM_E2E_UI: 'classic' } : {}) },
+      env: { ...process.env, ...env, CCM_E2E_PORT: String(BASE_PORT + slot * 10), CCM_E2E_DBG: String(BASE_DBG + slot * 10), CCM_E2E_OUT: out, CCM_E2E_SHELL_EXE: opts.exe },
     })
     child.stdout.on('data', (d) => { buf += d; if (buf.length > 400000) buf = buf.slice(-200000) })
     child.stderr.on('data', (d) => { buf += d; if (buf.length > 400000) buf = buf.slice(-200000) })

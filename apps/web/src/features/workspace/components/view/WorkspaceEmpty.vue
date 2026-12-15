@@ -10,7 +10,7 @@ import ProjectSets from '../ProjectSets.vue'
 import RestorePicker from '../RestorePicker.vue'
 
 const { t } = useI18n()
-const { workspace, isNext, launch, restoreLast, emptyPicker, openBrowserTab, openFileTab } = inject(WS_VIEW)!
+const { workspace, launch, restoreLast, emptyPicker, openBrowserTab, openFileTab } = inject(WS_VIEW)!
 
 const lastSummary = computed(() => {
   const snap = workspace.last
@@ -29,7 +29,7 @@ const lastSummary = computed(() => {
     <div class="flex flex-col items-center gap-1 px-1 text-center" data-ws-empty>
       <div class="hidden text-accent-ink [@media(min-height:520px)]:block"><EmptyPanesArt /></div>
       <h2 class="text-base font-semibold text-ink">{{ t('v115empty.panes.title') }}</h2>
-      <p class="text-sm text-ink-muted" :class="isNext ? '' : 'mt-1'">{{ isNext ? t('v107gon.tabs.empty') : t('workspace.empty.body') }}</p>
+      <p class="text-sm text-ink-muted">{{ t('v107gon.tabs.empty') }}</p>
       <button type="button" class="ccm-btn ccm-btn-primary mt-2" data-ws-empty-new @click="launch(undefined)">{{ t('v115empty.panes.action') }}</button>
       <PaletteHint variant="line" class="mt-1" data-ws-empty-palette />
     </div>

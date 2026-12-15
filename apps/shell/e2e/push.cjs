@@ -117,7 +117,7 @@ async function run(app) {
 
 ;(async () => {
   fixture()
-  const app = await launch(process.argv[2] ? { exe: process.argv[2], ui: 'classic' } : { ui: 'classic' })
+  const app = await launch(process.argv[2] ? { exe: process.argv[2] } : {})
   try {
     await run(app)
   } catch (e) {

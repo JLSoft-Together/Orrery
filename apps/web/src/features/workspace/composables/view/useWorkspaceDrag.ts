@@ -11,7 +11,6 @@ import { RAIL_PANE_DRAG, usePaneDrag, type PaneDragSource, type PaneDropAction }
 import type { usePaneInfo } from '../usePaneInfo'
 
 export interface WorkspaceDragDeps {
-  isNext: ComputedRef<boolean>
   info: ReturnType<typeof usePaneInfo>
   canvas: Ref<HTMLElement | null>
   canvasSize: Ref<{ w: number; h: number }>
@@ -40,7 +39,7 @@ export function useWorkspaceDrag(o: WorkspaceDragDeps) {
   const { t } = useI18n()
   const workspace = useWorkspaceStore()
   const rail = useRail()
-  const { isNext, info, paneOf, announce } = o
+  const { info, paneOf, announce } = o
 
   const {
     source: dragSource,
@@ -69,21 +68,20 @@ export function useWorkspaceDrag(o: WorkspaceDragDeps) {
       src.kind !== 'pane' || (swap ? workspace.tabOf(src.key) === workspace.tabOf(key) && o.paneGroup(src.key) === o.paneGroup(key) : workspace.canDock(src.key, key)),
     swapKey: (e) => (isMac ? e.metaKey : e.ctrlKey),
     onDrop: onPaneDrop,
-    compass: () => isNext.value,
+    compass: () => true,
     minPane: DROP_MIN,
     spring: {
       ms: SPRING_MS,
-      canSpring: (src, key) => isNext.value && src.kind === 'pane' && key !== workspace.activeTab?.key,
+      canSpring: (src, key) => src.kind === 'pane' && key !== workspace.activeTab?.key,
       onSpring: (key) => workspace.activateTab(key),
     },
   })
   provide(RAIL_PROJECT_DRAG, (e, src, el) => startExternalDrag(e, { kind: 'project', ...src }, el))
   provide(RAIL_PANE_DRAG, (e, key, el) => {
-    if (isNext.value && workspace.tabOf(key)) startExternalDrag(e, { kind: 'pane', key, rail: true }, el)
+    if (workspace.tabOf(key)) startExternalDrag(e, { kind: 'pane', key, rail: true }, el)
   })
 
   const nextLayout = useNextLayout({
-    isNext,
     canvasSize: o.canvasSize,
     tabBoxes: o.tabBoxes,
     multiPane: o.multiPane,
@@ -174,7 +172,7 @@ export function useWorkspaceDrag(o: WorkspaceDragDeps) {
 
   const dragVeil = computed(() => {
     const src = dragSource.value
-    return isNext.value && src?.kind === 'pane' && !src.rail && o.tabBoxes.value.has(src.key) ? src.key : null
+    return src?.kind === 'pane' && !src.rail && o.tabBoxes.value.has(src.key) ? src.key : null
   })
 
   function dropProject(src: { key: string; dir: string | null; name: string }, target: string, edge: Edge): void {

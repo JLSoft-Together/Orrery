@@ -119,7 +119,7 @@ async function run(app) {
   await evaluate(`document.documentElement.style.removeProperty('--ccm-code-size')`)
   await shot('split-diff-02-current')
   // The well is light in some themes: tints and the deleted grey must still read there.
-  await evaluate(`${S}.get('uiGen').setGeneration('next'); ${S}.get('uiGen').setNextTheme('mono'); ${S}.get('settings').setThemeMode('light')`)
+  await evaluate(`${S}.get('uiGen').setNextTheme('mono'); ${S}.get('settings').setThemeMode('light')`)
   await sleep(400)
   await shot('split-diff-03-light-well')
   check('light theme keeps a light well', await evaluate(`(() => { const c = getComputedStyle(document.documentElement).getPropertyValue('--ccm-well').trim(); return c === '#ffffff' || c === '#fff' })()`))
@@ -239,7 +239,7 @@ async function run(app) {
 
 ;(async () => {
   fixture()
-  const app = await launch(process.argv[2] ? { exe: process.argv[2], ui: 'classic' } : { ui: 'classic' })
+  const app = await launch(process.argv[2] ? { exe: process.argv[2] } : {})
   try {
     await run(app)
   } catch (e) {

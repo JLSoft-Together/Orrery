@@ -1,10 +1,7 @@
 // Top-level `paletteV80` of en.ts / vi.ts (v80 WP-10): one search box for sessions, projects, files and settings; tool timeline in the agent panel.
 const en = {
   paletteV80: {
-    placeholder: "Search sessions, projects, files, settings… (> {'@'} # :)",
     group: { projects: 'Projects', files: 'Files', settings: 'Settings' },
-    scope: { all: 'All', sessions: 'Sessions', projects: 'Projects', commands: 'Commands', files: 'Files', settings: 'Settings' },
-    prefix: { actions: 'Actions', sessions: 'Sessions', files: 'Files', settings: 'Settings' },
     more: 'Show {n} more',
     resume: 'continue',
     newTab: 'new tab',
@@ -26,10 +23,7 @@ const en = {
 
 const vi = {
   paletteV80: {
-    placeholder: "Tìm session, dự án, file, cài đặt… (> {'@'} # :)",
     group: { projects: 'Dự án', files: 'File', settings: 'Cài đặt' },
-    scope: { all: 'Tất cả', sessions: 'Session', projects: 'Dự án', commands: 'Lệnh', files: 'File', settings: 'Cài đặt' },
-    prefix: { actions: 'Hành động', sessions: 'Session', files: 'File', settings: 'Cài đặt' },
     more: 'Xem thêm {n}',
     resume: 'tiếp tục',
     newTab: 'tab mới',

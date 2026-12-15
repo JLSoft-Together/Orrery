@@ -18,7 +18,6 @@ import { useSettingsStore } from '../../../core/stores/settings'
 import { useToolSpansStore } from '../../../core/stores/toolSpans'
 import { useUiStore } from '../../../core/stores/ui'
 import { useWorkspaceStore } from '../../workspace/stores/workspace'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { useRevealInWorkspace } from '../../workspace/composables/useRevealInWorkspace'
 import Chip from '../../next/components/ui/Chip.vue'
 import StatusIcon from '../../../core/components/StatusIcon.vue'
@@ -34,7 +33,6 @@ const ui = useUiStore()
 const settings = useSettingsStore()
 const spans = useToolSpansStore()
 const workspace = useWorkspaceStore()
-const uiGen = useUiGenStore()
 const reveal = useRevealInWorkspace()
 
 const provider = computed<Provider>(() => props.terminal.provider ?? 'claude')
@@ -110,7 +108,7 @@ const line = computed(() => {
   if (needs.value) {
     const w = waitDisplay(term.waitingFor, main.value?.currentTool, t)
     const waited = term.statusSince ? duration(term.statusSince, now.value) : null
-    return [w?.text ?? t(meta.value.labelKey), waited].filter(Boolean).join(uiGen.isNext ? ', ' : ', ')
+    return [w?.text ?? t(meta.value.labelKey), waited].filter(Boolean).join(', ')
   }
   const tool = main.value?.currentTool
   if (working.value && tool) {
@@ -163,24 +161,13 @@ const statusTitle = computed(() => [statusText.value, elapsed.value ? t('boardV9
         <SubagentOrbit :agents="subAgents" action @open="openTree" />
       </span>
     </div>
-    <Chip v-if="uiGen.isNext" :status="terminal.status" :tone="needs ? 'waiting' : undefined" class="self-start" :title="statusTitle" data-board-line>
+    <Chip :status="terminal.status" :tone="needs ? 'waiting' : undefined" class="self-start" :title="statusTitle" data-board-line>
       <template #icon>
         <component :is="file.access === 'edit' ? Pencil : Eye" v-if="file" :size="12" aria-hidden="true" />
         <StatusIcon v-else :status="terminal.status" :size="12" />
       </template>
       {{ clipStatus(statusText) }}
     </Chip>
-    <p
-      v-else
-      class="flex min-w-0 items-center gap-1.5 rounded-inner px-1.5 py-0.5 text-xs tabular-nums"
-      :class="needs ? 'ccm-chip ccm-chip-warning font-medium text-warning' : meta.text"
-      :title="statusTitle"
-      data-board-line
-    >
-      <component :is="file.access === 'edit' ? Pencil : Eye" v-if="file" :size="13" class="shrink-0" aria-hidden="true" />
-      <StatusIcon v-else :status="terminal.status" :size="13" />
-      <span class="truncate">{{ clipStatus(statusText) }}</span>
-    </p>
     <div v-if="meter" class="flex min-w-0 flex-col gap-1" :data-board-context="meter.tone">
       <p v-if="meter.tone !== 'ok'" class="text-xs font-medium tabular-nums" :class="meter.tone === 'warn' ? 'text-warning' : 'text-st-error'">{{ contextText }}</p>
       <div

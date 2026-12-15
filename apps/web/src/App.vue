@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppToasts } from './app/composables/useAppToasts'
 import { useBugReportPrompts } from './features/agent-tools/composables/useBugReportPrompts'
@@ -15,23 +15,19 @@ import { useTaskbarBadge } from './features/notify/useTaskbarBadge'
 import { useTrayWaiting } from './features/notify/useTrayWaiting'
 import { GitToolsHost, installChecklistRun, useCiEvents } from '@features/git'
 import { gateDeepSeekAgent, warmDeepSeek } from './features/deepseek'
-import AppHeader from './app/components/AppHeader.vue'
 import NextShell from './features/next/components/NextShell.vue'
 import ExplorerDrawer from './features/next/components/explorer/ExplorerDrawer.vue'
-import { useUiGenStore } from './features/next/stores/uiGen'
 import { CommandPalette } from '@features/palette'
 import OnboardingTour from './features/settings/components/OnboardingTour.vue'
 import ToastHost from './core/components/ToastHost.vue'
 import { useTurnReviewHostStore } from './features/agent-tools/stores/turnReviewHost'
 import { hasBuildClean } from '@features/disk'
 import { WhatsNewDialog, useUpdateStore } from '@features/update'
-import NextInvite from './features/next/components/NextInvite.vue'
 import { lazyOverlay } from './core/lib/lazyOverlay'
 import { useResourcesStore } from '@features/resources'
 import { useActivityFeedStore } from '@features/activity'
 import ZoomHud from './app/components/ZoomHud.vue'
 import { useWheelZoom } from './features/workspace/composables/useWheelZoom'
-import WorkspaceFooter from './features/workspace/components/WorkspaceFooter.vue'
 import CompactView from './features/monitor/components/CompactView.vue'
 import { UsageView } from '@features/usage'
 import { desktop, hasDeepSeek, hasExtensions, hasTerminals, titleBar } from './core/lib/desktop'
@@ -71,7 +67,6 @@ const connection = useConnectionStore()
 const ui = useUiStore()
 const turnReviewHost = useTurnReviewHostStore()
 useSettingsStore()
-const uiGen = useUiGenStore()
 useTurnCheckpoints()
 useNotifications()
 useTaskbarBadge()
@@ -113,7 +108,6 @@ desktop?.onSelect?.((terminalId) => {
 })
 
 const showWorkspace = computed(() => hasTerminals && !ui.compact && ui.view === 'workspace')
-const showFooter = computed(() => !uiGen.isNext && (showWorkspace.value || (!ui.compact && ui.view === 'monitor')))
 const workspaceOpened = ref(false)
 watch(showWorkspace, (shown) => shown && (workspaceOpened.value = true), { immediate: true })
 const remote = useRemoteStore()
@@ -179,45 +173,12 @@ function retireView(el: Element): void {
   el.setAttribute('inert', '')
 }
 
-const header = ref<ComponentPublicInstance | null>(null)
-const footer = ref<ComponentPublicInstance | null>(null)
-const headerH = ref(0)
-const footerH = ref(0)
-const heightOf = (el: Element): number => Math.ceil(el.getBoundingClientRect().height)
-const headerObserver = new ResizeObserver(([entry]) => {
-  if (entry) headerH.value = heightOf(entry.target)
-})
-const footerObserver = new ResizeObserver(([entry]) => {
-  if (entry) footerH.value = heightOf(entry.target)
-})
 watch(
-  [headerH, footerH, showFooter, () => uiGen.isNext, () => ui.compact],
-  () =>
-    document.documentElement.style.setProperty(
-      '--ccm-header-h',
-      uiGen.isNext
-        ? ui.compact
-          ? '0px'
-          : titleBar
-            ? 'calc(var(--ccm-next-titlebar, 36px) + 38px)'
-            : '50px'
-        : `${headerH.value + (showFooter.value ? footerH.value : 0)}px`,
-    ),
-  { flush: 'post', immediate: true },
+  () => ui.compact,
+  (compact) =>
+    document.documentElement.style.setProperty('--ccm-header-h', compact ? '0px' : titleBar ? 'calc(var(--ccm-next-titlebar, 36px) + 38px)' : '50px'),
+  { immediate: true },
 )
-watch(header, (cur, prev) => {
-  const old = prev?.$el as Element | undefined
-  const el = cur?.$el as Element | undefined
-  if (old) headerObserver.unobserve(old)
-  if (el) headerObserver.observe(el)
-})
-watch(footer, (cur, prev) => {
-  const old = prev?.$el as Element | undefined
-  const el = cur?.$el as Element | undefined
-  if (old) footerObserver.unobserve(old)
-  if (el) footerObserver.observe(el)
-  else footerH.value = 0
-})
 
 // The mac menu leaves Cmd+W to the page; the workspace closes a pane with it, every other view closes the window.
 function onCloseKey(e: KeyboardEvent): void {
@@ -226,21 +187,12 @@ function onCloseKey(e: KeyboardEvent): void {
   window.close()
 }
 
-const viewsInNext = ref(uiGen.isNext)
-watch(
-  () => uiGen.isNext,
-  (v) => (viewsInNext.value = v),
-  { flush: 'post' },
-)
-
 onMounted(() => {
   startClock()
   window.addEventListener('keydown', onCloseKey)
   connection.start()
 })
 onBeforeUnmount(() => {
-  headerObserver.disconnect()
-  footerObserver.disconnect()
   window.removeEventListener('keydown', onCloseKey)
 })
 </script>
@@ -253,11 +205,9 @@ onBeforeUnmount(() => {
     >
       {{ t('app.skipToContent') }}
     </a>
-    <AppHeader v-if="!uiGen.isNext" ref="header" />
     <!-- Views share one grid cell so the switch is a crossfade in place, never the old view pushing the new one down. -->
-    <NextShell v-if="uiGen.isNext" />
-    <div v-else id="ccm-classic-host" class="contents" />
-    <Teleport :to="viewsInNext ? '[data-next-canvas]' : '#ccm-classic-host'" defer>
+    <NextShell />
+    <Teleport to="[data-next-canvas]" defer>
       <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] *:[grid-area:1/1]">
         <Transition name="ccm-view" @before-leave="retireView">
           <CompactView v-if="ui.compact" id="main" key="compact" />
@@ -273,9 +223,8 @@ onBeforeUnmount(() => {
           <WorkspaceView v-if="workspaceOpened" v-show="showWorkspace" :id="showWorkspace ? 'main' : undefined" :visible="showWorkspace" />
         </Transition>
       </div>
-      <ExplorerDrawer v-if="uiGen.isNext && workspaceOpened" />
+      <ExplorerDrawer v-if="workspaceOpened" />
     </Teleport>
-    <WorkspaceFooter v-if="showFooter" ref="footer" />
     <CommandPalette />
     <component :is="recap.Comp" v-if="recap.mounted.value" />
     <DevToolsDialog v-if="ui.devTools" :tool="ui.devTools" @close="ui.devTools = null" />
@@ -289,7 +238,6 @@ onBeforeUnmount(() => {
     <GitToolsHost />
     <OnboardingTour />
     <WhatsNewDialog />
-    <NextInvite />
     <component :is="updateDialog.Comp" v-if="updateDialog.mounted.value" />
     <ToastHost />
     <TurnReviewHost v-if="turnReviewHost.request" />

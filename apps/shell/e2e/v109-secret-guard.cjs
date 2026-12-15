@@ -39,7 +39,7 @@ const PREP = `localStorage.setItem('ccm.tourDone','1'); localStorage.setItem('cc
 const typeMessage = (text) => `(() => { const ta = document.querySelector('[data-explorer] textarea'); ta.value = ${JSON.stringify(text)}; ta.dispatchEvent(new Event('input', { bubbles: true })); return true })()`
 
 async function run() {
-  const app = await launch({ ui: 'classic', env: { CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd, key } = app
   let failed = false
   const ok = (s, v, extra) => { if (!v) failed = true; check(s, v, extra) }

@@ -21,7 +21,6 @@ import { hasUpdater } from '@features/update'
 import { useExtrasStore } from '../../../core/stores/extras'
 import { useSettingsStore } from '../../../core/stores/settings'
 import { useToastsStore } from '../../../core/stores/toasts'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { useUiStore } from '../../../core/stores/ui'
 import { useUpdateStore } from '@features/update'
 import LottieArt from '../../../core/components/LottieArt.vue'
@@ -38,14 +37,13 @@ import SettingsLocked from './SettingsLocked.vue'
 import { pageLock } from '../lib/pageLock'
 import { foldToggleOf } from '../lib/settingsFlash'
 import { useQuietSync } from '../composables/useQuietSync'
-import { SETTINGS_PAGES, entries, resolvePage, loadPage, pageAvailable, nextEntries, savePage, searchSettings, takeLegacyReminders, type SettingsEnv, type SettingsPage } from './'
+import { SETTINGS_PAGES, resolvePage, loadPage, pageAvailable, nextEntries, savePage, searchSettings, takeLegacyReminders, type SettingsEnv, type SettingsPage } from './'
 
 
 const { t } = useI18n()
 const settings = useSettingsStore()
 const extras = useExtrasStore()
 const ui = useUiStore()
-const uiGen = useUiGenStore()
 const update = useUpdateStore()
 const toasts = useToastsStore()
 useQuietSync()
@@ -160,13 +158,13 @@ const env = computed<SettingsEnv>(() => ({
   desktop: Boolean(desktop),
 }))
 const lockOf = (p: SettingsPage) => pageLock(p, env.value)
-const listed = (p: SettingsPage): boolean => pageAvailable(p, env.value, uiGen.isNext) || lockOf(p) !== null
+const listed = (p: SettingsPage): boolean => pageAvailable(p, env.value) || lockOf(p) !== null
 const pages = computed(() => SETTINGS_PAGES.filter(listed))
 const lockReason = (p: SettingsPage): string => {
   const lock = lockOf(p)
   return lock ? t(lock.reasonKey) : ''
 }
-const allEntries = computed(() => (uiGen.isNext ? nextEntries(isMac) : entries(isMac)))
+const allEntries = computed(() => nextEntries(isMac))
 const hits = computed(() => searchSettings(query.value, allEntries.value, env.value, (k) => t(k)))
 const searching = computed(() => query.value.trim() !== '')
 const pageLabel = (p: SettingsPage): string => t(`settingsV79.pages.${p}`)
@@ -271,7 +269,7 @@ watch(
       restoreFocus = document.activeElement as HTMLElement | null
       query.value = ''
       const legacy = takeLegacyReminders()
-      page.value = pageAvailable(loadPage(), env.value, uiGen.isNext) ? loadPage() : 'general'
+      page.value = pageAvailable(loadPage(), env.value) ? loadPage() : 'general'
       takeRequestedPage()
       if (legacy && page.value === 'notify') void flash('break')
       await nextTick()
@@ -337,7 +335,7 @@ onBeforeUnmount(() => window.clearTimeout(ringTimer))
           aria-modal="true"
           aria-labelledby="settings-title"
           class="ccm-sheet relative flex flex-col overflow-hidden"
-          :class="[uiGen.isNext ? 'mist-settings' : 'bg-canvas', resizing ? '' : 'transition-[width,height] duration-(--ccm-dur-base) ease-out-quint']"
+          :class="['mist-settings', resizing ? '' : 'transition-[width,height] duration-(--ccm-dur-base) ease-out-quint']"
           :style="panelStyle"
           data-settings-dialog
           @keydown="onKey"
@@ -346,7 +344,7 @@ onBeforeUnmount(() => window.clearTimeout(ringTimer))
           <div class="@container flex min-h-0 flex-1 flex-col">
           <div class="flex min-h-0 flex-1 flex-col @[720px]:flex-row">
             <div class="flex shrink-0 flex-col gap-2 border-b border-line bg-fill p-3 @[720px]:w-56 @[720px]:border-r @[720px]:border-b-0">
-              <p v-if="uiGen.isNext" class="px-1 text-base font-semibold text-ink" data-settings-nav-title>{{ t('settings.title') }}</p>
+              <p class="px-1 text-base font-semibold text-ink" data-settings-nav-title>{{ t('settings.title') }}</p>
               <label class="relative block">
                 <span class="sr-only">{{ t('settingsV79.searchLabel') }}</span>
                 <Search :size="14" class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-faint" aria-hidden="true" />

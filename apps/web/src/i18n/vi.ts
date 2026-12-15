@@ -21,7 +21,6 @@ import v50Rail from '../features/rail/i18n/workspace-v50-rail'
 import v50Tabs from '../features/workspace/i18n/workspace-v50-tabs'
 import v51 from '../features/workspace/i18n/workspace-v51'
 import v52 from '../features/workspace/i18n/workspace-v52'
-import footerV92 from '../features/workspace/i18n/footer-v92'
 import themeV95 from '../features/settings/i18n/theme-v95'
 import themeV96 from '../features/settings/i18n/theme-v96'
 import mistV102 from '../features/next/i18n/mist-v102'
@@ -198,7 +197,6 @@ const vi: typeof en = {
   ...themeV95.vi,
   ...themeV96.vi,
   ...mistV102.vi,
-  ...footerV92.vi,
   ...tabsV93.vi,
   ...launcherV93.vi,
   ...v27.vi,
@@ -319,7 +317,6 @@ const vi: typeof en = {
     devices: 'Thiết bị',
     extensions: 'Mở rộng',
     history: 'Lịch sử',
-    label: 'Màn hình',
     more: 'Màn hình khác',
     monitor: 'Giám sát',
     usage: 'Thống kê',
@@ -375,7 +372,6 @@ const vi: typeof en = {
     },
     empty: {
       title: 'Chưa có terminal nào',
-      body: 'Chọn chạy gì và ở đâu. Terminal chạy bên trong Orrery, phím gõ không rời khỏi máy này.',
     },
     wt: {
       compare: {
@@ -557,7 +553,6 @@ const vi: typeof en = {
     },
     side: {
       title: 'Dự án',
-      toggle: 'Ẩn hoặc hiện danh sách dự án',
       home: 'Thư mục home',
       panel: 'thanh bên',
       waiting: '{n} đang chờ bạn',
@@ -601,7 +596,6 @@ const vi: typeof en = {
     disconnected: 'Mất kết nối',
     lastUpdate: 'Cập nhật {ago}',
     never: 'Chưa có dữ liệu',
-    stale: 'Đang hiện trạng thái cuối - collector offline',
     versionMismatch: 'Đã kiểm với Claude Code {supported}; session này chạy {actual}',
   },
   dashboard: {
@@ -1295,14 +1289,12 @@ const vi: typeof en = {
     title: 'Bảng lệnh',
     placeholder: 'Session, thư mục, branch hoặc lệnh…',
     empty: 'Không có kết quả.',
-    hints: { move: 'chọn', open: 'mở', alt: 'thao tác phụ', scope: 'đổi bộ lọc', close: 'đóng' },
     jump: 'terminal',
     continue: 'tiếp tục',
     goMonitor: 'Tới Giám sát',
     goUsage: 'Tới Thống kê',
     recap: 'Tổng kết ngày và xuất file',
     group: { sessions: 'Session', favorites: 'Yêu thích', nav: 'Đi tới', actions: 'Thao tác', prefs: 'Tuỳ chọn', help: 'Trợ giúp', prompts: 'Prompt đã lưu' },
-    scopeLabel: 'Hiện',
     scope: { all: 'Tất cả', sessions: 'Session', favorites: 'Yêu thích', commands: 'Lệnh' },
     goHistory: 'Tới Lịch sử',
     goDevices: 'Tới Thiết bị',

@@ -16,7 +16,6 @@ import type { CompassZone } from '../../lib/dropCompass'
 export type LayoutChange = 'split' | 'swap' | 'detach' | 'merge' | 'preset' | 'even' | 'group' | 'phone'
 
 interface Deps {
-  isNext: Ref<boolean>
   canvasSize: Ref<{ w: number; h: number }>
   tabBoxes: ComputedRef<Map<string, Box>>
   multiPane: ComputedRef<boolean>
@@ -93,14 +92,13 @@ export function useNextLayout(deps: Deps) {
   }
 
   function track(kind: LayoutChange, change: () => void): void {
-    if (!deps.isNext.value) return change()
     const before = capture()
     change()
     settle(before, kind)
   }
 
   function begin(): LayoutSnapshot | null {
-    return deps.isNext.value ? capture() : null
+    return capture()
   }
 
   function end(before: LayoutSnapshot | null, kind: LayoutChange): void {
@@ -174,7 +172,7 @@ export function useNextLayout(deps: Deps) {
   const hint = computed(() => {
     const tab = activeTab.value
     const size = deps.canvasSize.value
-    if (!deps.isNext.value || !tab || deps.zoomedKey.value || skipped.value.includes(tab.key)) return null
+    if (!tab || deps.zoomedKey.value || skipped.value.includes(tab.key)) return null
     const list = [...deps.tabBoxes.value].map(([key, b]) => ({ key, w: b.w * size.w, h: b.h * size.h }))
     const keys = splitSuggestion(list)
     return keys && keys.length < list.length ? { total: list.length, keys } : null
@@ -254,7 +252,6 @@ export function useNextLayout(deps: Deps) {
 
   provide(PANE_LAYOUT_MENU, {
     entries(key) {
-      if (!deps.isNext.value) return []
       const tab = workspace.tabOf(key)
       const n = tab ? leaves(tab.root).length : 0
       return paneLayoutEntries(
@@ -301,17 +298,8 @@ export function useNextLayout(deps: Deps) {
     deps.announce(t('mist.drag.toast.opened', { name: path.split(/[\\/]/).pop() ?? path }))
   }
 
-  let unregister: (() => void) | null = null
-  watch(
-    deps.isNext,
-    (on) => {
-      unregister?.()
-      unregister = on ? registerLayoutUndo(undoNow, () => undo.canUndo(currentSig(), paneKeys())) : null
-      if (!on) undo.clear()
-    },
-    { immediate: true },
-  )
-  onBeforeUnmount(() => unregister?.())
+  const unregister = registerLayoutUndo(undoNow, () => undo.canUndo(currentSig(), paneKeys()))
+  onBeforeUnmount(() => unregister())
 
   return { track, begin, end, undoNow, presetDisabled, currentPreset, applyPreset, evenOut, hint, skipHint, splitHinted, detach, dropFile }
 }

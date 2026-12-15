@@ -150,14 +150,13 @@ async function quit() {
 
 ;(async () => {
   const exe = process.argv[2] && !process.argv[2].startsWith('--') ? { exe: process.argv[2] } : {}
-  const only = process.argv.find((a) => a.startsWith('--ui='))?.slice(5)
-  for (const ui of only ? [only] : ['classic', 'next']) {
+  for (const ui of ['next']) {
     try {
-      app = await launch({ ...exe, ui })
+      app = await launch({ ...exe })
       const want = await phaseOne(ui)
       await quit()
       await new Promise((r) => setTimeout(r, 1500))
-      app = await launch({ ...exe, ui, keep: true })
+      app = await launch({ ...exe, keep: true })
       await phaseTwo(ui, want)
     } catch (e) {
       await check(ui, 'run', false, e.message)

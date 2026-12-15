@@ -5,22 +5,16 @@ import { Minus, Plus } from 'lucide-vue-next'
 import { CODE_SIZE_MAX, CODE_SIZE_MIN } from '../../../core/lib/fonts'
 import { desktop } from '../../../core/lib/desktop'
 import { isMac } from '../../../core/lib/platform'
-import { hasStars } from '../../../core/lib/themes'
 import { stepCodeSize, zoomApp, zoomHud } from '../../workspace/composables/useWheelZoom'
 import { useSettingsStore } from '../../../core/stores/settings'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import ToggleSwitch from '../../../core/components/ToggleSwitch.vue'
 import FontPicker from '../../../core/components/ui/FontPicker.vue'
-import SegmentedControl from '../../../core/components/ui/SegmentedControl.vue'
-import ThemePicker from '../../../core/components/ui/ThemePicker.vue'
 import SettingsMistAppearance from './SettingsMistAppearance.vue'
 import SettingRow from './SettingRow.vue'
 import SettingSection from './SettingSection.vue'
 
 const { t } = useI18n()
 const settings = useSettingsStore()
-const uiGen = useUiGenStore()
-const starsAvailable = computed(() => hasStars(settings.theme))
 
 // App zoom lives in the main process (Chromium level); read once per visit, then follow the HUD.
 const appZoom = ref<number | null>(null)
@@ -54,62 +48,11 @@ const steppers = computed(() => [
       ]
     : []),
 ])
-
-const starsFxOptions = computed(() => [
-  { value: 'off' as const, label: t('themeV95.starsFxOff') },
-  { value: 'twinkle' as const, label: t('themeV95.starsFxTwinkle') },
-  { value: 'meteors' as const, label: t('themeV95.starsFxMeteors') },
-])
 </script>
 
 <template>
   <div>
-    <SettingsMistAppearance v-if="uiGen.isNext" />
-    <SettingSection v-if="!uiGen.isNext" id="uiGeneration" :title="t('mist.switch.title')">
-      <SettingRow
-        :label="uiGen.isNext ? t('mist.switch.backClassic') : t('mist.switch.tryNext')"
-        :info="uiGen.isNext ? t('mist.switch.backClassicHint') : t('mist.switch.tryNextHint')"
-        data-setting-row="uiGeneration"
-      >
-        <button type="button" class="ccm-btn shrink-0" data-setting="ui-generation" @click="uiGen.toggleGeneration()">
-          {{ uiGen.isNext ? t('mist.switch.backClassic') : t('mist.switch.tryNext') }}
-        </button>
-      </SettingRow>
-      <p v-if="!uiGen.isNext" class="px-3 pb-2 text-xs ccm-label" data-setting-hint="classic-sunset">{{ t('v104.classic.sunset') }}</p>
-    </SettingSection>
-    <SettingSection v-if="!uiGen.isNext" id="theme" :title="t('settings.theme')">
-      <div class="px-3 py-2" data-setting-row="theme"><ThemePicker /></div>
-      <ToggleSwitch
-        v-model="settings.stars"
-        :label="t('themeV95.stars')"
-        :hint="starsAvailable ? t('themeV95.starsHint') : t('themeV95.starsOff')"
-        :disabled="!starsAvailable"
-        class="px-3"
-        data-setting-row="stars"
-      />
-      <ToggleSwitch
-        v-model="settings.starsPanels"
-        :label="t('themeV95.starsPanels')"
-        :hint="starsAvailable && settings.stars ? t('stHint.starsPanels') : t('themeV95.starsPanelsOff')"
-        :disabled="!starsAvailable || !settings.stars"
-        class="px-3"
-        data-setting-row="starsPanels"
-      />
-      <SettingRow
-        :label="t('themeV95.starsFx')"
-        :info="starsAvailable && settings.stars ? t('themeV95.starsFxHint') : t('themeV95.starsPanelsOff')"
-        data-setting-row="starsFx"
-      >
-        <SegmentedControl
-          v-model="settings.starsFx"
-          :options="starsFxOptions"
-          :label="t('themeV95.starsFx')"
-          :disabled="!starsAvailable || !settings.stars"
-          data-setting="stars-fx"
-        />
-      </SettingRow>
-    </SettingSection>
-
+    <SettingsMistAppearance />
     <SettingSection id="footerSys" :title="t('footerSys.label')">
       <ToggleSwitch
         v-model="settings.footerSys"

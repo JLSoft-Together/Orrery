@@ -53,7 +53,7 @@ const activeProject = computed(() => {
 })
 const activeFile = computed(() => (workspace.active?.kind === 'file' ? (workspace.active.path ?? null) : null))
 
-const active = computed(() => inWorkspace.value && uiGen.isNext)
+const active = computed(() => inWorkspace.value)
 const pinFit = computed(() => fitPinnedWidth(canvasTotal.value, uiGen.explorerWidth))
 const pinned = computed(() => active.value && uiGen.explorerPinned && pinFit.value !== null)
 const colWidth = computed(() => (pinned.value ? (pinFit.value ?? uiGen.explorerWidth) : uiGen.explorerWidth))

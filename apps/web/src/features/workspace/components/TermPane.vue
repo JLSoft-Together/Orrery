@@ -53,7 +53,6 @@ const { t } = useI18n()
 const workspace = useWorkspaceStore()
 const settings = useSettingsStore()
 const uiGen = useUiGenStore()
-const isNext = computed(() => uiGen.isNext)
 const tips = useTipsStore()
 const sleep = useSleepStore()
 
@@ -340,8 +339,8 @@ onBeforeUnmount(() => {
   <section
     ref="rootEl"
     class="@container flex min-h-0 min-w-0 flex-col transition-opacity duration-(--ccm-dur-base) ease-out-quint"
-    :class="[`ccm-agent-${preset}`, isNext ? 'ccm-next-pane gap-0' : 'gap-1.5', multi && !focused ? 'ccm-pane-idle' : '', isNext ? 'ccm-pane-ring' : '', isNext && multi && focused ? 'ccm-pane-active' : '']"
-    :data-next-pane-card="isNext || undefined"
+    :class="[`ccm-agent-${preset}`, 'ccm-next-pane gap-0', multi && !focused ? 'ccm-pane-idle' : '', 'ccm-pane-ring', multi && focused ? 'ccm-pane-active' : '']"
+    data-next-pane-card
     :data-pane="pane.key"
     :style="visible ? `view-transition-name: ccm-pane-${pane.key}; view-transition-class: ccm-pane` : undefined"
     :aria-label="t(`workspace.preset.${preset}`)"
@@ -366,13 +365,12 @@ onBeforeUnmount(() => {
       @fill="queue.fillQueued"
     />
     <PaneAsk v-if="vm.waiting && vm.askText" :text="vm.askText" />
-    <ContextMeter v-if="meterOn && (!isNext || meterOver)":tokens="mainAgent?.contextTokens" :limit="settings.contextWarnTokens" :can-compact="canMeterCompact" @compact="compactFlow.start(pane.key)" />
+    <ContextMeter v-if="meterOn && meterOver" :tokens="mainAgent?.contextTokens" :limit="settings.contextWarnTokens" :can-compact="canMeterCompact" @compact="compactFlow.start(pane.key)" />
     <div class="flex min-h-0 flex-1 gap-1.5" data-pane-body @dragenter="onDragEnter" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
     <div
       class="ccm-pane-ring ccm-sky-well relative flex min-h-0 min-w-0 flex-1 flex-col rounded-card bg-well shadow-card transition-[outline-color] duration-(--ccm-dur-fast) ease-out-quint"
-      :class="!isNext && multi && focused ? 'ccm-pane-active' : ''"
       data-pane-well
-      :data-term-clear="(isNext && uiGen.clearTerm) || undefined"
+      :data-term-clear="uiGen.clearTerm || undefined"
     >
       <!-- Dimmed when the process has ended; the well fades, the terminal text itself never animates. -->
       <!-- Shell command marks sit in the left padding, outside the cell grid. -->

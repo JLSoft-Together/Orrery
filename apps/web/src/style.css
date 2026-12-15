@@ -850,10 +850,6 @@ body {
     box-shadow: var(--ccm-pane-bar) 0 var(--ccm-pane-accent);
     pointer-events: none;
   }
-  .ccm-pane-head-on {
-    border-radius: var(--radius-inner);
-    background: var(--ccm-pane-head-tint);
-  }
   .ccm-pane-idle {
     opacity: var(--ccm-dim-inactive);
   }

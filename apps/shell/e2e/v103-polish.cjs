@@ -10,7 +10,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
 
 ;(async () => {
   fs.mkdirSync(SHOTS, { recursive: true })
-  const app = await launch({ ui: 'next' })
+  const app = await launch()
   const { evaluate, waitFor, sleep, cmd, key } = app
   const snap = async (name) => {
     await cmd('Page.bringToFront')
@@ -125,19 +125,6 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
     await evaluate(`${S}.get('ui').settingsOpen = false`)
     await sleep(300)
 
-    await evaluate(`localStorage.setItem('ccm.uiGeneration', 'classic'); localStorage.removeItem('ccm.uiMigration')`)
-    await cmd('Page.reload')
-    await waitFor(`!!${S}.get('ui')`, 30000, 'reload after reset')
-    check('a machine on classic with no migration key boots next', await evaluate(`document.documentElement.dataset.ui === 'next' && localStorage.getItem('ccm.uiGeneration') === 'next' && localStorage.getItem('ccm.uiMigration') === '4.1-next'`))
-    await evaluate(`${S}.get('uiGen').setGeneration('classic')`)
-    await sleep(300)
-    await cmd('Page.reload')
-    await waitFor(`!!${S}.get('ui')`, 30000, 'reload classic')
-    check('a later classic choice sticks across a reload', await evaluate(`document.documentElement.dataset.ui === 'classic' && localStorage.getItem('ccm.uiGeneration') === 'classic'`))
-    await snap('03-classic-after-choice')
-    await evaluate(`${S}.get('uiGen').setGeneration('next')`)
-    await sleep(300)
-    check('Appearance can still switch back to next', await evaluate(`document.documentElement.dataset.ui === 'next'`))
     await snap('04-next')
   } catch (err) {
     check('script error', false, String(err?.message ?? err))

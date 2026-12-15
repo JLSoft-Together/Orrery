@@ -14,8 +14,6 @@ import { useUiStore } from '../../../../core/stores/ui'
 import { progressPct } from '../../../monitor/lib/agentStatus'
 import { useAgentStatusStore } from '../../../monitor/stores/agentStatus'
 import { folderName } from '../../../rail/lib/sidebarRows'
-import { needsUser } from '../../../rail/lib/railModel'
-import { useUiGenStore } from '../../../next/stores/uiGen'
 import { useCompact } from '../../../agent-tools/composables/useCompact'
 import { useTurnEditsStore } from '../../../agent-tools/stores/turnEdits'
 import { useTurnChanges } from '@features/git'
@@ -44,8 +42,6 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
   const { t } = useI18n()
   const workspace = useWorkspaceStore()
   const settings = useSettingsStore()
-  const uiGen = useUiGenStore()
-  const isNext = computed(() => uiGen.isNext)
   const terminals = useTerminalsStore()
   const agents = useAgentsStore()
   const ui = useUiStore()
@@ -100,7 +96,7 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
   const agentStatus = useAgentStatusStore()
   const workflowStatus = computed(() => (o.isShell.value ? undefined : agentStatus.statusOf(props.pane.key)))
   const peer = computed(() => (props.pane.state === 'running' ? info.peerOf(props.pane) : null))
-  const peerBadge = computed(() => !!sessionChip.value && (isNext.value || needsUser(sessionChip.value.state)))
+  const peerBadge = computed(() => !!sessionChip.value)
   const workflowText = computed(() => {
     const w = workflowStatus.value
     if (!w) return ''
@@ -110,7 +106,7 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
   const chipTitle = computed(() => {
     const label = sessionChip.value?.label ?? ''
     const extra = peerBadge.value ? [peer.value ? peerTip.value : coordinating.value?.label] : []
-    if (isNext.value && workflowStatus.value) extra.push([workflowStatus.value.phase, workflowStatus.value.note].filter(Boolean).join(': '))
+    if (workflowStatus.value) extra.push([workflowStatus.value.phase, workflowStatus.value.note].filter(Boolean).join(': '))
     return [label, ...extra].filter(Boolean).join('\n')
   })
   const coordinating = computed(() => (props.pane.state === 'running' ? info.coordinatingOf(props.pane) : null))
@@ -145,7 +141,7 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
   const orbitAgents = computed(() => (isClaude.value && props.pane.terminalId && session.value ? agents.byTerminal[props.pane.terminalId] : undefined))
   const meterOn = computed(() => !o.isShell.value && props.pane.state === 'running')
   const meterOver = computed(() => meterState(mainAgent.value?.contextTokens, settings.contextWarnTokens)?.tone === 'over')
-  const gaugeShown = computed(() => !isNext.value || ((context.value?.pct ?? 0) >= GAUGE_FROM_PCT && !compactSuggested.value))
+  const gaugeShown = computed(() => (context.value?.pct ?? 0) >= GAUGE_FROM_PCT && !compactSuggested.value)
   const canMeterCompact = computed(() => compactFlow.stateOf(props.pane) === 'ready')
 
   const sessionTitle = computed(() => session.value?.alias || session.value?.title || '')
@@ -182,7 +178,6 @@ export function useTermHead(props: TermPaneProps, o: TermHeadInputs) {
 
   return {
     info,
-    isNext,
     procChip,
     session,
     mainAgent,

@@ -1,4 +1,4 @@
-# web-rail: rail classic, sidebar Workspace
+# web-rail: rail, sidebar Workspace (sidebar bị NextShell CSS ẩn, chỉ còn giữ cho StageList v118)
 
 Đường vào: `apps/web/src/features/rail/index.ts` (`useRail`, `useRailDrag`, `useClusterDrag`, `railModel`, `railMenu`). `WorkspaceSidebar.vue` do `WorkspaceView` nạp trực tiếp.
 
@@ -32,4 +32,4 @@
 
 - `lib/jobGroups.ts` (thuần): `groupByJob` (key không phân biệt hoa thường, "Chưa gắn" cuối), `allDone` (việc >= 2 pane agent, bỏ shell), `newlyDone` (cạnh chuyển sang xong hết; lần đầu thấy không toast), `stateDone` (done | idle).
 - `composables/useJobDone.ts` (gọi trong `LiveRail.vue`): toast `jobF6.toastDone` "<việc>: 2/2 xong" đúng 1 lần mỗi lần chuyển.
-- `RailGroup` thêm `job` (`core/lib/uiGeneration.ts`); `railLive.ts::layoutOf` mode `job` (section `j:<key>`, đếm `xong/tổng`); menu Nhóm có "Theo việc". Nhóm "Đã xong" tách theo việc khi có nhãn; `history/components/AwaySummary.vue` chia done / waiting theo việc. i18n `rail/i18n/job-f6.ts`.
+- `RailGroup` thêm `job` (`core/lib/uiGeneration.ts`, chỉ còn type / key UI next); `railLive.ts::layoutOf` mode `job` (section `j:<key>`, đếm `xong/tổng`); menu Nhóm có "Theo việc". Nhóm "Đã xong" tách theo việc khi có nhãn; `history/components/AwaySummary.vue` chia done / waiting theo việc. i18n `rail/i18n/job-f6.ts`.

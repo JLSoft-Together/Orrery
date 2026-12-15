@@ -6,20 +6,8 @@ const en = {
       gotIt: 'Got it',
       close: 'Close tips',
     },
-    invite: {
-      title: 'Try the new look',
-      body: 'The Mist glass layout is built around the Workspace. It switches at once, and you can go back any time in Settings > Appearance or with Ctrl+K.',
-      try: 'Try it now',
-      later: 'Later',
-      close: 'Close',
-    },
     switch: {
       title: 'UI next gen',
-      tryNext: 'Try the new UI (UI next gen)',
-      tryNextHint: 'Mist glass layout around the Workspace. Switches at once, no restart; you can come back any time.',
-      backClassic: 'Back to the classic Orrery UI',
-      backClassicHint: 'Switches at once, your classic theme stays as it was. The classic UI will be removed in a later version.',
-      preview: 'Preview of the new UI, more screens are on the way.',
     },
     palette: {
       mist: 'Mist glass',
@@ -110,10 +98,6 @@ const en = {
       menu: { snooze: 'Snooze this' },
     },
     settings: {
-      generation: 'Interface style',
-      generationHint: 'Classic Orrery or the Mist glass layout. Switches at once, no restart. The classic UI will be removed in a later version.',
-      genClassic: 'Classic Orrery',
-      genNext: 'Mist glass',
       palette: 'Palette',
       mode: 'Light / dark',
       modeHint: 'Follow the system or pick one. Dark only palettes ignore Light.',
@@ -139,7 +123,6 @@ const en = {
       scopeLabel: 'Show',
       scope: { all: 'All', sessions: 'Sessions', files: 'Files', commands: 'Commands', projects: 'Projects' },
       hints: { move: 'select', open: 'open, keep split', openNew: 'open in new pane', close: 'close' },
-      prefix: { sessions: 'Sessions', files: 'Files', commands: 'Commands', projects: 'Projects', prompts: 'Prompts' },
     },
     explorer: {
       title: 'Explorer',
@@ -258,20 +241,8 @@ const vi: typeof en = {
       gotIt: 'Đã hiểu',
       close: 'Đóng mẹo',
     },
-    invite: {
-      title: 'Thử giao diện mới',
-      body: 'Bố cục Sương kính xoay quanh Workspace. Đổi ngay, quay lại lúc nào cũng được trong Cài đặt > Giao diện hoặc bằng Ctrl+K.',
-      try: 'Thử ngay',
-      later: 'Để sau',
-      close: 'Đóng',
-    },
     switch: {
       title: 'UI next gen',
-      tryNext: 'Thử giao diện mới (UI next gen)',
-      tryNextHint: 'Bố cục Sương kính xoay quanh Workspace. Đổi ngay, không cần khởi động lại, quay về lúc nào cũng được.',
-      backClassic: 'Về giao diện Orrery cũ',
-      backClassicHint: 'Đổi ngay, theme giao diện cũ giữ nguyên như trước. Giao diện cũ sẽ bị bỏ ở bản sau.',
-      preview: 'Bản xem trước giao diện mới, các màn khác đang làm tiếp.',
     },
     palette: {
       mist: 'Sương kính',
@@ -362,10 +333,6 @@ const vi: typeof en = {
       menu: { snooze: 'Hoãn mục này' },
     },
     settings: {
-      generation: 'Kiểu giao diện',
-      generationHint: 'Orrery cũ hoặc Sương kính. Đổi ngay, không cần restart. Giao diện cũ sẽ bị bỏ ở bản sau.',
-      genClassic: 'Orrery cũ',
-      genNext: 'Sương kính',
       palette: 'Bảng màu',
       mode: 'Sáng / tối',
       modeHint: 'Theo hệ thống hoặc chọn một. Bảng màu chỉ có bản tối thì bỏ qua Sáng.',
@@ -391,7 +358,6 @@ const vi: typeof en = {
       scopeLabel: 'Hiển thị',
       scope: { all: 'Tất cả', sessions: 'Session', files: 'File', commands: 'Lệnh', projects: 'Dự án' },
       hints: { move: 'chọn', open: 'mở, giữ split', openNew: 'mở pane mới', close: 'đóng' },
-      prefix: { sessions: 'Session', files: 'File', commands: 'Lệnh', projects: 'Project', prompts: 'Prompt' },
     },
     explorer: {
       title: 'Explorer',

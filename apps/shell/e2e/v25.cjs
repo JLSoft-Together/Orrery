@@ -14,7 +14,7 @@ const IMAGE = path.join(REPO, 'scripts', 'assets', 'ccm-256.png')
 const PKG = path.join(REPO, 'package.json')
 
 async function main() {
-  const app = await launch({ exe: process.argv[2], ui: 'classic' })
+  const app = await launch({ exe: process.argv[2] })
   const { evaluate, waitFor, shot, sleep, cmd, key } = app
   const click = async (sel) => {
     const r = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r && [r.left + r.width / 2, r.top + r.height / 2] })()`)

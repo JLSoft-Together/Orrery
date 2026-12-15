@@ -52,7 +52,7 @@ export function useTermMore(props: TermPaneProps, o: TermMoreInputs) {
     const url = o.devUrl.value
     if (url) out.push({ id: 'dev', label: t('workspace.devServer.open', { host: devUrlLabel(url) }), icon: Globe })
     if (head.compactSuggested.value) out.push({ id: 'compact', label: t('workspace.paneHead.compact.label', { pct: head.compactPct.value }), icon: TriangleAlert, hint: t('workspace.compact.hint') })
-    if (head.isNext.value && head.peer.value?.other) out.push({ id: 'peer', label: head.peerAria.value, icon: Mail })
+    if (head.peer.value?.other) out.push({ id: 'peer', label: head.peerAria.value, icon: Mail })
     out.push({ separator: true })
     for (const key of menuKeys(head.headCtx.value, o.headWidth.value)) {
       if (key === 'attach') out.push({ id: 'attach', label: o.attachLabel.value, icon: Paperclip })

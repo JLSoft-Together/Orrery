@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PaneHeader from '../../../next/components/ui/PaneHeader.vue'
 import PaneLayoutMore from '../../../next/components/ui/PaneLayoutMore.vue'
-import { useUiGenStore } from '../../../next/stores/uiGen'
 import { CircleAlert, CircleCheck, PanelBottom, PanelBottomClose, X } from 'lucide-vue-next'
 import type { BranchOpResult, CommitFile, CommitSessionChip, LogCommit } from '@ccm/shared'
 import { absoluteIn, fileStepKey, scrollSideways } from '../../lib/changesView'
@@ -30,8 +29,6 @@ import { ChatDialog, useCommitSessions, type ChatDialogRequest } from '@features
 
 const props = withDefaults(defineProps<{ cwd: string; paneKey?: string; active?: boolean; select?: string }>(), { active: true })
 const emit = defineEmits<{ root: [root: string]; selected: []; open: [path: string, line?: number] }>()
-const uiGen = useUiGenStore()
-const isNext = computed(() => uiGen.isNext)
 const { t } = useI18n()
 useCiEvents()
 const log = useGitLog(
@@ -448,8 +445,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="rootEl" class="flex min-h-0 min-w-0 flex-col bg-surface" :class="isNext ? 'ccm-next-viewer' : ''" :aria-label="t('workspace.log.title')" data-log-pane>
-    <component :is="isNext ? PaneHeader : 'div'" class="@container select-none" :class="isNext ? 'ccm-next-head ccm-next-viewer-head' : 'flex h-9 min-w-0 shrink-0 items-center gap-1 border-b border-line px-2'" data-pane-head>
+  <section ref="rootEl" class="flex min-h-0 min-w-0 flex-col bg-surface ccm-next-viewer" :aria-label="t('workspace.log.title')" data-log-pane>
+    <PaneHeader class="@container select-none ccm-next-head ccm-next-viewer-head" data-pane-head>
       <span class="min-w-0 truncate text-xs font-semibold text-ink" :title="log.root.value ?? cwd">{{ t('workspace.log.title') }}</span>
       <span class="flex-1" />
       <button type="button" class="ccm-btn-plain size-6 shrink-0 p-0" :aria-pressed="cols.preview" :title="cols.preview ? t('workspace.log.diff.hidePreview') : t('workspace.log.diff.showPreview')" :aria-label="t('workspace.log.diff.preview')" data-log-preview-toggle @click="togglePreview">
@@ -458,7 +455,7 @@ onBeforeUnmount(() => {
       <StashMenu :root="log.root.value" :active="active" />
       <PaneLayoutMore :pane-key="paneKey" />
       <slot name="end" />
-    </component>
+    </PaneHeader>
 
     <PrPanel
       v-if="log.root.value && !(log.error.value && !log.commits.value.length)"

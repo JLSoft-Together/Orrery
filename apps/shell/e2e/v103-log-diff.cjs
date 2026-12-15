@@ -159,7 +159,7 @@ async function run(app) {
 ;(async () => {
   fixture()
   const bin = ['debug', 'release'].map((p) => path.join(REPO, 'apps', 'core', 'target', p, process.platform === 'win32' ? 'orrery-core.exe' : 'orrery-core')).filter((f) => fs.existsSync(f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0]
-  const app = await launch({ ui: 'next', ...(process.argv[2] ? { exe: process.argv[2] } : {}), env: bin && !process.env.CCM_CORE_BIN ? { CCM_CORE_BIN: bin } : {} })
+  const app = await launch({ ...(process.argv[2] ? { exe: process.argv[2] } : {}), env: bin && !process.env.CCM_CORE_BIN ? { CCM_CORE_BIN: bin } : {} })
   try {
     await run(app)
   } catch (e) {

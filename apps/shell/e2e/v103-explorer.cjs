@@ -36,7 +36,7 @@ async function fixture() {
 ;(async () => {
   fs.mkdirSync(SHOTS, { recursive: true })
   const demo = await fixture()
-  const app = await launch({ ui: 'next', env: { CLAUDE_CONFIG_DIR: demo.root, CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CLAUDE_CONFIG_DIR: demo.root, CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, sleep, cmd, key, shot } = app
   const rect = async (sel) => JSON.parse(await evaluate(`JSON.stringify(document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect() ?? null)`))
   const size = async (width, height) => {

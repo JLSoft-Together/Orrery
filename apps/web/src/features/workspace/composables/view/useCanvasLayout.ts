@@ -1,4 +1,4 @@
-import { computed, nextTick, ref, watch, type ComputedRef } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { withViewTransition } from '../../../../core/lib/motion'
 import { useSettingsStore } from '../../../../core/stores/settings'
@@ -15,7 +15,6 @@ import { boxStyle, dividerStyle, groupBoxStyle, groupContentPx, groupDividerStyl
 import type { GroupFrame } from '../../components/view/GroupFrames.vue'
 
 export interface CanvasLayoutDeps {
-  isNext: ComputedRef<boolean>
   paneOf: (key: string) => Pane | undefined
   announce: (text: string) => void
   info: ReturnType<typeof usePaneInfo>
@@ -149,19 +148,18 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
     const toCanvas = (x: number, y: number): [number, number] =>
       g && area ? [g.x + ((x - area.left) / area.width) * g.w, g.y + ((y - area.top) / area.height) * g.h] : [(x - whole.left) / whole.width, (y - whole.top) / whole.height]
     let frame = 0
-    const snap = o.isNext.value
     const span = d.dir === 'row' ? (g && area ? (area.width * d.box.w) / g.w : whole.width * d.box.w) : g && area ? (area.height * d.box.h) / g.h : whole.height * d.box.h
-    if (snap) dividerLive.value = d.path
+    dividerLive.value = d.path
     const move = (ev: PointerEvent): void => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const [fx, fy] = toCanvas(ev.clientX, ev.clientY)
         const r = d.dir === 'row' ? (fx - d.box.x) / d.box.w : (fy - d.box.y) / d.box.h
-        setDivider(d, snap && !ev.altKey ? snapRatio(r, span) : r)
+        setDivider(d, !ev.altKey ? snapRatio(r, span) : r)
       })
     }
     const end = (): void => {
-      if (snap) dividerLive.value = null
+      dividerLive.value = null
       handle.removeEventListener('pointermove', move)
       handle.removeEventListener('pointerup', end)
       handle.removeEventListener('pointercancel', end)
@@ -172,7 +170,7 @@ export function useCanvasLayout(o: CanvasLayoutDeps) {
   }
 
   function onDividerDblClick(d: Divider): void {
-    if (o.isNext.value) setDivider(d, 0.5)
+    setDivider(d, 0.5)
   }
 
   function onDividerKey(d: Divider, e: KeyboardEvent): void {

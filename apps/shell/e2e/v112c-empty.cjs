@@ -21,7 +21,7 @@ git('add', '.')
 git('commit', '-q', '-m', 'init')
 
 async function run() {
-  const app = await launch({ ui: 'next', env: { CCM_VERIFY_PROCESSES: '0', CLAUDE_CONFIG_DIR: path.join(BASE, 'claude'), CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0', CLAUDE_CONFIG_DIR: path.join(BASE, 'claude'), CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const wait = (expr, ms, label) => waitFor(expr, ms, label).then(() => true, () => false)
   try {

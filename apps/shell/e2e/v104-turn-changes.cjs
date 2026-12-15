@@ -165,7 +165,7 @@ async function run(app) {
 }
 
 ;(async () => {
-  const app = await launch({ ui: 'next', env: process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {} })
+  const app = await launch({ env: process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {} })
   try {
     await run(app)
   } catch (e) {

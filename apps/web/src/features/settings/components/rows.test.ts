@@ -6,8 +6,7 @@ import type { Component } from 'vue'
 import en from '../../../i18n/en'
 import vi_ from '../../../i18n/vi'
 import { useExtrasStore } from '../../../core/stores/extras'
-import { useUiGenStore } from '../../next/stores/uiGen'
-import { SETTINGS_PAGES, entries, loadPage, nextEntries, pageAvailable, pageVisible, searchSettings, type SettingsEntry, type SettingsEnv, type SettingsPage } from './index'
+import { SETTINGS_PAGES, loadPage, nextEntries, pageAvailable, pageVisible, searchSettings, type SettingsEntry, type SettingsEnv, type SettingsPage } from './index'
 
 vi.mock('../../../core/lib/desktop', async (orig) => ({ ...(await orig<typeof import('../../../core/lib/desktop')>()), hasTerminals: true }))
 vi.mock('../../disk/lib/diskMap', async (orig) => ({
@@ -81,10 +80,9 @@ const env: SettingsEnv = {
 const i18n = createI18n({ legacy: false, locale: 'en', fallbackLocale: 'en', messages: { en, vi: vi_ }, missingWarn: false, fallbackWarn: false })
 let wrapper: VueWrapper | null = null
 
-async function rowsOf(page: SettingsPage, next: boolean): Promise<string[]> {
+async function rowsOf(page: SettingsPage): Promise<string[]> {
   const pinia = createPinia()
   setActivePinia(pinia)
-  useUiGenStore().setGeneration(next ? 'next' : 'classic')
   const extras = useExtrasStore()
   extras.notify = { toast: 'on', kinds: {}, quiet: { enabled: false, from: '22:00', to: '07:00' }, idleMinutes: 0, health: 'ok' } as never
   wrapper = mount(PAGES[page]!, { global: { plugins: [pinia, i18n] }, attachTo: document.body })
@@ -101,12 +99,12 @@ afterEach(() => {
 describe('every Settings entry has a row on its page', () => {
   beforeEach(() => localStorage.clear())
 
-  for (const next of [false, true]) {
-    const list: SettingsEntry[] = next ? nextEntries(false) : entries(false)
-    const pages = [...new Set(list.map((e) => e.page))].filter((p) => PAGES[p] && pageAvailable(p, env, next))
+  {
+    const list: SettingsEntry[] = nextEntries(false)
+    const pages = [...new Set(list.map((e) => e.page))].filter((p) => PAGES[p] && pageAvailable(p, env))
     for (const page of pages) {
-      it(`${next ? 'next' : 'classic'}: ${page}`, async () => {
-        const rows = await rowsOf(page, next)
+      it(`next: ${page}`, async () => {
+        const rows = await rowsOf(page)
         const wanted = list.filter((e) => e.page === page && (!e.needs || MOUNTABLE.has(e.needs)))
         const missing = wanted.filter((e) => !rows.includes(e.id)).map((e) => e.id)
         expect(missing).toEqual([])
@@ -114,16 +112,16 @@ describe('every Settings entry has a row on its page', () => {
       })
     }
 
-    it(`${next ? 'next' : 'classic'}: no entry points at a page that is hidden`, () => {
-      const hidden = list.filter((e) => !pageAvailable(e.page, env, next) && pageVisible(e.page, env) && !e.needs)
+    it('next: no entry points at a page that is hidden', () => {
+      const hidden = list.filter((e) => !pageAvailable(e.page, env) && pageVisible(e.page, env) && !e.needs)
       expect(hidden.map((e) => `${e.page}:${e.id}`)).toEqual([])
     })
   }
 
   it('search finds file icons, dust and reminders on their pages', () => {
     const t = (k: string) => i18n.global.t(k)
-    for (const next of [false, true]) {
-      const list = next ? nextEntries(false) : entries(false)
+    {
+      const list = nextEntries(false)
       const page = (q: string, id: string) => searchSettings(q, list, env, t).find((h) => h.id === id)?.page
       expect(page('file icons', 'fileIcons')).toBe('workspace')
       expect(page('dust', 'dust')).toBe('workspace')

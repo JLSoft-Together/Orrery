@@ -7,7 +7,7 @@ process.env.CCM_E2E_OUT ||= path.join(os.tmpdir(), 'ccm-e2e-v101-snap')
 process.env.CCM_E2E_PORT ||= '4474'
 process.env.CCM_E2E_DBG ||= '9474'
 
-const { launch, sleep, REPO, OUT, UI, selOptions, selPick } = require('./cdp.cjs')
+const { launch, sleep, REPO, OUT, selOptions, selPick } = require('./cdp.cjs')
 
 const results = []
 const check = (name, ok, extra = '') => {
@@ -97,11 +97,11 @@ const webDist = process.env.CCM_WEB_DIST || ''
     await sleep(1500)
     await evaluate(`(() => { const el = ${q('[data-setup-done]')}; el?.click(); return true })()`)
     await sleep(300)
-    await evaluate(`(() => { const ui = ${S}.get('ui'); ui.settingsOpen = true; ui.settingsPage = '${UI === 'next' ? 'disk' : 'data'}'; return true })()`)
+    await evaluate(`(() => { const ui = ${S}.get('ui'); ui.settingsOpen = true; ui.settingsPage = 'disk'; return true })()`)
     await waitFor(q('[data-disk-schedule]'), 15000, 'schedule section')
     check('Settings > Data > Disk shows the background scan and the low disk warning together', await evaluate(`!!${q('[data-disk-schedule-freq]')} && !!${q('[data-disk-schedule-telegram]')} && !!${q('[data-setting-row="disk"] [data-disk-threshold]')}`))
     check('the old warning setting is no longer under Notifications', await evaluate(`(() => { const ui = ${S}.get('ui'); ui.settingsPage = 'notify'; return true })()`) && (await sleep(500), await evaluate(`!document.querySelector('[data-disk-threshold]')`)))
-    await evaluate(`(() => { ${S}.get('ui').settingsPage = '${UI === 'next' ? 'disk' : 'data'}'; return true })()`)
+    await evaluate(`(() => { ${S}.get('ui').settingsPage = 'disk'; return true })()`)
     await waitFor(q('[data-disk-schedule]'), 15000, 'schedule section again')
     await evaluate(`${q('[data-disk-schedule]')}.scrollIntoView({ block: 'center' })`)
     await sleep(500)
@@ -169,7 +169,7 @@ const webDist = process.env.CCM_WEB_DIST || ''
     check('report names folders, not files', !/\.bin|big|more|new\.|x\.bin/i.test(text.replace(/ccm-snap-e2e-\w+/g, '')) && /\\a /.test(text.replace(/\\\.\.\\/g, '\\')) , text.replace(/\n/g, ' | '))
     check('report shortens the home folder', /~/.test(text) && !text.includes(os.homedir()), text.split('\n').slice(0, 6).join(' | '))
     fs.writeFileSync(path.join(SHOTS, 'telegram-report.txt'), text)
-    await evaluate(`(() => { ${S}.get('ui').settingsOpen = true; ${S}.get('ui').settingsPage = '${UI === 'next' ? 'disk' : 'data'}'; return true })()`)
+    await evaluate(`(() => { ${S}.get('ui').settingsOpen = true; ${S}.get('ui').settingsPage = 'disk'; return true })()`)
     await waitFor(q('[data-disk-schedule-last]'), 15000, 'last text')
     await evaluate(`${q('[data-disk-schedule]')}.scrollIntoView({ block: 'center' })`)
     await sleep(500)

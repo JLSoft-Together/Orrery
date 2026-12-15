@@ -31,7 +31,7 @@ function makeRepo() {
 async function run(ui) {
   const { repo, file } = makeRepo()
   const recOut = path.join(repo, 'stdin.txt')
-  const app = await launch({ ui, env: { CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd, key } = app
   let failed = false
   const ok = (s, v, extra) => { if (!v) failed = true; check(`${ui}: ${s}`, !!v, extra) }
@@ -142,7 +142,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

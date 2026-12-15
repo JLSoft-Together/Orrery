@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { isNextPaletteId, NEXT_PALETTES, NEXT_LEGACY_PALETTES, NEXT_PALETTE_DEFAULT, NEXT_THEME_IDS, nextLegacyCards, nextPalette, nextPaletteCards, nextSchemeFor, type NextScheme } from '@ccm/mist-tokens'
 import { MAU_MONO, mauVars } from './lib/mau'
-import { parseNextTheme, startNext, startUi, UI_MIGRATION } from '../../core/lib/uiGeneration'
+import { parseNextTheme, startNext } from '../../core/lib/uiGeneration'
 
 const pkgDir = new URL('../../../../../packages/mist-tokens/', import.meta.url)
 const tokensCss = readFileSync(new URL('tokens.css', pkgDir), 'utf8') + '\n' + readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
@@ -150,7 +150,7 @@ describe('next palettes', () => {
     for (const [id, s] of variants) expect(tokens(id, s).working, id).not.toBe(tokens(id, s).waiting)
   })
 
-  it('every next selector is scoped under data-ui=next, classic CSS has none', () => {
+  it('every next selector is scoped under data-ui=next, base CSS has none', () => {
     for (const css of [tokensCss, palettesCss]) {
       const preludes: string[] = []
       let s = css
@@ -195,39 +195,21 @@ describe('pre-paint next pick', () => {
   })
 
   it('mirrors startNext', () => {
-    for (const ui of [null, 'classic', 'next', 'x'])
-      for (const theme of [null, 'nope', ...NEXT_THEME_IDS])
-        for (const dark of [true, false])
-          for (const motion of [null, 'full', 'reduced', 'off', 'x'])
-            for (const rm of [true, false]) expect(run.pick(ui, theme, dark, motion, rm), `${ui} ${theme} ${dark} ${motion} ${rm}`).toEqual(startNext(ui, theme, dark, motion, rm))
+    for (const theme of [null, 'nope', ...NEXT_THEME_IDS])
+      for (const dark of [true, false])
+        for (const motion of [null, 'full', 'reduced', 'off', 'x'])
+          for (const rm of [true, false]) expect(run.pick(theme, dark, motion, rm), `${theme} ${dark} ${motion} ${rm}`).toEqual(startNext(theme, dark, motion, rm))
   })
 
-  it('startNext defaults to next and keeps an explicit classic untouched', () => {
-    expect(startNext(null, 'galaxy', false, null, false)).toMatchObject({ ui: 'next', theme: 'galaxy', dark: true })
-    expect(startNext('classic', 'galaxy', false, null, false)).toEqual({ ui: 'classic', theme: 'galaxy', dark: false, glass: 'reduced', motion: 'full' })
-    expect(startNext('next', 'galaxy', false, null, true)).toEqual({ ui: 'next', theme: 'galaxy', dark: true, glass: 'reduced', motion: 'reduced' })
-    expect(startNext('next', null, false, 'off', false)).toMatchObject({ theme: 'mist', glass: 'reduced', motion: 'off' })
-  })
-})
-
-describe('pre-paint ui generation pick', () => {
-  const src = /function pickUi\([^)]*\) \{[\s\S]*?\n {10}\}/.exec(indexHtml)![0]
-  const pick = new Function(`${src}; return pickUi`)() as (u: string | null, m: string | null) => { u: string; w: boolean }
-
-  it('mirrors startUi', () => {
-    expect(indexHtml).toContain(`localStorage.setItem('ccm.uiMigration', '${UI_MIGRATION}')`)
-    for (const stored of [null, 'classic', 'next', 'x'])
-      for (const m of [null, '4.0.7', UI_MIGRATION]) {
-        const want = startUi(stored, m)
-        expect(pick(stored, m), `${stored} ${m}`).toEqual({ u: want.ui, w: want.migrate })
-      }
+  it('startNext picks the palette scheme, glass and motion', () => {
+    expect(startNext('galaxy', false, null, false)).toMatchObject({ theme: 'galaxy', dark: true })
+    expect(startNext('galaxy', false, null, true)).toEqual({ theme: 'galaxy', dark: true, glass: 'reduced', motion: 'reduced' })
+    expect(startNext(null, false, 'off', false)).toMatchObject({ theme: 'mist', glass: 'reduced', motion: 'off' })
   })
 
-  it('moves everyone to next once, then keeps classic', () => {
-    expect(startUi(null, null)).toEqual({ ui: 'next', migrate: true })
-    expect(startUi('classic', null)).toEqual({ ui: 'next', migrate: true })
-    expect(startUi('classic', UI_MIGRATION)).toEqual({ ui: 'classic', migrate: false })
-    expect(startUi('next', UI_MIGRATION)).toEqual({ ui: 'next', migrate: false })
-    expect(startUi(null, UI_MIGRATION)).toEqual({ ui: 'next', migrate: false })
+  it('always boots next and never reads the old ui generation key', () => {
+    expect(indexHtml).toContain("r.setAttribute('data-ui', 'next')")
+    expect(indexHtml).not.toContain('ccm.uiGeneration')
+    expect(indexHtml).not.toContain('classic')
   })
 })

@@ -6,7 +6,7 @@ import { defineScene } from './types'
 export default defineScene({
   id: 'footer-account-chip',
   title: 'Footer account chip, menu open',
-  covers: ['features/accounts', 'features/workspace/components/WorkspaceFooter'],
+  covers: ['features/accounts'],
   desktop: { accountsList: THREE_CLAUDE },
   setup: async ({ pinia }) => {
     const { FooterAccountChip, useAccountsStore } = await import('@features/accounts')

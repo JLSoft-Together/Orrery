@@ -1,6 +1,6 @@
 # web-next: UI next gen "Sương kính" (v102+)
 
-Đường vào: `apps/web/src/App.vue` nạp `NextShell`, `ExplorerDrawer`, `NextInvite` trực tiếp; `apps/web/src/features/next/index.ts` chỉ export lib bảng màu. Root `data-ui="next"`, key `ccm.uiGeneration`; mặc định từ v103, classic đóng băng từ 4.0.8 và bỏ ở 4.1.0.
+Đường vào: `apps/web/src/App.vue` nạp `NextShell`, `ExplorerDrawer` trực tiếp; `apps/web/src/features/next/index.ts` chỉ export lib bảng màu. UI duy nhất từ 2026-12-15: classic (AppHeader, WorkspaceFooter, NextInvite, key `ccm.uiGeneration` / `ccm.uiMigration`) đã xoá, root luôn `data-ui="next"` (CSS `:root[data-ui='next']` vẫn dựa vào attr này, `index.html` + store `uiGen` luôn đặt).
 
 ## File chính
 
@@ -13,7 +13,7 @@
 | `apps/web/src/features/next/lib/railLive.ts` | model rail theo trạng thái session; `filterRows` / `foldText` (lọc không dấu theo tên, project, nhánh) |
 | `apps/web/src/features/next/lib/customTheme.ts` | bảng màu Tự chọn (8 card) |
 | `apps/web/src/features/next/tokens.css` | token glass (import ở `main.ts`) |
-| `apps/web/src/features/next/stores/uiGen.ts` | store thế hệ UI, đổi live không remount pane |
+| `apps/web/src/features/next/stores/uiGen.ts` | store UI next: palette, scheme, motion, custom / random, rail, explorer, font mặc định Manrope / JetBrains Mono |
 | `packages/mist-tokens` | token màu dùng chung với PWA |
 
 ## Bất biến
@@ -28,4 +28,4 @@
 
 ## Liên kết
 
-- i18n: `apps/web/src/features/next/i18n/`. Plan: `.planning/PLAN-v102-mist-redesign.md`, `SPEC-v102-mist-ui.md`, `DECISION-v108-colors.md`. E2E: `v102-next`, `ui-gen`, `v109-themes-all`. Style: `docs/visual-style.md`.
+- i18n: `apps/web/src/features/next/i18n/`. Plan: `.planning/PLAN-v102-mist-redesign.md`, `SPEC-v102-mist-ui.md`, `DECISION-v108-colors.md`. E2E: `v102-next`, `v109-themes-all` (helper `ui-gen.cjs` chỉ còn `uiGenScript({palette, motion})`). Style: `docs/visual-style.md`.

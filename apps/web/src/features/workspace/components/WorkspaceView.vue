@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, provide } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { withViewTransition } from '../../../core/lib/motion'
-import ExplorerPanel from '../../files/components/ExplorerPanel.vue'
 import SplitHint from '../../next/components/canvas/SplitHint.vue'
 import WorkspaceSidebar from '../../rail/components/WorkspaceSidebar.vue'
 import RailColumn from '../../rail/components/RailColumn.vue'
@@ -28,23 +26,15 @@ const ctx = useWorkspaceView(props)
 provide(WS_VIEW, ctx)
 const {
   workspace,
-  isNext,
   focusOn,
   stageOn,
   sidebarOpen,
   sideWidth,
   sideMax,
   sideDragging,
-  explorerOpen,
-  explorerWidth,
-  explorerMax,
-  explorerDragging,
   resizeSide,
   commitSide,
   resetSide,
-  resizeExplorer,
-  commitExplorer,
-  resetExplorer,
   sideEvents,
   onDragDown,
   dragSource,
@@ -52,19 +42,12 @@ const {
   dropMounted,
   dropOpen,
   dropCwd,
-  explorerPanel,
-  activeProject,
-  activeFile,
-  openFromExplorer,
-  openSplitFromExplorer,
-  onExplorerRenamed,
-  onExplorerTrashed,
 } = ctx
 const { hint: splitHint } = nextLayout
 </script>
 
 <template>
-  <main class="flex h-[calc(100dvh-var(--ccm-header-h,52px))] min-h-0 w-full" :class="isNext ? 'gap-(--ccm-gap-shell)' : 'gap-3 px-3 pt-2 pb-3 sm:px-4'" :data-ws-focus="focusOn || undefined">
+  <main class="flex h-[calc(100dvh-var(--ccm-header-h,52px))] min-h-0 w-full gap-(--ccm-gap-shell)" :data-ws-focus="focusOn || undefined">
     <aside
       v-if="(workspace.tabs.length || stageOn) && !focusOn"
       class="relative hidden shrink-0 flex-col gap-1.5 md:flex"
@@ -89,7 +72,7 @@ const { hint: splitHint } = nextLayout
     </aside>
     <div
       class="relative flex min-h-0 min-w-0 flex-1 flex-col gap-(--ccm-gap-shell)"
-      :class="[sideDragging || explorerDragging ? 'pointer-events-none' : '', dragSource ? 'cursor-grabbing select-none' : '']"
+      :class="[sideDragging ? 'pointer-events-none' : '', dragSource ? 'cursor-grabbing select-none' : '']"
       @pointerdown="onDragDown"
     >
     <WorkspaceTabBar />
@@ -99,34 +82,12 @@ const { hint: splitHint } = nextLayout
       <WorkspaceEmpty v-if="!workspace.tabs.length" />
     </Transition>
 
-    <SplitHint v-if="isNext && splitHint && workspace.tabs.length" :total="splitHint.total" :count="splitHint.keys.length" @split="nextLayout.splitHinted" @skip="nextLayout.skipHint" />
+    <SplitHint v-if="splitHint && workspace.tabs.length" :total="splitHint.total" :count="splitHint.keys.length" @split="nextLayout.splitHinted" @skip="nextLayout.skipHint" />
     <!-- Every pane lives here flat, placed by its box: splitting or switching tabs never remounts a terminal. -->
     <PaneCanvas />
     <StageDropZone v-if="stageOn" />
     <DropTerminal v-if="dropMounted" :open="dropOpen && visible" :cwd="dropCwd" @hide="dropOpen = false" />
     </div>
-    <aside
-      v-if="workspace.tabs.length && explorerOpen && !focusOn && !isNext"
-      class="relative hidden shrink-0 flex-col md:flex"
-      :class="explorerDragging ? 'select-none' : ''"
-      :style="{ width: `${explorerWidth}px` }"
-      data-explorer-panel
-    >
-      <div class="ccm-panel flex min-h-0 flex-1 flex-col rounded-card p-1.5">
-        <ExplorerPanel ref="explorerPanel" :root="activeProject" :active-path="activeFile" :visible="visible" @open="openFromExplorer" @open-diff="(root, path) => withViewTransition(() => workspace.openChanges(root, { select: path }))" @open-log="(root) => withViewTransition(() => workspace.openLog(root))" @open-split="openSplitFromExplorer" @terminal="(dir) => withViewTransition(() => workspace.open('shell', dir))" @run="(dir) => withViewTransition(() => workspace.openRun(dir))" @renamed="onExplorerRenamed" @trashed="onExplorerTrashed" />
-      </div>
-      <SideResizer
-        v-model:dragging="explorerDragging"
-        edge="left"
-        :width="explorerWidth"
-        :min="SIDE_MIN"
-        :max="explorerMax"
-        :label="t('workspace.explorer.title')"
-        @resize="resizeExplorer"
-        @commit="commitExplorer"
-        @reset="resetExplorer"
-      />
-    </aside>
 
     <WorkspaceOverlays />
   </main>

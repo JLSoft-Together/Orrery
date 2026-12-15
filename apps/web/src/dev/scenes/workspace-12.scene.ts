@@ -5,6 +5,6 @@ export default defineScene({
   id: 'workspace-12',
   title: 'WorkspaceView (next UI) with one tab of 12 parked terminal panes (3 rows x 4)',
   covers: WORKSPACE_COVERS,
-  setup: ({ pinia }) => mountWorkspace12(pinia, 'next'),
+  setup: ({ pinia }) => mountWorkspace12(pinia),
   play: settle,
 })

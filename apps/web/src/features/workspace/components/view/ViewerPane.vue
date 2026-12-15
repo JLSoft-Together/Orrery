@@ -14,7 +14,7 @@ import ViewPaneControls from '../ViewPaneControls.vue'
 defineProps<{ pane: Pane }>()
 
 const ctx = inject(WS_VIEW)!
-const { workspace, isNext, multiPane, tabBoxes, paneStyle, isZoomed, hiddenOf, paneDim, toggleZoom, mouseSplit, mouseClose, mouseFocus, insertFromBrowser, showSearch } = ctx
+const { workspace, multiPane, tabBoxes, paneStyle, isZoomed, hiddenOf, paneDim, toggleZoom, mouseSplit, mouseClose, mouseFocus, insertFromBrowser, showSearch } = ctx
 const visible = computed(() => ctx.props.visible)
 </script>
 
@@ -26,7 +26,7 @@ const visible = computed(() => ctx.props.visible)
   :style="[tabBoxes.has(pane.key) ? paneStyle(pane.key) : {}, visible && tabBoxes.has(pane.key) ? { viewTransitionName: `ccm-pane-${pane.key}`, viewTransitionClass: 'ccm-pane' } : {}]"
   :data-pane="pane.key"
   :data-kind="pane.kind"
-  :data-next-pane-card="isNext || undefined"
+  data-next-pane-card
   @pointerdown="mouseFocus(pane.key)"
   @focusin="workspace.activate(pane.key)"
 >

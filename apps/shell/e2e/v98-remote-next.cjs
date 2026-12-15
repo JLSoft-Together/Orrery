@@ -34,7 +34,7 @@ const BLOCK = { key: '203.0.113.7', source: 'relay', why: 'token', count: 6, at:
 ;(async () => {
   fs.mkdirSync(SHOTS, { recursive: true })
   const demo = await fixture()
-  const app = await launch({ ui: 'next', env: { CLAUDE_CONFIG_DIR: demo.root, CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CLAUDE_CONFIG_DIR: demo.root, CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, sleep, cmd, key } = app
   const size = async (width, height) => {
     try {

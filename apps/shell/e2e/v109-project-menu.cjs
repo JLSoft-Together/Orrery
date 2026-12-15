@@ -79,10 +79,9 @@ async function run(ui) {
 
 ;(async () => {
   const exe = process.argv[2] && !process.argv[2].startsWith('--') ? { exe: process.argv[2] } : {}
-  const only = process.argv.find((a) => a.startsWith('--ui='))?.slice(5)
-  for (const ui of only ? [only] : ['classic', 'next']) {
+  for (const ui of ['next']) {
     try {
-      app = await launch({ ...exe, ui })
+      app = await launch({ ...exe })
       await run(ui)
     } catch (e) {
       await check(ui, 'run', false, e.message)

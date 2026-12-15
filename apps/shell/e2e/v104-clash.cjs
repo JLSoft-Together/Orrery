@@ -149,7 +149,7 @@ async function run(app) {
 }
 
 ;(async () => {
-  const app = await launch({ ui: 'next' })
+  const app = await launch()
   try {
     await run(app)
   } catch (e) {

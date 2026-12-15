@@ -7,7 +7,7 @@ process.env.CCM_E2E_OUT ||= path.join(os.tmpdir(), 'ccm-e2e-v101-diskmap-ui')
 process.env.CCM_E2E_PORT ||= '4472'
 process.env.CCM_E2E_DBG ||= '9472'
 
-const { launch, sleep, OUT, REPO, UI, selPick } = require('./cdp.cjs')
+const { launch, sleep, OUT, REPO, selPick } = require('./cdp.cjs')
 
 const results = []
 const check = (name, ok, extra = '') => {
@@ -83,7 +83,7 @@ const purge = (paths) => {
     await click('[data-setup-done]')
     await sleep(300)
 
-    await evaluate(`(() => { const ui = ${S}.get('ui'); ui.settingsOpen = true; ui.settingsPage = '${UI === 'next' ? 'disk' : 'data'}'; return true })()`)
+    await evaluate(`(() => { const ui = ${S}.get('ui'); ui.settingsOpen = true; ui.settingsPage = 'disk'; return true })()`)
     await waitFor(q('[data-disk-map-settings]'), 15000, 'settings disk section')
     await evaluate(`${q('[data-disk-map-settings]')}.scrollIntoView({ block: 'center' })`)
     await sleep(300)

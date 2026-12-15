@@ -63,9 +63,6 @@ const en = {
       command: "View changes of the active session's turn",
       doneToast: '{name} finished, {n} files changed',
     },
-    classic: {
-      sunset: 'The classic UI is frozen and will be removed in 4.1.0.',
-    },
     settings: {
       notFound: 'This setting is not on the page',
       reminders: 'Reminders',
@@ -139,9 +136,6 @@ const vi: typeof en = {
       alsoBy: 'cũng do {peer}',
       command: 'Xem thay đổi lượt của session đang chọn',
       doneToast: '{name} xong, đổi {n} file',
-    },
-    classic: {
-      sunset: 'Giao diện cũ đóng băng, sẽ bỏ ở bản 4.1.0.',
     },
     settings: {
       notFound: 'Không tìm thấy dòng cài đặt này trên trang',

@@ -21,7 +21,6 @@ import {
   Smartphone,
   SquareTerminal,
   SunDim,
-  Undo2,
 } from 'lucide-vue-next'
 import { usePageActive } from '../../../core/composables/usePageActive'
 import { hasExtensions, hasTerminals, titleBar } from '../../../core/lib/desktop'
@@ -41,7 +40,6 @@ import { useResourcesStore } from '@features/resources'
 import { useSettingsStore } from '../../../core/stores/settings'
 import { useActivityFeedStore } from '@features/activity'
 import { useUiStore, type View } from '../../../core/stores/ui'
-import { useUiGenStore } from '../stores/uiGen'
 import { useUpdateStore } from '@features/update'
 import { useWorkspaceStore } from '../../workspace/stores/workspace'
 import HeaderStatusPopover from '../../../app/components/HeaderStatusPopover.vue'
@@ -61,7 +59,6 @@ const InboxPanel = defineAsyncComponent(() => import('../../click-menu/component
 
 const { t } = useI18n()
 const ui = useUiStore()
-const gen = useUiGenStore()
 const settings = useSettingsStore()
 const workspace = useWorkspaceStore()
 const inbox = useInboxStore()
@@ -224,8 +221,6 @@ const moreItems = computed<GlassMenuItem[]>(() => {
   list.push({ id: 'sep2', label: '', separator: true })
   list.push({ id: 'shortcuts', label: t('wsHelp.shortcuts'), icon: Keyboard })
   if (ui.view === 'workspace') list.push({ id: 'tour', label: t('wsHelp.tour'), icon: GraduationCap })
-  list.push({ id: 'sep3', label: '', separator: true })
-  list.push({ id: 'classic', label: t('mist.switch.backClassic'), icon: Undo2 })
   return list
 })
 
@@ -251,7 +246,6 @@ function pickMore(id: string): void {
   if (id === 'notify') return void settings.toggleNotifications()
   if (id === 'shortcuts') return void (ui.shortcutsOpen = true)
   if (id === 'tour') return void (ui.tourOpen = 'workspace')
-  if (id === 'classic') gen.setGeneration('classic')
 }
 
 function onIconKey(e: KeyboardEvent): void {

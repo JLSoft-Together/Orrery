@@ -1,10 +1,8 @@
 /** Workspace side panels (Projects left, Explorer right) widths, dragged with `SideResizer`. */
 export const SIDE_WIDTH_KEY = 'ccm.workspace.sideWidth'
-export const EXPLORER_WIDTH_KEY = 'ccm.workspace.explorerWidth'
 export const SIDE_MIN = 200
 export const SIDE_MAX = 560
 export const SIDE_DEFAULT = 240
-export const EXPLORER_DEFAULT = 280
 /** Window width kept for the stage (tab strip + panes, page padding and gap included). */
 export const STAGE_MIN = 480
 

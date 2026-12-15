@@ -66,7 +66,7 @@ function copyShot(name) {
 }
 
 async function run(ui) {
-  const app = await launch({ ui, env: { CLAUDE_CONFIG_DIR: CFG, CODEX_HOME: path.join(BASE, 'codex'), CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0' } })
+  const app = await launch({ env: { CLAUDE_CONFIG_DIR: CFG, CODEX_HOME: path.join(BASE, 'codex'), CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const name = (s) => `${ui}: ${s}`
   let failed = false
@@ -125,7 +125,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

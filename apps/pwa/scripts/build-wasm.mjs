@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,9 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../..')
 const core = join(root, 'apps/core')
 const out = join(here, '../src/gen')
-const exe = process.platform === 'win32' ? 'wasm-bindgen.exe' : 'wasm-bindgen'
-const spikeBindgen = join(root, 'scripts/spike-v98/wasm/.bin', exe)
-const bindgen = process.env.WASM_BINDGEN ?? (existsSync(spikeBindgen) ? spikeBindgen : 'wasm-bindgen')
+const bindgen = process.env.WASM_BINDGEN ?? 'wasm-bindgen'
 
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: core, stdio: 'inherit' })
 

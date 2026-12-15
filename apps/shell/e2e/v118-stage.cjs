@@ -16,7 +16,7 @@ const DIRS = ['alpha', 'beta'].map((n) => path.join(BASE, n))
 for (const d of DIRS) fs.mkdirSync(d, { recursive: true })
 
 async function run() {
-  const app = await launch({ ui: 'next', wsMode: 'stage', env: { CCM_VERIFY_PROCESSES: '0', CLAUDE_CONFIG_DIR: path.join(BASE, 'claude'), CCM_CODEX: '0', CCM_DEEPSEEK: '0' } })
+  const app = await launch({ wsMode: 'stage', env: { CCM_VERIFY_PROCESSES: '0', CLAUDE_CONFIG_DIR: path.join(BASE, 'claude'), CCM_CODEX: '0', CCM_DEEPSEEK: '0' } })
   const { evaluate, waitFor, shot, sleep } = app
   const wait = (expr, ms, label) => waitFor(expr, ms, label).then(() => true, () => false)
   const inPane = (key) => `(() => { const el = document.activeElement; const p = document.querySelector('[data-pane-of="${key}"]')?.closest('[data-pane]'); return !!el && !!p && p.contains(el) })()`

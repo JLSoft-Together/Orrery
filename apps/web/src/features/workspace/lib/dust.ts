@@ -3,8 +3,6 @@ import { reducedMotion } from '../../../core/lib/motion'
 import { dustEnabled, setDustEnabled } from '../../../core/lib/dustFlag'
 
 const MAX_PIXELS = 160_000
-const DURATION_MS = 1000
-const STAGGER_MS = 24
 const NEXT_DURATION_MS = 340
 const NEXT_STAGGER_MS = 20
 const KEEP_MS = 4000
@@ -16,16 +14,15 @@ const GATHER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 export const UNDO_MS = 8000
 
-export function scatterTiming(next: boolean): { duration: number; stagger: number } {
-  return next ? { duration: NEXT_DURATION_MS, stagger: NEXT_STAGGER_MS } : { duration: DURATION_MS, stagger: STAGGER_MS }
+export function scatterTiming(): { duration: number; stagger: number } {
+  return { duration: NEXT_DURATION_MS, stagger: NEXT_STAGGER_MS }
 }
 
-export const scatterTotal = (layers: number, next: boolean): number => {
-  const t = scatterTiming(next)
+export const scatterTotal = (layers: number): number => {
+  const t = scatterTiming()
   return t.duration + Math.max(0, layers - 1) * t.stagger
 }
 
-const nextUi = (): boolean => typeof document !== 'undefined' && document.documentElement.dataset.ui === 'next'
 
 export const GATHER_LAYER_MS = 540
 
@@ -283,7 +280,7 @@ function play(rect: DOMRect, dust: Dust, ash?: Ash): Promise<void> {
   const travel = travelOf(rect.width, rect.height)
   if (ash) ash.travel = travel
   track(1)
-  const timing = scatterTiming(nextUi())
+  const timing = scatterTiming()
   const runs = dust.layers.map((layer, n) => {
     const canvas = paint(layer, dust.h)
     place(canvas, rect, dust.w, layer.lo, layer.width)

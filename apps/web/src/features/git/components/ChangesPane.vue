@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PaneHeader from '../../next/components/ui/PaneHeader.vue'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import EmptyState from '../../../core/components/EmptyState.vue'
 import { Archive, Check, ScanSearch, CheckCheck, ChevronRight, FileWarning, GitMerge, Folder, GitBranch, GitCompare, GitGraph, ListTree, RotateCw, SlidersHorizontal, SquareArrowOutUpRight, SquareCheck, SquareMinus, SquarePlus, Undo2 } from 'lucide-vue-next'
 import { absoluteIn, dirOfRel, fileStepKey, groupChanges, type ChangeGroupKey, KIND_CLASS, KIND_LETTER, samePath, scrollSideways, stageState } from '../lib/changesView'
@@ -73,8 +72,6 @@ const emit = defineEmits<{
   filter: [session: string | null]
 }>()
 
-const uiGen = useUiGenStore()
-const isNext = computed(() => uiGen.isNext)
 const { t } = useI18n()
 
 const TREE_KEY = 'ccm.workspace.changesTree'
@@ -745,7 +742,7 @@ const headMore = computed<MenuEntry[]>(() => {
   if (canStash.value) out.push({ id: 'stash', label: t('v112stash.menu'), icon: Archive })
   if (repoRoot.value && entries.value.length > 0) out.push({ id: 'codexReview', label: t('v117pr.review'), icon: ScanSearch })
   out.push({ id: 'refresh', label: t('workspace.changes.refresh'), icon: RotateCw })
-  const layout = (isNext.value && props.paneKey ? layoutMenu?.entries(props.paneKey) : null) ?? []
+  const layout = (props.paneKey ? layoutMenu?.entries(props.paneKey) : null) ?? []
   if (layout.length) out.push({ separator: true }, ...layout)
   return out
 })
@@ -790,12 +787,11 @@ function pickHead(id: string): void {
   <section
     ref="rootEl"
     tabindex="-1"
-    class="@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card outline-none"
-    :class="isNext ? 'ccm-next-viewer' : ''"
+    class="@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card outline-none ccm-next-viewer"
     :aria-label="t('workspace.changes.title')"
     @keydown="onKey"
   >
-    <component :is="isNext ? PaneHeader : 'div'" class="select-none" :class="isNext ? 'ccm-next-head ccm-next-viewer-head' : 'ccm-material flex h-9 min-w-0 shrink-0 items-center gap-1 border-b border-line px-2'" role="toolbar" :aria-label="t('workspace.changes.toolbar')" data-pane-head>
+    <PaneHeader class="select-none ccm-next-head ccm-next-viewer-head" role="toolbar" :aria-label="t('workspace.changes.toolbar')" data-pane-head>
       <GitCompare :size="15" class="mr-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
       <span class="shrink-0 text-xs font-semibold text-ink @max-[560px]:sr-only">{{ t('workspace.changes.title') }}</span>
       <span v-if="entries.length" class="shrink-0 rounded-full bg-fill px-1.5 text-2xs tabular text-ink-muted @max-[300px]:hidden">{{ entries.length }}</span>
@@ -937,7 +933,7 @@ function pickHead(id: string): void {
       </div>
       <PaneMore class="@max-[300px]:min-w-6 @max-[300px]:px-1" :entries="headMore" :label="t('workspace.paneHead.more')" @pick="pickHead" />
       <slot name="end" />
-    </component>
+    </PaneHeader>
 
     <p v-if="notice" class="flex shrink-0 items-center gap-1.5 border-b border-line bg-st-waiting-soft px-3 py-1.5 text-xs text-ink" role="status">
       <FileWarning :size="13" class="shrink-0" aria-hidden="true" />

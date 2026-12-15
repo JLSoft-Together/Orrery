@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PaneHeader from '../../next/components/ui/PaneHeader.vue'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { ArrowLeft, ArrowRight, Bug, Check, ExternalLink, FolderOpen, Globe, MonitorSmartphone, MousePointerClick, RotateCw, Send, X, Zap } from 'lucide-vue-next'
 import type { HandoffAction } from '../../agent-tools/lib/agentHandoff'
 import type { DeviceId } from '@features/devices'
@@ -44,8 +43,6 @@ const emit = defineEmits<{
   handoff: [action: HandoffAction, anchor: DOMRect]
 }>()
 
-const uiGen = useUiGenStore()
-const isNext = computed(() => uiGen.isNext)
 const { t } = useI18n()
 const draft = ref(props.address)
 const editing = ref(false)
@@ -167,7 +164,7 @@ defineExpose({ handoffButton: handoffFocus })
 </script>
 
 <template>
-  <component :is="isNext ? PaneHeader : 'div'" class="@container" :class="isNext ? 'ccm-next-head ccm-next-viewer-head' : 'ccm-material flex h-9 min-w-0 shrink-0 items-center gap-0.5 border-b border-line px-1.5'" role="toolbar" :aria-label="t('workspace.browser.toolbar')" data-pane-head>
+  <component :is="PaneHeader" class="@container ccm-next-head ccm-next-viewer-head" role="toolbar" :aria-label="t('workspace.browser.toolbar')" data-pane-head>
     <button
       type="button"
       class="ccm-btn-plain shrink-0 @max-[340px]:hidden"

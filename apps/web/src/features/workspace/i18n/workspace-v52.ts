@@ -2,7 +2,6 @@ const en = {
   dim: {
     toggle: 'Dim other panes',
     toggleOn: 'Stop dimming other panes',
-    hint: 'Fades the panes you are not typing in, so the active one stands out',
     menu: 'Dim other panes',
     setting: 'Dim inactive panes',
     settingHint: 'Workspace: fade the panes you are not typing in',
@@ -20,7 +19,6 @@ const vi: typeof en = {
   dim: {
     toggle: 'Làm mờ pane khác',
     toggleOn: 'Thôi làm mờ pane khác',
-    hint: 'Làm mờ các pane không gõ, để pane đang dùng nổi bật',
     menu: 'Làm mờ pane khác',
     setting: 'Làm mờ pane không dùng',
     settingHint: 'Workspace: làm mờ các pane không gõ',

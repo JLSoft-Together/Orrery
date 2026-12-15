@@ -16,18 +16,15 @@ export const WORKSPACE_COVERS = [
   'features/workspace/composables',
 ]
 
-export async function mountWorkspace12(pinia: Pinia, generation: 'next' | 'classic', mode: 'grid' | 'stage' = 'grid'): Promise<Component> {
+export async function mountWorkspace12(pinia: Pinia, mode: 'grid' | 'stage' = 'grid'): Promise<Component> {
   localStorage.setItem('ccm.ws.layoutMode', mode)
   const [{ i18n }, { default: v118 }] = await Promise.all([import('../../i18n'), import('../../features/workspace/i18n/stage-v118')])
   i18n.global.mergeLocaleMessage('en', v118.en)
   i18n.global.mergeLocaleMessage('vi', v118.vi)
-  const [{ useWorkspaceStore }, { useUiGenStore }, { default: WorkspaceView }] = await Promise.all([
+  const [{ useWorkspaceStore }, { default: WorkspaceView }] = await Promise.all([
     import('../../features/workspace/stores/workspace'),
-    import('../../features/next/stores/uiGen'),
     import('../../features/workspace/components/WorkspaceView.vue'),
   ])
-  const uiGen = useUiGenStore(pinia)
-  if (uiGen.isNext !== (generation === 'next')) uiGen.setGeneration(generation)
   const workspace = useWorkspaceStore(pinia)
   const keys = Array.from({ length: 12 }, (_, i) => `pane-${i + 1}`)
   workspace.panes.splice(

@@ -12,7 +12,7 @@ const DIR = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-e2e-112e-
 fs.writeFileSync(path.join(DIR, 'package.json'), JSON.stringify({ name: 'notify-fixture', private: true, scripts: { dev: 'vite' } }))
 
 ;(async () => {
-  const app = await launch({ ui: 'classic', env: process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {} })
+  const app = await launch({ env: process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {} })
   const { evaluate, waitFor, shot, sleep } = app
   const level = () => evaluate(`JSON.parse(localStorage.getItem('ccm.notify.projects') || '{}')`)
   const rail = () => evaluate(`${NAV}.querySelector('[data-rail-notify]')?.dataset.railNotify ?? null`)

@@ -16,7 +16,6 @@ const { t } = useI18n()
 const ctx = inject(WS_VIEW)!
 const {
   workspace,
-  isNext,
   canvas,
   groupFramesRef,
   groupFrames,
@@ -121,9 +120,9 @@ watch(
     aria-valuemin="15"
     aria-valuemax="85"
     :aria-label="t('workspace.resize')"
-    :title="isNext ? t('mist.drag.divider.hint') : undefined"
-    :data-split-divider="isNext ? d.dir : undefined"
-    :data-dragging="isNext && dividerLive === d.path ? '' : undefined"
+    :title="t('mist.drag.divider.hint')"
+    :data-split-divider="d.dir"
+    :data-dragging="dividerLive === d.path ? '' : undefined"
     @pointerdown.prevent="startDrag(d, $event)"
     @keydown="onDividerKey(d, $event)"
     @dblclick="onDividerDblClick(d)"
@@ -132,23 +131,15 @@ watch(
       class="rounded-full bg-transparent transition-colors duration-(--ccm-dur-fast) group-hover/div:bg-accent group-focus-visible/div:bg-accent group-active/div:bg-accent"
       :class="d.dir === 'row' ? 'h-full w-0.5' : 'h-0.5 w-full'"
     />
-    <span v-if="isNext" class="mist-div-grip" aria-hidden="true"><i /><i /><i /></span>
-    <span v-if="isNext && dividerLive === d.path" class="mist-div-ratio" aria-hidden="true" data-divider-ratio>{{ ratioLabel(d.ratio) }}</span>
+    <span class="mist-div-grip" aria-hidden="true"><i /><i /><i /></span>
+    <span v-if="dividerLive === d.path" class="mist-div-ratio" aria-hidden="true" data-divider-ratio>{{ ratioLabel(d.ratio) }}</span>
   </div>
   <!-- While a pane or tab is dragged: dividers, webviews and terminals stay out of the way. -->
   <div v-if="dragSource" class="absolute inset-0 z-20 cursor-grabbing" aria-hidden="true" />
   <div v-if="dragVeil" class="mist-drag-veil absolute z-[25]" :style="paneStyle(dragVeil)" aria-hidden="true" data-drag-veil>
     <span>{{ t('mist.drag.dragging') }}</span>
   </div>
-  <DropOverlay v-if="isNext" :preview="dropPreview" :label="nextDropLabel" compass />
-  <FileDropLayer v-if="isNext" :canvas="canvas" :enabled="visible" @drop="nextLayout.dropFile" />
-  <div
-    v-if="dropPreview && !isNext"
-    class="pointer-events-none absolute z-30 rounded-card border-2 border-accent bg-accent-soft motion-safe:transition-[left,top,width,height] motion-safe:duration-(--ccm-dur-fast)"
-    :style="{ left: `${dropPreview.left}px`, top: `${dropPreview.top}px`, width: `${dropPreview.width}px`, height: `${dropPreview.height}px` }"
-    aria-hidden="true"
-    data-drop-preview
-    :data-edge="dropPreview.edge ?? 'swap'"
-  />
+  <DropOverlay :preview="dropPreview" :label="nextDropLabel" compass />
+  <FileDropLayer :canvas="canvas" :enabled="visible" @drop="nextLayout.dropFile" />
 </div>
 </template>

@@ -13,7 +13,7 @@ const phone = (over = {}) => ({ deviceId: 'dq1', name: 'Galaxy A33', platform: '
 
 ;(async () => {
   fs.mkdirSync(SHOTS, { recursive: true })
-  const app = await launch({ ui: 'next', env: { CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, sleep, cmd } = app
   const snap = async (name) => {
     await cmd('Page.bringToFront')

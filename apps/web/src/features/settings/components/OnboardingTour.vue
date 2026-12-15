@@ -9,13 +9,11 @@ import { markTourShownThisSession } from '../lib/onboardingGate'
 import { keyCombo, shortcutText } from '../../shortcuts/lib/shortcuts'
 import { TOURS, markTourDone, tourDone, tourFor, type TourId } from '../lib/tour'
 import { useUiStore } from '../../../core/stores/ui'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { useWorkspaceStore } from '../../workspace/stores/workspace'
 import ArtImage from '../../../core/components/ArtImage.vue'
 
 const { t } = useI18n()
 const ui = useUiStore()
-const uiGen = useUiGenStore()
 const workspace = useWorkspaceStore()
 const tips = ref<TourId | null>(null)
 const tipItems = computed(() => {
@@ -159,7 +157,7 @@ function onKey(e: KeyboardEvent): void {
 watch(
   () => ui.tourOpen,
   (open) => {
-    if (open && uiGen.isNext) {
+    if (open) {
       markTourShownThisSession()
       const id: TourId = open === 'workspace' ? 'workspace' : 'monitor'
       ui.setView(TOURS[id].view)
@@ -305,7 +303,7 @@ onBeforeUnmount(() => {
     </Transition>
     <Transition name="ccm-scrim">
       <section
-        v-if="tips && uiGen.isNext"
+        v-if="tips"
         class="mist-tips ccm-sheet fixed right-4 bottom-4 z-[55] flex w-[320px] max-w-[calc(100vw-32px)] flex-col gap-2 p-4"
         role="complementary"
         aria-labelledby="mist-tips-title"

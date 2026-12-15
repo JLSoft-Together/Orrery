@@ -29,7 +29,6 @@
 | `apps/web/src/core/components/EmptyState.vue` | empty state chung: `title`, `hint?`, `icon?`, `compact?`, slots `art` (ẩn khi cao < 520px), `actions` (InboxPanel, SessionBoard, SettingsRemote) |
 | `apps/web/src/core/components/illustrations/Empty{Board,Panes,Phone}Art.vue` | v115 U5: SVG line-art `currentColor` + `--ccm-accent-soft`, dùng ở SessionBoard / WorkspaceView (không có tab) / SettingsRemote (chưa ghép điện thoại); key `v115empty.*` trong `i18n/v115-empty.ts` |
 | `apps/web/src/core/lib/errorSeen.ts`, `core/components/ErrorSeenChip.vue` | G27 chip "Đã gặp N lần, lần cuối dd/mm" (count >= 2): gọi `ccm:error-seen` 1 lần / id (cache 100), `runSeenText` khớp tin Telegram; dùng ở `RunPane.vue` (run failed) và `SessionCardSignals.vue` (chip loop lỗi tool, `ErrorLoop.error`); i18n `i18n/v120-errseen.ts` |
-| `apps/web/src/app/components/AppHeader.vue` | header, tab chính |
 | `apps/web/src/app/composables/useNotifications.ts`, `useAppToasts.ts`, `useMcpCalls.ts` | thông báo, toast, lệnh MCP đa feature |
 | `apps/web/src/i18n/index.ts` | vue-i18n; `en.ts` / `vi.ts` gộp i18n các feature, `keys.snapshot.test.ts` khoá danh sách key |
 | `apps/web/src/core/composables/useReducedMotion.ts` | v120 U4: `useReducedMotion()` ref + `readReducedMotion()` (= `reducedMotion()` ở `lib/motion.ts`): `data-motion` reduced / off / full của app thắng, không có thì media query |

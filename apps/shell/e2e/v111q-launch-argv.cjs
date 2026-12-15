@@ -21,7 +21,7 @@ const FAKE_PATH = `${BIN}${path.delimiter}${process.env[PATH_KEY] || ''}`
 const PREP = `localStorage.setItem('ccm.tourDone','1'); localStorage.setItem('ccm.locale','en'); localStorage.setItem('ccm.setupDone','1'); localStorage.setItem('ccm.tourWorkspaceDone','1'); localStorage.setItem('ccm.workspace.preset','claude'); localStorage.setItem('ccm.workspace.recent', JSON.stringify([${JSON.stringify(WORK)}])); localStorage.removeItem('ccm.launchTemplates'); localStorage.removeItem('ccm.projectDefaults'); localStorage.setItem('ccm.tips', JSON.stringify({ off: true, learned: [], shown: {} }))`
 
 async function run(ui) {
-  const app = await launch({ ui, env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', [PATH_KEY]: FAKE_PATH, ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', [PATH_KEY]: FAKE_PATH, ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const ok = (s, v, extra) => check(`${ui}: ${s}`, !!v, extra)
   const wait = (expr, ms, label) => waitFor(expr, ms, label).then(() => true, () => false)

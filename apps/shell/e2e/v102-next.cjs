@@ -23,7 +23,7 @@ async function fixture() {
 
 ;(async () => {
   const demo = await fixture()
-  const app = await launch({ ui: 'classic', env: { CLAUDE_CONFIG_DIR: demo.root, CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CLAUDE_CONFIG_DIR: demo.root, CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd, key } = app
   const rect = async (sel) => JSON.parse(await evaluate(`JSON.stringify(document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect() ?? null)`))
   const leavesOf = () => evaluate(`JSON.stringify((function walk(n) { return 'pane' in n ? [n.pane] : [...walk(n.a), ...walk(n.b)] })(${W}.activeTab.root))`).then(JSON.parse)
@@ -77,27 +77,12 @@ async function fixture() {
     await sleep(800)
     const ids = await evaluate(`JSON.stringify(${W}.panes.map((p) => p.terminalId ?? p.ptyId ?? p.key))`)
     await evaluate(`document.querySelectorAll('.xterm').forEach((el, i) => { el.__wp11 = i + 1 })`)
-    check('classic: no next shell', await evaluate(`document.documentElement.dataset.ui === 'classic' && !document.querySelector('[data-live-rail]')`))
-
-    await evaluate(`${G}.setGeneration('next')`)
-    await waitFor(`document.documentElement.dataset.ui === 'next'`, 5000, 'next')
-    await sleep(800)
-    check('classic -> next keeps terminal nodes (no remount)', await nodesKept())
     check('panes still running with the same ids', await evaluate(`${W}.panes.every((p) => p.state === 'running') && JSON.stringify(${W}.panes.map((p) => p.terminalId ?? p.ptyId ?? p.key)) === ${JSON.stringify(ids)}`))
     const rail = await rect('[data-live-rail]')
     check('rail visible at 1600 wide', !!rail && rail.width > 150 && rail.height > 200, JSON.stringify(rail))
     check('rail lists sessions', await evaluate(`document.querySelectorAll('[data-live-rail] [data-row-key]').length >= 2`))
     check('no horizontal page scroll', await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`))
     await shot('v102-next-01-workspace')
-
-    await evaluate(`${G}.setGeneration('classic')`)
-    await waitFor(`document.documentElement.dataset.ui === 'classic'`, 5000, 'classic')
-    await sleep(800)
-    check('next -> classic keeps terminal nodes', await nodesKept())
-    check('classic: rail gone', await evaluate(`!document.querySelector('[data-live-rail]')`))
-    await evaluate(`${G}.setGeneration('next')`)
-    await waitFor(`document.documentElement.dataset.ui === 'next'`, 5000, 'next again')
-    await sleep(800)
 
     await evaluate(`document.querySelector('.xterm-helper-textarea')?.blur()`)
     await key('E', 'KeyE', 69, 2 | 8)

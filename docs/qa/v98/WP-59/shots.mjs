@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.resolve(here, '../../../..')
-const require = createRequire(path.join(repo, 'scripts/spike-v98/wasm/package.json'))
+const require = createRequire(path.join(repo, 'package.json'))
 const { chromium } = require('playwright')
 const PORT = 5199
 const now = Math.floor(Date.now() / 1000)

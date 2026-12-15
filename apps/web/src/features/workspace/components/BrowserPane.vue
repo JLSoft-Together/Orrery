@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { CircleAlert, Globe, Lock, MousePointerClick } from 'lucide-vue-next'
 import {
   PICKER_CANCEL_SCRIPT,
@@ -98,8 +97,6 @@ const stageSize = ref({ w: 0, h: 0 })
 const consoleEntries = ref<ConsoleEntry[]>([])
 const picking = ref(false)
 const consoleAnchor = ref<DOMRect | null>(null)
-const uiGen = useUiGenStore()
-const isNext = computed(() => uiGen.isNext)
 const toolbar = ref<InstanceType<typeof BrowserToolbar> | null>(null)
 const handoffNote = ref<string | null>(null)
 let noteTimer: ReturnType<typeof setTimeout> | null = null
@@ -429,7 +426,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card" :class="isNext ? 'ccm-next-viewer' : ''" :aria-label="t('workspace.browser.title')">
+  <section class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card ccm-next-viewer" :aria-label="t('workspace.browser.title')">
     <BrowserToolbar
       ref="toolbar"
       :address="address"

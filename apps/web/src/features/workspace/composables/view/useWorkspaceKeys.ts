@@ -18,7 +18,6 @@ import { usePaneOverview } from '../usePaneOverview'
 
 export interface WorkspaceKeysDeps {
   visible: () => boolean
-  isNext: ComputedRef<boolean>
   stageOn: ComputedRef<boolean>
   stageShown: ComputedRef<string[]>
   multiPane: ComputedRef<boolean>
@@ -28,7 +27,6 @@ export interface WorkspaceKeysDeps {
   toggleFocusMode: () => void
   quickOpen: Ref<boolean>
   openQuick: () => Promise<void>
-  showExplorer: () => Promise<void>
   showSearch: () => Promise<void>
   openMenu: () => Promise<void>
   splitActive: (dir?: SplitDir) => void
@@ -86,7 +84,7 @@ export function useWorkspaceKeys(o: WorkspaceKeysDeps) {
     // Alt+↑/↓ on a rail project header reorders projects (WorkspaceSidebar), not pane focus.
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && (e.target as Element | null)?.closest?.('[data-side-head]')) return
     if (inEditor(e.target) && editorKeepsKey(e, isMac)) return
-    const action = workspaceAction(e, isMac, o.multiPane.value || (o.stageOn.value && o.stageShown.value.length > 1), !!workspace.activeTab && groupsOf(workspace.activeTab.root).length > 1, o.isNext.value)
+    const action = workspaceAction(e, isMac, o.multiPane.value || (o.stageOn.value && o.stageShown.value.length > 1), !!workspace.activeTab && groupsOf(workspace.activeTab.root).length > 1, true)
     if (!action || action.t === 'attention' || action.t === 'asked' || action.t === 'shareMode') return
     // The drop-down terminal floats over the active pane: chords aimed at that pane stay with the shell.
     if (!DROP_TERM_KEYS.has(action.t) && (e.target as Element | null)?.closest?.('[data-drop-term]')) return
@@ -132,7 +130,6 @@ export function useWorkspaceKeys(o: WorkspaceKeysDeps) {
         else if (hasPreview) void o.openQuick()
         break
       case 'explorer':
-        if (!o.isNext.value) void o.showExplorer()
         break
       case 'termSearch':
         toggleTermSearch()

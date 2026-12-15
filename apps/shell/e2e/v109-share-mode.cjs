@@ -35,7 +35,7 @@ async function press(cmd, code, key, vk, modifiers) {
 }
 
 async function run(ui) {
-  const app = await launch({ ui, env: { CCM_VERIFY_PROCESSES: '0' } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0' } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   let failed = false
   const ok = (s, v, extra) => { if (!v) failed = true; check(`${ui}: ${s}`, v, extra) }
@@ -107,7 +107,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

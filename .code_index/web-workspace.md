@@ -54,7 +54,7 @@
 - Ngủ = `PaneCanvas.vue` render `SleepCard.vue` thay `TermPane` => unmount xterm + WebGL, `conn.close()`, PTY chạy tiếp. Thức = remount, `attach` + replay ring buffer của core-pty (đường cũ khi rời view). Active pane đổi sang pane ngủ, hoặc bấm thẻ / Thức, thì thức. Output mới không tự thức (thẻ chỉ báo waiting / working).
 - `SleepCard` unmount do pane bị xoá thì `PtyConnection.killById`.
 - Giảm scrollback: `TermPane.vue` watch `sleep.isLean` đặt `term.options.scrollback`. Đóng: `workspace.requestClose(keys, () => true)` (hộp xác nhận cũ).
-- Chip `HeavyChip.vue` (`WorkspaceFooter.vue`, `NextQuotaBar.vue`); i18n `heavy-f4.ts`.
+- Chip `HeavyChip.vue` (`NextQuotaBar.vue`); i18n `heavy-f4.ts`.
 - Request tới pane ngủ: `insertInto` / `insertImage` / `requestRestart` -> `sleep.defer` + thức (cả khi đang waking); `usePtySession` `ready` -> `workspace.deliverDeferred` phát lại 1 lần. `typeKeys` / `sendPrompt` / `handBack` chỉ thức, field nằm trên pane; ref `connected` chạy lại watcher typeKeys. `sleep.prune` từ watcher key pane trong workspace store. Test `sleepRequests.test.ts`.
 
 ## F6 Gắn việc

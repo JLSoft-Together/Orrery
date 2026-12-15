@@ -15,7 +15,6 @@ import { useCompact } from '../../../agent-tools/composables/useCompact'
 import { usePromptsStore } from '../../../agent-tools/stores/prompts'
 import { useNavigationStore } from '../../../files/stores/navigation'
 import { onSaveAllRequest, reportDirty } from '../../../files/lib/fileEditor'
-import { useUiGenStore } from '../../../next/stores/uiGen'
 import { useExplorerDrawer } from '../../../next/components/explorer/useExplorerDrawer'
 import { registerWorkspaceBridge } from '../../../next/lib/workspaceBridge'
 import { useRail } from '../../../rail/composables/useRail'
@@ -51,15 +50,11 @@ export function useWorkspaceView(props: { visible: boolean }) {
   useAgentStatusStore().start()
   const info = usePaneInfo()
   const settings = useSettingsStore()
-  const uiGen = useUiGenStore()
-  const isNext = computed(() => uiGen.isNext)
   const explorerDrawer = useExplorerDrawer()
   const side = useSidePanels()
-  const { explorerOpen, toggleExplorer } = side
-  const explorerOn = computed(() => (isNext.value ? explorerDrawer.open.value : explorerOpen.value))
+  const explorerOn = computed(() => explorerDrawer.open.value)
   function onExplorerToggle(): void {
-    if (isNext.value) explorerDrawer.open.value = !explorerDrawer.open.value
-    else toggleExplorer()
+    explorerDrawer.open.value = !explorerDrawer.open.value
   }
   workspace.setClosedNamer((pane) => info.titleOf(pane))
   const focusMode = useFocusMode()
@@ -73,17 +68,14 @@ export function useWorkspaceView(props: { visible: boolean }) {
   }
   const paneOf = (key: string): Pane | undefined => workspace.panes.find((p) => p.key === key)
 
-  const layout = useCanvasLayout({ isNext, paneOf, announce, info })
+  const layout = useCanvasLayout({ paneOf, announce, info })
   const tabs = useTabState({ info, paneOf, tabZoom: layout.tabZoom })
   const launch = useLaunchMenu({ visible, layoutBoxes: layout.layoutBoxes, canvasSize: layout.canvasSize, paneGroup: layout.paneGroup, announce })
   const openers = useWorkspaceOpeners({
-    isNext,
-    explorerOpen,
     explorerDrawerOpen: explorerDrawer.open,
     setFocusMode: focusMode.set,
     paneOf,
     closeMenu: launch.closeMenu,
-    closePanes: (keys, opts) => close.closePanes(keys, opts),
   })
   const start = useStartLayouts({ paneOf, paneProject: openers.paneProject, closeMenu: launch.closeMenu, showNotice: openers.showNotice })
   useProjectSetTracker()
@@ -119,7 +111,6 @@ export function useWorkspaceView(props: { visible: boolean }) {
   }
 
   const drag = useWorkspaceDrag({
-    isNext,
     info,
     canvas: layout.canvas,
     canvasSize: layout.canvasSize,
@@ -213,7 +204,6 @@ export function useWorkspaceView(props: { visible: boolean }) {
 
   const keys = useWorkspaceKeys({
     visible,
-    isNext,
     stageOn: layout.stageOn,
     stageShown: layout.stageShown,
     multiPane: layout.gridMulti,
@@ -223,7 +213,6 @@ export function useWorkspaceView(props: { visible: boolean }) {
     toggleFocusMode: focusMode.toggle,
     quickOpen: openers.quickOpen,
     openQuick: openers.openQuick,
-    showExplorer: openers.showExplorer,
     showSearch: () => openers.showSearch(),
     openMenu: () => launch.openMenu(),
     splitActive: (dir) => launch.splitActive(dir),
@@ -268,7 +257,7 @@ export function useWorkspaceView(props: { visible: boolean }) {
       ...sideEvents,
       projectDrag: (e, src, el) => drag.startExternalDrag(e, { kind: 'project', ...src }, el),
       paneDrag: (e, key, el) => {
-        if (isNext.value && workspace.tabOf(key)) drag.startExternalDrag(e, { kind: 'pane', key, rail: true }, el)
+        if (workspace.tabOf(key)) drag.startExternalDrag(e, { kind: 'pane', key, rail: true }, el)
       },
       track: (kind, change) => drag.nextLayout.track(kind, change),
     })
@@ -299,7 +288,6 @@ export function useWorkspaceView(props: { visible: boolean }) {
     props,
     workspace,
     info,
-    isNext,
     ...side,
     explorerOn,
     onExplorerToggle,

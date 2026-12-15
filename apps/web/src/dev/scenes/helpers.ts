@@ -20,7 +20,7 @@ export function fakeDesktop(overrides: Record<string, unknown> = {}): void {
 
 export function setTheme(id: string): void {
   const root = document.documentElement
-  root.setAttribute('data-ui', 'classic')
+  root.setAttribute('data-ui', 'next')
   applyTheme(root, id)
 }
 

@@ -24,7 +24,7 @@ function freshCore() {
 }
 
 async function main() {
-  const app = await launch({ ui: 'classic', env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', ...freshCore() } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', ...freshCore() } })
   const { evaluate, waitFor, shot, sleep, cmd, key, type } = app
   let failed = false
   const ok = (s, v, extra) => { if (!v) failed = true; check(s, v, extra) }

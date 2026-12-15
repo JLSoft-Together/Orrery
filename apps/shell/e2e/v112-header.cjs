@@ -16,7 +16,7 @@ const WORK = path.join(BASE, 'work')
 fs.mkdirSync(WORK, { recursive: true })
 
 async function run(ui) {
-  const app = await launch({ ui, env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
+  const app = await launch({ env: { CCM_VERIFY_PROCESSES: '0', CCM_CODEX: '0', CCM_DEEPSEEK: '0', ...(process.env.CCM_WEB_DIST ? { CCM_WEB_DIST: process.env.CCM_WEB_DIST } : {}) } })
   const { evaluate, waitFor, shot, sleep, cmd } = app
   const ok = (s, v, extra) => check(`${ui}: ${s}`, !!v, extra)
   const wait = (expr, ms, label) => waitFor(expr, ms, label).then(() => true, () => false)
@@ -107,7 +107,6 @@ async function run(ui) {
 
 ;(async () => {
   try {
-    await run('classic')
     await run('next')
   } catch (e) {
     check('script ran', false, String(e && e.message).slice(0, 300))

@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PaneHeader from '../../next/components/ui/PaneHeader.vue'
 import PaneLayoutMore from '../../next/components/ui/PaneLayoutMore.vue'
-import { useUiGenStore } from '../../next/stores/uiGen'
 import { Bot, Camera, CircleAlert, CirclePlay, CircleSlash, CircleStop, CircleX, History, LoaderCircle, Package, PlayCircle, TriangleAlert, X } from 'lucide-vue-next'
 import { isRunLive, type EnvIssue, type RunSession, type RunState } from '@ccm/shared'
 import { desktop, type RunSdkKey } from '../../../core/lib/desktop'
@@ -38,8 +37,6 @@ const emit = defineEmits<{
   openAgent: []
 }>()
 
-const uiGen = useUiGenStore()
-const isNext = computed(() => uiGen.isNext)
 const { t, te } = useI18n()
 const run = useRunStore()
 const ui = useUiStore()
@@ -234,11 +231,9 @@ function sessionLabel(s: RunSession): string {
 </script>
 
 <template>
-  <section class="@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card outline-none" :class="isNext ? 'ccm-next-viewer' : ''" tabindex="-1" :aria-label="t('run.titleIn', { name: baseName(root) })" data-run-pane @dragover="onDragOver" @drop="onDrop">
-    <component
-      :is="isNext ? PaneHeader : 'div'"
-      class="select-none"
-      :class="isNext ? 'ccm-next-head ccm-next-viewer-head' : 'ccm-material flex h-9 min-w-0 shrink-0 items-center gap-1 border-b border-line px-2 @max-[480px]:h-auto @max-[480px]:min-h-9 @max-[480px]:flex-wrap @max-[480px]:gap-y-1 @max-[480px]:py-1'"
+  <section class="@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card outline-none ccm-next-viewer" tabindex="-1" :aria-label="t('run.titleIn', { name: baseName(root) })" data-run-pane @dragover="onDragOver" @drop="onDrop">
+    <PaneHeader
+      class="select-none ccm-next-head ccm-next-viewer-head"
       data-pane-head
     >
       <CirclePlay :size="15" class="mr-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
@@ -266,7 +261,7 @@ function sessionLabel(s: RunSession): string {
       <ReleaseToolsButton v-if="runnable" :root="root" />
       <PaneLayoutMore :pane-key="paneKey" />
       <slot name="end" />
-    </component>
+    </PaneHeader>
 
     <div v-if="!loaded && !run.detected(root)" class="flex flex-1 items-center justify-center gap-2 text-xs text-ink-muted">
       <LoaderCircle :size="14" class="ccm-spin" aria-hidden="true" />{{ t('run.empty.detecting') }}

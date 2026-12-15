@@ -53,10 +53,6 @@ watch(
 )
 const starsAvailable = computed(() => Boolean(uiGen.palette.stars))
 
-const generations = computed(() => [
-  { value: 'classic' as const, label: t('mist.settings.genClassic') },
-  { value: 'next' as const, label: t('mist.settings.genNext') },
-])
 const modeValue = computed<'light' | 'dark' | 'system'>(() => (settings.themeFollow ? 'system' : modeOf(settings.theme)))
 const modes = computed(() => [
   { value: 'system' as const, label: t('themeV96.system') },
@@ -101,18 +97,6 @@ function onKey(e: KeyboardEvent, index: number): void {
 
 <template>
   <div data-settings-mist-appearance>
-    <SettingSection id="uiGeneration" :title="t('mist.settings.generation')">
-      <SettingRow :label="t('mist.settings.generation')" :info="t('mist.settings.generationHint')" data-setting-row="uiGeneration">
-        <NextSegmentedControl
-          :model-value="uiGen.generation"
-          :options="generations"
-          :label="t('mist.settings.generation')"
-          data-setting="ui-generation"
-          @update:model-value="uiGen.setGeneration"
-        />
-      </SettingRow>
-    </SettingSection>
-
     <SettingSection id="theme" :title="t('mist.settings.palette')">
       <div class="px-3 py-3" data-setting-row="theme">
         <div class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3" role="radiogroup" :aria-label="t('mist.settings.palette')" data-palette-grid>

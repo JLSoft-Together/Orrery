@@ -1,11 +1,10 @@
-import { computed, nextTick, ref, watch, type ComputedRef, type Ref } from 'vue'
+import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { withViewTransition } from '../../../../core/lib/motion'
 import { changesStatus, fullAccess, hasFullAccess, openExternal, pickFile, previewUrl, readFile, requestAccess, type SearchQuery } from '../../../../core/lib/preview'
 import { dirKey } from '../../../../core/stores/favorites'
 import { useToastsStore } from '../../../../core/stores/toasts'
 import { isLoopbackUrl, type LinkOpenOptions, type LinkTarget } from '../../../files/lib/fileLinks'
-import { renamedPanePatches, trashedPaneKeys } from '../../../files/lib/explorer/tree'
 import { useExplorerStore } from '../../../files/stores/explorer'
 import { useAttachmentsStore } from '../../../agent-tools/stores/attachments'
 import { handoffSteps, type HandoffImage } from '../../lib/browserHandoff'
@@ -14,13 +13,10 @@ import { paneProjectOf, useWorkspaceStore, workCwd, type Pane } from '../../stor
 import { useProjectRoots } from '../useProjectRoots'
 
 export interface OpenersDeps {
-  isNext: ComputedRef<boolean>
-  explorerOpen: Ref<boolean>
   explorerDrawerOpen: Ref<boolean>
   setFocusMode: (on: boolean) => void
   paneOf: (key: string) => Pane | undefined
   closeMenu: (focusTrigger?: boolean) => void
-  closePanes: (keys: string[], opts?: { record?: boolean }) => void
 }
 
 const HTML = /\.html?$/i
@@ -33,14 +29,10 @@ export function useWorkspaceOpeners(o: OpenersDeps) {
   const attachStore = useAttachmentsStore()
   const { rootOf, resolve } = useProjectRoots()
 
-  // Opened without a view transition: the tree must exist on the next tick to take focus.
-  const explorerPanel = ref<{ showSearch: (query?: SearchQuery) => Promise<void> } | null>(null)
   async function showSearch(query?: SearchQuery): Promise<void> {
     o.setFocusMode(false)
-    if (o.isNext.value) o.explorerDrawerOpen.value = true
-    else o.explorerOpen.value = true
+    o.explorerDrawerOpen.value = true
     await nextTick()
-    await explorerPanel.value?.showSearch(query)
   }
   watch(
     () => workspace.searchRequest,
@@ -53,8 +45,7 @@ export function useWorkspaceOpeners(o: OpenersDeps) {
 
   async function showExplorer(): Promise<void> {
     o.setFocusMode(false)
-    if (o.isNext.value) o.explorerDrawerOpen.value = true
-    else o.explorerOpen.value = true
+    o.explorerDrawerOpen.value = true
     await nextTick()
     ;(document.querySelector<HTMLElement>('[data-explorer-tree] [tabindex="0"]') ?? document.querySelector<HTMLElement>('[data-explorer] [role="tab"][tabindex="0"]'))?.focus()
   }
@@ -168,30 +159,6 @@ export function useWorkspaceOpeners(o: OpenersDeps) {
 
   const activeProject = computed(() => (workspace.active ? paneProject(workspace.active) : null))
 
-  /** File shown by the focused viewer: the Explorer marks and reveals it. */
-  const activeFile = computed(() => (workspace.active?.kind === 'file' ? (workspace.active.path ?? null) : null))
-
-  /** Every file opened from the Explorer gets its own viewer, kept in the project. */
-  function openFromExplorer(path: string, _keep?: boolean, line?: number): void {
-    const cwd = activeProject.value ?? undefined
-    withViewTransition(() => workspace.openFile(path, line, { cwd }))
-  }
-
-  function openSplitFromExplorer(path: string): void {
-    const cwd = activeProject.value ?? undefined
-    const key = workspace.activeKey
-    withViewTransition(() => workspace.openFile(path, undefined, key ? { cwd, split: { key, dir: 'row' } } : { cwd }))
-  }
-
-  function onExplorerTrashed(path: string): void {
-    const keys = trashedPaneKeys(workspace.panes, path)
-    if (keys.length) o.closePanes(keys, { record: false })
-  }
-
-  function onExplorerRenamed(from: string, to: string): void {
-    for (const { key, patch } of renamedPanePatches(workspace.panes, from, to)) workspace.update(key, patch)
-  }
-
   const scripts = ref<{ dirs: string[]; query?: string } | null>(null)
   let scriptsSeq = 0
 
@@ -228,7 +195,6 @@ export function useWorkspaceOpeners(o: OpenersDeps) {
   }
 
   return {
-    explorerPanel,
     showSearch,
     showExplorer,
     contextCwd,
@@ -248,11 +214,6 @@ export function useWorkspaceOpeners(o: OpenersDeps) {
     showNotice,
     paneProject,
     activeProject,
-    activeFile,
-    openFromExplorer,
-    openSplitFromExplorer,
-    onExplorerTrashed,
-    onExplorerRenamed,
     scripts,
     openScripts,
     openScriptsForActive,

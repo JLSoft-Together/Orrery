@@ -1,9 +1,14 @@
+pub mod auto;
+pub mod away;
 pub mod badge;
 pub mod breaks;
+pub mod checkpoints;
+pub mod ci;
 pub mod facts;
 pub mod inbox;
 pub mod notify;
 pub mod push;
+pub mod resources;
 pub mod text;
 pub mod toast;
 
@@ -32,6 +37,10 @@ pub struct Services {
     breaks: Mutex<breaks::BreakState>,
     push: Mutex<push::PushFeed>,
     gate: Mutex<notify::Gate>,
+    pub ci: ci::CiLinks,
+    pub(crate) away: Mutex<away::AwayState>,
+    cp: Mutex<checkpoints::CpState>,
+    res_gate: Mutex<resources::ResGate>,
     pub toasts: toast::ToastHub,
     guard: Mutex<Option<crate::monitor::ObserveGuard>>,
 }
@@ -57,6 +66,10 @@ impl Services {
             breaks: Mutex::new(breaks::BreakState::default()),
             push: Mutex::new(push::PushFeed::default()),
             gate: Mutex::new(notify::Gate::default()),
+            ci: ci::CiLinks::default(),
+            away: Mutex::new(away::AwayState::default()),
+            cp: Mutex::new(checkpoints::CpState::default()),
+            res_gate: Mutex::new(resources::ResGate::default()),
             toasts: toast::ToastHub::default(),
             guard: Mutex::new(None),
         }
@@ -105,6 +118,22 @@ impl Services {
         lock(&self.breaks).step(enabled, day, now_ms, offset)
     }
 
+    pub(crate) fn checkpoint_step(&self, seen: &[checkpoints::Seen], now_ms: i64) -> Vec<checkpoints::Take> {
+        lock(&self.cp).step(seen, now_ms)
+    }
+
+    pub(crate) fn res_gate_step(&self, visible: bool) -> Option<bool> {
+        lock(&self.res_gate).step(visible)
+    }
+
+    pub fn away_summary(&self) -> Option<core_vm::derive::away::AwaySummary> {
+        lock(&self.away).summary().cloned()
+    }
+
+    pub fn away_dismiss(&self) {
+        lock(&self.away).dismiss();
+    }
+
     pub(crate) fn push_next(&self, facts: &Facts, panes: &[BoardPane], terminal_of: &dyn Fn(u32) -> Option<String>) -> Option<Value> {
         lock(&self.push).next(facts, panes, terminal_of)
     }
@@ -118,6 +147,10 @@ impl Services {
         *lock(&svc.share) = ShareMode::from_stored(stored.as_deref());
         if core.is_native() {
             crate::menu_toast::install(core);
+            crate::crash::install(core);
+            auto::start_remote(core);
+            auto::start_update(core);
+            crate::bug_report::nudge::start(core);
         }
         let vm = core.vm();
         *lock(&svc.guard) = Some(vm.observe(VmView::Inbox));
@@ -137,6 +170,10 @@ impl Services {
                     return;
                 }
                 breaks::run(&core, now_ms());
+                if core.is_native() {
+                    away::poll(&core, now_ms());
+                    resources::poll(&core);
+                }
             }
         });
         if let Err(e) = ticker {
@@ -152,7 +189,12 @@ impl Services {
         if !facts.has_data {
             return;
         }
-        self.apply(core, &facts, now_ms());
+        let now = now_ms();
+        self.apply(core, &facts, now);
+        if core.is_native() {
+            away::sync(core, &frame.snapshot, now);
+            checkpoints::on_snapshot(core, &frame.snapshot, now);
+        }
     }
 
     pub fn apply(&self, core: &Arc<HostCore>, facts: &Facts, now: i64) {

@@ -285,6 +285,11 @@ impl HostCore {
                 self.run_event_to_service(&payload);
             }
         }
+        if event == crate::services::ci::EVENT && self.is_native() {
+            if let Some(me) = self.arc() {
+                crate::services::ci::on_event(&me, &payload);
+            }
+        }
         self.ui().emit(Target::Pages, event, payload);
     }
 

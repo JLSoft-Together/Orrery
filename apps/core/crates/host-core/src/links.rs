@@ -189,8 +189,32 @@ fn open(core: &HostCore, preset: String, cwd: String, resume: Option<String>) {
     }
 }
 
+pub fn native_pane_of(core: &HostCore, terminal: &str) -> Option<String> {
+    let vm = core.vm();
+    let panes = vm.inputs().board.panes();
+    panes.into_iter().find(|p| vm.terminal_of_pid(p.pid).as_deref() == Some(terminal)).map(|p| p.id)
+}
+
+fn focus_native(core: &HostCore, terminal: Option<&str>) -> bool {
+    let fx = core.effects();
+    let ui = core.ui();
+    let Some(terminal) = terminal else {
+        ui.show_main();
+        fx.focus_window();
+        return true;
+    };
+    let Some(pane) = native_pane_of(core, terminal) else { return false };
+    ui.show_main();
+    fx.focus_window();
+    fx.reveal_pane(&pane, true);
+    true
+}
+
 fn focus(core: &HostCore, key: String, terminal: Option<String>) {
     let ui = core.ui();
+    if core.is_native() && focus_native(core, terminal.as_deref()) {
+        return;
+    }
     let Some(terminal) = terminal else { return ui.show_main() };
     let handled = {
         let _turn = lock(&core.links.focus_turn);
@@ -224,6 +248,7 @@ pub fn handle(core: &Arc<HostCore>, raw: &str) {
     let Some(link) = parse(raw, cfg!(windows)) else { return };
     let link = match link {
         Link::Snooze { .. } | Link::Menu { .. } => link,
+        Link::Focus { .. } if core.is_native() => link,
         other => match core.links.offer(other, core.workspace().ready()) {
             Some(link) => link,
             None => return,

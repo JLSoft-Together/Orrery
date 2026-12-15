@@ -43,6 +43,7 @@ fn boot_serves_the_monitor_and_shutdown_stops_it() {
     assert_eq!(facade::monitor_send(&core, "{\"type\":\"resync\"}", |_| {}), Err("offline".into()));
     facade::attach(&core, Arc::new(FakeUi::new()), Arc::new(FakeEffects::new()));
     facade::boot(&core).expect("boot");
+    assert!(core.remote().is_some());
     let seen: Arc<Mutex<Vec<String>>> = Arc::default();
     let sink = seen.clone();
     let (snapshot, guard) = facade::monitor_attach(&core, move |m| sink.lock().unwrap().push(m.to_string())).expect("tap");

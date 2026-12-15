@@ -11,6 +11,14 @@ pub struct Text {
     pub kind_plan: &'static str,
     pub kind_picker: &'static str,
     pub kind_approval: &'static str,
+    pub ci_ok: &'static str,
+    pub ci_bad: &'static str,
+    pub ci_neutral: &'static str,
+    pub ci_timeout: &'static str,
+    pub ci_open: &'static str,
+    pub bug_title: &'static str,
+    pub bug_crash: &'static str,
+    pub bug_open: &'static str,
 }
 
 const EN: Text = Text {
@@ -26,6 +34,14 @@ const EN: Text = Text {
     kind_plan: "A plan needs your approval",
     kind_picker: "Choose an option",
     kind_approval: "Approval needed",
+    ci_ok: "CI passed",
+    ci_bad: "CI failed",
+    ci_neutral: "CI finished",
+    ci_timeout: "CI still running after 60 minutes",
+    ci_open: "Open",
+    bug_title: "Send logs?",
+    bug_crash: "Orrery closed unexpectedly last time. Send logs to help the developer fix it?",
+    bug_open: "Send logs…",
 };
 
 const VI: Text = Text {
@@ -41,6 +57,14 @@ const VI: Text = Text {
     kind_plan: "Một kế hoạch đang chờ duyệt",
     kind_picker: "Chọn một mục",
     kind_approval: "Cần duyệt",
+    ci_ok: "CI đã qua",
+    ci_bad: "CI lỗi",
+    ci_neutral: "CI đã xong",
+    ci_timeout: "CI vẫn chạy sau 60 phút",
+    ci_open: "Mở",
+    bug_title: "Gửi log?",
+    bug_crash: "Orrery đã bị tắt đột ngột lần trước. Gửi log giúp dev sửa lỗi?",
+    bug_open: "Gửi log…",
 };
 
 pub fn text(locale: &str) -> &'static Text {

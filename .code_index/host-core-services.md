@@ -1,4 +1,4 @@
-# host-core-services: dịch vụ nền nhóm A (WP-01.15a, D1 đến D7, D10, D23)
+# host-core-services: dịch vụ nền nhóm A (WP-01.15a D1 đến D7, D10, D23; WP-01.15b D8, D9, D11 đến D15, D25)
 
 Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`, không strangler: DECISIONS 16/12). Logic thuần nằm ở `core-vm` (`notify`, `derive::{counts,remote_summary}`, `toasts`, `share_mode`), IO / timer / ra vỏ ở `apps/core/crates/host-core/src/services/`.
 
@@ -19,7 +19,14 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 | `services/inbox.rs` | D6: `set_notes` (ghi chú `notify_owner` từ `WorkspaceService::notes_json` -> `VmInputs::set_host_notes`, gộp với `notes` của shell); D5: `menu_payload` (pane có menu -> entry cho `menu_toast::sync`), `answer_keys_for` + `on_menu_action` (bấm nhãn trên toast = gõ đúng phím qua `TermHub::answer_menu`, chỉ khi sig còn khớp) |
 | `services/breaks.rs` | D10: `BreakState::step` (45 phút từ `dayStartedAt`, không phát lại slot đã lỡ, bật lại không replay), `run_with` -> toast `Break` + OS notice khi cửa sổ không focus |
 | `services/push.rs` | D23: `summary` (1 tab `native`, pane: key, terminalId, agent, question đã mask, menu <= 3 nhãn) -> `Remote::publish`; chỉ khi native và `WorkspaceService` chưa có pane (WP-01.16 / 01.18 lo summary thật). Gửi push, che secret, cắt 120 ký tự vẫn ở `remote/push*.rs` |
-| `services/text.rs` | chuỗi en / vi (share, trả lời, break, menu toast) |
+| `services/text.rs` | chuỗi en / vi (share, trả lời, break, menu toast, CI, nhắc báo lỗi) |
+| `services/ci.rs` | D8: `CiDone::parse` (chỉ giữ url `https://github.com/`), `toast_for` (success / failure / neutral / timeout, 8 s, lỗi 12 s, nút Open), `on_event` (nghe `ccm:gh-event` trong `HostCore::emit` khi native: toast + OS notice khi cửa sổ không focus, share mode che), `on_act` mở url qua `HostUi::open_url` |
+| `services/checkpoints.rs` | D9: `CpState::step` (cạnh `working` thành `before@<id>:<title>`, `working` sang `idle` / `waiting` thành `after@...`, gap 4 s mỗi cwd), `run` gọi `ccm:cp-take` trên thread riêng (repo tắt checkpoint thì Desk tự trả `off`) |
+| `services/away.rs` | D12: `AwayState::step` bọc `core_vm::derive::away::AwayTracker` (rời / về theo `HostUi::window_focused`), `sync` mỗi frame + `poll` mỗi tick 15 s, emit `ccm:away` khi có summary, `Services::away_summary` / `away_dismiss` |
+| `services/resources.rs` | D14: `ResGate` (cửa sổ chính ẩn thì gửi control `sampling.hidden` tới `core-serve`, `Sampling::set_hidden` dừng sampler trừ khi idle watch); report đọc từ `VmSnapshot.state.resources` (`report_of`) |
+| `services/auto.rs` | D13 `start_update` (`desk:update-start`, thread riêng), D15 `start_remote` (`remote::host::install` + `shutdown` ở `before_stop`) |
+| `crash.rs` | D11: `install` (panic hook 1 lần: flush prefs `try_lock` 200 ms + ghi `<data>/crashes/panic-<unix>-<seq>.txt`, giữ 10 file), `record`, `list`; `bug_report::crash_candidates` thêm các file này (kind `crash`) |
+| `bug_report/nudge.rs` | D11: `diff_crashes` (cổng từ `bugReport.ts`), tập đã thấy ở `<data>/bug-report-seen.json`, `start` (5 s sau boot) -> `check` -> toast `bug-report` + nút mở Settings `about` (`UiEffects::open_dialog`), cờ `ccm.bugReport.nudge` |
 
 ## Chạm ngoài `services/`
 
@@ -27,6 +34,10 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 - `workspace/service/{io,mod,fake}.rs`: `ServiceIo::notes_changed` (mặc định no-op), `OwnerNotify` thành công thì đẩy ghi chú vào `Services`.
 - `toast.rs::handle` gọi `notify::deliver`; `menu_toast.rs::activate` gọi `on_menu_action` khi native; `core.rs` field `services`; `remote/push.rs` + `remote/mod.rs` re-export `menu_of` chỉ cho test.
 - `layer-rules/tests/edges.rs`: `services/` được dùng `core_vm::`.
+
+## Chỉ native
+
+`Services::start` chỉ chạy D8, D9, D11 đến D15 khi `core.is_native()` (bản Tauri vẫn do page / shell làm, tránh trùng toast / checkpoint). D25: `links::handle` không xếp hàng `Focus` khi native; `focus_native` tìm pane qua `TermBoard` + `terminal_of_pid` rồi `UiEffects::{focus_window, reveal_pane}`, không thấy pane thì rơi về HTTP `/focus` + `ccm:select`. `Open` vẫn chờ workspace (WP-01.14 / 01.18).
 
 ## Bất biến
 
@@ -40,3 +51,5 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 
 - `limit` (ngân sách ngày) và `clash` của D1: có `notify::raise` nhưng chưa có nguồn native (cần chi phí ngày từ `UsageView` + clash từ agentTouches).
 - Nhóm B, `send_text` dùng chung Inbox + notification (WP-01.19).
+- D25 phím từ guest (`onForwardKey`, BRW-015) thuộc SPEC-08a; `Open` link native chờ workspace thật.
+- D14: chưa có gate theo `visibilityState` thật (dùng `HostUi::main_visible`); chưa có consumer UI cho `ccm:away` / report resources.

@@ -5,6 +5,8 @@ use std::time::{Duration, SystemTime};
 use serde_json::{json, Value};
 use crate::HostCore;
 
+pub mod nudge;
+
 pub const LIMIT: u64 = 52_428_800;
 const MAX_ERRORS: usize = 1_048_576;
 const MAX_AGE_DAYS: u64 = 30;
@@ -202,6 +204,11 @@ pub fn crash_candidates(roots: &Roots, events: Option<String>, now: SystemTime) 
     let mut out = vec![];
     if let Some(text) = events.map(|t| mask(&filter_events(&t), roots)).filter(|t| !t.trim().is_empty()) {
         out.push(Candidate { name: "crashes/events.txt".into(), kind: "crash", body: Body::Text(text) });
+    }
+    for p in crate::crash::list(&roots.logs).into_iter().rev().filter(|p| recent(p, now)) {
+        if let Some(text) = read_masked(&p, roots) {
+            out.push(Candidate { name: format!("{}/{}", crate::crash::DIR, file_name(&p)), kind: "crash", body: Body::Text(text) });
+        }
     }
     if let Some(local) = &roots.local_app_data {
         for sub in ["ReportArchive", "ReportQueue"] {

@@ -176,3 +176,42 @@ fn session_urls_follow_the_win_handler_rules() {
         assert!(!is_session_url(bad), "{bad}");
     }
 }
+
+fn native_rig(tag: &str) -> (Arc<HostCore>, Arc<crate::testing::FakeUi>, Arc<crate::testing::FakeEffects>, std::path::PathBuf) {
+    let (core, dir) = crate::testing::temp_core(tag);
+    let ui = Arc::new(crate::testing::FakeUi::new().with_main(true));
+    let fx = Arc::new(crate::testing::FakeEffects::new());
+    core.attach(ui.clone(), crate::core::ShellKind::Native(fx.clone()));
+    (core, ui, fx, dir)
+}
+
+#[test]
+fn a_native_focus_link_without_a_terminal_raises_the_window_and_is_never_queued() {
+    use std::sync::atomic::Ordering;
+    let (core, ui, fx, dir) = native_rig("links-native-window");
+    assert!(!core.workspace().ready());
+    handle(&core, "agent-monitor://focus?k=abc");
+    assert_eq!(core.links.waiting(), 0);
+    wait_until(|| fx.focused.load(Ordering::SeqCst) == 1);
+    assert!(ui.shown.load(Ordering::SeqCst) >= 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_native_focus_link_for_an_unknown_terminal_falls_back_to_selecting_it() {
+    use crate::testing::lock;
+    let (core, ui, fx, dir) = native_rig("links-native-select");
+    assert!(native_pane_of(&core, "t-missing").is_none());
+    handle(&core, "agent-monitor://focus?k=abc&t=t-missing");
+    wait_until(|| ui.emitted().iter().any(|(_, e, v)| e == "ccm:select" && v == "t-missing"));
+    assert!(lock(&fx.reveals).is_empty());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_native_open_link_still_waits_for_the_workspace() {
+    let (core, _ui, _fx, dir) = native_rig("links-native-open");
+    handle(&core, "agent-monitor://open?agent=shell&cwd=/tmp");
+    assert_eq!(core.links.waiting(), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}

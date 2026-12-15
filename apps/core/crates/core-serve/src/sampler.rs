@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -37,6 +37,8 @@ pub struct Sampling {
     sampler: Arc<Mutex<ResourceSampler>>,
     runner: Mutex<Option<Runner>>,
     windows: AtomicUsize,
+    hidden: AtomicBool,
+    idle_watch: AtomicBool,
     pub extras: Arc<Mutex<SampleExtras>>,
 }
 
@@ -79,15 +81,29 @@ impl Sampling {
             keep_latest(&report);
             emit(&json!({ "type": "resources", "report": report }));
         });
-        Arc::new(Sampling { sampler, runner: Mutex::new(Some(runner)), windows: AtomicUsize::new(0), extras })
+        Arc::new(Sampling { sampler, runner: Mutex::new(Some(runner)), windows: AtomicUsize::new(0), hidden: AtomicBool::new(false), idle_watch: AtomicBool::new(false), extras })
     }
 
     pub fn set_windows(&self, n: usize) {
         self.windows.store(n, Ordering::SeqCst);
     }
 
+    pub fn set_hidden(&self, hidden: bool) {
+        self.hidden.store(hidden, Ordering::SeqCst);
+        self.sync(self.idle_watch.load(Ordering::SeqCst));
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.active(self.idle_watch.load(Ordering::SeqCst))
+    }
+
+    fn active(&self, idle_watch: bool) -> bool {
+        gate_on(self.windows.load(Ordering::SeqCst), self.hidden.load(Ordering::SeqCst), idle_watch)
+    }
+
     pub fn sync(&self, idle_watch: bool) {
-        let on = self.windows.load(Ordering::SeqCst) > 0 || idle_watch;
+        self.idle_watch.store(idle_watch, Ordering::SeqCst);
+        let on = self.active(idle_watch);
         if let Some(r) = self.runner.lock().ok().as_ref().and_then(|r| r.as_ref()) {
             r.set_active(on);
         }
@@ -104,6 +120,10 @@ impl Sampling {
         let runner = self.runner.lock().ok().and_then(|mut r| r.take());
         drop(runner);
     }
+}
+
+pub fn gate_on(windows: usize, hidden: bool, idle_watch: bool) -> bool {
+    (windows > 0 && !hidden) || idle_watch
 }
 
 fn charset_ok(s: &str, max: usize, colon: bool) -> bool {
@@ -136,6 +156,15 @@ mod tests {
         for bad in [json!({"type": "device.used", "serial": "a b", "at": 1}), json!({"type": "device.used", "serial": "x", "at": 0}), json!({"type": "device.used", "serial": "x", "at": 1, "avd": "a:b"}), json!({"type": "x", "serial": "x", "at": 1})] {
             assert!(device_used(&bad).is_none(), "{bad}");
         }
+    }
+
+    #[test]
+    fn sampling_runs_for_a_visible_window_or_an_idle_watch_only() {
+        assert!(gate_on(1, false, false));
+        assert!(!gate_on(1, true, false));
+        assert!(!gate_on(0, false, false));
+        assert!(gate_on(1, true, true));
+        assert!(gate_on(0, true, true));
     }
 
     #[test]

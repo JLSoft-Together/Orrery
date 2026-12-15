@@ -203,6 +203,7 @@ fn control(v: &Value, host: Option<&HostClient>, sampling: &Sampling, tx: &std::
     }
     match v.get("type").and_then(Value::as_str) {
         Some("device.used") => sampling.device_used(v),
+        Some("sampling.hidden") => sampling.set_hidden(v.get("hidden").and_then(Value::as_bool).unwrap_or(false)),
         Some("disk.alert" | "agent.note" | "toast.health") => {
             let _ = tx.send(Cmd::Control(v.clone()));
         }

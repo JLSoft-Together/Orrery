@@ -77,6 +77,9 @@ impl ToastHub {
         if !known {
             return;
         }
+        if super::ci::on_act(core, toast_id, action_id) || crate::bug_report::nudge::on_act(core, toast_id, action_id) {
+            return;
+        }
         let sink = lock(&self.sink).clone();
         if let Some(sink) = sink {
             sink(core, toast_id, action_id);

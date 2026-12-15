@@ -13,6 +13,7 @@ pub mod capture;
 pub mod collector;
 pub mod config;
 pub mod core;
+pub mod crash;
 pub mod desk_wire;
 pub mod disk;
 pub mod effects;

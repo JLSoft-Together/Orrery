@@ -69,6 +69,8 @@ public struct TerminalSession: Sendable, Codable, Equatable, Identifiable {
     public var startedAt: String?
     public var lastActivityAt: String?
     public var endedAt: String?
+    public var processId: Int?
+    public var note: String?
 
     public init(
         id: String, title: String, cwd: String? = nil, provider: Provider? = nil, status: SessionStatus,
@@ -85,6 +87,7 @@ public struct TerminalSession: Sendable, Codable, Equatable, Identifiable {
     }
 
     public var displayName: String { alias?.isEmpty == false ? alias! : title }
+    public var isEnded: Bool { endedAt != nil || status == .done || status == .stale }
 }
 
 public struct Agent: Sendable, Codable, Equatable, Identifiable {
@@ -102,6 +105,11 @@ public struct Agent: Sendable, Codable, Equatable, Identifiable {
     public var currentToolSummary: String?
     public var startedAt: String?
     public var updatedAt: String?
+    public var completedAt: String?
+    public var currentToolStartedAt: String?
+    public var contextTokens: Int?
+    public var contextWindow: Int?
+    public var contextPct: Double?
 
     public init(
         id: String, parentId: String? = nil, terminalId: String, role: AgentRole, name: String? = nil,
@@ -159,14 +167,42 @@ public struct ActivityEvent: Sendable, Codable, Equatable, Identifiable {
     }
 }
 
+public struct LimitForecast: Sendable, Codable, Equatable {
+    public var pctPerHour: Double
+    public var fullAt: String?
+    public var beforeReset: Bool?
+
+    public init(pctPerHour: Double, fullAt: String? = nil, beforeReset: Bool? = nil) {
+        self.pctPerHour = pctPerHour
+        self.fullAt = fullAt
+        self.beforeReset = beforeReset
+    }
+}
+
 public struct LimitWindow: Sendable, Codable, Equatable {
     public var usedPct: Double
     public var resetsAt: String?
+    public var forecast: LimitForecast?
+
+    public init(usedPct: Double, resetsAt: String? = nil, forecast: LimitForecast? = nil) {
+        self.usedPct = usedPct
+        self.resetsAt = resetsAt
+        self.forecast = forecast
+    }
 }
 
 public struct PlanLimits: Sendable, Codable, Equatable {
     public var fiveHour: LimitWindow?
     public var sevenDay: LimitWindow?
+    public var updatedAt: String?
+    public var plan: String?
+
+    public init(fiveHour: LimitWindow? = nil, sevenDay: LimitWindow? = nil, updatedAt: String? = nil, plan: String? = nil) {
+        self.fiveHour = fiveHour
+        self.sevenDay = sevenDay
+        self.updatedAt = updatedAt
+        self.plan = plan
+    }
 }
 
 public struct MonitorSnapshot: Sendable, Codable, Equatable {
@@ -176,6 +212,8 @@ public struct MonitorSnapshot: Sendable, Codable, Equatable {
     public var limits: PlanLimits?
     public var codexLimits: PlanLimits?
     public var modelNames: [String: String]?
+    public var usage: UsageSnapshot?
+    public var favorites: [Favorite]?
 
     public init(terminals: [TerminalSession], agents: [Agent], activity: [ActivityEvent] = [], limits: PlanLimits? = nil) {
         self.terminals = terminals
@@ -188,7 +226,7 @@ public struct MonitorSnapshot: Sendable, Codable, Equatable {
 }
 
 extension MonitorSnapshot {
-    enum Keys: String, CodingKey { case terminals, agents, activity, limits, codexLimits, modelNames }
+    enum Keys: String, CodingKey { case terminals, agents, activity, limits, codexLimits, modelNames, usage, favorites }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -198,6 +236,8 @@ extension MonitorSnapshot {
         limits = try? c.decodeIfPresent(PlanLimits.self, forKey: .limits)
         codexLimits = try? c.decodeIfPresent(PlanLimits.self, forKey: .codexLimits)
         modelNames = try? c.decodeIfPresent([String: String].self, forKey: .modelNames)
+        usage = try? c.decodeIfPresent(UsageSnapshot.self, forKey: .usage)
+        favorites = (try? c.decodeIfPresent(LossyArray<Favorite>.self, forKey: .favorites))?.items
     }
 }
 

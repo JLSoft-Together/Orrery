@@ -31,6 +31,8 @@ let package = Package(
         .target(name: "FeatureFiles", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureSettings", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureNotify", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureOrbit", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureUsage", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(
             name: "FeatureTerminal",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SwiftTerm", package: "SwiftTerm")],
@@ -40,7 +42,7 @@ let package = Package(
             name: "Router",
             dependencies: [
                 "OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal", "FeatureInbox", "FeatureLaunch",
-                "FeatureGit", "FeatureFiles", "FeatureSettings", "FeatureNotify",
+                "FeatureGit", "FeatureFiles", "FeatureSettings", "FeatureNotify", "FeatureOrbit", "FeatureUsage",
             ],
             swiftSettings: strict
         ),
@@ -60,6 +62,8 @@ let package = Package(
         .testTarget(name: "FeatureGitTests", dependencies: ["FeatureGit", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureNotifyTests", dependencies: ["FeatureNotify", "FeatureSettings", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
+        .testTarget(name: "FeatureOrbitTests", dependencies: ["FeatureOrbit", "FeatureRail", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
+        .testTarget(name: "FeatureUsageTests", dependencies: ["FeatureUsage", "OrreryBridge"], swiftSettings: strict),
         .testTarget(
             name: "OrreryUISnapshotTests",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],

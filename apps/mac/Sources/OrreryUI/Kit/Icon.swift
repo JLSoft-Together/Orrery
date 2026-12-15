@@ -65,6 +65,19 @@ public enum Icon: String, Sendable, CaseIterable {
     case worktree = "square.stack.3d.up"
     case sidebarHide = "sidebar.left"
     case sidebarShow = "sidebar.squares.left"
+    case orbit = "circle.circle"
+    case usage = "chart.bar"
+    case pin = "pin"
+    case star = "star"
+    case rename = "pencil"
+    case stop = "stop.circle"
+    case copy = "doc.on.doc"
+    case read = "eye"
+    case edit = "square.and.pencil"
+    case grid = "square.grid.2x2"
+    case list = "list.bullet"
+    case timeline = "chart.bar.xaxis"
+    case openPane = "macwindow"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

@@ -106,6 +106,45 @@ final class KitSnapshotTests: XCTestCase {
         }
     }
 
+    func buttonStates() -> some View {
+        let variants: [(ButtonVariant, String)] = [(.primary, "Primary"), (.secondary, "Secondary"), (.ghost, "Ghost"), (.danger, "Danger")]
+        return VStack(alignment: .leading, spacing: Space.md) {
+            ForEach(variants, id: \.1) { variant, name in
+                HStack(spacing: Space.md) {
+                    ControlFace(variant: variant) { KitText(name, .smallStrong, tone: variant == .secondary || variant == .ghost ? .primary : .inverse) }
+                    ControlFace(variant: variant, hovered: true) { KitText("Hover", .smallStrong, tone: variant == .secondary || variant == .ghost ? .primary : .inverse) }
+                    ControlFace(variant: variant, pressed: true) { KitText("Pressed", .smallStrong, tone: variant == .secondary || variant == .ghost ? .primary : .inverse) }
+                    ControlFace(variant: variant, ring: true) { KitText("Focus", .smallStrong, tone: variant == .secondary || variant == .ghost ? .primary : .inverse) }
+                    ControlFace(variant: variant) { KitText("Disabled", .smallStrong, tone: .tertiary) }.disabled(true)
+                }
+            }
+            HStack(spacing: Space.md) {
+                IconButton(.refresh, label: "Refresh") {}
+                KitMenuButton("Branch", icon: .branch, entries: [MenuEntry(id: "a", title: "main", icon: .branch) {}])
+                MenuButton(.more, label: "More", entries: [MenuEntry(id: "a", title: "Close", icon: .close) {}])
+                FilterChip("All", count: 3, selected: true) {}
+                FilterChip("Waiting", count: 1, selected: false) {}
+                TitleHint(Shortcut("k", .command), label: "Commands") {}
+            }
+            HStack(spacing: Space.md) {
+                Segmented([(0, "Grid"), (1, "List"), (2, "Lanes")], selection: .constant(1))
+                Tab("session", active: true, groupFocused: true, onTap: {}, onClose: {}) { StatusIcon(.working) }
+                Tab("shell", active: false, groupFocused: true, onTap: {}, onClose: {}) { EmptyView() }
+                Chip("Chip", icon: .branch)
+                Tag("tag")
+                KeyHint(Shortcut("j", .command))
+                ToneChip("2 waiting", icon: .waiting, tone: .status(.waiting))
+            }
+            MenuField(.model, value: "opus", hint: "⌥M", entries: [MenuEntry(id: "o", title: "opus", icon: .model) {}])
+        }
+    }
+
+    func testButtonStates() {
+        for theme in ThemeId.allCases {
+            assertSnapshot(of: host(theme, size: CGSize(width: 760, height: 330)) { buttonStates() }, as: .image(precision: 0.99, perceptualPrecision: 0.98), named: theme.rawValue)
+        }
+    }
+
     func testGalaxyStaysPureBlack() {
         let view = host(.galaxy, size: CGSize(width: 40, height: 40)) { Color.clear }
         let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!

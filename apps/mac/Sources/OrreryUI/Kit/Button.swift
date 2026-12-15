@@ -36,6 +36,7 @@ public struct KitButton: View {
             }
         }
         .buttonStyle(KitButtonStyle(variant: variant))
+        .focusEffectDisabled()
         .disabled(disabled)
         .modifier(ButtonKeyModifier(key: key))
     }
@@ -54,8 +55,6 @@ struct ButtonKeyModifier: ViewModifier {
 }
 
 public struct KitButtonStyle: ButtonStyle {
-    @Environment(ThemeStore.self) private var theme
-    @Environment(\.isEnabled) private var enabled
     let variant: ButtonVariant
 
     public init(variant: ButtonVariant) {
@@ -63,28 +62,65 @@ public struct KitButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        let p = theme.palette
-        let (fg, bg, border): (RGBA, RGBA, RGBA) = {
-            switch variant {
-            case .primary: (p.canvas, enabled ? p.ink : p.ink3, RGBA(0, alpha: 0))
-            case .secondary: (p.ink, p.surface, p.line2)
-            case .ghost: (p.ink2, configuration.isPressed ? p.selected : RGBA(0, alpha: 0), RGBA(0, alpha: 0))
-            case .danger: (p.surface, p.error, RGBA(0, alpha: 0))
-            }
-        }()
-        configuration.label
-            .foregroundStyle(fg.color)
+        ControlFace(variant: variant, pressed: configuration.isPressed) { configuration.label }
+    }
+}
+
+public struct ControlFace<Label: View>: View {
+    @Environment(ThemeStore.self) private var theme
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.isFocused) private var focused
+    @State private var hovering = false
+    let variant: ButtonVariant
+    let pressed: Bool
+    let hovered: Bool
+    let ring: Bool
+    let label: Label
+
+    public init(variant: ButtonVariant, pressed: Bool = false, hovered: Bool = false, ring: Bool = false, @ViewBuilder label: () -> Label) {
+        self.variant = variant
+        self.pressed = pressed
+        self.hovered = hovered
+        self.ring = ring
+        self.label = label()
+    }
+
+    public var body: some View {
+        let colors = ControlColors.of(variant, palette: theme.palette, enabled: enabled, pressed: pressed, hovering: hovering || hovered)
+        label
+            .foregroundStyle(colors.fg.color)
             .padding(.horizontal, Space.xl)
             .frame(height: Size.button)
-            .background(bg.color, in: RoundedRectangle(cornerRadius: Radius.control))
-            .overlay(RoundedRectangle(cornerRadius: Radius.control).strokeBorder(border.color))
-            .overlay(RoundedRectangle(cornerRadius: Radius.control).fill(configuration.isPressed ? p.hover.color : .clear))
-            .contentShape(RoundedRectangle(cornerRadius: Radius.control))
+            .shapeChrome(KitShape.control, fill: colors.bg, stroke: colors.border, focused: focused || ring)
+            .onHover { hovering = $0 }
+    }
+}
+
+public struct ControlColors: Equatable {
+    public var fg: RGBA
+    public var bg: RGBA
+    public var border: RGBA
+
+    public static func of(_ variant: ButtonVariant, palette p: Palette, enabled: Bool, pressed: Bool, hovering: Bool) -> ControlColors {
+        let clear = RGBA(0, alpha: 0)
+        let active = enabled && (pressed || hovering)
+        switch variant {
+        case .primary:
+            let bg = enabled ? p.ink : p.ink3
+            return ControlColors(fg: p.canvas, bg: active ? p.hover.over(bg) : bg, border: clear)
+        case .secondary:
+            return ControlColors(fg: enabled ? p.ink : p.ink3, bg: active ? p.hover.over(p.surface) : p.surface, border: p.line2)
+        case .ghost:
+            return ControlColors(fg: enabled ? p.ink2 : p.ink3, bg: pressed ? p.selected : hovering && enabled ? p.hover : clear, border: clear)
+        case .danger:
+            return ControlColors(fg: p.surface, bg: active ? p.hover.over(p.error) : p.error, border: clear)
+        }
     }
 }
 
 public struct IconButton: View {
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.isFocused) private var focused
     @State private var hovering = false
     let icon: Icon
     let label: String
@@ -102,10 +138,10 @@ public struct IconButton: View {
         Button(action: action) {
             KitIcon(icon, size: size, tone: hovering ? .primary : .tertiary)
                 .frame(width: Size.control + 2, height: Size.control + 2)
-                .background(RoundedRectangle(cornerRadius: Radius.tag).fill((hovering ? theme.palette.hover : RGBA(0, alpha: 0)).color))
-                .contentShape(Rectangle())
+                .shapeChrome(KitShape.tag, fill: hovering ? theme.palette.hover : RGBA(0, alpha: 0), focused: focused)
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
         .onHover { hovering = $0 }
         .help(label)
         .accessibilityLabel(label)

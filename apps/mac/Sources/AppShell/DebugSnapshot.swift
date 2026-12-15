@@ -23,6 +23,9 @@ enum DebugSnapshot {
                     let name = scenes.count == 1 && scene == "workspace" ? "mac-\(theme.rawValue).png" : "mac-\(theme.rawValue)-\(scene).png"
                     let target = scene.hasPrefix("settings") ? (settings.nsWindow ?? window) : window
                     write(target, to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+                    if scene.hasPrefix("orbit") || scene == "usage" {
+                        try? app.debugSummary().write(to: URL(fileURLWithPath: dir).appendingPathComponent("state-\(scene).txt"), atomically: true, encoding: .utf8)
+                    }
                     settings.nsWindow?.orderOut(nil)
                 }
                 await show("workspace", app: app, settings: settings, env: env)
@@ -44,6 +47,8 @@ enum DebugSnapshot {
             app.settings.page = scene == "settingsShortcuts" ? .shortcuts : scene == "settingsHelp" ? .help : .general
             settings.show()
         case "worktree": app.debugDemoWorktree()
+        case "orbit", "orbitList", "orbitProject", "orbitDetail", "rename", "renameCommit", "stopConfirm", "usage":
+            app.debugDemoOrbit(scene)
         case "changes": app.openTool(.changes, cwd: root)
         case "comments", "confirm": await app.debugDemoComments(confirm: scene == "confirm", root: root)
         case "files":

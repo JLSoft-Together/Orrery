@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 public struct PopoverCard<Content: View>: View {
     let width: CGFloat
@@ -21,13 +22,22 @@ public struct MenuEntry: Identifiable {
     public var title: String
     public var icon: Icon
     public var shortcut: Shortcut?
+    public var disabled: Bool
+    public var destructive: Bool
+    public var separatorBefore: Bool
     public var run: () -> Void
 
-    public init(id: String, title: String, icon: Icon, shortcut: Shortcut? = nil, run: @escaping () -> Void) {
+    public init(
+        id: String, title: String, icon: Icon, shortcut: Shortcut? = nil, disabled: Bool = false, destructive: Bool = false,
+        separatorBefore: Bool = false, run: @escaping () -> Void
+    ) {
         self.id = id
         self.title = title
         self.icon = icon
         self.shortcut = shortcut
+        self.disabled = disabled
+        self.destructive = destructive
+        self.separatorBefore = separatorBefore
         self.run = run
     }
 }
@@ -48,20 +58,16 @@ public struct KitMenuButton: View {
     }
 
     public var body: some View {
-        Menu {
-            ForEach(entries) { e in
-                Button(action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
-            }
-        } label: {
+        let tone: Tone = variant == .primary || variant == .danger ? .inverse : .primary
+        Button { KitMenu.pop(entries) } label: {
             HStack(spacing: Space.sm) {
-                if let icon { KitIcon(icon, size: .sm, tone: variant == .primary ? .inverse : .primary) }
-                KitText(title, .smallStrong, tone: variant == .primary ? .inverse : .primary)
+                if let icon { KitIcon(icon, size: .sm, tone: tone) }
+                KitText(title, .smallStrong, tone: tone)
                 KitIcon(.chevronDown, size: .xs, tone: variant == .primary ? .inverse : .tertiary)
             }
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
         .buttonStyle(KitButtonStyle(variant: variant))
+        .focusEffectDisabled()
         .fixedSize()
         .disabled(disabled || entries.isEmpty)
         .accessibilityLabel(title)
@@ -80,18 +86,46 @@ public struct MenuButton: View {
     }
 
     public var body: some View {
-        Menu {
-            ForEach(entries) { e in
-                Button(action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
-            }
-        } label: {
-            KitIcon(icon, size: .md, tone: .tertiary)
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(label)
-        .accessibilityLabel(label)
+        IconButton(icon, label: label) { KitMenu.pop(entries) }
+            .disabled(entries.isEmpty)
     }
 }
 
+@MainActor
+public enum KitMenu {
+    public static func build(_ entries: [MenuEntry]) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for e in entries {
+            if e.separatorBefore, !menu.items.isEmpty { menu.addItem(.separator()) }
+            let item = NSMenuItem(title: e.title, action: #selector(MenuAction.run(_:)), keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: e.icon.rawValue, accessibilityDescription: nil)
+            let action = MenuAction(e.run)
+            item.target = action
+            item.representedObject = action
+            item.isEnabled = !e.disabled
+            if e.destructive {
+                item.attributedTitle = NSAttributedString(string: e.title, attributes: [.foregroundColor: NSColor.systemRed])
+            }
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    public static func pop(_ entries: [MenuEntry]) {
+        guard !entries.isEmpty, let event = NSApp.currentEvent, let view = event.window?.contentView else { return }
+        NSMenu.popUpContextMenu(build(entries), with: event, for: view)
+    }
+}
+
+final class MenuAction: NSObject {
+    let action: () -> Void
+
+    init(_ action: @escaping () -> Void) {
+        self.action = action
+    }
+
+    @objc func run(_ sender: Any?) {
+        action()
+    }
+}

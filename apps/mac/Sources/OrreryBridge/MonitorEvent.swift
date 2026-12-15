@@ -11,6 +11,13 @@ public enum MonitorEvent: Sendable, Equatable {
     case activity(ActivityEvent)
     case limits(PlanLimits)
     case codexLimits(PlanLimits)
+    case toolSpan(ToolSpan)
+    case toolSpans(ToolSpansData)
+    case usageReset(UsageSnapshot)
+    case usageUpdated([UsageBucket])
+    case usageScan(UsageScan)
+    case usageRoots([String: String])
+    case favorites([Favorite])
     case ignored(String)
 }
 
@@ -18,19 +25,24 @@ public struct ServerMessage: Sendable, Equatable {
     public var seq: Int?
     public var direct: Bool
     public var events: [MonitorEvent]
+
+    public init(seq: Int?, direct: Bool, events: [MonitorEvent]) {
+        self.seq = seq
+        self.direct = direct
+        self.events = events
+    }
 }
 
 public enum MonitorWire {
-    private struct RawEvent: Decodable {
-        var type: String
-        var payload: JSONValue?
-    }
-
     private struct RawMessage: Decodable {
         var seq: Int?
         var direct: Bool?
         var events: [JSONValue]?
     }
+
+    private struct Buckets: Decodable { var buckets: [UsageBucket] }
+    private struct Roots: Decodable { var roots: [String: String] }
+    private struct Favorites: Decodable { var favorites: [Favorite] }
 
     public static func parse(_ data: Data) -> ServerMessage? {
         guard let raw = try? JSONDecoder().decode(RawMessage.self, from: data) else { return nil }
@@ -58,9 +70,36 @@ public enum MonitorWire {
         case "activity": return payload.decode(ActivityEvent.self).map { .activity($0) } ?? .ignored(type)
         case "limits.updated": return payload.decode(PlanLimits.self).map { .limits($0) } ?? .ignored(type)
         case "codexLimits.updated": return payload.decode(PlanLimits.self).map { .codexLimits($0) } ?? .ignored(type)
+        case "tool.span": return payload.decode(ToolSpan.self).map { .toolSpan($0) } ?? .ignored(type)
+        case "toolSpans.data": return payload.decode(ToolSpansData.self).map { .toolSpans($0) } ?? .ignored(type)
+        case "usage.reset": return payload.decode(UsageSnapshot.self).map { .usageReset($0) } ?? .ignored(type)
+        case "usage.updated": return payload.decode(Buckets.self).map { .usageUpdated($0.buckets) } ?? .ignored(type)
+        case "usage.scan": return payload.decode(UsageScan.self).map { .usageScan($0) } ?? .ignored(type)
+        case "usage.roots": return payload.decode(Roots.self).map { .usageRoots($0.roots) } ?? .ignored(type)
+        case "favorites.updated": return payload.decode(Favorites.self).map { .favorites($0.favorites) } ?? .ignored(type)
         default: return .ignored(type)
         }
     }
 
     public static func resyncMessage() -> String { #"{"type":"resync"}"# }
+}
+
+public enum ClientCommand: Sendable, Equatable {
+    case toolSpans(terminalId: String?)
+    case alias(terminalId: String, alias: String?)
+    case dismiss(terminalId: String)
+    case favoriteToggle(terminalId: String)
+
+    public var json: String {
+        let object: [String: Any] = {
+            switch self {
+            case .toolSpans(let t): t.map { ["type": "toolSpans.get", "terminalId": $0] } ?? ["type": "toolSpans.get"]
+            case .alias(let t, let a): ["type": "terminal.alias", "terminalId": t, "alias": a.map { $0 as Any } ?? NSNull()]
+            case .dismiss(let t): ["type": "terminal.dismiss", "terminalId": t]
+            case .favoriteToggle(let t): ["type": "favorite.toggle", "terminalId": t]
+            }
+        }()
+        let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()
+        return String(decoding: data, as: UTF8.self)
+    }
 }

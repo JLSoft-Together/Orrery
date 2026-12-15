@@ -1,0 +1,145 @@
+import AppKit
+import OrreryBridge
+import OrreryUI
+import FeatureRail
+import FeatureOrbit
+import FeatureUsage
+
+public struct ConfirmRequest {
+    public var icon: Icon
+    public var title: String
+    public var message: String
+    public var confirmTitle: String
+    public var destructive: Bool
+    public var run: () -> Void
+}
+
+extension AppModel {
+    func refreshMonitorPages(_ machines: [MachineState]) {
+        let alive = Set(machines.flatMap { m in m.state.terminals.keys.map { SessionPins.key(SessionRef(machine: m.info.id, id: $0)) } })
+        if !monitor.isStale, !alive.isEmpty { pins.prune(alive: alive) }
+        orbit.update(machines.map { OrbitMachineInput(info: $0.info, state: $0.state) }, pins: pins.keys)
+        let s = monitor.state
+        usage.update(limits: s.limits, codexLimits: s.codexLimits, usage: s.usage, cwds: s.orderedTerminals.compactMap(\.cwd))
+    }
+
+    public func show(_ next: AppPage) {
+        page = page == next ? .workspace : next
+    }
+
+    public func showOrbit(select ref: SessionRef?) {
+        page = .orbit
+        if let ref, orbit.selected != ref { orbit.select(ref) }
+    }
+
+    public var orbitActions: OrbitActions {
+        OrbitActions(
+            open: { [weak self] in self?.openSession($0) },
+            viewChanges: { [weak self] in self?.viewDiff($0) },
+            menu: { [weak self] in self?.sessionMenu($0) ?? [] },
+            rename: { [weak self] in self?.rename($0, alias: $1) },
+            togglePin: { [weak self] in self?.togglePin($0) },
+            stop: { [weak self] in self?.requestStop($0) },
+            dismiss: { [weak self] in self?.dismiss($0) }
+        )
+    }
+
+    public func sessionMenu(_ ref: SessionRef) -> [MenuEntry] {
+        guard let t = session(ref) else { return [] }
+        let local = ref.isLocal
+        let pinned = pins.isPinned(ref)
+        let open = workspace.layout.allTabs.filter { $0.session == ref }.count
+        var out: [MenuEntry] = [
+            MenuEntry(id: "open", title: L.s("orbit.action.open"), icon: .openPane) { [weak self] in self?.openSession(ref) },
+            MenuEntry(id: "detail", title: L.s("orbit.action.detail"), icon: .orbit) { [weak self] in self?.showOrbit(select: ref) },
+            MenuEntry(id: "rename", title: L.s("orbit.action.rename"), icon: .rename, disabled: !local) { [weak self] in self?.beginRename(ref) },
+            MenuEntry(id: "pin", title: L.s(pinned ? "orbit.action.unpin" : "orbit.action.pin"), icon: .pin) { [weak self] in self?.togglePin(ref) },
+            MenuEntry(id: "star", title: L.s("orbit.action.star"), icon: .star, disabled: !local) { [weak self] in self?.toggleFavorite(ref) },
+        ]
+        if local, (t.diff?.files ?? 0) > 0 {
+            out.append(MenuEntry(id: "changes", title: L.f("orbit.viewChanges", t.diff?.files ?? 0), icon: .diff) { [weak self] in self?.viewDiff(ref) })
+        }
+        if let cwd = t.cwd {
+            out.append(MenuEntry(id: "copyCwd", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { Self.copy(cwd) })
+        }
+        out.append(MenuEntry(id: "copyId", title: L.s("orbit.action.copyId"), icon: .copy) { Self.copy(t.id) })
+        if open > 0 {
+            out.append(MenuEntry(id: "close", title: L.f("orbit.action.closePanes", open), icon: .close, separatorBefore: true) { [weak self] in self?.requestClosePanes(ref) })
+        }
+        if local, canStop(t) {
+            out.append(MenuEntry(id: "stop", title: L.s("orbit.action.stop"), icon: .stop, destructive: true, separatorBefore: open == 0) { [weak self] in self?.requestStop(ref) })
+        }
+        if local, t.isEnded {
+            out.append(MenuEntry(id: "dismiss", title: L.s("orbit.action.dismiss"), icon: .close, separatorBefore: open == 0) { [weak self] in self?.dismiss(ref) })
+        }
+        return out
+    }
+
+    public func projectMenu(_ ref: SessionRef) -> [MenuEntry] {
+        guard let t = session(ref), let cwd = t.cwd else { return [] }
+        let starred = monitor.state.favorites.contains { $0.dir == cwd }
+        return [
+            MenuEntry(id: "star", title: L.s(starred ? "orbit.action.unstar" : "orbit.action.star"), icon: .star, disabled: !ref.isLocal) { [weak self] in self?.toggleFavorite(ref) },
+            MenuEntry(id: "files", title: L.s("cmd.files"), icon: .folder, disabled: !ref.isLocal) { [weak self] in self?.openTool(.files, cwd: cwd) },
+            MenuEntry(id: "changes", title: L.s("cmd.changes"), icon: .diff, disabled: !ref.isLocal) { [weak self] in self?.openTool(.changes, cwd: cwd) },
+            MenuEntry(id: "copyPath", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { Self.copy(cwd) },
+        ]
+    }
+
+    func beginRename(_ ref: SessionRef) {
+        if page == .orbit { orbit.beginRename(ref) } else { rail.beginRename(ref) }
+    }
+
+    public func rename(_ ref: SessionRef, alias: String?) {
+        guard ref.isLocal else { return }
+        monitor.send(.alias(terminalId: ref.id, alias: alias))
+    }
+
+    public func togglePin(_ ref: SessionRef) {
+        pins.toggle(ref)
+        refresh()
+    }
+
+    func toggleFavorite(_ ref: SessionRef) {
+        guard ref.isLocal else { return }
+        monitor.send(.favoriteToggle(terminalId: ref.id))
+    }
+
+    public func dismiss(_ ref: SessionRef) {
+        guard ref.isLocal, session(ref)?.isEnded == true else { return }
+        monitor.send(.dismiss(terminalId: ref.id))
+    }
+
+    public func requestStop(_ ref: SessionRef) {
+        guard ref.isLocal, let t = session(ref), canStop(t), let pid = t.processId else { return }
+        overlay = .confirm(ConfirmRequest(
+            icon: .stop, title: L.s("orbit.stop.title"), message: L.f("orbit.stop.message", t.displayName, pid),
+            confirmTitle: L.s("orbit.action.stop"), destructive: true
+        ) { [weak self] in
+            self?.overlay = nil
+            _ = self?.processes.terminate(pid: pid)
+        })
+    }
+
+    public func requestClosePanes(_ ref: SessionRef) {
+        let tabs = workspace.layout.allTabs.filter { $0.session == ref }
+        guard !tabs.isEmpty else { return }
+        overlay = .confirm(ConfirmRequest(
+            icon: .close, title: L.s("orbit.close.title"), message: L.f("orbit.close.message", tabs.count, session(ref)?.displayName ?? ref.id),
+            confirmTitle: L.s("orbit.close.confirm"), destructive: true
+        ) { [weak self] in
+            self?.overlay = nil
+            for tab in tabs { self?.closeTab(tab.id) }
+        })
+    }
+
+    func canStop(_ t: TerminalSession) -> Bool {
+        guard !monitor.isStale, !monitor.fromCache, !t.isEnded, let pid = t.processId else { return false }
+        return ProcessGuard.allows(pid)
+    }
+
+    static func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+}

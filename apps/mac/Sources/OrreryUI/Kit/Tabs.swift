@@ -32,10 +32,8 @@ public struct Tab<Leading: View>: View {
         .padding(.horizontal, Space.lg)
         .frame(height: Size.tab)
         .frame(maxWidth: Size.tabMax)
-        .background(Capsule().fill(fill.color))
-        .overlay(Capsule().strokeBorder((active ? p.line2 : RGBA(0, alpha: 0)).color))
+        .shapeChrome(Capsule(), fill: fill, stroke: active ? p.line2 : RGBA(0, alpha: 0))
         .shadow(color: strong ? p.shadowSmall : .clear, radius: 1, y: 1)
-        .contentShape(Capsule())
         .onTapGesture(perform: onTap)
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
@@ -81,21 +79,22 @@ public struct Segmented<Value: Hashable>: View {
 
     public var body: some View {
         let p = theme.palette
-        HStack(spacing: 0) {
+        HStack(spacing: Space.xxs) {
             ForEach(options, id: \.0) { value, label in
+                let on = selection == value
                 Button { selection = value } label: {
-                    KitText(label, .small, tone: selection == value ? .primary : .tertiary)
+                    KitText(label, .small, tone: on ? .primary : .tertiary)
                         .padding(.horizontal, Space.md)
-                        .frame(height: Size.control)
-                        .background(selection == value ? p.selected.color : .clear)
-                        .contentShape(Rectangle())
+                        .frame(height: Size.control - Space.xxs * 2)
+                        .shapeChrome(KitShape.inner, fill: on ? p.selected : RGBA(0, alpha: 0))
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(selection == value ? .isSelected : [])
+                .focusEffectDisabled()
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: Radius.control))
-        .overlay(RoundedRectangle(cornerRadius: Radius.control).strokeBorder(p.line2.color))
+        .padding(Space.xxs)
+        .shapeChrome(KitShape.control, fill: RGBA(0, alpha: 0), stroke: p.line2)
         .fixedSize()
     }
 }

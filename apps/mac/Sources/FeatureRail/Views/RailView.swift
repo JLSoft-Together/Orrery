@@ -6,13 +6,15 @@ public struct RailView: View {
     let model: RailModel
     let selectedSession: SessionRef?
     let inboxSelected: Bool
+    let orbitSelected: Bool
     let loading: Bool
     let actions: RailActions
 
-    public init(model: RailModel, selectedSession: SessionRef?, inboxSelected: Bool, loading: Bool, actions: RailActions) {
+    public init(model: RailModel, selectedSession: SessionRef?, inboxSelected: Bool, orbitSelected: Bool = false, loading: Bool, actions: RailActions) {
         self.model = model
         self.selectedSession = selectedSession
         self.inboxSelected = inboxSelected
+        self.orbitSelected = orbitSelected
         self.loading = loading
         self.actions = actions
     }
@@ -23,7 +25,10 @@ public struct RailView: View {
             appRow(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox) {
                 if model.tree.waitingCount > 0 { CountBadge(model.tree.waitingCount) }
             }
-            appRow(.tasks, L.s("rail.tasks"), action: {}) {
+            appRow(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit) {
+                KeyHint(CommandId.orbit.shortcut!)
+            }
+            appRow(.tasks, L.s("rail.tasks"), action: actions.orbit) {
                 KitText("\(model.tree.taskCount)", .small, tone: .tertiary)
             }
             SectionLabel(L.s("rail.projects"))
@@ -38,6 +43,8 @@ public struct RailView: View {
         .kitSurface(.chrome)
     }
 
+    private var pageSelected: Bool { inboxSelected || orbitSelected }
+
     @ViewBuilder private var tree: some View {
         if model.rows.isEmpty {
             if loading {
@@ -47,7 +54,7 @@ public struct RailView: View {
             }
         } else {
             KitList(model.rows) { row in
-                RailRowView(row: row, selected: !inboxSelected && row.isSession && row.session == selectedSession) {
+                RailRowView(row: row, selected: !pageSelected && row.isSession && row.session == selectedSession, model: model, actions: actions) {
                     if let ref = row.session, row.isSession {
                         actions.openSession(ref)
                     } else if row.foldable {

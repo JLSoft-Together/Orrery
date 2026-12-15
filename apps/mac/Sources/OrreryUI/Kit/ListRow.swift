@@ -56,7 +56,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
         }
         .padding(.horizontal, Space.md)
         .frame(height: Size.row)
-        .background(RoundedRectangle(cornerRadius: Radius.control).fill((selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)).color))
+        .background(KitShape.control.fill((selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)).color))
         .overlay(alignment: .leading) { guides(p) }
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)

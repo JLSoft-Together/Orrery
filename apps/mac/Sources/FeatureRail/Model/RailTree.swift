@@ -17,6 +17,7 @@ public struct RailSessionNode: Sendable, Equatable, Identifiable {
     public var model: String?
     public var age: String
     public var agents: [RailAgentNode]
+    public var pinned = false
 }
 
 public struct RailWorktreeNode: Sendable, Equatable, Identifiable {
@@ -31,6 +32,7 @@ public struct RailProjectNode: Sendable, Equatable, Identifiable {
     public var id: String
     public var name: String
     public var worktrees: [RailWorktreeNode]
+    public var starred = false
     public var sessionCount: Int { worktrees.reduce(0) { $0 + $1.sessions.count } }
 }
 
@@ -59,7 +61,16 @@ public struct RailTree: Sendable, Equatable {
     public var waitingCount: Int
     public var taskCount: Int
 
-    public static func build(_ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), gitFile: ((String) -> String?)? = nil, worktrees: WorktreeTable? = nil) -> RailTree {
+    public static func build(
+        _ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), gitFile: ((String) -> String?)? = nil, worktrees: WorktreeTable? = nil,
+        pins: Set<String> = [], favorites: Set<String> = []
+    ) -> RailTree {
+        let tree = buildTree(inputs, noBranch: noBranch, now: now, gitFile: gitFile, worktrees: worktrees)
+        guard !pins.isEmpty || !favorites.isEmpty else { return tree }
+        return RailMarks.apply(tree, inputs: inputs, pins: pins, favorites: favorites)
+    }
+
+    static func buildTree(_ inputs: [RailMachineInput], noBranch: String, now: Date, gitFile: ((String) -> String?)?, worktrees: WorktreeTable?) -> RailTree {
         var waiting = 0
         var tasks = 0
         let machines = inputs.map { input -> RailMachineNode in

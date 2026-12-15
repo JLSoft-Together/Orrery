@@ -153,8 +153,7 @@ struct PaletteRowView: View {
         }
         .padding(.horizontal, Space.lg)
         .frame(height: Size.row)
-        .background(RoundedRectangle(cornerRadius: Radius.control).fill((on ? theme.palette.selected : RGBA(0, alpha: 0)).color))
-        .contentShape(Rectangle())
+        .shapeChrome(KitShape.control, fill: on ? theme.palette.selected : RGBA(0, alpha: 0))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }

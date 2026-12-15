@@ -17,6 +17,7 @@ public struct RailRow: Sendable, Equatable, Identifiable {
     public var expanded: Bool
     public var foldKey: String
     public var session: SessionRef?
+    public var marked = false
 
     public var foldable: Bool {
         switch kind {
@@ -49,7 +50,7 @@ public enum RailFlatten {
             for p in m.projects {
                 let pid = "p:\(prefix)\(p.id)"
                 let pOpen = !collapsed.contains(pid)
-                out.append(RailRow(id: pid, title: p.name, depth: 1, kind: .project(count: p.sessionCount), expanded: pOpen, foldKey: pid))
+                out.append(RailRow(id: pid, title: p.name, depth: 1, kind: .project(count: p.sessionCount), expanded: pOpen, foldKey: pid, session: p.worktrees.first?.sessions.first.map { SessionRef(machine: m.id, id: $0.id) }, marked: p.starred))
                 guard pOpen else { continue }
                 for w in p.worktrees {
                     let wid = "w:\(prefix)\(w.id)"
@@ -63,7 +64,7 @@ public enum RailFlatten {
                         out.append(RailRow(
                             id: sid, title: s.title, depth: 3,
                             kind: .session(status: s.status, provider: s.provider, model: s.model, age: s.age, hasChildren: !s.agents.isEmpty),
-                            expanded: sOpen, foldKey: openKey(sid), session: ref
+                            expanded: sOpen, foldKey: openKey(sid), session: ref, marked: s.pinned
                         ))
                         if sOpen { appendAgents(s.agents, depth: 4, prefix: prefix, session: ref, collapsed: collapsed, into: &out) }
                     }

@@ -5,10 +5,34 @@ import OrreryUI
 struct RailRowView: View {
     let row: RailRow
     let selected: Bool
+    @Bindable var model: RailModel
+    let actions: RailActions
     let onTap: () -> Void
     let onFold: () -> Void
 
     var body: some View {
+        if let ref = row.session, row.isSession, model.rename.ref == ref {
+            InlineRenameField(L.s("orbit.rename.placeholder"), text: $model.rename.draft, commit: commit, cancel: { model.rename.cancel() })
+                .padding(.leading, CGFloat(row.depth) * Space.treeIndent + Size.foldSlot)
+        } else {
+            listRow.kitContextMenu(menu)
+        }
+    }
+
+    private var menu: [MenuEntry] {
+        guard let ref = row.session else { return [] }
+        switch row.kind {
+        case .session: return actions.sessionMenu(ref)
+        case .project: return actions.projectMenu(ref)
+        default: return []
+        }
+    }
+
+    private func commit() {
+        if let (ref, alias) = model.endRename() { actions.rename(ref, alias) }
+    }
+
+    private var listRow: some View {
         ListRow(
             row.title, depth: row.depth, fold: row.foldable ? row.expanded : nil, selected: selected,
             strong: row.depth < 2, onTap: onTap, onFold: onFold
@@ -45,11 +69,13 @@ struct RailRowView: View {
             if reach != .online { KitText(L.s(reach.labelKey), .small, tone: .tertiary) }
             KitText("\(count)", .small, tone: .tertiary)
         case .project(let count):
+            if row.marked { KitIcon(.star, size: .sm, tone: .accent).accessibilityLabel(L.s("rail.starred")) }
             KitText("\(count)", .small, tone: .tertiary)
         case .worktree(let count, let linked):
             if linked { Tag(L.s("rail.worktree")) }
             KitText("\(count)", .small, tone: .tertiary)
         case .session(_, _, _, let age, _):
+            if row.marked { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
             KitText(age, .small, tone: .tertiary).frame(minWidth: Space.x4, alignment: .trailing)
         case .agent:
             EmptyView()

@@ -58,6 +58,8 @@ public struct CodeLines<Below: View>: View {
         self.below = below
     }
 
+    @State private var contentWidth: CGFloat = 0
+
     public var body: some View {
         GeometryReader { geo in
             ScrollViewReader { proxy in
@@ -67,22 +69,35 @@ public struct CodeLines<Below: View>: View {
                             VStack(alignment: .leading, spacing: 0) {
                                 CodeLineRow(
                                     line: line, style: style, current: line.id == current ? currentMark : nil,
-                                    selected: selection?.contains(line.id) ?? false, onSelect: onSelect
+                                    selected: selection?.contains(line.id) ?? false, onSelect: onSelect,
+                                    natural: { w in if !style.wrap, w > contentWidth { contentWidth = w } }
                                 )
                                 below(line)
                             }
-                            .frame(minWidth: style.wrap ? nil : geo.size.width, alignment: .leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                     .padding(.vertical, Space.sm)
-                    .frame(width: style.wrap ? geo.size.width : nil, alignment: .leading)
+                    .frame(width: CodeRowMetrics.rowWidth(viewport: geo.size.width, content: contentWidth, wrap: style.wrap), alignment: .leading)
                 }
                 .onChange(of: current) { _, id in
                     if let id { proxy.scrollTo(id, anchor: .center) }
                 }
+                .onChange(of: style.wrap) { contentWidth = 0 }
             }
         }
         .textSelection(.enabled)
+    }
+}
+
+public enum CodeRowMetrics {
+    public static func rowWidth(viewport: CGFloat, content: CGFloat, wrap: Bool) -> CGFloat {
+        wrap ? max(viewport, 0) : max(viewport, content, 0)
+    }
+
+    public static func gutterWidth(twoGutters: Bool) -> CGFloat {
+        let count: CGFloat = twoGutters ? 2 : 1
+        return Space.md + Size.gutter * count + Space.md * (count - 1) + Space.md / 2
     }
 }
 

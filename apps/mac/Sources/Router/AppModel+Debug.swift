@@ -3,6 +3,7 @@ import Foundation
 import OrreryBridge
 import FeatureGit
 import FeatureLaunch
+import FeatureOrbit
 
 extension AppModel {
     public func debugDemoWorktree() {
@@ -10,6 +11,48 @@ extension AppModel {
         if case .newSession(let m) = overlay {
             m.worktree = true
             m.worktreeName = "feat/diff-notes"
+        }
+    }
+
+    public func debugSummary() -> String {
+        let s = monitor.state
+        let d = orbit.detail
+        let r = usage.report
+        return [
+            "connection=\(monitor.connection) sessions=\(s.terminals.count) agents=\(s.agents.count) spans=\(s.spans.count)",
+            "orbit cards=\(orbit.cards.count) sections=\(orbit.sections.map { "\($0.title):\($0.cards.count)" }.joined(separator: ","))",
+            "detail=\(d?.title ?? "-") lanes=\(d?.lanes.count ?? 0) files=\(d?.files.count ?? 0) events=\(d?.events.count ?? 0)",
+            "quota=\(r.quotas.map { "\($0.provider.rawValue):\($0.windows.map { "\($0.id) \(Int($0.usedPct))%" })" }.joined(separator: " "))",
+            "usage projects=\(r.projects.map { "\($0.name) \($0.tokens)" }.joined(separator: ",")) total=\(r.total.tokens)",
+            "rail rows=\(rail.rows.count) pinned=\(pins.keys.count)",
+        ].joined(separator: "\n")
+    }
+
+    public func debugDemoOrbit(_ scene: String) {
+        orbit.layout = scene == "orbitList" ? .list : .grid
+        orbit.grouping = scene == "orbitProject" ? .project : .status
+        orbit.filter = OrbitFilter()
+        if orbit.renaming != nil { orbit.cancelRename() }
+        let terms = monitor.state.orderedTerminals
+        let pick = terms.first { $0.status == .working && !state(of: MachineInfo.localId)!.agents(of: $0.id).filter { $0.role == .subagent }.isEmpty } ?? terms.first
+        switch scene {
+        case "usage":
+            page = .usage
+        case "orbitDetail", "rename", "renameCommit", "stopConfirm":
+            page = .orbit
+            if let p = pick {
+                let ref = SessionRef(id: p.id)
+                if orbit.selected != ref { orbit.select(ref) }
+                if scene.hasPrefix("rename") { orbit.beginRename(ref) }
+                if scene == "renameCommit" {
+                    orbit.rename.draft = "QA renamed"
+                    if let (r, alias) = orbit.endRename() { rename(r, alias: alias) }
+                }
+                if scene == "stopConfirm" { requestStop(ref) }
+            }
+        default:
+            page = .orbit
+            if orbit.selected != nil { orbit.select(orbit.selected) }
         }
     }
 

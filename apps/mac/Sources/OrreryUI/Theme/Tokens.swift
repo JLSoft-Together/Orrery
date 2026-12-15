@@ -66,6 +66,15 @@ public enum Size {
     public static let textArea: CGFloat = 44
     public static let commentField: CGFloat = 320
     public static let toolbarHint: CGFloat = 26
+    public static let focusRing: CGFloat = 2
+    public static let timelineRow: CGFloat = 18
+    public static let timelineBar: CGFloat = 6
+    public static let timelineMin: CGFloat = 2
+    public static let timelineLabel: CGFloat = 168
+    public static let orbitCard: CGFloat = 280
+    public static let detailPanel: CGFloat = 440
+    public static let statColumn: CGFloat = 76
+    public static let quotaMeter: CGFloat = 160
 }
 
 public enum IconSize: CGFloat, Sendable {

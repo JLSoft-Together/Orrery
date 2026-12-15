@@ -8,6 +8,8 @@ import FeatureInbox
 import FeatureLaunch
 import FeatureGit
 import FeatureFiles
+import FeatureOrbit
+import FeatureUsage
 
 public struct RootView: View {
     @Bindable var app: AppModel
@@ -26,13 +28,18 @@ public struct RootView: View {
                     model: app.rail,
                     selectedSession: app.workspace.focusedSession,
                     inboxSelected: app.page == .inbox,
+                    orbitSelected: app.page == .orbit,
                     loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty,
                     actions: RailActions(
                         openSession: { app.openSession($0) },
                         search: { app.perform(.jump) },
                         inbox: { app.perform(.needsYou) },
+                        orbit: { app.perform(.orbit) },
                         settings: { app.perform(.settings) },
-                        help: { app.showHelp() }
+                        help: { app.showHelp() },
+                        sessionMenu: { app.sessionMenu($0) },
+                        projectMenu: { app.projectMenu($0) },
+                        rename: { app.rename($0, alias: $1) }
                     )
                 )
                 .hairline(.trailing)
@@ -69,6 +76,10 @@ public struct RootView: View {
                 viewDiff: { app.viewDiff($0) },
                 review: { app.reviewWithCodex($0) }
             ))
+        case .orbit:
+            OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty)
+        case .usage:
+            UsageView(model: app.usage)
         }
     }
 
@@ -78,6 +89,11 @@ public struct RootView: View {
             CommandPalette(items: app.commandItems()) { app.overlay = nil }
         case .jump:
             CommandPalette(placeholder: L.s("jump.placeholder"), items: app.jumpItems()) { app.overlay = nil }
+        case .confirm(let request):
+            ConfirmCard(
+                request.icon, title: request.title, message: request.message, confirmTitle: request.confirmTitle,
+                destructive: request.destructive, confirm: request.run, cancel: { app.overlay = nil }
+            )
         case .newSession(let model):
             NewSessionSheet(model: model, create: { app.launch($0) }, dismiss: { app.overlay = nil })
         case nil:

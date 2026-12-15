@@ -8,20 +8,36 @@ struct CodeLineRow: View {
     let current: Range<Int>?
     let selected: Bool
     let onSelect: ((Int, Bool) -> Void)?
+    var natural: (CGFloat) -> Void = { _ in }
+    @Environment(\.codeRowProbe) private var probe
 
     var body: some View {
         let p = theme.palette
+        let tint = background(p)
         HStack(alignment: .firstTextBaseline, spacing: Space.md) {
             gutters(p)
             text(p)
         }
         .padding(.horizontal, Space.md)
         .frame(minHeight: Size.codeRow)
-        .background(background(p).color)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { natural($0) }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .leading) {
+            HStack(spacing: 0) {
+                Rectangle().fill(gutterTint(tint).color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters))
+                Rectangle().fill(tint.color)
+            }
+        }
         .overlay(alignment: .leading) {
             if selected { Rectangle().fill(p.accent.color).frame(width: Space.xxs) }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in probe?.report(line.id, w) }
         .id(line.id)
+    }
+
+    private func gutterTint(_ tint: RGBA) -> RGBA {
+        guard tint.a > 0 else { return tint }
+        return tint.with(alpha: min(tint.a * 1.6, 1))
     }
 
     @ViewBuilder private func gutters(_ p: Palette) -> some View {
@@ -84,5 +100,18 @@ struct CodeLineRow: View {
             s[lo..<hi].backgroundColor = (m == current ? p.waiting.with(alpha: 0.75) : p.waiting.with(alpha: 0.3)).color
         }
         return s
+    }
+}
+
+extension EnvironmentValues {
+    @Entry public var codeRowProbe: CodeRowProbe? = nil
+}
+
+@MainActor
+public final class CodeRowProbe {
+    public let report: (Int, CGFloat) -> Void
+
+    public init(_ report: @escaping (Int, CGFloat) -> Void) {
+        self.report = report
     }
 }

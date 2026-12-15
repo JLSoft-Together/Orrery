@@ -69,6 +69,8 @@ enum MainMenu {
             command(.jump, target),
             command(.toggleChat, target),
             command(.needsYou, target),
+            command(.orbit, target),
+            command(.usage, target),
             command(.files, target),
             command(.changes, target),
             .separator(),

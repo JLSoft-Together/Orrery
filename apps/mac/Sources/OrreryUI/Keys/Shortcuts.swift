@@ -38,7 +38,7 @@ public struct Shortcut: Sendable, Hashable {
 }
 
 public enum CommandId: String, Sendable, CaseIterable {
-    case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, files, changes, settings, nextTheme
+    case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, settings, nextTheme
 
     public var titleKey: String { "cmd.\(rawValue)" }
 
@@ -52,6 +52,8 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .closeTab: Shortcut("w", .command)
         case .toggleChat: Shortcut(".", .control)
         case .needsYou: Shortcut("i", .command)
+        case .orbit: Shortcut("o", [.command, .shift])
+        case .usage: Shortcut("u", [.command, .shift])
         case .files: Shortcut("e", [.command, .shift])
         case .changes: Shortcut("g", [.command, .shift])
         case .settings: Shortcut(",", .command)
@@ -69,6 +71,8 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .closeTab: .close
         case .toggleChat: .chat
         case .needsYou: .inbox
+        case .orbit: .orbit
+        case .usage: .usage
         case .files: .folder
         case .changes: .diff
         case .settings: .settings

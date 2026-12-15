@@ -44,6 +44,22 @@ public enum SampleData {
         if let i = snap.terminals.firstIndex(where: { $0.id == "t3" }) {
             snap.terminals[i].diff = GitDiffStat(files: 4, insertions: 31, deletions: 9)
         }
+        for i in snap.terminals.indices {
+            snap.terminals[i].startedAt = iso(Double(1_800 + i * 600), now: now)
+            snap.terminals[i].processId = 90_000 + i
+        }
+        for i in snap.agents.indices {
+            snap.agents[i].startedAt = iso(snap.agents[i].role == .main ? Double(1_800 + i * 300) : Double(260 - i * 10), now: now)
+            if snap.agents[i].status == .done { snap.agents[i].completedAt = iso(150, now: now) }
+        }
+        snap.terminals.append(term("t9", "Bump version", "/Users/dev/work/orrery", "main", .done, 5_400, now: now))
+        snap.terminals[snap.terminals.count - 1].endedAt = iso(5_400, now: now)
+        snap.agents.append(Agent(id: "t9:main", terminalId: "t9", role: .main, name: "Bump version", type: "main", model: "claude-haiku-5", status: .done))
+        snap.limits?.updatedAt = iso(90, now: now)
+        snap.limits?.fiveHour?.forecast = LimitForecast(pctPerHour: 9, fullAt: iso(-23_000, now: now), beforeReset: false)
+        snap.codexLimits?.updatedAt = iso(300, now: now)
+        snap.codexLimits?.plan = "plus"
+        snap.usage = usage(for: snap, now: now)
         return snap
     }
 

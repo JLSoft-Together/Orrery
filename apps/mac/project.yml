@@ -69,3 +69,5 @@ schemes:
         - package: OrreryKit/FeatureFilesTests
         - package: OrreryKit/FeatureNotifyTests
         - package: OrreryKit/OrreryUISnapshotTests
+        - package: OrreryKit/FeatureOrbitTests
+        - package: OrreryKit/FeatureUsageTests

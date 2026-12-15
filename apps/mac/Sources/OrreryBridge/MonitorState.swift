@@ -9,6 +9,9 @@ public struct MonitorState: Sendable, Equatable {
     public private(set) var activity: [ActivityEvent] = []
     public private(set) var limits: PlanLimits?
     public private(set) var codexLimits: PlanLimits?
+    public private(set) var spans = SpanLog()
+    public private(set) var usage: UsageSnapshot?
+    public private(set) var favorites: [Favorite] = []
     public private(set) var lastSeq: Int?
     private var rawTerminals: [String: JSONValue] = [:]
     private var rawAgents: [String: JSONValue] = [:]
@@ -55,6 +58,7 @@ public struct MonitorState: Sendable, Equatable {
             terminals[id] = nil
             rawTerminals[id] = nil
             terminalOrder.removeAll { $0 == id }
+            spans.drop(id)
         case .agentCreated(let v): upsertAgent(v, patch: false)
         case .agentUpdated(let v): upsertAgent(v, patch: true)
         case .agentRemoved(let id):
@@ -65,6 +69,22 @@ public struct MonitorState: Sendable, Equatable {
             if activity.count > Self.activityCap { activity.removeFirst(activity.count - Self.activityCap) }
         case .limits(let l): limits = l
         case .codexLimits(let l): codexLimits = l
+        case .toolSpan(let s): spans.upsert(s)
+        case .toolSpans(let d): spans.replace(d)
+        case .usageReset(let u): usage = u
+        case .usageUpdated(let b):
+            var u = usage ?? UsageSnapshot(buckets: [])
+            u.merge(b)
+            usage = u
+        case .usageScan(let s):
+            var u = usage ?? UsageSnapshot(buckets: [])
+            u.scan = s
+            usage = u
+        case .usageRoots(let r):
+            var u = usage ?? UsageSnapshot(buckets: [])
+            u.roots = r
+            usage = u
+        case .favorites(let f): favorites = f
         case .ignored: break
         }
     }
@@ -76,6 +96,8 @@ public struct MonitorState: Sendable, Equatable {
         activity = Array(snap.activity.suffix(Self.activityCap))
         limits = snap.limits
         codexLimits = snap.codexLimits
+        usage = snap.usage
+        favorites = snap.favorites ?? []
         rawTerminals = [:]
         rawAgents = [:]
         if case .array(let list)? = raw?["terminals"] {

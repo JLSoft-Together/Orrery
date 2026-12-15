@@ -3,10 +3,16 @@ import SwiftUI
 public struct Card<Content: View>: View {
     @Environment(ThemeStore.self) private var theme
     let tint: Tone?
+    let outline: Tone?
+    let selected: Bool
+    let spacing: CGFloat
     let content: Content
 
-    public init(tint: Tone? = nil, @ViewBuilder content: () -> Content) {
+    public init(tint: Tone? = nil, outline: Tone? = nil, selected: Bool = false, spacing: CGFloat = Space.md, @ViewBuilder content: () -> Content) {
         self.tint = tint
+        self.outline = outline
+        self.selected = selected
+        self.spacing = spacing
         self.content = content()
     }
 
@@ -14,13 +20,14 @@ public struct Card<Content: View>: View {
         let p = theme.palette
         let base = p.raised
         let fill = tint.map { $0.rgba(p).with(alpha: 0.08).over(base) } ?? base
-        let shape = RoundedRectangle(cornerRadius: Radius.card)
-        VStack(alignment: .leading, spacing: Space.md) { content }
+        let stroke = selected ? p.accent : outline.map { $0.rgba(p).with(alpha: 0.7) } ?? p.line2
+        let shape = KitShape.card
+        VStack(alignment: .leading, spacing: spacing) { content }
             .padding(.horizontal, Space.xl)
             .padding(.vertical, Space.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(fill.color, in: shape)
-            .overlay(shape.strokeBorder(p.line2.color))
+            .overlay(shape.strokeBorder(stroke.color, lineWidth: selected || outline != nil ? Size.focusRing / 2 + 0.5 : Size.seam))
             .shadow(color: p.shadowSmall, radius: 1, y: 1)
     }
 }
@@ -35,7 +42,7 @@ public struct CodeBlock: View {
 
     public var body: some View {
         let p = theme.palette
-        let shape = RoundedRectangle(cornerRadius: Radius.control)
+        let shape = KitShape.control
         KitText(text, .mono, lines: 4, truncation: .middle)
             .textSelection(.enabled)
             .padding(.horizontal, Space.lg)
@@ -73,11 +80,10 @@ public struct FilterChip: View {
             }
             .padding(.horizontal, Space.lg)
             .frame(height: Size.chip + 2)
-            .background((selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)).color, in: Capsule())
-            .overlay(Capsule().strokeBorder(p.line2.color))
-            .contentShape(Capsule())
+            .shapeChrome(Capsule(), fill: selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0), stroke: p.line2)
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
         .onHover { hovering = $0 }
         .fixedSize()
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -104,7 +110,7 @@ public struct ToneChip: View {
         }
         .padding(.horizontal, Space.md)
         .frame(height: Size.chip)
-        .overlay(Capsule().strokeBorder(c.color))
+        .shapeChrome(Capsule(), fill: RGBA(0, alpha: 0), stroke: c)
         .fixedSize()
     }
 }

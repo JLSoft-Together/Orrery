@@ -61,12 +61,39 @@ public final class MonitorStore {
                 state = next
                 fromCache = false
                 scheduleSave()
+                if connection == .live, m.events.contains(where: { if case .snapshot = $0 { true } else { false } }) {
+                    send(.toolSpans(terminalId: nil))
+                }
             case .gap:
                 let source = self.source
                 Task.detached { await source.send(MonitorWire.resyncMessage()) }
             case .stale:
                 break
             }
+        }
+    }
+
+    public func send(_ command: ClientCommand) {
+        if let local = Self.optimistic(command, state: state) {
+            var next = state
+            next.apply(local)
+            state = next
+        }
+        let source = self.source
+        let text = command.json
+        Task.detached { await source.send(text) }
+    }
+
+    static func optimistic(_ command: ClientCommand, state: MonitorState) -> MonitorEvent? {
+        switch command {
+        case .alias(let id, let alias):
+            guard state.terminals[id] != nil else { return nil }
+            return .terminalUpdated(.object(["id": .string(id), "alias": alias.map { .string($0) } ?? .null]))
+        case .dismiss(let id):
+            guard let t = state.terminals[id], t.isEnded else { return nil }
+            return .terminalRemoved(id)
+        case .toolSpans, .favoriteToggle:
+            return nil
         }
     }
 
@@ -86,6 +113,8 @@ extension MonitorState {
     public var snapshot: MonitorSnapshot {
         var s = MonitorSnapshot(terminals: orderedTerminals, agents: Array(agents.values), activity: Array(activity.suffix(100)), limits: limits)
         s.codexLimits = codexLimits
+        s.usage = usage
+        s.favorites = favorites
         return s
     }
 }

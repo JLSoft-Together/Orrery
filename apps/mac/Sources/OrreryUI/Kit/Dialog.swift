@@ -91,7 +91,7 @@ public struct OptionCard<Leading: View, Trailing: View>: View {
 
     public var body: some View {
         let p = theme.palette
-        let shape = RoundedRectangle(cornerRadius: compact ? Radius.control : Radius.card)
+        let shape = compact ? KitShape.control : KitShape.card
         Button(action: action) {
             HStack(spacing: Space.lg) {
                 if !compact { Radio(on: selected) }
@@ -133,6 +133,7 @@ struct Radio: View {
 
 public struct MenuField: View {
     @Environment(ThemeStore.self) private var theme
+    @State private var hovering = false
     let icon: Icon
     let value: String
     let hint: String?
@@ -147,12 +148,7 @@ public struct MenuField: View {
 
     public var body: some View {
         let p = theme.palette
-        let shape = RoundedRectangle(cornerRadius: Radius.card)
-        Menu {
-            ForEach(entries) { e in
-                Button(action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
-            }
-        } label: {
+        Button { KitMenu.pop(entries) } label: {
             HStack(spacing: Space.md) {
                 KitIcon(icon, size: .md, tone: .secondary)
                 KitText(value, .body).frame(maxWidth: .infinity, alignment: .leading)
@@ -161,13 +157,11 @@ public struct MenuField: View {
             }
             .padding(.horizontal, Space.xl)
             .frame(height: Size.optionCompact)
-            .background(p.surface.color, in: shape)
-            .overlay(shape.strokeBorder(p.line2.color))
-            .contentShape(shape)
+            .shapeChrome(KitShape.card, fill: hovering ? p.hover.over(p.surface) : p.surface, stroke: p.line2)
         }
-        .menuStyle(.button)
         .buttonStyle(.plain)
-        .menuIndicator(.hidden)
+        .focusEffectDisabled()
+        .onHover { hovering = $0 }
         .disabled(entries.isEmpty)
     }
 }

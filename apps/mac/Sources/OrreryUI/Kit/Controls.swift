@@ -137,10 +137,10 @@ public struct TitleHint: View {
             }
             .padding(.horizontal, Space.sm)
             .frame(height: Size.toolbarHint)
-            .background(RoundedRectangle(cornerRadius: Radius.control).fill((hovering ? theme.palette.hover : RGBA(0, alpha: 0)).color))
-            .contentShape(Rectangle())
+            .shapeChrome(KitShape.control, fill: hovering ? theme.palette.hover : RGBA(0, alpha: 0))
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
         .onHover { hovering = $0 }
         .fixedSize()
         .help(label)

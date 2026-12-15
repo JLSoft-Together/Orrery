@@ -22,8 +22,7 @@ public struct Chip: View {
         }
         .padding(.horizontal, Space.md)
         .frame(height: Size.chip)
-        .background(p.raised.color, in: Capsule())
-        .overlay(Capsule().strokeBorder(p.line2.color))
+        .shapeChrome(Capsule(), fill: p.raised, stroke: p.line2)
         .fixedSize()
     }
 }
@@ -45,7 +44,7 @@ public struct Tag: View {
         KitText(text, mono ? .monoSmall : .caption, tone: tone)
             .padding(.horizontal, Space.xs)
             .frame(minWidth: Size.tag, minHeight: Size.tag, maxHeight: Size.tag)
-            .overlay(RoundedRectangle(cornerRadius: Radius.tag).strokeBorder(border.color))
+            .shapeChrome(KitShape.tag, fill: RGBA(0, alpha: 0), stroke: border)
             .fixedSize()
     }
 }
@@ -87,8 +86,7 @@ public struct KeyHint: View {
         KitText(keys, .monoSmall, tone: .secondary)
             .padding(.horizontal, Space.sm)
             .frame(height: Size.kbd)
-            .background(p.surface.color, in: RoundedRectangle(cornerRadius: Radius.tag))
-            .overlay(RoundedRectangle(cornerRadius: Radius.tag).strokeBorder(p.line2.color))
+            .shapeChrome(KitShape.tag, fill: p.surface, stroke: p.line2)
             .fixedSize()
     }
 }
@@ -97,19 +95,21 @@ public struct Meter: View {
     @Environment(ThemeStore.self) private var theme
     let fraction: Double
     let tone: Tone
+    let width: CGFloat
 
-    public init(fraction: Double, tone: Tone) {
+    public init(fraction: Double, tone: Tone, width: CGFloat = Size.meter) {
         self.fraction = min(max(fraction, 0), 1)
         self.tone = tone
+        self.width = width
     }
 
     public var body: some View {
         let p = theme.palette
         ZStack(alignment: .leading) {
             Capsule().fill(p.line2.color)
-            Capsule().fill(tone.rgba(p).color).frame(width: Size.meter * CGFloat(fraction))
+            Capsule().fill(tone.rgba(p).color).frame(width: width * CGFloat(fraction))
         }
-        .frame(width: Size.meter, height: Size.meterHeight)
+        .frame(width: width, height: Size.meterHeight)
         .accessibilityValue("\(Int((fraction * 100).rounded()))%")
     }
 }

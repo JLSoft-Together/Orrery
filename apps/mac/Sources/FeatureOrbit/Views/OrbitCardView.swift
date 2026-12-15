@@ -1,0 +1,104 @@
+import SwiftUI
+import OrreryBridge
+import OrreryUI
+
+struct OrbitCardView: View {
+    let card: OrbitCard
+    let selected: Bool
+    let renaming: Bool
+    @Bindable var model: OrbitModel
+    let actions: OrbitActions
+
+    var body: some View {
+        Card(tint: card.needsOwner ? .status(.waiting) : card.failed ? .status(.error) : nil,
+             outline: card.needsOwner ? .status(.waiting) : card.failed ? .status(.error) : nil,
+             selected: selected, spacing: Space.sm) {
+            HStack(spacing: Space.sm) {
+                KitIcon(Icon.provider(card.provider), size: .sm, tone: card.provider.tone)
+                    .accessibilityLabel(L.s("launch.agent.\(card.provider.rawValue)"))
+                if renaming {
+                    InlineRenameField(L.s("orbit.rename.placeholder"), text: $model.rename.draft, commit: commitRename, cancel: { model.cancelRename() })
+                } else {
+                    KitText(card.title, .bodyStrong)
+                        .onTapGesture(count: 2) { model.beginRename(card.ref) }
+                        .help(L.s("orbit.rename.hint"))
+                }
+                Spacer(minLength: Space.xs)
+                if card.pinned { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
+                KitText(card.age, .small, tone: .tertiary)
+            }
+            HStack(spacing: Space.xs) {
+                KitText(card.isLocal ? card.project : "\(card.machine) / \(card.project)", .small, tone: .secondary, truncation: .middle)
+                if let b = card.branch { Tag(b, mono: true) }
+                if let m = card.model { Tag(m) }
+            }
+            OrbitStatusLine(card: card)
+            HStack(spacing: Space.sm) {
+                if !card.subagents.isEmpty {
+                    StatusDots(card.subagents)
+                    KitText(L.f("orbit.subagents", card.subagents.count), .caption, tone: .tertiary)
+                }
+                Spacer(minLength: 0)
+                if let pct = card.contextPct {
+                    Meter(fraction: pct / 100, tone: pct >= 90 ? .status(.error) : pct >= 70 ? .status(.waiting) : .tertiary)
+                        .help(L.f("orbit.context", Int(pct.rounded())))
+                }
+                if let d = card.diff, card.isLocal {
+                    KitButton(L.f("orbit.viewChanges", d.files), icon: .diff, variant: .ghost) { actions.viewChanges(card.ref) }
+                }
+            }
+        }
+        .contentShape(KitShape.card)
+        .onTapGesture { model.select(card.ref) }
+        .kitContextMenu(actions.menu(card.ref))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L.f("orbit.card.a11y", card.title, L.s(card.status.labelKey)))
+    }
+
+    private func commitRename() {
+        if let (ref, alias) = model.endRename() { actions.rename(ref, alias) }
+    }
+}
+
+struct OrbitStatusLine: View {
+    let card: OrbitCard
+
+    var body: some View {
+        HStack(spacing: Space.xs) {
+            StatusIcon(card.status, size: .sm)
+            KitText(L.s(card.status.labelKey), .small, tone: .status(card.status))
+            if let file = card.file {
+                KitIcon(file.access == .edit ? .edit : .read, size: .sm, tone: .secondary)
+                    .accessibilityLabel(L.s(file.access == .edit ? "orbit.file.edit" : "orbit.file.read"))
+                KitText(file.name, .small, tone: .secondary, truncation: .middle).help(file.path)
+            } else if let d = card.detail, !d.isEmpty {
+                KitText(d, .small, tone: .secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct OrbitRowView: View {
+    let card: OrbitCard
+    let selected: Bool
+    let model: OrbitModel
+    let actions: OrbitActions
+
+    var body: some View {
+        ListRow(card.title, selected: selected, strong: true, onTap: { model.select(card.ref) }) {
+            StatusIcon(card.status)
+            KitIcon(Icon.provider(card.provider), size: .sm, tone: card.provider.tone)
+        } extra: {
+            KitText(L.s(card.status.labelKey), .small, tone: .status(card.status))
+            if let d = card.detail, !d.isEmpty { KitText(d, .small, tone: .tertiary) }
+            KitText(card.isLocal ? card.project : "\(card.machine) / \(card.project)", .small, tone: .tertiary)
+            if !card.subagents.isEmpty { StatusDots(card.subagents) }
+        } trailing: {
+            if card.pinned { KitIcon(.pin, size: .sm, tone: .accent) }
+            if let d = card.diff, card.isLocal { Tag("\(d.files)", tone: .status(.done), mono: true) }
+            KitText(card.age, .small, tone: .tertiary)
+        }
+        .kitContextMenu(actions.menu(card.ref))
+    }
+}

@@ -12,14 +12,17 @@ import FeatureGit
 import FeatureFiles
 import FeatureSettings
 import FeatureNotify
+import FeatureOrbit
+import FeatureUsage
 
 public enum AppPage: Sendable, Equatable {
-    case workspace, inbox
+    case workspace, inbox, orbit, usage
 }
 
 public enum AppOverlay {
     case commands, jump
     case newSession(NewSessionModel)
+    case confirm(ConfirmRequest)
 }
 
 public struct TitleChrome: Sendable, Equatable {
@@ -43,7 +46,11 @@ public final class AppModel {
     public let inbox = InboxModel()
     public let settings: SettingsModel
     public let worktrees: WorktreeIndex
+    public let orbit: OrbitModel
+    public let usage: UsageModel
+    public let pins: SessionPins
     public var languageRevision = 0
+    @ObservationIgnored public var processes: any ProcessControl = SignalProcessControl()
     @ObservationIgnored public let terminals: TerminalRegistry
     @ObservationIgnored public let git: any GitSource
     @ObservationIgnored public let files: any FileSource
@@ -75,6 +82,9 @@ public final class AppModel {
         self.worktrees = WorktreeIndex(git: git)
         self.rail = RailModel(defaults: defaults)
         self.workspace = WorkspaceModel()
+        self.orbit = OrbitModel(defaults: defaults)
+        self.usage = UsageModel(defaults: defaults)
+        self.pins = SessionPins(defaults: defaults)
         self.machineName = L.s("machine.local")
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
         settings.onLanguage = { [weak self] in self?.languageRevision += 1 }
@@ -107,7 +117,11 @@ public final class AppModel {
     public func refresh() {
         let machines = machineStates
         worktrees.ensure(monitor.state.orderedTerminals.compactMap(\.cwd))
-        rail.update(machines.map { RailMachineInput(info: $0.info, state: $0.state) }, noBranch: L.s("rail.noBranch"), worktrees: worktrees.table)
+        rail.update(
+            machines.map { RailMachineInput(info: $0.info, state: $0.state) }, noBranch: L.s("rail.noBranch"), worktrees: worktrees.table,
+            pins: pins.keys, favorites: Set(monitor.state.favorites.map(\.dir))
+        )
+        refreshMonitorPages(machines)
         notifier?.observe(notifyInputs(machines))
         inbox.update(machines.map { InboxMachineInput(info: $0.info, state: $0.state, questions: hub.questions(machine: $0.info.id)) })
         for m in machines {
@@ -181,6 +195,8 @@ public final class AppModel {
 
     public var windowTitle: String {
         if page == .inbox { return "Orrery: " + L.s("inbox.title") }
+        if page == .orbit { return "Orrery: " + L.s("orbit.title") }
+        if page == .usage { return "Orrery: " + L.s("usage.title") }
         guard let tab = workspace.focusedTab else { return "Orrery" }
         let h = header(for: tab)
         let parts = [h.project, h.branch].compactMap { $0 }
@@ -197,6 +213,8 @@ public final class AppModel {
         case .closeTab: closeFocusedTab()
         case .toggleChat: toggleMode()
         case .needsYou: showInbox()
+        case .orbit: show(.orbit)
+        case .usage: show(.usage)
         case .files: openTool(.files, cwd: toolCwd)
         case .changes: openTool(.changes, cwd: toolCwd)
         case .settings: openSettingsWindow?()

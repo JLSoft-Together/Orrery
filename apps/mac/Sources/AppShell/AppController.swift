@@ -31,6 +31,7 @@ public final class AppController: NSObject, NSWindowDelegate {
             monitor: monitor, theme: theme, hub: MachineHub.make(environment: env),
             git: GitSourceFactory.make(environment: env), files: FileSourceFactory.make(environment: env)
         )
+        if source is FixtureSource { app.processes = RecordingProcessControl() }
         self.app = app
         let settings = SettingsWindow(app: app)
         settingsWindow = settings

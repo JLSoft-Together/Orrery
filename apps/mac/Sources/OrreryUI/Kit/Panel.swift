@@ -37,7 +37,7 @@ public struct ElevationModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         let p = theme.palette
-        let shape = RoundedRectangle(cornerRadius: radius)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let (shadow, blur, y): (Color, CGFloat, CGFloat) = {
             switch elevation {
             case .flat, .hairline: (.clear, 0, 0)

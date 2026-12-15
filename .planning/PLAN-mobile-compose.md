@@ -344,6 +344,8 @@ Tiến độ P-F (2026-12-16): [x] MC-F2 (AppLock + BiometricPrompt WEAK|DEVICE_
 
 Tiến độ P-F (2026-12-16): [x] MC-F3 (feed GitHub releases + rules + cache found / dismissed / pending, banner Home -> trang Update, tile trong Settings, tải qua `RedirectApkSource` + cài qua `ApkInstallFlow` (`ApkInstallEntry.ReleasePanel`), sai SHA không cài; 1693 test xanh; chưa thử GitHub / máy thật).
 
+Tiến độ P-F (2026-12-16): [x] MC-F4 (l10n chốt: 948 key en = vi, 0 key thiếu, 0 placeholder lệch, 17 plurals đủ `other`, glossary vi sạch; thêm test `everyPluralHasOtherInBothLocales` trong `StringsParityTest`; không đổi XML; 1707 test xanh, Roborazzi verify xanh; xem `.planning/mobile-compose/WP-F4-report.md`).
+
 ### P-G Ý O12 (Orca, MIT, giữ notice khi chép logic)
 
 | WP | Phạm vi | Model | Phụ thuộc |

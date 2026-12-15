@@ -53,4 +53,27 @@ class StringsParityTest {
         val bad = en.filter { (name, texts) -> !name.endsWith("_zero") && specs(texts) != specs(vi[name].orEmpty()) }.keys
         assertEquals(emptySet<String>(), bad)
     }
+
+    @Test
+    fun everyPluralHasOtherInBothLocales() {
+        for (folder in listOf("values", "values-vi")) {
+            val missing = pluralsWithoutOther(folder)
+            assertEquals("$folder plurals without other", emptyList<String>(), missing)
+        }
+    }
+
+    private fun pluralsWithoutOther(folder: String): List<String> {
+        val builder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        val missing = mutableListOf<String>()
+        for (file in File(res, folder).listFiles { f -> f.name.startsWith("strings") && f.name.endsWith(".xml") }.orEmpty().sortedBy { it.name }) {
+            val plurals = builder.parse(file).documentElement.getElementsByTagName("plurals")
+            for (i in 0 until plurals.length) {
+                val el = plurals.item(i) as Element
+                val items = el.getElementsByTagName("item")
+                val hasOther = (0 until items.length).any { (items.item(it) as Element).getAttribute("quantity") == "other" }
+                if (!hasOther) missing += el.getAttribute("name")
+            }
+        }
+        return missing
+    }
 }

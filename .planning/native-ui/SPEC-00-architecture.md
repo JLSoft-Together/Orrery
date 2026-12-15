@@ -44,6 +44,7 @@ apps/
       term-core/                P2: client PTY WS + phân tích stream
       core-syntax/              P6: tree-sitter, span màu cho editor / viewer (cả 2 nền tảng)
       ffi-swift/                P2: façade UniFFI cho macOS
+      ffi-remote/               Compose P-0: façade UniFFI cho app Android Kotlin (pair, session, seal / open, push_open), lá FFI, xem PLAN-mobile-compose.md D4
       layer-rules/              P1: test quy tắc tầng (chỉ dev, publish = false)
       perf-probe/               P0: đo RAM / CPU / fd / handle theo pid + CountingAlloc cho QA build (SPEC-09 WP-09.8a, publish = false)
       (crate E2E)               P3: tên và vị trí theo SPEC-09, chỉ bật trong build E2E
@@ -94,6 +95,7 @@ docs/
 | `term-core` | P2 | Client PTY WS (port `features/workspace/lib/ptyClient.ts`, mẫu Rust `apps/shell/src/remote/pty_bridge.rs`), phân tích stream (menu, shell marks, problems, link); feature `grid` bọc `alacritty_terminal` cho Windows; `palette` đọc token từ `ui-base` | Renderer, UI |
 | `core-syntax` | P6 | tree-sitter + bảng grammar, trả span màu theo dòng cho editor / viewer / diff; ngưỡng highlight (SPEC-08a FPN-011, EDT-006) | UI, thread riêng (caller chạy trên `host-rt`) |
 | `ffi-swift` | P2 | `#[uniffi::export]` façade trên `host-core::facade`, `ui-api`, `core-vm`, `term-core`; callback interface `HostUiCallback`, `UiEffectsCallback`, `EventSink` | Logic nghiệp vụ (chỉ chuyển kiểu) |
+| `ffi-remote` | Compose P-0 | `#[uniffi::export]` trên `core-remote-proto` cho `apps/android`: `decode_qr`, `pair_start`, `session_start`, `SecureChannel`, `push_open`; feature `testkit` (vector) chỉ cho debug | Logic giao thức (ở `core-remote-proto`), IO, UI |
 | `layer-rules` | P1 | Test đọc `Cargo.toml` mọi crate + quét `use`/`extern` | Code chạy trong app |
 
 ### 1.3 Đặt `apps/win` ngoài workspace core
@@ -195,6 +197,7 @@ Dẫn chứng phần "có sẵn":
 | `host-core` | `core-desk`, `core-serve`, `core-store`, `core-procs`, `core-monitor`, `core-transcript`, `core-remote-proto`, `core-http`, `core-prefs`, `core-instance` (façade `instance_acquire` cho mac), `ui-base` (gồm `URGENT_EVENTS`), `core-vm` (chỉ cho pump + `WorkspaceService` gọi hàm thuần), `term-core` (cho dịch vụ nền cần đọc terminal từ P5) | `ui-api`, `ffi-swift`, `tauri*`, `gpui*`, `uniffi`, `wry`, `objc2-app-kit`, `webview2-com` |
 | `ui-api` | `host-core`, `core-vm`, `core-desk`, `core-store`, `core-prefs`, `ui-base` | `term-core`, UI framework, `uniffi` |
 | `ffi-swift` | `host-core::facade` (chỉ module này, kiểm bằng quét `use host_core::`), `ui-api`, `core-vm`, `ui-base`, `term-core`, `core-syntax`, `uniffi` | module khác của `host-core`, `core-instance` trực tiếp (đi qua façade), `gpui`, `tauri` |
+| `ffi-remote` | `core-remote-proto`, `uniffi`, `base64`, `chacha20poly1305`, `hkdf`, `sha2`, `zeroize` (lá FFI như `ffi-swift`, được dùng token `uniffi::`) | mọi crate khác trong repo, tokio, IO, `tauri*`, `gpui*` |
 | `apps/win` | `ui-api`, `core-vm`, `ui-base`, `term-core` (feature `grid`), `core-syntax`, `core-instance` (`boot/single.rs`), `host-core` (để cài `HostUi` / `UiEffects` và gọi `prepare` / `attach`), `gpui`, `gpui-component`, `wry`, `tray-icon`, `muda` | `tauri*`, `ffi-swift`, `uniffi` |
 | `apps/mac` (Swift) | `OrreryCore.xcframework` (từ `ffi-swift`), SwiftTerm (không Sparkle: mac giữ updater tự viết `update_host.rs` trong `host-core`, R3 C18) | gọi Rust ngoài `ffi-swift` |
 | `apps/shell` (tới P12) | `host-core`, `core-prefs`, `core-instance` (4.2.x, SPEC-10), `ui-base`, các `core-*` đang dùng (`apps/shell/Cargo.toml:32-37`) | `ui-api`, `core-vm` (không cần) |

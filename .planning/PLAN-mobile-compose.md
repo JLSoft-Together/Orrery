@@ -225,6 +225,12 @@ Mọi prompt giao subagent ghi rõ: không comment trong code, không tự commi
 | MC-00.4 | Spike migrator: cài Flutter 4.x debug ký cùng key, ghép 2 máy, update lên build Compose, đọc store `flutter_secure_storage` (SharedPreferences + khoá Keystore) ra `SecretStore`; xoá store cũ khi xong | opus | MC-00.1 |
 | MC-00.5 | `tool/arb2xml.mjs`: arb en / vi -> `values/strings.xml`, `values-vi/strings.xml`, plural, placeholder; map tên key camelCase sang snake_case; test parity | haiku | MC-00.1 |
 
+Kết quả P-0 (2026-12-15, report `.planning/mobile-compose/P0-report.md`): MC-00.1 / 00.2 xong; MC-00.4 **đạt** (Compose
+debug cài đè Flutter debug cùng applicationId, đọc 8 / 8 khoá + `machines.json`, verdict `Migratable`); MC-00.3 **B GO**
+(`.planning/mobile-compose/P0-terminal-spike.md`): parse máy 10.8-27.1 MB/s warm (cold 2.2 MB/s, xử lý ở MC-B2), gõ phím
+p95 0.035 ms, vẽ lại cả màn 120x40 p95 2.2 ms, cuộn 10k dòng p95 0.32 ms, fling janky 2.23% trên emulator swiftshader;
+MC-00.5 chưa làm.
+
 ### P-A Core, kết nối, ghép máy
 
 | WP | Phạm vi | Model | Phụ thuộc |

@@ -146,3 +146,9 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] Orca: research + PLAN-orca-ui + spec (25 WP, SPEC-11, ngoại lệ 16) + wireframe 4 màn (.planning/native-ui/wireframe-orca, artifact S3QZprA9Mx7bN65MWEA4dJ). Chủ nhân: cần thì fork cách làm Orca. Chờ chủ nhân duyệt wireframe.
 - [x] Chủ nhân duyệt wireframe Orca bản đầu. Kế: sau release 4.1.2 chạy native P1 tiếp, các WP Orca theo phase.
 - [x] Chủ nhân cho phép đổi mobile sang Kotlin Compose (DECISIONS). Plan sau release.
+- [x] Dừng E2E theo lệnh chủ nhân (test lại khi xong UI mới). Giữ sửa spec E2E + fix WorkspaceTabBar class trùng; trả ảnh docs/qa. qa 6/6. Commit a17a2113 + 29d4d127, đã push master.
+- [x] Chủ nhân chốt plan Compose (D2 migrate tự động, minSdk 26, Termux port, outbox chỉ text). Release chỉ khi xong native + Compose.
+- [~] Agent opus: native P1 (WP-01.2 + tối đa 3 WP P1 chạy được trên mac).
+- [~] Agent opus: Compose P-0 (apps/android khung, ffi-remote UniFFI, spike migrate D2, spike terminal D5).
+- [x] Native P1: WP-01.2 + WP-01.3 review (agent opus): HostCore + TauriUi, desk_wire vào host-core. host-core 111, shell 784/0, E2E t1 22/11 (11 fail guest webview như baseline), v109-notify 13/0, v114-prompts 16/0. Chờ: 01.4/01.5 sau khi commit bản sửa MCP (đụng mcp.rs, pty.rs). layer-rules fail do crate ffi-remote mới (đã báo agent Compose sửa). Windows cần chạy: cargo test host-core/layer-rules/shell + E2E t1, window-restore, v109-notify, v114-prompts.
+- [~] Bug Windows: session thiếu MCP orrery -> bot Telegram báo chưa sẵn sàng. Agent opus điều tra + tự sửa (chờ MCP trước khi mở pane, port cố định, phát hiện thiếu MCP, nút Nạp lại MCP) + chủ nhân duyệt cài MCP orrery global (claude mcp add --scope user, env-expanded, có gỡ).

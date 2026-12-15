@@ -5,8 +5,9 @@ Cargo workspace riêng (`apps/shell/Cargo.toml`, target `apps/shell/target`), li
 ## Khởi động
 
 1. `apps/core/crates/host-core/src/config.rs::ShellConfig` (từ WP-01.1 ở `host-core`; vỏ `apps/shell/src/config.rs` chỉ re-export + `APP_VERSION`; app key ngẫu nhiên 32 byte, cổng; bản debug mặc định 4419 + data `%TEMP%/orrery-shell-dev`).
+1b. `host_core::HostCore::prepare` (WP-01.2) giữ cấu hình, appearance, ask table, cờ, hook dừng; `apps/shell/src/state.rs::Shell` `Deref` sang nó; `setup` gọi `attach(TauriUi, ShellKind::Page(NullWorkspace))` (`apps/shell/src/tauri_ui.rs`). Chi tiết `host-core.md`.
 2. `apps/shell/src/serve.rs::Serve` chạy `core_serve::run_with` cùng process (`/health` đã trả lời thì báo `PortInUse`, không chạm app khác).
-3. `apps/shell/src/desk.rs` dựng `Desk::standard`, `lifecycle.rs::boot`, `episodes.rs`, `mcp.rs::start`.
+3. `apps/shell/src/desk.rs` dựng `Desk::standard`, `lifecycle.rs::boot`, `episodes.rs`, `mcp.rs::start` (chạy trong `setup` trước `window::create_main`, nên pane không resolve trước MCP). `mcp::link()` thử start lại nếu lần trước lỗi (`retry_due`, cách nhau 5 s); `pty.rs::resolve_with` ghi lại `orrery-mcp.json` nếu file bị xoá, gắn shim cho cả pane agent (`shim` từ web = `settings.agentShim`), thêm loopback vào `NO_PROXY`. Port MCP đổi mỗi lần mở app là đúng: core-pty thoát khi stdin EOF (`core-pty/src/server.rs:64`), mọi pane resolve lại với port + token mới.
 4. `apps/shell/src/window.rs::create_main` mở `http://127.0.0.1:<port>/?k=<key>` (core-http đổi sang cookie), `init_script` nạp shim + `header.js` + `webview.js`.
 5. Close cửa sổ chính = ẩn vào tray (`tray.rs`); thoát thật qua `tray::quit` -> `lifecycle::clean`.
 6. Tray chờ bạn: web gửi `ccm:tray-waiting` -> `tray_waiting.rs::set` (max 8 dòng, 60 ký tự) -> `tray::refresh` dựng lại menu + tooltip; bấm dòng `wait:<terminal>` -> `tray_waiting::open` (ask `ccm:focus`).

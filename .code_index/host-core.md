@@ -38,7 +38,15 @@ Phần không-Tauri của `apps/shell` (đích SPEC-01). WP-01.0 dựng khung: t
 - `config::repo_root()` = `CARGO_MANIFEST_DIR/../../../..`; `config::test_temp_dir()` (test) ở macOS là thư mục `test-tmp` trong target của workspace `apps/core`.
 - `resources::PINNED_KIT` đọc `apps/layout-daemon/kit.json` qua `include_str!("../../../../layout-daemon/kit.json")`.
 - `pty::branch`: sau khi gắn watcher thì đọc lại `HEAD` một lần (checkout xảy ra giữa lần đọc đầu và lúc watcher chạy không bị mất). Test chờ `watcher` có trong map (deadline 30 s) rồi mới checkout, `recv_timeout` 30 s.
+- `agent_env` MCP: `PS_SHIM_FIRST` định nghĩa `function global:claude` / `codex` -> `<shim>\*.cmd` (thắng `claude.ps1` npm, alias profile). Pane agent có `opts.shim`: shim chỉ nạp sau khi agent thoát (lần chạy đầu giữ PATH, tránh thêm cờ 2 lần). `apply_loopback_no_proxy`: có proxy thì thêm `127.0.0.1,localhost` vào `NO_PROXY`.
 - `agent_env/shim/tests.rs` `run_auth`: script giả in `AUTH=` phải có dấu cách giữa format `printf` và đối số đầu, thiếu thì `ANTHROPIC_API_KEY` dính vào format và cột lệch.
+
+## HostCore (WP-01.2, 01.3)
+
+- `core.rs`: `prepare(HostConfig)` (data dir, `log::install`, appearance); `attach(ui, ShellKind)` 1 lần; trước `attach` `ui()` / `workspace()` là `NullUi` / `NullWorkspace`; `shutdown` idempotent: mọi `before_stop` rồi mọi `at_stop` theo thứ tự đăng ký. Lib re-export qua `self::core` (tránh trùng crate `core`).
+- `ask.rs`: `AskTable`, `Replies`; `WebGate` vỏ dùng `replies()` (park / resume) tới WP-01.4. `sync::lock` bỏ qua poison.
+- Vỏ: `Shell { core, webview_dir, init_script, pty, serve, gate, prefs }` `Deref` sang `HostCore`; pty / serve / prefs dừng qua `at_stop` (prefs flush, pty, serve) tới WP-01.5. `tauri_ui.rs::TauriUi` cài `HostUi`, `mac_confirm` N nút; `hosts::confirm` qua `ui().confirm`.
+- `desk_wire.rs`: `env_for`, `boot` (trả `Desk`), `allow_answer`, `error_text`, `wire(core, desk, HostCall, EmitHook)` (sink / host link giữ `Weak`). `HostCore::emit`: `EmitHook` chỉ cho `prompts::CHANGED` / `ccm:run-event`, rồi `ui.emit(Target::Pages)`; `call_desk(caller)`, `call_inside*`; chưa wire thì `not ported: <c>`. Vỏ `desk.rs` chỉ còn hook (label -> `Webview`, remote) + `dispatch` page; `DeskState` bỏ, dùng `shell.desk()`. `attach` phải chạy trước `desk::wire`.
 
 ## Bất biến
 

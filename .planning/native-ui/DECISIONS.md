@@ -54,3 +54,4 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - 2026-12-15 Chủ nhân: dựng sớm khung app native mac (SwiftUI) theo wireframe Orca, chạy song song P1, để xem UI mới sớm; dữ liệu tạm qua core-serve dev + demo-fixture, FFI thay sau.
 - 2026-12-15 Chủ nhân: dựng khung app Windows GPUI (apps/win) theo wireframe Orca song song với khung mac; dev + chụp QA trên mac qua backend gpui macos, kiểm Windows sau.
 - 2026-12-15 Chủ nhân: theme galaxy bản native nền đen thuần #000, không sao, không trang trí.
+- 2026-12-15 Chủ nhân: thu nhỏ thụt lề (indent) mỗi tầng cây rail để tên session rộng hơn; token chung treeIndent; thiếu chỗ thì ẩn tag model trước, giữ tuổi.

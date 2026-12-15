@@ -4,12 +4,16 @@ import Observation
 import OrreryBridge
 import OrreryUI
 import Router
+import FeatureNotify
 
 @MainActor
 public final class AppController: NSObject, NSWindowDelegate {
     public private(set) var app: AppModel?
     private var window: NSWindow?
     private var menuTarget: MenuTarget?
+    private var toolbar: TitleToolbar?
+    private var settingsWindow: SettingsWindow?
+    private var poster: UserNotificationPoster?
 
     public override init() {
         super.init()
@@ -18,23 +22,35 @@ public final class AppController: NSObject, NSWindowDelegate {
     public func launch() {
         let env = ProcessInfo.processInfo.environment
         let bundleId = Bundle.main.bundleIdentifier ?? "dev.ccm.orrery.shell"
+        L.language = UserDefaults.standard.string(forKey: Prefs.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
         let theme = ThemeStore(override: env["ORRERY_THEME"])
         let source = SourceFactory.make(environment: env)
         let cache = source is FixtureSource ? nil : SnapshotCache.standard(bundleId: bundleId)
         let monitor = MonitorStore(source: source, cache: cache, seed: cache?.load())
-        let app = AppModel(monitor: monitor, theme: theme, hub: MachineHub.make(environment: env))
+        let app = AppModel(
+            monitor: monitor, theme: theme, hub: MachineHub.make(environment: env),
+            git: GitSourceFactory.make(environment: env), files: FileSourceFactory.make(environment: env)
+        )
         self.app = app
+        let settings = SettingsWindow(app: app)
+        settingsWindow = settings
+        app.openSettingsWindow = { settings.show() }
         let window = makeWindow(app: app)
         self.window = window
         let target = MenuTarget(app: app, window: window)
         menuTarget = target
         NSApp.mainMenu = MainMenu.build(target: target)
+        installNotifier(app: app, env: env)
         trackTheme()
+        trackLanguage()
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.app?.appBecameActive() }
+        }
         window.makeKeyAndOrderFront(nil)
         measureChrome()
         NSApp.activate()
         #if DEBUG
-        DebugSnapshot.schedule(app: app, window: window, env: env)
+        DebugSnapshot.schedule(app: app, window: window, settings: settings, env: env)
         #endif
         Task.detached(priority: .userInitiated) { FontRegistry.registerBundled() }
     }
@@ -65,7 +81,9 @@ public final class AppController: NSObject, NSWindowDelegate {
         let root = RootView(app: app) { [weak w] title in w?.title = title }
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
-        w.toolbar = NSToolbar(identifier: "orrery.main")
+        let bar = TitleToolbar(app: app)
+        toolbar = bar
+        w.toolbar = bar.makeToolbar()
         w.toolbarStyle = .unifiedCompact
         w.contentView = NSHostingView(rootView: root)
         w.center()
@@ -97,9 +115,38 @@ public final class AppController: NSObject, NSWindowDelegate {
                 guard let self, let app = self.app else { return }
                 window.backgroundColor = app.theme.palette.canvas.nsColor
                 window.appearance = NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua)
+                self.settingsWindow?.retheme()
                 self.trackTheme()
             }
         }
+    }
+
+    private func trackLanguage() {
+        guard let app else { return }
+        withObservationTracking {
+            _ = app.languageRevision
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self, let window = self.window, let target = self.menuTarget else { return }
+                NSApp.mainMenu = MainMenu.build(target: target)
+                if let bar = self.toolbar { window.toolbar = bar.makeToolbar() }
+                self.settingsWindow?.relocalize()
+                self.trackLanguage()
+            }
+        }
+    }
+
+    private func installNotifier(app: AppModel, env: [String: String]) {
+        guard env["ORRERY_SOURCE"] != "fixture", env["ORRERY_SNAPSHOT_DIR"] == nil, Bundle.main.bundleIdentifier != nil else { return }
+        let poster = UserNotificationPoster { [weak self] ref in
+            guard let self, let app = self.app else { return }
+            self.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            app.openSession(ref)
+        }
+        self.poster = poster
+        let settings = app.settings
+        app.notifier = Notifier(poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive })
     }
 
     public func windowShouldClose(_ sender: NSWindow) -> Bool {

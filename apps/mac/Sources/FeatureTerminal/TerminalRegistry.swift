@@ -1,14 +1,23 @@
 import AppKit
 import SwiftTerm
 import OrreryUI
+import OrreryBridge
 
 @MainActor
 public final class TerminalRegistry {
     private var views: [String: LocalProcessTerminalView] = [:]
     private var applied: [String: Palette] = [:]
-    public var fontSize: CGFloat = 13
+    public static let fontRange = 10...22
+    public var fontSize: CGFloat = 13 {
+        didSet {
+            guard fontSize != oldValue else { return }
+            for v in views.values { v.font = FontRegistry.codeFont(size: fontSize) }
+        }
+    }
 
-    public init() {}
+    public init(fontSize: Int = 13) {
+        self.fontSize = CGFloat(min(max(fontSize, Self.fontRange.lowerBound), Self.fontRange.upperBound))
+    }
 
     public var count: Int { views.count }
 
@@ -64,7 +73,7 @@ public final class TerminalRegistry {
     }
 
     nonisolated static func args(command: String?, shell: String) -> [String] {
-        guard let command, command.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else { return [] }
+        guard let command, AgentCommand.isSafe(command) else { return [] }
         let quoted = "'" + shell.replacingOccurrences(of: "'", with: "'\\''") + "'"
         return ["-i", "-c", "\(command); exec \(quoted) -l"]
     }

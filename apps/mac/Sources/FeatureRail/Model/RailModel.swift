@@ -26,8 +26,8 @@ public final class RailModel {
         rows = RailFlatten.rows(tree, collapsed: collapsed)
     }
 
-    public func update(_ inputs: [RailMachineInput], noBranch: String, now: Date = Date()) {
-        let next = RailTree.build(inputs, noBranch: noBranch, now: now, gitFile: gitFiles?.contents)
+    public func update(_ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), worktrees: WorktreeTable? = nil) {
+        let next = RailTree.build(inputs, noBranch: noBranch, now: now, gitFile: gitFiles?.contents, worktrees: worktrees)
         guard next != tree || rows.isEmpty else { return }
         tree = next
         rows = RailFlatten.rows(next, collapsed: collapsed)

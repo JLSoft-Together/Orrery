@@ -90,6 +90,33 @@ final class RailTreeTests: XCTestCase {
         m.toggle("m:win-pc")
         XCTAssertEqual(RailModel(defaults: defaults, gitFiles: nil).collapsed, ["open:m:win-pc", "p:/Users/dev/work/orrery"])
     }
+
+    func testSessionRowsExposeModelForCollapsibleTag() {
+        let rows = RailFlatten.rows(tree(), collapsed: [RailFlatten.openKey("s:t1")])
+        let session = rows.first { $0.id.hasSuffix("t1") && $0.isSession }
+        XCTAssertNotNil(session?.model)
+        XCTAssertNil(rows.first { if case .project = $0.kind { return true }; return false }?.model)
+        XCTAssertEqual(rows.map(\.depth).max(), 4)
+    }
+
+    func testGitWorktreeListWinsOverPathRules() {
+        var table = WorktreeTable()
+        table.merge(WorktreeTable.entries(from: [GitWorktree(path: "/w/app"), GitWorktree(path: "/scratch/app-hotfix", branch: "hotfix")]))
+        let info = WorktreeResolver.resolve("/scratch/app-hotfix/src", fallback: "x", table: table)
+        XCTAssertEqual(info.projectKey, "/w/app")
+        XCTAssertEqual(info.projectName, "app")
+        XCTAssertEqual(info.path, "/scratch/app-hotfix")
+        XCTAssertTrue(info.linked)
+        let snap = MonitorSnapshot(terminals: [
+            TerminalSession(id: "a", title: "A", cwd: "/w/app", status: .idle, gitBranch: "main"),
+            TerminalSession(id: "b", title: "B", cwd: "/scratch/app-hotfix/src", status: .working, gitBranch: "hotfix"),
+        ], agents: [])
+        let t = RailTree.build([RailMachineInput(info: RailTreeTests.local, state: MonitorState(snapshot: snap))], noBranch: "-", worktrees: table)
+        XCTAssertEqual(t.machines[0].projects.count, 1)
+        XCTAssertEqual(t.machines[0].projects[0].worktrees.map(\.linked), [false, true])
+        let plain = RailTree.build([RailMachineInput(info: RailTreeTests.local, state: MonitorState(snapshot: snap))], noBranch: "-")
+        XCTAssertEqual(plain.machines[0].projects.count, 2)
+    }
 }
 
 final class WorktreeResolverTests: XCTestCase {

@@ -59,7 +59,7 @@ public struct RailTree: Sendable, Equatable {
     public var waitingCount: Int
     public var taskCount: Int
 
-    public static func build(_ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), gitFile: ((String) -> String?)? = nil) -> RailTree {
+    public static func build(_ inputs: [RailMachineInput], noBranch: String, now: Date = Date(), gitFile: ((String) -> String?)? = nil, worktrees: WorktreeTable? = nil) -> RailTree {
         var waiting = 0
         var tasks = 0
         let machines = inputs.map { input -> RailMachineNode in
@@ -67,17 +67,18 @@ public struct RailTree: Sendable, Equatable {
             waiting += state.terminals.values.filter { $0.status == .waiting }.count
             tasks += state.agents.values.filter { $0.role == .subagent && $0.status == .working }.count
             let reader = input.info.isLocal ? gitFile : nil
+            let table = input.info.isLocal ? worktrees : nil
             return RailMachineNode(
                 id: input.info.id, name: input.info.name, reach: input.info.reach, role: input.info.role,
-                projects: projects(state, noBranch: noBranch, now: now, gitFile: reader)
+                projects: projects(state, noBranch: noBranch, now: now, gitFile: reader, table: table)
             )
         }
         return RailTree(machines: machines, waitingCount: waiting, taskCount: tasks)
     }
 
-    static func projects(_ state: MonitorState, noBranch: String, now: Date, gitFile: ((String) -> String?)?) -> [RailProjectNode] {
+    static func projects(_ state: MonitorState, noBranch: String, now: Date, gitFile: ((String) -> String?)?, table: WorktreeTable? = nil) -> [RailProjectNode] {
         var resolved: [(TerminalSession, WorktreeInfo)] = state.orderedTerminals.map {
-            ($0, WorktreeResolver.resolve($0.cwd, fallback: $0.displayName, gitFile: gitFile))
+            ($0, WorktreeResolver.resolve($0.cwd, fallback: $0.displayName, gitFile: gitFile, table: table))
         }
         let realByName = Dictionary(resolved.filter { !$0.1.projectKey.hasPrefix("codex:") }.map { ($0.1.projectName, $0.1.projectKey) }, uniquingKeysWith: { a, _ in a })
         for i in resolved.indices where resolved[i].1.projectKey.hasPrefix("codex:") {

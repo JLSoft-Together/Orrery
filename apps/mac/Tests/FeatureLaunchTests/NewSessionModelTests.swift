@@ -27,7 +27,7 @@ final class NewSessionModelTests: XCTestCase {
         XCTAssertEqual(m.machineId, MachineInfo.localId)
         XCTAssertEqual(m.projectPath, "/w/app")
         XCTAssertEqual(m.agent, .claude)
-        XCTAssertEqual(m.request(), LaunchRequest(machine: MachineInfo.localId, cwd: "/w/app", agent: .claude))
+        XCTAssertEqual(m.request(), LaunchRequest(machine: MachineInfo.localId, cwd: "/w/app", agent: .claude, model: .cliDefault))
     }
 
     func testMachinePickerRespectsReachAndRole() {
@@ -52,5 +52,30 @@ final class NewSessionModelTests: XCTestCase {
         XCTAssertEqual(NewSessionModel(machines: machines(), defaults: d).agent, .codex)
         XCTAssertEqual(LaunchAgent.codex.command, "codex")
         XCTAssertNil(LaunchAgent.shell.command)
+    }
+
+    func testModelPickerCyclesAndPersistsPerAgent() {
+        let d = defaults()
+        let m = NewSessionModel(machines: machines(), defaults: d)
+        XCTAssertEqual(m.model, .cliDefault)
+        m.cycleModel()
+        XCTAssertEqual(m.model, LaunchModel("opus"))
+        XCTAssertEqual(m.request()?.command, "claude --model opus")
+        m.agent = .codex
+        XCTAssertEqual(m.model, .cliDefault)
+        m.model = LaunchModel("gpt-5")
+        XCTAssertEqual(m.request()?.command, "codex -m gpt-5")
+        m.agent = .shell
+        XCTAssertNil(m.model)
+        m.cycleModel()
+        XCTAssertNil(m.request()?.command)
+        let again = NewSessionModel(machines: machines(), defaults: d)
+        XCTAssertEqual(again.agent, .shell)
+        again.agent = .claude
+        XCTAssertEqual(again.model, LaunchModel("opus"))
+        again.agent = .codex
+        XCTAssertEqual(again.model, LaunchModel("gpt-5"))
+        for _ in 0..<LaunchAgent.codex.models.count { again.cycleModel() }
+        XCTAssertEqual(again.model, LaunchModel("gpt-5"))
     }
 }

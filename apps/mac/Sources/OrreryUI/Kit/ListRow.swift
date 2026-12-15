@@ -1,6 +1,6 @@
 import SwiftUI
 
-public struct ListRow<Leading: View, Trailing: View>: View {
+public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     @Environment(ThemeStore.self) private var theme
     @State private var hovering = false
     let title: String
@@ -11,13 +11,15 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     let onTap: () -> Void
     let onFold: () -> Void
     let leading: Leading
+    let extra: Extra
     let trailing: Trailing
 
     public init(
         _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false,
         onTap: @escaping () -> Void, onFold: @escaping () -> Void = {},
-        @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
+        @ViewBuilder leading: () -> Leading, @ViewBuilder extra: () -> Extra, @ViewBuilder trailing: () -> Trailing
     ) {
+        self.extra = extra()
         self.title = title
         self.depth = depth
         self.fold = fold
@@ -32,22 +34,25 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     public var body: some View {
         let p = theme.palette
         HStack(spacing: Space.sm) {
-            Color.clear.frame(width: CGFloat(depth) * Size.indent)
+            if depth > 0 { Color.clear.frame(width: CGFloat(depth) * Space.treeIndent - Space.sm) }
             if let fold {
                 Button(action: onFold) {
                     KitIcon(.chevronDown, size: .xs, tone: .tertiary, weight: .semibold)
                         .rotationEffect(.degrees(fold ? 0 : -90))
+                        .frame(width: Size.foldSlot, height: Size.row)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L.s(fold ? "rail.collapse" : "rail.expand"))
             } else if depth > 0 {
-                Color.clear.frame(width: IconSize.xs.rawValue + 4)
+                Color.clear.frame(width: Size.foldSlot)
             }
             leading
-            KitText(title, .body, tone: selected || strong ? .primary : .secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            trailing
+            TitleFirstLayout(spacing: Space.sm) {
+                KitText(title, .body, tone: selected || strong ? .primary : .secondary)
+                HStack(spacing: Space.sm) { extra }.frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing).clipped()
+                HStack(spacing: Space.sm) { trailing }
+            }
         }
         .padding(.horizontal, Space.md)
         .frame(height: Size.row)
@@ -64,10 +69,70 @@ public struct ListRow<Leading: View, Trailing: View>: View {
         ZStack(alignment: .leading) {
             ForEach(0..<max(depth, 0), id: \.self) { i in
                 Rectangle().fill(p.line.color).frame(width: Size.seam)
-                    .offset(x: Space.md + (IconSize.xs.rawValue + 4) / 2 + CGFloat(i) * Size.indent)
+                    .offset(x: TreeMetrics.guideX(level: i))
             }
         }
         .allowsHitTesting(false)
+    }
+}
+
+extension ListRow where Extra == EmptyView {
+    public init(
+        _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false,
+        onTap: @escaping () -> Void, onFold: @escaping () -> Void = {},
+        @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.init(title, depth: depth, fold: fold, selected: selected, strong: strong, onTap: onTap, onFold: onFold, leading: leading, extra: { EmptyView() }, trailing: trailing)
+    }
+}
+
+public enum TreeMetrics {
+    public static func chevronX(depth: Int) -> CGFloat {
+        Space.md + CGFloat(max(depth, 0)) * Space.treeIndent + Size.foldSlot / 2
+    }
+
+    public static func guideX(level: Int) -> CGFloat {
+        chevronX(depth: level) - Size.seam / 2
+    }
+
+    public static func showsExtra(title: CGFloat, extra: CGFloat, trailing: CGFloat, width: CGFloat, spacing: CGFloat) -> Bool {
+        guard extra > 0 else { return false }
+        let gaps = spacing * (trailing > 0 ? 2 : 1)
+        return title + extra + trailing + gaps <= width
+    }
+}
+
+struct TitleFirstLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let h = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+        guard let w = proposal.width else {
+            let ws = subviews.map { $0.sizeThatFits(.unspecified).width }
+            return CGSize(width: ws.reduce(0, +) + spacing * CGFloat(max(ws.filter { $0 > 0 }.count - 1, 0)), height: h)
+        }
+        return CGSize(width: w, height: h)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 3 else { return }
+        let title = subviews[0].sizeThatFits(.unspecified).width
+        let extra = subviews[1].sizeThatFits(.unspecified).width
+        let trailing = subviews[2].sizeThatFits(.unspecified).width
+        let show = TreeMetrics.showsExtra(title: title, extra: extra, trailing: trailing, width: bounds.width, spacing: spacing)
+        var right = bounds.maxX
+        if trailing > 0 {
+            subviews[2].place(at: CGPoint(x: right, y: bounds.midY), anchor: .trailing, proposal: ProposedViewSize(width: trailing, height: bounds.height))
+            right -= trailing + spacing
+        }
+        if show {
+            subviews[1].place(at: CGPoint(x: right, y: bounds.midY), anchor: .trailing, proposal: ProposedViewSize(width: extra, height: bounds.height))
+            right -= extra + spacing
+        } else {
+            subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .leading, proposal: .zero)
+        }
+        let titleWidth = max(right - bounds.minX, 0)
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(width: titleWidth, height: bounds.height))
     }
 }
 

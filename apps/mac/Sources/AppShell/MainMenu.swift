@@ -33,6 +33,7 @@ enum MainMenu {
         main.addItem(submenu(L.s("menu.app"), [
             item(L.s("menu.about"), #selector(NSApplication.orderFrontStandardAboutPanel(_:)), nil),
             .separator(),
+            command(.settings, target),
             command(.nextTheme, target),
             .separator(),
             item(L.s("menu.hide"), #selector(NSApplication.hide(_:)), Shortcut("h", .command)),
@@ -64,6 +65,8 @@ enum MainMenu {
             command(.jump, target),
             command(.toggleChat, target),
             command(.needsYou, target),
+            command(.files, target),
+            command(.changes, target),
             .separator(),
             submenu(L.s("cmd.theme"), themes),
             .separator(),

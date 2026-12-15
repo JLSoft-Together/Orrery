@@ -6,6 +6,8 @@ import FeatureWorkspace
 import FeatureTerminal
 import FeatureInbox
 import FeatureLaunch
+import FeatureGit
+import FeatureFiles
 
 public struct RootView: View {
     @Bindable var app: AppModel
@@ -29,7 +31,7 @@ public struct RootView: View {
                         openSession: { app.openSession($0) },
                         search: { app.perform(.jump) },
                         inbox: { app.perform(.needsYou) },
-                        settings: { app.perform(.nextTheme) },
+                        settings: { app.perform(.settings) },
                         help: {}
                     )
                 )
@@ -40,6 +42,7 @@ public struct RootView: View {
             }
             StatusBarView(app: app)
         }
+        .id(app.languageRevision)
         .kitSurface(.canvas)
         .overlay { overlay }
         .ignoresSafeArea()
@@ -47,6 +50,7 @@ public struct RootView: View {
         .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
         .onChange(of: app.monitor.state, initial: true) { app.refresh() }
         .onChange(of: app.monitor.isStale) { app.refresh() }
+        .onChange(of: app.worktrees.table) { app.refresh() }
         .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
         .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.palette) }
         .task { app.start() }
@@ -61,7 +65,9 @@ public struct RootView: View {
         case .inbox:
             InboxView(model: app.inbox, actions: InboxActions(
                 answer: { app.answer(cardId: $0, choice: $1) },
-                openPane: { app.openSession($0) }
+                openPane: { app.openSession($0) },
+                viewDiff: { app.viewDiff($0) },
+                review: { app.reviewWithCodex($0) }
             ))
         }
     }
@@ -85,7 +91,8 @@ public struct RootView: View {
             tabStatus: { app.status(for: $0) },
             newShell: { app.perform(.newShell) },
             splitRight: { app.perform(.splitRight) },
-            closeTab: { app.closeTab($0) }
+            closeTab: { app.closeTab($0) },
+            openTool: { app.openTool($0, for: $1) }
         )
     }
 }
@@ -96,6 +103,17 @@ struct PaneContent: View {
     let focused: Bool
 
     var body: some View {
+        switch tab.source {
+        case .changes:
+            ChangesView(model: app.changesModel(for: tab)) { app.reviewWithCodex(cwd: tab.cwd) }
+        case .files:
+            FilesView(model: app.filesModel(for: tab))
+        case .session, .shell:
+            session
+        }
+    }
+
+    @ViewBuilder private var session: some View {
         switch tab.mode {
         case .terminal:
             if let ref = tab.session, !ref.isLocal {
@@ -121,12 +139,6 @@ struct TitleBarView: View {
         ZStack {
             KitText(title, .smallStrong, tone: .secondary, truncation: .middle)
                 .padding(.horizontal, Size.rail)
-            HStack(spacing: Space.md) {
-                Spacer(minLength: chrome.leading)
-                hint(.palette, L.s("title.commands"))
-                hint(.jump, L.s("title.jump"))
-            }
-            .padding(.trailing, Space.xl)
         }
         .frame(maxWidth: .infinity)
         .frame(height: chrome.height)
@@ -136,10 +148,4 @@ struct TitleBarView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func hint(_ cmd: CommandId, _ label: String) -> some View {
-        HStack(spacing: Space.xs) {
-            KeyHint(cmd.shortcut!)
-            KitText(label, .small, tone: .secondary)
-        }
-    }
 }

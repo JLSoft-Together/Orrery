@@ -26,6 +26,21 @@ final class KitTests: XCTestCase {
         XCTAssertEqual(Surface.clear.rgba(p).a, 0)
     }
 
+    func testTreeIndentAlignsGuidesToChevrons() {
+        XCTAssertGreaterThanOrEqual(Space.treeIndent, 10)
+        XCTAssertLessThanOrEqual(Space.treeIndent, 12)
+        XCTAssertEqual(TreeMetrics.chevronX(depth: 4) - TreeMetrics.chevronX(depth: 0), 4 * Space.treeIndent)
+        for d in 1...4 { XCTAssertEqual(TreeMetrics.guideX(level: d - 1) + Size.seam / 2, TreeMetrics.chevronX(depth: d - 1)) }
+        XCTAssertGreaterThanOrEqual(Size.foldSlot, IconSize.xs.rawValue + 4)
+        XCTAssertGreaterThanOrEqual(Size.row, 28)
+    }
+
+    func testExtraHidesBeforeTitleTruncates() {
+        XCTAssertTrue(TreeMetrics.showsExtra(title: 100, extra: 40, trailing: 20, width: 172, spacing: 6))
+        XCTAssertFalse(TreeMetrics.showsExtra(title: 100, extra: 40, trailing: 20, width: 171, spacing: 6))
+        XCTAssertFalse(TreeMetrics.showsExtra(title: 10, extra: 0, trailing: 20, width: 500, spacing: 6))
+    }
+
     func testPaletteFilter() {
         let items = ["New Shell", "Split Right", "Theme Galaxy"]
         XCTAssertEqual(PaletteFilter.filter(items, query: "sh ne") { $0 }, ["New Shell"])

@@ -5,10 +5,17 @@ import OrreryUI
 public struct InboxActions {
     public var answer: (String, AnswerChoice) -> Void
     public var openPane: (SessionRef) -> Void
+    public var viewDiff: (SessionRef) -> Void
+    public var review: (SessionRef) -> Void
 
-    public init(answer: @escaping (String, AnswerChoice) -> Void, openPane: @escaping (SessionRef) -> Void) {
+    public init(
+        answer: @escaping (String, AnswerChoice) -> Void, openPane: @escaping (SessionRef) -> Void,
+        viewDiff: @escaping (SessionRef) -> Void = { _ in }, review: @escaping (SessionRef) -> Void = { _ in }
+    ) {
         self.answer = answer
         self.openPane = openPane
+        self.viewDiff = viewDiff
+        self.review = review
     }
 }
 
@@ -100,8 +107,14 @@ struct InboxCardView: View {
                         actions.answer(card.id, choice)
                     }
                 }
-                KitButton(L.s("inbox.openPane"), icon: .jump, variant: card.choices.isEmpty ? .primary : .secondary) {
-                    actions.openPane(card.session)
+                if card.kind == .changes && card.canInspect {
+                    KitButton(L.s("inbox.viewDiff"), icon: .diff, variant: .primary) { actions.viewDiff(card.session) }
+                    KitButton(L.s("changes.review"), icon: .codex) { actions.review(card.session) }
+                        .help(L.s("changes.review.help"))
+                } else {
+                    KitButton(L.s("inbox.openPane"), icon: .jump, variant: card.choices.isEmpty ? .primary : .secondary) {
+                        actions.openPane(card.session)
+                    }
                 }
                 if card.kind == .error || card.kind == .changes || card.kind == .waiting {
                     KitButton(L.s("inbox.dismiss"), variant: .ghost, action: dismiss)

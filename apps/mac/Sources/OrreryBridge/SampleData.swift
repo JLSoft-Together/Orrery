@@ -39,6 +39,14 @@ public enum SampleData {
         return snap
     }
 
+    public static func fixtureSnapshot(now: Date = Date()) -> MonitorSnapshot {
+        var snap = snapshot(now: now)
+        if let i = snap.terminals.firstIndex(where: { $0.id == "t3" }) {
+            snap.terminals[i].diff = GitDiffStat(files: 4, insertions: 31, deletions: 9)
+        }
+        return snap
+    }
+
     public static func localQuestions() -> [String: PendingQuestion] {
         let q = PendingQuestion(
             id: "q-t2", sessionId: "t2", kind: .permission,

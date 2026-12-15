@@ -2,26 +2,6 @@ import Foundation
 import Observation
 import OrreryBridge
 
-public enum LaunchAgent: String, Sendable, CaseIterable, Identifiable {
-    case claude, codex, shell
-
-    public var id: String { rawValue }
-    public var command: String? {
-        switch self {
-        case .claude: "claude"
-        case .codex: "codex"
-        case .shell: nil
-        }
-    }
-    public var provider: Provider {
-        switch self {
-        case .claude: .claude
-        case .codex: .codex
-        case .shell: .shell
-        }
-    }
-}
-
 public struct LaunchProject: Sendable, Hashable, Identifiable {
     public var path: String
     public var name: String
@@ -56,18 +36,36 @@ public struct LaunchRequest: Sendable, Equatable {
     public var machine: String
     public var cwd: String?
     public var agent: LaunchAgent
+    public var model: LaunchModel?
+
+    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil) {
+        self.machine = machine
+        self.cwd = cwd
+        self.agent = agent
+        self.model = model
+    }
+
+    public var command: String? { agent.command(model: model) }
 }
 
 @MainActor
 @Observable
 public final class NewSessionModel {
-    public static let agentPref = "ccm.mac.launch.agent.v1"
+    public static let agentPref = Prefs.launchAgent
 
     public let machines: [LaunchMachine]
     public private(set) var machineId: String
     public var projectPath: String?
     public var agent: LaunchAgent {
-        didSet { defaults.set(agent.rawValue, forKey: Self.agentPref) }
+        didSet {
+            defaults.set(agent.rawValue, forKey: Self.agentPref)
+            model = Self.savedModel(agent, defaults)
+        }
+    }
+    public var model: LaunchModel? {
+        didSet {
+            if let model { defaults.set(model.id, forKey: Prefs.launchModel(agent)) }
+        }
     }
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -78,7 +76,25 @@ public final class NewSessionModel {
         machineId = first?.id ?? MachineInfo.localId
         let projects = first?.projects ?? []
         projectPath = projects.first { $0.path == preferredProject }?.path ?? projects.first?.path
-        agent = defaults.string(forKey: Self.agentPref).flatMap(LaunchAgent.init(rawValue:)) ?? .claude
+        let agent = defaults.string(forKey: Self.agentPref).flatMap(LaunchAgent.init(rawValue:)) ?? .claude
+        self.agent = agent
+        model = Self.savedModel(agent, defaults)
+    }
+
+    static func savedModel(_ agent: LaunchAgent, _ defaults: UserDefaults) -> LaunchModel? {
+        let models = agent.models
+        guard let first = models.first else { return nil }
+        let saved = defaults.string(forKey: Prefs.launchModel(agent))
+        return models.first { $0.id == saved } ?? first
+    }
+
+    public var models: [LaunchModel] { agent.models }
+
+    public func cycleModel() {
+        let list = models
+        guard !list.isEmpty else { return }
+        let i = model.flatMap { list.firstIndex(of: $0) } ?? -1
+        model = list[(i + 1) % list.count]
     }
 
     public var machine: LaunchMachine? { machines.first { $0.id == machineId } }
@@ -104,6 +120,6 @@ public final class NewSessionModel {
 
     public func request() -> LaunchRequest? {
         guard canCreate else { return nil }
-        return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent)
+        return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model)
     }
 }

@@ -63,7 +63,7 @@ public struct ShimmerRows: View {
         VStack(alignment: .leading, spacing: Space.xxl) {
             ForEach(0..<count, id: \.self) { i in
                 Shimmer(width: [150, 120, 170, 110, 140, 90][i % 6])
-                    .padding(.leading, Space.md + CGFloat(i % 3) * Size.indent)
+                    .padding(.leading, Space.md + CGFloat(i % 3) * Space.treeIndent)
             }
         }
         .padding(.top, Space.lg)

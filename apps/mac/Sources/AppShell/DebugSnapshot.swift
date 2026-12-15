@@ -6,7 +6,7 @@ import Router
 
 @MainActor
 enum DebugSnapshot {
-    static func schedule(app: AppModel, window: NSWindow, env: [String: String]) {
+    static func schedule(app: AppModel, window: NSWindow, settings: SettingsWindow, env: [String: String]) {
         guard let dir = env["ORRERY_SNAPSHOT_DIR"] else { return }
         let themes = (env["ORRERY_SNAPSHOT_THEMES"] ?? app.theme.id.rawValue).split(separator: ",").compactMap { ThemeId(rawValue: String($0)) }
         let scenes = (env["ORRERY_SNAPSHOT_SCENES"] ?? "workspace").split(separator: ",").map(String.init)
@@ -18,25 +18,41 @@ enum DebugSnapshot {
             for theme in themes {
                 app.theme.id = theme
                 for scene in scenes {
-                    show(scene, app: app)
+                    await show(scene, app: app, settings: settings, env: env)
                     try? await Task.sleep(for: .seconds(1.2))
                     let name = scenes.count == 1 && scene == "workspace" ? "mac-\(theme.rawValue).png" : "mac-\(theme.rawValue)-\(scene).png"
-                    write(window, to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+                    let target = scene == "settings" ? (settings.nsWindow ?? window) : window
+                    write(target, to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+                    settings.nsWindow?.orderOut(nil)
                 }
-                show("workspace", app: app)
+                await show("workspace", app: app, settings: settings, env: env)
             }
             if env["ORRERY_SNAPSHOT_QUIT"] == "1" { NSApp.terminate(nil) }
         }
     }
 
-    static func show(_ scene: String, app: AppModel) {
+    static func show(_ scene: String, app: AppModel, settings: SettingsWindow, env: [String: String]) async {
         app.overlay = nil
         app.page = .workspace
+        let root = env["ORRERY_DEMO_ROOT"] ?? app.monitor.state.orderedTerminals.first?.cwd
         switch scene {
         case "inbox": app.page = .inbox
         case "jump": app.perform(.jump)
         case "palette": app.perform(.palette)
         case "newSession": app.perform(.newSession)
+        case "settings": settings.show()
+        case "changes": app.openTool(.changes, cwd: root)
+        case "files":
+            app.openTool(.files, cwd: root)
+            guard let id = app.workspace.focusedTab?.id else { return }
+            try? await Task.sleep(for: .seconds(0.8))
+            guard let files = app.filesModel(tabId: id) else { return }
+            await files.start()
+            let file = env["ORRERY_DEMO_FILE"].map { (root ?? "") + "/" + $0 } ?? files.rows.first { !$0.entry.isDirectory }?.entry.path
+            if let file, files.openPath != file { await files.open(file) }
+            files.query = env["ORRERY_DEMO_QUERY"] ?? "fold"
+            try? await Task.sleep(for: .seconds(0.5))
+            files.next()
         default: break
         }
     }

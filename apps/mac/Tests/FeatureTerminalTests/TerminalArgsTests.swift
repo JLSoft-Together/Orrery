@@ -10,6 +10,12 @@ final class TerminalArgsTests: XCTestCase {
         XCTAssertEqual(TerminalRegistry.args(command: "claude", shell: "/bin/zsh"), ["-i", "-c", "claude; exec '/bin/zsh' -l"])
     }
 
+    func testAgentWithModelAndReview() {
+        XCTAssertEqual(TerminalRegistry.args(command: "claude --model opus", shell: "/bin/zsh"), ["-i", "-c", "claude --model opus; exec '/bin/zsh' -l"])
+        XCTAssertEqual(TerminalRegistry.args(command: "codex review --uncommitted", shell: "/bin/zsh").last, "codex review --uncommitted; exec '/bin/zsh' -l")
+        XCTAssertEqual(TerminalRegistry.args(command: "codex `id`", shell: "/bin/zsh"), [])
+    }
+
     func testRejectsUnsafeCommand() {
         XCTAssertEqual(TerminalRegistry.args(command: "claude; rm -rf ~", shell: "/bin/zsh"), [])
     }

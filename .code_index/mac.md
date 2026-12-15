@@ -1,68 +1,41 @@
 # mac: app macOS native SwiftUI (`apps/mac`, khung sớm)
 
-Khung app native mac theo wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`), chạy song song native P1. Cấu trúc theo SPEC-06 §1 (AppKit lifecycle + `NSHostingView`, package `OrreryKit` feature + tầng, XcodeGen, macOS 15, Swift 6 strict). Report: `.planning/native-ui/wp/MAC-SKELETON-report.md`.
+Khung app native mac theo wireframe Orca (`.planning/native-ui/wireframe-orca/index.html`). Cấu trúc theo SPEC-06 §1 (AppKit lifecycle + `NSHostingView`, package `OrreryKit` feature + tầng, XcodeGen, macOS 15, Swift 6 strict). Kit / token: `mac-kit.md`. Report: `.planning/native-ui/wp/MAC-SKELETON-report.md`.
 
 ## Đường vào
 
-- `cd apps/mac && xcodegen generate` (sinh `Orrery.xcodeproj`, `App/Info-Orrery.plist`, cả 2 trong `.gitignore`).
-- Build + test: `xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test` (cờ plugin vì SwiftTerm có build plugin).
-- Luật: `node scripts/mac-arch-check.mjs` (file ≤ 400 dòng, model / store ≤ 300, không comment, `Feature*` / `Router` không có style thô: `RGBA(`, `.font(`, `Color(`, padding / spacing / frame số).
-- Env: `ORRERY_SOURCE=fixture` (kèm máy ghép + câu hỏi mẫu), `ORRERY_PEERS=fixture` (máy ghép mẫu khi nối WS dev), `ORRERY_DEV_CORE_URL` (mặc định `ws://127.0.0.1:4317/ws`), `ORRERY_THEME`; Debug thêm `ORRERY_SNAPSHOT_DIR` / `_THEMES` / `_SCENES` (`workspace,inbox,jump,palette,newSession`) / `_QUIT`, `ORRERY_DEMO_LAYOUT=1` (`AppShell/DebugSnapshot.swift`, `cacheDisplay`, không chụp lớp Metal).
+- `cd apps/mac && xcodegen generate`; build + test: `xcodebuild -project Orrery.xcodeproj -scheme Orrery -configuration Debug -jobs 4 -derivedDataPath build/DD -skipPackagePluginValidation build test`.
+- Luật: `node scripts/mac-arch-check.mjs` (file ≤ 400 dòng, model ≤ 300, không comment, `Feature*` / `Router` không style thô).
+- Env: `ORRERY_SOURCE=fixture` (máy ghép, câu hỏi, git / file mẫu), `ORRERY_PEERS=fixture`, `ORRERY_DEV_CORE_URL`, `ORRERY_THEME`; Debug: `ORRERY_SNAPSHOT_DIR` / `_THEMES` / `_SCENES` (`workspace,inbox,jump,palette,newSession,changes,files,settings`) / `_QUIT`, `ORRERY_DEMO_LAYOUT=1`, `ORRERY_DEMO_ROOT` / `_FILE` / `_QUERY` (`AppShell/DebugSnapshot.swift`).
 
 ## Target và file chính
 
 | Path | Vai trò |
 |---|---|
-| `Sources/OrreryBridge/SessionSource.swift` | protocol `SessionSource`, `FixtureSource`, `SourceFactory.make` (chỗ thay bằng FFI) |
-| `Sources/OrreryBridge/DevCoreSource.swift` | actor WS tới `orrery-core serve --dev`, backoff 1/2/5/10/15 s |
-| `Sources/OrreryBridge/MonitorEvent.swift::MonitorWire.parse` | `ServerMessage` -> `MonitorEvent` (event lạ `.ignored`, phần tử hỏng bỏ qua) |
-| `Sources/OrreryBridge/MonitorState.swift` | reducer thuần: snapshot, patch JSON merge (`null` xoá field), lệch `seq` -> `.gap` |
-| `Sources/OrreryBridge/Machines.swift` | `MachineInfo` (link, reach, `PeerRole`), `PendingQuestion` + `AnswerChoice`, `AnswerSink` (`UnavailableAnswerSink`, `RecordingAnswerSink`), `MachineHub` (máy ghép + câu hỏi, fixture tới khi có SPEC-11), `SessionRef` (máy + id) |
-| `Sources/OrreryBridge/MonitorStore.swift` | `@Observable` store chung, gap gửi `resync`, `SnapshotCache` (Caches/<bundle>/monitor-snapshot-v1.json) |
-| `Sources/OrreryUI/Theme/` | `Palette` + 3 theme (`Themes.swift`, giá trị từ `apps/web/src/themes.css`), `ThemeStore`, `Tokens.swift` |
-| `Sources/OrreryUI/Keys/Shortcuts.swift` | `CommandId` (1 nguồn cho menu, palette, KeyHint), `Shortcut`, `Mods` |
-| `Sources/FeatureRail/Model/` | `RailTree.build([RailMachineInput])` (máy > project > worktree > session > subagent), `WorktreeResolver` (`<repo>-wt/<branch>`, `.claude/worktrees`, `.codex/worktrees` gộp theo tên, file `.git` có `gitdir:`), `RailFlatten` (id máy ghép có tiền tố `<máy>|`, `RailRow.foldKey`, máy offline gập mặc định), `RailModel` (prefs `ccm.mac.rail.collapsed.v2`) |
-| `Sources/FeatureWorkspace/Model/` | `WorkspaceLayout` (nhóm, tab, split max 4, trọng số), `ChatTimeline` (activity -> mục chat) |
-| `Sources/FeatureInbox/` | `InboxBuilder` (card theo session, xếp ưu tiên), `InboxModel` (lọc máy, bỏ qua, `answer` là đường duy nhất gọi `AnswerSink`), `InboxView` |
-| `Sources/FeatureLaunch/` | `NewSessionModel` (máy chọn được = local hoặc online + role full, `LaunchBlock`, agent nhớ ở `ccm.mac.launch.agent.v1`), `NewSessionSheet` |
-| `Sources/FeatureTerminal/TerminalRegistry.swift` | giữ `LocalProcessTerminalView` theo tab id, login shell (hoặc `claude` / `codex` rồi về shell, `args(command:shell:)`), đổi theme |
-| `Sources/Router/AppModel.swift::perform` | 1 chỗ chạy `CommandId`; `page` (workspace / inbox), `overlay` (commands / jump / newSession), `chrome` (cao title bar + lề đèn); `AppModel+Machines` (máy local + ghép, header, launch), `AppModel+Palette` (`commandItems`, `jumpItems`); `RootView` (+ `TitleBarView`, `PaneContent`), `StatusBarView` |
-| `Sources/AppShell/` | `AppController` (cửa sổ `fullSizeContentView` + toolbar `.unifiedCompact` rỗng, title ẩn, đo `chrome`; đóng = ẩn), `MainMenu` dựng từ `CommandId` |
-
-## Bộ kit OrreryUI (design system, tên theo SPEC-04 §5)
-
-Feature chỉ ghép kit + token; không màu / font / số đo thô (`mac-arch-check` chặn).
-
-| Nhóm | API (`Sources/OrreryUI/...`) |
-|---|---|
-| Token | `TerminalPalette` (nền, chữ, con trỏ, chọn, 16 ANSI) trong `Palette.terminal`, light có terminal sáng, galaxy nền đen thuần không sao; `Space` (xxs 2 … x5 32), `Radius` (tag 6, control 8, card 12, dialog 18), `Size` (rail 264, row 32, tab 28, tabStrip 36, paneHead 34, statusBar 28 …), `IconSize`, `Elevation` (flat, hairline, raised, floating), `Surface` (vai trò nền), `TypeStyle` (body, small, caption, title, label, mono …), `Tone` (primary, secondary, tertiary, accent, inverse, status, agent) |
-| Chữ, icon | `KitText(text, style, tone:)`, `KitIcon(Icon, size:, tone:)`, enum `Icon` (SF Symbols, `Icon.status`, `Icon.provider`) |
-| Nút | `KitButton(title, icon:, variant: .primary/.secondary/.ghost/.danger, shortcut:)`, `IconButton(icon, label:)` (nhãn bắt buộc) |
-| Chip, trạng thái | `Chip`, `Tag`, `CountBadge`, `KeyHint`, `Meter`, `StatusIcon`, `StatusBadge` (icon + chữ + màu), `StatusDot` |
-| Danh sách | `ListRow(title, depth:, fold:, selected:)` (indent guide, hover), `SectionLabel`, `KitList` (LazyVStack ảo hoá, id ổn định) |
-| Khung | `Panel`, `.elevation(_:surface:radius:)`, `.kitSurface(_)`, `.hairline(edge)`, `Hairline` |
-| Tab | `TabStrip { tabs } trailing:`, `Tab(title, active:, groupFocused:)`, `Segmented` |
-| Chia pane | `SplitDivider(onDrag:onReset:)` (vùng kéo 8 px, đôi click chia đều) |
-| Nổi | `PopoverCard`, `MenuButton` + `MenuEntry`, `CommandPalette(placeholder:items:)` + `PaletteItem(tone:)` + `PaletteFilter` + `PaletteCursor` (vòng, trang) |
-| Trang, thẻ | `PageHeader`, `Card(tint:)`, `CodeBlock`, `FilterChip`, `ToneChip`, `FlowRow` (Layout xuống dòng) |
-| Hộp thoại | `DialogCard(icon,title,dismiss){}footer:{}`, `FieldGroup`, `OptionCard` (radio / compact), `MenuField`; `KitButton(key: .confirm / .cancel)` |
-| Máy | `MachineDot(reach)`, `RoleBadge(role)` |
-| Nhập | `KitTextField` (icon, nút xoá, autoFocus, `onKey`), nền là `KeyField` (NSTextField + delegate `doCommandBy` -> `FieldKey` lên / xuống / trang / Enter / Esc, mũi tên không bị field editor nuốt), `PromptBox` (composer) |
-| Trạng thái rỗng | `EmptyState(icon, title:, message:) { action }`, `Shimmer`, `ShimmerRows` (nhấp nháy phẳng, tắt khi Reduce Motion) |
-| Chuỗi | `L.s` / `L.f` đọc `Resources/Localizable.xcstrings` (en + vi) |
-| Font | `FontRegistry.codeFont` JetBrains Mono woff2 3 subset + cascade list; UI dùng font hệ thống |
+| `OrreryBridge/SessionSource.swift`, `DevCoreSource.swift`, `MonitorEvent.swift`, `MonitorState.swift`, `MonitorStore.swift` | nguồn WS dev / fixture, reducer thuần, store + cache snapshot |
+| `OrreryBridge/Machines.swift` | `MachineInfo`, `PeerRole`, `PendingQuestion`, `AnswerSink`, `MachineHub`, `SessionRef` |
+| `OrreryBridge/Prefs.swift` | key pref chung (`Prefs.launchAgent`, `launchModel(agent)`, `terminalFontSize`, `language`, `notifications`), `LaunchAgent` + `models` + `command(model:)`, `AgentCommand.isSafe` / `codexReview` |
+| `OrreryBridge/Git/` | protocol `GitSource` (status, diff, worktrees), `ProcessGitSource` (chỉ `status` / `diff` / `worktree list` / `rev-parse`, `GIT_OPTIONAL_LOCKS=0`, chạy nền, timeout 10s, diff từ top-level), `SampleGitSource`, `GitParse` (porcelain `-z`, worktree porcelain), `DiffParse`, `WorktreeTable` + `WorktreeIndex` (cache theo path, hỏi nền 1 lần, `refreshAll` khi app focus, cách 5s) |
+| `OrreryBridge/Files/FileSource.swift` | `FileSource` (list, read có limit), `LocalFileSource` (nền, bỏ `.git`), `SampleFileSource`, `FileSort.classify` (binary / quá lớn); `LoadPhase` / `LoadFailure` dùng chung |
+| `FeatureRail/` | `RailTree.build(worktrees:)`: `git worktree list` thắng luật path; `WorktreeResolver`, `RailFlatten`, `RailRow.model` (tag ẩn trước khi cắt title), `RailModel` |
+| `FeatureWorkspace/` | `WorkspaceLayout` (tab session / shell / `changes` / `files`, `openTool` dedupe theo source + cwd), `ChatTimeline`, menu pane có Files / Changes |
+| `FeatureInbox/` | card theo session; card xong có thay đổi (local): Xem diff, Review with Codex, Bỏ qua |
+| `FeatureLaunch/` | `NewSessionModel` (máy, project, agent, model theo agent, `⌥M` đổi model), `NewSessionSheet` |
+| `FeatureGit/` | `ChangesModel` (status, diff chọn file, parse nền, token chống trả lời cũ), `ChangesView` (list file + `CodeLines` 2 gutter, nút Review with Codex) |
+| `FeatureFiles/` | `FileTreeState` (lazy, max 20k dòng), `TextSearch` (max 5000), `FilesModel` (mở file ≤ 2 MB, tìm nền, Enter / ↓ sau, ↑ trước, Esc xoá), `FilesView` |
+| `FeatureSettings/` | `SettingsModel` (theme, ngôn ngữ, cỡ chữ terminal 10-22, agent mặc định = `Prefs.launchAgent`, bật thông báo), `SettingsView` |
+| `FeatureNotify/` | `NotifyTracker` (chỉ chuyển trạng thái sang waiting / error / done có diff, lần đầu chỉ ghi mốc), `NotifyPolicy` (max 3 / phút / project, phần bị giữ gộp vào thông báo sau), `Notifier`, `UserNotificationPoster` (id `session:<máy>/<id>`, thread `project:<path>`, nút duy nhất Mở pane) |
+| `FeatureTerminal/TerminalRegistry.swift` | `LocalProcessTerminalView` theo tab, `args(command:shell:)` qua `AgentCommand.isSafe`, `fontSize` áp cả terminal đang mở |
+| `Router/AppModel.swift` (+ `+Machines`, `+Palette`, `+Tools`) | 1 chỗ chạy `CommandId`; `openTool`, `viewDiff`, `reviewWithCodex`, model theo tab cho Changes / Files, `notifyInputs`, `languageRevision` |
+| `AppShell/` | `AppController` (cửa sổ, notifier, focus -> worktree refresh, đổi ngôn ngữ dựng lại menu / toolbar), `TitleToolbar` (`NSToolbarItem` ⌘K / ⌘J bấm được), `SettingsWindow`, `MainMenu`, `DebugSnapshot` |
 
 ## Bất biến
 
-- Feature không import feature khác; `Router` ghép (`WorkspaceView` nhận closure vẽ pane).
-- Không network chặn khung đầu: cache snapshot hiện trước, WS nối nền.
-- Trạng thái luôn icon + chữ + màu; không gradient, không blur / material.
-- Terminal tab ẩn vẫn sống (registry); đóng tab thì `terminate()`.
-- Lệnh mới: thêm `CommandId` + chuỗi `cmd.<id>` + nhánh `AppModel.perform`; menu và palette tự có. `⌘K` lệnh, `⌘J` nhảy session / worktree / trang, `⌘N` session mới, `⌘I` Cần bạn.
-- Không tự trả lời (ngoại lệ 6): nút lựa chọn trong Inbox chỉ gọi `InboxModel.answer` khi chủ nhân bấm; chỉ nhận lựa chọn có trong card, 1 lần mỗi câu hỏi, cần role chat / full và máy online. Hiện chưa có pane input: local báo `unavailable`, fixture ghi lại.
-- Máy ghép chưa có terminal bytes: pane terminal của session máy ghép là EmptyState, chat dùng được.
-
-## Liên kết
-
-- Spec: `.planning/native-ui/SPEC-06-mac-swiftui.md`, `SPEC-04-design-system.md` §5, `.planning/PLAN-orca-ui.md`.
-- Giao thức WS: `protocol.md`, `packages/shared/src/types.ts`.
+- Feature không import feature khác; `Router` ghép.
+- Không network / git chặn khung đầu: cache snapshot trước; git, file, worktree chạy nền.
+- Git chỉ đọc: không lệnh nào ghi repo (test `testOnlyReadOnlyGitCommands`).
+- Ngoại lệ 9: `codex review --uncommitted` chỉ mở khi chủ nhân bấm (card Inbox hoặc ChangesView), tab terminal riêng.
+- Không tự trả lời (ngoại lệ 6): Inbox `answer` chỉ từ nút; thông báo không có nút trả lời.
+- Thông báo chỉ khi app chạy nền + bật trong Settings; fixture / snapshot không đăng ký.
+- Lệnh mới: `CommandId` + `cmd.<id>` + nhánh `AppModel.perform`. `⌘K` lệnh, `⌘J` nhảy, `⌘N` session mới, `⌘I` Cần bạn, `⇧⌘E` Files, `⇧⌘G` Changes, `⌘,` Settings.
+- Máy ghép: terminal / diff / file chưa có (EmptyState hoặc ẩn nút).

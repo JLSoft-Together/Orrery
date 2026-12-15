@@ -13,6 +13,7 @@ public enum Space {
     public static let x3: CGFloat = 18
     public static let x4: CGFloat = 24
     public static let x5: CGFloat = 32
+    public static let treeIndent: CGFloat = 10
 }
 
 public enum Radius {
@@ -38,7 +39,7 @@ public enum Size {
     public static let field: CGFloat = 44
     public static let seam: CGFloat = 1
     public static let seamHit: CGFloat = 8
-    public static let indent: CGFloat = 14
+    public static let foldSlot: CGFloat = IconSize.xs.rawValue + 4
     public static let dot: CGFloat = 8
     public static let avatar: CGFloat = 22
     public static let tabMax: CGFloat = 210
@@ -54,6 +55,14 @@ public enum Size {
     public static let optionCompact: CGFloat = 36
     public static let radio: CGFloat = 14
     public static let trafficLights: CGFloat = 78
+    public static let filesTree: CGFloat = 260
+    public static let changesList: CGFloat = 280
+    public static let gutter: CGFloat = 44
+    public static let codeRow: CGFloat = 18
+    public static let findField: CGFloat = 220
+    public static let settings = CGSize(width: 560, height: 460)
+    public static let settingsLabel: CGFloat = 200
+    public static let toolbarHint: CGFloat = 26
 }
 
 public enum IconSize: CGFloat, Sendable {

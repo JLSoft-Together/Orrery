@@ -4,6 +4,8 @@ import OrreryBridge
 public enum PaneSource: Sendable, Equatable, Hashable {
     case session(SessionRef)
     case shell
+    case changes
+    case files
 }
 
 public enum PaneMode: String, Sendable, Equatable {
@@ -96,6 +98,18 @@ public struct WorkspaceLayout: Sendable, Equatable {
             }
         }
         return add(PaneTab(id: nextId("t"), source: .session(ref), title: title, cwd: cwd))
+    }
+
+    @discardableResult
+    public mutating func openTool(_ source: PaneSource, title: String, cwd: String) -> String {
+        for (gi, g) in groups.enumerated() {
+            if let tab = g.tabs.first(where: { $0.source == source && $0.cwd == cwd }) {
+                groups[gi].activeId = tab.id
+                focusedGroupId = g.id
+                return tab.id
+            }
+        }
+        return add(PaneTab(id: nextId("t"), source: source, title: title, cwd: cwd))
     }
 
     @discardableResult

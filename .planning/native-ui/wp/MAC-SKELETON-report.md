@@ -83,3 +83,40 @@ Nguồn: `.planning/native-ui/wireframe-orca/index.html` (4 màn, đã duyệt),
 5. Model picker trong dialog (wireframe có `opus 4.7`, `Alt+M`) chưa làm; agent mở với model mặc định của CLI.
 6. Gom thông báo, nút "Review with Codex", "Xem diff" trong card xong chưa làm (chỉ Mở pane / Bỏ qua).
 7. Kiểm bằng mắt: hook giới hạn số ảnh đọc trong phiên, round này QA ảnh bằng đo pixel; cần chủ nhân xem 12 ảnh ở scratchpad.
+
+## Round 3 (2026-12-15)
+
+### Đã làm
+
+1. Session mới: chọn model theo agent cạnh ô Agent như wireframe (Claude: mặc định CLI / opus / sonnet / haiku qua `--model`; Codex: mặc định / gpt-5-codex / gpt-5 qua `-m`; Shell không có model), `⌥M` đổi model, nhớ model theo từng agent (`ccm.mac.launch.model.v1.<agent>`). Lệnh dựng ở `LaunchAgent.command(model:)`, chỉ nhận model trong danh sách; `AgentCommand.isSafe` (token chữ / số / `-._`, cách 1 dấu cách) thay luật cũ của terminal.
+2. Card xong có thay đổi (máy local): Xem diff (mở tab Changes), Review with Codex (mở tab terminal chạy `codex review --uncommitted` ở cwd session, chỉ khi chủ nhân bấm, ngoại lệ 9), Bỏ qua. Máy ghép giữ Mở pane + Bỏ qua. Tab Changes (`FeatureGit`): list file (chữ M / A / D / R / U / ! có tone + nhãn a11y) + diff unified chỉ đọc (`CodeLines` 2 gutter, nền xanh / đỏ theo token), đếm +/-, Làm mới, nút Review with Codex. Nguồn `GitSource`: `ProcessGitSource` chỉ chạy `status --porcelain=v1 -z`, `diff` (từ top-level repo, untracked dùng `--no-index`), `worktree list --porcelain`, `rev-parse --show-toplevel`; `GIT_OPTIONAL_LOCKS=0`, chạy nền, timeout 10s, diff max 4 MB, max 2000 file. Fixture dùng `SampleGitSource`.
+3. Title bar: `⌘K lệnh` / `⌘J nhảy` là `NSToolbarItem` (view `TitleHint`) bấm được, hover có nền; dựng lại khi đổi ngôn ngữ.
+4. Worktree từ `git worktree list --porcelain`: `WorktreeIndex` (OrreryBridge) hỏi nền 1 lần cho mỗi cwd local chưa biết, cache bảng `WorktreeTable` (tra theo path dài nhất), làm mới khi app được focus (cách nhau tối thiểu 5s). Rail dùng bảng này trước, luật path cũ là dự phòng.
+5. Thông báo (`FeatureNotify`, O13): `NotifyTracker` chỉ báo khi chuyển sang Cần bạn / Lỗi / Xong có diff (lần đầu chỉ ghi mốc), `NotifyPolicy` max 3 thông báo / phút / project, phần bị giữ gộp thành "+N cập nhật khác" ở thông báo sau. `UNUserNotificationCenter`: id `session:<máy>/<id>` (mỗi session 1 thông báo, cái mới thay cái cũ), thread `project:<path>` (gom theo project), nút duy nhất Mở pane (mở cửa sổ + pane, chủ nhân bấm). Chỉ khi app chạy nền và bật trong Settings; xin quyền ở lần gửi đầu. Fixture / chế độ chụp ảnh không đăng ký.
+6. Files (`FeatureFiles`, tab mở từ `⇧⌘E`, palette, menu pane): cây project lazy (mở thư mục mới đọc, max 20k dòng, ẩn `.git` / `.DS_Store`, thư mục trước, sắp xếp tự nhiên), viewer chỉ đọc mono (≤ 2 MB, nhận biết binary / quá lớn), tìm trong file (`FindBar`: không phân biệt hoa thường, max 5000 kết quả, "x / y", Enter / ↓ kế, ↑ trước, Esc xoá, tô kết quả + kết quả hiện tại, cuộn tới). List ảo hoá bằng `LazyVStack`; đọc / tách dòng / tìm chạy nền.
+7. Settings (cửa sổ riêng, `⌘,`, nút Settings ở rail, menu app): theme, ngôn ngữ (Theo hệ thống / English / Tiếng Việt, đổi ngay: `L.language` đổi bundle `.lproj`, dựng lại root view, menu, toolbar), cỡ chữ terminal 10-22 (áp cả terminal đang mở), agent mặc định (cùng pref với dialog Session mới), bật / tắt thông báo. Pref `ccm.mac.lang.v1`, `ccm.mac.term.fontSize.v1`, `ccm.mac.notify.enabled.v1`. "Đổi theme kế" vẫn có trong menu / palette, bỏ phím tắt.
+8. Snapshot test: swift-snapshot-testing 1.19.7 build sạch; `OrreryUISnapshotTests` chụp gallery kit + `CodeLines` cho 3 theme (6 ảnh gốc trong `Tests/OrreryUISnapshotTests/__Snapshots__/`), thêm đo pixel galaxy đen thuần.
+9. Yêu cầu thêm của chủ nhân: thụt cây rail còn 1 token `Space.treeIndent` = 10 pt (cũ 14) cho mọi cấp máy > project > worktree > session > subagent; chevron nằm trong `Size.foldSlot`, hit cao bằng hàng; guide dọc thẳng tâm chevron cấp cha (`TreeMetrics`, trước lệch 6 pt). Tag model nằm ở slot `extra` của `ListRow`, tự ẩn trước khi title bị cắt (`TitleFirstLayout`), tuổi luôn giữ. Windows hiện đặt tên `Size::INDENT` (14); bên mac dùng `Space.treeIndent` theo đề xuất, cần agent Windows đổi cùng tên.
+10. Kit thêm: `CodeLines` + `CodeLine`, `FindBar`, `TitleHint`, `KeyAction`, `KitToggle`, `KitStepper`, `SettingsRow`, `Tag(tone:mono:)`, `TreeMetrics`, icon mới, token `Space.treeIndent`, `Size.foldSlot` / `filesTree` / `changesList` / `gutter` / `codeRow` / `findField` / `settings` / `toolbarHint`. Feature chỉ ghép kit + token.
+11. Chuỗi: 70 khoá mới en + vi (217 khoá).
+
+### Test
+
+- `xcodebuild … -skipPackagePluginValidation build test`: BUILD + TEST SUCCEEDED, 94 test, 0 fail (12 bundle, thêm FeatureGitTests, FeatureFilesTests, FeatureNotifyTests, OrreryUISnapshotTests).
+- Test mới: parse status `-z` (rename, conflict, untracked, staged), worktree porcelain, diff rows + số dòng, `WorktreeTable` (path sâu nhất, merge), lệnh git chỉ đọc, `ProcessGitSource` trên repo tạm (kể cả gọi từ thư mục con), `WorktreeIndex` hỏi nền; lệnh launch + model + chặn lệnh lạ; `ChangesModel` (giữ file chọn khi làm mới, lỗi -> thông báo); cây file lazy (không đọc lại), mở + tìm (CRLF, nhiều kết quả / dòng, vòng trước / sau), binary / quá lớn, `LocalFileSource` thật; tracker / policy / gom / notifier tôn trọng Settings + foreground; Settings lưu + đổi ngôn ngữ đổi chuỗi; rail ưu tiên `git worktree list`; model picker vòng + nhớ theo agent; args terminal có model / review; `TreeMetrics`.
+- `node scripts/mac-arch-check.mjs`: 97 file, 0 vi phạm. `node scripts/index-check.mjs`: không lỗi ở file mac (32 lỗi còn lại là path `apps/shell` của agent khác).
+
+### Chạy thử
+
+- Fixture 3 theme x 6 cảnh (workspace, inbox, newSession, changes, files, settings): 18 ảnh. Đo pixel: galaxy đen thuần 86-93 % ảnh, toolbar ⌘K / ⌘J có trong vùng title bar, tab Changes có nền diff xanh / đỏ, Files khác workspace 26 %.
+- WS dev: `orrery-core serve --dev` cổng 4417 (data / config tạm, `CCM_VERIFY_PROCESSES=0`, `tail -f /dev/null |`) + `demo-fixture.mjs --root=<tạm>`; app `ORRERY_DEMO_ROOT=apps/mac`: Changes đọc git thật của repo (676 file), Files mở `Package.swift` tìm "target". Lần đầu diff rỗng vì path của `git status` tính từ top-level còn diff chạy ở thư mục con; đã sửa (diff chạy từ `rev-parse --show-toplevel`) + thêm test. Đã dừng serve, fixture, `tail`, app; cổng 4417 trống; xoá data tạm, pref theme / model.
+- Không mở được ảnh để xem bằng mắt (hook giới hạn số ảnh đọc trong phiên); QA bằng đo pixel.
+
+### Còn thiếu
+
+1. Diff / Files / Review cho máy ghép: chưa có kênh (SPEC-11); nút ẩn, pane hiện EmptyState.
+2. Ghi chú theo dòng trên diff gửi agent (O10), stage / commit, highlight cú pháp (tree-sitter ở Rust, SPEC-08a P6) chưa làm; viewer xuống dòng, không cuộn ngang.
+3. Tạo worktree mới trong dialog Session mới (wireframe màn 4) chưa làm; `WorktreeIndex` chỉ đọc.
+4. Thông báo: chưa có loại cảnh báo security (không gom); chưa kiểm hộp xin quyền thật trên máy (chế độ chụp tắt notifier). App ký ad-hoc, có thể cần bật tay trong System Settings.
+5. Danh sách model là tĩnh theo alias CLI; chưa đọc `modelNames` từ core.
+6. Settings chưa có Help, phím tắt tuỳ chỉnh, tài khoản (FTR-007).

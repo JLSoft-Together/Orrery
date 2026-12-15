@@ -40,6 +40,18 @@ public enum Icon: String, Sendable, CaseIterable {
     case done = "checkmark.circle"
     case error = "xmark.circle"
     case unknown = "questionmark.circle.dashed"
+    case file = "doc.text"
+    case diff = "plus.forwardslash.minus"
+    case refresh = "arrow.clockwise"
+    case chevronUp = "chevron.up"
+    case next = "chevron.down.circle"
+    case bell = "bell"
+    case textSize = "textformat.size"
+    case globe = "globe"
+    case model = "cpu"
+    case review = "text.magnifyingglass"
+    case minus = "minus"
+    case binary = "doc.zipper"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

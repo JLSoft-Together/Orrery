@@ -31,16 +31,21 @@ public struct Chip: View {
 public struct Tag: View {
     @Environment(ThemeStore.self) private var theme
     let text: String
+    let tone: Tone
+    let mono: Bool
 
-    public init(_ text: String) {
+    public init(_ text: String, tone: Tone = .tertiary, mono: Bool = false) {
         self.text = text
+        self.tone = tone
+        self.mono = mono
     }
 
     public var body: some View {
-        KitText(text, .caption, tone: .tertiary)
+        let border = tone == .tertiary ? theme.palette.line : tone.rgba(theme.palette).with(alpha: 0.6)
+        KitText(text, mono ? .monoSmall : .caption, tone: tone)
             .padding(.horizontal, Space.xs)
-            .frame(height: Size.tag)
-            .overlay(RoundedRectangle(cornerRadius: Radius.tag).strokeBorder(theme.palette.line.color))
+            .frame(minWidth: Size.tag, minHeight: Size.tag, maxHeight: Size.tag)
+            .overlay(RoundedRectangle(cornerRadius: Radius.tag).strokeBorder(border.color))
             .fixedSize()
     }
 }

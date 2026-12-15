@@ -1,0 +1,73 @@
+import Foundation
+import OrreryBridge
+import OrreryUI
+import FeatureWorkspace
+import FeatureGit
+import FeatureFiles
+import FeatureNotify
+
+extension AppModel {
+    var toolCwd: String? {
+        focusedLocalCwd ?? monitor.state.orderedTerminals.sorted { ($0.lastActivityAt ?? "") > ($1.lastActivityAt ?? "") }.first?.cwd
+    }
+
+    public func openTool(_ source: PaneSource, cwd: String?) {
+        guard let cwd, !cwd.isEmpty else { return }
+        page = .workspace
+        let key = source == .files ? "files.tab" : "changes.tab"
+        workspace.layout.openTool(source, title: L.f(key, Format.lastPathComponent(cwd) ?? cwd), cwd: cwd)
+    }
+
+    public func openTool(_ source: PaneSource, for tab: PaneTab) {
+        let cwd = tab.session.flatMap { session($0)?.cwd } ?? tab.cwd
+        if let ref = tab.session, !ref.isLocal { return }
+        openTool(source, cwd: cwd)
+    }
+
+    public func viewDiff(_ ref: SessionRef) {
+        guard ref.isLocal else { return }
+        openTool(.changes, cwd: session(ref)?.cwd)
+    }
+
+    public func reviewWithCodex(_ ref: SessionRef) {
+        guard ref.isLocal else { return }
+        reviewWithCodex(cwd: session(ref)?.cwd)
+    }
+
+    public func reviewWithCodex(cwd: String?) {
+        guard let cwd else { return }
+        page = .workspace
+        workspace.layout.openShell(title: L.f("review.tab", Format.lastPathComponent(cwd) ?? cwd), cwd: cwd, command: AgentCommand.codexReview)
+    }
+
+    func changesModel(for tab: PaneTab) -> ChangesModel {
+        if let m = changesModels[tab.id] { return m }
+        let m = ChangesModel(repo: tab.cwd ?? "", git: git)
+        changesModels[tab.id] = m
+        return m
+    }
+
+    func filesModel(for tab: PaneTab) -> FilesModel {
+        if let m = filesModels[tab.id] { return m }
+        let m = FilesModel(root: tab.cwd ?? "", source: files)
+        filesModels[tab.id] = m
+        return m
+    }
+
+    public func filesModel(tabId: String) -> FilesModel? { filesModels[tabId] }
+
+    public func appBecameActive() {
+        worktrees.refreshAll()
+    }
+
+    func notifyInputs(_ machines: [MachineState]) -> [NotifyInput] {
+        machines.flatMap { m in
+            m.state.orderedTerminals.map { t in
+                let cwd = t.cwd ?? ""
+                let root = m.info.isLocal ? (worktrees.table.lookup(cwd)?.main ?? cwd) : cwd
+                let project = m.info.isLocal ? root : "\(m.info.id)|\(root)"
+                return NotifyInput(session: SessionRef(machine: m.info.id, id: t.id), project: project, terminal: t)
+            }
+        }
+    }
+}

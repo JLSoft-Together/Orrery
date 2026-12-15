@@ -14,6 +14,8 @@ struct RailRowView: View {
             strong: row.depth < 2, onTap: onTap, onFold: onFold
         ) {
             leading
+        } extra: {
+            if let model = row.model { Tag(model) }
         } trailing: {
             trailing
         }
@@ -47,11 +49,10 @@ struct RailRowView: View {
         case .worktree(let count, let linked):
             if linked { Tag(L.s("rail.worktree")) }
             KitText("\(count)", .small, tone: .tertiary)
-        case .session(_, _, let model, let age, _):
-            if let model { Tag(model) }
+        case .session(_, _, _, let age, _):
             KitText(age, .small, tone: .tertiary).frame(minWidth: Space.x4, alignment: .trailing)
-        case .agent(_, let model, _):
-            if let model { Tag(model) }
+        case .agent:
+            EmptyView()
         }
     }
 }

@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.99.6"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
         .target(name: "OrreryBridge", swiftSettings: strict),
@@ -26,6 +27,10 @@ let package = Package(
         .target(name: "FeatureWorkspace", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureInbox", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureLaunch", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureGit", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureFiles", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureSettings", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeatureNotify", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(
             name: "FeatureTerminal",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SwiftTerm", package: "SwiftTerm")],
@@ -33,10 +38,13 @@ let package = Package(
         ),
         .target(
             name: "Router",
-            dependencies: ["OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal", "FeatureInbox", "FeatureLaunch"],
+            dependencies: [
+                "OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal", "FeatureInbox", "FeatureLaunch",
+                "FeatureGit", "FeatureFiles", "FeatureSettings", "FeatureNotify",
+            ],
             swiftSettings: strict
         ),
-        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "FeatureSettings", "FeatureNotify"], swiftSettings: strict),
         .testTarget(
             name: "OrreryBridgeTests",
             dependencies: ["OrreryBridge"],
@@ -48,6 +56,15 @@ let package = Package(
         .testTarget(name: "FeatureWorkspaceTests", dependencies: ["FeatureWorkspace", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureInboxTests", dependencies: ["FeatureInbox", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureLaunchTests", dependencies: ["FeatureLaunch", "OrreryBridge"], swiftSettings: strict),
-        .testTarget(name: "FeatureTerminalTests", dependencies: ["FeatureTerminal"], swiftSettings: strict),
+        .testTarget(name: "FeatureTerminalTests", dependencies: ["FeatureTerminal", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureGitTests", dependencies: ["FeatureGit", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureNotifyTests", dependencies: ["FeatureNotify", "FeatureSettings", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
+        .testTarget(
+            name: "OrreryUISnapshotTests",
+            dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
+            exclude: ["__Snapshots__"],
+            swiftSettings: strict
+        ),
     ]
 )

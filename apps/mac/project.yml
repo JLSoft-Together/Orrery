@@ -65,3 +65,7 @@ schemes:
         - package: OrreryKit/FeatureInboxTests
         - package: OrreryKit/FeatureLaunchTests
         - package: OrreryKit/FeatureTerminalTests
+        - package: OrreryKit/FeatureGitTests
+        - package: OrreryKit/FeatureFilesTests
+        - package: OrreryKit/FeatureNotifyTests
+        - package: OrreryKit/OrreryUISnapshotTests

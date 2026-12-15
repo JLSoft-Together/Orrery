@@ -76,7 +76,7 @@ struct GroupView<Pane: View>: View {
                         if let status = hooks.tabStatus(tab) {
                             StatusIcon(status, size: .sm)
                         } else {
-                            KitIcon(.terminal, size: .sm, tone: .tertiary)
+                            KitIcon(tab.icon, size: .sm, tone: .tertiary)
                         }
                     }
                 }
@@ -130,14 +130,22 @@ struct PaneHeader: View {
                 )
                 KeyHint(CommandId.toggleChat.shortcut!)
             }
-            MenuButton(.more, label: L.s("ws.paneMenu"), entries: [
-                MenuEntry(id: "split", title: L.s(CommandId.splitRight.titleKey), icon: .split) { hooks.splitRight() },
-                MenuEntry(id: "close", title: L.s(CommandId.closeTab.titleKey), icon: .close) { hooks.closeTab(tab.id) },
-            ])
+            MenuButton(.more, label: L.s("ws.paneMenu"), entries: menu)
         }
         .padding(.horizontal, Space.lg)
         .frame(height: Size.paneHead)
         .kitSurface(.surface)
         .hairline(.bottom)
+    }
+
+    private var menu: [MenuEntry] {
+        var out: [MenuEntry] = []
+        if tab.cwd != nil {
+            out.append(MenuEntry(id: "files", title: L.s(CommandId.files.titleKey), icon: .folder) { hooks.openTool(.files, tab) })
+            out.append(MenuEntry(id: "changes", title: L.s(CommandId.changes.titleKey), icon: .diff) { hooks.openTool(.changes, tab) })
+        }
+        out.append(MenuEntry(id: "split", title: L.s(CommandId.splitRight.titleKey), icon: .split) { hooks.splitRight() })
+        out.append(MenuEntry(id: "close", title: L.s(CommandId.closeTab.titleKey), icon: .close) { hooks.closeTab(tab.id) })
+        return out
     }
 }

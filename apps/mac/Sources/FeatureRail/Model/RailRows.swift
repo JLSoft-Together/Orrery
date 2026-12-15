@@ -88,3 +88,13 @@ public enum RailFlatten {
         }
     }
 }
+
+extension RailRow {
+    public var model: String? {
+        switch kind {
+        case .session(_, _, let model, _, _): model
+        case .agent(_, let model, _): model
+        default: nil
+        }
+    }
+}

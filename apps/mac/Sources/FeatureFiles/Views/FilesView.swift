@@ -1,0 +1,89 @@
+import SwiftUI
+import OrreryBridge
+import OrreryUI
+
+public struct FilesView: View {
+    @Bindable var model: FilesModel
+
+    public init(model: FilesModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        HStack(spacing: 0) {
+            tree
+                .frame(width: Size.filesTree)
+                .frame(maxHeight: .infinity)
+                .hairline(.trailing)
+            viewer.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .kitSurface(.surface)
+        .task { await model.start() }
+    }
+
+    @ViewBuilder private var tree: some View {
+        switch model.rootPhase {
+        case .loading:
+            ShimmerRows().padding(Space.md).frame(maxHeight: .infinity, alignment: .top)
+        case .empty:
+            EmptyState(.folder, title: L.s("files.empty.title"), message: model.root)
+        case .failed(let f):
+            EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
+        case .ready:
+            KitList(model.rows) { row in
+                ListRow(
+                    row.entry.name, depth: row.depth, fold: row.entry.isDirectory ? row.expanded : nil,
+                    selected: model.openPath == row.entry.path,
+                    onTap: { Task { await model.activate(row) } },
+                    onFold: { Task { await model.toggle(row.entry.path) } }
+                ) {
+                    KitIcon(row.entry.isDirectory ? .folder : .file, size: .sm, tone: .tertiary)
+                } trailing: {
+                    if row.loading { Shimmer(width: Size.button) }
+                }
+            }
+            .padding(Space.sm)
+        }
+    }
+
+    private var viewer: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: Space.md) {
+                KitIcon(.file, size: .md, tone: .secondary)
+                KitText(model.openPath.map { model.tree.relative($0) } ?? L.s("files.noneOpen"), .smallStrong, truncation: .head)
+                Spacer(minLength: Space.md)
+                if model.viewer == .text {
+                    FindBar(
+                        L.s("find.placeholder"), query: $model.query, status: model.status,
+                        onKey: { model.handle($0) }, previous: { model.previous() }, next: { model.next() }
+                    )
+                }
+            }
+            .padding(.horizontal, Space.lg)
+            .frame(height: Size.paneHead)
+            .hairline(.bottom)
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch model.viewer {
+        case .none:
+            EmptyState(.file, title: L.s("files.pick.title"), message: L.s("files.pick.message"))
+        case .loading:
+            ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
+        case .text:
+            CodeLines(model.lines, current: model.current?.line, currentMark: model.current?.range).kitSurface(.sunken)
+        case .binary(let size):
+            EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+        case .tooLarge(let size):
+            EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+        case .failed(let f):
+            EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
+        }
+    }
+
+    static func bytes(_ n: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: n, countStyle: .file)
+    }
+}

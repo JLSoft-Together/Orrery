@@ -1,4 +1,5 @@
 import Foundation
+import OrreryBridge
 
 public struct WorktreeInfo: Sendable, Equatable {
     public var projectKey: String
@@ -8,8 +9,11 @@ public struct WorktreeInfo: Sendable, Equatable {
 }
 
 public enum WorktreeResolver {
-    public static func resolve(_ cwd: String?, fallback: String, gitFile: ((String) -> String?)? = nil) -> WorktreeInfo {
+    public static func resolve(_ cwd: String?, fallback: String, gitFile: ((String) -> String?)? = nil, table: WorktreeTable? = nil) -> WorktreeInfo {
         guard let cwd, !cwd.isEmpty else { return WorktreeInfo(projectKey: "", projectName: fallback, path: "", linked: false) }
+        if let hit = table?.lookup(cwd) {
+            return WorktreeInfo(projectKey: hit.main, projectName: name(hit.main), path: hit.path, linked: hit.linked)
+        }
         let sep: Character = cwd.contains("\\") && !cwd.contains("/") ? "\\" : "/"
         let trimmed = cwd.count > 1 && cwd.last == sep ? String(cwd.dropLast()) : cwd
         let parts = trimmed.split(separator: sep, omittingEmptySubsequences: false).map(String.init)

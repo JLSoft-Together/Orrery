@@ -41,7 +41,7 @@ public struct FixtureSource: SessionSource {
 
 public enum SourceFactory {
     public static func make(environment: [String: String] = ProcessInfo.processInfo.environment) -> any SessionSource {
-        if environment["ORRERY_SOURCE"] == "fixture" { return FixtureSource() }
+        if environment["ORRERY_SOURCE"] == "fixture" { return FixtureSource(snapshot: SampleData.fixtureSnapshot()) }
         let raw = environment["ORRERY_DEV_CORE_URL"] ?? "ws://127.0.0.1:4317/ws"
         guard let url = URL(string: raw) else { return FixtureSource() }
         return DevCoreSource(url: url)

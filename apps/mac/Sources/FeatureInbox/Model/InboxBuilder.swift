@@ -28,6 +28,7 @@ public struct InboxCard: Sendable, Equatable, Identifiable {
     public var canAnswer: Bool
     public var canOpenPane: Bool
     public var diff: GitDiffStat?
+    public var canInspect: Bool = false
 }
 
 public struct InboxGroup: Sendable, Equatable, Identifiable {
@@ -107,6 +108,7 @@ public enum InboxBuilder {
             guard let diff = t.diff, diff.files > 0 else { return nil }
             c.kind = .changes
             c.diff = diff
+            c.canInspect = input.info.isLocal && t.cwd != nil
             c.id = "\(input.info.id)/\(t.id)/c/\(stamp)/\(diff.files)/\(diff.insertions)/\(diff.deletions)"
         default:
             return nil

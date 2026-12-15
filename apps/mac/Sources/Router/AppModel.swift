@@ -8,6 +8,10 @@ import FeatureWorkspace
 import FeatureTerminal
 import FeatureInbox
 import FeatureLaunch
+import FeatureGit
+import FeatureFiles
+import FeatureSettings
+import FeatureNotify
 
 public enum AppPage: Sendable, Equatable {
     case workspace, inbox
@@ -37,7 +41,16 @@ public final class AppModel {
     public let rail: RailModel
     public let workspace: WorkspaceModel
     public let inbox = InboxModel()
-    @ObservationIgnored public let terminals = TerminalRegistry()
+    public let settings: SettingsModel
+    public let worktrees: WorktreeIndex
+    public var languageRevision = 0
+    @ObservationIgnored public let terminals: TerminalRegistry
+    @ObservationIgnored public let git: any GitSource
+    @ObservationIgnored public let files: any FileSource
+    @ObservationIgnored public var notifier: Notifier?
+    @ObservationIgnored public var openSettingsWindow: (() -> Void)?
+    @ObservationIgnored var changesModels: [String: ChangesModel] = [:]
+    @ObservationIgnored var filesModels: [String: FilesModel] = [:]
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace
     public var overlay: AppOverlay?
@@ -45,14 +58,25 @@ public final class AppModel {
     public let machineName: String
     @ObservationIgnored private var ticker: Task<Void, Never>?
 
-    public init(monitor: MonitorStore, theme: ThemeStore, hub: MachineHub = MachineHub(), defaults: UserDefaults = .standard) {
+    public init(
+        monitor: MonitorStore, theme: ThemeStore, hub: MachineHub = MachineHub(), defaults: UserDefaults = .standard,
+        git: any GitSource = UnavailableGitSource(), files: any FileSource = LocalFileSource()
+    ) {
         self.monitor = monitor
         self.theme = theme
         self.hub = hub
         self.defaults = defaults
+        self.git = git
+        self.files = files
+        let settings = SettingsModel(theme: theme, defaults: defaults)
+        self.settings = settings
+        self.terminals = TerminalRegistry(fontSize: settings.terminalFontSize)
+        self.worktrees = WorktreeIndex(git: git)
         self.rail = RailModel(defaults: defaults)
         self.workspace = WorkspaceModel()
         self.machineName = L.s("machine.local")
+        settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
+        settings.onLanguage = { [weak self] in self?.languageRevision += 1 }
     }
 
     public var paletteOpen: Bool {
@@ -79,7 +103,9 @@ public final class AppModel {
 
     public func refresh() {
         let machines = machineStates
-        rail.update(machines.map { RailMachineInput(info: $0.info, state: $0.state) }, noBranch: L.s("rail.noBranch"))
+        worktrees.ensure(monitor.state.orderedTerminals.compactMap(\.cwd))
+        rail.update(machines.map { RailMachineInput(info: $0.info, state: $0.state) }, noBranch: L.s("rail.noBranch"), worktrees: worktrees.table)
+        notifier?.observe(notifyInputs(machines))
         inbox.update(machines.map { InboxMachineInput(info: $0.info, state: $0.state, questions: hub.questions(machine: $0.info.id)) })
         for m in machines {
             for t in m.state.orderedTerminals {
@@ -111,6 +137,8 @@ public final class AppModel {
     public func closeTab(_ id: String) {
         workspace.layout.close(id)
         terminals.close(id)
+        changesModels[id] = nil
+        filesModels[id] = nil
     }
 
     public func closeFocusedTab() {
@@ -133,7 +161,7 @@ public final class AppModel {
         overlay = nil
         guard request.machine == MachineInfo.localId else { return }
         page = .workspace
-        workspace.layout.openShell(title: L.s("launch.agent.\(request.agent.rawValue)"), cwd: request.cwd, command: request.agent.command)
+        workspace.layout.openShell(title: L.s("launch.agent.\(request.agent.rawValue)"), cwd: request.cwd, command: request.command)
     }
 
     public func answer(cardId: String, choice: AnswerChoice) {
@@ -165,6 +193,9 @@ public final class AppModel {
         case .closeTab: closeFocusedTab()
         case .toggleChat: toggleMode()
         case .needsYou: showInbox()
+        case .files: openTool(.files, cwd: toolCwd)
+        case .changes: openTool(.changes, cwd: toolCwd)
+        case .settings: openSettingsWindow?()
         case .nextTheme: theme.cycle()
         }
     }

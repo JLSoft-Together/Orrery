@@ -28,19 +28,31 @@ public struct NewSessionSheet: View {
                     }
                 )
             }
-            FieldGroup(L.s("launch.agent")) {
-                HStack(spacing: Space.sm) {
-                    ForEach(LaunchAgent.allCases) { a in
-                        OptionCard(L.s("launch.agent.\(a.rawValue)"), selected: model.agent == a, compact: true) {
-                            model.agent = a
-                        } leading: {
-                            KitIcon(Icon.provider(a.provider), size: .md, tone: a.provider.tone)
-                        } trailing: {
-                            EmptyView()
+            HStack(alignment: .top, spacing: Space.xl) {
+                FieldGroup(L.s("launch.agent")) {
+                    HStack(spacing: Space.sm) {
+                        ForEach(LaunchAgent.allCases) { a in
+                            OptionCard(L.s("launch.agent.\(a.rawValue)"), selected: model.agent == a, compact: true) {
+                                model.agent = a
+                            } leading: {
+                                KitIcon(Icon.provider(a.provider), size: .md, tone: a.provider.tone)
+                            } trailing: {
+                                EmptyView()
+                            }
                         }
                     }
                 }
+                .layoutPriority(1)
+                FieldGroup(L.s("launch.model")) {
+                    MenuField(
+                        .model, value: Self.label(model.model), hint: model.models.isEmpty ? nil : Self.cycleKey.display,
+                        entries: model.models.map { m in
+                            MenuEntry(id: m.id, title: Self.label(m), icon: .model) { model.model = m }
+                        }
+                    )
+                }
             }
+            KeyAction(Self.cycleKey) { model.cycleModel() }
         } footer: {
             KitText(blockText ?? L.s("launch.hint"), .small, tone: blockText == nil ? .tertiary : .status(.error), lines: 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,6 +61,13 @@ public struct NewSessionSheet: View {
                 if let r = model.request() { create(r) }
             }
         }
+    }
+
+    static let cycleKey = Shortcut("m", .option)
+
+    static func label(_ m: LaunchModel?) -> String {
+        guard let m else { return L.s("launch.model.none") }
+        return m.cliName ?? L.s("launch.model.default")
     }
 
     private var blockText: String? {

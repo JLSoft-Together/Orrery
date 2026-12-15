@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import dev.ccm.orrery.remote.feature.terminal.domain.ImeDiff
 import dev.ccm.orrery.remote.feature.terminal.domain.StickyMods
 import dev.ccm.orrery.remote.feature.terminal.domain.TermKey
+import kotlinx.coroutines.delay
+
+private const val IME_RETRY_MILLIS = 120L
 
 private val SENTINEL_VALUE = TextFieldValue(ImeDiff.SENTINEL, TextRange(ImeDiff.SENTINEL.length))
 
@@ -63,11 +66,16 @@ fun DirectInput(
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    var wasActive by remember { mutableStateOf(false) }
     LaunchedEffect(active) {
         if (active) {
+            wasActive = true
             focus.requestFocus()
             keyboard?.show()
-        } else {
+            delay(IME_RETRY_MILLIS)
+            keyboard?.show()
+        } else if (wasActive) {
+            wasActive = false
             focusManager.clearFocus()
         }
     }

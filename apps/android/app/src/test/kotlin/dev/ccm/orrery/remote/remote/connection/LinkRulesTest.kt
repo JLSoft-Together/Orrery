@@ -7,6 +7,7 @@ import dev.ccm.orrery.remote.remote.link.LinkRoute
 import dev.ccm.orrery.remote.remote.link.LinkStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LinkRulesTest {
@@ -16,6 +17,23 @@ class LinkRulesTest {
     fun delayForMapsFailuresToTheDocumentedSequence() {
         assertEquals(listOf(1L, 2, 4, 8, 16, 30, 30, 30), (1..8).map { config.delayFor(it) / 1000 })
         assertEquals(1_000L, config.delayFor(0))
+    }
+
+    @Test
+    fun beatFollowsSilenceWithTheFakeClock() {
+        val last = 1_000_000L
+        fun at(ms: Long) = LinkRules.beat(last + ms, last, config)
+        assertEquals(LinkRules.Beat.Quiet, at(0))
+        assertEquals(LinkRules.Beat.Quiet, at(3_999))
+        assertEquals(LinkRules.Beat.Ping, at(4_000))
+        assertEquals(LinkRules.Beat.Ping, at(10_000))
+        assertEquals(LinkRules.Beat.Dead, at(10_001))
+    }
+
+    @Test
+    fun worstCaseOfflineDelayStaysUnderFifteenSeconds() {
+        assertEquals(5_000L, config.keepaliveMillis)
+        assertTrue(config.deadAfterMillis + config.keepaliveMillis <= 15_000)
     }
 
     @Test

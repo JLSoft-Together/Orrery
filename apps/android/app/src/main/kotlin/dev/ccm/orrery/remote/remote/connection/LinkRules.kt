@@ -45,6 +45,17 @@ object LinkRules {
         else -> null
     }
 
+    enum class Beat { Dead, Ping, Quiet }
+
+    fun beat(nowMillis: Long, lastActivityMillis: Long, config: ConnectionConfig): Beat {
+        val silence = nowMillis - lastActivityMillis
+        return when {
+            silence > config.deadAfterMillis -> Beat.Dead
+            silence >= config.idlePingAfterMillis -> Beat.Ping
+            else -> Beat.Quiet
+        }
+    }
+
     fun isDead(nowMillis: Long, lastActivityMillis: Long, deadAfterMillis: Long): Boolean =
         nowMillis - lastActivityMillis > deadAfterMillis
 }

@@ -46,12 +46,15 @@ fun startKeepalive(
     while (true) {
         delay(config.keepaliveMillis)
         if (session.isClosed) return@launch
-        if (LinkRules.isDead(clock.nowMillis(), session.lastActivityMillis, config.deadAfterMillis)) {
-            onDead()
-            scope.launch { session.close() }
-            return@launch
+        when (LinkRules.beat(clock.nowMillis(), session.lastActivityMillis, config)) {
+            LinkRules.Beat.Dead -> {
+                onDead()
+                scope.launch { session.close() }
+                return@launch
+            }
+            LinkRules.Beat.Ping -> session.sendKeepalive()
+            LinkRules.Beat.Quiet -> Unit
         }
-        session.sendKeepalive()
     }
 }
 

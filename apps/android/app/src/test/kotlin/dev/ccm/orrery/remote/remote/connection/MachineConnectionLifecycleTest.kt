@@ -119,9 +119,9 @@ class MachineConnectionLifecycleTest {
         conn.connect()
         r.tick()
         r.tick(31_000)
-        assertEquals(2, r.servers.single().pingFrames)
+        assertEquals(6, r.servers.single().pingFrames)
         assertTrue(r.servers.single().texts.isEmpty())
-        assertEquals(2, rtts.size)
+        assertEquals(6, rtts.size)
         conn.dispose()
     }
 
@@ -132,7 +132,7 @@ class MachineConnectionLifecycleTest {
         conn.connect()
         r.tick()
         r.tick(31_000)
-        assertEquals(listOf("ping"), r.servers.single().texts)
+        assertEquals(List(6) { "ping" }, r.servers.single().texts)
         assertEquals(0, r.servers.single().pingFrames)
         conn.dispose()
     }
@@ -146,6 +146,38 @@ class MachineConnectionLifecycleTest {
         r.servers.single().silent = true
         r.tick(100_000)
         assertTrue(r.servers.size >= 2)
+        conn.dispose()
+    }
+
+    @Test
+    fun frozenPeerGoesOfflineWithinFifteenSeconds() = runTest {
+        val r = rig(serverFactory = ::plain)
+        val conn = r.connection()
+        conn.connect()
+        r.tick()
+        r.servers.single().silent = true
+        r.tick(14_000)
+        assertEquals(LinkStatus.Ready, conn.state.status)
+        r.tick(1_100)
+        assertEquals(LinkStatus.Reconnecting, conn.state.status)
+        assertEquals(LinkReason.NetworkLost, conn.state.reason)
+        conn.dispose()
+    }
+
+    @Test
+    fun busyLinkSendsNoKeepalivePings() = runTest {
+        val r = rig(serverFactory = ::plain)
+        val conn = r.connection()
+        conn.connect()
+        r.tick()
+        val server = r.servers.single()
+        val before = server.pingFrames
+        repeat(12) {
+            server.pushPty(1, "x".toByteArray())
+            r.tick(3_000)
+        }
+        assertEquals(before + 1, server.pingFrames)
+        assertEquals(LinkStatus.Ready, conn.state.status)
         conn.dispose()
     }
 

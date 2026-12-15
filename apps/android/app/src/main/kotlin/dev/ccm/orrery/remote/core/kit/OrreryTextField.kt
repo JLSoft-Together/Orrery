@@ -62,8 +62,8 @@ fun OrreryTextField(
     val form = remember(radius) { RoundedCornerShape(radius) }
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        onValueChange = { onValueChange(FieldText.dropLeadingBlank(value, it)) },
+        modifier = modifier.fillMaxWidth().raiseImeOnTap(enabled),
         enabled = enabled,
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else maxLines,
@@ -99,8 +99,8 @@ fun OrreryTextField(
     val form = remember(radius) { RoundedCornerShape(radius) }
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        onValueChange = { onValueChange(FieldText.dropLeadingBlank(value, it)) },
+        modifier = modifier.fillMaxWidth().raiseImeOnTap(enabled),
         enabled = enabled,
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else maxLines,

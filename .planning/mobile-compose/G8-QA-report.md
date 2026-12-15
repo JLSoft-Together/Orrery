@@ -48,3 +48,18 @@ Mở, chưa sửa (nhỏ, cần chủ nhân quyết):
 ## Dọn dẹp
 
 Gateway dừng, `adb reverse` gỡ sạch, font 1.0, night no, auto-rotate bật lại, `screen_off_timeout` đặt 60000 (giá trị gốc không ghi lại, con đoán, chủ nhân chỉnh lại nếu khác), màn hình tắt, `.dev` còn cài (đang ghép với gateway đã chết). Ảnh giữ 4 tấm trong `/private/tmp/claude-501/s/735000351143/scratchpad/g8-qa/keep/`, ảnh tạm khác đã xoá.
+
+## Lượt 2 (2026-12-15, G8 `.dev`, gateway giả vá lại từ `keep/gateway-patch.diff`)
+
+Máy: cài đè `.dev` (không đụng app Flutter). Gốc đã ghi và đã trả: `screen_off_timeout=60000`, `accelerometer_rotation=1`, `font_scale=1.0`, `stay_on_while_plugged_in=0` (đổi tạm sang 3 khi đo, trả về 0), IME `com.lge.ime/.LgeImeImpl`.
+
+| # | Việc | Kết quả |
+|---|---|---|
+| 1 | IME không bật khi chạm ô soạn | Không tái hiện được bằng `dumpsys input_method mInputShown`: chat 3 lần + 6 lần mở nhanh 0 đến 0.8s, chạm mép / viền / padding ô (7 điểm), terminal sau chu trình Gõ thẳng bật/tắt 4 vòng, field đã focus rồi Back rồi chạm lại: đều `true`. 1 lần duy nhất bật Gõ thẳng khi ô soạn đang focus mà IME đang ẩn thì `mInputShown=false` (lần chạy lại 3 lần đều true). Nguyên nhân khả dĩ trong code: (a) `DirectInput` gọi `focusManager.clearFocus()` ngay lần compose đầu với `active=false`, có thể xoá focus ô soạn vừa chạm; (b) `keyboard.show()` một lần ngay sau `requestFocus()` bị IME bỏ khi focus đang chuyển editor; (c) terminal: ô soạn `enabled=false` đến khi `attached`, chạm lúc đó không có tác dụng (thiết kế, không đổi). Đã sửa (a) và (b) và thêm `raiseImeOnTap` cho mọi `OrreryTextField` (pointer pass Initial, không consume, `show()` sau 60ms) |
+| 2 | Ô soạn có khoảng trắng đầu | Code chat không có đường nào chèn khoảng trắng (`initial=""`, `insertPromptText` không thêm). Nguồn khả dĩ: IME LG (auto-space) hoặc sentinel 2 dấu cách của `DirectInput` bị IME mang sang ô soạn. Sửa chặn ở gốc: `FieldText.dropLeadingBlank` bỏ khoảng trắng / NBSP / ZWSP đầu khi ô đang rỗng (giữ selection + composition). Kiểm máy: `input text %sabc` ra `abc` |
+| 3 | Offline khi gateway đứng hình | Trước 76s. Sau: ping mỗi 5s chỉ khi im lặng 4s, Dead khi im lặng hơn 10s (tick 5s nên max 15s). Đo `kill -STOP`: 8.9 / 10.6 / 16.1 / 9.3 / 16.0s (poll uiautomator 1.8s/lần nên cộng sai số 2s). `kill -CONT` nối lại. Backoff giữ nguyên |
+| 4 | VNI / contrast | VNI: LG không có chế độ VNI, Gboard chưa bật, chưa thử. Contrast token (WCAG): dark ink 15-18, inkMuted 7.5-8.7, inkFaint 4.9-5.7, accentInk 7.9-9.2, error 6.5-7.6, idle 5.6-6.5, info 7.5-8.7; light inkFaint 5.2-6.1, accentInk 4.6-5.5: đều trên 4.5. Màu hard-code ngoài token chưa quét |
+
+Test: `:app:testDebugUnitTest :app:verifyRoborazziDebug` xanh (không record Roborazzi mới, không đổi hình). Test mới: `FieldInputTest` (tap focus + show, tap lại khi đã focus, disabled không show, bỏ khoảng trắng đầu), `DirectInputFocusTest`, `LinkRulesTest.beat*`, `MachineConnectionLifecycleTest.frozenPeerGoesOfflineWithinFifteenSeconds` / `busyLinkSendsNoKeepalivePings` (fake clock), cập nhật số ping 2 thành 6 trong 2 test keepalive.
+
+Dọn: gateway dừng, `adb reverse` gỡ, setting khôi phục, màn hình tắt, `.dev` còn cài, ảnh tạm xoá hết.

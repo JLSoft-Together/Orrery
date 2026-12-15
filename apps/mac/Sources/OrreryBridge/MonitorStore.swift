@@ -72,6 +72,13 @@ public final class MonitorStore {
             case .stale:
                 break
             }
+        case .entities(let e):
+            var next = state
+            next.apply(e)
+            state = next
+            fromCache = false
+            scheduleSave()
+            if e.full, connection == .live { send(.toolSpans(terminalId: nil)) }
         }
     }
 

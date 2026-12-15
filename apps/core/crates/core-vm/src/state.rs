@@ -137,6 +137,7 @@ impl MonitorState {
             E::TerminalRemoved(p) => {
                 batch.terminal_ops.push(EntityOp::Remove(&p.id));
                 if self.tool_spans.remove_terminal(&p.id) {
+                    changes.tool_spans.remove(p.id.as_str().into());
                     batch.spans = true;
                 }
                 for id in self.peers.drop_terminal(&p.id) {
@@ -146,10 +147,16 @@ impl MonitorState {
             }
             E::ToolSpan(s) => {
                 self.tool_spans.upsert(s);
+                changes.tool_spans.upsert(s.terminal_id.as_str().into());
                 batch.spans = true;
             }
             E::ToolSpansData(d) => {
                 self.tool_spans.apply_data(d);
+                match &d.terminal_id {
+                    Some(id) => changes.tool_spans.upsert(id.as_str().into()),
+                    None => self.tool_spans.terminals().for_each(|id| changes.tool_spans.upsert(id.into())),
+                }
+                d.spans.iter().for_each(|s| changes.tool_spans.upsert(s.terminal_id.as_str().into()));
                 batch.spans = true;
             }
             E::AgentCreated(a) => batch.agent_ops.push(EntityOp::Upsert(a.as_ref())),

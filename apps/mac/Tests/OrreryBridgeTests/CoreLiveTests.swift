@@ -40,7 +40,7 @@ final class CoreLiveTests: XCTestCase {
             for await update in source.updates() {
                 switch update {
                 case .state(.live): live = true
-                case .message(let m): snapshot = snapshot || m.events.contains { if case .snapshot = $0 { true } else { false } }
+                case .entities(let e): snapshot = snapshot || e.full
                 default: break
                 }
                 if live && snapshot { return true }

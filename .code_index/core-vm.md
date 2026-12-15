@@ -45,6 +45,7 @@ Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, us
 
 ## Frame (WP-02.7)
 
+- `Changes { terminals, agents, links, tool_spans, activity_appended, slices }`: `tool_spans` = id terminal có bucket span đổi (`tool.span`, `toolSpans.data` = terminal của data hoặc mọi bucket + terminal của từng span) / bị xoá (`terminal.removed`); `ToolSpans::terminals()`.
 - `frame.rs::Frame { rev, base_rev, full, changes, terminal_order, order_changed, header, urgent }`; `Frame::merge` gộp hai frame liền nhau (`full` khi `rev != base_rev`).
 - `SliceMask` bit: SNAPSHOT, TERMINALS, AGENTS, LINKS, ACTIVITY, TOOL_SPANS, EXTRAS, FAVORITES, LOADING, FOCUS, USAGE, HISTORY, SEARCH, SETTINGS, REPLIES, STALE.
 - `VmSnapshot { rev, stale, state: Arc<MonitorState> }`; `FrameSink::on_frame`. `HeaderSlice` re-export từ `derive::header`.

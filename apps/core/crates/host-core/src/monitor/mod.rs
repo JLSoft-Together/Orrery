@@ -1,4 +1,5 @@
 mod derived;
+mod entities;
 mod inbox_feed;
 mod inputs;
 mod pump;
@@ -6,6 +7,8 @@ mod rail_feed;
 mod source;
 mod vm;
 mod zone;
+#[cfg(test)]
+mod entities_tests;
 #[cfg(test)]
 mod pump_tests;
 #[cfg(test)]
@@ -15,6 +18,7 @@ use std::sync::Arc;
 
 use core_serve::{TapError, TapGuard, TrustedTap};
 pub use derived::DerivedOut;
+pub use entities::{entity_parts, EntityParts};
 pub use inbox_feed::{answer_menu, answer_plan, build_inbox, menu_kind, terminal_of_pid, InboxContext};
 pub use inputs::{VmInputs, HEADER_EVERY_MS};
 pub use pump::{ObserveGuard, Pump, PumpConfig, VmFrame, VmSink, CHANNEL_CAPACITY};

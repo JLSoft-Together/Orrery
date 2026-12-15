@@ -44,4 +44,5 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 
 - `host-core/src/term_hub.rs`: `TermHub` (runtime tokio 2 luồng riêng, `PtyHost::endpoint` + `term_core::PtyClient`), `TermOpen` (`Attach` own / view, `Shell` integrate, `Agent` claude / codex + model, shim), `TermEvent`, `owners_of`, `TermPane` (`input`, `resize`, `detach`, `kill`). Token / URL hub không ra khỏi Rust.
 - Test: `host-core/tests/native_boot.rs` (boot serve thật cổng trống, snapshot qua tap, `PortInUse` lần 2, shutdown tắt `/health`, boot headless + frame VM có header / usage, `config_from`), `ffi-swift/tests/native_core.rs` (prepare + boot + tap + resync + frame VM + shell PTY hub `echo`, `owner_of`, `send_keys`, bookmark qua FFI; `core_prepare_env`).
+- WP-VM-ENTITIES: mac lấy mọi entity qua `VmHandleFfi` (`FrameDto.entities`); `monitor_attach` / `monitor_send` còn export cho test cũ, app mac không gọi nữa.
 - WP-HC-WIRE: pump dẫn xuất (header / rail / inbox / usage), TermHub marks + menu, façade `boot_with` / `config_from`: `host-core-vm.md`.

@@ -93,6 +93,51 @@ public struct MonitorState: Sendable, Equatable {
         }
     }
 
+    public mutating func apply(_ e: CoreEntities) {
+        if e.full {
+            terminals = [:]
+            rawTerminals = [:]
+            terminalOrder = []
+            agents = [:]
+            rawAgents = [:]
+            activity = []
+            lastSeq = nil
+            spans.replace(ToolSpansData(spans: e.spans.flatMap(\.spans)))
+        }
+        for id in e.terminalsRemoved {
+            terminals[id] = nil
+            rawTerminals[id] = nil
+            spans.drop(id)
+        }
+        for v in e.terminals { upsertTerminal(v, patch: false) }
+        let live = Set(terminals.keys)
+        terminalOrder.removeAll { !live.contains($0) }
+        if let order = e.terminalOrder {
+            let known = order.filter { live.contains($0) }
+            let seen = Set(known)
+            terminalOrder = known + terminalOrder.filter { !seen.contains($0) }
+        }
+        for id in e.agentsRemoved {
+            agents[id] = nil
+            rawAgents[id] = nil
+        }
+        for v in e.agents { upsertAgent(v, patch: false) }
+        if !e.activity.isEmpty {
+            activity.append(contentsOf: e.activity)
+            if activity.count > Self.activityCap { activity.removeFirst(activity.count - Self.activityCap) }
+        }
+        if !e.full {
+            for id in e.spansRemoved { spans.drop(id) }
+            for d in e.spans { spans.replace(d) }
+        }
+        if let l = e.limits { limits = l }
+        if let l = e.codexLimits { codexLimits = l }
+        if let u = e.usage { usage = u }
+        if let f = e.favorites { favorites = f }
+        if let s = e.snoozes { snoozes = s }
+        if let c = e.portConflicts { portConflicts = c }
+    }
+
     private mutating func reset(_ snap: MonitorSnapshot, raw: JSONValue?) {
         terminals = Dictionary(snap.terminals.map { ($0.id, $0) }, uniquingKeysWith: { _, b in b })
         terminalOrder = snap.terminals.map(\.id)

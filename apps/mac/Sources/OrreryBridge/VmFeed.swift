@@ -10,8 +10,11 @@ public protocol DerivedFeed: Sendable {
 }
 
 public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
+    typealias EntitySink = @Sendable (CoreEntities) -> Void
+
     private struct State {
         var vm: VmHandleFfi?
+        var sink: EntitySink?
         var guards: [ObserveGuardFfi] = []
         var cont: AsyncStream<CoreDerived>.Continuation?
         var derived = CoreDerived()
@@ -34,9 +37,10 @@ public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
         }
     }
 
-    func attach(_ vm: VmHandleFfi) {
+    func attach(_ vm: VmHandleFfi, entities: EntitySink? = nil) {
         let contexts = state.withLock { s -> (String?, String?, String?) in
             s.vm = vm
+            s.sink = entities
             return (s.rail, s.inbox, s.usage)
         }
         vm.start(observer: self)
@@ -50,6 +54,7 @@ public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
     func detach() {
         let vm = state.withLock { s -> VmHandleFfi? in
             s.guards.removeAll()
+            s.sink = nil
             let vm = s.vm
             s.vm = nil
             return vm
@@ -58,19 +63,19 @@ public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
     }
 
     public func onFrame(frame: FrameDto) {
-        let (ids, vm) = state.withLock { s -> ([String], VmHandleFfi?) in
-            let ids = s.derived.apply(frame)
+        let entities = CoreEntities(frame: frame)
+        let sink = state.withLock { s -> EntitySink? in
+            s.derived.apply(frame)
+            if let e = frame.entities { s.derived.store(terminals: e.terminals) }
             s.cont?.yield(s.derived)
-            return (ids, s.vm)
+            return s.sink
         }
-        guard !ids.isEmpty, let vm else { return }
-        Task.detached(priority: .utility) { [weak self] in
-            let json = vm.terminalsJson(ids: ids)
-            self?.state.withLock { s in
-                s.derived.store(terminals: json)
-                s.cont?.yield(s.derived)
-            }
-        }
+        if let entities, let sink { sink(entities) }
+    }
+
+    func send(_ json: String) -> Bool {
+        guard let vm = state.withLock({ $0.vm }) else { return false }
+        return (try? vm.send(json: json)) != nil
     }
 
     public func setRailContext(_ json: String?) {

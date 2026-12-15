@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use host_core::facade::{
-    inbox_group_of, Aggregate, DayRow, Frame, GroupRow, HeaderSlice, InboxAnswerPlan, InboxItem, LimitRisk, PreviousWindow, ProjectRow, RailCheckoutHead, RailDelta,
-    RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, SeriesValues, SliceMask, UsageView, WorstLimit,
+    inbox_group_of, Aggregate, DayRow, EntityParts, Frame, GroupRow, HeaderSlice, InboxAnswerPlan, InboxItem, LimitRisk, PreviousWindow, ProjectRow, RailCheckoutHead, RailDelta,
+    RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, SeriesValues, UsageView, WorstLimit,
 };
 macro_rules! word {
     ($e:expr) => {
@@ -37,16 +37,53 @@ pub struct FrameDto {
     pub rail: Option<RailFrameDto>,
     pub inbox: Option<Vec<InboxItemDto>>,
     pub usage: Option<UsageViewDto>,
+    pub entities: Option<EntitiesDto>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct EntitiesDto {
+    pub full: bool,
+    pub terminals: Vec<String>,
+    pub agents: Vec<String>,
+    pub activity: Vec<String>,
+    pub spans: Vec<String>,
+    pub spans_removed: Vec<String>,
+    pub limits: Option<String>,
+    pub codex_limits: Option<String>,
+    pub favorites: Option<String>,
+    pub snoozes: Option<String>,
+    pub resources: Option<String>,
+    pub usage: Option<String>,
+}
+
+impl From<EntityParts> for EntitiesDto {
+    fn from(p: EntityParts) -> Self {
+        EntitiesDto {
+            full: p.full,
+            terminals: p.terminals,
+            agents: p.agents,
+            activity: p.activity,
+            spans: p.spans,
+            spans_removed: p.spans_removed,
+            limits: p.limits,
+            codex_limits: p.codex_limits,
+            favorites: p.favorites,
+            snoozes: p.snoozes,
+            resources: p.resources,
+            usage: p.usage,
+        }
+    }
 }
 
 impl From<Frame> for FrameDto {
     fn from(f: Frame) -> Self {
         let c = &f.frame.changes;
+        let entities = f.entities().map(EntitiesDto::from);
         FrameDto {
             rev: f.frame.rev.0,
             base_rev: f.frame.base_rev.0,
             full: f.frame.full,
-            stale: c.slices.contains(SliceMask::STALE),
+            stale: f.snapshot.stale,
             urgent: f.frame.urgent,
             slices: c.slices.0,
             terminals: ids(&c.terminals.upserted),
@@ -61,6 +98,7 @@ impl From<Frame> for FrameDto {
             rail: f.rail.as_ref().map(RailFrameDto::from),
             inbox: f.inbox.as_deref().map(|l| l.iter().map(InboxItemDto::from).collect()),
             usage: f.usage.as_deref().map(UsageViewDto::from),
+            entities,
         }
     }
 }

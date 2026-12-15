@@ -34,12 +34,19 @@ impl Default for PumpConfig {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct VmFrame {
     pub frame: Frame,
     pub rail: Option<RailFrame>,
     pub inbox: Option<Arc<Vec<InboxItem>>>,
     pub usage: Option<Arc<UsageView>>,
+    pub snapshot: Arc<VmSnapshot>,
+}
+
+impl PartialEq for VmFrame {
+    fn eq(&self, other: &VmFrame) -> bool {
+        self.frame == other.frame && self.rail == other.rail && self.inbox == other.inbox && self.usage == other.usage && Arc::ptr_eq(&self.snapshot, &other.snapshot)
+    }
 }
 
 pub trait VmSink: Send + Sync {
@@ -314,10 +321,11 @@ impl Worker {
         self.rev += 1;
         let rev = Rev(self.rev);
         let state = self.client.state().clone();
-        *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(VmSnapshot { rev, stale: self.stale, state });
+        let snapshot = Arc::new(VmSnapshot { rev, stale: self.stale, state });
+        *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = snapshot.clone();
         self.shared.frames.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev, base_rev, full: false, changes: Changes::default(), terminal_order: None, order_changed: false, header: out.header, urgent: false };
-        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage });
+        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage, snapshot });
     }
 
     fn publish(&mut self, mut changes: Changes, urgent: bool) {
@@ -344,9 +352,10 @@ impl Worker {
                 terminal_order_out = Some(order);
             }
         }
-        *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(VmSnapshot { rev, stale: self.stale, state });
+        let snapshot = Arc::new(VmSnapshot { rev, stale: self.stale, state });
+        *self.shared.snapshot.write().unwrap_or_else(|e| e.into_inner()) = snapshot.clone();
         self.shared.frames.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev, base_rev, full, changes, terminal_order: terminal_order_out, order_changed, header: out.header, urgent };
-        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage });
+        self.sink.on_vm_frame(VmFrame { frame, rail: out.rail, inbox: out.inbox, usage: out.usage, snapshot });
     }
 }

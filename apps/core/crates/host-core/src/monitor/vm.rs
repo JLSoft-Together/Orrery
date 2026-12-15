@@ -7,6 +7,7 @@ use core_vm::derive::inbox_answer::{clean_answer_text, InboxAnswerPlan};
 use core_vm::derive::usage::UsageQuery;
 use core_vm::frame::{Changes, DerivedView, Frame, Rev, VmSnapshot};
 
+use super::entities::{entity_parts, EntityParts};
 use super::inbox_feed::{answer_plan, terminal_of_pid, InboxContext};
 use super::inputs::{VmInputs, DIRTY_MENUS, HEADER_EVERY_MS};
 use super::pump::{ObserveGuard, Pump, PumpConfig, VmFrame, VmSink};
@@ -109,7 +110,7 @@ impl VmHandle {
         }
         let rev = self.empty_rev.fetch_add(1, Ordering::SeqCst);
         let frame = Frame { rev: Rev(rev), base_rev: Rev(rev), full: true, changes: Changes::default(), terminal_order: Some(Vec::new()), order_changed: false, header: None, urgent: false };
-        (fwd.sink)(VmFrame { frame, rail: None, inbox: None, usage: None });
+        (fwd.sink)(VmFrame { frame, rail: None, inbox: None, usage: None, snapshot: Arc::default() });
     }
 
     pub fn stop(&self) {
@@ -166,6 +167,10 @@ impl VmHandle {
     pub fn terminals_json(&self, ids: &[String]) -> Vec<String> {
         let snap = self.snapshot();
         ids.iter().filter_map(|id| snap.state.terminals.get(id)).filter_map(|t| serde_json::to_string(t.as_ref()).ok()).collect()
+    }
+
+    pub fn entities(&self) -> Option<EntityParts> {
+        entity_parts(&self.snapshot(), &Changes::default(), true)
     }
 
     pub fn terminal_of_pid(&self, pid: u32) -> Option<String> {

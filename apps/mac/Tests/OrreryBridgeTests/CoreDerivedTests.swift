@@ -5,12 +5,12 @@ import XCTest
 final class CoreDerivedTests: XCTestCase {
     static func frame(
         rev: UInt64 = 1, full: Bool = false, stale: Bool = false, terminals: [String] = [], removed: [String] = [], order: [String]? = nil,
-        header: HeaderDto? = nil, rail: RailFrameDto? = nil, inbox: [InboxItemDto]? = nil
+        header: HeaderDto? = nil, rail: RailFrameDto? = nil, inbox: [InboxItemDto]? = nil, entities: EntitiesDto? = nil
     ) -> FrameDto {
         FrameDto(
             rev: rev, baseRev: rev - 1, full: full, stale: stale, urgent: false, slices: 0, terminals: terminals, terminalsRemoved: removed,
             terminalOrder: order, agents: [], agentsRemoved: [], links: [], linksRemoved: [], activityAppended: 0, header: header,
-            rail: rail, inbox: inbox, usage: nil
+            rail: rail, inbox: inbox, usage: nil, entities: entities
         )
     }
 

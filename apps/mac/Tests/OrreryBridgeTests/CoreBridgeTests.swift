@@ -149,18 +149,4 @@ final class CoreBridgeTests: XCTestCase {
         XCTAssertEqual(r, .sent)
         XCTAssertEqual(hub.keys.withLock { $0 }.map(\.1), [HubPaneInput.replyBytes("ok go")])
     }
-
-    func testRelayHoldsLiveMessagesUntilTheSnapshotIsOut() async {
-        let relay = MonitorRelay()
-        let (stream, cont) = AsyncStream.makeStream(of: SourceUpdate.self)
-        relay.onMessage(json: #"{"seq":2,"events":[{"type":"terminal.removed","payload":{"id":"a"}}]}"#)
-        relay.open(cont, snapshot: #"{"seq":1,"events":[{"type":"snapshot","payload":{"terminals":[],"agents":[],"activity":[]}}]}"#)
-        relay.onMessage(json: #"{"seq":3,"events":[]}"#)
-        relay.close()
-        relay.onMessage(json: #"{"seq":4,"events":[]}"#)
-        cont.finish()
-        var seqs: [Int?] = []
-        for await u in stream { if case .message(let m) = u { seqs.append(m.seq) } }
-        XCTAssertEqual(seqs, [1, 2, 3])
-    }
 }

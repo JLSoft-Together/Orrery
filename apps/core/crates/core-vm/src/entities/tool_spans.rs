@@ -95,6 +95,10 @@ impl ToolSpans {
         changed
     }
 
+    pub fn terminals(&self) -> impl Iterator<Item = &str> {
+        self.by_terminal.keys().map(String::as_str)
+    }
+
     pub fn spans_for(&self, terminal_id: Option<&str>) -> Vec<Arc<ToolSpan>> {
         match terminal_id {
             Some(id) => self.by_terminal.get(id).map(|b| b.values().cloned().collect()).unwrap_or_default(),

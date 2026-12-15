@@ -3,7 +3,7 @@ use std::sync::Arc;
 use host_core::facade::{ObserveGuard, VmHandle, VmView};
 
 use crate::error::OrreryError;
-use crate::vm_dto::{FrameDto, InboxAnswerPlanDto, InboxItemDto};
+use crate::vm_dto::{EntitiesDto, FrameDto, InboxAnswerPlanDto, InboxItemDto};
 
 #[uniffi::export(with_foreign)]
 pub trait VmObserver: Send + Sync {
@@ -83,6 +83,10 @@ impl VmHandleFfi {
 
     pub fn terminals_json(&self, ids: Vec<String>) -> Vec<String> {
         self.vm.terminals_json(&ids)
+    }
+
+    pub fn entities(&self) -> Option<EntitiesDto> {
+        self.vm.entities().map(Into::into)
     }
 
     pub fn terminal_of_pid(&self, pid: u32) -> Option<String> {

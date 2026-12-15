@@ -10,6 +10,7 @@ public enum ConnectionState: Sendable, Equatable {
 public enum SourceUpdate: Sendable, Equatable {
     case state(ConnectionState)
     case message(ServerMessage)
+    case entities(CoreEntities)
 }
 
 public protocol SessionSource: Sendable {

@@ -89,6 +89,13 @@ fn boot_serves_the_monitor_and_the_pty_hub_through_the_ffi() {
     let vm = core.vm();
     vm.start(frames.clone());
     assert!(frames.wait(|f| f.iter().any(|x| x.full && x.header.is_some())));
+    let first = frames.0.lock().unwrap().iter().find(|x| x.full && x.entities.is_some()).cloned().expect("full frame with entities");
+    let parts = first.entities.unwrap();
+    assert!(parts.full && !first.stale);
+    assert!(parts.limits.is_some() && parts.favorites.is_some() && parts.snoozes.is_some() && parts.usage.is_some());
+    let now = vm.entities().expect("entities of the current state");
+    assert!(now.full && now.terminals.len() == parts.terminals.len());
+    assert!(vm.send("{\"type\":\"toolSpans.get\"}".into()).is_ok());
     let guard = vm.observe(VmViewDto::Usage);
     assert!(frames.wait(|f| f.iter().any(|x| x.usage.is_some())));
     drop(guard);

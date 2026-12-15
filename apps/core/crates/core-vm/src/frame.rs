@@ -48,19 +48,21 @@ pub struct Changes {
     pub terminals: KeyDelta,
     pub agents: KeyDelta,
     pub links: KeyDelta,
+    pub tool_spans: KeyDelta,
     pub activity_appended: u32,
     pub slices: SliceMask,
 }
 
 impl Changes {
     pub fn is_empty(&self) -> bool {
-        self.terminals.is_empty() && self.agents.is_empty() && self.links.is_empty() && self.activity_appended == 0 && self.slices.is_empty()
+        self.terminals.is_empty() && self.agents.is_empty() && self.links.is_empty() && self.tool_spans.is_empty() && self.activity_appended == 0 && self.slices.is_empty()
     }
 
     pub fn merge(&mut self, other: Changes) {
         self.terminals.merge(other.terminals);
         self.agents.merge(other.agents);
         self.links.merge(other.links);
+        self.tool_spans.merge(other.tool_spans);
         self.activity_appended = self.activity_appended.saturating_add(other.activity_appended);
         self.slices.insert(other.slices);
     }

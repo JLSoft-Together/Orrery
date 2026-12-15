@@ -92,3 +92,17 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 19:20 Giao Windows lượt 7: app win chạy lõi thật in-process (host-core facade, HostUi GPUI, CoreSource) + lấp gap lượt 6. Không sửa host-core (WP-06.0 đang sửa).
 - [x] 19:25 G8 QA xong, commit cedaca8a (fix top bar landscape; report .planning/mobile-compose/G8-QA-report.md). Mở: IME đôi khi không bật, offline 76s khi socket treo. Commit 60eb5675 sửa golden usage. Compose vẫn tạm dừng.
 - [x] 19:40 Commit e174896a core-vm (WP-02.6/02.7/02.13) + host-core Pump + core-http typed tap. wp-status đã ghi 4 WP. [~] index core-vm (haiku). Chờ: apps/shell + apps/win Cargo.lock cần cập nhật (host-core thêm core-vm/term-core) — làm sau khi WP-06.0 + win lượt 7 về.
+- [x] 19:46 Win lượt 7 commit badcce28 (core thật in-process, 251 test, AUMID debug .dev). Phụ thuộc host-core term_hub/facade còn chưa commit (WP-06.0 đang sửa). Đề nghị API host-core: config_from, paneId trong TerminalSession, Ready cols/rows, cờ tắt MCP headless, tách TLS.
+- [x] 19:47 G8 lượt 2 commit 89ba7d1a (offline 76s -> 9-16s; IME gia cố, không tái hiện; bỏ blank đầu). Còn: gateway patch nên đưa vào apps/mobile/rust/tests/common; relay keepalive chưa thử thật.
+- [~] 20:12 Giao 3 lượt: core-vm WP-02.8 + 02.10; term-core WP-03.x kế tiếp; Win lượt 8 (PaneInput hub, agent qua hub, HostUi badge/tray..., SPEC-08b P8+). Đang chạy thêm WP-06.0.
+- [x] 20:25 WP-03.5 commit 98fde8fd (term-core marks/bookmarks/history, 127 test). Chờ nối TermHub. [~] Giao sửa term-proto OSC 633 khớp TS (4 chỗ).
+- [x] 20:29 term-proto OSC parse khớp TS, commit 519b1812.
+- [x] 20:29 WP-02.8 (partial) + 02.10 commit d6d26ce9 (collate ICU, groups/header/attention, usage/pricing/recap/timeline; golden 64 case 0 skip). [~] Giao phần còn lại 02.8 (inbox, inbox_answer, status). Việc host-core chờ WP-06.0: Pump gọi HeaderSlice::derive, usage vào MonitorState, nối TermHub marks (WP-03.5), API win (config_from, paneId...), Cargo.lock apps/shell.
+- [x] 20:35 Win lượt 8 commit e7f9e6ab (271 test; PaneInput + agent qua hub, HostUi badge/tray/flash, P8 clash). Yêu cầu host-core thêm: pid->terminal.id, send_keys qua façade, click-menu qua façade, pick_core_bin mới nhất.
+- [x] 20:44 WP-02.8 xong commit c897eddd (inbox/inbox_answer/status, core-vm 80 test, golden 159+26).
+- [x] 21:13 Commit b150209c core-vm WP-02.15 + 02.9 + 02.11 part 1 (golden 480+26). Quyết định: core-vm::text giữ tạm, dời ui-base sau.
+- [x] 21:15 Win lượt 9 commit 434ded2d (383 test; SPEC-08b P8 phần lớn, P9-P11 gần đủ). Thiếu P8 AGT/OVL/LIM..., APK G14/G16, disk dọn dẹp.
+- [x] 21:30 WP-06.0 commit ecfcbba6 (mac chạy lõi thật qua FFI, 216 test xcode, host-core 929, ffi-swift 5). Shell Cargo.lock cập nhật, shell 52/0.
+- [~] 21:31 Giao: host-core nối VM (header/usage/rail/inbox/marks + API win + FFI DTO) và Mac lượt 7 (gap lượt 6, MacUi thông báo/tray/badge, SPEC-08b P8-P11). Đang chạy thêm: Win lượt 10, WP-02.11 phần còn lại.
+- [x] 21:45 WP-02.11 xong commit 10e61d0c (golden 267). _meta.md dòng mới để commit sau (đang có agent khác sửa).
+- [x] 21:51 Handoff mới: .planning/HANDOFF-2026-12-15-2151.md (4 agent đang chạy: nối lõi, mac lượt 7, win lượt 10, core-vm git).

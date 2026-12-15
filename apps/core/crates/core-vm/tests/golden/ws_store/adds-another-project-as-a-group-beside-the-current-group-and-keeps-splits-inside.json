@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "paneProjectOf",
+  "case": "adds-another-project-as-a-group-beside-the-current-group-and-keeps-splits-inside",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1312",
+  "sourceHash": "sha256:d990c0c0a742e4a35fb8b4986db8137562c139248afb809836453e8ae94cb1be",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "focus": "pmxfyips0aw",
+      "key": "tmxfyips0ar",
+      "project": "C:/work/alpha",
+      "root": {
+        "a": {
+          "group": "C:/work/alpha",
+          "node": {
+            "a": {
+              "a": {
+                "pane": "pmxfyips0aq"
+              },
+              "b": {
+                "pane": "pmxfyips0aw"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "b": {
+              "pane": "pmxfyips0as"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          }
+        },
+        "b": {
+          "group": "D:/code/beta",
+          "node": {
+            "a": {
+              "pane": "pmxfyips0at"
+            },
+            "b": {
+              "a": {
+                "pane": "pmxfyips0au"
+              },
+              "b": {
+                "pane": "pmxfyips0av"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "dir": "col",
+            "ratio": 0.5
+          }
+        },
+        "dir": "row",
+        "ratio": 0.5
+      }
+    },
+    {
+      "cwd": "D:/code/beta/app",
+      "focusedAt": 1796810400000,
+      "key": "pmxfyips0av",
+      "preset": "shell",
+      "project": "D:/code/beta",
+      "state": "starting"
+    },
+    {
+      "$fn": "",
+      "calls": []
+    }
+  ],
+  "output": "D:/code/beta",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "docks-beside-the-calling-pane-only-for-mcp",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:773",
+  "sourceHash": "sha256:9dceb020728eccf8684779db3157415ecd0c194fa195ca70224f53a037bef37e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 900,
+        "w": 1600
+      },
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "host-a",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/other"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "from": "host-a",
+              "preset": "claude"
+            },
+            {
+              "source": "mcp"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "from": "host-a",
+              "preset": "claude"
+            },
+            {
+              "source": "telegram"
+            }
+          ],
+          "op": "openSession"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~2",
+      {
+        "ok": true,
+        "paneKey": "p~4"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~5"
+      }
+    ],
+    "state": {
+      "activeKey": "p~5",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        {
+          "cwd": "C:/work/other",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:/work/app",
+          "key": "p~4",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "openedBy": "p~0",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000002",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~5",
+          "mintedSession": "00000000-0000-4000-8000-000000000002",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~5",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "a": {
+                "pane": "p~0"
+              },
+              "b": {
+                "pane": "p~5"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "b": {
+              "pane": "p~4"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/other",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].paneKey",
+    "results[4].paneKey",
+    "state.activeKey",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[2].key",
+    "state.panes[2].openedBy",
+    "state.panes[3].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

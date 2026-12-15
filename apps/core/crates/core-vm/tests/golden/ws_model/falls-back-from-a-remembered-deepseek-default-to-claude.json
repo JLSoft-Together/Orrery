@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "falls-back-from-a-remembered-deepseek-default-to-claude",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:719",
+  "sourceHash": "sha256:8ecffd3d8a6b8ee2a7d7c004e125be0f8906a71ae6b4d14615f327a505e4b3c7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "preset": "deepseek",
+      "steps": []
+    }
+  ],
+  "output": {
+    "results": [],
+    "state": {
+      "activeKey": null,
+      "closedStack": [],
+      "last": null,
+      "panes": [],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": []
+    }
+  },
+  "asserted": [
+    "results",
+    "state.preset"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

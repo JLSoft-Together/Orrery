@@ -1,0 +1,120 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "restores-the-last-workspace-parking-tabs-of-projects-not-picked",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1351",
+  "sourceHash": "sha256:21e56439942d0edbb43073a076fc7a99620c46f154facac9ce37e8b45d2fceed",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "last": {
+        "at": "",
+        "panes": [
+          {
+            "cwd": "C:/a",
+            "key": "a",
+            "preset": "claude"
+          },
+          {
+            "cwd": "C:/b",
+            "key": "b",
+            "preset": "shell"
+          }
+        ],
+        "tabs": [
+          {
+            "focus": "a",
+            "key": "T1",
+            "root": {
+              "pane": "a"
+            }
+          },
+          {
+            "focus": "b",
+            "key": "T2",
+            "root": {
+              "pane": "b"
+            },
+            "zoom": "b"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "args": [
+            [
+              "C:/a"
+            ]
+          ],
+          "op": "restoreLast"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      null
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/a",
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/b",
+          "key": "p~1",
+          "preset": "shell",
+          "state": "parked"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~2",
+          "project": "C:/a",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~1",
+          "key": "t~3",
+          "project": "C:/b",
+          "root": {
+            "pane": "p~1"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.last",
+    "state.panes[0].state",
+    "state.panes[1].state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

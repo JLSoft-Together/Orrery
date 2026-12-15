@@ -7,6 +7,7 @@ mod peers;
 mod peers_recent;
 mod time;
 mod tool_spans;
+mod usage;
 
 pub use activity::{Activity, ACTIVITY_LIMIT, TOOL_ACTIVITY_LIMIT};
 pub use extras::Extras;
@@ -17,3 +18,4 @@ pub use peers::{opened_link_id, other_end, peer_link_id, PeerPulse, PeerRole, Pe
 pub use peers_recent::{recent_for, PeerDir, PeerNote, PeerRecent, BOTH_MS, RECEIVED_MS, SENT_MS};
 pub use time::parse_ms;
 pub use tool_spans::{ToolSpans, KEEP_MS, PRUNE_EVERY_MS};
+pub use usage::{HistoryStore, UsageStore};

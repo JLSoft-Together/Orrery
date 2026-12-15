@@ -1,0 +1,199 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "cleans-saved-panes-on-load",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1192",
+  "sourceHash": "sha256:e91968bbb8147629aae0e42d4064e59b6cf32d665dd960285a602a6e88baf28d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "session": {
+        "active": "p9",
+        "panes": [
+          {
+            "account": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+            "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+            "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cwd": "C:/w",
+            "job": "acme/app#7",
+            "key": "p1",
+            "mintedSession": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+            "openedBy": "p1",
+            "preset": "claude",
+            "ranCommand": "yes",
+            "resume": "bad",
+            "sessionId": "s1"
+          },
+          {
+            "account": "a1",
+            "cwd": "C:/w",
+            "key": "p2",
+            "openedBy": "p1",
+            "parked": true,
+            "preset": "shell",
+            "untouchedSession": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          },
+          {
+            "cwd": "C:/w",
+            "key": "p3",
+            "preset": "claude"
+          },
+          {
+            "cwd": "rel",
+            "key": "p4",
+            "kind": "changes",
+            "preset": "shell"
+          },
+          {
+            "key": "p5",
+            "preset": "nope",
+            "sessionId": "s5"
+          },
+          {
+            "key": "p6",
+            "kind": "browser",
+            "preset": "shell",
+            "project": "rel",
+            "url": "https://x.dev"
+          }
+        ],
+        "tabs": [
+          {
+            "focus": "p3",
+            "folded": "yes",
+            "key": "t1",
+            "name": "  Main\u0001 ",
+            "root": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p3"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          },
+          {
+            "focus": "p2",
+            "key": "t2",
+            "project": "/abs",
+            "root": {
+              "pane": "p2"
+            }
+          },
+          {
+            "focus": "p4",
+            "key": "t3",
+            "root": {
+              "pane": "p4"
+            }
+          },
+          {
+            "focus": "p6",
+            "key": "t4",
+            "root": {
+              "bad": true
+            }
+          },
+          {
+            "focus": "p6",
+            "key": "t5",
+            "root": {
+              "pane": "p6"
+            }
+          }
+        ]
+      },
+      "steps": []
+    }
+  ],
+  "output": {
+    "results": [],
+    "state": {
+      "activeKey": "p1",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "cwd": "C:/w",
+          "job": "acme/app#7",
+          "key": "p1",
+          "mintedSession": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "preset": "claude",
+          "sessionId": "s1",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/w",
+          "key": "p2",
+          "openedBy": "p1",
+          "preset": "shell",
+          "state": "parked"
+        },
+        {
+          "key": "p6",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "https://x.dev"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p1",
+          "key": "t1",
+          "name": "Main",
+          "root": {
+            "pane": "p1"
+          }
+        },
+        {
+          "focus": "p2",
+          "key": "t2",
+          "project": "/abs",
+          "root": {
+            "pane": "p2"
+          }
+        },
+        {
+          "focus": "p6",
+          "key": "t5",
+          "root": {
+            "pane": "p6"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.panes[0].command",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[1].state",
+    "state.panes[2].key",
+    "state.tabs[0].key",
+    "state.tabs[1].key",
+    "state.tabs[2].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

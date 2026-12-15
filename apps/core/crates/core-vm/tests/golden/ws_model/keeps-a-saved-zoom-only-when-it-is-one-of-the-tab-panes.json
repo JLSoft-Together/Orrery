@@ -1,0 +1,164 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "keeps-a-saved-zoom-only-when-it-is-one-of-the-tab-panes",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:568",
+  "sourceHash": "sha256:b58805c91db13332e1a0596f3e815285ae07d712de930484420caa0c0cc0b3ea",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "session": {
+        "active": "p1",
+        "panes": [
+          {
+            "key": "p1",
+            "kind": "browser",
+            "preset": "shell",
+            "url": ""
+          },
+          {
+            "key": "p2",
+            "kind": "browser",
+            "preset": "shell",
+            "url": ""
+          },
+          {
+            "key": "p3",
+            "kind": "browser",
+            "preset": "shell",
+            "url": ""
+          },
+          {
+            "key": "p4",
+            "kind": "browser",
+            "preset": "shell",
+            "url": ""
+          }
+        ],
+        "tabs": [
+          {
+            "focus": "p2",
+            "key": "t1",
+            "root": {
+              "a": {
+                "pane": "p1"
+              },
+              "b": {
+                "pane": "p2"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "zoom": "p1"
+          },
+          {
+            "focus": "p3",
+            "key": "t2",
+            "root": {
+              "a": {
+                "pane": "p3"
+              },
+              "b": {
+                "pane": "p4"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "zoom": "gone"
+          }
+        ]
+      },
+      "steps": []
+    }
+  ],
+  "output": {
+    "results": [],
+    "state": {
+      "activeKey": "p1",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "key": "p1",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": ""
+        },
+        {
+          "key": "p2",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": ""
+        },
+        {
+          "key": "p3",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": ""
+        },
+        {
+          "key": "p4",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": ""
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p1",
+          "key": "t1",
+          "root": {
+            "a": {
+              "pane": "p1"
+            },
+            "b": {
+              "pane": "p2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          },
+          "zoom": "p1"
+        },
+        {
+          "focus": "p3",
+          "key": "t2",
+          "root": {
+            "a": {
+              "pane": "p3"
+            },
+            "b": {
+              "pane": "p4"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].focus",
+    "state.tabs[0].zoom"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

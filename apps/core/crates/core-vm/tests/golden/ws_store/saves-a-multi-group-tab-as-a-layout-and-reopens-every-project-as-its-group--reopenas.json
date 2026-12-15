@@ -1,0 +1,72 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "reopenAs",
+  "case": "saves-a-multi-group-tab-as-a-layout-and-reopens-every-project-as-its-group--reopenas",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1545",
+  "sourceHash": "sha256:adb6df8df3061f566f7a7b957891881ae109d7f3e9a2d13d5bef6a8cc603515a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0cg",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "output": {
+        "cwd": "C:/work/alpha",
+        "preset": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0ci",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "state": "starting"
+        }
+      ],
+      "output": {
+        "cwd": "D:/code/beta",
+        "preset": "shell"
+      }
+    },
+    {
+      "input": [
+        {
+          "cwd": "E:/gamma",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0cj",
+          "preset": "shell",
+          "project": "E:/gamma",
+          "state": "starting"
+        }
+      ],
+      "output": {
+        "cwd": "E:/gamma",
+        "preset": "shell"
+      }
+    }
+  ],
+  "asserted": [
+    "preset"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

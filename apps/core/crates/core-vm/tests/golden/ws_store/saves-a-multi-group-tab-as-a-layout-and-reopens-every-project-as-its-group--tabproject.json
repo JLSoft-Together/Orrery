@@ -1,0 +1,61 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "tabProject",
+  "case": "saves-a-multi-group-tab-as-a-layout-and-reopens-every-project-as-its-group--tabproject",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1545",
+  "sourceHash": "sha256:adb6df8df3061f566f7a7b957891881ae109d7f3e9a2d13d5bef6a8cc603515a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "focus": "pmxfyips0cg",
+      "key": "tmxfyips0ch",
+      "project": "C:/work/alpha",
+      "root": {
+        "a": {
+          "group": "C:/work/alpha",
+          "node": {
+            "pane": "pmxfyips0cg"
+          }
+        },
+        "b": {
+          "a": {
+            "group": "D:/code/beta",
+            "node": {
+              "pane": "pmxfyips0ci"
+            }
+          },
+          "b": {
+            "folded": true,
+            "group": "E:/gamma",
+            "name": "Docs",
+            "node": {
+              "pane": "pmxfyips0cj"
+            }
+          },
+          "dir": "row",
+          "ratio": 0.5
+        },
+        "dir": "row",
+        "ratio": 0.5
+      }
+    },
+    {
+      "$fn": "paneOf",
+      "calls": []
+    }
+  ],
+  "output": "C:/work/alpha",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

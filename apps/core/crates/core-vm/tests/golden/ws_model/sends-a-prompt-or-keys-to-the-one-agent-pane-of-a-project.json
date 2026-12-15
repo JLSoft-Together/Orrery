@@ -1,0 +1,225 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "sends-a-prompt-or-keys-to-the-one-agent-pane-of-a-project",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1254",
+  "sourceHash": "sha256:a29405841fd5d759f6c5d4adea00fc98f7e241690171e8bed7f6d0df83edf4e1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/w/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "h1",
+              "state": "running",
+              "terminalId": "T1"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app"
+            }
+          ],
+          "op": "resolveTarget"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app"
+            },
+            "go"
+          ],
+          "op": "sendPrompt"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app"
+            },
+            "again"
+          ],
+          "op": "sendPrompt"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app",
+              "terminalId": "T1"
+            },
+            "1"
+          ],
+          "op": "typeKeys"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app"
+            },
+            "2"
+          ],
+          "op": "typeKeys"
+        },
+        {
+          "args": [
+            "codex",
+            "C:/w/app/sub"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$7",
+            {
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app"
+            }
+          ],
+          "op": "resolveTarget"
+        },
+        {
+          "args": [
+            {
+              "nested": [
+                "C:/w/app/sub"
+              ],
+              "project": "C:/w/app"
+            }
+          ],
+          "op": "resolveTarget"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/app",
+              "sessionId": "zz"
+            }
+          ],
+          "op": "resolveTarget"
+        },
+        {
+          "args": [
+            "C:/w/other"
+          ],
+          "op": "sessionPanes"
+        },
+        {
+          "args": [
+            {
+              "project": "C:/w/other"
+            }
+          ],
+          "op": "resolveTarget"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~0",
+      "p~0",
+      {
+        "busy": "p~0"
+      },
+      "p~0",
+      "busy",
+      "p~2",
+      null,
+      "many",
+      "p~0",
+      "gone",
+      [],
+      "none"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/w/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "prefill": "go",
+          "prefillNow": true,
+          "prefillSubmit": true,
+          "preset": "claude",
+          "sessionId": "h1",
+          "state": "running",
+          "terminalId": "T1",
+          "typeKeys": "1"
+        },
+        {
+          "cwd": "C:/w/app/sub",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "codex",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:/w/app",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[4].busy",
+    "state.panes[0].key",
+    "state.panes[0].prefill",
+    "state.panes[0].prefillNow",
+    "state.panes[0].prefillSubmit",
+    "state.panes[0].typeKeys"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

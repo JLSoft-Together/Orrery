@@ -1,0 +1,167 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "reopens-an-interrupted-workspace-with-the-commands-to-retype",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1332",
+  "sourceHash": "sha256:c5e9fa6f323dd2759d50c3707c92144864aac44a698393af6a2c3d294cb63c2a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            {
+              "at": "",
+              "panes": [
+                {
+                  "cwd": "C:/w",
+                  "key": "a",
+                  "preset": "claude",
+                  "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+                },
+                {
+                  "cwd": "C:/w/sub",
+                  "home": "C:/w",
+                  "key": "b",
+                  "preset": "shell"
+                },
+                {
+                  "cwd": "C:/w",
+                  "job": "#3",
+                  "key": "c",
+                  "kind": "browser",
+                  "preset": "shell",
+                  "url": "http://x/"
+                }
+              ],
+              "tabs": [
+                {
+                  "focus": "b",
+                  "key": "T",
+                  "name": "Main",
+                  "root": {
+                    "a": {
+                      "pane": "a"
+                    },
+                    "b": {
+                      "a": {
+                        "pane": "b"
+                      },
+                      "b": {
+                        "pane": "c"
+                      },
+                      "dir": "col",
+                      "ratio": 0.5
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "b": "npm run dev"
+            },
+            [
+              "C:/w/sub"
+            ]
+          ],
+          "op": "reopenInterrupted"
+        },
+        {
+          "args": [],
+          "op": "dismissLast"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~1",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "cwd": "C:/w",
+          "key": "p~0",
+          "preset": "claude",
+          "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/w",
+          "key": "p~1",
+          "prefill": "npm run dev",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/w",
+          "job": "#3",
+          "key": "p~2",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "http://x/"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~1",
+          "key": "t~3",
+          "name": "Main",
+          "project": "C:/w",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "a": {
+                "pane": "p~1"
+              },
+              "b": {
+                "pane": "p~2"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].cwd",
+    "state.panes[0].preset",
+    "state.panes[1].cwd",
+    "state.panes[1].prefill",
+    "state.panes[1].preset",
+    "state.panes[2].cwd",
+    "state.panes[2].preset",
+    "state.tabs[0].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

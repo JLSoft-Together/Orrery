@@ -1,0 +1,187 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "resumes-a-session-reuses-its-open-pane-refuses-one-live-elsewhere-else-opens-a-r",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:380",
+  "sourceHash": "sha256:01b74c5a4294230455799d56e6a11339bbe8cf8973e05064b867122613508f26",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/work/other"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t1",
+              "preset": "claude",
+              "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            "$0"
+          ],
+          "op": "activate"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t2",
+              "preset": "claude",
+              "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t3",
+              "preset": "codex",
+              "resume": "1d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            },
+            {
+              "live": [
+                "1d6f6a52-1b2c-4d3e-8f90-123456789abc"
+              ]
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t4",
+              "preset": "shell",
+              "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t5",
+              "preset": "claude",
+              "resume": "--dangerously-skip-permissions"
+            }
+          ],
+          "op": "openFromAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      {
+        "ok": true,
+        "paneKey": "p~2"
+      },
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~2"
+      },
+      {
+        "error": "live",
+        "ok": false
+      },
+      {
+        "error": "resume",
+        "ok": false
+      },
+      {
+        "error": "resume",
+        "ok": false
+      }
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/work/other",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "openTicket": "t1",
+          "preset": "claude",
+          "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/other",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[1].paneKey",
+    "results[3].paneKey",
+    "results[4].error",
+    "results[4].ok",
+    "results[5].error",
+    "results[5].ok",
+    "results[6].error",
+    "results[6].ok",
+    "state.panes[0].key",
+    "state.panes[1].agentSessionId",
+    "state.panes[1].key",
+    "state.panes[1].openTicket",
+    "state.panes[1].preset",
+    "state.panes[1].resume"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

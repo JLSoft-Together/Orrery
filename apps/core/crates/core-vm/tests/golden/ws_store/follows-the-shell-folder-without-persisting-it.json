@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "workCwd",
+  "case": "follows-the-shell-folder-without-persisting-it",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:62",
+  "sourceHash": "sha256:ffb29e9f16294f29014364ee5895e8b620e874955d3c8ee86df10f604bfa7030",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "cwd": "C:\repo",
+      "focusedAt": 1796810400000,
+      "key": "pmxfyips0b",
+      "liveCwd": "C:\repoweb",
+      "preset": "shell",
+      "sessionId": "s1",
+      "state": "starting"
+    }
+  ],
+  "output": "C:\repoweb",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

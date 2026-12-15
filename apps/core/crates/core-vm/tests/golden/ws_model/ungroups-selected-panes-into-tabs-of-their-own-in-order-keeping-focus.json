@@ -1,0 +1,159 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "ungroups-selected-panes-into-tabs-of-their-own-in-order-keeping-focus",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:945",
+  "sourceHash": "sha256:476d41ff9bc39c5157d33b8847edf37c81ed866e6e30f7b24909e4a7e105d991",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/alpha"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1",
+            "row",
+            {
+              "kind": "term",
+              "preset": "shell"
+            },
+            {
+              "cwd": "D:/code/beta"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$0"
+          ],
+          "op": "activate"
+        },
+        {
+          "args": [
+            [
+              "$0",
+              "$1",
+              "$2"
+            ]
+          ],
+          "op": "ungroupPanes"
+        },
+        {
+          "args": [
+            [
+              "$0"
+            ]
+          ],
+          "op": "ungroupPanes"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      null,
+      2,
+      0
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [
+        "D:/code/beta"
+      ],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/alpha",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~5",
+          "project": "C:/work/alpha",
+          "root": {
+            "pane": "p~2"
+          }
+        },
+        {
+          "focus": "p~3",
+          "key": "t~4",
+          "project": "D:/code/beta",
+          "root": {
+            "pane": "p~3"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.pane",
+    "state.tabs[1].root.pane",
+    "state.tabs[2].project",
+    "state.tabs[2].root.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

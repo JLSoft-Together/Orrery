@@ -1,0 +1,133 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "ungroups-a-tab-keeping-the-focused-pane-active",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:332",
+  "sourceHash": "sha256:520372a8796fb0fc03fda1e0891fb699584ddebd136837d924a5452cde77a145",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1",
+            "col"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1"
+          ],
+          "op": "activate"
+        },
+        {
+          "args": [
+            "$0.tab"
+          ],
+          "op": "ungroup"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/app",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~5",
+          "project": "C:/app",
+          "root": {
+            "pane": "p~2"
+          }
+        },
+        {
+          "focus": "p~3",
+          "key": "t~4",
+          "project": "C:/app",
+          "root": {
+            "pane": "p~3"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.tabs[0].root.pane",
+    "state.tabs[1].root.pane",
+    "state.tabs[2].root.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

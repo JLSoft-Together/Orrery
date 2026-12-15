@@ -1,0 +1,145 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "rebuilds-several-panes-closed-together-from-one-tab-exactly",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:628",
+  "sourceHash": "sha256:50b5e3d1a679cc884b59f48b4554f4163be464ea8c9c7c12fa2da97906c63c9e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1",
+            "col"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            [
+              "$1",
+              "$2"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [],
+          "op": "reopenClosed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      null,
+      {
+        "from": [
+          "p~3",
+          "p~2"
+        ],
+        "keys": [
+          "p~4",
+          "p~5"
+        ]
+      }
+    ],
+    "state": {
+      "activeKey": "p~5",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app",
+          "key": "p~4",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~5",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~5",
+          "key": "t~1",
+          "project": "C:/app",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "a": {
+                "pane": "p~5"
+              },
+              "b": {
+                "pane": "p~4"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[4].from",
+    "results[4].keys",
+    "state.tabs[0].root.a.pane",
+    "state.tabs[0].root.b.a.pane",
+    "state.tabs[0].root.b.b.pane",
+    "state.tabs[0].root.b.dir",
+    "state.tabs[0].root.b.ratio",
+    "state.tabs[0].root.dir",
+    "state.tabs[0].root.ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

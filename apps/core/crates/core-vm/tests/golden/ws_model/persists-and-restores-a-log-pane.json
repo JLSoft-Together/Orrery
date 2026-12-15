@@ -1,0 +1,132 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "persists-and-restores-a-log-pane",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:180",
+  "sourceHash": "sha256:749cf983837cef425369779d102532488110037d50cf58c3cee46a2001a434c4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "/repo"
+          ],
+          "op": "openLog"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [],
+          "op": "clearSession"
+        },
+        {
+          "args": [],
+          "op": "reload"
+        },
+        {
+          "args": [],
+          "op": "restoreLast"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "/repo",
+              "key": "p~0",
+              "kind": "log",
+              "preset": "shell"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "/repo",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~0",
+          "panes": [
+            {
+              "cwd": "/repo",
+              "key": "p~0",
+              "kind": "log",
+              "preset": "shell"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "/repo",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        }
+      },
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "/repo",
+          "key": "p~2",
+          "kind": "log",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "/repo",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].cwd",
+    "state.panes[0].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

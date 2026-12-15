@@ -1,0 +1,206 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "brings-a-whole-tab-back-where-it-was-with-its-layout-name-and-agent-session",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:582",
+  "sourceHash": "sha256:75a0ac1e215e9e2c02af381bca9a17c6ecfae6666f9b31119c7ef1f0621dded1",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "$0",
+            "col",
+            {
+              "kind": "term",
+              "preset": "shell"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$2",
+            {
+              "liveCwd": "C:/app/web"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "$0.tab",
+            "Build"
+          ],
+          "op": "renameTab"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/other",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            true
+          ],
+          "op": "namer"
+        },
+        {
+          "args": [
+            [
+              "$0",
+              "$2"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [],
+          "op": "reopenClosed"
+        },
+        {
+          "args": [],
+          "op": "reopenClosed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~2",
+      null,
+      null,
+      "p~3",
+      null,
+      null,
+      {
+        "from": [
+          "p~0",
+          "p~2"
+        ],
+        "keys": [
+          "p~5",
+          "p~6"
+        ]
+      },
+      null
+    ],
+    "state": {
+      "activeKey": "p~6",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/other",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "cwd": "C:/app",
+          "key": "p~5",
+          "preset": "claude",
+          "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app/web",
+          "focusedAt": 1796810400000,
+          "key": "p~6",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~6",
+          "key": "t~7",
+          "name": "Build",
+          "project": "C:/app",
+          "root": {
+            "a": {
+              "pane": "p~5"
+            },
+            "b": {
+              "pane": "p~6"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p~3",
+          "key": "t~4",
+          "project": "C:/other",
+          "root": {
+            "pane": "p~3"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[8].from",
+    "results[8].keys",
+    "state.panes[0].key",
+    "state.panes[1].agentSessionId",
+    "state.panes[1].cwd",
+    "state.panes[1].key",
+    "state.panes[1].preset",
+    "state.panes[1].resume",
+    "state.panes[1].state",
+    "state.panes[2].cwd",
+    "state.panes[2].key",
+    "state.panes[2].preset",
+    "state.tabs[0].name",
+    "state.tabs[0].root.a.pane",
+    "state.tabs[0].root.b.pane",
+    "state.tabs[0].root.dir",
+    "state.tabs[0].root.ratio"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

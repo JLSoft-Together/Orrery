@@ -1,0 +1,126 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "external-sources-must-name-a-folder",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:767",
+  "sourceHash": "sha256:07122b02f9fff88911d9c1573e5ee4b7fadcbc594cb528358c261f24d9d61d48",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            {
+              "preset": "claude"
+            },
+            {
+              "source": "mcp"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "preset": "claude"
+            },
+            {
+              "source": "url"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "preset": "claude"
+            },
+            {
+              "source": "telegram"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      {
+        "error": "cwd",
+        "ok": false
+      },
+      {
+        "error": "cwd",
+        "ok": false
+      },
+      {
+        "error": "cwd",
+        "ok": false
+      },
+      {
+        "ok": true,
+        "paneKey": "p~0"
+      }
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "root": {
+            "pane": "p~0"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[0].error",
+    "results[0].ok",
+    "results[1].error",
+    "results[1].ok",
+    "results[2].error",
+    "results[2].ok",
+    "results[3].ok",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "submits-the-prompt-only-when-a-calling-pane-asks-for-it",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:415",
+  "sourceHash": "sha256:3b4c0b54fec5cbecce9462a3fb3692934f5cb8aa821e720f5e87f2363ed7af2c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 900,
+        "w": 1600
+      },
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "host-a",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "from": "host-a",
+              "id": "s1",
+              "preset": "codex",
+              "prompt": "go on",
+              "submit": true
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "from": "host-a",
+              "id": "s2",
+              "preset": "codex",
+              "prompt": "go on"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "s3",
+              "preset": "codex",
+              "prompt": "go on",
+              "submit": true
+            }
+          ],
+          "op": "openFromAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~2"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~3"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~4"
+      }
+    ],
+    "state": {
+      "activeKey": "p~4",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        {
+          "cwd": "C:/work/app",
+          "key": "p~2",
+          "openTicket": "s1",
+          "openedBy": "p~0",
+          "prefill": "go on",
+          "prefillSubmit": true,
+          "preset": "codex",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "key": "p~3",
+          "openTicket": "s2",
+          "openedBy": "p~0",
+          "prefill": "go on",
+          "preset": "codex",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "openTicket": "s3",
+          "prefill": "go on",
+          "preset": "codex",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~4",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "a": {
+                "pane": "p~0"
+              },
+              "b": {
+                "pane": "p~3"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "b": {
+              "a": {
+                "pane": "p~2"
+              },
+              "b": {
+                "pane": "p~4"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[2].paneKey",
+    "results[3].paneKey",
+    "results[4].paneKey",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[1].prefillSubmit",
+    "state.panes[2].key",
+    "state.panes[3].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

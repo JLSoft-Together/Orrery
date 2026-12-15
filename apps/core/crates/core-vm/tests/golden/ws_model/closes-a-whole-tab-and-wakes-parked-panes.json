@@ -1,0 +1,116 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "closes-a-whole-tab-and-wakes-parked-panes",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:290",
+  "sourceHash": "sha256:9aacc5bbcc07b577396dc8deca551bb75d257e5492c9c2d52a8b63a470fcbc09",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/a"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/b"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$2",
+            {
+              "state": "parked"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            [
+              "$2",
+              "gone"
+            ]
+          ],
+          "op": "wake"
+        },
+        {
+          "args": [
+            "$0.tab"
+          ],
+          "op": "closeTab"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~3",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/b",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~3",
+          "key": "t~4",
+          "project": "C:/b",
+          "root": {
+            "pane": "p~3"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.panes[0].key",
+    "state.panes[0].state",
+    "state.tabs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "sessionLinkPatch",
+  "case": "a-session-with-no-turn-yet-is-never-resumed-a-session-that-took-one-is--sessionlinkpatch",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1067",
+  "sourceHash": "sha256:4d9f358835d7f9920b5f6dc583f3c2769a2e83b29f271691e09b1fce19ae6949",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips090",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        "00000000-0000-4000-8000-000000000000",
+        false
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips090",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        "1c4e8b0f-2222-4333-8444-555566667777",
+        false
+      ],
+      "output": {
+        "agentSessionId": "1c4e8b0f-2222-4333-8444-555566667777",
+        "untouchedSession": "1c4e8b0f-2222-4333-8444-555566667777"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips090",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        "00000000-0000-4000-8000-000000000000",
+        true
+      ],
+      "output": {}
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips090",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        "1c4e8b0f-2222-4333-8444-555566667777",
+        true
+      ],
+      "output": {
+        "agentSessionId": "1c4e8b0f-2222-4333-8444-555566667777"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips090",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        "00000000-0000-4000-8000-000000000000",
+        true
+      ],
+      "output": {}
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips090",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        "00000000-0000-4000-8000-000000000000",
+        true
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "agentSessionId",
+    "mintedSession",
+    "untouchedSession"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

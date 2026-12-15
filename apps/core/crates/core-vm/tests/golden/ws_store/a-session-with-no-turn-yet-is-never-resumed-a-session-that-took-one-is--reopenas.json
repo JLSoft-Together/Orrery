@@ -1,0 +1,70 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "reopenAs",
+  "case": "a-session-with-no-turn-yet-is-never-resumed-a-session-that-took-one-is--reopenas",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1067",
+  "sourceHash": "sha256:4d9f358835d7f9920b5f6dc583f3c2769a2e83b29f271691e09b1fce19ae6949",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "liveCwd": "/a/b",
+          "preset": "claude",
+          "untouchedSession": "0b3d9a7e-1111-4222-8333-444455556666"
+        }
+      ],
+      "output": {
+        "cwd": "/a/b",
+        "preset": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "preset": "shell",
+          "untouchedSession": "0b3d9a7e-1111-4222-8333-444455556666"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "claude"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "preset": "shell"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "claude",
+        "resume": "0b3d9a7e-1111-4222-8333-444455556666"
+      }
+    }
+  ],
+  "asserted": [
+    "cwd",
+    "preset",
+    "resume"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

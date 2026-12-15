@@ -1,0 +1,160 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "zooms-only-a-pane-of-a-split-tab-and-toggles-back",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:529",
+  "sourceHash": "sha256:5270b1638351524ecb033e4996c42fbea2ec44155ca10de719d03c3abf99c8b8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/lone",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0"
+          ],
+          "op": "toggleZoom"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/app",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$2",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$2"
+          ],
+          "op": "toggleZoom"
+        },
+        {
+          "args": [
+            "$2"
+          ],
+          "op": "toggleZoom"
+        },
+        {
+          "args": [
+            "$2"
+          ],
+          "op": "toggleZoom"
+        },
+        {
+          "args": [
+            "$2.tab"
+          ],
+          "op": "clearZoom"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      false,
+      "p~2",
+      "p~4",
+      true,
+      false,
+      true,
+      null
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/lone",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/lone",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/app",
+          "root": {
+            "a": {
+              "pane": "p~2"
+            },
+            "b": {
+              "pane": "p~4"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.pane",
+    "state.tabs[1].root.a.pane",
+    "state.tabs[1].root.b.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

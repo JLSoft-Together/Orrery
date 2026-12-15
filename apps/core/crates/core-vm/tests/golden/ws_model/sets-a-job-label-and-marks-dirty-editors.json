@@ -1,0 +1,139 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "sets-a-job-label-and-marks-dirty-editors",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:275",
+  "sourceHash": "sha256:8974bfeda2404cd96e9cf1828fd16c6281b4fd96423812d70151469148a33946",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "C:/repo/a.ts"
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "$0",
+            "https://github.com/acme/app/pull/42"
+          ],
+          "op": "setJob"
+        },
+        {
+          "args": [
+            "$0",
+            true
+          ],
+          "op": "setDirty"
+        },
+        {
+          "args": [
+            "$0",
+            true
+          ],
+          "op": "setDirty"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/repo"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$4",
+            "  long   text  "
+          ],
+          "op": "setJob"
+        },
+        {
+          "args": [
+            "nope",
+            "x"
+          ],
+          "op": "setJob"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "acme/app#42",
+      null,
+      null,
+      "p~2",
+      "long text",
+      null
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/repo",
+          "dirty": true,
+          "focusedAt": 1796810400000,
+          "job": "acme/app#42",
+          "key": "p~0",
+          "kind": "file",
+          "path": "C:/repo/a.ts",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:/repo",
+          "focusedAt": 1796810400000,
+          "job": "long text",
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:/repo",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].dirty",
+    "state.panes[0].key",
+    "state.panes[1].job",
+    "state.panes[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

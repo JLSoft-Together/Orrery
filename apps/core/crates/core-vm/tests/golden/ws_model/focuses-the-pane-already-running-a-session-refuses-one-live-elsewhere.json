@@ -1,0 +1,260 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "focuses-the-pane-already-running-a-session-refuses-one-live-elsewhere",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:789",
+  "sourceHash": "sha256:8c668f98ead5c1ab244a2b42e22d4542b588530387fae58f63ef19517675aa4a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude",
+              "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/other"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude",
+              "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            },
+            {
+              "source": "telegram"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          ],
+          "op": "sessionLive"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "agent": "shell"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          ],
+          "op": "sessionLive"
+        },
+        {
+          "args": [
+            [
+              {
+                "claudeSessionId": "3d6f6a52-1b2c-4d3e-8f90-123456789abc",
+                "id": "t1",
+                "startedAt": "2026-12-09T10:00:00.000Z",
+                "status": "idle",
+                "title": "x"
+              }
+            ]
+          ],
+          "op": "terminals"
+        },
+        {
+          "args": [
+            "3d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          ],
+          "op": "sessionLive"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude",
+              "resume": "3d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            },
+            {
+              "source": "url"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            [
+              {
+                "claudeSessionId": "3d6f6a52-1b2c-4d3e-8f90-123456789abc",
+                "endedAt": "2026-12-09T10:00:00.000Z",
+                "id": "t1",
+                "startedAt": "2026-12-09T10:00:00.000Z",
+                "status": "idle",
+                "title": "x"
+              }
+            ]
+          ],
+          "op": "terminals"
+        },
+        {
+          "args": [
+            "3d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          ],
+          "op": "sessionLive"
+        },
+        {
+          "args": [
+            [
+              {
+                "claudeSessionId": "3d6f6a52-1b2c-4d3e-8f90-123456789abc",
+                "id": "t1",
+                "startedAt": "2026-12-09T10:00:00.000Z",
+                "status": "stale",
+                "title": "x"
+              }
+            ]
+          ],
+          "op": "terminals"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude",
+              "resume": "3d6f6a52-1b2c-4d3e-8f90-123456789abc"
+            },
+            {
+              "source": "url"
+            }
+          ],
+          "op": "openSession"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      {
+        "ok": true,
+        "paneKey": "p~0"
+      },
+      "p~2",
+      {
+        "ok": true,
+        "paneKey": "p~0"
+      },
+      true,
+      null,
+      false,
+      null,
+      true,
+      {
+        "error": "live",
+        "ok": false
+      },
+      null,
+      false,
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~4"
+      }
+    ],
+    "state": {
+      "activeKey": "p~4",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agent": "shell",
+          "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "claude",
+          "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/other",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "3d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "preset": "claude",
+          "resume": "3d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~4",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~4"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/other",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[0].paneKey",
+    "results[12].ok",
+    "results[2].paneKey",
+    "results[8].error",
+    "results[8].ok",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

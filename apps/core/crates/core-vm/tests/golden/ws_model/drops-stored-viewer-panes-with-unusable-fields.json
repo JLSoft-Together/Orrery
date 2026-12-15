@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "drops-stored-viewer-panes-with-unusable-fields",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:122",
+  "sourceHash": "sha256:ac30059b91affe8949e7fdb09e1fb82369dec95d6f36b4d5cb3f38c30470c7b7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "last": {
+        "at": "",
+        "panes": [
+          {
+            "key": "a",
+            "kind": "browser",
+            "preset": "shell",
+            "url": "javascript:alert(1)"
+          },
+          {
+            "key": "b",
+            "kind": "file",
+            "path": "relative/x.ts",
+            "preset": "shell"
+          },
+          {
+            "key": "c",
+            "kind": "file",
+            "line": 2,
+            "path": "/abs/x.ts",
+            "preset": "shell"
+          }
+        ],
+        "tabs": [
+          {
+            "focus": "c",
+            "key": "t",
+            "root": {
+              "pane": "c"
+            }
+          }
+        ]
+      },
+      "steps": []
+    }
+  ],
+  "output": {
+    "results": [],
+    "state": {
+      "activeKey": null,
+      "closedStack": [],
+      "last": {
+        "at": "",
+        "panes": [
+          {
+            "key": "c",
+            "kind": "file",
+            "line": 2,
+            "path": "/abs/x.ts",
+            "preset": "shell"
+          }
+        ],
+        "tabs": [
+          {
+            "focus": "c",
+            "key": "t",
+            "root": {
+              "pane": "c"
+            }
+          }
+        ]
+      },
+      "panes": [],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": []
+    }
+  },
+  "asserted": [
+    "results",
+    "state.last.panes[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

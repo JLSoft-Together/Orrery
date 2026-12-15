@@ -1,0 +1,178 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "without-a-calling-pane-joins-the-project-tab-and-becomes-active",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:446",
+  "sourceHash": "sha256:3e83cc7b1948da836b827a783ed172bb2d1f1788f101b63e01ae010dde99d951",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 900,
+        "w": 1600
+      },
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "host-a",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/other"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t",
+              "preset": "codex"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "D:/elsewhere",
+              "from": "host-gone",
+              "id": "t2",
+              "preset": "claude"
+            }
+          ],
+          "op": "openFromAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~2",
+      {
+        "ok": true,
+        "paneKey": "p~4"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~5"
+      }
+    ],
+    "state": {
+      "activeKey": "p~5",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        {
+          "cwd": "C:/work/other",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "openTicket": "t",
+          "preset": "codex",
+          "state": "starting"
+        },
+        {
+          "cwd": "D:/elsewhere",
+          "focusedAt": 1796810400000,
+          "key": "p~5",
+          "openTicket": "t2",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~4",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~4"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/other",
+          "root": {
+            "pane": "p~2"
+          }
+        },
+        {
+          "focus": "p~5",
+          "key": "t~6",
+          "project": "D:/elsewhere",
+          "root": {
+            "pane": "p~5"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].paneKey",
+    "results[4].paneKey",
+    "state.activeKey",
+    "state.tabs[0].key",
+    "state.tabs[0].root.a.pane",
+    "state.tabs[0].root.b.pane",
+    "state.tabs[1].root.pane",
+    "state.tabs[2].project",
+    "state.tabs[2].root.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

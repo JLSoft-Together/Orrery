@@ -1,0 +1,89 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "an-old-saved-layout-without-account-still-loads-and-a-bare-p1-pane-list-too",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1220",
+  "sourceHash": "sha256:c6eb21c10713848b72b90c9b5eb2f328026065e99e0187135dc64ded70b54fd9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "session": [
+        {
+          "cwd": "C:/work/app",
+          "key": "p1",
+          "preset": "claude",
+          "sessionId": "s1"
+        },
+        {
+          "cwd": "/r",
+          "key": "p2",
+          "kind": "log",
+          "preset": "shell"
+        }
+      ],
+      "steps": []
+    }
+  ],
+  "output": {
+    "results": [],
+    "state": {
+      "activeKey": "p1",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/work/app",
+          "key": "p1",
+          "preset": "claude",
+          "sessionId": "s1",
+          "state": "starting"
+        },
+        {
+          "cwd": "/r",
+          "key": "p2",
+          "kind": "log",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p1",
+          "key": "tp1",
+          "root": {
+            "pane": "p1"
+          }
+        },
+        {
+          "focus": "p2",
+          "key": "tp2",
+          "root": {
+            "pane": "p2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].key",
+    "state.tabs[0].key",
+    "state.tabs[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

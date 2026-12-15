@@ -1,0 +1,139 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "last-workspace-keeps-a-typed-agent-as-a-resumable-agent-pane",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:666",
+  "sourceHash": "sha256:5fdaa8d78f92dddc231d7499b6311652ae1b584da4167f84f6ecb9c733b561c9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "agent": "claude",
+              "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [],
+          "op": "clearSession"
+        },
+        {
+          "args": [],
+          "op": "reload"
+        },
+        {
+          "args": [],
+          "op": "restoreLast"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:/app",
+              "key": "p~0",
+              "preset": "claude",
+              "resume": "0b3d9a7e-1111-4222-8333-444455556666"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/app",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~0",
+          "panes": [],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/app",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        }
+      },
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "C:/app",
+          "key": "p~2",
+          "preset": "claude",
+          "resume": "0b3d9a7e-1111-4222-8333-444455556666",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/app",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].cwd",
+    "state.panes[0].preset",
+    "state.panes[0].resume"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

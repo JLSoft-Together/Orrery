@@ -1,0 +1,159 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "records-user-closes-only-after-a-confirm-never-on-cancel-or-for-dropped-panes",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:671",
+  "sourceHash": "sha256:92da4657d364199cd394b820957445bec777a2c3395e997079ee6d4c1ccc83bd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/app",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/b",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/c",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0"
+          ],
+          "op": "remove"
+        },
+        {
+          "args": [
+            [
+              "$1"
+            ],
+            false,
+            {
+              "record": false
+            }
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$2"
+            ],
+            true
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [],
+          "op": "cancelClose"
+        },
+        {
+          "args": [
+            [
+              "$2"
+            ],
+            [
+              "$2"
+            ]
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [],
+          "op": "confirmClose"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~4",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": null,
+      "closedStack": [
+        {
+          "at": 1796810400000,
+          "id": 1,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~4",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/c",
+                  "key": "p~4",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/c",
+              "root": {
+                "pane": "p~4"
+              }
+            }
+          ]
+        }
+      ],
+      "last": null,
+      "panes": [],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": []
+    }
+  },
+  "asserted": [
+    "results",
+    "state.closedStack",
+    "state.panes",
+    "state.pendingClose"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "names-a-split-tab-after-its-first-terminal-whichever-pane-has-focus",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:77",
+  "sourceHash": "sha256:7d5a657b4a2dc1f95b764367f3e9276da3d9f6b33856682791ca5152d6b9b187",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "http://localhost:5173/"
+          ],
+          "op": "openBrowser"
+        },
+        {
+          "args": [
+            "$0",
+            "row",
+            {
+              "kind": "term",
+              "preset": "claude"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1",
+            "col",
+            {
+              "kind": "file",
+              "path": "C:\\repo\\a.ts"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$2"
+          ],
+          "op": "activate"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      null
+    ],
+    "state": {
+      "activeKey": "p~3",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "http://localhost:5173/"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "kind": "file",
+          "path": "C:\\repo\\a.ts",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~3",
+          "key": "t~1",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "a": {
+                "pane": "p~2"
+              },
+              "b": {
+                "pane": "p~3"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].key",
+    "state.panes[0].kind",
+    "state.panes[1].key",
+    "state.tabs[0].focus",
+    "state.tabs[0].root.a.pane",
+    "state.tabs[0].root.b.a.pane",
+    "state.tabs[0].root.b.b.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

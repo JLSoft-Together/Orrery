@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "opens-one-log-pane-per-repo-and-selects-a-commit",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:173",
+  "sourceHash": "sha256:ddfa042266ee1e281b08ac7cba71b70753423d674eadc0e9213a67e13970b4b8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "/repo",
+            {
+              "select": "abcd1234"
+            }
+          ],
+          "op": "openLog"
+        },
+        {
+          "args": [
+            "/repo"
+          ],
+          "op": "openLog"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "root": "/repo"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "/repo",
+            {
+              "select": "ffff"
+            }
+          ],
+          "op": "openLog"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~0",
+      null,
+      "p~0"
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "/repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "kind": "log",
+          "preset": "shell",
+          "root": "/repo",
+          "select": "ffff",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "/repo",
+          "root": {
+            "pane": "p~0"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].key",
+    "state.panes[0].kind",
+    "state.panes[0].select"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

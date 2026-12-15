@@ -22,6 +22,8 @@ mod timeline;
 mod usage;
 mod usage_view;
 mod workspace;
+mod ws_model;
+mod ws_store;
 
 use serde_json::Value;
 use support::{Env, Outcome};
@@ -59,6 +61,8 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
         "ws_split_hint" => workspace::snap(f, args, env),
         "ws_undo" => workspace::undo(f, args, env),
         "ws_stage" => workspace::stage(f, args, env),
+        "ws_model" => ws_model::scenario(f, args, env),
+        "ws_store" => ws_store::call(f, args, env),
         _ => None,
     }
 }

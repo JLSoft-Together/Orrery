@@ -1,0 +1,128 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "reopens-viewers-with-their-url-file-and-line",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:641",
+  "sourceHash": "sha256:082b91b614d8ff5b7c7634f64c97f4d13f9e4d8e25849202ca0adbc9381052c0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "http://localhost:5173/"
+          ],
+          "op": "openBrowser"
+        },
+        {
+          "args": [
+            "$0",
+            "row",
+            {
+              "kind": "file",
+              "line": 7,
+              "path": "C:/app/a.ts"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            [
+              "$0",
+              "$1"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [],
+          "op": "reopenClosed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      null,
+      {
+        "from": [
+          "p~0",
+          "p~2"
+        ],
+        "keys": [
+          "p~3",
+          "p~4"
+        ]
+      }
+    ],
+    "state": {
+      "activeKey": "p~4",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "key": "p~3",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "http://localhost:5173/"
+        },
+        {
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "kind": "file",
+          "line": 7,
+          "path": "C:/app/a.ts",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~4",
+          "key": "t~5",
+          "root": {
+            "a": {
+              "pane": "p~3"
+            },
+            "b": {
+              "pane": "p~4"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].keys",
+    "state.panes[0].key",
+    "state.panes[0].kind",
+    "state.panes[0].url",
+    "state.panes[1].key",
+    "state.panes[1].kind",
+    "state.panes[1].line",
+    "state.panes[1].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

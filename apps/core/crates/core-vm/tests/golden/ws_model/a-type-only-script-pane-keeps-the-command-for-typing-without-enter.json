@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "a-type-only-script-pane-keeps-the-command-for-typing-without-enter",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:209",
+  "sourceHash": "sha256:54bb4ea1f75556f6d74d76008efea1c69dcce0300981844db2f3040afb4f9108",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            null,
+            "claude update",
+            {
+              "typeOnly": true
+            }
+          ],
+          "op": "runScript"
+        },
+        {
+          "args": [
+            null,
+            "npm test"
+          ],
+          "op": "runScript"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "command": "claude update",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "pendingCommand": "claude update",
+          "pendingTypeOnly": true,
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "command": "npm test",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "pendingCommand": "npm test",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].key",
+    "state.panes[0].pendingCommand",
+    "state.panes[0].pendingTypeOnly",
+    "state.panes[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

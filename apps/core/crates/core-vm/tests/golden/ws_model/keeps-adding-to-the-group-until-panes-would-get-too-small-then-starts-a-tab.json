@@ -1,0 +1,190 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "keeps-adding-to-the-group-until-panes-would-get-too-small-then-starts-a-tab",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:359",
+  "sourceHash": "sha256:ea522ff7ac0398426b0078b519888f566678cbbd1f18d4e750b588a7e3df018e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 400,
+        "w": 600
+      },
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/app"
+          ],
+          "op": "open"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      "p~4",
+      "p~5",
+      "p~7"
+    ],
+    "state": {
+      "activeKey": "p~7",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~5",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~7",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~4",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "a": {
+                "pane": "p~0"
+              },
+              "b": {
+                "pane": "p~4"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "b": {
+              "a": {
+                "pane": "p~2"
+              },
+              "b": {
+                "pane": "p~3"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p~7",
+          "key": "t~6",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "pane": "p~5"
+            },
+            "b": {
+              "pane": "p~7"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.a.a.pane",
+    "state.tabs[0].root.a.b.pane",
+    "state.tabs[0].root.b.a.pane",
+    "state.tabs[0].root.b.b.pane",
+    "state.tabs[1].root.a.pane",
+    "state.tabs[1].root.b.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

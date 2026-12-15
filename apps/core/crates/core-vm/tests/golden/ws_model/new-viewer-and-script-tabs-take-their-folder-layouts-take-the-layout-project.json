@@ -1,0 +1,112 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "new-viewer-and-script-tabs-take-their-folder-layouts-take-the-layout-project",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:199",
+  "sourceHash": "sha256:259d8868d4a1716d0dd73631496cd026565a96a6c525981e5ef83d8d0a0f8215",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "C:/work/api",
+            "npm test"
+          ],
+          "op": "runScript"
+        },
+        {
+          "args": [
+            {
+              "panes": {
+                "x": {
+                  "cwd": "C:/work/web/src",
+                  "kind": "term",
+                  "preset": "shell"
+                }
+              },
+              "project": "C:/work/web",
+              "tabs": [
+                {
+                  "root": {
+                    "pane": "x"
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "openLayout"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      2
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "command": "npm test",
+          "cwd": "C:/work/api",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "pendingCommand": "npm test",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/web/src",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/api",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/web",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].project",
+    "state.tabs[0].root.pane",
+    "state.tabs[1].project"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

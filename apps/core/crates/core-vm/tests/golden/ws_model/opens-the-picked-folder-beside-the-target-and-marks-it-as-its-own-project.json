@@ -1,0 +1,119 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "opens-the-picked-folder-beside-the-target-and-marks-it-as-its-own-project",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:845",
+  "sourceHash": "sha256:6782f25fd40059f743e0ed25d4ff0df71a268102fca02f8bea7d05ab03bcef79",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/alpha"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row",
+            {
+              "kind": "term",
+              "preset": "claude"
+            },
+            {
+              "cwd": "D:/code/beta"
+            }
+          ],
+          "op": "split"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "project": "D:/code/beta",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [
+        "D:/code/beta"
+      ],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "pane": "p~0"
+              }
+            },
+            "b": {
+              "group": "D:/code/beta",
+              "node": {
+                "pane": "p~2"
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[1].project",
+    "state.recentDirs",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.pane",
+    "state.tabs[0].root.b.group",
+    "state.tabs[0].root.b.node.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

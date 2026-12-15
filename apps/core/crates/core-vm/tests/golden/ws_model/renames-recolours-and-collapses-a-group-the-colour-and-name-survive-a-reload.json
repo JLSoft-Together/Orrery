@@ -1,0 +1,326 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "renames-recolours-and-collapses-a-group-the-colour-and-name-survive-a-reload",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1087",
+  "sourceHash": "sha256:8e91bde63f5790aafb41ab3b5f7059bab7e086e447d0e0e41e15981767775354",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 1300,
+        "w": 3440
+      },
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/alpha"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row",
+            {
+              "kind": "term",
+              "preset": "shell"
+            },
+            {
+              "cwd": "D:/code/beta"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1",
+            "row",
+            {
+              "kind": "term",
+              "preset": "shell"
+            },
+            {
+              "cwd": "E:/gamma"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$0.tab",
+            "D:/code/beta",
+            {
+              "name": "API",
+              "tone": 5
+            }
+          ],
+          "op": "setGroupMeta"
+        },
+        {
+          "args": [
+            "$0.tab",
+            "D:/code/beta",
+            {
+              "tone": {
+                "$undef": true
+              }
+            }
+          ],
+          "op": "setGroupMeta"
+        },
+        {
+          "args": [
+            "$1"
+          ],
+          "op": "activate"
+        },
+        {
+          "args": [
+            "$0.tab",
+            "D:/code/beta",
+            {
+              "folded": true
+            }
+          ],
+          "op": "setGroupMeta"
+        },
+        {
+          "args": [
+            "$1"
+          ],
+          "op": "activate"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "s1"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "$1",
+            {
+              "sessionId": "s2"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [],
+          "op": "reload"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      true,
+      true,
+      null,
+      true,
+      null,
+      null,
+      null,
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:/work/alpha",
+              "key": "p~0",
+              "preset": "claude"
+            },
+            {
+              "cwd": "D:/code/beta",
+              "key": "p~2",
+              "preset": "shell",
+              "project": "D:/code/beta"
+            },
+            {
+              "cwd": "E:/gamma",
+              "key": "p~3",
+              "preset": "shell",
+              "project": "E:/gamma"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~2",
+              "key": "t~1",
+              "project": "C:/work/alpha",
+              "root": {
+                "a": {
+                  "group": "C:/work/alpha",
+                  "node": {
+                    "pane": "p~0"
+                  }
+                },
+                "b": {
+                  "a": {
+                    "group": "D:/code/beta",
+                    "name": "API",
+                    "node": {
+                      "pane": "p~2"
+                    }
+                  },
+                  "b": {
+                    "group": "E:/gamma",
+                    "node": {
+                      "pane": "p~3"
+                    }
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~2",
+          "panes": [
+            {
+              "agentSessionId": "00000000-0000-4000-8000-000000000000",
+              "cwd": "C:/work/alpha",
+              "key": "p~0",
+              "mintedSession": "00000000-0000-4000-8000-000000000000",
+              "preset": "claude",
+              "sessionId": "s1"
+            },
+            {
+              "cwd": "D:/code/beta",
+              "key": "p~2",
+              "preset": "shell",
+              "project": "D:/code/beta",
+              "sessionId": "s2"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~2",
+              "key": "t~1",
+              "project": "C:/work/alpha",
+              "root": {
+                "a": {
+                  "group": "C:/work/alpha",
+                  "node": {
+                    "pane": "p~0"
+                  }
+                },
+                "b": {
+                  "a": {
+                    "group": "D:/code/beta",
+                    "name": "API",
+                    "node": {
+                      "pane": "p~2"
+                    }
+                  },
+                  "b": {
+                    "group": "E:/gamma",
+                    "node": {
+                      "pane": "p~3"
+                    }
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        }
+      },
+      null
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "s1",
+          "state": "starting"
+        },
+        {
+          "cwd": "D:/code/beta",
+          "key": "p~2",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "sessionId": "s2",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [
+        "E:/gamma",
+        "D:/code/beta"
+      ],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "pane": "p~0"
+              }
+            },
+            "b": {
+              "group": "D:/code/beta",
+              "name": "API",
+              "node": {
+                "pane": "p~2"
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.pane",
+    "state.tabs[0].root.b.group",
+    "state.tabs[0].root.b.name",
+    "state.tabs[0].root.b.node.pane",
+    "state.tabs[0].root.dir"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

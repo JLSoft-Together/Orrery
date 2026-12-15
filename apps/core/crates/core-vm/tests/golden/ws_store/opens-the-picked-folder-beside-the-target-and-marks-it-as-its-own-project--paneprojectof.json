@@ -1,0 +1,102 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "paneProjectOf",
+  "case": "opens-the-picked-folder-beside-the-target-and-marks-it-as-its-own-project--paneprojectof",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1108",
+  "sourceHash": "sha256:0391b0f545bf183a95aad6038f5f7d375bfe189a5ff52714d8ece7c2d920893a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "focus": "pmxfyips094",
+          "key": "tmxfyips093",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "pane": "pmxfyips092"
+              }
+            },
+            "b": {
+              "group": "D:/code/beta",
+              "node": {
+                "pane": "pmxfyips094"
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips094",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "project": "D:/code/beta",
+          "state": "starting"
+        },
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": "D:/code/beta"
+    },
+    {
+      "input": [
+        {
+          "focus": "pmxfyips094",
+          "key": "tmxfyips093",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "pane": "pmxfyips092"
+              }
+            },
+            "b": {
+              "group": "D:/code/beta",
+              "node": {
+                "pane": "pmxfyips094"
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips092",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "$fn": "",
+          "calls": []
+        }
+      ],
+      "output": "C:/work/alpha"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

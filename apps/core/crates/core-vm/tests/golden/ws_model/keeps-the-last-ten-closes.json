@@ -1,0 +1,546 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "keeps-the-last-ten-closes",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:693",
+  "sourceHash": "sha256:c82a842e1f2fe6521247ce9694364d2088710a3161a8e002a582f8e5754afeff",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/p0",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p1",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p2",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p3",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p4",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p5",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p6",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p7",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p8",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p9",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p10",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/p11",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            [
+              "$0"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$1"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$2"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$3"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$4"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$5"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$6"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$7"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$8"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$9"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$10"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            [
+              "$11"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [],
+          "op": "reopenClosed"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~4",
+      "p~6",
+      "p~8",
+      "p~a",
+      "p~c",
+      "p~e",
+      "p~g",
+      "p~i",
+      "p~k",
+      "p~m",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        "from": [
+          "p~m"
+        ],
+        "keys": [
+          "p~o"
+        ]
+      }
+    ],
+    "state": {
+      "activeKey": "p~o",
+      "closedStack": [
+        {
+          "at": 1796810400000,
+          "id": 3,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~4",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p2",
+                  "key": "p~4",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p2",
+              "root": {
+                "pane": "p~4"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 4,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~6",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p3",
+                  "key": "p~6",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p3",
+              "root": {
+                "pane": "p~6"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 5,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~8",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p4",
+                  "key": "p~8",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p4",
+              "root": {
+                "pane": "p~8"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 6,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~a",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p5",
+                  "key": "p~a",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p5",
+              "root": {
+                "pane": "p~a"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 7,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~c",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p6",
+                  "key": "p~c",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p6",
+              "root": {
+                "pane": "p~c"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 8,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~e",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p7",
+                  "key": "p~e",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p7",
+              "root": {
+                "pane": "p~e"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 9,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~g",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p8",
+                  "key": "p~g",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p8",
+              "root": {
+                "pane": "p~g"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 10,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~i",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p9",
+                  "key": "p~i",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p9",
+              "root": {
+                "pane": "p~i"
+              }
+            }
+          ]
+        },
+        {
+          "at": 1796810400000,
+          "id": 11,
+          "loose": [],
+          "tabs": [
+            {
+              "focus": "p~k",
+              "index": 0,
+              "panes": [
+                {
+                  "cwd": "C:/p10",
+                  "key": "p~k",
+                  "name": "shell",
+                  "preset": "shell"
+                }
+              ],
+              "project": "C:/p10",
+              "root": {
+                "pane": "p~k"
+              }
+            }
+          ]
+        }
+      ],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/p11",
+          "focusedAt": 1796810400000,
+          "key": "p~o",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~o",
+          "key": "t~p",
+          "project": "C:/p11",
+          "root": {
+            "pane": "p~o"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[24].from",
+    "state.closedStack[0].tabs[0].panes[0].cwd"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

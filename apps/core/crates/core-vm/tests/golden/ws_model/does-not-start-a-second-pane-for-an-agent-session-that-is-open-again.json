@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "does-not-start-a-second-pane-for-an-agent-session-that-is-open-again",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:702",
+  "sourceHash": "sha256:2457075a2fc04450cdce25388b361b1fea552c25511fbf7896ca220c555d5c60",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            [
+              "$0"
+            ],
+            false
+          ],
+          "op": "requestClose"
+        },
+        {
+          "args": [
+            "claude",
+            "C:/app",
+            "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          ],
+          "op": "resumeSession"
+        },
+        {
+          "args": [
+            "$3",
+            {
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [],
+          "op": "reopenClosed"
+        },
+        {
+          "args": [
+            "claude",
+            "C:/app",
+            "0d6f6a52-1b2c-4d3e-8f90-123456789abc"
+          ],
+          "op": "resumeSession"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      null,
+      "p~2",
+      null,
+      {
+        "from": [],
+        "keys": []
+      },
+      "p~2"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "claude",
+          "resume": "0d6f6a52-1b2c-4d3e-8f90-123456789abc",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/app",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[5].from",
+    "results[5].keys",
+    "state.panes"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

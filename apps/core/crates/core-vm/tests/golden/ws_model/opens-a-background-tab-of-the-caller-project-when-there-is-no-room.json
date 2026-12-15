@@ -1,0 +1,163 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "opens-a-background-tab-of-the-caller-project-when-there-is-no-room",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:430",
+  "sourceHash": "sha256:46836a031a07ec88f3683f20a1af1eb136ab9ab0a9236ad4410e7b01dba1e4d6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 250,
+        "w": 400
+      },
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "host-a",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app/sub",
+              "from": "host-a",
+              "id": "t",
+              "preset": "claude"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            0,
+            0
+          ],
+          "op": "canvas"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "from": "host-a",
+              "id": "t2",
+              "preset": "shell"
+            }
+          ],
+          "op": "openFromAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~2"
+      },
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~4"
+      }
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        },
+        {
+          "cwd": "C:/work/app/sub",
+          "key": "p~2",
+          "openTicket": "t",
+          "openedBy": "p~0",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "key": "p~4",
+          "openTicket": "t2",
+          "openedBy": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~2"
+          }
+        },
+        {
+          "focus": "p~4",
+          "key": "t~5",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~4"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[2].paneKey",
+    "results[4].paneKey",
+    "state.activeKey",
+    "state.tabs[0].root.pane",
+    "state.tabs[1].project",
+    "state.tabs[1].root.pane",
+    "state.tabs[2].root.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "hands-back-to-the-pane-that-opened-the-deepseek-pane-once",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1248",
+  "sourceHash": "sha256:cf657055803454862c9f936e6c5dae73313b67c5746ce02189f3b55639b1b6c6",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:\\repo"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "pty-origin",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "deepseek",
+            "C:\\repo"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$2",
+            {
+              "openedBy": "$0",
+              "sessionId": "pty-ds",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "pty-ds",
+            "Read the report"
+          ],
+          "op": "handBack"
+        },
+        {
+          "args": [
+            "pty-ds",
+            "second"
+          ],
+          "op": "handBack"
+        },
+        {
+          "args": [
+            "nobody",
+            "x"
+          ],
+          "op": "handBack"
+        },
+        {
+          "args": [
+            "pty-origin",
+            "x"
+          ],
+          "op": "handBack"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "state": "exited"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "pty-ds",
+            "x"
+          ],
+          "op": "handBack"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~2",
+      null,
+      "p~0",
+      "limit",
+      "caller",
+      "caller",
+      null,
+      "caller"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "prefill": "Read the report",
+          "prefillSubmit": true,
+          "preset": "claude",
+          "sessionId": "pty-origin",
+          "state": "exited"
+        },
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "openedBy": "p~0",
+          "preset": "deepseek",
+          "sessionId": "pty-ds",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:\\repo",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.panes[0].key",
+    "state.panes[0].prefill",
+    "state.panes[0].prefillSubmit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

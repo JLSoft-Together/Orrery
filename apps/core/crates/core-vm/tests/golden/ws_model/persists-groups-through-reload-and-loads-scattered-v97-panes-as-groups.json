@@ -1,0 +1,265 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "persists-groups-through-reload-and-loads-scattered-v97-panes-as-groups",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1065",
+  "sourceHash": "sha256:fd8cff9bf0992c72b4570ef4c61e8695c53353a541dd66b555d242719b889fbe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "session": {
+        "active": "p1",
+        "panes": [
+          {
+            "cwd": "C:/work/alpha",
+            "key": "p1",
+            "preset": "claude",
+            "sessionId": "s1"
+          },
+          {
+            "cwd": "D:/code/beta",
+            "key": "p2",
+            "preset": "shell",
+            "project": "D:/code/beta",
+            "sessionId": "s2"
+          },
+          {
+            "cwd": "C:/work/alpha",
+            "key": "p3",
+            "preset": "shell",
+            "sessionId": "s3"
+          }
+        ],
+        "tabs": [
+          {
+            "focus": "p1",
+            "key": "t1",
+            "project": "C:/work/alpha",
+            "root": {
+              "a": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p2"
+                },
+                "dir": "col",
+                "ratio": 0.5
+              },
+              "b": {
+                "pane": "p3"
+              },
+              "dir": "row",
+              "ratio": 0.5
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [],
+          "op": "reload"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:/work/alpha",
+              "key": "p1",
+              "preset": "claude"
+            },
+            {
+              "cwd": "D:/code/beta",
+              "key": "p2",
+              "preset": "shell",
+              "project": "D:/code/beta"
+            },
+            {
+              "cwd": "C:/work/alpha",
+              "key": "p3",
+              "preset": "shell"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "project": "C:/work/alpha",
+              "root": {
+                "a": {
+                  "group": "C:/work/alpha",
+                  "node": {
+                    "a": {
+                      "pane": "p1"
+                    },
+                    "b": {
+                      "pane": "p3"
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  }
+                },
+                "b": {
+                  "group": "D:/code/beta",
+                  "node": {
+                    "pane": "p2"
+                  }
+                },
+                "dir": "col",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p1",
+          "panes": [
+            {
+              "cwd": "C:/work/alpha",
+              "key": "p1",
+              "preset": "claude",
+              "sessionId": "s1"
+            },
+            {
+              "cwd": "D:/code/beta",
+              "key": "p2",
+              "preset": "shell",
+              "project": "D:/code/beta",
+              "sessionId": "s2"
+            },
+            {
+              "cwd": "C:/work/alpha",
+              "key": "p3",
+              "preset": "shell",
+              "sessionId": "s3"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p1",
+              "key": "t1",
+              "project": "C:/work/alpha",
+              "root": {
+                "a": {
+                  "group": "C:/work/alpha",
+                  "node": {
+                    "a": {
+                      "pane": "p1"
+                    },
+                    "b": {
+                      "pane": "p3"
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  }
+                },
+                "b": {
+                  "group": "D:/code/beta",
+                  "node": {
+                    "pane": "p2"
+                  }
+                },
+                "dir": "col",
+                "ratio": 0.5
+              }
+            }
+          ]
+        }
+      },
+      null
+    ],
+    "state": {
+      "activeKey": "p1",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/work/alpha",
+          "key": "p1",
+          "preset": "claude",
+          "sessionId": "s1",
+          "state": "starting"
+        },
+        {
+          "cwd": "D:/code/beta",
+          "key": "p2",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "sessionId": "s2",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/alpha",
+          "key": "p3",
+          "preset": "shell",
+          "sessionId": "s3",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p1",
+          "key": "t1",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "a": {
+                  "pane": "p1"
+                },
+                "b": {
+                  "pane": "p3"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            "b": {
+              "group": "D:/code/beta",
+              "node": {
+                "pane": "p2"
+              }
+            },
+            "dir": "col",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.a.pane",
+    "state.tabs[0].root.a.node.b.pane",
+    "state.tabs[0].root.b.group",
+    "state.tabs[0].root.b.node.pane",
+    "state.tabs[0].root.dir"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

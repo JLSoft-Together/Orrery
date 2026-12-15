@@ -1,0 +1,78 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "presetOf",
+  "case": "treats-a-shell-running-claude-codex-as-that-agent-until-it-ends",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:139",
+  "sourceHash": "sha256:6b19d1bd944c3b351fbcde405078d09443bdb8b4f5ad55f802f2a424d5871ce0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips010",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "output": "shell"
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips010",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "output": "codex"
+    },
+    {
+      "input": [
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips010",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "output": "shell"
+    },
+    {
+      "input": [
+        {
+          "agent": "shell",
+          "preset": "claude"
+        }
+      ],
+      "output": "shell"
+    },
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "preset": "claude"
+        }
+      ],
+      "output": "codex"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

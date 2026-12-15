@@ -1,0 +1,243 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "keeps-the-ticket-and-the-prompt-out-of-storage",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:481",
+  "sourceHash": "sha256:792cfdf67a9a4fd6f5b00997feb472035b5b2aa9d0d894ae5d307773e31ca769",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "host-a",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "from": "host-a",
+              "id": "secret-ticket",
+              "preset": "claude",
+              "prompt": "secret prompt"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            "$2",
+            {
+              "sessionId": "host-b",
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [],
+          "op": "reload"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~2"
+      },
+      null,
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:/work/app",
+              "key": "p~0",
+              "preset": "claude"
+            },
+            {
+              "cwd": "C:/work/app",
+              "key": "p~2",
+              "preset": "claude"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~0"
+              }
+            },
+            {
+              "focus": "p~2",
+              "key": "t~3",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~2"
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~0",
+          "panes": [
+            {
+              "agentSessionId": "00000000-0000-4000-8000-000000000000",
+              "cwd": "C:/work/app",
+              "key": "p~0",
+              "mintedSession": "00000000-0000-4000-8000-000000000000",
+              "preset": "claude",
+              "sessionId": "host-a"
+            },
+            {
+              "cwd": "C:/work/app",
+              "key": "p~2",
+              "openedBy": "p~0",
+              "preset": "claude",
+              "sessionId": "host-b"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~0"
+              }
+            },
+            {
+              "focus": "p~2",
+              "key": "t~3",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~2"
+              }
+            }
+          ]
+        }
+      },
+      null
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "key": "p~2",
+          "openedBy": "p~0",
+          "preset": "claude",
+          "sessionId": "host-b",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[2].paneKey",
+    "results[4].last.panes[0].cwd",
+    "results[4].last.panes[0].key",
+    "results[4].last.panes[0].preset",
+    "results[4].last.panes[1].cwd",
+    "results[4].last.panes[1].key",
+    "results[4].last.panes[1].preset",
+    "results[4].last.tabs[0].focus",
+    "results[4].last.tabs[0].key",
+    "results[4].last.tabs[0].project",
+    "results[4].last.tabs[0].root.pane",
+    "results[4].last.tabs[1].focus",
+    "results[4].last.tabs[1].key",
+    "results[4].last.tabs[1].project",
+    "results[4].last.tabs[1].root.pane",
+    "results[4].saved.active",
+    "results[4].saved.panes[0].agentSessionId",
+    "results[4].saved.panes[0].cwd",
+    "results[4].saved.panes[0].key",
+    "results[4].saved.panes[0].mintedSession",
+    "results[4].saved.panes[0].preset",
+    "results[4].saved.panes[0].sessionId",
+    "results[4].saved.panes[1].cwd",
+    "results[4].saved.panes[1].key",
+    "results[4].saved.panes[1].openedBy",
+    "results[4].saved.panes[1].preset",
+    "results[4].saved.panes[1].sessionId",
+    "results[4].saved.tabs[0].focus",
+    "results[4].saved.tabs[0].key",
+    "results[4].saved.tabs[0].project",
+    "results[4].saved.tabs[0].root.pane",
+    "results[4].saved.tabs[1].focus",
+    "results[4].saved.tabs[1].key",
+    "results[4].saved.tabs[1].project",
+    "results[4].saved.tabs[1].root.pane",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[1].sessionId"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

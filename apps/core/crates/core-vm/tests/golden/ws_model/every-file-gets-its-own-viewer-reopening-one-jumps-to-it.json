@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "every-file-gets-its-own-viewer-reopening-one-jumps-to-it",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:165",
+  "sourceHash": "sha256:e82244285c91d71658a3491efa997be804701b953fd10392fc7c53b5d3389741",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "C:\\repo\\a.ts"
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "C:\\repo\\b.ts"
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "C:\\repo\\c.ts"
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "C:\\repo\\a.ts",
+            3
+          ],
+          "op": "openFile"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~4",
+      "p~0"
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "kind": "file",
+          "line": 3,
+          "path": "C:\\repo\\a.ts",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "kind": "file",
+          "path": "C:\\repo\\b.ts",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "kind": "file",
+          "path": "C:\\repo\\c.ts",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~2"
+          }
+        },
+        {
+          "focus": "p~4",
+          "key": "t~5",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~4"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.panes[0].key",
+    "state.panes[0].line"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

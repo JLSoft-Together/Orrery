@@ -1,0 +1,143 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "merges-a-whole-tab-and-keeps-the-target-project",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:311",
+  "sourceHash": "sha256:5169b5b40eb9c4ef6bcaf3accd5f99a4402ec2c41e44ab762b6db6a366cafdad",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/app"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "claude",
+            "C:/other"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$1",
+            "col"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1.tab",
+            "$0",
+            "left"
+          ],
+          "op": "mergeTab"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~4",
+      null
+    ],
+    "state": {
+      "activeKey": "p~4",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:/other",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "project": "C:/other",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000002",
+          "cwd": "C:/other",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "mintedSession": "00000000-0000-4000-8000-000000000002",
+          "preset": "claude",
+          "project": "C:/other",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~4",
+          "key": "t~1",
+          "project": "C:/app",
+          "root": {
+            "a": {
+              "group": "C:/other",
+              "node": {
+                "a": {
+                  "pane": "p~2"
+                },
+                "b": {
+                  "pane": "p~4"
+                },
+                "dir": "col",
+                "ratio": 0.5
+              }
+            },
+            "b": {
+              "group": "C:/app",
+              "node": {
+                "pane": "p~0"
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.tabs[0].project",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.a.pane",
+    "state.tabs[0].root.a.node.b.pane",
+    "state.tabs[0].root.b.group",
+    "state.tabs[0].root.b.node.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

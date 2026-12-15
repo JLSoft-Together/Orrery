@@ -1,0 +1,180 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "groups-selected-panes-of-several-tabs-and-projects-into-the-tab-holding-most-of-",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:926",
+  "sourceHash": "sha256:e8304537f29218843cd97804d2c28955558583da43f36f63a13b3a1ad884ffde",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/alpha"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "claude",
+            "D:/code/beta",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/alpha",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            [
+              "$2",
+              "$0",
+              "$1",
+              "$3"
+            ]
+          ],
+          "op": "groupPanes"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      "p~5",
+      "t~1"
+    ],
+    "state": {
+      "activeKey": "p~3",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000002",
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "mintedSession": "00000000-0000-4000-8000-000000000002",
+          "preset": "claude",
+          "project": "D:/code/beta",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~5",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~3",
+          "key": "t~1",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "a": {
+                  "pane": "p~0"
+                },
+                "b": {
+                  "a": {
+                    "pane": "p~2"
+                  },
+                  "b": {
+                    "pane": "p~5"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            "b": {
+              "group": "D:/code/beta",
+              "node": {
+                "pane": "p~3"
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[2].key",
+    "state.panes[2].project",
+    "state.tabs[0].key",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.a.pane",
+    "state.tabs[0].root.a.node.b.a.pane",
+    "state.tabs[0].root.a.node.b.b.pane",
+    "state.tabs[0].root.b.group",
+    "state.tabs[0].root.b.node.pane"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

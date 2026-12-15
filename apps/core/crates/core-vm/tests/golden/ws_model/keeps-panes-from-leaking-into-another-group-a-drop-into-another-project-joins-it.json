@@ -1,0 +1,201 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "keeps-panes-from-leaking-into-another-group-a-drop-into-another-project-joins-it",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:991",
+  "sourceHash": "sha256:8e2244ceac69e7a6c78dd42a4efdbddddd71b5e2be5a4efb8fc22246a278b073",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:/work/alpha"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            "col"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$0",
+            "row",
+            {
+              "kind": "term",
+              "preset": "shell"
+            },
+            {
+              "cwd": "D:/code/beta"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$1",
+            "$2"
+          ],
+          "op": "canDock"
+        },
+        {
+          "args": [
+            "$1",
+            "$2",
+            "left"
+          ],
+          "op": "movePane"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/work/alpha",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$5",
+            "$2",
+            "right"
+          ],
+          "op": "movePane"
+        },
+        {
+          "args": [
+            "$5"
+          ],
+          "op": "remove"
+        },
+        {
+          "args": [
+            "$0",
+            "$2"
+          ],
+          "op": "swapPanes"
+        },
+        {
+          "args": [
+            "$2",
+            "$0",
+            "left"
+          ],
+          "op": "movePane"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~3",
+      true,
+      null,
+      "p~4",
+      null,
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~3",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [
+        "D:/code/beta"
+      ],
+      "tabs": [
+        {
+          "focus": "p~3",
+          "key": "t~1",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "D:/code/beta",
+              "node": {
+                "pane": "p~3"
+              }
+            },
+            "b": {
+              "group": "C:/work/alpha",
+              "node": {
+                "a": {
+                  "pane": "p~0"
+                },
+                "b": {
+                  "pane": "p~2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.pane",
+    "state.tabs[0].root.b.group",
+    "state.tabs[0].root.b.node.a.pane",
+    "state.tabs[0].root.b.node.b.pane",
+    "state.tabs[0].root.dir"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

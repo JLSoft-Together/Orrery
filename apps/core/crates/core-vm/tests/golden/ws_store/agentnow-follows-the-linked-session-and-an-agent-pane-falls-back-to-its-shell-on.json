@@ -1,0 +1,171 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "agentNow",
+  "case": "agentnow-follows-the-linked-session-and-an-agent-pane-falls-back-to-its-shell-on",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:157",
+  "sourceHash": "sha256:7f4fd3dd93d4ceec6dd6ece3d7e6c05cccd1402e97ed3b4510eb9bb1579c2bfc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "preset": "shell",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "claude",
+          "status": "idle"
+        }
+      ],
+      "output": "claude"
+    },
+    {
+      "input": [
+        {
+          "preset": "shell",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "codex",
+          "status": "working"
+        }
+      ],
+      "output": "codex"
+    },
+    {
+      "input": [
+        {
+          "preset": "shell",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "deepseek",
+          "status": "idle"
+        }
+      ],
+      "output": "deepseek"
+    },
+    {
+      "input": [
+        {
+          "preset": "deepseek",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "deepseek",
+          "status": "idle"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "preset": "shell",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "claude",
+          "status": "stale"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "preset": "shell"
+        },
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "preset": "claude",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "claude",
+          "status": "idle"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "preset": "claude"
+        },
+        null
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "preset": "claude",
+          "terminalId": "t1"
+        },
+        {
+          "provider": "claude",
+          "status": "stale"
+        }
+      ],
+      "output": "shell"
+    },
+    {
+      "input": [
+        {
+          "agent": "shell",
+          "preset": "claude"
+        },
+        null
+      ],
+      "output": "shell"
+    },
+    {
+      "input": [
+        {
+          "agent": "shell",
+          "preset": "claude",
+          "terminalId": "t2"
+        },
+        {
+          "provider": "codex",
+          "status": "idle"
+        }
+      ],
+      "output": "codex"
+    },
+    {
+      "input": [
+        {
+          "agent": "shell",
+          "preset": "claude",
+          "terminalId": "t3"
+        },
+        {
+          "provider": "claude",
+          "status": "idle"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

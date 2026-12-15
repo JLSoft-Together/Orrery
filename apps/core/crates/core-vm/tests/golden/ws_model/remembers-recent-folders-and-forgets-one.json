@@ -1,0 +1,80 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "remembers-recent-folders-and-forgets-one",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:297",
+  "sourceHash": "sha256:c9eb7912b616ee2881a83f7f1a78a8693f71e3393c8c1c7d803adef2e8b56911",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "recent": [
+        "D:/old",
+        7
+      ],
+      "steps": [
+        {
+          "args": [
+            "C:/a"
+          ],
+          "op": "remember"
+        },
+        {
+          "args": [
+            "C:/b"
+          ],
+          "op": "remember"
+        },
+        {
+          "args": [
+            "c:\\a\\"
+          ],
+          "op": "remember"
+        },
+        {
+          "args": [
+            "C:/B"
+          ],
+          "op": "forget"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": null,
+      "closedStack": [],
+      "last": null,
+      "panes": [],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [
+        "c:\\a\\",
+        "D:/old"
+      ],
+      "tabs": []
+    }
+  },
+  "asserted": [
+    "results",
+    "state.recentDirs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

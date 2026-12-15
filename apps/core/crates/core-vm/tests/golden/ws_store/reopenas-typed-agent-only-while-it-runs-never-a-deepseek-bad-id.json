@@ -1,0 +1,96 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "reopenAs",
+  "case": "reopenas-typed-agent-only-while-it-runs-never-a-deepseek-bad-id",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:767",
+  "sourceHash": "sha256:764c32205d73649b159d00ed5c60f33432fb6aee94ea34104f1d9dace98aa506",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agent": "codex",
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "preset": "shell"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "codex",
+        "resume": "0b3d9a7e-1111-4222-8333-444455556666"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "preset": "shell"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "shell"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "deepseek",
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "preset": "shell"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "shell"
+      }
+    },
+    {
+      "input": [
+        {
+          "agent": "claude",
+          "agentSessionId": "x; rm -rf /",
+          "cwd": "/a",
+          "preset": "shell"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "shell"
+      }
+    },
+    {
+      "input": [
+        {
+          "agentSessionId": "0b3d9a7e-1111-4222-8333-444455556666",
+          "cwd": "/a",
+          "liveCwd": "/a/b",
+          "preset": "claude"
+        }
+      ],
+      "output": {
+        "cwd": "/a",
+        "preset": "claude",
+        "resume": "0b3d9a7e-1111-4222-8333-444455556666"
+      }
+    }
+  ],
+  "asserted": [
+    "cwd",
+    "preset",
+    "resume"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

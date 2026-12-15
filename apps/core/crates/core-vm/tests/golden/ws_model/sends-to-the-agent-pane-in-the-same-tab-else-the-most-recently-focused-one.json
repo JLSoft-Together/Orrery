@@ -1,0 +1,151 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "sends-to-the-agent-pane-in-the-same-tab-else-the-most-recently-focused-one",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:136",
+  "sourceHash": "sha256:d0462002e223ba9f6bd5066776389dbc5850bfbed7a83452f6703bc1cde70319",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:\\repo"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "state": "running"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "$0",
+            "row",
+            {
+              "kind": "browser",
+              "url": ""
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            "$2"
+          ],
+          "op": "resolveAgentPane"
+        },
+        {
+          "args": [
+            "http://localhost:3000/"
+          ],
+          "op": "openBrowser"
+        },
+        {
+          "args": [
+            "$4"
+          ],
+          "op": "resolveAgentPane"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~2",
+      {
+        "pane": "p~0"
+      },
+      "p~3",
+      {
+        "pane": "p~0"
+      }
+    ],
+    "state": {
+      "activeKey": "p~3",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": ""
+        },
+        {
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "http://localhost:3000/"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:\\repo",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        },
+        {
+          "focus": "p~3",
+          "key": "t~4",
+          "root": {
+            "pane": "p~3"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].pane",
+    "results[5].pane",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -60,18 +60,29 @@ async function install(): Promise<void> {
           p = { module: target.module, fn, calls: [], touched: new Set(), primitive: false, env: env() }
           pending.set(key, p)
         }
+        const rec = p
         if (!res.ok) {
-          p.primitive = true
-          p.calls.push({ input: input as unknown[], output: res.snapshot, tracked: false })
+          rec.primitive = true
+          rec.calls.push({ input: input as unknown[], output: res.snapshot, tracked: false })
           throw res.error
         }
-        const out = res.value
-        const isObj = typeof out === 'object' && out !== null && !(out instanceof Promise) && !keep.has(out)
-        const snapshot = toJson(out)
-        if (!isObj) p.primitive = true
-        p.calls.push({ input: input as unknown[], output: snapshot, tracked: isObj })
-        if (keep.has(out as object)) return keep.get(out as object)
-        return isObj ? track(out, p.touched, '', keep) : out
+        const finish = (out: unknown): unknown => {
+          const isObj = typeof out === 'object' && out !== null && !keep.has(out)
+          const snapshot = toJson(out)
+          if (!isObj) rec.primitive = true
+          rec.calls.push({ input: input as unknown[], output: snapshot, tracked: isObj })
+          if (keep.has(out as object)) return keep.get(out as object)
+          return isObj ? track(out, rec.touched, '', keep) : out
+        }
+        if (res.value instanceof Promise)
+          return res.value.then(finish, (error: unknown) => {
+            rec.primitive = true
+            const name = error instanceof Error ? error.name : 'Error'
+            const message = error instanceof Error ? error.message : String(error)
+            rec.calls.push({ input: input as unknown[], output: { $throw: `${name}: ${message}` }, tracked: false })
+            throw error
+          })
+        return finish(res.value)
       } as never)
     }
   }

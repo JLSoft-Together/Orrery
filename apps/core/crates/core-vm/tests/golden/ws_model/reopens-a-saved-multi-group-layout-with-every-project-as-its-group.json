@@ -1,0 +1,177 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "reopens-a-saved-multi-group-layout-with-every-project-as-its-group",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1127",
+  "sourceHash": "sha256:e5676810d9403b93fa5b2f4fe79e2a75ff87240bb3faf7e8ec8a9e59e646d2fc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 1300,
+        "w": 3440
+      },
+      "steps": [
+        {
+          "args": [
+            {
+              "panes": {
+                "a": {
+                  "cwd": "C:/work/alpha",
+                  "kind": "term",
+                  "preset": "claude"
+                },
+                "b": {
+                  "cwd": "D:/code/beta",
+                  "kind": "term",
+                  "preset": "shell"
+                },
+                "c": {
+                  "cwd": "E:/gamma",
+                  "kind": "term",
+                  "preset": "shell"
+                }
+              },
+              "project": "C:/work/alpha",
+              "tabs": [
+                {
+                  "focus": "b",
+                  "groups": [
+                    {
+                      "project": "C:/work/alpha"
+                    },
+                    {
+                      "project": "D:/code/beta"
+                    },
+                    {
+                      "folded": true,
+                      "name": "Docs",
+                      "project": "E:/gamma"
+                    }
+                  ],
+                  "root": {
+                    "a": {
+                      "pane": "a"
+                    },
+                    "b": {
+                      "a": {
+                        "pane": "b"
+                      },
+                      "b": {
+                        "pane": "c"
+                      },
+                      "dir": "row",
+                      "ratio": 0.5
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "openLayout"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      1
+    ],
+    "state": {
+      "activeKey": "p~1",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "p~1",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "state": "starting"
+        },
+        {
+          "cwd": "E:/gamma",
+          "key": "p~2",
+          "preset": "shell",
+          "project": "E:/gamma",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~1",
+          "key": "t~3",
+          "project": "C:/work/alpha",
+          "root": {
+            "a": {
+              "group": "C:/work/alpha",
+              "node": {
+                "pane": "p~0"
+              }
+            },
+            "b": {
+              "a": {
+                "group": "D:/code/beta",
+                "node": {
+                  "pane": "p~1"
+                }
+              },
+              "b": {
+                "folded": true,
+                "group": "E:/gamma",
+                "name": "Docs",
+                "node": {
+                  "pane": "p~2"
+                }
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].root.a.group",
+    "state.tabs[0].root.a.node.pane",
+    "state.tabs[0].root.b.a.group",
+    "state.tabs[0].root.b.a.node.pane",
+    "state.tabs[0].root.b.b.folded",
+    "state.tabs[0].root.b.b.group",
+    "state.tabs[0].root.b.b.name",
+    "state.tabs[0].root.b.b.node.pane",
+    "state.tabs[0].root.b.dir",
+    "state.tabs[0].root.dir"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

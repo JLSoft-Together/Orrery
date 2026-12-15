@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "tabProject",
+  "case": "shows-one-group-named-a-b-with-a-subgroup-per-project-not-one-entry-per-project--tabproject",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1568",
+  "sourceHash": "sha256:f29eb9f7b7323de88bf8bbc23e6cbc4fd80df31ee9495c89a44b6bdb2bebda86",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "focus": "pmxfyips0cr",
+      "key": "tmxfyips0cp",
+      "project": "C:/work/alpha",
+      "root": {
+        "a": {
+          "group": "C:/work/alpha",
+          "node": {
+            "pane": "pmxfyips0co"
+          }
+        },
+        "b": {
+          "group": "D:/code/beta",
+          "node": {
+            "a": {
+              "pane": "pmxfyips0cq"
+            },
+            "b": {
+              "pane": "pmxfyips0cr"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          }
+        },
+        "dir": "row",
+        "ratio": 0.5
+      }
+    },
+    {
+      "$fn": "paneOf",
+      "calls": []
+    }
+  ],
+  "output": "C:/work/alpha",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

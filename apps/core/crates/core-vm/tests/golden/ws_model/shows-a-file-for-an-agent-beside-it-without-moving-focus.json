@@ -1,0 +1,268 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "shows-a-file-for-an-agent-beside-it-without-moving-focus",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1277",
+  "sourceHash": "sha256:33e17dd3f475a52717d32ce7760b4aedc2eac28186650aa6c10b1c15d0c6b894",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "canvas": {
+        "h": 900,
+        "w": 1600
+      },
+      "steps": [
+        {
+          "args": [
+            "claude",
+            "C:\\repo"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "sessionId": "pty-1"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": false,
+              "path": "C:\\other\\x.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "nobody",
+            {
+              "diff": false,
+              "path": "C:\\repo\\a.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": false,
+              "line": 2,
+              "path": "C:\\repo\\a.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": false,
+              "line": 5,
+              "path": "C:\\repo\\b.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "$4.paneKey",
+            true
+          ],
+          "op": "setDirty"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": false,
+              "path": "C:\\repo\\c.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": false,
+              "line": 9,
+              "path": "C:\\repo\\c.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": true,
+              "path": "C:\\repo\\a.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": true,
+              "path": "C:\\repo\\b.ts"
+            }
+          ],
+          "op": "showForAgent"
+        },
+        {
+          "args": [
+            "pty-1",
+            {
+              "diff": false,
+              "path": "D:\\real\\repo\\z.ts",
+              "root": "D:\\real\\repo"
+            }
+          ],
+          "op": "showForAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "caller",
+      "caller",
+      {
+        "paneKey": "p~2",
+        "reused": false
+      },
+      {
+        "paneKey": "p~2",
+        "reused": true
+      },
+      null,
+      {
+        "paneKey": "p~3",
+        "reused": false
+      },
+      {
+        "paneKey": "p~3",
+        "reused": true
+      },
+      {
+        "paneKey": "p~4",
+        "reused": false
+      },
+      {
+        "paneKey": "p~4",
+        "reused": true
+      },
+      {
+        "paneKey": "p~3",
+        "reused": true
+      }
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "sessionId": "pty-1",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:\\repo",
+          "dirty": true,
+          "key": "p~2",
+          "kind": "file",
+          "line": 5,
+          "openedBy": "p~0",
+          "path": "C:\\repo\\b.ts",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "key": "p~3",
+          "kind": "file",
+          "openedBy": "p~0",
+          "path": "D:\\real\\repo\\z.ts",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "key": "p~4",
+          "kind": "changes",
+          "preset": "shell",
+          "select": "C:\\repo\\b.ts",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:\\repo",
+          "root": {
+            "a": {
+              "a": {
+                "pane": "p~0"
+              },
+              "b": {
+                "pane": "p~3"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "b": {
+              "a": {
+                "pane": "p~2"
+              },
+              "b": {
+                "pane": "p~4"
+              },
+              "dir": "col",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[5].reused",
+    "state.activeKey"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

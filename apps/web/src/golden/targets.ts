@@ -338,6 +338,23 @@ export const GOLDEN_TARGETS: GoldenTargetDef[] = [
     load: () => import('../features/workspace/lib/stage'),
   },
   {
+    module: 'ws_model',
+    tzFree: true,
+    keepUndefined: true,
+    tests: ['src/golden/workspaceScenario.test.ts'],
+    fns: ['wsScenario'],
+    sourceFile: 'src/features/workspace/stores/workspace.ts',
+    load: () => import('./workspaceScenario'),
+  },
+  {
+    module: 'ws_store',
+    tzFree: true,
+    tests: ['src/features/workspace/stores/workspace.test.ts'],
+    fns: ['agentNow', 'paneProjectOf', 'presetOf', 'primaryPaneKey', 'reopenAs', 'sessionLinkPatch', 'tabProject', 'workCwd'],
+    sourceFile: 'src/features/workspace/stores/workspace.ts',
+    load: () => import('../features/workspace/stores/workspace'),
+  },
+  {
     module: 'entities',
     tzFree: true,
     tests: ['src/app/stores/peers.test.ts'],

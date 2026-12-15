@@ -1,0 +1,168 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "restores-a-layout-snapshot-and-refuses-another-pane-set",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:1318",
+  "sourceHash": "sha256:71e506783e7b7c5b9d8ac629528912c49cfa644a7aa55a058a035cf2dbbee670",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "C:\\repo\\a.ts"
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "C:\\repo\\b.ts",
+            null,
+            {
+              "split": {
+                "dir": "row",
+                "key": "$0"
+              }
+            }
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "$0.tab",
+            {
+              "a": {
+                "pane": "$1"
+              },
+              "b": {
+                "pane": "$0"
+              },
+              "dir": "col",
+              "ratio": 0.4
+            }
+          ],
+          "op": "setLayout"
+        },
+        {
+          "args": [
+            "$0.tab",
+            {
+              "pane": "$0"
+            }
+          ],
+          "op": "setLayout"
+        },
+        {
+          "args": [
+            {
+              "active": "$1",
+              "projects": {
+                "$0": "C:/x"
+              },
+              "tabs": [
+                {
+                  "focus": "$1",
+                  "key": "tx",
+                  "root": {
+                    "a": {
+                      "pane": "$0"
+                    },
+                    "b": {
+                      "pane": "$1"
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "restoreLayout"
+        },
+        {
+          "args": [
+            {
+              "active": null,
+              "projects": {},
+              "tabs": []
+            }
+          ],
+          "op": "restoreLayout"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      true,
+      false,
+      true,
+      false
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "kind": "file",
+          "path": "C:\\repo\\a.ts",
+          "preset": "shell",
+          "project": "C:/x",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "kind": "file",
+          "path": "C:\\repo\\b.ts",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "tx",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.tabs[0].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

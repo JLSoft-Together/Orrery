@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "refuses-an-unknown-preset-or-an-empty-folder",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:467",
+  "sourceHash": "sha256:b5cdefc12ff9d37da92139249d31cb8d224eb81440b0f43d6d3a66885f033df9",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "id": "t",
+              "preset": "bash"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": "  ",
+              "id": "t",
+              "preset": "claude"
+            }
+          ],
+          "op": "openFromAgent"
+        },
+        {
+          "args": [
+            {
+              "cwd": 42,
+              "id": "t",
+              "preset": "claude"
+            }
+          ],
+          "op": "openFromAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      {
+        "error": "preset",
+        "ok": false
+      },
+      {
+        "error": "cwd",
+        "ok": false
+      },
+      {
+        "error": "cwd",
+        "ok": false
+      }
+    ],
+    "state": {
+      "activeKey": null,
+      "closedStack": [],
+      "last": null,
+      "panes": [],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": []
+    }
+  },
+  "asserted": [
+    "results[0].error",
+    "results[0].ok",
+    "results[1].error",
+    "results[1].ok",
+    "results[2].error",
+    "results[2].ok",
+    "state.panes"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

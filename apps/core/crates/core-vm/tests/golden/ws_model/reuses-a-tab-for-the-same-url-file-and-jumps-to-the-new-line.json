@@ -1,0 +1,114 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "reuses-a-tab-for-the-same-url-file-and-jumps-to-the-new-line",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:68",
+  "sourceHash": "sha256:ee68ecb0319551f542cefff1476cabfe4258e437d29c1021350dbe9a7c941efc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "http://localhost:5173/"
+          ],
+          "op": "openBrowser"
+        },
+        {
+          "args": [
+            "http://localhost:5173/"
+          ],
+          "op": "openBrowser"
+        },
+        {
+          "args": [
+            "C:\\repo\\src\\a.ts",
+            3
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "c:/repo/src/a.ts",
+            9
+          ],
+          "op": "openFile"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~0",
+      "p~2",
+      "p~2"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "http://localhost:5173/"
+        },
+        {
+          "cwd": "C:\\repo\\src",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "kind": "file",
+          "line": 9,
+          "path": "C:\\repo\\src\\a.ts",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:\\repo\\src",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.activeKey",
+    "state.panes[0].key",
+    "state.panes[1].key",
+    "state.panes[1].line",
+    "state.tabs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

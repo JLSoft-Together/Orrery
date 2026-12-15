@@ -1,0 +1,173 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "follows-the-shell-folder-without-persisting-it",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:89",
+  "sourceHash": "sha256:ffe5f7c15ed0202f1f9285ea82695ab3a0448c162376ae82672ff0b51c828e2e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:\\repo"
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "liveCwd": "C:\\repo\\web",
+              "sessionId": "s1"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "$0",
+            "row"
+          ],
+          "op": "split"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      null,
+      "p~2",
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:\\repo\\web",
+              "home": "C:\\repo",
+              "key": "p~0",
+              "preset": "shell"
+            },
+            {
+              "cwd": "C:\\repo\\web",
+              "key": "p~2",
+              "preset": "shell"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~2",
+              "key": "t~1",
+              "project": "C:\\repo",
+              "root": {
+                "a": {
+                  "pane": "p~0"
+                },
+                "b": {
+                  "pane": "p~2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~2",
+          "panes": [
+            {
+              "cwd": "C:\\repo",
+              "key": "p~0",
+              "preset": "shell",
+              "sessionId": "s1"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~2",
+              "key": "t~1",
+              "project": "C:\\repo",
+              "root": {
+                "a": {
+                  "pane": "p~0"
+                },
+                "b": {
+                  "pane": "p~2"
+                },
+                "dir": "row",
+                "ratio": 0.5
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "liveCwd": "C:\\repo\\web",
+          "preset": "shell",
+          "sessionId": "s1",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:\\repo\\web",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "key": "t~1",
+          "project": "C:\\repo",
+          "root": {
+            "a": {
+              "pane": "p~0"
+            },
+            "b": {
+              "pane": "p~2"
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].saved.panes[0].cwd",
+    "state.panes[0].key",
+    "state.panes[1].cwd",
+    "state.panes[1].key"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

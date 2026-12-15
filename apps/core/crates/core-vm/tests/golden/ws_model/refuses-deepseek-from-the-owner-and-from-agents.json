@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "refuses-deepseek-from-the-owner-and-from-agents",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:724",
+  "sourceHash": "sha256:d3bfcefef6709eea16b4715524ad7a9d8511c43a5ff4f5c69056e4e8598fd055",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "deepseek",
+            "C:\\repo"
+          ],
+          "op": "launch"
+        },
+        {
+          "args": [
+            "claude",
+            "C:\\repo"
+          ],
+          "op": "launch"
+        },
+        {
+          "args": [
+            "$1",
+            "row",
+            {
+              "kind": "term",
+              "preset": "deepseek"
+            }
+          ],
+          "op": "split"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:\\repo",
+              "id": "t",
+              "preset": "deepseek"
+            }
+          ],
+          "op": "openFromAgent"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      null,
+      "p~0",
+      null,
+      {
+        "error": "preset",
+        "ok": false
+      }
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:\\repo",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~0"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].error",
+    "results[3].ok",
+    "state.panes"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

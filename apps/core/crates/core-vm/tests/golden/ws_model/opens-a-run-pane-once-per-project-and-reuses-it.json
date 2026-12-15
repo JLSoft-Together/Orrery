@@ -1,0 +1,100 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "opens-a-run-pane-once-per-project-and-reuses-it",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:185",
+  "sourceHash": "sha256:c03d68dfad4e99ee60243c7fff35a5d81e6c1c2d40e69f95bf8f8ecb52ce1858",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "C:/work/app"
+          ],
+          "op": "openRun"
+        },
+        {
+          "args": [
+            "c:\\work\\app"
+          ],
+          "op": "openRun"
+        },
+        {
+          "args": [
+            "C:/work/other"
+          ],
+          "op": "openRun"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~0",
+      "p~2"
+    ],
+    "state": {
+      "activeKey": "p~2",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "kind": "run",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:/work/other",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "kind": "run",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~0"
+          }
+        },
+        {
+          "focus": "p~2",
+          "key": "t~3",
+          "project": "C:/work/other",
+          "root": {
+            "pane": "p~2"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

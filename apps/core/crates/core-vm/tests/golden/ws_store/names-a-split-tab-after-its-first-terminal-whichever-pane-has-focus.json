@@ -1,0 +1,230 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "primaryPaneKey",
+  "case": "names-a-split-tab-after-its-first-terminal-whichever-pane-has-focus",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:45",
+  "sourceHash": "sha256:64f303fa69a027233a4db04cedb2ee8ee07230616c91b478e634893498dfdc11",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "pmxfyips04"
+          },
+          "b": {
+            "a": {
+              "pane": "pmxfyips06"
+            },
+            "b": {
+              "pane": "pmxfyips07"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        },
+        {
+          "$fn": "paneOf",
+          "calls": [
+            {
+              "input": [
+                "pmxfyips04"
+              ],
+              "output": {
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips04",
+                "kind": "browser",
+                "preset": "shell",
+                "state": "running",
+                "url": "http://localhost:5173/"
+              }
+            },
+            {
+              "input": [
+                "pmxfyips06"
+              ],
+              "output": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips06",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            }
+          ]
+        }
+      ],
+      "output": "pmxfyips06"
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "pmxfyips04"
+          },
+          "b": {
+            "a": {
+              "pane": "pmxfyips06"
+            },
+            "b": {
+              "pane": "pmxfyips07"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        },
+        {
+          "$fn": "paneOf",
+          "calls": [
+            {
+              "input": [
+                "pmxfyips04"
+              ],
+              "output": {
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips04",
+                "kind": "browser",
+                "preset": "shell",
+                "state": "running",
+                "url": "http://localhost:5173/"
+              }
+            },
+            {
+              "input": [
+                "pmxfyips06"
+              ],
+              "output": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips06",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            }
+          ]
+        }
+      ],
+      "output": "pmxfyips06"
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "pmxfyips04"
+          },
+          "b": {
+            "a": {
+              "pane": "pmxfyips06"
+            },
+            "b": {
+              "pane": "pmxfyips07"
+            },
+            "dir": "col",
+            "ratio": 0.5
+          },
+          "dir": "row",
+          "ratio": 0.5
+        },
+        {
+          "$fn": "paneOf",
+          "calls": [
+            {
+              "input": [
+                "pmxfyips04"
+              ],
+              "output": {
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips04",
+                "kind": "browser",
+                "preset": "shell",
+                "state": "running",
+                "url": "http://localhost:5173/"
+              }
+            },
+            {
+              "input": [
+                "pmxfyips06"
+              ],
+              "output": {
+                "agentSessionId": "00000000-0000-4000-8000-000000000000",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips06",
+                "mintedSession": "00000000-0000-4000-8000-000000000000",
+                "preset": "claude",
+                "state": "starting"
+              }
+            }
+          ]
+        }
+      ],
+      "output": "pmxfyips06"
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "pane": "pmxfyips08"
+          },
+          "b": {
+            "pane": "pmxfyips0a"
+          },
+          "dir": "row",
+          "ratio": 0.5
+        },
+        {
+          "$fn": "paneOf",
+          "calls": [
+            {
+              "input": [
+                "pmxfyips08"
+              ],
+              "output": {
+                "cwd": "C:\repo\b.ts",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips08",
+                "kind": "file",
+                "path": "C:\repo\b.ts",
+                "preset": "shell",
+                "state": "running"
+              }
+            },
+            {
+              "input": [
+                "pmxfyips0a"
+              ],
+              "output": {
+                "cwd": "C:\repo\b.ts",
+                "focusedAt": 1796810400000,
+                "key": "pmxfyips0a",
+                "kind": "browser",
+                "preset": "shell",
+                "state": "running",
+                "url": ""
+              }
+            }
+          ]
+        }
+      ],
+      "output": "pmxfyips08"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

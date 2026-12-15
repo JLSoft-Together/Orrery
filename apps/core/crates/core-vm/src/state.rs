@@ -4,7 +4,7 @@ use core_store::extra::{Dict, SensitiveSettings, SnoozeEntry};
 use core_store::{ActivityEvent, Agent, MonitorEvent, MonitorSnapshot, TerminalSession};
 use serde_json::Value;
 
-use crate::entities::{Activity, EntityMap, EntityOp, Extras, Favorites, Peers, ToolSpans};
+use crate::entities::{Activity, EntityMap, EntityOp, Extras, Favorites, HistoryStore, Peers, ToolSpans, UsageStore};
 use crate::frame::{Changes, SliceMask};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -22,6 +22,8 @@ pub struct MonitorState {
     pub tool_spans: ToolSpans,
     pub extras: Extras,
     pub favorites: Favorites,
+    pub usage: UsageStore,
+    pub history: HistoryStore,
     pub snoozes: Dict<SnoozeEntry>,
     pub resources: Option<Value>,
     pub sensitive: Option<SensitiveSettings>,
@@ -47,6 +49,8 @@ impl MonitorState {
         self.activity.replace_all(&snapshot.activity);
         self.favorites.replace_all(snapshot.favorites.as_deref().unwrap_or_default());
         self.extras.hydrate(snapshot);
+        self.usage.reset(snapshot.usage.as_ref());
+        self.history.invalidate();
         self.supported_claude_version = Some(snapshot.supported_claude_version.clone());
         self.snoozes = snapshot.snoozes.clone().unwrap_or_default();
         self.resources = snapshot.resources.clone();
@@ -208,8 +212,42 @@ impl MonitorState {
                 self.sensitive = Some(s.clone());
                 return SliceMask::SETTINGS;
             }
-            E::UsageReset(_) | E::UsageUpdated(_) | E::UsageScan(_) | E::UsageRoots(_) => return SliceMask::USAGE,
-            E::HistoryData(_) | E::HistoryAdded(_) | E::TimelineData(_) | E::HeatmapData(_) | E::ToolStatsData(_) => return SliceMask::HISTORY,
+            E::UsageReset(u) => {
+                self.usage.reset(Some(u));
+                return SliceMask::USAGE;
+            }
+            E::UsageUpdated(u) => {
+                self.usage.update(&u.buckets);
+                return SliceMask::USAGE;
+            }
+            E::UsageScan(u) => {
+                self.usage.set_scan(u);
+                return SliceMask::USAGE;
+            }
+            E::UsageRoots(r) => {
+                self.usage.set_roots(&r.roots);
+                return SliceMask::USAGE;
+            }
+            E::HistoryData(h) => {
+                self.history.set_sessions(&h.sessions);
+                return SliceMask::HISTORY;
+            }
+            E::HistoryAdded(r) => {
+                self.history.add(r);
+                return SliceMask::HISTORY;
+            }
+            E::TimelineData(t) => {
+                self.history.timeline = Some(std::sync::Arc::new(t.clone()));
+                return SliceMask::HISTORY;
+            }
+            E::HeatmapData(h) => {
+                self.history.heatmap = Some(std::sync::Arc::new(h.clone()));
+                return SliceMask::HISTORY;
+            }
+            E::ToolStatsData(t) => {
+                self.history.tool_stats = Some(std::sync::Arc::new(t.clone()));
+                return SliceMask::HISTORY;
+            }
             E::PromptSearchProgress(_)
             | E::PromptSearchDone(_)
             | E::PromptSearchOpenResult(_)

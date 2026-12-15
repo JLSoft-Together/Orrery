@@ -1,0 +1,252 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "persists-viewer-panes-and-restores-them-from-the-last-workspace",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:103",
+  "sourceHash": "sha256:af1268fbc7a8308453a683807157836a82f9b97f37259c37cc0b3e27425042d0",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "C:\\repo\\index.html",
+            {
+              "cwd": "C:\\repo"
+            }
+          ],
+          "op": "openBrowser"
+        },
+        {
+          "args": [
+            "C:\\repo\\a.ts",
+            4
+          ],
+          "op": "openFile"
+        },
+        {
+          "args": [
+            "C:\\repo"
+          ],
+          "op": "openChanges"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [],
+          "op": "clearSession"
+        },
+        {
+          "args": [],
+          "op": "reload"
+        },
+        {
+          "args": [],
+          "op": "restoreLast"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~4",
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:\\repo",
+              "key": "p~0",
+              "kind": "browser",
+              "preset": "shell",
+              "url": "C:\\repo\\index.html"
+            },
+            {
+              "cwd": "C:\\repo",
+              "key": "p~2",
+              "kind": "file",
+              "line": 4,
+              "path": "C:\\repo\\a.ts",
+              "preset": "shell"
+            },
+            {
+              "cwd": "C:\\repo",
+              "key": "p~4",
+              "kind": "changes",
+              "preset": "shell"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:\\repo",
+              "root": {
+                "pane": "p~0"
+              }
+            },
+            {
+              "focus": "p~2",
+              "key": "t~3",
+              "project": "C:\\repo",
+              "root": {
+                "pane": "p~2"
+              }
+            },
+            {
+              "focus": "p~4",
+              "key": "t~5",
+              "project": "C:\\repo",
+              "root": {
+                "pane": "p~4"
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~4",
+          "panes": [
+            {
+              "cwd": "C:\\repo",
+              "key": "p~0",
+              "kind": "browser",
+              "preset": "shell",
+              "url": "C:\\repo\\index.html"
+            },
+            {
+              "cwd": "C:\\repo",
+              "key": "p~2",
+              "kind": "file",
+              "line": 4,
+              "path": "C:\\repo\\a.ts",
+              "preset": "shell"
+            },
+            {
+              "cwd": "C:\\repo",
+              "key": "p~4",
+              "kind": "changes",
+              "preset": "shell"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:\\repo",
+              "root": {
+                "pane": "p~0"
+              }
+            },
+            {
+              "focus": "p~2",
+              "key": "t~3",
+              "project": "C:\\repo",
+              "root": {
+                "pane": "p~2"
+              }
+            },
+            {
+              "focus": "p~4",
+              "key": "t~5",
+              "project": "C:\\repo",
+              "root": {
+                "pane": "p~4"
+              }
+            }
+          ]
+        }
+      },
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~6",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:\\repo",
+          "key": "p~6",
+          "kind": "browser",
+          "preset": "shell",
+          "state": "running",
+          "url": "C:\\repo\\index.html"
+        },
+        {
+          "cwd": "C:\\repo",
+          "key": "p~7",
+          "kind": "file",
+          "line": 4,
+          "path": "C:\\repo\\a.ts",
+          "preset": "shell",
+          "state": "running"
+        },
+        {
+          "cwd": "C:\\repo",
+          "key": "p~8",
+          "kind": "changes",
+          "preset": "shell",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~6",
+          "key": "t~9",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~6"
+          }
+        },
+        {
+          "focus": "p~7",
+          "key": "t~a",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~7"
+          }
+        },
+        {
+          "focus": "p~8",
+          "key": "t~b",
+          "project": "C:\\repo",
+          "root": {
+            "pane": "p~8"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[3].saved.panes[0].kind",
+    "results[3].saved.panes[1].kind",
+    "results[3].saved.panes[2].kind",
+    "state.panes[0].kind",
+    "state.panes[0].url",
+    "state.panes[1].kind",
+    "state.panes[1].line",
+    "state.panes[1].path",
+    "state.panes[2].cwd",
+    "state.panes[2].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

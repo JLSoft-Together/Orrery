@@ -1,0 +1,171 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "renames-moves-and-folds-tabs",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:239",
+  "sourceHash": "sha256:d88f8e52ebc63ced9eca36ce139cc30b0f61a7879a4ad49f86e43af5ef3b94af",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            "shell",
+            "C:/a",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/b",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "shell",
+            "C:/c",
+            null,
+            {
+              "tab": true
+            }
+          ],
+          "op": "open"
+        },
+        {
+          "args": [
+            "$0.tab",
+            "  Build\u0007 me  "
+          ],
+          "op": "renameTab"
+        },
+        {
+          "args": [
+            "$0.tab",
+            9
+          ],
+          "op": "moveTab"
+        },
+        {
+          "args": [
+            "$1.tab",
+            true
+          ],
+          "op": "setFolded"
+        },
+        {
+          "args": [
+            "$2.tab",
+            false
+          ],
+          "op": "setFolded"
+        },
+        {
+          "args": [
+            "$2.tab",
+            "   "
+          ],
+          "op": "renameTab"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      "p~0",
+      "p~2",
+      "p~4",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "state": {
+      "activeKey": "p~4",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/a",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/b",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/c",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "preset": "shell",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~2",
+          "folded": true,
+          "key": "t~3",
+          "project": "C:/b",
+          "root": {
+            "pane": "p~2"
+          }
+        },
+        {
+          "focus": "p~4",
+          "key": "t~5",
+          "project": "C:/c",
+          "root": {
+            "pane": "p~4"
+          }
+        },
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "name": "Build  me",
+          "project": "C:/a",
+          "root": {
+            "pane": "p~0"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results",
+    "state.tabs[0].folded",
+    "state.tabs[2].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "presetOf",
+  "case": "shows-one-group-named-a-b-with-a-subgroup-per-project-not-one-entry-per-project--presetof",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:1568",
+  "sourceHash": "sha256:f29eb9f7b7323de88bf8bbc23e6cbc4fd80df31ee9495c89a44b6bdb2bebda86",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/alpha",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0co",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "output": "claude"
+    },
+    {
+      "input": [
+        {
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0cq",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "state": "starting"
+        }
+      ],
+      "output": "shell"
+    },
+    {
+      "input": [
+        {
+          "cwd": "D:/code/beta",
+          "focusedAt": 1796810400000,
+          "key": "pmxfyips0cr",
+          "preset": "shell",
+          "project": "D:/code/beta",
+          "state": "starting"
+        }
+      ],
+      "output": "shell"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

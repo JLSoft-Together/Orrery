@@ -1,0 +1,204 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "a-session-that-took-a-turn-is-resumed-an-untouched-one-is-not",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:830",
+  "sourceHash": "sha256:8619eed804fbcb7e73b56b3d44128db02e74f70ebf8cb44504a04afaf6b2c20e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "mintedSession": {
+                "$undef": true
+              },
+              "sessionId": "host-a",
+              "state": "running",
+              "untouchedSession": "00000000-0000-4000-8000-000000000000"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "untouchedSession": {
+                "$undef": true
+              }
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [],
+          "op": "persist"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      {
+        "ok": true,
+        "paneKey": "p~0"
+      },
+      null,
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:/work/app",
+              "key": "p~0",
+              "preset": "claude"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~0",
+          "panes": [
+            {
+              "agentSessionId": "00000000-0000-4000-8000-000000000000",
+              "cwd": "C:/work/app",
+              "key": "p~0",
+              "preset": "claude",
+              "sessionId": "host-a",
+              "untouchedSession": "00000000-0000-4000-8000-000000000000"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        }
+      },
+      null,
+      {
+        "last": {
+          "panes": [
+            {
+              "cwd": "C:/work/app",
+              "key": "p~0",
+              "preset": "claude",
+              "resume": "00000000-0000-4000-8000-000000000000"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        },
+        "saved": {
+          "active": "p~0",
+          "panes": [
+            {
+              "agentSessionId": "00000000-0000-4000-8000-000000000000",
+              "cwd": "C:/work/app",
+              "key": "p~0",
+              "preset": "claude",
+              "sessionId": "host-a"
+            }
+          ],
+          "tabs": [
+            {
+              "focus": "p~0",
+              "key": "t~1",
+              "project": "C:/work/app",
+              "root": {
+                "pane": "p~0"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "activeKey": "p~0",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "claude",
+          "sessionId": "host-a",
+          "state": "running"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~0",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "pane": "p~0"
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[2].last.panes",
+    "results[4].last.panes[0].resume",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

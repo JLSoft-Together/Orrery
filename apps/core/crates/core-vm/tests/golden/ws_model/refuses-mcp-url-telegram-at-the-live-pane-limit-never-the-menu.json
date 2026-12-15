@@ -1,0 +1,666 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_model",
+  "fn": "wsScenario",
+  "case": "refuses-mcp-url-telegram-at-the-live-pane-limit-never-the-menu",
+  "source": "apps/web/src/golden/workspaceScenario.test.ts:754",
+  "sourceHash": "sha256:5d0d242579b219c66334254d7db914a9c4d87fcffaf4390173dd42feff56b124",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "steps": [
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "shell"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude"
+            },
+            {
+              "source": "mcp"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude"
+            },
+            {
+              "source": "url"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude"
+            },
+            {
+              "source": "telegram"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude"
+            },
+            {
+              "source": "menu"
+            }
+          ],
+          "op": "openSession"
+        },
+        {
+          "args": [
+            "$0",
+            {
+              "state": "exited"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            "$1",
+            {
+              "state": "exited"
+            }
+          ],
+          "op": "update"
+        },
+        {
+          "args": [
+            {
+              "cwd": "C:/work/app",
+              "preset": "claude"
+            },
+            {
+              "source": "url"
+            }
+          ],
+          "op": "openSession"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "results": [
+      {
+        "ok": true,
+        "paneKey": "p~0"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~2"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~3"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~4"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~5"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~6"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~7"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~8"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~9"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~a"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~b"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~c"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~d"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~e"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~f"
+      },
+      {
+        "ok": true,
+        "paneKey": "p~g"
+      },
+      {
+        "error": "limit",
+        "ok": false
+      },
+      {
+        "error": "limit",
+        "ok": false
+      },
+      {
+        "error": "limit",
+        "ok": false
+      },
+      {
+        "ok": true,
+        "paneKey": "p~h"
+      },
+      null,
+      null,
+      {
+        "ok": true,
+        "paneKey": "p~i"
+      }
+    ],
+    "state": {
+      "activeKey": "p~i",
+      "closedStack": [],
+      "last": null,
+      "panes": [
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~0",
+          "preset": "shell",
+          "state": "exited"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~2",
+          "preset": "shell",
+          "state": "exited"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~3",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~4",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~5",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~6",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~7",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~8",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~9",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~a",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~b",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~c",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~d",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~e",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~f",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~g",
+          "preset": "shell",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000000",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~h",
+          "mintedSession": "00000000-0000-4000-8000-000000000000",
+          "preset": "claude",
+          "state": "starting"
+        },
+        {
+          "agentSessionId": "00000000-0000-4000-8000-000000000001",
+          "cwd": "C:/work/app",
+          "focusedAt": 1796810400000,
+          "key": "p~i",
+          "mintedSession": "00000000-0000-4000-8000-000000000001",
+          "preset": "claude",
+          "state": "starting"
+        }
+      ],
+      "pendingAccount": null,
+      "pendingClose": null,
+      "pendingLaunch": null,
+      "pendingName": null,
+      "preset": "claude",
+      "recentDirs": [],
+      "tabs": [
+        {
+          "focus": "p~i",
+          "key": "t~1",
+          "project": "C:/work/app",
+          "root": {
+            "a": {
+              "a": {
+                "a": {
+                  "a": {
+                    "a": {
+                      "pane": "p~0"
+                    },
+                    "b": {
+                      "pane": "p~i"
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  },
+                  "b": {
+                    "pane": "p~a"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "b": {
+                  "a": {
+                    "pane": "p~6"
+                  },
+                  "b": {
+                    "pane": "p~b"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              },
+              "b": {
+                "a": {
+                  "a": {
+                    "pane": "p~4"
+                  },
+                  "b": {
+                    "pane": "p~c"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "b": {
+                  "a": {
+                    "pane": "p~5"
+                  },
+                  "b": {
+                    "pane": "p~d"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "b": {
+              "a": {
+                "a": {
+                  "a": {
+                    "pane": "p~2"
+                  },
+                  "b": {
+                    "pane": "p~e"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "b": {
+                  "a": {
+                    "pane": "p~7"
+                  },
+                  "b": {
+                    "pane": "p~f"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              },
+              "b": {
+                "a": {
+                  "a": {
+                    "pane": "p~3"
+                  },
+                  "b": {
+                    "a": {
+                      "pane": "p~g"
+                    },
+                    "b": {
+                      "pane": "p~h"
+                    },
+                    "dir": "row",
+                    "ratio": 0.5
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "b": {
+                  "a": {
+                    "pane": "p~8"
+                  },
+                  "b": {
+                    "pane": "p~9"
+                  },
+                  "dir": "row",
+                  "ratio": 0.5
+                },
+                "dir": "row",
+                "ratio": 0.5
+              },
+              "dir": "row",
+              "ratio": 0.5
+            },
+            "dir": "row",
+            "ratio": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "asserted": [
+    "results[16].error",
+    "results[16].ok",
+    "results[17].error",
+    "results[17].ok",
+    "results[18].error",
+    "results[18].ok",
+    "results[22].ok",
+    "state"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

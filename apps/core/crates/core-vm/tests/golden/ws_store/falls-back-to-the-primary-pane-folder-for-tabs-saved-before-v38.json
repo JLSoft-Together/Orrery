@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "ws_store",
+  "fn": "tabProject",
+  "case": "falls-back-to-the-primary-pane-folder-for-tabs-saved-before-v38",
+  "source": "apps/web/src/features/workspace/stores/workspace.test.ts:263",
+  "sourceHash": "sha256:48959e92d203eea01f98fb839adc1b07d0a84ecbb9eaac89e1a272bff12d657e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "focus": "pmxfyips01q",
+      "key": "tmxfyips01r",
+      "root": {
+        "pane": "pmxfyips01q"
+      }
+    },
+    {
+      "$fn": "",
+      "calls": [
+        {
+          "input": [
+            "pmxfyips01q"
+          ],
+          "output": {
+            "cwd": "D:/notes",
+            "focusedAt": 1796810400000,
+            "key": "pmxfyips01q",
+            "preset": "shell",
+            "state": "starting"
+          }
+        }
+      ]
+    }
+  ],
+  "output": "D:/notes",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

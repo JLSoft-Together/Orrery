@@ -5,9 +5,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.core.nav.AppNav
+import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.core.theme.OrreryTheme
 import dev.ccm.orrery.remote.core.theme.ThemeChoice
 import dev.ccm.orrery.remote.feature.pairing.api.PairIntents
@@ -21,7 +31,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val theme by graph.prefs.theme.collectAsStateWithLifecycle(initialValue = ThemeChoice.System)
             OrreryTheme(choice = theme) {
-                AppNav(graph)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Orrery.colors.canvas)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                ) {
+                    AppNav(graph)
+                }
             }
         }
     }

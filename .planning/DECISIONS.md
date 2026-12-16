@@ -79,3 +79,4 @@
 
 - 2026-12-16 Chủ nhân: main tự nghiệm thu WP native sang `done` khi test agent xanh + đã soát; QA tay / chạy Windows / E2E ghi ở `docs/qa/native/gates/G3-manual-pending.md`, không chặn `wp-next`.
 - 2026-12-16 Chủ nhân ok WP-06.7: menu mac theo registry, prompts Cmd+Shift+P, jump không còn Cmd+J.
+- 2026-12-16 Chủ nhân chốt làm R1A-32: bản chính đặt Orrery làm app mặc định cho `agent-monitor://`, Preview chỉ khi chưa có handler; giao kèm WP-06.8.

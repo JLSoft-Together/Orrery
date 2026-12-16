@@ -70,6 +70,7 @@ pub struct Root {
     pub(super) agent: super::root_agent::AgentState,
     pub(super) host_sent: super::root_host::HostSent,
     pub(super) toasts: Vec<super::toasts::ToastRow>,
+    pub(super) confirm_focus: gpui::FocusHandle,
     title: String,
     _subs: Vec<Subscription>,
 }
@@ -177,6 +178,7 @@ impl Root {
             agent: Default::default(),
             host_sent: Default::default(),
             toasts: Vec::new(),
+            confirm_focus: cx.focus_handle(),
             title: String::new(),
             _subs: subs,
         }
@@ -277,7 +279,7 @@ impl Root {
         let (child, top): (AnyElement, bool) = match self.overlay.as_ref()? {
             Overlay::Palette(p, ..) => (p.clone().into_any_element(), true),
             Overlay::Launch(v, _) => (v.clone().into_any_element(), false),
-            Overlay::Confirm(c) => (super::confirm::render(c, cx), false),
+            Overlay::Confirm(c) => (super::confirm::render(c, self.confirm_focus.clone(), cx), false),
             Overlay::SaveLayout(input, _) => (super::banners::save_layout_dialog(input, cx), false),
             Overlay::DeleteLayout(name) => (super::banners::delete_layout_dialog(name, cx), false),
             Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),

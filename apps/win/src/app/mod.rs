@@ -14,6 +14,7 @@ pub mod root;
 mod root_agent;
 pub mod root_drop;
 mod root_host;
+pub mod root_launch;
 mod root_modes;
 mod root_ops;
 mod root_sheets;

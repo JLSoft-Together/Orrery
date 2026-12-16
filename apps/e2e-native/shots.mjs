@@ -8,6 +8,7 @@ import { launchApp } from './lib/launch.mjs'
 import { createSandbox } from './lib/sandbox.mjs'
 import { baselineDirFor, buildShotsReport, compareAll, defaultOutDir, expandMatrix, loadScenes, recordBaseline, writeShotsReport } from './lib/shots.mjs'
 import { captureAll } from './lib/shots-capture.mjs'
+import { captureMac } from './lib/shots-mac.mjs'
 import { startStub } from './lib/stub.mjs'
 
 const FLAGS = new Set(['stub', 'help'])
@@ -45,13 +46,14 @@ export async function main(argv, { out = console.log } = {}) {
   }
   const platform = resolvePlatform(a.platform || 'auto')
   const cfg = loadScenes()
-  const entries = expandMatrix(cfg, { set: a.set || 'sample', scenes: splitList(a.scene), themes: splitList(a.theme), locales: splitList(a.locale), widths: splitList(a.width).map(Number) })
+  const entries = expandMatrix(cfg, { platform, set: a.set || (platform === 'mac' ? 'mac' : 'sample'), scenes: splitList(a.scene), themes: splitList(a.theme), locales: splitList(a.locale), widths: splitList(a.width).map(Number) })
   if (a.cmd === 'list') {
     for (const e of entries) out(e.name)
     out(`${entries.length} shots`)
     return 0
   }
-  if (!a.stub && !a.exe) {
+  const macNative = platform === 'mac' && !a.exe && !a.stub
+  if (!a.stub && !a.exe && !macNative) {
     out('need --exe <path> (qa build with feature e2e + qa-shot) or --stub')
     return 1
   }
@@ -71,6 +73,10 @@ export async function main(argv, { out = console.log } = {}) {
   let proc = null
   let client = null
   let errors = {}
+  if (macNative) {
+    errors = captureMac(entries, capturedDir, { log: out })
+    sandbox.dispose()
+  } else
   try {
     let port
     if (a.stub) {

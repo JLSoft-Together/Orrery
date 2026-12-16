@@ -10,6 +10,7 @@ import { createApp } from './app.mjs'
 import { Client } from './client.mjs'
 import { createSandbox } from './sandbox.mjs'
 import { captureEntry } from './shots-capture.mjs'
+import { captureMac, macCaptureEnv } from './shots-mac.mjs'
 import { buildShotsReport, compareAll, expandMatrix, judge, loadScenes, parseShotName, pixelDiff, recordBaseline, runUiCompare, shotName, UI_COMPARE } from './shots.mjs'
 import { startStub } from './stub.mjs'
 
@@ -149,14 +150,14 @@ test('cli: args, list, refusals, stub check yields new', async () => {
   assert.throws(() => parseShotsArgs(['check', '--bogus']), /unknown flag/)
   const lines = []
   const out = (s) => lines.push(s)
-  assert.equal(await main(['list', '--set', 'sample'], { out }), 0)
+  assert.equal(await main(['list', '--platform', 'win', '--set', 'sample'], { out }), 0)
   assert.match(lines.join('\n'), /shell-empty--orrery-dark--vi--1280/)
-  assert.equal(await main(['check'], { out }), 1)
+  assert.equal(await main(['check', '--platform', 'win'], { out }), 1)
   assert.equal(await main(['record', '--stub'], { out }), 1)
   const dir = mkdtempSync(join(tmpdir(), 'orrery-shots-cli-'))
   try {
     const l2 = []
-    const code = await main(['check', '--stub', '--out', dir, '--baseline', join(dir, 'none')], { out: (s) => l2.push(s) })
+    const code = await main(['check', '--platform', 'win', '--stub', '--out', dir, '--baseline', join(dir, 'none')], { out: (s) => l2.push(s) })
     assert.equal(code, 0)
     assert.match(l2.join('\n'), /new 3/)
     assert.ok(existsSync(join(dir, 'report.json')))
@@ -181,5 +182,33 @@ test('captureEntry drives prefs, key steps, screenshot against stub', async () =
     await stub.close()
     sb.dispose()
     rmSync(dest, { recursive: true, force: true })
+  }
+})
+
+test('mac: scene filter by platform, native env, capture reports missing scenes', () => {
+  const mac = expandMatrix(cfg, { set: 'mac', platform: 'mac' })
+  assert.ok(mac.length > 0 && mac.every((e) => cfg.scenes.find((x) => x.id === e.scene).mac === true))
+  assert.ok(mac.some((e) => e.scene === 'dialog-palette'))
+  assert.ok(!mac.some((e) => e.scene.startsWith('shell-')))
+  assert.ok(mac.every((e) => e.locale === 'vi' || cfg.scenes.find((x) => x.id === e.scene).longText))
+  const win = expandMatrix(cfg, { set: 'full', platform: 'win' })
+  assert.ok(!win.some((e) => cfg.scenes.find((x) => x.id === e.scene).platforms?.includes('mac')))
+  const env = macCaptureEnv(mac.slice(0, 2), '/x/cap', {})
+  assert.equal(env.ORRERY_SCENES_OUT, '/x/cap')
+  assert.equal(env.ORRERY_SCENES_ONLY.split(',').length, 2)
+  const dir = mkdtempSync(join(tmpdir(), 'orrery-shots-mac-'))
+  try {
+    const calls = []
+    const run = (cmd, args, opts) => {
+      calls.push([cmd, args.join(' '), opts.env.ORRERY_SCENES_OUT])
+      writeFileSync(join(opts.env.ORRERY_SCENES_OUT, `${mac[0].name}.png`), 'x')
+      return { status: 0, stdout: '', stderr: '' }
+    }
+    const errors = captureMac(mac.slice(0, 2), join(dir, 'cap'), { run, jobs: 2, cwd: dir, log: () => {} })
+    assert.deepEqual(Object.keys(errors), [mac[1].name])
+    assert.equal(calls[0][0], 'swift')
+    assert.match(calls[0][1], /test --filter SceneSnapshotTests -j 2/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })

@@ -10,7 +10,7 @@ export const SCENES_FILE = join(ROOT, 'scenarios', 'shots', 'scenes.json')
 export const UI_COMPARE = join(homedir(), '.claude', 'jin', 'scripts', 'ui-compare.py')
 
 export const baselineDirFor = (platform) =>
-  platform === 'mac' ? resolve(ROOT, '..', 'mac', 'Tests', 'OrreryUITests', '__Snapshots__') : resolve(ROOT, '..', 'win', 'tests', 'shots', 'baseline')
+  platform === 'mac' ? resolve(ROOT, '..', 'mac', 'Tests', 'SceneSnapshotTests', 'baseline') : resolve(ROOT, '..', 'win', 'tests', 'shots', 'baseline')
 
 export const defaultOutDir = () => join(ROOT, 'out', 'shots')
 
@@ -26,11 +26,13 @@ export function parseShotName(name) {
 
 const pick = (list, only) => (only?.length ? list.filter((x) => only.includes(x)) : list)
 
-export function expandMatrix(cfg, { set = 'sample', scenes, themes, locales, widths } = {}) {
+const onPlatform = (s, platform) => (platform === 'mac' ? s.mac === true : !s.platforms || s.platforms.includes(platform || 'win'))
+
+export function expandMatrix(cfg, { set = 'sample', scenes, themes, locales, widths, platform } = {}) {
   const def = cfg.sets[set]
   if (!def) throw new Error(`unknown set ${set}: ${Object.keys(cfg.sets).join(', ')}`)
   const themeList = pick(themes?.length ? themes : def.themes, null)
-  const sceneList = cfg.scenes.filter((s) => (scenes?.length ? scenes.includes(s.id) : def.scenes ? def.scenes.includes(s.id) : true))
+  const sceneList = cfg.scenes.filter((s) => onPlatform(s, platform)).filter((s) => (scenes?.length ? scenes.includes(s.id) : def.scenes ? def.scenes.includes(s.id) : true))
   const out = []
   for (const sc of sceneList) {
     const locs = (locales?.length ? locales : def.locales || cfg.locales).filter((l) => l === 'vi' || sc.longText)

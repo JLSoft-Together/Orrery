@@ -102,6 +102,16 @@ let package = Package(
         .testTarget(name: "FeatureDiskTests", dependencies: ["FeatureDisk", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureRunTests", dependencies: ["FeatureRun", "OrreryBridge"], swiftSettings: strict),
         .testTarget(
+            name: "SceneSnapshotTests",
+            dependencies: [
+                "OrreryUI", "OrreryBridge", "FeatureSettings", "FeatureRun", "FeatureDisk", "FeatureAgentTools", "FeaturePalette", "FeatureGit",
+                "FeatureInbox", "FeatureOrbit", "FeatureRail", "FeatureUsage",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            exclude: ["baseline"],
+            swiftSettings: strict
+        ),
+        .testTarget(
             name: "OrreryUISnapshotTests",
             dependencies: ["OrreryUI", "OrreryBridge", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
             exclude: ["__Snapshots__"],

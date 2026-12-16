@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "widths": { "1280": 800, "375": 812, "2560": 1440 },
+  "widths": { "375": 812, "1280": 800, "2560": 1440 },
   "themes": {
     "core": ["galaxy", "orrery-light", "orrery-dark"],
     "legacySample": ["xcode-light", "dracula"],
@@ -8,17 +8,30 @@
   },
   "locales": ["vi", "en"],
   "scenes": [
-    { "id": "shell-empty", "seed": null, "steps": [], "longText": false, "widths": [1280, 375, 2560] },
-    { "id": "shell-monitor", "seed": "monitor", "steps": [], "longText": true, "widths": [1280, 375] },
+    { "id": "shell-empty", "seed": null, "steps": [], "longText": false, "widths": [1280,375,2560] },
+    { "id": "shell-monitor", "seed": "monitor", "steps": [], "longText": true, "widths": [1280,375] },
     { "id": "shell-workspace", "seed": "workspace", "steps": [], "longText": true, "widths": [1280] },
     { "id": "shell-files", "seed": "files", "steps": [], "longText": false, "widths": [1280] },
-    { "id": "dialog-palette", "seed": "monitor", "steps": [{ "key": "Ctrl+K" }], "longText": true, "widths": [1280] }
+    { "id": "dialog-palette", "seed": "monitor", "steps": [{"key": "Ctrl+K"}], "longText": true, "widths": [1280], "mac": true },
+    { "id": "dialog-jump", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "settings-general", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "settings-remote", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "devices", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "disk", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "prompts", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "git-log", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "git-diff", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "rail", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "inbox", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "orbit-grid", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "orbit-board", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true }
   ],
   "sets": {
     "sample": { "themes": ["galaxy", "orrery-light", "orrery-dark"], "scenes": ["shell-empty"], "locales": ["vi"], "widths": [1280] },
     "core": { "themes": ["galaxy", "orrery-light", "orrery-dark"] },
     "legacy": { "themes": ["xcode-light", "dracula"], "locales": ["vi"], "widths": [1280] },
-    "full": { "themes": ["galaxy", "orrery-light", "orrery-dark", "xcode-light", "dracula"] }
+    "full": { "themes": ["galaxy", "orrery-light", "orrery-dark", "xcode-light", "dracula"] },
+    "mac": { "themes": ["galaxy", "orrery-light", "orrery-dark"] }
   },
   "thresholds": { "uiCompareScore": 97, "pixelPct": 0.3, "channelTolerance": 4, "idleMs": 300 }
 }

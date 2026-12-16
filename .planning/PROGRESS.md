@@ -112,3 +112,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] MAC-04.12 về: nhãn VoiceOver 17 file Kit + A11y.swift, fix StatusIcon mất nhãn, checklist qa/a11y.md, E2E a11y-keyboard-only (chưa chạy app thật), A11yKitTests 17 xanh. Đủ bộ có 1 fail PaneCommandsTests:65 (gói canvas), trả agent canvas kiểm. Chờ chủ nhân: VoiceOver tay + ký G3 C11.
 - [x] Commit 4c80cb81 MAC-WIRE-2, f4a222af MAC-P5.12b canvas (PaneCommandsTests sửa lỗi UserDefaults chập chờn), commit MAC-04.12 a11y + SPEC-09 thêm E:a11y-keyboard-only (e2e-coverage 0 lỗi). Không còn agent chạy.
 - [x] 2026-12-17 02:10 Push 20 commit (4615fe18..1b8c7f7e). Handoff mới: .planning/HANDOFF-2026-12-17-0210-mac.md (cũ sang archive/).
+- [x] 2026-12-17 02:14 Chủ nhân chuyển sang máy Windows (win GPUI + Compose). Handoff win: .planning/HANDOFF-2026-12-17-0214-win-compose.md (handoff mac giữ nguyên cho lần quay lại mac).

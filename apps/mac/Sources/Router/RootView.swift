@@ -101,7 +101,7 @@ public struct RootView: View {
                 review: { app.reviewWithCodex($0) }
             ))
         case .orbit:
-            OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty)
+            OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty, stale: app.monitor.isStale)
         case .usage:
             UsageView(model: app.usage)
         case .run, .devices, .disk, .history:

@@ -12,13 +12,18 @@ public struct OrbitActions {
     public var dismiss: (SessionRef) -> Void
     public var note: (SessionRef) -> Void
     public var snooze: (SessionRef, Int?) -> Void
+    public var openWorkspace: () -> Void = {}
+    public var jump: (SessionRef) -> Bool = { _ in false }
 
     public init(
         open: @escaping (SessionRef) -> Void, viewChanges: @escaping (SessionRef) -> Void, menu: @escaping (SessionRef) -> [MenuEntry],
         rename: @escaping (SessionRef, String?) -> Void, togglePin: @escaping (SessionRef) -> Void,
         stop: @escaping (SessionRef) -> Void, dismiss: @escaping (SessionRef) -> Void,
-        note: @escaping (SessionRef) -> Void = { _ in }, snooze: @escaping (SessionRef, Int?) -> Void = { _, _ in }
+        note: @escaping (SessionRef) -> Void = { _ in }, snooze: @escaping (SessionRef, Int?) -> Void = { _, _ in },
+        openWorkspace: @escaping () -> Void = {}, jump: @escaping (SessionRef) -> Bool = { _ in false }
     ) {
+        self.openWorkspace = openWorkspace
+        self.jump = jump
         self.note = note
         self.snooze = snooze
         self.open = open
@@ -35,11 +40,13 @@ public struct OrbitView: View {
     @Bindable var model: OrbitModel
     let actions: OrbitActions
     let loading: Bool
+    let stale: Bool
 
-    public init(model: OrbitModel, actions: OrbitActions, loading: Bool) {
+    public init(model: OrbitModel, actions: OrbitActions, loading: Bool, stale: Bool = false) {
         self.model = model
         self.actions = actions
         self.loading = loading
+        self.stale = stale
     }
 
     public var body: some View {
@@ -54,7 +61,7 @@ public struct OrbitView: View {
             }
             OrbitFilterBar(model: model)
             HStack(spacing: 0) {
-                content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                content.frame(maxWidth: .infinity, maxHeight: .infinity).opacity(stale && !model.cards.isEmpty ? 0.9 : 1)
                 if let detail = model.detail {
                     SessionDetailView(detail: detail, model: model, actions: actions)
                         .frame(width: Size.detailPanel)
@@ -85,7 +92,9 @@ public struct OrbitView: View {
             if loading {
                 ShimmerRows(count: 8).padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
             } else {
-                EmptyState(.orbit, title: L.s("orbit.empty.title"), message: L.s("orbit.empty.message"))
+                EmptyState(.orbit, title: L.s("orbit.empty.title"), message: L.s("orbit.empty.message")) {
+                    KitButton(L.s("orbit.empty.openWorkspace"), icon: .openPane, variant: .primary, action: actions.openWorkspace)
+                }
             }
         } else if model.sections.isEmpty {
             EmptyState(.search, title: L.s("orbit.noMatch.title"), message: L.s("orbit.noMatch.message")) {

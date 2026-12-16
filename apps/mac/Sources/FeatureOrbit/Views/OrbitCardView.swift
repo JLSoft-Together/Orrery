@@ -8,12 +8,14 @@ struct OrbitCardView: View {
     let renaming: Bool
     @Bindable var model: OrbitModel
     let actions: OrbitActions
+    @State private var hovering = false
 
     var body: some View {
         Card(tint: card.needsOwner ? .status(.waiting) : card.failed ? .status(.error) : nil,
              outline: card.needsOwner ? .status(.waiting) : card.failed ? .status(.error) : nil,
              selected: selected, spacing: Space.sm) {
             HStack(spacing: Space.sm) {
+                MonogramView(project: card.project, ended: card.bucket == .ended)
                 KitIcon(Icon.provider(card.provider), size: .sm, tone: card.provider.tone)
                     .accessibilityLabel(L.s("launch.agent.\(card.provider.rawValue)"))
                 if renaming {
@@ -26,6 +28,7 @@ struct OrbitCardView: View {
                 Spacer(minLength: Space.xs)
                 if card.pinned { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
                 AgeText(card.since)
+                if hovering || selected { CardMoreButton(entries: actions.menu(card.ref)) }
             }
             HStack(spacing: Space.xs) {
                 KitText(card.isLocal ? card.project : "\(card.machine) / \(card.project)", .small, tone: .secondary, truncation: .middle)
@@ -41,21 +44,27 @@ struct OrbitCardView: View {
                 .onTapGesture { actions.note(card.ref) }
             }
             HStack(spacing: Space.sm) {
-                if !card.subagents.isEmpty {
+                if !card.subagentEntries.isEmpty {
+                    SubagentPopoverButton(entries: card.subagentEntries)
+                } else if !card.subagents.isEmpty {
                     StatusDots(card.subagents)
                     KitText(L.f("orbit.subagents", card.subagents.count), .caption, tone: .tertiary)
                 }
                 Spacer(minLength: 0)
-                if let pct = card.contextPct {
-                    Meter(fraction: pct / 100, tone: pct >= 90 ? .status(.error) : pct >= 70 ? .status(.waiting) : .tertiary)
-                        .help(L.f("orbit.context", Int(pct.rounded())))
+                if let meter = ContextMeter.of(card) {
+                    ContextMeterView(meter: meter, hovering: hovering)
+                        .help(L.f("orbit.context", Int((meter.fraction * 100).rounded())))
                 }
                 if let d = card.diff, card.isLocal {
                     KitButton(L.f("orbit.viewChanges", d.files), icon: .diff, variant: .ghost) { actions.viewChanges(card.ref) }
                 }
             }
         }
+        .overlay(alignment: .leading) {
+            ProviderAccentBar(provider: card.provider).padding(.vertical, Space.md).padding(.leading, Space.xs)
+        }
         .contentShape(KitShape.card)
+        .onHover { hovering = $0 }
         .onTapGesture { model.select(card.ref) }
         .kitContextMenu(actions.menu(card.ref))
         .accessibilityElement(children: .contain)

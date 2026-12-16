@@ -30,6 +30,7 @@ public final class OrbitModel {
     public private(set) var compact = CompactGroups()
     public var commandsOpen: Bool { didSet { defaults.set(commandsOpen, forKey: Self.commandsKey) } }
     public var rename = AliasEdit()
+    public var doneExpanded = false
     public static let commandsKey = "ccm.mac.orbit.commands.v1"
     @ObservationIgnored private var inputs: [OrbitMachineInput] = []
     @ObservationIgnored private var order: [String: Int] = [:]

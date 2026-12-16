@@ -80,9 +80,16 @@ struct CompactWaitingRow: View {
                 }
             }
             .contentShape(KitShape.card)
-            .onTapGesture { actions.open(card.ref) }
+            .onTapGesture { actions.activate(card) }
             .kitContextMenu(actions.menu(card.ref))
         }
+    }
+}
+
+extension OrbitActions {
+    func activate(_ card: OrbitCard) {
+        if card.isLocal, card.processId != nil, jump(card.ref) { return }
+        open(card.ref)
     }
 }
 
@@ -91,7 +98,7 @@ struct CompactRow: View {
     let actions: OrbitActions
 
     var body: some View {
-        ListRow(card.title, strong: true, onTap: { actions.open(card.ref) }) {
+        ListRow(card.title, strong: true, onTap: { actions.activate(card) }) {
             StatusIcon(card.status)
             KitIcon(Icon.provider(card.provider), size: .sm, tone: card.provider.tone)
         } extra: {

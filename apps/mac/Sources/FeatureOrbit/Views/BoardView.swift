@@ -45,11 +45,14 @@ struct BoardColumnView: View {
 
     var body: some View {
         let needs = column.kind == .needs && !column.cards.isEmpty
+        let timeline = column.kind == .done
+        let live = timeline ? column.cards.filter { $0.bucket != .ended } : column.cards
+        let done = timeline ? DoneTimeline.rows(column.cards, now: Date()) : []
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(spacing: Space.sm) {
                 StatusIcon(column.kind.status, size: .sm)
                 KitText(L.s("board.column.\(column.kind.rawValue)"), .smallStrong, tone: needs ? .status(.waiting) : .secondary)
-                KitText(String(column.cards.count), .small, tone: .tertiary).monospacedDigit()
+                KitText(String(live.count + done.count), .small, tone: .tertiary).monospacedDigit()
                 Spacer(minLength: 0)
                 if column.cards.isEmpty {
                     IconButton(.sidebarHide, label: L.s("board.strip.collapse"), size: .sm) { model.toggleStrip(column.kind) }
@@ -63,8 +66,12 @@ struct BoardColumnView: View {
             } else {
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: Space.md) {
-                        ForEach(column.cards) { card in
+                        ForEach(live) { card in
                             OrbitCardView(card: card, selected: model.selected == card.ref, renaming: model.renaming == card.ref, model: model, actions: actions)
+                        }
+                        if !done.isEmpty {
+                            if !live.isEmpty { Hairline() }
+                            BoardDoneView(rows: done, model: model, actions: actions)
                         }
                     }
                 }

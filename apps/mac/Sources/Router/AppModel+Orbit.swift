@@ -46,7 +46,9 @@ extension AppModel {
             stop: { [weak self] in self?.requestStop($0) },
             dismiss: { [weak self] in self?.dismiss($0) },
             note: { [weak self] in self?.beginNote($0) },
-            snooze: { [weak self] in self?.snooze($0, minutes: $1) }
+            snooze: { [weak self] in self?.snooze($0, minutes: $1) },
+            openWorkspace: { [weak self] in self?.openWorkspaceFromMonitor() },
+            jump: { [weak self] in self?.jumpToExternalTerminal($0) ?? false }
         )
     }
 

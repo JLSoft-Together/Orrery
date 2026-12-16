@@ -1,0 +1,1 @@
+| Kit Windows nhóm 2 (List ảo hoá, Tree, Command, TabStrip, Splitter, ColorPicker, KeyCapture, Stepper, Accordion, QR, ImageCompare, Markdown, Chart) và hình học QR / markdown / chart | `apps/win/src/ui/kit/{list,tree,command,tabstrip,chart}.rs`, `core-vm/src/{qr,markdown,chart}` (`native-win-lists.md`, `core-vm-geom.md`) |

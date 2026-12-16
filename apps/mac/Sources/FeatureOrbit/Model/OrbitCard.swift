@@ -63,6 +63,11 @@ public struct OrbitCard: Sendable, Equatable, Identifiable {
     public var cwd: String?
     public var note: String?
     public var snooze: SnoozeEntry?
+    public var endedAt: String?
+    public var processId: Int?
+    public var contextTokens: Double?
+    public var contextWindow: Double?
+    public var subagentEntries: [SubagentEntry] = []
 
     public var needsOwner: Bool { bucket == .needs }
     public var failed: Bool { status == .error }
@@ -95,7 +100,10 @@ public enum OrbitCardBuilder {
             since: t.lastActivityAt ?? t.startedAt,
             activity: t.lastActivityAt ?? t.startedAt ?? "",
             pinned: pins.contains(SessionPins.key(ref)), contextPct: main?.contextPct, cwd: t.cwd,
-            note: t.note, snooze: state.snoozes[t.id].flatMap { $0.since == t.statusSince ? $0 : nil }
+            note: t.note, snooze: state.snoozes[t.id].flatMap { $0.since == t.statusSince ? $0 : nil },
+            endedAt: t.endedAt, processId: t.processId,
+            contextTokens: main?.contextTokens.map(Double.init), contextWindow: main?.contextWindow.map(Double.init),
+            subagentEntries: subs.map(SubagentEntry.init)
         )
     }
 

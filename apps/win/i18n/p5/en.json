@@ -30,5 +30,6 @@
   "restore.skip": "Cancel",
   "restore.gone": "folder missing",
   "restore.hint": "Space toggles, Ctrl+A all, Enter restore",
+  "cmd.layouts": "Manage layouts",
   "close.okMany": "Close {count} panes"
 }

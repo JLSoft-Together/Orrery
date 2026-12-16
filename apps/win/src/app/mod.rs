@@ -17,6 +17,7 @@ mod root_host;
 pub mod root_launch;
 mod root_modes;
 mod root_ops;
+pub mod root_restore;
 mod root_sheets;
 mod root_tools;
 pub mod settings_win;

@@ -9,8 +9,11 @@ use gpui::{AnyElement, Context, Global, IntoElement, div, prelude::*};
 use serde::Deserialize;
 use serde_json::Value;
 use std::sync::Arc;
+use std::time::Duration;
 
 pub const EVENT: &str = "ccm:toasts";
+pub const NOTE_TOAST_ID: &str = "inbox-none";
+pub const NOTE_TOAST_MS: u64 = 6000;
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct ToastRow {
@@ -113,10 +116,14 @@ impl Root {
 
     pub fn note_toast(&mut self, text: String, cx: &mut Context<Self>) {
         let input = ToastInput { id: None, kind: ToastKind::Info, text, title: None, detail: None, meta: None, art: None, timeout_ms: None, actions: Vec::new() };
-        self.toasts.retain(|t| t.id != "inbox-none");
-        self.toasts.push(ToastRow { id: "inbox-none".into(), input });
+        self.toasts.retain(|t| t.id != NOTE_TOAST_ID);
+        self.toasts.push(ToastRow { id: NOTE_TOAST_ID.into(), input });
         let keep = self.toasts.len().saturating_sub(core_vm::toasts::MAX_VISIBLE);
         self.toasts.drain(..keep);
+        self.note_timer.set(cx, Duration::from_millis(NOTE_TOAST_MS), |this, cx| {
+            this.toasts.retain(|t| t.id != NOTE_TOAST_ID);
+            cx.notify();
+        });
         cx.notify();
     }
 

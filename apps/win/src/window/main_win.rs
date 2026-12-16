@@ -163,7 +163,7 @@ fn apply_start_ui(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mut 
         apply_round6(r, opts, window, cx);
         match opts.overlay.as_deref() {
             Some("new") => r.open_launcher(window, cx),
-            Some("projects") => r.open_palette(PaletteKind::Projects, window, cx),
+            Some("projects") => r.open_project_switcher(false, window, cx),
             Some("layout") => r.open_save_layout(window, cx),
             Some("overview") => r.run(crate::app::commands::Command::Overview, window, cx),
             Some("jump") => r.open_palette(PaletteKind::Jump, window, cx),
@@ -311,7 +311,10 @@ pub fn run(opts: StartOpts) {
             attach_wiring(&root, wiring, window, cx);
             apply_start_layout(&root, &opts2, window, cx);
             if opts2.prefs && opts2.open.is_empty() && !opts2.shell {
-                root.update(cx, |r, cx| r.restore_start_layout(window, cx));
+                root.update(cx, |r, cx| {
+                    r.restore_start_layout(window, cx);
+                    r.offer_restore(window, cx);
+                });
             }
             root
         });

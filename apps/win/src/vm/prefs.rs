@@ -35,6 +35,7 @@ pub struct Prefs {
     pub commands_open: bool,
     pub project_order: Vec<String>,
     pub start_layout: Option<String>,
+    pub last_layout: Option<SavedLayout>,
     pub secret_guard: bool,
     pub queue_auto: bool,
     pub clash_toast: bool,
@@ -118,6 +119,7 @@ impl Default for Prefs {
             commands_open: true,
             project_order: Vec::new(),
             start_layout: None,
+            last_layout: None,
             secret_guard: true,
             queue_auto: true,
             clash_toast: true,
@@ -157,6 +159,7 @@ impl Prefs {
             self.notes.remove(&k);
         }
         sanitize_all(&mut self.layouts);
+        self.last_layout = self.last_layout.map(SavedLayout::sanitized).filter(|l| l.tab_count() > 0);
         self.resume = super::resume::sanitize(&self.resume, jiff::Timestamp::now().as_millisecond());
         self.resume_text = self.resume_text.map(|t| super::resume::clean_text(&t)).filter(|t| !t.is_empty());
         self.context_warn = super::ctx_meter::clamp_warn(self.context_warn);

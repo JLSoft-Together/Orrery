@@ -103,8 +103,14 @@ impl Root {
         let sub = cx.subscribe_in(&view, window, |this, _, _: &Dismiss, window, cx| this.close_overlay(window, cx));
         let h = view.focus_handle(cx);
         window.focus(&h, cx);
-        self.overlay = Some(Overlay::Dialog(view.into(), id, sub));
+        self.overlay = Some(Overlay::Dialog(view.into(), id, vec![sub]));
         cx.notify();
+    }
+
+    pub(super) fn attach_dialog_sub(&mut self, sub: gpui::Subscription) {
+        if let Some(Overlay::Dialog(_, _, subs)) = &mut self.overlay {
+            subs.push(sub);
+        }
     }
 
     fn toggle_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {

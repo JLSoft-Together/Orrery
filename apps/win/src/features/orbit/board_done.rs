@@ -1,3 +1,4 @@
+use super::board_model;
 use super::view::OrbitView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit::{self, Tone};
@@ -25,7 +26,7 @@ impl OrbitView {
             Some(n) => format!("{}, {}", row.project, t_args(cx, "board.done.files", &[("count", (n as u64).to_string())])),
             None => row.project.clone(),
         };
-        kit::list_row(SharedString::from(format!("board-done-{}", row.id)), sel, cx)
+        kit::list_row(SharedString::from(format!("board-done-{}", board_model::skey(s))), sel, cx)
             .h(self.row_h())
             .child(self.track(&r3))
             .on_click(cx.listener(move |this, _, _, cx| this.select(Some(r1.clone()), cx)))

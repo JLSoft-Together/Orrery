@@ -31,12 +31,19 @@ pub fn plan(paths: &[PathBuf], terminal_ready: bool) -> DropAction {
 }
 
 impl Root {
-    pub(super) fn drop_files(&mut self, paths: &[PathBuf], _window: &mut Window, cx: &mut Context<Self>) {
-        let term = if self.page == Page::Workspace && !matches!(self.overlay, Some(Overlay::Palette(..) | Overlay::Launch(..) | Overlay::Confirm(..))) { self.workspace.read(cx).active_terminal() } else { None };
-        if let DropAction::Paste(text) = plan(paths, term.is_some())
-            && let Some(term) = term
-        {
-            term.update(cx, |t, cx| t.paste_text(&text, cx));
+    pub(super) fn drop_files(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(self.overlay, Some(Overlay::Palette(..) | Overlay::Launch(..) | Overlay::Confirm(..) | Overlay::Dialog(..))) {
+            return;
+        }
+        let term = if self.page == Page::Workspace { self.workspace.read(cx).active_terminal() } else { None };
+        let DropAction::Paste(text) = plan(paths, true) else { return };
+        match term {
+            Some(term) => term.update(cx, |t, cx| t.paste_text(&text, cx)),
+            None => {
+                if !self.choose_agent(text, window, cx) {
+                    self.note_toast(crate::ui::i18n::t(cx, "agentChoice.none").to_string(), cx);
+                }
+            }
         }
     }
 }

@@ -3,7 +3,7 @@ use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, TextInput, Tone};
 use crate::ui::tokens::{Size, Space};
-use crate::vm::machines::MachineInfo;
+use crate::vm::machines::{MachineInfo, SessionRef};
 use crate::vm::model::VmModel;
 use crate::vm::pane_input::PaneInput;
 use crate::vm::status::Status;
@@ -15,8 +15,8 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum InboxEvent {
-    OpenSession(String),
-    ViewDiff(String),
+    OpenSession(SessionRef),
+    ViewDiff(SessionRef),
     Review(String),
     Close,
 }
@@ -29,6 +29,8 @@ pub struct InboxView {
     pub(super) focus: FocusHandle,
     pub(super) scroll: ScrollHandle,
     pub(super) fields: HashMap<String, (Entity<TextInput>, Subscription)>,
+    pub(super) snooze_timer: kit::Timer,
+    pub(super) snooze_due: Vec<i64>,
     _obs: Subscription,
 }
 
@@ -43,7 +45,7 @@ impl Focusable for InboxView {
 impl InboxView {
     pub fn new(vm: Entity<VmModel>, input: Arc<dyn PaneInput>, cx: &mut Context<Self>) -> InboxView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), _obs: obs };
+        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), _obs: obs };
         v.refresh(cx);
         v
     }
@@ -180,7 +182,7 @@ impl InboxView {
         }
         let open_key = if card.kind == CardKind::Changes { "inbox.viewDiff" } else { "inbox.openPane" };
         let open_kind = if card.choices.is_empty() { ButtonKind::Primary } else { ButtonKind::Secondary };
-        let sid = card.session.id.clone();
+        let sid = card.session.clone();
         let changes = card.kind == CardKind::Changes;
         let open_ev = move || if changes { InboxEvent::ViewDiff(sid.clone()) } else { InboxEvent::OpenSession(sid.clone()) };
         let open = kit::button(SharedString::from(format!("open-{}", card.id)), None, t(cx, open_key), open_kind, card.can_open_pane, cx);

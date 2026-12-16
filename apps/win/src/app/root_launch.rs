@@ -36,8 +36,8 @@ impl Root {
                 this.open_project(machine, path, window, cx);
             }
         });
-        self.keep(sub);
         self.open_dialog(SWITCHER_ID, view, window, cx);
+        self.attach_dialog_sub(sub);
         if back && let Some(v) = self.dialog().and_then(|v| v.clone().downcast::<ProjectSwitcherView>().ok()) {
             v.update(cx, |v, cx| v.step(true, cx));
         }
@@ -59,8 +59,8 @@ impl Root {
                 });
             }
         });
-        self.keep(sub);
         self.open_dialog(LAYOUTS_ID, view, window, cx);
+        self.attach_dialog_sub(sub);
     }
 
     pub fn choose_agent(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -80,8 +80,8 @@ impl Root {
                     this.close_overlay(window, cx);
                     this.fill_session(id, text.clone(), cx);
                 });
-                self.keep(sub);
                 self.open_dialog(AGENT_CHOICE_ID, view, window, cx);
+                self.attach_dialog_sub(sub);
                 true
             }
         }
@@ -101,8 +101,8 @@ impl Root {
             let RestoreEvent::Choose(c) = ev;
             on_choose(this, c.clone(), window, cx);
         });
-        self.keep(sub);
         self.open_dialog(RESTORE_ID, view.clone(), window, cx);
+        self.attach_dialog_sub(sub);
         view
     }
 }

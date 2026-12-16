@@ -1,7 +1,7 @@
 use super::commands::{CoreCommand, clean_alias};
 use super::dto::Event;
 use super::machines::SessionRef;
-use super::marks::{clean_note, move_pin, pin_key, set_local_note};
+use super::marks::{clean_note, migrate_pin_keys, move_pin, pin_key, set_local_note};
 use super::model::VmModel;
 use super::tree::RailTree;
 use gpui::Context;
@@ -51,6 +51,47 @@ impl VmModel {
         self.pinned.contains(&self.pin_key_of(id))
     }
 
+    pub(super) fn migrate_peer_pins(&mut self, cx: &mut Context<Self>) {
+        if !self.received || self.peers.is_empty() {
+            return;
+        }
+        let mut order = self.pin_order.clone();
+        let changed = migrate_pin_keys(
+            &mut order,
+            |id| self.state.terminal(id).is_some(),
+            |id| {
+                let mut owners = self.peers.iter().filter(|p| p.state.terminal(id).is_some());
+                match (owners.next(), owners.next()) {
+                    (Some(p), None) => Some(p.info.id.clone()),
+                    _ => None,
+                }
+            },
+        );
+        if changed {
+            self.pinned = order.iter().cloned().collect();
+            self.pin_order = order;
+            self.save_pins(cx);
+        }
+    }
+
+    pub fn is_pinned_of(&self, r: &SessionRef) -> bool {
+        self.pinned.contains(&pin_key(&r.machine, &r.id))
+    }
+
+    pub fn set_pins_of(&mut self, refs: &[SessionRef], on: bool, cx: &mut Context<Self>) {
+        let keys: Vec<String> = refs.iter().map(|r| pin_key(&r.machine, &r.id)).collect();
+        self.set_pin_keys(keys, on, cx);
+    }
+
+    pub fn move_pin_of(&mut self, r: &SessionRef, before: &SessionRef, cx: &mut Context<Self>) -> bool {
+        let (a, b) = (pin_key(&r.machine, &r.id), pin_key(&before.machine, &before.id));
+        let moved = move_pin(&mut self.pin_order, &a, &b);
+        if moved {
+            self.save_pins(cx);
+        }
+        moved
+    }
+
     pub fn toggle_pin_auto(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
         let key = self.pin_key_of(id);
         self.toggle_pin_key(key, cx)
@@ -58,6 +99,10 @@ impl VmModel {
 
     pub fn set_pins(&mut self, ids: &[String], on: bool, cx: &mut Context<Self>) {
         let keys: Vec<String> = ids.iter().map(|id| self.pin_key_of(id)).collect();
+        self.set_pin_keys(keys, on, cx);
+    }
+
+    fn set_pin_keys(&mut self, keys: Vec<String>, on: bool, cx: &mut Context<Self>) {
         for key in keys {
             if on && self.pinned.insert(key.clone()) {
                 self.pin_order.push(key);

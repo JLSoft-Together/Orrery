@@ -22,6 +22,7 @@ pub struct BoardUi {
     pub hovering: bool,
     pub done_expanded: bool,
     pub notice: Option<Notice>,
+    pub notice_timer: crate::ui::kit::Timer,
     pub subagents: Option<SessionRef>,
     pub edit: Option<super::edit::Edit>,
     pub refocus: bool,

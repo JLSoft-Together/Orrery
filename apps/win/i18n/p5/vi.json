@@ -30,5 +30,6 @@
   "restore.skip": "Huỷ",
   "restore.gone": "thư mục không còn",
   "restore.hint": "Space chọn, Ctrl+A tất cả, Enter khôi phục",
+  "cmd.layouts": "Quản lý layout",
   "close.okMany": "Đóng {count} pane"
 }

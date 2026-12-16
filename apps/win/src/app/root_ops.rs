@@ -21,14 +21,10 @@ impl Root {
         if page == Page::Inbox && self.inbox.is_none() {
             let view = cx.new(|cx| InboxView::new(self.vm.clone(), self.services.input.clone(), cx));
             let sub = cx.subscribe_in(&view, window, |this, _, ev: &InboxEvent, window, cx| match ev {
-                InboxEvent::OpenSession(id) => this.open_session(id, window, cx),
-                InboxEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+                InboxEvent::OpenSession(r) => this.open_session_ref(r, window, cx),
+                InboxEvent::ViewDiff(r) => this.view_diff_ref(r, window, cx),
                 InboxEvent::Review(id) => this.review(id, window, cx),
-                InboxEvent::Close => {
-                    if !this.close_top_toast(cx) {
-                        this.show_page(Page::Workspace, window, cx);
-                    }
-                }
+                InboxEvent::Close => this.show_page(Page::Workspace, window, cx),
             });
             self.inbox = Some((view, sub));
         }
@@ -56,22 +52,27 @@ impl Root {
             _ => RailNav::None,
         };
         self.rail.update(cx, |r, cx| r.set_nav(nav, cx));
-        if page == Page::Orbit
-            && let Some((o, _)) = &self.orbit
-        {
-            let h = o.focus_handle(cx);
-            window.focus(&h, cx);
-        }
-        if page == Page::Inbox
-            && let Some((v, _)) = &self.inbox
-        {
-            let h = v.focus_handle(cx);
-            window.focus(&h, cx);
-        }
-        if page == Page::Workspace {
-            self.workspace.update(cx, |w, cx| w.focus_active(window, cx));
-        }
+        self.refocus_page(window, cx);
         cx.notify();
+    }
+
+    pub(super) fn refocus_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.page {
+            Page::Orbit => {
+                if let Some((o, _)) = &self.orbit {
+                    let h = o.focus_handle(cx);
+                    window.focus(&h, cx);
+                }
+            }
+            Page::Inbox => {
+                if let Some((v, _)) = &self.inbox {
+                    let h = v.focus_handle(cx);
+                    window.focus(&h, cx);
+                }
+            }
+            Page::Workspace => self.workspace.update(cx, |w, cx| w.focus_active(window, cx)),
+            _ => {}
+        }
     }
 
     pub fn show_in_orbit(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -81,22 +82,31 @@ impl Root {
         }
     }
 
+    pub(super) fn peer_openable(&self, r: &SessionRef, cx: &Context<Self>) -> bool {
+        let vm = self.vm.read(cx);
+        r.is_local() || (vm.state_for(r).is_some() && vm.state.terminal(&r.id).is_none())
+    }
+
     pub(super) fn open_session_ref(&mut self, r: &SessionRef, window: &mut Window, cx: &mut Context<Self>) {
-        if r.is_local() {
-            if self.compact {
-                self.set_compact(false, window, cx);
-            }
-            self.open_session(&r.id, window, cx);
+        if !self.peer_openable(r, cx) {
+            self.note_toast(t(cx, "card.remoteUnavailable").to_string(), cx);
+            return;
         }
+        if self.compact {
+            self.set_compact(false, window, cx);
+        }
+        self.open_session(&r.id, window, cx);
     }
 
     pub(super) fn view_diff_ref(&mut self, r: &SessionRef, window: &mut Window, cx: &mut Context<Self>) {
-        if r.is_local() {
-            if self.compact {
-                self.set_compact(false, window, cx);
-            }
-            self.view_diff(&r.id, window, cx);
+        if !self.peer_openable(r, cx) {
+            self.note_toast(t(cx, "card.remoteUnavailable").to_string(), cx);
+            return;
         }
+        if self.compact {
+            self.set_compact(false, window, cx);
+        }
+        self.view_diff(&r.id, window, cx);
     }
 
     pub(super) fn open_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -210,9 +220,7 @@ impl Root {
 
     pub(super) fn close_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.overlay = None;
-        if self.page == Page::Workspace {
-            self.workspace.update(cx, |w, cx| w.focus_active(window, cx));
-        }
+        self.refocus_page(window, cx);
         cx.notify();
     }
 
@@ -260,7 +268,8 @@ impl Root {
                 open_settings(cx, page, |_, _| {})
             }
             Command::CycleTheme => cycle_theme(cx),
-            Command::Projects => self.open_palette(PaletteKind::Projects, window, cx),
+            Command::Projects => self.open_project_switcher(false, window, cx),
+            Command::Layouts => self.open_layouts_dialog(window, cx),
             other => self.run_r6(other, window, cx),
         }
     }

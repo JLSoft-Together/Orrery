@@ -1,5 +1,5 @@
 use core_vm::feedback::{Pending, Phase};
-use gpui::Context;
+use gpui::{Context, Task};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -98,6 +98,22 @@ pub fn delayed<V: 'static>(cx: &mut Context<V>, after: Duration, f: impl FnOnce(
         let _ = this.update(cx, |v, cx| f(v, cx));
     })
     .detach();
+}
+
+#[derive(Default)]
+pub struct Timer(Option<Task<()>>);
+
+impl Timer {
+    pub fn set<V: 'static>(&mut self, cx: &mut Context<V>, after: Duration, f: impl FnOnce(&mut V, &mut Context<V>) + 'static) {
+        self.0 = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(after).await;
+            let _ = this.update(cx, |v, cx| f(v, cx));
+        }));
+    }
+
+    pub fn cancel(&mut self) {
+        self.0 = None;
+    }
 }
 
 pub fn follow<V: 'static>(cx: &mut Context<V>, get: fn(&V) -> &Wait, next: Option<Duration>) {

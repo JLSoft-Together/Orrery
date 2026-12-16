@@ -13,3 +13,15 @@
 - Report: `WIN-FIX-1217-report.md`.
 
 ## Nhật ký
+- 1 HIGH: Command::Projects mở switcher, Command::Layouts + palette cmd, drop file -> choose_agent (hoặc paste vào terminal), `offer_restore` khi khởi động (ccm:run-state + Prefs.last_layout lưu mỗi lần workspace đổi). Test fix_1217.
+- 2 MED: InboxEvent mang SessionRef, đi qua open_session_ref / view_diff_ref; peer trùng id local -> toast remoteUnavailable.
+- 3 MED: rail `ref_of` (machine theo hàng), pin dùng toggle_pin_of / set_pins_of / move_pin_of / is_pinned_of.
+- 4 MED: open_project peer chỉ mở khi id không trùng local, còn lại toast remoteUnavailable.
+- 5 MED: VmModel::state_for(&SessionRef) cho board card_live + detail panel.
+- 6 MED: close_overlay -> refocus_page (Inbox / Orbit / Workspace).
+- 7 MED: note_toast timeout 6000ms bằng kit::Timer trên Root.
+- 8 LOW: Overlay::Dialog giữ Vec<Subscription>, attach_dialog_sub; test subs_len không tăng.
+- 9 LOW: element id board card / done / more dùng skey (machine\u1id).
+- 10 LOW: chưa xong ở cleanup (vẫn kit::delayed + seq); nay kit::Timer (Option<Task>) cho rail filter, board notice, inbox snooze, toast.
+- 11 LOW: migrate_pin_keys khi peers set / có batch: pin id thuần của session chỉ có ở 1 peer -> machine\u1id.
+- 12 LOW: Esc trong Inbox thoát Inbox, không đóng toast trước; sửa 2 test inbox_p49 theo hành vi mới.

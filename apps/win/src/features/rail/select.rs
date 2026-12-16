@@ -1,9 +1,22 @@
 use super::menu::BulkItem;
 use super::rows::{RowKind, range_ids};
 use super::view::{RailEvent, RailView};
+use crate::vm::machines::{LOCAL_ID, SessionRef};
 use gpui::{Context, Modifiers};
 
 impl RailView {
+    pub fn ref_of(&self, id: &str) -> SessionRef {
+        let mut machine = LOCAL_ID.to_owned();
+        for r in self.rows.iter() {
+            match &r.kind {
+                RowKind::Machine { id: m, .. } => machine = m.clone(),
+                RowKind::Session { id: sid, .. } if sid == id => return SessionRef::new(&machine, id),
+                _ => {}
+            }
+        }
+        SessionRef::new(LOCAL_ID, id)
+    }
+
     pub fn multi(&self) -> &[String] {
         &self.multi
     }
@@ -56,7 +69,8 @@ impl RailView {
         match item {
             BulkItem::Pin | BulkItem::Unpin => {
                 let on = item == BulkItem::Pin;
-                self.vm.update(cx, |m, cx| m.set_pins(&ids, on, cx));
+                let refs: Vec<SessionRef> = ids.iter().map(|id| self.ref_of(id)).collect();
+                self.vm.update(cx, |m, cx| m.set_pins_of(&refs, on, cx));
             }
             BulkItem::Close => {
                 let closable: Vec<String> = ids.into_iter().filter(|id| self.facts(id, cx).is_some_and(|f| (f.open && !f.ended) || (f.ended && f.local))).collect();
@@ -70,8 +84,8 @@ impl RailView {
     }
 
     pub(super) fn drop_pin(&mut self, from: &str, onto: &str, cx: &mut Context<Self>) {
-        let (from, onto) = (from.to_owned(), onto.to_owned());
-        self.vm.update(cx, |m, cx| m.move_pin(&from, &onto, cx));
+        let (from, onto) = (self.ref_of(from), self.ref_of(onto));
+        self.vm.update(cx, |m, cx| m.move_pin_of(&from, &onto, cx));
     }
 
     pub(super) fn prune_multi(&mut self) {

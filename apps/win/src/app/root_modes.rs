@@ -3,7 +3,7 @@ use super::root::{Overlay, Page, Root};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit::{InputEvent, TextInput};
 use crate::vm::layouts::{clean_name, upsert};
-use crate::vm::machines::LOCAL_ID;
+use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::prefs_store;
 use crate::vm::state::MonitorState;
 use gpui::{AppContext, Context, Focusable, Window};
@@ -172,6 +172,10 @@ impl Root {
             })
         };
         let local = machine == LOCAL_ID;
+        if !local && !first.as_ref().is_some_and(|id| self.peer_openable(&SessionRef::new(machine, id), cx)) {
+            self.note_toast(t(cx, "card.remoteUnavailable").to_string(), cx);
+            return;
+        }
         if first.is_none() && !(local && !path.is_empty()) {
             return;
         }

@@ -37,13 +37,28 @@ impl InboxView {
         }
         let sid = card.session.id.clone();
         let done = self.vm.update(cx, |m, cx| m.snooze(&sid, Some(SNOOZE_MINUTES), cx));
-        let until = self.vm.read(cx).snoozed_until(&sid);
-        self.refresh(cx);
-        if let Some(until) = until {
-            let wait = (until - jiff::Timestamp::now().as_millisecond()).max(0) as u64 + 500;
-            kit::delayed(cx, Duration::from_millis(wait), |v, cx| v.refresh(cx));
+        if let Some(until) = self.vm.read(cx).snoozed_until(&sid) {
+            self.snooze_due.push(until);
         }
+        self.refresh(cx);
+        self.arm_snooze_refresh(cx);
         done
+    }
+
+    fn arm_snooze_refresh(&mut self, cx: &mut Context<Self>) {
+        let now = jiff::Timestamp::now().as_millisecond();
+        self.snooze_due.retain(|u| *u > now);
+        match self.snooze_due.iter().min() {
+            Some(until) => {
+                let wait = (until - now).max(0) as u64 + 500;
+                self.snooze_timer.set(cx, Duration::from_millis(wait), |v, cx| {
+                    v.snooze_due.retain(|u| *u > jiff::Timestamp::now().as_millisecond());
+                    v.refresh(cx);
+                    v.arm_snooze_refresh(cx);
+                });
+            }
+            None => self.snooze_timer.cancel(),
+        }
     }
 
     pub(super) fn sync_fields(&mut self, groups: &[InboxGroup], cx: &mut Context<Self>) {
@@ -123,7 +138,7 @@ impl InboxView {
             }
             InboxKey::Open => {
                 if let Some(c) = sel.as_deref().and_then(|s| self.card(s)).filter(|c| c.can_open_pane) {
-                    cx.emit(if c.kind == CardKind::Changes { InboxEvent::ViewDiff(c.session.id) } else { InboxEvent::OpenSession(c.session.id) });
+                    cx.emit(if c.kind == CardKind::Changes { InboxEvent::ViewDiff(c.session) } else { InboxEvent::OpenSession(c.session) });
                 }
             }
             InboxKey::Dismiss => {

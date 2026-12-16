@@ -136,7 +136,7 @@ impl OrbitView {
         let lanes = lanes(&sessions, &self.filter);
         let rows = rows(&sessions, &lanes, &self.toggled);
         let commands = running_commands(&machines, now);
-        self.detail = self.selected.as_ref().and_then(|r| vm.state_of(&r.id).filter(|(m, _)| m.id == r.machine).map(|(_, s)| Rc::new(detail(s, &r.id, now, &self.tz))));
+        self.detail = self.selected.as_ref().and_then(|r| vm.state_for(r).map(|s| Rc::new(detail(s, &r.id, now, &self.tz))));
         let (board, bview) = self.compose_board(&sessions, &snoozed, now);
         self.data = Rc::new(OrbitData { sessions, lanes, rows, counts, board, bview, commands, snoozed });
         self.prune_edit();
@@ -156,7 +156,7 @@ impl OrbitView {
     pub(super) fn update_detail(&mut self, cx: &mut Context<Self>) {
         let now = jiff::Timestamp::now();
         let vm = self.vm.read(cx);
-        self.detail = self.selected.as_ref().and_then(|r| vm.state_of(&r.id).filter(|(m, _)| m.id == r.machine).map(|(_, s)| Rc::new(detail(s, &r.id, now, &self.tz))));
+        self.detail = self.selected.as_ref().and_then(|r| vm.state_for(r).map(|s| Rc::new(detail(s, &r.id, now, &self.tz))));
     }
 
     pub(super) fn relayout(&mut self, cx: &mut Context<Self>) {

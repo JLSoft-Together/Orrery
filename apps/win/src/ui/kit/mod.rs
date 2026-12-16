@@ -88,7 +88,7 @@ pub use chip::{Chip, ChipTone, chip_colors};
 pub use dialog::{Dialog, DialogSize, outcome_closes, tab_trap};
 pub use e2e::{e2e_id, e2e_part, mark};
 pub use empty::{Empty, EmptyKind};
-pub use feedback::{Feedback, Wait, delayed, follow, now_ms};
+pub use feedback::{Feedback, Timer, Wait, delayed, follow, now_ms};
 pub use menu::{Menu, MenuEvent};
 pub use minimap::{Band, MINIMAP_W, Minimap, MinimapRow, MinimapTone, bands as minimap_bands};
 pub use menu_model::{ItemKind, MenuEntry, MenuModel, MenuOutcome};

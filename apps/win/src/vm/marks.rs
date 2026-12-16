@@ -60,6 +60,20 @@ pub fn pin_key(machine: &str, id: &str) -> String {
     if machine == super::machines::LOCAL_ID { id.to_owned() } else { format!("{machine}\u{1}{id}") }
 }
 
+pub fn migrate_pin_keys(order: &mut [String], in_local: impl Fn(&str) -> bool, peer_of: impl Fn(&str) -> Option<String>) -> bool {
+    let mut changed = false;
+    for key in order.iter_mut() {
+        if key.contains('\u{1}') || in_local(key) {
+            continue;
+        }
+        if let Some(machine) = peer_of(key) {
+            *key = pin_key(&machine, key);
+            changed = true;
+        }
+    }
+    changed
+}
+
 pub fn clean_note(raw: &str) -> Option<String> {
     let s: String = raw.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     let s = s.trim();

@@ -110,15 +110,15 @@ fn next_asked_opens_inbox_on_a_waiting_card_and_cycles(cx: &mut TestAppContext) 
 }
 
 #[gpui::test]
-fn toast_stack_shows_at_most_three_and_escape_closes_the_newest(cx: &mut TestAppContext) {
+fn toast_stack_shows_at_most_three_and_escape_leaves_inbox_first(cx: &mut TestAppContext) {
     let (root, cx) = setup(cx);
     open_inbox(&root, cx);
     root.update(cx, |r, cx| r.set_toasts(rows(6), cx));
     let ids: Vec<String> = root.read_with(cx, |r, _| r.toasts().iter().map(|t| t.id.clone()).collect());
     assert_eq!(ids, ["t3", "t4", "t5"]);
     cx.simulate_keystrokes("escape");
-    assert_eq!(root.read_with(cx, |r, _| r.toasts().len()), 2);
-    assert_eq!(root.read_with(cx, |r, _| r.page()), Page::Inbox);
+    assert_eq!(root.read_with(cx, |r, _| r.toasts().len()), 3);
+    assert_eq!(root.read_with(cx, |r, _| r.page()), Page::Workspace);
     root.update(cx, |r, cx| r.set_toasts(Vec::new(), cx));
     assert!(root.read_with(cx, |r, _| r.toasts().is_empty()));
 }
@@ -133,11 +133,11 @@ fn escape_never_closes_a_toast_that_waits_for_an_answer(cx: &mut TestAppContext)
     ] }));
     root.update(cx, |r, cx| r.set_toasts(rows, cx));
     cx.simulate_keystrokes("escape");
-    assert_eq!(root.read_with(cx, |r, _| r.toasts().iter().map(|t| t.id.clone()).collect::<Vec<_>>()), ["ask"]);
-    assert_eq!(root.read_with(cx, |r, _| r.page()), Page::Inbox);
-    cx.simulate_keystrokes("escape");
-    assert_eq!(root.read_with(cx, |r, _| r.toasts().len()), 1);
+    assert_eq!(root.read_with(cx, |r, _| r.toasts().iter().map(|t| t.id.clone()).collect::<Vec<_>>()), ["ask", "info"]);
     assert_eq!(root.read_with(cx, |r, _| r.page()), Page::Workspace);
+    root.update_in(cx, |r, window, cx| r.show_page(Page::Orbit, window, cx));
+    cx.simulate_keystrokes("escape");
+    assert_eq!(root.read_with(cx, |r, _| r.toasts().iter().map(|t| t.id.clone()).collect::<Vec<_>>()), ["ask"]);
 }
 
 #[gpui::test]

@@ -197,7 +197,7 @@ fn reopen_overview_focus_layouts_and_projects(cx: &mut TestAppContext) {
         r.run(Command::DeleteLayout("Review".into()), window, cx);
         r.confirm_delete_layout(window, cx);
         r.run(Command::Projects, window, cx);
-        assert_eq!(r.palette_kind(), Some(PaletteKind::Projects));
+        assert_eq!(r.dialog_id(), Some("switcher"));
         r.run(Command::OpenProject { machine: "mac-mini".into(), path: "/Users/mini/work/photo-app".into() }, window, cx);
     });
     cx.run_until_parked();

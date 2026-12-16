@@ -78,11 +78,12 @@ impl OrbitView {
         let title = self.card_title(&r, &s.title, cx);
         let th = theme(cx);
         let warn = crate::vm::prefs_store::try_get(cx).map_or(crate::vm::ctx_meter::CONTEXT_WARN_DEFAULT, |p| p.context_warn);
-        let live = self.vm.read(cx).state_of(&s.id).map(|(_, st)| board_model::card_live(st, &s.id, warn)).unwrap_or_default();
+        let live = self.vm.read(cx).state_for(&r).map(|st| board_model::card_live(st, &s.id, warn)).unwrap_or_default();
         let (r1, r2, r3, r4) = (r.clone(), r.clone(), r.clone(), r);
         let age = kit::caption(s.idle_secs.map(age_label).unwrap_or_default(), cx).flex_none();
-        let id = SharedString::from(format!("board-{key}-{}", s.id));
-        let group = SharedString::from(format!("bc-{}", s.id));
+        let sk = board_model::skey(s);
+        let id = SharedString::from(format!("board-{key}-{sk}"));
+        let group = SharedString::from(format!("bc-{sk}"));
         let mut card = kit::status_row(id, s.status, sel, cx)
             .group(group.clone())
             .child(self.track(&r4))
@@ -96,7 +97,7 @@ impl OrbitView {
             .when(s.pinned, |d| d.child(kit::icon(Icon::Pin, Tone::Accent, cx)))
             .when(snoozed, |d| d.child(kit::icon(Icon::Snooze, Tone::Tertiary, cx)))
             .when(s.note.is_some(), |d| d.child(kit::icon(Icon::Comment, Tone::Tertiary, cx)));
-        let more = kit::icon_button(SharedString::from(format!("board-more-{}", s.id)), Icon::More, cx)
+        let more = kit::icon_button(SharedString::from(format!("board-more-{sk}")), Icon::More, cx)
             .tooltip(kit::tip(t(cx, "card.more")))
             .invisible()
             .group_hover(group, |st| st.visible())

@@ -42,7 +42,7 @@ pub enum Overlay {
     Confirm(super::confirm::ConfirmClose),
     SaveLayout(Entity<crate::ui::kit::TextInput>, Subscription),
     DeleteLayout(String),
-    Dialog(gpui::AnyView, &'static str, Subscription),
+    Dialog(gpui::AnyView, &'static str, Vec<Subscription>),
 }
 
 pub struct Root {
@@ -70,6 +70,7 @@ pub struct Root {
     pub(super) agent: super::root_agent::AgentState,
     pub(super) host_sent: super::root_host::HostSent,
     pub(super) toasts: Vec<super::toasts::ToastRow>,
+    pub(super) note_timer: crate::ui::kit::Timer,
     pub(super) confirm_focus: gpui::FocusHandle,
     title: String,
     _subs: Vec<Subscription>,
@@ -125,7 +126,10 @@ impl Root {
                     prefs_store::update(cx, |p| p.group_weights = w);
                 }
             }),
-            cx.observe(&workspace, |this, _, cx| this.sync_host(cx)),
+            cx.observe(&workspace, |this, _, cx| {
+                this.sync_host(cx);
+                this.save_last_layout(cx);
+            }),
             cx.observe_in(&vm, window, |this, vm, window, cx| {
                 let active = window.is_window_active();
                 let out = this.hub.observe(vm.read(cx), active, cx);
@@ -178,6 +182,7 @@ impl Root {
             agent: Default::default(),
             host_sent: Default::default(),
             toasts: Vec::new(),
+            note_timer: Default::default(),
             confirm_focus: cx.focus_handle(),
             title: String::new(),
             _subs: subs,
@@ -186,6 +191,10 @@ impl Root {
 
     pub(super) fn keep(&mut self, sub: Subscription) {
         self._subs.push(sub);
+    }
+
+    pub fn subs_len(&self) -> usize {
+        self._subs.len()
     }
 
     pub fn vm(&self) -> &Entity<VmModel> {

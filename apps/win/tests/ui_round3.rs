@@ -83,6 +83,7 @@ fn file_link_opens_files_viewer_at_line(cx: &mut TestAppContext) {
         assert_eq!(f.open_path(), Some("/Users/dev/work/orrery/src/rail/fold.rs"));
         assert_eq!(f.viewer(), &Viewer::Text);
         assert_eq!(f.target_line(), Some(47));
+        assert_eq!(f.minimap_rows().len(), f.line_count());
         assert!(f.tree_rows().iter().any(|r| r.entry.path.ends_with("/src") && r.expanded));
     });
     files.update(cx, |f, cx| f.set_query("toggle", cx));
@@ -90,7 +91,13 @@ fn file_link_opens_files_viewer_at_line(cx: &mut TestAppContext) {
     files.read_with(cx, |f, _| {
         assert_eq!(f.matches().matches.len(), 20);
         assert!(f.matches().current().is_some_and(|m| m.line >= 47));
+        let mut lines: Vec<usize> = f.matches().matches.iter().map(|m| m.line).collect();
+        lines.dedup();
+        let marked = f.minimap_rows().iter().filter(|r| r.tone == orrery_win::ui::kit::MinimapTone::Match).count();
+        assert_eq!(marked, lines.len());
     });
+    files.update(cx, |f, cx| f.seek(3, cx));
+    cx.run_until_parked();
     ws.update_in(cx, |w, window, cx| w.open_file_link("/Users/dev/work/orrery/README.md", None, Some(ORRERY), window, cx));
     cx.run_until_parked();
     ws.read_with(cx, |w, _| assert_eq!(w.layout().groups.iter().flat_map(|g| &g.tabs).filter(|t| matches!(t.kind, TabKind::Tool(_))).count(), 1));

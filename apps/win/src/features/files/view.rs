@@ -1,7 +1,7 @@
 use super::tree::{FileTree, FindCursor, TreeRow, find, split_lines};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{CodeScroll, InputEvent, TextInput, widest_line};
+use crate::ui::kit::{CodeScroll, InputEvent, MinimapRow, MinimapTone, TextInput, widest_line};
 use crate::ui::syntax::CodeSyntax;
 use crate::vm::files::{FileError, FileRead, FileSource, READ_LIMIT};
 use crate::vm::prefs_store;
@@ -39,6 +39,8 @@ pub struct FilesView {
     pub(super) lines: Arc<Vec<String>>,
     pub(super) syntax: CodeSyntax,
     pub(super) widest: usize,
+    pub(super) mini_base: Vec<MinimapRow>,
+    pub(super) mini: Rc<Vec<MinimapRow>>,
     pub(super) find: FindCursor,
     pub(super) query: String,
     pub(super) target: Option<usize>,
@@ -73,6 +75,8 @@ impl FilesView {
             lines: Arc::new(Vec::new()),
             syntax: CodeSyntax::new("", ""),
             widest: 0,
+            mini_base: Vec::new(),
+            mini: Rc::new(Vec::new()),
             find: FindCursor::default(),
             query: String::new(),
             target: None,
@@ -196,6 +200,8 @@ impl FilesView {
         let mine = self.token;
         let (src, p) = (self.src.clone(), path.to_owned());
         self.syntax = CodeSyntax::new("", "");
+        self.mini_base.clear();
+        self.mini = Rc::new(Vec::new());
         let task = cx.background_spawn(async move {
             let (viewer, lines, syntax) = match src.read(&p, READ_LIMIT) {
                 Ok(FileRead::Text(text)) => (Viewer::Text, split_lines(&text), CodeSyntax::new(&p, &text)),
@@ -204,10 +210,11 @@ impl FilesView {
                 Err(e) => (Viewer::Failed(e), Vec::new(), CodeSyntax::new("", "")),
             };
             let widest = widest_line(&lines);
-            (viewer, lines, syntax, widest)
+            let mini: Vec<MinimapRow> = lines.iter().map(|l| MinimapRow::of_line(l, MinimapTone::Plain)).collect();
+            (viewer, lines, syntax, widest, mini)
         });
         cx.spawn(async move |this, cx| {
-            let (viewer, lines, syntax, widest) = task.await;
+            let (viewer, lines, syntax, widest, mini) = task.await;
             let _ = this.update(cx, |v, cx| {
                 if v.token != mine {
                     return;
@@ -217,6 +224,8 @@ impl FilesView {
                 v.lines = Arc::new(lines);
                 v.syntax = syntax;
                 v.widest = widest;
+                v.mini_base = mini;
+                v.mini = Rc::new(v.mini_base.clone());
                 let q = v.query.clone();
                 v.search(&q, cx);
                 v.scroll_to_target();
@@ -244,12 +253,32 @@ impl FilesView {
             let _ = this.update(cx, |v, cx| {
                 if v.search_token == mine {
                     v.find.set(found, near);
+                    v.refresh_minimap();
                     v.scroll_to_match();
                     cx.notify();
                 }
             });
         })
         .detach();
+    }
+
+    fn refresh_minimap(&mut self) {
+        let mut rows = self.mini_base.clone();
+        for m in &self.find.matches {
+            if let Some(r) = rows.get_mut(m.line) {
+                r.tone = MinimapTone::Match;
+            }
+        }
+        self.mini = Rc::new(rows);
+    }
+
+    pub fn seek(&mut self, line: usize, cx: &mut Context<Self>) {
+        self.code.scroll_to(line);
+        cx.notify();
+    }
+
+    pub fn minimap_rows(&self) -> &[MinimapRow] {
+        &self.mini
     }
 
     pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {

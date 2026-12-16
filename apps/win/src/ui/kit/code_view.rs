@@ -3,6 +3,15 @@ use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, Lis
 use std::ops::Range;
 use std::rc::Rc;
 
+pub fn visible_rows(offset_y: f32, height: f32, row: f32, count: usize) -> Range<usize> {
+    if count == 0 || row <= 0.0 {
+        return 0..0;
+    }
+    let first = ((-offset_y).max(0.0) / row).floor() as usize;
+    let n = ((height.max(0.0) / row).ceil() as usize).max(1);
+    first.min(count)..(first + n).min(count)
+}
+
 pub struct CodeScroll {
     uniform: UniformListScrollHandle,
     list: ListState,
@@ -21,6 +30,18 @@ impl CodeScroll {
             self.count = count;
             self.list.reset(count);
         }
+    }
+
+    pub fn visible(&self, wrap: bool) -> Range<usize> {
+        let row = f32::from(Size::CODE_ROW);
+        if wrap {
+            let top = self.list.logical_scroll_top().item_ix;
+            let h = f32::from(self.list.viewport_bounds().size.height);
+            return visible_rows(-(top as f32) * row, h, row, self.count);
+        }
+        let st = self.uniform.0.borrow();
+        let (off, bounds) = (st.base_handle.offset(), st.base_handle.bounds());
+        visible_rows(f32::from(off.y), f32::from(bounds.size.height), row, self.count)
     }
 
     pub fn scroll_to(&self, ix: usize) {
@@ -60,6 +81,15 @@ pub fn code_view<V: 'static>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn visible_rows_follow_offset_and_clamp() {
+        assert_eq!(visible_rows(0.0, 180.0, 18.0, 100), 0..10);
+        assert_eq!(visible_rows(-90.0, 180.0, 18.0, 100), 5..15);
+        assert_eq!(visible_rows(-1790.0, 180.0, 18.0, 100), 99..100);
+        assert_eq!(visible_rows(0.0, 0.0, 18.0, 5), 0..1);
+        assert_eq!(visible_rows(0.0, 50.0, 18.0, 0), 0..0);
+    }
 
     #[test]
     fn widest_picks_longest() {

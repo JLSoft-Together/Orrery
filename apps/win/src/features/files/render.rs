@@ -89,7 +89,10 @@ impl FilesView {
                 let view = kit::code_view("files-code", widest, wrap, &mut scroll, cx, |this, ix, _, cx| this.code_row(ix, cx));
                 self.code = scroll;
                 let notice = self.syntax.is_limited().then(|| kit::caption(t(cx, "files.plain"), cx).px(Space::LG).py(Space::XS));
-                div().size_full().flex().flex_col().py(Space::SM).children(notice).child(div().flex_1().min_h_0().child(view)).into_any_element()
+                let (visible, entity) = (self.code.visible(wrap), cx.entity());
+                let map = kit::Minimap::new("files-minimap", self.mini.clone(), visible).on_seek(move |line, _, cx| entity.update(cx, |v, cx| v.seek(line, cx)));
+                let code = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().child(view)).child(map);
+                div().size_full().flex().flex_col().py(Space::SM).children(notice).child(code).into_any_element()
             }
         }
     }

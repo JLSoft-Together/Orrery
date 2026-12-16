@@ -6,6 +6,8 @@ import OrreryUI
 public enum SettingsPrefs {
     public static let clashToast = "ccm.mac.clashToast.v1"
     public static let queueAutoFill = "ccm.mac.queueAutoFill.v1"
+    public static let page = "ccm.settings.page"
+    public static let forceWeb = "ccm.native.forceWeb"
 }
 
 public struct ShortcutEntry: Sendable, Equatable, Identifiable {
@@ -36,10 +38,17 @@ public struct AboutInfo: Sendable, Equatable {
 public final class SettingsModel {
     public static let fontRange = 10...22
     public static let defaultFontSize = 13
-    public static let flashSeconds = 1.2
+    public static let flashSeconds = SettingsGate.flashSeconds
 
     public let theme: ThemeStore
-    public var page: SettingsPage = .general
+    public var page: SettingsPage {
+        didSet {
+            guard page != oldValue else { return }
+            defaults.set(page.rawValue, forKey: SettingsPrefs.page)
+        }
+    }
+    public var env: SettingsEnv
+    public private(set) var forceWeb: [String]
     public var query = ""
     public private(set) var flash: String?
     public let channels = SettingsChannelStore()
@@ -87,9 +96,12 @@ public final class SettingsModel {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var flashTask: Task<Void, Never>?
 
-    public init(theme: ThemeStore, defaults: UserDefaults = .standard) {
+    public init(theme: ThemeStore, env: SettingsEnv = .mac, defaults: UserDefaults = .standard) {
         self.theme = theme
+        self.env = env
         self.defaults = defaults
+        page = SettingsGate.load(defaults.string(forKey: SettingsPrefs.page), env)
+        forceWeb = NativeRoutes.sanitize(defaults.stringArray(forKey: SettingsPrefs.forceWeb) ?? [])
         language = Self.savedLanguage(defaults)
         terminalFontSize = Self.savedFontSize(defaults)
         defaultAgent = defaults.string(forKey: Prefs.launchAgent).flatMap(LaunchAgent.init(rawValue:)) ?? .claude
@@ -99,7 +111,25 @@ public final class SettingsModel {
     }
 
     public var hits: [SettingsEntry] {
-        SettingsRegistry.search(query) { L.s($0) }
+        SettingsGate.hits(SettingsRegistry.search(query) { L.s($0) }, env)
+    }
+
+    public var lock: SettingsPageLock? {
+        SettingsGate.lock(page, env)
+    }
+
+    public func isLocked(_ p: SettingsPage) -> Bool {
+        SettingsGate.lock(p, env) != nil
+    }
+
+    public func jumpFirst() {
+        guard let first = hits.first else { return }
+        jump(first)
+    }
+
+    public func setForceWeb(_ route: String, on: Bool) {
+        forceWeb = NativeRoutes.set(forceWeb, route: route, on: on)
+        defaults.set(forceWeb, forKey: SettingsPrefs.forceWeb)
     }
 
     public func select(_ p: SettingsPage) {

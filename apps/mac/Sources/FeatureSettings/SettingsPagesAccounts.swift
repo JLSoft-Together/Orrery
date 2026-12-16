@@ -13,17 +13,6 @@ struct AccountsPage: View {
             KitText(L.s("set.accounts.addLater"), .small, tone: .tertiary, lines: 2).padding(.vertical, Space.md)
         }
         .settingsFlash(model.flash == "accounts")
-        SectionLabel(L.s("set.int.github"))
-        ChannelGate(load: model.channels.load("ccm:gh-accounts")) { v in
-            let list = GitHubAccount.list(v)
-            if list.isEmpty { KitText(L.s("set.int.githubEmpty"), .small, tone: .tertiary).padding(.vertical, Space.md) }
-            ForEach(list) { a in
-                SettingsRow(a.login) {
-                    if a.isDefault { Tag(L.s("set.int.default")) }
-                }
-            }
-        }
-        .settingsFlash(model.flash == "github")
         StatusLine(store: model.channels)
     }
 
@@ -61,6 +50,17 @@ struct IntegrationsPage: View {
             }
         }
         .settingsFlash(model.flash == "deepseek")
+        SectionLabel(L.s("set.int.github"))
+        ChannelGate(load: model.channels.load("ccm:gh-accounts")) { v in
+            let list = GitHubAccount.list(v)
+            if list.isEmpty { KitText(L.s("set.int.githubEmpty"), .small, tone: .tertiary).padding(.vertical, Space.md) }
+            ForEach(list) { a in
+                SettingsRow(a.login) {
+                    if a.isDefault { Tag(L.s("set.int.default")) }
+                }
+            }
+        }
+        .settingsFlash(model.flash == "github")
     }
 }
 

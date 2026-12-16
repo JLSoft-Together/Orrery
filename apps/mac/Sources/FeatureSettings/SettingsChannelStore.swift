@@ -27,8 +27,8 @@ public final class SettingsChannelStore {
         case .notify: ["ccm:telegram-state", "ccm:phone-state"]
         case .remote: ["ccm:remote-status"]
         case .devices: ["ccm:dev-snapshot"]
-        case .accounts: ["ccm:accounts-list", "ccm:gh-accounts"]
-        case .integrations: ["ccm:deepseek-status"]
+        case .accounts: ["ccm:accounts-list"]
+        case .integrations: ["ccm:deepseek-status", "ccm:gh-accounts"]
         case .data: ["ccm:capture-get", "ccm:agentdata-state"]
         default: []
         }

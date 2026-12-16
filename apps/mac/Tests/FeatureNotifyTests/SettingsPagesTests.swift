@@ -22,7 +22,7 @@ final class SettingsPagesTests: XCTestCase {
         XCTAssertEqual(SettingsPage.parse("help"), .about)
         XCTAssertEqual(SettingsPage.parse("telegram"), .notify)
         XCTAssertEqual(SettingsPage.parse("disk"), .data)
-        XCTAssertEqual(SettingsPage.parse("github"), .accounts)
+        XCTAssertEqual(SettingsPage.parse("github"), .integrations)
         XCTAssertEqual(SettingsPage.parse("general"), .general)
         XCTAssertEqual(SettingsPage.parse("shortcuts"), .shortcuts)
         XCTAssertNil(SettingsPage.parse("office"))

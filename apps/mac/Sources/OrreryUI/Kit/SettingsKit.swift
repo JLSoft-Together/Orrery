@@ -26,15 +26,19 @@ public extension View {
 public struct SettingsSearchField: View {
     let placeholder: String
     @Binding var query: String
+    let id: String?
+    let onSubmit: () -> Void
 
-    public init(_ placeholder: String, query: Binding<String>) {
+    public init(_ placeholder: String, query: Binding<String>, id: String? = nil, onSubmit: @escaping () -> Void = {}) {
         self.placeholder = placeholder
         self._query = query
+        self.id = id
+        self.onSubmit = onSubmit
     }
 
     public var body: some View {
         HStack(spacing: Space.xs) {
-            KitTextField(placeholder, text: $query, icon: .search)
+            KitTextField(placeholder, text: $query, icon: .search, id: id, onSubmit: onSubmit)
             if !query.isEmpty {
                 IconButton(.close, label: L.s("action.cancel")) { query = "" }
             }

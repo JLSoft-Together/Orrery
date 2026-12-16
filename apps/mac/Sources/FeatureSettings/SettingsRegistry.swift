@@ -43,7 +43,7 @@ public enum SettingsPage: String, Sendable, CaseIterable, Identifiable {
 
     static let aliases: [String: SettingsPage] = [
         "help": .about, "editor": .workspace, "telegram": .notify, "reminders": .notify,
-        "phone": .remote, "github": .accounts, "deepseek": .integrations,
+        "phone": .remote, "github": .integrations, "deepseek": .integrations,
         "access": .data, "disk": .data, "backup": .data,
     ]
 
@@ -87,7 +87,7 @@ public enum SettingsRegistry {
         SettingsEntry("remoteDevices", .remote, "set.remote.devices", "thu hoi revoke phone thiet bi vai tro role"),
         SettingsEntry("devices", .devices, "set.devices.adb", "adb android thiet bi device emulator"),
         SettingsEntry("accounts", .accounts, "settings.page.accounts", "account tai khoan dang nhap login claude codex"),
-        SettingsEntry("github", .accounts, "set.int.github", "github token tai khoan"),
+        SettingsEntry("github", .integrations, "set.int.github", "github token tai khoan"),
         SettingsEntry("deepseek", .integrations, "set.int.deepseek", "deepseek cli"),
         SettingsEntry("capture", .data, "set.int.capture", "capture chup anh screenshot thu muc"),
         SettingsEntry("backup", .data, "set.data.backup", "backup sao luu xuat export"),

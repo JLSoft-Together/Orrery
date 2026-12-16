@@ -17,7 +17,11 @@ public struct SettingsView: View {
                 .kitSurface(.chrome)
                 .hairline(.trailing)
             VStack(spacing: 0) {
-                PageHeader(model.page.icon, title: L.s(model.page.titleKey)) { Spacer(minLength: 0) }
+                PageHeader(model.page.icon, title: L.s(model.page.titleKey)) {
+                    Spacer(minLength: 0)
+                    KitText(L.s("settings.notifications"), .small, tone: .secondary)
+                    KitToggle(L.s("settings.notifications"), id: "settings-notifications", isOn: $model.notifications)
+                }
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 0) { content }
                         .frame(maxWidth: Size.settingsContentMax, alignment: .leading)
@@ -37,14 +41,15 @@ public struct SettingsView: View {
 
     private var nav: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
-            SettingsSearchField(L.s("set.search"), query: $model.query)
+            SettingsSearchField(L.s("set.search"), query: $model.query, id: "settings-search", onSubmit: { model.jumpFirst() })
                 .padding(.bottom, Space.sm)
             ForEach(SettingsPage.allCases) { p in
                 ListRow(L.s(p.titleKey), selected: model.page == p && model.query.isEmpty, onTap: { model.select(p) }) {
                     KitIcon(p.icon, size: .md, tone: model.page == p ? .primary : .tertiary)
                 } trailing: {
-                    EmptyView()
+                    if model.isLocked(p) { KitIcon(.info, size: .sm, tone: .tertiary) }
                 }
+                .kitID("row", "settings-page-\(p.id)")
             }
         }
         .padding(Space.md)
@@ -61,16 +66,33 @@ public struct SettingsView: View {
     @ViewBuilder private var results: some View {
         let hits = model.hits
         KitText(L.f("set.searchCount", hits.count), .small, tone: .tertiary).padding(.vertical, Space.md)
-        ForEach(hits) { e in
+        ForEach(Array(hits.enumerated()), id: \.element.id) { i, e in
             ListRow(L.s(e.labelKey), onTap: { model.jump(e) }) {
                 KitIcon(e.page.icon, size: .md, tone: .tertiary)
             } trailing: {
                 KitText(L.s(e.page.titleKey), .small, tone: .tertiary)
             }
+            .kitID("row", "set-hit-\(i)")
         }
     }
 
     @ViewBuilder private var page: some View {
+        if let lock = model.lock {
+            lockedView(lock)
+        } else {
+            pageBody
+        }
+    }
+
+    private func lockedView(_ lock: SettingsPageLock) -> some View {
+        EmptyState(.info, title: L.s("v117set.lock.title"), message: L.s(lock.reasonKey)) {
+            KitButton(L.s(lock.actionKey), id: "settings-locked-open") { model.select(lock.target) }
+        }
+        .kitID("empty", "settings-locked")
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var pageBody: some View {
         switch model.page {
         case .general: GeneralPage(model: model)
         case .appearance: AppearancePage(model: model)
@@ -81,7 +103,9 @@ public struct SettingsView: View {
         case .accounts: AccountsPage(model: model)
         case .integrations: IntegrationsPage(model: model)
         case .data: DataPage(model: model)
-        case .about: AboutPage(about: model.about, flash: model.flash) { model.select(.shortcuts) }
+        case .about:
+            AboutPage(about: model.about, flash: model.flash) { model.select(.shortcuts) }
+            if NativeRoutes.gateOpen { ForceWebCard(model: model) }
         case .shortcuts: ShortcutsPage(entries: model.shortcuts, flash: model.flash == "shortcuts")
         }
     }

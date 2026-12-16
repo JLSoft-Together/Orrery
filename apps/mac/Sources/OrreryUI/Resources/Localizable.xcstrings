@@ -17612,6 +17612,108 @@
           }
         }
       }
+    },
+    "v117set.lock.remote.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs the desktop app. Pair a phone from the installed Orrery."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần app desktop. Ghép điện thoại từ Orrery đã cài."
+          }
+        }
+      }
+    },
+    "v117set.lock.devices.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs the desktop app with adb or Remote."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần app desktop có adb hoặc Remote."
+          }
+        }
+      }
+    },
+    "v117set.lock.openGeneral": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open General"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Chung"
+          }
+        }
+      }
+    },
+    "v117set.lock.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available here"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không dùng được ở đây"
+          }
+        }
+      }
+    },
+    "set.preview.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview: use the web version for"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview: dùng bản web cho"
+          }
+        }
+      }
+    },
+    "set.preview.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debug builds only. A route switched on is rebuilt on the web renderer at once."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ build debug. Route bật sẽ dựng lại bằng bản web ngay."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

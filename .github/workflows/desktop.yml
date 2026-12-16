@@ -2,8 +2,17 @@ name: desktop
 
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: Native channel
+        type: choice
+        options: [preview, stable]
+        default: preview
+      preview_n:
+        description: Preview number
+        default: '1'
   push:
-    tags: ['v*']
+    tags: ['v*', 'preview-v*']
 
 permissions:
   contents: read
@@ -13,6 +22,7 @@ env:
 
 jobs:
   build:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/preview-v')
     strategy:
       fail-fast: false
       matrix:
@@ -92,6 +102,73 @@ jobs:
           if [ -n "$ORRERY_SIGN_KEYCHAIN" ]; then
             security delete-keychain "$ORRERY_SIGN_KEYCHAIN" || true
           fi
+
+  native:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/preview-v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            flag: --mac
+            files: apps/mac/release/*
+          - os: windows-latest
+            flag: --win
+            files: apps/win/release/*
+    runs-on: ${{ matrix.os }}
+    env:
+      NATIVE_CHANNEL: ${{ startsWith(github.ref, 'refs/tags/preview-v') && 'preview' || inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Channel and preview number
+        shell: bash
+        run: |
+          n="${{ inputs.preview_n }}"
+          if [[ "$GITHUB_REF_NAME" == preview-v* ]]; then
+            n="${GITHUB_REF_NAME##*preview.}"
+          fi
+          echo "ORRERY_CHANNEL=$NATIVE_CHANNEL" >> "$GITHUB_ENV"
+          echo "ORRERY_PREVIEW_N=${n:-1}" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || 'x86_64-pc-windows-msvc' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            apps/core
+            apps/win
+      - name: Install cargo-packager and the updater signer
+        if: runner.os == 'Windows' || runner.os == 'macOS'
+        shell: bash
+        run: cargo install cargo-packager --locked
+      - name: Install xcodegen
+        if: runner.os == 'macOS'
+        run: brew install xcodegen
+      - run: npm ci
+      - name: Fetch the signed phone APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./apps/shell/package.json').version")
+          gh release download "remote-apk-v$version" --repo "$GITHUB_REPOSITORY" --pattern orrery-remote.apk --dir "$RUNNER_TEMP"
+          echo "ORRERY_APK=$RUNNER_TEMP/orrery-remote.apk" >> "$GITHUB_ENV"
+      - name: Build native (no publish, no Authenticode, ad-hoc on mac)
+        shell: bash
+        env:
+          ORRERY_UPDATER_KEY: ${{ env.NATIVE_CHANNEL == 'stable' && secrets.ORRERY_UPDATER_KEY_STABLE || secrets.ORRERY_UPDATER_KEY_PREVIEW }}
+          ORRERY_UPDATER_KEY_PASSWORD: ${{ env.NATIVE_CHANNEL == 'stable' && secrets.ORRERY_UPDATER_KEY_PASSWORD_STABLE || secrets.ORRERY_UPDATER_KEY_PASSWORD_PREVIEW }}
+          ORRERY_UPDATER_PUBKEY: ${{ env.NATIVE_CHANNEL == 'stable' && vars.ORRERY_UPDATER_PUBKEY_STABLE || vars.ORRERY_UPDATER_PUBKEY_PREVIEW }}
+        run: npm run dist:native -- ${{ matrix.flag }} --${{ env.NATIVE_CHANNEL }} --preview-n=${{ env.ORRERY_PREVIEW_N }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orrery-native-${{ env.NATIVE_CHANNEL }}-${{ runner.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
 
   publish:
     needs: build

@@ -19,6 +19,7 @@
     "dist": "node scripts/dist.mjs",
     "dist:win": "node scripts/dist-tauri.mjs --win",
     "dist:mac": "node scripts/dist-tauri.mjs --mac",
+    "dist:native": "node scripts/dist-native.mjs",
     "remote:apk": "node scripts/remote-apk.mjs"
   },
   "devDependencies": {

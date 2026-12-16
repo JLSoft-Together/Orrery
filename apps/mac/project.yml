@@ -42,6 +42,7 @@ targetTemplates:
       base:
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_ENTITLEMENTS: App/Orrery.entitlements
         ENABLE_USER_SCRIPT_SANDBOXING: NO
       configs:
         Debug:
@@ -62,6 +63,8 @@ targetTemplates:
         ATSApplicationFontsPath: Fonts
         NSHighResolutionCapable: true
         NSSupportsAutomaticGraphicsSwitching: true
+        NSLocalNetworkUsageDescription: Orrery Remote lets your paired phone reach Orrery on this local network.
+        NSBonjourServices: [_orrery._tcp]
 targets:
   Orrery:
     templates: [OrreryApp]
@@ -71,6 +74,8 @@ targets:
           - Preview
           - Info-Preview.plist
           - "*.xcconfig"
+          - "*.entitlements"
+          - Mo-lan-dau.txt
       - path: ../../assets/fonts
         includes:
           - "*.ttf"
@@ -102,6 +107,8 @@ targets:
           - Preview
           - Info-Orrery.plist
           - "*.xcconfig"
+          - "*.entitlements"
+          - Mo-lan-dau.txt
       - path: App/Preview
       - path: ../../assets/fonts
         includes:

@@ -1,0 +1,57 @@
+MỞ ORRERY LẦN ĐẦU TRÊN macOS
+=============================
+
+Orrery không có chữ ký Apple Developer (chỉ ký ad-hoc, không notarize), nên macOS
+Gatekeeper chặn lần mở đầu khi bạn tải file .dmg bằng trình duyệt. Chỉ cần làm
+một lần ở lần cài tay đầu tiên. Các bản cập nhật sau do chính app tải về và tự
+cài, không bị chặn.
+
+1. Kéo Orrery (hoặc Orrery Preview) vào thư mục Applications.
+
+2. Mở Applications, bấm chuột phải (hoặc Control + bấm) vào app, chọn Open,
+   rồi bấm Open ở hộp thoại.
+
+3. Trên macOS 15 trở lên, hộp thoại có thể không có nút Open. Làm thế này:
+   - Mở System Settings > Privacy & Security.
+   - Cuộn xuống phần Security, ở dòng nói Orrery bị chặn, bấm "Open Anyway".
+   - Nhập mật khẩu đăng nhập nếu được hỏi, rồi bấm Open.
+
+4. Nếu macOS báo app "bị hỏng" hoặc "damaged and can't be opened", mở Terminal
+   và chạy lệnh dưới đây (đổi tên app nếu bạn dùng Orrery Preview), rồi mở lại:
+
+   xattr -dr com.apple.quarantine "/Applications/Orrery.app"
+
+Hộp hỏi Keychain
+----------------
+Sau mỗi lần cài hoặc cập nhật, macOS có thể hỏi mật khẩu đăng nhập để cho Orrery
+đọc mục Orrery trong Keychain. Đây là bình thường vì mỗi bản build có chữ ký
+ad-hoc khác nhau. Chọn "Always Allow". Nếu lỡ chọn "Deny", Orrery báo chưa đọc
+được kho bí mật: bấm Thử lại rồi chọn "Always Allow", dữ liệu không bị mất.
+
+Chỉ tải Orrery từ trang GitHub Releases chính thức của dự án, và so SHA-256 ghi
+trên trang release với file bạn tải.
+
+----------------------------------------------------------------------------
+
+OPENING ORRERY THE FIRST TIME ON macOS
+
+Orrery is signed ad-hoc only (no Apple Developer ID, not notarized), so macOS
+Gatekeeper blocks the first launch of a browser-downloaded .dmg. You only need
+this once, for the first manual install. In-app updates are not blocked.
+
+1. Drag Orrery (or Orrery Preview) into Applications.
+2. Right-click (or Control-click) the app, choose Open, then click Open.
+3. On macOS 15 or later the dialog may have no Open button: open System Settings
+   > Privacy & Security, scroll to Security, click "Open Anyway" next to the
+   Orrery entry, enter your login password if asked, then click Open.
+4. If macOS says the app is "damaged", run this in Terminal and open it again:
+
+   xattr -dr com.apple.quarantine "/Applications/Orrery.app"
+
+Keychain prompt: after each install or update macOS may ask for your login
+password so Orrery can read its Keychain item. This is expected; choose
+"Always Allow". If you choose "Deny", Orrery says it cannot read the secret
+store yet: click Retry and choose "Always Allow"; no data is lost.
+
+Download only from the official GitHub Releases page and compare the SHA-256
+shown on the release page with your file.

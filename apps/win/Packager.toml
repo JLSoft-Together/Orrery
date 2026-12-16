@@ -1,0 +1,37 @@
+name = "orrery"
+product-name = "@PRODUCT_NAME@"
+identifier = "@IDENTIFIER@"
+version = "@VERSION@"
+publisher = "Orrery"
+copyright = "Orrery"
+category = "DeveloperTool"
+description = "Orrery"
+out-dir = "@OUT_DIR@"
+binaries-dir = "@STAGE_DIR@"
+formats = ["nsis"]
+icons = ["@ICON@"]
+binaries = [
+  { path = "@MAIN_EXE@", main = true },
+  { path = "orrery-core.exe" },
+  { path = "orrery-bridge.exe" },
+]
+resources = [
+  { src = "@APK_DIR@/orrery-remote.apk", target = "apk/orrery-remote.apk" },
+  { src = "@APK_DIR@/version.txt", target = "apk/version.txt" },
+  { src = "@GRADLE_INIT@", target = "layout-daemon/ccm-project-model.gradle" },
+]
+deep-link-protocols = [{ schemes = ["agent-monitor"], role = "viewer" }]
+
+[windows]
+digest-algorithm = "sha256"
+
+[nsis]
+install-mode = "currentUser"
+installer-hooks = "@HOOKS@"
+installer-icon = "@ICON@"
+compression = "lzma"
+appdata-paths = []
+
+[updater]
+pubkey = "@UPDATER_PUBKEY@"
+endpoints = ["@FEED_URL@"]

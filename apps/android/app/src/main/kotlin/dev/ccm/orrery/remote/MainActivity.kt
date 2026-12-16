@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.core.nav.AppNav
+import dev.ccm.orrery.remote.core.perf.JankTracker
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.core.theme.OrreryTheme
 import dev.ccm.orrery.remote.core.theme.ProvideTextScale
@@ -35,6 +36,7 @@ class MainActivity : FragmentActivity() {
         val graph = (application as App).graph
         graph.lock.attach(this)
         graph.push.attach(this)
+        JankTracker.attach(this)
         if (savedInstanceState == null) {
             takePair(intent)
             takeLink(intent)
@@ -87,7 +89,13 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        JankTracker.resume()
         (application as App).graph.push.onResume()
+    }
+
+    override fun onPause() {
+        JankTracker.pause()
+        super.onPause()
     }
 
     private fun takePush(intent: Intent?) {

@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.baselineprofile)
 }
 
 val versionProps = Properties().apply {
@@ -43,6 +44,7 @@ android {
         versionCode = versionProps.getProperty("versionCode").toInt()
         versionName = versionProps.getProperty("versionName")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "JANK_LOG", "false")
         ndk {
             abiFilters += rustAbis.split(",")
         }
@@ -63,6 +65,7 @@ android {
         debug {
             if (!keepFlutterId) applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
+            buildConfigField("boolean", "JANK_LOG", "true")
         }
         release {
             isMinifyEnabled = true
@@ -106,6 +109,19 @@ android {
     }
 }
 
+androidComponents {
+    finalizeDsl { ext ->
+        ext.buildTypes
+            .matching { it.name == "benchmarkRelease" || it.name == "nonMinifiedRelease" }
+            .configureEach {
+                applicationIdSuffix = ".benchmark"
+                versionNameSuffix = "-bench"
+                signingConfig = ext.signingConfigs.getByName("debug")
+                buildConfigField("boolean", "JANK_LOG", "true")
+            }
+    }
+}
+
 val buildRust by tasks.registering(Exec::class) {
     group = "rust"
     description = "Builds ffi-remote for Android ABIs and the host, and generates Kotlin bindings"
@@ -132,6 +148,11 @@ tasks.named("preBuild") {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+baselineProfile {
+    mergeIntoMain = true
+    saveInSrc = true
 }
 
 tasks.withType<Test>().configureEach {
@@ -185,6 +206,9 @@ dependencies {
     implementation(libs.androidx.fragment)
     implementation(libs.firebase.messaging)
     implementation(libs.glance.appwidget)
+    implementation(libs.androidx.profileinstaller)
+    implementation(libs.androidx.metrics.performance)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

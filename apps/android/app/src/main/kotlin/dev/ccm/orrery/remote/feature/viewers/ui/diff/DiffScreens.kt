@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Text
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import dev.ccm.orrery.remote.core.perf.TrackJank
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ fun DiffScreen(
     onOpenChat: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackJank("diff")
     val snack = remember { SnackbarHostState() }
     val path = vm.request.path
     Box(modifier.fillMaxSize().background(Orrery.colors.canvas)) {
@@ -65,6 +67,7 @@ fun DiffPagerScreen(
     onOpenChat: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackJank("diff")
     val snack = remember { SnackbarHostState() }
     val draft by review.draft.collectAsStateWithLifecycle()
     val pager = rememberPagerState(initialPage = initial.coerceIn(0, (paths.size - 1).coerceAtLeast(0))) { paths.size }

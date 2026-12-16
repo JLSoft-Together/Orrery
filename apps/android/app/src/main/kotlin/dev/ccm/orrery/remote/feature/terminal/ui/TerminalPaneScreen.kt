@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import dev.ccm.orrery.remote.core.perf.TrackJank
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,7 @@ class TerminalPaneCallbacks(
 
 @Composable
 fun TerminalPaneScreen(vm: TerminalPaneViewModel, callbacks: TerminalPaneCallbacks, nowMillis: () -> Long) {
+    TrackJank("terminal")
     val state by vm.state.collectAsStateWithLifecycle()
     TerminalPaneContent(state, vm.view, callbacks, nowMillis)
     DangerConfirmHost(vm.danger)

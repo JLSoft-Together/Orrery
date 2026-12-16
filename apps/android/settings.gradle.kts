@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "orrery-android"
 include(":app")
+include(":baselineprofile")

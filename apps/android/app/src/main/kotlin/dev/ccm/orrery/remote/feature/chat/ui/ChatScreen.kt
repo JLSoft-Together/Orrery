@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import dev.ccm.orrery.remote.core.perf.TrackJank
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,6 +60,7 @@ fun ChatScreen(
     slots: ChatSlots = ChatSlots(),
     listState: LazyListState = rememberLazyListState(),
 ) {
+    TrackJank("chat")
     val ui by vm.ui.collectAsStateWithLifecycle()
     val snack = remember { SnackbarHostState() }
     ToastEffect(vm.runner.toasts, snack)

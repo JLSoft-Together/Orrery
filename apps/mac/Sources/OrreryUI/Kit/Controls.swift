@@ -43,10 +43,12 @@ extension Mods {
 public struct KitToggle: View {
     @Environment(ThemeStore.self) private var theme
     let label: String
+    let id: String?
     @Binding var isOn: Bool
 
-    public init(_ label: String, isOn: Binding<Bool>) {
+    public init(_ label: String, id: String? = nil, isOn: Binding<Bool>) {
         self.label = label
+        self.id = id
         self._isOn = isOn
     }
 
@@ -57,6 +59,7 @@ public struct KitToggle: View {
             .controlSize(.small)
             .tint(theme.palette.accent.color)
             .accessibilityLabel(label)
+            .modifier(OptionalKitID(kind: "switch", name: id, part: nil))
     }
 }
 

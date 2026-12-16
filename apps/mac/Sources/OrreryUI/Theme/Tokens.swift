@@ -96,6 +96,11 @@ public enum Size {
     public static let pickerDialog = CGSize(width: 560, height: 440)
     public static let settingsSearch: CGFloat = 200
     public static let settingsLarge = CGSize(width: 1040, height: 760)
+    public static let treeRow: CGFloat = 24
+    public static let selectList: CGFloat = 280
+    public static let sideSheet: CGFloat = 420
+    public static let colorPad: CGFloat = 140
+    public static let colorPickerWidth: CGFloat = 240
 }
 
 public enum IconSize: CGFloat, Sendable {

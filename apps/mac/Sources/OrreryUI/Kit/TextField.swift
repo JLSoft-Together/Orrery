@@ -6,17 +6,19 @@ public struct KitTextField: View {
     @Binding var text: String
     let icon: Icon?
     let autoFocus: Bool
+    let id: String?
     let onKey: (FieldKey) -> Bool
 
-    public init(_ placeholder: String, text: Binding<String>, icon: Icon? = nil, autoFocus: Bool = false, onSubmit: @escaping () -> Void = {}) {
-        self.init(placeholder, text: text, icon: icon, autoFocus: autoFocus) { key in
+    public init(_ placeholder: String, text: Binding<String>, icon: Icon? = nil, autoFocus: Bool = false, id: String? = nil, onSubmit: @escaping () -> Void = {}) {
+        self.init(placeholder, text: text, icon: icon, autoFocus: autoFocus, id: id) { key in
             guard key == .submit else { return false }
             onSubmit()
             return true
         }
     }
 
-    public init(_ placeholder: String, text: Binding<String>, icon: Icon? = nil, autoFocus: Bool = false, onKey: @escaping (FieldKey) -> Bool) {
+    public init(_ placeholder: String, text: Binding<String>, icon: Icon? = nil, autoFocus: Bool = false, id: String? = nil, onKey: @escaping (FieldKey) -> Bool) {
+        self.id = id
         self.placeholder = placeholder
         self._text = text
         self.icon = icon
@@ -33,6 +35,7 @@ public struct KitTextField: View {
                 IconButton(.close, label: L.s("field.clear"), size: .xs) { text = "" }
             }
         }
+        .modifier(OptionalKitID(kind: "input", name: id, part: nil))
     }
 }
 

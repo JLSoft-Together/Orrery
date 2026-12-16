@@ -15,10 +15,12 @@ public struct KitButton: View {
     let shortcut: Shortcut?
     let disabled: Bool
     let key: ButtonKey
+    let id: String?
     let action: () -> Void
 
-    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, action: @escaping () -> Void) {
+    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, id: String? = nil, action: @escaping () -> Void) {
         self.key = key
+        self.id = id
         self.title = title
         self.icon = icon
         self.variant = variant
@@ -39,6 +41,7 @@ public struct KitButton: View {
         .focusEffectDisabled()
         .disabled(disabled)
         .modifier(ButtonKeyModifier(key: key))
+        .modifier(OptionalKitID(kind: "button", name: id, part: nil))
     }
 }
 

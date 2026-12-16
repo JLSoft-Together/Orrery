@@ -39,33 +39,7 @@ struct CanvasDragOverlay: View {
     }
 
     private func compass(_ t: WsRect, zone: String?, _ p: Palette) -> some View {
-        let tiles = WsCompass.tiles(CGRect(x: t.left, y: t.top, width: t.width, height: t.height))
-        return ZStack(alignment: .topLeading) {
-            ForEach(tiles, id: \.zone) { tile in
-                let on = tile.zone == zone
-                RoundedRectangle(cornerRadius: Radius.control)
-                    .fill(on ? p.accent.color : p.raised.color)
-                    .overlay(RoundedRectangle(cornerRadius: Radius.control).strokeBorder(on ? p.accent.color : p.line2.color, lineWidth: 1))
-                    .overlay {
-                        Image(systemName: symbol(tile.zone))
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(on ? p.onAccent.color : p.ink2.color)
-                    }
-                    .frame(width: tile.size, height: tile.size)
-                    .offset(x: tile.left, y: tile.top)
-                    .kitID("ws", "compass-\(tile.zone)")
-            }
-        }
-    }
-
-    private func symbol(_ zone: String) -> String {
-        switch zone {
-        case "top": "arrow.up.to.line"
-        case "bottom": "arrow.down.to.line"
-        case "left": "arrow.left.to.line"
-        case "right": "arrow.right.to.line"
-        default: "arrow.left.arrow.right"
-        }
+        CompassTilesView(rect: CGRect(x: t.left, y: t.top, width: t.width, height: t.height), zone: zone, palette: p)
     }
 
     private func label(_ pv: WsPreview) -> some View {
@@ -90,6 +64,43 @@ struct CanvasDragOverlay: View {
         .fixedSize()
         .position(x: drag.pointer.x + (flip ? -130 : 130), y: drag.pointer.y + 18)
         .kitID("ws", "ghost")
+    }
+}
+
+struct CompassTilesView: View {
+    let rect: CGRect
+    let zone: String?
+    let palette: Palette
+    var center: String = "arrow.left.arrow.right"
+
+    var body: some View {
+        let p = palette
+        ZStack(alignment: .topLeading) {
+            ForEach(WsCompass.tiles(rect), id: \.zone) { tile in
+                let on = tile.zone == zone
+                RoundedRectangle(cornerRadius: Radius.control)
+                    .fill(on ? p.accent.color : p.raised.color)
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control).strokeBorder(on ? p.accent.color : p.line2.color, lineWidth: 1))
+                    .overlay {
+                        Image(systemName: symbol(tile.zone))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(on ? p.onAccent.color : p.ink2.color)
+                    }
+                    .frame(width: tile.size, height: tile.size)
+                    .offset(x: tile.left, y: tile.top)
+                    .kitID("ws", "compass-\(tile.zone)")
+            }
+        }
+    }
+
+    private func symbol(_ zone: String) -> String {
+        switch zone {
+        case "top": "arrow.up.to.line"
+        case "bottom": "arrow.down.to.line"
+        case "left": "arrow.left.to.line"
+        case "right": "arrow.right.to.line"
+        default: center
+        }
     }
 }
 

@@ -26,3 +26,4 @@
 - 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`, `shots.mjs --platform mac` + `lib/shots-mac.mjs`; xem `mac-scene-snapshots.md`
 - 2026-12-17 MAC-P7.7b-P7.9: Split có comment (SplitCommentMap + dải comment), F7 / Shift+F7, popover option diff, Stash dialog + `GitSource.stash`; xem `mac-git-diff.md`
 - 2026-12-17 MAC-WIRE-2: pane deferred báo parked thật (mirror + rail), Resume History mở pane `claude --resume` / `codex resume`, con trỏ tay link, Cmd+V ảnh cho agent; xem `mac-app-wire.md`
+- 2026-12-17 MAC-P5.12b: canvas mac thêm fold group (strip 36 px, ffi `ws_layout_fold`), zoom pane + chip +N ẩn, dim pane không focus, thả tab / project / file Explorer vào canvas (la bàn), SplitHint, menu layout "..." của pane, phím Cmd+Opt+mũi tên focus / swap; xem `mac-workspace-canvas.md`

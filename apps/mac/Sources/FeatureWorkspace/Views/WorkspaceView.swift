@@ -57,6 +57,7 @@ struct GroupView<Pane: View>: View {
                             KitIcon(tab.icon, size: .sm, tone: .tertiary)
                         }
                     }
+                    .draggable(CanvasDropPayload.tabPayload(tab.id))
                 }
             } trailing: {
                 IconButton(.plus, label: L.s("ws.newShell")) {
@@ -121,6 +122,12 @@ struct PaneHeader: View {
                 FilterChip(L.s("ws.focus.chip"), icon: .focus, selected: true) { hooks.toggleFocus() }
                     .help(L.s("ws.focus.exit"))
             }
+            let hidden = model.zoomHidden(tabId: tab.id)
+            if hidden > 0 {
+                FilterChip(L.f("ws.zoom.hidden", hidden), icon: .zoom, selected: true) { model.toggleZoom() }
+                    .help(L.s("ws.pane.unzoom"))
+                    .kitID("ws", "zoom-chip")
+            }
             if let status = info.status { StatusBadge(status) }
             if tab.sessionId != nil {
                 Segmented(
@@ -154,8 +161,8 @@ struct PaneHeader: View {
         out.append(MenuEntry(id: "layouts", title: L.s("ws.menu.layouts"), icon: .layouts) { hooks.showLayouts() })
         out.append(MenuEntry(id: "overview", title: L.s("ws.menu.overview"), icon: .overview) { hooks.showOverview() })
         out.append(MenuEntry(id: "focus", title: L.s(model.isFocusMode ? "ws.menu.focus.off" : "ws.menu.focus.on"), icon: .focus) { hooks.toggleFocus() })
-        out.append(MenuEntry(id: "split", title: L.s(CommandId.splitRight.titleKey), icon: .split) { hooks.splitRight() })
-        out.append(MenuEntry(id: "close", title: L.s(CommandId.closeTab.titleKey), icon: .close) { hooks.closeTab(tab.id) })
-        return out
+        var layout = PaneLayoutMenu.entries(model: model, tab: tab, hooks: hooks)
+        if !layout.isEmpty { layout[0].separatorBefore = true }
+        return out + layout
     }
 }

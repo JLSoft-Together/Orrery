@@ -25,10 +25,30 @@
 | `Views/Canvas/StageBar.swift` | segmented 1 / 2 / Lưới (ẩn "2" khi canvas < 440), `LayoutMenu` (6 preset, lý do disabled, Chia đều, Hoàn tác), `LayoutUndoBar` |
 | `Views/WorkspaceView.swift` | gọi `StageBar` (khi >= 2 group) + `WorkspaceCanvas`; `PaneHeader` có grip + gesture kéo |
 
+## P5.12b: fold, zoom, dim, drop ngoài, SplitHint, menu layout, phím
+
+| File | Nội dung |
+|---|---|
+| `ffi-swift/src/ws_fold.rs` | `ws_layout_fold(tree, w, h, strip_w, strip_h)` bọc `fold_layout` + `folded_keys` + project đang gập (`WsFoldDto`: tree đã gập, `locked` path divider, `folded_keys`, `shut`) |
+| `OrreryBridge/Workspace/WsFold.swift` | `WsTree.hasFolded`, `WsTree.folding(...)` -> `WsFold` |
+| `Model/CanvasGeometry.swift` | `layout` tự gập khi có frame `folded` (strip 36 x 34 px, pane gập bị bỏ, divider `locked` / thuộc project gập bị bỏ, `CanvasLayout.folded`), `zoomed(key:size:)`, `isStrip` |
+| `Model/WorkspaceLayout+Tree.swift` | `toggleFold(project)` (không gập frame cuối cùng; gập frame đang focus thì dời focus sang group còn mở) |
+| `Model/WorkspaceModel+Pane.swift` | zoom (`toggleZoom`, `zoomActiveId` chỉ hiệu lực khi grid + >= 2 group, tự xoá khi focus đổi sang group khác, `zoomHidden`), dim (`dimInactive` key `ccm.workspace.dim`, mặc định tắt; `isDimmed`), SplitHint (`skipSplitHint`, `acceptSplitHint` = `setSeg(.two)`), `PaneLayoutContext` + `runPaneLayout` (LAY-006), `focusNeighbor` / `swapNeighbor` (chỉ grid, swap qua `mutateTree` nên có undo), `dropExternal` |
+| `Model/SplitHint.swift` | thuần: `suggestion`, `hint` (chỉ khi tập con pane hẹp), `signature`, skip max 200, key `ccm.next.splitHintSkip` |
+| `Model/CanvasDrop.swift` | `CanvasDropPayload` (`ws.tab:<id>`, `ws.file:<path>` (kết thúc `/` = thư mục), `project:p:<path>` của Rail; project máy khác bị từ chối), `CanvasDropGeometry` (zone từ tile la bàn + slop 6 px, preview nửa pane, `fits` qua `ws_drop_fit`), `WorkspaceLayout.moveTab` / `placeNew` / `insertTab` / `canDetach` (đủ max group thì thả cạnh = gộp vào group đích) |
+| `Views/Canvas/CanvasExternalDrop.swift` | `ExternalDropModel`, `CanvasDropDelegate` (`onDrop` plainText trên ZStack canvas, `dropUpdated` cập nhật hit), `CanvasExternalDropOverlay` (la bàn + preview) |
+| `Views/Canvas/CanvasPaneChrome.swift` | `DimVeil` (lớp phủ `palette.surface` alpha 0.38, không opacity cứng), `SplitHintBanner` |
+| `Views/Canvas/GroupFrameView.swift` | nút gập / mở ở head, strip dọc khi rộng <= 72 px (chấm, số pane, tên xoay), strip ngang giữ head |
+| `Views/PaneLayoutMenu.swift` | menu "..." của pane: chia phải / xuống, focus + đổi chỗ pane kề (thứ tự phải, dưới, trái, trên như web), zoom / thu về, tách tab, đóng; xuất hiện theo `PaneLayoutContext.items` |
+| `Router/AppModel+PaneCommands.swift` | `CommandId.paneZoom` (Cmd+Shift+Enter), `dimInactive`, `focus{Left,Right,Up,Down}` (Cmd+Opt+mũi tên), `swap*` (Cmd+Opt+Shift+mũi tên); route qua `perform` -> `performTool` -> `performPane`; KeyMonitor bắt chord vì không có trong menu |
+| `FeatureFiles/Views/FilesView.swift` | row Explorer `.draggable("ws.file:<path>")`; tab trong `GroupView` `.draggable("ws.tab:<id>")` |
+
+Lý do giữ: zoom / dim / skip nằm trong `WorkspaceModel` (không persist zoom); SplitHint "Tách" trên mac = chuyển sang xem 2 pane vì mac chưa có workspace tab; DRP-010 file chỉ mở Explorer ở thư mục cha (chưa preselect file).
+
 ## Test
 
-`Tests/FeatureWorkspaceTests/WorkspaceCanvasTests.swift` (WsTree, CanvasGeometry, WsDrag qua FFI thật, stage / undo / preset / saved layout), `WorkspaceLayoutTests`, `WorkspaceFeaturesTests`.
+`Tests/FeatureWorkspaceTests/WorkspaceCanvasTests.swift` (WsTree, CanvasGeometry, WsDrag qua FFI thật, stage / undo / preset / saved layout), `CanvasFoldZoomTests.swift` (fold, zoom, dim, focus / swap neighbor, menu pane, SplitHint, drop ngoài), `AppShellTests/PaneCommandsTests.swift` (chord + route), `WorkspaceLayoutTests`, `WorkspaceFeaturesTests`; Rust `ws_fold::tests`.
 
 ## Chưa làm
 
-Gập group thành strip 36 px (CAN-008, fold), zoom pane + chip `+N ẩn` (CAN-009), dim pane không focus, StageList / kéo hàng vào nửa phải (CAN-014..019), kéo tab / project / file Explorer vào canvas (DRP-010), SplitHint (DRP-011), menu "..." layout của pane (LAY-006), palette command undo layout. Snapshot `ws.*` chưa chụp.
+StageList / kéo hàng vào nửa phải (CAN-014..019), palette command undo layout, tab merge khi thả trên tab strip, webview hide khi overlay, toggle dim trong Settings, preselect file khi thả file Explorer. Snapshot `ws.*` chưa chụp.

@@ -7,19 +7,23 @@ struct WorkspaceCanvas<Pane: View>: View {
     let hooks: WorkspaceHooks
     let pane: (PaneTab, Bool) -> Pane
     @State private var drag = CanvasDragModel()
+    @State private var external = ExternalDropModel()
 
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
             let grid = model.stageMode == .grid
+            let zoomed = model.zoomActiveId
             let shown = model.shownGroupIds
-            let canvas = grid
-                ? CanvasGeometry.layout(tree: model.layout.tree, size: size, gap: Size.seam)
-                : CanvasLayout(panes: CanvasGeometry.stage(keys: shown, size: size, gap: Size.seam))
+            let canvas = zoomed.map { CanvasGeometry.zoomed(key: $0, size: size) }
+                ?? (grid
+                    ? CanvasGeometry.layout(tree: model.layout.tree, size: size, gap: Size.seam)
+                    : CanvasLayout(panes: CanvasGeometry.stage(keys: shown, size: size, gap: Size.seam)))
+            let hint = grid && zoomed == nil ? splitHint(canvas) : nil
             ZStack(alignment: .topLeading) {
                 ForEach(Array(canvas.frames.keys.sorted()), id: \.self) { project in
                     if let frame = model.layout.tree?.frames.first(where: { $0.project == project }), let rect = canvas.frames[project] {
-                        GroupFrameView(frame: frame, rect: rect) { name, tone in model.layout.setFrame(project, name: name, tone: tone) }
+                        GroupFrameView(frame: frame, rect: rect, onChange: { name, tone in model.layout.setFrame(project, name: name, tone: tone) }, onFold: { model.toggleFold(project: project) })
                     }
                 }
                 ForEach(model.layout.groups) { group in
@@ -30,8 +34,9 @@ struct WorkspaceCanvas<Pane: View>: View {
                             model: model,
                             hooks: hooks,
                             pane: pane,
-                            dragHandle: grid && model.layout.groups.count > 1 ? handle(for: group, rects: canvas.panes, size: size) : nil
+                            dragHandle: grid && zoomed == nil && model.layout.groups.count > 1 ? handle(for: group, rects: canvas.panes, size: size) : nil
                         )
+                        .overlay { DimVeil(on: model.isDimmed(group: group.id)) }
                         .frame(width: r.width, height: r.height)
                         .offset(x: r.minX, y: r.minY)
                     }
@@ -44,14 +49,30 @@ struct WorkspaceCanvas<Pane: View>: View {
                     }
                 }
                 CanvasDragOverlay(drag: drag, rects: canvas.panes)
+                CanvasExternalDropOverlay(drop: external)
+                if let hint {
+                    SplitHintBanner(count: hint.keys.count) { model.acceptSplitHint() } skip: { model.skipSplitHint(hintSignature) }
+                        .frame(width: size.width, height: size.height, alignment: .top)
+                }
                 LayoutUndoBar(model: model)
                     .frame(width: size.width, height: size.height, alignment: .bottom)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .coordinateSpace(name: CanvasSpace.name)
+            .onDrop(of: [.plainText], delegate: CanvasDropDelegate(model: model, drop: external, rects: canvas.panes))
             .onChange(of: size, initial: true) { _, next in drag.size = next }
             .kitID("ws", "canvas")
         }
+    }
+
+    private var hintSignature: String { SplitHint.signature(model.layout.groups.map(\.id)) }
+
+    private func splitHint(_ canvas: CanvasLayout) -> SplitHint.Hint? {
+        guard model.layout.groups.count >= SplitHint.minPanes else { return nil }
+        let panes = model.layout.groups.compactMap { g in
+            canvas.panes[g.id].map { SplitHint.PaneSize(key: g.id, width: $0.width, height: $0.height) }
+        }
+        return SplitHint.hint(panes: panes, skipped: model.splitHintSkipped, signature: hintSignature)
     }
 
     private func handle(for group: PaneGroup, rects: [String: CGRect], size: CGSize) -> PaneDragHandle {

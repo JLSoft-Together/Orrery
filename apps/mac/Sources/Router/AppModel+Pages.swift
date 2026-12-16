@@ -19,6 +19,7 @@ extension AppModel {
         case .zoomOut: theme.applyZoom(.zoomOut)
         case .zoomReset: theme.applyZoom(.reset)
         case .answerNext: jumpToNextAnswerable()
+        case .paneZoom, .dimInactive, .focusLeft, .focusRight, .focusUp, .focusDown, .swapLeft, .swapRight, .swapUp, .swapDown: performPane(command)
         default: performShell(command)
         }
     }

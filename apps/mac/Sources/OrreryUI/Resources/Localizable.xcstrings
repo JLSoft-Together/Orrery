@@ -18114,6 +18114,111 @@
         }
       }
     },
+    "kit.timeline.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Timeline" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dòng thời gian" } }
+      }
+    },
+    "kit.timeline.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "in progress" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "đang chạy" } }
+      }
+    },
+    "kit.timeline.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d lỗi" } }
+      }
+    },
+    "kit.count.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pending" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d đang chờ" } }
+      }
+    },
+    "kit.meter.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Level" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mức" } }
+      }
+    },
+    "kit.progress.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Progress" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tiến độ" } }
+      }
+    },
+    "kit.log.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Log" } }
+      }
+    },
+    "kit.code.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Code" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mã nguồn" } }
+      }
+    },
+    "kit.dialog.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Press Escape to close" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhấn Esc để đóng" } }
+      }
+    },
+    "kit.region.git.log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Commit log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Log commit" } }
+      }
+    },
+    "kit.region.git.log.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files changed in commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đổi trong commit" } }
+      }
+    },
+    "kit.region.log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Log" } }
+      }
+    },
+    "kit.region.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File" } }
+      }
+    },
+    "kit.region.disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Disk usage" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dung lượng đĩa" } }
+      }
+    },
+    "kit.region.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "History" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử" } }
+      }
+    },
     "kit.qr.label": {
       "extractionState": "manual",
       "localizations": {

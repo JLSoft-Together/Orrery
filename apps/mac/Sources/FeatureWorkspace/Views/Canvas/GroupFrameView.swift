@@ -19,6 +19,7 @@ struct GroupFrameView: View {
     let frame: WsFrame
     let rect: CGRect
     let onChange: (String?, Int?) -> Void
+    var onFold: () -> Void = {}
 
     var body: some View {
         let p = theme.palette
@@ -28,30 +29,58 @@ struct GroupFrameView: View {
             .strokeBorder(tone.color, lineWidth: 1.5)
             .background(RoundedRectangle(cornerRadius: Radius.control).fill(tone.with(alpha: 0.06).color))
             .overlay(alignment: .topLeading) {
-                HStack(spacing: Space.md) {
-                    Circle().fill(tone.color).frame(width: Size.dot, height: Size.dot)
-                    if editing {
-                        KitTextField(L.s("ws.frame.rename"), text: $draft, autoFocus: true, id: "ws-frame-name") {
-                            commit()
-                        }
-                        .frame(maxWidth: 180)
-                    } else {
-                        KitText(title, .smallStrong, truncation: .middle)
-                            .onTapGesture(count: 2) {
-                                draft = title
-                                editing = true
-                            }
-                    }
-                    KitText(L.f("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
-                    Spacer(minLength: 0)
-                    MenuButton(.more, label: L.s("ws.frame.menu"), entries: menu)
+                if frame.folded && CanvasGeometry.isStrip(rect) {
+                    verticalStrip(title: title, tone: tone)
+                } else {
+                    head(title: title, tone: tone)
                 }
-                .padding(.horizontal, Space.lg)
-                .frame(height: CanvasGeometry.headHeight)
             }
             .frame(width: rect.width, height: rect.height)
             .offset(x: rect.minX, y: rect.minY)
             .kitID("ws", "frame-\(frame.project)")
+    }
+
+    private func verticalStrip(title: String, tone: RGBA) -> some View {
+        let length = max(0, min(rect.height - 96, 180))
+        return VStack(spacing: Space.md) {
+            IconButton(.chevronRight, label: L.s("ws.frame.unfold"), size: .sm, id: "ws-frame-unfold-\(frame.project)", action: onFold)
+            Circle().fill(tone.color).frame(width: Size.dot, height: Size.dot)
+            KitText(L.f("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
+            KitText(title, .smallStrong, truncation: .tail)
+                .fixedSize()
+                .frame(width: length, height: 16)
+                .rotationEffect(.degrees(-90))
+                .frame(width: 16, height: length)
+        }
+        .padding(.top, Space.md)
+        .frame(width: rect.width)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+        .help(title)
+    }
+
+    private func head(title: String, tone: RGBA) -> some View {
+        HStack(spacing: Space.md) {
+            Circle().fill(tone.color).frame(width: Size.dot, height: Size.dot)
+            if editing {
+                KitTextField(L.s("ws.frame.rename"), text: $draft, autoFocus: true, id: "ws-frame-name") {
+                    commit()
+                }
+                .frame(maxWidth: 180)
+            } else {
+                KitText(title, .smallStrong, truncation: .middle)
+                    .onTapGesture(count: 2) {
+                        draft = title
+                        editing = true
+                    }
+            }
+            KitText(L.f("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
+            Spacer(minLength: 0)
+            IconButton(frame.folded ? .chevronDown : .chevronUp, label: L.s(frame.folded ? "ws.frame.unfold" : "ws.frame.fold"), size: .sm, id: "ws-frame-fold-\(frame.project)", action: onFold)
+            MenuButton(.more, label: L.s("ws.frame.menu"), entries: menu)
+        }
+        .padding(.horizontal, Space.lg)
+        .frame(height: CanvasGeometry.headHeight)
     }
 
     private func commit() {

@@ -8,6 +8,11 @@ public struct FilesView: View {
 
     public static let splitId = "files"
     public static let splitKey = Shortcut("b", [.command, .option])
+    public static let dragPrefix = "ws.file:"
+
+    public static func dragPayload(_ path: String, directory: Bool) -> String {
+        dragPrefix + path + (directory && !path.hasSuffix("/") ? "/" : "")
+    }
 
     public init(model: FilesModel) {
         self.model = model
@@ -43,6 +48,7 @@ public struct FilesView: View {
                 } trailing: {
                     if row.loading { Shimmer(width: Size.button) }
                 }
+                .draggable(FilesView.dragPayload(row.entry.path, directory: row.entry.isDirectory))
             }
             .padding(Space.sm)
         }

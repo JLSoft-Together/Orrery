@@ -43,6 +43,8 @@ public enum CommandId: String, Sendable, CaseIterable {
     case run, devices, disk, history, planBoard, prompts, queue
     case zoomIn, zoomOut, zoomReset
     case toggleRail, filterRail, shareMode, answerNext
+    case paneZoom, dimInactive
+    case focusLeft, focusRight, focusUp, focusDown, swapLeft, swapRight, swapUp, swapDown
 
     public var titleKey: String { "cmd.\(rawValue)" }
 
@@ -84,6 +86,16 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .filterRail: Shortcut("f", [.command, .option])
         case .shareMode: Shortcut("h", [.control, .option])
         case .answerNext: Shortcut("q", [.control, .option])
+        case .paneZoom: Shortcut("↩", [.command, .shift])
+        case .dimInactive: nil
+        case .focusLeft: Shortcut("←", [.command, .option])
+        case .focusRight: Shortcut("→", [.command, .option])
+        case .focusUp: Shortcut("↑", [.command, .option])
+        case .focusDown: Shortcut("↓", [.command, .option])
+        case .swapLeft: Shortcut("←", [.command, .option, .shift])
+        case .swapRight: Shortcut("→", [.command, .option, .shift])
+        case .swapUp: Shortcut("↑", [.command, .option, .shift])
+        case .swapDown: Shortcut("↓", [.command, .option, .shift])
         }
     }
 
@@ -123,6 +135,10 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .filterRail: .search
         case .shareMode: .shareOn
         case .answerNext: .inbox
+        case .paneZoom: .zoom
+        case .dimInactive: .read
+        case .focusLeft, .focusRight, .focusUp, .focusDown: .focus
+        case .swapLeft, .swapRight, .swapUp, .swapDown: .layouts
         }
     }
 }

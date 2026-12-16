@@ -68,6 +68,7 @@ enum LayoutMenu {
         }
         out.append(MenuEntry(id: "even", title: L.s("ws.layout.even"), icon: .grid, disabled: block == .single, separatorBefore: true) { model.evenLayout() })
         out.append(MenuEntry(id: "undo", title: L.s("ws.layout.undo"), icon: .undo, disabled: !model.canUndoLayout) { model.undoLayout() })
+        out.append(MenuEntry(id: "dim", title: (model.dimInactive ? "\u{2713} " : "") + L.s("ws.layout.dim"), icon: .read, separatorBefore: true) { model.toggleDim() })
         return out
     }
 }

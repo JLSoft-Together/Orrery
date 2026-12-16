@@ -107,6 +107,17 @@ extension WorkspaceLayout {
 }
 
 extension WorkspaceLayout {
+    public mutating func toggleFold(_ project: String) {
+        guard let t = tree, let f = t.frames.first(where: { $0.project == project }) else { return }
+        if !f.folded, !t.frames.contains(where: { !$0.folded && $0.project != project }) { return }
+        let next = t.setting(frame: project, name: f.name, tone: f.tone, folded: !f.folded)
+        tree = next
+        if !f.folded, let focus = focusedGroupId, f.keys.contains(focus) {
+            let visible = next.frames.filter { !$0.folded }.flatMap(\.keys)
+            if let to = visible.first ?? groups.first(where: { !f.keys.contains($0.id) })?.id { focusedGroupId = to }
+        }
+    }
+
     public mutating func setFrame(_ project: String, name: String?, tone: Int?) {
         guard let t = tree, let f = t.frames.first(where: { $0.project == project }) else { return }
         let clean = name?.trimmingCharacters(in: .whitespacesAndNewlines)

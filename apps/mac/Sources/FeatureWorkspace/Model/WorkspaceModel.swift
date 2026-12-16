@@ -13,11 +13,16 @@ public final class WorkspaceModel {
     public internal(set) var stageCount: Int
     public internal(set) var stagePair = WsPair(left: nil, right: nil)
     public internal(set) var undo: LayoutUndoState?
+    public internal(set) var zoomedGroupId: String?
+    public internal(set) var splitHintSkipped: [String]
+    public var dimInactive: Bool { didSet { defaults.set(dimInactive ? "1" : "0", forKey: Self.dimKey) } }
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored var undoTask: Task<Void, Never>?
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        dimInactive = defaults.string(forKey: Self.dimKey) == "1"
+        splitHintSkipped = SplitHint.parseSkipped(defaults.string(forKey: SplitHint.skipKey))
         let raw = defaults.string(forKey: StageMode.modeKey)
         stageMode = raw == nil ? .grid : StageMode(WsStage.mode(raw))
         stageCount = WsStage.count(defaults.string(forKey: StageMode.countKey))
@@ -49,6 +54,7 @@ public final class WorkspaceModel {
         let active = layout.focusedGroup?.id
         let pair = WsStage.follow(stagePair, active: active)
         if pair != stagePair { stagePair = pair }
+        normalizeZoom()
     }
 
     public var focusedTab: PaneTab? { layout.focusedTab }

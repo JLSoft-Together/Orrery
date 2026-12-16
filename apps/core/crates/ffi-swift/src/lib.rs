@@ -43,6 +43,7 @@ mod vm;
 mod vm_dto;
 mod vm_tree_dto;
 mod ws_drag;
+mod ws_fold;
 mod ws_geom;
 mod ws_wake;
 
@@ -97,6 +98,7 @@ pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
 pub use vm_dto::*;
 pub use vm_tree_dto::*;
 pub use ws_drag::*;
+pub use ws_fold::*;
 pub use ws_geom::*;
 pub use ws_wake::{ws_save_panes, ws_wake};
 

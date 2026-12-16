@@ -286,7 +286,7 @@ public final class AppModel {
         case .focusMode: toggleFocusMode()
         case .projects: openProjects()
         case .layouts: showLayouts()
-        case .gitLog, .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext: performTool(command)
+        case .gitLog, .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext, .paneZoom, .dimInactive, .focusLeft, .focusRight, .focusUp, .focusDown, .swapLeft, .swapRight, .swapUp, .swapDown: performTool(command)
         }
     }
 

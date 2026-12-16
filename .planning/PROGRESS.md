@@ -78,3 +78,20 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] Giao MAC-P10.5-13 (Appearance + Update/Tips/Shortcuts/menu bar), MAC-P5.12 canvas, MAC-03.10M-a SwiftTerm. Đang chạy 6: rail P4.12-13, Inbox P4.14, DiffView P7.5, P10.5-13, P5.12, 03.10M-a.
 - [x] Chủ nhân chốt: không thêm crate YAML cho parse_json_tree (DECISIONS).
 - [x] Commit 490d3408 WP-02.21 p2, ccaab9a0 MAC-P10.4, 65158a21 MAC-P4.10-11 (RootView chỉ stage hunk stale), commit planning (wp-next --no-lag, skip webview, PHD-015).
+- [~] MAC-P4.14 về (Inbox J/K/Enter/E/S, Esc đóng toast, snooze card): InboxSelectionTests chưa xác nhận xanh, build chung đang vỡ ở FeatureTerminalTests/PaneFeedTests.swift:182 (agent SwiftTerm). Giữ chưa commit tới khi swift test --filter FeatureInboxTests xanh. Nhiều agent cùng apps/mac làm build vỡ chéo + CodeSign tranh chấp: không giao thêm gói mac tới khi số gói mac đang chạy ≤ 3.
+- [~] MAC-P7.5+P7.7 về (DiffView inline, SplitDiff, HunkPopup, ChangeRuler; ffi git_diff/git_diff_split). Main soát snapshot dark: hàng đổi cao gấp đôi, số dòng lệch, mark word-diff lấn gutter, ";" mark sai; trả lại agent sửa. Chưa commit.
+- [x] Commit 38945f5f MAC-P4.12-13 rail + chrome (partial; lib.rs + RootView chỉ stage phần rail). Đang chạy: P10.5-13, P5.12, 03.10M-a, sửa diff. Inbox chờ build xanh.
+- [x] Commit c9b91db0 03.10M-a SwiftTerm (done), ba5b6e6c P4.14 Inbox (partial, test 5+2 xanh; KeyMonitor + RootView chỉ stage phần inbox). Full swift test lần agent terminal chạy: 118 test, 3 fail ở FocusA11yTests.testWrapIndexMatchesCoreRules + MenuShortcutsTests.testRebind (vùng agent P10.13 đang sửa).
+- [x] Commit 316ab4eb MAC-P5.12 canvas (partial). Đang chạy: P10.5-13, sửa diff.
+- [~] Giao MAC-03.10M-b (terminal input + overlay). Đang chạy 3: P10.5-13, sửa diff, 03.10M-b.
+- [x] Commit b872766d MAC-P10.5-13 (partial; lib.rs chỉ stage appearance/shortcuts/update). Đang chạy: sửa diff, 03.10M-b.
+- [~] Giao MAC-P11.8-9 (Usage + History/Recap). Đang chạy 3: sửa diff, 03.10M-b, P11.8-9. ZzDbgTests.swift trong OrreryBridgeTests là file debug của agent khác, không commit.
+- [x] Commit 4615fe18 MAC-03.10M-b terminal input (partial). Đang chạy: sửa diff, P11.8-9.
+- [~] Giao MAC-WIRE (nối terminal callbacks + KeyMonitor Cmd+F/Up/Down + HotBytes.shutdown, Tips toast, dialog overlay, INB-010). Đang chạy 3: sửa diff, P11.8-9, MAC-WIRE.
+- [x] Commit 733c8a12 MAC-P7.5 (done) + P7.7 (partial) sau khi agent sửa 3 lỗi snapshot; main soát ảnh dark ok, cargo git_diff 5 xanh. Chưa push. Đang chạy: P11.8-9, MAC-WIRE.
+- [~] Giao MAC-P7.12 Log. Đang chạy 3: P11.8-9, MAC-WIRE, P7.12.
+- [x] Commit 7b9928c3 P11.8-9 usage/history (partial), d9758e7c MAC-WIRE, 1d6e5243 fix ThemeStore random launch. Chưa push (4 commit). Đang chạy: P7.12 Log. Nợ: host-core/tap cho history (heatmap/timeline/toolstats), ffi ws_wake.
+- [~] Giao HOST-HISTORY-WAKE (tap heatmap/timeline/toolstats + EntityParts history, ffi ws_wake) + MAC-P9.8 Devices. Đang chạy 3: P7.12, HOST-HISTORY-WAKE, P9.8.
+- [~] MAC-P9.8 Devices về nhưng Swift chưa compile lần nào (build vỡ ở GitLogCore.swift:60 của agent Log); cargo devices_ffi 2 xanh. Chưa commit, chờ build xanh rồi chạy FeatureRunTests.
+- [x] Commit 2d724623 MAC-P7.12 Log (partial, chưa gắn Router). Devices trả lại agent sửa DevicesConnect.swift:57.
+- [x] Commit de65e5a6 HOST-HISTORY-WAKE (history in-process qua EntityParts, ws_wake; mac chưa ghi ccm.workspace.panes nên wake trả []; AppModel.swift 301 dòng), 09bf9755 MAC-P9.8 Devices (FeatureRunTests 63 xanh). Chưa push.

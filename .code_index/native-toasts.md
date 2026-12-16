@@ -20,3 +20,7 @@ Nguồn: `host-core/src/services/toast.rs` (`ToastHub`, max 3 hiện, timer, emi
 
 - Bấm hành động chỉ có tác dụng khi chủ toast đăng ký sink bằng `ToastHub::on_action`; sink mặc định `services/actions.rs` (Break `break-off` tắt `ccm.breakReminder`), ci + nhắc báo lỗi xử lý trong `ToastHub::act`. Shell gọi `facade::{toast_dismiss, toast_hold, toast_act}`; nút thông báo OS (id = link `agent-monitor://`) gọi `facade::notice_action` (ffi `notice_action`), win `Notification.actions` -> `toast_xml`.
 - Menu toast (`ccm:menu-toast`) ở native là thông báo OS có nút (`HostUi::notify`), không đi qua `ccm:toasts`.
+
+## Win: thông báo OS (WP-05.7)
+
+`os/toast.rs::toast_xml` che bí mật + max 120 ký tự/dòng trước khi vào XML; `toast_xml_with` có ô reply (foreground, chưa có COM activator nên bridge chưa bật); chi tiết `win-tray.md`.

@@ -7,7 +7,7 @@ fn unreserved(b: u8) -> bool {
     b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~')
 }
 
-fn encode_segment(s: &str) -> String {
+pub(super) fn encode_segment(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for b in s.bytes() {
         if unreserved(b) {
@@ -19,7 +19,7 @@ fn encode_segment(s: &str) -> String {
     out
 }
 
-fn decode_segment(s: &str) -> Option<String> {
+pub(super) fn decode_segment(s: &str) -> Option<String> {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -68,12 +68,16 @@ pub struct RegValue {
 }
 
 pub fn protocol_values(exe: &str) -> Option<Vec<RegValue>> {
+    scheme_values(PROTOCOL_KEY, "URL:Orrery", exe)
+}
+
+pub fn scheme_values(base: &str, label: &str, exe: &str) -> Option<Vec<RegValue>> {
     if exe.is_empty() || exe.contains('"') || exe.chars().any(char::is_control) {
         return None;
     }
-    let v = |key: &str, name: &'static str, value: String| RegValue { key: format!("{PROTOCOL_KEY}{key}"), name, value };
+    let v = |key: &str, name: &'static str, value: String| RegValue { key: format!("{base}{key}"), name, value };
     Some(vec![
-        v("", "", "URL:Orrery".to_owned()),
+        v("", "", label.to_owned()),
         v("", "URL Protocol", String::new()),
         v("\\DefaultIcon", "", format!("\"{exe}\",0")),
         v("\\shell\\open\\command", "", format!("\"{exe}\" \"%1\"")),

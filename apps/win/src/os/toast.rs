@@ -1,6 +1,19 @@
 use super::instance::fnv64;
 use super::links::session_url;
-use crate::vm::notify::Notification;
+use crate::vm::notify::{Notification, clip};
+
+pub const TEXT_MAX: usize = 120;
+pub const TEXT_LINES: usize = 2;
+
+pub fn payload_text_for(s: &str, home: &str) -> String {
+    let masked = core_vm::text::mask_secrets(s, home, "win32");
+    masked.lines().take(TEXT_LINES).map(|l| clip(l, TEXT_MAX)).collect::<Vec<_>>().join("\n")
+}
+
+pub fn payload_text(s: &str) -> String {
+    let home = dirs::home_dir().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+    payload_text_for(s, &home)
+}
 
 fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -33,19 +46,44 @@ pub fn toast_group(n: &Notification) -> String {
 
 pub const ACTIONS_MAX: usize = 5;
 
+pub const REPLY_INPUT_ID: &str = "reply";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReplyUi {
+    pub placeholder: String,
+    pub send_label: String,
+    pub arguments: String,
+}
+
 pub fn toast_xml(n: &Notification) -> String {
+    toast_xml_with(n, None)
+}
+
+pub fn toast_xml_with(n: &Notification, reply: Option<&ReplyUi>) -> String {
     let launch = escape(&session_url(&n.session.machine, &n.session.id));
     let open = escape(if n.open_label.trim().is_empty() { "Open" } else { n.open_label.as_str() });
     let scenario = if n.security { " scenario=\"reminder\"" } else { "" };
-    let actions = if n.actions.is_empty() {
-        format!("<action content=\"{open}\" arguments=\"{launch}\" activationType=\"protocol\"/>")
+    let room = if reply.is_some() { ACTIONS_MAX - 1 } else { ACTIONS_MAX };
+    let mut actions = String::new();
+    if let Some(r) = reply {
+        actions.push_str(&format!(
+            "<input id=\"{REPLY_INPUT_ID}\" type=\"text\" placeHolderContent=\"{}\"/><action content=\"{}\" arguments=\"{}\" hint-inputId=\"{REPLY_INPUT_ID}\" activationType=\"foreground\"/>",
+            escape(&r.placeholder),
+            escape(&r.send_label),
+            escape(&r.arguments)
+        ));
+    }
+    if n.actions.is_empty() {
+        actions.push_str(&format!("<action content=\"{open}\" arguments=\"{launch}\" activationType=\"protocol\"/>"));
     } else {
-        n.actions.iter().take(ACTIONS_MAX).map(|(label, url)| format!("<action content=\"{}\" arguments=\"{}\" activationType=\"protocol\"/>", escape(label), escape(url))).collect()
-    };
+        for (label, url) in n.actions.iter().take(room) {
+            actions.push_str(&format!("<action content=\"{}\" arguments=\"{}\" activationType=\"protocol\"/>", escape(label), escape(url)));
+        }
+    }
     format!(
         "<toast launch=\"{launch}\" activationType=\"protocol\"{scenario}><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual><actions>{actions}</actions></toast>",
-        escape(&n.title),
-        escape(&n.body)
+        escape(&payload_text(&n.title)),
+        escape(&payload_text(&n.body))
     )
 }
 
@@ -107,6 +145,34 @@ mod tests {
         assert!(xml.contains("<text>ab&lt;/text&gt;&lt;action/&gt;</text>"));
         assert!(xml.contains("launch=\"orrery://session/m%261/x%22y\""));
         assert_eq!(xml.matches("<action ").count(), 1);
+    }
+
+    #[test]
+    fn payload_masks_secrets_and_caps_each_line_at_120() {
+        let secret = format!("ghp_{}", "a1B2c3D4e5".repeat(4));
+        let n = note(&format!("proj: {secret}"), &format!("Waiting: token {secret} {}", "x".repeat(300)), "local", "abc");
+        let xml = toast_xml(&n);
+        assert!(!xml.contains(&secret));
+        let long = payload_text_for(&"word ".repeat(100), "");
+        assert_eq!(long.chars().count(), TEXT_MAX);
+        assert!(long.ends_with('…'));
+        assert_eq!(payload_text_for("a\nb\nc", ""), "a\nb");
+        assert_eq!(payload_text_for("C:\\Users\\me\\app", "C:\\Users\\me"), "~\\app");
+    }
+
+    #[test]
+    fn reply_toast_has_input_and_foreground_send_within_five_actions() {
+        let ui = ReplyUi { placeholder: "Reply <now>".into(), send_label: "Send".into(), arguments: crate::os::reply::reply_args("p1", "i&1", "s1") };
+        let mut n = note("Waiting", "Pick one", "local", "abc");
+        let xml = toast_xml_with(&n, Some(&ui));
+        assert!(xml.contains("<input id=\"reply\" type=\"text\" placeHolderContent=\"Reply &lt;now&gt;\"/>"));
+        assert!(xml.contains("<action content=\"Send\" arguments=\"reply?pane=p1&amp;item=i%261&amp;stamp=s1\" hint-inputId=\"reply\" activationType=\"foreground\"/>"));
+        assert!(xml.contains("<action content=\"Open\""));
+        n.actions = (0..9).map(|i| (format!("a{i}"), format!("agent-monitor://menu?k={i}&p=p&s=s"))).collect();
+        let xml = toast_xml_with(&n, Some(&ui));
+        assert_eq!(xml.matches("<action ").count(), ACTIONS_MAX);
+        assert_eq!(xml.matches("activationType=\"protocol\"/>").count(), ACTIONS_MAX - 1);
+        assert!(!toast_xml(&n).contains("<input"));
     }
 
     #[test]

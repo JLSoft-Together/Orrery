@@ -78,7 +78,9 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             }
         }
         UiCall::Flash(kind) => {
-            if let Some(o) = &root.os {
+            if let Some(o) = &root.os
+                && crate::os::should_flash(kind, window.is_window_active())
+            {
                 o.flash(kind);
             }
         }

@@ -23,3 +23,14 @@ Lệch spike: giữ Win32 thuần (đã có từ WP-05.1 / toast) thay vì `tray
 | `app/root_drop.rs` | `plan(paths, terminal_ready)` -> `DropAction::{Paste, Ignore}` (quote theo `features::agent::quote_path`, bỏ trùng / rỗng / ký tự điều khiển, max `DROP_MAX` 200); `Root::drop_files` (on_drop `ExternalPaths` ở root) dán vào terminal active qua `TerminalView::paste_text`. Chưa có: thả vào Attach sheet (`SheetView.model` pub(super)) |
 
 Test: `tests/os_links.rs` (6), `os/{deeplink,autostart,power}.rs`, `app/root_drop.rs`, `boot/single/tests.rs`.
+
+## WP-05.7 toast / badge / flash / agent-monitor
+
+| File | Nội dung |
+|---|---|
+| `os/toast.rs` | `payload_text(_for)` = `core_vm::text::mask_secrets` (home -> `~`) rồi max 2 dòng x 120 ký tự, áp trong `toast_xml` cho title + body (mọi `Notification`, ngoại lệ 8). `toast_xml_with(n, Some(&ReplyUi))`: `<input id="reply">` + nút Send `activationType="foreground"` `hint-inputId="reply"` (arguments = `reply_args`), chừa 1 trong max 5 action. `BODY_MAX` = 120 |
+| `os/reply.rs` | `reply_args` / `parse_reply_args` (`reply?pane=&item=&stamp=`), `plan(text, pane_alive)` -> `Reply::{Send, Ignored, PaneGone}`, `log_line` không chứa chữ gõ. Core đã có `facade::notice_reply(NoticeReplyEvent)` (kiểm stamp / pane); chưa nối vì thiếu COM activator (cần Windows) |
+| `os/attention.rs` | `should_flash(kind, window_active)` (Stop luôn qua; còn lại chỉ khi cửa sổ nền, dùng ở `host_pump` `UiCall::Flash`), `badge_label(count)` ("", "1".."9", "9+", làm nhãn overlay), `overlay_count` |
+| `os/agent_link.rs` | `agent-monitor` HKCU (R1A-32): `Build::{Dev, Preview, Stable}` (`current_build`: debug = Dev, `Channel::Preview`, còn lại Stable), `should_write(build, env, existing_cmd, exe_exists)` (Stable luôn ghi, Preview chỉ khi trống / exe mất, Dev không, env `ORRERY_WIN_PROTOCOL=0` tắt hết), `agent_values`, `exe_of_command`. `os/win/protocol.rs::register_agent` đọc `...\agent-monitor\shell\open\command` rồi ghi; `os::register_protocol` gọi sau khi ghi `orrery` |
+
+Test: `tests/os_toast.rs` (4), `os/{toast,reply,attention,agent_link}.rs`.

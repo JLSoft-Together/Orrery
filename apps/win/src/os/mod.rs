@@ -1,3 +1,4 @@
+pub mod agent_link;
 mod attention;
 pub mod autostart;
 mod badge;
@@ -7,6 +8,7 @@ mod instance;
 mod links;
 pub mod power;
 mod theme;
+pub mod reply;
 mod toast;
 #[cfg(feature = "host")]
 pub mod tray;
@@ -17,13 +19,13 @@ mod win;
 
 use std::sync::Arc;
 
-pub use attention::{Flash, flash_flags, overlay_count};
+pub use attention::{Flash, badge_label, flash_flags, overlay_count, should_flash};
 pub use badge::badge_rgba;
 pub use instance::class_name;
 pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
 pub use autostart::{RUN_KEY, is_enabled, run_command, run_value_name};
 pub use theme::colorref;
-pub use toast::{ACTIONS_MAX, tag_of, toast_group, toast_tag, toast_xml};
+pub use toast::{ACTIONS_MAX, REPLY_INPUT_ID, ReplyUi, payload_text, tag_of, toast_group, toast_tag, toast_xml, toast_xml_with};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OsEvent {
@@ -112,8 +114,11 @@ pub fn set_app_id(_aumid: &str) {}
 pub fn register_protocol() {
     let on = links::should_register(!cfg!(debug_assertions), std::env::var("ORRERY_WIN_PROTOCOL").ok().as_deref());
     #[cfg(windows)]
-    if on {
-        win::protocol::register();
+    {
+        if on {
+            win::protocol::register();
+        }
+        win::protocol::register_agent(agent_link::current_build(), std::env::var("ORRERY_WIN_PROTOCOL").ok().as_deref());
     }
     #[cfg(not(windows))]
     let _ = on;

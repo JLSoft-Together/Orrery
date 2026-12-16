@@ -36,7 +36,7 @@ impl OsShell for WinShell {
     }
 
     fn set_badge(&self, count: usize) {
-        self.bar.overlay(self.main, count, &count.to_string());
+        self.bar.overlay(self.main, count, &crate::os::badge_label(count));
     }
 
     fn flash(&self, kind: Flash) {

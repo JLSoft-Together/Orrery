@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 pub const PER_PROJECT: usize = 3;
 pub const WINDOW: Duration = Duration::from_secs(60);
-pub const BODY_MAX: usize = 240;
+pub const BODY_MAX: usize = 120;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NotifyKind {

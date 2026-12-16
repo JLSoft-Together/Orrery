@@ -38,7 +38,7 @@ fn is_mark(c: char) -> bool {
 }
 
 fn fold_latin(c: char) -> Option<(&'static str, u32)> {
-    latin::LATIN.binary_search_by(|(k, _, _)| k.cmp(&c)).ok().map(|i| (latin::LATIN[i].1, latin::LATIN[i].2))
+    latin::find(c)
 }
 
 fn var_rank(c: char) -> u32 {

@@ -1,4 +1,4 @@
-use super::fold_table::{BASE, MARKS};
+use super::fold_table::{base_of, MARKS};
 
 fn is_mark(cp: u32) -> bool {
     MARKS
@@ -26,9 +26,9 @@ fn push_base(out: &mut String, c: char) {
         out.extend(jamo[..n].iter().filter_map(|&j| char::from_u32(j)));
         return;
     }
-    match BASE.binary_search_by_key(&cp, |&(k, _)| k) {
-        Ok(i) => out.push_str(BASE[i].1),
-        Err(_) => out.push(c),
+    match base_of(cp) {
+        Some(s) => out.push_str(s),
+        None => out.push(c),
     }
 }
 

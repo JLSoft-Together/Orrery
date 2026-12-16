@@ -41,11 +41,7 @@ impl InboxView {
         self.refresh(cx);
         if let Some(until) = until {
             let wait = (until - jiff::Timestamp::now().as_millisecond()).max(0) as u64 + 500;
-            cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(Duration::from_millis(wait)).await;
-                let _ = this.update(cx, |v, cx| v.refresh(cx));
-            })
-            .detach();
+            kit::delayed(cx, Duration::from_millis(wait), |v, cx| v.refresh(cx));
         }
         done
     }

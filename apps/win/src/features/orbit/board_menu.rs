@@ -158,15 +158,12 @@ impl OrbitView {
         let seq = self.ui.notice.as_ref().map_or(0, |n| n.seq) + 1;
         self.ui.notice = Some(Notice { text, error, seq });
         let ms = if error { NOTICE_ERR_MS } else { NOTICE_OK_MS };
-        self.ui.notice_task = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(Duration::from_millis(ms)).await;
-            let _ = this.update(cx, |v, cx| {
-                if v.ui.notice.as_ref().is_some_and(|n| n.seq == seq) {
-                    v.ui.notice = None;
-                    cx.notify();
-                }
-            });
-        }));
+        kit::delayed(cx, Duration::from_millis(ms), move |v, cx| {
+            if v.ui.notice.as_ref().is_some_and(|n| n.seq == seq) {
+                v.ui.notice = None;
+                cx.notify();
+            }
+        });
         cx.notify();
     }
 

@@ -81,10 +81,12 @@ impl RailView {
     pub(super) fn on_filter_event(&mut self, ev: &InputEvent, cx: &mut Context<Self>) {
         let InputEvent::Changed(text) = ev;
         let text = text.clone();
-        self.filter_task = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(FILTER_DEBOUNCE).await;
-            let _ = this.update(cx, |r, cx| r.set_query(&text, cx));
-        }));
+        let seq = self.filter_gen.bump();
+        crate::ui::kit::delayed(cx, FILTER_DEBOUNCE, move |r, cx| {
+            if r.filter_gen.is_latest(seq) {
+                r.set_query(&text, cx);
+            }
+        });
     }
 
     pub fn set_query(&mut self, text: &str, cx: &mut Context<Self>) {
@@ -96,7 +98,7 @@ impl RailView {
     }
 
     pub fn clear_query(&mut self, cx: &mut Context<Self>) {
-        self.filter_task = None;
+        self.filter_gen.bump();
         self.filter.update(cx, |i, cx| i.clear(cx));
         self.set_query("", cx);
     }

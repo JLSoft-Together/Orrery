@@ -1,7 +1,7 @@
 use super::board_model::{GroupBy, projects};
 use crate::vm::machines::SessionRef;
 use crate::vm::orbit::OrbitSession;
-use gpui::{Bounds, Pixels, Point, SharedString, Task, UniformListScrollHandle};
+use gpui::{Bounds, Pixels, Point, SharedString, UniformListScrollHandle};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -22,7 +22,6 @@ pub struct BoardUi {
     pub hovering: bool,
     pub done_expanded: bool,
     pub notice: Option<Notice>,
-    pub notice_task: Option<Task<()>>,
     pub subagents: Option<SessionRef>,
     pub edit: Option<super::edit::Edit>,
     pub refocus: bool,

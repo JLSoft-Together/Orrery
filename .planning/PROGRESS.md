@@ -132,3 +132,5 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 10:14 2026-12-16 Đợt mới (4 agent sonnet): 06.4+06.10 (apps/mac), 04.8 (apps/win), 10.9 phần Rust host-core, 04.5 phần chung core-vm::motion. Report ở .planning/native-ui/wp/{WP-06.4-06.10,WP-04.8,WP-10.9,WP-04.5}-report.md.
 - [~] 10:25 2026-12-16 Commit 12864d99 WP-10.9 Rust, c897f7f8 WP-04.5 phần chung (vẫn doing), f458929a WP-06.4+06.10. 5 snapshot mac lệch do font 04.4 (G3). Đang chạy: 04.8 win, 04.10 mac.
 - [~] 10:26 2026-12-16 Chủ nhân: chạy tiếp liên tục. Giao FFI-GAPS (ffi-swift + host-core: OrreryError::Api, set_look_bounds, CancelToken, export motion/sky). Đang chạy: 04.8 win, 04.10 mac, FFI-GAPS.
+- [~] 10:30 2026-12-16 Commit 34795946 WP-04.8 (13/15 widget). Giao WP-04.9 (gồm TabStrip + Command). Đang chạy: 04.9 win, 04.10 mac, FFI-GAPS.
+- [x] 10:33 2026-12-16 FFI-GAPS xong (OrreryError::Api, set_look_bounds, ipc_dispatch_cancel, export motion/sky). Swift chưa nối, binding chưa sinh lại: chờ 04.10 xong rồi mac-core.mjs + gói MAC-FFI-WIRE.

@@ -121,6 +121,41 @@ pub fn ipc_dispatch(core: &HostCore, page: &str, channel: &str, args: &[serde_js
 
 pub use crate::services::answer::TextResult;
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApiFailure {
+    pub code: String,
+    pub detail: Option<String>,
+}
+
+const API_CODES: [&str; 7] = ["denied", "notFound", "busy", "cancelled", "invalid", "failed", "unknown"];
+
+pub fn api_failure(text: &str) -> Option<ApiFailure> {
+    let text = text.trim();
+    if let Ok(serde_json::Value::Object(o)) = serde_json::from_str::<serde_json::Value>(text) {
+        let code = o.get("code").and_then(serde_json::Value::as_str).filter(|c| API_CODES.contains(c))?;
+        let detail = o.get("detail").and_then(serde_json::Value::as_str).filter(|d| !d.is_empty()).map(str::to_owned);
+        return Some(ApiFailure { code: code.to_owned(), detail });
+    }
+    let (head, tail) = text.split_once(':').map_or((text, ""), |(h, t)| (h, t));
+    let head = head.trim();
+    API_CODES.contains(&head).then(|| {
+        let detail = tail.trim();
+        ApiFailure { code: head.to_owned(), detail: (!detail.is_empty()).then(|| detail.to_owned()) }
+    })
+}
+
+pub use crate::appearance::Bounds;
+
+pub fn set_look_bounds(core: &HostCore, bounds: Bounds) {
+    let mut look = crate::sync::lock(&core.look);
+    look.state.bounds = Some(bounds);
+    look.save();
+}
+
+pub fn look_bounds(core: &HostCore) -> Option<Bounds> {
+    crate::sync::lock(&core.look).state.bounds.clone()
+}
+
 pub fn notice_reply(core: &Arc<HostCore>, ev: &NoticeReplyEvent) -> Result<(), String> {
     crate::services::answer::notice_reply(core, ev)
 }
@@ -200,6 +235,31 @@ mod tests {
         toast_act(&core, "nope", "x");
         shutdown(&core);
         assert!(core.stopped.load(std::sync::atomic::Ordering::SeqCst));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn api_failure_reads_code_text_and_json() {
+        assert_eq!(api_failure("denied"), Some(ApiFailure { code: "denied".into(), detail: None }));
+        assert_eq!(api_failure("failed: git exit 1"), Some(ApiFailure { code: "failed".into(), detail: Some("git exit 1".into()) }));
+        assert_eq!(api_failure("{\"code\":\"notFound\",\"detail\":\"x\"}"), Some(ApiFailure { code: "notFound".into(), detail: Some("x".into()) }));
+        assert_eq!(api_failure("{\"code\":\"weird\"}"), None);
+        assert_eq!(api_failure("not ported: ccm:x"), None);
+        assert_eq!(api_failure("host: boom"), None);
+    }
+
+    #[test]
+    fn look_bounds_survive_later_look_saves() {
+        let (core, dir) = crate::testing::temp_core("facade-bounds");
+        let b = Bounds { x: 10, y: 20, width: 900, height: 700, maximized: false };
+        set_look_bounds(&core, b.clone());
+        let look = serde_json::json!({ "canvas": "#101010", "surface": "#181818", "ink": "#ffffff", "muted": "#aaaaaa", "faint": "#555555", "accent": "#0a84ff", "dark": true });
+        assert_eq!(crate::ipc::dispatch(&core, crate::ipc::CallerPage::Main, "ccm:appearance", &[look]).unwrap(), serde_json::json!(true));
+        crate::ipc::dispatch(&core, crate::ipc::CallerPage::Main, "ccm:locale", &[serde_json::json!("en")]).unwrap();
+        assert_eq!(look_bounds(&core), Some(b.clone()));
+        let saved = crate::appearance::Store::open(core.data_dir.join(crate::core::APPEARANCE_FILE));
+        assert_eq!(saved.state.bounds, Some(b));
+        assert_eq!(saved.state.locale.as_deref(), Some("en"));
         let _ = std::fs::remove_dir_all(dir);
     }
 }

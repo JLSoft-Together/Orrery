@@ -9,6 +9,7 @@ mod instance;
 mod menu;
 mod shell;
 mod monitor;
+mod motion;
 mod term;
 mod theme;
 #[rustfmt::skip]
@@ -31,6 +32,7 @@ pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceE
 pub use menu::menu_spec_json;
 pub use shell::{appearance_bounds, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};
 pub use monitor::{MonitorObserver, MonitorTapFfi};
+pub use motion::*;
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use theme::{theme_resolve, theme_variant_key, theme_variants, ThemeVariantDto};
 pub use theme_dto::TokensDto;

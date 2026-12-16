@@ -8,6 +8,7 @@ pub enum OrreryError {
     Start { reason: String },
     Config { reason: String },
     Unavailable { reason: String },
+    Api { code: String, detail: Option<String> },
 }
 
 impl fmt::Display for OrreryError {

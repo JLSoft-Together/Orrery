@@ -28,3 +28,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
 - 2026-12-16 WP-06.8 + R1A-32: mac `StatusItem/{TrayModel,StatusItemController}`, `Dock/{DockModel,DockController}`, `Links/LinkHandlerRegistrar` (handler `agent-monitor` theo kênh), `Core/QuitGuard`, test `StatusItemTests`; xem `mac-tools.md`, `mac-windows.md`
 - 2026-12-16 WP-04.8 win: Kit nhóm 1 `ui/kit/{button,chip,tooltip,toggle,segmented,select,textarea,overlay,side_sheet,popover,menu,menu_model,toast,banner,empty,e2e}.rs` + `Dialog` / `TextInput::search`, id E2E `kit.<kind>.<name>`, audit gpui-component (không dùng, cần Root); xem `native-win.md`
+- 2026-12-16 FFI-GAPS: `OrreryError::Api`, `ipc_dispatch_cancel`, `set_look_bounds`, `ffi-swift/motion.rs` (motion + sky); xem `mac-ffi-gaps.md`

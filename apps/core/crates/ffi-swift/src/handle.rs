@@ -3,9 +3,11 @@ use std::sync::{Arc, OnceLock};
 
 use host_core::facade::{HostConfig, HostCore, ShellConfig};
 
+use crate::cancel::CancelToken;
 use crate::dto::{HostConfigDto, WebBootDto};
 use crate::effects::{MacEffectsBridge, UiEffectsCallback};
 use crate::error::OrreryError;
+use crate::shell::BoundsDto;
 use crate::monitor::{forward, MonitorObserver, MonitorTapFfi};
 use crate::term::TermHubFfi;
 use crate::ui::{HostUiCallback, MacUiBridge};
@@ -40,6 +42,29 @@ pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, 
     let hc = host_core::facade::config_from(&cfg.version, &cfg.args, &get).map_err(|reason| OrreryError::Config { reason })?;
     let core = host_core::facade::prepare(hc)?;
     Ok(Arc::new(CoreHandle { core, hub: OnceLock::new() }))
+}
+
+impl CoreHandle {
+    fn dispatch_checked(&self, page: &str, channel: &str, args_json: &str, cancel: Option<&CancelToken>) -> Result<String, OrreryError> {
+        if cancel.is_some_and(CancelToken::flag) {
+            return Err(api_error("cancelled", None));
+        }
+        let args: serde_json::Value = serde_json::from_str(args_json).map_err(|e| api_error("invalid", Some(format!("args: {e}"))))?;
+        let list = match args {
+            serde_json::Value::Array(a) => a,
+            serde_json::Value::Null => Vec::new(),
+            other => vec![other],
+        };
+        let out = host_core::facade::ipc_dispatch(&self.core, page, channel, &list).map_err(|reason| match host_core::facade::api_failure(&reason) {
+            Some(f) => OrreryError::Api { code: f.code, detail: f.detail },
+            None => OrreryError::Unavailable { reason },
+        })?;
+        Ok(out.to_string())
+    }
+}
+
+fn api_error(code: &str, detail: Option<String>) -> OrreryError {
+    OrreryError::Api { code: code.to_owned(), detail }
 }
 
 #[uniffi::export]
@@ -81,14 +106,19 @@ impl CoreHandle {
     }
 
     pub fn ipc_dispatch(&self, page: String, channel: String, args_json: String) -> Result<String, OrreryError> {
-        let args: serde_json::Value = serde_json::from_str(&args_json).map_err(|e| OrreryError::Unavailable { reason: format!("args: {e}") })?;
-        let list = match args {
-            serde_json::Value::Array(a) => a,
-            serde_json::Value::Null => Vec::new(),
-            other => vec![other],
-        };
-        let out = host_core::facade::ipc_dispatch(&self.core, &page, &channel, &list).map_err(|reason| OrreryError::Unavailable { reason })?;
-        Ok(out.to_string())
+        self.dispatch_checked(&page, &channel, &args_json, None)
+    }
+
+    pub fn ipc_dispatch_cancel(&self, page: String, channel: String, args_json: String, cancel: Option<Arc<CancelToken>>) -> Result<String, OrreryError> {
+        self.dispatch_checked(&page, &channel, &args_json, cancel.as_deref())
+    }
+
+    pub fn set_look_bounds(&self, bounds: BoundsDto) {
+        host_core::facade::set_look_bounds(&self.core, bounds.into());
+    }
+
+    pub fn look_bounds(&self) -> Option<BoundsDto> {
+        host_core::facade::look_bounds(&self.core).as_ref().map(BoundsDto::from)
     }
 
     pub fn notice_reply(&self, pane_key: String, item_id: String, stamp: String, text: String) -> Result<(), OrreryError> {

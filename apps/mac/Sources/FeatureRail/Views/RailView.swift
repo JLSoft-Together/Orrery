@@ -10,10 +10,16 @@ public struct RailView: View {
     let orbitSelected: Bool
     let loading: Bool
     let actions: RailActions
+    let mask: (String) -> String
     @State private var railHeight: CGFloat = 0
     @State private var cardHeight: CGFloat = 0
+    @State private var searchOpen = false
 
-    public init(model: RailModel, selectedSession: SessionRef?, inboxSelected: Bool, orbitSelected: Bool = false, loading: Bool, actions: RailActions) {
+    public init(
+        model: RailModel, selectedSession: SessionRef?, inboxSelected: Bool, orbitSelected: Bool = false, loading: Bool,
+        actions: RailActions, mask: @escaping (String) -> String = { $0 }
+    ) {
+        self.mask = mask
         self.model = model
         self.selectedSession = selectedSession
         self.inboxSelected = inboxSelected
@@ -26,6 +32,7 @@ public struct RailView: View {
         let mode = model.mode
         VStack(alignment: .leading, spacing: Space.xxs) {
             if mode == .icons { iconApps } else { apps(mode) }
+            if mode != .icons { filterField }
             if mode == .full { SectionLabel(L.s("rail.projects")) }
             if mode != .icons, model.selection.count > 1 { selectionBar }
             tree(mode)
@@ -38,13 +45,9 @@ public struct RailView: View {
         .kitSurface(.chrome)
         .coordinateSpace(.named(RailSpace.name))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { railHeight = $0 }
-        .focusable(!model.selection.isEmpty)
+        .focusable()
         .focusEffectDisabled()
-        .onKeyPress(.escape) {
-            guard !model.selection.isEmpty else { return .ignored }
-            model.clearSelection()
-            return .handled
-        }
+        .onKeyPress(phases: .down) { press in RailKeys.handle(press, model: model, selected: selectedSession, actions: actions) }
         .overlay(alignment: .trailing) {
             SplitDivider { model.resize(by: $0) } onReset: { model.resetWidth() }
                 .offset(x: Size.seamHit / 2)
@@ -54,7 +57,7 @@ public struct RailView: View {
 
     @ViewBuilder private func peekCard(_ mode: RailWidthMode) -> some View {
         if mode != .icons, let peek = model.peek {
-            RailPeekCard(peek: peek) {
+            RailPeekCard(peek: peek, mask: mask) {
                 model.hidePeek()
                 actions.openSession(peek.ref)
             } hover: { model.cardHover(inside: $0) }
@@ -103,7 +106,8 @@ public struct RailView: View {
 
     private var iconApps: some View {
         VStack(spacing: Space.xxs) {
-            iconApp(.search, L.s("rail.search"), action: actions.search)
+            iconApp(.search, L.s("rail.search"), action: { searchOpen = true })
+                .popover(isPresented: $searchOpen, arrowEdge: .trailing) { RailSearchPop(model: model, actions: actions) { searchOpen = false } }
             iconApp(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox, count: model.tree.waitingCount)
             iconApp(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit)
             iconApp(.tasks, L.s("rail.tasks"), action: actions.orbit)
@@ -125,10 +129,34 @@ public struct RailView: View {
         }
     }
 
+    private var filterField: some View {
+        KitTextField(L.s("rail.filter.placeholder"), text: Binding(get: { model.filterDraft }, set: { model.setFilterDraft($0) }), icon: .search, autoFocus: model.filterFocus > 0, id: "rail.filter") { key in
+            switch key {
+            case .cancel:
+                model.clearFilter()
+                return true
+            case .down, .submit:
+                model.moveSelection(.first, extend: false, fallback: nil)
+                if let ref = model.selection.cursor, key == .submit { actions.openSession(ref) }
+                return true
+            default:
+                return false
+            }
+        }
+        .id(model.filterFocus)
+        .padding(.horizontal, Space.md)
+        .frame(height: Size.row)
+    }
+
     @ViewBuilder private func tree(_ mode: RailWidthMode) -> some View {
         if model.rows.isEmpty {
             if loading {
                 ShimmerRows()
+            } else if model.filtering, mode != .icons {
+                VStack(spacing: Space.md) {
+                    EmptyState(.search, title: L.s("rail.filter.none"), message: model.filter)
+                    KitButton(L.s("rail.filter.palette"), variant: .ghost) { model.clearFilter(); actions.search() }
+                }
             } else if mode != .icons {
                 EmptyState(.folder, title: L.s("rail.empty.title"), message: L.s("rail.empty.message"))
             }

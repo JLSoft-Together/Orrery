@@ -18,6 +18,8 @@ struct RailRowView: View {
                 .padding(.leading, CGFloat(row.depth) * Space.treeIndent + Size.foldSlot)
         } else if row.isSession {
             listRow.kitContextMenu(menu).modifier(RailSessionInteractions(row: row, model: model, actions: actions))
+        } else if case .project = row.kind {
+            listRow.kitContextMenu(menu).modifier(RailProjectInteractions(row: row, model: model))
         } else {
             listRow.kitContextMenu(menu)
         }

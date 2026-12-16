@@ -10,11 +10,15 @@ struct StatusBarView: View {
     var body: some View {
         let state = app.monitor.state
         HStack(spacing: Space.xxl) {
-            quota(L.s("status.claude"), icon: .claude, window: state.limits?.fiveHour, tone: .status(.working))
-            quota(L.s("status.codex"), icon: .codex, window: state.codexLimits?.fiveHour, tone: .status(.waiting))
+            QuotaChip(app: app, id: "claude", name: L.s("status.claude"), icon: .claude, limits: state.limits)
+            QuotaChip(app: app, id: "codex", name: L.s("status.codex"), icon: .codex, limits: state.codexLimits)
+            ForEach(app.shell.accounts) { AccountChip(app: app, menu: $0) }
             Spacer(minLength: Space.md)
+            PaletteHintChip(app: app)
+            ShareChip(app: app)
             headerChips
             connection
+            SysChip(app: app)
             Hairline(vertical: true, length: Space.xxl)
             item(.ram, L.f("status.ram", ramMB))
             item(.terminal, L.f("status.terminals", app.workspace.layout.allTabs.count))
@@ -27,6 +31,13 @@ struct StatusBarView: View {
         .hairline(.top)
         .onChange(of: app.clock.now, initial: true) { old, now in
             if ramMB == 0 || now.timeIntervalSince(old) >= 30 || app.clock.ticks % 3 == 0 { ramMB = Self.footprintMB() }
+        }
+        .task { await app.shell.loadAccounts(app.channels) }
+        .task {
+            while !Task.isCancelled {
+                if NSApp.occlusionState.contains(.visible) { app.shell.sample() }
+                try? await Task.sleep(for: .seconds(3))
+            }
         }
     }
 
@@ -49,12 +60,7 @@ struct StatusBarView: View {
             case .offline(let s): return (.offline, L.f("conn.offline", s), .status(.error))
             }
         }()
-        return HStack(spacing: Space.xs) {
-            KitIcon(icon, size: .sm, tone: tone)
-            KitText(text, .small, tone: .secondary)
-        }
-        .help(app.monitor.sourceLabel)
-        .accessibilityElement(children: .combine)
+        return StatusButton(app: app, icon: icon, text: text, tone: tone)
     }
 
     private func item(_ icon: Icon, _ text: String) -> some View {
@@ -62,26 +68,6 @@ struct StatusBarView: View {
             KitIcon(icon, size: .sm, tone: .secondary)
             KitText(text, .small, tone: .secondary).fixedSize()
         }
-    }
-
-    private func quota(_ name: String, icon: Icon, window: LimitWindow?, tone: Tone) -> some View {
-        HStack(spacing: Space.sm) {
-            KitIcon(icon, size: .sm, tone: .secondary)
-            KitText(name, .small, tone: .secondary)
-            Meter(fraction: (window?.usedPct ?? 0) / 100, tone: tone)
-            if let window {
-                KitText(String(Int(window.usedPct.rounded())) + "%", .small, tone: .secondary)
-                let reset = Format.until(window.resetsAt)
-                if !reset.isEmpty { KitText(reset, .small, tone: .tertiary) }
-                if let full = QuotaForecast.fullAt(window) {
-                    Chip(L.f("status.fullAt", full.formatted(date: .omitted, time: .shortened)), icon: .quota, tone: .status(.waiting))
-                        .help(L.s("status.fullAt.help"))
-                }
-            } else {
-                KitText(L.s("status.noData"), .small, tone: .tertiary)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     static func footprintMB() -> Int {

@@ -200,6 +200,7 @@ public final class AppController: NSObject {
         Task { @MainActor [links, weak app] in
             guard let host = await slot.wait() else { return }
             links.attach { host.handle.noticeAction(actionId: $0) }
+            app?.shell.share.attach(host.shareBackend)
             host.forwardChannelEvents(ChannelEventBridge.forwarded) { [weak app] in app?.channels.emit($0) }
         }
     }

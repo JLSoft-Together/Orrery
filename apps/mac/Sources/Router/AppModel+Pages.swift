@@ -17,7 +17,7 @@ extension AppModel {
         case .zoomIn: theme.applyZoom(.zoomIn)
         case .zoomOut: theme.applyZoom(.zoomOut)
         case .zoomReset: theme.applyZoom(.reset)
-        default: break
+        default: performShell(command)
         }
     }
 

@@ -19,6 +19,7 @@ enum RegistryCommands {
         "wsProjects": .projects,
         "wsExplorer": .files,
         "wsPrompts": .prompts,
+        "wsShareMode": .shareMode,
     ]
 
     static var mapped: Set<CommandId> { Set(map.values) }

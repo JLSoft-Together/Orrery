@@ -35,6 +35,7 @@ public struct RootView: View {
         .kitSurface(.canvas)
         .overlay { overlay }
         .overlay(alignment: .bottomTrailing) { toastLayer }
+        .overlay(alignment: .bottom) { ShareBar(app: app) }
         .overlay(alignment: .top) { ZoomHud(percent: app.theme.zoomPercent).padding(.top, Size.titleBar + Space.md) }
         .ignoresSafeArea()
         .themed(app.theme)
@@ -68,11 +69,12 @@ public struct RootView: View {
                         settings: { app.perform(.settings) },
                         help: { app.showHelp() },
                         sessionMenu: { app.sessionMenu($0) },
-                        projectMenu: { app.projectMenu($0) },
+                        projectMenu: { app.railProjectMenu($0) },
                         rename: { app.rename($0, alias: $1) },
                         bulkMenu: { app.bulkMenu($0) },
                         movePin: { app.movePin($0, to: $1) }
-                    )
+                    ),
+                    mask: { app.shell.share.shown($0) }
                 )
                 .hairline(.trailing)
                 .zIndex(1)

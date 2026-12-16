@@ -10,15 +10,20 @@ public final class RailModel {
 
     public private(set) var collapsed: Set<String>
     public private(set) var tree = RailTree(machines: [], waitingCount: 0, taskCount: 0)
-    public private(set) var rows: [RailRow] = []
-    public private(set) var iconRows: [RailIconRow] = []
+    public internal(set) var rows: [RailRow] = []
+    public internal(set) var iconRows: [RailIconRow] = []
     public private(set) var width: CGFloat
-    public private(set) var selection = RailSelect()
+    public internal(set) var selection = RailSelect()
+    public internal(set) var filter = ""
+    public internal(set) var filterDraft = ""
+    public internal(set) var filterFocus = 0
+    public internal(set) var projectOrder: [String]
     public internal(set) var peek: RailPeek?
     public internal(set) var peekY: CGFloat = 0
     public var rename = AliasEdit()
     @ObservationIgnored private var titles: [SessionRef: TerminalSession] = [:]
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored var filterTask: Task<Void, Never>?
     @ObservationIgnored private let gitFiles: GitFileCache?
     @ObservationIgnored private var rawWidth: CGFloat
     @ObservationIgnored var inputs: [RailMachineInput] = []
@@ -31,6 +36,7 @@ public final class RailModel {
         self.defaults = defaults
         self.gitFiles = gitFiles
         collapsed = Set(defaults.stringArray(forKey: Self.prefKey) ?? [])
+        projectOrder = defaults.stringArray(forKey: RailProjectOrder.key) ?? []
         let stored = defaults.object(forKey: RailWidth.key) as? Double
         let w = RailWidth.settle(stored.map { CGFloat($0) } ?? RailWidth.standard)
         width = w
@@ -43,8 +49,7 @@ public final class RailModel {
         let key = rows.first { $0.id == id }?.foldKey ?? id
         if collapsed.contains(key) { collapsed.remove(key) } else { collapsed.insert(key) }
         defaults.set(Array(collapsed).sorted(), forKey: Self.prefKey)
-        rows = RailFlatten.rows(tree, collapsed: collapsed)
-        iconRows = RailIcons.rows(tree, collapsed: collapsed)
+        reflatten()
     }
 
     public func update(
@@ -73,8 +78,7 @@ public final class RailModel {
         let next = CoreRailOverlay.apply(base, facts: coreFacts)
         guard next != tree || rows.isEmpty else { return }
         tree = next
-        rows = RailFlatten.rows(next, collapsed: collapsed)
-        iconRows = RailIcons.rows(next, collapsed: collapsed)
+        reflatten()
     }
 
     public func beginRename(_ ref: SessionRef) {
@@ -94,6 +98,11 @@ public final class RailModel {
     public func resetWidth() {
         rawWidth = RailWidth.standard
         apply(RailWidth.standard)
+    }
+
+    func setWidth(_ w: CGFloat) {
+        rawWidth = w
+        apply(RailWidth.settle(w))
     }
 
     private func apply(_ w: CGFloat) {

@@ -107,3 +107,30 @@ struct RailIconTreeRow: View {
         }
     }
 }
+
+enum RailProjectDrag {
+    static let prefix = "project:"
+
+    static func payload(_ id: String) -> String { prefix + id }
+
+    static func parse(_ text: String) -> String? {
+        text.hasPrefix(prefix) ? String(text.dropFirst(prefix.count)) : nil
+    }
+}
+
+struct RailProjectInteractions: ViewModifier {
+    let row: RailRow
+    let model: RailModel
+    @State private var targeted = false
+
+    func body(content: Content) -> some View {
+        content
+            .draggable(RailProjectDrag.payload(row.id))
+            .dropDestination(for: String.self) { items, _ in
+                guard let source = items.first.flatMap(RailProjectDrag.parse) else { return false }
+                model.moveProject(source, onto: row.id)
+                return true
+            } isTargeted: { targeted = $0 }
+            .overlay(alignment: .top) { if targeted { RailDropLine() } }
+    }
+}

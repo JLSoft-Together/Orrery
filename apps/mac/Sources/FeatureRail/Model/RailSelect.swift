@@ -4,6 +4,7 @@ import OrreryBridge
 public struct RailSelect: Equatable, Sendable {
     public private(set) var refs: Set<SessionRef> = []
     public private(set) var anchor: SessionRef?
+    public private(set) var cursor: SessionRef?
 
     public init() {}
 
@@ -15,25 +16,55 @@ public struct RailSelect: Equatable, Sendable {
     public mutating func toggle(_ ref: SessionRef) {
         if refs.contains(ref) { refs.remove(ref) } else { refs.insert(ref) }
         anchor = ref
+        cursor = ref
+    }
+
+    public enum Step: Sendable, Equatable { case by(Int), first, last }
+
+    public mutating func move(_ step: Step, extend: Bool, in order: [SessionRef], from fallback: SessionRef?) {
+        guard !order.isEmpty else { return }
+        let base = cursor ?? anchor ?? fallback
+        let at = base.flatMap { order.firstIndex(of: $0) }
+        let target: Int
+        switch step {
+        case .first: target = 0
+        case .last: target = order.count - 1
+        case .by(let d): target = min(max((at ?? (d > 0 ? -1 : order.count)) + d, 0), order.count - 1)
+        }
+        let ref = order[target]
+        if extend {
+            let from = anchor ?? base ?? ref
+            if anchor == nil { anchor = from }
+            let a = order.firstIndex(of: from) ?? target
+            refs = Set(order[min(a, target)...max(a, target)])
+        } else {
+            refs = [ref]
+            anchor = ref
+        }
+        cursor = ref
     }
 
     public mutating func range(to ref: SessionRef, in order: [SessionRef]) {
         guard let from = anchor, let a = order.firstIndex(of: from), let b = order.firstIndex(of: ref) else {
             refs = [ref]
             anchor = ref
+            cursor = ref
             return
         }
         refs = Set(order[min(a, b)...max(a, b)])
+        cursor = ref
     }
 
     public mutating func clear() {
         refs = []
         anchor = nil
+        cursor = nil
     }
 
     public mutating func prune(keeping valid: Set<SessionRef>) {
         refs = refs.intersection(valid)
         if let anchor, !valid.contains(anchor) { self.anchor = nil }
+        if let cursor, !valid.contains(cursor) { self.cursor = nil }
     }
 
     public func ordered(in order: [SessionRef]) -> [SessionRef] {

@@ -110,6 +110,7 @@ public enum Icon: String, Sendable, CaseIterable {
     case quota = "gauge.with.dots.needle.50percent"
     case notifications = "bell.badge"
     case phone = "iphone.radiowaves.left.and.right"
+    case shareOn = "eye.slash"
     case integrations = "puzzlepiece.extension"
     case data = "externaldrive"
     case workspace = "rectangle.3.group"

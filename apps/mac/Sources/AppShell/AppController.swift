@@ -22,7 +22,8 @@ public final class AppController: NSObject {
     private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
     private var keyMonitor: Any?
-    private var statusMenu: StatusMenu?
+    private var statusMenu: StatusItemController?
+    private var dock: DockController?
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
     private var peerQuit = false
@@ -87,7 +88,10 @@ public final class AppController: NSObject {
         if useCore { replyInput = HubPaneInput(hub: FfiTerminalHub(slot: core.slot), pid: lookup.pid) }
         installNotifier(app: app, env: env)
         if useCore { startCore(app: app) }
-        if env["ORRERY_SNAPSHOT_DIR"] == nil { installStatusMenu(app: app) }
+        if env["ORRERY_SNAPSHOT_DIR"] == nil {
+            installStatusMenu(app: app)
+            LinkHandlerRegistrar.registerIfNeeded()
+        }
         trackTheme()
         trackLanguage()
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
@@ -155,7 +159,21 @@ public final class AppController: NSObject {
     }
 
     private func installStatusMenu(app: AppModel) {
-        statusMenu = StatusMenu(app: app) { [weak self] in self?.reopen() }
+        let dock = DockController()
+        self.dock = dock
+        let actions = StatusItemActions(
+            open: { [weak self] in self?.reopen() },
+            compact: { [weak self] in self?.compactWindow?.show() },
+            logs: { [weak self] in
+                guard let dir = self?.core.dataDir else { return }
+                NSWorkspace.shared.open(URL(fileURLWithPath: dir))
+            },
+            openSession: { [weak self] ref in
+                self?.reopen()
+                self?.app?.openSession(ref)
+            }
+        )
+        statusMenu = StatusItemController(app: app, dock: dock, actions: actions)
         trackWaiting()
     }
 
@@ -206,6 +224,7 @@ public final class AppController: NSObject {
         }
         hooks.withdraw = { [weak self] tag in self?.poster?.withdraw(tag: tag) }
         hooks.tray = { [weak self] in self?.statusMenu?.refresh() }
+        hooks.badge = { [weak self] count, _ in self?.dock?.setBadge(count: Int(count)) }
         hooks.toasts = { [weak self] rows in self?.app?.setCoreToasts(rows) }
         return hooks
     }
@@ -297,6 +316,8 @@ public final class AppController: NSObject {
                 if let bar = self.toolbar { window.toolbar = bar.makeToolbar() }
                 self.settingsWindow?.relocalize()
                 self.compactWindow?.retitle()
+                HostL10n.invalidate()
+                self.statusMenu?.relabel()
                 self.trackLanguage()
             }
         }

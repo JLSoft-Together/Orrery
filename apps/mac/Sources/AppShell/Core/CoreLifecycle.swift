@@ -56,6 +56,8 @@ public final class CoreLifecycle {
         }
     }
 
+    var dataDir: String? { host?.dataDir }
+
     func window(visible: Bool, focused: Bool) {
         ui?.setWindow(visible: visible, focused: focused)
     }

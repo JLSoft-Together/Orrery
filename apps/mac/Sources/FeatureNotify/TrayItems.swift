@@ -21,17 +21,27 @@ public struct TraySummary: Sendable, Equatable {
 
     public var waiting: [TrayEntry]
     public var total: Int
+    public var running: Int
+    public var errors: Int
 
-    public init(waiting: [TrayEntry], total: Int) {
+    public init(waiting: [TrayEntry], total: Int, running: Int = 0, errors: Int = 0) {
         self.waiting = waiting
         self.total = total
+        self.running = running
+        self.errors = errors
     }
 
     public var badge: String? { total > 0 ? String(total) : nil }
 
     public static func build(_ machines: [(info: MachineInfo, state: MonitorState)], now: Date = Date()) -> TraySummary {
         var all: [TrayEntry] = []
+        var running = 0
+        var errors = 0
         for m in machines {
+            for t in m.state.orderedTerminals where !t.isEnded {
+                if t.status == .working { running += 1 }
+                if t.status == .error { errors += 1 }
+            }
             for t in m.state.orderedTerminals where t.status == .waiting && !t.isEnded {
                 if SnoozeRules.isSnoozed(t, in: m.state.snoozes, now: now) { continue }
                 let ref = SessionRef(machine: m.info.id, id: t.id)
@@ -39,7 +49,7 @@ public struct TraySummary: Sendable, Equatable {
             }
         }
         all.sort { ($0.since ?? .distantFuture, $0.id) < ($1.since ?? .distantFuture, $1.id) }
-        return TraySummary(waiting: Array(all.prefix(maxItems)), total: all.count)
+        return TraySummary(waiting: Array(all.prefix(maxItems)), total: all.count, running: running, errors: errors)
     }
 }
 

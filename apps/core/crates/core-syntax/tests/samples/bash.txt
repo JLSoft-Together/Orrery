@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# deploy
+set -euo pipefail
+
+NAME="app"
+count=3
+
+build() {
+  local dir="$1"
+  if [ -d "$dir" ]; then
+    echo "building $dir"
+  else
+    mkdir -p "$dir"
+  fi
+}
+
+for i in 1 2 3; do
+  build "out/$i" || exit 1
+done
+echo "done $NAME $count"

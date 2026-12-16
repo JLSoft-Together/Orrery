@@ -1,0 +1,11 @@
+# config
+name: orrery
+version: 1.2
+debug: true
+tags:
+  - alpha
+  - "beta"
+server:
+  host: localhost
+  port: 8080
+  empty: null

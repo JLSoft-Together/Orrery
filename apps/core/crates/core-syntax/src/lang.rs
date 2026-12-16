@@ -1,5 +1,3 @@
-use std::sync::{Arc, OnceLock};
-use tree_sitter::{Language, Query};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Lang {
@@ -20,9 +18,24 @@ pub enum Lang {
     Toml,
     Markdown,
     Xml,
+    Scss,
+    Less,
+    Kotlin,
+    Swift,
+    CSharp,
+    Php,
+    Ruby,
+    Sql,
+    Lua,
+    Dart,
+    PowerShell,
+    Diff,
+    Ini,
+    Make,
+    Bat,
 }
 
-pub const SUPPORTED: [Lang; 17] = [
+pub const SUPPORTED: [Lang; 32] = [
     Lang::Rust,
     Lang::JavaScript,
     Lang::TypeScript,
@@ -40,6 +53,21 @@ pub const SUPPORTED: [Lang; 17] = [
     Lang::Toml,
     Lang::Markdown,
     Lang::Xml,
+    Lang::Scss,
+    Lang::Less,
+    Lang::Kotlin,
+    Lang::Swift,
+    Lang::CSharp,
+    Lang::Php,
+    Lang::Ruby,
+    Lang::Sql,
+    Lang::Lua,
+    Lang::Dart,
+    Lang::PowerShell,
+    Lang::Diff,
+    Lang::Ini,
+    Lang::Make,
+    Lang::Bat,
 ];
 
 impl Lang {
@@ -63,6 +91,21 @@ impl Lang {
             "toml" => Lang::Toml,
             "md" | "mdx" | "markdown" => Lang::Markdown,
             "xml" | "svg" | "plist" | "xsd" | "xsl" | "xaml" => Lang::Xml,
+            "scss" => Lang::Scss,
+            "less" => Lang::Less,
+            "kt" | "kts" | "kotlin" => Lang::Kotlin,
+            "swift" => Lang::Swift,
+            "cs" | "csx" | "csharp" | "c#" => Lang::CSharp,
+            "php" | "phtml" | "php3" | "php4" | "php5" => Lang::Php,
+            "rb" | "ruby" | "rake" | "gemspec" | "podspec" => Lang::Ruby,
+            "sql" => Lang::Sql,
+            "lua" => Lang::Lua,
+            "dart" => Lang::Dart,
+            "ps1" | "psm1" | "psd1" | "powershell" | "pwsh" => Lang::PowerShell,
+            "diff" | "patch" => Lang::Diff,
+            "ini" | "cfg" | "inf" => Lang::Ini,
+            "makefile" | "make" | "mk" | "mak" => Lang::Make,
+            "bat" | "cmd" | "batch" => Lang::Bat,
             _ => return None,
         };
         Some(l)
@@ -87,77 +130,21 @@ impl Lang {
             Lang::Toml => "toml",
             Lang::Markdown => "markdown",
             Lang::Xml => "xml",
+            Lang::Scss => "scss",
+            Lang::Less => "less",
+            Lang::Kotlin => "kotlin",
+            Lang::Swift => "swift",
+            Lang::CSharp => "csharp",
+            Lang::Php => "php",
+            Lang::Ruby => "ruby",
+            Lang::Sql => "sql",
+            Lang::Lua => "lua",
+            Lang::Dart => "dart",
+            Lang::PowerShell => "powershell",
+            Lang::Diff => "diff",
+            Lang::Ini => "ini",
+            Lang::Make => "make",
+            Lang::Bat => "bat",
         }
-    }
-
-    pub(crate) fn language(self) -> Language {
-        match self {
-            Lang::Rust => tree_sitter_rust::LANGUAGE.into(),
-            Lang::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
-            Lang::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
-            Lang::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
-            Lang::Python => tree_sitter_python::LANGUAGE.into(),
-            Lang::Json => tree_sitter_json::LANGUAGE.into(),
-            Lang::Html => tree_sitter_html::LANGUAGE.into(),
-            Lang::Css => tree_sitter_css::LANGUAGE.into(),
-            Lang::Bash => tree_sitter_bash::LANGUAGE.into(),
-            Lang::Go => tree_sitter_go::LANGUAGE.into(),
-            Lang::Java => tree_sitter_java::LANGUAGE.into(),
-            Lang::C => tree_sitter_c::LANGUAGE.into(),
-            Lang::Cpp => tree_sitter_cpp::LANGUAGE.into(),
-            Lang::Yaml => tree_sitter_yaml::LANGUAGE.into(),
-            Lang::Toml => tree_sitter_toml_ng::LANGUAGE.into(),
-            Lang::Markdown => tree_sitter_md::LANGUAGE.into(),
-            Lang::Xml => tree_sitter_xml::LANGUAGE_XML.into(),
-        }
-    }
-
-    fn query_source(self) -> String {
-        let js = || {
-            format!(
-                "{}\n{}",
-                tree_sitter_javascript::HIGHLIGHT_QUERY,
-                tree_sitter_javascript::JSX_HIGHLIGHT_QUERY
-            )
-        };
-        match self {
-            Lang::Rust => tree_sitter_rust::HIGHLIGHTS_QUERY.into(),
-            Lang::JavaScript => js(),
-            Lang::TypeScript => format!(
-                "{}\n{}",
-                tree_sitter_javascript::HIGHLIGHT_QUERY,
-                tree_sitter_typescript::HIGHLIGHTS_QUERY
-            ),
-            Lang::Tsx => format!("{}\n{}", js(), tree_sitter_typescript::HIGHLIGHTS_QUERY),
-            Lang::Python => tree_sitter_python::HIGHLIGHTS_QUERY.into(),
-            Lang::Json => tree_sitter_json::HIGHLIGHTS_QUERY.into(),
-            Lang::Html => tree_sitter_html::HIGHLIGHTS_QUERY.into(),
-            Lang::Css => tree_sitter_css::HIGHLIGHTS_QUERY.into(),
-            Lang::Bash => tree_sitter_bash::HIGHLIGHT_QUERY.into(),
-            Lang::Go => tree_sitter_go::HIGHLIGHTS_QUERY.into(),
-            Lang::Java => tree_sitter_java::HIGHLIGHTS_QUERY.into(),
-            Lang::C => tree_sitter_c::HIGHLIGHT_QUERY.into(),
-            Lang::Cpp => format!(
-                "{}\n{}",
-                tree_sitter_c::HIGHLIGHT_QUERY,
-                tree_sitter_cpp::HIGHLIGHT_QUERY
-            ),
-            Lang::Yaml => tree_sitter_yaml::HIGHLIGHTS_QUERY.into(),
-            Lang::Toml => tree_sitter_toml_ng::HIGHLIGHTS_QUERY.into(),
-            Lang::Markdown => tree_sitter_md::HIGHLIGHT_QUERY_BLOCK.into(),
-            Lang::Xml => tree_sitter_xml::XML_HIGHLIGHT_QUERY.into(),
-        }
-    }
-
-    pub(crate) fn query(self) -> Option<Arc<Query>> {
-        static CACHE: [OnceLock<Option<Arc<Query>>>; 17] = [const { OnceLock::new() }; 17];
-        let idx = SUPPORTED.iter().position(|l| *l == self)?;
-        CACHE[idx]
-            .get_or_init(|| {
-                Query::new(&self.language(), &self.query_source())
-                    .ok()
-                    .map(Arc::new)
-            })
-            .clone()
     }
 }

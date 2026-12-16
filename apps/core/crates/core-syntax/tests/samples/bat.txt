@@ -1,0 +1,16 @@
+@echo off
+REM deploy
+set NAME=app
+set COUNT=3
+
+if exist out (
+    echo building %NAME%
+) else (
+    mkdir out
+)
+
+for %%i in (1 2 3) do call :build %%i
+goto :eof
+
+:build
+echo step %1

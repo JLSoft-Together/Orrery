@@ -1,0 +1,22 @@
+require 'json'
+
+# service
+class Service
+  MAX = 10
+
+  def initialize(names)
+    @names = names
+  end
+
+  def first
+    return nil if @names.empty?
+    @names.first
+  end
+
+  def to_s
+    "Service #{@names.size}"
+  end
+end
+
+s = Service.new(%w[a b])
+puts s.first

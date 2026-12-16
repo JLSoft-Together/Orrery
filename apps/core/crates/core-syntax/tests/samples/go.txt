@@ -1,0 +1,24 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+// Point is a 2D point.
+type Point struct {
+	X, Y int
+}
+
+func (p Point) String() string {
+	return fmt.Sprintf("(%d,%d)", p.X, p.Y)
+}
+
+func main() {
+	pts := []Point{{1, 2}, {3, 4}}
+	for _, p := range pts {
+		fmt.Println(strings.ToUpper(p.String()))
+	}
+	ok := true
+	var n int = 42
+}

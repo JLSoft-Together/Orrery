@@ -1,0 +1,11 @@
+-- report
+SELECT u.id, u.name, COUNT(o.id) AS orders
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE u.active = true AND u.age > 18
+GROUP BY u.id, u.name
+ORDER BY orders DESC
+LIMIT 10;
+
+INSERT INTO users (name, age) VALUES ('ann', 30);
+CREATE TABLE t (id INTEGER PRIMARY KEY, label TEXT NOT NULL);

@@ -1,0 +1,22 @@
+#include <stdio.h>
+#define MAX 10
+
+// sum
+typedef struct {
+    int x;
+    int y;
+} point_t;
+
+static int sum(const int *a, int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++) {
+        s += a[i];
+    }
+    return s;
+}
+
+int main(void) {
+    int v[3] = {1, 2, 3};
+    printf("%d\n", sum(v, 3));
+    return 0;
+}

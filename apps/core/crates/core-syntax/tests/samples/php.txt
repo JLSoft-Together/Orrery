@@ -1,0 +1,19 @@
+<?php
+namespace Demo;
+
+// service
+class Service {
+    private array $names = [];
+    const MAX = 10;
+
+    public function add(string $name): bool {
+        if (count($this->names) >= self::MAX) {
+            return false;
+        }
+        $this->names[] = $name;
+        return true;
+    }
+}
+
+$s = new Service();
+echo "done " . $s->add("a") . "\n";

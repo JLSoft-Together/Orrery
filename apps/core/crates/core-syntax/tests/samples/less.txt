@@ -1,0 +1,14 @@
+// vars
+@gap: 8px;
+@brand: #336699;
+
+.box(@w) {
+  width: @w;
+  padding: @gap * 2;
+}
+
+.card {
+  .box(100px);
+  color: darken(@brand, 10%);
+  &:hover { color: red; }
+}

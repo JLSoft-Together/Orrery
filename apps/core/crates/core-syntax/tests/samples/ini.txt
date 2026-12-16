@@ -1,0 +1,9 @@
+; settings
+[server]
+host = localhost
+port = 8080
+debug = true
+
+[paths]
+root = "/var/www"
+name=demo

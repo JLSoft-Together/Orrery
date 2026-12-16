@@ -1,0 +1,1 @@
+{"lang":"ini","shiki":"ini","src":"; settings\n[server]\nhost = localhost\nport = 8080\ndebug = true\n\n[paths]\nroot = \"/var/www\"\nname=demo\n","spans":[[0,10,"comment"],[20,24,"keyword"],[25,26,"keyword"],[37,41,"keyword"],[42,43,"keyword"],[49,54,"keyword"],[55,56,"keyword"],[71,75,"keyword"],[76,77,"keyword"],[78,88,"string"],[89,94,"keyword"]]}

@@ -1,0 +1,14 @@
+# build
+CC := gcc
+CFLAGS = -O2 -Wall
+SRC = main.c util.c
+
+.PHONY: all clean
+
+all: app
+
+app: $(SRC)
+	$(CC) $(CFLAGS) -o $@ $^
+
+clean:
+	rm -f app

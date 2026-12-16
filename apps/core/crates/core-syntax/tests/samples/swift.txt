@@ -1,0 +1,23 @@
+import Foundation
+
+// model
+struct User {
+    let name: String
+    var age: Int = 0
+}
+
+protocol Greeter {
+    func greet(_ u: User) -> String
+}
+
+final class Impl: Greeter {
+    private var count = 0
+    func greet(_ u: User) -> String {
+        count += 1
+        let label = u.age > 18 ? "adult" : "minor"
+        return "hi \(u.name) \(label)"
+    }
+}
+
+let xs = [1, 2, 3].map { $0 * 2 }
+print(xs.count)

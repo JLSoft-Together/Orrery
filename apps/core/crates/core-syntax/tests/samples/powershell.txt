@@ -1,0 +1,16 @@
+# deploy
+param([string]$Name = "app", [int]$Count = 3)
+
+function Build-App {
+    param($Dir)
+    if (Test-Path $Dir) {
+        Write-Host "building $Dir"
+    } else {
+        New-Item -ItemType Directory -Path $Dir | Out-Null
+    }
+}
+
+foreach ($i in 1..$Count) {
+    Build-App -Dir "out\$i"
+}
+$ok = $true

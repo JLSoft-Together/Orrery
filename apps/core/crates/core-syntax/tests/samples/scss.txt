@@ -1,0 +1,15 @@
+// vars
+$gap: 8px;
+$brand: #336699;
+
+@mixin box($w) {
+  width: $w;
+  padding: $gap * 2;
+}
+
+.card {
+  @include box(100px);
+  color: darken($brand, 10%);
+  &:hover { color: red; }
+  .title { font-size: 1.5em; }
+}

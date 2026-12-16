@@ -1,0 +1,11 @@
+# manifest
+[package]
+name = "orrery"
+version = "1.2.3"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+retries = 3
+ratio = 0.5

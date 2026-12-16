@@ -1,4 +1,5 @@
 mod engine;
+mod grammar;
 mod lang;
 mod paint;
 mod scope;

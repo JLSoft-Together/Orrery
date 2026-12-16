@@ -1,0 +1,24 @@
+import { readFile } from 'node:fs/promises'
+
+// load config
+const DEFAULTS = { retries: 3, name: "app" }
+
+export async function load(path) {
+  try {
+    const text = await readFile(path, 'utf8')
+    return { ...DEFAULTS, ...JSON.parse(text) }
+  } catch (err) {
+    console.error(`failed ${path}: ${err.message}`)
+    return null
+  }
+}
+
+class Store {
+  #items = []
+  add(item) {
+    if (item === undefined) return false
+    this.#items.push(item)
+    return true
+  }
+}
+const total = [1, 2, 3].map((x) => x * 2.5).length

@@ -1,0 +1,23 @@
+using System;
+using System.Collections.Generic;
+
+namespace Demo
+{
+    // service
+    public class Service
+    {
+        private readonly List<string> names = new List<string>();
+        private const int Max = 10;
+
+        public string First()
+        {
+            if (names.Count == 0)
+            {
+                return null;
+            }
+            return names[0];
+        }
+
+        public override string ToString() => $"Service {names.Count}";
+    }
+}

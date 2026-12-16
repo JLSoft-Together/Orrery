@@ -1,0 +1,23 @@
+import type { Item } from './types'
+
+// shapes
+interface Shape {
+  kind: 'circle' | 'square'
+  size: number
+}
+
+export enum Mode { Fast, Slow }
+
+export function area(s: Shape): number {
+  if (s.kind === 'circle') return Math.PI * s.size ** 2
+  return s.size * s.size
+}
+
+export class Repo<T extends Item> {
+  private rows: T[] = []
+  constructor(readonly name: string) {}
+  find(id: number): T | undefined {
+    return this.rows.find((r) => r.id === id)
+  }
+}
+const label: string = `repo-${42}`

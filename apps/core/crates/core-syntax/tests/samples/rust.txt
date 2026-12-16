@@ -1,0 +1,28 @@
+use std::collections::HashMap;
+
+// count words
+#[derive(Debug, Clone)]
+pub struct Counter {
+    map: HashMap<String, usize>,
+}
+
+impl Counter {
+    pub fn new() -> Self {
+        Counter { map: HashMap::new() }
+    }
+
+    pub fn add(&mut self, word: &str) -> usize {
+        let n = self.map.entry(word.to_string()).or_insert(0);
+        *n += 1;
+        *n
+    }
+}
+
+fn main() {
+    let mut c = Counter::new();
+    for w in "a b a".split(' ') {
+        println!("{} {}", w, c.add(w));
+    }
+    let ok: bool = true;
+    let pi = 3.14;
+}

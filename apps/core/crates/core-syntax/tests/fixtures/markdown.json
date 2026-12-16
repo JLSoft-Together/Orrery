@@ -1,0 +1,1 @@
+{"lang":"markdown","shiki":"markdown","src":"# Title\n\nSome text here.\n\n## Section\n\n- item one\n- item two\n\n> quote\n\n```js\nconst x = 1\n```\n","spans":[[70,75,"string"],[76,81,"keyword"],[82,83,"number"],[84,85,"keyword"],[86,87,"number"],[88,91,"string"]]}

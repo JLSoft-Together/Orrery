@@ -1,0 +1,23 @@
+#include <vector>
+#include <string>
+
+// box
+namespace demo {
+template <typename T>
+class Box {
+public:
+    explicit Box(T v) : value_(v) {}
+    T get() const { return value_; }
+private:
+    T value_;
+};
+}
+
+int main() {
+    std::vector<int> v = {1, 2, 3};
+    demo::Box<std::string> b("hi");
+    for (auto x : v) {
+        if (x > 1) return 0;
+    }
+    return 1;
+}

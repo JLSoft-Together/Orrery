@@ -1,0 +1,15 @@
+/* theme */
+:root {
+  --gap: 8px;
+}
+
+.card > .title {
+  color: #336699;
+  margin: 0 auto;
+  padding: calc(var(--gap) * 2);
+  font-family: "Inter", sans-serif;
+}
+
+@media (max-width: 600px) {
+  a:hover { text-decoration: underline; }
+}

@@ -1,0 +1,21 @@
+import 'dart:async';
+
+// model
+class User {
+  final String name;
+  int age;
+
+  User(this.name, {this.age = 0});
+
+  String greet(User other) {
+    return 'hi ${other.name}, I am $name';
+  }
+}
+
+Future<void> main() async {
+  final users = <User>[User('a'), User('b', age: 3)];
+  for (var u in users) {
+    print(u.greet(users.first));
+  }
+  const ok = true;
+}

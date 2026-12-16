@@ -1,0 +1,1 @@
+{"lang":"diff","shiki":"diff","src":"diff --git a/src/main.rs b/src/main.rs\nindex 83db48f..bf2a3c1 100644\n--- a/src/main.rs\n+++ b/src/main.rs\n@@ -1,5 +1,6 @@\n fn main() {\n-    println!(\"old\");\n+    println!(\"new\");\n+    let x = 1;\n }\n","spans":[]}

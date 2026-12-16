@@ -1,0 +1,9 @@
+{
+  "name": "orrery",
+  "version": "1.2.3",
+  "private": true,
+  "retries": 3,
+  "ratio": 0.75,
+  "tags": ["a", "b"],
+  "nested": { "ok": false, "none": null }
+}

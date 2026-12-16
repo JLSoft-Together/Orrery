@@ -1,0 +1,25 @@
+package demo
+
+import kotlin.math.max
+
+// model
+data class User(val name: String, val age: Int = 0)
+
+interface Greeter {
+    fun greet(u: User): String
+}
+
+class Impl : Greeter {
+    private var count = 0
+    override fun greet(u: User): String {
+        count++
+        val label = if (u.age > 18) "adult" else "minor"
+        return "hi ${u.name} $label"
+    }
+}
+
+fun main() {
+    val xs = listOf(1, 2, 3)
+    println(xs.map { it * 2 }.sum())
+    val ok = true
+}

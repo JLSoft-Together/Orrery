@@ -32,6 +32,21 @@ const CASES: &[Case] = &[
     Case { lang: "toml", src: "# hi\n[t]\nk = \"v\"\nn = 12\n", probes: &[("# hi", Scope::Comment), ("\"v\"", Scope::String), ("12", Scope::Number)] },
     Case { lang: "md", src: "# Title\n\n```js\nx\n```\n", probes: &[("Title", Scope::Keyword)] },
     Case { lang: "xml", src: "<!-- c --><a b=\"1\">x</a>", probes: &[("<!-- c -->", Scope::Comment), ("1\"", Scope::String)] },
+    Case { lang: "scss", src: "// c\n$a: 8px;\n.b { color: red; width: 10px }\n", probes: &[("// c", Scope::Comment), ("10", Scope::Number)] },
+    Case { lang: "less", src: "// c\n@a: 8px;\n.b { color: red; width: 10px }\n", probes: &[("// c", Scope::Comment), ("10", Scope::Number)] },
+    Case { lang: "kt", src: "// c\nfun f(): Int { val s = \"a\"; return 42 }\n", probes: &[("// c", Scope::Comment), ("fun", Scope::Keyword), ("\"a\"", Scope::String), ("42", Scope::Number)] },
+    Case { lang: "swift", src: "// c\nfunc f() -> Int { let s = \"a\"; return 42 }\n", probes: &[("// c", Scope::Comment), ("func", Scope::Keyword), ("\"a\"", Scope::String), ("42", Scope::Number)] },
+    Case { lang: "cs", src: "// c\nclass A { int F() { return 42; } string s = \"a\"; }\n", probes: &[("// c", Scope::Comment), ("class", Scope::Keyword), ("\"a\"", Scope::String), ("42", Scope::Number)] },
+    Case { lang: "php", src: "<?php\n// c\nfunction f() { return 42; }\n$s = \"a\";\n", probes: &[("// c", Scope::Comment), ("function", Scope::Keyword), ("42", Scope::Number)] },
+    Case { lang: "rb", src: "# c\ndef f\n  return 42\nend\ns = 'a'\n", probes: &[("# c", Scope::Comment), ("def", Scope::Keyword), ("42", Scope::Number), ("'a'", Scope::String)] },
+    Case { lang: "sql", src: "-- c\nSELECT a FROM t WHERE b = 42 AND c = 'x';\n", probes: &[("-- c", Scope::Comment), ("SELECT", Scope::Keyword), ("42", Scope::Number), ("'x'", Scope::String)] },
+    Case { lang: "lua", src: "-- c\nlocal s = \"a\"\nreturn 42\n", probes: &[("-- c", Scope::Comment), ("local", Scope::Keyword), ("\"a\"", Scope::String), ("42", Scope::Number)] },
+    Case { lang: "dart", src: "// c\nvoid main() { var s = 'a'; print(42); }\n", probes: &[("// c", Scope::Comment), ("void", Scope::Type), ("'a'", Scope::String), ("42", Scope::Number)] },
+    Case { lang: "ps1", src: "# c\nfunction F { $s = \"a\"; return 42 }\n", probes: &[("# c", Scope::Comment), ("function", Scope::Keyword), ("\"a\"", Scope::String), ("42", Scope::Number)] },
+    Case { lang: "diff", src: "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n", probes: &[("-old", Scope::Keyword), ("+new", Scope::String)] },
+    Case { lang: "ini", src: "; c\n[s]\nk = v\n", probes: &[("; c", Scope::Comment), ("s]", Scope::Type)] },
+    Case { lang: "makefile", src: "# c\nall: a\n\techo hi\n", probes: &[("# c", Scope::Comment)] },
+    Case { lang: "bat", src: "REM c\nset A=1\nif exist x echo hi\n", probes: &[("REM c", Scope::Comment)] },
 ];
 
 #[test]
@@ -115,3 +130,4 @@ fn scope_tokens_cover_theme() {
     let tokens: Vec<_> = Scope::ALL.iter().map(|s| s.token()).collect();
     assert!(tokens.contains(&"syn-keyword") && tokens.contains(&"syn-func") && tokens.contains(&"well-ink"));
 }
+

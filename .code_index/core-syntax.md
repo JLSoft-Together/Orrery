@@ -6,11 +6,15 @@
 
 ```
 lib.rs     highlight(lang, text, range) -> Vec<Span>, within_limit, MAX_HIGHLIGHT_CHARS, MAX_FILE_BYTES, Span
-lang.rs    Lang (17), SUPPORTED, Lang::from_name (đuôi file / tên shiki), query cache OnceLock
+lang.rs    Lang (32), SUPPORTED, Lang::from_name (đuôi file / tên shiki), id
+grammar.rs Lang::language, query_source (ghép query nền), query cache OnceLock
+queries/kotlin.scm  query tự viết (kotlin-ng không kèm highlights)
 engine.rs  Highlighter: set_text, edit(start, old_len, replacement) tăng dần, highlight(range)
 paint.rs   gộp capture chồng nhau thành span không chồng, đã sort
 scope.rs   Scope (8) + scope_of(capture)
-tests.rs   golden mỗi ngôn ngữ, edit tăng dần == parse đầy đủ, range, ngưỡng
+tests.rs   golden mỗi ngôn ngữ (32), edit tăng dần == parse đầy đủ, range, ngưỡng
+tests/shiki_golden.rs  tỉ lệ khớp scope theo byte với tests/fixtures/<lang>.json (shiki), sàn FLOORS từng ngôn ngữ
+tests/samples/<lang>.txt  mẫu; fixtures sinh bằng `node scripts/syntax-golden.mjs` (`--check` cho CI)
 ```
 
 ## API
@@ -32,11 +36,14 @@ Chồng nhau: node hẹp hơn thắng, cùng độ rộng thì pattern sau thắ
 ## Ngôn ngữ (17 Lang, ~35 tên / đuôi)
 
 rust, javascript (+jsx), typescript, tsx, python, json (+jsonc, json5), html, css, bash (sh, zsh), go, java, c, cpp, yaml, toml, markdown (chỉ block, không inline, không tô code trong fence), xml (+svg, plist).
-Chưa có (còn lại của EDT-006): scss, kotlin (`tree-sitter-kotlin-ng` không kèm highlights.scm, cần viết query), dart, powershell, swift, c#, php, ruby, sql, lua, groovy, diff, bat, ini, dockerfile, makefile, vue / svelte / astro, less. Thêm một ngôn ngữ: thêm crate + biến thể `Lang` + 3 chỗ trong `lang.rs` + 1 `Case` trong `tests.rs`.
+Thêm (WP-04.13 more, 15): scss, less (query css + query riêng), kotlin (`kt`, `kts`; query tự viết), swift, csharp (`cs`), php, ruby (`rb`), sql (`tree-sitter-sequel`), lua, dart, powershell (`ps1`), diff (`patch`), ini (`cfg`), make (`makefile`, `mk`), bat (`cmd`).
+Bỏ: dockerfile (crate 0.2.0 phụ thuộc tree-sitter 0.20), groovy (không kèm highlights), vue / astro (không có crate), svelte (cần injection html / js / css). Thêm một ngôn ngữ: crate + biến thể `Lang` + `lang.rs` + `grammar.rs` + `Case` trong `tests.rs` + `tests/samples/<id>.txt` + chạy `syntax-golden.mjs` + dòng `FLOORS`.
+
+Golden shiki: css-variables của shiki không có scope Type và ít tô punctuation; Var và không scope coi là một. Test in `strict` (mọi ký tự không trắng) và `recall` (ký tự shiki tô keyword / string / number / comment / func); số thật trong `.planning/native-ui/wp/WP-04.13-syntax-more-report.md`.
 
 ## Phụ thuộc (grammar có sẵn trong registry, không có trong Cargo.lock cũ)
 
-`tree-sitter 0.27`, `streaming-iterator 0.1` (đã có trong lock), 16 crate grammar (`tree-sitter-{rust,javascript,typescript,python,json,html,css,bash,go,java,c,cpp,yaml,toml-ng,md,xml}`). Biên dịch parser C bằng `cc`. Dung lượng binary ước 4 đến 8 MB (chưa đo, không build release).
+`tree-sitter 0.27`, `streaming-iterator 0.1`, 31 crate grammar (16 cũ + `tree-sitter-{scss,less,kotlin-ng,swift,c-sharp,php,ruby,sequel,lua,dart,powershell,diff,ini,make,batch}`), dev-dep `serde_json`. Biên dịch parser C bằng `cc`. Dung lượng binary ước 4 đến 8 MB (chưa đo, không build release).
 
 ## Bẫy
 

@@ -1,0 +1,25 @@
+package demo;
+
+import java.util.List;
+
+// service
+public class Service {
+    private final List<String> names;
+    private static final int MAX = 10;
+
+    public Service(List<String> names) {
+        this.names = names;
+    }
+
+    public String first() {
+        if (names.isEmpty()) {
+            return null;
+        }
+        return names.get(0);
+    }
+
+    @Override
+    public String toString() {
+        return "Service" + names.size();
+    }
+}

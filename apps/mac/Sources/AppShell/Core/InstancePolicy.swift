@@ -46,5 +46,18 @@ public enum InstancePolicy {
     }
 
     public static let legacyBundle = "dev.ccm.monitor"
-    public static let channel = "preview"
+    public static let channels: Set<String> = ["preview", "stable"]
+
+    public static func channelName(info: [String: Any]?) -> String {
+        guard let value = info?["OrreryChannel"] as? String, channels.contains(value) else { return "preview" }
+        return value
+    }
+
+    public static func fullVersion(info: [String: Any]?) -> String {
+        if let full = info?["OrreryFullVersion"] as? String, !full.isEmpty, !full.hasPrefix("$(") { return full }
+        return info?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+    }
+
+    public static var channel: String { channelName(info: Bundle.main.infoDictionary) }
+    public static var version: String { fullVersion(info: Bundle.main.infoDictionary) }
 }

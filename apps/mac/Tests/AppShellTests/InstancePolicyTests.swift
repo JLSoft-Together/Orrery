@@ -38,4 +38,14 @@ final class InstancePolicyTests: XCTestCase {
         XCTAssertEqual(InstancePolicy.dataDir(env: [:], defaults: ["CCM_DATA_DIR": "/b"]), "/b")
         XCTAssertNil(InstancePolicy.dataDir(env: ["CCM_DATA_DIR": ""], defaults: [:]))
     }
+
+    func testChannelAndVersionComeFromInfoPlistKeys() {
+        XCTAssertEqual(InstancePolicy.channelName(info: ["OrreryChannel": "stable"]), "stable")
+        XCTAssertEqual(InstancePolicy.channelName(info: ["OrreryChannel": "preview"]), "preview")
+        XCTAssertEqual(InstancePolicy.channelName(info: ["OrreryChannel": "qa"]), "preview")
+        XCTAssertEqual(InstancePolicy.channelName(info: nil), "preview")
+        XCTAssertEqual(InstancePolicy.fullVersion(info: ["OrreryFullVersion": "5.0.0-preview.2", "CFBundleShortVersionString": "5.0.0"]), "5.0.0-preview.2")
+        XCTAssertEqual(InstancePolicy.fullVersion(info: ["OrreryFullVersion": "$(ORRERY_FULL_VERSION)", "CFBundleShortVersionString": "5.0.0"]), "5.0.0")
+        XCTAssertEqual(InstancePolicy.fullVersion(info: [:]), "0.0.0")
+    }
 }

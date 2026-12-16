@@ -1,0 +1,8 @@
+{
+  "version": "5.0.0-preview.1",
+  "source": "4.1.1",
+  "channel": "preview",
+  "preview": 1,
+  "winFile": "5.0.0.1",
+  "tag": "preview-v5.0.0-preview.1"
+}

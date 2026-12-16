@@ -37,7 +37,7 @@ public final class AppController: NSObject {
     }
 
     private var appVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
+        InstancePolicy.version
     }
 
     private func handlePeer(_ action: InstanceEventAction) {

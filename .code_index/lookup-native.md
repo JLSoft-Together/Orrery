@@ -19,6 +19,7 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | E2E runner Node, stub app, perf | `apps/e2e-native/run.mjs`, `apps/e2e-native/lib/client.mjs`, `apps/e2e-native/lib/stub.mjs::startStub`, `apps/e2e-native/perf/` |
 | Mốc E2E 4.1 (3 lượt, CSV) | `scripts/e2e-baseline.mjs::runOnce`, `sweepLeaks`, `e2eOwned`; kết quả `docs/qa/native/e2e-baseline-4.1-mac.csv` |
 | `qa` native: map file đổi -> cargo / swift / gradle / golden / arch | `scripts/qa-native-map.json` (bảng), `scripts/qa-native-map.mjs::planNative`, nối ở `scripts/qa-fast.mjs` (`--no-native`, `--platform=`); test `qa-native-map.test.mjs` |
+| Danh tính kênh (`Channel`), autostart (LaunchAgent / Run value), version chung, kiểm đường dẫn exe ngoài `ccm/` | `apps/core/crates/host-core/src/{channel,autostart}.rs`, `scripts/version.mjs`, `scripts/external-paths-check.mjs`, `apps/mac/project.yml` (`host-core-identity.md`) |
 | Ma trận single instance chéo kênh, D12 quét exe tuyệt đối | `scripts/instance-matrix.mjs` (`buildMatrix`, `scanAbsExe`, `--dry`, `--scan`) |
 | Chọn WP kế, luật tầng native, cổng G | `scripts/wp-next.mjs`, `scripts/native-arch-check.mjs`, `.planning/native-ui/EXECUTION.md` |
 | Link terminal (file / URL / OSC 8), copy nối dòng wrap | `apps/core/crates/term-core/src/links/mod.rs`, `apps/core/crates/term-core/src/copy.rs` (`term-core-features.md`) |

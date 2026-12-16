@@ -8,6 +8,9 @@ options:
 packages:
   OrreryKit:
     path: .
+configFiles:
+  Debug: App/Version.xcconfig
+  Release: App/Version.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -18,12 +21,10 @@ settings:
     DEVELOPMENT_TEAM: ""
     MACOSX_DEPLOYMENT_TARGET: "15.0"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-targets:
-  Orrery:
+targetTemplates:
+  OrreryApp:
     type: application
     platform: macOS
-    sources:
-      - path: App
     dependencies:
       - package: OrreryKit
         product: AppShell
@@ -39,25 +40,73 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.orrery.shell.dev
-        PRODUCT_NAME: Orrery
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_APP_SANDBOX: NO
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.orrery.shell.dev
+    info:
+      properties:
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        OrreryFullVersion: $(ORRERY_FULL_VERSION)
+        LSMinimumSystemVersion: "15.0"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, vi]
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.ccm.monitor.link
+            CFBundleURLSchemes: [agent-monitor]
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+        NSSupportsAutomaticGraphicsSwitching: true
+targets:
+  Orrery:
+    templates: [OrreryApp]
+    sources:
+      - path: App
+        excludes:
+          - Preview
+          - Info-Preview.plist
+          - "*.xcconfig"
+    settings:
+      base:
+        PRODUCT_NAME: Orrery
+      configs:
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.monitor
     info:
       path: App/Info-Orrery.plist
       properties:
         CFBundleName: Orrery
         CFBundleDisplayName: Orrery
-        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
-        CFBundleShortVersionString: "5.0.0-skeleton"
-        CFBundleVersion: "1"
-        LSMinimumSystemVersion: "15.0"
-        CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, vi]
-        NSPrincipalClass: NSApplication
-        NSHighResolutionCapable: true
-        NSSupportsAutomaticGraphicsSwitching: true
+        OrreryChannel: stable
+        OrreryFeedURL: https://github.com/JLSoft-Together/Orrery/releases/download/feed-stable/latest.json
+  OrreryPreview:
+    templates: [OrreryApp]
+    sources:
+      - path: App
+        excludes:
+          - en.lproj
+          - vi.lproj
+          - Preview
+          - Info-Orrery.plist
+          - "*.xcconfig"
+      - path: App/Preview
+    settings:
+      base:
+        PRODUCT_NAME: Orrery Preview
+      configs:
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.monitor.preview
+    info:
+      path: App/Info-Preview.plist
+      properties:
+        CFBundleName: Orrery Preview
+        CFBundleDisplayName: Orrery Preview
+        OrreryChannel: preview
+        OrreryFeedURL: https://github.com/JLSoft-Together/Orrery/releases/download/feed-preview/latest.json
 schemes:
   Orrery:
     build:
@@ -89,3 +138,13 @@ schemes:
         - package: OrreryKit/FeatureDiskTests
         - package: OrreryKit/FeatureAgentToolsTests
         - package: OrreryKit/AppShellTests
+  OrreryPreview:
+    build:
+      targets:
+        OrreryPreview: all
+      preActions:
+        - name: Build Rust core
+          script: '[ "$ORRERY_CORE_PREBUILT" = 1 ] || node "$SRCROOT/../../scripts/mac-core.mjs" --xcode'
+          settingsTarget: OrreryPreview
+    run:
+      config: Debug

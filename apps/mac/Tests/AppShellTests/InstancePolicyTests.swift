@@ -31,6 +31,13 @@ final class InstancePolicyTests: XCTestCase {
         XCTAssertTrue(InstancePolicy.shouldAcquire(env: [:], core: true))
         XCTAssertFalse(InstancePolicy.shouldAcquire(env: [:], core: false))
         XCTAssertFalse(InstancePolicy.shouldAcquire(env: ["ORRERY_SNAPSHOT_DIR": "/x"], core: true))
+        #if ORRERY_E2E
+        let qa = ["ORRERY_E2E_NO_SINGLE": "1", "ORRERY_E2E_TOKEN": "0123456789abcdef"]
+        XCTAssertFalse(InstancePolicy.shouldAcquire(env: qa, core: true))
+        XCTAssertTrue(InstancePolicy.shouldAcquire(env: ["ORRERY_E2E_NO_SINGLE": "1"], core: true))
+        #else
+        XCTAssertTrue(InstancePolicy.shouldAcquire(env: ["ORRERY_E2E_NO_SINGLE": "1", "ORRERY_E2E_TOKEN": "0123456789abcdef"], core: true))
+        #endif
     }
 
     func testDataDirPrefersEnvThenDefaults() {

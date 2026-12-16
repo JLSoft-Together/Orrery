@@ -23,11 +23,12 @@ export function parseArgs(argv, env = process.env) {
   }
   const release = argv.includes('--release') || /^(Release|QA)$/.test(env.CONFIGURATION || '')
   const universal = argv.includes('--universal')
+  const e2e = !argv.includes('--no-e2e') && (argv.includes('--e2e') || !release || env.CONFIGURATION === 'QA')
   const native = ARCHS[env.NATIVE_ARCH_ACTUAL] ? env.NATIVE_ARCH_ACTUAL : process.arch === 'arm64' ? 'arm64' : 'x86_64'
   const archs = universal ? Object.keys(ARCHS) : [native]
   const frameworks = path.resolve(value('--frameworks') || path.join(MAC, 'Frameworks'))
   const swiftOut = path.resolve(value('--swift-out') || path.join(MAC, 'Sources', 'OrreryFFI'))
-  return { release, archs, frameworks, swiftOut, copyBins: value('--copy-bins'), force: argv.includes('--force'), xcode: argv.includes('--xcode') }
+  return { release, e2e, archs, frameworks, swiftOut, copyBins: value('--copy-bins'), force: argv.includes('--force'), xcode: argv.includes('--xcode') }
 }
 
 export function jobs(env, cpus) {
@@ -84,9 +85,9 @@ function sourceFiles(dir) {
   return out.sort()
 }
 
-export function cacheKey({ files, lock, rustc, release, archs }) {
+export function cacheKey({ files, lock, rustc, release, archs, e2e = false }) {
   const h = createHash('sha256')
-  h.update(`${process.env.MACOSX_DEPLOYMENT_TARGET || '15.0'}\n${rustc}\n${release ? 'release' : 'debug'}\n${archs.join(',')}\n`)
+  h.update(`${process.env.MACOSX_DEPLOYMENT_TARGET || '15.0'}\n${rustc}\n${release ? 'release' : 'debug'}\n${archs.join(',')}\n${e2e ? 'e2e' : 'plain'}\n`)
   h.update(lock)
   for (const f of files) {
     const s = statSync(f, { throwIfNoEntry: false })
@@ -160,7 +161,7 @@ export function build(opts, env = withToolPath(process.env)) {
   const swiftFile = path.join(opts.swiftOut, SWIFT_NAME)
   if (!opts.force && old?.dirs && existsSync(xcf) && existsSync(swiftFile)) {
     const files = old.dirs.flatMap(sourceFiles)
-    if (old.key === cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs })) {
+    if (old.key === cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs, e2e: opts.e2e })) {
       console.log(`mac-core: up to date (${Date.now() - t0} ms)`)
       return { cached: true }
     }
@@ -172,6 +173,7 @@ export function build(opts, env = withToolPath(process.env)) {
     const triple = ARCHS[arch]
     const args = ['build', '-p', CRATE, '--lib', '--target', triple, '-j', jobs(env, os.cpus().length)]
     if (opts.release) args.push('--release')
+    if (opts.e2e) args.push('--features', 'e2e')
     run('cargo', args, { cwd: CORE, env })
     libs.push(libPath(triple, opts.release))
   }
@@ -193,7 +195,7 @@ export function build(opts, env = withToolPath(process.env)) {
   mkdirSync(opts.swiftOut, { recursive: true })
   copyFileSync(gen, swiftFile)
   writeFileSync(path.join(opts.frameworks, 'rust-inputs.xcfilelist'), `${files.join('\n')}\n`)
-  const key = cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs })
+  const key = cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs, e2e: opts.e2e })
   const tmp = `${stampFile}.tmp`
   writeFileSync(tmp, JSON.stringify({ key, dirs, archs: opts.archs, release: opts.release }))
   renameSync(tmp, stampFile)

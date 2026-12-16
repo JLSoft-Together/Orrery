@@ -22,7 +22,7 @@ public final class AppController: NSObject {
     private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
     private var keyMonitor: Any?
-    private var statusMenu: StatusItemController?
+    var statusMenu: StatusItemController?
     private var dock: DockController?
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
@@ -131,6 +131,7 @@ public final class AppController: NSObject {
         #if DEBUG
         DebugSnapshot.schedule(app: app, window: window, settings: settings, env: env)
         #endif
+        E2EAttach.install(self)
         Task.detached(priority: .userInitiated) { FontRegistry.registerBundled() }
     }
 

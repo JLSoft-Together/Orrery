@@ -5,6 +5,9 @@ import UniformTypeIdentifiers
 public enum MacDialogs {
     @MainActor
     public static func confirm(_ req: ConfirmDto) -> UInt32? {
+        if let v = DialogAnswers.shared.take([req.title, "confirm"]) {
+            return DialogAnswers.confirmIndex(v, buttons: req.buttons, cancel: req.cancel)
+        }
         let alert = NSAlert()
         alert.messageText = req.title
         alert.informativeText = req.detail
@@ -30,6 +33,7 @@ public enum MacDialogs {
 
     @MainActor
     public static func pick(_ req: PickDto) -> [String]? {
+        if let v = DialogAnswers.shared.take([req.title ?? "", "pick"]) { return DialogAnswers.pickPaths(v) }
         let panel = NSOpenPanel()
         panel.title = req.title ?? ""
         panel.canChooseDirectories = req.folder

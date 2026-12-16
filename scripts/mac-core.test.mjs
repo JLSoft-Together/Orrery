@@ -12,6 +12,10 @@ test('parseArgs ignores the undefined arch Xcode gives scheme pre-actions', () =
   assert.deepEqual(parseArgs(['--universal'], {}).archs, ['arm64', 'x86_64'])
   assert.equal(parseArgs([], { CONFIGURATION: 'Release' }).release, true)
   assert.equal(parseArgs([], { CONFIGURATION: 'Debug' }).release, false)
+  assert.equal(parseArgs([], { CONFIGURATION: 'Debug' }).e2e, true)
+  assert.equal(parseArgs([], { CONFIGURATION: 'QA' }).e2e, true)
+  assert.equal(parseArgs([], { CONFIGURATION: 'Release' }).e2e, false)
+  assert.equal(parseArgs(['--release', '--no-e2e'], {}).e2e, false)
 })
 
 test('sameFile skips a copy only when the target is as new and as big', () => {

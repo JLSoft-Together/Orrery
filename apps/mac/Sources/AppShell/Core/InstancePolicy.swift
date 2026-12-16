@@ -47,7 +47,15 @@ public enum InstancePolicy {
     }
 
     public static func shouldAcquire(env: [String: String], core: Bool) -> Bool {
-        core && (env["ORRERY_SNAPSHOT_DIR"] ?? "").isEmpty
+        core && (env["ORRERY_SNAPSHOT_DIR"] ?? "").isEmpty && !e2eNoSingle(env)
+    }
+
+    static func e2eNoSingle(_ env: [String: String]) -> Bool {
+        #if ORRERY_E2E
+        env["ORRERY_E2E_NO_SINGLE"] == "1" && (env["ORRERY_E2E_TOKEN"] ?? "").count >= 16
+        #else
+        false
+        #endif
     }
 
     public static func dataDir(env: [String: String], defaults: [String: String]) -> String? {

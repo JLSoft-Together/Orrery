@@ -8,9 +8,14 @@ options:
 packages:
   OrreryKit:
     path: .
+configs:
+  Debug: debug
+  Release: release
+  QA: release
 configFiles:
   Debug: App/Version.xcconfig
   Release: App/Version.xcconfig
+  QA: App/Version.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -47,6 +52,9 @@ targetTemplates:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.orrery.shell.dev
+        QA:
+          PRODUCT_BUNDLE_IDENTIFIER: dev.ccm.orrery.shell
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: ORRERY_E2E
     info:
       properties:
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
@@ -146,6 +154,7 @@ schemes:
       config: Debug
       targets:
         - package: OrreryKit/OrreryBridgeTests
+        - package: OrreryKit/E2EBridgeTests
         - package: OrreryKit/OrreryUITests
         - package: OrreryKit/FeatureRailTests
         - package: OrreryKit/FeatureWorkspaceTests

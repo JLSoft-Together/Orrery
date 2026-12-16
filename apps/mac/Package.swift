@@ -1,7 +1,10 @@
 // swift-tools-version: 6.0
+import Foundation
 import PackageDescription
 
 let strict: [SwiftSetting] = [.enableUpcomingFeature("ExistentialAny")]
+let e2eOn = ProcessInfo.processInfo.environment["ORRERY_E2E"] == "1"
+let e2eFlag: [SwiftSetting] = e2eOn ? [.define("ORRERY_E2E")] : [.define("ORRERY_E2E", .when(configuration: .debug))]
 
 let package = Package(
     name: "OrreryKit",
@@ -10,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "AppShell", targets: ["AppShell"]),
         .library(name: "OrreryBridge", targets: ["OrreryBridge"]),
+        .library(name: "E2EBridge", targets: ["E2EBridge"]),
     ],
     dependencies: [
         .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.99.6"),
@@ -66,14 +70,16 @@ let package = Package(
             ],
             swiftSettings: strict
         ),
-        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify", "FeatureOrbit"], swiftSettings: strict),
-        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryUI", "Router", "FeatureWorkspace", "FeatureUsage", "OrreryBridge", "OrreryFFI"], swiftSettings: strict),
+        .target(name: "E2EBridge", dependencies: ["OrreryBridge", "OrreryFFI"], swiftSettings: strict),
+        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify", "FeatureOrbit", "E2EBridge"], swiftSettings: strict + e2eFlag),
+        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryUI", "Router", "FeatureWorkspace", "FeatureUsage", "OrreryBridge", "OrreryFFI"], swiftSettings: strict + e2eFlag),
         .testTarget(
             name: "OrreryBridgeTests",
             dependencies: ["OrreryBridge", "OrreryFFI"],
             resources: [.copy("Fixtures")],
             swiftSettings: strict
         ),
+        .testTarget(name: "E2EBridgeTests", dependencies: ["E2EBridge", "OrreryBridge", "OrreryFFI"], swiftSettings: strict),
         .testTarget(name: "OrreryUITests", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureRailTests", dependencies: ["FeatureRail", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureWorkspaceTests", dependencies: ["FeatureWorkspace", "OrreryBridge"], swiftSettings: strict),

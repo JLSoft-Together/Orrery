@@ -1,7 +1,7 @@
 use std::path::Path;
 
 const BANNED: &[&str] = &["app_key", "token", "secret", "password", "api_key"];
-const ALLOW: &[&str] = &["WebBootDto"];
+const ALLOW: &[&str] = &["WebBootDto", "E2eConfigDto"];
 
 fn records(text: &str) -> Vec<(String, Vec<String>)> {
     let mut out = Vec::new();

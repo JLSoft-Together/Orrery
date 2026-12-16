@@ -13,12 +13,12 @@ struct StatusItemActions {
 
 @MainActor
 final class StatusItemController: NSObject, NSMenuDelegate {
-    private let item: NSStatusItem
+    let item: NSStatusItem
     private let app: AppModel
     private let actions: StatusItemActions
     private let dock: DockController
     private var summary = TraySummary(waiting: [], total: 0)
-    private var model = TrayModel()
+    var model = TrayModel()
     private var gate = TrayGate()
     private var menuOpen = false
     private var timer: DispatchWorkItem?
@@ -91,7 +91,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         pump()
     }
 
-    private func makeItem(_ entry: TrayItem) -> NSMenuItem {
+    func makeItem(_ entry: TrayItem) -> NSMenuItem {
         switch entry {
         case .separator:
             return .separator()

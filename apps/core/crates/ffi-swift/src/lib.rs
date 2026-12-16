@@ -1,5 +1,6 @@
 mod cancel;
 mod dto;
+mod e2e;
 mod effects;
 mod error;
 mod handle;
@@ -24,6 +25,7 @@ mod vm_tree_dto;
 
 pub use cancel::CancelToken;
 pub use dto::*;
+pub use e2e::{e2e_compiled, e2e_start, E2eAdapterCallback, E2eConfigDto, E2eInfoDto, E2eServerFfi};
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
 pub use error::OrreryError;
 pub use handle::{core_prepare, core_prepare_env, CoreHandle};

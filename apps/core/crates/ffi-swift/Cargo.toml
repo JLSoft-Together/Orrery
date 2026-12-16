@@ -10,6 +10,7 @@ crate-type = ["staticlib", "lib"]
 
 [features]
 bindgen = ["uniffi/cli"]
+e2e = ["dep:e2e-host", "dep:e2e-proto", "dep:tokio"]
 
 [[bin]]
 name = "uniffi-bindgen"
@@ -22,6 +23,9 @@ core-vm = { path = "../core-vm" }
 ui-base = { path = "../ui-base" }
 uniffi = "0.33"
 serde_json.workspace = true
+e2e-host = { path = "../e2e-host", optional = true }
+e2e-proto = { path = "../e2e-proto", optional = true }
+tokio = { workspace = true, optional = true }
 
 [dev-dependencies]
 core-store = { path = "../core-store" }
